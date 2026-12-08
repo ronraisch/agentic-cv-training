@@ -1,0 +1,17 @@
+# Approved course requirements and their validation need maintainer review.
+/tools/course_requirements.json @ronraisch
+/tools/check_course_requirements.py @ronraisch
+/tests/test_course_requirements.py @ronraisch
+/.github/workflows/ci.yml @ronraisch
+/docs/training/EXERCISE_INDEX.md @ronraisch
+/docs/training/START_HERE.md @ronraisch
+/docs/mentor/READING_AND_SESSIONS.md @ronraisch
+/docs/syllabi/development.md @ronraisch
+/docs/syllabi/cv.md @ronraisch
+/docs/syllabi/ml.md @ronraisch
+/docs/syllabi/deep.md @ronraisch
+/labs/research/00-installations.md @ronraisch
+/labs/research/01-python-manual.md @ronraisch
+/labs/research/01b-sam2-service.md @ronraisch
+/labs/research/05b-rabbitmq-sam3-detector.md @ronraisch
+/labs/research/06-handover.md @ronraisch
