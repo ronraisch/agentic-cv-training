@@ -1,0 +1,195 @@
+{
+  "version": 1,
+  "entrypoint": "README.md",
+  "return_target": "README.md",
+  "required_pages": {
+    "syllabi": [
+      "docs/syllabi/development.md",
+      "docs/syllabi/cv.md",
+      "docs/syllabi/ml.md",
+      "docs/syllabi/deep.md"
+    ],
+    "labs": [
+      "labs/research/00-installations.md",
+      "labs/research/01-python-manual.md",
+      "labs/research/01-polygons.md",
+      "labs/research/01b-sam2-service.md",
+      "labs/research/02-classical-cv.md",
+      "labs/research/03-evaluation-ml.md",
+      "labs/research/04-oriented-detection.md",
+      "labs/research/04-clouds.md",
+      "labs/research/05-video.md",
+      "labs/research/05b-rabbitmq-sam3-detector.md",
+      "labs/research/06-handover.md"
+    ]
+  },
+  "requirements": [
+    {
+      "id": "required-course-sequence",
+      "title": "Keep every required assignment in the approved course order",
+      "change_type": "required-step",
+      "authoritative_page": "docs/training/EXERCISE_INDEX.md",
+      "protects": "A trainee can follow the practical work index without losing a lab or crossing a prerequisite boundary.",
+      "ordered_links": [
+        {
+          "source": "docs/training/EXERCISE_INDEX.md",
+          "targets": [
+            "labs/research/00-installations.md",
+            "labs/research/01-python-manual.md",
+            "labs/research/01-polygons.md",
+            "labs/research/01b-sam2-service.md",
+            "labs/research/02-classical-cv.md",
+            "labs/research/03-evaluation-ml.md",
+            "labs/research/04-oriented-detection.md",
+            "labs/research/04-clouds.md",
+            "labs/research/05-video.md",
+            "labs/research/05b-rabbitmq-sam3-detector.md",
+            "labs/research/06-handover.md"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "stage-0-before-development",
+      "title": "Set up VS Code, the OpenShift devbox and OMP before Development",
+      "change_type": "prerequisite",
+      "authoritative_page": "labs/research/00-installations.md",
+      "protects": "Stage 0 establishes the workspace and coding assistant before the Stage 1 manual Python boundary; OMP must not be moved after the capstone.",
+      "required_links": [
+        {
+          "source": "labs/research/00-installations.md",
+          "target": "docs/syllabi/development.md#practical-work"
+        }
+      ]
+    },
+    {
+      "id": "manual-python-before-agent-workflows",
+      "title": "Review the manual Python capstone before skills practice and application work",
+      "change_type": "sign-off",
+      "authoritative_page": "docs/syllabi/development.md",
+      "protects": "The trainee writes and reviews the Shape Rendering implementation before agent-led skills, application changes and service work.",
+      "required_links": [
+        {
+          "source": "labs/research/01-python-manual.md",
+          "target": "docs/reference/SKILLS_STAGE1.md"
+        }
+      ],
+      "ordered_links": [
+        {
+          "source": "docs/syllabi/development.md",
+          "targets": [
+            "labs/research/00-installations.md",
+            "docs/setup/GETTING_STARTED_INTERNAL.md#stage-1-prepare-for-development",
+            "labs/research/01-python-manual.md",
+            "docs/reference/SKILLS_STAGE1.md",
+            "labs/research/01-polygons.md",
+            "labs/research/01b-sam2-service.md"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "manual-first-sam2-service",
+      "title": "Build the first SAM2 service and GitLab pipeline hands-on",
+      "change_type": "sign-off",
+      "authoritative_page": "labs/research/01b-sam2-service.md",
+      "protects": "The first deployment and its minimal GitLab CI/CD pipeline remain trainee-owned and follow polygon support.",
+      "required_fragments": [
+        {
+          "source": "labs/research/01b-sam2-service.md",
+          "fragment": "first-service-hands-on-ownership"
+        },
+        {
+          "source": "labs/research/01b-sam2-service.md",
+          "fragment": "3-add-the-first-gitlab-pipeline-by-hand"
+        }
+      ],
+      "required_links": [
+        {
+          "source": "labs/research/01b-sam2-service.md",
+          "target": "labs/research/01-polygons.md"
+        }
+      ],
+      "ordered_links": [
+        {
+          "source": "docs/syllabi/development.md",
+          "targets": [
+            "labs/research/01-polygons.md",
+            "labs/research/01b-sam2-service.md",
+            "docs/syllabi/cv.md"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "two-mentor-conversations-per-stage",
+      "title": "Schedule two mentor conversations for each of the four stages",
+      "change_type": "sign-off",
+      "authoritative_page": "docs/mentor/READING_AND_SESSIONS.md",
+      "protects": "Each stage retains a foundations/application conversation and a deeper conversation linked from trainee and mentor guidance.",
+      "required_fragments": [
+        {
+          "source": "docs/mentor/READING_AND_SESSIONS.md",
+          "fragment": "two-conversations-for-each-part"
+        },
+        {
+          "source": "docs/syllabi/development.md",
+          "fragment": "mentor-conversations"
+        },
+        {
+          "source": "docs/syllabi/cv.md",
+          "fragment": "mentor-conversations"
+        },
+        {
+          "source": "docs/syllabi/ml.md",
+          "fragment": "mentor-conversations"
+        },
+        {
+          "source": "docs/syllabi/deep.md",
+          "fragment": "mentor-conversations"
+        }
+      ],
+      "required_links": [
+        {
+          "source": "docs/training/START_HERE.md",
+          "target": "docs/mentor/READING_AND_SESSIONS.md#two-conversations-for-each-part"
+        }
+      ]
+    },
+    {
+      "id": "rabbitmq-sam3-before-handover",
+      "title": "Complete RabbitMQ, SAM3 and detector training before handover",
+      "change_type": "prerequisite",
+      "authoritative_page": "labs/research/05b-rabbitmq-sam3-detector.md",
+      "protects": "The queued labeling, recovery and detector-training evidence exists before the final reproducible inference handover.",
+      "required_links": [
+        {
+          "source": "labs/research/05b-rabbitmq-sam3-detector.md",
+          "target": "labs/research/06-handover.md"
+        },
+        {
+          "source": "labs/research/06-handover.md",
+          "target": "labs/research/05b-rabbitmq-sam3-detector.md"
+        }
+      ],
+      "ordered_links": [
+        {
+          "source": "docs/syllabi/deep.md",
+          "targets": [
+            "labs/research/05-video.md",
+            "labs/research/05b-rabbitmq-sam3-detector.md",
+            "labs/research/06-handover.md"
+          ]
+        },
+        {
+          "source": "docs/training/EXERCISE_INDEX.md",
+          "targets": [
+            "labs/research/05-video.md",
+            "labs/research/05b-rabbitmq-sam3-detector.md",
+            "labs/research/06-handover.md"
+          ]
+        }
+      ]
+    }
+  ]
+}
