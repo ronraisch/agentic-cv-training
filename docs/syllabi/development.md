@@ -25,14 +25,11 @@ practice asking the coding assistant for help and checking its work.
 
 Once you've finished [Stage 0 workspace setup](../../labs/research/00-installations.md), start the Development work.
 
-1. [Prepare Python and the debugger](../setup/GETTING_STARTED_INTERNAL.md#stage-1-prepare-for-development).
-2. [Draw pandas with Python](../../labs/research/01-python-manual.md) and
-   [get your mentor's sign-off](../../labs/research/01-python-manual.md#submit-and-demonstrate).
-3. [Connect OMP to the approved model](../setup/GETTING_STARTED_INTERNAL.md#omp-and-the-local-llm),
-   then [practice the Matt Pocock skills](../reference/SKILLS_STAGE1.md#before-you-start).
+1. [Prepare Python, the debugger and the local model connection](../setup/GETTING_STARTED_INTERNAL.md#stage-1-prepare-for-development).
+2. [Draw pandas with Python](../../labs/research/01-python-manual.md) and review your code with your mentor.
+3. [Practice the Matt Pocock skills](../reference/SKILLS_STAGE1.md).
 4. [Add polygons and oriented boxes](../../labs/research/01-polygons.md).
-5. [Build and deploy the first SAM2 service by hand](../../labs/research/01b-sam2-service.md#sam2-manual-deployment),
-   then [write its GitLab pipeline](../../labs/research/01b-sam2-service.md#first-gitlab-pipeline).
+5. [Build and deploy the first SAM2 service by hand](../../labs/research/01b-sam2-service.md).
 
 Companion lesson: [Development in a research monorepo](../lessons/01-development.md). After SAM2, start [classical CV](cv.md).
 
@@ -43,8 +40,7 @@ See [course videos](../reading/development.md#videos-and-course-selection).
 
 ## Mentor conversations
 
-- [Session 1](../mentor/READING_AND_SESSIONS.md#mentor-foundations) — brief foundations check, then manual code review and an unseen input.
-- [Session 2](../mentor/READING_AND_SESSIONS.md#mentor-deeper) — service/data boundaries, state and failure recovery; later agent/skill use after the manual boundary. The mentor may ask theory questions throughout.
+Session 1: brief foundations check, then manual code review and an unseen input. Session 2: service/data boundaries, state and failure recovery; later agent/skill use after the manual boundary. The mentor may ask theory questions throughout.
 
 The mentor continues using the existing theory questions. Understanding is assessed, not reading completion.
 

@@ -34,8 +34,7 @@ Retained UD810 / CS4495 selection: units 1, 2, 3, 4, 6, 7A, 9A and 9B.
 
 ## Mentor conversations
 
-- [Session 1](../mentor/READING_AND_SESSIONS.md#mentor-foundations) — filters/Hough and a new toy derivation.
-- [Session 2](../mentor/READING_AND_SESSIONS.md#mentor-deeper) — geometry, matching, warping and a difficult image pair; include flow/stereo reasoning even when the main implementation uses homography.
+Session 1: filters/Hough and a new toy derivation. Session 2: geometry, matching, warping and a difficult image pair; include flow/stereo reasoning even when the main implementation uses homography.
 
 The mentor continues using the existing theory questions. Understanding is assessed, not reading completion.
 

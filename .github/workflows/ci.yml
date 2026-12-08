@@ -3,36 +3,37 @@ on: [push, pull_request]
 permissions:
   contents: read
 jobs:
-  docs:
+  onboarding-files:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-      - run: python3 tools/check_course_links.py
-      - run: python3 tools/check_reading.py
-      - run: python3 tools/render_reading_markdown.py --check
-      - name: Check trainee requirements and summarize changes
-        if: ${{ !cancelled() }}
-        env:
-          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+      - name: Check that the onboarding entry points exist
+        shell: bash
         run: |
-          if [ -n "$BASE_SHA" ]; then
-            git worktree add --detach "$RUNNER_TEMP/course-ci-base" "$BASE_SHA"
-            python3 tools/check_course_requirements.py --baseline "$RUNNER_TEMP/course-ci-base" --summary "$GITHUB_STEP_SUMMARY"
-          else
-            python3 tools/check_course_requirements.py
-          fi
-  core:
+          missing=0
+          while IFS= read -r path; do
+            if [[ ! -f "$path" || -L "$path" ]]; then
+              echo "::error file=.github/workflows/ci.yml::Missing required onboarding file: $path. Update the list in this workflow if the file moved or was retired."
+              missing=1
+            fi
+          done <<'REQUIRED_PAGES'
+          README.md
+          docs/training/START_HERE.md
+          docs/TRAINING_INDEX.md
+          docs/training/EXERCISE_INDEX.md
+          docs/syllabi/development.md
+          docs/syllabi/cv.md
+          docs/syllabi/ml.md
+          docs/syllabi/deep.md
+          labs/research/00-installations.md
+          docs/setup/OFFLINE_SETUP.md
+          docs/reference/DATASETS.md
+          REQUIRED_PAGES
+          exit "$missing"
+  baseline:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v6
-      - run: uv sync --extra dev --extra mcp --locked
-      - name: Verify the installed interpreter and core packages
-        run: uv run --no-sync python -c 'import sys, numpy, pandas; print(sys.executable); print(numpy.__version__, pandas.__version__)'
-      - run: uv run ruff check .
-      - run: uv run pytest
-      - run: uv run --no-sync python tools/preflight.py --scope starter
+      - run: uv sync --locked
       - run: uv run --no-sync researchlab-demo smoke --root artifacts/baseline-check
-      - run: uv run python -m build

@@ -18,25 +18,15 @@ Use the [training index](../TRAINING_INDEX.md#study-and-viewing) for study and v
 
 ## Two conversations for each part
 
-Arrange both conversations for each of the four parts, around actual readiness.
-
-1. [Foundations and application](#mentor-foundations)
-2. [Deeper discussion](#mentor-deeper)
-
-This gives eight concept conversations. A suggested
+Arrange one foundations/application conversation and one deeper conversation for each of the
+four parts, around actual readiness. This gives eight concept conversations. A suggested
 45 minutes each uses 6 h trainee attendance; reserve the remaining 2 h from the existing
 8 h contact allocation for targeted product/code review and final handover. These are scheduling
 suggestions, not a limit on the mentor's theory questions. If more time is needed, update the
 schedule explicitly rather than inventing an extra daily meeting.
 
-### <a name="mentor-foundations"></a>Foundations and application
-
-Start with a brief basic-understanding check. Ask the trainee to apply an idea to a new example
-and explain a decision they made in the exercise.
-
-### <a name="mentor-deeper"></a>Deeper discussion
-
-Focus on derivations, counterexamples, difficult cases and research/production choices from
+Only the first conversation begins with a brief basic-understanding check. Later discussion
+focuses on derivations, counterexamples, difficult cases and research/production choices from
 the existing question banks. The mentor can ask theory throughout and does not have to replay
 all slides or inspect a page-completion log.
 

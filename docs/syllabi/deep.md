@@ -33,7 +33,7 @@ that a teammate can run.
 - [Cloud segmentation research project](../../labs/research/04-clouds.md)
 - [Ordinary-camera video](../../labs/research/05-video.md), including the [open-model probe](../lessons/07-open-models.md#one-hour-intuition-probe-not-three-deployments) before the baseline
 - [RabbitMQ/SAM3 and detector training](../../labs/research/05b-rabbitmq-sam3-detector.md)
-- [Operational handover](../../labs/research/06-handover.md#prepare-the-handover)
+- [Operational handover](../../labs/research/06-handover.md)
 
 Companion lessons: [Training and inference](../lessons/04-torch.md) · [Cloud segmentation](../lessons/05-clouds.md) · [Video](../lessons/06-video.md) · [Open models](../lessons/07-open-models.md).
 
@@ -46,8 +46,7 @@ Retained Stanford CS231n 2025 selection: lectures 1–16. Keep 11 and 13–15 at
 
 ## Mentor conversations
 
-- [Session 1](../mentor/READING_AND_SESSIONS.md#mentor-foundations) — tensors, gradients, CNNs, attention and a checkpoint-to-consumer trace.
-- [Session 2](../mentor/READING_AND_SESSIONS.md#mentor-deeper) — representations, detection/video, open-model failures and project choices. Retain generative/3D/distributed theory as selected mentor discussion; final handover has its own verified demonstration.
+Session 1: tensors, gradients, CNNs, attention and a checkpoint-to-consumer trace. Session 2: representations, detection/video, open-model failures and project choices. Retain generative/3D/distributed theory as selected mentor discussion; final handover has its own verified demonstration.
 
 The mentor continues using the existing theory questions. Understanding is assessed, not reading completion.
 

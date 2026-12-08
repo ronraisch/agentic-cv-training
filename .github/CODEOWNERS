@@ -1,10 +1,2 @@
 /.github/CODEOWNERS @ronraisch
-/.github/course-requirements.toml @ronraisch
 /.github/workflows/ci.yml @ronraisch
-/tools/check_course_requirements.py @ronraisch
-/tools/check_course_links.py @ronraisch
-/tools/check_reading.py @ronraisch
-/tools/render_reading_markdown.py @ronraisch
-/tests/test_course_tools.py @ronraisch
-/.github/workflows/course-external-links.yml @ronraisch
-/tools/report_course_urls.py @ronraisch

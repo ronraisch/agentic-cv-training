@@ -21,17 +21,10 @@ HTML_TAG = re.compile(r"</?[A-Za-z][^>]*>")
 
 
 @cache
-def markdown_lines(path, *, include_navigation=True):
+def markdown_lines(path):
     """Yield numbered prose lines outside code fences and HTML comments."""
-    source = path.read_text()
-    if not include_navigation:
-        source = re.sub(
-            r"(?m)^<!-- trainee-navigation -->\n[^\n]+\n<!-- /trainee-navigation -->$",
-            "\n\n",
-            source,
-        )
     source = re.sub(
-        r"<!--.*?-->", lambda match: "\n" * match[0].count("\n"), source, flags=re.S
+        r"<!--.*?-->", lambda match: "\n" * match[0].count("\n"), path.read_text(), flags=re.S
     )
     lines = []
     fence = None
@@ -99,43 +92,30 @@ def links(path):
             yield number, target
 
 
-def course_markdown(root):
+def check(root=ROOT):
     paths = [root / "README.md", root / "AGENTS.md"]
     paths.extend(path for folder in COURSE_DIRS for path in (root / folder).rglob("*.md"))
-    return sorted(paths)
-
-
-def local_target(root, source, target):
-    parsed = urlsplit(target)
-    if parsed.scheme or parsed.netloc:
-        return None
-    relative = unquote(parsed.path)
-    if not relative:
-        dest = source
-    elif relative.startswith("/"):
-        dest = root / relative.lstrip("/")
-    else:
-        dest = source.parent / relative
-    return dest.resolve(), unquote(parsed.fragment)
-
-
-def check(root=ROOT):
-    paths = course_markdown(root)
     errors = []
     checked = 0
-    for source in paths:
+    for source in sorted(paths):
         for number, target in links(source):
-            local = local_target(root, source, target)
-            if local is None:
+            parsed = urlsplit(target)
+            if parsed.scheme or parsed.netloc:
                 continue
             checked += 1
-            dest, fragment = local
+            relative = unquote(parsed.path)
+            if not relative:
+                dest = source
+            elif relative.startswith("/"):
+                dest = (root / relative.lstrip("/")).resolve()
+            else:
+                dest = (source.parent / relative).resolve()
             if not dest.is_relative_to(root):
                 problem = "target outside repository"
             elif not dest.exists():
                 problem = "missing target"
-            elif fragment and dest.suffix.lower() in {".md", ".html", ".htm", ".svg"}:
-                if fragment in anchors(dest):
+            elif parsed.fragment and dest.suffix.lower() in {".md", ".html", ".htm", ".svg"}:
+                if unquote(parsed.fragment) in anchors(dest):
                     continue
                 problem = "missing fragment"
             else:

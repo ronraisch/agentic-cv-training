@@ -23,9 +23,10 @@ Use the XML grammar and expected drawings in the handout, including the panda ex
 Work in your own pod through VS Code with Python/uv, Artifactory, interpreter and debugger ready.
 Use [the internal setup guide](../../docs/setup/GETTING_STARTED_INTERNAL.md) if needed.
 
-Write, debug and refactor the code yourself. Keep AI code completion off and write the
-implementation, tests and review fixes yourself. Ask your mentor or check the docs for help
-with concepts such as where validation belongs in a parser.
+Write, debug and refactor the code yourself. You can ask OMP for a hint or an explanation,
+for example, “What belongs in a parser?” Keep AI code completion off and write the
+implementation, tests and review fixes yourself. Ask your mentor or check the docs when
+you need clarification.
 
 As you implement, keep parsing, validation, geometry/data representation and drawing responsibilities
 clear. Prefer small, well-named units with explicit interfaces and useful errors. There is no need
@@ -43,9 +44,8 @@ Submit the required code and drawings with a short run instruction. At review:
 - Trace one input through the modules and explain one design choice.
 - Make a small change yourself, then address the agreed review corrections manually.
 
-Review covers modularity, readability and correctness. Once your mentor signs off, [connect
-OMP to the approved model](../../docs/setup/GETTING_STARTED_INTERNAL.md#omp-and-the-local-llm),
-then move on to [Matt Pocock skills](../../docs/reference/SKILLS_STAGE1.md#before-you-start).
+Review covers modularity, readability and correctness. No model-training or agent-use report is
+required. After review, move on to [Matt Pocock skills](../../docs/reference/SKILLS_STAGE1.md).
 
 <!-- trainee-navigation -->
 [← Previous — Original shape-rendering exercise](../../docs/reading/legacy-shape-rendering.md) · [Next → — Stage 1 · Practice the Matt Pocock skills](../../docs/reference/SKILLS_STAGE1.md)

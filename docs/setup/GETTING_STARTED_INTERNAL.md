@@ -18,9 +18,9 @@ internal addresses in the approved team systems.
 1. [Clone the project in your devbox](#gitlab-and-vs-code).
 2. [Set up Python and uv](#python-and-uv-through-artifactory), then
    [select the interpreter and try the debugger](#vs-code-interpreter-and-debugger).
-3. [Draw pandas with Python and get your mentor's sign-off](../../labs/research/01-python-manual.md#submit-and-demonstrate).
-4. [Connect OMP to the approved local model](#omp-and-the-local-llm), check the connection and
-   [practice the Matt Pocock skills](../reference/SKILLS_STAGE1.md#before-you-start).
+3. [Connect OMP to the approved local model](#omp-and-the-local-llm) and check the connection.
+4. [Draw pandas with Python](../../labs/research/01-python-manual.md) and review your code
+   with your mentor. Then [practice the Matt Pocock skills](#matt-pocock-skills).
 5. Use the remaining checks below when you reach the corresponding Development work. Record the
    action, expected and actual output, and the owner of any blocked check.
 
@@ -40,9 +40,6 @@ certificate issues need the approved organizational CA; permission denied needs 
 and project access. The mentor helps rather than grading your infrastructure troubleshooting speed.
 
 ## OMP and the local LLM
-
-Finish [the manual Python review](../../labs/research/01-python-manual.md#submit-and-demonstrate)
-and get your mentor's sign-off before configuring the model connection.
 
 Open the OMP installation from Stage 0 and set its provider, internal endpoint and exact
 served model ID. The team hosts the current model, Qwen 3.8. Get the served ID from the

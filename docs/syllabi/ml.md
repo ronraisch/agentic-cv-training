@@ -34,8 +34,7 @@ See [course videos](../reading/ml.md#videos-and-course-selection).
 
 ## Mentor conversations
 
-- [Session 1](../mentor/READING_AND_SESSIONS.md#mentor-foundations) — estimation, model choice, leakage and bias.
-- [Session 2](../mentor/READING_AND_SESSIONS.md#mentor-deeper) — metric hand calculation, comparison uncertainty and error analysis; probe unsupervised assumptions and explain an alternative model. The mentor selects deeper chains from the existing question bank.
+Session 1: estimation, model choice, leakage and bias. Session 2: metric hand calculation, comparison uncertainty and error analysis; probe unsupervised assumptions and explain an alternative model. The mentor selects deeper chains from the existing question bank.
 
 The mentor continues using the existing theory questions. Understanding is assessed, not reading completion.
 
