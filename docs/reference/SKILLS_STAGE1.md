@@ -7,7 +7,9 @@
 The required collection is **Matt Pocock's engineering/productivity skills**.
 A skill supplies instructions, not tools, permissions, dependencies or proof that code works.
 
-Start after the [Python exercise review](../../labs/research/01-python-manual.md#submit-and-demonstrate).
+## Before you start
+
+Get your mentor's sign-off at the [Python exercise review](../../labs/research/01-python-manual.md#submit-and-demonstrate).
 Run the activation experiment with [OMP connected to the team model](../setup/GETTING_STARTED_INTERNAL.md#omp-and-the-local-llm) in your devbox.
 If skill discovery or tool calling fails, record the blocker.
 

@@ -7,17 +7,32 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - run: python3 tools/check_course_links.py
       - run: python3 tools/check_reading.py
       - run: python3 tools/render_reading_markdown.py --check
+      - name: Check trainee requirements and summarize changes
+        if: ${{ !cancelled() }}
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          if [ -n "$BASE_SHA" ]; then
+            git worktree add --detach "$RUNNER_TEMP/course-ci-base" "$BASE_SHA"
+            python3 tools/check_course_requirements.py --baseline "$RUNNER_TEMP/course-ci-base" --summary "$GITHUB_STEP_SUMMARY"
+          else
+            python3 tools/check_course_requirements.py
+          fi
   core:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v6
       - run: uv sync --extra dev --extra mcp --locked
+      - name: Verify the installed interpreter and core packages
+        run: uv run --no-sync python -c 'import sys, numpy, pandas; print(sys.executable); print(numpy.__version__, pandas.__version__)'
       - run: uv run ruff check .
       - run: uv run pytest
-      - run: uv run python tools/preflight.py --scope starter
+      - run: uv run --no-sync python tools/preflight.py --scope starter
       - run: uv run --no-sync researchlab-demo smoke --root artifacts/baseline-check
       - run: uv run python -m build

@@ -23,6 +23,8 @@ Review [deployment and verified standalone inference](../../docs/reading/dl-depl
 
 ## Prepare the handover
 
+Complete the [RabbitMQ/SAM3 detector lab](05b-rabbitmq-sam3-detector.md) before preparing the handover.
+
 Deliver one self-contained, inference-only notebook. Include the input loader, sampling, transforms,
 model construction and checkpoint loading, prediction, postprocessing and output in notebook cells.
 Use declared standard packages and supplied data/checkpoint files. The peer runs it from a clean

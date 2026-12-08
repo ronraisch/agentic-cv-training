@@ -14,10 +14,11 @@ Use the corrections column for time spent acting on mentor feedback.
 
 | Assignment, in order | Work (h) | Corrections (h) | What you deliver |
 |---|---:|---:|---|
-| [Workspace setup](../../labs/research/00-installations.md) + [Development preparation](../setup/GETTING_STARTED_INTERNAL.md#stage-1-prepare-for-development) and [skills practice](../reference/SKILLS_STAGE1.md) | 6 | 0 | VS Code connected to your devbox, OMP installed, Python and the model connection checked, selected skills demonstrated |
-| [Manual Python capstone](../../labs/research/01-python-manual.md) | 22 | 2 | XML shape parser and panda drawing; modularity |
+| [Workspace setup](../../labs/research/00-installations.md) and [Development preparation](../setup/GETTING_STARTED_INTERNAL.md#stage-1-prepare-for-development) | 6 (includes OMP and skills below) | 0 | VS Code connected to your devbox, OMP installed, Python and debugger checked |
+| [Manual Python capstone](../../labs/research/01-python-manual.md) and [mentor sign-off](../../labs/research/01-python-manual.md#submit-and-demonstrate) | 22 | 2 | XML shape parser and panda drawing; modularity |
+| [OMP model connection](../setup/GETTING_STARTED_INTERNAL.md#omp-and-the-local-llm) and [skills practice](../reference/SKILLS_STAGE1.md#before-you-start) | Included above | 0 | Model connection checked, selected skills demonstrated |
 | [Labeling application](../../labs/research/01-polygons.md) | 20 | 4 | Polygon and oriented box editing, persistence and consumer checks |
-| [First SAM2 service + GitLab CI/CD](../../labs/research/01b-sam2-service.md) | 14 | 2 | Manual Docker/image/push, Deployment/Service/Route and build/push/deploy pipeline |
+| [First SAM2 service](../../labs/research/01b-sam2-service.md#sam2-manual-deployment) and [GitLab CI/CD](../../labs/research/01b-sam2-service.md#first-gitlab-pipeline) | 14 | 2 | Manual Docker/image/push, Deployment/Service/Route and build/push/deploy pipeline |
 | [LPR preprocessing](../../labs/research/02-classical-cv.md#task-1-rectify-a-plate-before-recognition) | 11 | 2 | Hough-based rectification |
 | [Two-image stitching](../../labs/research/02-classical-cv.md#task-2-stitch-two-images-from-one-flight) | 10 | 2 | Matching, robust geometry and warp |
 | [LPR evaluation](../../labs/research/03-evaluation-ml.md#task-1-did-plate-rectification-help) | 6 | 1 | Independent comparison of the preprocessing change |
@@ -27,7 +28,7 @@ Use the corrections column for time spent acting on mentor feedback.
 | [Cloud segmentation research project](../../labs/research/04-clouds.md) | 7 | 1 | Revised proposal, one trained and evaluated baseline, and results presented to the team |
 | [Ordinary-camera video](../../labs/research/05-video.md) | 30 | 4 | Clip baseline, open-model probe and subsequent product requests |
 | [RabbitMQ + SAM3 + detector](../../labs/research/05b-rabbitmq-sam3-detector.md) | 22 | 2 | Queued pseudo-labeling, recovery, export and one YOLO/RT-DETR training run |
-| [Operational notebook + transfer](../../labs/research/06-handover.md) | 15 | 1 | Inference-only notebook, parity and peer handover |
+| [Operational notebook + transfer](../../labs/research/06-handover.md#prepare-the-handover) | 15 | 1 | Inference-only notebook, parity and peer handover |
 | **Total** | **196** | **26** | |
 
 The cloud segmentation estimate covers the proposal and its revisions. Plan additional active

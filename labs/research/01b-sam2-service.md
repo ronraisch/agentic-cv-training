@@ -59,7 +59,9 @@ Handle unavailable inference visibly while preserving existing annotations.
 The application request must cross the deployed Route or approved backend path to the service.
 A mock, a notebook-only call or a localhost-only demonstration does not complete this flow.
 
-## 2. Build and deploy
+## <a name="sam2-manual-deployment"></a>2. Build and deploy
+
+Follow the [hands-on rules](#first-service-hands-on-ownership) during this deployment.
 
 Build a versioned image, push it to the approved Artifactory registry and deploy it to the
 teaching OpenShift namespace. Create and explain the Deployment, Service and Route manifests.
@@ -69,10 +71,11 @@ Pin the running image digest and use approved secret references for credentials.
 Check what each layer establishes: a Running pod, a Ready pod, a Service with endpoints and a
 Route reaching inference are different observations. The full application flow is the final check.
 
-## 3. Add the first GitLab pipeline by hand
+## <a name="first-gitlab-pipeline"></a>3. Add the first GitLab pipeline by hand
 
-After the manual deployment, write a minimal CI/CD configuration and any short shell script
-yourself. One build/push job and one deploy job are enough; deployment may be manually triggered.
+After the [manual deployment](#sam2-manual-deployment), write a minimal CI/CD configuration and
+any short shell script yourself. One build/push job and one deploy job are enough; deployment
+may be manually triggered.
 Deploy the same image revision that the pipeline built and pushed.
 
 Use the existing runner/build mechanism and approved CI secret variables. Understand jobs/stages,

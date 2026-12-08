@@ -62,4 +62,6 @@ page aloud and revise the parts you wrote that you wouldn't say to a new teammat
 
 Before opening a docs PR, follow the path from the README as a new trainee and run
 `python3 tools/check_course_links.py`, `python3 tools/check_reading.py` and
-`python3 tools/render_reading_markdown.py --check`.
+`python3 tools/render_reading_markdown.py --check`, then run
+`python3 tools/check_course_requirements.py`. See [Course CI](.github/course-ci.md) for the
+required routes and how to preview changes to them.
