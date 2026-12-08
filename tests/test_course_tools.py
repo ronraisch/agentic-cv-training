@@ -72,3 +72,7 @@ def test_course_links_checks_paths_and_fragments(tmp_path):
     assert result.returncode != 0
     assert "AGENTS.md:1: missing target: docs/missing.md" in result.stderr
     assert "README.md:11: missing fragment: docs/setup.md#missing" in result.stderr
+
+    external = run(script, tmp_path, "--external")
+    assert external.returncode == 0, external.stderr
+    assert "0 unique URLs" in external.stdout
