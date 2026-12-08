@@ -61,5 +61,8 @@ page aloud and revise the parts you wrote that you wouldn't say to a new teammat
   people may have bookmarked it.
 
 Before opening a docs PR, follow the path from the README as a new trainee and run
-`python3 tools/check_course_links.py`, `python3 tools/check_reading.py` and
-`python3 tools/render_reading_markdown.py --check`.
+`python3 tools/check_course_links.py`, `python3 tools/check_reading.py`,
+`python3 tools/render_reading_markdown.py --check` and
+`python3 tools/check_course_requirements.py`. Approved requirements and their authoritative pages
+live in `tools/course_requirements.json`; update the manifest with the docs when a maintainer
+approves a requirement or page move.
