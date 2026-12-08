@@ -1,10 +1,14 @@
 """Check repository-local links and heading fragments in the course's Markdown."""
 
-import re
+import argparse
 from collections import defaultdict
+from concurrent.futures import ThreadPoolExecutor
 from functools import cache
 from pathlib import Path
-from urllib.parse import unquote, urlsplit
+import re
+from urllib.error import HTTPError, URLError
+from urllib.parse import unquote, urldefrag, urlsplit
+from urllib.request import Request, urlopen
 
 from check_reading import Page
 
@@ -92,9 +96,14 @@ def links(path):
             yield number, target
 
 
-def check(root=ROOT):
+def markdown_paths(root):
     paths = [root / "README.md", root / "AGENTS.md"]
     paths.extend(path for folder in COURSE_DIRS for path in (root / folder).rglob("*.md"))
+    return paths
+
+
+def check(root=ROOT):
+    paths = markdown_paths(root)
     errors = []
     checked = 0
     for source in sorted(paths):
@@ -126,5 +135,54 @@ def check(root=ROOT):
     print(f"Course Markdown links passed: {checked} local links across {len(paths)} files.")
 
 
+def fetch_external(url):
+    request = Request(url, headers={"User-Agent": "agentic-cv-training-link-check/1.0"})
+    try:
+        with urlopen(request, timeout=20) as response:
+            if response.status >= 400:
+                return f"HTTP {response.status}"
+    except (HTTPError, URLError, TimeoutError, OSError) as error:
+        return str(error)
+    return None
+
+
+def check_external(root=ROOT):
+    """Check external links separately so PR results do not depend on other sites."""
+    targets = defaultdict(list)
+    for source in markdown_paths(root):
+        for number, target in links(source):
+            parsed = urlsplit(target)
+            if parsed.scheme not in {"http", "https"}:
+                continue
+            url = urldefrag(target).url
+            targets[url].append(f"{source.relative_to(root)}:{number}")
+
+    with ThreadPoolExecutor(max_workers=8) as pool:
+        results = dict(zip(targets, pool.map(fetch_external, targets)))
+    errors = [
+        f"{', '.join(sources)}: external link failed: {url}: {problem}"
+        for url, problem in results.items()
+        if problem
+        for sources in [targets[url]]
+    ]
+    if errors:
+        raise SystemExit("\n".join(errors))
+    print(f"External course links passed: {len(targets)} unique URLs.")
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--external",
+        action="store_true",
+        help="check only external HTTP(S) links instead of repository-local links",
+    )
+    args = parser.parse_args()
+    if args.external:
+        check_external()
+    else:
+        check()
+
+
 if __name__ == "__main__":
-    check()
+    main()
