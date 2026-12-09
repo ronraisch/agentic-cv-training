@@ -70,7 +70,8 @@ def test_image_writer_retains_empty_predictions_and_identity(tmp_path):
                     or not os.environ.get("RESEARCHLAB_COMPONENT_IMAGE"),
                     reason="Requires local pinned models and a real positive plate image")
 def test_real_models_reload_and_video_roundtrip(tmp_path):
-    cv2 = pytest.importorskip("cv2")
+    import cv2
+
     from researchlab.components import ASSETS, write_tracks
 
     root = Path(os.environ["RESEARCHLAB_COMPONENT_MODELS"])

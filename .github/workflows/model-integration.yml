@@ -3,6 +3,7 @@ on:
   pull_request:
     paths: &integration_paths
       - ".github/workflows/model-integration.yml"
+      - "data/**"
       - "src/**"
       - "tests/**"
       - "pyproject.toml"

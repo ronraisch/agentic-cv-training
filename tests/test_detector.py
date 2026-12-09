@@ -65,7 +65,9 @@ def test_real_coco_cpu_training_and_fresh_evaluation(tmp_path):
     source = os.environ.get("RESEARCHLAB_COCO8")
     if source is None:
         pytest.skip("Stage the COCO8 real-image fixture for the detector integration test")
-    pytest.importorskip("torch").set_num_threads(2)
+    import torch
+
+    torch.set_num_threads(2)
     detector.runtime()
     import ultralytics
 
