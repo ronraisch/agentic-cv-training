@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 300" role="img" font-family="DejaVu Sans, sans-serif">
+<title>cv-geometry</title><desc>The four corner labels must travel with the plate. Read A, B, C, D around both outlines.</desc>
+<rect x="0" y="0" width="720" height="300" rx="16" fill="#f0f5f8" stroke="none" stroke-width="2"/>
+<path d="M360 24 L360 274" stroke="#bdcbd7" stroke-width="2" stroke-dasharray="none" stroke-linecap="round"/>
+<text x="180" y="45" fill="#142e45" font-size="23" font-weight="600" text-anchor="middle">In the photograph</text>
+<text x="540" y="45" fill="#142e45" font-size="23" font-weight="600" text-anchor="middle">After rectification</text>
+<path d="M44 131 L284 80 L318 211 L44 221 Z" fill="#ffffff" stroke="#526579" stroke-width="3" stroke-linejoin="round"/>
+<circle cx="44" cy="131" r="17" fill="#007765"/>
+<text x="44" y="137" fill="#ffffff" font-size="18" font-weight="600" text-anchor="middle">A</text>
+<circle cx="284" cy="80" r="17" fill="#3c58ba"/>
+<text x="284" y="86" fill="#ffffff" font-size="18" font-weight="600" text-anchor="middle">B</text>
+<circle cx="318" cy="211" r="17" fill="#bc4029"/>
+<text x="318" y="217" fill="#ffffff" font-size="18" font-weight="600" text-anchor="middle">C</text>
+<circle cx="44" cy="221" r="17" fill="#142e45"/>
+<text x="44" y="227" fill="#ffffff" font-size="18" font-weight="600" text-anchor="middle">D</text>
+<text transform="translate(176 177) rotate(-7)" text-anchor="middle" font-size="42" font-weight="700" fill="#142e45">47 B 18</text>
+<path d="M400 95 L680 95 L680 219 L400 219 Z" fill="#ffffff" stroke="#526579" stroke-width="3" stroke-linejoin="round"/>
+<circle cx="400" cy="95" r="17" fill="#007765"/>
+<text x="400" y="101" fill="#ffffff" font-size="18" font-weight="600" text-anchor="middle">A</text>
+<circle cx="680" cy="95" r="17" fill="#3c58ba"/>
+<text x="680" y="101" fill="#ffffff" font-size="18" font-weight="600" text-anchor="middle">B</text>
+<circle cx="680" cy="219" r="17" fill="#bc4029"/>
+<text x="680" y="225" fill="#ffffff" font-size="18" font-weight="600" text-anchor="middle">C</text>
+<circle cx="400" cy="219" r="17" fill="#142e45"/>
+<text x="400" y="225" fill="#ffffff" font-size="18" font-weight="600" text-anchor="middle">D</text>
+<text transform="translate(536 177) rotate(0)" text-anchor="middle" font-size="42" font-weight="700" fill="#142e45">47 B 18</text>
+</svg>

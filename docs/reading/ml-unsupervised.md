@@ -38,19 +38,23 @@ Both shapes appear on both islands. Colour the points by camera before naming th
 
 ## Structure depends on representation
 
-An embedding is a list of numbers used to represent an example. Distance measures similarity only in the features that made it into that list. A camera watermark can be a wonderfully consistent feature.
+Somebody sends you a scatterplot with two gorgeous islands. “We’ve found cars and trucks.” You change the point colour to camera ID. Suddenly you’ve found two cameras.
 
-A clustering algorithm sees distances, densities or neighbourhood relations. To understand the consequences, duplicate a feature. In squared Euclidean distance its difference now counts twice. Switching metres to centimetres multiplies its squared contribution by 10,000. Repeat the clustering with physically justified units and with standardized features. Inspect which neighbours changed before choosing an interpretation.
+Each point is an embedding, a vector of measurements. If one coordinate records a watermark, that watermark gets a vote in every distance calculation. Duplicate the coordinate and its contribution to squared Euclidean distance doubles. Measure a length in centimetres instead of metres and its squared contribution grows ten thousandfold. Inspect a few nearest pairs before naming any clusters.
 
 ## Principal component analysis
 
-Centre the points by subtracting their mean. Principal component analysis finds the direction along which their projections vary most. Project onto it by taking a dot product. The next direction captures as much remaining variation as possible while staying perpendicular.
+Start with three vehicles whose measured width and height are (1, 1), (2, 2) and (3, 3). Predicting one coordinate from the other is embarrassingly easy. Could we save just one number per vehicle?
 
-Put three measurements at (1, 1), (2, 2) and (3, 3). After centring, every point lies on the line with unit direction (1, 1)/√2. Dot products with that direction give −√2, 0 and √2. Multiply each score by the direction and add the mean to recover the original data exactly. The perpendicular coordinate carries zero variance.
+![All three vehicles vary along the green diagonal. Project onto the dashed perpendicular and all three land at the centre.](assets/worked/ml-unsupervised-0.svg)
 
-For a centred matrix X with observations in rows, variance along a unit direction v is vᵀXᵀXv/(n − 1). Its maximum occurs at the leading eigenvector of the covariance matrix. Equivalently, the right singular vectors of X supply the directions. Squared singular values divided by their total give explained variance fractions.
+All three vehicles vary along the green diagonal. Project onto the dashed perpendicular and all three land at the centre.
 
-Large variance could come from illumination. A small low-variance feature might distinguish the rare class. Fit centring and projection only on training data and compare held-out task performance across retained dimensions. When visualizing an extreme score, open the actual image.
+Subtract the mean (2, 2). The points now run along the unit vector (1, 1)/√2. Their dot products with it are −√2, 0 and √2. Multiply each score by the direction and add back the mean. Both measurements return exactly. Along the perpendicular direction every score was zero.
+
+Principal component analysis looks for the direction with the largest spread of projected values. For a centred matrix X with one example per row, projection onto a unit vector v gives Xv. Square those entries, sum and divide by n − 1 to get vᵀXᵀXv/(n − 1). The leading eigenvector of the covariance matrix maximizes that expression. The next component takes the best remaining perpendicular direction.
+
+In an SVD of X, use the right singular vectors for those directions. Each squared singular value divided by the sum of all squares gives a share of variance. Standardization changes which measurements dominate. Fit the transformation on training data. Check recognition after projection because a tiny low-variance marking may be the only clue that separates two vehicle types.
 
 ### Self-check
 
@@ -75,41 +79,53 @@ PCA chooses directions of variance without class labels. High variance can descr
 
 ## K-means and hierarchical clustering
 
-K-means alternates two steps. Assign each point to its nearest centre, then move each centre to its assigned mean. Hierarchical clustering instead builds a nested family of groups. Where you cut the resulting tree determines the grouping.
+Once you’ve picked a distance, put two centres on the line at 0 and 8. Each point chooses the closer one. Move each centre to the average of its volunteers. Who gets to move in the next round?
+
+```python
+points, centres = [0, 2, 8, 10], [0, 8]
+groups = {c: [] for c in centres}
+for x in points:
+    groups[min(centres, key=lambda c: abs(x-c))].append(x)
+print(groups)
+print([sum(g)/len(g) for g in groups.values()])
+```
+
+```text
+{0: [0, 2], 8: [8, 10]}
+[1.0, 9.0]
+```
+
+K-means minimizes the total squared distance from points to their assigned centres. Choosing the nearest centre minimizes the objective with centres fixed. Taking the average minimizes it with groups fixed. Both steps can improve the fit, yet different starting points may end at different solutions. Try multiple seeds and decide how to handle an empty group.
 
 ![Each ring moves to the mean of its assigned dots. Watch the colours change when a different ring becomes closer.](assets/means.gif)
 
 Each ring moves to the mean of its assigned dots. Watch the colours change when a different ring becomes closer.
 
-K-means minimizes the sum of squared distances to assigned centres. Nearest-centre assignment minimizes it for fixed centres. Taking each group mean minimizes it for fixed assignments. Each step can only improve or preserve the objective, yet different starts can reach different solutions. Try multiple seeds and inspect empty clusters.
-
-Agglomerative clustering starts with singletons. Single linkage merges through the nearest pair and can chain groups through a few points. Complete linkage uses the farthest pair and favours compact groups. Ward’s method chooses the smallest increase in within-group squared error. Read the merge height before cutting the dendrogram.
+Agglomerative clustering begins at the other extreme, one group per example. Single linkage merges using the closest pair and can form long chains. Complete linkage uses the farthest pair and favours compact groups. Ward’s method asks which merge increases within-group squared error least. Cutting the tree at a different height changes how many groups survive.
 
 ## Density and graph methods
 
-What if the number of groups is unknown? DBSCAN connects samples through dense neighborhoods and can leave isolated points unassigned. A graph method represents each sample as a node and links similar neighbors. Spectral clustering uses that graph to find groups. Try changing the distance scale before interpreting a cluster as a new object class.
+Two crescent-shaped roads can have almost the same centre. A distance-to-centre rule will cut through them. DBSCAN instead asks whether you can walk along each road through crowded neighbourhoods. Pick a radius and a minimum count. Points meeting that count form the dense core. Nearby border points can join, while isolated examples may stay unassigned. One radius can be a poor compromise for city and desert.
+
+Spectral clustering links similar examples in a graph. A useful split cuts few strong links. Change the neighbourhood scale and inspect which bridges appear before interpreting a new group as a discovery.
 
 ## Nonlinear visualization
 
-t-SNE and UMAP try to keep important neighbourhood relationships in a low-dimensional picture. Layout changes with settings and initialization. Measure neighbour agreement in the original space before interpreting a gap on the screen.
+Imagine a seating plan that tries to put friends together. Two tables at opposite ends of the room needn’t contain sworn enemies. The room just ran out of space. Read a two-dimensional embedding with the same caution.
 
-t-SNE turns nearby high-dimensional pairs into large conditional probabilities and fits a low-dimensional distribution with heavier tails. Perplexity influences the effective neighbourhood size. UMAP builds a locally scaled neighbour graph and tries to preserve its weighted connections. Its neighbour count and minimum distance affect the result. Run multiple seeds and compare actual nearest neighbours before calling two islands separate populations.
+t-SNE tries to preserve neighbourhood probabilities. Perplexity adjusts their effective scale. UMAP builds a locally scaled neighbour graph and lays out weighted connections. Its neighbour count and minimum distance affect the picture. Rerun with several settings and check neighbours in the original vectors before making a claim about a gap.
 
 <a name="start-with-a-case"></a>
 
 ## Two clusters, two possible explanations
 
-Colour the same plot by camera, then by vehicle type. If camera explains the split, repeat the analysis inside each camera. Look for cross-camera neighbours depicting the same vehicle type.
-
-Choose two images in different islands that show the same vehicle type. Now find two from one island that show different types. Compare borders, compression, timestamp overlays and brightness. Remove one suspected cue and re-encode. If camera labels become harder to predict while vehicle retrieval improves, you have evidence that the representation was spending capacity on a shortcut.
+Go back to the two islands. Pick a car in each and two different vehicles on the same island. Look for matching borders, timestamp overlays and compression. Remove just the suspected cue and re-encode the same examples. If cross-camera vehicle retrieval improves while camera prediction weakens, the shortcut hypothesis has survived a useful test.
 
 ![The prettiest cluster might be a sensor. Appearance axis; Semantic labels; Two competing structures](assets/ml-unsupervised-toy.svg)
 
 ## Outliers and practical interpretation
 
-An isolated point could be rare equipment or a decoding error. Open the crop, trace its source and check whether the same conclusion survives another representation.
-
-An anomaly score depends on the reference population. A snow-covered road can be anomalous relative to summer imagery and ordinary in winter. Build a review set containing data errors, rare valid cases and common examples. Measure precision among the first K items a reviewer can open. Keep a random sample to estimate which failures never reach the top of the queue.
+A lone dot might be a rare truck. It might be a corrupt JPEG. Open the image and trace it to its source. Rank the first K examples a reviewer could realistically inspect and measure how many matter. Keep a random comparison sample. The most important failure may be sitting comfortably inside the biggest cluster.
 
 <details>
 <summary>Original source references and provenance</summary>

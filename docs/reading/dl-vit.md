@@ -38,15 +38,15 @@ Compare patch tokens with CNN grids in [Feature maps: what the backbone keeps](d
 
 ## From pixels to a sequence
 
-A 224-pixel square image contains 50,176 pixels. Imagine giving every pixel a chance to compare itself with every other pixel. One attention head would have over 2.5 billion pair scores.
+Keep the 224 × 224 image from the opening. Cut the top left 16 × 16 square from all three colour channels. Lay its samples end to end. That makes 768 numbers. We’re going to turn this square into the first row of a sentence.
 
-Cut the image into 16 × 16 squares. Fourteen fit in each direction, giving 196 patches. Flatten each RGB patch to 768 values and apply the same learned projection to each. Add position information so the model can use their layout.
+Multiply by a learned 768 × D matrix and add a bias. Use the same projection on all 196 squares. A convolution with kernel and stride 16 and D output channels can implement that very operation with the weights in the corresponding order.
 
-A patch of 16 × 16 RGB samples has 768 input values. Choose an embedding width D and multiply each flattened patch by the same 768 × D matrix, then add a bias. A convolution with kernel and stride 16 and D output channels performs the same projection with compatible weight ordering. An image of width 224 yields fourteen output columns.
+![The first patch on row two has index 14. A class token inserted at the front shifts it to sequence position 15, counting from zero.](assets/worked/dl-vit-0.svg)
 
-The first patch of the second row has zero-based index 14 before adding special tokens. Prepending a class token moves that index to 15. Forgetting the offset shifts every visualized token and can create an artificial seam at each row boundary.
+The first patch on row two has index 14. A class token inserted at the front shifts it to sequence position 15, counting from zero.
 
-The summary token is often called CLS. It starts with the same learned vector for each image and becomes image-specific through attention. If a checkpoint was trained with mean pooling, verify which output the authors used before substituting CLS.
+Follow the first square of the second row. Fourteen squares came before it, so its zero-based index is 14. Prepend one learned summary token and the same patch sits at 15. An off-by-one error here can make an attention map wrap around the edge of the image. Use the shape table to track which row the classifier reads.
 
 | Step | Shape for one example | What a row means |
 | --- | --- | --- |
@@ -72,29 +72,41 @@ Patch 4 provides a key and a value. The learned summary token at position 0 can 
 
 ## What changed from translation?
 
-In translation, a token ID selects a vector. Here the pixel values determine the vector through the projection. Both yield a sequence. A learned class token can gather a whole-image summary while the patch tokens retain spatial addresses.
+The last chapter started with a token ID pointing at a vocabulary entry. A patch instead supplies its actual pixels. In both cases the result is a vector of width D. Position information lets the model distinguish the top left of a roof from the bottom right.
 
-Language tokenization selects predefined vocabulary entries. Patch projection learns a continuous map from pixel values. A one-pixel translation can change many patch vectors because it changes which pixels share a patch. Global attention can combine evidence across boundaries, but it can use only the projected information. Test the same small object at several offsets relative to the patch grid.
+The summary token, often called CLS, starts with the same learned values on every image. It can receive patch evidence through attention. After several layers it can describe this image in particular. Check whether the checkpoint was trained to use CLS, a mean over patches or another readout. A tensor having a first row doesn’t automatically make that row a good summary.
 
 <a name="why-patches"></a>
 
 ## Why not use a token for every pixel?
 
-At patch size eight the grid becomes 28 × 28. Four times as many patches create sixteen times as many patch pairs. This is a score-count calculation. End-to-end runtime also includes projections, other layers and memory traffic.
+One token per pixel would give 50,176 positions and over 2.5 billion pair scores in a single head. Grouping pixels into 16 × 16 patches brings that down to 196 positions. Now compare two ways to make the grid finer.
+
+```python
+for side, patch in [(224,16), (448,16), (224,8)]:
+    n = (side//patch)**2
+    print(side, patch, n, n*n)
+```
+
+```text
+224 16 196 38416
+448 16 784 614656
+224 8 784 614656
+```
+
+Doubling image width and height while keeping patches fixed gives the same token count as halving the patch width on the smaller input. The first route can preserve additional native detail if it exists. The second changes how pixels are grouped and usually requires a compatible projection. Both quadruple the number of patch tokens.
 
 ![Count the patch pairs as the grid gets finer. A 28 × 28 grid produces 614,656 scores per head before adding a class token.](assets/patches.gif)
 
 Count the patch pairs as the grid gets finer. A 28 × 28 grid produces 614,656 scores per head before adding a class token.
 
-At 224 × 224 with patch width 16 there are 196 image tokens, so one head compares 38,416 ordered patch pairs. At 448 × 448 there are 784 tokens and 614,656 pairs. Doubling both sides quadruples token-wise work and multiplies pair comparisons by sixteen. Including one summary token changes those counts to 197² and 785². Memory-efficient attention can avoid materializing every score simultaneously while still computing the interactions.
+A summary token changes the pair counts to 197² and 785². Memory-efficient attention can avoid storing every score at once. The comparisons still cost work. Measure the entire model before turning a sixteenfold score count into a runtime estimate.
 
 ## What the paper tested
 
-To interpret a comparison between a ViT and a CNN, check the training data, resolution and pretraining budget. Then test a frozen representation on small objects. A patch projection can encode subpatch detail even when the output grid is coarse.
+Convolution builds locality into the filters. ViT gives distant patches a chance to interact immediately. The original experiments asked how that trade changed with pretraining scale. When you read a comparison, keep the data, resolution and fine-tuning recipe beside the architecture name.
 
-The original ViT study compared recognition after pretraining at different data scales. Convolutions impose locality and weight sharing directly. A Transformer can learn broad spatial relationships but may need more data or stronger training choices to learn useful image structure. Separate the architecture, pretraining corpus, input resolution and fine-tuning recipe when interpreting results.
-
-For a new dataset, test three readouts on held-out scenes. Compare a pooled vector for classification, spatial tokens for detection and a decoder with finer features for boundaries. A strong image-level result alone leaves both localization tasks unresolved.
+Take a five-pixel car. Shift the patch grid by a few pixels, preserving the car. Compare a pooled label, a box read from patch features and a boundary decoded with finer features. A good image label and a lost car can coexist. Follow the three heads below to see where their information needs diverge.
 
 [image or crop classification](dl-classification-head.md) · [detection](dl-detection-head.md) · [segmentation](dl-segmentation-head.md)
 
@@ -109,7 +121,7 @@ The grid changes from 14 × 14 to 28 × 28, so there are 784 patch tokens plus t
 
 </details>
 
-Primary source: [Dosovitskiy et al., An Image is Worth 16×16 Words](https://arxiv.org/abs/2010.11929), especially sections 3.1–3.2 and the pretraining-scale experiments. For the text architecture it adapts, see [the original Transformer walkthrough](dl-attention.md#original-transformer).
+[Dosovitskiy et al., An Image is Worth 16×16 Words](https://arxiv.org/abs/2010.11929) · [the original Transformer walkthrough](dl-attention.md#original-transformer)
 
 **Try it yourself**
 

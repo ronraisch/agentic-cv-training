@@ -42,11 +42,15 @@ The number 0.75 is correct in both images, yet the car crossed the entire tile. 
 
 ## What one entry means
 
-A 5 × 8 car sits inside a 256 × 256 tile. The network turns the tile into a 16 × 16 grid with 384 numbers at each location. Could one of those numbers still tell you a car was there?
+Go back to the two grids in the opening. We know the bright spot moved. The average insists nothing happened. What else could we have saved?
 
-A feature map stores responses indexed by location and channel. At one grid position, read all 384 channels together as a description of a neighbourhood. Reading one channel across positions shows where that response is strong.
+Suppose a backbone turns a 256 × 256 tile into 64 grids of 32 × 32 numbers. In PyTorch a batch of one might read (1, 64, 32, 32). Freeze the second index and you get a picture of where one response is strong. Freeze the last two indices instead and you get a 64-number description of one neighbourhood. People call both the stack and its individual slices feature maps. Check the shape when you hear the term.
 
-Read a tensor shaped (1, 64, 32, 32) as one image represented by 64 grids. Hold the channel fixed and scan the 1,024 positions to see where a response occurs. Hold a position fixed and read its 64 values to get the vector a local classifier receives. A single bright channel may participate in several concepts. Check multiple images before naming it after a particular object.
+![Read across a single sheet for a spatial response. Read through the stack at the gold square for one vector.](assets/worked/dl-feature-maps-0.svg)
+
+Read across a single sheet for a spatial response. Read through the stack at the gold square for one vector.
+
+A location has a vector. A channel has a spatial pattern. Neither comes with a human name. To discover what a channel responds to, inspect it across very different scenes.
 
 | Read along | Example in a 64 × 32 × 32 map | Question it can help answer |
 | --- | --- | --- |
@@ -59,11 +63,7 @@ Read a tensor shaped (1, 64, 32, 32) as one image represented by 64 grids. Hold 
 
 ## Make a map by sliding one filter
 
-Slide [−1, 0, 1] over [2, 2, 8, 8]. The first window gives 8 − 2 = 6 and the second also gives 6. A constant region gives zero. Even this simple filter exchanges exact brightness for information about change.
-
-The code forms three overlapping windows from four samples. Their pairs are (10, 10), (10, 40) and (40, 40). The difference filter returns [0, 30, 0]. The sum filter returns [20, 50, 80]. Together the two channels describe both local contrast and brightness. Each column of the result corresponds to one position, so the middle column is [30, 50]. A later 1 × 1 layer can mix those two features without reading a new neighbour.
-
-![An input row 10, 10, 40, 40 yields a difference channel 0, 30, 0 and a sum channel 20, 50, 80.](assets/dl-feature-map-edge.svg)
+Let’s manufacture two channels so we actually know their names. Put the row [10, 10, 40, 40] under a two-pixel window. At each step compute the difference between neighbours and their sum. One answers “did brightness change?” The other answers “how bright is the pair?”
 
 ```python
 import numpy as np
@@ -74,21 +74,36 @@ filters = np.array([[-1, 1], [1, 1]])
 print(filters @ windows.T)  # channels × positions
 ```
 
+The first row of the result is [0, 30, 0]. The second is [20, 50, 80]. Read the middle column vertically. The next layer receives [30, 50], evidence of an edge at a particular brightness. A 1 × 1 convolution could mix those two numbers at each location. A wider filter could also compare that edge to its neighbours.
+
+![An input row 10, 10, 40, 40 yields a difference channel 0, 30, 0 and a sum channel 20, 50, 80.](assets/dl-feature-map-edge.svg)
+
 <a name="stride-and-receptive-field"></a>
 
 ## Where is a cell looking?
 
-Here the grid spacing is 16 input pixels for regular stride-16 sampling. The receptive field can be much wider. A car smaller than the spacing may influence several values, yet two adjacent cars can be hard to separate.
+Take a deeper layer with stride 16. Its adjacent centres are 16 original pixels apart even if their receptive fields overlap by a hundred. Shift an eight-pixel car by eight pixels and it can land halfway between the old centres. It may affect several responses and still be difficult to separate from a second car.
 
-For a stride-16 grid, translating an image by eight pixels changes the sampling phase by half a cell. A car near a cell centre can move to a boundary. To map cells back precisely, track the centre offset as well as stride. For a kernel of effective width k with left padding p, the first centre shifts by ((k − 1)/2 − p) times the old spacing. Even kernels can introduce half-pixel shifts.
+To trace exact positions, track the first centre as well as the spacing. A filter of effective width k and left padding p shifts the first centre by ((k − 1)/2 − p) times the old spacing. Even widths can move it half a step. Draw those centres over the original crop before assuming a heatmap aligns.
 
 <a name="maps-in-network-design"></a>
 
 ## Design backward from the answer you need
 
-For a yes-or-no tile label, averaging over positions may work. For a box, keep the grid. For a boundary, combine it with a finer map. Enlarging a coarse map by interpolation creates more samples of the same evidence.
+Imagine one channel reads 12 on the car and zero on every other cell of a 32 × 32 grid. Mean pooling gives less than 0.012. Max pooling keeps the full 12. Try the following with one and two cars.
 
-Assume one channel responds with 12 at a single cell and zero at the other 1,023 cells. Global average pooling returns about 0.012. Max pooling returns 12 but loses the location and the number of responses. A detector can retain all 1,024 positions and regress offsets from them. For a ViT, preserve the patch rows and exclude any special tokens before rebuilding the grid.
+```python
+for cars in [1, 2]:
+    grid = [12] * cars + [0] * (1024 - cars)
+    print(cars, sum(grid)/len(grid), max(grid))
+```
+
+```text
+1 0.01171875 12
+2 0.0234375 12
+```
+
+The maximum can survive a second identical car without changing. The mean notices extra activity but can’t locate it. A box head can preserve the full grid, and a boundary decoder can borrow finer features. With a ViT, keep the patch rows and separate summary tokens before rebuilding the grid. For retrieval, pool inside a candidate if the surrounding scene would otherwise dominate.
 
 | Task | What to keep | What the head does |
 | --- | --- | --- |
@@ -101,11 +116,9 @@ Assume one channel responds with 12 at a single cell and zero at the other 1,023
 
 ## Transfer learning: borrow the representation that fits the job
 
-Transfer learning reuses a network trained on another task. Freeze its weights and fit the same small classifier to several layers. Earlier features may preserve detail that the final image representation learned to ignore.
+Transfer learning lets us borrow these grids. Freeze the encoder, fit the same small classifier on different layers and keep the support examples fixed. An earlier layer might preserve a narrow roof edge. A later one might recognize the surrounding depot. Compare both on new locations.
 
-Cache a frozen representation only after specifying the encoder revision, preprocessing, crop coordinates, layer, pooling rule and dtype. A new crop policy invalidates the old cache even if the weights stay fixed. If you unfreeze the encoder, stale vectors bypass the very computation you intended to train. Compare a fresh forward pass against a stored vector before trusting a large cache.
-
-In PyTorch, setting requires_grad to false freezes weight gradients. A BatchNorm layer left in training mode can still update its running statistics. For stable cached features, use the intended evaluation mode and compare one crop alone and in a mixed batch.
+If you cache the vectors, save which checkpoint, layer, normalization, crop, pooling and dtype produced them. Changing crop margins changes the representation. Unfreezing the encoder makes the old cache stale. In PyTorch, freezing gradients leaves BatchNorm running statistics free to change in training mode. Check the same crop alone and in a batch.
 
 - **Start with a frozen probe.** Train a small head on a fixed representation. Compare pooled vectors for classification, or compare a dense head on a fine versus coarse map for localization. Use the same split, crop size and evaluation rule. A good result shows that the head can read useful information from the fixed representation.
 
@@ -117,9 +130,7 @@ In PyTorch, setting requires_grad to false freezes weight gradients. A BatchNorm
 
 ## Look at what the representation keeps
 
-Move the crop by a few pixels and compare responses at corresponding locations. Mask the vehicle and repeat with a similar patch of background. A large response to both hints that the road may explain the score.
-
-Make a three-way comparison using a vehicle crop, a wider crop with the same vehicle and a nearby empty road. Normalize features consistently and compare neighbours from other acquisitions. If the wide crop retrieves roads, inspect the tight crop before blaming the encoder. Repeat across object sizes and plot retrieval success against native pixel width. A single heatmap cannot establish that the effect generalizes.
+Compare a tight vehicle crop, a wider crop with the same vehicle and the empty road next door. Retrieve neighbours from different acquisitions using the same normalization. If the last two queries agree, cover the road and repeat. Plot retrieval success against native vehicle width and against shifts of a few pixels. These controls help separate a background shortcut from sensitivity to the sampling grid.
 
 ### Self-check
 
@@ -136,7 +147,7 @@ Use the 32 × 32 grid. It has separate spatial entries. The global mean mixes th
 
 ## Further reading
 
-When reading a model diagram, write the height, width and number of channels beside every grid. Mark the first operation that removes position. That’s the point to revisit if a later task needs coordinates.
+Read a backbone diagram from the task end. Circle the last place you could recover a feature’s row and column. If the product asks you to draw a box and your exported file contains only the mean, you now know exactly which earlier tensor to request.
 
 - [Dive into Deep Learning: input and output channels](https://d2l.ai/chapter_convolutional-neural-networks/channels.html)
 

@@ -44,11 +44,11 @@ Green marks the same 4 × 4 target in each panel. Orange marks extra area inside
 
 ## Follow the signal from input to prediction
 
-Your detector finds buses and misses cars. A larger network costs a week of training. Spend ten minutes first following a single labelled car through the pipeline.
+The green truck in the opening fits inside the anchor and still fails the overlap rule. Before ordering a larger network, follow that truck like a parcel. At which step do we lose its trace?
 
-A 6 × 10 car becomes 3 × 5 when you halve the image dimensions. Draw the resized label on the actual tensor converted back to an image. Check whether the crop clipped the car, whether channels agree and whether the coordinates moved with it.
+A 6 × 10 object shrinks to 3 × 5 after a factor-of-two resize. Draw the label on the actual tensor after augmentation. Did the crop clip it? Did the label move with the pixels? Next look at the feature grid and at the examples the loss rewards. Finally inspect what survives the output filters. The questions in the table follow those checkpoints.
 
-A classifier can predict harbour labels from dark blue water even if it never recognizes a ship. Compare an object crop, its surroundings with the object removed and an image from another coastline. If the background persists as a predictor, decide whether context legitimately belongs to the task. Then check whether the same correlation is available at deployment.
+An apparently successful model can also solve the wrong task. Try a harbour crop with the ship covered, then a ship without the harbour. If water alone predicts the answer, decide whether that clue will survive a different coastline.
 
 | Question | How learning or prediction can fail | What to look at |
 | --- | --- | --- |
@@ -62,29 +62,43 @@ A classifier can predict harbour labels from dark blue water even if it never re
 
 ## Anchors: check who gets taught to predict the box
 
-An anchor is a reference box the model can adjust. A centred 4 × 4 object inside a 16 × 16 anchor has IoU 16/256 = 0.0625. A strict 0.5 rule would reject it unless another rule forces a match. Count positives per object.
+The first anchor is 32 × 32. The 8 × 24 truck fills 192 of 1,024 pixels, so even perfect centring yields 0.1875. Give it an anchor with exactly the right dimensions. Problem solved? Move the anchor four pixels sideways.
 
-For an 8 × 24 truck centred inside a 32 × 32 anchor, overlap is 192/1,024 = 0.1875. An 8 × 24 anchor could match exactly, but a horizontal offset of four pixels halves the intersection and reduces IoU to 96/288 = ⅓. Shape and centre spacing both matter.
+![Shift an eight-pixel-wide anchor by four. The common strip covers half of each rectangle but just one third of their union.](assets/worked/dl-intuition-0.svg)
 
-For every label record its best overlap, the level that produced it and how many positives the actual matcher assigned. Some matchers force a best candidate or choose a dynamic number of positives. Read the training code before inferring supervision from a nominal threshold.
+Shift an eight-pixel-wide anchor by four. The common strip covers half of each rectangle but just one third of their union.
+
+The shared strip now has width four and area 96. The union is 192 + 192 − 96 = 288. IoU falls to one third. Shape and centre spacing both matter.
+
+Save each label’s best overlap, feature level and number of assigned positive examples. Some matchers force one positive even at low overlap. Others choose a changing number of candidates. Read the actual assignment result before concluding that the truck received no gradient.
 
 <a name="query-budget"></a>
 
 ## Queries: count how many answers the model can emit
 
-A query-based detector has a finite number of output slots. Sort tiles by labelled count and mark those exceeding the slot count. Extra layers can refine existing answers while leaving the maximum count unchanged.
+Switch to a set detector with sixty slots. One tile contains ten vehicles, a second contains ninety. Even perfect localization can recover at most ten plus sixty. The thirty cars left over in the dense tile cannot borrow the fifty unused slots next door.
 
-For tiles with counts nᵢ and Q slots, an upper bound on pooled recall is Σ min(nᵢ, Q) divided by Σ nᵢ, assuming one object per slot and one pass. With counts 10 and 90 and Q = 60 the ceiling is 70%. Averaging the two tile recalls instead gives about 83%. Report which quantity the evaluation uses.
+```python
+counts, slots = [10, 90], 60
+found = [min(n, slots) for n in counts]
+print(sum(found)/sum(counts))
+print(round(sum(m/n for m,n in zip(found, counts))/len(counts), 3))
+```
 
-Compare the slot count with later top-K and export limits. Raising Q above a downstream cap cannot raise that final ceiling. Smaller tiles can reduce crowding but may cut objects at borders.
+```text
+0.7
+0.833
+```
+
+The pooled ceiling is 70%. Averaging the two tile recalls gives about 83%. Those are different claims. For counts nᵢ and one object per query, sum min(nᵢ, Q) and divide by the total count for a pooled upper bound. Check later top-K and export limits too. Smaller tiles reduce crowding but create boundary cases.
 
 <a name="architecture-knobs"></a>
 
 ## What changes when you turn a knob?
 
-Increasing width gives each position more features. Increasing depth adds transformations. Reducing stride keeps more locations. Halving stride along both axes roughly quadruples grid storage at fixed channel count. Choose the change that affects the suspected failure.
+Widen a vector and you get more coordinates per position. Reduce the stride and you get more positions. Add a layer and you get another transformation. These changes have different costs. For a 512-pixel square, moving from stride 32 to 16 changes a 16 × 16 grid into 32 × 32. Four times the sites occupy roughly four times the activation storage at fixed precision and width.
 
-Keep three axes separate. Channel width controls the number of values describing a position. Grid resolution controls how many positions survive. Embedding dimension after pooling controls the width of the final summary. Doubling the last dimension cannot recover which cell was bright if all spatial information was already averaged away. Estimate activation storage as batch × channels × height × width × bytes per value before choosing an experiment.
+A wider projection after global averaging cannot separate two inputs that the average already made identical. Use the table to choose a change that can still affect the specific failure you observed.
 
 | Change | What the model gets | What you pay or still need to check |
 | --- | --- | --- |
@@ -98,9 +112,7 @@ Keep three axes separate. Channel width controls the number of values describing
 
 ## Make an experiment that can change your mind
 
-Hold the detector fixed and change only tile scale. Compare small-object recall at a matched false-alarm budget. If misses concentrate in crowded scenes even at the larger scale, investigate the output cap and suppression next.
-
-Write down a predicted signature. If downsampling is responsible, the gain from larger inputs should concentrate among small objects and survive a comparison at equal false positives per image. If every gain instead comes from crowded scenes, test query limits and suppression. Keep the split, weights and evaluation geometry fixed. Save examples that contradict the original explanation.
+Write down the observation that would embarrass your favourite theory. If coarse sampling explains the misses, larger inputs should help small objects at matched false alarms per image. If the gains instead follow object count, check slot limits or suppression. Hold weights, split and matching geometry constant. Keep a failed case from each size range.
 
 - **Start with a known batch.** Pick a few clear, fully labeled examples, turn off strong augmentation and inspect the transformed labels. Try to overfit those examples and view the decoded outputs. Failure is a reason to check loss targets, gradients and model constraints. Success only shows the system can fit those inputs.
 
@@ -125,7 +137,7 @@ The count alone is below the hard limit. Inspect the missing objects at input re
 
 ## Further reading
 
-For every proposed explanation, write one observation that would change your mind. For a claim about anchors, finding plentiful positive assignments for the missed objects is a useful reason to look elsewhere.
+Return to the original 8 × 24 truck. If training logs show plenty of useful positive assignments, retire the anchor explanation and inspect the decoder. A useful experiment buys you the right to stop pursuing at least one idea.
 
 - [Andrej Karpathy: A Recipe for Training Neural Networks](https://karpathy.github.io/2019/04/25/recipe/) for inspecting inputs and establishing a tiny baseline.
 

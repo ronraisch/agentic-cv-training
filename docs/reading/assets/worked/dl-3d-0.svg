@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 300" role="img" font-family="DejaVu Sans, sans-serif">
+<title>dl-3d</title><desc>The same knot lies at column 80 in the left image and 60 in the right. Search along the matching row and subtract the columns.</desc>
+<rect x="0" y="0" width="720" height="300" rx="16" fill="#f3f1fb" stroke="none" stroke-width="2"/>
+<text x="360" y="39" fill="#142e45" font-size="24" font-weight="600" text-anchor="middle">One fence, two rectified views</text>
+<rect x="24" y="59" width="322" height="177" rx="6" fill="#ffffff" stroke="none" stroke-width="2"/>
+<rect x="75" y="69" width="48" height="157" rx="5" fill="#c2efdf" stroke="none" stroke-width="2"/>
+<rect x="175" y="69" width="48" height="157" rx="5" fill="#c2efdf" stroke="none" stroke-width="2"/>
+<rect x="275" y="69" width="48" height="157" rx="5" fill="#c2efdf" stroke="none" stroke-width="2"/>
+<path d="M24 159 L345 159" stroke="#3c58ba" stroke-width="2" stroke-dasharray="4 6" stroke-linecap="round"/>
+<circle cx="224" cy="159" r="9" fill="#bc4029"/>
+<text x="224" y="126" fill="#142e45" font-size="23" font-weight="600" text-anchor="middle">80</text>
+<text x="179" y="270" fill="#142e45" font-size="23" font-weight="600" text-anchor="middle">Left</text>
+<rect x="370" y="59" width="322" height="177" rx="6" fill="#ffffff" stroke="none" stroke-width="2"/>
+<rect x="371" y="69" width="48" height="157" rx="5" fill="#c2efdf" stroke="none" stroke-width="2"/>
+<rect x="471" y="69" width="48" height="157" rx="5" fill="#c2efdf" stroke="none" stroke-width="2"/>
+<rect x="571" y="69" width="48" height="157" rx="5" fill="#c2efdf" stroke="none" stroke-width="2"/>
+<path d="M370 159 L691 159" stroke="#3c58ba" stroke-width="2" stroke-dasharray="4 6" stroke-linecap="round"/>
+<circle cx="520" cy="159" r="9" fill="#bc4029"/>
+<text x="520" y="126" fill="#142e45" font-size="23" font-weight="600" text-anchor="middle">60</text>
+<text x="525" y="270" fill="#142e45" font-size="23" font-weight="600" text-anchor="middle">Right</text>
+</svg>

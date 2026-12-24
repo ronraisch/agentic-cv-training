@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 300" role="img" font-family="DejaVu Sans, sans-serif">
+<title>dl-detection-head</title><desc>Measure each side from the same sample point. The four distances recover a box 32 pixels wide and 24 high.</desc>
+<rect x="0" y="0" width="720" height="300" rx="16" fill="#f3f1fb" stroke="none" stroke-width="2"/>
+<text x="360" y="39" fill="#142e45" font-size="24" font-weight="600" text-anchor="middle">Sample at (40, 24)</text>
+<rect x="179" y="66" width="288" height="216" rx="3" fill="#c2efdf" stroke="#007765" stroke-width="3"/>
+<path d="M179 210 L467 210" stroke="#142e45" stroke-width="3" stroke-dasharray="none" stroke-linecap="round"/>
+<path d="M359 66 L359 282" stroke="#142e45" stroke-width="3" stroke-dasharray="none" stroke-linecap="round"/>
+<circle cx="359" cy="210" r="8" fill="#bc4029"/>
+<text x="261" y="195" fill="#142e45" font-size="23" font-weight="600" text-anchor="middle">20</text>
+<text x="418" y="195" fill="#142e45" font-size="23" font-weight="600" text-anchor="middle">12</text>
+<text x="330" y="146" fill="#142e45" font-size="23" font-weight="600" text-anchor="middle">16</text>
+<text x="335" y="259" fill="#142e45" font-size="23" font-weight="600" text-anchor="middle">8</text>
+<text x="117" y="78" fill="#142e45" font-size="23" font-weight="600" text-anchor="middle">(20, 8)</text>
+<text x="532" y="279" fill="#142e45" font-size="23" font-weight="600" text-anchor="middle">(52, 32)</text>
+</svg>

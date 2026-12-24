@@ -38,23 +38,41 @@ For the distinction between grid stride and receptive field, see [Feature maps: 
 
 ## Decide what a mask means
 
-Two clouds touch in the middle of a tile. A weather analyst wants the fraction obscured. A tracking system wants to know where each cloud went. Would you draw the same target for both?
+The weather analyst asks what fraction of the tile is cloudy. The tracker asks whether the smaller cloud moved east. Start by writing the smallest possible answers on a row of touching pixels.
 
-How does semantic segmentation differ from instance segmentation? Two touching cars can share one semantic region. An instance model gives each car its own mask.
+![A class mask hides the boundary between two touching clouds. Different instance IDs keep the split visible.](assets/worked/dl-segmentation-head-0.svg)
 
-Semantic segmentation assigns a class to each pixel. Instance segmentation separates individual objects even when their classes match. For cloud coverage, divide cloud pixels by valid observed pixels. Exclude missing data from both counts.
+A class mask hides the boundary between two touching clouds. Different instance IDs keep the split visible.
 
-Give every foreground pixel a class ID for semantic segmentation. For instances, assign each car a separate mask and class. Panoptic segmentation combines countable instances with broad regions such as road or sky into a consistent pixel assignment. At a touching boundary a semantic prediction may be perfect even when an instance model has merged two cars. Evaluate the representation your consumer actually needs.
+Semantic segmentation assigns a class per pixel. Instance segmentation keeps different objects separate. Panoptic segmentation gives one consistent assignment to countable instances and broad regions such as sky. An all-cloud prediction across the touching region can be perfect for the analyst while leaving the tracker short one cloud.
+
+Count only observed pixels in the weather calculation. Give missing imagery a distinct value. What happens if every pixel is missing?
+
+```python
+def coverage(mask):
+    known = [v for v in mask if v is not None]
+    return sum(known)/len(known) if known else None
+
+print(coverage([1, 1, 0, 0, None]))
+print(coverage([None, None]))
+```
+
+```text
+0.5
+None
+```
+
+An empty denominator means the scene could not be measured. Calling it clear would send the next system a remarkably optimistic weather report.
 
 <a name="cnn-segmentation"></a>
 
 ## CNNs: bring fine detail back to the prediction grid
 
-A fully convolutional head can score every grid cell with a shared 1 × 1 filter. Upsampling brings those scores to image size. A skip connection supplies an earlier, finer map so the decoder can use local edges while deciding where the cloud ends.
+Suppose a CNN reduces 256 × 256 pixels to a 16 × 16 grid of 128-number vectors. Apply a 1 × 1 layer with five filters. You now have five class scores at each of 256 positions. The customer expects a label at each of 65,536 positions. Where can the extra detail come from?
 
-Suppose a 256 × 256 image becomes a 16 × 16 map with 128 channels. A 1 × 1 layer with five filters produces five scores at each of 256 positions. Interpolate the score maps to 256 × 256 before taking the class maximum. Interpolating integer class IDs instead can create nonexistent labels.
+Interpolation gives you a smooth estimate between scores. Upsample the score maps before choosing the strongest class. Averaging integer IDs instead could put class three halfway between classes two and four. An existing categorical target usually needs nearest-neighbour resizing or a defined label aggregation rule.
 
-A U-Net decoder upsamples the coarse features and combines them with earlier features of matching resolution. Verify their coordinate alignment on odd image sizes. A one-pixel crop introduced to make tensor dimensions match can systematically shift a predicted boundary.
+U-Net gives the decoder a second source of information. A fine encoder feature still knows about a sharp edge. A coarse feature can place that edge in a cloud. Find the horizontal skip in the diagram and trace where the two meet. On odd image sizes, verify the alignment. Cropping a row to make shapes agree can shift the boundary.
 
 [![U-Net with a contracting path, expansive path and horizontal skip connections.](assets/paper-figures/unet-fig1.webp)](assets/paper-figures/unet-fig1.webp)
 
@@ -75,23 +93,23 @@ The skip carries fine features from before additional pooling. The route through
 
 ## ViT: keep the patch grid
 
-With a Vision Transformer, remove any summary tokens and put the remaining vectors back in their original patch order. A 224 × 224 image split into 16-pixel squares yields a 14 × 14 grid. The decoder still needs a strategy for boundaries within a square.
+A ViT with 16-pixel patches reads the same tile as 16 by 16 patches. With width 768, remove any special tokens and keep a 256 × 768 matrix. Transpose the feature axis forward and put the 256 positions back into their original order. You now have 768 × 16 × 16, a perfectly good input to a spatial decoder.
 
-For a 256-pixel square and 16-pixel patches, a ViT-B/16 can provide 256 patch vectors of width 768. Remove the model’s extra tokens, transpose channels and reshape to 768 × 16 × 16. For rectangular inputs retain both original grid dimensions. Taking a square root of the token count can silently produce a plausible but wrong layout. A decoder can learn several subpatch scores per token if the representation retained that detail.
+Try a 128 × 512 tile. It has the same 256 patch vectors but the grid is 8 × 32. A square-root trick gives you a plausible square and a completely scrambled coastline. Pass both grid dimensions. A decoder can predict several positions within a patch only to the extent that the features preserved the distinction.
 
 <a name="query-segmentation"></a>
 
 ## Mask queries: one vector per candidate mask
 
-A mask query is a vector representing one candidate region. Take its dot product with the feature vector at each pixel to build a score map. Different queries can separate adjacent instances. Inspect the class score as well as the mask before counting objects.
-
-A mask head projects each query and pixel into the same D-dimensional space. A query (2, −1) paired with a pixel (1, 0.2) yields 1.8. At (0.1, 1) it yields −0.8. Apply a sigmoid to each score for mask membership. Flatten H × W pixels into columns and multiply Q query rows by that matrix to produce Q masks at once.
-
-During training, match candidate masks to annotated regions using class and mask costs. Mask2Former uses a current mask estimate to restrict where a query attends in later updates. Semantic inference can combine many query contributions by class. Instance inference retains separate candidates and resolves duplicate predictions.
+Instead of asking each pixel “what are you?”, let a candidate cloud ask each pixel “are you part of me?” Project a query q and each pixel p into the same feature space. Their dot product is a membership logit.
 
 $$
 \ell_{ij}=q^\top p_{ij}
 $$
+
+Take q = [2, −1]. A pixel [1, 0.2] gets 1.8. A second pixel [0.1, 1] gets −0.8. Applying a sigmoid gives roughly 86% and 31% under this illustrative model. One shared query produces different values because each location supplies a different vector.
+
+Stack Q queries into a Q × D matrix. Put H × W pixel vectors into D × HW columns. The product gives Q masks at once. Train by matching candidates to annotated regions using class and mask agreement. Mask2Former also uses the current mask to restrict the next cross-attention step. Inspect the return path in the figure. For the analyst you can combine query evidence by class. For the tracker keep candidate identities and deal with duplicates.
 
 [![Mask2Former overview with pixel decoder, query decoder, class and mask predictions and a masked-attention block.](assets/paper-figures/mask2former-fig2.webp)](assets/paper-figures/mask2former-fig2.webp)
 
@@ -119,7 +137,7 @@ The mask query is compared with a spatial grid of distinct pixel features. Its s
 
 </details>
 
-Primary sources: [U-Net](https://arxiv.org/abs/1505.04597) and [Mask2Former](https://arxiv.org/abs/2112.01527).
+[U-Net](https://arxiv.org/abs/1505.04597) · [Mask2Former](https://arxiv.org/abs/2112.01527)
 
 **Try it yourself**
 

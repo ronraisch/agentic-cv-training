@@ -40,29 +40,41 @@ Check the exact ranking first. If the crane is already fourth there, rebuilding 
 
 ## Retrieval is a system of interfaces
 
-You remember a yellow crane beside a warehouse. Search returns ten yellow roofs. Before changing the model, find one known crane in the collection and follow its score through the system.
+The search engine has found a magnificent collection of yellow roofs. Somewhere in the archive a very yellow crane is getting lonely. Give that crane a stable ID and trace its journey.
 
-The encoder turns each crop into a vector. The index maps vectors back to stable IDs. Metadata filters decide which IDs are eligible. Confirm the crane is indexed and the query and database use compatible preprocessing and versions.
-
-Define one record per searchable unit. A tile vector answers a different question from a vector for an individual proposal. Store source ID, spatial extent, timestamp, encoder revision and preprocessing alongside the vector. Reopen a returned crop by ID and check the coordinates. A ranking can be mathematically correct and still display the wrong region because a row number changed during reindexing.
+First choose what an ID represents. One vector per warehouse tile may bury the crane under a thousand roof pixels. One vector per proposed object gives it a chance, provided a proposal exists. Store its source, crop coordinates, date and encoder version. An index connects vectors back to IDs. A filter decides which IDs the user is allowed to see.
 
 ## Exact and approximate search
 
-Score every eligible vector to obtain an exact baseline. For unit vectors, squared Euclidean distance is 2 − 2 times their dot product. The two rankings agree when higher similarity and lower distance are preferred. An approximate index visits fewer candidates to save time.
+Score every eligible vector once. This exhaustive ranking is our reference. For unit vectors, expand the squared distance ‖u − v‖². The two squared lengths each contribute one, leaving 2 − 2uᵀv. The largest dot product therefore wins the shortest-distance contest. Without normalization, lengths can change the order.
 
-For unit vectors u and v, expand ‖u − v‖² into ‖u‖² + ‖v‖² − 2uᵀv. The first two terms sum to two. Without normalization a large vector norm can dominate inner-product ranking. Pick the metric before building the index and use the identical metric for the exact reference.
+An approximate index saves work by skipping candidates. HNSW follows links through a graph of nearby vectors. An inverted-file index groups vectors around centres and searches selected groups. Explore more links or probe more groups and measure how much extra time buys another recovered neighbour.
 
-A graph index such as HNSW navigates neighbour links and explores a candidate set. An inverted-file index groups vectors around coarse centroids and searches selected lists. Increasing the search budget generally improves agreement with exact search while increasing work. Measure both on representative queries.
+![Both lists share two roofs. The approximate list misses one exact neighbour and happens to include the crane.](assets/worked/dl-retrieval-0.svg)
 
-Suppose exact search returns A, B, C and approximate search returns A, C, D. Index recall at three is ⅔. If B is irrelevant and D is a real truck, task precision may actually rise. Keep separate labels for human relevance and exact-neighbour membership.
+Both lists share two roofs. The approximate list misses one exact neighbour and happens to include the crane.
+
+```python
+exact = ["roof A", "roof B", "roof C"]
+approx = ["roof A", "roof C", "crane"]
+print(len(set(exact) & set(approx))/len(exact))
+for ranking in (exact, approx):
+    print("crane" in ranking)
+```
+
+```text
+0.6666666666666666
+False
+True
+```
+
+Two of the three exact IDs came back. Index recall is ⅔. Now look at the crane. Did the approximation actually make the user worse off here?
 
 <a name="start-with-a-case"></a>
 
 ## A correct nearest-neighbour search can return irrelevant images
 
-If exhaustive search also returns roofs, the index may be working perfectly. Inspect the crop and compare the crane with hard negatives. If exact search finds it but approximate search loses it, investigate the search budget.
-
-Apply a date filter before ranking and the nearest eligible item might be rank 101 in the full gallery. Fetching the global top 100 and filtering afterward returns nothing in that case. Compare with exact search restricted to eligible IDs. Then inspect whether the best eligible items match the intended concept. This separates filter placement from search approximation and representation quality.
+If the exact list contains only roofs, a perfect copy of it still disappoints the user. Compare tight crops with tiles and inspect the vectors before rebuilding anything. For a date-restricted search, compute the reference inside that date range. If the first eligible crane ranks 101st globally, filtering the global top 100 can never find it.
 
 ![Perfect neighbours. Wrong answers. Exact neighbours; Semantic relevance; Different evaluations](assets/dl-retrieval-toy.svg)
 
@@ -89,39 +101,29 @@ A and B appear in both lists, so two of the three exact neighbours were recovere
 
 ## Vector quantization
 
-Quantization stores compact codes instead of full vectors. Product quantization divides a vector into blocks and stores the nearest codeword ID for each block. Small score errors can swap nearly tied candidates. Rerank a shortlist with the original vectors.
+A 768-coordinate float32 vector costs 3,072 bytes before metadata. One byte per coordinate cuts that to 768. Product quantization goes further. Split the vector into, say, 96 blocks of eight numbers. Learn a dictionary of 256 representative blocks for each position. Store the number of the closest entry in each dictionary. That’s 96 bytes per vector plus shared dictionaries and index overhead.
 
-A 768-dimensional float32 vector occupies 3,072 bytes. Storing one byte per coordinate reduces that to 768 bytes plus quantization parameters. Product quantization might divide the same vector into 96 blocks of eight coordinates. With 256 codewords per block, each block needs one byte, for a 96-byte code plus shared codebooks.
-
-For each query, tabulate distances from each query block to its codewords. Sum the entries indexed by a stored code to approximate squared distance. Compare rank changes near the cutoff and rerank a larger shortlist with original vectors when the extra storage and latency are justified.
+At query time compute a small table of squared distances from each query block to its dictionary entries. A candidate’s 96 codes pick 96 table entries to sum. Close scores can swap places. Retrieve extra candidates and rerank them with full vectors. Can reranking rescue a crane that never entered the shortlist?
 
 ## RAG
 
-What is retrieval-augmented generation? A search step supplies evidence to a model before it writes an answer. Verify both the retrieved passage and the claim made from it.
+“Was the crane there on Tuesday?” Now we need dated evidence. Retrieval-augmented generation (RAG) gives a generator selected material before asking it to answer. Save the IDs, dates and exact images or text that actually reached the model. A Tuesday caption paired with a Monday crop is a very persuasive error.
 
-Retrieval-augmented generation gives retrieved evidence to a language model. Save the retrieved IDs and the exact context passed to it. A correct crop can vanish during context selection or be misread in the final answer.
-
-A retrieval-augmented answer can fail at ingestion, retrieval, reranking, context assembly or generation. Store the exact evidence passed into the generator. A crop may survive ranking but be dropped when a context budget is exceeded. Give the generator the known correct evidence directly and repeat the question. Then remove it to see whether the answer actually depends on it.
-
-Check whether each claim is supported by a specific returned item. Also include questions with no eligible evidence. A system that always supplies a citation can still attach a true-looking statement to the wrong image.
+For each claim, point to a specific piece of evidence. Remove Tuesday from the archive and ask again. The useful answer acknowledges the missing observation. A photo from Wednesday can’t establish what was there the day before.
 
 ## Ranking metrics and operational checks
 
-What does mean reciprocal rank (MRR) measure? Imagine searching for a matching aerial tile. The first useful result is second, so the query earns 1/2. A first-place match earns 1 and a search with no match earns 0. Average these three scores to get (0.5 + 1 + 0)/3 = 0.5.
+Three users find their first useful result at rank two, rank one and nowhere in the first ten. Give each the reciprocal of the first useful rank, or zero for a miss. Mean reciprocal rank (MRR) at ten is (½ + 1 + 0)/3 = 0.5. Move a second useful result from tenth to third for the first user. What changes?
 
-Would finding another relevant tile at rank four change the score? No. MRR only cares about the first useful result. State how many results you searched and apply the same cutoff to every model.
+Nothing in MRR. This measure suits someone who needs one good example. Record the cutoff, query set, relevance judgements and response times so you can repeat the comparison.
 
 ## Learning from feedback
 
-A click is evidence that an item was seen and selected. Top-ranked items get more exposure. Collect explicit judgements on a varied sample before treating unclicked results as negatives.
-
-An accepted item was exposed to the user. An unseen item has no recorded judgement. If you train only on clicks, the existing ranking partly defines your next training set. Log which candidates were shown and their positions. Ask reviewers to judge a sample outside the usual top results and keep a fixed evaluation set for detecting regressions.
+The top roof gets clicked a lot. It also gets shown a lot. Log exposure and position alongside clicks, ask for explicit relevance judgements on a sample of lower results, and leave unseen candidates unjudged. Otherwise a popular roof can earn itself a lifetime appointment.
 
 ## Locating the source of a retrieval error
 
-Try handing the correct crop directly to the final reader. If the answer remains wrong, investigate the reader or its context. If it succeeds, move backward through ranking, candidate search and ingestion.
-
-Choose one known target and record its rank after each operation. If it is missing from the source manifest, fix ingestion. If it ranks poorly under exhaustive scoring, inspect the image and encoder. If it falls only after compression, compare uncompressed approximate search. If it survives all stages yet the answer is wrong, open the exact final context and check the consumer’s interpretation.
+Write the crane ID beside its rank after ingestion, filtering, exhaustive scoring, approximation, compression and reranking. Record a dash when it vanishes. Compare with an uncompressed index to isolate compression. If the crane survives, inspect the actual final context. Hand the right image directly to the reader. A wrong answer even then gives you a different experiment for tomorrow.
 
 <details>
 <summary>Original source references and provenance</summary>

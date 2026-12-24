@@ -17,7 +17,7 @@ The string “20” came through perfectly. Its meaning didn’t. Change the fie
 
 </details>
 
-A colleague should be able to run your program tomorrow and explain where the result came from. Start with one shape in a file. Follow it through Python, an array, a test and a service request. At each boundary, try a bad input and read the error as if you were the caller.
+Draw the circle again on a preview half the size of the source. Now a radius of 20 source pixels really should look like 10. Save it, close the preview and reopen it. Does the circle shrink a second time? Follow that number from the file through Python, an array and a service call. A good test will catch the first place it changes units.
 
 Use the chapters offline. The video links below are optional companions for study. Check the syllabus for your assigned work.
 

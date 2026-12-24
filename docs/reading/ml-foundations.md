@@ -38,17 +38,15 @@ The two observed increases are identical. If the pattern holds between listings,
 
 ## Five ways to get a learning signal
 
-Three apartments measure 40, 60 and 80 square metres. Their monthly rents are 3, 4 and 5 thousand. Sketch the points. What would you offer for 70 square metres? What extra assumption did you just make?
+Your landlord has a model. It says that every extra square metre raises the rent. You have three listings, a tape measure and some doubts.
 
-With rents attached, you can learn from examples with known answers. That’s supervised learning. Without rents you can group similar homes. With a few rents and many listings you can combine both. Hiding a field creates a self-supervised task. Choosing offers and receiving rewards introduces reinforcement learning.
+With a rent attached to each listing, you can compare a prediction with an observed answer. That’s supervised learning. Predict a number and you have regression. Ask whether it exceeds your budget and you have classification. The very same rows support both tasks.
 
-Start with one table of listings. With rent as the target, prediction is regression. Turn it into “above budget?” and you have classification. Hide the rent column and cluster listings by location and area. A cluster describes regularity in the supplied features. Its meaning needs independent inspection.
+Now hide the rents. Can you find groups of similar apartments? Unsupervised learning looks for structure without a target column. If you deliberately cover a field you already have and reward a model for recovering it, you’ve created a self-supervised task. Next-token prediction and recovering hidden image patches use the same idea.
 
-Hide one known field from each row and train a model to recover it. That creates a supervised-style loss without commissioning labels. Masked language modelling does this with tokens. A causal language model instead predicts the next token from a prefix. For an image, hiding patches forces the model to use visible context.
+A few verified rents and many unpriced listings invite semi-supervised learning. A first model might suggest prices for the unlabelled rows. If the labelled homes are all downtown, confident guesses about suburbs can reinforce a bad assumption. Reserve genuinely labelled suburbs to find out.
 
-With a handful of trustworthy labels, you might train a teacher and let it supply targets on the remaining rows. If every labelled home is downtown, confident guesses about suburbs can reinforce a mistake. Evaluate on independently labelled suburbs.
-
-Now imagine choosing a bid. The bid changes which outcomes you observe. A policy must trade learning from unfamiliar actions against taking the action with the highest estimated return. Historical sales alone rarely tell you what would have happened under a different bid.
+Finally imagine making bids. Your action changes which outcomes you observe. A reinforcement learner uses rewards to learn a policy. It must sometimes try an unfamiliar action to find out what it pays. A spreadsheet of accepted bids doesn’t tell you what would have happened had you offered less.
 
 | Learning setup | Where the feedback comes from | Example result |
 | --- | --- | --- |
@@ -83,23 +81,39 @@ The text supplies both prefix and target. That derived prediction task is self-s
 
 ## Fit a line to apartment prices
 
-Each extra 20 square metres adds one thousand in this sample. The slope is 1/20 and the intercept is 3 − 40/20 = 1. Our fitted rule ŷ = 1 + x/20 predicts 4.5. Extending it to a zero-size home illustrates the risk of extrapolation.
+Every 20 m² in the opening adds one thousand to the rent. The slope is therefore 1/20 in thousands per square metre. At 40 m² the area term explains two of the three thousand. The other one is the intercept. Call the area a, the slope w and the intercept b. Our model is $\hat y=w\,a+b$.
 
-### Measure a bad fit
+![The fourth listing falls halfway between the last two rents if you trust the straight line.](assets/worked/ml-foundations-0.svg)
 
-Write area as a and price as y. In $\hat y=w\,a+b$ the slope has units of price per unit area. Try three residuals 0, 40 and 80. Their mean squared error is $\frac{0^2+40^2+80^2}{3}\approx2666.7$ in squared price units. The largest miss supplies four fifths of the total. Least squares chooses the coefficients that minimize this average.
+The fourth listing falls halfway between the last two rents if you trust the straight line.
 
-Add floor and location features. The rule becomes $\hat y=w^\top x+b$, a dot product plus an intercept. In matrix form the optimum makes residuals perpendicular to every feature column. If two columns are identical, many weight pairs give the same predictions. A least-squares solver using a factorization avoids explicitly inverting a singular matrix.
+At 70 m² you get 4.5. At zero square metres you still pay a thousand. That second prediction ought to make you nervous about extrapolation.
 
-One option is QR factorization. Write the design matrix as QR, with orthonormal columns in Q and an upper triangular R. In the full-rank case solve Rw = Qᵀy by back substitution. Singular value decomposition (SVD) exposes nearly redundant directions through small singular values. Dividing by those small values can magnify noise. Regularization trades some fitting accuracy for stability.
+### How far off is the line?
 
-### Take one gradient step
+Move to the selling prices in the table below. A line through the first point with slope 18 predicts 1,000, 1,360 and 1,720. The vertical gaps, or residuals, are 0, 40 and 80. Their mean squared error is $\frac{0^2+40^2+80^2}{3}\approx2666.7$. The last home supplies four fifths of the total penalty. Try the two slopes in code.
 
-For one scalar input 2 and target 4, start at weight 3 and zero intercept. The prediction is 6. With half squared loss the derivative is $(\hat y-y)\times2=4$. Subtract a tenth of that derivative and the weight becomes $3-0.1\times4=2.6$. Average the per-example gradients to update from a batch.
+```python
+for slope in [18, 20]:
+    gaps = [price - (1000 + slope*(area-50))
+            for area, price in [(50,1000), (70,1400), (90,1800)]]
+    print(slope, gaps, round(sum(g*g for g in gaps)/3, 1))
+```
 
-### Fit a curve and control its flexibility
+```text
+18 [0, 40, 80] 2666.7
+20 [0, 0, 0] 0.0
+```
 
-The curve $\hat y=b+w_1a+w_2a^2$ is linear in its unknown coefficients. Add powers until the training points fit and you may see wild behaviour between them. L2 penalizes squared weights and tends to distribute influence across correlated features. L1 penalizes absolute values and can set weights exactly to zero. Standardize on the training set first so a change of units does not quietly change the penalty.
+Add floor, neighbourhood and age as columns. You now multiply each feature by its own coefficient, then add the results. In vector notation that is $\hat y=w^\top x+b$. At a least-squares optimum the residual vector is perpendicular to each feature column. QR factorization uses perpendicular columns to turn fitting into a triangular solve. SVD reveals directions barely supported by the data. Identical columns are an extreme case. Only the sum of their weights matters.
+
+### Move one weight by hand
+
+Take a single input 2 with target 4, no intercept and weight 3. Our prediction is 6. Half the squared error has derivative ŷ − y with respect to the prediction. Multiply by the input to get $(\hat y-y)\times2=4$. Subtract a tenth of that and the weight becomes $3-0.1\times4=2.6$. A batch averages contributions from several examples.
+
+### What if the street gets more expensive as homes get bigger?
+
+Add area squared as another column. The curve $\hat y=b+w_1a+w_2a^2$ bends in area while staying linear in its unknown coefficients. Adding more powers can fit the training points almost perfectly and wobble wildly between them. L2 penalizes large squared coefficients. L1 can drive some coefficients to zero. Fit scaling on the training split first so switching from metres to centimetres doesn’t quietly change the penalty.
 
 | Floor area in m² | Observed selling price |
 | --- | --- |
@@ -133,39 +147,33 @@ Once x² is computed, the coefficients multiply fixed feature columns. The fit i
 
 ## What assumptions make a loss reasonable?
 
-A residual is observed rent minus predicted rent. Squaring residuals makes a miss of four cost as much as sixteen misses of one. Independent Gaussian errors of equal variance lead to this same fitting rule when you maximize the probability density assigned to the observations.
+Pick one apartment size. The distribution of rents you see is $P(y\mid x)$, with x standing for the features and y for rent. Turn the question around. Among homes at a particular rent, what sizes occur? That’s $P(x\mid y)$. Bayes’ rule relates the two through the base frequencies of features and targets.
 
-Ask how rents vary among apartments of a given area. That distribution is $P(y\mid x)$. Reversing the condition gives $P(x\mid y)$, the distribution of areas among apartments with a given rent. Bayes’ rule connects them through the marginal frequencies. A rare class can remain unlikely even when it explains a measurement well.
+Suppose independent errors around our line have a Gaussian distribution with constant variance. Multiply the densities assigned to the observed rents. Maximizing this likelihood rewards lines that make the data plausible. Take the negative logarithm. Products become sums, and the part that depends on the line is the sum of squared residuals divided by twice the variance. There’s our loss again.
 
-Under independent Gaussian errors with fixed variance, multiplying densities gives the likelihood of the observed sample as a function of the parameters. Taking its negative logarithm leaves a constant plus the sum of squared residuals divided by twice the variance. A Laplace error model gives absolute residuals instead.
-
-Maximum likelihood uses the observations. Maximum a posteriori estimation also includes a prior on the parameters. A zero-centred Gaussian weight prior contributes a quadratic penalty. Across repeated samples an estimator may have systematic bias or high variability. Simulate several fresh samples before treating one fitted slope as precise.
+Laplace errors give absolute residuals instead. If you also place a centred Gaussian prior on the weights, maximizing posterior probability adds a quadratic penalty. Choosing a loss is a claim about the mistakes you expect to see.
 
 [Bias, variance and validation](ml-bias-validation.md)
 
 ## From a numerical prediction to a class decision
 
-Suppose the question becomes whether a tenant will accept. Logistic regression maps a linear score z to p = 1/(1 + exp(−z)). At z = 0 the probability is one half. The cost of a missed deal helps determine where to act.
+The estate agent asks a different question. Will a tenant accept? Logistic regression makes log odds, log(p/(1 − p)), linear in the features. Solving for p gives 1/(1 + exp(−z)) where z is the linear score. A score of zero gives even odds. A positive example costs −log p and a negative one costs −log(1 − p). Confident mistakes get expensive quickly.
 
-Logistic regression assumes the log odds log(p/(1 − p)) are a linear score. A one-unit increase in that score multiplies the odds by e. With a Bernoulli target, a positive example contributes −log p to the loss, and a negative contributes −log(1 − p). A confident mistake therefore costs much more than a hesitant one.
-
-If a missed positive costs nine times as much as a false alarm, compare 9p for silence with 1 − p for an alert. With calibrated probabilities and those costs alone, alert above 0.1. For mutually exclusive categories use softmax over all scores. For independent tags, each tag can have its own sigmoid and cost threshold.
+Predicting a probability and deciding when to act are separate steps. If silence on a positive costs nine and a false alert costs one, compare 9p with 1 − p. Given calibrated probabilities and just those costs, act above 0.1. For exclusive categories use a softmax distribution. For independent tags such as furnished and accessible, each can have its own decision.
 
 [Decision boundaries playground](../playgrounds/decision-boundaries.html)
 
 ## Decide what a new example is similar to
 
-A nearest-neighbour model borrows answers from similar listings. Measuring price in individual units and area in square metres can make price dominate a distance. Choose features available at prediction time and fit scaling on training examples.
-
-In a unit square, a centred box covering half the area needs side length √0.5. In twenty dimensions it needs side length 0.5^(1/20), about 0.966. Under a uniform distribution you must reach almost across each axis to collect half the observations. Local averages can therefore become surprisingly global. Remove irrelevant coordinates or learn a representation whose distances reflect the task.
+Instead of fitting a line, borrow rents from the nearest homes. That works only when you can find meaningful neighbours. In a uniform unit square a centred box covering half the observations in expectation has side √0.5. In twenty dimensions it needs side 0.5^(1/20), about 0.966. You’re searching almost the whole range of every feature just to capture half the mass. Extra irrelevant features can make “nearby” surprisingly unhelpful.
 
 [Nearest neighbours, probabilistic classifiers and SVMs](ml-generative-neighbors.md)
 
 ## Carry the same questions into tracklet motion
 
-Now replace an apartment with a short sequence of positions, a tracklet. Estimate speed from distance divided by elapsed time. To learn whether it shows a moving vehicle, collect labels and test on unseen camera sessions. A speed in pixels per frame can identify the camera itself.
+Replace a listing with a tracklet, a short chain of positions belonging to one apparent object. A vehicle appears at columns 10, 16 and 28 at times 0, 1 and 3 seconds. Both intervals imply six pixels per second. A careless average gives nine pixels per observation. The units tell you the difference.
 
-For positions 10, 16 and 28 pixels at times 0, 1 and 3 seconds, both intervals imply six pixels per second. Averaging the displacements as though frames were evenly spaced gives nine pixels per observation, a different quantity. Record gaps and time units. A moving camera adds apparent velocity. Compare against fixed landmarks and hold out whole recordings when testing transfer.
+Predicting whether the vehicle moved now depends on camera motion, timestamps and viewpoint. Hold out entire recordings. The landlord’s mistake would be to assume that a rule fitted on this street works in every city. Don’t make it with cameras.
 
 <details>
 <summary>Original source references and provenance</summary>

@@ -38,23 +38,36 @@ The launch directory moved. In the second terminal the program looks under /work
 
 ## From an experiment to a reproducible program
 
-You ran a shape parser in a notebook. A teammate runs it from the terminal and gets zero shapes. Before either of you edits Python, pick one input you can both identify by its contents. Agree on what a successful run would write.
+Your colleague sends a screenshot of an empty canvas. “Same code as yesterday,” she says. You have 37 circles. She has invented minimalism.
 
-A run has a starting directory, an interpreter and a set of inputs. Print them alongside the output count. A relative path like data/shapes resolves from the process’s working directory, which can differ even when two people open the same file.
+Pick one circle before you compare programs. Suppose its record says centre (12, 8), radius 3. You can test at least three claims independently. Did each program open the file? Did each parser produce those three numbers? Did each renderer paint the centre pixel? Start with the cheapest claim.
 
-Imagine you want to reproduce a count of 37 circles. The commit tells you how the parser worked. The input version tells you which shapes it saw. You still need the invocation, configuration, dependencies and rule for counting malformed rows. Write those alongside the count. You can now explain a disagreement by comparing two records instead of reconstructing yesterday from memory.
+![The same relative path begins at two different working directories.](assets/worked/development-foundations-0.svg)
+
+The same relative path begins at two different working directories.
+
+The two paths differ before Python has read a single byte. That gives you a better first experiment than stepping through the geometry.
 
 ## Linux and process boundaries
 
-In the terminal, run pwd and id. The first tells you where you are, the second which user and groups are trying to read the directory. Inside a container, a mount makes a directory from outside visible at a specific path. Check that path from inside the process’s environment.
+A terminal launches a process. Think of the working directory as the little “you are here” marker on its map. A relative path begins there. An absolute path begins at the root the process can see. Here’s what the same argument means under the two prompts.
 
-Run the same file from two directories. From /work, the name data/a.txt resolves to /work/data/a.txt. From /work/src it resolves to /work/src/data/a.txt. Python knows where the script lives, but opening a relative path uses the working directory that the launching process supplied. Print both paths and the interpreter before the first read.
+```python
+from pathlib import PurePosixPath
+for cwd in ["/work", "/work/src"]:
+    print(PurePosixPath(cwd) / "data/shapes.txt")
+```
 
-A process has its own address space and inherits an environment and open file descriptors at launch. Standard input, output and error are three such descriptors. Send diagnostic messages to standard error so another process can read clean output. Use the exit status to distinguish success from failure. If a job hangs, find its PID with ps and check whether it is waiting for input before stopping it.
+```text
+/work/data/shapes.txt
+/work/src/data/shapes.txt
+```
 
-A directory needs search permission for you to traverse it. Check each parent as well as the file. A symbolic link can point beyond a mounted directory, leaving the name visible but its target inaccessible. Repeat the check in the pod that runs the job. Your laptop’s permissions and mounts say little about that process.
+Try printing the working directory, the resolved input path and the interpreter inside the command that fails. A path printed by a notebook kernel tells you about that kernel. The VS Code terminal and the worker in your OpenShift pod might each have their own answer.
 
-In VS Code, a local terminal and a terminal connected to an OpenShift pod may display the same project name. Check the hostname and interpreter from inside the launch configuration. For a SAM2 request, separately record which process opens the image and which loads the model. A path valid on the client may be meaningless to the service.
+If the path exists but opening it fails, run pwd and id there. Check permission to traverse every parent directory and read the file. A symbolic link can lead outside the mounted tree. Check the link’s destination too.
+
+A child normally inherits environment variables and open file descriptors from its parent. That includes standard input, output and error. Keep machine-readable results on standard output and diagnostics on standard error so a caller can pipe the former into another program. Return a failure status for an unreadable file. If the command seems frozen, use ps to identify the process and check whether it’s waiting for input.
 
 ### Self-check
 
@@ -79,39 +92,37 @@ A relative path resolves against the process working directory. The script's loc
 
 ## Git as an experiment record
 
-Git records snapshots. Run git status --short to find untracked inputs and edits, git diff to read unstaged changes and git diff --cached to inspect what the next commit will contain. Two people can share a commit and still run different code.
+You both print the same commit ID. Case closed? Try this in a disposable checkout. Edit a line, stage it with git add, then edit the same line again. Ask git diff and git diff --cached what changed. You’ll get two different answers.
 
-Think of three copies of one file. HEAD names the committed version, the index holds the version staged for the next commit, and the working tree contains your edits. Stage a change, edit again and compare the two diffs. The second edit will stay behind when you commit.
+The first compares working files with the staging area, also called the index. The second compares that index with HEAD, the current commit. Only the staged version enters the next commit. Use git status --short to find the untracked input that never entered either comparison.
 
-A branch is a movable name for a commit. Merge combines histories. Rebase replays changes onto another base and gives the replayed commits new identities. Keep a shared history stable. Resolve conflicts by exercising both intended behaviours, since removing conflict markers alone proves very little.
+A branch gives a movable name to a commit. Merging joins histories. Rebasing replays changes onto a different base and creates new identities for them. Keep work in small reviewable changes. When resolving a conflict, test both intended behaviours on the same input. An impeccably clean diff can still lose a circle.
 
 ## Python execution and program design
 
-Importing a module executes its top-level statements. Put parsing in a function that accepts text and returns shapes. Put file access in a small entry point guarded by if __name__ == "__main__". Now a test can import the parser without launching a job.
+The file exists and both versions parse 37 records. You add a print to inspect them. Suddenly the renderer sees zero. This time you really did change the result.
 
-A name in Python refers to an object. Assign a list to a second name and append through it. Both names see the change. Rebinding the second name to a fresh list leaves the first alone. That distinction explains why a function can mutate its caller’s input even if it returns nothing.
+A generator pauses at yield and resumes when the caller asks for another item. Converting it to a list for a debug print consumes it. For a small file, save that list and pass it on. For a large one, log a sample while iterating. Keep the file open until iteration finishes. A context manager closes it even on an exception.
 
-A generator suspends execution at yield. A second loop over the same exhausted generator sees no records. Place the consuming loop inside the file’s context manager so the file stays open until iteration finishes. Catch parsing errors where you can add a filename and row number, preserving the underlying exception for debugging.
+There’s a second trap. Assigning one list to another name shares its contents. A helper that clears the list changes what every caller sees. Rebinding the helper’s local name to a fresh list affects only that name. Give state a clear owner. A parser can be a function, while a renderer that keeps a canvas between calls may deserve a class.
 
-Organize free functions around operations that need only their arguments. Introduce a class when multiple operations share state whose validity you must protect. Import a module in a fresh interpreter to check that creating those definitions never launches a training job.
+Importing a module runs its top-level statements. Put file access behind a main entry point. Add the path and record number to parsing errors and preserve the original exception. A test should be able to import your circle parser without starting tomorrow’s batch job.
 
 [Writing good code](good-code.md)
 
 ## Environments, Docker and deployment
 
-An image packages files and software. A container is a running instance with its own view of those files. Pin the Python dependencies as well as the image. Record the actual interpreter with python -c "import sys; print(sys.executable)".
+Suppose the parser uses a native image library. A virtual environment can give both of you the same Python package while each installation still loads a different system library. A container image packages more of that filesystem. At launch the host supplies a kernel, device access, configuration and mounts.
 
-A virtual environment controls Python packages. A native extension can still depend on system libraries and drivers. A container image adds a filesystem and a startup command. At launch the runtime supplies mounts, environment variables and access to devices through the host kernel.
-
-Docker builds layers from instructions and a build context. Copying the dependency lock before frequently edited source lets a later build reuse installation work. Exclude datasets and credentials from the context. Deleting a secret in a later layer can leave its bytes in the earlier layer.
+Docker builds from a context, the files you make available to the build. Copy a dependency lock file before frequently edited source so an unchanged installation step can be reused. Leave data and credentials outside the context. Deleting a file in a later layer can leave its bytes in a previous layer.
 
 <a name="start-with-a-case"></a>
 
 ## When the same code runs in a different environment
 
-Change one thing at a time. If the same bytes parse correctly when passed directly, the parser has already survived the first test. Compare the file discovery rules next, including letter case and extensions.
+Here is a spectacularly effective way to lose an example file. Put it in /app/data in the image, then mount an empty directory at /app/data when the worker starts. The image still contains the file. The worker sees the empty directory instead.
 
-A mount hides files already present at its destination. Suppose an image contains /app/data/example.txt and the job mounts an empty directory at /app/data. The example disappears for that job even though the image digest matches. Inspect the mount and list its contents in the running environment. An empty directory and a permission error deserve different messages.
+Compare what the running worker actually lists with the expected manifest. If neither machine has the file open, stop there. If the bytes match, move one step further along the trace. A service such as SAM2 may open the image in another process altogether.
 
 ![It works on my pod. Why not yours? VS Code: ./data; Container: /app; Missing mount](assets/development-foundations-toy.svg)
 
@@ -138,9 +149,9 @@ The process reads its own filesystem view. An explicit mount makes the host file
 
 ## Following the shape parser through a real run
 
-Trace one known shape through discovery, parsing and saving. Close the program and reopen the saved result. That last step catches a surprisingly common mistake, inspecting yesterday’s output in a different folder.
+Go back to the circle. For a filled circle centred at (12, 8) with radius 3, the pixel at (12, 8) should be inside and (16, 8) outside. Read those values after saving and reopening the image. Now change the radius to 5. The second pixel should flip.
 
-Pick a line that specifies a circle. Trace its text into typed fields, find the conversion to image coordinates and predict one pixel inside and one outside. Read those positions from the saved rendering. Now change just the radius. If both outputs remain identical, check whether you opened the new file before debugging the circle equation.
+That tiny intervention checks that the command read your new input and that you found the new output. Save the invocation, input version, commit, environment and observed pixels together. Tomorrow’s most grateful reader might be you.
 
 <details>
 <summary>Original source references and provenance</summary>

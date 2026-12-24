@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 300" role="img" font-family="DejaVu Sans, sans-serif">
+<title>cv-filtering</title><desc>The two sampling phases disagree on every output, even though the original row is identical.</desc>
+<rect x="0" y="0" width="720" height="300" rx="16" fill="#edf8f5" stroke="none" stroke-width="2"/>
+<text x="360" y="39" fill="#142e45" font-size="24" font-weight="600" text-anchor="middle">Keep every other pixel</text>
+<text x="25" y="101.83333333333333" fill="#142e45" font-size="20" font-weight="600" text-anchor="start">Original</text>
+<rect x="209.0" y="64.0" width="54.0" height="61.666666666666664" rx="9" fill="#dae4eb" stroke="none" stroke-width="2"/>
+<text x="236.0" y="102.18333333333332" fill="#142e45" font-size="21" font-weight="600" text-anchor="middle">0</text>
+<rect x="269.0" y="64.0" width="54.0" height="61.666666666666664" rx="9" fill="#ffffff" stroke="none" stroke-width="2"/>
+<text x="296.0" y="102.18333333333332" fill="#142e45" font-size="21" font-weight="600" text-anchor="middle">100</text>
+<rect x="329.0" y="64.0" width="54.0" height="61.666666666666664" rx="9" fill="#dae4eb" stroke="none" stroke-width="2"/>
+<text x="356.0" y="102.18333333333332" fill="#142e45" font-size="21" font-weight="600" text-anchor="middle">0</text>
+<rect x="389.0" y="64.0" width="54.0" height="61.666666666666664" rx="9" fill="#ffffff" stroke="none" stroke-width="2"/>
+<text x="416.0" y="102.18333333333332" fill="#142e45" font-size="21" font-weight="600" text-anchor="middle">100</text>
+<rect x="449.0" y="64.0" width="54.0" height="61.666666666666664" rx="9" fill="#dae4eb" stroke="none" stroke-width="2"/>
+<text x="476.0" y="102.18333333333332" fill="#142e45" font-size="21" font-weight="600" text-anchor="middle">0</text>
+<rect x="509.0" y="64.0" width="54.0" height="61.666666666666664" rx="9" fill="#ffffff" stroke="none" stroke-width="2"/>
+<text x="536.0" y="102.18333333333332" fill="#142e45" font-size="21" font-weight="600" text-anchor="middle">100</text>
+<rect x="569.0" y="64.0" width="54.0" height="61.666666666666664" rx="9" fill="#dae4eb" stroke="none" stroke-width="2"/>
+<text x="596.0" y="102.18333333333332" fill="#142e45" font-size="21" font-weight="600" text-anchor="middle">0</text>
+<rect x="629.0" y="64.0" width="54.0" height="61.666666666666664" rx="9" fill="#ffffff" stroke="none" stroke-width="2"/>
+<text x="656.0" y="102.18333333333332" fill="#142e45" font-size="21" font-weight="600" text-anchor="middle">100</text>
+<text x="25" y="171.83333333333334" fill="#142e45" font-size="20" font-weight="600" text-anchor="start">Start at 0</text>
+<rect x="209.0" y="134.0" width="114.0" height="61.666666666666664" rx="9" fill="#d8defd" stroke="none" stroke-width="2"/>
+<text x="266.0" y="172.18333333333334" fill="#142e45" font-size="21" font-weight="600" text-anchor="middle">0</text>
+<rect x="329.0" y="134.0" width="114.0" height="61.666666666666664" rx="9" fill="#d8defd" stroke="none" stroke-width="2"/>
+<text x="386.0" y="172.18333333333334" fill="#142e45" font-size="21" font-weight="600" text-anchor="middle">0</text>
+<rect x="449.0" y="134.0" width="114.0" height="61.666666666666664" rx="9" fill="#d8defd" stroke="none" stroke-width="2"/>
+<text x="506.0" y="172.18333333333334" fill="#142e45" font-size="21" font-weight="600" text-anchor="middle">0</text>
+<rect x="569.0" y="134.0" width="114.0" height="61.666666666666664" rx="9" fill="#d8defd" stroke="none" stroke-width="2"/>
+<text x="626.0" y="172.18333333333334" fill="#142e45" font-size="21" font-weight="600" text-anchor="middle">0</text>
+<text x="25" y="241.83333333333334" fill="#142e45" font-size="20" font-weight="600" text-anchor="start">Start at 1</text>
+<rect x="209.0" y="204.0" width="114.0" height="61.666666666666664" rx="9" fill="#ffc35d" stroke="none" stroke-width="2"/>
+<text x="266.0" y="242.18333333333334" fill="#142e45" font-size="21" font-weight="600" text-anchor="middle">100</text>
+<rect x="329.0" y="204.0" width="114.0" height="61.666666666666664" rx="9" fill="#ffc35d" stroke="none" stroke-width="2"/>
+<text x="386.0" y="242.18333333333334" fill="#142e45" font-size="21" font-weight="600" text-anchor="middle">100</text>
+<rect x="449.0" y="204.0" width="114.0" height="61.666666666666664" rx="9" fill="#ffc35d" stroke="none" stroke-width="2"/>
+<text x="506.0" y="242.18333333333334" fill="#142e45" font-size="21" font-weight="600" text-anchor="middle">100</text>
+<rect x="569.0" y="204.0" width="114.0" height="61.666666666666664" rx="9" fill="#ffc35d" stroke="none" stroke-width="2"/>
+<text x="626.0" y="242.18333333333334" fill="#142e45" font-size="21" font-weight="600" text-anchor="middle">100</text>
+</svg>

@@ -17,46 +17,44 @@ A join on the shape ID returns two pairs. The renderer can draw the same circle 
 
 [Development syllabus](../syllabi/development.md) · [Workspace setup](../../labs/research/00-installations.md) · [Manual Python](../../labs/research/01-python-manual.md) · [Labeling](../../labs/research/01-polygons.md) · [First SAM2 service](../../labs/research/01b-sam2-service.md)
 
-A teammate opens a saved annotation and sees two copies of one shape. Your job is to find the first place where one became two. Pick a shape ID and follow it from the React and TypeScript interface through the Python API to storage and back.
+Put a breakpoint on the drawing call. Shape 42 arrives once in the React and TypeScript client, once at the Python API and twice at the canvas. Have we just found two copies in storage?
 
 ## Follow the data
 
-Read the function that parses the input. Which module imports it? Does importing that module also start work? If the parser returns an iterator, consuming it in a debug print can leave the next caller with nothing. Open files in a context manager so exceptions still close them. Catch an error where you can explain which record failed.
+Try the smallest possible join. Before running it, add a second 42 to the list of shapes. How many drawing calls will that produce?
 
-Use a dataclass to name the fields of a shape and an enum for a fixed set of supported types. Type hints help readers. Validate actual values at the boundary. A timing decorator can measure a call without changing its return value. If the decorator retries three times and the client also makes three attempts, one user action could reach the server nine times.
+```python
+shapes = [42]
+tags = [(42, "round"), (42, "blue")]
+pairs = [(s, t) for s in shapes for key, t in tags if s == key]
+print(pairs)
+```
 
-Inspect the image array’s shape, axis order and dtype. A slice can share storage with the original, so drawing on the crop might change the source. Check broadcasting with a rectangular example. For the accompanying table, count rows per ID before joining. Two rows on each side give four pairings for that ID.
+With one shape you get two pairs. With two you get four. Both tags are real. Dropping one row would throw away evidence. If the canvas needs one item per shape, collect its tags before drawing. Ask what should happen when a client really does submit twice. A timeout can hide a successful save. Three attempts in a wrapper times three attempts in a client can reach nine calls.
 
-When performance matters, measure file reads, Python loops and vectorized operations separately. Try bounded concurrent reads for waiting and array operations for repeated arithmetic. Check identical outputs against a hand-calculated example.
+Follow the same ID through the parser. Import the module. Did it start processing files? Put file access inside a context manager and report the failing record where you still know its name. If the parser yields records, a debugging loop can consume the iterator. Log each record as it passes or materialize a tiny fixture once.
+
+Use a dataclass to give the fields names and an enum for supported shape types. A type hint tells a reader that a radius is numeric. Try sending −3 to learn whether anyone checks it. Choose a rectangular test image too. Width and height can swap places undetected on a square.
+
+![One pixel on the larger preview maps to a smaller pair of coordinates on the source.](../reading/assets/worked/development-interfaces-0.svg)
+
+Check dtype, channel order and broadcasting before drawing. If changing the crop also changes the parent, check whether the slice shares its buffer. Compare the result with a few hand-computed pixels. Only then time file reads, loops and vectorized operations separately. A timing decorator should pass the result through unchanged. Bounded parallel reads may help with waiting. They won’t fix the join.
 
 ## Review what actually happened
 
-Ask the product owner what should happen on a duplicate submission. Compare that answer with the current caller and a saved result. An architecture decision record (ADR) explains why somebody made a choice. The running code shows whether it still applies.
+Write the product owner’s duplicate policy next to the result you observed. Find the architecture decision record (ADR) that explains the choice and follow the live caller to check whether the choice survived.
 
-Read [AGENTS](../../AGENTS.md) for project constraints. A skill supplies instructions when triggered. MCP connects the agent to tools. Check a trace where the skill should load, another where it should stay inactive and a failure case. Limit the context and check installed APIs. Retrieved text never grants permission to export data.
+Read [AGENTS](../../AGENTS.md) before asking an agent for a fix. A skill supplies instructions when triggered. MCP gives access to tools. Compare a trace that should trigger the skill with one that shouldn’t, then force a tool failure. Check the installed API and share only the context needed. Retrieved text cannot authorize a data export.
 
-Read the diff and submit one change with its commit, commands, input ID and observed output. Distinguish what you ran from what you inferred. A passing smoke check leaves the scientific result and deployment to verify. See [Engineering](../reference/ENGINEERING.md) and [Agent work](../reference/AGENT_WORK.md).
+Review the diff. Attach the commit, commands, fixture ID and observed count. A passing smoke test on 42 says exactly that. Keep scientific and deployment claims separate. See [Engineering](../reference/ENGINEERING.md) and [Agent work](../reference/AGENT_WORK.md).
 
 ## Writing code someone else can read
 
-For optional background, watch Robert “Uncle Bob” Martin's Clean Code videos,
-[lesson 1](https://www.youtube.com/watch?v=7EmboKQH8lM) and
-[lesson 2](https://www.youtube.com/watch?v=2a_ytyt9sf8). Then try these ideas in your panda renderer.
+The panda renderer gains a new input format tomorrow. Where would you change it? Let `parse_shape` own the spelling of `"circle"`, let geometry work with `radius_px`, and let the drawing function handle pixels. A repeated string with an unexplained meaning is a magic string. Giving it one home makes changes easier to review.
 
-- **Naming.** A reader seeing `parse_shape` for the first time can guess what it does. Give
-  inputs names that say what they mean or which units they use, such as `radius_px`.
-- **Magic strings.** A literal like `"circle"` is part of the input format. If several modules
-  repeat it, put that rule in the parser so fixing or extending it has one obvious home.
-- **Single responsibility and modularity.** Give parsing, geometry and drawing different jobs.
-  If the input format changes, you should be able to see where to make the change and test that
-  part on its own.
-- **Design patterns.** A pattern is a reusable way to organize code for a recurring problem.
-  If you keep adding shapes and the selection code gets hard to follow, a lookup from shape names
-  to drawing functions can give you one place to extend it. The
-  [design patterns playground](../playgrounds/design-patterns.html) has more examples.
+When each new shape adds another branch in several places, try one lookup from shape names to drawing functions. That’s a design pattern, a reusable way to organize a recurring decision. Compare it with the [design patterns playground](../playgrounds/design-patterns.html). Ask a teammate where they’d add a triangle. Their first guess is an excellent test of your names.
 
-Ask someone to skim a function and tell you what it does. If you have to explain three unrelated
-jobs before they can follow it, see if you can split it or give it a better name.
+Optional further viewing includes Robert Martin’s Clean Code [lesson 1](https://www.youtube.com/watch?v=7EmboKQH8lM) and [lesson 2](https://www.youtube.com/watch?v=2a_ytyt9sf8).
 
 <!-- trainee-navigation -->
 [← Previous — Guided setup in the internal network](../setup/GETTING_STARTED_INTERNAL.md) · [Next → — Original shape-rendering exercise](../reading/legacy-shape-rendering.md)

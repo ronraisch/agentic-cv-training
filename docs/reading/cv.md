@@ -17,7 +17,7 @@ The tall strokes of the ones make convincing edges. The four outer sides, taken 
 
 </details>
 
-Start with a licence plate seen at an angle. First find changes in brightness. Group the edges into lines and use their intersections to straighten the plate. Then try matching two aerial photographs and look for places where one geometric transformation fails.
+Cover one side of the plate with a finger. You can still guess where the border goes because the visible pieces line up. The computer has to earn that guess. First we’ll turn changes in brightness into votes for a line. Then we’ll use four intersections to straighten the plate. Try the same geometry on two aerial views and watch what happens to a tall roof.
 
 Use the chapters offline. The video links below are optional companions for study. Check the syllabus for your assigned work.
 

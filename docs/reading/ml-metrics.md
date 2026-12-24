@@ -46,39 +46,37 @@ Raising the threshold removes six false alarms and two real alerts. Both rows co
 
 ## Begin with the decision unit
 
-A detector checks 1,000 frames. Ten contain smoke. It catches eight and raises twelve false alarms. Before calculating accuracy, count the messages a person would open.
+The smoke alarm wins a medal for silence. Let’s see exactly how. Ten of a thousand frames contain smoke. Alarm B rejects every frame. Its 990 correct rejections buy it 99% accuracy and it misses every warning.
 
-We’re scoring one yes or no per frame. A fire lasting ten frames could instead count as one incident. Pick the unit before counting mistakes or comparing systems.
-
-A 30-second alarm can span 900 frames. A model that fires once near the start has poor frame recall and may still warn the operator in time. Define an incident window, an acceptable delay and whether repeated warnings count as duplicates. Then count matched incidents and false alerts per hour of monitored footage. Changing the unit changes the denominator and the decision you can defend.
+Before fixing the metric, decide what a warning is. A thirty-second fire can span 900 frames. One early alert could be excellent incident detection and dreadful frame recall. Define the incident window, acceptable delay and duplicate policy. For the next calculation stick to one decision per frame.
 
 ## Confusion counts and operating points
 
-Eight true positives and twelve false positives give precision 8/20 = 40%. Two misses give recall 8/10 = 80%. Of the 990 clear frames, 978 stay quiet. Accuracy is (978 + 8)/1,000 = 98.6%.
+Alarm A catches eight of ten and sends twelve extra messages. Put the actual condition down the side of a grid and the decision across the top. Complete the missing cells by subtraction.
 
-Draw a table with actual class down the side and prediction across the top. Correct positives and negatives occupy the diagonal. False positives are unnecessary actions and false negatives are missed opportunities. Read down the predicted-positive column for precision and across the actual-positive row for sensitivity, another name for recall.
+![Read down the alert column for precision and across the smoke row for recall.](assets/worked/ml-metrics-0.svg)
 
-Specificity is the fraction of negatives left alone. Its complement is the false positive rate. Twenty false alerts per hour is a workload, whose meaning depends on traffic volume. For a model that never alerts, precision has denominator zero. Decide how to display undefined values before aggregating classes.
+Read down the alert column for precision and across the smoke row for recall.
+
+Follow the alert column. Of twenty messages, eight are useful. That’s precision. Now follow the smoke row. Of ten positive frames, eight triggered an alert. That’s recall, also called sensitivity. True positives (TP) occupy their intersection. False positives (FP) fill the rest of the column and false negatives (FN) the rest of the row. The remaining 978 are true negatives (TN).
 
 $$
 \mathrm{Accuracy}=\frac{TP+TN}{N},\qquad\mathrm{Precision}=\frac{TP}{TP+FP},\qquad\mathrm{Recall}=\frac{TP}{TP+FN}
 $$
 
+Turn to the row of 990 clear frames. Specificity asks how many stayed quiet. Its complement, the false positive rate, asks how many rang.
+
 $$
 \mathrm{Specificity}=\frac{TN}{TN+FP},\qquad\mathrm{FPR}=\frac{FP}{FP+TN}
 $$
+
+An operator asking about false alarms per hour needs a time denominator. If the model never rings, precision divides by zero. Tell readers how you report undefined cases.
 
 <a name="start-with-a-case"></a>
 
 ## What 97.8% accuracy looks like in an alert inbox
 
-An always-quiet system scores 99% accuracy here. It catches zero fires. For a reviewer who can open twenty messages, a more useful question is how many incidents those twenty messages reveal.
-
-Now increase the false alarms from twelve in the opening example to twenty, keeping eight hits and two misses. Among 990 negative cases, 970 remain quiet. Add the eight hits to obtain 978 correct decisions. A reviewer opens 28 messages and finds eight true events. The code below computes the two ratios the reviewer and the incident owner will care about.
-
-For this inbox the false positive rate (FPR) is 20/990, about 2%. Precision is about 29%. The same twenty mistakes look modest against all negatives and overwhelming against the 28 messages someone must open. The F1 score combines precision P and recall R as 2PR/(P + R), here 16/38 ≈ 0.421. F-beta uses (1 + β²)PR/(β²P + R). Choosing β = 2 gives recall more influence. Neither score charges for review time. For a fixed staffing budget, compare recall at the maximum number of reviews you can afford.
-
-![98% accurate. Still drowning in alerts. 8 correct alerts; 20 false alerts; 2 missed positives](assets/ml-metrics-toy.svg)
+Now make the alarm a little noisier. Keep eight hits and two misses but increase the false positives to twenty. You have 970 correct rejections. Add the eight hits and the system is right 978 times. At the inbox, though, you’ll open 28 messages for eight real events.
 
 ```python
 tp, fp, fn = 8, 20, 2
@@ -92,6 +90,10 @@ print(round(recall, 3))
 0.286
 0.8
 ```
+
+A false positive rate of 20/990, about 2%, coexists with precision below 29%. Both numbers are honest. They answer different questions. F1 combines precision P and recall R as 2PR/(P + R), here 16/38. F-beta uses (1 + β²)PR/(β²P + R). Choose β above one to give recall more influence. Neither measure knows how long it takes you to open a message.
+
+![98% accurate. Still drowning in alerts. 8 correct alerts; 20 false alerts; 2 missed positives](assets/ml-metrics-toy.svg)
 
 ### Self-check
 
@@ -116,11 +118,31 @@ Precision divides correct alerts by all alerts, so 5/20 = 25%. The denominator o
 
 ## Curves, prevalence and aggregation
 
-Sort scores high to low and admit one prediction at a time. Plot precision against recall as the threshold falls. A ROC curve uses false alarms divided by all actual negatives on its horizontal axis. Pooling counts weights busy sites heavily. Averaging site scores gives each site an equal vote.
+Sort five alerts from strongest to weakest. Their true labels are [1, 0, 1, 0, 1]. Lower the threshold one item at a time. A true alert increases recall. A false one leaves recall alone and pulls precision down. Trace those steps before running the loop.
 
-Rank five predictions from high to low with labels [1, 0, 1, 0, 1]. Keeping one yields precision 1 and recall ⅓. Keeping three yields ⅔ for both. Keeping all yields precision 0.6 and recall 1. Non-interpolated average precision averages precision at the three positive ranks. Other protocols interpolate, so name the convention.
+![At ranks two and four precision drops while recall stays fixed. Horizontal positions are accepted counts.](assets/worked/ml-metrics-1.svg)
 
-With prevalence π, sensitivity t and false positive rate f, expected precision is πt divided by πt + (1 − π)f. A rarer event can swamp an unchanged classifier with false alarms. Micro averaging pools decisions. Macro averaging gives each class equal weight. A weighted mean uses specified supports. Always show which rare classes contribute.
+At ranks two and four precision drops while recall stays fixed. Horizontal positions are accepted counts.
+
+```python
+labels = [1, 0, 1, 0, 1]
+hits = 0
+for k, y in enumerate(labels, 1):
+    hits += y
+    print(k, round(hits/k, 2), round(hits/sum(labels), 2))
+```
+
+```text
+1 1.0 0.33
+2 0.5 0.33
+3 0.67 0.67
+4 0.5 0.67
+5 0.6 1.0
+```
+
+Non-interpolated average precision takes the mean of precision at the three positive ranks. Check the interpolation rule when comparing published results. A ROC curve instead puts false positive rate on the horizontal axis and sensitivity on the vertical.
+
+Suppose the event frequency is π, sensitivity t and false positive rate f. Out of one unit of traffic, πt produces real alerts and (1 − π)f produces false ones. Precision is the former divided by their sum. Change the neighbourhood’s fire rate and the inbox changes even if t and f stay fixed. Micro averaging pools counts. Macro averaging gives each class a vote. Report which rare classes were included.
 
 | Accepted predictions | True positives | False positives | Precision | Recall |
 | --- | --- | --- | --- | --- |
@@ -130,17 +152,15 @@ With prevalence π, sensitivity t and false positive rate f, expected precision 
 
 ## Detection and segmentation
 
-A box must also land in the right place. Intersection over union divides shared area by total covered area. Match predictions to eligible objects once under the stated protocol. A second box around the same object can be a false alarm. For masks count pixels in the overlap and union.
-
-Suppose two area-100 boxes intersect over 60 pixels. The union is 140 because the overlap was counted twice. IoU is about 0.429. That passes a 0.4 criterion and fails 0.5. Compute overlap using the actual geometry, including orientation for rotated boxes.
-
-Sort detections by confidence and apply the benchmark’s class and one-to-one matching rules. A second detection of an already claimed object usually adds a false positive. There is no natural count of every possible negative box. Report AP with its overlap thresholds and maximum detection count.
-
-For masks, Dice divides twice the intersection by the sum of the two areas. Here it is 0.6. Specify how to handle two empty masks, ignored pixels and whether you pool pixels or average image scores.
+A detector has another way to be wrong. It can recognize the car and point beside it. Two boxes of area 100 overlap by 60. Their union is 100 + 100 − 60 because the overlap was counted twice. The resulting overlap fraction is about 0.429.
 
 $$
 \mathrm{IoU}(A,B)=\frac{|A\cap B|}{|A\cup B|}
 $$
+
+It passes a 0.4 cutoff and fails at 0.5. Use the right geometry for rotated boxes and masks. Match predictions in descending confidence under the benchmark’s class and one-to-one rules. A second claim on the same object can become a false positive. There’s no natural count of every possible negative box, so a frame-level false positive rate doesn’t carry over automatically.
+
+For masks, Dice divides twice the intersection by the sum of the areas. Here that’s 0.6. State what happens when both masks are empty, how ignored pixels are treated and whether you average images or pool pixels.
 
 ### Self-check
 
@@ -165,25 +185,25 @@ The first eligible prediction claims the object. The second is a duplicate predi
 
 ## Selective prediction and calibration
 
-Among predictions near 0.8, about eight in ten should be correct if probabilities are calibrated for that event. If uncertain cases go to people, report coverage, the fraction handled automatically, alongside errors on that fraction.
+A model answers 80 questions and passes 20 to a human. Four automatic answers are wrong. Coverage is 80% and selective risk is 4/80 = 5%. Change the abstention threshold and plot the two together. Keep the twenty human decisions visible in the workload estimate.
+
+If an answer is labelled 80% confident, look across many such answers. Were about eight in ten correct? Compare observed frequency with average confidence in each bin. A Brier score averages squared probability errors. It can improve when ranking improves even if one region of the reliability plot gets worse.
 
 ## Regression
 
-For signed errors −1 and 3, mean absolute error is 2 and root mean square error is √5. Squaring gives the larger miss more influence.
+For errors −1 and 3, mean absolute error (MAE) is 2. Mean squared error (MSE) is 5, and its square root (RMSE) restores the original units. Decide which mistake hurts. For targets 1, 2 and 30, predicting the median 2 minimizes absolute loss. Predicting the mean 11 minimizes squared loss.
 
-A constant prediction minimizing mean squared error is the mean. With absolute error a median is optimal. For targets 1, 2 and 30, these choices are 11 and 2. The outlier pulls the mean far away from a typical example. R² compares squared residuals with the variation around the target mean. On held-out data it can be negative. Percentage errors become unstable for targets near zero.
-
-For the errors −1 and 3, MAE averages magnitudes, MSE averages squares to get 5, and RMSE takes the square root to return to the target units. Compare the median absolute error when a few observations dominate the mean. MAPE averages absolute error divided by absolute target size, so even a tiny miss near zero can dominate. When every target is identical, the usual R² denominator vanishes. Flag that slice explicitly.
+Compare median absolute error if a few huge misses dominate. Percentage error (MAPE) divides by target size, so near-zero targets are treacherous. R² compares squared error against predicting the evaluation mean. It can go negative, and a constant target leaves the usual denominator zero.
 
 ## Ranking and retrieval
 
-What does mean reciprocal rank (MRR) measure? Imagine searching for a matching aerial tile. The first useful result is second, so the query earns 1/2. A first-place match earns 1 and a search with no match earns 0. Average these three scores to get (0.5 + 1 + 0)/3 = 0.5.
+Imagine finding one usable tile at rank two. Its reciprocal rank is ½ even if twenty more useful tiles follow. For three searches with first matches at positions two, four and nowhere in the first ten, mean reciprocal rank (MRR) at ten is (½ + ¼ + 0)/3 = ¼. Keep the same cutoff and tie rule when comparing systems.
 
-Would finding another relevant tile at rank four change the score? No. MRR only cares about the first useful result. State how many results you searched and apply the same cutoff to every model.
+Move the fourth-place tile to first. The mean rises to ½. Add five useful tiles below it and the score stays put. Ask whether your user needs one example or a whole collection before choosing this measure.
 
 ## One hand calculation
 
-Try ranks 1, 3 and 6. Their reciprocals sum to 1.5, so the mean is 0.5.
+For [1, 0, 1, 0] and exactly two relevant results, stop at rank two. Both precision and recall equal ½. At rank three they become ⅔ and 1. Reciprocal rank stays 1. Average precision is (1 + ⅔)/2 = 5/6. Average that measure across queries to get mAP under this convention. Add an unseen relevant result below the shortlist and some of those scores change. Which ones can you still calculate from the displayed list alone?
 
 <details>
 <summary>Original source references and provenance</summary>

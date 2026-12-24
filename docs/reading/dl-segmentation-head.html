@@ -8,43 +8,37 @@
 <p>For the distinction between grid stride and receptive field, see <a href="dl-feature-maps.html">Feature maps: what the backbone keeps</a>.</p><details><summary>Jump to a concept</summary><ul><li><a href="#choose-the-output">Decide what a mask means</a></li><li><a href="#cnn-segmentation">CNNs: bring fine detail back to the prediction grid</a></li><li><a href="#vit-segmentation">ViT: keep the patch grid</a></li><li><a href="#query-segmentation">Mask queries: one vector per candidate mask</a></li></ul></details>
 
 <h2 id="choose-the-output">Decide what a mask means</h2>
-<p>Two clouds touch in the middle of a tile. A weather analyst wants the fraction obscured. A tracking system wants to know where each cloud went. Would you draw the same target for both?</p><p>How does semantic segmentation differ from instance segmentation? Two touching cars can share one semantic region. An instance model gives each car its own mask.</p>
-<p>Semantic segmentation assigns a class to each pixel. Instance segmentation separates individual objects even when their classes match. For cloud coverage, divide cloud pixels by valid observed pixels. Exclude missing data from both counts.</p>
+<p>The weather analyst asks what fraction of the tile is cloudy. The tracker asks whether the smaller cloud moved east. Start by writing the smallest possible answers on a row of touching pixels.</p>
+<figure class="motion"><img src="assets/worked/dl-segmentation-head-0.svg" alt="A class mask hides the boundary between two touching clouds. Different instance IDs keep the split visible."><figcaption>A class mask hides the boundary between two touching clouds. Different instance IDs keep the split visible.</figcaption></figure>
+<p>Semantic segmentation assigns a class per pixel. Instance segmentation keeps different objects separate. Panoptic segmentation gives one consistent assignment to countable instances and broad regions such as sky. An all-cloud prediction across the touching region can be perfect for the analyst while leaving the tracker short one cloud.</p>
+<p>Count only observed pixels in the weather calculation. Give missing imagery a distinct value. What happens if every pixel is missing?</p>
+<pre><code class="language-python">def coverage(mask):
+    known = [v for v in mask if v is not None]
+    return sum(known)/len(known) if known else None
 
-<p>Give every foreground pixel a class ID for semantic segmentation. For instances, assign each car a separate mask and class. Panoptic segmentation combines countable instances with broad regions such as road or sky into a consistent pixel assignment. At a touching boundary a semantic prediction may be perfect even when an instance model has merged two cars. Evaluate the representation your consumer actually needs.</p>
-
-
-
+print(coverage([1, 1, 0, 0, None]))
+print(coverage([None, None]))</code></pre>
+<pre><code>0.5
+None</code></pre>
+<p>An empty denominator means the scene could not be measured. Calling it clear would send the next system a remarkably optimistic weather report.</p>
 
 <h2 id="cnn-segmentation">CNNs: bring fine detail back to the prediction grid</h2>
-<p>A fully convolutional head can score every grid cell with a shared 1 × 1 filter. Upsampling brings those scores to image size. A skip connection supplies an earlier, finer map so the decoder can use local edges while deciding where the cloud ends.</p>
-
-<p>Suppose a 256 × 256 image becomes a 16 × 16 map with 128 channels. A 1 × 1 layer with five filters produces five scores at each of 256 positions. Interpolate the score maps to 256 × 256 before taking the class maximum. Interpolating integer class IDs instead can create nonexistent labels.</p>
-<p>A U-Net decoder upsamples the coarse features and combines them with earlier features of matching resolution. Verify their coordinate alignment on odd image sizes. A one-pixel crop introduced to make tensor dimensions match can systematically shift a predicted boundary.</p>
-
-
-
+<p>Suppose a CNN reduces 256 × 256 pixels to a 16 × 16 grid of 128-number vectors. Apply a 1 × 1 layer with five filters. You now have five class scores at each of 256 positions. The customer expects a label at each of 65,536 positions. Where can the extra detail come from?</p>
+<p>Interpolation gives you a smooth estimate between scores. Upsample the score maps before choosing the strongest class. Averaging integer IDs instead could put class three halfway between classes two and four. An existing categorical target usually needs nearest-neighbour resizing or a defined label aggregation rule.</p>
+<p>U-Net gives the decoder a second source of information. A fine encoder feature still knows about a sharp edge. A coarse feature can place that edge in a cloud. Find the horizontal skip in the diagram and trace where the two meet. On odd image sizes, verify the alignment. Cropping a row to make shapes agree can shift the boundary.</p>
 <figure class="paper-figure"><a href="assets/paper-figures/unet-fig1.webp"><img src="assets/paper-figures/unet-fig1.webp" alt="U-Net with a contracting path, expansive path and horizontal skip connections." loading="lazy"></a><figcaption>Original figure from <a href="https://arxiv.org/abs/1505.04597">Ronneberger et al., U-Net (2015), Fig. 1</a>. Open the image for full size.</figcaption></figure><div class="figure-reading"><p><strong>Read the figure</strong></p><p>Start at the output and trace one gray connection back to the encoder. Which route crosses fewer pooling operations?</p><details><summary>Show answer</summary><p>The skip carries fine features from before additional pooling. The route through the bottom sees more context. Combining them lets the decoder use a sharp edge and evidence about which side belongs to the object.</p></details></div>
-
 <h2 id="vit-segmentation">ViT: keep the patch grid</h2>
-<p>With a Vision Transformer, remove any summary tokens and put the remaining vectors back in their original patch order. A 224 × 224 image split into 16-pixel squares yields a 14 × 14 grid. The decoder still needs a strategy for boundaries within a square.</p>
-
-<p>For a 256-pixel square and 16-pixel patches, a ViT-B/16 can provide 256 patch vectors of width 768. Remove the model’s extra tokens, transpose channels and reshape to 768 × 16 × 16. For rectangular inputs retain both original grid dimensions. Taking a square root of the token count can silently produce a plausible but wrong layout. A decoder can learn several subpatch scores per token if the representation retained that detail.</p>
-
-
-
+<p>A ViT with 16-pixel patches reads the same tile as 16 by 16 patches. With width 768, remove any special tokens and keep a 256 × 768 matrix. Transpose the feature axis forward and put the 256 positions back into their original order. You now have 768 × 16 × 16, a perfectly good input to a spatial decoder.</p>
+<p>Try a 128 × 512 tile. It has the same 256 patch vectors but the grid is 8 × 32. A square-root trick gives you a plausible square and a completely scrambled coastline. Pass both grid dimensions. A decoder can predict several positions within a patch only to the extent that the features preserved the distinction.</p>
 
 <h2 id="query-segmentation">Mask queries: one vector per candidate mask</h2>
-<p>A mask query is a vector representing one candidate region. Take its dot product with the feature vector at each pixel to build a score map. Different queries can separate adjacent instances. Inspect the class score as well as the mask before counting objects.</p>
-
-<p>A mask head projects each query and pixel into the same D-dimensional space. A query (2, −1) paired with a pixel (1, 0.2) yields 1.8. At (0.1, 1) it yields −0.8. Apply a sigmoid to each score for mask membership. Flatten H × W pixels into columns and multiply Q query rows by that matrix to produce Q masks at once.</p>
-<p>During training, match candidate masks to annotated regions using class and mask costs. Mask2Former uses a current mask estimate to restrict where a query attends in later updates. Semantic inference can combine many query contributions by class. Instance inference retains separate candidates and resolves duplicate predictions.</p>
+<p>Instead of asking each pixel “what are you?”, let a candidate cloud ask each pixel “are you part of me?” Project a query q and each pixel p into the same feature space. Their dot product is a membership logit.</p>
 <div class="equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mo>ℓ</mo><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>=</mo><msup><mi>q</mi><mi>⊤</mi></msup><msub><mi>p</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub></mrow><annotation encoding="application/x-tex">\ell_{ij}=q^\top p_{ij}</annotation></semantics></math></div>
-
-
+<p>Take q = [2, −1]. A pixel [1, 0.2] gets 1.8. A second pixel [0.1, 1] gets −0.8. Applying a sigmoid gives roughly 86% and 31% under this illustrative model. One shared query produces different values because each location supplies a different vector.</p>
+<p>Stack Q queries into a Q × D matrix. Put H × W pixel vectors into D × HW columns. The product gives Q masks at once. Train by matching candidates to annotated regions using class and mask agreement. Mask2Former also uses the current mask to restrict the next cross-attention step. Inspect the return path in the figure. For the analyst you can combine query evidence by class. For the tracker keep candidate identities and deal with duplicates.</p>
 <figure class="paper-figure"><a href="assets/paper-figures/mask2former-fig2.webp"><img src="assets/paper-figures/mask2former-fig2.webp" alt="Mask2Former overview with pixel decoder, query decoder, class and mask predictions and a masked-attention block." loading="lazy"></a><figcaption>Original figure from <a href="https://arxiv.org/abs/2112.01527">Cheng et al., Masked-attention Mask Transformer (2022), Fig. 2</a>. Open the image for full size.</figcaption></figure><div class="figure-reading"><p><strong>Read the figure</strong></p><p>Follow the mask from one prediction into the next attention layer. What changes for a pixel outside that mask?</p><details><summary>Show answer</summary><p>Masked cross-attention restricts the image features a query can read on its next update. A pixel outside the allowed area contributes no value in that operation. The class branch still decides what the proposed region represents.</p></details></div>
 <section class="self-check"><h3>Self-check</h3><p>Why can a single mask-query embedding produce a detailed boundary, while the class token alone gives a poor basis for a dense mask?</p><details><summary>Show answer and explanation</summary><p>The mask query is compared with a spatial grid of distinct pixel features. Its scores can change at each location. A class token alone has no explicit spatial feature grid to compare against.</p></details></section>
-<p>Primary sources: <a href="https://arxiv.org/abs/1505.04597">U-Net</a> and <a href="https://arxiv.org/abs/2112.01527">Mask2Former</a>.</p>
+<p><a href="https://arxiv.org/abs/1505.04597">U-Net</a> · <a href="https://arxiv.org/abs/2112.01527">Mask2Former</a></p>
 
 
 <section class="challenge"><p><strong>Try it yourself</strong></p><p>A tile contains 100 pixels, 20 missing and 16 cloudy among the observed pixels. What is the observed cloud fraction?</p><details><summary>Check my reasoning</summary><p>16/80 = 20%. Dividing by 100 silently treats missing observations as clear sky.</p></details></section>

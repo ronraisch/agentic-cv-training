@@ -36,21 +36,46 @@ The disk serves one request at a time. Even with four workers, every file needs 
 
 ## Type information is a contract to check
 
-A tool reads a file in 80 ms and scores it in 20 ms. Watch one worker for a second. If it spends most of that second waiting for storage, overlapping reads might help. If storage is already saturated, extra workers mostly wait together.
+The file reader looks innocent. It accepts an iterable of paths and returns a result for each. Then someone logs the number of inputs before starting the workers, and the workers have nothing to do.
 
-Start by agreeing on what travels between workers. A Python annotation describes the expected type to readers and static checkers. Validate shape, dtype and allowed values when data enters from a file or service.
-
-An annotation such as Iterable promises that a caller can iterate. It says little about length or whether a second pass works. Ask for a Sequence if indexing is essential. Use a dataclass to group related fields and an enum for a fixed vocabulary. A string from an HTTP request still needs parsing before it becomes an enum member.
+An iterable promises that you can ask for an iterator. A generator might only give you one pass. If a function really needs a length and repeated indexing, say so with a Sequence. Use a dataclass for a record with an ID, path and status, and an enum for a finite set of states. Check values arriving from the outside. An annotation cannot open a file to see if it’s valid.
 
 ## Decorators and descriptors
 
-A decorator replaces a function with another callable. Wrap the reader with a timer and return its original result, even when that result is empty. A descriptor runs on attribute access. It’s how a function on a class becomes a method bound to an instance.
+We need a timer, and we’d like the reader to keep its name and return value. Decorating read with timer means Python computes timer(read) when the definition runs. The object returned by timer handles later calls. Run this with a tiny stand-in for the expensive reader.
 
-Writing @timer above a definition has the effect of rebinding the function name to timer(original). The decorator runs when Python executes the definition. Its wrapper runs on each call. Forward positional and keyword arguments, preserve metadata with functools.wraps and put elapsed-time recording in a finally block so exceptions remain visible.
+```python
+from functools import lru_cache, wraps
+from time import perf_counter
 
-Place a timer outside an lru_cache and it measures lookups, including hits. Place it inside and it sees only misses. A cached result can become stale when a function depends on a file whose contents change under a stable path. Include the version in the key.
+calls = []
+def timer(fn):
+    @wraps(fn)
+    def measured(*args, **kwargs):
+        start = perf_counter()
+        try:
+            return fn(*args, **kwargs)
+        finally:
+            calls.append(perf_counter() - start)
+    return measured
 
-A descriptor defines how attribute access behaves. A function stored on a class binds the instance when you read it through an object. A property can calculate a value at lookup time. Keep surprisingly expensive operations explicit so callers can see what repeated access costs.
+@lru_cache(maxsize=8)
+@timer
+def read(key):
+    return key.upper()
+
+print(read("a"), read("a"), len(calls))
+```
+
+```text
+A A 1
+```
+
+The result reports one call to the underlying operation even though we asked twice. The cache saw the second request first. Reverse the two wrappers and the timer sees both calls. A stopwatch placed outside a restaurant counts everyone who asks for a table. In the kitchen it counts meals.
+
+For elapsed time, take readings from a monotonic clock around the call. Put the second reading in finally so failures count too. functools.wraps preserves metadata for tools that inspect the callable. Include a file revision in a cache key if its contents can change at a stable path.
+
+A descriptor acts one step earlier, when Python looks up an attribute. It’s how reading a function through an instance supplies the instance as its first argument. A property uses the same mechanism. Think carefully before hiding an expensive file read behind something that looks like a cheap field.
 
 ### Self-check
 
@@ -73,25 +98,27 @@ The filename can stay constant while the bytes change. Include an identity for t
 
 </details>
 
-Run the same sensor-reading task using a direct function, a strategy or a pipeline. [Design patterns playground](../playgrounds/design-patterns.html)
+[Design patterns playground](../playgrounds/design-patterns.html)
 
 ## Concurrency starts with the bottleneck
 
-For independent blocking reads, threads can overlap waiting. For Python loops that hold the interpreter lock, processes can run on separate cores, at the cost of starting workers and moving data. Native array operations may already use threads.
+A reader spends 80 ms waiting and a scorer spends 20 ms computing. While the scorer works, can the disk serve the next file? Draw the two resources on separate lines.
 
-Concurrency allows tasks to overlap. Parallel execution means work happens simultaneously. A synchronous map may simply call the function one item at a time. Threads can overlap waiting, an async loop switches at suspension points, and processes have separate Python interpreters. A blocking decoder called directly inside an async handler can stall every pending request on that loop.
+![Every score overlaps the following read until the last file finishes at 260 ms.](assets/worked/python-tools-0.svg)
 
-Before adding workers, compare a vectorized operation with your Python loop. Native libraries may already run several threads per process. Multiplying both worker counts can leave the machine spending more time scheduling than computing.
+Every score overlaps the following read until the last file finishes at 260 ms.
 
-Time the same operation as a Python loop and as a NumPy expression. On a CPU the latter may use vector instructions or native threads. When a RabbitMQ worker already runs several decoders, bound both the number of messages in flight and the threads per decoder. Measure memory at peak load.
+One file still takes 100 ms. Three can finish in 260 ms instead of 300 because scoring overlaps the next read. At steady state the slowest resource sets the pace. An 80 ms serial disk cannot sustain more than 12.5 files per second.
+
+Threads can overlap blocking reads. An async loop switches work at points where a task yields. Call a blocking decoder on the loop and every task waits. For Python CPU work under the interpreter lock, processes can use separate cores, with a cost for startup and moving data. A NumPy operation may already be using native threads. Measure that version before multiplying workers.
 
 <a name="start-with-a-case"></a>
 
 ## Choosing workers for the work you actually have
 
-At 100 ms per item a serial worker finishes about ten items per second. Two workers sharing one device that takes 80 ms per read can never sustain more than 12.5 reads per second if the device serializes them.
+Now give each of four files an independent 40 ms wait and a 10 ms turn on one scorer. The serial run takes 200 ms. Launch all reads together and the first result can arrive at 50 ms, the last at 80. That estimate assumes independent reads. Put them on the shared disk from the first picture and the assumption breaks.
 
-Suppose four files each need 40 ms of independent waiting and 10 ms of serialized computation. A serial run costs 200 ms. If all waits begin together and computation starts after 40 ms, the last result can arrive at 80 ms. A shared disk, process startup and serialization can erase much of that gain. Time the last result as well as the first.
+Time the first answer and the final one. A progress bar that springs to life immediately can make a slow program surprisingly popular.
 
 ![Four workers. Four times faster? One worker; Four workers; Scheduling overhead](assets/python-tools-toy.svg)
 
@@ -118,15 +145,15 @@ Separate processes can execute Python calculations in parallel. Serialization an
 
 ## Queues and failure
 
-A queue holds work until a consumer is ready. Bound its size so a fast reader slows down when scoring falls behind. Attach an ID to each job so an exception can be traced to the right file even when results arrive out of order.
+Ten images arrive every second and the GPU finishes six. A queue with space for 120 fills in thirty seconds. When it fills, do you pause the producer, reject new work or discard an old frame? A live preview and an archive import need different answers.
 
-If arrivals exceed completions by four frames a second, a queue with space for 120 frames fills in thirty seconds. Choose in advance whether to block the producer, reject work or drop stale frames. Preserve job IDs across retries and send permanently malformed inputs to a separate failure path. Acknowledging before saving risks losing work on a crash.
+Keep a stable job ID across attempts. Acknowledge a RabbitMQ message after the result is durable. Put permanently malformed inputs on a separate failure path. Bound both in-flight work and internal decoder threads. Four processes each running eight threads can be a surprise on a four-core pod.
 
 ## Making a concurrency comparison useful
 
-Use the same file list for every worker count. Time the entire run, count successful outputs and compare them by ID. A faster run that silently skipped slow files has answered a different question.
+Use one manifest for every run. Record startup, images per second, high-percentile latency, peak memory and failed IDs. Sort by ID before comparing outputs because workers can finish out of order. Include one unreadable file. Did the remaining jobs finish?
 
-Prepare a manifest of inputs and compute a reference output for each. For every worker count, record cold start, steady-state throughput, tail latency, peak memory and failures. Sort by ID before comparing, because completion order can change. Repeat the run with one unreadable file to learn whether the other results survive.
+You can now explain two different speedups. Moving a timer outside the cache changes what you measure. Overlapping reads and scoring changes what the machine actually does.
 
 <details>
 <summary>Original source references and provenance</summary>

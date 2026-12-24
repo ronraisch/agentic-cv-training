@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 300" role="img" font-family="DejaVu Sans, sans-serif">
+<title>ml-metrics</title><desc>Read down the alert column for precision and across the smoke row for recall.</desc>
+<rect x="0" y="0" width="720" height="300" rx="16" fill="#fff4e5" stroke="none" stroke-width="2"/>
+<rect x="210" y="80" width="202" height="84" rx="9" fill="#ffc35d" stroke="none" stroke-width="2"/>
+<text x="311.0" y="130.05" fill="#142e45" font-size="23" font-weight="600" text-anchor="middle">8</text>
+<rect x="416" y="80" width="202" height="84" rx="9" fill="#d8defd" stroke="none" stroke-width="2"/>
+<text x="517.0" y="130.05" fill="#142e45" font-size="23" font-weight="600" text-anchor="middle">2</text>
+<rect x="210" y="168" width="202" height="84" rx="9" fill="#c2efdf" stroke="none" stroke-width="2"/>
+<text x="311.0" y="218.05" fill="#142e45" font-size="23" font-weight="600" text-anchor="middle">12</text>
+<rect x="416" y="168" width="202" height="84" rx="9" fill="#ffffff" stroke="none" stroke-width="2"/>
+<text x="517.0" y="218.05" fill="#142e45" font-size="23" font-weight="600" text-anchor="middle">978</text>
+<text x="310" y="57" fill="#142e45" font-size="23" font-weight="600" text-anchor="middle">Alert</text>
+<text x="516" y="57" fill="#142e45" font-size="23" font-weight="600" text-anchor="middle">Quiet</text>
+<text x="113" y="131" fill="#142e45" font-size="23" font-weight="600" text-anchor="middle">Smoke</text>
+<text x="113" y="219" fill="#142e45" font-size="23" font-weight="600" text-anchor="middle">Clear</text>
+</svg>

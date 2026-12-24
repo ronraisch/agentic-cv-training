@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 300" role="img" font-family="DejaVu Sans, sans-serif">
+<title>dl-retrieval</title><desc>Both lists share two roofs. The approximate list misses one exact neighbour and happens to include the crane.</desc>
+<rect x="0" y="0" width="720" height="300" rx="16" fill="#edf8f5" stroke="none" stroke-width="2"/>
+<text x="360" y="39" fill="#142e45" font-size="24" font-weight="600" text-anchor="middle">Rank                  1                 2                 3</text>
+<text x="25" y="117.25" fill="#142e45" font-size="20" font-weight="600" text-anchor="start">Exact</text>
+<rect x="209.0" y="64.0" width="154.0" height="92.5" rx="9" fill="#d8defd" stroke="none" stroke-width="2"/>
+<text x="286.0" y="117.6" fill="#142e45" font-size="21" font-weight="600" text-anchor="middle">roof A</text>
+<rect x="369.0" y="64.0" width="154.0" height="92.5" rx="9" fill="#ffffff" stroke="none" stroke-width="2"/>
+<text x="446.0" y="117.6" fill="#142e45" font-size="21" font-weight="600" text-anchor="middle">roof B</text>
+<rect x="529.0" y="64.0" width="154.0" height="92.5" rx="9" fill="#c2efdf" stroke="none" stroke-width="2"/>
+<text x="606.0" y="117.6" fill="#142e45" font-size="21" font-weight="600" text-anchor="middle">roof C</text>
+<text x="25" y="222.25" fill="#142e45" font-size="20" font-weight="600" text-anchor="start">Approximate</text>
+<rect x="209.0" y="169.0" width="154.0" height="92.5" rx="9" fill="#d8defd" stroke="none" stroke-width="2"/>
+<text x="286.0" y="222.6" fill="#142e45" font-size="21" font-weight="600" text-anchor="middle">roof A</text>
+<rect x="369.0" y="169.0" width="154.0" height="92.5" rx="9" fill="#c2efdf" stroke="none" stroke-width="2"/>
+<text x="446.0" y="222.6" fill="#142e45" font-size="21" font-weight="600" text-anchor="middle">roof C</text>
+<rect x="529.0" y="169.0" width="154.0" height="92.5" rx="9" fill="#ffc35d" stroke="none" stroke-width="2"/>
+<text x="606.0" y="222.6" fill="#142e45" font-size="21" font-weight="600" text-anchor="middle">crane</text>
+</svg>

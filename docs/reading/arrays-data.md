@@ -42,29 +42,45 @@ Compare the first row. The middle grid subtracts 15 and 35. The right grid subtr
 
 ## Arrays describe both values and layout
 
-Take a two-by-two grayscale image with rows [10, 20] and [30, 40]. You want to subtract each row’s mean. The means are [15, 35]. Try the subtraction on paper before handing it to NumPy.
+Take one RGB pixel at row 1, column 2 of a 640-pixel-wide image. With tightly packed bytes, its red component sits 1 × 1,920 + 2 × 3 = 1,926 bytes from the start. Those two multipliers are strides. They tell you how far a step along each axis moves through storage.
 
-An array carries a shape, a type for each value and strides that describe how far to move through memory along each axis. Convert unsigned pixels to a floating type before subtracting so negative differences survive.
+Cut out a 100-pixel strip. Its visible row uses 300 bytes. If the strip is a view, the next row may still start 1,920 bytes later. A native function expecting consecutive rows will read the wrong pixels unless you pass strides or supply a contiguous copy.
 
-A contiguous RGB byte image of width 640 advances three bytes per column and 1,920 per row. A crop 100 pixels wide can retain that original row stride. Its visible pixels occupy 300 bytes per row but successive starts are still 1,920 bytes apart. Code passing a raw pointer to a native routine must respect strides or make a contiguous copy.
-
-HWC and CHW specify whether channels come last or first. Transposing changes axis order. RGB and BGR specify what the channel values mean. Transposing alone leaves red and blue in the same channel order. Use one unmistakably red pixel at a known location to verify both conversions.
+HWC and CHW describe where the channel axis lives. RGB and BGR describe the order of values along that axis. Transpose an image containing one red pixel. Verify both where the red response moved and which channel now holds it.
 
 ## Indexing, slicing and broadcasting
 
-NumPy lines up shapes from the right. A vector of length two matches the last axis, so the first row becomes [−5, −15]. A slice can also share memory with its parent. Editing the crop may edit the image.
+Back to the two rows [10, 20] and [30, 40]. The row means are 15 and 35. Subtract that length-two vector and NumPy matches it to the last axis. The first row becomes [−5, −15]. We wanted [−5, 5].
 
-Take three rows with two columns, area and speed. Subtract [20, 4] and NumPy applies 20 to every area and 4 to every speed. To subtract a distinct scalar per row, use shape (3, 1). Compare dimensions from the right. Equal sizes work, a singleton can stretch, and other mismatches fail.
+![The row sums reveal the mistake. Only the right-hand result centres both rows.](assets/worked/arrays-data-0.svg)
 
-Basic slicing usually returns a view. Integer-array and Boolean indexing generally return copies. If you hold a tiny slice of a huge allocation, the parent can remain alive. A deliberate copy can therefore reduce long-term memory use.
+The row sums reveal the mistake. Only the right-hand result centres both rows.
+
+A shape of (2, 1) tells NumPy to reuse one mean across each row. Compare axes from the right. Matching dimensions work, a dimension of one can stretch, and other mismatches raise an error. Predict which expression will fail if you add a third column.
+
+```python
+import numpy as np
+x = np.array([[10, 20], [30, 40]], dtype=float)
+print(x - x.mean(axis=1))
+print(x - x.mean(axis=1, keepdims=True))
+```
+
+```text
+[[ -5. -15.]
+ [ 15.   5.]]
+[[-5.  5.]
+ [-5.  5.]]
+```
+
+A basic slice usually shares storage. Integer-array and Boolean indexing usually make copies. A tiny crop can keep a huge parent alive, so a deliberate copy can sometimes free memory.
 
 <a name="start-with-a-case"></a>
 
 ## A square array can hide a normalization bug
 
-Keep the row axis and leave a singleton column with x.mean(axis=1, keepdims=True). The shape is now (2, 1). Each mean repeats across its row and both rows become [−5, 5]. Test a rectangular image too.
+Turn the image into a table of measurements. Each row is now an object. The three columns have different units, so we want the mean of each column. That reverses the reduction axis from the previous example.
 
-The following two rows have three features that differ by factors of ten. Average down the rows to obtain [2, 20, 200]. Subtract that vector and each column should sum to zero. Now imagine adding a third row. Subtracting a length-three vector of row means also runs, even though it puts the wrong quantity in every column. Check the zero-sum invariant as well as the shape.
+The two objects below give column means [2, 20, 200]. Check that each resulting column sums to zero. A third object would make the matrix square and let several wrong expressions run. A physical invariant like the zero sum catches what a shape assertion misses.
 
 ![The code runs. The wrong axis wins. Objects × features; Feature means; Try a 2 × 3 input](assets/arrays-data-toy.svg)
 
@@ -104,17 +120,15 @@ Reducing axis 0 produces one mean per feature. The resulting shape (1, 3) broadc
 
 ## Numerical work needs scale and stability
 
-A constant row has zero standard deviation. Decide what a normalized constant row should mean before dividing. For exponentials in a softmax, subtract the largest score first. The common factor cancels in the ratio.
+An unsigned byte cannot store −5. Convert the input to a suitable floating type before subtracting. A constant row has standard deviation zero, so decide how to represent it before standardizing. Large sums lose precision when small terms disappear into rounding. Accumulate in a wider type if that affects your result.
 
-Floating-point addition rounds after each operation. Adding tiny values to a large running total can lose them. Accumulate in a wider type when accuracy matters. For softmax, divide numerator and denominator by exp(max score) before evaluating. The largest exponential becomes one and every other term is at most one. Check for nonfinite inputs before applying that trick.
+For a different scale problem, try exponentiating 1,000 and 1,001 for softmax. Divide every exponential by exp(1,001) algebraically first. The calculation becomes exp(−1) and exp(0), both harmless. The ratio is unchanged. An infinite input still needs separate handling.
 
 ## Pandas is an indexed data model
 
-Pandas aligns Series by index labels. Two tables can have the same length and a different order. Join predictions to annotations by a stable key and check how many times each key appears on both sides.
+An inference batch finishes C, A, B. The source table lists A, B, C. Writing the returned values by position assigns every prediction to the wrong image. Give the Pandas Series an ID index or join the DataFrames on a stable key. Ask the merge to validate one-to-one membership when that’s the intended contract.
 
-An inference worker finishes images C, A, B. The annotation table lists A, B, C. Assigning the raw output array by position attaches every answer to the wrong image. Give each prediction its image ID and merge with a declared one-to-one expectation. An outer join with an indicator exposes IDs present on only one side.
-
-A missing confidence can mean a failed job, no detection or an older record. Keep a status column until you know which. Replacing every missing score with zero turns a service failure into an apparently confident negative.
+Two rows on each side with the same key produce four joined pairs. An outer join with an indicator also reveals unmatched IDs. Keep a status alongside the score. Missing because decoding failed and missing because no vehicle was found lead to different decisions.
 
 ### Self-check
 
@@ -139,17 +153,15 @@ Sorting changes row positions. A stable identifier links a prediction to its act
 
 ## EDA and useful visualizations
 
-Start exploration with a histogram of pixel ranges by camera. Then open images near each peak. A second peak may reveal a camera storing values from 0 to 1 alongside cameras storing 0 to 255.
+Start with one point per prediction, area horizontally and confidence vertically. Colour by camera. A second band might be a new object population, or a camera storing pixels in [0, 1] instead of [0, 255]. Open a few examples from each band and check ranges.
 
-Count unique sources before drawing a chart. A histogram of every frame may mostly describe one long recording. Plot distributions per camera with shared bins, show group sizes and inspect examples from the tails. For a model comparison, plot paired differences on the same inputs. A mean improvement can conceal one camera on which every result got worse.
-
-Build a Pandas DataFrame with one row per prediction, then plot score against box area. Colour by camera and label a few outliers by image ID. Use Seaborn for a quick distribution comparison, Plotly Express for selectable points or a Bokeh HoverTool for custom fields. A confusion matrix reveals which classes get mistaken for which others. A violin plot shows density within a group, but check sample sizes before interpreting its shape.
+Count independent recordings as well as rows. Plot histograms with common bins, box or violin plots per source and a confusion matrix for directional mistakes. Seaborn is convenient for quick comparisons. Plotly Express and Bokeh’s HoverTool can reveal the ID behind a point. Always keep a route from an attractive plot back to the actual crop.
 
 ## Retained practice routes
 
-Try the same checks on a real crop. Print its shape and strides before and after transposing it. Predict which index moves one pixel to the right and confirm by reading two adjacent values.
+In Boids, each simulated bird responds to neighbours. Let positions have shape (N, 2). Subtract the same positions with a singleton axis inserted so every bird meets every other bird. The resulting offsets have shape (N, N, 2). At 10,000 birds and four bytes per value the output alone needs 800 MB.
 
-In a Boids simulation each agent reacts to nearby positions and velocities. Broadcasting a position array of shape (N, 2) against a version with an inserted axis can produce (N, N, 2) pairwise offsets. At N = 10,000, float32 offsets alone need about 800 MB. Process rows in chunks or use a spatial index. Exclude self-pairs and decide what happens when two agents coincide.
+Broadcasting saved you from writing two loops. It didn’t make the answer smaller. Process blocks of rows or use a spatial index, exclude each bird from its own neighbourhood and handle two birds at identical coordinates.
 
 <details>
 <summary>Original source references and provenance</summary>

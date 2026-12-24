@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 300" role="img" font-family="DejaVu Sans, sans-serif">
+<title>dl-intuition</title><desc>Shift an eight-pixel-wide anchor by four. The common strip covers half of each rectangle but just one third of their union.</desc>
+<rect x="0" y="0" width="720" height="300" rx="16" fill="#f0f5f8" stroke="none" stroke-width="2"/>
+<text x="360" y="39" fill="#142e45" font-size="24" font-weight="600" text-anchor="middle">Two 8 × 24 boxes</text>
+<rect x="112" y="64" width="36" height="216" rx="0" fill="#c2efdf" stroke="none" stroke-width="2"/>
+<rect x="148" y="64" width="36" height="216" rx="0" fill="#ffc35d" stroke="none" stroke-width="2"/>
+<rect x="184" y="64" width="36" height="216" rx="0" fill="#d8defd" stroke="none" stroke-width="2"/>
+<rect x="112" y="64" width="72" height="216" rx="0" fill="none" stroke="#007765" stroke-width="4"/>
+<rect x="148" y="64" width="72" height="216" rx="0" fill="none" stroke="#3c58ba" stroke-width="4"/>
+<text x="431" y="122" fill="#142e45" font-size="23" font-weight="600" text-anchor="middle">Intersection   4 × 24 = 96</text>
+<text x="431" y="178" fill="#142e45" font-size="23" font-weight="600" text-anchor="middle">Union   12 × 24 = 288</text>
+<text x="431" y="234" fill="#007765" font-size="23" font-weight="600" text-anchor="middle">IoU   96 / 288 = ⅓</text>
+</svg>

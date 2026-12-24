@@ -17,7 +17,7 @@ Reviewing five finds three real events and misses the sixth-ranked one. Lowering
 
 </details>
 
-Imagine being on the receiving end of a thousand camera alerts. Decide which events you care about, how to count mistakes and which cameras to hold back for a fair test. Then compare what different learning algorithms do with the same observations.
+Suppose you move the fifth alert to the top. The list contains exactly the same five events. Does the change help? It depends on whether a reviewer stops after the first useful alert or checks all five. Decide what to measure, hold back entire cameras for a fair test and compare the errors made by different models.
 
 Use the chapters offline. The video links below are optional companions for study. Check the syllabus for your assigned work.
 

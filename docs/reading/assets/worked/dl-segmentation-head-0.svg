@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 300" role="img" font-family="DejaVu Sans, sans-serif">
+<title>dl-segmentation-head</title><desc>A class mask hides the boundary between two touching clouds. Different instance IDs keep the split visible.</desc>
+<rect x="0" y="0" width="720" height="300" rx="16" fill="#f0f5f8" stroke="none" stroke-width="2"/>
+<text x="360" y="39" fill="#142e45" font-size="24" font-weight="600" text-anchor="middle">Seven pixels along one scan line</text>
+<text x="25" y="117.25" fill="#142e45" font-size="20" font-weight="600" text-anchor="start">Class</text>
+<rect x="209.0" y="64.0" width="62.57142857142857" height="92.5" rx="9" fill="#ffffff" stroke="none" stroke-width="2"/>
+<text x="240.28571428571428" y="117.6" fill="#142e45" font-size="21" font-weight="600" text-anchor="middle">sky</text>
+<rect x="277.57142857142856" y="64.0" width="62.57142857142857" height="92.5" rx="9" fill="#c2efdf" stroke="none" stroke-width="2"/>
+<text x="308.85714285714283" y="117.6" fill="#142e45" font-size="21" font-weight="600" text-anchor="middle">C</text>
+<rect x="346.1428571428571" y="64.0" width="62.57142857142857" height="92.5" rx="9" fill="#c2efdf" stroke="none" stroke-width="2"/>
+<text x="377.4285714285714" y="117.6" fill="#142e45" font-size="21" font-weight="600" text-anchor="middle">C</text>
+<rect x="414.7142857142857" y="64.0" width="62.57142857142857" height="92.5" rx="9" fill="#c2efdf" stroke="none" stroke-width="2"/>
+<text x="446.0" y="117.6" fill="#142e45" font-size="21" font-weight="600" text-anchor="middle">C</text>
+<rect x="483.2857142857143" y="64.0" width="62.57142857142857" height="92.5" rx="9" fill="#c2efdf" stroke="none" stroke-width="2"/>
+<text x="514.5714285714286" y="117.6" fill="#142e45" font-size="21" font-weight="600" text-anchor="middle">C</text>
+<rect x="551.8571428571429" y="64.0" width="62.57142857142857" height="92.5" rx="9" fill="#c2efdf" stroke="none" stroke-width="2"/>
+<text x="583.1428571428572" y="117.6" fill="#142e45" font-size="21" font-weight="600" text-anchor="middle">C</text>
+<rect x="620.4285714285714" y="64.0" width="62.57142857142857" height="92.5" rx="9" fill="#ffffff" stroke="none" stroke-width="2"/>
+<text x="651.7142857142858" y="117.6" fill="#142e45" font-size="21" font-weight="600" text-anchor="middle">sky</text>
+<text x="25" y="222.25" fill="#142e45" font-size="20" font-weight="600" text-anchor="start">Instance</text>
+<rect x="209.0" y="169.0" width="62.57142857142857" height="92.5" rx="9" fill="#ffffff" stroke="none" stroke-width="2"/>
+<text x="240.28571428571428" y="222.6" fill="#142e45" font-size="21" font-weight="600" text-anchor="middle">0</text>
+<rect x="277.57142857142856" y="169.0" width="62.57142857142857" height="92.5" rx="9" fill="#c2efdf" stroke="none" stroke-width="2"/>
+<text x="308.85714285714283" y="222.6" fill="#142e45" font-size="21" font-weight="600" text-anchor="middle">1</text>
+<rect x="346.1428571428571" y="169.0" width="62.57142857142857" height="92.5" rx="9" fill="#c2efdf" stroke="none" stroke-width="2"/>
+<text x="377.4285714285714" y="222.6" fill="#142e45" font-size="21" font-weight="600" text-anchor="middle">1</text>
+<rect x="414.7142857142857" y="169.0" width="62.57142857142857" height="92.5" rx="9" fill="#c2efdf" stroke="none" stroke-width="2"/>
+<text x="446.0" y="222.6" fill="#142e45" font-size="21" font-weight="600" text-anchor="middle">1</text>
+<rect x="483.2857142857143" y="169.0" width="62.57142857142857" height="92.5" rx="9" fill="#d8defd" stroke="none" stroke-width="2"/>
+<text x="514.5714285714286" y="222.6" fill="#142e45" font-size="21" font-weight="600" text-anchor="middle">2</text>
+<rect x="551.8571428571429" y="169.0" width="62.57142857142857" height="92.5" rx="9" fill="#d8defd" stroke="none" stroke-width="2"/>
+<text x="583.1428571428572" y="222.6" fill="#142e45" font-size="21" font-weight="600" text-anchor="middle">2</text>
+<rect x="620.4285714285714" y="169.0" width="62.57142857142857" height="92.5" rx="9" fill="#ffffff" stroke="none" stroke-width="2"/>
+<text x="651.7142857142858" y="222.6" fill="#142e45" font-size="21" font-weight="600" text-anchor="middle">0</text>
+</svg>

@@ -5,74 +5,49 @@
 <p>You saved the address of the first pixel before the next frame arrived. Which picture did you save?</p><details><summary>Check your prediction</summary><p>Both views borrow the same storage. The camera wrote a new frame into it. If you need the sunset later, keep a separate copy or arrange for the producer to wait until you release the buffer.</p></details></section>
 <details><summary>Jump to a concept</summary><ul><li><a href="#why-retain-this-route">Why retain this route</a></li><li><a href="#compilation-and-memory">Compilation and memory</a></li><li><a href="#ownership-in-c">Ownership in C++</a></li><li><a href="#modern-language-features">Modern language features</a></li><li><a href="#make-cmake-and-linker-maps">Make, CMake and linker maps</a></li><li><a href="#binary-neural-networks">Binary neural networks</a></li><li><a href="#following-a-small-c-build">Following a small C++ build</a></li></ul></details>
 <h2 id="why-retain-this-route">Why retain this route</h2>
-<p>A camera hands you a buffer. You save a pointer to the first pixel. One frame later the pointer still has the same value, but the pixel has changed. To explain that, separate an address from the lifetime of what lives there.</p>
-<p>You’ll meet C++ when a Python array crosses into a native library. The most useful first question is who may reuse the memory while your code is reading it.</p>
-
-<p>The Vortex material asks a practical question about edge devices. Can a program process frames at the camera’s rate within a fixed memory budget? At 30 frames per second a serial pipeline gets roughly 33 ms per frame. Counting allocations, copies and stalls can explain more than timing the arithmetic alone.</p>
-
-
-
+<p>The sunset vanished while the address stayed put. To understand how, give the camera a deadline. At 30 frames per second, a serial pipeline gets just over 33 milliseconds before the next frame arrives. Allocating a new image every time costs money in that budget. Reusing one buffer is tempting.</p>
+<p>The archived Vortex exercise makes this trade concrete. Can we promise that a reader finishes before the next write? If we can’t, what would it cost to keep the frame?</p>
 
 <h2 id="compilation-and-memory">Compilation and memory</h2>
-<p>The compiler turns each source file into an object file. The linker joins those files and resolves references to definitions. A missing declaration can stop compilation. A declared function with no linked definition can survive until linking.</p>
-
-<p>Suppose main.cpp includes a declaration for area but its definition lives in geometry.cpp. Preprocessing expands the include. Compilation checks the call against the declaration and produces object code. Linking must find a definition with exactly the expected signature. Forget the header and compilation may fail. Forget geometry.o and the linker reports an unresolved symbol.</p>
-<p>A local array usually lives for the enclosing block. A dynamically allocated buffer can outlive that block, provided someone retains ownership. For a contiguous row of floats the address of element i advances by i times sizeof(float) bytes. An image can include padding between rows, so use its actual row stride when computing the next row.</p>
-
-
-
+<p>Before chasing a memory bug, separate two kinds of build failure. Put the declaration of area in a header, its definition in geometry.cpp and a call in main.cpp. Preprocessing expands the include. Compilation can check the call and emit object code using just the declaration. Linking has to find the matching definition.</p>
+<p>Hide the header. The compiler no longer knows which function you mean. Restore it and omit geometry.o from the link command. The compiler is quite happy. The linker is the first tool with enough information to object.</p>
+<p>Now take a row of floats. Consecutive elements start sizeof(float) bytes apart. The next row may include padding. In the picture each cell is one byte. To move down one row, should the reader advance three bytes or four?</p>
+<figure class="motion"><img src="assets/worked/development-cpp-0.svg" alt="The fourth byte of every row is padding. The next row starts at offset 4."><figcaption>The fourth byte of every row is padding. The next row starts at offset 4.</figcaption></figure>
+<p>Three lands on padding. This sort of bug produces a remarkably convincing diagonal smear.</p>
 
 <h2 id="ownership-in-c">Ownership in C++</h2>
-<p>An object can own a resource and release it in its destructor. This pattern, called RAII, lets a vector clean up its storage even when an exception leaves the function early.</p>
-
-<p>Imagine a decoder that returns a buffer and expects you to call its release function. Wrap the pointer in a resource-owning object whose destructor calls that function. If an exception interrupts processing, leaving scope destroys the owner and releases the buffer. This is resource acquisition is initialization, or RAII.</p>
-<p>A unique_ptr with a suitable deleter can transfer the buffer to a worker. A shared_ptr can extend its lifetime across several consumers. Sharing the owner leaves a separate question about simultaneous writes. Use immutable access or coordinate the writers.</p>
-
-
-
+<p>Knowing the correct address is only half the job. A local array normally dies at the end of its block. A dynamically allocated buffer can survive the function that created it, provided something remains responsible for releasing it.</p>
+<p>Imagine that the camera library requires a special release call. Bind that call to the destructor of an owner. If processing throws an exception, leaving scope destroys the owner and releases the resource. That is the useful promise behind RAII, resource acquisition is initialization.</p>
+<p>A unique_ptr with a suitable deleter can hand ownership to one worker. A shared_ptr can keep a frame alive for several readers. Neither prevents a producer from overwriting the contents unless the producer honours the lifetime agreement.</p>
 <section class="toy">
 <h2 id="start-with-a-case">Copying an address does not copy ownership</h2>
-<p>A pointer into a vector borrows storage. Growing the vector may force it to move. Even if the vector itself survives, earlier pointers into its old allocation can become invalid.</p>
-
-<p>Draw two boxes for two objects and arrows from both to one allocation. A default memberwise copy duplicates the address. If both destructors free it, the second release is invalid. If neither does, it leaks. A vector member gives ordinary value copies their own storage. A unique owner makes accidental copying a compile-time error.</p>
+<p>Run this little storage experiment. Python’s bytearray lets us reproduce reuse without dereferencing a dangling C++ pointer. Predict both values first.</p>
+<pre><code class="language-python">frame = bytearray([240])
+view = memoryview(frame)
+snapshot = bytes(frame)
+frame[0] = 12
+print(view[0], snapshot[0])</code></pre>
+<pre><code>12 240</code></pre>
+<p>The view reads today’s bytes. The snapshot reads yesterday’s. Now imagine copying a C++ object whose destructor frees a raw pointer. Both objects may claim the same allocation. Destroying one leaves the other pointing at released memory. A second release is invalid. A vector gives you value semantics when a private copy is what you intended.</p>
 <img src="assets/development-cpp-toy.svg" alt="Two owners. One allocation. Trouble. Owner A; One allocation; Owner B">
 
 
 </section><section class="self-check"><h3>Self-check</h3><p>An asynchronous task retains a view into a caller-owned buffer. What must hold until the task finishes?</p><ul><li>A. The underlying buffer stays alive</li><li>B. The compiler disables optimization</li><li>C. The view's numeric address stays the same, regardless of lifetime</li><li>D. The caller's function returns immediately</li></ul><details><summary>Show answer and explanation</summary><p><strong>A. The underlying buffer stays alive</strong></p><p>A view borrows access. Its address does not extend the lifetime of the data it refers to.</p></details></section>
 <h2 id="modern-language-features">Modern language features</h2>
-<p>Use a unique_ptr for a single owner and move it when responsibility changes hands. A span describes a range without extending its lifetime. A lambda that captures a local by reference has the same lifetime problem if queued for later.</p>
-
-<p>C++11 introduced move operations that let a destination take over resources. After moving a standard vector, you can destroy or reassign the source, but you should avoid relying on its old contents. A range loop with auto copies each element. With const auto&amp; it reads the existing element. That single character can matter for large image objects.</p>
-
-
-
+<p>C++11 made resource transfers explicit through moves. A moved-from standard vector remains valid for destruction or reassignment. Its old contents are no longer yours to rely on. A range loop using auto copies each element. Using const auto&amp; reads the existing one.</p>
+<p>A span borrows a range without keeping it alive. Even an owner that stays alive can move its storage when a vector grows. The same reasoning applies to a lambda capturing a local variable by reference. Draw the moment the queued callback runs. If the scope has ended by then, the callback needs a different arrangement.</p>
 
 <h2 id="make-cmake-and-linker-maps">Make, CMake and linker maps</h2>
-<p>CMake describes targets and their dependencies. A build tool such as Make executes the resulting rules. When the wrong implementation appears in a binary, inspect the link command and linker map to see which object supplied the symbol.</p>
-
-<p>Make decides which recipes to run by following prerequisites and comparing modification times. A missing header dependency can leave an old object in an apparently successful build. CMake describes targets, include paths and libraries, then generates rules for a chosen backend.</p>
-<p>On a small device inspect the linker map. Read-only constants, initialized data and zero-initialized storage consume different resources. A large zero-initialized array can occupy substantial RAM while adding very little to the executable file.</p>
-
-
-
+<p>Change the release function’s signature in the header and rebuild. Make uses prerequisites and timestamps to decide which recipes to run. A missing dependency can leave one caller using yesterday’s signature. CMake describes targets, include paths and libraries and generates rules for a build backend.</p>
+<p>Read the linker map to find which object supplied a symbol and where its data landed. A large zero-initialized frame buffer may barely change executable size while consuming scarce RAM at runtime. File size is a poor proxy for peak memory.</p>
 <section class="self-check"><h3>Self-check</h3><p>Changing a shared header should affect two translation units, but neither rebuilds. What should you inspect first?</p><ul><li>A. Whether the build graph records dependencies on the header</li><li>B. The model's training loss</li><li>C. The shape of the output tensor</li><li>D. The image format</li></ul><details><summary>Show answer and explanation</summary><p><strong>A. Whether the build graph records dependencies on the header</strong></p><p>Incremental builds rely on dependency edges. Missing header dependencies can leave stale objects in the build.</p></details></section>
 <h2 id="binary-neural-networks">Binary neural networks</h2>
-<p>Storage choices even change the arithmetic you can afford. Encode +1 and −1 as bits. Equal signs contribute +1 to a dot product and unequal signs contribute −1. For n pairs with m matches, the sum is 2m − n. XNOR and a bit count give m.</p>
-
-<p>Pack 64 binary signs into a word. XNOR sets one bit for each matching sign. Population count tells you how many products equal +1. Subtract the remaining products to recover the signed sum. Mask unused bits in the last word. A 65-element vector has 63 padding bits that would otherwise distort the result.</p>
-<p>For a GPU path, include the cost of copying the packed buffer to the device and synchronizing the result. A host pointer can remain valid in C++ while the device still needs its contents. Keep the backing allocation alive until the asynchronous operation finishes.</p>
-<p>A binary layer may still use real-valued scaling factors and accumulators. Measure conversion overhead and accuracy alongside the faster inner loop.</p>
-
-
-
+<p>What else could we pack into those bytes? Suppose a layer accepts only +1 and −1. Equal signs multiply to +1 and unequal signs to −1. Encode each sign as a bit and XNOR marks the agreements. A population count gives their number m. Across n pairs, the dot product is m − (n − m) = 2m − n.</p>
+<p>If n is 65, the last 64-bit word has 63 spare bits. Mask them before counting. A fast inner loop that quietly adds 63 votes has solved the wrong problem. Account for packing, scaling factors and accumulator precision in the comparison.</p>
 
 <h2 id="following-a-small-c-build">Following a small C++ build</h2>
-<p>Build a tiny example with a vector and a borrowed view. Draw the owner’s lifetime before adding a background worker. If the worker can outlive the owner, copy the needed data or transfer ownership before scheduling it.</p>
-
-<p>Compile two translation units separately, then link them. Leave one object out and identify the missing symbol. Restore it and inspect the map. Finally time one frame with a copied buffer and one with a borrowed view whose owner remains alive. Compare pixels before drawing conclusions about speed.</p>
-
-
-
+<p>Build with both translation units, then deliberately omit one to identify the error stage. Once it runs, compare an owned copy with a borrowed frame. Time from camera delivery until the last consumer finishes. For a GPU include transfers and completion of asynchronous work.</p>
+<p>The winning design must still show the sunset when a slow reader asks for frame 41 after frame 42 has arrived. That one test makes the lifetime requirement precise.</p>
 <details><summary>Original source references and provenance</summary><p>Original teaching text covering the cited topics, not a verbatim mirror. These references are provenance; no external reading is required to use this chapter.</p><ul><li><a href="http://c-faq.com/">http://c-faq.com/</a></li><li><a href="http://make.mad-scientist.net/papers/advanced-auto-dependency-generation/">http://make.mad-scientist.net/papers/advanced-auto-dependency-generation/</a></li><li><a href="http://make.mad-scientist.net/papers/multi-architecture-builds/">http://make.mad-scientist.net/papers/multi-architecture-builds/</a></li><li><a href="http://www.cplusplus.com/doc/tutorial/">http://www.cplusplus.com/doc/tutorial/</a></li><li><a href="http://www.ericbrasseur.org/cppcen.html">http://www.ericbrasseur.org/cppcen.html</a></li><li><a href="https://arxiv.org/abs/1602.02830">https://arxiv.org/abs/1602.02830</a></li><li><a href="https://berthub.eu/articles/posts/cpp-intro/">https://berthub.eu/articles/posts/cpp-intro/</a></li><li><a href="https://docs.google.com/presentation/d/1XTYlX8d0c-5N5RRqymkGA0HoNu9oQmgcORKBZ5_61Uc/edit">https://docs.google.com/presentation/d/1XTYlX8d0c-5N5RRqymkGA0HoNu9oQmgcORKBZ5_61Uc/edit</a></li><li><a href="https://github.com/CVBranch/Fast-GEMM">https://github.com/CVBranch/Fast-GEMM</a></li><li><a href="https://github.com/CVBranch/QR-Reader">https://github.com/CVBranch/QR-Reader</a></li><li><a href="https://github.com/planetchili/snek">https://github.com/planetchili/snek</a></li><li><a href="https://hackaday.com/2019/07/30/c20-is-feature-complete-heres-what-changes-are-coming/">https://hackaday.com/2019/07/30/c20-is-feature-complete-heres-what-changes-are-coming/</a></li><li><a href="https://interrupt.memfault.com/blog/get-the-most-out-of-the-linker-map-file">https://interrupt.memfault.com/blog/get-the-most-out-of-the-linker-map-file</a></li><li><a href="https://medium.com/@__r/installing-clion-on-windows-for-c-c-newbies-like-me-4a346aaf9557">https://medium.com/@__r/installing-clion-on-windows-for-c-c-newbies-like-me-4a346aaf9557</a></li><li><a href="https://smartbear.com/blog/develop/the-biggest-changes-in-c11-and-why-you-should-care/">https://smartbear.com/blog/develop/the-biggest-changes-in-c11-and-why-you-should-care/</a></li><li><a href="https://www.artima.com/cppsource/bigtwo.html">https://www.artima.com/cppsource/bigtwo.html</a></li><li><a href="https://www.codingame.com/playgrounds/2205/7-features-of-c17-that-will-simplify-your-code/introduction">https://www.codingame.com/playgrounds/2205/7-features-of-c17-that-will-simplify-your-code/introduction</a></li><li><a href="https://www.cprogramming.com/challenge.html?inl=nv">https://www.cprogramming.com/challenge.html?inl=nv</a></li><li><a href="https://www.geeksforgeeks.org/difference-pointer-array-c/">https://www.geeksforgeeks.org/difference-pointer-array-c/</a></li><li><a href="https://www.gnu.org/software/make/manual/make.html">https://www.gnu.org/software/make/manual/make.html</a></li><li><a href="https://www.learn-c.org/">https://www.learn-c.org/</a></li><li><a href="https://www.tutorialspoint.com/makefile/why_makefile.htm">https://www.tutorialspoint.com/makefile/why_makefile.htm</a></li></ul></details>
 <section class="challenge"><p><strong>Try it yourself</strong></p><p>Six of eight binary signs agree. What is the dot product?</p><details><summary>Check my reasoning</summary><p>Six positive products and two negative products sum to four.</p></details></section>
 </main><footer>Updated 8 November 2026. Local HTML works offline; videos and provenance links require access to their original services. <a href="../TRAINING_INDEX.md">GitHub-friendly index</a></footer></body></html>

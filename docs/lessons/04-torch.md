@@ -17,33 +17,52 @@ A single stationary weight proves little. Compare the whole head before and afte
 
 [Deep Learning syllabus](../syllabi/deep.md) · [Oriented detection](../../labs/research/04-oriented-detection.md) · [Ordinary-camera video](../../labs/research/05-video.md) · [RabbitMQ/SAM3](../../labs/research/05b-rabbitmq-sam3-detector.md)
 
-Before training overnight, make one weight change on purpose. Pick a labelled crop, draw the target on the input and find the parameter that should learn from it.
+The loss fell by two thirds. Your chosen weight still reads 0.37. First print more digits. Then ask whether the optimizer even knows the parameter exists.
 
 ## Follow one batch
 
-An image often arrives as height × width × channels. A PyTorch convolution usually expects a batch followed by channels, height and width. Permute the axes before adding a batch dimension. Reshaping alone can give the right dimensions while mixing colours. Check dtype, range and device for both inputs and targets.
+Draw a target on a rectangular crop. Trace height × width × channels through the loader. A typical PyTorch convolution wants batch × channels × height × width. Permuting moves axes. Reshaping just changes how you group consecutive values. Predict which pair below contains only red.
 
-Trace channels, padding, stride and [receptive field](../reading/dl-cnns.md) through one block. Find where the residual path rejoins it and which normalization layers use running statistics.
+```python
+pixels = [10, 20, 30, 40, 50, 60]  # RGB, RGB
+print(pixels[:2], pixels[::3])
+```
 
-Clear gradients unless you intend to accumulate them. Run the model and check whether the loss expects logits or probabilities. Inspect target dtype, ignored labels and the denominator used for averaging. Backpropagate, inspect gradients for each component and take an optimizer step. Compare the chosen weight before and after. Detaching a tensor or passing through NumPy can break the gradient path.
+The first pair mixes red and green. The strided slice gives 10 and 40. Check channel order, dtype, range and device for the real batch. Trace padding, stride and [receptive field](../reading/dl-cnns.md) through a block. Where does its shortcut rejoin? Which normalization layers remember statistics between batches?
 
-Try fitting two to eight fixed examples without augmentation. Then save and reload a fresh model. This isolates wiring problems before you test generalization. Seeds help reproduce runs, though devices, kernels and versions can still change results.
+Now choose a trainable parameter `p` inside the head. In your existing training loop, after building the loss and before stepping, try this inspection.
+
+```python
+before = p.detach().clone()
+optimizer.zero_grad(set_to_none=True)
+loss.backward()
+print(any(p is q for g in optimizer.param_groups for q in g["params"]))
+print(None if p.grad is None else p.grad.abs().max().item())
+optimizer.step()
+print((p.detach() - before).abs().max().item())
+```
+
+A missing gradient suggests an unused path, a freeze or a broken connection, perhaps a detour through NumPy. A zero gradient means a tensor arrived. Inspect ignored labels, target dtype, averaging denominator and whether the loss expects logits. A gradient with no update sends you to the parameter groups, learning rate and numerical precision. This check assumes one step per batch. Clearing gradients between microbatches defeats intentional accumulation.
+
+![The tangent points downhill, but step size decides where the update lands.](../reading/assets/worked/dl-training-0.svg)
+
+Fit two to eight fixed examples without augmentation. Success tells us something about wiring. To learn about generalization we still need unseen data.
 
 ## Reopen the model
 
-Store the architecture, configuration, state dictionary, class map, preprocessing, data provenance and selection rule. Record frozen and trained layers. Inspect missing and unexpected keys because a partially loaded head may still contain random weights. Include optimizer state when resuming training.
+Save the architecture, config, state dictionary, class map, preprocessing, data provenance and selection rule. Record trainable layers, seeds, devices, kernels and versions. Include optimizer state for a resume. Reload in a fresh process and inspect missing and unexpected keys. A randomly initialized head can produce very tidy numbers.
 
-For inference, call `eval()` to change dropout and batch normalization behaviour. Use an inference or no-gradient context to avoid building a graph. Restore the previous mode on errors if the caller expects it. Save only the detached CPU values needed for reports.
+Use `eval()` for dropout and batch normalization behaviour and an inference or no-gradient context for graph recording. Restore the caller’s previous mode even on errors. Save just the detached CPU values needed for comparison. Replay the original crop.
 
 ## Attention and representation foundations
 
-Follow [one attention calculation](../reading/dl-attention.md) from query and key shapes through scaling to the weighted values. With no position signal or order-dependent mask, permuting the inputs permutes self-attention outputs. In decoder cross-attention the decoder asks the questions and encoder memory supplies keys and values.
+Follow [one attention calculation](../reading/dl-attention.md). Permute the inputs without position cues or an order-dependent mask. Self-attention outputs follow the permutation. In cross-attention the decoder supplies queries and encoder memory supplies keys and values. Which axis counts answers?
 
-Compare a [self-supervised embedding](../reading/dl-self-supervision.md) with a supervised one. What happens to a small car when you pool patches? What happens to event order when you average frames? Read the required [open-model lesson](07-open-models.md) before interpreting similarity as confidence.
+Compare a [self-supervised embedding](../reading/dl-self-supervision.md) with a supervised one on the same car. Pool over the whole image, then just the car. Averaging across frames can also discard order. Use the [open-model lesson](07-open-models.md) to test what a score means.
 
 ## Required applied pipeline
 
-Complete [RabbitMQ, SAM3 pseudo-labels and detector training](../../labs/research/05b-rabbitmq-sam3-detector.md). Budget its 24 hours separately. Follow a mask into a box, record uncertainty and split by video. Use independent labels for evaluation. Explain how you bound GPU work and handle redelivery if a worker saves a result but crashes before acknowledgement.
+Reserve the separate 24 hours for [RabbitMQ, SAM3 pseudo-labels and detector training](../../labs/research/05b-rabbitmq-sam3-detector.md). Trace one uncertain mask to its box and split by video. Evaluate on independent labels. Suppose the worker saves that box and crashes before acknowledging the message. Show what a second delivery does and how you bound simultaneous GPU work.
 
 <!-- trainee-navigation -->
 [← Previous — Transfer learning, LoRA, quantization, compilation and inference](../reading/dl-deployment.md) · [Next → — Upgrade the detector to oriented boxes](../../labs/research/04-oriented-detection.md)

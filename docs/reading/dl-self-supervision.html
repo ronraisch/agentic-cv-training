@@ -7,66 +7,47 @@
 <p>Suppose training rewards the model for mapping these crops to similar vectors. What would it learn to ignore?</p><details><summary>Check your prediction</summary><p>They share an image ID. They don’t share a truck. If you reward their embeddings for matching, the model can learn to ignore the very object your search engine needs.</p></details></section>
 <details><summary>Jump to a concept</summary><ul><li><a href="#the-training-signal-defines-useful-invariance">The training signal defines useful invariance</a></li><li><a href="#contrastive-and-triplet-objectives">Contrastive and triplet objectives</a></li><li><a href="#collapse-and-teacher-student-learning">Collapse and teacher/student learning</a></li><li><a href="#evaluate-a-frozen-representation">Evaluate a frozen representation</a></li><li><a href="#few-shot-and-feedback">Few-shot and feedback</a></li><li><a href="#inspecting-an-embedding-at-object-scale">Inspecting an embedding at object scale</a></li></ul></details>
 <h2 id="the-training-signal-defines-useful-invariance">The training signal defines useful invariance</h2>
-<p>Make two crops from one aerial tile. One contains a truck and the other contains only trees. Training their embeddings to agree teaches a very particular lesson about trucks.</p>
-<p>Self-supervision creates targets from the data itself. Treating two views as equivalent encourages invariance, meaning their representations stay close despite the change. Decide whether the downstream task needs the feature you’re discarding.</p>
-
-<p>A training objective defines which differences matter. Predicting a missing patch rewards information that helps reconstruct it. Matching two views rewards information shared across the views. A global view pair may agree on farmland yet disagree on the presence of a vehicle. Before selecting an encoder, write down one transformation that should preserve your answer and one that must change it.</p>
-
-
-
+<p>If you wanted a model to recognize the same truck in sun and shade, what would you put in the two pictures? Probably the truck. Our training code has a much cheaper test for a match. Did the pictures come from the same file?</p>
+<p>Self-supervision means deriving a teaching signal from the data. Two views of one tile give us a pair to pull together. A missing square gives us pixels or features to predict from its surroundings. Those two games reward different skills. The first encourages invariance, the ability to keep a representation stable as something changes. The second rewards keeping clues about what belongs in the hole.</p>
 <section class="toy">
 <h2 id="start-with-a-case">What two augmented views have in common</h2>
-<p>Inspect paired views after all transformations. Colour jitter may help when lighting varies. It can hurt when the user asks for a red car. Random crops need enough shared evidence for the intended task.</p>
-
-<p>Suppose a truck covers 40 pixels in a million-pixel tile. Create twenty training pairs with the actual crop policy and count how many show the truck in both views, exactly one view or neither. When only one crop contains it, the objective can reward agreement despite its disappearance. A region-aware pairing rule may help, provided it does not rely on labels unavailable at training time. Evaluate scene retrieval and object retrieval separately.</p>
+<p>A 5 × 8 truck occupies 40 pixels out of a million. Run the real cropper twenty times and draw both windows back on the original. Mark each pair twice, once for each view that kept the truck.</p>
+<figure class="motion"><img src="assets/worked/dl-self-supervision-0.svg" alt="Twenty pairs from the same file. Five keep the truck twice, eight keep it once and seven lose it altogether."><figcaption>Twenty pairs from the same file. Five keep the truck twice, eight keep it once and seven lose it altogether.</figcaption></figure>
+<p>In this example only five pairs let the encoder compare one truck with itself. In eight, the feature that best explains agreement might be the road. Repeat the audit after resizing. Even a surviving truck can shrink below a pixel. Try colour jitter for changing light, then test whether you still need to tell red cars from white ones.</p>
 <img src="assets/dl-self-supervision-toy.svg" alt="Two views of the same image. Same object? Wide image; Object crop; Background-only crop">
 
 
 </section><section class="self-check"><h3>Self-check</h3><p>A positive crop of an image removes its only tiny vehicle. What should you inspect before using that augmentation for vehicle retrieval?</p><ul><li>A. Whether positive views preserve the object evidence the downstream task needs</li><li>B. Whether a crop keeps the same file format</li><li>C. Whether every crop has the same brightness</li><li>D. Whether the two views have the same number of pixels</li></ul><details><summary>Show answer and explanation</summary><p><strong>A. Whether positive views preserve the object evidence the downstream task needs</strong></p><p>A view can remain a positive under the training rule while losing relevant content. Inspecting view pairs connects augmentation to the downstream task.</p></details></section>
 <h2 id="contrastive-and-triplet-objectives">Contrastive and triplet objectives</h2>
-<p>A contrastive objective rewards a matching pair relative to alternatives. A triplet loss max(0, dpositive − dnegative + margin) becomes zero when the negative is farther away by at least the margin. Two views of similar trucks can become accidental negatives.</p>
-
-<p>For a query and one positive, exponentiate each similarity divided by temperature τ. Divide the positive term by the sum over the positive and candidate negatives. The negative logarithm of that fraction is a contrastive loss. With similarities 0.8 and 0.6 at τ = 0.1, the positive receives about 88% of the mass. At τ = 1 it receives about 55%. Smaller temperatures make close competitors matter more.</p>
-<p>This log-ratio objective is a common form of InfoNCE. The denominator changes with the negative pool. Doubling the batch can expose more useful distractors and more false negatives at once. Compare equal numbers of views and inspect the highest-scoring negative pairs.</p>
-<p>Triplet loss instead asks for a minimum distance gap. If a difficult negative is actually another view of the same truck, the loss pushes equivalent examples apart. Sample hard pairs, inspect them by source and compare with random pairs. The quality of the pairing rule can matter as much as the loss formula.</p>
-
-
-
+<h3>How much closer is close enough?</h3>
+<p>Place the matching crop at distance 0.4 and a different crop at 0.6. We ranked them correctly. Ask for a lead of 0.3 and we’re still short by 0.1. Triplet loss charges exactly that shortfall, max(0, positive distance − negative distance + margin).</p>
+<p>A contrastive loss can bring a whole gallery into the contest. Let the positive score be 0.8 and a rival score 0.6. Higher is better here. Divide each score by temperature τ and exponentiate it. What fraction of that total belongs to the positive?</p>
+<pre><code class="language-python">from math import exp, log
+for tau, rivals in [(0.2, 1), (0.1, 1), (0.1, 5)]:
+    p = exp(.8/tau) / (exp(.8/tau) + rivals*exp(.6/tau))
+    print(tau, rivals, round(p, 3), round(-log(p), 3))</code></pre>
+<pre><code>0.2 1 0.731 0.313
+0.1 1 0.881 0.127
+0.1 5 0.596 0.517</code></pre>
+<p>Take the negative logarithm of that fraction to get a common InfoNCE loss. A smaller temperature amplifies score differences. Adding identical rivals also changes the loss, even though the original two crops haven’t moved. Check the toughest rival before celebrating a huge gradient. It might be the same truck on its return journey.</p>
 
 <h2 id="collapse-and-teacher-student-learning">Collapse and teacher/student learning</h2>
-<p>If every image receives the same vector, positive pairs agree perfectly and retrieval fails. This is collapse. DINO trains a student to predict a slowly updated teacher’s outputs across views, using centring and sharpening to help keep the targets informative.</p>
-
-<p>If every input yields the same vector, a positive-only agreement loss can be perfect. Contrastive negatives oppose this solution because all candidates would tie. In DINO, a student predicts a teacher’s distribution across views. The teacher weights follow a moving average of student weights and receive no direct gradient through the targets. Centring discourages domination by one output and sharpening discourages uniform answers.</p>
-<p>Monitor variation across examples and feature dimensions. Strong agreement on positive pairs is encouraging only if unrelated pairs remain distinguishable. Compare nearest neighbours against a random baseline and inspect the spectrum of the centred feature matrix for lost dimensions.</p>
-<p>For DINOv2 and DINOv3, record the exact checkpoint, patch size, input normalization, extra tokens and usage terms. Compare KNN on normalized vectors, a linear SVM and a classifier using pooled patch features on the same split. If only the pooled version fails, inspect how much background the pool contains.</p>
-
-
-
+<p>A student has discovered a magnificent shortcut. Answer every image with the same vector. Agreement is perfect and every search is a tie. We call this collapse. Negatives in a contrastive loss make ties expensive. How does a teacher help when we don’t use explicit negatives?</p>
+<p>In DINO the student predicts a distribution from one view. Its target comes from a teacher looking at another view. Update the student by gradient descent. Update the teacher more slowly, by averaging its old weights with the new student weights. Centring the teacher scores discourages one output from winning every time. Sharpening the distribution encourages decisive targets. Moving averages alone give no guarantee against collapse.</p>
+<p>Inspect feature variation across different images and across coordinates alongside agreement. Then read the two paths in the paper figure. Which path carries a derivative?</p>
 <figure class="paper-figure"><a href="assets/paper-figures/dino-fig2.webp"><img src="assets/paper-figures/dino-fig2.webp" alt="Two views of one image enter DINO student and teacher branches; stop-gradient and an exponential moving average separate their updates." loading="lazy"></a><figcaption>Original figure from <a href="https://arxiv.org/abs/2104.14294">Caron et al., Emerging Properties in Self-Supervised Vision Transformers (2021), Fig. 2</a>. Open the image for full size.</figcaption></figure><div class="figure-reading"><p><strong>Read the figure</strong></p><p>Trace each view back from the loss. Which weights get a gradient and which change through the arrow labelled EMA?</p><details><summary>Show answer</summary><p>The student learns through backpropagation. The stop-gradient mark cuts that route to the teacher. Instead, the teacher moves toward the student by an exponential moving average. Its predictions can change even though this loss sends it no gradient.</p></details></div>
 <section class="self-check"><h3>Self-check</h3><p>Every input maps to exactly the same vector. Which problem does this illustrate?</p><ul><li>A. Balanced class sampling</li><li>B. Improved ranking resolution</li><li>C. A larger embedding vocabulary</li><li>D. Representation collapse</li></ul><details><summary>Show answer and explanation</summary><p><strong>D. Representation collapse</strong></p><p>Identical vectors satisfy a closeness objective trivially and cannot distinguish inputs for retrieval or classification.</p></details></section>
 <h2 id="evaluate-a-frozen-representation">Evaluate a frozen representation</h2>
-<p>Freeze the encoder. Retrieve nearest neighbours and train a small linear classifier using the same split for each candidate. Inspect performance by object size and camera so a better scene representation cannot hide worse object features.</p>
-
-<p>A linear probe asks whether one supervised boundary can read a target from fixed vectors. Nearest-neighbour retrieval asks whether local distances already organize examples usefully. Test both. A probe can learn to ignore a large lighting dimension that still dominates raw neighbour search. Normalize nonzero vectors for cosine comparison and handle zero vectors explicitly. Fit any additional transformation inside the training split.</p>
-
-
-
+<p>Freeze two checkpoints. Give both the same unseen routes. First retrieve neighbours of each truck and count how often another truck appears. Then train a linear probe, a classifier with one learned affine transformation on fixed features. Good probe performance with poor neighbours suggests that an accessible direction carries the label while other directions dominate distance.</p>
+<p>For DINOv2 or DINOv3 record the exact checkpoint, licence, input normalization, patch size and which special tokens you removed. A vector taken from a register token by mistake is a wonderfully expensive way to debug indexing.</p>
 
 <h2 id="few-shot-and-feedback">Few-shot and feedback</h2>
-<p>With five labels per class, repeat the experiment with several selections. Keep the evaluation examples separate from the support examples used to define each class. Review feedback for repeated near duplicates.</p>
-
-<p>For a five-shot prototype, embed five support crops, average their vectors and normalize the result for cosine scoring. Keep query crops from different source images. Repeat the draw and report the range. Compare a class represented by one consistent viewpoint with a class containing several distinct appearances. One centroid can fall between modes and resemble neither. Feedback from accepted search results will also favour what the old ranker exposed.</p>
-
-
-
+<p>Take five labelled trucks, embed them, average the vectors and normalize the mean to unit length. That’s a class prototype. Build one for vans too. Assign a query to whichever prototype has the higher cosine similarity. What if all five trucks are white?</p>
+<p>Redraw the five examples several times and report the spread on one untouched evaluation set. Add confirmed corrections to the support pool for the next round. Leave evaluation IDs out of that loop.</p>
 
 <h2 id="inspecting-an-embedding-at-object-scale">Inspecting an embedding at object scale</h2>
-<p>Compare the full tile, a tight truck crop and a ring of background. If the ring alone retrieves the same neighbours, the representation may be matching parking lots. Try pooling features inside the truck region.</p>
-
-<p>Use identical query IDs to compare the last pooled embedding, features pooled within each object and an earlier feature layer. Keep the gallery and retrieval metric fixed. Plot accuracy against native object width and include a background-only control. If tight crops help, rerun with realistic proposal offsets. Perfect ground-truth crops can exaggerate the benefit that survives deployment.</p>
-
-
-
+<p>Cut a hole where the truck was. Run the same search on the full tile, the truck alone and its surrounding ring. If the ring brings back the same loading bays, the neighbours make sense for a map of warehouses. Would they satisfy someone counting trucks?</p>
+<p>Keep query IDs fixed while comparing the pooled image vector, patch vectors averaged inside the truck and an earlier layer at finer resolution if available. Inspect misses by object size. You can now test whether changing the crop or the representation fixes the failure.</p>
 <details><summary>Original source references and provenance</summary><p>Original teaching text covering the cited topics, not a verbatim mirror. These references are provenance; no external reading is required to use this chapter.</p><ul><li><a href="https://arxiv.org/abs/2003.08505">https://arxiv.org/abs/2003.08505</a></li><li><a href="https://cs231n.stanford.edu/slides/2025/lecture_12.pdf">https://cs231n.stanford.edu/slides/2025/lecture_12.pdf</a></li><li><a href="https://kevinmusgrave.github.io/powerful-benchmarker/papers/mlrc/#examples-of-unfair-comparisons-in-metric-learning-papers">https://kevinmusgrave.github.io/powerful-benchmarker/papers/mlrc/#examples-of-unfair-comparisons-in-metric-learning-papers</a></li><li><a href="https://lilianweng.github.io/posts/2019-11-10-self-supervised/">https://lilianweng.github.io/posts/2019-11-10-self-supervised/</a></li><li><a href="https://lilianweng.github.io/posts/2021-05-31-contrastive/#moco--moco-v2">https://lilianweng.github.io/posts/2021-05-31-contrastive/#moco--moco-v2</a></li></ul></details>
 
 <section class="challenge"><p><strong>Try it yourself</strong></p><p>Positive distance is 0.4, negative distance 0.6 and margin 0.3. What loss remains?</p><details><summary>Check my reasoning</summary><p>0.4 − 0.6 + 0.3 = 0.1. The order is right, but the gap is still too small.</p></details></section>

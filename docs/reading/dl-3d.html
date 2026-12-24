@@ -8,24 +8,32 @@
 <figure class="motion"><img src="assets/disparity.svg" alt="A one-pixel error from 5 to 4 changes depth by 5 m. From 20 to 19 it changes depth by only 0.26 m."><figcaption>A one-pixel error from 5 to 4 changes depth by 5 m. From 20 to 19 it changes depth by only 0.26 m.</figcaption></figure>
 <details><summary>Jump to a concept</summary><ul><li><a href="#geometry-before-architecture">Geometry before architecture</a></li><li><a href="#depth-and-ambiguity">Depth and ambiguity</a></li><li><a href="#camera-pose">Optional camera pose</a></li></ul></details>
 <h2 id="geometry-before-architecture">What is depth?</h2>
-<p>Two stereo matches are each wrong by one pixel. One puts a nearby wall a few centimetres away from its true position. The other moves a distant building by metres.</p><p>Imagine a road behind a fence. A depth map gives one value per visible pixel. A relative map may correctly place the fence closer without telling us how many meters separate them.</p>
+<p>Point at a fence, then at a wall through a gap. A depth map attaches a number to each visible pixel. Along the same viewing ray you might have both fence and wall, but a conventional depth map records the front surface. The hidden wall is still a mystery.</p>
+<p>A relative map may correctly order fence and wall. A metric map also lets you ask whether there’s room for a three-metre van between them. Check whether the numbers measure distance along a ray or depth along the camera’s forward axis. They differ toward the edges.</p>
+
 <h2 id="depth-and-ambiguity">Depth and ambiguity</h2>
-<p>A single image can show a small nearby object and a large distant object at the same apparent size. A monocular model uses learned cues to prefer one explanation. Check how its scale relates to metres before measuring a building.</p>
-
-<p>A vertical pole of height H at depth Z projects to approximately fH/Z pixels under a front-facing simplified model. Double both H and Z and the image height stays the same. A monocular network can exploit familiar sizes, shadows and perspective. Those cues can shift between scenes. Check whether the output represents depth, inverse depth or relative ordering before converting values into distances.</p>
-
-
-
+<p>Hold a pencil upright, then move it twice as far away. Its image height roughly halves. Replace it with a pencil twice as long and you’ve undone the change. For a front-facing object of height H at depth Z, similar triangles give image height fH/Z, where f is focal length in pixels.</p>
+<p>A second camera gives us a known length, the separation B between the cameras. Rectify the two images so corresponding points lie on the same row. Find a knot in the fence and subtract its right image column from its left. That horizontal shift is disparity d. Repeated fence posts make this a dangerous place to guess.</p>
+<figure class="motion"><img src="assets/worked/dl-3d-0.svg" alt="The same knot lies at column 80 in the left image and 60 in the right. Search along the matching row and subtract the columns."><figcaption>The same knot lies at column 80 in the left image and 60 in the right. Search along the matching row and subtract the columns.</figcaption></figure>
+<p>The two projected columns are fX/Z and f(X − B)/Z for a point at horizontal coordinate X in the left camera frame. Subtraction removes X. The remaining shift is fB/Z.</p>
 <section class="toy">
 <h2 id="start-with-a-case">How a small disparity error changes depth</h2>
-<p>Let focal length times baseline be 100 pixel-metres. At disparity 20 pixels the depth is 5 m. At 19 it is 5.26 m. At disparity 5 the depth is 20 m, but at 4 it jumps to 25 m. The same error has grown to five metres.</p>
-
-<p>Differentiate <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Z</mi><mo>=</mo><mfrac><mrow><mi>f</mi><mi>B</mi></mrow><mi>d</mi></mfrac></mrow><annotation encoding="application/x-tex">Z=\frac{fB}{d}</annotation></semantics></math> with respect to d. The slope is −fB/d². Near disparity 20 with fB = 100, a small disparity error changes depth by roughly 0.25 m per pixel. Near disparity 5 the local sensitivity is 4 m per pixel. For a whole pixel the exact difference can be larger because the curve bends. Compare the derivative with the finite changes in the graph above. Low texture and occlusion also make the correspondence less reliable.</p>
+<p>Rearrange to get <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Z</mi><mo>=</mo><mfrac><mrow><mi>f</mi><mi>B</mi></mrow><mi>d</mi></mfrac></mrow><annotation encoding="application/x-tex">Z=\frac{fB}{d}</annotation></semantics></math>. Take fB = 100 pixel-metres. Before running the code, guess whether losing one pixel of disparity will matter more at the fence or at the far wall.</p>
+<pre><code class="language-python">for d in (20, 5):
+    before, after = 100/d, 100/(d-1)
+    print(d, before, round(after, 2), round(after-before, 2))</code></pre>
+<pre><code>20 5.0 5.26 0.26
+5 20.0 25.0 5.0</code></pre>
+<p>The derivative −fB/d² gives the local rate in metres per pixel. At 20 it predicts about 0.25 m for a one-pixel decrease. At 5 it predicts 4 m, already quite different from the actual 5 m change. A whole pixel is a fifth of the small disparity. The tangent is a rough guide over that much of the curve. Reject invalid matches before dividing.</p>
 <img src="assets/dl-3d-toy.svg" alt="One pixel of disparity can matter a lot. d=10 → Z=10 m; d=9 → Z≈11.1 m; Z=fB/d">
 
 
 </section><section class="self-check"><h3>Self-check</h3><p>For a rectified rig with fB = 100 metre-pixels, what depth corresponds to a disparity of 4 pixels?</p><ul><li>A. 4 metres</li><li>B. 40 metres</li><li>C. 10 metres</li><li>D. 25 metres</li></ul><details><summary>Show answer and explanation</summary><p><strong>D. 25 metres</strong></p><p>The depth is fB/d = 100/4 = 25 metres.</p></details></section>
-<h2 id="camera-pose">Optional · What is camera pose?</h2><p>Pose describes where the camera is and which way it points relative to a reference frame. A camera can rotate without moving its center. That can shift the image without giving us a stereo baseline.</p><h2>Checking depth estimates</h2><p>Compare predictions with independent distance measurements. Check near and distant surfaces separately and inspect object edges, where one view may be occluded. Report metric errors only when scale is known.</p>
+<h2 id="camera-pose">Optional · What is camera pose?</h2>
+<p>Bolt the cameras to a van and turn a corner. The rig’s internal separation stays fixed. Its position and orientation in the street change together. Those two pieces make up its pose. To compare yesterday’s wall with today’s, express both in the same reference frame. Label whether the transformation takes world points into camera coordinates or the reverse.</p>
+
+<h2 id="checking-depth-estimates">Checking depth estimates</h2>
+<p>Measure a few distances independently of the stereo matches. Compare absolute errors in metres for near and far surfaces separately. Overlay the bad pixels on the image. A stripe along the fence may mark an occlusion where only one camera sees the wall. A regular jump by one fence post suggests a wrong match on the correct row. Count invalid pixels too. A system that refuses every distant point can look excellent on the remainder.</p>
 <details><summary>Original source references and provenance</summary><p>Original teaching text covering the cited topics, not a verbatim mirror. These references are provenance; no external reading is required to use this chapter.</p><ul><li><a href="https://cs231n.stanford.edu/slides/2025/lecture_15.pdf">https://cs231n.stanford.edu/slides/2025/lecture_15.pdf</a></li></ul></details>
 
 <section class="challenge"><p><strong>Try it yourself</strong></p><p>With the same camera pair, disparity halves. What happens to estimated depth?</p><details><summary>Check my reasoning</summary><p>It doubles because depth is inversely proportional to disparity.</p></details></section>

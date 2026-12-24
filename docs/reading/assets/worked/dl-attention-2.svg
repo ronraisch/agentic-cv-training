@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 300" role="img" font-family="DejaVu Sans, sans-serif">
+<title>dl-attention</title><desc>To predict rouge, the second row can read start and camion. Its own answer sits behind the mask in the third column.</desc>
+<rect x="0" y="0" width="720" height="300" rx="16" fill="#fff4e5" stroke="none" stroke-width="2"/>
+<text x="360" y="39" fill="#142e45" font-size="24" font-weight="600" text-anchor="middle">Which inputs can each prediction read?</text>
+<text x="284" y="83" fill="#142e45" font-size="23" font-weight="600" text-anchor="middle">start</text>
+<text x="434" y="83" fill="#142e45" font-size="23" font-weight="600" text-anchor="middle">camion</text>
+<text x="584" y="83" fill="#142e45" font-size="23" font-weight="600" text-anchor="middle">rouge</text>
+<rect x="211" y="96" width="146" height="56" rx="9" fill="#c2efdf" stroke="none" stroke-width="2"/>
+<text x="284.0" y="132.05" fill="#142e45" font-size="23" font-weight="600" text-anchor="middle">yes</text>
+<rect x="361" y="96" width="146" height="56" rx="9" fill="#dae4eb" stroke="none" stroke-width="2"/>
+<text x="434.0" y="132.05" fill="#142e45" font-size="23" font-weight="600" text-anchor="middle">×</text>
+<rect x="511" y="96" width="146" height="56" rx="9" fill="#dae4eb" stroke="none" stroke-width="2"/>
+<text x="584.0" y="132.05" fill="#142e45" font-size="23" font-weight="600" text-anchor="middle">×</text>
+<rect x="211" y="156" width="146" height="56" rx="9" fill="#c2efdf" stroke="none" stroke-width="2"/>
+<text x="284.0" y="192.05" fill="#142e45" font-size="23" font-weight="600" text-anchor="middle">yes</text>
+<rect x="361" y="156" width="146" height="56" rx="9" fill="#c2efdf" stroke="none" stroke-width="2"/>
+<text x="434.0" y="192.05" fill="#142e45" font-size="23" font-weight="600" text-anchor="middle">yes</text>
+<rect x="511" y="156" width="146" height="56" rx="9" fill="#ffdbcd" stroke="none" stroke-width="2"/>
+<text x="584.0" y="192.05" fill="#142e45" font-size="23" font-weight="600" text-anchor="middle">×</text>
+<rect x="211" y="216" width="146" height="56" rx="9" fill="#c2efdf" stroke="none" stroke-width="2"/>
+<text x="284.0" y="252.05" fill="#142e45" font-size="23" font-weight="600" text-anchor="middle">yes</text>
+<rect x="361" y="216" width="146" height="56" rx="9" fill="#c2efdf" stroke="none" stroke-width="2"/>
+<text x="434.0" y="252.05" fill="#142e45" font-size="23" font-weight="600" text-anchor="middle">yes</text>
+<rect x="511" y="216" width="146" height="56" rx="9" fill="#c2efdf" stroke="none" stroke-width="2"/>
+<text x="584.0" y="252.05" fill="#142e45" font-size="23" font-weight="600" text-anchor="middle">yes</text>
+<text x="173" y="133" fill="#142e45" font-size="22" font-weight="600" text-anchor="end">camion</text>
+<text x="173" y="193" fill="#142e45" font-size="22" font-weight="600" text-anchor="end">rouge</text>
+<text x="173" y="253" fill="#142e45" font-size="22" font-weight="600" text-anchor="end">end</text>
+</svg>

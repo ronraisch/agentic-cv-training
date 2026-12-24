@@ -38,35 +38,33 @@ The middle row alone cannot tell a speck from the digit 1. The rows above and be
 
 ## An image is a sampled signal
 
-Imagine a white plate with a single black stroke. Across one row the intensities are [100, 100, 0, 100, 100]. A filter that removes a dark speck might also remove the only stroke separating two letters.
+A black stroke and a fleck of dirt walked into a camera. The sensor gave them both the number zero. That’s the trouble with trying to clean an image one pixel at a time.
 
-Each pixel samples a small part of the scene. A filter slides a grid of weights called a kernel across those samples. Multiply corresponding entries and add. Correlation uses the weights as written. Convolution reverses them along each axis first.
+Before the sensor records a value, the lens spreads light and a finite pixel collects some of it. Sampling gives us a grid. Quantization rounds each measurement to an available level. A stroke narrower than a pixel can change its brightness without leaving enough evidence to recover its width.
 
-A camera lens spreads light before the sensor integrates it over a pixel. Sampling records those measurements on a grid, and quantization rounds them to available levels. A line narrower than a pixel may still affect brightness even if you cannot recover its width. Sampling twice as often helps only if the optics preserved the detail.
+Read one row from the plate. Put a small list of weights, called a kernel, over three pixels. Multiply corresponding entries and add. Moving the window one place gives the next result. Applied in the written order this is correlation. In convolution the kernel is reversed. Here’s where the reversal hides in the usual notation.
 
-In $(f*g)[n]=\sum_k f[k]g[n-k]$, k runs over input positions and n picks the output position. As k increases, n − k decreases. That reversal distinguishes convolution from cross-correlation. Reversing a symmetric Gaussian changes nothing. Reversing a derivative kernel changes its sign. Convert unsigned pixels to floating point before testing that difference.
+$(f*g)[n]=\sum_k f[k]g[n-k]$
+
+Fix the output position n. As the input index k increases, n − k decreases. A symmetric blur survives that reversal unchanged. A filter like [−1, 0, 1] reverses its sign. Convert unsigned bytes to a signed or floating type before you try it.
 
 ## Smoothing and separability
 
-With weights [¼, ½, ¼], the middle output is 25 + 0 + 25 = 50. A separable two-dimensional blur does one horizontal pass and one vertical pass. For a 5 × 5 window that takes ten multiplications per output instead of 25.
+Place [¼, ½, ¼] over [100, 0, 100]. The centre becomes 25 + 0 + 25 = 50. Move the window one step and you get 75. A stroke that used to differ from its neighbour by 100 now differs by only 25. Watch the two sides of the stroke move together.
 
 ![Watch the dark centre rise to 50 as the window moves. The two neighbouring outputs fall to 75.](assets/blur.gif)
 
 Watch the dark centre rise to 50 as the window moves. The two neighbouring outputs fall to 75.
 
-Try an equal-weight average on [0, 0, 9, 0, 0]. At the centre $\frac{0+9+0}{3}=3$. Both adjacent windows contain the same 9, so one narrow peak becomes three lower values. A uniform region stays constant because the weights sum to one. At a border, padding with zeros darkens a bright region while reflection can preserve it.
+Try the opposite problem. One bright sample in a dark row reads [0, 0, 9, 0, 0]. Give all three positions equal weight. The middle value is $\frac{0+9+0}{3}=3$. Each adjacent window sees the same 9, so the peak has spread into a low plateau. If weights sum to one, a constant region stays constant. Near the boundary, zero padding can darken it. Reflection often avoids that particular artefact.
 
-A two-dimensional kernel is separable when each entry is a row weight times a column weight. Substitute that product into the double sum. All horizontal terms can be added first and the resulting image filtered vertically. A Gaussian has this property. Its standard deviation sets the smoothing scale. A larger window merely gives more room to represent the tails at that scale.
+In two dimensions, form a square of weights by multiplying a vertical list by a horizontal one. The inner sum is now a row filter and the outer sum a column filter. That’s a separable kernel. For a five-by-five Gaussian, two passes need ten multiplications per output instead of 25. Its standard deviation sets the smoothing scale. Window size determines how much of the tail you retain.
 
 <a name="start-with-a-case"></a>
 
 ## Smoothing a plate changes the evidence
 
-The neighbours of the stroke now read 75. The jump from 100 down to 0 has shrunk to 75 down to 50. Decide how much blur to use by looking at the thinnest feature you need to read.
-
-Compare the dark stroke in the opening example with the bright impulse in the code. The impulse uses equal weights and extra zeros to show where the response ends. Each output is a weighted vote from nearby inputs. Two strokes separated by a narrow gap may fill each other’s gap. Inspect the spacing between letters after filtering and again after resizing the plate for recognition.
-
-![A cleaner image can lose the plate. Raw patch; Box average; Less noise; less detail](assets/cv-filtering-toy.svg)
+Run the impulse example with two extra zeros. Change the kernel to five equal weights. Before looking at the result, predict how many nonzero entries you’ll see and whether their sum changes.
 
 ```python
 import numpy as np
@@ -80,6 +78,10 @@ print(smoothed.tolist())
 ```text
 [0.0, 0.0, 3.0, 3.0, 3.0, 0.0, 0.0]
 ```
+
+The sum survives when the whole response fits. Fine structure may not. Try two bright strokes with a one-pixel gap. A blurred image can look cleaner precisely because the gap you needed has disappeared.
+
+![A cleaner image can lose the plate. Raw patch; Box average; Less noise; less detail](assets/cv-filtering-toy.svg)
 
 ### Self-check
 
@@ -102,35 +104,46 @@ The three equal weights are each 1/3, so the result is (0 + 9 + 0) / 3 = 3.
 
 </details>
 
-Change the blur radius and see which plate strokes survive an edge threshold. [Image filters playground](../playgrounds/image-filters.html)
+[Image filters playground](../playgrounds/image-filters.html)
 
 ## Template matching and edge detection
 
-A template rewards agreement with a known pattern. A derivative filter rewards change. Sobel estimates change along two axes. Canny thins the strongest responses and keeps weaker edges connected to strong ones. A plate screw can pass all those tests.
+Our plate reader needs both the border and the digits. For a known symbol, slide a template over the crop and compare corresponding intensities. A raw dot product rewards bright windows. Subtract both patch means and divide by the product of the centred vector lengths to compare shape independently of offset and positive gain. Handle flat patches separately because their centred length is zero.
 
-To find a template, slide it across the image and score each window. A raw dot product rewards bright patches. Subtracting each patch mean and dividing by the product of the centred vector lengths makes normalized correlation insensitive to an additive brightness offset and positive gain. A perfectly flat patch has zero length after centring, so handle it explicitly.
-
-Sobel smooths along one axis while estimating the derivative across the other. Combine horizontal and vertical responses for gradient magnitude and direction. Canny suppresses responses that are weaker than neighbours along the gradient direction. Hysteresis starts at a high threshold and follows connected responses down to a lower one. This can keep a faint border attached to a strong corner.
+What if the illumination changes but the edge remains? Sobel estimates change across one direction while smoothing along the other. Combine the two derivatives to find the steepness and direction of the change. Canny keeps local peaks along that direction, then follows connected weak responses from strong ones. A bolt has an excellent edge, unfortunately. Geometry will have to tell us whether it belongs to the frame.
 
 ## Fourier intuition and implementation
 
-Fourier analysis describes the row as a sum of waves. Slow waves describe broad lighting changes, fast waves describe fine stripes. Blur attenuates fast waves. In a spectrum display, shifting the zero frequency to the centre makes that easier to see.
+### Optional FFT experiment
 
-A row of 64 pixels with a pattern repeating every eight pixels contains eight cycles. A discrete Fourier transform represents those cycles using complex coefficients. Magnitude measures how much of a wave is present. Phase records where the wave sits. Shift the row circularly by one pixel and the magnitude stays fixed while phase changes. This explains why two images can share a magnitude spectrum and place objects differently.
+Shrink the plate and fine stripes can masquerade as broad bands. To see why, draw 64 pixels with a pattern repeating every eight. That’s eight cycles across the row. The discrete Fourier transform gives each possible wave a complex coefficient. Its magnitude describes how strongly that wave contributes and its phase tells you where the pattern sits.
 
-For vertical stripes the variation is horizontal, so the bright frequency peaks lie along the horizontal frequency axis. The zero-frequency coefficient is proportional to the sum of the image. Moving it to the centre is a display convention.
+Shift the row circularly by one pixel. Magnitudes stay fixed while phases change. Vertical stripes vary horizontally, so their peaks lie on the horizontal frequency axis. The zero-frequency term, or DC, is proportional to total brightness. Moving it to the centre of the display changes only the layout.
 
-The zero-frequency term is also called DC. A camera brightness offset changes that coefficient. A change in focus attenuates high frequencies. For optical character recognition (OCR), compare the spectrum with the legibility of narrow strokes before trying to sharpen them. Boosting high frequencies amplifies noise as well.
-
-**Optional · FFT filtering.** Multiplication in frequency corresponds to circular convolution in space. For a length-N signal and length-K kernel, pad both to at least N + K − 1 before using an FFT for linear convolution. Otherwise a feature leaving one edge can wrap around to the opposite side. For a small kernel, direct filtering may still be faster.
+Multiplying spectra performs circular convolution. If your real plate doesn’t wrap around, pad a length-N row and length-K filter to at least N + K − 1 before multiplying their FFTs. Compare with direct convolution on a short row first. For tiny kernels the simpler loop may win.
 
 ## Pyramids and sampling
 
-Keep every other sample of [0, 100, 0, 100] and you get all black or all white depending on where you start. This false low-frequency pattern is aliasing. Smooth before shrinking. Repeating that pair of operations builds an image pyramid.
+Hide every other sample in a row of alternating black and white pixels. Which colour is the entire row now? Shift the starting position one pixel and try again.
 
-Halving the sampling rate halves the highest frequency you can represent without ambiguity. A pattern with three cycles per eight original pixels lies above the new limit of two. Once sampled it impersonates a slower wave. Blurring afterward cannot tell the two apart.
+![The two sampling phases disagree on every output, even though the original row is identical.](assets/worked/cv-filtering-0.svg)
 
-A Gaussian pyramid repeatedly smooths and downsamples. A Laplacian pyramid stores the difference between each level and an expanded version of the next coarser level. Add those differences back during reconstruction. Blending broad lighting changes at coarse levels and fine details locally can soften exposure seams.
+The two sampling phases disagree on every output, even though the original row is identical.
+
+```python
+stripe = [0, 100] * 4
+print(stripe[::2], stripe[1::2])
+print([(a+b)/2 for a, b in zip(stripe[::2], stripe[1::2])])
+```
+
+```text
+[0, 0, 0, 0] [100, 100, 100, 100]
+[50.0, 50.0, 50.0, 50.0]
+```
+
+Two completely different flat signals came from the same striped source. This is aliasing. Once you keep only half the samples, the highest representable frequency halves too. A blur applied before sampling suppresses the frequencies that would impersonate slower patterns. A blur applied afterward cannot recover the missing stripes.
+
+Repeat the blur and reduction to make a Gaussian pyramid. Expand each smaller level and subtract it from the level above to keep the missing detail. These difference images, plus the coarsest level, form a Laplacian pyramid. Adding the differences back lets you reconstruct an image or blend illumination at a broader scale than fine detail.
 
 ### Self-check
 
@@ -155,9 +168,9 @@ Reducing high-frequency detail before sampling lowers aliasing. Sharpening after
 
 ## Choosing a filter for the LPR path
 
-Compare two filters on the same plates. Save the edge image and the final recognized string for each. Count which characters changed. Cleaner-looking edges can still cost you a digit.
+Keep two copies of the original plate. On the first, tune blur and edge thresholds to locate its corners. Use those corners to warp the untouched second copy. Compare the recognized text with a version that also blurs the pixels given to OCR.
 
-Pick a clean plate and one with glare. Hold the recognizer and crop fixed. Sweep the blur scale and edge thresholds and record the chosen quadrilateral, the rectified image and the text. A change can improve border selection while making letters harder to read. Reuse the original pixels for the final warp if filtering was needed only to estimate geometry.
+Check the thinnest letter and a bright bolt. If the border gets better while the letters get worse, you’ve found two different jobs for two different versions of the same photograph.
 
 <details>
 <summary>Original source references and provenance</summary>

@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 300" role="img" font-family="DejaVu Sans, sans-serif">
+<title>dl-detection</title><desc>The centre belongs to the gold cell even though the box straddles its boundaries. Subtract the cell origin to get two offsets of six pixels.</desc>
+<rect x="0" y="0" width="720" height="300" rx="16" fill="#fff4e5" stroke="none" stroke-width="2"/>
+<rect x="54" y="30" width="58" height="58" rx="2" fill="#ffffff" stroke="none" stroke-width="2"/>
+<rect x="54" y="90" width="58" height="58" rx="2" fill="#ffffff" stroke="none" stroke-width="2"/>
+<rect x="54" y="150" width="58" height="58" rx="2" fill="#ffffff" stroke="none" stroke-width="2"/>
+<rect x="54" y="210" width="58" height="58" rx="2" fill="#ffffff" stroke="none" stroke-width="2"/>
+<rect x="114" y="30" width="58" height="58" rx="2" fill="#ffffff" stroke="none" stroke-width="2"/>
+<rect x="114" y="90" width="58" height="58" rx="2" fill="#ffffff" stroke="none" stroke-width="2"/>
+<rect x="114" y="150" width="58" height="58" rx="2" fill="#ffffff" stroke="none" stroke-width="2"/>
+<rect x="114" y="210" width="58" height="58" rx="2" fill="#ffffff" stroke="none" stroke-width="2"/>
+<rect x="174" y="30" width="58" height="58" rx="2" fill="#ffffff" stroke="none" stroke-width="2"/>
+<rect x="174" y="90" width="58" height="58" rx="2" fill="#ffc35d" stroke="none" stroke-width="2"/>
+<rect x="174" y="150" width="58" height="58" rx="2" fill="#ffffff" stroke="none" stroke-width="2"/>
+<rect x="174" y="210" width="58" height="58" rx="2" fill="#ffffff" stroke="none" stroke-width="2"/>
+<rect x="234" y="30" width="58" height="58" rx="2" fill="#ffffff" stroke="none" stroke-width="2"/>
+<rect x="234" y="90" width="58" height="58" rx="2" fill="#ffffff" stroke="none" stroke-width="2"/>
+<rect x="234" y="150" width="58" height="58" rx="2" fill="#ffffff" stroke="none" stroke-width="2"/>
+<rect x="234" y="210" width="58" height="58" rx="2" fill="#ffffff" stroke="none" stroke-width="2"/>
+<rect x="129" y="61" width="135" height="103" rx="1" fill="none" stroke="#007765" stroke-width="4"/>
+<path d="M174 90 L196.5 90" stroke="#142e45" stroke-width="3" stroke-dasharray="none" stroke-linecap="round"/>
+<path d="M196.5 90 L196.5 112.5" stroke="#142e45" stroke-width="3" stroke-dasharray="none" stroke-linecap="round"/>
+<circle cx="196.5" cy="112.5" r="6" fill="#bc4029"/>
+<text x="502" y="80" fill="#142e45" font-size="23" font-weight="600" text-anchor="middle">Origin   (32, 16)</text>
+<text x="502" y="132" fill="#142e45" font-size="23" font-weight="600" text-anchor="middle">Centre   (38, 22)</text>
+<text x="502" y="184" fill="#142e45" font-size="23" font-weight="600" text-anchor="middle">Offset   (6, 6)</text>
+<text x="502" y="236" fill="#142e45" font-size="23" font-weight="600" text-anchor="middle">Cell width   16</text>
+</svg>

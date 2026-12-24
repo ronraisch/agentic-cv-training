@@ -17,35 +17,43 @@ Five previously correct plates are now wrong. Seven others improved. If you look
 
 [ML syllabus](../syllabi/ml.md) · [Evaluation and ML](../../labs/research/03-evaluation-ml.md)
 
-A new plate reader gets 90 plates right. Yesterday’s got 88. You can learn more from the examples where they disagree than from either total.
+Your new reader gained two plates. Your colleague has five photographs proving it got worse. Both of you are right. Open the twelve disagreements before anyone presents a percentage.
 
 ## One valid experiment
 
-Write down the decision, baseline, metric and unit of independence. Keep related examples together, including tracklets from one recording, overlapping tiles and images from the same flight. Fit preprocessing on training data, choose settings on validation and run the frozen decision on a locked test set. Save data and split hashes and model versions.
+Define the decision first. Are we replacing the reader on existing cameras or deploying to new ones? For the latter, reserve entire cameras. Keep related recordings and fragments of one trajectory together. Fit preprocessing on training groups, choose settings on validation groups and open the test set after the choice.
 
-Compare a [linear or logistic model](../reading/ml-foundations.md) with [neighbours and support vectors](../reading/ml-generative-neighbors.md) or [trees and boosting](../reading/ml-trees-ensembles.md). Rescaling can change regularization and distances even when ordinary least squares could compensate through its coefficients. Correlated inputs can make coefficients unstable. A large coefficient alone establishes no causal effect. Use [PCA and clustering](../reading/ml-unsupervised.md) to explore structure and check apparent separation on new data.
-
-Show counts by class and condition. Precision divides hits by predictions. Recall divides hits by targets. Mark undefined ratios explicitly. A precision–recall curve describes a ranking across thresholds. Choosing a point on it requires knowing what a miss and a false alarm cost.
+Start with a [linear or logistic model](../reading/ml-foundations.md). Compare [neighbours and support vectors](../reading/ml-generative-neighbors.md) or [trees and boosting](../reading/ml-trees-ensembles.md) on identical splits. Changing metres to centimetres alters distances and regularization. Unpenalized least squares can compensate by rescaling a coefficient. Correlated inputs can still make the coefficients unstable. A big weight doesn’t establish a cause. Colour [PCA and clustering](../reading/ml-unsupervised.md) plots by camera and check any apparent separation on new data.
 
 ## Paired license-plate recognition evaluation
 
-Run the same detector and recognizer on the same examples with and without Hough rectification. Freeze text normalization. Count exact matches. For character error rate, sum insertions, deletions and substitutions in the shortest edits, then divide by the total number of reference characters. State how you handle empty references.
+Freeze the detector, recognizer and text normalization. Toggle only Hough rectification. Let a win count +1, a regression −1 and a tie zero.
 
-Keep failed rectifications and fallbacks in the results. Report coverage and latency. Score supplied crops separately from the whole pipeline, where the detector can miss. Inspect wins and losses by angle, size and lighting. For uncertainty, resample independent vehicles or recordings together. With very few groups, show each result and limit the claim.
+```python
+changes = [1]*7 + [-1]*5 + [0]*88
+print(sum(changes)/len(changes))
+print(sum(x != 0 for x in changes))
+```
+
+A gain of 0.02 hides twelve changed outcomes. Sort them by angle, size and light. Count exact strings. To distinguish one bad digit from an unreadable plate, sum minimum insertions, deletions and substitutions and divide by total reference characters. Document empty references and report an undefined rate when the denominator vanishes.
+
+Keep failures and fallbacks. Report coverage and latency. Evaluate provided crops separately from the whole system so detection misses stay visible. Resample independent vehicles or recordings with both methods together to estimate uncertainty. With very few groups, show each and keep the claim narrow.
 
 ## Motion from tracklets
 
-A tracklet links observations of one apparent object over a short time. If the decision is due after two seconds, stop there. Compute speed, turns, stops and stability from available timestamps. Specify how you handle missing frames, fragmented tracks and camera movement. Converting pixels to metres needs calibration.
+A tracklet is a short sequence of observations believed to belong to one object. If the decision is due at two seconds, hide the rest. Estimate turns, stops, speed and stability from timestamps. A 12-pixel displacement over 0.4 seconds gives 30 pixels per second. Converting that to metres takes calibration. Check gaps, fragments and camera movement.
 
-Compare a majority prediction or speed rule with a small boosted model such as XGBoost. Boosting adds learners sequentially. Bootstrapping resamples observations. Limit the search, save feature order and missing-value rules, reload the winner and verify which artifact the service used.
+Compare a majority guess and a speed rule with a small boosted model such as XGBoost. Boosting adds learners in sequence. Bootstrapping draws new samples with replacement. Limit tuning, save feature order and missing-value rules, reload the winner and verify the service loads that artifact.
 
 ## Detection rescoring
 
-Freeze the detector. Match detections to independent labels once per object using class and intersection over union. Train the rescorer on predictions from held-out groups or out-of-fold models. Reserve another test set for the combined system. A missing proposal cannot be rescued by changing scores.
+Freeze the detector. Match predictions to independent annotations by class and intersection over union, crediting an object once. Train on held-out or out-of-fold predictions and reserve separate groups to test the combined system. A rescorer can move a box up the list. It cannot rank a missing box.
 
-Try raw confidence, class, box dimensions, sensor, angle and image quality. Ground sample distance measures ground distance per pixel. Multiplying by box width estimates physical width only when geometry, clipping and metadata allow it. Record units, angle convention and missing values. Test the effect of viewing angle on your data.
+![Precision can fall and recover while recall increases as more predictions enter.](../reading/assets/worked/ml-metrics-1.svg)
 
-Compare the raw ranking, a simple rule and the learned scores. Repeat without metadata and on unfamiliar sensors. For calibration, group predictions by score and compare each group with observed frequencies. A better Brier score can also reflect improved discrimination.
+At each cutoff divide hits by predictions for precision and by available targets for recall. Mark zero denominators. Show the precision–recall curve and average precision under the same matching convention. Choose a working threshold using the costs of false alarms and misses. Break counts down by class and condition.
+
+Compare raw scores, a rule and learned scores using confidence, class, box dimensions, angle, image quality and sensor. Ground sample distance gives ground length per pixel. A ten-pixel width at 0.2 metres per pixel suggests two metres only if projection, clipping and orientation allow it. Record units and missing metadata. Remove sensor features and retest on unfamiliar sensors. For calibration, compare score bins with observed frequencies. A lower mean squared probability error (Brier score) can also come from separating positives and negatives better.
 
 <!-- trainee-navigation -->
 [← Previous — PCA, clustering, t-SNE and UMAP](../reading/ml-unsupervised.md) · [Next → — Evaluate a change and train two small classical models](../../labs/research/03-evaluation-ml.md)

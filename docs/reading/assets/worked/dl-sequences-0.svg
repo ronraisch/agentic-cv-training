@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 300" role="img" font-family="DejaVu Sans, sans-serif">
+<title>dl-sequences</title><desc>Each door passes through 45 degrees. Only the ordered frames tell us which way it moves.</desc>
+<rect x="0" y="0" width="720" height="300" rx="16" fill="#edf8f5" stroke="none" stroke-width="2"/>
+<text x="82" y="88" fill="#142e45" font-size="20" font-weight="600" text-anchor="middle">Opening</text>
+<path d="M171 102 L251 102" stroke="#526579" stroke-width="3" stroke-dasharray="4 5" stroke-linecap="round"/>
+<path d="M171 102 L249.0 102.0" stroke="#007765" stroke-width="9" stroke-dasharray="none" stroke-linecap="round"/>
+<circle cx="171" cy="102" r="8" fill="#142e45"/>
+<text x="194" y="133" fill="#142e45" font-size="19" font-weight="600" text-anchor="middle">0°</text>
+<path d="M311 102 L391 102" stroke="#526579" stroke-width="3" stroke-dasharray="4 5" stroke-linecap="round"/>
+<path d="M311 102 L366.1543289325507 46.845671067449295" stroke="#007765" stroke-width="9" stroke-dasharray="none" stroke-linecap="round"/>
+<circle cx="311" cy="102" r="8" fill="#142e45"/>
+<text x="334" y="133" fill="#142e45" font-size="19" font-weight="600" text-anchor="middle">45°</text>
+<path d="M451 102 L531 102" stroke="#526579" stroke-width="3" stroke-dasharray="4 5" stroke-linecap="round"/>
+<path d="M451 102 L451.0 24.0" stroke="#007765" stroke-width="9" stroke-dasharray="none" stroke-linecap="round"/>
+<circle cx="451" cy="102" r="8" fill="#142e45"/>
+<text x="474" y="133" fill="#142e45" font-size="19" font-weight="600" text-anchor="middle">90°</text>
+<text x="611" y="86" fill="#007765" font-size="23" font-weight="600" text-anchor="middle">+45°</text>
+<text x="82" y="228" fill="#142e45" font-size="20" font-weight="600" text-anchor="middle">Closing</text>
+<path d="M171 242 L251 242" stroke="#526579" stroke-width="3" stroke-dasharray="4 5" stroke-linecap="round"/>
+<path d="M171 242 L171.0 164.0" stroke="#3c58ba" stroke-width="9" stroke-dasharray="none" stroke-linecap="round"/>
+<circle cx="171" cy="242" r="8" fill="#142e45"/>
+<text x="194" y="273" fill="#142e45" font-size="19" font-weight="600" text-anchor="middle">90°</text>
+<path d="M311 242 L391 242" stroke="#526579" stroke-width="3" stroke-dasharray="4 5" stroke-linecap="round"/>
+<path d="M311 242 L366.1543289325507 186.8456710674493" stroke="#3c58ba" stroke-width="9" stroke-dasharray="none" stroke-linecap="round"/>
+<circle cx="311" cy="242" r="8" fill="#142e45"/>
+<text x="334" y="273" fill="#142e45" font-size="19" font-weight="600" text-anchor="middle">45°</text>
+<path d="M451 242 L531 242" stroke="#526579" stroke-width="3" stroke-dasharray="4 5" stroke-linecap="round"/>
+<path d="M451 242 L529.0 242.0" stroke="#3c58ba" stroke-width="9" stroke-dasharray="none" stroke-linecap="round"/>
+<circle cx="451" cy="242" r="8" fill="#142e45"/>
+<text x="474" y="273" fill="#142e45" font-size="19" font-weight="600" text-anchor="middle">0°</text>
+<text x="611" y="226" fill="#3c58ba" font-size="23" font-weight="600" text-anchor="middle">−45°</text>
+</svg>

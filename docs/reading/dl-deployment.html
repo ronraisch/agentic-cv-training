@@ -7,62 +7,42 @@
 <p>You have one afternoon to make this faster. Where would you spend it?</p><details><summary>Check your prediction</summary><p>Cut model time in half and you save six milliseconds. Cut waiting time in half and you save 22.5, assuming other costs stay fixed. Time the whole request before choosing an optimization.</p></details></section>
 <p>Companion lab: <a href="../../labs/research/06-handover.md">Operational handover</a>.</p><p>For a worked example of choosing a frozen feature layer before fine-tuning, see <a href="dl-feature-maps.html#transfer-learning">Feature maps: what the backbone keeps</a>.</p><details><summary>Jump to a concept</summary><ul><li><a href="#adapt-only-what-the-task-needs">Adapt only what the task needs</a></li><li><a href="#latency-throughput-and-memory">Latency, throughput and memory</a></li><li><a href="#quantization-pruning-and-distillation">Quantization, pruning and distillation</a></li><li><a href="#compilation">Compilation</a></li><li><a href="#production-handover">Production handover</a></li></ul></details>
 <h2 id="adapt-only-what-the-task-needs">Adapt only what the task needs</h2>
-<p>A user waits for an image to load, a queue to clear, a batch to form, the model to run and boxes to appear. Timing only the model leaves most of the experience unexplained.</p>
-<p>First try a frozen backbone with a new head. If that underfits, unfreeze selected blocks or use LoRA. LoRA represents a weight update as BA with inner dimension r. For an m × n weight it learns r(m + n) values instead of mn.</p>
-
-<p>A frozen encoder allows cached features and a cheap head. Unfreezing the last block lets features adapt but requires fresh forward and backward computation. Full fine-tuning updates all layers and may overfit a tiny dataset. Compare these options at matched validation opportunities and record which parameters actually received gradients.</p>
+<p>We have two complaints about the same service. It misses vans and it feels slow. A new training run can consume a week without touching the 45 ms spent waiting. Let’s put a separate experiment behind each complaint.</p>
+<p>Freeze the image encoder and cache its features. Fit a small van classifier. If it struggles even on training examples, compare with unfreezing the last block. Once that block changes, its old outputs are stale. You can still cache the unchanged prefix if its inputs stay fixed.</p>
 <h3>Count the adapter parameters</h3>
-<p>For a matrix W with m rows and n columns, low-rank adaptation learns <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Δ</mi><mi>W</mi><mo>=</mo><mi>s</mi><mi>B</mi><mi>A</mi></mrow><annotation encoding="application/x-tex">\Delta W=sBA</annotation></semantics></math> with B of shape m × r, A of shape r × n and scale s. At m = n = 1,024 and r = 8, that is 16,384 trainable values instead of 1,048,576. The frozen base weights still occupy memory. The reduction mainly affects gradients and optimizer state.</p>
-<p>For a linear layer, merging the update into W can remove extra inference operations. Compare merged and unmerged predictions at the deployed precision. Keep the base revision with the adapter because the same update applied to different weights defines a different model.</p>
-
-
-
+<p>Suppose one layer uses a 512 × 512 matrix W. Instead of updating all 262,144 entries, send the input through a narrow detour. Matrix A reduces 512 numbers to eight. Matrix B expands them back. Add this result, scaled by s, to the original output. In symbols the weight update is <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Δ</mi><mi>W</mi><mo>=</mo><mi>s</mi><mi>B</mi><mi>A</mi></mrow><annotation encoding="application/x-tex">\Delta W=sBA</annotation></semantics></math>.</p>
+<figure class="motion"><img src="assets/worked/dl-deployment-0.svg" alt="The square base matrix stays frozen. Only the two thin strips learn. Each holds 4,096 weights."><figcaption>The square base matrix stays frozen. Only the two thin strips learn. Each holds 4,096 weights.</figcaption></figure>
+<p>For m outputs, n inputs and rank r, the two matrices need r(m + n) trainable entries. Here that’s 8,192. This is low-rank adaptation (LoRA). For a linear layer we can add the update into the original weights at export. Compare merged and unmerged outputs at the target precision. The base weights still occupy space.</p>
 <section class="self-check"><h3>Self-check</h3><p>You train only a linear head on frozen, unchanged embeddings. Which work can be reused across head-training runs on those inputs?</p><ul><li>A. The optimal head weights for every label set</li><li>B. The test labels as training data</li><li>C. The computed embeddings</li><li>D. A different encoder's incompatible outputs</li></ul><details><summary>Show answer and explanation</summary><p><strong>C. The computed embeddings</strong></p><p>Fixed preprocessing and encoder weights produce the same features, so the features can be cached across head experiments.</p></details></section>
 <h2 id="latency-throughput-and-memory">Latency, throughput and memory</h2>
-<p>Latency measures one request’s wait. Throughput counts completed items per unit time. A batch of eight taking 40 ms processes 200 items per second while each member waits at least 40 ms. Larger batches also need more activation memory.</p>
-
-<p>Consider one request arriving just after a batch launches. It waits for the current batch, for enough new inputs or a timeout, then for its own computation. A full batch can give excellent throughput and poor tail latency. Report completed examples divided by elapsed time and a distribution of individual arrival-to-response times.</p>
-<p>Separate cold start, warmup and steady state. GPU work can be asynchronous, so a host timer around a launch may stop while the device is still busy. Use device events for kernels and a synchronized completion boundary for an isolated end-to-end measurement. Avoid adding synchronization to every production stage just to simplify timing.</p>
-<p>Budget memory for weights, cached state, temporary workspaces, inputs and activations. During training include gradients and optimizer buffers. Test the largest resolution and realistic concurrency because several workers can each load a full model.</p>
-
-
-
+<p>A batch of eight finishes in 40 ms. Keep the device busy and that’s 200 images per second. No image in that batch received a five-millisecond response. One that narrowly missed the previous departure also waited for a batch to form.</p>
+<p>Time from arrival to response for each request. Report the median and the slow tail, such as the 95th percentile, at realistic concurrency. Separate cold start, warmup and steady state. Use device events or synchronize at measurement boundaries when timing asynchronous GPU work.</p>
+<p>Count weights, cached state, temporary workspaces, inputs and activations at the largest shape you will accept. Training also needs gradients and optimizer state. Increase batch size while recording peak memory, throughput and the slow tail together.</p>
 <section class="toy">
 <h2 id="start-with-a-case">Where an inference request spends its time</h2>
-<p>Suppose decoding takes 18 ms, waiting 45, inference 12 and postprocessing 15. Halving inference saves just 6 ms of the 90. Measure each stage under realistic load and synchronize device timing before interpreting the result.</p>
-
-<p>The illustration uses a separate 100 ms request. Halving its 10 ms model time saves 5 ms. If a fraction f of elapsed time speeds up by a factor k and everything else is fixed, total speedup is 1/((1 − f) + f/k). In the opening example f = 12/90. Doubling model speed gives 90/84, about 1.07 times faster overall. Under load a faster model might also shorten queues. Measure that effect with a realistic arrival pattern instead of treating the fixed-cost calculation as a forecast.</p>
+<p>In the opening trace, decoding takes 18 ms, waiting 45, inference 12 and cleanup 15. Pick the faster change before running this calculation.</p>
+<pre><code class="language-python">for wait, model in [(45, 12), (45, 6), (22.5, 12)]:
+    elapsed = 18 + wait + model + 15
+    print(elapsed, round(90/elapsed, 2))</code></pre>
+<pre><code>90 1.0
+84 1.07
+67.5 1.33</code></pre>
+<p>For a stage occupying fraction f of serial time, speeding that stage up by a factor k leaves a fraction (1 − f) + f/k of the total. Take the reciprocal for overall speedup. Check it on the separate 100 ms example below. Then measure again under load. A faster model may change the queue itself.</p>
 <img src="assets/dl-deployment-toy.svg" alt="Make inference twice as fast. Save 5 ms. Preprocess: 25 ms; Model: 10 ms; Postprocess: 65 ms">
 
 
 </section><section class="self-check"><h3>Self-check</h3><p>A request spends 25 ms before the model, 10 ms in it and 65 ms afterwards. The model becomes twice as fast. What is the new total?</p><ul><li>A. 90 ms</li><li>B. 95 ms</li><li>C. 50 ms</li><li>D. 105 ms</li></ul><details><summary>Show answer and explanation</summary><p><strong>B. 95 ms</strong></p><p>Only the 10 ms stage changes. It becomes 5 ms, so the total is 25 + 5 + 65 = 95 ms.</p></details></section>
 <h2 id="quantization-pruning-and-distillation">Quantization, pruning and distillation</h2>
-<p>Quantization stores or computes with fewer bits. Pruning removes parameters or structures. Distillation trains a smaller model on a teacher’s predictions. Recheck accuracy on rare small targets and verify that the hardware actually accelerates the chosen operations.</p>
-
-<p>For affine quantization choose a positive scale s and zero point z. Round x/s, add z and clamp to the available integer range. Reconstruct with s(q − z). A broad range avoids clipping but spends fewer levels on common small values. Calibrate on representative data and examine rare cases separately. Quantization-aware training simulates these effects during optimization.</p>
-<p>Unstructured pruning creates scattered zeros. A dense kernel may still perform all the multiplications. Removing entire channels changes tensor dimensions and can save work on ordinary hardware. Distillation trains a smaller student to match a teacher’s softened outputs, often alongside the original labels. Compare the student’s mistakes with the teacher’s on independent annotations.</p>
-
-
-
+<p>Quantization maps a real number x to an integer by rounding x/s, adding a zero point z and clipping to the allowed range. Recover an approximation with s(q − z). At scale 0.1 and zero point 0, 0.34 returns as 0.3. A threshold at 0.32 would notice. Calibrate on representative data and inspect borderline vans after conversion.</p>
+<p>Pruning individual weights leaves scattered zeros. A dense kernel can happily multiply every one of them. Removing whole channels changes the work more directly. Distillation trains a smaller student to imitate a larger teacher, often using soft class scores alongside labels. Check the student on the teacher’s mistakes too.</p>
 
 <h2 id="compilation">Compilation</h2>
-<p>Compilation can combine operations and specialize them for particular shapes. Separate the first compilation from steady-state timing. Replay the range of tile sizes in production to expose recompilation or fallback paths.</p>
-
-<p>A compiler captures a graph of operations. Fusing a bias addition and activation can avoid writing and rereading an intermediate tensor. Dynamic shapes or data-dependent Python control flow can break a graph or force several specialized variants. Replay common and unusual shapes, count compilations and compare outputs with the original model. Near a score threshold, a tiny numeric difference can change the final number of boxes.</p>
-<p>A FLOP count estimates arithmetic. A layer that mostly moves activations between memory and the processor may spend most of its time waiting for bytes. Fusion can accelerate that layer without reducing the operation count. Compare a profiler trace with the predicted change.</p>
-
-
-
-
+<p>Picture a bias addition writing an entire feature map to memory and an activation reading it straight back. A compiler can capture the operations and fuse them so intermediate values stay local. The arithmetic count barely changes. The time can change considerably if memory traffic was the limit.</p>
+<p>Measure the first compilation separately. Repeat with the shapes used in production, including odd sizes. A specialized graph might run quickly for 640 × 640 and compile all over again for the next camera. Compare outputs and timing for every supported path.</p>
 
 <h2 id="production-handover">Production handover</h2>
-<p>Package the preprocessing, weights, class order, thresholds and runtime versions together. Reload in a clean environment, process a new image and verify that the consuming application draws the right boxes. Record the previous working version for rollback.</p>
-
-<p>Rebuild the service from a versioned bundle containing weights, preprocessing, runtime configuration, label order and thresholds. Compare one reference request through the eager model, optimized model and serialized service response. Then send a new input, a malformed input and an unusually large valid one. Check the downstream display and failure handling.</p>
-<p>Record hardware, precision, shapes, concurrency, warmup, throughput, latency percentiles and quality by slice. Define the change that would trigger rollback. Keep a previous working bundle available and verify that its result can still be read by the current consumer.</p>
-
-
-
+<p>Give a teammate the versioned bundle and one troublesome van. Include preprocessing, weights, runtime versions, class order, thresholds and postprocessing. Reload in a clean environment. Compare the input tensor, raw scores and final boxes in that order. The first disagreement narrows the search.</p>
+<p>Attach a benchmark with hardware, precision, shapes, batch policy, concurrency, warmup, latency percentiles, throughput, memory and quality by slice. Keep a known-good version and rehearse restoring it. The next person should be able to reproduce both the van decision and the wait.</p>
 <details><summary>Original source references and provenance</summary><p>Original teaching text covering the cited topics, not a verbatim mirror. These references are provenance; no external reading is required to use this chapter.</p><ul><li><a href="https://cs231n.stanford.edu/slides/2025/lecture_11.pdf">https://cs231n.stanford.edu/slides/2025/lecture_11.pdf</a></li><li><a href="https://docs.pytorch.org/tutorials/beginner/saving_loading_models.html">https://docs.pytorch.org/tutorials/beginner/saving_loading_models.html</a></li><li><a href="https://huggingface.co/blog/hf-bitsandbytes-integration">https://huggingface.co/blog/hf-bitsandbytes-integration</a></li><li><a href="https://huggingface.co/docs/peft/main/en/conceptual_guides/lora">https://huggingface.co/docs/peft/main/en/conceptual_guides/lora</a></li><li><a href="https://huggingface.co/docs/transformers/en/training">https://huggingface.co/docs/transformers/en/training</a></li><li><a href="https://huggingface.co/docs/transformers/perf_train_gpu_many">https://huggingface.co/docs/transformers/perf_train_gpu_many</a></li><li><a href="https://medium.com/geekculture/ai-compilers-ae28afbc4907">https://medium.com/geekculture/ai-compilers-ae28afbc4907</a></li><li><a href="https://www.ultralytics.com/glossary/inference-latency">https://www.ultralytics.com/glossary/inference-latency</a></li></ul></details>
 
 <section class="challenge"><p><strong>Try it yourself</strong></p><p>What is the best possible latency if inference in the 90 ms request becomes instantaneous and other costs stay fixed?</p><details><summary>Check my reasoning</summary><p>78 ms. The queue alone still accounts for 45 ms.</p></details></section>

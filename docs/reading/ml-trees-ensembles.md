@@ -38,11 +38,13 @@ A majority vote still misses crop five. Model diversity helps when one model rec
 
 ## A tree partitions feature space
 
-A split sends examples down two branches. In a leaf with class proportions pᵢ, Gini impurity is 1 − Σpᵢ². A half-and-half leaf scores 0.5. A pure leaf scores zero. Choose a split by how much it reduces the size-weighted impurity.
+The fifth crop fooled three classifiers. Suppose the crop contains a dark truck. Most dark rectangles in this camera are shadows. Would you split the data by brightness first, or by area?
 
-A leaf containing equal numbers of true and false detections has impurity 0.5 under $1-\sum_i p_i^2$. Suppose six detections split into two groups of three. One group contains two hits and one miss, the other the reverse. Each child has impurity $1-\left(\frac23\right)^2-\left(\frac13\right)^2=\frac49$. The weighted gain is ½ − 4/9 = 1/18. A split creating a tiny pure child can still lose to a split that improves both large children.
+A decision tree asks one question at a time. Its last stop is a leaf, where the training class proportions become a prediction. To choose the first question we need a way to compare the mixtures left on both sides.
 
-At prediction time follow one path to a leaf. Its observed class fraction estimates a probability, but a leaf with one example can appear perfectly certain. Minimum leaf size limits this effect. For regression, predicting the leaf mean minimizes squared error. Compare candidate splits by the reduction in residual sum of squares.
+Take six detections, three cars and three pieces of background. Guess a label by drawing from those proportions. You disagree with another independent draw half the time. The probability of agreeing is the sum of the squared class fractions. Its complement is Gini impurity, $1-\sum_i p_i^2$.
+
+Split the six into two groups of three, each with a two-to-one majority. Each child has impurity $1-\left(\frac23\right)^2-\left(\frac13\right)^2=\frac49$. The weighted reduction is ½ − 4/9 = 1/18. Compare candidate cuts using the number of samples in each child. A tiny pure leaf can look impressive while helping almost nobody. Limit leaf depth or minimum sample count. For a numerical target, use the leaf mean and compare the reduction in squared error.
 
 ### Self-check
 
@@ -67,43 +69,67 @@ A pure node contains one label. A split that separates the two labels gives zero
 
 ## Bagging and random forests
 
-A single deep tree can change dramatically if one example moves. Bagging trains trees on resampled rows and averages their predictions. Random forests also restrict which features compete at each split so trees make less similar mistakes.
+What if one training car can move the first split and change the entire tree? Draw N rows with replacement from N observations and fit another tree. Repeat. A row stays out of one draw with probability (1 − 1/N)ᴺ, about 37% for large N. Trees that missed it can give an out-of-bag prediction. Their training sets may still contain the neighbouring video frames, so reserve unfamiliar cameras for testing.
 
-Draw N rows with replacement from N examples. A given row is absent with probability (1 − 1/N)ᴺ, close to 37% for large N. Average predictions from trees that never saw that row to obtain an out-of-bag estimate. If adjacent frames are near duplicates, a tree can still have seen its neighbours. Reserve independent recordings for the final comparison.
-
-For T predictions with common variance v and pairwise correlation ρ, their average has variance v[ρ + (1 − ρ)/T]. Extra trees shrink only the second term. Sampling candidate features at each node helps prevent one strong predictor from giving every tree the same structure.
+Bagging averages these trees. Random forests also limit which features compete at each split. This matters because T equally variable predictions with variance v and pairwise correlation ρ have average variance v[ρ + (1 − ρ)/T]. As T grows, the shared term survives. Remember crop five.
 
 ## Boosting
 
-What does a new tree contribute? Suppose a vehicle counter predicts six cars where there are ten. Under squared error the next tree learns from the remaining error of four. AdaBoost instead puts more emphasis on misclassified examples.
+Instead of hoping the next tree notices the dark truck, make the oversight expensive. We’ll train on five crops. Each begins with weight 0.2. A stump, a tree with just one split, gets the first four right and misses the truck. Its weighted error e is 0.2.
+
+![The same five crops after normalization. One missed truck now accounts for half the weight.](assets/worked/ml-trees-ensembles-0.svg)
+
+The same five crops after normalization. One missed truck now accounts for half the weight.
+
+How much should that stump’s opinion count? AdaBoost gives a binary classifier a vote α = ½ ln((1 − e)/e). At e = 0.5 it gets no vote. Here α is ½ ln 4, about 0.693. Multiply each correct example’s weight by exp(−α) = ½ and each mistake’s by exp(α) = 2. Then normalize.
+
+```python
+from math import log, exp
+weights = [0.2] * 5
+correct = [True, True, True, True, False]
+error = sum(w for w, ok in zip(weights, correct) if not ok)
+alpha = 0.5 * log((1-error)/error)
+raw = [w * exp(-alpha if ok else alpha)
+       for w, ok in zip(weights, correct)]
+weights = [w / sum(raw) for w in raw]
+print(round(alpha, 3), [round(w, 3) for w in weights])
+```
+
+```text
+0.693 [0.125, 0.125, 0.125, 0.125, 0.5]
+```
+
+The four correct crops now weigh 0.125 each. Crop five weighs 0.5. Consider two possible second stumps. One still misses only the truck. The other rescues it but misses crops one and two. Which has smaller weighted error?
+
+![Stump B makes two mistakes, yet their combined weight is smaller than the truck alone.](assets/worked/ml-trees-ensembles-1.svg)
+
+Stump B makes two mistakes, yet their combined weight is smaller than the truck alone.
+
+The second wins, 0.25 against 0.5. Its vote is about 0.549. At prediction time add the signed votes and take the sign. On the truck the first stump still outweighs the second. One correction may not be enough. And if crop five was mislabelled, we just gave a clerical mistake half the training budget.
+
+Gradient boosting takes a different route. A car counter predicts six and the target is ten. With half squared error, the negative derivative is the residual four. Fit the next tree to that correction. A learning rate of ¼ moves six to seven. The next round sees a residual of three.
 
 ## XGBoost and LightGBM
 
-What are these tools? Both train boosted trees efficiently. Try them on tabular features such as track length and speed. Compare them on held-out cameras with a simpler baseline.
+Give the tree a table of track length, speed and apparent area. There can be thousands of possible cut points per column. Grouping values into histogram bins makes the search cheaper. XGBoost can use gradients and curvature to estimate the value of a split. LightGBM can spend the next split on the leaf with the largest estimated improvement. A difficult corner of the data can therefore grow deep quickly.
+
+Use the same validation groups and stopping rule for both. Compare the best held-out score and the time to reach it, including data preparation. On a small table, a CPU run may finish while a GPU implementation is still setting up.
 
 ## Voting, blending and stacking
 
-What is an ensemble? It combines several predictions into one. Before training a model to combine them, check which examples each component has already seen.
-
-Voting combines decisions. Blending fits a combiner on separate held-out predictions. Stacking can obtain those predictions fold by fold so every training row reaches the combiner through models that held it out.
-
-A majority vote ignores whether a class won by 0.51 or 0.99. Averaging probabilities uses that information but assumes the numbers are comparable. In stacking, split the training set into folds and predict each fold using base models trained on the other folds. Concatenate these predictions to train the combiner. At serving time, keep the column order and preprocessing identical. Measure the full ensemble’s latency.
+A hard vote gives 0.51 and 0.99 the same say. A probability average uses the difference, provided the scales are comparable. Blending learns how to combine models on separate held-out predictions. Stacking makes those predictions fold by fold. Each row reaches the combiner through models that didn’t train on it. Keep the same order of model outputs when you deploy.
 
 <a name="start-with-a-case"></a>
 
 ## What an ensemble can learn from disagreement
 
-If one model fails in shade and another fails on roofs, a combiner could use lighting or area to decide whom to trust. If both fail on exactly the same examples, averaging may change confidence without fixing the errors.
-
-Three voters with independent 20% error rates get a binary majority wrong when exactly two or all three fail. That probability is 3 × 0.2² × 0.8 + 0.2³ = 10.4%. If their mistakes coincide perfectly it stays at 20%. Build a disagreement table by weather and source before paying for a third model.
+If each of three independent binary voters has a 20% error rate, the majority fails when two fail or all three fail. That’s 3 × 0.2² × 0.8 + 0.2³ = 10.4%. If all the errors coincide it stays at 20%. Count how often a second model rescues the first one by weather, object size and camera. The opening panel is the worst case.
 
 ![Three models, one shared blind spot. Model A: misses; Model B: misses; Model C: misses](assets/ml-trees-ensembles-toy.svg)
 
 ## What a useful comparison shows
 
-Compare the ensemble to its strongest member on the same scenes. Count rescued cases, newly introduced failures and extra milliseconds per frame.
-
-For a rescoring experiment, freeze the candidate boxes and matching protocol. Compare detector confidence, a hand-written size rule, one shallow tree, a forest and a boosted model. Remove metadata and repeat. If the gain disappears on unseen sensors, check whether a split learned camera identity. Report object recall before rescoring to expose the best result any ranking could achieve.
+Freeze the detector’s boxes. Compare the original score, a size rule, one tree, a forest and a boosted model on identical candidates. Remove sensor metadata and try unfamiliar sites. Record proposal recall before rescoring. No weighting scheme can vote a box into existence if the detector never proposed it.
 
 <details>
 <summary>Original source references and provenance</summary>

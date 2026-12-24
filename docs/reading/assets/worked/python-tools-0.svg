@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 300" role="img" font-family="DejaVu Sans, sans-serif">
+<title>python-tools</title><desc>Every score overlaps the following read until the last file finishes at 260 ms.</desc>
+<rect x="0" y="0" width="720" height="300" rx="16" fill="#f0f5f8" stroke="none" stroke-width="2"/>
+<text x="360" y="39" fill="#142e45" font-size="24" font-weight="600" text-anchor="middle">Three files on one disk</text>
+<text x="15" y="110" fill="#142e45" font-size="21" font-weight="600" text-anchor="start">Disk</text>
+<rect x="117" y="75" width="166" height="53" rx="9" fill="#c2efdf" stroke="none" stroke-width="2"/>
+<text x="200.0" y="109.55" fill="#142e45" font-size="23" font-weight="600" text-anchor="middle">A</text>
+<rect x="285" y="75" width="166" height="53" rx="9" fill="#c2efdf" stroke="none" stroke-width="2"/>
+<text x="368.0" y="109.55" fill="#142e45" font-size="23" font-weight="600" text-anchor="middle">B</text>
+<rect x="453" y="75" width="166" height="53" rx="9" fill="#c2efdf" stroke="none" stroke-width="2"/>
+<text x="536.0" y="109.55" fill="#142e45" font-size="23" font-weight="600" text-anchor="middle">C</text>
+<text x="15" y="190" fill="#142e45" font-size="21" font-weight="600" text-anchor="start">Scorer</text>
+<rect x="285" y="155" width="40" height="53" rx="9" fill="#ffc35d" stroke="none" stroke-width="2"/>
+<text x="305.0" y="189.55" fill="#142e45" font-size="23" font-weight="600" text-anchor="middle">A</text>
+<rect x="453" y="155" width="40" height="53" rx="9" fill="#ffc35d" stroke="none" stroke-width="2"/>
+<text x="473.0" y="189.55" fill="#142e45" font-size="23" font-weight="600" text-anchor="middle">B</text>
+<rect x="621" y="155" width="40" height="53" rx="9" fill="#ffc35d" stroke="none" stroke-width="2"/>
+<text x="641.0" y="189.55" fill="#142e45" font-size="23" font-weight="600" text-anchor="middle">C</text>
+<text x="117.0" y="253" fill="#142e45" font-size="23" font-weight="600" text-anchor="middle">0</text>
+<text x="285.0" y="253" fill="#142e45" font-size="23" font-weight="600" text-anchor="middle">80</text>
+<text x="453.0" y="253" fill="#142e45" font-size="23" font-weight="600" text-anchor="middle">160</text>
+<text x="621.0" y="253" fill="#142e45" font-size="23" font-weight="600" text-anchor="middle">240</text>
+<text x="660" y="284" fill="#526579" font-size="19" font-weight="600" text-anchor="middle">260 ms</text>
+</svg>

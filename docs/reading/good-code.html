@@ -31,15 +31,14 @@
 
 
 <h2 id="clean-code-fundamentals">Clean-code fundamentals and the original talks</h2>
-<p>Read the calling code first. Imagine replacing the detector with a different one tomorrow. Which decisions should the person drawing boxes still have to make? Keep decoding and model-specific details close to the detector.</p>
-
+<p>Your road monitor has one very short function. It returns a list of vehicles. The interface seems perfect until a camera dies and the road miraculously clears. To repair it, work backward from the two people using the result. An operator wants to know whether to send a warning. An exporter wants to know which images were actually inspected.</p>
 <h3>Read a call site first</h3>
-<p>Take the statement “preview and export disagree.” Start at a call site. A name like accepts_detection tells you a decision is being made. A name like process tells you almost nothing. For quantities, include the unit. A radius in metres and one in pixels can both be floats and still be incompatible.</p>
-<p>A useful boundary lets you name one reason a function might change. Parsing handles input syntax, a geometry function computes area and a renderer chooses colours. If adding a colour changes the parser, look for a representation that accidentally ties those jobs together. A function can be short and still mix all three.</p>
-<p>Write down what the caller observes besides the return value. Does the operation change the input image, write a file or update a cache? An in-place painter is perfectly reasonable if its name advertises mutation. A hidden write inside an area calculation makes tests depend on call order.</p>
+<p>A caller can do something sensible with detect(image) if success always means the image was processed. An empty collection is then a real observation. A timeout needs its own path. Name the failing image and operation in the error so the caller can decide whether a retry makes sense.</p>
+<p>What else happens when detect runs? If it also paints on the caller’s image, the next attempt sees the previous boxes. An in-place drawing function can be useful. Give it a name that advertises the change and keep inference independent.</p>
 <h3>Which rules should change together?</h3>
-<p>Two thresholds can have the same value by coincidence. Ask whether a future request to change one must also change the other. When preview and export promise identical membership, store a single decision rule. When preview is deliberately exploratory, let it diverge and display the active setting.</p>
-<p>Try a score of 0.4 after lowering just the preview minimum from 0.5 to 0.3. Follow that record through both paths in the examples. A test on each function in isolation can miss the disagreement. One integration test that compares accepted IDs exposes it immediately.</p>
+<p>An operator asks for a preview of weak detections. Someone lowers its minimum score to 0.3. A car at 0.4 appears on screen and vanishes from the exported file. Before you change the exporter, ask whether the preview promised to show the exported set.</p>
+<figure class="motion"><img src="assets/worked/good-code-0.svg" alt="The same detection clears the preview cutoff and falls short of the export cutoff."><figcaption>The same detection clears the preview cutoff and falls short of the export cutoff.</figcaption></figure>
+<p>If the answer is yes, share one rule and give both callers the same setting. If the preview is deliberately exploratory, let the two settings differ and show them to the user. Two copies of 0.5 can represent either one policy or two coincidences.</p>
 <pre><code class="language-python"># preview.py
 def preview_accepts(score):
     return score &gt;= 0.5
@@ -49,6 +48,7 @@ def preview_accepts(score):
 def export_accepts(score):
     return score &gt;= 0.5
 </code></pre>
+<p>Here is the shared-policy version. Changing a threshold becomes a decision you can pass into a test.</p>
 <pre><code class="language-python">def accepts_detection(score: float, minimum_score: float) -&gt; bool:
     return score &gt;= minimum_score
 
@@ -58,7 +58,7 @@ minimum_score = 0.3
 assert accepts_detection(0.4, minimum_score)
 </code></pre>
 <h3>What belongs in an enum?</h3>
-<p>A string crossing a service boundary is part of a protocol. Parse it into a known state once. Decide what an unknown state means for an older client. Centralizing the accepted spellings in an enum helps the client reject an unexpected value before it silently treats a pending job as finished.</p>
+<p>A string such as completed is a promise between the service and the interface. Parse it once. If a newer worker sends an unfamiliar state, make that uncertainty visible instead of treating it as success.</p>
 <pre><code class="language-python">from enum import StrEnum
 
 
@@ -73,10 +73,7 @@ status = JobStatus(stored_status)
 assert status == JobStatus.COMPLETED
 </code></pre>
 <h3>Refactor without changing the result</h3>
-<p>Move a rule in small steps. Capture an example of current behaviour, move the decision behind a named function, switch one caller and compare outputs. Switch the second caller and remove the duplicate. A comment earns its place when it explains why equality belongs on a particular side of a boundary.</p>
-<p>Try the same review on the shape renderer. If a new shape requires changes in several places, distinguish the genuine new geometry from copies of the same parsing rule. One class per function can make this harder to see. Keep operations near the data whose invariants they protect.</p>
-
-
+<p>Record the accepted IDs for one batch. Extract the decision, move one caller, compare the IDs, then move the other. Give a module responsibility for the rules that change together. The table shows where to look when a request changes. A useful comment explains why equality belongs on one side of the cutoff. The comparison itself is already written in Python.</p>
 <table>
 <thead><tr><th>Boundary</th><th>Responsibility</th><th>How a caller uses it</th></tr></thead>
 <tbody>
@@ -95,17 +92,12 @@ assert status == JobStatus.COMPLETED
 <li>What valid boundary case and failure case would you run after the next refactoring?</li>
 </ul>
 <p><a href="https://youtu.be/7EmboKQH8lM">First original talk</a> · <a href="https://youtu.be/2a_ytyt9sf8">Second original talk</a> · <a href="../DATA_FORMATS.md">Local data and artifact contracts</a></p>
-
-
-
 <h2 id="make-the-contract-visible">Make the contract visible</h2>
-<p>Give a successful detection a simple meaning. An empty collection means the image was processed and no boxes survived. A missing file raises an error with the path. Document whether the right and bottom edges belong to a box.</p>
-
-<p>For a box (10, 20, 13, 22), list the columns 10, 11, 12 and rows 20, 21. There are six pixels. A caller treating the final coordinates as inclusive gets twelve. Both answers can come from clean code. Naming the convention and showing a worked example lets the caller choose correctly.</p>
-<p>Specify how to handle a reversed box, a box outside the image and a box with zero width. An area routine can reject invalid geometry while a crop operation clips to image bounds. Document which operation owns each decision.</p>
+<p>Try reviewing the next function without its caller. What are the four numbers? Are they corners or a position and a size? Do they count pixels or metres?</p>
 <pre><code class="language-python">def area(b):
     return (b[2] - b[0]) * (b[3] - b[1])
 </code></pre>
+<p>A box (10, 20, 13, 22) spans columns 10, 11, 12 and rows 20, 21 when its upper bounds are excluded. That’s six pixels. Include both endpoints and you get twelve. No amount of unit testing can settle which convention the product needs. State it at the boundary.</p>
 <pre><code class="language-python">def box_area_px2(box: tuple[int, int, int, int]) -&gt; int:
     """Return square pixels for a validated (x_min, y_min, x_max, y_max) box.
 
@@ -116,15 +108,11 @@ assert status == JobStatus.COMPLETED
     height_px = y_max - y_min
     return width_px * height_px
 </code></pre>
-
-
+<p>Give reversed coordinates, zero width and an out-of-image box separate examples. An area function can reject reversal while a cropper owns clipping. That separation lets the two rules evolve independently.</p>
 
 <h2 id="hide-complexity-behind-a-small-interface">Hide complexity behind a small interface</h2>
-<p>Separate loading, predicting and drawing. A function that takes an image and returns boxes can serve both a notebook and a worker. The worker decides whether to retry. The drawing function needs neither a queue nor a model.</p>
-
-<p>An older file says that the final pixel belongs to the rectangle. Convert its maximum integer coordinates by adding one at the reader boundary. A one-pixel box then becomes a half-open interval of width one. Applying the conversion twice silently grows every crop, so test the reader through the actual cropper.</p>
-<p>Treat an XML reader the same way. Parse the element names and convert strings into typed dimensions there. A renderer that receives a validated circle can draw it whether the source was XML or an API. Test a missing radius at the reader and a known radius at the renderer.</p>
-<p>This is the idea behind a deep module. A small public interface absorbs enough complexity that many callers can forget about file conventions. Verify both a valid conversion and the error a caller receives for a malformed record.</p>
+<p>An old file names the last included pixel. Your cropper expects the first excluded pixel. Where should that extra one go?</p>
+<p>Translate once as you read the file. A one-pixel annotation is a particularly good test because identical endpoints must become a width and height of one. Apply the conversion twice and you have manufactured three extra pixels.</p>
 <pre><code class="language-python">def inclusive_box_to_exclusive(
     box: tuple[int, int, int, int],
 ) -&gt; tuple[int, int, int, int]:
@@ -134,6 +122,7 @@ assert status == JobStatus.COMPLETED
         raise ValueError(f"Box bounds are reversed for {box}")
     return x_min, y_min, x_max + 1, y_max + 1
 </code></pre>
+<p>This is what a deep module buys you. A small interface hides the rules for one file format from many callers. An XML reader and an API can both hand the renderer the same validated shape. Neither file syntax nor HTTP belongs in the circle equation.</p>
 <table>
 <thead><tr><th>Inclusive input</th><th>Expected result</th><th>What the case checks</th></tr></thead>
 <tbody>
@@ -143,14 +132,15 @@ assert status == JobStatus.COMPLETED
 </tbody>
 </table>
 <p><a href="../playgrounds/design-patterns.html">Code design playground</a></p>
-
-
-
 <h2 id="test-the-behavior-that-could-break">Test the behavior that could break</h2>
-<p>For a half-open box extending from x = 2 to x = 5, assert that the crop has width three and starts at column two. A test that checks width alone passes if every box shifts one pixel.</p>
-
-<p>Change the comparison in the example from greater-than-or-equal to strictly greater. The tests at 0.49 and 0.51 keep passing. Only 0.50 distinguishes the two programs. Both versions can execute every line. Coverage tells you where the tests travelled, while this mutation tells you whether they noticed the decision.</p>
-<p>Try a second mutation that swaps width and height. A square fixture may hide it. Choose a box with unequal sides and check the actual crop dimensions and first pixel. Calculate the expected result independently of the helper under test.</p>
+<p>The minimum score is 0.5 and the product owner says “at least.” Imagine changing the operator from greater-than-or-equal to strictly greater. Which input would catch you?</p>
+<pre><code class="language-python">for score in [0.49, 0.50, 0.51]:
+    print(score, score &gt;= 0.50, score &gt; 0.50)</code></pre>
+<pre><code>0.49 False False
+0.5 True False
+0.51 True True</code></pre>
+<p>Now read the test below. The outer examples execute the comparison, so a line coverage report can be green even when the boundary rule is wrong. The middle example distinguishes the programs. Mutation testing automates this kind of small, deliberate error.</p>
+<p>Try mutating the geometry code by exchanging width and height. A square fixture lets the mistake live. Use an asymmetric box and assert both its dimensions and its first pixel.</p>
 <pre><code class="language-python">def keep_detection(score: float) -&gt; bool:
     return score &gt;= 0.5
 
@@ -169,16 +159,11 @@ assert keep_detection(0.51)
 <p>The assertions for <code>0.50</code> and <code>0.51</code> would fail. The assertion for <code>0.49</code> would still pass. The return line is executed in either version, so line coverage is the same when all cases run.</p>
 </details>
 </section>
-
-
 <h2 id="software-fundamentals-in-the-age-of-ai">Software fundamentals in the age of AI</h2>
-<p>Ask a coding agent to trace one result to the screen. Check the cited caller yourself, run a new input and reopen the output. If you only ran a unit test, say exactly which behavior that test covered.</p>
-
-<h3>Review an agent’s evidence</h3>
-<p>A coding agent can make a mistaken convention consistent across implementation, documentation and tests. Give the reviewer a separate example with a known answer. Ask it to trace that example from the original input to the saved artifact. Check the cited functions and rerun the example yourself.</p>
-<p>Project instructions and skills guide the agent. Automated checks enforce specific claims on every run. A complexity-and-coverage measure such as CRAP highlights branches that are both complicated and poorly exercised. Treat a high score as an invitation to inspect decisions. Splitting a function into tiny wrappers can lower a number while leaving the underlying risk intact.</p>
-<p>Read AGENTS.md before assigning a change. For test-driven development (TDD), start with one failing example, implement just the behaviour it requires, then simplify while the test stays green. Ask the agent to show the failure against the old code. If a test passes before and after the fix, check whether it ever reaches the bug.</p>
-<p>Review in two passes. First compare observable behaviour, including failure cases. Then ask whether a future maintainer can find the policy and change it once. If a patch touches unrelated modules, separate the mechanical refactor from the policy change so each result can be verified.</p>
+<p>A coding agent can make the very same wrong assumption in the implementation, the tests and the README. Hand it a one-pixel example whose answer you already know. Ask where the input gets converted and which caller consumes the result. Open those functions and run a fresh example yourself.</p>
+<p>Test-driven development starts with a behaviour that fails, adds the smallest change that passes and then improves the design with the tests running. In a review, ask to see what failed on the old code. Passing on both versions is a clue that the check misses the change.</p>
+<p>AGENTS.md and skills help direct the work. Automated checks enforce particular properties. A complexity and coverage measure such as CRAP draws attention to risky branches. Inspect the decisions those branches implement before dividing them into smaller pieces.</p>
+<p>Return to the road monitor. Disconnect the camera during a test. The operator should see a failure, the exporter should preserve the missing observation, and no layer should announce a clear road. That is the review you were trying to make easy.</p>
 <table>
 <thead><tr><th>Check</th><th>What it tells you</th><th>Example</th></tr></thead>
 <tbody>

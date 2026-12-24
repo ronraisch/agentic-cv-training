@@ -42,17 +42,21 @@ Companion lab: [Evaluation and ML](../../labs/research/03-evaluation-ml.md).
 
 ## Three meanings of bias
 
-Bias can mean a constant added to a model score, a systematic estimation error, or a distortion in who gets represented. A camera facing only the sunny lane creates the third kind even if the model has no intercept.
+A model gets tomorrow’s junction wrong because it has never seen that junction. A teammate blames “bias.” Before changing a line, ask which of three things they mean.
 
-Suppose a counter always predicts two cars too many. That is a systematic estimation error. Its learned intercept could be negative if the feature contributions already overshoot. If reviewers label only crowded scenes, the data collection itself favours high counts. Changing the intercept, changing the estimator and sampling new scenes address different causes. Diagnose each with a separate comparison.
+The intercept is a constant in the model, often called a bias parameter. An estimator has statistical bias when its average prediction across repeated training sets misses the target systematically. And if cameras only cover busy roads, the collection procedure itself favours high counts. An intercept, an average error and a sampling process call for three different experiments.
 
 ## Bias and variance in prediction
 
-Imagine training on many fresh datasets. If the average prediction misses the target, that’s statistical bias. If predictions jump around between datasets, that’s variance. Under squared loss the expected error separates into squared bias, variance and irreducible noise.
+Freeze one test image and train the model on five different samples. Plot its five predicted vehicle counts. Do they land in a tight group around the wrong number, or wander all over the place?
 
-Fix one input and imagine many training samples. Write each prediction error as its deviation from the average prediction plus the average prediction’s deviation from the true conditional mean plus observation noise. Under independent zero-mean test noise the cross terms vanish in expectation. The remaining terms are variance, squared bias and noise variance.
+![The top predictions are consistently low. The lower ones average ten but move around much more.](assets/worked/ml-bias-validation-0.svg)
 
-Plot training and validation error against training size. Both high and close suggests an inadequate representation or noisy target. Very low training error and a large validation gap suggests sensitivity to the sample. Repeat across splits before deciding whether more data or a different model is likely to help.
+The top predictions are consistently low. The lower ones average ten but move around much more.
+
+The distance from the average to the target measures bias. The spread around that average tells you about variance. To see why they add under squared loss, write a prediction error as a deviation from the average prediction plus the average prediction’s deviation from the true mean. When you square and average, the cross term vanishes because the deviations sum to zero. Independent, zero-mean observation noise adds its own variance.
+
+Plot training and validation error against training size. Two high curves that approach each other suggest checking features and noisy targets. A low training curve and a high validation curve suggest sensitivity to the sample. Repeat the split before diagnosing either from one plot.
 
 ### Self-check
 
@@ -77,31 +81,43 @@ A large gap under comparable sampling is consistent with overfitting. Check the 
 
 ## How datasets acquire bias
 
-Review how an example gets into the table. If only detector alerts reach annotators, missed objects rarely acquire labels. Randomly splitting that table preserves the blind spot.
+Follow a missed car through the annotation process. If only detector alerts reach the reviewer, a car that never triggered an alert cannot become a labelled miss. That’s selection bias. If the reviewer sees the model’s guess and tends to agree with it, measurement has changed too. If you publish just the best of twenty runs, reporting creates a third distortion.
 
-Follow an event from occurrence to the final report. A camera installed only near busy roads selects which events enter the sample. A reviewer who sees the model answer may lean toward confirming it. A team that publishes only successful runs distorts the evidence again. Separate selection, measurement and reporting bias. Blind a subset of labels and sample raw footage independently of detector alerts.
+Draw a random sample from raw footage, hide the model’s answers from a second reviewer and record the runs that failed. Each intervention tests a different link in the chain.
 
 ## Shift and drift
 
-Compare training and deployment. New weather changes the inputs. More traffic changes class frequencies. A new definition of illegal parking changes what the same image should mean. Each calls for a different investigation.
+Imagine three changes at the same junction. It rains more often. More of the vehicles are buses. The city changes its definition of illegal parking.
 
-Write the joint distribution as P(x)P(y given x). Covariate shift changes the input mix while the conditional rule holds. Label shift changes class proportions while the distribution of inputs within a class stays fixed. Concept drift changes the conditional rule. Comparing input histograms can reveal the first warning signs, but a new labelled sample is needed to test whether the decision rule still works.
+The idealized case where the mix of x changes while P(y given x) stays fixed is covariate shift. A change in class frequencies while P(x given y) stays fixed is label shift. When the same evidence now demands a different answer, the conditional rule has changed. That’s concept drift. Real changes can mix them. An input histogram alone can’t tell you whether the label rule still holds.
 
 ## Split by the actual independence unit
 
-Write down what will be new tomorrow. Hold out whole cameras for a new-site claim, or later time periods for a forecasting claim. Compute normalization and select settings inside the training portion.
+Read the filenames in this split. Which part of each ID survives the split?
 
-Twelve clips from each camera can be stratified to preserve class frequencies and still leak nearly identical backgrounds. Group by the unit that must generalize. If there are too few sites for a stable fixed split, rotate the held-out site and show the spread. A class seen at only one site creates a genuine coverage problem that shuffling cannot solve.
+```python
+train = ["east/001", "north/013"]
+test = ["east/002", "south/003"]
+def sites(records):
+    return {r.split("/")[0] for r in records}
+print(sorted(sites(train) & sites(test)))
+```
 
-Fit imputation, feature scaling and dimensionality reduction separately inside each training fold. If you choose hyperparameters by cross-validation and also need an independent performance estimate, use an outer split or a separate untouched test set.
+```text
+['east']
+```
+
+The intersection contains the same camera. Stratification can balance positives and negatives while leaving that overlap untouched. For a claim about a new site, split by site. For a claim about next week, split by time and remove overlapping windows. Fit scaling, imputation and dimensionality reduction inside each training fold.
+
+If there are few cameras, rotate the held-out camera and report each result. When the only bus examples come from one site, grouping exposes a real gap in the data. Shuffling hides it. Use an outer split or untouched test set to evaluate choices made during tuning.
 
 <a name="start-with-a-case"></a>
 
 ## When the test set contains a familiar background
 
-Adjacent frames share the same road, lighting and often the same vehicle. Try predicting with background alone. Strong performance suggests a shortcut worth testing on the held-out sites.
+Suppose almost every vehicle stops at camera A and almost none stop at camera B. A model that recognizes the skyline can look like an astonishingly good motion detector. Give it just the background. If it still wins, the scene deserves some credit.
 
-Imagine a camera where almost every observed vehicle stops and another where none do. A classifier can learn the horizon line and score well on random frames. Test a still background crop, then evaluate on new sites. A performance drop supports a shortcut hypothesis, although the new sites may also have different weather or traffic. Compare matched conditions to narrow the explanation.
+Compare a new site under similar weather and traffic. A drop on new footage alone doesn’t prove which shortcut the model learned. The background control provides a much sharper test.
 
 ![Your model recognizes the camera. Random frame split; Camera shortcut; Split by source](assets/ml-bias-validation-toy.svg)
 
@@ -128,17 +144,13 @@ Grouping by camera tests generalization to unseen installations and keeps valida
 
 ## Uncertainty and comparison
 
-Compare models on identical groups. For a bootstrap interval, sample sites with replacement, recompute the paired difference and repeat. Ten thousand frames from one site still provide only one site for this exercise.
+For n independent yes-or-no outcomes with success probability p, the standard deviation of the observed fraction is $\sqrt{\frac{p(1-p)}{n}}$. At 80% across 100 independent outcomes that’s 0.04. A rough normal interval reaches about eight percentage points on either side. Use a binomial interval suited to the problem near zero or one.
 
-For n independent binary outcomes, the standard deviation of their average is $\sqrt{\frac{p(1-p)}{n}}$. With p near 0.8 and n = 100 this is 0.04. A rough normal interval spans about eight percentage points on either side. Near zero or one use an interval suited to binomial data.
-
-Frames within a recording share errors. Resample whole recordings, keeping both models’ predictions together, and compute the difference for each resample. With only a handful of independent recordings, include the individual differences. Repeating the resampling thousands of times cannot create more sites.
+Now replace the hundred trials with a hundred neighbouring frames. The formula’s independence assumption just broke. Resample whole recordings, keep both models’ results paired and recompute the difference on each bootstrap draw. Ten thousand draws from three sites still give you three sites.
 
 ## What an honest comparison leaves visible
 
-Report the difference at each site alongside the combined result. Keep a final test set untouched until the model and threshold are chosen. Repeatedly choosing the best test score turns the test into validation.
-
-Build a split table with one row per source, dates, class counts and a split name. Look for shared IDs, overlapping crops and near-identical images across splits. Record every choice made after seeing validation results. For a final comparison, publish denominators and paired gains and losses alongside the aggregate. A reader should be able to reconstruct which population each number describes.
+Hand a colleague one row per source with dates, class counts and split membership. Can they find a repeated recording, a near-identical crop or a test example that influenced threshold selection? Record individual gains and losses alongside the average. In the opening picture the answer to “what did the model generalize to?” was forty milliseconds. Make your final claim just as specific.
 
 <details>
 <summary>Original source references and provenance</summary>

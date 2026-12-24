@@ -17,31 +17,42 @@ The original frame still has all four corners. Return to that frame or enlarge t
 
 [CV syllabus](../syllabi/cv.md) · [Plate rectification and stitching](../../labs/research/02-classical-cv.md)
 
-You have a photograph of a car and a box around its plate. Before straightening anything, look at all four corners. If one falls outside the crop, go back to the original image while you still have it.
+The plate ends at column 314. Your crop ends at 300. The next ten minutes of tuning edge thresholds can recover exactly zero of those fourteen missing columns. Go back to the full photograph, expand the crop where possible and record its origin.
 
 ## Filtering and coordinates
 
-Write down the channel order and range. Swapping RGB and BGR changes colours. Subtracting unsigned bytes can wrap around. Convert to a suitable type before measuring differences.
+Try a row that goes from bright paint at 240 to dark ink at 20. The signed change is −220. An unsigned eight-bit subtraction can wrap to 36. Convert to a signed or floating type first, check the intensity range and confirm whether the loader returns RGB or BGR.
 
-Follow [one stroke through a filter](../reading/cv-filtering.md). Reverse an asymmetric kernel to compare convolution with correlation. Increase the Gaussian width and watch the stroke fade. A separable blur runs along rows and then columns. Blur before shrinking to reduce aliasing.
+Follow [one stroke through a filter](../reading/cv-filtering.md). Reverse an asymmetric kernel to see why convolution and correlation can disagree on the sign. Widen a Gaussian blur until the stroke fades. A separable Gaussian works in two passes, along rows then columns. Before shrinking, blur enough to suppress detail the new grid cannot represent.
 
-Sobel estimates intensity changes. Canny links selected edges. A bolt can produce a stronger response than a plate border. On a binary mask, erosion removes foreground near the boundary and dilation expands it. Opening erodes then dilates to remove small features. Closing reverses the steps to bridge gaps. Check for merged letters. Resize class IDs with nearest-neighbour sampling.
+Save the Sobel response, which measures brightness changes, beside the linked edges from Canny. The strongest edge may be a bolt. We need a way for a long, faint border to win.
 
 ## Hough and plate rectification
 
-Use [the voting animation](../reading/cv-geometry.md) to see how points agree on a line. Standard Hough returns line parameters. A probabilistic variant can return segments. Adjust angle and distance bins to control resolution, the vote threshold to control support, and segment length and gap settings to handle broken borders.
+Watch [the voting animation](../reading/cv-geometry.md). Scattered border pixels agree on a line. Finer angle and distance bins give finer choices but can split the votes. Lower the threshold and inspect what joins the border. Standard Hough returns line parameters. A probabilistic variant can give segments, with length and gap settings that decide whether a broken border survives.
 
-Overlay the candidates. Choose four sides that form a plausible plate. Intersect them, order the corners consistently and inspect area, convexity and orientation. Four point pairs in general position determine a homography, but nearly collinear points make it unstable. A projective transform can straighten converging edges that an affine transform leaves converging.
+![Four corners on the slanted plate correspond to four corners on the rectangle.](../reading/assets/worked/cv-geometry-0.svg)
 
-Record the crop offset, padding, width and height. Map a point from the original to the result and back. Decide what the caller sees when an edge is missing. You’ll measure recognition gains in Part 3. Here you’re checking geometry.
+Intersect neighbouring sides and mark the corners clockwise starting at top left. Match them to the same order on a rectangle. A homography maps one plane to another. Swap the bottom two assignments deliberately and look at the warp. A list of four points can have the right shape and the wrong meaning.
+
+Keep crop offset, padding and output dimensions. A corner at crop column 20 with six pixels of left padding and source origin 180 belongs at 180 + 20 − 6 = 194. Round-trip a point through the transform. When a border is missing, return a clear failure or the agreed fallback and keep that case in evaluation.
 
 ## Stitching exactly two images
 
-Choose distinctive corners, describe their neighbourhoods and compare descriptors using an appropriate distance. Reject ambiguous pairs. Fit a homography with [RANSAC](../reading/cv-matching-motion.md) and plot the agreeing matches. A cluster on one building leaves the far side poorly constrained.
+Find corners in A and B, describe the surrounding patches and compare descriptors with a suitable distance, such as Hamming for binary strings. Reject ambiguous matches. Fit B into A with [RANSAC](../reading/cv-matching-motion.md). Plot the agreeing matches. If they all sit on one roof, what constrains the opposite edge?
 
-If you map image B into A, transform B’s corners into A’s coordinates. Include both sets of corners when computing the canvas. A minimum x of −30 means both images need a 30-pixel shift to the right. Warp first and inspect independent landmark errors before blending.
+Transform B’s corners and combine them with A’s. The smallest horizontal coordinate tells us how far to shift **both** images.
 
-Try a pair with no overlap. Reject unsupported alignments. For aerial views, check whether parallax separates rooftops from roads. Lens distortion, rolling shutter, movement and exposure changes can also spoil a seam. Claim geographic accuracy only after checking the coordinate reference system and measuring independent landmarks. Ask your mentor before extending this exercise beyond two images.
+```python
+a = [0, 640]
+b_in_a = [-30, 610]
+left = min(a + b_in_a)
+print(-left, max(a + b_in_a) - left)
+```
+
+With these boundary coordinates the shift is 30 pixels and the canvas is 670 wide. Repeat for height. Before blending, measure errors at independent landmarks on roads and roofs. Parallax can let one plane align beautifully while the other doubles. Check repeated windows, occlusion, lens distortion, rolling shutter, movement and exposure too.
+
+Try a pair with no overlap. A useful system can refuse. Geographic accuracy needs an identified coordinate reference system and independent checks. Discuss any extension beyond two images with your mentor.
 
 <!-- trainee-navigation -->
 [← Previous — Features, RANSAC, warping, optical flow and tracking](../reading/cv-matching-motion.md) · [Next → — Rectify a licence plate and stitch two airborne images](../../labs/research/02-classical-cv.md)

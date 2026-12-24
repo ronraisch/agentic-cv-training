@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 300" role="img" font-family="DejaVu Sans, sans-serif">
+<title>ml-probabilistic-survey</title><desc>Two forecasts agree on today’s measurements. Only the periodic one expects the same rush hour tomorrow.</desc>
+<rect x="0" y="0" width="720" height="300" rx="16" fill="#fff4e5" stroke="none" stroke-width="2"/>
+<text x="360" y="39" fill="#142e45" font-size="24" font-weight="600" text-anchor="middle">How long does evidence last?</text>
+<path d="M66 230 L666 230" stroke="#526579" stroke-width="2" stroke-dasharray="none" stroke-linecap="round"/>
+<path d="M66 230 L66 76" stroke="#526579" stroke-width="2" stroke-dasharray="none" stroke-linecap="round"/>
+<text x="208" y="269" fill="#142e45" font-size="23" font-weight="600" text-anchor="middle">Today</text>
+<path d="M73 201 Q123 201 151 128 T224 128 T344 201" fill="none" stroke="#007765" stroke-width="5" stroke-linejoin="round"/>
+<text x="515" y="269" fill="#142e45" font-size="23" font-weight="600" text-anchor="middle">Tomorrow</text>
+<path d="M380 201 Q430 201 458 128 T531 128 T651 201" fill="none" stroke="#007765" stroke-width="5" stroke-linejoin="round"/>
+<path d="M354 71 L354 229" stroke="#dae4eb" stroke-width="3" stroke-dasharray="none" stroke-linecap="round"/>
+<path d="M359 201 L656 201" stroke="#3c58ba" stroke-width="4" stroke-dasharray="7 8" stroke-linecap="round"/>
+<circle cx="73" cy="201" r="8" fill="#142e45"/>
+<circle cx="151" cy="128" r="8" fill="#142e45"/>
+<circle cx="224" cy="128" r="8" fill="#142e45"/>
+<circle cx="344" cy="201" r="8" fill="#142e45"/>
+<text x="552" y="93" fill="#007765" font-size="19" font-weight="600" text-anchor="middle">periodic</text>
+<text x="539" y="187" fill="#3c58ba" font-size="19" font-weight="600" text-anchor="middle">local</text>
+</svg>

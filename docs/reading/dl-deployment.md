@@ -40,17 +40,19 @@ For a worked example of choosing a frozen feature layer before fine-tuning, see 
 
 ## Adapt only what the task needs
 
-A user waits for an image to load, a queue to clear, a batch to form, the model to run and boxes to appear. Timing only the model leaves most of the experience unexplained.
+We have two complaints about the same service. It misses vans and it feels slow. A new training run can consume a week without touching the 45 ms spent waiting. Let’s put a separate experiment behind each complaint.
 
-First try a frozen backbone with a new head. If that underfits, unfreeze selected blocks or use LoRA. LoRA represents a weight update as BA with inner dimension r. For an m × n weight it learns r(m + n) values instead of mn.
-
-A frozen encoder allows cached features and a cheap head. Unfreezing the last block lets features adapt but requires fresh forward and backward computation. Full fine-tuning updates all layers and may overfit a tiny dataset. Compare these options at matched validation opportunities and record which parameters actually received gradients.
+Freeze the image encoder and cache its features. Fit a small van classifier. If it struggles even on training examples, compare with unfreezing the last block. Once that block changes, its old outputs are stale. You can still cache the unchanged prefix if its inputs stay fixed.
 
 ### Count the adapter parameters
 
-For a matrix W with m rows and n columns, low-rank adaptation learns $\Delta W=sBA$ with B of shape m × r, A of shape r × n and scale s. At m = n = 1,024 and r = 8, that is 16,384 trainable values instead of 1,048,576. The frozen base weights still occupy memory. The reduction mainly affects gradients and optimizer state.
+Suppose one layer uses a 512 × 512 matrix W. Instead of updating all 262,144 entries, send the input through a narrow detour. Matrix A reduces 512 numbers to eight. Matrix B expands them back. Add this result, scaled by s, to the original output. In symbols the weight update is $\Delta W=sBA$.
 
-For a linear layer, merging the update into W can remove extra inference operations. Compare merged and unmerged predictions at the deployed precision. Keep the base revision with the adapter because the same update applied to different weights defines a different model.
+![The square base matrix stays frozen. Only the two thin strips learn. Each holds 4,096 weights.](assets/worked/dl-deployment-0.svg)
+
+The square base matrix stays frozen. Only the two thin strips learn. Each holds 4,096 weights.
+
+For m outputs, n inputs and rank r, the two matrices need r(m + n) trainable entries. Here that’s 8,192. This is low-rank adaptation (LoRA). For a linear layer we can add the update into the original weights at export. Compare merged and unmerged outputs at the target precision. The base weights still occupy space.
 
 ### Self-check
 
@@ -75,21 +77,31 @@ Fixed preprocessing and encoder weights produce the same features, so the featur
 
 ## Latency, throughput and memory
 
-Latency measures one request’s wait. Throughput counts completed items per unit time. A batch of eight taking 40 ms processes 200 items per second while each member waits at least 40 ms. Larger batches also need more activation memory.
+A batch of eight finishes in 40 ms. Keep the device busy and that’s 200 images per second. No image in that batch received a five-millisecond response. One that narrowly missed the previous departure also waited for a batch to form.
 
-Consider one request arriving just after a batch launches. It waits for the current batch, for enough new inputs or a timeout, then for its own computation. A full batch can give excellent throughput and poor tail latency. Report completed examples divided by elapsed time and a distribution of individual arrival-to-response times.
+Time from arrival to response for each request. Report the median and the slow tail, such as the 95th percentile, at realistic concurrency. Separate cold start, warmup and steady state. Use device events or synchronize at measurement boundaries when timing asynchronous GPU work.
 
-Separate cold start, warmup and steady state. GPU work can be asynchronous, so a host timer around a launch may stop while the device is still busy. Use device events for kernels and a synchronized completion boundary for an isolated end-to-end measurement. Avoid adding synchronization to every production stage just to simplify timing.
-
-Budget memory for weights, cached state, temporary workspaces, inputs and activations. During training include gradients and optimizer buffers. Test the largest resolution and realistic concurrency because several workers can each load a full model.
+Count weights, cached state, temporary workspaces, inputs and activations at the largest shape you will accept. Training also needs gradients and optimizer state. Increase batch size while recording peak memory, throughput and the slow tail together.
 
 <a name="start-with-a-case"></a>
 
 ## Where an inference request spends its time
 
-Suppose decoding takes 18 ms, waiting 45, inference 12 and postprocessing 15. Halving inference saves just 6 ms of the 90. Measure each stage under realistic load and synchronize device timing before interpreting the result.
+In the opening trace, decoding takes 18 ms, waiting 45, inference 12 and cleanup 15. Pick the faster change before running this calculation.
 
-The illustration uses a separate 100 ms request. Halving its 10 ms model time saves 5 ms. If a fraction f of elapsed time speeds up by a factor k and everything else is fixed, total speedup is 1/((1 − f) + f/k). In the opening example f = 12/90. Doubling model speed gives 90/84, about 1.07 times faster overall. Under load a faster model might also shorten queues. Measure that effect with a realistic arrival pattern instead of treating the fixed-cost calculation as a forecast.
+```python
+for wait, model in [(45, 12), (45, 6), (22.5, 12)]:
+    elapsed = 18 + wait + model + 15
+    print(elapsed, round(90/elapsed, 2))
+```
+
+```text
+90 1.0
+84 1.07
+67.5 1.33
+```
+
+For a stage occupying fraction f of serial time, speeding that stage up by a factor k leaves a fraction (1 − f) + f/k of the total. Take the reciprocal for overall speedup. Check it on the separate 100 ms example below. Then measure again under load. A faster model may change the queue itself.
 
 ![Make inference twice as fast. Save 5 ms. Preprocess: 25 ms; Model: 10 ms; Postprocess: 65 ms](assets/dl-deployment-toy.svg)
 
@@ -116,27 +128,21 @@ Only the 10 ms stage changes. It becomes 5 ms, so the total is 25 + 5 + 65 = 95 
 
 ## Quantization, pruning and distillation
 
-Quantization stores or computes with fewer bits. Pruning removes parameters or structures. Distillation trains a smaller model on a teacher’s predictions. Recheck accuracy on rare small targets and verify that the hardware actually accelerates the chosen operations.
+Quantization maps a real number x to an integer by rounding x/s, adding a zero point z and clipping to the allowed range. Recover an approximation with s(q − z). At scale 0.1 and zero point 0, 0.34 returns as 0.3. A threshold at 0.32 would notice. Calibrate on representative data and inspect borderline vans after conversion.
 
-For affine quantization choose a positive scale s and zero point z. Round x/s, add z and clamp to the available integer range. Reconstruct with s(q − z). A broad range avoids clipping but spends fewer levels on common small values. Calibrate on representative data and examine rare cases separately. Quantization-aware training simulates these effects during optimization.
-
-Unstructured pruning creates scattered zeros. A dense kernel may still perform all the multiplications. Removing entire channels changes tensor dimensions and can save work on ordinary hardware. Distillation trains a smaller student to match a teacher’s softened outputs, often alongside the original labels. Compare the student’s mistakes with the teacher’s on independent annotations.
+Pruning individual weights leaves scattered zeros. A dense kernel can happily multiply every one of them. Removing whole channels changes the work more directly. Distillation trains a smaller student to imitate a larger teacher, often using soft class scores alongside labels. Check the student on the teacher’s mistakes too.
 
 ## Compilation
 
-Compilation can combine operations and specialize them for particular shapes. Separate the first compilation from steady-state timing. Replay the range of tile sizes in production to expose recompilation or fallback paths.
+Picture a bias addition writing an entire feature map to memory and an activation reading it straight back. A compiler can capture the operations and fuse them so intermediate values stay local. The arithmetic count barely changes. The time can change considerably if memory traffic was the limit.
 
-A compiler captures a graph of operations. Fusing a bias addition and activation can avoid writing and rereading an intermediate tensor. Dynamic shapes or data-dependent Python control flow can break a graph or force several specialized variants. Replay common and unusual shapes, count compilations and compare outputs with the original model. Near a score threshold, a tiny numeric difference can change the final number of boxes.
-
-A FLOP count estimates arithmetic. A layer that mostly moves activations between memory and the processor may spend most of its time waiting for bytes. Fusion can accelerate that layer without reducing the operation count. Compare a profiler trace with the predicted change.
+Measure the first compilation separately. Repeat with the shapes used in production, including odd sizes. A specialized graph might run quickly for 640 × 640 and compile all over again for the next camera. Compare outputs and timing for every supported path.
 
 ## Production handover
 
-Package the preprocessing, weights, class order, thresholds and runtime versions together. Reload in a clean environment, process a new image and verify that the consuming application draws the right boxes. Record the previous working version for rollback.
+Give a teammate the versioned bundle and one troublesome van. Include preprocessing, weights, runtime versions, class order, thresholds and postprocessing. Reload in a clean environment. Compare the input tensor, raw scores and final boxes in that order. The first disagreement narrows the search.
 
-Rebuild the service from a versioned bundle containing weights, preprocessing, runtime configuration, label order and thresholds. Compare one reference request through the eager model, optimized model and serialized service response. Then send a new input, a malformed input and an unusually large valid one. Check the downstream display and failure handling.
-
-Record hardware, precision, shapes, concurrency, warmup, throughput, latency percentiles and quality by slice. Define the change that would trigger rollback. Keep a previous working bundle available and verify that its result can still be read by the current consumer.
+Attach a benchmark with hardware, precision, shapes, batch policy, concurrency, warmup, latency percentiles, throughput, memory and quality by slice. Keep a known-good version and rehearse restoring it. The next person should be able to reproduce both the van decision and the wait.
 
 <details>
 <summary>Original source references and provenance</summary>

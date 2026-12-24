@@ -38,11 +38,9 @@ The frame contains red, a car and a roundabout. The nearby red thing is a roof. 
 
 ## Two ways to connect text and images
 
-A dual encoder such as CLIP maps images and text into a shared space. Compare their normalized vectors to rank descriptions. A generative vision-language model, or VLM, uses visual features and a text prompt to produce an answer token by token.
+Give three people the opening picture. One files it under “traffic”. One draws a box around each car. The third writes “the red car is too far away”. All three have read the same image. Which answers would let you check the distance yourself?
 
-Ask three questions about one frame. “Which frames resemble this one?” needs a ranking. “Where is the truck?” needs a spatial answer. “Did it enter the yard?” needs observations across time. These outputs require different evidence even when the same encoder participates in each system.
-
-A dual encoder computes one vector per input independently. This lets you precompute a gallery and score many text queries cheaply. A generative VLM projects visual features into a representation the language model can read, then predicts answer tokens. Its output depends on wording and decoding as well as the visual input.
+In a dual encoder such as CLIP, one network turns the frame into a vector and another turns the phrase into a vector. We can save the image vectors overnight and score new phrases in the morning. A vision-language model that generates text can instead let a language decoder consult visual features as it writes each word. Ask it why and you may get an explanation. You still need a way to check which pixels support it.
 
 | Question | Typical output | What to check |
 | --- | --- | --- |
@@ -73,9 +71,9 @@ Coordinates require region-level evidence. Image-level similarity or an answer a
 
 ## Zero-shot labels and prompts
 
-For zero-shot classification, write candidate descriptions and compare each with the image. Try several phrasings on validation data. Record the exact candidates, since adding another description changes the normalized scores.
+Put one image and three descriptions on your desk. Encode each separately. Divide each vector by its length. The dot product of two normalized vectors is their cosine similarity. The description with the largest score wins. We just built a classifier without fitting a new head on labelled examples of these categories. That’s zero-shot classification.
 
-For an image and several text descriptions, normalize each vector and compute cosine scores. A learned scale can make softmax over the candidates very sharp. If the first two scaled scores tie, each receives half the mass. Add an equally plausible third and each receives a third although the image is unchanged. Validate the entire prompt set and use independent decisions for labels that can coexist.
+Try “a car”, “a red car seen from above” and “an overhead photograph of a red vehicle” on the same held-out images. Did the ranking change because of colour, viewpoint or wording? Choose a prompt policy on validation examples before evaluating. In the paper figure, follow one image across the row to see how the model learned to compare descriptions.
 
 [![CLIP contrastive pretraining, text-derived classifier and zero-shot image scoring.](assets/paper-figures/clip-fig1.webp)](assets/paper-figures/clip-fig1.webp)
 
@@ -96,9 +94,29 @@ The paired caption sits on the diagonal because the batch was ordered in pairs. 
 
 ## When the best text match names an absent object
 
-Offer only “red car” and “blue car” for an empty road. One still wins. Include empty scenes in validation and choose a rejection policy for weak evidence. A high relative score alone gives no calibrated guarantee.
+Here’s a particularly cooperative road. It will give you a winning car colour even at three in the morning with absolutely no traffic.
 
-Compare a red car, a white car beside a red sign and an empty road under the same prompts. If all three favour “red car” over “blue car”, inspect the absolute scores and the crops. A direction associated with red may dominate the class comparison. Add examples where the object is absent and estimate how frequently the rejection policy fails. Keep the final examples separate from prompt selection.
+![The empty road scores 0.24 for red car and 0.20 for blue car. A forced choice always picks a colour.](assets/worked/dl-vision-language-0.svg)
+
+The empty road scores 0.24 for red car and 0.20 for blue car. A forced choice always picks a colour.
+
+Use a softmax to turn the scores into shares of the total. Subtract the maximum before exponentiating for numerical stability. What happens if we simply multiply both scores by a large positive number?
+
+```python
+from math import exp
+scores = [.24, .20]
+for scale in (1, 20, 100):
+    votes = [exp(scale*(s-max(scores))) for s in scores]
+    print(scale, round(votes[0]/sum(votes), 3))
+```
+
+```text
+1 0.51
+20 0.69
+100 0.982
+```
+
+The winner stayed put. Its share changed dramatically without adding a single pixel. A learned scale has the same mathematical role. A share among offered labels is a dangerous substitute for a probability of presence. Include empty roads and white cars beside red signs. Use those cases to test an abstention rule and report how many real cars it rejects.
 
 ![“Red car” wins. There is no red car. “Red car”: 0.31; “Bicycle”: 0.28; Neither may be present](assets/dl-vision-language-toy.svg)
 
@@ -125,29 +143,25 @@ Relative similarity says which candidate ranks higher. It does not establish pre
 
 ## Open-vocabulary localization
 
-An open-vocabulary detector uses a text description to score localized regions. Draw the returned boxes and inspect whether the colour belongs to the car or nearby pavement. A small crop can remove the roundabout needed to answer the spatial question.
+Keep the text query and shrink the evidence to a region. An open-vocabulary detector scores localized candidates against descriptions. A phrase-grounding model can associate particular words with particular regions. Draw the boxes on the original. Does “red” land on the roof while “car” lands on the white car?
 
-A phrase-grounding model links text tokens to regions. Check whether the returned score refers to a whole phrase, a token or a detection. Convert normalized coordinates using the size the processor used, then reverse padding and resizing. Overlay the result on the original image. A box over the whole street can score well for a phrase while failing the requirement to locate individual cars.
-
-For OWL-V2 or Grounding DINO, check the local processor’s supported query format and threshold conventions. Time image decoding, text encoding, GPU inference and box conversion separately. Reusing text features can change the cost of a fixed vocabulary compared with a fresh user query on every image.
+For OWL-V2 or Grounding DINO, inspect the local processor’s query format, score definitions and thresholds. Undo padding and scale before measuring. If “near” means within 30 pixels in this camera, define the two points first. A car centre six pixels from the rim of a large circle can be a long way from its centre.
 
 ## VLM reasoning and uncertainty
 
-Give the VLM a detailed crop and a wider view with the same candidate marked. Ask which evidence supports each part of the claim and allow an uncertain answer. Check the spatial relation from coordinates when possible.
+Give the reader a tight crop to judge colour and a wider frame with the same candidate marked to judge location. Ask for present, absent or insufficient evidence, with a region supporting the answer. Then change only the mark. An unchanged answer about a different car deserves investigation.
 
-Give the model a question with three possible outcomes, present, absent and insufficient evidence. Check the decoded image or sampled frames yourself. If the event falls between samples, the correct operational response may be uncertainty. Track malformed answers separately. A model that always abstains can make accepted-case accuracy look perfect while solving almost no cases. Report both coverage and error.
+Test an obscured car separately from an empty road. An honest “can’t tell” on the first is useful. On the second it may cost a human review. Keep both outcomes in the report.
 
 ## Using an open model responsibly in an experiment
 
-Record the local checkpoint, revision, preprocessing, prompt and decoding settings. Check the model’s usage terms and required files before moving it offline. Test on known positives, confusing negatives and genuinely unreadable cases.
+Save the checkpoint revision, usage terms, image processor, tokenizer, chat template, prompt and decoding settings together. Try loading them with the network disabled. A missing tokenizer can stop a perfectly good set of weights from answering even one question.
 
-A checkpoint may need a matching tokenizer, chat template, image processor and generation configuration. Load the approved local bundle in a fresh process with network access disabled. Record actual image size, token count, frame selection, model revision, dtype and device. Measure peak memory and elapsed time including preprocessing and decoding. A published parameter count omits the cost of activations and generated context.
+Record the actual resized input too. The reader may have received a two-pixel fleck where you saw a car. Compare with a manually supplied crop under the same question before assigning blame to reasoning.
 
 ## Comparing whole-image and region-level evidence
 
-Compare whole images, object crops and paired views on the same examples. Break errors into missed candidates, wrong colours and wrong spatial relations. Each suggests a different change.
-
-Pair each full image with a detailed crop and a wider view retaining landmarks. Keep the question and decoding settings fixed. Label separately whether the object exists, whether its attribute is visible and whether the spatial relation holds. A crop that fixes colour but removes the landmark has solved only one subproblem. Compare answers on matched cases and include hard negatives from the same sites.
+Run the opening case three times. Save the whole-frame ranking, the region scores and the final judgement. Supply a verified region on the last run. If that rescues the answer, inspect the proposals. If even the verified crop fails, isolate colour with the tight view and distance with the wide one. A single end-to-end accuracy number would have buried that distinction.
 
 <details>
 <summary>Original source references and provenance</summary>

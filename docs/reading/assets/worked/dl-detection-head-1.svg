@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 300" role="img" font-family="DejaVu Sans, sans-serif">
+<title>dl-detection-head</title><desc>Choose a different slot for each truck. The green pair costs four. Starting with the cheapest single entry would cost at least ten in total.</desc>
+<rect x="0" y="0" width="720" height="300" rx="16" fill="#fff4e5" stroke="none" stroke-width="2"/>
+<text x="360" y="39" fill="#142e45" font-size="24" font-weight="600" text-anchor="middle">Matching cost     ·     lower is better</text>
+<text x="185" y="84" fill="#142e45" font-size="23" font-weight="600" text-anchor="middle">Truck 1</text>
+<text x="328" y="84" fill="#142e45" font-size="23" font-weight="600" text-anchor="middle">Truck 2</text>
+<rect x="116" y="99" width="138" height="54" rx="9" fill="#ffdbcd" stroke="none" stroke-width="2"/>
+<text x="185.0" y="134.05" fill="#142e45" font-size="23" font-weight="600" text-anchor="middle">1</text>
+<rect x="258" y="99" width="138" height="54" rx="9" fill="#c2efdf" stroke="none" stroke-width="2"/>
+<text x="327.0" y="134.05" fill="#142e45" font-size="23" font-weight="600" text-anchor="middle">2</text>
+<rect x="116" y="157" width="138" height="54" rx="9" fill="#c2efdf" stroke="none" stroke-width="2"/>
+<text x="185.0" y="192.05" fill="#142e45" font-size="23" font-weight="600" text-anchor="middle">2</text>
+<rect x="258" y="157" width="138" height="54" rx="9" fill="#ffffff" stroke="none" stroke-width="2"/>
+<text x="327.0" y="192.05" fill="#142e45" font-size="23" font-weight="600" text-anchor="middle">10</text>
+<rect x="116" y="215" width="138" height="54" rx="9" fill="#ffffff" stroke="none" stroke-width="2"/>
+<text x="185.0" y="250.05" fill="#142e45" font-size="23" font-weight="600" text-anchor="middle">9</text>
+<rect x="258" y="215" width="138" height="54" rx="9" fill="#ffffff" stroke="none" stroke-width="2"/>
+<text x="327.0" y="250.05" fill="#142e45" font-size="23" font-weight="600" text-anchor="middle">9</text>
+<text x="73" y="134" fill="#142e45" font-size="23" font-weight="600" text-anchor="middle">A</text>
+<text x="73" y="192" fill="#142e45" font-size="23" font-weight="600" text-anchor="middle">B</text>
+<text x="73" y="250" fill="#142e45" font-size="23" font-weight="600" text-anchor="middle">C</text>
+<text x="550" y="133" fill="#bc4029" font-size="23" font-weight="600" text-anchor="middle">Greedy ≥ 1 + 9</text>
+<text x="550" y="207" fill="#007765" font-size="23" font-weight="600" text-anchor="middle">Best = 2 + 2</text>
+</svg>

@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 300" role="img" font-family="DejaVu Sans, sans-serif">
+<title>arrays-data</title><desc>The row sums reveal the mistake. Only the right-hand result centres both rows.</desc>
+<rect x="0" y="0" width="720" height="300" rx="16" fill="#f3f1fb" stroke="none" stroke-width="2"/>
+<path d="M360 24 L360 274" stroke="#bdcbd7" stroke-width="2" stroke-dasharray="none" stroke-linecap="round"/>
+<text x="180" y="45" fill="#142e45" font-size="23" font-weight="600" text-anchor="middle">Subtract a vector</text>
+<text x="540" y="45" fill="#142e45" font-size="23" font-weight="600" text-anchor="middle">Keep a column</text>
+<rect x="49" y="74" width="84" height="70" rx="9" fill="#ffffff" stroke="none" stroke-width="2"/>
+<text x="91.0" y="117.05" fill="#142e45" font-size="23" font-weight="600" text-anchor="middle">-5</text>
+<rect x="137" y="74" width="84" height="70" rx="9" fill="#ffffff" stroke="none" stroke-width="2"/>
+<text x="179.0" y="117.05" fill="#142e45" font-size="23" font-weight="600" text-anchor="middle">-15</text>
+<rect x="49" y="148" width="84" height="70" rx="9" fill="#ffffff" stroke="none" stroke-width="2"/>
+<text x="91.0" y="191.05" fill="#142e45" font-size="23" font-weight="600" text-anchor="middle">15</text>
+<rect x="137" y="148" width="84" height="70" rx="9" fill="#ffffff" stroke="none" stroke-width="2"/>
+<text x="179.0" y="191.05" fill="#142e45" font-size="23" font-weight="600" text-anchor="middle">5</text>
+<rect x="234" y="74" width="81" height="70" rx="9" fill="#ffdbcd" stroke="none" stroke-width="2"/>
+<text x="274.5" y="117.05" fill="#142e45" font-size="23" font-weight="600" text-anchor="middle">-20</text>
+<rect x="234" y="148" width="81" height="70" rx="9" fill="#ffdbcd" stroke="none" stroke-width="2"/>
+<text x="274.5" y="191.05" fill="#142e45" font-size="23" font-weight="600" text-anchor="middle">20</text>
+<text x="274" y="250" fill="#526579" font-size="20" font-weight="600" text-anchor="middle">Sum</text>
+<rect x="409" y="74" width="84" height="70" rx="9" fill="#ffffff" stroke="none" stroke-width="2"/>
+<text x="451.0" y="117.05" fill="#142e45" font-size="23" font-weight="600" text-anchor="middle">-5</text>
+<rect x="497" y="74" width="84" height="70" rx="9" fill="#ffffff" stroke="none" stroke-width="2"/>
+<text x="539.0" y="117.05" fill="#142e45" font-size="23" font-weight="600" text-anchor="middle">5</text>
+<rect x="409" y="148" width="84" height="70" rx="9" fill="#ffffff" stroke="none" stroke-width="2"/>
+<text x="451.0" y="191.05" fill="#142e45" font-size="23" font-weight="600" text-anchor="middle">-5</text>
+<rect x="497" y="148" width="84" height="70" rx="9" fill="#ffffff" stroke="none" stroke-width="2"/>
+<text x="539.0" y="191.05" fill="#142e45" font-size="23" font-weight="600" text-anchor="middle">5</text>
+<rect x="594" y="74" width="81" height="70" rx="9" fill="#c2efdf" stroke="none" stroke-width="2"/>
+<text x="634.5" y="117.05" fill="#142e45" font-size="23" font-weight="600" text-anchor="middle">0</text>
+<rect x="594" y="148" width="81" height="70" rx="9" fill="#c2efdf" stroke="none" stroke-width="2"/>
+<text x="634.5" y="191.05" fill="#142e45" font-size="23" font-weight="600" text-anchor="middle">0</text>
+<text x="634" y="250" fill="#526579" font-size="20" font-weight="600" text-anchor="middle">Sum</text>
+</svg>

@@ -38,27 +38,51 @@ Companion lab: [Plate rectification](../../labs/research/02-classical-cv.md#task
 
 ## Voting for a geometric explanation
 
-Represent a line by its normal angle θ and distance ρ from the origin. Each edge pixel votes for every line through it using ρ = x cos θ + y sin θ. Several pixels on the same stripe vote together at one angle and distance. That peak is a Hough detection.
+Look back at the double roof. To decide whether it moved, we first need to know where the road moved. Take the simpler case of a straight painted stripe with gaps in it. How do we find a line when the edge detector only gives us disconnected pixels?
+
+Pick a direction perpendicular to a candidate line. Project each edge pixel onto it. Pixels sharing a line give the same signed distance ρ. Writing the unit normal as (cos θ, sin θ) gives the Hough equation.
+
+$\rho=x\cos\theta+y\sin\theta$
+
+At 45°, (1, 4) and (2, 3) both vote for 5/√2. In the animation each pixel votes at many angles. Find the angle where all four agree.
 
 ![Each coloured point traces a curve of possible lines. All four curves meet at 45°, where the points agree on one line.](assets/votes.gif)
 
 Each coloured point traces a curve of possible lines. All four curves meet at 45°, where the points agree on one line.
 
-In $\rho=x\cos\theta+y\sin\theta$, the normal vector (cos θ, sin θ) has length one. Projecting a point onto that direction gives the signed distance of its line from the origin. Points (1, 4) and (2, 3) both give 5/√2 at 45°. The normal form also represents vertical lines without an infinite slope.
-
-Discretize angle and distance into bins. Very fine bins split noisy votes across neighbours. Coarse bins merge nearby borders. Look for local peaks and check how much of each proposed line has support.
+Count votes in angle and distance bins. Too fine and noise scatters the votes. Too coarse and adjacent borders merge. Use a peak to propose a line, then draw it on the image and check its support. A licence plate gives us an excellent test because we know what four convincing sides should enclose.
 
 ## Homogeneous coordinates and transformations
 
-Write a point as (x, y, 1). A 3 × 3 matrix can now express translation as well as rotation. When the result is (u, v, w), divide by w to recover (u/w, v/w). A projective mapping between planes is called a homography.
+We’ll straighten a photographed plate before returning to the roof. Pick the four corners in order around the frame. Now imagine cutting out the quadrilateral, pinning its top left to the top left of a rectangle and stretching the rest until the other three pins land.
 
-Translate the point (2, 3) by (5, −1). In homogeneous coordinates the last column of the matrix contributes that offset because the third component is one. You get (7, 2, 1). Scaling all three coordinates by two represents the same point. A zero last coordinate describes a direction at infinity.
+![The four corner labels must travel with the plate. Read A, B, C, D around both outlines.](assets/worked/cv-geometry-0.svg)
 
-A rigid transform preserves distances, a similarity also allows uniform scaling and an affine transform preserves parallel lines. A homography can send parallel edges toward a finite vanishing point. It has nine coefficients up to a common scale, hence eight degrees of freedom. Each matched point supplies two equations. Four well-spread pairs in general position suffice in exact arithmetic.
+The four corner labels must travel with the plate. Read A, B, C, D around both outlines.
 
-Order corners consistently. A swapped pair can fold the plate. Check orientation and area, then map held-out points forward and back. A tiny residual on the four fitted corners says little about stability beyond them.
+A rigid move preserves distance. A similarity can also scale. An affine transformation still leaves parallel lines parallel. Our plate’s top and bottom appear to converge. We need the extra freedom of a projective mapping, called a homography.
 
-For OCR, a consistent clockwise order still leaves four possible starting corners. A cyclic shift can rotate a geometrically perfect plate by 90°. Put a visible marker near the intended top left in a test image and verify where it lands.
+Write a point as (x, y, 1) and multiply by a three-by-three matrix. The third column now contributes a translation. If the result is (u, v, w), the image point is (u/w, v/w). That division is what lets the apparent scale vary across the plate. Multiplying every matrix entry by the same nonzero constant changes nothing. Nine coefficients therefore have eight independent degrees of freedom. Four point pairs in general position supply eight scalar constraints.
+
+Try a small example where the denominator is 1 + x/100. The farther right you move, the more the vertical edge shrinks.
+
+```python
+def project(x, y):
+    w = 1 + x / 100
+    return x / w, y / w
+
+for p in [(0, 0), (100, 0), (100, 40), (0, 40)]:
+    print(p, project(*p))
+```
+
+```text
+(0, 0) (0.0, 0.0)
+(100, 0) (50.0, 0.0)
+(100, 40) (50.0, 20.0)
+(0, 40) (0.0, 40.0)
+```
+
+The right edge is now half as tall. To fill a destination image, use the inverse mapping at each output pixel and interpolate the source. Swap two corner correspondences and the image may fold. Rotate all four by one place and your beautiful result arrives sideways. Check the orientation with a visible mark near the intended top left.
 
 ### Self-check
 
@@ -83,19 +107,17 @@ Four corresponding points in general position provide independent constraints. C
 
 ## Camera projection
 
-In a pinhole camera, similar triangles give x − cₓ = fX/Z. Here f is focal length in pixels, cₓ is the image centre along x, and X and Z are sideways position and depth in camera coordinates. Double the depth and the offset halves.
+Where did that denominator come from? Draw rays from the camera centre through the top and bottom of a pole. Similar triangles give image height fH/Z for focal length f in pixels, pole height H and camera depth Z. Doubling Z halves the projection.
 
-Start with world coordinates P. Rotate and translate into the camera frame using RP + t. Divide the first two components by camera depth. Intrinsics then scale the normalized coordinates by focal lengths in pixels and add the principal point. The principal point can differ from the image centre. Lens distortion adds another displacement, especially near the edges.
-
-If the image is resized by half, halve focal lengths and principal-point coordinates under the same coordinate convention. Cropping shifts the origin. Using intrinsics from the original image on a resized crop introduces systematic error even with perfect correspondences.
+For an arbitrary world point P, first rotate and translate into camera coordinates with RP + t. Divide horizontal and vertical coordinates by camera depth. Scale by the focal lengths and add the principal point. These last quantities are the camera intrinsics. A crop moves the origin. Resizing changes the pixel scale. Lens distortion can push points farther from this ideal projection near the edges.
 
 <a name="start-with-a-case"></a>
 
 ## When one warp aligns the road but misses the roof
 
-Move the camera sideways. Nearby surfaces shift farther across the image than distant ones. This difference is parallax. A homography fitted to the road captures its depth geometry. The roof belongs to another plane.
+A camera rotating about its optical centre changes where a ray lands while keeping its origin. A homography can relate the two views even when the scene has several depths. Translate the camera sideways and the origins separate.
 
-A camera that rotates about its optical centre sees each ray from the same origin. A homography can then relate views across many depths. Translation changes the origin. For a horizontal displacement B, two front-facing surfaces at depths Z₁ and Z₂ differ in shift by fB(1/Z₁ − 1/Z₂). Align one surface and that difference remains on the other. Increasing the match count cannot remove this residual.
+A sideways step B shifts the image of a point by fB/Z in the simple parallel setup. The road and roof sit at different Z values. Fit the road perfectly and the remaining shift is the difference between those two fractions. More road points give a better road fit. They cannot lower the building.
 
 ![Why do roads align but roofs drift? View A; One planar warp; View B](assets/cv-geometry-toy.svg)
 
@@ -103,19 +125,21 @@ A camera that rotates about its optical centre sees each ray from the same origi
 
 ## What makes a dense match trustworthy?
 
-Registration aligns two views. A sparse matcher pairs landmarks. A dense matcher estimates a corresponding location across a grid. Pick a roof corner and a road marking. If the road aligns but the roof shifts, a change in viewpoint can explain the difference through parallax. In video a moving car can shift independently of the background.
+Registration means bringing views into a common coordinate system. A sparse matcher gives you a few landmarks. A dense one estimates a correspondence over a grid. Pick a road marking and a roof corner before admiring the whole overlay.
 
-Start with stable points spread across the overlap. Hold some back to measure pixel error after fitting. Map a pixel forward and then back. If (40, 20) returns to (43, 24), the round trip misses by five pixels. Flag uncertain matches and occlusions. Two identical windows may match each other perfectly in both directions, so check independent landmarks as well.
+![The return match lands three columns right and four rows down. Its Euclidean error is five pixels.](assets/worked/cv-geometry-1.svg)
+
+The return match lands three columns right and four rows down. Its Euclidean error is five pixels.
+
+Run a forward match from (40, 20) and then a reverse match from its proposed destination. Returning to (43, 24) misses by √(3² + 4²) = 5 pixels. Map that round-trip error across the overlap. Mark occlusions separately. A surface visible in only one view has no correct match in the other.
+
+A repeated window can lead you to the wrong floor and back again with zero round-trip error. Hold out landmarks across the scene and measure their one-way error as an independent check. In video an actual moving car can disagree with an otherwise excellent background alignment.
 
 ## Stereo and epipolar geometry
 
-Where should you search for a match? In a pinhole stereo pair with known geometry, the epipolar line narrows the search for a visible static point. Several windows can lie on the same line. Compare their appearance and surrounding matches. For satellite strips, check the sensor model before assuming a single straight line applies across the image.
+A point in the first image defines a ray. That ray and the second camera centre define a plane. Its intersection with the second image is an epipolar line. Instead of searching the entire second image, search along that line. In homogeneous coordinates the test is $x_2^\top F x_1=0$. Multiplying F by the first point gives line coefficients. A candidate in the second view should satisfy the equation within measurement tolerance.
 
-In a rectified stereo pair corresponding points lie on the same row. Subtract their horizontal coordinates to get disparity d. With cameras B metres apart, d = fB/Z. A general camera pair constrains the match to an epipolar line.
-
-The first camera centre, the second centre and a scene point define a plane. Its intersection with the second image plane is the epipolar line. In homogeneous pixel coordinates $x_2^\top F x_1=0$. Multiplying the fundamental matrix F by x₁ yields the line coefficients. A candidate x₂ must lie on that line within measurement tolerance.
-
-Rectification warps both images so the lines become horizontal. In the ideal parallel pair, subtracting the two projection equations cancels the point’s horizontal position. Rearrangement gives $Z=\frac{fB}{d}$. Occlusion can leave no valid correspondence at all. Check that the right-to-left match returns near the starting pixel before accepting depth.
+Rectification arranges the two views so corresponding lines share a row. Subtract their horizontal projections and the point’s unknown sideways position cancels. The remaining disparity d gives $Z=\frac{fB}{d}$. With f = 800 pixels and B = 0.2 m, disparities of eight and four pixels mean 20 and 40 metres respectively. For satellite strips check the sensor model before assuming one straight epipolar line fits the entire image.
 
 ### Self-check
 
@@ -140,9 +164,9 @@ Depth is fB/d. Holding focal length and baseline fixed while halving disparity d
 
 ## Reading an airborne alignment
 
-Draw residual arrows from predicted to measured positions on independent landmarks. If arrows agree on rooftops and vanish on asphalt, try separating surfaces before fitting a more flexible warp.
+Draw arrows from projected landmarks to observed ones before blending. A constant offset suggests checking the origin. Errors growing toward the edges suggest checking distortion. Errors grouped by height bring us back to that second roof.
 
-Choose independent landmarks on both asphalt and roofs. Draw the vector from each projected location to the observed one. A common offset suggests a translation or origin error. Residuals growing toward image edges suggest distortion. Errors that change with height suggest parallax. Keep those as hypotheses until you compare a corrected model on held-out landmarks with known coordinate units.
+Map the same corners after a height-aware correction. If the road stays aligned and the roof comes back together, you have evidence for parallax. If one building still disagrees, you have a smaller, more interesting change-detection problem.
 
 **Try it yourself**
 

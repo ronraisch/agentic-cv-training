@@ -34,25 +34,46 @@ For the distinction between a spatial embedding and a pooled vector, see [Featur
 
 ## One vector, one decision
 
-Suppose a network describes a crop with two features, brightness and texture. For one crop the vector is [2, 1]. A classification head turns this description into one score per possible answer.
+The night scene was both dark and wet. Before we let it have two labels, build the smallest classifier that forces a choice. Give one crop a vector x = [2, 1]. For now call the two coordinates brightness and texture. Real embeddings rarely explain themselves so conveniently.
 
-Give the car class weights [1, −1] and the road class [0, 2], with zero biases. The scores are 1 and 2. Softmax gives the road about 73% of the probability under this two-class model. Independent labels such as wet and dark would instead need separate decisions.
+A car detector-in-miniature might score the crop by taking brightness minus texture. A road score might use twice the texture. Put the two rules in separate rows of W, and allow each an offset in b.
 
-Take a batch of eight vectors of width 768 and three exclusive classes. Store the class vectors as the rows of a 3 × 768 matrix W. For one column vector x the expression below gives three raw scores. For a row-major batch compute XWᵀ and broadcast the bias over rows. The result has shape 8 × 3.
+![Use the same two feature values in both rows. The second rule ignores brightness entirely.](assets/worked/dl-classification-head-0.svg)
 
-A logit can be negative. Subtracting the same number from all three changes no softmax probability. With two independent tags such as night and rain, one high logit should leave the other free to rise too. Use independent binary targets and tune their thresholds separately.
+Use the same two feature values in both rows. The second rule ignores brightness entirely.
+
+The two scores are 1 and 2. A raw score is called a logit. It may be negative and the scores needn’t add to one. The matrix expression below performs one dot product per row and adds its bias.
 
 $$
 z=Wx+b
 $$
 
+For exclusive classes, exponentiate and normalize. The road gets e²/(e + e²), about 73%. Cross-entropy rewards probability on the correct class. Now add the same constant to both scores and compare with applying a sigmoid separately.
+
+```python
+from math import exp
+for shift in [0, 3]:
+    a, b = 1 + shift, 2 + shift
+    print("road", round(exp(b)/(exp(a)+exp(b)), 3))
+    print("tags", [round(1/(1+exp(-z)), 3) for z in [a,b]])
+```
+
+```text
+road 0.731
+tags [0.731, 0.881]
+road 0.731
+tags [0.982, 0.993]
+```
+
+Softmax ignores the shared increase because the factor cancels. The independent probabilities both rise. That is exactly what the night scene needs if both wet and dark have strong evidence. Use a binary target per tag, distinguish unknown from false and select thresholds on validation data.
+
 <a name="cnn-and-transformer"></a>
 
 ## CNN and Transformer inputs
 
-For a CNN you can average each channel across the grid. A Transformer may provide a summary token or use an average of patch vectors. In each case a D-dimensional input and C classes need C × D weights and C biases.
+Where does x come from? For eight crops, a CNN might produce a tensor shaped 8 × 768 × 7 × 7. Average each of the 768 maps over its 49 locations. You have eight rows of 768 numbers. A Transformer might supply a summary token with the same width, or a set of valid patch tokens to average.
 
-A CNN map of shape B × 768 × 7 × 7 becomes B × 768 when you average the two spatial axes. A Transformer can expose a summary token of the same width. Equal width makes the same layer shape legal. The meaning of coordinate 42 can differ completely, so train and evaluate each head on its own representation. For an object crop extracted from a shared detector map, verify that the pooled region actually covers the intended object.
+To get three class logits use a 3 × 768 weight matrix and three biases. That’s 2,307 trainable numbers. Multiply the row-major batch by Wᵀ and broadcast b. Check that the output is 8 × 3. Equal shape is a convenient interface. There is no reason feature 42 in two independently trained backbones means the same thing.
 
 | Backbone output | How the head gets a vector | What it throws away |
 | --- | --- | --- |
@@ -64,11 +85,9 @@ A CNN map of shape B × 768 × 7 × 7 becomes B × 768 when you average the two 
 
 ## What a frozen linear probe tells you
 
-Freeze the feature extractor and train only this linear head. Good held-out results show that the classes can be separated with a simple rule in this representation. Poor results might come from pooling away a small object. Compare a crop and a full tile before retraining everything.
+Keep the backbone fixed and train only that last linear map. This experiment is a linear probe. If it works on held-out cameras, you’ve learned something specific. A simple boundary can recover the class from the selected representation with your available labels. If it fails, check whether averaging drowned out a small object before buying a larger backbone.
 
-Freeze the backbone, set its inference behaviour explicitly and train the linear weights on the labelled training split. Keep a validation split for regularization. Verify that running statistics stayed fixed if you intend a strictly frozen comparison. Repeat across several labelled subsets. A linear probe tests what a linear boundary can recover with the given data. A nonlinear head or a better crop may recover information that the probe missed.
-
-The example reuses a layer to demonstrate compatible shapes. Sharing trained weights across independently learned feature spaces would need a separate alignment argument.
+The PyTorch fragment assumes cnn_map and vit_tokens are backbone outputs with compatible widths. It reuses a layer to show the shape calculation. Fit separate weights when comparing unrelated representations.
 
 ```python
 from torch import nn
@@ -77,6 +96,8 @@ head = nn.Linear(768, 3)
 cnn_logits = head(cnn_map.mean(dim=(-2, -1)))  # [B, 768, H, W]
 vit_logits = head(vit_tokens[:, 0])            # [B, N + 1, 768], CLS first
 ```
+
+Check that the backbone’s weights and running statistics stayed fixed. Repeat with several labelled subsets and compare tight proposals with full tiles. Finally, open a failed crop. A beautifully trained head has little chance of recognizing a truck that was cut off upstream.
 
 ### Self-check
 

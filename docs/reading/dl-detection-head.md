@@ -38,21 +38,47 @@ For worked anchor-assignment and query-ceiling diagnostics, see [Deep learning i
 
 ## CNN detection: let many locations propose boxes
 
-A dense head produces class scores and box coordinates at many positions. Anchor-based heads adjust reference boxes. Anchor-free heads might predict distances to four sides. A matching rule assigns positives. At inference, non-maximum suppression can discard lower-scoring boxes that overlap a stronger one too much.
+Draw a 64 × 64 tile. The truck covers x from 20 to 52 and y from 8 to 32. Your head can read a feature every 16 pixels. What could one of those features possibly output that would let us draw the truck again?
 
-On an 80 × 80 grid, three anchors per location give 19,200 candidates. A head that predicts four offsets, one objectness logit and C class scores per anchor has 3(5 + C) output channels in that design. Other heads omit explicit objectness. Inspect the actual decoder before multiplying scores.
+Take the location (40, 24). From there the left side is 20 pixels away, the top 16, the right 12 and the bottom 8. Store those four distances alongside a truck score. Subtract the first two and add the last two to recover the corners.
 
-An anchor-free location at (12, 10) predicting distances left 3, top 2, right 5 and bottom 6 gives corners (9, 8) and (17, 16) in matching units. If distances are in grid cells, apply the stride before evaluating overlap. Undo padding and scaling once.
+![Measure each side from the same sample point. The four distances recover a box 32 pixels wide and 24 high.](assets/worked/dl-detection-head-0.svg)
+
+Measure each side from the same sample point. The four distances recover a box 32 pixels wide and 24 high.
+
+```python
+def decode(x, y, distances):
+    left, top, right, bottom = distances
+    return x-left, y-top, x+right, y+bottom
+
+print(decode(40, 24, [20, 16, 12, 8]))
+print(decode(24, 24, [4, 16, 28, 8]))
+```
+
+```text
+(20, 8, 52, 32)
+(20, 8, 52, 32)
+```
+
+This is one anchor-free encoding. Another cell can see the same truck. A training rule might select locations inside a central region. At inference you might receive several high-scoring copies. Non-maximum suppression (NMS) keeps a strong candidate and removes lower-scoring competitors above an overlap threshold. Check whether a discarded box covered a different truck.
+
+An anchor-based head starts with reference boxes and predicts corrections to them. On an 80 × 80 grid with three anchors you have 19,200 candidates. If each emits four offsets, an objectness logit and C class scores, that particular design needs 3(5 + C) channels. Check whether your implementation actually predicts separate objectness and which units its offsets use.
 
 <a name="set-detection"></a>
 
 ## DETR: let queries ask for objects
 
-In DETR a fixed number of learned queries each proposes a class and box. During training, one-to-one matching chooses distinct predictions for the labelled objects using classification and geometric costs. Unmatched queries learn the no-object class. During inference there are no labels to match against.
+What if predictions weren’t assigned to fixed cells at all? Original DETR projects a CNN map to a sequence of spatial vectors, keeps their positions and lets learned queries read from them. Each query eventually supplies a class and a normalized box. There can be far more slots than objects. How do you decide which prediction should learn which truck?
 
-Original DETR flattens a projected CNN feature map into spatial tokens with position information. Decoder queries read this memory and predict classes including no-object and normalized boxes. During training a global minimum-cost assignment compares class evidence, coordinate distance and generalized IoU. Generalized IoU adds a penalty for unused area in the smallest enclosing box, giving a signal even for disjoint boxes.
+![Choose a different slot for each truck. The green pair costs four. Starting with the cheapest single entry would cost at least ten in total.](assets/worked/dl-detection-head-1.svg)
 
-Take two objects and three candidate slots. Slot A costs 1 and 2 for the two objects, B costs 2 and 10, C costs 9 and 9. Greedily giving A to the first object costs at least 10 overall. Assigning B to the first and A to the second costs 4. C learns no-object. The assignment is recomputed from predictions during training.
+Choose a different slot for each truck. The green pair costs four. Starting with the cheapest single entry would cost at least ten in total.
+
+Read each entry as the cost of a pairing. A costs one for the first truck and two for the second. Giving it the first leaves B or C to cover the second at a cost of at least nine. Instead give B the first and A the second. The total drops to four. The Hungarian algorithm finds such a minimum-cost assignment jointly. C gets the no-object class.
+
+Class evidence, coordinate distance and generalized IoU can all contribute to matching. Generalized IoU penalizes empty space inside the smallest enclosing rectangle, providing a distinction even between disjoint boxes. Matched slots receive box supervision. At inference there is no answer key to match against.
+
+In the figure follow the queries to the heads, then look at the table to compare ways of reading image features. A ViT can supply the memory too. Remove summary tokens, retain positions and project to the width the decoder expects. The same patch grid could feed a dense head.
 
 [![A CNN feature map feeds a Transformer encoder and decoder. Colored object queries become class-and-box or no-object outputs.](assets/paper-figures/detr-fig2.webp)](assets/paper-figures/detr-fig2.webp)
 
@@ -69,25 +95,19 @@ The learned query starts as a reusable parameter. Cross-attention mixes in featu
 
 </details>
 
-### What changes across DETR variants?
-
 | Family | How image features reach the queries | Why the change matters |
 | --- | --- | --- |
 | Original DETR | Full attention over flattened spatial CNN features | Introduces set prediction and learned query slots; fine grids are expensive |
 | Deformable DETR | Samples a small set of learned offsets around reference points across feature levels | Makes multi-scale access practical and improves convergence and small-object performance in the paper |
 | Detection DINO | Builds on deformable detection with box-related queries and refinement | Denoising training and improved query initialization strengthen the detector; this is a different model family from the self-supervised DINO encoder |
 
-Try replacing the CNN with a ViT. For a dense head, recover the rows and columns of patches after removing special tokens. For a DETR decoder, supply spatial memory and positions. Either head may need a projection to its expected channel width. This lets you vary the backbone while keeping the prediction rule fixed.
-
 <a name="trace-a-small-object"></a>
 
 ## Where did the small truck disappear?
 
-Take one missed truck. Check its size after resizing, count its positive assignments, then inspect decoded boxes before the score cutoff and after suppression. A good box removed by suppression calls for a different fix from a truck that never received supervision.
+A truck eight pixels wide in a 2,048-pixel tile becomes two pixels wide at 512. Open the resized image. If you can barely see it there, try a larger crop before changing the head. If it survives, find the candidate with the highest overlap before filtering.
 
-Shrink a 2,048-pixel tile to 512 pixels. An eight-pixel truck now spans two pixels. Check the resized image before tracing the model. If a candidate still covers it, inspect class rank, confidence cutoff, top-K truncation and suppression in order. If none covers it, compare finer feature levels and the training assignments. Save the highest-overlap candidate at each step so the explanation is reproducible.
-
-To isolate non-maximum suppression (NMS), find the higher-scoring box that eliminated the truck and display both over the original pixels. If the boxes belong to different objects, sweep the overlap threshold on validation data and count the duplicate detections introduced by the change.
+Follow that candidate through decoding, the score cutoff, the top-K cap and suppression. A good box lost at the end needs a different experiment from a label that never produced a positive location. Overlay the surviving and rejected boxes. One truck on a line and two trucks in adjacent lanes can look dangerously similar in a list of scores.
 
 ### Self-check
 
@@ -100,7 +120,7 @@ Original DETR extracts image features with a CNN and then uses a Transformer enc
 
 </details>
 
-Primary sources: [DETR](https://arxiv.org/abs/2005.12872), [Deformable DETR](https://arxiv.org/abs/2010.04159) and [Detection DINO](https://arxiv.org/abs/2203.03605). See the [detection and segmentation survey](dl-detection.md) for the wider architecture families.
+[DETR](https://arxiv.org/abs/2005.12872) · [Deformable DETR](https://arxiv.org/abs/2010.04159) · [Detection DINO](https://arxiv.org/abs/2203.03605) · [detection and segmentation survey](dl-detection.md)
 
 **Try it yourself**
 

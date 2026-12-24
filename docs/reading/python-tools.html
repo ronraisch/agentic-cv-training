@@ -7,58 +7,56 @@
 <p>The disk handles one read at a time. Can another worker make it finish a read sooner?</p><details><summary>Check your prediction</summary><p>The disk serves one request at a time. Even with four workers, every file needs its own 80 ms turn. A scorer can overlap the next read. Another reader can only wait.</p></details></section>
 <details><summary>Jump to a concept</summary><ul><li><a href="#type-information-is-a-contract-to-check">Type information is a contract to check</a></li><li><a href="#decorators-and-descriptors">Decorators and descriptors</a></li><li><a href="#concurrency-starts-with-the-bottleneck">Concurrency starts with the bottleneck</a></li><li><a href="#queues-and-failure">Queues and failure</a></li><li><a href="#making-a-concurrency-comparison-useful">Making a concurrency comparison useful</a></li></ul></details>
 <h2 id="type-information-is-a-contract-to-check">Type information is a contract to check</h2>
-<p>A tool reads a file in 80 ms and scores it in 20 ms. Watch one worker for a second. If it spends most of that second waiting for storage, overlapping reads might help. If storage is already saturated, extra workers mostly wait together.</p>
-<p>Start by agreeing on what travels between workers. A Python annotation describes the expected type to readers and static checkers. Validate shape, dtype and allowed values when data enters from a file or service.</p>
-
-<p>An annotation such as Iterable promises that a caller can iterate. It says little about length or whether a second pass works. Ask for a Sequence if indexing is essential. Use a dataclass to group related fields and an enum for a fixed vocabulary. A string from an HTTP request still needs parsing before it becomes an enum member.</p>
-
-
-
+<p>The file reader looks innocent. It accepts an iterable of paths and returns a result for each. Then someone logs the number of inputs before starting the workers, and the workers have nothing to do.</p>
+<p>An iterable promises that you can ask for an iterator. A generator might only give you one pass. If a function really needs a length and repeated indexing, say so with a Sequence. Use a dataclass for a record with an ID, path and status, and an enum for a finite set of states. Check values arriving from the outside. An annotation cannot open a file to see if it’s valid.</p>
 
 <h2 id="decorators-and-descriptors">Decorators and descriptors</h2>
-<p>A decorator replaces a function with another callable. Wrap the reader with a timer and return its original result, even when that result is empty. A descriptor runs on attribute access. It’s how a function on a class becomes a method bound to an instance.</p>
+<p>We need a timer, and we’d like the reader to keep its name and return value. Decorating read with timer means Python computes timer(read) when the definition runs. The object returned by timer handles later calls. Run this with a tiny stand-in for the expensive reader.</p>
+<pre><code class="language-python">from functools import lru_cache, wraps
+from time import perf_counter
 
-<p>Writing @timer above a definition has the effect of rebinding the function name to timer(original). The decorator runs when Python executes the definition. Its wrapper runs on each call. Forward positional and keyword arguments, preserve metadata with functools.wraps and put elapsed-time recording in a finally block so exceptions remain visible.</p>
-<p>Place a timer outside an lru_cache and it measures lookups, including hits. Place it inside and it sees only misses. A cached result can become stale when a function depends on a file whose contents change under a stable path. Include the version in the key.</p>
-<p>A descriptor defines how attribute access behaves. A function stored on a class binds the instance when you read it through an object. A property can calculate a value at lookup time. Keep surprisingly expensive operations explicit so callers can see what repeated access costs.</p>
+calls = []
+def timer(fn):
+    @wraps(fn)
+    def measured(*args, **kwargs):
+        start = perf_counter()
+        try:
+            return fn(*args, **kwargs)
+        finally:
+            calls.append(perf_counter() - start)
+    return measured
 
+@lru_cache(maxsize=8)
+@timer
+def read(key):
+    return key.upper()
 
-
-<section class="self-check"><h3>Self-check</h3><p>A function caches results by filename. Its input file is overwritten under the same name. What should the cache design account for?</p><ul><li>A. The thread count</li><li>B. The file version or content identity</li><li>C. The function's return type annotation</li><li>D. The caller's name</li></ul><details><summary>Show answer and explanation</summary><p><strong>B. The file version or content identity</strong></p><p>The filename can stay constant while the bytes change. Include an identity for the actual input or invalidate the cache on replacement.</p></details></section><p>Run the same sensor-reading task using a direct function, a strategy or a pipeline. <a href="../playgrounds/design-patterns.html">Design patterns playground</a></p>
+print(read("a"), read("a"), len(calls))</code></pre>
+<pre><code>A A 1</code></pre>
+<p>The result reports one call to the underlying operation even though we asked twice. The cache saw the second request first. Reverse the two wrappers and the timer sees both calls. A stopwatch placed outside a restaurant counts everyone who asks for a table. In the kitchen it counts meals.</p>
+<p>For elapsed time, take readings from a monotonic clock around the call. Put the second reading in finally so failures count too. functools.wraps preserves metadata for tools that inspect the callable. Include a file revision in a cache key if its contents can change at a stable path.</p>
+<p>A descriptor acts one step earlier, when Python looks up an attribute. It’s how reading a function through an instance supplies the instance as its first argument. A property uses the same mechanism. Think carefully before hiding an expensive file read behind something that looks like a cheap field.</p>
+<section class="self-check"><h3>Self-check</h3><p>A function caches results by filename. Its input file is overwritten under the same name. What should the cache design account for?</p><ul><li>A. The thread count</li><li>B. The file version or content identity</li><li>C. The function's return type annotation</li><li>D. The caller's name</li></ul><details><summary>Show answer and explanation</summary><p><strong>B. The file version or content identity</strong></p><p>The filename can stay constant while the bytes change. Include an identity for the actual input or invalidate the cache on replacement.</p></details></section><p><a href="../playgrounds/design-patterns.html">Design patterns playground</a></p>
 <h2 id="concurrency-starts-with-the-bottleneck">Concurrency starts with the bottleneck</h2>
-<p>For independent blocking reads, threads can overlap waiting. For Python loops that hold the interpreter lock, processes can run on separate cores, at the cost of starting workers and moving data. Native array operations may already use threads.</p>
-
-<p>Concurrency allows tasks to overlap. Parallel execution means work happens simultaneously. A synchronous map may simply call the function one item at a time. Threads can overlap waiting, an async loop switches at suspension points, and processes have separate Python interpreters. A blocking decoder called directly inside an async handler can stall every pending request on that loop.</p>
-<p>Before adding workers, compare a vectorized operation with your Python loop. Native libraries may already run several threads per process. Multiplying both worker counts can leave the machine spending more time scheduling than computing.</p>
-<p>Time the same operation as a Python loop and as a NumPy expression. On a CPU the latter may use vector instructions or native threads. When a RabbitMQ worker already runs several decoders, bound both the number of messages in flight and the threads per decoder. Measure memory at peak load.</p>
-
-
-
+<p>A reader spends 80 ms waiting and a scorer spends 20 ms computing. While the scorer works, can the disk serve the next file? Draw the two resources on separate lines.</p>
+<figure class="motion"><img src="assets/worked/python-tools-0.svg" alt="Every score overlaps the following read until the last file finishes at 260 ms."><figcaption>Every score overlaps the following read until the last file finishes at 260 ms.</figcaption></figure>
+<p>One file still takes 100 ms. Three can finish in 260 ms instead of 300 because scoring overlaps the next read. At steady state the slowest resource sets the pace. An 80 ms serial disk cannot sustain more than 12.5 files per second.</p>
+<p>Threads can overlap blocking reads. An async loop switches work at points where a task yields. Call a blocking decoder on the loop and every task waits. For Python CPU work under the interpreter lock, processes can use separate cores, with a cost for startup and moving data. A NumPy operation may already be using native threads. Measure that version before multiplying workers.</p>
 <section class="toy">
 <h2 id="start-with-a-case">Choosing workers for the work you actually have</h2>
-<p>At 100 ms per item a serial worker finishes about ten items per second. Two workers sharing one device that takes 80 ms per read can never sustain more than 12.5 reads per second if the device serializes them.</p>
-
-<p>Suppose four files each need 40 ms of independent waiting and 10 ms of serialized computation. A serial run costs 200 ms. If all waits begin together and computation starts after 40 ms, the last result can arrive at 80 ms. A shared disk, process startup and serialization can erase much of that gain. Time the last result as well as the first.</p>
+<p>Now give each of four files an independent 40 ms wait and a 10 ms turn on one scorer. The serial run takes 200 ms. Launch all reads together and the first result can arrive at 50 ms, the last at 80. That estimate assumes independent reads. Put them on the shared disk from the first picture and the assumption breaks.</p>
+<p>Time the first answer and the final one. A progress bar that springs to life immediately can make a slow program surprisingly popular.</p>
 <img src="assets/python-tools-toy.svg" alt="Four workers. Four times faster? One worker; Four workers; Scheduling overhead">
 
 
 </section><section class="self-check"><h3>Self-check</h3><p>A standard GIL-enabled CPython workload spends nearly all its time in independent pure Python calculations. Which option is the most relevant parallel baseline?</p><ul><li>A. A timer around one function</li><li>B. A process pool, measuring data-transfer overhead</li><li>C. More threads in the same interpreter</li><li>D. A larger queue with one worker</li></ul><details><summary>Show answer and explanation</summary><p><strong>B. A process pool, measuring data-transfer overhead</strong></p><p>Separate processes can execute Python calculations in parallel. Serialization and startup costs still need to be included in the measurement.</p></details></section>
 <h2 id="queues-and-failure">Queues and failure</h2>
-<p>A queue holds work until a consumer is ready. Bound its size so a fast reader slows down when scoring falls behind. Attach an ID to each job so an exception can be traced to the right file even when results arrive out of order.</p>
-
-<p>If arrivals exceed completions by four frames a second, a queue with space for 120 frames fills in thirty seconds. Choose in advance whether to block the producer, reject work or drop stale frames. Preserve job IDs across retries and send permanently malformed inputs to a separate failure path. Acknowledging before saving risks losing work on a crash.</p>
-
-
-
-
+<p>Ten images arrive every second and the GPU finishes six. A queue with space for 120 fills in thirty seconds. When it fills, do you pause the producer, reject new work or discard an old frame? A live preview and an archive import need different answers.</p>
+<p>Keep a stable job ID across attempts. Acknowledge a RabbitMQ message after the result is durable. Put permanently malformed inputs on a separate failure path. Bound both in-flight work and internal decoder threads. Four processes each running eight threads can be a surprise on a four-core pod.</p>
 
 <h2 id="making-a-concurrency-comparison-useful">Making a concurrency comparison useful</h2>
-<p>Use the same file list for every worker count. Time the entire run, count successful outputs and compare them by ID. A faster run that silently skipped slow files has answered a different question.</p>
-
-<p>Prepare a manifest of inputs and compute a reference output for each. For every worker count, record cold start, steady-state throughput, tail latency, peak memory and failures. Sort by ID before comparing, because completion order can change. Repeat the run with one unreadable file to learn whether the other results survive.</p>
-
-
-
+<p>Use one manifest for every run. Record startup, images per second, high-percentile latency, peak memory and failed IDs. Sort by ID before comparing outputs because workers can finish out of order. Include one unreadable file. Did the remaining jobs finish?</p>
+<p>You can now explain two different speedups. Moving a timer outside the cache changes what you measure. Overlapping reads and scoring changes what the machine actually does.</p>
 <details><summary>Original source references and provenance</summary><p>Original teaching text covering the cited topics, not a verbatim mirror. These references are provenance; no external reading is required to use this chapter.</p><ul><li><a href="https://docs.python.org/3.11/howto/enum.html">https://docs.python.org/3.11/howto/enum.html</a></li><li><a href="https://docs.python.org/3/library/dataclasses.html">https://docs.python.org/3/library/dataclasses.html</a></li><li><a href="https://docs.python.org/3/library/functools.html#functools.lru_cache">https://docs.python.org/3/library/functools.html#functools.lru_cache</a></li><li><a href="https://docs.python.org/3/library/functools.html#functools.singledispatch">https://docs.python.org/3/library/functools.html#functools.singledispatch</a></li><li><a href="https://docs.python.org/3/library/queue.html">https://docs.python.org/3/library/queue.html</a></li><li><a href="https://docs.python.org/3/library/typing.html">https://docs.python.org/3/library/typing.html</a></li><li><a href="https://medium.com/data-science/10-fabulous-python-decorators-ab674a732871">https://medium.com/data-science/10-fabulous-python-decorators-ab674a732871</a></li><li><a href="https://mypy.readthedocs.io/en/stable/cheat_sheet_py3.html">https://mypy.readthedocs.io/en/stable/cheat_sheet_py3.html</a></li><li><a href="https://stackoverflow.com/a/12179752">https://stackoverflow.com/a/12179752</a></li><li><a href="https://towardsdatascience.com/10-fabulous-python-decorators-ab674a732871">https://towardsdatascience.com/10-fabulous-python-decorators-ab674a732871</a></li><li><a href="https://towardsdatascience.com/type-hints-in-python-everything-you-need-to-know-in-5-minutes-24e0bad06d0b">https://towardsdatascience.com/type-hints-in-python-everything-you-need-to-know-in-5-minutes-24e0bad06d0b</a></li><li><a href="https://www.programiz.com/python-programming/decorator">https://www.programiz.com/python-programming/decorator</a></li><li><a href="https://www.programiz.com/python-programming/property">https://www.programiz.com/python-programming/property</a></li></ul></details>
 
 <section class="challenge"><p><strong>Try it yourself</strong></p><p>The queue grows by four items a second. Readers deliver ten per second. What is the scoring rate?</p><details><summary>Check my reasoning</summary><p>Six per second, assuming no drops. Adding readers would fill the queue sooner.</p></details></section>

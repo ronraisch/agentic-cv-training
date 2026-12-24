@@ -38,51 +38,77 @@ Both candidates agree with every measured pixel. A restoration model can still p
 
 ## Learning to model observations
 
-A blurred sign looks like either B or 8. A restoration model produces a beautifully sharp B. What evidence would let you say that the camera recorded a B?
+Imagine a printer with a broken leftmost column. Send it a B and then an 8. Both receipts come out identical. Your job is to write software that repairs receipts. Which original do you print?
 
-A generative model learns which observations are probable, sometimes conditioned on a damaged input. Multiple sharp images can produce the same blurred measurement. A learned preference can choose among them even when the sensor cannot.
-
-In a classifier you often want P(label given image). A generator may instead model P(image), or P(sharp image given blurred image). The second conditional distribution can have several plausible peaks. A point estimate hides that ambiguity. Draw several candidates, apply the known degradation to each and ask which differences remain observable after the sensor has acted.
+A classifier might estimate P(character given receipt). A generative model can learn a distribution over whole images, or over possible originals given the receipt. A shop that prints many more eights than Bs gives the model a useful prior, a preference learned before inspecting this particular scrap of paper.
 
 <a name="start-with-a-case"></a>
 
 ## A plausible reconstruction may still invent a letter
 
-Blur both candidate characters with the same imaging model. If their results are indistinguishable at the observed noise level, a clean reconstruction alone cannot establish which character was there.
+Run both repairs back through the broken printer. If both agree with every surviving dot, the receipt cannot settle the argument. Even a careful choice of error measure changes the repair.
 
-Assume two equally likely one-pixel originals, 0 and 100, produce the same damaged observation. Under squared error the best single prediction is 50. Its expected squared error is 2,500 compared with 5,000 for always predicting zero. Yet neither original ever contained 50. This explains why a low reconstruction error and a realistic-looking image reward different behaviour. For recognition, compare predictions against the original labels and mark restored pixels as inferred.
+Suppose a missing pixel was equally likely to have intensity 0 or 100. Guess 0 and half the time you pay a squared error of 10,000. Guess 50 and you always pay 2,500. Which reconstruction looks like a dot of ink?
 
-For an OCR system, report how often restoration changes a correct character into an incorrect one as well as how often it rescues a miss. Both outcomes can occur on examples with equally low reconstruction error.
+![Squared error favours the grey midpoint. Neither possible original has that intensity.](assets/worked/dl-generative-0.svg)
+
+Squared error favours the grey midpoint. Neither possible original has that intensity.
+
+```python
+for guess in [0, 25, 50, 75, 100]:
+    error = sum((guess-x)**2 for x in [0, 100])/2
+    print(guess, error)
+```
+
+```text
+0 5000.0
+25 3125.0
+50 2500.0
+75 3125.0
+100 5000.0
+```
+
+The average wins on squared error even though the printer never produced grey. For a character reader, count both rescued mistakes and previously correct characters damaged by restoration. Keep the original beside every repair.
 
 ![Sharper does not mean truer. Ambiguous input; Possible reconstruction A; Possible reconstruction B](assets/dl-generative-toy.svg)
 
 ## Autoencoders
 
-What is an autoencoder? An encoder compresses an image into a code and a decoder tries to reconstruct it. An ordinary autoencoder may reconstruct familiar codes well and still produce nonsense from random codes.
+Fold the receipt into a short list of numbers. An encoder learns that compression. A decoder takes the list, called a latent code, and paints a receipt. Compare the painting with the original to train both halves. That’s an autoencoder.
+
+A narrow code forces choices. Spending one coordinate on the angle of the paper might save error across thousands of pixels. Saving the tiny stroke that distinguishes two characters may help only six. Check the decoded characters as well as the average pixel loss.
 
 <a name="variational-autoencoders"></a>
 
 ## What is a VAE?
 
-A variational autoencoder describes a range of plausible codes for an input. It samples one and decodes it. Training encourages those codes to follow a shared distribution, so we can also sample new codes to generate images.
+Try inventing a code halfway between two training receipts. A plain decoder may never have seen anything there. In a variational autoencoder (VAE), the encoder gives each input a distribution, often a centre and a spread for each coordinate. Draw a code from it and ask the decoder to reconstruct the input.
+
+Training balances reconstruction against keeping those distributions close to a common prior, often a standard normal. At generation time we can sample from that prior and decode. Turn the spread up too far and codes for distinct characters may become hard to tell apart.
 
 <a name="generative-adversarial-networks"></a>
 
 ## How does a GAN learn?
 
-A generator makes images. A discriminator sees both real training images and generated images and tries to tell them apart. Its feedback helps the generator improve. Training can stall if the discriminator wins too easily, or the generator may learn to produce only a few convincing examples.
+Hire a forger and an inspector. A generator turns random numbers into receipts. A discriminator sees a mixture of genuine and generated receipts and predicts which are real. Train the inspector on the known origins. Then hold the inspector’s weights fixed and use its gradients to teach the generator to fool it.
+
+A generative adversarial network (GAN) can produce wonderfully crisp receipts. Suppose the forger has perfected one convincing 8 and sends it every time. A gallery of samples exposes that loss of variety far better than a single beautiful example.
 
 <a name="autoregressive-and-diffusion-models"></a>
 
 ## How do other models generate images?
 
-An autoregressive model predicts one piece at a time using the pieces it already produced. A diffusion model starts with noise and removes it in stages. Both can invent plausible details. If a blurred plate becomes readable, check it against independent evidence before trusting a character.
+One artist draws a receipt from left to right, consulting the parts already drawn before choosing the next token. That’s autoregressive generation. An early mistaken stroke becomes part of the evidence for later strokes.
+
+A diffusion model learns from images corrupted with different amounts of noise. At generation time a sampler starts with noise and repeatedly uses the model’s estimates to move toward a cleaner image. For restoration, the damaged receipt can guide those steps. Reapply the damage to the result as a consistency check.
 
 <a name="where-this-material-fits"></a>
 
 ## Check your understanding
 
-Which model trains a real-versus-generated classifier? The GAN. Which learns a distribution of codes for each input? The VAE. A sketch and a plain-language explanation are enough.
+Cover the model names above. Which system needs a real-versus-generated judgement? Which produces a distribution of codes for each receipt? Which practises on many noise levels?
+
+Those clues identify the GAN, VAE and diffusion model respectively. Now ask the harder question. If every system draws an 8, which new pixel did we measure?
 
 <details>
 <summary>Original source references and provenance</summary>

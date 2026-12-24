@@ -8,80 +8,57 @@
 <details><summary>Jump to a concept</summary><ul><li><a href="#read-a-feature-map">What one entry means</a></li><li><a href="#how-the-map-is-made">Make a map by sliding one filter</a></li><li><a href="#stride-and-receptive-field">Where is a cell looking?</a></li><li><a href="#maps-in-network-design">Design backward from the answer you need</a></li><li><a href="#transfer-learning">Transfer learning: borrow the representation that fits the job</a></li><li><a href="#inspect-before-interpreting">Look at what the representation keeps</a></li><li><a href="#sources">Further reading</a></li></ul></details>
 
 <h2 id="read-a-feature-map">What one entry means</h2>
-<p>A 5 × 8 car sits inside a 256 × 256 tile. The network turns the tile into a 16 × 16 grid with 384 numbers at each location. Could one of those numbers still tell you a car was there?</p>
-<p>A feature map stores responses indexed by location and channel. At one grid position, read all 384 channels together as a description of a neighbourhood. Reading one channel across positions shows where that response is strong.</p>
-
-<p>Read a tensor shaped (1, 64, 32, 32) as one image represented by 64 grids. Hold the channel fixed and scan the 1,024 positions to see where a response occurs. Hold a position fixed and read its 64 values to get the vector a local classifier receives. A single bright channel may participate in several concepts. Check multiple images before naming it after a particular object.</p>
+<p>Go back to the two grids in the opening. We know the bright spot moved. The average insists nothing happened. What else could we have saved?</p>
+<p>Suppose a backbone turns a 256 × 256 tile into 64 grids of 32 × 32 numbers. In PyTorch a batch of one might read (1, 64, 32, 32). Freeze the second index and you get a picture of where one response is strong. Freeze the last two indices instead and you get a 64-number description of one neighbourhood. People call both the stack and its individual slices feature maps. Check the shape when you hear the term.</p>
+<figure class="motion"><img src="assets/worked/dl-feature-maps-0.svg" alt="Read across a single sheet for a spatial response. Read through the stack at the gold square for one vector."><figcaption>Read across a single sheet for a spatial response. Read through the stack at the gold square for one vector.</figcaption></figure>
+<p>A location has a vector. A channel has a spatial pattern. Neither comes with a human name. To discover what a channel responds to, inspect it across very different scenes.</p>
 <table><thead><tr><th>Read along</th><th>Example in a 64 × 32 × 32 map</th><th>Question it can help answer</th></tr></thead><tbody>
 <tr><td>One channel across all positions</td><td>32 × 32 numbers</td><td>Where does this particular learned response light up?</td></tr>
 <tr><td>All channels at one position</td><td>64 numbers</td><td>What evidence does the network store around here?</td></tr>
 <tr><td>All channels and all positions</td><td>64 × 32 × 32 numbers</td><td>What spatial evidence is available to the next layer?</td></tr>
 <tr><td>Average each channel over the grid</td><td>64 numbers</td><td>What evidence is present overall?</td></tr>
 </tbody></table>
-
-
-
 <h2 id="how-the-map-is-made">Make a map by sliding one filter</h2>
-<p>Slide [−1, 0, 1] over [2, 2, 8, 8]. The first window gives 8 − 2 = 6 and the second also gives 6. A constant region gives zero. Even this simple filter exchanges exact brightness for information about change.</p>
-
-<p>The code forms three overlapping windows from four samples. Their pairs are (10, 10), (10, 40) and (40, 40). The difference filter returns [0, 30, 0]. The sum filter returns [20, 50, 80]. Together the two channels describe both local contrast and brightness. Each column of the result corresponds to one position, so the middle column is [30, 50]. A later 1 × 1 layer can mix those two features without reading a new neighbour.</p>
-<img src="assets/dl-feature-map-edge.svg" alt="An input row 10, 10, 40, 40 yields a difference channel 0, 30, 0 and a sum channel 20, 50, 80.">
+<p>Let’s manufacture two channels so we actually know their names. Put the row [10, 10, 40, 40] under a two-pixel window. At each step compute the difference between neighbours and their sum. One answers “did brightness change?” The other answers “how bright is the pair?”</p>
 <pre><code class="language-python">import numpy as np
 
 row = np.array([10, 10, 40, 40])
 windows = np.lib.stride_tricks.sliding_window_view(row, 2)
 filters = np.array([[-1, 1], [1, 1]])
 print(filters @ windows.T)  # channels × positions</code></pre>
-
-
-
+<p>The first row of the result is [0, 30, 0]. The second is [20, 50, 80]. Read the middle column vertically. The next layer receives [30, 50], evidence of an edge at a particular brightness. A 1 × 1 convolution could mix those two numbers at each location. A wider filter could also compare that edge to its neighbours.</p>
+<img src="assets/dl-feature-map-edge.svg" alt="An input row 10, 10, 40, 40 yields a difference channel 0, 30, 0 and a sum channel 20, 50, 80.">
 <h2 id="stride-and-receptive-field">Where is a cell looking?</h2>
-<p>Here the grid spacing is 16 input pixels for regular stride-16 sampling. The receptive field can be much wider. A car smaller than the spacing may influence several values, yet two adjacent cars can be hard to separate.</p>
-
-<p>For a stride-16 grid, translating an image by eight pixels changes the sampling phase by half a cell. A car near a cell centre can move to a boundary. To map cells back precisely, track the centre offset as well as stride. For a kernel of effective width k with left padding p, the first centre shifts by ((k − 1)/2 − p) times the old spacing. Even kernels can introduce half-pixel shifts.</p>
-
-
-
+<p>Take a deeper layer with stride 16. Its adjacent centres are 16 original pixels apart even if their receptive fields overlap by a hundred. Shift an eight-pixel car by eight pixels and it can land halfway between the old centres. It may affect several responses and still be difficult to separate from a second car.</p>
+<p>To trace exact positions, track the first centre as well as the spacing. A filter of effective width k and left padding p shifts the first centre by ((k − 1)/2 − p) times the old spacing. Even widths can move it half a step. Draw those centres over the original crop before assuming a heatmap aligns.</p>
 
 <h2 id="maps-in-network-design">Design backward from the answer you need</h2>
-<p>For a yes-or-no tile label, averaging over positions may work. For a box, keep the grid. For a boundary, combine it with a finer map. Enlarging a coarse map by interpolation creates more samples of the same evidence.</p>
-
-<p>Assume one channel responds with 12 at a single cell and zero at the other 1,023 cells. Global average pooling returns about 0.012. Max pooling returns 12 but loses the location and the number of responses. A detector can retain all 1,024 positions and regress offsets from them. For a ViT, preserve the patch rows and exclude any special tokens before rebuilding the grid.</p>
+<p>Imagine one channel reads 12 on the car and zero on every other cell of a 32 × 32 grid. Mean pooling gives less than 0.012. Max pooling keeps the full 12. Try the following with one and two cars.</p>
+<pre><code class="language-python">for cars in [1, 2]:
+    grid = [12] * cars + [0] * (1024 - cars)
+    print(cars, sum(grid)/len(grid), max(grid))</code></pre>
+<pre><code>1 0.01171875 12
+2 0.0234375 12</code></pre>
+<p>The maximum can survive a second identical car without changing. The mean notices extra activity but can’t locate it. A box head can preserve the full grid, and a boundary decoder can borrow finer features. With a ViT, keep the patch rows and separate summary tokens before rebuilding the grid. For retrieval, pool inside a candidate if the surrounding scene would otherwise dominate.</p>
 <table><thead><tr><th>Task</th><th>What to keep</th><th>What the head does</th></tr></thead><tbody>
 <tr><td>Classify a crop</td><td>One pooled or class-token vector</td><td>Produce scores per class</td></tr>
 <tr><td>Detect objects</td><td>Spatial features, often several grid strides</td><td>Predict boxes at cells or let object queries read the grid</td></tr>
 <tr><td>Segment a boundary</td><td>Spatial features and a route back to fine detail</td><td>Decode class scores per location or generate a mask per region query</td></tr>
 <tr><td>Search by a proposed object</td><td>One vector per crop or pooled region</td><td>Rank by similarity and inspect what the chosen crop contains</td></tr>
 </tbody></table>
-
-
-
 <h2 id="transfer-learning">Transfer learning: borrow the representation that fits the job</h2>
-<p>Transfer learning reuses a network trained on another task. Freeze its weights and fit the same small classifier to several layers. Earlier features may preserve detail that the final image representation learned to ignore.</p>
-
-<p>Cache a frozen representation only after specifying the encoder revision, preprocessing, crop coordinates, layer, pooling rule and dtype. A new crop policy invalidates the old cache even if the weights stay fixed. If you unfreeze the encoder, stale vectors bypass the very computation you intended to train. Compare a fresh forward pass against a stored vector before trusting a large cache.</p>
-<p>In PyTorch, setting requires_grad to false freezes weight gradients. A BatchNorm layer left in training mode can still update its running statistics. For stable cached features, use the intended evaluation mode and compare one crop alone and in a mixed batch.</p>
+<p>Transfer learning lets us borrow these grids. Freeze the encoder, fit the same small classifier on different layers and keep the support examples fixed. An earlier layer might preserve a narrow roof edge. A later one might recognize the surrounding depot. Compare both on new locations.</p>
+<p>If you cache the vectors, save which checkpoint, layer, normalization, crop, pooling and dtype produced them. Changing crop margins changes the representation. Unfreezing the encoder makes the old cache stale. In PyTorch, freezing gradients leaves BatchNorm running statistics free to change in training mode. Check the same crop alone and in a batch.</p>
 <ol>
 <li><strong>Start with a frozen probe.</strong> Train a small head on a fixed representation. Compare pooled vectors for classification, or compare a dense head on a fine versus coarse map for localization. Use the same split, crop size and evaluation rule. A good result shows that the head can read useful information from the fixed representation.</li>
 <li><strong>Change one input to the head.</strong> If background dominates truck retrieval, compare tighter crops with the same encoder. If the mask boundary disappears on the final grid, compare an intermediate map or a skip connection. Look at the same hard cases on both variants.</li>
 <li><strong>Adapt the backbone when you need to change the representation.</strong> Compare a frozen backbone with partial fine-tuning or adapters. A gain suggests the new training signal helps adapt the representation or its interaction with the head. Keep a separate validation scene set and measure the cost of training and inference.</li>
 </ol>
-
-
-
 <h2 id="inspect-before-interpreting">Look at what the representation keeps</h2>
-<p>Move the crop by a few pixels and compare responses at corresponding locations. Mask the vehicle and repeat with a similar patch of background. A large response to both hints that the road may explain the score.</p>
-
-<p>Make a three-way comparison using a vehicle crop, a wider crop with the same vehicle and a nearby empty road. Normalize features consistently and compare neighbours from other acquisitions. If the wide crop retrieves roads, inspect the tight crop before blaming the encoder. Repeat across object sizes and plot retrieval success against native pixel width. A single heatmap cannot establish that the effect generalizes.</p>
-
-
-
+<p>Compare a tight vehicle crop, a wider crop with the same vehicle and the empty road next door. Retrieve neighbours from different acquisitions using the same normalization. If the last two queries agree, cover the road and repeat. Plot retrieval success against native vehicle width and against shifts of a few pixels. These controls help separate a background shortcut from sensitivity to the sampling grid.</p>
 <section class="self-check"><h3>Self-check</h3><p>You have a 32 × 32 feature grid and a global mean of that grid. Which output can you still use to check whether the car was on the left or the right? Would bilinear upsampling of the global vector recover that evidence?</p><details><summary>Show answer and explanation</summary><p>Use the 32 × 32 grid. It has separate spatial entries. The global mean mixes the positions and does not preserve an explicit grid, so upsampling cannot reconstruct it.</p></details></section>
-
 <h2 id="sources">Further reading</h2>
-<p>When reading a model diagram, write the height, width and number of channels beside every grid. Mark the first operation that removes position. That’s the point to revisit if a later task needs coordinates.</p>
-
-
+<p>Read a backbone diagram from the task end. Circle the last place you could recover a feature’s row and column. If the product asks you to draw a box and your exported file contains only the mean, you now know exactly which earlier tensor to request.</p>
 <ul><li><a href="https://d2l.ai/chapter_convolutional-neural-networks/channels.html">Dive into Deep Learning: input and output channels</a></li><li><a href="https://distill.pub/2019/computing-receptive-fields/">Distill: computing receptive fields</a></li><li><a href="https://distill.pub/2017/feature-visualization/">Distill: feature visualization</a> and <a href="https://distill.pub/2018/building-blocks/">the building blocks of interpretability</a></li><li><a href="https://cs231n.github.io/transfer-learning/">CS231n: transfer learning</a> and <a href="https://cs231n.github.io/understanding-cnn/">visualizing CNN activations</a></li><li><a href="https://yosinski.com/transfer">Yosinski et al.: how transferable are features?</a> and <a href="https://keras.io/guides/transfer_learning/">Keras: transfer learning and fine-tuning</a></li></ul>
 
 

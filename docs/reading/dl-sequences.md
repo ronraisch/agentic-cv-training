@@ -40,33 +40,46 @@ Companion lab: [Ordinary-camera video](../../labs/research/05-video.md).
 
 ## Time changes the task
 
-Print three frames showing a closed door, a half-open door and an open door. Reverse their order. Every image is still there, yet the answer has changed.
+A door seen at 45° gives you a good answer to “is it ajar?” It gives you a terrible answer to “did it just open?” A frame label describes one moment. A clip label can describe a transition. A localization task also asks when it began and ended.
 
-A frame label describes a moment. A clip label can describe a transition. A temporal localization model must also find when it starts and ends. Choose the shortest piece of video that actually contains the evidence.
-
-A clip label such as “someone entered” can be correct even if the event occupies only half a second. Frame classification asks what is visible at an instant. Temporal localization predicts an interval. Online detection must decide using only the past. When you define the target, include the latest acceptable decision time and whether a later correction counts as success.
+If an alert must fire before a person steps inside, put that deadline beside the label. A model allowed to inspect the whole visit has an easier job than the one answering live.
 
 <a name="start-with-a-case"></a>
 
 ## The same frames can describe opening or closing
 
-Average the three frame vectors. Reversing them leaves the sum unchanged. Subtract the first opening angle from the last instead. The sign now distinguishes opening from closing, provided the camera and angle estimate are stable.
+Recover the three angles 0°, 45° and 90°. Average them and you get 45°. Reverse the order. The mean is still 45°. The signed differences tell a completely different story.
 
-Give the three frames opening angles 0°, 45° and 90°. Their mean is 45° in either order. The signed changes are +45° twice for opening and −45° twice for closing. A model using two successive frames can represent that difference. A model receiving only the mean cannot reconstruct it. Reversing a held-out clip is a direct test when reversal changes the correct label.
+![Each door passes through 45 degrees. Only the ordered frames tell us which way it moves.](assets/worked/dl-sequences-0.svg)
+
+Each door passes through 45 degrees. Only the ordered frames tell us which way it moves.
+
+```python
+angles = [0, 45, 90]
+for a in [angles, angles[::-1]]:
+    print(sum(a)/len(a), [y-x for x,y in zip(a,a[1:])])
+```
+
+```text
+45.0 [45, 45]
+45.0 [-45, -45]
+```
+
+Averaging image embeddings has exactly the same problem. It doesn’t matter how clever the frame encoder is. A sum has forgotten the order. Subtraction works here because we measured one angle from a fixed viewpoint. The next question is how to learn which history to keep when our input is a whole image.
 
 ![Same frames. Opposite action. Closed; Half open; Open](assets/dl-sequences-toy.svg)
 
 ## Recurrent state
 
-What is an RNN? Watch a door open one frame at a time. A recurrent neural network combines each frame with a short summary of earlier frames. It passes the updated summary to the next step. The same half-open door can mean opening or closing depending on that history.
+Think of a guard writing one note after every frame. At the start the note says closed. At the next frame it says partly open, previously closed. That tiny piece of state makes direction visible. A recurrent neural network learns how to update a vector in place of the note using the current frame and previous state.
 
-What does an LSTM add? A memory cell with learned gates controls which information to keep, which to replace and which to expose. Sketch two frames and the state between them. That is enough for this topic.
+An LSTM adds a memory cell. Learned gates control which values survive, which new evidence enters and which parts the next layer sees. Sketch two frames and the state between them. What should remain in memory if a passing person briefly blocks the door? What should be reset when we switch cameras?
 
 ## Video representations
 
-A 3D convolution slides across time as well as space. A frame encoder followed by a temporal model separates appearance from sequence reasoning. Temporal attention can connect distant moments at the cost of comparing many pairs.
+A 3D convolution slides over time as well as space. A three-frame window spans 80 ms between its first and last centres at 25 samples per second. At five samples per second it spans 400 ms. Identical tensor shapes can represent five times as much movement.
 
-A 3D filter of temporal width three reads three adjacent samples. At 25 sampled frames per second the first and last centres are 80 ms apart. At five per second the same filter spans 400 ms. A two-stream model can process appearance and motion separately. A temporal Transformer can connect distant observations directly, provided it receives time or position information. Compare the actual seconds seen by each architecture.
+A frame encoder followed by a temporal model lets you compare appearance and order separately. A two-stream design can give motion and colour different paths. Temporal attention lets distant moments exchange information directly if you provide their positions. Run the reversed clip through each candidate. If a direction-sensitive answer stays fixed, inspect the inputs before blaming the architecture.
 
 ### Self-check
 
@@ -91,9 +104,9 @@ A mean depends on which vectors are included, and reversing their order leaves i
 
 ## Sampling and realistic evaluation
 
-Sampling every second can skip a half-second event entirely. Try several starting offsets. Keep overlapping clips from the same recording in one split and restrict live predictions to frames available at decision time.
+A half-second opening can fall entirely between samples one second apart. Draw the event on a timeline and slide the sampling grid. Test a few starting offsets. Read timestamps from decoded frames, especially when recordings skip frames or vary their rate.
 
-Inspect decoded timestamps because nominal frame rate can hide variable timing or missing frames. Keep windows from a shared recording together during splitting. For a tracklet, preserve identity and gaps. If an object disappears during the key transition, mark uncertainty instead of assuming the path between observations. Evaluate short and long events separately and count false alarms per monitored hour.
+Keep overlapping clips from one source together. For a tracklet, preserve gaps and object identity. If the transition falls inside an occlusion, let the label reflect uncertainty. Report performance for short events separately and count false alarms per hour. A model can look excellent on long clips while missing every brief entry.
 
 ### Self-check
 
@@ -118,17 +131,15 @@ Grouping by recording prevents nearby or shared frames from appearing on both si
 
 ## Pseudo-labels and teacher models
 
-A teacher using the full recording can suggest labels for a smaller online model. Inspect transitions where future frames resolve ambiguity. A student seeing only the past may be unable to reproduce those labels.
+A teacher allowed to see the complete recording can infer that the visitor went inside. The online student might still be watching a hand reach for the handle. Inspect what was knowable at the student’s deadline before treating teacher disagreement as a mistake.
 
-Teacher errors are often correlated across adjacent frames. A single confident mistake can therefore generate hundreds of training targets. Review examples by event, retain confidence and model provenance and distinguish unlabelled frames from verified negatives. Hold out manually annotated recordings for evaluation. Compare the student against the teacher and a labelled-only baseline so you can measure what the extra data contributed.
-
-In the RabbitMQ exercise, tie each SAM3 pseudo-label to its video, timestamp, prompt and model revision. A redelivered message must leave one training example. Otherwise repeated frames can gain extra weight and leak into another split if the split happens after export.
+One bad pseudo-label can recur across hundreds of neighbouring frames. Review by event, record teacher revision, timestamps, prompt and confidence, and keep unknown frames distinct from verified negatives. In the RabbitMQ exercise, make a redelivery of one SAM3 job produce one durable training record. Split by video before exporting clips. Compare with a labelled-only baseline on independently reviewed recordings.
 
 ## From clip classification to a working video path
 
-Run one clip forward, reversed and with shuffled middle frames. Compare event times and scores. If all three answers agree, inspect whether a static cue predicts the training labels.
+Choose one ten-second clip. Record which timestamps reach the encoder, the frame shapes, the pooled representation and the fields returned to the consumer. Replay it after a clean notebook restart and through the service. If the answers differ, compare the chosen timestamps first.
 
-Trace a ten-second source through decoding, timestamp selection, frame transforms, temporal pooling and the final answer. Store a small reproducible record of which timestamps actually reached the encoder. Run the same clip through the service and the restarted notebook. If answers differ, compare the selected frames before investigating model weights.
+Finally reverse it. You now have two inputs with exactly the same pictures and a different correct answer. That’s a much harder test to bluff than a demonstration on one familiar clip.
 
 <details>
 <summary>Original source references and provenance</summary>

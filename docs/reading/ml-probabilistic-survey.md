@@ -38,43 +38,62 @@ Both curves touch every observation. The taller peak might reflect a stadium emp
 
 ## What is a generalized linear model?
 
-It connects a weighted sum of features to a suitable prediction. Logistic regression predicts a probability. Poisson regression can predict a count.
+The counter was online for ten minutes of one hour and all sixty minutes of the next. It recorded 20 and 120 cars. Traffic increased sixfold. Or did it?
+
+Both windows saw two cars a minute. A generalized linear model connects a weighted sum of inputs to an expected outcome through a link function. For counts, a log link keeps expected values positive. Write log(expected count) = log(minutes observed) + score. Doubling observation time doubles the expected count at the same rate.
+
+```python
+for minutes, cars in [(10, 20), (60, 120)]:
+    rate = cars / minutes
+    print(rate, "per minute;", rate * 60, "per hour")
+```
+
+```text
+2.0 per minute; 120.0 per hour
+2.0 per minute; 120.0 per hour
+```
+
+With zero minutes of exposure, the rate is unknown. A dark camera and an empty road can give the same file a very different meaning.
 
 <a name="gaussian-processes"></a>
 
 ## What is a Gaussian process?
 
-Imagine drawing many plausible curves through a handful of noisy measurements. A Gaussian process describes a distribution over functions. Predictions can become less certain far from observed points.
+Draw two plausible curves through the observations before and after the outage. A Gaussian process gives a distribution over possible curves. Its kernel says how much a measurement at one time should tell you about another.
+
+![Two forecasts agree on todayâs measurements. Only the periodic one expects the same rush hour tomorrow.](assets/worked/ml-probabilistic-survey-0.svg)
+
+Two forecasts agree on todayâs measurements. Only the periodic one expects the same rush hour tomorrow.
+
+A smooth kernel favours nearby times. A periodic one can borrow evidence from yesterday’s rush hour. A football match finishing during the outage could fool both. Hide a known hour and ask whether the observed counts fall in the predicted range.
 
 <a name="graphical-models"></a>
 
 ## What is a graphical model?
 
-Nodes stand for variables and edges describe dependencies. In a tracker, the position now helps predict the next position.
+Rain changes both driving behaviour and camera visibility. A low observed count could come from either. Draw a variable for weather, one for actual traffic and one for the observed count. Weather affects both traffic and visibility, and those affect the count. A graphical model records such dependencies so you know which extra observation could help. A second counter with a clear view is suddenly quite valuable.
 
 <a name="mcmc-and-approximate-inference"></a>
 
 ## What is MCMC?
 
-It explores a probability distribution by drawing a sequence of related samples. A chain can get stuck in one region and miss other plausible explanations.
+You might have many possible combinations of true traffic and visibility that explain the recorded count. Markov chain Monte Carlo, or MCMC, explores them through a sequence of dependent samples. A candidate near the current explanation is often easy to propose. The hard part is reaching a second plausible explanation far away. Start several chains from different guesses and inspect whether they cover the same regions. Ten thousand nearly identical draws offer little reassurance.
 
 <a name="topic-modeling-and-latent-factors"></a>
 
 ## What is a latent factor?
 
-It is a hidden pattern inferred from observations. A topic model might group words about runways and aircraft into an aviation topic.
+Across many cameras, arrivals surge near railway stations together. A hidden commuter pattern could explain their co-movement. A latent factor is a pattern inferred from observations that nobody measured directly. Topic models use a similar idea to explain words in a document through a mixture of unobserved topics. Check whether the interpretation survives a different week.
 
 <a name="reinforcement-and-evolutionary-learning"></a>
 
 ## How can we learn from a reward?
 
-Reinforcement learning improves decisions using rewards from interaction. Evolutionary methods try variants and retain better performers.
+So far the camera watched. Give the system control of the lights and its prediction changes tomorrow’s data. A reinforcement learning policy chooses actions using rewards over time. Letting one busy lane run forever might make its count look excellent while another lane starves. Score the entire intersection over a full sequence before comparing policies.
 
 ## Appropriate depth
 
-Hide a known hour and predict it. Repeat at different times. If intervals labelled 90% cover only half the hidden counts, identify which assumptions break before relying on them.
-
-Choose a missing-hour estimate and state what distribution it predicts. A point forecast can minimize average error yet give no warning about rare surges. Score both location and uncertainty on held-out gaps. Then ask whether the prediction merely informs a person or changes the future observations by controlling the lights. The second case needs a policy evaluation as well.
+Hide a real hour at several sites and report the absolute count errors and interval coverage. If nominal 90% intervals catch only half the real counts, you have a useful reason to change the model. If the camera truly failed, keep the original gap visible next to any estimate. An estimate shouldn’t turn into a fictional observation in next week’s training table.
 
 Which model could suggest several plausible curves through sparse observations?
 

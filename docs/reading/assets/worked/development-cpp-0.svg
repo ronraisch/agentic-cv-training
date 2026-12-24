@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 300" role="img" font-family="DejaVu Sans, sans-serif">
+<title>development-cpp</title><desc>The fourth byte of every row is padding. The next row starts at offset 4.</desc>
+<rect x="0" y="0" width="720" height="300" rx="16" fill="#fff4e5" stroke="none" stroke-width="2"/>
+<text x="360" y="39" fill="#142e45" font-size="24" font-weight="600" text-anchor="middle">Three visible bytes per row</text>
+<text x="25" y="101.83333333333333" fill="#142e45" font-size="20" font-weight="600" text-anchor="start">Byte offset</text>
+<rect x="209.0" y="64.0" width="54.0" height="61.666666666666664" rx="9" fill="#ffffff" stroke="none" stroke-width="2"/>
+<text x="236.0" y="102.18333333333332" fill="#142e45" font-size="21" font-weight="600" text-anchor="middle">0</text>
+<rect x="269.0" y="64.0" width="54.0" height="61.666666666666664" rx="9" fill="#ffffff" stroke="none" stroke-width="2"/>
+<text x="296.0" y="102.18333333333332" fill="#142e45" font-size="21" font-weight="600" text-anchor="middle">1</text>
+<rect x="329.0" y="64.0" width="54.0" height="61.666666666666664" rx="9" fill="#ffffff" stroke="none" stroke-width="2"/>
+<text x="356.0" y="102.18333333333332" fill="#142e45" font-size="21" font-weight="600" text-anchor="middle">2</text>
+<rect x="389.0" y="64.0" width="54.0" height="61.666666666666664" rx="9" fill="#ffffff" stroke="none" stroke-width="2"/>
+<text x="416.0" y="102.18333333333332" fill="#142e45" font-size="21" font-weight="600" text-anchor="middle">3</text>
+<rect x="449.0" y="64.0" width="54.0" height="61.666666666666664" rx="9" fill="#ffffff" stroke="none" stroke-width="2"/>
+<text x="476.0" y="102.18333333333332" fill="#142e45" font-size="21" font-weight="600" text-anchor="middle">4</text>
+<rect x="509.0" y="64.0" width="54.0" height="61.666666666666664" rx="9" fill="#ffffff" stroke="none" stroke-width="2"/>
+<text x="536.0" y="102.18333333333332" fill="#142e45" font-size="21" font-weight="600" text-anchor="middle">5</text>
+<rect x="569.0" y="64.0" width="54.0" height="61.666666666666664" rx="9" fill="#ffffff" stroke="none" stroke-width="2"/>
+<text x="596.0" y="102.18333333333332" fill="#142e45" font-size="21" font-weight="600" text-anchor="middle">6</text>
+<rect x="629.0" y="64.0" width="54.0" height="61.666666666666664" rx="9" fill="#ffffff" stroke="none" stroke-width="2"/>
+<text x="656.0" y="102.18333333333332" fill="#142e45" font-size="21" font-weight="600" text-anchor="middle">7</text>
+<text x="25" y="171.83333333333334" fill="#142e45" font-size="20" font-weight="600" text-anchor="start">Stored value</text>
+<rect x="209.0" y="134.0" width="54.0" height="61.666666666666664" rx="9" fill="#c2efdf" stroke="none" stroke-width="2"/>
+<text x="236.0" y="172.18333333333334" fill="#142e45" font-size="21" font-weight="600" text-anchor="middle">12</text>
+<rect x="269.0" y="134.0" width="54.0" height="61.666666666666664" rx="9" fill="#c2efdf" stroke="none" stroke-width="2"/>
+<text x="296.0" y="172.18333333333334" fill="#142e45" font-size="21" font-weight="600" text-anchor="middle">24</text>
+<rect x="329.0" y="134.0" width="54.0" height="61.666666666666664" rx="9" fill="#c2efdf" stroke="none" stroke-width="2"/>
+<text x="356.0" y="172.18333333333334" fill="#142e45" font-size="21" font-weight="600" text-anchor="middle">36</text>
+<rect x="389.0" y="134.0" width="54.0" height="61.666666666666664" rx="9" fill="#ffdbcd" stroke="none" stroke-width="2"/>
+<text x="416.0" y="172.18333333333334" fill="#142e45" font-size="21" font-weight="600" text-anchor="middle">—</text>
+<rect x="449.0" y="134.0" width="54.0" height="61.666666666666664" rx="9" fill="#d8defd" stroke="none" stroke-width="2"/>
+<text x="476.0" y="172.18333333333334" fill="#142e45" font-size="21" font-weight="600" text-anchor="middle">48</text>
+<rect x="509.0" y="134.0" width="54.0" height="61.666666666666664" rx="9" fill="#d8defd" stroke="none" stroke-width="2"/>
+<text x="536.0" y="172.18333333333334" fill="#142e45" font-size="21" font-weight="600" text-anchor="middle">60</text>
+<rect x="569.0" y="134.0" width="54.0" height="61.666666666666664" rx="9" fill="#d8defd" stroke="none" stroke-width="2"/>
+<text x="596.0" y="172.18333333333334" fill="#142e45" font-size="21" font-weight="600" text-anchor="middle">72</text>
+<rect x="629.0" y="134.0" width="54.0" height="61.666666666666664" rx="9" fill="#ffdbcd" stroke="none" stroke-width="2"/>
+<text x="656.0" y="172.18333333333334" fill="#142e45" font-size="21" font-weight="600" text-anchor="middle">—</text>
+<text x="25" y="241.83333333333334" fill="#142e45" font-size="20" font-weight="600" text-anchor="start">Row</text>
+<rect x="209.0" y="204.0" width="54.0" height="61.666666666666664" rx="9" fill="#c2efdf" stroke="none" stroke-width="2"/>
+<text x="236.0" y="242.18333333333334" fill="#142e45" font-size="21" font-weight="600" text-anchor="middle">1</text>
+<rect x="269.0" y="204.0" width="54.0" height="61.666666666666664" rx="9" fill="#c2efdf" stroke="none" stroke-width="2"/>
+<text x="296.0" y="242.18333333333334" fill="#142e45" font-size="21" font-weight="600" text-anchor="middle">1</text>
+<rect x="329.0" y="204.0" width="54.0" height="61.666666666666664" rx="9" fill="#c2efdf" stroke="none" stroke-width="2"/>
+<text x="356.0" y="242.18333333333334" fill="#142e45" font-size="21" font-weight="600" text-anchor="middle">1</text>
+<rect x="389.0" y="204.0" width="54.0" height="61.666666666666664" rx="9" fill="#ffdbcd" stroke="none" stroke-width="2"/>
+<text x="416.0" y="242.18333333333334" fill="#142e45" font-size="21" font-weight="600" text-anchor="middle">pad</text>
+<rect x="449.0" y="204.0" width="54.0" height="61.666666666666664" rx="9" fill="#d8defd" stroke="none" stroke-width="2"/>
+<text x="476.0" y="242.18333333333334" fill="#142e45" font-size="21" font-weight="600" text-anchor="middle">2</text>
+<rect x="509.0" y="204.0" width="54.0" height="61.666666666666664" rx="9" fill="#d8defd" stroke="none" stroke-width="2"/>
+<text x="536.0" y="242.18333333333334" fill="#142e45" font-size="21" font-weight="600" text-anchor="middle">2</text>
+<rect x="569.0" y="204.0" width="54.0" height="61.666666666666664" rx="9" fill="#d8defd" stroke="none" stroke-width="2"/>
+<text x="596.0" y="242.18333333333334" fill="#142e45" font-size="21" font-weight="600" text-anchor="middle">2</text>
+<rect x="629.0" y="204.0" width="54.0" height="61.666666666666664" rx="9" fill="#ffdbcd" stroke="none" stroke-width="2"/>
+<text x="656.0" y="242.18333333333334" fill="#142e45" font-size="21" font-weight="600" text-anchor="middle">pad</text>
+</svg>

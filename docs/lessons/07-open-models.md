@@ -25,95 +25,74 @@ Use the same images throughout so you can compare what each model tells you.
 
 ## Three tools, three output contracts
 
-| Tool | Mental model | Input and output | Example reference |
-|---|---|---|---|
-| Embedder | A learned coordinate system; distance reflects what training made similar | Image/clip to vector; aligned text encoder may put text in a comparable space | [CLIP](https://github.com/openai/CLIP) |
-| Open-vocabulary detector | Search the image for regions matching text concepts | Image plus category names/phrase to boxes, scores and phrase associations | [Grounding DINO](https://github.com/IDEA-Research/GroundingDINO) |
-| Generative VLM | Condition a language decoder on visual evidence and a prompt | Image/video plus question to generated tokens | [Qwen2.5-VL interface](https://huggingface.co/docs/transformers/model_doc/qwen2_5_vl) |
+A colleague asks you to “find the yellow car”. Hand them a ranked album, a box drawn on one picture or the sentence “the car is yellow”. Which one lets them crop it?
 
-These are illustrative established references, not a claim that they are the newest/best choice or
-already installed internally. A VLM is a broad term; here it means a generative visual assistant.
-Some models span several roles, but their particular input/output and evaluation still matter.
+| What the colleague needs | What you give the model | What comes back |
+|---|---|---|
+| Similar pictures | A crop or supported query for an embedder such as [CLIP](https://github.com/openai/CLIP) | A vector to compare with a gallery |
+| A place to cut | An image and phrase for an open-vocabulary detector such as [Grounding DINO](https://github.com/IDEA-Research/GroundingDINO) | Boxes, scores and phrase associations |
+| An answer in words | A frame or supported video and question for a generative VLM such as [Qwen2.5-VL](https://huggingface.co/docs/transformers/model_doc/qwen2_5_vl) | A sequence of generated tokens |
+
+The middle row gives the crop coordinates. Some models support several roles. These examples illustrate interfaces. Check what’s actually approved and installed locally.
 
 ## Build an embedding intuition
 
-Find two photographs of the same car on different roads and a third showing a different car on the first road. Which pair do you expect an image search to return? An embedding encodes whatever distinctions helped its training objective. Background may win.
+Photograph one car on two roads. Add another car on the first road. Search with the first image. Did you just build a vehicle finder or a road finder?
 
-Take the unit vectors (1, 0), (0.8, 0.6) and (0, 1). Their dot products with the first are 1, 0.8 and 0. For nonzero vectors, divide each by its length first to get cosine similarity. Zero means perpendicular in this space. It says nothing by itself about contradictory meanings. A score of 0.8 gives no guarantee of an 80% success rate.
+Let the query be (1, 0), the same car elsewhere (0.8, 0.6) and the other car (0, 1). These illustrative vectors already have length one. For real nonzero vectors, divide by their lengths first. Their dot product is then the cosine of the angle between them.
 
-Contrastive training rewards matching images and captions relative to mismatches. That shared training makes text queries possible. Two unrelated encoders can both output 768 numbers and disagree completely about what each direction means. Check compatibility again after a revision.
+```python
+query = (1, 0)
+gallery = [(1, 0), (.8, .6), (0, 1)]
+print([sum(x*y for x, y in zip(query, v)) for v in gallery])
+```
 
-Try zero-shot classification by comparing an image with candidate descriptions. Add a third description and watch the softmax shares change. Even an empty road gets a winner. For independent questions, score each separately. With a few labels, average examples into class prototypes or learn a linear classifier on frozen vectors. Fine-tuning changes the encoder itself. Compare label cost, compute and maintenance.
+The scores are 1, 0.8 and 0. Zero means perpendicular in this learned space. A score of 0.8 gives no guarantee of 80% accuracy. Contrastive training rewards matching captions and images relative to mismatches. That joint training gives directions shared meaning. Two unrelated models can each return 768 numbers with completely different meanings.
 
-Repeat the search on a vehicle crop. Resizing a full tile may erase the car. Averaging frame vectors may erase order. Sketch what survives each crop, resize, patch projection and pooling operation.
+Repeat the search with a tight crop. Draw the car after resizing, dividing into patches and pooling. Which step could erase it? For video, reverse the frames before averaging. The same mean can represent a car arriving or leaving.
+
+![Even an empty road gives one candidate the larger score.](../reading/assets/worked/dl-vision-language-0.svg)
+
+Try zero-shot classification by offering two descriptions. Add a third. Even if the first two similarities stay fixed, the denominator of softmax changes. Score independent questions separately. With a few labels, compare average class vectors (prototypes) and a linear head on frozen features. Fine-tuning changes the encoder and the cost of maintaining cached results. Record how many labels and how much compute each option needs.
 
 ## Open vocabulary is not unlimited visual competence
 
-Ask for “car”, “vehicle” and “red car” on the same image. A closed-set detector offers fixed categories. An open-vocabulary detector lets you supply text. A phrase becomes grounded when the model associates it with a region. A global match gives you no box, and an unlabelled mask gives you no category.
+Try “car”, “vehicle” and “yellow car” on one image. A closed-set detector has a fixed menu. Here you supply text. When the model links the phrase to a location, it grounds the phrase. A global score gives you no location. An unlabelled mask gives you no name.
 
-Read the phrase syntax and coordinate convention for your detector. Map boxes back to the original image. Count misses, duplicates and cases where a red background fools the model. Scores can shift with wording. Choose prompts and thresholds on validation data and check them on untouched examples. A zero-shot benchmark can still include concepts seen during pretraining. Test new languages, small objects and new domains directly.
+Inspect query syntax, threshold definitions and coordinate units. Map boxes back to the source and draw them. Now put a white car beside a yellow wall. Count false matches, duplicates and misses. Pick prompts and thresholds on development examples, then freeze them. A zero-shot task may still involve concepts seen in pretraining. Test unfamiliar languages, small objects and new settings directly.
 
 ## VLM intuition and limits
 
-A generative vision-language model passes visual features to a language model that writes an answer one token at a time. More pixels, frames and prompt tokens can raise cost. A valid JSON answer is easy to parse and can still describe an object that never appeared.
+A generative vision-language model lets a language decoder consult visual features while choosing one token at a time. Give it a clear crop, a blurry one and an empty road. It can write perfectly valid JSON about a car that never existed. Compare with independent labels. Record “no”, “insufficient evidence” and “couldn’t parse” separately.
 
-Show an empty crop, an ambiguous crop and a clear one. Compare the answers with independent labels. Keep “no”, “insufficient evidence” and “failed to parse” separate. Check which frames reached the model before trusting an event claim. A fluent explanation, a token probability and a public benchmark score each leave local reliability to be measured.
+Before accepting a story about an event, inspect which frames reached the processor. More frames, pixels and prompt tokens can increase memory and time. Neither a fluent explanation nor the likelihood of its words establishes local accuracy.
 
 ## Use an open model deliberately
 
-1. Start from the task and required contract: vector retrieval, spatial detection or generated
-   answers. Read a model card and a small official inference example for the approved candidate.
-2. Record exact repository/checkpoint revision, code/package versions, model and weight terms,
-   supported inputs/languages, parameter dtype, device/memory requirements and known limitations.
-   Public weights are not automatically an unrestricted open-source release. Parameter count alone
-   does not determine activation memory or latency; large images/many frames can be expensive.
-3. Prepare an approved local bundle: weights, config, image/video processor, tokenizer/chat template
-   where needed, and dependencies. Use that checkpoint's preprocessing and output postprocessor.
-   A copied weights file alone may be insufficient. Review custom code before approving execution;
-   do not fix load errors by blindly enabling trust_remote_code or installing arbitrary packages.
-4. Load from an explicit internal path with the version-supported offline controls. For Transformers,
-   [offline guidance](https://huggingface.co/docs/transformers/installation) describes HF_HUB_OFFLINE=1
-   and local_files_only=True. Verify the exact pinned API. Check eval mode and inference/autograd scope.
-5. Run one known sample, inspect shapes/ranges and original-coordinate outputs, then reload in a
-   fresh process. Record artifact/processor hashes and actual executed settings. Encoder or
-   preprocessing changes invalidate cached features and may invalidate downstream heads.
-6. Measure actual behavior on a tiny held-out set before choosing it. State observed versus inferred
-   speed, memory and accuracy; never copy model-card benchmark numbers into a local result table.
+Try reopening yesterday’s result in a fresh process. Start from the approved model card and inference example. Record the checkpoint and code revisions, dependencies, weight and code licences, supported inputs, languages, dtype, device requirements and known limits. Downloadable weights can still have usage restrictions.
+
+Load the local bundle with its config, weights, processor, tokenizer, chat template where needed and matching postprocessor. Review custom code before execution. A missing file calls for inspecting the bundle. Resist enabling remote code or installing unreviewed packages to silence an error.
+
+For a compatible Transformers version use `HF_HUB_OFFLINE=1` and `local_files_only=True` with an explicit local path. Check the pinned API. Use evaluation mode and an inference context. Run one known sample and compare input shapes, ranges and original-coordinate outputs after a fresh load. Save hashes and actual settings. If preprocessing or encoder changes, recompute vectors and recheck downstream heads. Measure memory, speed and held-out quality locally. Keep model-card numbers separate.
 
 ## One-hour intuition probe, not three deployments
 
-Reuse [the prepared data](../reference/DATASETS.md#embedding-vlm-and-open-vocabulary-probe): about 12-20 COCO
-images with existing annotations, a few small-object DOTA examples and a few already assigned
-ordinary-camera clips. Separate prompt-development examples from a small untouched check set.
-This is an illustrative sanity check, not a statistically reliable benchmark or another dataset.
+Use [the prepared data](../reference/DATASETS.md#embedding-vlm-and-open-vocabulary-probe), about 12–20 labelled COCO images, a few small-object DOTA examples and a few assigned ordinary-camera clips. Keep a small check set untouched while choosing prompts. This is a sanity check.
 
-- Spend 20 minutes on a real approved local embedder: encode a tiny gallery, normalize vectors,
-  retrieve neighbors for an image/text query if supported, and vary candidate descriptions. Compare
-  a full image with a crop. Report a counterexample, not just a successful match.
-- Spend 20 minutes tracing a prepared open-vocabulary detector and VLM result on the same images.
-  If approved runtime/resources exist, run them; otherwise inspect mentor-supplied saved outputs
-  with their exact inputs, prompts, model/processor revisions and generation/postprocessing settings.
-  Identify boxes versus vectors versus generated text, including one miss or unsupported claim.
-- Spend 20 minutes recording which tool fits three concrete questions, where evidence was lost,
-  the fresh-load smoke result, one failure and the next falsifying experiment. Explain it without
-  the agent. A supplied output is evidence about that saved run, not a run performed by the trainee.
+1. **First 20 minutes.** Encode a tiny gallery with the approved local embedder. Normalize, retrieve by image and by text if supported, vary descriptions and compare full frame with crop. Find a counterexample. If the required bundle is missing, report the block.
+2. **Next 20 minutes.** Trace detector and VLM outputs on the same images. Run them if available or inspect mentor-supplied results with exact inputs, prompts, processor and model revisions, generation settings and postprocessing. Label saved runs as supplied. Find a miss or an unsupported claim.
+3. **Last 20 minutes.** Match three questions to three output types. Show where evidence disappeared, the reload result, one failure and an experiment that could prove your explanation wrong. Have your agent sketch the system and challenge the score interpretation. Verify independently and explain without the agent.
 
-Keep this exercise separate from later product releases: it introduces model families without
-revealing future video questions or prescribing a VLM solution. Use the agent to build a diagram,
-challenge a 'similarity = probability' claim and design a counterexample, then verify independently.
-A missing approved model bundle is a preparation block, not permission to fabricate successful runs.
+Leave the later video requirements for their own exercise. You haven’t committed to a VLM by trying one.
 
 ## Selected primary references
 
-Read the indicated excerpts within the two-hour cap, not entire repositories or papers:
+The examples above work offline. For the two-hour study block use approved local excerpts where available. The original sources identify the passages to mirror.
 
-- [CLIP official README](https://github.com/openai/CLIP): inference/features and zero-shot example.
-- [Grounding DINO interface](https://huggingface.co/docs/transformers/model_doc/grounding-dino):
-  overview and one image/text example with postprocessing; source implementation linked above.
-- [Qwen2.5-VL interface](https://huggingface.co/docs/transformers/model_doc/qwen2_5_vl):
-  one multimodal input/generation example; trace the processor and actual image/frame input.
-- [Transformers offline installation](https://huggingface.co/docs/transformers/installation):
-  only the offline/local-files section. Mirror approved excerpts internally before the cohort.
+- [CLIP README](https://github.com/openai/CLIP) on feature extraction and zero-shot classification.
+- [Grounding DINO interface](https://huggingface.co/docs/transformers/model_doc/grounding-dino) on processing an image and query and recovering boxes.
+- [Qwen2.5-VL interface](https://huggingface.co/docs/transformers/model_doc/qwen2_5_vl) on tracing one image or frame through generation.
+- [Transformers offline installation](https://huggingface.co/docs/transformers/installation) on local files and offline mode.
 
 <!-- trainee-navigation -->
 [← Previous — Cloud segmentation research project](../../labs/research/04-clouds.md) · [Next → — Video representations and consumer questions](06-video.md)

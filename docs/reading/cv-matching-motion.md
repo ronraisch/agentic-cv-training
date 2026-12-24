@@ -40,39 +40,54 @@ Companion lab: [Two-image stitching](../../labs/research/02-classical-cv.md#task
 
 ## Choose points that constrain motion
 
-Move a small patch up, down and sideways. A blank wall looks the same in every direction. Along a straight edge one direction remains ambiguous. At a corner both directions change. Corner detectors measure that local variation.
+A window repeats twenty times. A chip in the brickwork appears once. Which would you bet the alignment on? Start by moving a tiny patch sideways and vertically. On a blank wall both moves look harmless. Along an edge one move is almost invisible. At a corner both cost you something.
 
-Approximate the change under a small patch shift by the image gradient dotted with the shift. Summing squared changes gives a quadratic form whose matrix sums gradient outer products. Both eigenvalues small means a nearly flat patch. One large eigenvalue means strong change across an edge. Two large eigenvalues indicate a well-constrained corner. Harris combines determinant and trace to score this pattern.
+For a small shift, brightness change is approximately the dot product of the gradient and the shift. Square it and sum over the patch. The resulting two-by-two matrix sums gradient outer products. Its two eigenvalues tell you how strongly the patch constrains motion in two perpendicular directions.
 
-A constant brightness offset disappears under differentiation. A contrast gain still rescales gradients. Descriptors such as SIFT use normalized histograms of local gradient orientations to tolerate some appearance change. Choose an appropriate scale and orientation before comparing patches.
+![Move the little patch sideways or down. Only the corner changes clearly in both directions.](assets/worked/cv-matching-motion-0.svg)
+
+Move the little patch sideways or down. Only the corner changes clearly in both directions.
+
+Harris combines the trace and determinant of this matrix to score corners. A high score answers “could I measure a shift here?” We still need to ask whether we can find this particular corner again.
 
 ## Ambiguity before geometry
 
-A descriptor summarizes the neighbourhood so you can compare patches numerically. If the closest match is almost as far away as the runner-up, its identity is doubtful. Test the ratio of distances before fitting geometry.
+A descriptor compresses the neighbourhood into numbers we can compare. SIFT summarizes local gradient orientations after choosing scale and orientation. Differentiation removes a constant brightness offset. Normalization helps with contrast. For floating vectors try Euclidean distance. For binary strings Hamming distance counts unequal bits.
 
-For a floating-point descriptor, compare Euclidean distances. For a binary descriptor, Hamming distance counts disagreeing bits. If the two nearest distances are 12 and 13, the winner has little advantage. Distances 12 and 40 are more persuasive. The ratio test asks about distinctiveness, while a mutual-nearest check asks whether the second image chooses the first point in return. Neither proves a physical match.
+Two candidates lie at distances 12 and 13. Elsewhere the nearest two are 12 and 40. The best distance ties. The strength of the evidence doesn’t. Divide the best by the runner-up to get 0.92 and 0.30. A ratio closer to one warns that a tiny perturbation could change the winner. A reverse lookup asks whether the winning candidate chooses us back.
 
 <a name="start-with-a-case"></a>
 
 ## Matching a building with repeated windows
 
-A whole row of windows can shift by one bay and still look convincing. Add matches from the roof and the chipped corner. Spread matters because a tiny error near one window can grow far away from it.
+Every window one level down has the right texture. All those wrong matches agree on a vertical shift of one floor. A reverse lookup can happily bring you up the same stairs.
 
-Suppose the windows repeat every 40 pixels. A whole group of matches can be off by 40 in the same direction. Their reprojection errors may be tiny under the wrong translation. Add an asymmetric sign or a roof corner and inspect the agreement there. A useful test set includes places where the competing transformations predict visibly different results.
+Find a feature outside the repeating pattern. A chipped corner or a sign makes the two candidate transformations disagree. Put that feature aside for evaluation. You’ve just built a test specifically capable of rejecting the tempting wrong answer.
 
 ![Twenty confident matches. One wrong wall. Image A; Candidate matches; Image B](assets/cv-matching-motion-toy.svg)
 
 ## RANSAC and model validity
 
-What is RANSAC? It tries candidate alignments from small random samples and counts how many other matches agree.
+One pair of points proposes a translation. Subtract the source coordinate from the destination, apply that displacement to all the other points and count how many land within tolerance. RANSAC repeats this game, then refits the model using the best group of agreeing points, called inliers.
 
-RANSAC repeatedly fits a model to a small random sample and counts matches within a chosen error tolerance. Refit on the best consensus. With independent draws and inlier fraction w, a sample of s matches is all good with probability wˢ.
+A homography needs four point pairs. If half the matches are correct, independent draws give an all-good set with probability (½)⁴ = 1/16. The probability of missing every good set in N trials is (15/16)ᴺ. How many tries buy a 99% chance of at least one success?
 
-For a translation, one pair proposes a displacement. For a homography you need four pairs in general position. Draw the smallest sample, fit, project all candidate points and count how many land within a stated pixel tolerance. Refit on the winning inliers and recompute errors.
+```python
+from math import ceil, log
+p, w = 0.99, 0.5
+for size in [1, 4]:
+    n = ceil(log(1-p) / log(1-w**size))
+    print(size, "pairs per trial:", n, "trials")
+```
 
-If the inlier fraction is w and sample size is s, a random trial fails with probability 1 − wˢ under independent sampling. After N independent trials that failure probability is raised to N. Requiring it to be at most 1 − p gives a trial budget of $\frac{\log(1-p)}{\log(1-w^s)}$ rounded up. At w = 0.5, s = 4 and p = 0.99 you need 72 trials.
+```text
+1 pairs per trial: 7 trials
+4 pairs per trial: 72 trials
+```
 
-An all-inlier sample can still be nearly collinear. Fifteen matches concentrated on a single vehicle may describe its motion better than the road. Plot coverage and test fixed landmarks before calling the consensus camera motion.
+In general let p be the desired success probability, w the inlier fraction and s the sample size. Take logs of (1 − wˢ)ᴺ ≤ 1 − p. Dividing by the negative logarithm reverses the inequality. Round $\frac{\log(1-p)}{\log(1-w^s)}$ up to the next integer.
+
+That calculation assumes independent trials and a useful sample. Four nearly collinear points can still produce an unstable fit. Fifteen inliers on one bus may describe the bus. Check their spatial coverage and the held-out chip before accepting the model.
 
 ### Self-check
 
@@ -97,19 +112,21 @@ Inliers concentrated on one surface can support a local warp. The spatial patter
 
 ## Warping and blending
 
-For each output pixel, map backward into the source and interpolate nearby samples. Forward rounding can leave holes. Blend overlaps only after inspecting alignment, since blending can hide doubled edges.
+Forward mapping is rather like sending everyone to their nearest seat. Two people sit in one chair and the next chair stays empty. Instead, visit each output pixel and ask where it came from.
 
-Suppose the inverse mapping lands at (3.25, 5.5). Bilinear interpolation weights columns 3 and 4 by 0.75 and 0.25 and both rows equally. The four weights are 0.375, 0.125, 0.375 and 0.125. For class IDs, use a categorical rule such as nearest neighbour so interpolation never invents a class.
+![The point is closer to the left column. The two left samples each receive three times the weight of either right sample.](assets/worked/cv-matching-motion-1.svg)
 
-Project both sets of corners into one coordinate frame. Translate the minimum corner to a nonnegative location and allocate the canvas from the extrema. Warp validity masks too. A black pixel may contain genuine data, so it cannot double as the marker for empty canvas.
+The point is closer to the left column. The two left samples each receive three times the weight of either right sample.
+
+At (3.25, 5.5), columns 3 and 4 get weights 0.75 and 0.25. The rows split evenly. Multiplying gives four weights, 0.375, 0.125, 0.375 and 0.125. For class IDs choose a categorical rule such as nearest neighbour. Averaging classes two and four could invent class three.
+
+Project both images’ corners into one frame. Shift the minimum coordinates onto the canvas and allocate space for the maxima. Warp a separate validity mask so real black pixels survive. Inspect the overlap before blending. A soft seam can make a doubled window remarkably hard to spot.
 
 ## Optical flow from local evidence
 
-Optical flow estimates motion per pixel. Assuming brightness stays constant gives Iₓu + Iᵧv + Iₜ ≈ 0. One equation leaves two velocity components unknown. Lucas–Kanade borrows equations from neighbours assumed to move together.
+Imagine the same point moving by (u, v) between frames while its brightness stays fixed. Expand the next brightness to first order and cancel the current one. The leftover terms give $I_xu+I_yv+I_t=0$. The subscripts denote changes along x, y and time. Two unknowns, one equation. Along a vertical edge the vertical derivative nearly vanishes, so vertical motion is invisible. This is the aperture problem.
 
-Expand the next frame’s intensity at a displaced location to first order. Cancel the original brightness and you obtain $I_xu+I_yv+I_t=0$. Along a straight vertical edge the vertical gradient is close to zero, leaving vertical speed unconstrained. This aperture problem is the same ambiguity you met when selecting corners.
-
-Lucas–Kanade stacks nearby equations into a least-squares system for a shared velocity. A nearly singular gradient matrix makes the estimate unstable. For large motion solve at coarse resolution, scale the displacement up, warp and estimate the remaining shift. Test for occlusion and lighting changes where brightness constancy breaks.
+Lucas–Kanade borrows nearby equations and solves for one shared velocity by least squares. The matrix controlling stability is the same gradient matrix we met at the corner. For larger movement, solve on a coarse pyramid level, expand the shift, warp and estimate the residual. Large errors can signal occlusion or a lighting change.
 
 ### Self-check
 
@@ -134,11 +151,9 @@ Moving along a uniform edge preserves its local appearance. The horizontal inten
 
 ## From flow to tracks and scene understanding
 
-A tracklet is a short chain of observations believed to belong to one object. Predict where it should appear, compare nearby detections and record ambiguous crossings. Camera movement alone can make a parked car trace a long path.
+Link a few reliable detections of the same car and you have a tracklet. Predict the next position and exclude implausible jumps. Score the remaining pairs by motion, appearance and overlap. One-to-one assignment stops two tracks from claiming a single detection.
 
-A tracker predicts the next location and uses a gate to discard implausible associations. A cost combining overlap, motion and appearance scores the remaining pairs. A one-to-one assignment prevents two tracks from claiming the same detection. Carry an unmatched track briefly with growing uncertainty. After a long occlusion a new tracklet may be more honest than a confident identity switch.
-
-For a crossing event, count a persistent identity changing sides of a line. Stabilize the camera or express motion relative to fixed landmarks first. Audit duplicate counts when one physical trajectory is broken into several tracklets.
+After an occlusion, uncertainty grows. A fresh tracklet may be safer than confidently giving one car another’s history. To count crossings, remember which side of a line each identity last occupied. Stabilize the camera with background landmarks first. Otherwise one bad match on the windows can send the entire car park across the finish line.
 
 **Try it yourself**
 

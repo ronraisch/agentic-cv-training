@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 300" role="img" font-family="DejaVu Sans, sans-serif">
+<title>cv-matching-motion</title><desc>The point is closer to the left column. The two left samples each receive three times the weight of either right sample.</desc>
+<rect x="0" y="0" width="720" height="300" rx="16" fill="#edf8f5" stroke="none" stroke-width="2"/>
+<text x="360" y="39" fill="#142e45" font-size="24" font-weight="600" text-anchor="middle">Sample at (3.25, 5.5)</text>
+<path d="M222 85 L502 85" stroke="#526579" stroke-width="3" stroke-dasharray="none" stroke-linecap="round"/>
+<text x="98" y="91" fill="#142e45" font-size="23" font-weight="600" text-anchor="middle">y = 5</text>
+<path d="M222 85 L222 242" stroke="#526579" stroke-width="3" stroke-dasharray="none" stroke-linecap="round"/>
+<circle cx="222" cy="85" r="14" fill="#007765"/>
+<text x="257" y="73" fill="#142e45" font-size="20" font-weight="600" text-anchor="start">0.375</text>
+<path d="M502 85 L502 242" stroke="#526579" stroke-width="3" stroke-dasharray="none" stroke-linecap="round"/>
+<circle cx="502" cy="85" r="14" fill="#3c58ba"/>
+<text x="537" y="73" fill="#142e45" font-size="20" font-weight="600" text-anchor="start">0.125</text>
+<path d="M222 242 L502 242" stroke="#526579" stroke-width="3" stroke-dasharray="none" stroke-linecap="round"/>
+<text x="98" y="248" fill="#142e45" font-size="23" font-weight="600" text-anchor="middle">y = 6</text>
+<path d="M222 85 L222 242" stroke="#526579" stroke-width="3" stroke-dasharray="none" stroke-linecap="round"/>
+<circle cx="222" cy="242" r="14" fill="#007765"/>
+<text x="257" y="230" fill="#142e45" font-size="20" font-weight="600" text-anchor="start">0.375</text>
+<path d="M502 85 L502 242" stroke="#526579" stroke-width="3" stroke-dasharray="none" stroke-linecap="round"/>
+<circle cx="502" cy="242" r="14" fill="#3c58ba"/>
+<text x="537" y="230" fill="#142e45" font-size="20" font-weight="600" text-anchor="start">0.125</text>
+<circle cx="292" cy="163" r="10" fill="#bc4029"/>
+<text x="222" y="285" fill="#142e45" font-size="23" font-weight="600" text-anchor="middle">x = 3</text>
+<text x="502" y="285" fill="#142e45" font-size="23" font-weight="600" text-anchor="middle">x = 4</text>
+</svg>

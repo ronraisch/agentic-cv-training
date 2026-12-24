@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 300" role="img" font-family="DejaVu Sans, sans-serif">
+<title>dl-attention</title><desc>Switch key to keys and cabinets to cabinet. The verb follows the subject across the intervening noun in both translations.</desc>
+<rect x="0" y="0" width="720" height="300" rx="16" fill="#f0f5f8" stroke="none" stroke-width="2"/>
+<rect x="27" y="22" width="157" height="48" rx="9" fill="#c2efdf" stroke="none" stroke-width="2"/>
+<text x="105.5" y="54.05" fill="#142e45" font-size="23" font-weight="600" text-anchor="middle">The key</text>
+<rect x="191" y="22" width="312" height="48" rx="9" fill="#ffffff" stroke="none" stroke-width="2"/>
+<text x="347.0" y="54.05" fill="#142e45" font-size="23" font-weight="600" text-anchor="middle">to the cabinets</text>
+<rect x="510" y="22" width="184" height="48" rx="9" fill="#c2efdf" stroke="none" stroke-width="2"/>
+<text x="602.0" y="54.05" fill="#142e45" font-size="23" font-weight="600" text-anchor="middle">is missing</text>
+<text x="108" y="114" fill="#007765" font-size="23" font-weight="600" text-anchor="middle">La clé</text>
+<text x="347" y="114" fill="#526579" font-size="23" font-weight="600" text-anchor="middle">des armoires</text>
+<text x="605" y="114" fill="#007765" font-size="23" font-weight="600" text-anchor="middle">est …</text>
+<path d="M108 123 Q360 162 605 123" fill="none" stroke="#007765" stroke-width="3" stroke-linejoin="round"/>
+<rect x="27" y="165" width="157" height="48" rx="9" fill="#c2efdf" stroke="none" stroke-width="2"/>
+<text x="105.5" y="197.05" fill="#142e45" font-size="23" font-weight="600" text-anchor="middle">The keys</text>
+<rect x="191" y="165" width="312" height="48" rx="9" fill="#ffffff" stroke="none" stroke-width="2"/>
+<text x="347.0" y="197.05" fill="#142e45" font-size="23" font-weight="600" text-anchor="middle">to the cabinet</text>
+<rect x="510" y="165" width="184" height="48" rx="9" fill="#c2efdf" stroke="none" stroke-width="2"/>
+<text x="602.0" y="197.05" fill="#142e45" font-size="23" font-weight="600" text-anchor="middle">are missing</text>
+<text x="108" y="257" fill="#007765" font-size="23" font-weight="600" text-anchor="middle">Les clés</text>
+<text x="347" y="257" fill="#526579" font-size="23" font-weight="600" text-anchor="middle">de l’armoire</text>
+<text x="605" y="257" fill="#007765" font-size="23" font-weight="600" text-anchor="middle">sont …</text>
+<path d="M108 266 Q360 305 605 266" fill="none" stroke="#007765" stroke-width="3" stroke-linejoin="round"/>
+</svg>

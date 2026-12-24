@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 300" role="img" font-family="DejaVu Sans, sans-serif">
+<title>ml-generative-neighbors</title><desc>Only the samples at 2 and 6 touch the margin. The halfway point gives each side two units of room.</desc>
+<rect x="0" y="0" width="720" height="300" rx="16" fill="#f3f1fb" stroke="none" stroke-width="2"/>
+<text x="360" y="39" fill="#142e45" font-size="24" font-weight="600" text-anchor="middle">Where can the boundary move?</text>
+<rect x="190" y="75" width="240" height="132" rx="6" fill="#c2efdf" stroke="none" stroke-width="2"/>
+<path d="M70 150 L660 150" stroke="#526579" stroke-width="3" stroke-dasharray="none" stroke-linecap="round"/>
+<path d="M310 60 L310 207" stroke="#bc4029" stroke-width="4" stroke-dasharray="none" stroke-linecap="round"/>
+<text x="130" y="244" fill="#142e45" font-size="23" font-weight="600" text-anchor="middle">1</text>
+<circle cx="130" cy="150" r="14" fill="#007765"/>
+<text x="190" y="244" fill="#142e45" font-size="23" font-weight="600" text-anchor="middle">2</text>
+<circle cx="190" cy="150" r="14" fill="#007765"/>
+<text x="310" y="244" fill="#142e45" font-size="23" font-weight="600" text-anchor="middle">4</text>
+<text x="430" y="244" fill="#142e45" font-size="23" font-weight="600" text-anchor="middle">6</text>
+<circle cx="430" cy="150" r="14" fill="#3c58ba"/>
+<text x="610" y="244" fill="#142e45" font-size="23" font-weight="600" text-anchor="middle">9</text>
+<circle cx="610" cy="150" r="14" fill="#3c58ba"/>
+</svg>

@@ -42,15 +42,13 @@ For a shape-by-shape walkthrough, see the chapters on [classification](dl-classi
 
 ## Convolution as a learned local operator
 
-Mark a pixel on a long row. You’re going to trace one output backwards through a convolutional neural network, or CNN. Ignore the ends of the row so padding never enters the calculation.
+Suppose you found a useful test for a bright edge. You subtract the left neighbour from the right one. Would you really want to learn a different subtraction for every possible column?
 
-What is a convolution? Slide a small grid of weights over the input and add the weighted values at each location. In a CNN the model learns those weights.
+Slide [−1, 0, 1] across [1, 1, 4, 4]. The first window gives 4 − 1 = 3. The second does too. This reuse of weights is the central economy of convolution. A CNN learns the numbers in the test from data. In common deep-learning implementations the operation uses the kernel as written, technically cross-correlation.
 
-A learned filter uses the same weights at every position. With three taps it reads a left neighbour, a centre and a right neighbour. In an image, a 3 × 3 filter reads a square and combines contributions across input channels.
+A three-by-three filter on RGB reads 27 values. A bank of 32 filters with one bias each has 32 × 28 = 896 parameters. Double the image width and you double much of the work, while those same 896 parameters still suffice.
 
-Slide [−1, 0, 1] across [1, 1, 4, 4]. The two valid windows each give 3. For a horizontal RGB filter, each spatial weight becomes three weights, one per channel. Sum over space and channels and add a bias. A bank of 32 filters of size 3 × 3 on RGB therefore has 32 × (27 + 1) = 896 parameters with biases, regardless of image size.
-
-For an input width W, symmetric padding P, kernel K, dilation D and stride S, the filter spans D(K − 1) + 1 positions. Count the valid starting points to get floor((W + 2P − D(K − 1) − 1)/S) + 1 outputs. A stride-one filter shifts with the input away from borders. Strided sampling can change its response after a one-pixel shift.
+For width W, symmetric padding P, stride S and dilation D, a kernel of width K spans D(K − 1) + 1 positions. Count the legal starting positions. You get floor((W + 2P − D(K − 1) − 1)/S) + 1 outputs. At stride one a shift usually moves the response along with the input away from borders. Strided sampling can give a different answer after a one-pixel shift.
 
 ### Self-check
 
@@ -75,29 +73,52 @@ The adjacent differences are 1 − 1, 4 − 1 and 4 − 4. Their values are 0, 3
 
 ## Receptive field
 
-Call the receptive field width r and the distance between neighbouring centres in original pixels j. Start with r = j = 1. A kernel of width k spans k − 1 gaps between centres. Add those gaps to the previous width. Then multiply the spacing by stride s. Thus r′ = r + (k − 1)j and j′ = sj for unit dilation.
+Trace the orange output in the opening down one level. Its three inputs see windows [1, 2, 3], [2, 3, 4] and [3, 4, 5]. Their union contains five positions. When would the same three windows reach seven?
 
-### Derive the recurrence
+![Each row covers three original pixels. The first and last windows spread apart when the stride doubles.](assets/worked/dl-cnns-0.svg)
 
-Suppose one previous output covers r pixels and consecutive centres are j pixels apart. A dilated filter reads centres jD apart. The first contributes its full width. The remaining K − 1 centres extend the far edge by jD each. Hence $r_{\mathrm{new}}=r+(K-1)Dj$. The next output moves S old positions, so $j_{\mathrm{new}}=jS$. Update the width using the old spacing before changing it.
+Each row covers three original pixels. The first and last windows spread apart when the stride doubles.
 
-At layer ℓ the incoming spacing is the product of all earlier strides. Add (Kℓ − 1)Dℓ times that product for each layer to the initial width one. For repeated identical undilated filters this gives $1+(K-1)\sum_{i=0}^{L-1}S^i$. With S greater than one the sum becomes (Sᴸ − 1)/(S − 1). With S = 1 each of L terms equals one. Dilation can leave gaps inside the bounding span.
+### From one layer to the next
 
-### Count the pooling layers too
+Call the current width r and the spacing of its centres in original pixels j. Both start at one. The first input contributes a full width r. Each of the remaining K − 1 inputs moves the right edge by Dj. This gives $r_{\mathrm{new}}=r+(K-1)Dj$. To find the next output centre move S old positions, so $j_{\mathrm{new}}=jS$. Update width before changing the spacing.
 
-Check VGG-16 by grouping its convolutions into blocks of 2, 2, 3, 3 and 3. Each 3 × 3 convolution adds 2j. Each 2 × 2 pool adds j and doubles j. Widths from pool1 through pool5 are 6, 16, 44, 100 and 212. The last convolution ends at 196 because the final pool contributes another 16.
+At layer ℓ the incoming spacing equals the product of all earlier strides. Add (Kℓ − 1)Dℓ times that product to r. For identical filters without dilation, the answer after L layers is $1+(K-1)\sum_{i=0}^{L-1}S^i$. At stride one the sum is L. For a larger stride it is (Sᴸ − 1)/(S − 1). Dilation can leave holes inside this span.
+
+```python
+def spans(layers):
+    width = jump = 1
+    for kernel, stride, dilation in layers:
+        width += (kernel-1) * dilation * jump
+        jump *= stride
+        yield width
+
+for stride in [1, 2]:
+    print(list(spans([(3, stride, 1)] * 3)))
+print(list(spans([(5, 2, 1), (3, 1, 1)])))
+```
+
+```text
+[3, 5, 7]
+[3, 7, 15]
+[5, 9]
+```
+
+### Why two people get different answers for VGG-16
+
+Group the convolutions into blocks of 2, 2, 3, 3 and 3. Each width-three convolution adds 2j. Each width-two, stride-two pool adds j and doubles j. Widths after successive pools are 6, 16, 44, 100 and 212. Stop at conv5_3 and you get 196. Both answers have a perfectly good layer attached to them.
 
 <a name="start-with-a-case"></a>
 
 ## How three small convolutions see a larger region
 
-At stride one, each width-three layer adds two. The widths go 1, 3, 5, 7. A width-five layer adds four each time. At stride two the gaps double after each layer, so three width-three layers give 3, 7, 15. The last step adds two gaps of four.
+Watch the bottom row. At stride one each new layer brings in two more input pixels. At stride two the gaps double, so the widths run through 3, 7 and 15.
 
 ![Follow the highlighted output down to the input. Three layers reach seven pixels at stride one and fifteen at stride two.](assets/field.gif)
 
 Follow the highlighted output down to the input. Three layers reach seven pixels at stride one and fifteen at stride two.
 
-Compare three stride-one 3 × 3 layers with one 7 × 7 layer at constant channel width C. Both can see a seven-pixel square. Ignoring biases, the stack costs 27C² weights and the single filter costs 49C². Intervening activations let the stack represent nonlinear relationships. Its extra intermediate maps also consume memory. Equal receptive field tells you neither the learned response nor the runtime.
+At constant channel width C, three 3 × 3 convolutions cost 27C² weights. A single 7 × 7 layer costs 49C². Both span seven pixels at stride one. The stack can add nonlinear decisions between filters, though it also creates intermediate maps. Time both on the shapes you’ll actually use.
 
 ![Three small filters see one bigger patch. First layer: 3×3; Second: 5×5; Third: 7×7](assets/dl-cnns-toy.svg)
 
@@ -124,27 +145,29 @@ The receptive field starts at 1. Each layer adds two input positions at stride 1
 
 ## Fully connected and fully convolutional
 
-Flattening a fixed grid into one vector lets a fully connected layer assign a different weight to every position. A fully convolutional network keeps the grid and applies shared calculations across it. A 1 × 1 filter can classify each cell using all its channels.
+Take a classifier whose last feature grid is 7 × 7 × C. A dense unit has one weight per position and channel. Arrange those same numbers as a 7 × 7 filter. It gives the same one number on the original map. On a 9 × 9 map it fits at three positions along each axis. You just turned a classifier into a sliding predictor with nine answers.
 
-A linear layer reading a 7 × 7 × C tensor has one weight for each position and channel per output. Reshape those weights into 7 × 7 filters and the same calculation produces one spatial result on that input. Apply the filters to a 9 × 9 map without padding and you obtain a 3 × 3 grid of overlapping predictions. Later linear layers on the output vector can become 1 × 1 convolutions.
+![Slide a seven-by-seven classifier across a nine-by-nine feature map. The nine possible top-left corners give nine scores.](assets/worked/dl-cnns-1.svg)
+
+Slide a seven-by-seven classifier across a nine-by-nine feature map. The nine possible top-left corners give nine scores.
+
+Subsequent dense operations that act only on the vector at each location can become 1 × 1 convolutions. A fully convolutional network keeps this spatial layout. Each output knows which neighbourhood it came from, an excellent property when someone asks where the vehicle is.
 
 ## Architecture ideas worth retaining
 
-A residual block adds a learned correction to its input, giving gradients a direct path. A depthwise separable block first filters channels independently and then mixes them with a 1 × 1 convolution. These choices solve different problems.
+Read model diagrams by asking which expense each design tries to avoid. LeNet and AlexNet build recognition through repeated local filters. VGG stacks small kernels. Inception asks several scales in parallel and often squeezes the channel count with a 1 × 1 projection first.
 
-LeNet and AlexNet illustrate how learned local filters build increasingly complex patterns. VGG repeats small kernels. Inception processes several scales in parallel, often using 1 × 1 projections to reduce cost. ResNet adds a shortcut, projecting when shapes differ. DenseNet concatenates earlier features so later layers can reuse them, increasing the number of stored channels.
+A ResNet block learns a correction and adds its input back, using a projection when shapes differ. A gradient can travel along the shortcut. DenseNet concatenates earlier features so a later layer can reuse them. Addition keeps width fixed when the inputs match. Concatenation makes the next layer wider.
 
-For C input and M output channels, a conventional 3 × 3 filter bank costs 9CM weights. MobileNet’s depthwise step costs 9C and its pointwise mixer costs CM. The ratio is 1/M + 1/9. Actual speed depends on memory access and available kernels. An inverted residual block expands channels, filters them separately and projects them back to a narrow representation.
+For C inputs and M outputs, ordinary 3 × 3 convolution uses 9CM weights. MobileNet can filter each channel independently and then mix channels for 9C + CM. That ratio is 1/M + 1/9. An inverted residual block expands width, filters and projects back. Actual speed depends on kernels and memory traffic.
 
-EfficientNet scales depth, width and resolution together. Doubling width in a conventional interior convolution roughly quadruples arithmetic because both channel counts grow. Doubling both spatial dimensions adds another factor of four. EfficientDet also scales its detector and feature fusion. Time the entire model before attributing a speedup to its backbone.
+EfficientNet coordinates depth, width and resolution. Double both channel counts inside a conventional block and arithmetic grows about fourfold. Double both spatial dimensions too and it grows another fourfold. EfficientDet also changes feature fusion and the detector. Check the whole system before crediting the backbone.
 
 ## Dense outputs and multiscale features
 
-A feature pyramid combines fine grids that preserve location with coarse grids that see more context. For a five-pixel vehicle, compare the finest available grid with the last grid before deciding where to attach a detector.
+An early feature can mark the edge of a truck with exquisite precision and equal enthusiasm for a painted parking line. A deep feature may recognize the truck but place it only approximately. How do we give the classifier both clues?
 
-A fully convolutional network (FCN) for segmentation can enlarge coarse class scores to image size. U-Net also passes fine encoder features directly to corresponding decoder levels. In a feature pyramid network (FPN), a lateral projection adjusts the backbone channel count and an upsampled deeper map brings context. Add them at compatible spatial sizes and refine the result with a convolution.
-
-Follow one boundary through the pyramid. A shallow feature can preserve a narrow edge but confuse it with a road marking. A deeper feature may identify a truck but localize its edge poorly. Compare scores with and without the fine connection at the same input scale.
+A feature pyramid network (FPN) projects a fine backbone map to a compatible width and adds an upsampled deeper map. Locate the lateral connection in the paper figure. U-Net also passes fine features into a decoder, often concatenating them. An FCN can upsample a grid of class scores to produce an image-sized answer. The source of fine detail matters more than the final dimensions.
 
 [![Feature Pyramid Network diagrams showing top-down connections and predictions from multiple pyramid levels.](assets/paper-figures/fpn-fig2.webp)](assets/paper-figures/fpn-fig2.webp)
 
@@ -163,9 +186,9 @@ The lateral arrows supply features at the resolution of each level. The top-down
 
 ## What visual evidence establishes
 
-The calculation gives the largest possible span. To see which pixels actually influenced a score on one example, perturb small regions and measure the score change. Repeat across several images.
+The calculation above says which pixels could matter. To learn which ones mattered for this particular car, compare a channel map, a gradient of its class score and a set of occlusion tests. A bright feature may have redundant neighbours or a saturated downstream activation.
 
-An activation map describes what responded. A gradient describes local sensitivity of a chosen score. An occlusion experiment measures how that score changes after replacing a region. The three can disagree because a feature may be redundant or saturated. Repeat the occlusion with different replacement values and include an equally sized background patch. A black square can introduce an artificial edge of its own.
+Cover the car, then an equal patch of road. Repeat with different replacement values. A black square adds an edge of its own. When you report the result, name the measured layer and distinguish the theoretical span from the change you actually saw.
 
 <details>
 <summary>Original source references and provenance</summary>
