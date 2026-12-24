@@ -1,13 +1,13 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Classification heads on CNN and Transformer embeddings | Research training</title><link rel="stylesheet" href="style.css"></head><body><header><nav aria-label="Training navigation"><a href="chapter-index.html">All training</a><a href="deep.html">Stage syllabus</a><a href="sources.html">Source coverage</a></nav><p class="eyebrow">Research training · Read, investigate, explain</p><h1>Classification heads on CNN and Transformer embeddings</h1>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Classification heads on CNN and Transformer embeddings | Research training</title><link rel="stylesheet" href="style.css"><script defer src="skim.js"></script></head><body><header><nav aria-label="Training navigation"><a href="chapter-index.html">All training</a><a href="deep.html">Stage syllabus</a><a href="sources.html">Source coverage</a></nav><p class="eyebrow">Research training · Read, investigate, explain</p><h1>Classification heads on CNN and Transformer embeddings</h1>
 <nav class="trainee-navigation" aria-label="Previous and next pages"><a rel="prev" href="dl-vit.html">← Previous — Vision Transformers: from image patches to features</a> <a rel="next" href="dl-detection-head.html">Next → — Detection heads: dense CNNs and DETR-style decoders</a></nav>
 </header><main>
 <section class="opening"><h2>Can a crop be wet and dark at the same time?</h2>
 <figure><img src="assets/openings/dl-classification-head.svg" alt="One street scene at night in the rain is scored twice. A forced choice assigns 60% to wet and 40% to dark. Independent tags give 90% and 85%."></figure>
 <p>You’re labelling road conditions. Can your choice of output force the model to get a perfectly clear example wrong?</p><details><summary>Check your prediction</summary><p>A two-way softmax spends one shared probability budget. Independent sigmoid outputs let both tags score highly. If you force the two descriptions to compete, the model has to pretend rain and night take turns.</p></details></section>
-<p>For the distinction between a spatial embedding and a pooled vector, see <a href="dl-feature-maps.html">Feature maps: what the backbone keeps</a>.</p><details><summary>Jump to a concept</summary><ul><li><a href="#one-vector-one-decision">One vector, one decision</a></li><li><a href="#cnn-and-transformer">CNN and Transformer inputs</a></li><li><a href="#linear-probe">What a frozen linear probe tells you</a></li></ul></details>
+<p>For the distinction between a spatial embedding and a pooled vector, see <a href="dl-feature-maps.html">Feature maps: what the backbone keeps</a>.</p><details><summary>Jump to a concept</summary><ul><li><a href="#one-vector-one-decision">A linear head turns one feature vector into class scores</a></li><li><a href="#cnn-and-transformer">A CNN can pool its grid. A Transformer can supply a summary token</a></li><li><a href="#linear-probe">A frozen probe tests what a linear layer can read from the features</a></li></ul></details>
 
-<h2 id="one-vector-one-decision">One vector, one decision</h2>
+<h2 id="one-vector-one-decision">A linear head turns one feature vector into class scores</h2>
 <p>The night scene was both dark and wet. Before we let it have two labels, build the smallest classifier that forces a choice. Give one crop a vector x = [2, 1]. For now call the two coordinates brightness and texture. Real embeddings rarely explain themselves so conveniently.</p>
 <p>A car detector-in-miniature might score the crop by taking brightness minus texture. A road score might use twice the texture. Put the two rules in separate rows of W, and allow each an offset in b.</p>
 <figure class="motion"><img src="assets/worked/dl-classification-head-0.svg" alt="Use the same two feature values in both rows. The second rule ignores brightness entirely."><figcaption>Use the same two feature values in both rows. The second rule ignores brightness entirely.</figcaption></figure>
@@ -25,16 +25,23 @@ road 0.731
 tags [0.982, 0.993]</code></pre>
 <p>Softmax ignores the shared increase because the factor cancels. The independent probabilities both rise. That is exactly what the night scene needs if both wet and dark have strong evidence. Use a binary target per tag, distinguish unknown from false and select thresholds on validation data.</p>
 
-<h2 id="cnn-and-transformer">CNN and Transformer inputs</h2>
+<h2 id="cnn-and-transformer">A CNN can pool its grid. A Transformer can supply a summary token</h2>
 <p>Where does x come from? For eight crops, a CNN might produce a tensor shaped 8 × 768 × 7 × 7. Average each of the 768 maps over its 49 locations. You have eight rows of 768 numbers. A Transformer might supply a summary token with the same width, or a set of valid patch tokens to average.</p>
+<figure class="motion"><img src="assets/atlas/23-1.svg" alt="Averaging each CNN channel or keeping the first token of a ViT yields one vector per image."></figure>
+
 <p>To get three class logits use a 3 × 768 weight matrix and three biases. That’s 2,307 trainable numbers. Multiply the row-major batch by Wᵀ and broadcast b. Check that the output is 8 × 3. Equal shape is a convenient interface. There is no reason feature 42 in two independently trained backbones means the same thing.</p>
 <table><thead><tr><th>Backbone output</th><th>How the head gets a vector</th><th>What it throws away</th></tr></thead><tbody>
 <tr><td>CNN feature map, B × D × H × W</td><td>Global average pooling over H and W gives B × D</td><td>The explicit coordinates of activations</td></tr>
 <tr><td>Original ViT output, B × (N+1) × D</td><td>Read the contextualized class token</td><td>The explicit patch-by-patch output</td></tr>
 <tr><td>Spatial ViT tokens, B × N × D</td><td>Mean-pool the valid patches if that matches your head design</td><td>Which patch supplied a feature</td></tr>
 </tbody></table>
-<h2 id="linear-probe">What a frozen linear probe tells you</h2>
+<h2 id="linear-probe">A frozen probe tests what a linear layer can read from the features</h2>
 <p>Keep the backbone fixed and train only that last linear map. This experiment is a linear probe. If it works on held-out cameras, you’ve learned something specific. A simple boundary can recover the class from the selected representation with your available labels. If it fails, check whether averaging drowned out a small object before buying a larger backbone.</p>
+<table class="comparison" aria-label="Worked example"><thead><tr><th scope="col">Test</th><th scope="col">Encoder</th><th scope="col">Head</th></tr></thead>
+<tbody><tr><th scope="row">Linear probe</th><td>frozen</td><td>train</td></tr>
+<tr><th scope="row">Fine-tune</th><td>train</td><td>train</td></tr>
+</tbody></table>
+
 <p>The PyTorch fragment assumes cnn_map and vit_tokens are backbone outputs with compatible widths. It reuses a layer to show the shape calculation. Fit separate weights when comparing unrelated representations.</p>
 <pre><code class="language-python">import torch
 from torch import nn

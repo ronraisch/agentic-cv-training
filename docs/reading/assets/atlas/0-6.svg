@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 240" role="img" font-family="DejaVu Sans, sans-serif"><title>The circle includes the centre and the rim. One extra step to the right is outside.</title>
+<rect x="0" y="0" width="720" height="240" rx="12" fill="#f2f6fa" stroke="none" stroke-width="2"/>
+<circle cx="208" cy="121" r="91" fill="#c2efdf"/>
+<circle cx="208" cy="121" r="87" fill="#ffffff"/>
+<path d="M208 121 L329 121" stroke="#526579" stroke-width="2" stroke-dasharray="none" stroke-linecap="round"/>
+<circle cx="208" cy="121" r="8" fill="#007765"/>
+<circle cx="417" cy="60" r="8" fill="#007765"/>
+<text x="440" y="68" fill="#007765" font-size="23" font-weight="600" text-anchor="start">(12, 8)   centre</text>
+<circle cx="298" cy="121" r="8" fill="#3c58ba"/>
+<circle cx="417" cy="120" r="8" fill="#3c58ba"/>
+<text x="440" y="128" fill="#3c58ba" font-size="23" font-weight="600" text-anchor="start">(15, 8)   rim</text>
+<circle cx="328" cy="121" r="8" fill="#bc4029"/>
+<circle cx="417" cy="180" r="8" fill="#bc4029"/>
+<text x="440" y="188" fill="#bc4029" font-size="23" font-weight="600" text-anchor="start">(16, 8)   outside</text>
+<text x="252" y="98" fill="#142e45" font-size="17" font-weight="600" text-anchor="middle">r = 3</text>
+</svg>

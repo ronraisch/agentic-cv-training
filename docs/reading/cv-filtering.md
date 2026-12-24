@@ -22,25 +22,29 @@ The middle row alone cannot tell a speck from the digit 1. The rows above and be
 <details>
 <summary>Jump to a concept</summary>
 
-- [An image is a sampled signal](#an-image-is-a-sampled-signal)
+- [A pixel records brightness. Its neighbours reveal the stroke](#an-image-is-a-sampled-signal)
 
-- [Smoothing and separability](#smoothing-and-separability)
+- [A separable blur replaces a square kernel with two passes](#smoothing-and-separability)
 
-- [Smoothing a plate changes the evidence](#start-with-a-case)
+- [A wider blur spreads a thin stroke across more pixels](#start-with-a-case)
 
-- [Template matching and edge detection](#template-matching-and-edge-detection)
+- [Templates find familiar shapes. Gradients find edges](#template-matching-and-edge-detection)
 
-- [Fourier intuition and implementation](#fourier-intuition-and-implementation)
+- [Optional FFT convolution wraps around unless you pad](#fourier-intuition-and-implementation)
 
-- [Pyramids and sampling](#pyramids-and-sampling)
+- [Downsampling stripes without a blur can erase every other colour](#pyramids-and-sampling)
 
-- [Choosing a filter for the LPR path](#choosing-a-filter-for-the-lpr-path)
+- [Find the plate on a filtered copy and read the original pixels](#choosing-a-filter-for-the-lpr-path)
 
 </details>
 
-## An image is a sampled signal
+<a name="an-image-is-a-sampled-signal"></a>
+
+## A pixel records brightness. Its neighbours reveal the stroke
 
 A black stroke and a fleck of dirt walked into a camera. The sensor gave them both the number zero. That’s the trouble with trying to clean an image one pixel at a time.
+
+![The same dark centre sits in a stripe on the left and in a dark region on the right.](assets/atlas/5-0.svg)
 
 Before the sensor records a value, the lens spreads light and a finite pixel collects some of it. Sampling gives us a grid. Quantization rounds each measurement to an available level. A stroke narrower than a pixel can change its brightness without leaving enough evidence to recover its width.
 
@@ -50,7 +54,9 @@ $(f*g)[n]=\sum_k f[k]g[n-k]$
 
 Fix the output position n. As the input index k increases, n − k decreases. A symmetric blur survives that reversal unchanged. A filter like [−1, 0, 1] reverses its sign. Convert unsigned bytes to a signed or floating type before you try it.
 
-## Smoothing and separability
+<a name="smoothing-and-separability"></a>
+
+## A separable blur replaces a square kernel with two passes
 
 Place [¼, ½, ¼] over [100, 0, 100]. The centre becomes 25 + 0 + 25 = 50. Move the window one step and you get 75. A stroke that used to differ from its neighbour by 100 now differs by only 25. Watch the two sides of the stroke move together.
 
@@ -64,7 +70,7 @@ In two dimensions, form a square of weights by multiplying a vertical list by a 
 
 <a name="start-with-a-case"></a>
 
-## Smoothing a plate changes the evidence
+## A wider blur spreads a thin stroke across more pixels
 
 Run the impulse example with two extra zeros. Change the kernel to five equal weights. Before looking at the result, predict how many nonzero entries you’ll see and whether their sum changes.
 
@@ -108,15 +114,29 @@ The three equal weights are each 1/3, so the result is (0 + 9 + 0) / 3 = 3.
 
 [Image filters playground](../playgrounds/image-filters.html)
 
-## Template matching and edge detection
+<a name="template-matching-and-edge-detection"></a>
+
+## Templates find familiar shapes. Gradients find edges
 
 Our plate reader needs both the border and the digits. For a known symbol, slide a template over the crop and compare corresponding intensities. A raw dot product rewards bright windows. Subtract both patch means and divide by the product of the centred vector lengths to compare shape independently of offset and positive gain. Handle flat patches separately because their centred length is zero.
 
+| Brightness | Left | Right | Change |
+| --- | --- | --- | --- |
+| Dim | 10 | 40 | +30 |
+| Bright | 110 | 140 | +30 |
+
 What if the illumination changes but the edge remains? Sobel estimates change across one direction while smoothing along the other. Combine the two derivatives to find the steepness and direction of the change. Canny keeps local peaks along that direction, then follows connected weak responses from strong ones. A bolt has an excellent edge, unfortunately. Geometry will have to tell us whether it belongs to the frame.
 
-## Fourier intuition and implementation
+<a name="fourier-intuition-and-implementation"></a>
 
-### Optional FFT experiment
+## Optional FFT convolution wraps around unless you pad
+
+| Last impulse | 0 | 0 | 0 | 1 | — |
+| --- | --- | --- | --- | --- | --- |
+| Circular | 1 | 0 | 0 | 1 | — |
+| Padded | 0 | 0 | 0 | 1 | 1 |
+
+### Optional · Compare padded and circular FFT filtering
 
 Shrink the plate and fine stripes can masquerade as broad bands. To see why, draw 64 pixels with a pattern repeating every eight. That’s eight cycles across the row. The discrete Fourier transform gives each possible wave a complex coefficient. Its magnitude describes how strongly that wave contributes and its phase tells you where the pattern sits.
 
@@ -128,7 +148,9 @@ Multiplying spectra performs circular convolution. If your real plate doesn’t 
 
 Try [0, 0, 0, 1] with [1, 1]. The full linear result is [0, 0, 0, 1, 1]. With a four-point circular transform the final one wraps to the front, giving [1, 0, 0, 1]. Pad both to at least five before transforming. To reproduce a reflected boundary, extend the input by reflection before padding and crop the desired region afterwards.
 
-## Pyramids and sampling
+<a name="pyramids-and-sampling"></a>
+
+## Downsampling stripes without a blur can erase every other colour
 
 Hide every other sample in a row of alternating black and white pixels. Which colour is the entire row now? Shift the starting position one pixel and try again.
 
@@ -172,9 +194,13 @@ Reducing high-frequency detail before sampling lowers aliasing. Sharpening after
 
 </details>
 
-## Choosing a filter for the LPR path
+<a name="choosing-a-filter-for-the-lpr-path"></a>
+
+## Find the plate on a filtered copy and read the original pixels
 
 Keep two copies of the original plate. On the first, tune blur and edge thresholds to locate its corners. Use those corners to warp the untouched second copy. Compare the recognized text with a version that also blurs the pixels given to OCR.
+
+![Three bright strokes on the original plate blend together under a wide filter.](assets/atlas/5-6.svg)
 
 Check the thinnest letter and a bright bolt. If the border gets better while the letters get worse, you’ve found two different jobs for two different versions of the same photograph.
 

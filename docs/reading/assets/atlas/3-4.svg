@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 240" role="img" font-family="DejaVu Sans, sans-serif"><title>Ten arrivals and six completions each second leave 120 jobs waiting after 30 seconds.</title>
+<rect x="0" y="0" width="720" height="240" rx="12" fill="#f2f6fa" stroke="none" stroke-width="2"/>
+<text x="38" y="32" fill="#142e45" font-size="19" font-weight="600" text-anchor="start">Jobs waiting</text>
+<path d="M60 50 L60 190" stroke="#526579" stroke-width="2" stroke-dasharray="none" stroke-linecap="round"/>
+<path d="M60 190 L670 190" stroke="#526579" stroke-width="2" stroke-dasharray="none" stroke-linecap="round"/>
+<text x="711" y="224" fill="#526579" font-size="19" font-weight="600" text-anchor="end"></text>
+<path d="M60.00 190.00 L660.00 50.00" fill="none" stroke="#bc4029" stroke-width="4" stroke-linejoin="round"/>
+<circle cx="60" cy="190" r="6" fill="#bc4029"/>
+<text x="60" y="219" fill="#526579" font-size="18" font-weight="600" text-anchor="middle">0 s</text>
+<text x="85" y="173" fill="#bc4029" font-size="19" font-weight="600" text-anchor="middle">0</text>
+<circle cx="260" cy="144" r="6" fill="#bc4029"/>
+<text x="260" y="219" fill="#526579" font-size="18" font-weight="600" text-anchor="middle">10 s</text>
+<text x="265" y="127" fill="#bc4029" font-size="19" font-weight="600" text-anchor="middle">40</text>
+<circle cx="460" cy="98" r="6" fill="#bc4029"/>
+<text x="460" y="219" fill="#526579" font-size="18" font-weight="600" text-anchor="middle">20 s</text>
+<text x="445" y="81" fill="#bc4029" font-size="19" font-weight="600" text-anchor="middle">80</text>
+<circle cx="660" cy="52" r="6" fill="#bc4029"/>
+<text x="660" y="219" fill="#526579" font-size="18" font-weight="600" text-anchor="middle">30 s</text>
+<text x="625" y="35" fill="#bc4029" font-size="19" font-weight="600" text-anchor="middle">120</text>
+<text x="250" y="70" fill="#142e45" font-size="23" font-weight="600" text-anchor="middle">10 in − 6 out = +4 jobs/s</text>
+</svg>

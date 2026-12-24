@@ -22,31 +22,38 @@ Both candidates agree with every measured pixel. A restoration model can still p
 <details>
 <summary>Jump to a concept</summary>
 
-- [Learning to model observations](#learning-to-model-observations)
+- [A damaged receipt can fit two different originals](#learning-to-model-observations)
 
-- [A plausible reconstruction may still invent a letter](#start-with-a-case)
+- [A plausible reconstruction can invent a letter](#start-with-a-case)
 
-- [Autoencoders](#autoencoders)
+- [An autoencoder squeezes an image into a code and decodes it](#autoencoders)
 
-- [What is a VAE?](#variational-autoencoders)
+- [A VAE learns a neighbourhood of possible codes for each input](#variational-autoencoders)
 
-- [How does a GAN learn?](#generative-adversarial-networks)
+- [A GAN’s generator learns from a discriminator that is learning too](#generative-adversarial-networks)
 
-- [How do other models generate images?](#autoregressive-and-diffusion-models)
+- [Autoregression adds one piece at a time. Diffusion cleans up noise in stages](#autoregressive-and-diffusion-models)
 
-- [Check your understanding](#where-this-material-fits)
+- [Test whether a generated detail survives a check against the evidence](#where-this-material-fits)
 
 </details>
 
-## Learning to model observations
+<a name="learning-to-model-observations"></a>
+
+## A damaged receipt can fit two different originals
 
 Imagine a printer with a broken leftmost column. Send it a B and then an 8. Both receipts come out identical. Your job is to write software that repairs receipts. Which original do you print?
+
+| Original | Lost column | Visible |
+| --- | --- | --- |
+| B | left | two loops |
+| 8 | left | two loops |
 
 A classifier might estimate P(character given receipt). A generative model can learn a distribution over whole images, or over possible originals given the receipt. A shop that prints many more eights than Bs gives the model a useful prior, a preference learned before inspecting this particular scrap of paper.
 
 <a name="start-with-a-case"></a>
 
-## A plausible reconstruction may still invent a letter
+## A plausible reconstruction can invent a letter
 
 Run both repairs back through the broken printer. If both agree with every surviving dot, the receipt cannot settle the argument. Even a careful choice of error measure changes the repair.
 
@@ -74,25 +81,37 @@ The average wins on squared error even though the printer never produced grey. F
 
 ![The same damaged character could be a B or an 8. A sharp restoration can still be wrong.](assets/dl-generative-toy.svg)
 
-## Autoencoders
+<a name="autoencoders"></a>
+
+## An autoencoder squeezes an image into a code and decodes it
 
 Fold the receipt into a short list of numbers. An encoder learns that compression. A decoder takes the list, called a latent code, and paints a receipt. Compare the painting with the original to train both halves. That’s an autoencoder.
+
+| Receipt | Pixels | Code |
+| --- | --- | --- |
+| Input | 1,024 | — |
+| Compressed | — | 16 |
+| Decoded | 1,024 | — |
 
 A narrow code forces choices. Spending one coordinate on the angle of the paper might save error across thousands of pixels. Saving the tiny stroke that distinguishes two characters may help only six. Check the decoded characters as well as the average pixel loss.
 
 <a name="variational-autoencoders"></a>
 
-## What is a VAE?
+## A VAE learns a neighbourhood of possible codes for each input
 
 Try inventing a code halfway between two training receipts. A plain decoder may never have seen anything there. In a variational autoencoder (VAE), the encoder gives each input a distribution, often a centre and a spread for each coordinate. Draw a code from it and ask the decoder to reconstruct the input.
+
+![A sampled code may land near either example. A wider distribution produces more varied codes.](assets/atlas/28-3.svg)
 
 Training balances reconstruction against keeping those distributions close to a common prior, often a standard normal. At generation time we can sample from that prior and decode. Turn the spread up too far and codes for distinct characters may become hard to tell apart.
 
 <a name="generative-adversarial-networks"></a>
 
-## How does a GAN learn?
+## A GAN’s generator learns from a discriminator that is learning too
 
 A generative adversarial network (GAN) trains two opponents. Think of a forger and an inspector. A generator turns random numbers into receipts. A discriminator sees a mixture of genuine and generated receipts and predicts which are real. Train the inspector on the known origins. Then hold the inspector’s weights fixed and use its gradients to teach the generator to fool it.
+
+![Real and generated examples reach one discriminator. Its scores give the generator a training signal.](assets/atlas/28-4.svg)
 
 What happens if the inspector recognizes a fake by the paper texture alone? The forger spends all day learning paper. If the inspector barely learns anything, bad characters pass without useful feedback. Both players keep changing each other’s homework. Compare batches over time for variety as well as sharpness.
 
@@ -100,17 +119,25 @@ A GAN can produce wonderfully crisp receipts. Suppose the forger has perfected o
 
 <a name="autoregressive-and-diffusion-models"></a>
 
-## How do other models generate images?
+## Autoregression adds one piece at a time. Diffusion cleans up noise in stages
 
 One artist draws a receipt from left to right, consulting the parts already drawn before choosing the next token. That’s autoregressive generation. An early mistaken stroke becomes part of the evidence for later strokes.
+
+![Autoregression fills a sequence from the left. Diffusion refines all locations through successive noise removal steps.](assets/atlas/28-5.svg)
 
 A diffusion model learns from images corrupted with different amounts of noise. At generation time a sampler starts with noise and repeatedly uses the model’s estimates to move toward a cleaner image. For restoration, the damaged receipt can guide those steps. Reapply the damage to the result as a consistency check.
 
 <a name="where-this-material-fits"></a>
 
-## Check your understanding
+## Test whether a generated detail survives a check against the evidence
 
 Cover the model names above. Which system needs a real-versus-generated judgement? Which produces a distribution of codes for each receipt? Which practises on many noise levels?
+
+| Evidence | Legible digits |
+| --- | --- |
+| Damaged scan | ?27 |
+| Generated | 827 |
+| Second scan | B27 |
 
 Those clues identify the GAN, VAE and diffusion model respectively. Now ask the harder question. If every system draws an 8, which new pixel did we measure?
 

@@ -19,7 +19,9 @@ The original frame still has all four corners. Return to that frame or enlarge t
 
 The plate ends at column 314. Your crop ends at 300. The next ten minutes of tuning edge thresholds can recover exactly zero of those fourteen missing columns. Go back to the full photograph, expand the crop where possible and record its origin.
 
-## Filtering and coordinates
+<a name="filtering-and-coordinates"></a>
+
+## Subtract in a signed type to preserve the direction of an edge
 
 Try a row that goes from bright paint at 240 to dark ink at 20. The signed change is −220. An unsigned eight-bit subtraction can wrap to 36. Convert to a signed or floating type first, check the intensity range and confirm whether the loader returns RGB or BGR.
 
@@ -27,7 +29,9 @@ Follow [one stroke through a filter](../reading/cv-filtering.md). Reverse an asy
 
 Save the Sobel response, which measures brightness changes, beside the linked edges from Canny. The strongest edge may be a bolt. We need a way for a long, faint border to win.
 
-## Hough and plate rectification
+<a name="hough-and-plate-rectification"></a>
+
+## Hough votes locate borders. Four corners rectify the plate
 
 Watch [the voting animation](../reading/cv-geometry.md). Scattered border pixels agree on a line. Finer angle and distance bins give finer choices but can split the votes. Lower the threshold and inspect what joins the border. Standard Hough returns line parameters. A probabilistic variant can give segments, with length and gap settings that decide whether a broken border survives.
 
@@ -37,7 +41,9 @@ Intersect neighbouring sides and mark the corners clockwise starting at top left
 
 Keep crop offset, padding and output dimensions. A corner at crop column 20 with six pixels of left padding and source origin 180 belongs at 180 + 20 − 6 = 194. Round-trip a point through the transform. When a border is missing, return a clear failure or the agreed fallback and keep that case in evaluation.
 
-## Stitching exactly two images
+<a name="stitching-exactly-two-images"></a>
+
+## Test the warp on points outside the fit before blending
 
 Find corners in A and B, describe the surrounding patches and compare descriptors with a suitable distance, such as Hamming for binary strings. Reject ambiguous matches. Fit B into A with [RANSAC](../reading/cv-matching-motion.md). Plot the agreeing matches. If they all sit on one roof, what constrains the opposite edge?
 

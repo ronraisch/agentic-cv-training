@@ -36,17 +36,17 @@ Only the first camera supplied evidence. An empty list can be a successful resul
 
 <a name="clean-code-fundamentals"></a>
 
-## Clean-code fundamentals and the original talks
+## An empty road and a failed camera need different return values
 
 Your road monitor has one very short function. It returns a list of vehicles. The interface seems perfect until a camera dies and the road miraculously clears. To repair it, work backward from the two people using the result. An operator wants to know whether to send a warning. An exporter wants to know which images were actually inspected.
 
-### Read a call site first
+### A call site should reveal what happens on failure
 
 A caller can do something sensible with detect(image) if success always means the image was processed. An empty collection is then a real observation. A timeout needs its own path. Name the failing image and operation in the error so the caller can decide whether a retry makes sense.
 
 What else happens when detect runs? If it also paints on the caller’s image, the next attempt sees the previous boxes. An in-place drawing function can be useful. Give it a name that advertises the change and keep inference independent.
 
-### Which rules should change together?
+### Keep the threshold in one place so callers agree
 
 An operator asks for a preview of weak detections. Someone lowers its minimum score to 0.3. A car at 0.4 appears on screen and vanishes from the exported file. Before you change the exporter, ask whether the preview promised to show the exported set.
 
@@ -77,7 +77,7 @@ minimum_score = 0.3
 assert accepts_detection(0.4, minimum_score)
 ```
 
-### What belongs in an enum?
+### An enum names the allowed choices
 
 A string such as completed is a promise between the service and the interface. Parse it once. If a newer worker sends an unfamiliar state, make that uncertainty visible instead of treating it as success.
 
@@ -94,7 +94,7 @@ status = JobStatus(stored_status)
 assert status == JobStatus.COMPLETED
 ```
 
-### Refactor without changing the result
+### Pin down the boundary cases before refactoring
 
 Record the accepted IDs for one batch. Extract the decision, move one caller, compare the IDs, then move the other. Give a module responsibility for the rules that change together. The table shows where to look when a request changes. A useful comment explains why equality belongs on one side of the cutoff. The comparison itself is already written in Python.
 
@@ -118,9 +118,13 @@ Record the accepted IDs for one batch. Extract the decision, move one caller, co
 
 [First original talk](https://youtu.be/7EmboKQH8lM) · [Second original talk](https://youtu.be/2a_ytyt9sf8) · [Local data and artifact contracts](../DATA_FORMATS.md)
 
-## Make the contract visible
+<a name="make-the-contract-visible"></a>
+
+## A box contract needs units, coordinate order and endpoint rules
 
 Try reviewing the next function without its caller. What are the four numbers? Are they corners or a position and a size? Do they count pixels or metres?
+
+![Columns 2 through 4 and rows 1 through 2 give an area of six. The upper bounds 5 and 3 are excluded.](assets/atlas/2-1.svg)
 
 ```python
 def area(b):
@@ -143,9 +147,16 @@ def box_area_px2(box: tuple[int, int, int, int]) -> int:
 
 Give reversed coordinates, zero width and an out-of-image box separate examples. An area function can reject reversal while a cropper owns clipping. That separation lets the two rules evolve independently.
 
-## Hide complexity behind a small interface
+<a name="hide-complexity-behind-a-small-interface"></a>
+
+## Convert inclusive boxes once, at the file boundary
 
 An old file names the last included pixel. Your cropper expects the first excluded pixel. Where should that extra one go?
+
+| Same three pixels | Start | Stop |
+| --- | --- | --- |
+| Inclusive | 2 | 4 |
+| Python slice | 2 | 5 |
 
 Translate once as you read the file. A one-pixel annotation is a particularly good test because identical endpoints must become a width and height of one. Apply the conversion twice and you have manufactured three extra pixels.
 
@@ -170,9 +181,13 @@ This is what a deep module buys you. A small interface hides the rules for one f
 
 [Code design playground](../playgrounds/design-patterns.html)
 
-## Test the behavior that could break
+<a name="test-the-behavior-that-could-break"></a>
+
+## Test just below, at and above the score threshold
 
 The minimum score is 0.5 and the product owner says “at least.” Imagine changing the operator from greater-than-or-equal to strictly greater. Which input would catch you?
+
+![The exact threshold is the only disagreement between greater than and greater than or equal in this example.](assets/atlas/2-3.svg)
 
 ```python
 for score in [0.49, 0.50, 0.51]:
@@ -209,9 +224,16 @@ The assertions for `0.50` and `0.51` would fail. The assertion for `0.49` would 
 
 </details>
 
-## Software fundamentals in the age of AI
+<a name="software-fundamentals-in-the-age-of-ai"></a>
+
+## An agent can repeat the same mistake in code and tests
 
 A coding agent can make the very same wrong assumption in the implementation, the tests and the README. Hand it a one-pixel example whose answer you already know. Ask where the input gets converted and which caller consumes the result. Open those functions and run a fresh example yourself.
+
+| At score 0.50 | Test says | Code says |
+| --- | --- | --- |
+| Copied rule | reject | reject |
+| User’s rule | keep | reject |
 
 Test-driven development starts with a behaviour that fails, adds the smallest change that passes and then improves the design with the tests running. In a review, ask to see what failed on the old code. Passing on both versions is a clue that the check misses the change.
 

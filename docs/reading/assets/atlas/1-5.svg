@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 240" role="img" font-family="DejaVu Sans, sans-serif"><title>Small vehicles have lower confidence on camera B even at the same width. Illustrative observations.</title>
+<rect x="0" y="0" width="720" height="240" rx="12" fill="#f2f6fa" stroke="none" stroke-width="2"/>
+<text x="38" y="32" fill="#142e45" font-size="19" font-weight="600" text-anchor="start">Confidence</text>
+<path d="M60 50 L60 190" stroke="#526579" stroke-width="2" stroke-dasharray="none" stroke-linecap="round"/>
+<path d="M60 190 L670 190" stroke="#526579" stroke-width="2" stroke-dasharray="none" stroke-linecap="round"/>
+<text x="711" y="224" fill="#526579" font-size="19" font-weight="600" text-anchor="end">Vehicle width (pixels)</text>
+<text x="470" y="32" fill="#007765" font-size="19" font-weight="600" text-anchor="middle">Camera A</text>
+<circle cx="72" cy="145.82516744514737" r="5" fill="#007765"/>
+<circle cx="89" cy="127.69053014964919" r="5" fill="#007765"/>
+<circle cx="106" cy="140.7247619717475" r="5" fill="#007765"/>
+<circle cx="123" cy="133.49955365948458" r="5" fill="#007765"/>
+<circle cx="140" cy="120.84782852692285" r="5" fill="#007765"/>
+<circle cx="157" cy="121.19282744405331" r="5" fill="#007765"/>
+<circle cx="174" cy="110.3824435782866" r="5" fill="#007765"/>
+<circle cx="191" cy="109.80182026825068" r="5" fill="#007765"/>
+<circle cx="208" cy="117.13018213291741" r="5" fill="#007765"/>
+<circle cx="225" cy="116.86969576486507" r="5" fill="#007765"/>
+<circle cx="242" cy="102.59627342618913" r="5" fill="#007765"/>
+<circle cx="259" cy="110.21564356364206" r="5" fill="#007765"/>
+<circle cx="276" cy="101.38169168855484" r="5" fill="#007765"/>
+<circle cx="293" cy="102.2996883251707" r="5" fill="#007765"/>
+<circle cx="310" cy="105.68783984516932" r="5" fill="#007765"/>
+<circle cx="327" cy="91.39386132229444" r="5" fill="#007765"/>
+<circle cx="344" cy="87.89206525563633" r="5" fill="#007765"/>
+<circle cx="361" cy="90.64580401980427" r="5" fill="#007765"/>
+<circle cx="378" cy="99.50865975950924" r="5" fill="#007765"/>
+<circle cx="395" cy="85.92029246519984" r="5" fill="#007765"/>
+<circle cx="412" cy="92.48121505890606" r="5" fill="#007765"/>
+<circle cx="429" cy="77.04791068694993" r="5" fill="#007765"/>
+<circle cx="446" cy="86.56393001718678" r="5" fill="#007765"/>
+<circle cx="463" cy="86.6222817851722" r="5" fill="#007765"/>
+<circle cx="480" cy="74.72983190365848" r="5" fill="#007765"/>
+<circle cx="497" cy="69.55578240167526" r="5" fill="#007765"/>
+<circle cx="514" cy="65.50388685364366" r="5" fill="#007765"/>
+<circle cx="531" cy="64.42230018536257" r="5" fill="#007765"/>
+<circle cx="548" cy="65.4518747799724" r="5" fill="#007765"/>
+<circle cx="565" cy="69.652308138364" r="5" fill="#007765"/>
+<circle cx="582" cy="73.33997638278218" r="5" fill="#007765"/>
+<circle cx="599" cy="59.14502821252361" r="5" fill="#007765"/>
+<circle cx="616" cy="70.78509598496538" r="5" fill="#007765"/>
+<circle cx="633" cy="53.70630555566956" r="5" fill="#007765"/>
+<text x="615" y="32" fill="#bc4029" font-size="19" font-weight="600" text-anchor="middle">Camera B</text>
+<circle cx="72" cy="177.54102776447553" r="5" fill="#bc4029"/>
+<circle cx="89" cy="177.57411729473048" r="5" fill="#bc4029"/>
+<circle cx="106" cy="176.07260809911293" r="5" fill="#bc4029"/>
+<circle cx="123" cy="171.83702918815533" r="5" fill="#bc4029"/>
+<circle cx="140" cy="168.3807864714778" r="5" fill="#bc4029"/>
+<circle cx="157" cy="146.80179317248306" r="5" fill="#bc4029"/>
+<circle cx="174" cy="158.4085339635768" r="5" fill="#bc4029"/>
+<circle cx="191" cy="137.18743227106478" r="5" fill="#bc4029"/>
+<circle cx="208" cy="142.47115261260976" r="5" fill="#bc4029"/>
+<circle cx="225" cy="136.82308335376342" r="5" fill="#bc4029"/>
+<circle cx="242" cy="134.46802820184237" r="5" fill="#bc4029"/>
+<circle cx="259" cy="123.9012044904461" r="5" fill="#bc4029"/>
+<circle cx="276" cy="126.78289039390319" r="5" fill="#bc4029"/>
+<circle cx="293" cy="128.63958249320433" r="5" fill="#bc4029"/>
+<circle cx="310" cy="125.00645844836802" r="5" fill="#bc4029"/>
+<circle cx="327" cy="108.30830774380362" r="5" fill="#bc4029"/>
+<circle cx="344" cy="120.71818038507607" r="5" fill="#bc4029"/>
+<circle cx="361" cy="107.73640310783713" r="5" fill="#bc4029"/>
+<circle cx="378" cy="108.94823549096739" r="5" fill="#bc4029"/>
+<circle cx="395" cy="100.94308317417938" r="5" fill="#bc4029"/>
+<circle cx="412" cy="105.09138199100218" r="5" fill="#bc4029"/>
+<circle cx="429" cy="98.53439813316476" r="5" fill="#bc4029"/>
+<circle cx="446" cy="102.77208755682636" r="5" fill="#bc4029"/>
+<circle cx="463" cy="83.27593861449434" r="5" fill="#bc4029"/>
+<circle cx="480" cy="86.97267084421478" r="5" fill="#bc4029"/>
+<circle cx="497" cy="95.66205406027386" r="5" fill="#bc4029"/>
+<circle cx="514" cy="73.32835395561955" r="5" fill="#bc4029"/>
+<circle cx="531" cy="71.99584100663976" r="5" fill="#bc4029"/>
+<circle cx="548" cy="81.22961516074669" r="5" fill="#bc4029"/>
+<circle cx="565" cy="83.4335429884392" r="5" fill="#bc4029"/>
+<circle cx="582" cy="62.541378119374244" r="5" fill="#bc4029"/>
+<circle cx="599" cy="61.71592655129923" r="5" fill="#bc4029"/>
+<circle cx="616" cy="68.82228367200834" r="5" fill="#bc4029"/>
+<circle cx="633" cy="62.26220238152925" r="5" fill="#bc4029"/>
+</svg>

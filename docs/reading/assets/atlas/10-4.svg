@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 240" role="img" font-family="DejaVu Sans, sans-serif"><title>The second detection hits the first car again. Precision drops to one half while recall stays at one half.</title>
+<rect x="0" y="0" width="720" height="240" rx="12" fill="#f2f6fa" stroke="none" stroke-width="2"/>
+<text x="131" y="38" fill="#007765" font-size="20" font-weight="600" text-anchor="middle">A · first</text>
+<rect x="32" y="54" width="201" height="94" rx="6" fill="#dae4eb" stroke="none" stroke-width="2"/>
+<rect x="53" y="85" width="65" height="32" rx="12" fill="#526579" stroke="none" stroke-width="2"/>
+<rect x="144" y="85" width="65" height="32" rx="12" fill="#526579" stroke="none" stroke-width="2"/>
+<rect x="45" y="75" width="76" height="51" rx="3" fill="none" stroke="#007765" stroke-width="5"/>
+<text x="131" y="183" fill="#142e45" font-size="19" font-weight="600" text-anchor="middle">Precision  1</text>
+<text x="131" y="212" fill="#526579" font-size="19" font-weight="600" text-anchor="middle">Recall  ½</text>
+<text x="357" y="38" fill="#bc4029" font-size="20" font-weight="600" text-anchor="middle">A · duplicate</text>
+<rect x="258" y="54" width="201" height="94" rx="6" fill="#dae4eb" stroke="none" stroke-width="2"/>
+<rect x="279" y="85" width="65" height="32" rx="12" fill="#526579" stroke="none" stroke-width="2"/>
+<rect x="370" y="85" width="65" height="32" rx="12" fill="#526579" stroke="none" stroke-width="2"/>
+<rect x="276" y="75" width="76" height="51" rx="3" fill="none" stroke="#bc4029" stroke-width="5"/>
+<text x="357" y="183" fill="#142e45" font-size="19" font-weight="600" text-anchor="middle">Precision  ½</text>
+<text x="357" y="212" fill="#526579" font-size="19" font-weight="600" text-anchor="middle">Recall  ½</text>
+<text x="583" y="38" fill="#007765" font-size="20" font-weight="600" text-anchor="middle">B · new</text>
+<rect x="484" y="54" width="201" height="94" rx="6" fill="#dae4eb" stroke="none" stroke-width="2"/>
+<rect x="505" y="85" width="65" height="32" rx="12" fill="#526579" stroke="none" stroke-width="2"/>
+<rect x="596" y="85" width="65" height="32" rx="12" fill="#526579" stroke="none" stroke-width="2"/>
+<rect x="598" y="75" width="76" height="51" rx="3" fill="none" stroke="#007765" stroke-width="5"/>
+<text x="583" y="183" fill="#142e45" font-size="19" font-weight="600" text-anchor="middle">Precision  ⅔</text>
+<text x="583" y="212" fill="#526579" font-size="19" font-weight="600" text-anchor="middle">Recall  1</text>
+</svg>

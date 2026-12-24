@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 240" role="img" font-family="DejaVu Sans, sans-serif"><title>The nearest descriptor is 12 units away in both cases. Only the second candidate moves.</title>
+<rect x="0" y="0" width="720" height="240" rx="12" fill="#f2f6fa" stroke="none" stroke-width="2"/>
+<path d="M58 82 L652 82" stroke="#dae4eb" stroke-width="7" stroke-dasharray="none" stroke-linecap="round"/>
+<circle cx="58" cy="82" r="9" fill="#142e45"/>
+<circle cx="226" cy="82" r="7" fill="#007765"/>
+<circle cx="240" cy="82" r="7" fill="#bc4029"/>
+<text x="53" y="55" fill="#142e45" font-size="17" font-weight="600" text-anchor="middle">Query</text>
+<text x="201" y="55" fill="#007765" font-size="19" font-weight="600" text-anchor="middle">12</text>
+<text x="268" y="55" fill="#bc4029" font-size="19" font-weight="600" text-anchor="middle">13</text>
+<text x="417" y="55" fill="#142e45" font-size="23" font-weight="600" text-anchor="middle">12 / 13 ≈ 0.92</text>
+<path d="M58 194 L652 194" stroke="#dae4eb" stroke-width="7" stroke-dasharray="none" stroke-linecap="round"/>
+<circle cx="58" cy="194" r="9" fill="#142e45"/>
+<circle cx="226" cy="194" r="7" fill="#007765"/>
+<circle cx="618" cy="194" r="7" fill="#bc4029"/>
+<text x="53" y="167" fill="#142e45" font-size="17" font-weight="600" text-anchor="middle">Query</text>
+<text x="201" y="167" fill="#007765" font-size="19" font-weight="600" text-anchor="middle">12</text>
+<text x="646" y="167" fill="#bc4029" font-size="19" font-weight="600" text-anchor="middle">40</text>
+<text x="417" y="167" fill="#142e45" font-size="23" font-weight="600" text-anchor="middle">12 / 40 = 0.30</text>
+</svg>

@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 240" role="img" font-family="DejaVu Sans, sans-serif"><title>Adding 0.1 m to two metres and two metres to twenty gives 5% and 10% relative error.</title>
+<rect x="0" y="0" width="720" height="240" rx="12" fill="#f2f6fa" stroke="none" stroke-width="2"/>
+<text x="29" y="55" fill="#142e45" font-size="21" font-weight="600" text-anchor="start">Near · 2 m</text>
+<text x="670" y="55" fill="#bc4029" font-size="21" font-weight="600" text-anchor="end">+0.1 m   (5%)</text>
+<rect x="30" y="72" width="600" height="24" rx="4" fill="#007765" stroke="none" stroke-width="2"/>
+<rect x="630" y="72" width="30" height="24" rx="4" fill="#bc4029" stroke="none" stroke-width="2"/>
+<text x="29" y="164" fill="#142e45" font-size="21" font-weight="600" text-anchor="start">Far · 20 m</text>
+<text x="670" y="164" fill="#bc4029" font-size="21" font-weight="600" text-anchor="end">+2 m   (10%)</text>
+<rect x="30" y="181" width="600" height="24" rx="4" fill="#007765" stroke="none" stroke-width="2"/>
+<rect x="630" y="181" width="60" height="24" rx="4" fill="#bc4029" stroke="none" stroke-width="2"/>
+</svg>

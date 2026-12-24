@@ -24,29 +24,38 @@ For a refresher on features and targets, see [ML foundations](ml-foundations.md)
 <details>
 <summary>Jump to a concept</summary>
 
-- [Modeling a class versus modeling its boundary](#modeling-a-class-versus-modeling-its-boundary)
+- [Generative classifiers model each class. Discriminative ones learn the decision directly](#modeling-a-class-versus-modeling-its-boundary)
 
-- [Gaussian discriminant analysis](#gaussian-discriminant-analysis)
+- [Gaussian class densities can tie while the prior breaks the tie](#gaussian-discriminant-analysis)
 
-- [Naive Bayes](#naive-bayes)
+- [Naive Bayes can count one speed measurement twice](#naive-bayes)
 
-- [K-nearest neighbors](#k-nearest-neighbors)
+- [One neighbour votes car. Two of three neighbours vote pedestrian](#k-nearest-neighbors)
 
-- [Kernel regression and the kernel trick](#kernel-regression-and-the-kernel-trick)
+- [Kernel regression gives nearby homes a louder vote](#kernel-regression-and-the-kernel-trick)
 
-- [Support vector machines](#support-vector-machines)
+- [The closest training points determine the SVM margin](#support-vector-machines)
 
-- [Comparing models on the same motion task](#comparing-models-on-the-same-motion-task)
+- [Compare classifiers on the same held-out recordings](#comparing-models-on-the-same-motion-task)
 
 </details>
 
-## Modeling a class versus modeling its boundary
+<a name="modeling-a-class-versus-modeling-its-boundary"></a>
+
+## Generative classifiers model each class. Discriminative ones learn the decision directly
 
 The track moves at four pixels per frame. One neighbour says car. Ask the nearest three and two vote pedestrian. Before calling in a fourth witness, try a different question. How often would each class have produced this measurement?
 
+| Question | Learned quantity |
+| --- | --- |
+| What speeds do cars have? | p(speed given car) |
+| Is this a car at this speed? | P(car given speed) |
+
 Call the class C and speed x. A generative classifier models the frequency P(C) and the distribution of measurements p(x given C). Multiply them for each class. The winner has the largest product. Divide a product by the sum across all classes to obtain its posterior probability. A discriminative model such as logistic regression goes straight from measurements to the class probability or decision boundary.
 
-## Gaussian discriminant analysis
+<a name="gaussian-discriminant-analysis"></a>
+
+## Gaussian class densities can tie while the prior breaks the tie
 
 Imagine pedestrian speeds centred at 2 and car speeds centred at 6, each with standard deviation one. At 4 the bell curves have exactly the same height. With equal class frequencies you have a tie. With three pedestrians per car the same observation now favours pedestrian.
 
@@ -58,13 +67,24 @@ At 5 the squared distances from the means are 9 and 1. The Gaussian log likeliho
 
 Add apparent width and the clouds become ellipses. Covariance describes their orientation and spread. Linear discriminant analysis shares one covariance, so the terms quadratic in x cancel when comparing classes. Quadratic discriminant analysis estimates a separate covariance per class. With few examples that flexibility can make the estimates unstable. Shrinking toward a diagonal covariance can help.
 
-## Naive Bayes
+<a name="naive-bayes"></a>
+
+## Naive Bayes can count one speed measurement twice
 
 Take a second feature, brightness. Naive Bayes treats speed and brightness as independent once the class is known. That makes fitting simple because you can estimate their distributions separately within each class. Try adding the same speed in another unit. The model may count one measurement twice. Inspect correlated inputs before trusting a confident answer.
 
-## K-nearest neighbors
+| Feature | Reading | Source |
+| --- | --- | --- |
+| Speed in m/s | 10 | same track |
+| Speed in km/h | 36 | same track |
+
+<a name="k-nearest-neighbors"></a>
+
+## One neighbour votes car. Two of three neighbours vote pedestrian
 
 Return to the numbered line. Sort the distances from four. One unit away sits a car at five. Two units away is a pedestrian at two. Three units away is a pedestrian at one. You just reproduced the reversal in the opening picture.
+
+![The nearest point is a car. The next two are pedestrians and change the majority.](assets/atlas/11-3.svg)
 
 ```python
 from collections import Counter
@@ -83,13 +103,22 @@ A small K tracks local irregularities. A larger one smooths the vote and can dro
 
 An exhaustive query compares about N × D coordinates. Search trees can avoid much of that work in low dimensions. They struggle when most examples are similarly distant.
 
-## Kernel regression and the kernel trick
+<a name="kernel-regression-and-the-kernel-trick"></a>
+
+## Kernel regression gives nearby homes a louder vote
 
 Why should the third neighbour have a full vote and the fourth no vote at all? Give closer points more influence. Two rents 10 and 18 with weights 3 and 1 give (30 + 18)/4 = 12. Kernel regression generalizes that weighted average. A narrow Gaussian bandwidth hands most influence to one point. A very broad one makes local estimates approach the global mean.
 
+| Home | Rent | Weight | Product |
+| --- | --- | --- | --- |
+| Near | 10 | 3 | 30 |
+| Far | 18 | 1 | 18 |
+
 The kernel trick uses a related but distinct idea. A positive semidefinite kernel gives the inner product of two examples in some feature space. When the learning algorithm only needs those products, you can leave the expanded coordinates implicit. Here’s why that matters for a boundary.
 
-## Support vector machines
+<a name="support-vector-machines"></a>
+
+## The closest training points determine the SVM margin
 
 Place negatives at 1 and 2 and positives at 6 and 9. Any threshold strictly between 2 and 6 works on training data. Slide it until the closest point on either side has the same clearance. You land at 4. Move the point at 9 to 90. Nothing happens. The points at 2 and 6 are doing the work.
 
@@ -138,9 +167,17 @@ C multiplies the training violation cost. Larger values put more emphasis on sat
 
 </details>
 
-## Comparing models on the same motion task
+<a name="comparing-models-on-the-same-motion-task"></a>
+
+## Compare classifiers on the same held-out recordings
 
 Keep the recording groups fixed and compare the class likelihoods, the neighbour list and the signed margin on one disagreement. Try a track moving faster than anything in training. A classifier can choose decisively between two extremely implausible explanations. Decide when the system should report that the observation itself looks unfamiliar.
+
+| Same split | Inspect a mistake |
+| --- | --- |
+| KNN | nearest training tracks |
+| SVM | distance to boundary |
+| Gaussian | class spread |
 
 <details>
 <summary>Original source references and provenance</summary>

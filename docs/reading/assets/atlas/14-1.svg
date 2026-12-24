@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 240" role="img" font-family="DejaVu Sans, sans-serif"><title>One strong frame in ten gives a max of 0.9 but a mean of 0.09.</title>
+<rect x="0" y="0" width="720" height="240" rx="12" fill="#f2f6fa" stroke="none" stroke-width="2"/>
+<text x="38" y="32" fill="#142e45" font-size="19" font-weight="600" text-anchor="start">Frame score</text>
+<path d="M60 50 L60 190" stroke="#526579" stroke-width="2" stroke-dasharray="none" stroke-linecap="round"/>
+<path d="M60 190 L670 190" stroke="#526579" stroke-width="2" stroke-dasharray="none" stroke-linecap="round"/>
+<text x="711" y="224" fill="#526579" font-size="19" font-weight="600" text-anchor="end"></text>
+<text x="565" y="32" fill="#007765" font-size="20" font-weight="600" text-anchor="middle">Max 0.90</text>
+<rect x="72" y="185" width="46" height="4" rx="6" fill="#007765" stroke="none" stroke-width="2"/>
+<rect x="132" y="185" width="46" height="4" rx="6" fill="#007765" stroke="none" stroke-width="2"/>
+<rect x="192" y="185" width="46" height="4" rx="6" fill="#007765" stroke="none" stroke-width="2"/>
+<rect x="252" y="185" width="46" height="4" rx="6" fill="#007765" stroke="none" stroke-width="2"/>
+<rect x="312" y="185" width="46" height="4" rx="6" fill="#007765" stroke="none" stroke-width="2"/>
+<rect x="372" y="185" width="46" height="4" rx="6" fill="#007765" stroke="none" stroke-width="2"/>
+<rect x="432" y="64" width="46" height="125" rx="6" fill="#007765" stroke="none" stroke-width="2"/>
+<rect x="492" y="185" width="46" height="4" rx="6" fill="#007765" stroke="none" stroke-width="2"/>
+<rect x="552" y="185" width="46" height="4" rx="6" fill="#007765" stroke="none" stroke-width="2"/>
+<rect x="612" y="185" width="46" height="4" rx="6" fill="#007765" stroke="none" stroke-width="2"/>
+<path d="M62 177 L660 177" stroke="#bc4029" stroke-width="3" stroke-dasharray="5 6" stroke-linecap="round"/>
+<text x="220" y="160" fill="#bc4029" font-size="19" font-weight="600" text-anchor="middle">Mean 0.09</text>
+<text x="90" y="219" fill="#142e45" font-size="18" font-weight="600" text-anchor="middle">Frame 1</text>
+<text x="635" y="219" fill="#142e45" font-size="18" font-weight="600" text-anchor="middle">10</text>
+</svg>

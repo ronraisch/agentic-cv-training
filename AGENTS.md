@@ -75,3 +75,10 @@ exercise. Preserve detection AP and PR. Before publishing, run
 `python tools/check_reading.py`, `python tools/render_reading_markdown.py --check`
 and `python tools/check_course_links.py`. Check that the examples still teach these
 decisions even when terminology checks pass.
+
+## Review chapters at scrolling speed
+
+Apply the [four-question skim review](docs/decisions/0002-visual-openings.md#can-an-expert-follow-the-chapter-at-scrolling-speed)
+to new or revised blogs. Use a heading that names the mechanism or makes a testable
+claim. Let the graphic show the change, comparison or failure even with the caption
+hidden. Keep the full explanation visible in normal reading mode.

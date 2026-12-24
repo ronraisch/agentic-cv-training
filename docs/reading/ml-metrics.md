@@ -26,33 +26,43 @@ Raising the threshold removes six false alarms and two real alerts. Both rows co
 <details>
 <summary>Jump to a concept</summary>
 
-- [Begin with the decision unit](#begin-with-the-decision-unit)
+- [A frame, a fire and a warning are three different counting units](#begin-with-the-decision-unit)
 
-- [Confusion counts and operating points](#confusion-counts-and-operating-points)
+- [Precision counts useful alerts. Recall counts fires found](#confusion-counts-and-operating-points)
 
-- [What 97.8% accuracy looks like in an alert inbox](#start-with-a-case)
+- [97.8% accuracy can still mean 20 false alerts out of 28](#start-with-a-case)
 
-- [Curves, prevalence and aggregation](#curves-prevalence-and-aggregation)
+- [Lowering the threshold can move precision in either direction](#curves-prevalence-and-aggregation)
 
-- [Detection and segmentation](#detection-and-segmentation)
+- [Detection AP rewards new matches and penalizes early duplicates](#detection-and-segmentation)
 
-- [Does 80% mean eight in ten?](#calibration)
+- [Calibration asks whether eight in ten predictions at 80% are right](#calibration)
 
-- [Regression](#regression)
+- [Squared error gives large misses more weight](#regression)
 
-- [Ranking and retrieval](#ranking-and-retrieval)
+- [MRR rewards the first useful result](#ranking-and-retrieval)
 
-- [What happens when the search fails?](#one-hand-calculation)
+- [A search with no result contributes zero to MRR](#one-hand-calculation)
 
 </details>
 
-## Begin with the decision unit
+<a name="begin-with-the-decision-unit"></a>
+
+## A frame, a fire and a warning are three different counting units
 
 The smoke alarm wins a medal for silence. Let’s see exactly how. Ten of a thousand frames contain smoke. Alarm B rejects every frame. Its 990 correct rejections buy it 99% accuracy and it misses every warning.
 
+| 30 seconds | What gets counted? |
+| --- | --- |
+| At 30 fps | 900 frames |
+| Incident log | 1 fire |
+| One early warning | 1 alert |
+
 Before fixing the metric, decide what a warning is. A thirty-second fire can span 900 frames. One early alert could be excellent incident detection and dreadful frame recall. Define the incident window, acceptable delay and duplicate policy. For the next calculation stick to one decision per frame.
 
-## Confusion counts and operating points
+<a name="confusion-counts-and-operating-points"></a>
+
+## Precision counts useful alerts. Recall counts fires found
 
 Alarm A catches eight of ten and sends twelve extra messages. Put the actual condition down the side of a grid and the decision across the top. Complete the missing cells by subtraction.
 
@@ -76,7 +86,7 @@ An operator asking about false alarms per hour needs a time denominator. If the 
 
 <a name="start-with-a-case"></a>
 
-## What 97.8% accuracy looks like in an alert inbox
+## 97.8% accuracy can still mean 20 false alerts out of 28
 
 Now make the alarm a little noisier. Keep eight hits and two misses but increase the false positives to twenty. You have 970 correct rejections. Add the eight hits and the system is right 978 times. At the inbox, though, you’ll open 28 messages for eight real events.
 
@@ -118,7 +128,9 @@ Precision divides correct alerts by all alerts, so 5/20 = 25%. The denominator o
 
 </details>
 
-## Curves, prevalence and aggregation
+<a name="curves-prevalence-and-aggregation"></a>
+
+## Lowering the threshold can move precision in either direction
 
 Sort five alerts from strongest to weakest. Their true labels are [1, 0, 1, 0, 1]. Lower the threshold one item at a time. A true alert increases recall. A false one leaves recall alone and pulls precision down. Trace those steps before running the loop.
 
@@ -152,9 +164,13 @@ Suppose the event frequency is π, sensitivity t and false positive rate f. Out 
 | Top 3 | 2 | 1 | 2/3 | 2/3 |
 | All 5 | 3 | 2 | 3/5 | 1 |
 
-## Detection and segmentation
+<a name="detection-and-segmentation"></a>
+
+## Detection AP rewards new matches and penalizes early duplicates
 
 A detector has another way to be wrong. It can recognize the car and point beside it. Two boxes of area 100 overlap by 60. Their union is 100 + 100 − 60 because the overlap was counted twice. The resulting overlap fraction is about 0.429.
+
+![The second detection hits the first car again. Precision drops to one half while recall stays at one half.](assets/atlas/10-4.svg)
 
 $$
 \mathrm{IoU}(A,B)=\frac{|A\cap B|}{|A\cup B|}
@@ -162,7 +178,7 @@ $$
 
 It passes a 0.4 cutoff and fails at 0.5. Use the right geometry for rotated boxes and masks. Match predictions in descending confidence under the benchmark’s class and one-to-one rules. A second claim on the same object can become a false positive. There’s no natural count of every possible negative box, so a frame-level false positive rate doesn’t carry over automatically.
 
-### How expensive is a duplicate?
+### A duplicate spends a prediction without increasing recall
 
 Two cars, A and B, are labelled. Read the predictions from highest to lowest score. The first box matches A. The second also covers A. The third matches B. At a fixed intersection over union (IoU) threshold of 0.5, each car gets credit once.
 
@@ -201,29 +217,50 @@ The first eligible prediction claims the object. The second is a duplicate predi
 
 <a name="calibration"></a>
 
-## Does 80% mean eight in ten?
+## Calibration asks whether eight in ten predictions at 80% are right
 
 Calibration asks whether predictions mean what their numbers promise. A model calls every alert on a foggy night 80% likely to be real. Six out of ten turn out to be real. Should we rewrite the model tonight? Ten observations leave room for luck, especially if all ten came from one camera. Repeat the check across independent nights and report how many observations went into each group.
 
+![At nominal probability 0.8, eight positives out of ten match the forecast and five fall short.](assets/atlas/10-5.svg)
+
 If an answer is labelled 80% confident, look across many such answers. Were about eight in ten correct? Compare observed frequency with average confidence in each bin. A Brier score averages squared probability errors. It can improve when ranking improves even if one region of the reliability plot gets worse.
 
-## Regression
+<a name="regression"></a>
+
+## Squared error gives large misses more weight
 
 For errors −1 and 3, mean absolute error (MAE) is 2. Mean squared error (MSE) is 5, and its square root (RMSE) restores the original units. Decide which mistake hurts. For targets 1, 2 and 30, predicting the median 2 minimizes absolute loss. Predicting the mean 11 minimizes squared loss.
 
+| Residual | −1 | +3 | Mean loss |
+| --- | --- | --- | --- |
+| Absolute | 1 | 3 | 2 |
+| Squared | 1 | 9 | 5 |
+
 Compare median absolute error if a few huge misses dominate. Percentage error (MAPE) divides by target size, so near-zero targets are treacherous. R² compares squared error against predicting the evaluation mean. It can go negative, and a constant target leaves the usual denominator zero.
 
-## Ranking and retrieval
+<a name="ranking-and-retrieval"></a>
+
+## MRR rewards the first useful result
 
 Imagine finding one usable tile at rank two. Its reciprocal rank is ½ even if twenty more useful tiles follow. For three searches with first matches at positions two, four and nowhere in the first ten, mean reciprocal rank (MRR) at ten is (½ + ¼ + 0)/3 = ¼. Keep the same cutoff and tie rule when comparing systems.
+
+| Query | A | B | C |
+| --- | --- | --- | --- |
+| First useful rank | 2 | 4 | miss |
+| Credit | ½ | ¼ | 0 |
 
 Move the fourth-place tile to first. The mean rises to ½. Add five useful tiles below it and the score stays put. Ask whether your user needs one example or a whole collection before choosing this measure.
 
 <a name="one-hand-calculation"></a>
 
-## What happens when the search fails?
+## A search with no result contributes zero to MRR
 
 Three searches return a first useful item at ranks 1, 3 and 6. Their reciprocal ranks sum to 1½, so MRR is ½. Now stop after five results. The last query earns zero and stays in the denominator. The new mean is (1 + ⅓ + 0)/3 ≈ 0.444. Dropping failed searches would make the system look better precisely when it disappoints someone.
+
+| Cutoff | A | B | C | MRR |
+| --- | --- | --- | --- | --- |
+| Top 6 | 1 | ⅓ | ⅙ | 0.500 |
+| Top 5 | 1 | ⅓ | 0 | 0.444 |
 
 <details>
 <summary>Original source references and provenance</summary>

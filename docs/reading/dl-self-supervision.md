@@ -22,31 +22,38 @@ They share an image ID. They don’t share a truck. If you reward their embeddin
 <details>
 <summary>Jump to a concept</summary>
 
-- [The training signal defines useful invariance](#the-training-signal-defines-useful-invariance)
+- [The two views you pair tell the model what to ignore](#the-training-signal-defines-useful-invariance)
 
-- [What two augmented views have in common](#start-with-a-case)
+- [Two crops of the same scene can contain different objects](#start-with-a-case)
 
-- [Contrastive and triplet objectives](#contrastive-and-triplet-objectives)
+- [Triplet loss asks the wrong match to be farther away by a margin](#contrastive-and-triplet-objectives)
 
-- [Collapse and teacher/student learning](#collapse-and-teacher-student-learning)
+- [Identical embeddings satisfy a similarity goal and destroy retrieval](#collapse-and-teacher-student-learning)
 
-- [Evaluate a frozen representation](#evaluate-a-frozen-representation)
+- [Freeze the encoder and test on unseen routes](#evaluate-a-frozen-representation)
 
-- [Few-shot and feedback](#few-shot-and-feedback)
+- [Five examples define a prototype that can shift with one new crop](#few-shot-and-feedback)
 
-- [Inspecting an embedding at object scale](#inspecting-an-embedding-at-object-scale)
+- [Remove the truck to test whether the background drives retrieval](#inspecting-an-embedding-at-object-scale)
 
 </details>
 
-## The training signal defines useful invariance
+<a name="the-training-signal-defines-useful-invariance"></a>
+
+## The two views you pair tell the model what to ignore
 
 If you wanted a model to recognize the same truck in sun and shade, what would you put in the two pictures? Probably the truck. Our training code has a much cheaper test for a match. Did the pictures come from the same file?
+
+| Paired views | Cue at risk |
+| --- | --- |
+| Recolour | paint |
+| Random crop | object identity |
 
 Self-supervision means deriving a teaching signal from the data. Two views of one tile give us a pair to pull together. A missing square gives us pixels or features to predict from its surroundings. Those two games reward different skills. The first encourages invariance, the ability to keep a representation stable as something changes. The second rewards keeping clues about what belongs in the hole.
 
 <a name="start-with-a-case"></a>
 
-## What two augmented views have in common
+## Two crops of the same scene can contain different objects
 
 A 5 × 8 truck occupies 40 pixels out of a million. Run the real cropper twenty times and draw both windows back on the original. Mark each pair twice, once for each view that kept the truck.
 
@@ -79,9 +86,13 @@ A view can remain a positive under the training rule while losing relevant conte
 
 </details>
 
-## Contrastive and triplet objectives
+<a name="contrastive-and-triplet-objectives"></a>
 
-### How much closer is close enough?
+## Triplet loss asks the wrong match to be farther away by a margin
+
+![Positive distance 0.4 plus margin 0.3 requires a negative at 0.7 or beyond. The observed 0.6 falls short.](assets/atlas/27-2.svg)
+
+### A correct ranking can still violate the triplet margin
 
 Place the matching crop at distance 0.4 and a different crop at 0.6. We ranked them correctly. Ask for a lead of 0.3 and we’re still short by 0.1. Triplet loss charges exactly that shortfall, max(0, positive distance − negative distance + margin).
 
@@ -104,7 +115,7 @@ Take the negative logarithm of that fraction to get a common InfoNCE loss. A sma
 
 <a name="collapse-and-teacher-student-learning"></a>
 
-## Collapse and teacher/student learning
+## Identical embeddings satisfy a similarity goal and destroy retrieval
 
 A student has discovered a magnificent shortcut. Answer every image with the same vector. Agreement is perfect and every search is a tie. We call this collapse. Negatives in a contrastive loss make ties expensive. How does a teacher help when we don’t use explicit negatives?
 
@@ -148,21 +159,40 @@ Identical vectors satisfy a closeness objective trivially and cannot distinguish
 
 </details>
 
-## Evaluate a frozen representation
+<a name="evaluate-a-frozen-representation"></a>
+
+## Freeze the encoder and test on unseen routes
 
 Freeze two checkpoints. Give both the same unseen routes. First retrieve neighbours of each truck and count how often another truck appears. Then train a linear probe, a classifier with one learned affine transformation on fixed features. Good probe performance with poor neighbours suggests that an accessible direction carries the label while other directions dominate distance.
 
+| Same routes | k-NN | Linear probe |
+| --- | --- | --- |
+| Encoder A | 81% | 83% |
+| Encoder B | 70% | 86% |
+
 For DINOv2 or DINOv3 record the exact checkpoint, licence, input normalization, patch size and which special tokens you removed. A vector taken from a register token by mistake is a wonderfully expensive way to debug indexing.
 
-## Few-shot and feedback
+<a name="few-shot-and-feedback"></a>
+
+## Five examples define a prototype that can shift with one new crop
 
 Take five labelled trucks, embed them, average the vectors and normalize the mean to unit length. That’s a class prototype. Build one for vans too. Assign a query to whichever prototype has the higher cosine similarity. What if all five trucks are white?
 
+![Four unit vectors along one axis and one on the other yield a mean at 0.8, 0.2 before normalization.](assets/atlas/27-5.svg)
+
 Redraw the five examples several times and report the spread on one untouched evaluation set. Add confirmed corrections to the support pool for the next round. Leave evaluation IDs out of that loop.
 
-## Inspecting an embedding at object scale
+<a name="inspecting-an-embedding-at-object-scale"></a>
+
+## Remove the truck to test whether the background drives retrieval
 
 Cut a hole where the truck was. Run the same search on the full tile, the truck alone and its surrounding ring. If the ring brings back the same loading bays, the neighbours make sense for a map of warehouses. Would they satisfy someone counting trucks?
+
+| Search input | Nearest result |
+| --- | --- |
+| Whole tile | roof A |
+| Vehicle alone | truck B |
+| Background | roof A |
 
 Keep query IDs fixed while comparing the pooled image vector, patch vectors averaged inside the truck and an earlier layer at finer resolution if available. Inspect misses by object size. You can now test whether changing the crop or the representation fixes the failure.
 

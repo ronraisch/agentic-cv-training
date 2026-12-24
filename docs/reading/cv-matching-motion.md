@@ -24,23 +24,25 @@ Companion lab: [Two-image stitching](../../labs/research/02-classical-cv.md#task
 <details>
 <summary>Jump to a concept</summary>
 
-- [Choose points that constrain motion](#choose-points-that-constrain-motion)
+- [A corner constrains motion along two axes](#choose-points-that-constrain-motion)
 
-- [Ambiguity before geometry](#ambiguity-before-geometry)
+- [The runner-up tells you how distinctive a match is](#ambiguity-before-geometry)
 
-- [Matching a building with repeated windows](#start-with-a-case)
+- [Repeated windows can agree on the wrong floor](#start-with-a-case)
 
-- [RANSAC and model validity](#ransac-and-model-validity)
+- [RANSAC needs at least one good sample and a valid model](#ransac-and-model-validity)
 
-- [Warping and blending](#warping-and-blending)
+- [Inverse warping samples the source for each output pixel](#warping-and-blending)
 
-- [Optical flow from local evidence](#optical-flow-from-local-evidence)
+- [Optical flow loses motion along a uniform edge](#optical-flow-from-local-evidence)
 
-- [From flow to tracks and scene understanding](#from-flow-to-tracks-and-scene-understanding)
+- [A tracklet connects observations through time](#from-flow-to-tracks-and-scene-understanding)
 
 </details>
 
-## Choose points that constrain motion
+<a name="choose-points-that-constrain-motion"></a>
+
+## A corner constrains motion along two axes
 
 A window repeats twenty times. A chip in the brickwork appears once. Which would you bet the alignment on? Start by moving a tiny patch sideways and vertically. On a blank wall both moves look harmless. Along an edge one move is almost invisible. At a corner both cost you something.
 
@@ -52,15 +54,19 @@ Move the little patch sideways or down. Only the corner changes clearly in both 
 
 Harris combines the trace and determinant of this matrix to score corners. A high score answers “could I measure a shift here?” We still need to ask whether we can find this particular corner again.
 
-## Ambiguity before geometry
+<a name="ambiguity-before-geometry"></a>
+
+## The runner-up tells you how distinctive a match is
 
 A descriptor compresses the neighbourhood into numbers we can compare. SIFT summarizes local gradient orientations after choosing scale and orientation. Differentiation removes a constant brightness offset. Normalization helps with contrast. For floating vectors try Euclidean distance. For binary strings Hamming distance counts unequal bits.
+
+![The nearest descriptor is 12 units away in both cases. Only the second candidate moves.](assets/atlas/7-1.svg)
 
 Two candidates lie at distances 12 and 13. Elsewhere the nearest two are 12 and 40. The best distance ties. The strength of the evidence doesn’t. Divide the best by the runner-up to get 0.92 and 0.30. A ratio closer to one warns that a tiny perturbation could change the winner. A reverse lookup asks whether the winning candidate chooses us back.
 
 <a name="start-with-a-case"></a>
 
-## Matching a building with repeated windows
+## Repeated windows can agree on the wrong floor
 
 Every window one level down has the right texture. All those wrong matches agree on a vertical shift of one floor. A reverse lookup can happily bring you up the same stairs.
 
@@ -68,9 +74,16 @@ Find a feature outside the repeating pattern. A chipped corner or a sign makes t
 
 ![Twenty confident matches. One wrong wall. Image A; Candidate matches; Image B](assets/cv-matching-motion-toy.svg)
 
-## RANSAC and model validity
+<a name="ransac-and-model-validity"></a>
+
+## RANSAC needs at least one good sample and a valid model
 
 One pair of points proposes a translation. Subtract the source coordinate from the destination, apply that displacement to all the other points and count how many land within tolerance. RANSAC repeats this game, then refits the model using the best group of agreeing points, called inliers.
+
+| Inlier share | Four good pairs | Trials for 99% |
+| --- | --- | --- |
+| 50% | 6.25% | 72 |
+| 80% | 40.96% | 9 |
 
 A homography needs four point pairs. If half the matches are correct, independent draws give an all-good set with probability (½)⁴ = 1/16. The probability of missing every good set in N trials is (15/16)ᴺ. How many tries buy a 99% chance of at least one success?
 
@@ -112,7 +125,9 @@ Inliers concentrated on one surface can support a local warp. The spatial patter
 
 </details>
 
-## Warping and blending
+<a name="warping-and-blending"></a>
+
+## Inverse warping samples the source for each output pixel
 
 Forward mapping is rather like sending everyone to their nearest seat. Two people sit in one chair and the next chair stays empty. Instead, visit each output pixel and ask where it came from.
 
@@ -124,9 +139,13 @@ At (3.25, 5.5), columns 3 and 4 get weights 0.75 and 0.25. The rows split evenly
 
 Project both images’ corners into one frame. Shift the minimum coordinates onto the canvas and allocate space for the maxima. Warp a separate validity mask so real black pixels survive. Inspect the overlap before blending. A soft seam can make a doubled window remarkably hard to spot.
 
-## Optical flow from local evidence
+<a name="optical-flow-from-local-evidence"></a>
+
+## Optical flow loses motion along a uniform edge
 
 Optical flow is the apparent displacement of image points between frames. Paint an arrow at each point from its old location to its new one. Camera motion, object motion and changing visibility all affect that picture. For registration we might want only the background arrows. For following a cyclist we want exactly the ones that disagree with the street.
+
+![A vertical edge sliding up looks unchanged inside the window. Sliding right shifts the boundary.](assets/atlas/7-5.svg)
 
 Imagine the same point moving by (u, v) between frames while its brightness stays fixed. Expand the next brightness to first order and cancel the current one. The leftover terms give $I_xu+I_yv+I_t=0$. The subscripts denote changes along x, y and time. Two unknowns, one equation. Along a vertical edge the vertical derivative nearly vanishes, so vertical motion is invisible. This is the aperture problem.
 
@@ -155,9 +174,16 @@ Moving along a uniform edge preserves its local appearance. The horizontal inten
 
 </details>
 
-## From flow to tracks and scene understanding
+<a name="from-flow-to-tracks-and-scene-understanding"></a>
+
+## A tracklet connects observations through time
 
 Link a few reliable detections of the same car and you have a tracklet. Predict the next position and exclude implausible jumps. Score the remaining pairs by motion, appearance and overlap. One-to-one assignment stops two tracks from claiming a single detection.
+
+| Frame | 41 | 42 | 43 | 44 |
+| --- | --- | --- | --- | --- |
+| Track A | x = 8 | x = 10 | missing | x = 14 |
+| Prediction | — | — | x = 12 | x = 14 |
 
 After an occlusion, uncertainty grows. A fresh tracklet may be safer than confidently giving one car another’s history. To count crossings, remember which side of a line each identity last occupied. Stabilize the camera with background landmarks first. Otherwise one bad match on the windows can send the entire car park across the finish line.
 

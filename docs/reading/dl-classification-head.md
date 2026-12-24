@@ -24,15 +24,17 @@ For the distinction between a spatial embedding and a pooled vector, see [Featur
 <details>
 <summary>Jump to a concept</summary>
 
-- [One vector, one decision](#one-vector-one-decision)
+- [A linear head turns one feature vector into class scores](#one-vector-one-decision)
 
-- [CNN and Transformer inputs](#cnn-and-transformer)
+- [A CNN can pool its grid. A Transformer can supply a summary token](#cnn-and-transformer)
 
-- [What a frozen linear probe tells you](#linear-probe)
+- [A frozen probe tests what a linear layer can read from the features](#linear-probe)
 
 </details>
 
-## One vector, one decision
+<a name="one-vector-one-decision"></a>
+
+## A linear head turns one feature vector into class scores
 
 The night scene was both dark and wet. Before we let it have two labels, build the smallest classifier that forces a choice. Give one crop a vector x = [2, 1]. For now call the two coordinates brightness and texture. Real embeddings rarely explain themselves so conveniently.
 
@@ -69,9 +71,11 @@ Softmax ignores the shared increase because the factor cancels. The independent 
 
 <a name="cnn-and-transformer"></a>
 
-## CNN and Transformer inputs
+## A CNN can pool its grid. A Transformer can supply a summary token
 
 Where does x come from? For eight crops, a CNN might produce a tensor shaped 8 × 768 × 7 × 7. Average each of the 768 maps over its 49 locations. You have eight rows of 768 numbers. A Transformer might supply a summary token with the same width, or a set of valid patch tokens to average.
+
+![Averaging each CNN channel or keeping the first token of a ViT yields one vector per image.](assets/atlas/23-1.svg)
 
 To get three class logits use a 3 × 768 weight matrix and three biases. That’s 2,307 trainable numbers. Multiply the row-major batch by Wᵀ and broadcast b. Check that the output is 8 × 3. Equal shape is a convenient interface. There is no reason feature 42 in two independently trained backbones means the same thing.
 
@@ -83,9 +87,14 @@ To get three class logits use a 3 × 768 weight matrix and three biases. That’
 
 <a name="linear-probe"></a>
 
-## What a frozen linear probe tells you
+## A frozen probe tests what a linear layer can read from the features
 
 Keep the backbone fixed and train only that last linear map. This experiment is a linear probe. If it works on held-out cameras, you’ve learned something specific. A simple boundary can recover the class from the selected representation with your available labels. If it fails, check whether averaging drowned out a small object before buying a larger backbone.
+
+| Test | Encoder | Head |
+| --- | --- | --- |
+| Linear probe | frozen | train |
+| Fine-tune | train | train |
 
 The PyTorch fragment assumes cnn_map and vit_tokens are backbone outputs with compatible widths. It reuses a layer to show the shape calculation. Fit separate weights when comparing unrelated representations.
 

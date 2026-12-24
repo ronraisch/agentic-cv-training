@@ -26,25 +26,30 @@ Green marks the same 4 × 4 target in each panel. Orange marks extra area inside
 <details>
 <summary>Jump to a concept</summary>
 
-- [Follow the signal from input to prediction](#what-makes-a-task-learnable)
+- [A truck can fit inside an anchor and still miss the overlap threshold](#what-makes-a-task-learnable)
 
-- [Anchors: check who gets taught to predict the box](#anchors-and-matching)
+- [Count positive anchors before blaming the classifier](#anchors-and-matching)
 
-- [Queries: count how many answers the model can emit](#query-budget)
+- [With one box per query, sixty queries cap detections at sixty](#query-budget)
 
-- [What changes when you turn a knob?](#architecture-knobs)
+- [Wider features add channels. Smaller strides add locations](#architecture-knobs)
 
-- [Make an experiment that can change your mind](#make-a-diagnostic-experiment)
+- [Resize the same scene to test whether sampling caused a miss](#make-a-diagnostic-experiment)
 
-- [Further reading](#sources)
+- [Trace a missed truck from labels to final boxes](#sources)
 
 </details>
 
 <a name="what-makes-a-task-learnable"></a>
 
-## Follow the signal from input to prediction
+## A truck can fit inside an anchor and still miss the overlap threshold
 
 The green truck in the opening fits inside the anchor and still fails the overlap rule. Before ordering a larger network, follow that truck like a parcel. At which step do we lose its trace?
+
+| Centred boxes | Area | Overlap |
+| --- | --- | --- |
+| Truck 8 × 24 | 192 | inside |
+| Anchor 32 × 32 | 1,024 | IoU 0.188 |
 
 A 6 × 10 object shrinks to 3 × 5 after a factor-of-two resize. Draw the label on the actual tensor after augmentation. Did the crop clip it? Did the label move with the pixels? Next look at the feature grid and at the examples the loss rewards. Finally inspect what survives the output filters. The questions in the table follow those checkpoints.
 
@@ -60,7 +65,7 @@ An apparently successful model can also solve the wrong task. Try a harbour crop
 
 <a name="anchors-and-matching"></a>
 
-## Anchors: check who gets taught to predict the box
+## Count positive anchors before blaming the classifier
 
 The first anchor is 32 × 32. The 8 × 24 truck fills 192 of 1,024 pixels, so even perfect centring yields 0.1875. Give it an anchor with exactly the right dimensions. Problem solved? Move the anchor four pixels sideways.
 
@@ -74,9 +79,11 @@ Save each label’s best overlap, feature level and number of assigned positive 
 
 <a name="query-budget"></a>
 
-## Queries: count how many answers the model can emit
+## With one box per query, sixty queries cap detections at sixty
 
 Switch to a set detector with sixty slots. One tile contains ten vehicles, a second contains ninety. Even perfect localization can recover at most ten plus sixty. The thirty cars left over in the dense tile cannot borrow the fifty unused slots next door.
+
+![Sixty slots per image. Ten plus ninety vehicles yield at most seventy matches.](assets/atlas/26-2.svg)
 
 ```python
 counts, slots = [10, 90], 60
@@ -94,9 +101,15 @@ The pooled ceiling is 70%. Averaging the two tile recalls gives about 83%. Those
 
 <a name="architecture-knobs"></a>
 
-## What changes when you turn a knob?
+## Wider features add channels. Smaller strides add locations
 
 Widen a vector and you get more coordinates per position. Reduce the stride and you get more positions. Add a layer and you get another transformation. These changes have different costs. For a 512-pixel square, moving from stride 32 to 16 changes a 16 × 16 grid into 32 × 32. Four times the sites occupy roughly four times the activation storage at fixed precision and width.
+
+| 256 px input | Stride | Features |
+| --- | --- | --- |
+| Baseline | 16 | 16 × 16 × 64 |
+| Wider | 16 | 16 × 16 × 128 |
+| Finer | 8 | 32 × 32 × 64 |
 
 A wider projection after global averaging cannot separate two inputs that the average already made identical. Use the table to choose a change that can still affect the specific failure you observed.
 
@@ -110,9 +123,14 @@ A wider projection after global averaging cannot separate two inputs that the av
 
 <a name="make-a-diagnostic-experiment"></a>
 
-## Make an experiment that can change your mind
+## Resize the same scene to test whether sampling caused a miss
 
 Write down the observation that would embarrass your favourite theory. If coarse sampling explains the misses, larger inputs should help small objects at matched false alarms per image. If the gains instead follow object count, check slot limits or suppression. Hold weights, split and matching geometry constant. Keep a failed case from each size range.
+
+| Hypothesis | Check first |
+| --- | --- |
+| Poor sampling | pixels per truck |
+| Capacity limit | objects per tile |
 
 - **Start with a known batch.** Pick a few clear, fully labeled examples, turn off strong augmentation and inspect the transformed labels. Try to overfit those examples and view the decoded outputs. Failure is a reason to check loss targets, gradients and model constraints. Success only shows the system can fit those inputs.
 
@@ -135,9 +153,15 @@ The count alone is below the hard limit. Inspect the missing objects at input re
 
 <a name="sources"></a>
 
-## Further reading
+## Trace a missed truck from labels to final boxes
 
 Return to the original 8 × 24 truck. If training logs show plenty of useful positive assignments, retire the anchor explanation and inspect the decoder. A useful experiment buys you the right to stop pursuing at least one idea.
+
+| Example stage | Trucks left |
+| --- | --- |
+| Ground truth | 12 |
+| Candidates | 11 |
+| After suppression | 7 |
 
 - [Andrej Karpathy: A Recipe for Training Neural Networks](https://karpathy.github.io/2019/04/25/recipe/) for inspecting inputs and establishing a tiny baseline.
 

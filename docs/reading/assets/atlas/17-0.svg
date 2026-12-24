@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 240" role="img" font-family="DejaVu Sans, sans-serif"><title>The filter subtracts left from right in both windows. Both responses are three.</title>
+<rect x="0" y="0" width="720" height="240" rx="12" fill="#f2f6fa" stroke="none" stroke-width="2"/>
+<rect x="28" y="24" width="74" height="54" rx="9" fill="#c2efdf" stroke="none" stroke-width="2"/>
+<text x="65.0" y="58.35" fill="#142e45" font-size="21" font-weight="600" text-anchor="middle">1</text>
+<rect x="106" y="24" width="74" height="54" rx="9" fill="#c2efdf" stroke="none" stroke-width="2"/>
+<text x="143.0" y="58.35" fill="#142e45" font-size="21" font-weight="600" text-anchor="middle">1</text>
+<rect x="184" y="24" width="74" height="54" rx="9" fill="#c2efdf" stroke="none" stroke-width="2"/>
+<text x="221.0" y="58.35" fill="#142e45" font-size="21" font-weight="600" text-anchor="middle">4</text>
+<rect x="262" y="24" width="74" height="54" rx="9" fill="#dae4eb" stroke="none" stroke-width="2"/>
+<text x="299.0" y="58.35" fill="#142e45" font-size="21" font-weight="600" text-anchor="middle">4</text>
+<rect x="28" y="87" width="74" height="50" rx="9" fill="#ffdbcd" stroke="none" stroke-width="2"/>
+<text x="65.0" y="119.35" fill="#142e45" font-size="21" font-weight="600" text-anchor="middle">−1</text>
+<rect x="106" y="87" width="74" height="50" rx="9" fill="#ffffff" stroke="none" stroke-width="2"/>
+<text x="143.0" y="119.35" fill="#142e45" font-size="21" font-weight="600" text-anchor="middle">0</text>
+<rect x="184" y="87" width="74" height="50" rx="9" fill="#d8defd" stroke="none" stroke-width="2"/>
+<text x="221.0" y="119.35" fill="#142e45" font-size="21" font-weight="600" text-anchor="middle">1</text>
+<text x="182" y="196" fill="#007765" font-size="25" font-weight="600" text-anchor="middle">−1 + 0 + 4 = 3</text>
+<rect x="380" y="24" width="74" height="54" rx="9" fill="#dae4eb" stroke="none" stroke-width="2"/>
+<text x="417.0" y="58.35" fill="#142e45" font-size="21" font-weight="600" text-anchor="middle">1</text>
+<rect x="458" y="24" width="74" height="54" rx="9" fill="#c2efdf" stroke="none" stroke-width="2"/>
+<text x="495.0" y="58.35" fill="#142e45" font-size="21" font-weight="600" text-anchor="middle">1</text>
+<rect x="536" y="24" width="74" height="54" rx="9" fill="#c2efdf" stroke="none" stroke-width="2"/>
+<text x="573.0" y="58.35" fill="#142e45" font-size="21" font-weight="600" text-anchor="middle">4</text>
+<rect x="614" y="24" width="74" height="54" rx="9" fill="#c2efdf" stroke="none" stroke-width="2"/>
+<text x="651.0" y="58.35" fill="#142e45" font-size="21" font-weight="600" text-anchor="middle">4</text>
+<rect x="458" y="87" width="74" height="50" rx="9" fill="#ffdbcd" stroke="none" stroke-width="2"/>
+<text x="495.0" y="119.35" fill="#142e45" font-size="21" font-weight="600" text-anchor="middle">−1</text>
+<rect x="536" y="87" width="74" height="50" rx="9" fill="#ffffff" stroke="none" stroke-width="2"/>
+<text x="573.0" y="119.35" fill="#142e45" font-size="21" font-weight="600" text-anchor="middle">0</text>
+<rect x="614" y="87" width="74" height="50" rx="9" fill="#d8defd" stroke="none" stroke-width="2"/>
+<text x="651.0" y="119.35" fill="#142e45" font-size="21" font-weight="600" text-anchor="middle">1</text>
+<text x="534" y="196" fill="#007765" font-size="25" font-weight="600" text-anchor="middle">−1 + 0 + 4 = 3</text>
+</svg>

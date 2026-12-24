@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 240" role="img" font-family="DejaVu Sans, sans-serif"><title>Two pictures of one person point in similar directions. A third identity is farther away in angle.</title>
+<rect x="0" y="0" width="720" height="240" rx="12" fill="#f2f6fa" stroke="none" stroke-width="2"/>
+<path d="M218 203 L384 103" stroke="#007765" stroke-width="5" stroke-dasharray="none" stroke-linecap="round"/>
+<circle cx="384" cy="103" r="8" fill="#007765"/>
+<text x="403" y="108" fill="#007765" font-size="20" font-weight="600" text-anchor="start">A · frontal</text>
+<path d="M218 203 L340 48" stroke="#007765" stroke-width="5" stroke-dasharray="none" stroke-linecap="round"/>
+<circle cx="340" cy="48" r="8" fill="#007765"/>
+<text x="359" y="53" fill="#007765" font-size="20" font-weight="600" text-anchor="start">A · profile</text>
+<path d="M218 203 L111 48" stroke="#3c58ba" stroke-width="5" stroke-dasharray="none" stroke-linecap="round"/>
+<circle cx="111" cy="48" r="8" fill="#3c58ba"/>
+<text x="130" y="53" fill="#3c58ba" font-size="20" font-weight="600" text-anchor="start">B</text>
+<circle cx="218" cy="203" r="8" fill="#142e45"/>
+</svg>

@@ -1,25 +1,27 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Signals, filters, edges and Fourier analysis | Research training</title><link rel="stylesheet" href="style.css"></head><body><header><nav aria-label="Training navigation"><a href="chapter-index.html">All training</a><a href="cv.html">Stage syllabus</a><a href="sources.html">Source coverage</a></nav><p class="eyebrow">Research training · Read, investigate, explain</p><h1>Signals, filters, edges and Fourier analysis</h1>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Signals, filters, edges and Fourier analysis | Research training</title><link rel="stylesheet" href="style.css"><script defer src="skim.js"></script></head><body><header><nav aria-label="Training navigation"><a href="chapter-index.html">All training</a><a href="cv.html">Stage syllabus</a><a href="sources.html">Source coverage</a></nav><p class="eyebrow">Research training · Read, investigate, explain</p><h1>Signals, filters, edges and Fourier analysis</h1>
 <nav class="trainee-navigation" aria-label="Previous and next pages"><a rel="prev" href="cv.html">← Previous — Computer Vision course videos and reading</a> <a rel="next" href="cv-geometry.html">Next → — Hough voting, cameras, stereo and projective geometry</a></nav>
 </header><main>
 <section class="opening"><h2>Which dark mark would you erase?</h2>
 <figure><img src="assets/openings/cv-filtering.svg" alt="A thin vertical stroke in a plate and a dark speck both produce the same intensity row, 100, 100, 0, 100, 100."></figure>
 <p>Read just the highlighted row in each patch. Can you tell which one belongs on a licence plate?</p><details><summary>Check your prediction</summary><p>The middle row alone cannot tell a speck from the digit 1. The rows above and below carry the missing evidence. A filter that ignores them can make a cleaner image and a worse plate reader.</p></details></section>
-<details><summary>Jump to a concept</summary><ul><li><a href="#an-image-is-a-sampled-signal">An image is a sampled signal</a></li><li><a href="#smoothing-and-separability">Smoothing and separability</a></li><li><a href="#start-with-a-case">Smoothing a plate changes the evidence</a></li><li><a href="#template-matching-and-edge-detection">Template matching and edge detection</a></li><li><a href="#fourier-intuition-and-implementation">Fourier intuition and implementation</a></li><li><a href="#pyramids-and-sampling">Pyramids and sampling</a></li><li><a href="#choosing-a-filter-for-the-lpr-path">Choosing a filter for the LPR path</a></li></ul></details>
-<h2 id="an-image-is-a-sampled-signal">An image is a sampled signal</h2>
+<details><summary>Jump to a concept</summary><ul><li><a href="#an-image-is-a-sampled-signal">A pixel records brightness. Its neighbours reveal the stroke</a></li><li><a href="#smoothing-and-separability">A separable blur replaces a square kernel with two passes</a></li><li><a href="#start-with-a-case">A wider blur spreads a thin stroke across more pixels</a></li><li><a href="#template-matching-and-edge-detection">Templates find familiar shapes. Gradients find edges</a></li><li><a href="#fourier-intuition-and-implementation">Optional FFT convolution wraps around unless you pad</a></li><li><a href="#pyramids-and-sampling">Downsampling stripes without a blur can erase every other colour</a></li><li><a href="#choosing-a-filter-for-the-lpr-path">Find the plate on a filtered copy and read the original pixels</a></li></ul></details>
+<h2 id="an-image-is-a-sampled-signal">A pixel records brightness. Its neighbours reveal the stroke</h2>
 <p>A black stroke and a fleck of dirt walked into a camera. The sensor gave them both the number zero. That’s the trouble with trying to clean an image one pixel at a time.</p>
+<figure class="motion"><img src="assets/atlas/5-0.svg" alt="The same dark centre sits in a stripe on the left and in a dark region on the right."></figure>
+
 <p>Before the sensor records a value, the lens spreads light and a finite pixel collects some of it. Sampling gives us a grid. Quantization rounds each measurement to an available level. A stroke narrower than a pixel can change its brightness without leaving enough evidence to recover its width.</p>
 <p>Read one row from the plate. Put a small list of weights, called a kernel, over three pixels. Multiply corresponding entries and add. Moving the window one place gives the next result. Applied in the written order this is correlation. In convolution the kernel is reversed. Here’s where the reversal hides in the usual notation.</p>
 <p><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">(</mo><mi>f</mi><mo>*</mo><mi>g</mi><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mo stretchy="true" form="prefix">[</mo><mi>n</mi><mo stretchy="true" form="postfix">]</mo></mrow><mo>=</mo><msub><mo>∑</mo><mi>k</mi></msub><mi>f</mi><mrow><mo stretchy="true" form="prefix">[</mo><mi>k</mi><mo stretchy="true" form="postfix">]</mo></mrow><mi>g</mi><mrow><mo stretchy="true" form="prefix">[</mo><mi>n</mi><mo>−</mo><mi>k</mi><mo stretchy="true" form="postfix">]</mo></mrow></mrow><annotation encoding="application/x-tex">(f*g)[n]=\sum_k f[k]g[n-k]</annotation></semantics></math></p>
 <p>Fix the output position n. As the input index k increases, n − k decreases. A symmetric blur survives that reversal unchanged. A filter like [−1, 0, 1] reverses its sign. Convert unsigned bytes to a signed or floating type before you try it.</p>
 
-<h2 id="smoothing-and-separability">Smoothing and separability</h2>
+<h2 id="smoothing-and-separability">A separable blur replaces a square kernel with two passes</h2>
 <p>Place [¼, ½, ¼] over [100, 0, 100]. The centre becomes 25 + 0 + 25 = 50. Move the window one step and you get 75. A stroke that used to differ from its neighbour by 100 now differs by only 25. Watch the two sides of the stroke move together.</p>
 <figure class="motion"><img src="assets/blur.gif" alt="Watch the dark centre rise to 50 as the window moves. The two neighbouring outputs fall to 75."><figcaption>Watch the dark centre rise to 50 as the window moves. The two neighbouring outputs fall to 75.</figcaption></figure>
 <p>Try the opposite problem. One bright sample in a dark row reads [0, 0, 9, 0, 0]. Give all three positions equal weight. The middle value is <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mfrac><mrow><mn>0</mn><mo>+</mo><mn>9</mn><mo>+</mo><mn>0</mn></mrow><mn>3</mn></mfrac><mo>=</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">\frac{0+9+0}{3}=3</annotation></semantics></math>. Each adjacent window sees the same 9, so the peak has spread into a low plateau. If weights sum to one, a constant region stays constant. Near the boundary, zero padding can darken it. Reflection often avoids that particular artefact.</p>
 <p>In two dimensions, form a square of weights by multiplying a vertical list by a horizontal one. The inner sum is now a row filter and the outer sum a column filter. That’s a separable kernel. For a five-by-five Gaussian, two passes need ten multiplications per output instead of 25. Its standard deviation sets the smoothing scale. Window size determines how much of the tail you retain.</p>
 <section class="toy">
-<h2 id="start-with-a-case">Smoothing a plate changes the evidence</h2>
+<h2 id="start-with-a-case">A wider blur spreads a thin stroke across more pixels</h2>
 <p>Run the impulse example with two extra zeros. Change the kernel to five equal weights. Before looking at the result, predict how many nonzero entries you’ll see and whether their sum changes.</p>
 <pre><code class="language-python">import numpy as np
 
@@ -35,19 +37,29 @@ print(smoothed.tolist())</code></pre>
 
 
 </section><section class="self-check"><h3>Self-check</h3><p>A three-pixel uniform average sees the window [0, 9, 0]. What does it output at the centre?</p><ul><li>A. 9</li><li>B. 27</li><li>C. 3</li><li>D. 0</li></ul><details><summary>Show answer and explanation</summary><p><strong>C. 3</strong></p><p>The three equal weights are each 1/3, so the result is (0 + 9 + 0) / 3 = 3.</p></details></section><p><a href="../playgrounds/image-filters.html">Image filters playground</a></p>
-<h2 id="template-matching-and-edge-detection">Template matching and edge detection</h2>
+<h2 id="template-matching-and-edge-detection">Templates find familiar shapes. Gradients find edges</h2>
 <p>Our plate reader needs both the border and the digits. For a known symbol, slide a template over the crop and compare corresponding intensities. A raw dot product rewards bright windows. Subtract both patch means and divide by the product of the centred vector lengths to compare shape independently of offset and positive gain. Handle flat patches separately because their centred length is zero.</p>
+<table class="comparison" aria-label="Worked example"><thead><tr><th scope="col">Brightness</th><th scope="col">Left</th><th scope="col">Right</th><th scope="col">Change</th></tr></thead>
+<tbody><tr><th scope="row">Dim</th><td>10</td><td>40</td><td>+30</td></tr>
+<tr><th scope="row">Bright</th><td>110</td><td>140</td><td>+30</td></tr>
+</tbody></table>
+
 <p>What if the illumination changes but the edge remains? Sobel estimates change across one direction while smoothing along the other. Combine the two derivatives to find the steepness and direction of the change. Canny keeps local peaks along that direction, then follows connected weak responses from strong ones. A bolt has an excellent edge, unfortunately. Geometry will have to tell us whether it belongs to the frame.</p>
 
-<h2 id="fourier-intuition-and-implementation">Fourier intuition and implementation</h2>
-<h3>Optional FFT experiment</h3>
+<h2 id="fourier-intuition-and-implementation">Optional FFT convolution wraps around unless you pad</h2>
+<table class="comparison" aria-label="Worked example"><thead><tr><th scope="col">Last impulse</th><th scope="col">0</th><th scope="col">0</th><th scope="col">0</th><th scope="col">1</th><th scope="col">—</th></tr></thead>
+<tbody><tr><th scope="row">Circular</th><td>1</td><td>0</td><td>0</td><td>1</td><td>—</td></tr>
+<tr><th scope="row">Padded</th><td>0</td><td>0</td><td>0</td><td>1</td><td>1</td></tr>
+</tbody></table>
+
+<h3>Optional · Compare padded and circular FFT filtering</h3>
 <p>Shrink the plate and fine stripes can masquerade as broad bands. To see why, draw 64 pixels with a pattern repeating every eight. That’s eight cycles across the row. The discrete Fourier transform gives each possible wave a complex coefficient. Its magnitude describes how strongly that wave contributes and its phase tells you where the pattern sits.</p>
 <p>Shift the row circularly by one pixel. Magnitudes stay fixed while phases change. Vertical stripes vary horizontally, so their peaks lie on the horizontal frequency axis. The zero-frequency term, or DC, is proportional to total brightness. Moving it to the centre of the display changes only the layout.</p>
 <p>A direct length-K filter spends roughly K operations per output on a long row of N pixels, or O(NK) work. A fast Fourier transform (FFT) of padded length M costs O(M log M). Two forward transforms, M multiplications and an inverse transform still cost O(M log M). That can help with large filters. On short filters, padding and temporary arrays may cost more than the arithmetic you save.</p>
 <p>Multiplying spectra performs circular convolution. If your real plate doesn’t wrap around, pad a length-N row and length-K filter to at least N + K − 1 before multiplying their FFTs. Compare with direct convolution on a short row first. For tiny kernels the simpler loop may win.</p>
 <p>Try [0, 0, 0, 1] with [1, 1]. The full linear result is [0, 0, 0, 1, 1]. With a four-point circular transform the final one wraps to the front, giving [1, 0, 0, 1]. Pad both to at least five before transforming. To reproduce a reflected boundary, extend the input by reflection before padding and crop the desired region afterwards.</p>
 
-<h2 id="pyramids-and-sampling">Pyramids and sampling</h2>
+<h2 id="pyramids-and-sampling">Downsampling stripes without a blur can erase every other colour</h2>
 <p>Hide every other sample in a row of alternating black and white pixels. Which colour is the entire row now? Shift the starting position one pixel and try again.</p>
 <figure class="motion"><img src="assets/worked/cv-filtering-0.svg" alt="The two sampling phases disagree on every output, even though the original row is identical."><figcaption>The two sampling phases disagree on every output, even though the original row is identical.</figcaption></figure>
 <pre><code class="language-python">stripe = [0, 100] * 4
@@ -58,8 +70,10 @@ print([(a+b)/2 for a, b in zip(stripe[::2], stripe[1::2])])</code></pre>
 <p>Two completely different flat signals came from the same striped source. This is aliasing. Once you keep only half the samples, the highest representable frequency halves too. A blur applied before sampling suppresses the frequencies that would impersonate slower patterns. A blur applied afterward cannot recover the missing stripes.</p>
 <p>Repeat the blur and reduction to make a Gaussian pyramid. Expand each smaller level and subtract it from the level above to keep the missing detail. These difference images, plus the coarsest level, form a Laplacian pyramid. Adding the differences back lets you reconstruct an image or blend illumination at a broader scale than fine detail.</p>
 <section class="self-check"><h3>Self-check</h3><p>Thin stripes change into a false coarse pattern after downsampling. Which preprocessing directly addresses that failure?</p><ul><li>A. Low-pass filter before downsampling</li><li>B. Raise contrast after downsampling</li><li>C. Use a smaller crop</li><li>D. Add more edge sharpening</li></ul><details><summary>Show answer and explanation</summary><p><strong>A. Low-pass filter before downsampling</strong></p><p>Reducing high-frequency detail before sampling lowers aliasing. Sharpening afterwards cannot recover the original frequency information.</p></details></section>
-<h2 id="choosing-a-filter-for-the-lpr-path">Choosing a filter for the LPR path</h2>
+<h2 id="choosing-a-filter-for-the-lpr-path">Find the plate on a filtered copy and read the original pixels</h2>
 <p>Keep two copies of the original plate. On the first, tune blur and edge thresholds to locate its corners. Use those corners to warp the untouched second copy. Compare the recognized text with a version that also blurs the pixels given to OCR.</p>
+<figure class="motion"><img src="assets/atlas/5-6.svg" alt="Three bright strokes on the original plate blend together under a wide filter."></figure>
+
 <p>Check the thinnest letter and a bright bolt. If the border gets better while the letters get worse, you’ve found two different jobs for two different versions of the same photograph.</p>
 <details><summary>Original source references and provenance</summary><p>Original teaching text covering the cited topics, not a verbatim mirror. These references are provenance; no external reading is required to use this chapter.</p><ul><li><a href="https://docs.opencv.org/3.0-beta/doc/py_tutorials/py_tutorials.html">https://docs.opencv.org/3.0-beta/doc/py_tutorials/py_tutorials.html</a></li></ul></details>
 

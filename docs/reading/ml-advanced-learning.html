@@ -1,22 +1,30 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Retained advanced topics: learning setups, ranking and recommendation | Research training</title><link rel="stylesheet" href="style.css"></head><body><header><nav aria-label="Training navigation"><a href="chapter-index.html">All training</a><a href="ml.html">Stage syllabus</a><a href="sources.html">Source coverage</a></nav><p class="eyebrow">Research training · Read, investigate, explain</p><h1>Retained advanced topics: learning setups, ranking and recommendation</h1>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Retained advanced topics: learning setups, ranking and recommendation | Research training</title><link rel="stylesheet" href="style.css"><script defer src="skim.js"></script></head><body><header><nav aria-label="Training navigation"><a href="chapter-index.html">All training</a><a href="ml.html">Stage syllabus</a><a href="sources.html">Source coverage</a></nav><p class="eyebrow">Research training · Read, investigate, explain</p><h1>Retained advanced topics: learning setups, ranking and recommendation</h1>
 <nav class="trainee-navigation" aria-label="Previous and next pages"><a rel="prev" href="ml-unsupervised.html">← Previous — PCA, clustering, t-SNE and UMAP</a> <a rel="next" href="ml-probabilistic-survey.html">Next → — Probabilistic models in pictures</a></nav>
 </header><main>
 <section class="opening"><h2>You can afford three labels. Spend them here.</h2>
 <figure><img src="assets/openings/ml-advanced-learning.svg" alt="The six most uncertain crops include four almost identical views of a yellow car, a red car in rain and a white car at night."></figure>
 <p>Each number estimates the chance of a vehicle. The model is most unsure near 0.5. You can pay to label three crops.</p><details><summary>Check your prediction</summary><p>The top three scores buy three views of one event. Sampling by event buys a rainy scene and a night scene too. Try both policies at the same cost and let a separate evaluation set decide.</p></details></section>
-<p>For a refresher on features and targets, see <a href="ml-foundations.html">ML foundations</a>.</p><details><summary>Jump to a concept</summary><ul><li><a href="#choose-the-target-structure">Choose the target structure</a></li><li><a href="#limited-supervision">Limited supervision</a></li><li><a href="#start-with-a-case">Choosing the next few examples to label</a></li><li><a href="#one-class-and-anomaly-detection">One-class and anomaly detection</a></li><li><a href="#metric-learning-ranking-and-recommendation">Metric learning, ranking and recommendation</a></li><li><a href="#multiple-inputs-outputs-and-losses">Multiple inputs, outputs and losses</a></li><li><a href="#reading-the-broader-learning-setups">Reading the broader learning setups</a></li></ul></details>
-<h2 id="choose-the-target-structure">Choose the target structure</h2>
+<p>For a refresher on features and targets, see <a href="ml-foundations.html">ML foundations</a>.</p><details><summary>Jump to a concept</summary><ul><li><a href="#choose-the-target-structure">One class per crop and several labels per scene need different targets</a></li><li><a href="#limited-supervision">One brief event can explain a positive label for a whole clip</a></li><li><a href="#start-with-a-case">Active learning can waste three labels on one car</a></li><li><a href="#one-class-and-anomaly-detection">Anomaly detection can flag snowfall before a stalled bus</a></li><li><a href="#metric-learning-ranking-and-recommendation">Clicks depend on which results the reviewer saw</a></li><li><a href="#multiple-inputs-outputs-and-losses">Averaging over 32 scenes dilutes the loss from two labelled boxes</a></li><li><a href="#reading-the-broader-learning-setups">A label budget must cover failure modes as well as uncertainty</a></li></ul></details>
+<h2 id="choose-the-target-structure">One class per crop and several labels per scene need different targets</h2>
 <p>You have twenty labels to spend on a rainy street. Before buying anything, decide what a label buys. “There’s a truck somewhere in this clip” may take seconds. Tracing every visible truck could consume the afternoon.</p>
+<table class="comparison" aria-label="Worked example"><thead><tr><th scope="col">Task</th><th scope="col">What one example can say</th></tr></thead>
+<tbody><tr><th scope="row">Multiclass</th><td>car OR bus</td></tr>
+<tr><th scope="row">Multilabel</th><td>dark AND wet</td></tr>
+<tr><th scope="row">Detection</th><td>two boxes for two cars</td></tr>
+</tbody></table>
+
 <p>If a crop must be car, bus or truck, the labels compete in one multiclass decision. If the same scene can be wet, dark and busy, give each property its own target. Predicting speed and direction together gives two numerical outputs. Returning every vehicle requires a variable number of answers and a rule for pairing each one with a label.</p>
 <p>Write the target for an empty scene and a scene with two trucks. That pair exposes ambiguities a perfect single-truck example hides.</p>
 <section class="self-check"><h3>Self-check</h3><p>A clip can contain both a road and an outdoor scene. How should those two targets be represented?</p><ul><li>A. Two labels that can independently be present</li><li>B. A single mutually exclusive two-class label</li><li>C. An unlabeled cluster index</li><li>D. One continuous price prediction</li></ul><details><summary>Show answer and explanation</summary><p><strong>A. Two labels that can independently be present</strong></p><p>The two properties can co-occur. A multilabel target permits both to be present in one example.</p></details></section>
-<h2 id="limited-supervision">Limited supervision</h2>
+<h2 id="limited-supervision">One brief event can explain a positive label for a whole clip</h2>
 <p>A clip-level tag supplies weak supervision. Treat the frames as a bag. A positive bag tells you at least one frame contains the event. Give the clip its maximum frame score and one frame can explain everything. Average instead and the brief event can disappear in nine seconds of empty road.</p>
+<figure class="motion"><img src="assets/atlas/14-1.svg" alt="One strong frame in ten gives a max of 0.9 but a mean of 0.09."></figure>
+
 <p>With a few labelled clips and a large unlabelled pool, a teacher can supply provisional labels. That’s semi-supervised learning. Measure how often the provisional labels are right on separate reviewed examples, especially in rain. If the teacher only recognizes sunny scenes, letting it mark its own homework can be expensive.</p>
 <p>A few-shot experiment separates a small labelled support set from new query examples. A single unusual view can define an entire class in a one-shot run. Repeat with several support selections and keep near-identical frames out of the query set.</p>
 <section class="toy">
-<h2 id="start-with-a-case">Choosing the next few examples to label</h2>
+<h2 id="start-with-a-case">Active learning can waste three labels on one car</h2>
 <p>Look back at the six scores near 0.5. The three closest to a coin toss all show the same yellow car. A model allowed to request labels is doing active learning. Give it a second rule. Once a source event is represented, move on to a new event.</p>
 <figure class="motion"><img src="assets/worked/ml-advanced-learning-0.svg" alt="The three closest scores to 0.5 all show one car. Keeping one frame per event brings in rain and night."><figcaption>The three closest scores to 0.5 all show one car. Keeping one frame per event brings in rain and night.</figcaption></figure>
 <pre><code class="language-python">pool = [(0.500,"car"), (0.501,"car"), (0.502,"car"),
@@ -32,20 +40,37 @@ print(list(dict.fromkeys(events))[:3])</code></pre>
 
 
 </section><section class="self-check"><h3>Self-check</h3><p>Most uncertain examples are adjacent crops of one truck. Your labeling goal is to cover distinct failure modes. Which change fits that goal?</p><ul><li>A. Always select the highest three uncertainties</li><li>B. Spread the selected labels across distinct sources or error groups</li><li>C. Label only crops with the largest boxes</li><li>D. Treat uncertain predictions as verified negatives</li></ul><details><summary>Show answer and explanation</summary><p><strong>B. Spread the selected labels across distinct sources or error groups</strong></p><p>Selecting for diversity reduces repeated review of nearly identical evidence. A representative audit is still needed to estimate overall error.</p></details></section>
-<h2 id="one-class-and-anomaly-detection">One-class and anomaly detection</h2>
+<h2 id="one-class-and-anomaly-detection">Anomaly detection can flag snowfall before a stalled bus</h2>
 <p>If almost all your examples are ordinary traffic, try modelling what ordinary looks like. A one-class SVM learns a boundary around the reference examples. An isolation forest asks how quickly random splits separate a point from its neighbours. An autoencoder can expose inputs it reconstructs badly.</p>
+<table class="comparison" aria-label="Worked example"><thead><tr><th scope="col">Novel scene</th><th scope="col">Unusual?</th><th scope="col">Needs help?</th></tr></thead>
+<tbody><tr><th scope="row">First snow</th><td>yes</td><td>maybe</td></tr>
+<tr><th scope="row">Stalled bus</th><td>maybe</td><td>yes</td></tr>
+</tbody></table>
+
 <p>The first snowfall may outrank every broken-down bus. Sample the top alerts and identify why they are unusual. Set the threshold using the review budget and the events the operator actually wants. Novelty alone gives no guarantee of importance.</p>
 
-<h2 id="metric-learning-ranking-and-recommendation">Metric learning, ranking and recommendation</h2>
+<h2 id="metric-learning-ranking-and-recommendation">Clicks depend on which results the reviewer saw</h2>
 <p>A reviewer says “more like this.” Show the query beside a good match and a distracting lookalike. A metric learning objective can ask for a gap between their distances. A ranking loss can ask only that the preferred result earn the higher score. A recommender has another complication. An item never shown had no chance of earning a click.</p>
+<table class="comparison" aria-label="Worked example"><thead><tr><th scope="col">Ranking</th><th scope="col">First</th><th scope="col">Second</th><th scope="col">Click</th></tr></thead>
+<tbody><tr><th scope="row">Trial 1</th><td>truck</td><td>van</td><td>truck</td></tr>
+<tr><th scope="row">Trial 2</th><td>van</td><td>truck</td><td>van</td></tr>
+</tbody></table>
+
 <p>Put the same three suggestions in a different order. If reviewers choose whichever appears first, an apparent preference for yellow trucks might be a preference for the top row. Record which items each reviewer saw. Ask a second reviewer to compare the pair with the positions swapped.</p>
 
-<h2 id="multiple-inputs-outputs-and-losses">Multiple inputs, outputs and losses</h2>
+<h2 id="multiple-inputs-outputs-and-losses">Averaging over 32 scenes dilutes the loss from two labelled boxes</h2>
 <p>Now train on 32 labelled scenes with only two annotated boxes. If their localization losses sum to eight, dividing by 32 gives 0.25. Dividing by the two supervised boxes gives four. The difference is sixteenfold. It comes entirely from the denominator.</p>
+<figure class="motion"><img src="assets/atlas/14-5.svg" alt="Dividing a total box loss of eight by thirty-two scenes gives one sixteenth the value of dividing by two labelled boxes."></figure>
+
 <p>In L = Lclass + λLbox first decide what each term averages over. Mask unknown targets, define an empty-batch policy and inspect gradients on shared layers before choosing λ. When adding metadata, test the image alone, metadata alone and the combined model. Simulate a missing sensor field. You may have trained a surprisingly good camera-ID reader.</p>
 
-<h2 id="reading-the-broader-learning-setups">Reading the broader learning setups</h2>
+<h2 id="reading-the-broader-learning-setups">A label budget must cover failure modes as well as uncertainty</h2>
 <p>Return to your twenty labels. You might ask for a few examples per new vehicle class, choose them actively and train a ranking model. Those decisions describe different parts of the experiment. Write down what you know, what you can afford to ask and what the next user should receive. That’s enough to turn a list of learning paradigms into an experiment.</p>
+<table class="comparison" aria-label="Worked example"><thead><tr><th scope="col">20 labels</th><th scope="col">Selection</th></tr></thead>
+<tbody><tr><th scope="row">15 targeted</th><td>distinct uncertain events</td></tr>
+<tr><th scope="row">5 random</th><td>confident mistakes can surface</td></tr>
+</tbody></table>
+
 <details><summary>Original source references and provenance</summary><p>Original teaching text covering the cited topics, not a verbatim mirror. These references are provenance; no external reading is required to use this chapter.</p><ul><li><a href="https://file.ai100.com.cn/files/file-code/original/cd136ebe-0e34-4e43-966b-224acff83005/100MLBOOK/The+Hundred-Page+Machine+Learning+Book.pdf">https://file.ai100.com.cn/files/file-code/original/cd136ebe-0e34-4e43-966b-224acff83005/100MLBOOK/The+Hundred-Page+Machine+Learning+Book.pdf</a></li></ul></details>
 <section class="challenge"><p><strong>Try it yourself</strong></p><p>Why might high uncertainty select twenty copies of the same failure?</p><details><summary>Check my reasoning</summary><p>Nearby frames share lighting and objects. One unfamiliar event can occupy the whole top twenty. Group by event before sampling.</p></details></section>
 

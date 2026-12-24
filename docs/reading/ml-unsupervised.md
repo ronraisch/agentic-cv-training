@@ -22,29 +22,38 @@ Both shapes appear on both islands. Colour the points by camera before naming th
 <details>
 <summary>Jump to a concept</summary>
 
-- [Structure depends on representation](#structure-depends-on-representation)
+- [Feature scale decides which differences dominate distance](#structure-depends-on-representation)
 
-- [Principal component analysis](#principal-component-analysis)
+- [PCA keeps the directions with the most variation](#principal-component-analysis)
 
-- [K-means and hierarchical clustering](#k-means-and-hierarchical-clustering)
+- [K-means moves centres. Hierarchical clustering merges groups](#k-means-and-hierarchical-clustering)
 
-- [Density and graph methods](#density-and-graph-methods)
+- [Density can connect a curved cluster that a centre would split](#density-and-graph-methods)
 
-- [Nonlinear visualization](#nonlinear-visualization)
+- [Nearby points on a t-SNE map tell you more than distant gaps](#nonlinear-visualization)
 
-- [Two clusters, two possible explanations](#start-with-a-case)
+- [Colour clusters by camera before naming them after vehicles](#start-with-a-case)
 
-- [Outliers and practical interpretation](#outliers-and-practical-interpretation)
+- [Inspect the source image before discarding an outlier](#outliers-and-practical-interpretation)
 
 </details>
 
-## Structure depends on representation
+<a name="structure-depends-on-representation"></a>
+
+## Feature scale decides which differences dominate distance
 
 Somebody sends you a scatterplot with two gorgeous islands. “We’ve found cars and trucks.” You change the point colour to camera ID. Suddenly you’ve found two cameras.
 
+| Feature | Difference | Squared distance |
+| --- | --- | --- |
+| Length in m | 2 | 4 |
+| Length in cm | 200 | 40,000 |
+
 Each point is an embedding, a vector of measurements. If one coordinate records a watermark, that watermark gets a vote in every distance calculation. Duplicate the coordinate and its contribution to squared Euclidean distance doubles. Measure a length in centimetres instead of metres and its squared contribution grows ten thousandfold. Inspect a few nearest pairs before naming any clusters.
 
-## Principal component analysis
+<a name="principal-component-analysis"></a>
+
+## PCA keeps the directions with the most variation
 
 Start with three vehicles whose measured width and height are (1, 1), (2, 2) and (3, 3). Predicting one coordinate from the other is embarrassingly easy. Could we save just one number per vehicle?
 
@@ -79,7 +88,9 @@ PCA chooses directions of variance without class labels. High variance can descr
 
 </details>
 
-## K-means and hierarchical clustering
+<a name="k-means-and-hierarchical-clustering"></a>
+
+## K-means moves centres. Hierarchical clustering merges groups
 
 Once you’ve picked a distance, put two centres on the line at 0 and 8. Each point chooses the closer one. Move each centre to the average of its volunteers. Who gets to move in the next round?
 
@@ -105,29 +116,44 @@ Each ring moves to the mean of its assigned dots. Watch the colours change when 
 
 Agglomerative clustering begins at the other extreme, one group per example. Single linkage merges using the closest pair and can form long chains. Complete linkage uses the farthest pair and favours compact groups. Ward’s method asks which merge increases within-group squared error least. Cutting the tree at a different height changes how many groups survive.
 
-## Density and graph methods
+<a name="density-and-graph-methods"></a>
+
+## Density can connect a curved cluster that a centre would split
 
 Two crescent-shaped roads can have almost the same centre. A distance-to-centre rule will cut through them. DBSCAN instead asks whether you can walk along each road through crowded neighbourhoods. Pick a radius and a minimum count. Points meeting that count form the dense core. Nearby border points can join, while isolated examples may stay unassigned. One radius can be a poor compromise for city and desert.
 
+![Neighbours trace two arcs even though the centres lie in the gap.](assets/atlas/13-3.svg)
+
 Spectral clustering links similar examples in a graph. A useful split cuts few strong links. Change the neighbourhood scale and inspect which bridges appear before interpreting a new group as a discovery.
 
-## Nonlinear visualization
+<a name="nonlinear-visualization"></a>
+
+## Nearby points on a t-SNE map tell you more than distant gaps
 
 Imagine a seating plan that tries to put friends together. Two tables at opposite ends of the room needn’t contain sworn enemies. The room just ran out of space. Read a two-dimensional embedding with the same caution.
+
+![Both maps preserve local groups. The distance between groups changes.](assets/atlas/13-4.svg)
 
 t-SNE tries to preserve neighbourhood probabilities. Perplexity adjusts their effective scale. UMAP builds a locally scaled neighbour graph and lays out weighted connections. Its neighbour count and minimum distance affect the picture. Rerun with several settings and check neighbours in the original vectors before making a claim about a gap.
 
 <a name="start-with-a-case"></a>
 
-## Two clusters, two possible explanations
+## Colour clusters by camera before naming them after vehicles
 
 Go back to the two islands. Pick a car in each and two different vehicles on the same island. Look for matching borders, timestamp overlays and compression. Remove just the suspected cue and re-encode the same examples. If cross-camera vehicle retrieval improves while camera prediction weakens, the shortcut hypothesis has survived a useful test.
 
 ![The prettiest cluster might be a sensor. Appearance axis; Semantic labels; Two competing structures](assets/ml-unsupervised-toy.svg)
 
-## Outliers and practical interpretation
+<a name="outliers-and-practical-interpretation"></a>
+
+## Inspect the source image before discarding an outlier
 
 A lone dot might be a rare truck. It might be a corrupt JPEG. Open the image and trace it to its source. Rank the first K examples a reviewer could realistically inspect and measure how many matter. Keep a random comparison sample. The most important failure may be sitting comfortably inside the biggest cluster.
+
+| Isolated point | Next check |
+| --- | --- |
+| Rare truck | other views |
+| Corrupt file | decoded pixels |
 
 <details>
 <summary>Original source references and provenance</summary>

@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 250" role="img" font-family="DejaVu Sans, sans-serif"><title>The encoder reads both ways. A causal decoder sees its prefix. Cross-attention reads all source positions.</title>
+<rect x="0" y="0" width="720" height="250" rx="12" fill="#f2f6fa" stroke="none" stroke-width="2"/>
+<text x="127" y="35" fill="#142e45" font-size="21" font-weight="600" text-anchor="middle">Encoder</text>
+<rect x="22.0" y="59" width="48.5" height="33" rx="4" fill="#007765" stroke="none" stroke-width="2"/>
+<rect x="74.5" y="59" width="48.5" height="33" rx="4" fill="#007765" stroke="none" stroke-width="2"/>
+<rect x="127.0" y="59" width="48.5" height="33" rx="4" fill="#007765" stroke="none" stroke-width="2"/>
+<rect x="179.5" y="59" width="48.5" height="33" rx="4" fill="#007765" stroke="none" stroke-width="2"/>
+<rect x="22.0" y="96" width="48.5" height="33" rx="4" fill="#007765" stroke="none" stroke-width="2"/>
+<rect x="74.5" y="96" width="48.5" height="33" rx="4" fill="#007765" stroke="none" stroke-width="2"/>
+<rect x="127.0" y="96" width="48.5" height="33" rx="4" fill="#007765" stroke="none" stroke-width="2"/>
+<rect x="179.5" y="96" width="48.5" height="33" rx="4" fill="#007765" stroke="none" stroke-width="2"/>
+<rect x="22.0" y="133" width="48.5" height="33" rx="4" fill="#007765" stroke="none" stroke-width="2"/>
+<rect x="74.5" y="133" width="48.5" height="33" rx="4" fill="#007765" stroke="none" stroke-width="2"/>
+<rect x="127.0" y="133" width="48.5" height="33" rx="4" fill="#007765" stroke="none" stroke-width="2"/>
+<rect x="179.5" y="133" width="48.5" height="33" rx="4" fill="#007765" stroke="none" stroke-width="2"/>
+<rect x="22.0" y="170" width="48.5" height="33" rx="4" fill="#007765" stroke="none" stroke-width="2"/>
+<rect x="74.5" y="170" width="48.5" height="33" rx="4" fill="#007765" stroke="none" stroke-width="2"/>
+<rect x="127.0" y="170" width="48.5" height="33" rx="4" fill="#007765" stroke="none" stroke-width="2"/>
+<rect x="179.5" y="170" width="48.5" height="33" rx="4" fill="#007765" stroke="none" stroke-width="2"/>
+<text x="127" y="231" fill="#526579" font-size="18" font-weight="600" text-anchor="middle">source × source</text>
+<text x="357" y="35" fill="#142e45" font-size="21" font-weight="600" text-anchor="middle">Decoder</text>
+<rect x="252.0" y="59" width="48.5" height="33" rx="4" fill="#007765" stroke="none" stroke-width="2"/>
+<rect x="304.5" y="59" width="48.5" height="33" rx="4" fill="#dae4eb" stroke="none" stroke-width="2"/>
+<text x="328.5" y="82" fill="#526579" font-size="19" font-weight="600" text-anchor="middle">×</text>
+<rect x="357.0" y="59" width="48.5" height="33" rx="4" fill="#dae4eb" stroke="none" stroke-width="2"/>
+<text x="381.0" y="82" fill="#526579" font-size="19" font-weight="600" text-anchor="middle">×</text>
+<rect x="409.5" y="59" width="48.5" height="33" rx="4" fill="#dae4eb" stroke="none" stroke-width="2"/>
+<text x="433.5" y="82" fill="#526579" font-size="19" font-weight="600" text-anchor="middle">×</text>
+<rect x="252.0" y="96" width="48.5" height="33" rx="4" fill="#007765" stroke="none" stroke-width="2"/>
+<rect x="304.5" y="96" width="48.5" height="33" rx="4" fill="#007765" stroke="none" stroke-width="2"/>
+<rect x="357.0" y="96" width="48.5" height="33" rx="4" fill="#dae4eb" stroke="none" stroke-width="2"/>
+<text x="381.0" y="119" fill="#526579" font-size="19" font-weight="600" text-anchor="middle">×</text>
+<rect x="409.5" y="96" width="48.5" height="33" rx="4" fill="#dae4eb" stroke="none" stroke-width="2"/>
+<text x="433.5" y="119" fill="#526579" font-size="19" font-weight="600" text-anchor="middle">×</text>
+<rect x="252.0" y="133" width="48.5" height="33" rx="4" fill="#007765" stroke="none" stroke-width="2"/>
+<rect x="304.5" y="133" width="48.5" height="33" rx="4" fill="#007765" stroke="none" stroke-width="2"/>
+<rect x="357.0" y="133" width="48.5" height="33" rx="4" fill="#007765" stroke="none" stroke-width="2"/>
+<rect x="409.5" y="133" width="48.5" height="33" rx="4" fill="#dae4eb" stroke="none" stroke-width="2"/>
+<text x="433.5" y="156" fill="#526579" font-size="19" font-weight="600" text-anchor="middle">×</text>
+<rect x="252.0" y="170" width="48.5" height="33" rx="4" fill="#007765" stroke="none" stroke-width="2"/>
+<rect x="304.5" y="170" width="48.5" height="33" rx="4" fill="#007765" stroke="none" stroke-width="2"/>
+<rect x="357.0" y="170" width="48.5" height="33" rx="4" fill="#007765" stroke="none" stroke-width="2"/>
+<rect x="409.5" y="170" width="48.5" height="33" rx="4" fill="#007765" stroke="none" stroke-width="2"/>
+<text x="357" y="231" fill="#526579" font-size="18" font-weight="600" text-anchor="middle">target × target</text>
+<text x="587" y="35" fill="#142e45" font-size="21" font-weight="600" text-anchor="middle">Cross-attention</text>
+<rect x="482.0" y="59" width="38.0" height="33" rx="4" fill="#007765" stroke="none" stroke-width="2"/>
+<rect x="524.0" y="59" width="38.0" height="33" rx="4" fill="#007765" stroke="none" stroke-width="2"/>
+<rect x="566.0" y="59" width="38.0" height="33" rx="4" fill="#007765" stroke="none" stroke-width="2"/>
+<rect x="608.0" y="59" width="38.0" height="33" rx="4" fill="#007765" stroke="none" stroke-width="2"/>
+<rect x="650.0" y="59" width="38.0" height="33" rx="4" fill="#007765" stroke="none" stroke-width="2"/>
+<rect x="482.0" y="96" width="38.0" height="33" rx="4" fill="#007765" stroke="none" stroke-width="2"/>
+<rect x="524.0" y="96" width="38.0" height="33" rx="4" fill="#007765" stroke="none" stroke-width="2"/>
+<rect x="566.0" y="96" width="38.0" height="33" rx="4" fill="#007765" stroke="none" stroke-width="2"/>
+<rect x="608.0" y="96" width="38.0" height="33" rx="4" fill="#007765" stroke="none" stroke-width="2"/>
+<rect x="650.0" y="96" width="38.0" height="33" rx="4" fill="#007765" stroke="none" stroke-width="2"/>
+<rect x="482.0" y="133" width="38.0" height="33" rx="4" fill="#007765" stroke="none" stroke-width="2"/>
+<rect x="524.0" y="133" width="38.0" height="33" rx="4" fill="#007765" stroke="none" stroke-width="2"/>
+<rect x="566.0" y="133" width="38.0" height="33" rx="4" fill="#007765" stroke="none" stroke-width="2"/>
+<rect x="608.0" y="133" width="38.0" height="33" rx="4" fill="#007765" stroke="none" stroke-width="2"/>
+<rect x="650.0" y="133" width="38.0" height="33" rx="4" fill="#007765" stroke="none" stroke-width="2"/>
+<rect x="482.0" y="170" width="38.0" height="33" rx="4" fill="#007765" stroke="none" stroke-width="2"/>
+<rect x="524.0" y="170" width="38.0" height="33" rx="4" fill="#007765" stroke="none" stroke-width="2"/>
+<rect x="566.0" y="170" width="38.0" height="33" rx="4" fill="#007765" stroke="none" stroke-width="2"/>
+<rect x="608.0" y="170" width="38.0" height="33" rx="4" fill="#007765" stroke="none" stroke-width="2"/>
+<rect x="650.0" y="170" width="38.0" height="33" rx="4" fill="#007765" stroke="none" stroke-width="2"/>
+<text x="587" y="231" fill="#526579" font-size="18" font-weight="600" text-anchor="middle">target × source</text>
+</svg>

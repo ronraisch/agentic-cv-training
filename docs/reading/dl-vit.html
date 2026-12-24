@@ -1,13 +1,13 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Vision Transformers: from image patches to features | Research training</title><link rel="stylesheet" href="style.css"></head><body><header><nav aria-label="Training navigation"><a href="chapter-index.html">All training</a><a href="deep.html">Stage syllabus</a><a href="sources.html">Source coverage</a></nav><p class="eyebrow">Research training · Read, investigate, explain</p><h1>Vision Transformers: from image patches to features</h1>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Vision Transformers: from image patches to features | Research training</title><link rel="stylesheet" href="style.css"><script defer src="skim.js"></script></head><body><header><nav aria-label="Training navigation"><a href="chapter-index.html">All training</a><a href="deep.html">Stage syllabus</a><a href="sources.html">Source coverage</a></nav><p class="eyebrow">Research training · Read, investigate, explain</p><h1>Vision Transformers: from image patches to features</h1>
 <nav class="trainee-navigation" aria-label="Previous and next pages"><a rel="prev" href="dl-attention.html">← Previous — The Transformer: from translation to self-attention</a> <a rel="next" href="dl-classification-head.html">Next → — Classification heads on CNN and Transformer embeddings</a></nav>
 </header><main>
 <section class="opening"><h2>Half the patch width. Twice the work?</h2>
 <figure><img src="assets/openings/dl-vit.svg" alt="A 224-pixel square is shown with 14 and 28 patches per side. Each patch can compare itself to every other patch."></figure>
 <p>Count how many comparisons you need if every patch gets to look at every patch, including itself.</p><details><summary>Check your prediction</summary><p>There are four times as many patches and each has four times as many partners. That gives sixteen times as many pair scores per head. The extra detail could rescue a small car, so the question is whether you need it everywhere.</p></details></section>
-<p>Compare patch tokens with CNN grids in <a href="dl-feature-maps.html">Feature maps: what the backbone keeps</a>.</p><details><summary>Jump to a concept</summary><ul><li><a href="#from-pixels-to-tokens">From pixels to a sequence</a></li><li><a href="#what-changed-from-translation">What changed from translation?</a></li><li><a href="#why-patches">Why not use a token for every pixel?</a></li><li><a href="#what-the-paper-tested">What the paper tested</a></li></ul></details>
+<p>Compare patch tokens with CNN grids in <a href="dl-feature-maps.html">Feature maps: what the backbone keeps</a>.</p><details><summary>Jump to a concept</summary><ul><li><a href="#from-pixels-to-tokens">Each image patch becomes one token</a></li><li><a href="#what-changed-from-translation">A learned projection replaces the vocabulary lookup</a></li><li><a href="#why-patches">Halve the patch width and attention compares sixteen times as many pairs</a></li><li><a href="#what-the-paper-tested">Convolution starts locally. ViT can relate distant patches in its first layer</a></li></ul></details>
 
-<h2 id="from-pixels-to-tokens">From pixels to a sequence</h2>
+<h2 id="from-pixels-to-tokens">Each image patch becomes one token</h2>
 <p>A Vision Transformer (ViT) treats small squares of an image like words in a sentence. Each square starts with a description of its pixels and location. Attention lets the squares exchange evidence. A fragment of a wheel can now draw on the windscreen several patches away.</p>
 <p>Keep the 224 × 224 image from the opening. Cut the top left 16 × 16 square from all three colour channels. Lay its samples end to end. That makes 768 numbers. We’re going to turn this square into the first row of a sentence.</p>
 <p>Multiply by a learned 768 × D matrix and add a bias. Use the same projection on all 196 squares. A convolution with kernel and stride 16 and D output channels can implement that very operation with the weights in the corresponding order.</p>
@@ -21,12 +21,17 @@
 </tbody></table>
 
 
-<figure class="paper-figure"><a href="assets/paper-figures/vit-fig1.webp"><img src="assets/paper-figures/vit-fig1.webp" alt="ViT patch projection, position embeddings, class token and Transformer encoder block." loading="lazy"></a><figcaption>Original figure from <a href="https://arxiv.org/abs/2010.11929">Dosovitskiy et al., An Image Is Worth 16×16 Words (2021), Fig. 1</a>. Open the image for full size.</figcaption></figure><div class="figure-reading"><p><strong>Read the figure</strong></p><p>Trace patch 4 through the encoder. How can it affect the classifier if the classifier reads token 0?</p><details><summary>Show answer</summary><p>Patch 4 provides a key and a value. The learned summary token at position 0 can gather information from it through attention. Later layers can also relay the information through other patches. The head reads the updated summary vector.</p></details></div>
-<h2 id="what-changed-from-translation">What changed from translation?</h2>
+<figure class="paper-figure"><a href="assets/paper-figures/vit-fig1.webp"><img src="assets/paper-figures/vit-fig1.webp" alt="ViT patch projection, position embeddings, class token and Transformer encoder block."></a><figcaption>Original figure from <a href="https://arxiv.org/abs/2010.11929">Dosovitskiy et al., An Image Is Worth 16×16 Words (2021), Fig. 1</a>. Open the image for full size.</figcaption></figure><div class="figure-reading"><p><strong>Read the figure</strong></p><p>Trace patch 4 through the encoder. How can it affect the classifier if the classifier reads token 0?</p><details><summary>Show answer</summary><p>Patch 4 provides a key and a value. The learned summary token at position 0 can gather information from it through attention. Later layers can also relay the information through other patches. The head reads the updated summary vector.</p></details></div>
+<h2 id="what-changed-from-translation">A learned projection replaces the vocabulary lookup</h2>
 <p>The last chapter started with a token ID pointing at a vocabulary entry. A patch instead supplies its actual pixels. In both cases the result is a vector of width D. Position information lets the model distinguish the top left of a roof from the bottom right.</p>
+<table class="comparison" aria-label="Worked example"><thead><tr><th scope="col">One token</th><th scope="col">Source</th><th scope="col">Width</th></tr></thead>
+<tbody><tr><th scope="row">Text</th><td>table row</td><td>768</td></tr>
+<tr><th scope="row">Image</th><td>16 × 16 × 3</td><td>768</td></tr>
+</tbody></table>
+
 <p>The summary token, often called CLS, starts with the same learned values on every image. It can receive patch evidence through attention. After several layers it can describe this image in particular. Check whether the checkpoint was trained to use CLS, a mean over patches or another readout. A tensor having a first row doesn’t automatically make that row a good summary.</p>
 
-<h2 id="why-patches">Why not use a token for every pixel?</h2>
+<h2 id="why-patches">Halve the patch width and attention compares sixteen times as many pairs</h2>
 <p>One token per pixel would give 50,176 positions and over 2.5 billion pair scores in a single head. Grouping pixels into 16 × 16 patches brings that down to 196 positions. Now compare two ways to make the grid finer.</p>
 <pre><code class="language-python">for side, patch in [(224,16), (448,16), (224,8)]:
     n = (side//patch)**2
@@ -38,8 +43,10 @@
 <figure class="motion"><img src="assets/patches.gif" alt="Count the patch pairs as the grid gets finer. A 28 × 28 grid produces 614,656 scores per head before adding a class token."><figcaption>Count the patch pairs as the grid gets finer. A 28 × 28 grid produces 614,656 scores per head before adding a class token.</figcaption></figure>
 <p>A summary token changes the pair counts to 197² and 785². Memory-efficient attention can avoid storing every score at once. The comparisons still cost work. Measure the entire model before turning a sixteenfold score count into a runtime estimate.</p>
 
-<h2 id="what-the-paper-tested">What the paper tested</h2>
+<h2 id="what-the-paper-tested">Convolution starts locally. ViT can relate distant patches in its first layer</h2>
 <p>Convolution builds locality into the filters. ViT gives distant patches a chance to interact immediately. The original experiments asked how that trade changed with pretraining scale. When you read a comparison, keep the data, resolution and fine-tuning recipe beside the architecture name.</p>
+<figure class="motion"><img src="assets/atlas/22-3.svg" alt="One layer can read a local neighbourhood in a 3 × 3 convolution or the full grid in global attention."></figure>
+
 <p>Take a five-pixel car. Shift the patch grid by a few pixels, preserving the car. Compare a pooled label, a box read from patch features and a boundary decoded with finer features. A good image label and a lost car can coexist. Follow the three heads below to see where their information needs diverge.</p>
 <p><a href="dl-classification-head.html">image or crop classification</a> · <a href="dl-detection-head.html">detection</a> · <a href="dl-segmentation-head.html">segmentation</a></p>
 

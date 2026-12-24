@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 268" role="img" font-family="DejaVu Sans, sans-serif"><title>The French adjective comes after the noun. Each target token can read a different source position.</title>
+<rect x="0" y="0" width="720" height="268" rx="12" fill="#f2f6fa" stroke="none" stroke-width="2"/>
+<path d="M133 78 C133 135 133 135 133 190" fill="none" stroke="#526579" stroke-width="5" stroke-linejoin="round"/>
+<rect x="42" y="25" width="182" height="55" rx="9" fill="#ffffff" stroke="none" stroke-width="2"/>
+<text x="133.0" y="60.55" fill="#142e45" font-size="23" font-weight="600" text-anchor="middle">the</text>
+<rect x="42" y="186" width="182" height="55" rx="9" fill="#ffffff" stroke="none" stroke-width="2"/>
+<text x="133.0" y="221.55" fill="#142e45" font-size="23" font-weight="600" text-anchor="middle">le</text>
+<path d="M360 78 C360 135 587 135 587 190" fill="none" stroke="#bc4029" stroke-width="5" stroke-linejoin="round"/>
+<rect x="269" y="25" width="182" height="55" rx="9" fill="#ffdbcd" stroke="none" stroke-width="2"/>
+<text x="360.0" y="60.55" fill="#142e45" font-size="23" font-weight="600" text-anchor="middle">red</text>
+<rect x="496" y="186" width="182" height="55" rx="9" fill="#ffdbcd" stroke="none" stroke-width="2"/>
+<text x="587.0" y="221.55" fill="#142e45" font-size="23" font-weight="600" text-anchor="middle">rouge</text>
+<path d="M587 78 C587 135 360 135 360 190" fill="none" stroke="#007765" stroke-width="5" stroke-linejoin="round"/>
+<rect x="496" y="25" width="182" height="55" rx="9" fill="#c2efdf" stroke="none" stroke-width="2"/>
+<text x="587.0" y="60.55" fill="#142e45" font-size="23" font-weight="600" text-anchor="middle">truck</text>
+<rect x="269" y="186" width="182" height="55" rx="9" fill="#c2efdf" stroke="none" stroke-width="2"/>
+<text x="360.0" y="221.55" fill="#142e45" font-size="23" font-weight="600" text-anchor="middle">camion</text>
+</svg>

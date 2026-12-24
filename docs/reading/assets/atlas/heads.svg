@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 240" role="img" font-family="DejaVu Sans, sans-serif"><title>Eight heads preserve the token rows. Concatenate eight 64-wide outputs, then project the 512 features back to 512.</title>
+<rect x="0" y="0" width="720" height="240" rx="12" fill="#f2f6fa" stroke="none" stroke-width="2"/>
+<text x="67" y="37" fill="#142e45" font-size="20" font-weight="600" text-anchor="middle">H1</text>
+<rect x="32" y="53" width="71" height="26" rx="4" fill="#c2efdf" stroke="none" stroke-width="2"/>
+<rect x="32" y="82" width="71" height="26" rx="4" fill="#c2efdf" stroke="none" stroke-width="2"/>
+<text x="67" y="102" fill="#142e45" font-size="18" font-weight="600" text-anchor="middle">64</text>
+<rect x="32" y="111" width="71" height="26" rx="4" fill="#c2efdf" stroke="none" stroke-width="2"/>
+<rect x="31" y="165" width="81" height="11" rx="1" fill="#007765" stroke="none" stroke-width="2"/>
+<rect x="31" y="177" width="81" height="11" rx="1" fill="#007765" stroke="none" stroke-width="2"/>
+<rect x="31" y="189" width="81" height="11" rx="1" fill="#007765" stroke="none" stroke-width="2"/>
+<text x="150" y="37" fill="#142e45" font-size="20" font-weight="600" text-anchor="middle">H2</text>
+<rect x="115" y="53" width="71" height="26" rx="4" fill="#d8defd" stroke="none" stroke-width="2"/>
+<rect x="115" y="82" width="71" height="26" rx="4" fill="#d8defd" stroke="none" stroke-width="2"/>
+<text x="150" y="102" fill="#142e45" font-size="18" font-weight="600" text-anchor="middle">64</text>
+<rect x="115" y="111" width="71" height="26" rx="4" fill="#d8defd" stroke="none" stroke-width="2"/>
+<rect x="113" y="165" width="81" height="11" rx="1" fill="#3c58ba" stroke="none" stroke-width="2"/>
+<rect x="113" y="177" width="81" height="11" rx="1" fill="#3c58ba" stroke="none" stroke-width="2"/>
+<rect x="113" y="189" width="81" height="11" rx="1" fill="#3c58ba" stroke="none" stroke-width="2"/>
+<text x="233" y="37" fill="#142e45" font-size="20" font-weight="600" text-anchor="middle">H3</text>
+<rect x="198" y="53" width="71" height="26" rx="4" fill="#ffc35d" stroke="none" stroke-width="2"/>
+<rect x="198" y="82" width="71" height="26" rx="4" fill="#ffc35d" stroke="none" stroke-width="2"/>
+<text x="233" y="102" fill="#142e45" font-size="18" font-weight="600" text-anchor="middle">64</text>
+<rect x="198" y="111" width="71" height="26" rx="4" fill="#ffc35d" stroke="none" stroke-width="2"/>
+<rect x="195" y="165" width="81" height="11" rx="1" fill="#cc8014" stroke="none" stroke-width="2"/>
+<rect x="195" y="177" width="81" height="11" rx="1" fill="#cc8014" stroke="none" stroke-width="2"/>
+<rect x="195" y="189" width="81" height="11" rx="1" fill="#cc8014" stroke="none" stroke-width="2"/>
+<text x="316" y="37" fill="#142e45" font-size="20" font-weight="600" text-anchor="middle">H4</text>
+<rect x="281" y="53" width="71" height="26" rx="4" fill="#ffdbcd" stroke="none" stroke-width="2"/>
+<rect x="281" y="82" width="71" height="26" rx="4" fill="#ffdbcd" stroke="none" stroke-width="2"/>
+<text x="316" y="102" fill="#142e45" font-size="18" font-weight="600" text-anchor="middle">64</text>
+<rect x="281" y="111" width="71" height="26" rx="4" fill="#ffdbcd" stroke="none" stroke-width="2"/>
+<rect x="277" y="165" width="81" height="11" rx="1" fill="#bc4029" stroke="none" stroke-width="2"/>
+<rect x="277" y="177" width="81" height="11" rx="1" fill="#bc4029" stroke="none" stroke-width="2"/>
+<rect x="277" y="189" width="81" height="11" rx="1" fill="#bc4029" stroke="none" stroke-width="2"/>
+<text x="399" y="37" fill="#142e45" font-size="20" font-weight="600" text-anchor="middle">H5</text>
+<rect x="364" y="53" width="71" height="26" rx="4" fill="#c2efdf" stroke="none" stroke-width="2"/>
+<rect x="364" y="82" width="71" height="26" rx="4" fill="#c2efdf" stroke="none" stroke-width="2"/>
+<text x="399" y="102" fill="#142e45" font-size="18" font-weight="600" text-anchor="middle">64</text>
+<rect x="364" y="111" width="71" height="26" rx="4" fill="#c2efdf" stroke="none" stroke-width="2"/>
+<rect x="359" y="165" width="81" height="11" rx="1" fill="#007765" stroke="none" stroke-width="2"/>
+<rect x="359" y="177" width="81" height="11" rx="1" fill="#007765" stroke="none" stroke-width="2"/>
+<rect x="359" y="189" width="81" height="11" rx="1" fill="#007765" stroke="none" stroke-width="2"/>
+<text x="482" y="37" fill="#142e45" font-size="20" font-weight="600" text-anchor="middle">H6</text>
+<rect x="447" y="53" width="71" height="26" rx="4" fill="#d8defd" stroke="none" stroke-width="2"/>
+<rect x="447" y="82" width="71" height="26" rx="4" fill="#d8defd" stroke="none" stroke-width="2"/>
+<text x="482" y="102" fill="#142e45" font-size="18" font-weight="600" text-anchor="middle">64</text>
+<rect x="447" y="111" width="71" height="26" rx="4" fill="#d8defd" stroke="none" stroke-width="2"/>
+<rect x="441" y="165" width="81" height="11" rx="1" fill="#3c58ba" stroke="none" stroke-width="2"/>
+<rect x="441" y="177" width="81" height="11" rx="1" fill="#3c58ba" stroke="none" stroke-width="2"/>
+<rect x="441" y="189" width="81" height="11" rx="1" fill="#3c58ba" stroke="none" stroke-width="2"/>
+<text x="565" y="37" fill="#142e45" font-size="20" font-weight="600" text-anchor="middle">H7</text>
+<rect x="530" y="53" width="71" height="26" rx="4" fill="#ffc35d" stroke="none" stroke-width="2"/>
+<rect x="530" y="82" width="71" height="26" rx="4" fill="#ffc35d" stroke="none" stroke-width="2"/>
+<text x="565" y="102" fill="#142e45" font-size="18" font-weight="600" text-anchor="middle">64</text>
+<rect x="530" y="111" width="71" height="26" rx="4" fill="#ffc35d" stroke="none" stroke-width="2"/>
+<rect x="523" y="165" width="81" height="11" rx="1" fill="#cc8014" stroke="none" stroke-width="2"/>
+<rect x="523" y="177" width="81" height="11" rx="1" fill="#cc8014" stroke="none" stroke-width="2"/>
+<rect x="523" y="189" width="81" height="11" rx="1" fill="#cc8014" stroke="none" stroke-width="2"/>
+<text x="648" y="37" fill="#142e45" font-size="20" font-weight="600" text-anchor="middle">H8</text>
+<rect x="613" y="53" width="71" height="26" rx="4" fill="#ffdbcd" stroke="none" stroke-width="2"/>
+<rect x="613" y="82" width="71" height="26" rx="4" fill="#ffdbcd" stroke="none" stroke-width="2"/>
+<text x="648" y="102" fill="#142e45" font-size="18" font-weight="600" text-anchor="middle">64</text>
+<rect x="613" y="111" width="71" height="26" rx="4" fill="#ffdbcd" stroke="none" stroke-width="2"/>
+<rect x="605" y="165" width="81" height="11" rx="1" fill="#bc4029" stroke="none" stroke-width="2"/>
+<rect x="605" y="177" width="81" height="11" rx="1" fill="#bc4029" stroke="none" stroke-width="2"/>
+<rect x="605" y="189" width="81" height="11" rx="1" fill="#bc4029" stroke="none" stroke-width="2"/>
+<text x="360" y="228" fill="#142e45" font-size="21" font-weight="600" text-anchor="middle">3 tokens   ×   (8 heads × 64)   =   3 × 512</text>
+</svg>

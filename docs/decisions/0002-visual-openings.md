@@ -24,3 +24,28 @@ Four articles informed the revision.
 - [YOLO intuitively and exhaustively explained](https://towardsdatascience.com/yolo-intuitively-and-exhaustively-explained-83143925c7a9/) introduces the task before the machinery. Only its introduction and indexed excerpts were available for this review. In [our detection example](../reading/dl-detection.md), readers first locate missing trucks and then decode one cell.
 
 Keep the teaching assets local. Check the numbers by running the example, render the diagram at reading size and have a reader predict what changes when one input changes. Keep the explanation in the visible body. Reserve expandable sections for navigation and answer checks.
+
+## Can an expert follow the chapter at scrolling speed?
+
+Open a local chapter and select **Skim**. This hides the prose, captions, code,
+equations, navigation and answers. Select **Read in full** or press Escape to
+restore the article. Selecting an unlinked diagram or heading restores the
+surrounding explanation. In Markdown, scan just headings and figures.
+
+Ask a colleague who already knows the topic to scroll once at their normal
+scanning speed. Before they start, choose a specific step to find. Award one
+point for each of the following without allowing a second pass through the prose.
+
+- Can they state the problem shown at the opening?
+- Can they describe the mechanism in the right order?
+- Can they predict what changes in a worked example when one input changes?
+- Can they locate the chosen step and explain the graphic there?
+
+Aim for **4 out of 4**. Record the first heading or figure that caused a wrong
+answer and revise it. For the Transformer, try asking where the model decides
+who gets a vote. Can the reader distinguish masking a score from zeroing a
+weight? Can they explain why the same attention map gave 3.6 and 1.5?
+
+The reading checker measures a separate prerequisite. Every main section needs
+a visible illustration or a compact comparison with labelled rows and columns.
+A figure count cannot tell us whether a reader understood the explanation.

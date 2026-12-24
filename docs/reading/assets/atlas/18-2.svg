@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 240" role="img" font-family="DejaVu Sans, sans-serif"><title>Grid centres are 16 pixels apart even when their 31-pixel receptive fields overlap.</title>
+<rect x="0" y="0" width="720" height="240" rx="12" fill="#f2f6fa" stroke="none" stroke-width="2"/>
+<rect x="31" y="42" width="434" height="44" rx="6" fill="#c2efdf" stroke="none" stroke-width="2"/>
+<circle cx="248" cy="64" r="8" fill="#142e45"/>
+<text x="248" y="31" fill="#142e45" font-size="20" font-weight="600" text-anchor="middle">Cell A</text>
+<rect x="255" y="102" width="434" height="44" rx="6" fill="#d8defd" stroke="none" stroke-width="2"/>
+<circle cx="472" cy="124" r="8" fill="#142e45"/>
+<text x="472" y="161" fill="#142e45" font-size="20" font-weight="600" text-anchor="middle">Cell B</text>
+<path d="M248 184 L472 184" stroke="#142e45" stroke-width="3" stroke-dasharray="none" stroke-linecap="round"/>
+<text x="248" y="214" fill="#142e45" font-size="18" font-weight="600" text-anchor="middle">0</text>
+<text x="472" y="214" fill="#142e45" font-size="18" font-weight="600" text-anchor="middle">16</text>
+<text x="360" y="214" fill="#142e45" font-size="18" font-weight="600" text-anchor="middle">pixels</text>
+</svg>

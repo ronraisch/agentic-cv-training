@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 240" role="img" font-family="DejaVu Sans, sans-serif"><title>Two opposite rectifiers add to an absolute value function. A straight line cannot turn this corner.</title>
+<rect x="0" y="0" width="720" height="240" rx="12" fill="#f2f6fa" stroke="none" stroke-width="2"/>
+<text x="116" y="40" fill="#142e45" font-size="21" font-weight="600" text-anchor="middle">ReLU(x)</text>
+<path d="M30 187 L194 187" stroke="#526579" stroke-width="2" stroke-dasharray="none" stroke-linecap="round"/>
+<path d="M112 72 L112 191" stroke="#526579" stroke-width="2" stroke-dasharray="none" stroke-linecap="round"/>
+<path d="M30.00 185.00 L112.00 185.00 L194.00 87.00" fill="none" stroke="#3c58ba" stroke-width="4" stroke-linejoin="round"/>
+<text x="361" y="40" fill="#142e45" font-size="21" font-weight="600" text-anchor="middle">ReLU(−x)</text>
+<path d="M275 187 L439 187" stroke="#526579" stroke-width="2" stroke-dasharray="none" stroke-linecap="round"/>
+<path d="M357 72 L357 191" stroke="#526579" stroke-width="2" stroke-dasharray="none" stroke-linecap="round"/>
+<path d="M275.00 87.00 L357.00 185.00 L439.00 185.00" fill="none" stroke="#007765" stroke-width="4" stroke-linejoin="round"/>
+<text x="606" y="40" fill="#142e45" font-size="21" font-weight="600" text-anchor="middle">|x|</text>
+<path d="M520 187 L684 187" stroke="#526579" stroke-width="2" stroke-dasharray="none" stroke-linecap="round"/>
+<path d="M602 72 L602 191" stroke="#526579" stroke-width="2" stroke-dasharray="none" stroke-linecap="round"/>
+<path d="M520.00 87.00 L602.00 185.00 L684.00 87.00" fill="none" stroke="#bc4029" stroke-width="4" stroke-linejoin="round"/>
+<text x="231" y="139" fill="#142e45" font-size="29" font-weight="600" text-anchor="middle">+</text>
+<text x="470" y="139" fill="#142e45" font-size="29" font-weight="600" text-anchor="middle">=</text>
+</svg>

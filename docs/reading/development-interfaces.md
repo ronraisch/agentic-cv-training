@@ -24,23 +24,27 @@ Companion lab: [Labeling and persistence](../../labs/research/01-polygons.md) ·
 <details>
 <summary>Jump to a concept</summary>
 
-- [Requests are explicit interfaces](#requests-are-explicit-interfaces)
+- [Send the click in the coordinate system the API expects](#requests-are-explicit-interfaces)
 
-- [SQL and persistent data](#sql-and-persistent-data)
+- [SQL keys connect a click to one frame](#sql-and-persistent-data)
 
-- [Services, queues and state](#services-queues-and-state)
+- [A job ID lets the client retry without duplicating work](#services-queues-and-state)
 
-- [Handling a job that arrives a second time](#start-with-a-case)
+- [A crash after saving can deliver the same job twice](#start-with-a-case)
 
-- [Research interfaces](#research-interfaces)
+- [Save enough metadata to reproduce the exact mask](#research-interfaces)
 
-- [Connecting the service boundaries](#connecting-the-service-boundaries)
+- [Trace a click from preview pixels to the saved result](#connecting-the-service-boundaries)
 
 </details>
 
-## Requests are explicit interfaces
+<a name="requests-are-explicit-interfaces"></a>
 
-### Trace one image from request to response
+## Send the click in the coordinate system the API expects
+
+<a name="trace-one-image-from-request-to-response"></a>
+
+### Trace the image ID and coordinates through the request
 
 A user clicks a car and asks the service for its mask. The preview is 12 pixels wide and 8 high. The original is 6 by 4. In edge coordinates, the click (8, 4) maps to (4, 2). Which array element do you read?
 
@@ -73,17 +77,31 @@ A stable key gives the server an identity it can look up when a request may alre
 
 </details>
 
-## SQL and persistent data
+<a name="sql-and-persistent-data"></a>
+
+## SQL keys connect a click to one frame
 
 One click creates a row. Give it a primary key and a foreign key identifying the frame. A unique constraint on frame ID alone would ban a second car. Make the submission ID unique instead. Bind request values as SQL parameters. Add an index for frequent lookups and account for its write cost.
+
+| Click ID | Frame ID | Point |
+| --- | --- | --- |
+| 42 | 7 | (4, 2) |
+| 43 | 7 | (5, 2) |
 
 To count annotations, start from frames and LEFT JOIN annotations on frame ID. Group by frame ID and compare COUNT(*) with COUNT(annotations.id). A frame without a match still gets a placeholder row. The first count reports one. The second skips its NULL ID and reports zero. An inner join drops the empty frame entirely.
 
 Now replay the click after a network timeout. A transaction can reserve its key and record its state together. If another insert already owns that key, compare the saved payload before reusing its result. An ID reused for a different click deserves a conflict.
 
-## Services, queues and state
+<a name="services-queues-and-state"></a>
+
+## A job ID lets the client retry without duplicating work
 
 A synchronous handler keeps the caller waiting while the model runs. A queued worker can finish later. Give the caller a way to distinguish pending, active, completed and failed work. Who can reclaim an abandoned job? What happens if two workers think it belongs to them?
+
+| Attempt | Request key | Saved jobs |
+| --- | --- | --- |
+| Create | job-17 | 1 |
+| Retry | job-17 | 1 |
 
 Try delivering the same job twice to a database with a uniqueness constraint. Count what survives.
 
@@ -105,9 +123,11 @@ db.close()
 
 The database enforces a single row even when you ask twice. In a real service compare payloads, handle conflicts explicitly and avoid publishing a reference until the artifact is complete.
 
+<a name="handling-a-job-that-arrives-a-second-time"></a>
+
 <a name="start-with-a-case"></a>
 
-## Handling a job that arrives a second time
+## A crash after saving can deliver the same job twice
 
 Job 17 saves its mask. Before the worker can acknowledge delivery, the process disappears. The queue has good reason to deliver it again. We want a repeated attempt to leave the same observable result. That property is idempotence.
 
@@ -151,15 +171,26 @@ Saving and acknowledgement are different operations. Durable, idempotent writes 
 
 </details>
 
-## Research interfaces
+<a name="research-interfaces"></a>
+
+## Save enough metadata to reproduce the exact mask
 
 Open the saved result as a teammate would. Can you identify the exact source image, its original dimensions, the annotation convention, model revision and transforms? Does a mask value of zero mean background or missing data? Decode a small example through the real consumer and overlay it on the source.
 
+| Same model | Image crop | Threshold |
+| --- | --- | --- |
+| Mask A | full frame | 0.50 |
+| Mask B | full frame | 0.75 |
+
 Write failure responses with the same care. An operator needs the failing input ID and a reason. An automated caller needs to know whether a retry could plausibly help.
 
-## Connecting the service boundaries
+<a name="connecting-the-service-boundaries"></a>
+
+## Trace a click from preview pixels to the saved result
 
 Trace the click through SAM2 and back to the original pixels. Then repeat the thought experiment for a RabbitMQ worker with bounded GPU concurrency. Interrupt a test after saving the artifact and before acknowledgement. On replay look for one durable result, one stable ID and a mask that still covers the clicked car. You have just tested three properties that a successful HTTP request alone could never establish.
+
+![A preview with twice the resolution needs both click coordinates divided by two.](assets/atlas/4-5.svg)
 
 **Try it yourself**
 

@@ -24,35 +24,41 @@ To turn a bad learning curve or a missed object into a focused experiment, see [
 <details>
 <summary>Jump to a concept</summary>
 
-- [Layers and representational capacity](#layers-and-representational-capacity)
+- [Two linear layers collapse into one. ReLU lets the line bend](#layers-and-representational-capacity)
 
-- [Loss and backpropagation](#loss-and-backpropagation)
+- [A linear weight’s gradient is the incoming error signal times its input](#loss-and-backpropagation)
 
-- [Following one weight through a training step](#start-with-a-case)
+- [The same updated weight can hide opposite gradients](#start-with-a-case)
 
-- [Optimization and regularization](#optimization-and-regularization)
+- [Bigger batches mean fewer updates per epoch](#optimization-and-regularization)
 
-- [Initialization, activations and normalization](#initialization-activations-and-normalization)
+- [Activation scale can shrink or explode with depth](#initialization-activations-and-normalization)
 
-- [A training loop you can defend](#a-training-loop-you-can-defend)
+- [Fit a tiny fixed batch before training on the whole dataset](#a-training-loop-you-can-defend)
 
-- [Checkpoint and operational evidence](#checkpoint-and-operational-evidence)
+- [Reload the checkpoint in a fresh process and compare predictions](#checkpoint-and-operational-evidence)
 
-- [Turning a training failure into a specific question](#turning-a-training-failure-into-a-specific-question)
+- [A head can receive gradients while the optimizer updates different weights](#turning-a-training-failure-into-a-specific-question)
 
-- [Softmax derivatives and label conventions](#softmax-derivatives-and-label-conventions)
+- [For softmax cross-entropy the logit gradient is prediction minus target](#softmax-derivatives-and-label-conventions)
 
 </details>
 
-## Layers and representational capacity
+<a name="layers-and-representational-capacity"></a>
+
+## Two linear layers collapse into one. ReLU lets the line bend
 
 We own one number, w. A sensor reading of 3 should become 8. With w = 2 the model returns 6. Before giving this task to a GPU, ask what one update should do.
+
+![Two opposite rectifiers add to an absolute value function. A straight line cannot turn this corner.](assets/atlas/16-0.svg)
 
 A single unit multiplies each input by a weight, adds the products and adds a bias. Stack three units reading four inputs and you have a matrix with three rows and four columns. In $h=Wx+b$ each row produces one output. That’s twelve weights and three biases.
 
 Put two such layers together. Distributing the multiplication gives a new matrix W₂W₁ and a new bias W₂b₁ + b₂. We paid for depth and bought another straight line. Insert ReLU, which replaces negative values with zero. Two units can now compute ReLU(x) + ReLU(−x) = abs(x). One handles the positive half and the other handles the negative half. Their sum bends at zero.
 
-## Loss and backpropagation
+<a name="loss-and-backpropagation"></a>
+
+## A linear weight’s gradient is the incoming error signal times its input
 
 The prediction is too small by two. Choose half the squared error so its derivative with respect to the prediction is simply the residual. At six the loss is two and its derivative is −2. Why should a unit change in w matter three times as much? Because $z=w\,x$ and x is three.
 
@@ -85,7 +91,7 @@ A large nudge can average over a bend. A very small one can disappear into round
 
 <a name="start-with-a-case"></a>
 
-## Following one weight through a training step
+## The same updated weight can hide opposite gradients
 
 The animation uses the original target of eight and a smaller learning rate. Follow the vertical gap as the line turns.
 
@@ -133,31 +139,56 @@ The prediction error is 6 − 4 = 2. The prediction changes by 2 for each unit o
 
 </details>
 
-## Optimization and regularization
+<a name="optimization-and-regularization"></a>
+
+## Bigger batches mean fewer updates per epoch
 
 A minibatch gives several opinions about the next step. Average their gradients for stochastic gradient descent. At a fixed number of epochs a larger batch usually means fewer steps. Compare training runs by updates and examples seen as well as epochs.
+
+| 1,024 images | Batch size | Steps / epoch |
+| --- | --- | --- |
+| Small batch | 16 | 64 |
+| Large batch | 128 | 8 |
 
 Momentum carries part of the earlier direction into the next update. Adam also tracks squared gradients, corrects its estimates near the start and scales coordinates separately. Adding an L2 penalty contributes a gradient proportional to the weights. Under basic SGD that behaves like shrinkage. Adaptive scaling changes the equivalence, which is why AdamW applies weight decay separately.
 
 Dropout temporarily removes some activations during training and scales those retained. Choose the learning rate schedule and stopping point on held-out data. Repeated choices based on the test curve quietly turn it into validation.
 
-## Initialization, activations and normalization
+<a name="initialization-activations-and-normalization"></a>
+
+## Activation scale can shrink or explode with depth
 
 Suppose each of n inputs has unit variance and the weights are independent and centred. The sum has variance roughly n times the weight variance. Repeat that multiplication across many layers and the scale can explode or vanish. A symmetric input to ReLU loses roughly half its second moment. He initialization compensates with weight variance near 2/n. Xavier initialization balances the input and output widths for near-linear layers.
 
+![Starting from unit variance, three halvings give one eighth. Three doublings give eight.](assets/atlas/16-4.svg)
+
 Look at one batch. Are most ReLUs always zero? Are sigmoids pushed into a flat region? Those units may receive tiny gradients. BatchNorm usually estimates per-channel statistics over examples and spatial positions and uses running estimates at evaluation. LayerNorm computes statistics over configured features within the example. Compare a crop alone and in a mixed batch. Dependence on its neighbours at evaluation is a clue to inspect mode and normalization.
 
-## A training loop you can defend
+<a name="a-training-loop-you-can-defend"></a>
+
+## Fit a tiny fixed batch before training on the whole dataset
 
 Pick two labelled images and overlay the transformed targets. Confirm axis order, numeric ranges, device and dtype. Single-class cross-entropy usually expects raw class scores and integer indices. Binary cross-entropy with logits expects compatible floating targets. Exclude ignored pixels from both the sum and the denominator.
+
+| Two fixed images | What to inspect |
+| --- | --- |
+| Loss stays flat | labels and gradients |
+| Training loss falls | fresh examples |
 
 Clear old gradients, predict, compute loss, propagate derivatives and step the optimizer. Inspect one actual parameter before and after. Gradients accumulate. For four equal microbatches divide each mean by four before one shared step. Unequal valid target counts require corresponding weights. Batch statistics may still differ from a single big batch.
 
 Disable augmentation and fit a tiny clean subset. If even that fails, find the broken link before collecting more data. Evaluate with the intended model mode and a separate no-gradient context. Save only detached values needed for reports so the report doesn’t keep every computation graph alive.
 
-## Checkpoint and operational evidence
+<a name="checkpoint-and-operational-evidence"></a>
+
+## Reload the checkpoint in a fresh process and compare predictions
 
 Save the selected architecture, weights, class order, preprocessing, selection rule and data version. Recreate the model in a fresh process. Inspect missing and unexpected keys. A partly restored head can still produce a very plausible vector of nonsense.
+
+| Same crop | Class 0 | Class 1 |
+| --- | --- | --- |
+| Before export | car | bus |
+| Wrong reload | bus | car |
 
 Run a reference crop and compare within an appropriate tolerance. Then change the crop to catch accidental reuse of cached results. For a training restart restore optimizer moments, schedule position, training step, random state and precision scaler when used. A fresh optimizer can change the next step while the loaded prediction still agrees.
 
@@ -182,15 +213,30 @@ A fresh process exercises loading, configuration and the inference consumer. The
 
 </details>
 
-## Turning a training failure into a specific question
+<a name="turning-a-training-failure-into-a-specific-question"></a>
+
+## A head can receive gradients while the optimizer updates different weights
 
 The new head has gradients, the loss falls, and its weights never move. How? Perhaps the optimizer was constructed before you replaced the head. It still owns the old parameters. A trainable backbone can reduce the loss on its own. Check object identity and parameter deltas.
 
+| Parameter | Gradient | In optimizer? |
+| --- | --- | --- |
+| Old head | none | yes |
+| New head | present | no |
+
 If the tiny set fits but the service fails, compare the actual tensors and evaluation mode on one image. If the service matches locally but fails on new sites, move the investigation to the split. Each probe rules out a different explanation.
 
-## Softmax derivatives and label conventions
+<a name="softmax-derivatives-and-label-conventions"></a>
+
+## For softmax cross-entropy the logit gradient is prediction minus target
 
 For scores z, define sᵢ = exp(zᵢ)/Σⱼ exp(zⱼ). Change score k. Its own numerator grows, and every class shares the changing denominator. The quotient rule gives ∂sᵢ/∂zₖ = sᵢ(δᵢₖ − sₖ), where δ is one for equal indices and zero otherwise.
+
+| Class | First | Second |
+| --- | --- | --- |
+| Probability | 0.2 | 0.8 |
+| Target | 1 | 0 |
+| Gradient | −0.8 | +0.8 |
 
 For targets y summing to one, expand cross-entropy into log Σⱼ exp(zⱼ) − Σᵢ yᵢzᵢ. Differentiate. The first term contributes sₖ and the second subtracts yₖ. With probabilities [0.2, 0.8] and the first class correct, the logit gradients are [−0.8, 0.8]. They sum to zero. Raising all logits together changes no probability.
 

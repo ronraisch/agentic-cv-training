@@ -24,25 +24,33 @@ For a refresher on features and targets, see [ML foundations](ml-foundations.md)
 <details>
 <summary>Jump to a concept</summary>
 
-- [Choose the target structure](#choose-the-target-structure)
+- [One class per crop and several labels per scene need different targets](#choose-the-target-structure)
 
-- [Limited supervision](#limited-supervision)
+- [One brief event can explain a positive label for a whole clip](#limited-supervision)
 
-- [Choosing the next few examples to label](#start-with-a-case)
+- [Active learning can waste three labels on one car](#start-with-a-case)
 
-- [One-class and anomaly detection](#one-class-and-anomaly-detection)
+- [Anomaly detection can flag snowfall before a stalled bus](#one-class-and-anomaly-detection)
 
-- [Metric learning, ranking and recommendation](#metric-learning-ranking-and-recommendation)
+- [Clicks depend on which results the reviewer saw](#metric-learning-ranking-and-recommendation)
 
-- [Multiple inputs, outputs and losses](#multiple-inputs-outputs-and-losses)
+- [Averaging over 32 scenes dilutes the loss from two labelled boxes](#multiple-inputs-outputs-and-losses)
 
-- [Reading the broader learning setups](#reading-the-broader-learning-setups)
+- [A label budget must cover failure modes as well as uncertainty](#reading-the-broader-learning-setups)
 
 </details>
 
-## Choose the target structure
+<a name="choose-the-target-structure"></a>
+
+## One class per crop and several labels per scene need different targets
 
 You have twenty labels to spend on a rainy street. Before buying anything, decide what a label buys. “There’s a truck somewhere in this clip” may take seconds. Tracing every visible truck could consume the afternoon.
+
+| Task | What one example can say |
+| --- | --- |
+| Multiclass | car OR bus |
+| Multilabel | dark AND wet |
+| Detection | two boxes for two cars |
 
 If a crop must be car, bus or truck, the labels compete in one multiclass decision. If the same scene can be wet, dark and busy, give each property its own target. Predicting speed and direction together gives two numerical outputs. Returning every vehicle requires a variable number of answers and a rule for pairing each one with a label.
 
@@ -69,9 +77,13 @@ The two properties can co-occur. A multilabel target permits both to be present 
 
 </details>
 
-## Limited supervision
+<a name="limited-supervision"></a>
+
+## One brief event can explain a positive label for a whole clip
 
 A clip-level tag supplies weak supervision. Treat the frames as a bag. A positive bag tells you at least one frame contains the event. Give the clip its maximum frame score and one frame can explain everything. Average instead and the brief event can disappear in nine seconds of empty road.
+
+![One strong frame in ten gives a max of 0.9 but a mean of 0.09.](assets/atlas/14-1.svg)
 
 With a few labelled clips and a large unlabelled pool, a teacher can supply provisional labels. That’s semi-supervised learning. Measure how often the provisional labels are right on separate reviewed examples, especially in rain. If the teacher only recognizes sunny scenes, letting it mark its own homework can be expensive.
 
@@ -79,7 +91,7 @@ A few-shot experiment separates a small labelled support set from new query exam
 
 <a name="start-with-a-case"></a>
 
-## Choosing the next few examples to label
+## Active learning can waste three labels on one car
 
 Look back at the six scores near 0.5. The three closest to a coin toss all show the same yellow car. A model allowed to request labels is doing active learning. Give it a second rule. Once a source event is represented, move on to a new event.
 
@@ -126,27 +138,52 @@ Selecting for diversity reduces repeated review of nearly identical evidence. A 
 
 </details>
 
-## One-class and anomaly detection
+<a name="one-class-and-anomaly-detection"></a>
+
+## Anomaly detection can flag snowfall before a stalled bus
 
 If almost all your examples are ordinary traffic, try modelling what ordinary looks like. A one-class SVM learns a boundary around the reference examples. An isolation forest asks how quickly random splits separate a point from its neighbours. An autoencoder can expose inputs it reconstructs badly.
 
+| Novel scene | Unusual? | Needs help? |
+| --- | --- | --- |
+| First snow | yes | maybe |
+| Stalled bus | maybe | yes |
+
 The first snowfall may outrank every broken-down bus. Sample the top alerts and identify why they are unusual. Set the threshold using the review budget and the events the operator actually wants. Novelty alone gives no guarantee of importance.
 
-## Metric learning, ranking and recommendation
+<a name="metric-learning-ranking-and-recommendation"></a>
+
+## Clicks depend on which results the reviewer saw
 
 A reviewer says “more like this.” Show the query beside a good match and a distracting lookalike. A metric learning objective can ask for a gap between their distances. A ranking loss can ask only that the preferred result earn the higher score. A recommender has another complication. An item never shown had no chance of earning a click.
 
+| Ranking | First | Second | Click |
+| --- | --- | --- | --- |
+| Trial 1 | truck | van | truck |
+| Trial 2 | van | truck | van |
+
 Put the same three suggestions in a different order. If reviewers choose whichever appears first, an apparent preference for yellow trucks might be a preference for the top row. Record which items each reviewer saw. Ask a second reviewer to compare the pair with the positions swapped.
 
-## Multiple inputs, outputs and losses
+<a name="multiple-inputs-outputs-and-losses"></a>
+
+## Averaging over 32 scenes dilutes the loss from two labelled boxes
 
 Now train on 32 labelled scenes with only two annotated boxes. If their localization losses sum to eight, dividing by 32 gives 0.25. Dividing by the two supervised boxes gives four. The difference is sixteenfold. It comes entirely from the denominator.
 
+![Dividing a total box loss of eight by thirty-two scenes gives one sixteenth the value of dividing by two labelled boxes.](assets/atlas/14-5.svg)
+
 In L = Lclass + λLbox first decide what each term averages over. Mask unknown targets, define an empty-batch policy and inspect gradients on shared layers before choosing λ. When adding metadata, test the image alone, metadata alone and the combined model. Simulate a missing sensor field. You may have trained a surprisingly good camera-ID reader.
 
-## Reading the broader learning setups
+<a name="reading-the-broader-learning-setups"></a>
+
+## A label budget must cover failure modes as well as uncertainty
 
 Return to your twenty labels. You might ask for a few examples per new vehicle class, choose them actively and train a ranking model. Those decisions describe different parts of the experiment. Write down what you know, what you can afford to ask and what the next user should receive. That’s enough to turn a list of learning paradigms into an experiment.
+
+| 20 labels | Selection |
+| --- | --- |
+| 15 targeted | distinct uncertain events |
+| 5 random | confident mistakes can surface |
 
 <details>
 <summary>Original source references and provenance</summary>

@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 240" role="img" font-family="DejaVu Sans, sans-serif"><title>The same 2 to 1 score ratio yields much sharper attention when logits grow. Dividing the second pair by four recovers the first distribution.</title>
+<rect x="0" y="0" width="720" height="240" rx="12" fill="#f2f6fa" stroke="none" stroke-width="2"/>
+<text x="100" y="71" fill="#142e45" font-size="21" font-weight="600" text-anchor="middle">Scores 1, 2</text>
+<rect x="210" y="41" width="460" height="49" rx="4" fill="#d8defd" stroke="none" stroke-width="2"/>
+<rect x="333.74" y="41" width="336.26" height="49" rx="4" fill="#007765" stroke="none" stroke-width="2"/>
+<text x="520" y="73" fill="#ffffff" font-size="22" font-weight="600" text-anchor="middle">73.1%</text>
+<text x="100" y="175" fill="#142e45" font-size="21" font-weight="600" text-anchor="middle">Scores 4, 8</text>
+<rect x="210" y="145" width="460" height="49" rx="4" fill="#d8defd" stroke="none" stroke-width="2"/>
+<rect x="218.28" y="145" width="451.71999999999997" height="49" rx="4" fill="#007765" stroke="none" stroke-width="2"/>
+<text x="520" y="177" fill="#ffffff" font-size="22" font-weight="600" text-anchor="middle">98.2%</text>
+</svg>

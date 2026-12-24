@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 240" role="img" font-family="DejaVu Sans, sans-serif"><title>Float32 consumes four bytes per coordinate. Scalar byte codes use one quarter of that. Product codes can share one byte across a block.</title>
+<rect x="0" y="0" width="720" height="240" rx="12" fill="#f2f6fa" stroke="none" stroke-width="2"/>
+<text x="87" y="56" fill="#142e45" font-size="19" font-weight="600" text-anchor="middle">Float32</text>
+<rect x="171" y="31" width="365" height="32" rx="4" fill="#dae4eb" stroke="none" stroke-width="2"/>
+<rect x="171" y="31" width="365.0" height="32" rx="4" fill="#007765" stroke="none" stroke-width="2"/>
+<text x="689" y="55" fill="#142e45" font-size="19" font-weight="600" text-anchor="end">3072 bytes</text>
+<text x="87" y="126" fill="#142e45" font-size="19" font-weight="600" text-anchor="middle">8-bit scalar</text>
+<rect x="171" y="101" width="365" height="32" rx="4" fill="#dae4eb" stroke="none" stroke-width="2"/>
+<rect x="171" y="101" width="91.25" height="32" rx="4" fill="#3c58ba" stroke="none" stroke-width="2"/>
+<text x="689" y="125" fill="#142e45" font-size="19" font-weight="600" text-anchor="end">768 bytes</text>
+<text x="87" y="196" fill="#142e45" font-size="19" font-weight="600" text-anchor="middle">48 codes</text>
+<rect x="171" y="171" width="365" height="32" rx="4" fill="#dae4eb" stroke="none" stroke-width="2"/>
+<rect x="171" y="171" width="5.703125" height="32" rx="4" fill="#bc4029" stroke="none" stroke-width="2"/>
+<text x="689" y="195" fill="#142e45" font-size="19" font-weight="600" text-anchor="end">48 bytes</text>
+</svg>

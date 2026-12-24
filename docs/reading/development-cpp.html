@@ -1,26 +1,33 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Archived edge route: C/C++, ownership, builds and binary networks | Research training</title><link rel="stylesheet" href="style.css"></head><body><header><nav aria-label="Training navigation"><a href="chapter-index.html">All training</a><a href="development.html">Stage syllabus</a><a href="sources.html">Source coverage</a></nav><p class="eyebrow">Research training · Read, investigate, explain</p><h1>Archived edge route: C/C++, ownership, builds and binary networks</h1></header><main>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Archived edge route: C/C++, ownership, builds and binary networks | Research training</title><link rel="stylesheet" href="style.css"><script defer src="skim.js"></script></head><body><header><nav aria-label="Training navigation"><a href="chapter-index.html">All training</a><a href="development.html">Stage syllabus</a><a href="sources.html">Source coverage</a></nav><p class="eyebrow">Research training · Read, investigate, explain</p><h1>Archived edge route: C/C++, ownership, builds and binary networks</h1></header><main>
 <section class="opening"><h2>Can one address hold two different sunsets?</h2>
 <figure><img src="assets/openings/development-cpp.svg" alt="At time zero a pixel buffer contains a setting sun. One frame later the same address holds a night sky."></figure>
 <p>You saved the address of the first pixel before the next frame arrived. Which picture did you save?</p><details><summary>Check your prediction</summary><p>Both views borrow the same storage. The camera wrote a new frame into it. If you need the sunset later, keep a separate copy or arrange for the producer to wait until you release the buffer.</p></details></section>
-<details><summary>Jump to a concept</summary><ul><li><a href="#why-retain-this-route">Why retain this route</a></li><li><a href="#compilation-and-memory">Compilation and memory</a></li><li><a href="#ownership-in-c">Ownership in C++</a></li><li><a href="#start-with-a-case">Copying an address does not copy ownership</a></li><li><a href="#modern-language-features">Modern language features</a></li><li><a href="#make-cmake-and-linker-maps">Make, CMake and linker maps</a></li><li><a href="#binary-neural-networks">Binary neural networks</a></li><li><a href="#following-a-small-c-build">Following a small C++ build</a></li></ul></details>
-<h2 id="why-retain-this-route">Why retain this route</h2>
+<details><summary>Jump to a concept</summary><ul><li><a href="#why-retain-this-route">A camera can overwrite a frame while its address stays the same</a></li><li><a href="#compilation-and-memory">Two pointers can see the same changing bytes</a></li><li><a href="#ownership-in-c">An owner controls lifetime. A view borrows access</a></li><li><a href="#start-with-a-case">Copying the pointer leaves both readers sharing the buffer</a></li><li><a href="#modern-language-features">Moving a vector transfers ownership. A span still borrows</a></li><li><a href="#make-cmake-and-linker-maps">The compiler checks each file. The linker needs every definition used</a></li><li><a href="#binary-neural-networks">Matching bits turn a binary dot product into a count</a></li><li><a href="#following-a-small-c-build">Omit an object file to reproduce a missing definition</a></li></ul></details>
+<h2 id="why-retain-this-route">A camera can overwrite a frame while its address stays the same</h2>
 <p>The sunset vanished while the address stayed put. To understand how, give the camera a deadline. At 30 frames per second, a serial pipeline gets just over 33 milliseconds before the next frame arrives. Allocating a new image every time costs money in that budget. Reusing one buffer is tempting.</p>
+<figure class="motion"><img src="assets/atlas/33-0.svg" alt="Two frames reuse the address 0x10. The first contents disappear when the second frame is written."></figure>
+
 <p>The archived Vortex exercise makes this trade concrete. Can we promise that a reader finishes before the next write? If we can’t, what would it cost to keep the frame?</p>
 
-<h2 id="compilation-and-memory">Compilation and memory</h2>
+<h2 id="compilation-and-memory">Two pointers can see the same changing bytes</h2>
 <p>Before chasing a memory bug, separate two kinds of build failure. Put the declaration of area in a header, its definition in geometry.cpp and a call in main.cpp. Preprocessing expands the include. Compilation can check the call and emit object code using just the declaration. Linking has to find the matching definition.</p>
 <p>Hide the header. The compiler no longer knows which function you mean. Restore it and omit geometry.o from the link command. The compiler is quite happy. The linker is the first tool with enough information to object.</p>
 <p>Now take a row of floats. Consecutive elements start sizeof(float) bytes apart. The next row may include padding. In the picture each cell is one byte. To move down one row, should the reader advance three bytes or four?</p>
 <figure class="motion"><img src="assets/worked/development-cpp-0.svg" alt="The fourth byte of every row is padding. The next row starts at offset 4."><figcaption>The fourth byte of every row is padding. The next row starts at offset 4.</figcaption></figure>
 <p>Three lands on padding. This sort of bug produces a remarkably convincing diagonal smear.</p>
 
-<h2 id="ownership-in-c">Ownership in C++</h2>
+<h2 id="ownership-in-c">An owner controls lifetime. A view borrows access</h2>
 <p>Knowing the correct address is only half the job. A local array normally dies at the end of its block. A dynamically allocated buffer can survive the function that created it, provided something remains responsible for releasing it.</p>
+<table class="comparison" aria-label="Worked example"><thead><tr><th scope="col">Handle</th><th scope="col">Owns?</th><th scope="col">Can outlive data safely?</th></tr></thead>
+<tbody><tr><th scope="row">unique_ptr</th><td>yes</td><td>keeps it alive</td></tr>
+<tr><th scope="row">span</th><td>no</td><td>cannot read it</td></tr>
+</tbody></table>
+
 <p>Imagine that the camera library requires a special release call. Bind that call to the destructor of an owner. If processing throws an exception, leaving scope destroys the owner and releases the resource. That is the useful promise behind RAII, resource acquisition is initialization.</p>
 <p>A unique_ptr with a suitable deleter can hand ownership to one worker. A shared_ptr can keep a frame alive for several readers. Neither prevents a producer from overwriting the contents unless the producer honours the lifetime agreement.</p>
 <section class="toy">
-<h2 id="start-with-a-case">Copying an address does not copy ownership</h2>
+<h2 id="start-with-a-case">Copying the pointer leaves both readers sharing the buffer</h2>
 <p>Run this little storage experiment. Python’s bytearray lets us reproduce reuse without dereferencing a dangling C++ pointer. Predict both values first.</p>
 <pre><code class="language-python">frame = bytearray([240])
 view = memoryview(frame)
@@ -33,20 +40,37 @@ print(view[0], snapshot[0])</code></pre>
 
 
 </section><section class="self-check"><h3>Self-check</h3><p>An asynchronous task retains a view into a caller-owned buffer. What must hold until the task finishes?</p><ul><li>A. The underlying buffer stays alive</li><li>B. The compiler disables optimization</li><li>C. The view's numeric address stays the same, regardless of lifetime</li><li>D. The caller's function returns immediately</li></ul><details><summary>Show answer and explanation</summary><p><strong>A. The underlying buffer stays alive</strong></p><p>A view borrows access. Its address does not extend the lifetime of the data it refers to.</p></details></section>
-<h2 id="modern-language-features">Modern language features</h2>
+<h2 id="modern-language-features">Moving a vector transfers ownership. A span still borrows</h2>
 <p>C++11 made resource transfers explicit through moves. A moved-from standard vector remains valid for destruction or reassignment. Its old contents are no longer yours to rely on. A range loop using auto copies each element. Using const auto&amp; reads the existing one.</p>
+<table class="comparison" aria-label="Worked example"><thead><tr><th scope="col">After move</th><th scope="col">Owner</th><th scope="col">Size</th></tr></thead>
+<tbody><tr><th scope="row">Source</th><td>moved from</td><td>unspecified</td></tr>
+<tr><th scope="row">Destination</th><td>new owner</td><td>8</td></tr>
+</tbody></table>
+
 <p>A span borrows a range without keeping it alive. Even an owner that stays alive can move its storage when a vector grows. The same reasoning applies to a lambda capturing a local variable by reference. Draw the moment the queued callback runs. If the scope has ended by then, the callback needs a different arrangement.</p>
 
-<h2 id="make-cmake-and-linker-maps">Make, CMake and linker maps</h2>
+<h2 id="make-cmake-and-linker-maps">The compiler checks each file. The linker needs every definition used</h2>
 <p>Change the release function’s signature in the header and rebuild. Make uses prerequisites and timestamps to decide which recipes to run. A missing dependency can leave one caller using yesterday’s signature. CMake describes targets, include paths and libraries and generates rules for a build backend.</p>
+<table class="comparison" aria-label="Worked example"><thead><tr><th scope="col">Change</th><th scope="col">Stage</th></tr></thead>
+<tbody><tr><th scope="row">Unknown name</th><td>compile</td></tr>
+<tr><th scope="row">Missing definition</th><td>link</td></tr>
+</tbody></table>
+
 <p>Read the linker map to find which object supplied a symbol and where its data landed. A large zero-initialized frame buffer may barely change executable size while consuming scarce RAM at runtime. File size is a poor proxy for peak memory.</p>
 <section class="self-check"><h3>Self-check</h3><p>Changing a shared header should affect two translation units, but neither rebuilds. What should you inspect first?</p><ul><li>A. Whether the build graph records dependencies on the header</li><li>B. The model's training loss</li><li>C. The shape of the output tensor</li><li>D. The image format</li></ul><details><summary>Show answer and explanation</summary><p><strong>A. Whether the build graph records dependencies on the header</strong></p><p>Incremental builds rely on dependency edges. Missing header dependencies can leave stale objects in the build.</p></details></section>
-<h2 id="binary-neural-networks">Binary neural networks</h2>
+<h2 id="binary-neural-networks">Matching bits turn a binary dot product into a count</h2>
 <p>What else could we pack into those bytes? Suppose a layer accepts only +1 and −1. Equal signs multiply to +1 and unequal signs to −1. Encode each sign as a bit and XNOR marks the agreements. A population count gives their number m. Across n pairs, the dot product is m − (n − m) = 2m − n.</p>
+<figure class="motion"><img src="assets/atlas/33-6.svg" alt="Six agreements add six. Two disagreements subtract two. The binary dot product is four."></figure>
+
 <p>If n is 65, the last 64-bit word has 63 spare bits. Mask them before counting. A fast inner loop that quietly adds 63 votes has solved the wrong problem. Account for packing, scaling factors and accumulator precision in the comparison.</p>
 
-<h2 id="following-a-small-c-build">Following a small C++ build</h2>
+<h2 id="following-a-small-c-build">Omit an object file to reproduce a missing definition</h2>
 <p>Build with both translation units, then deliberately omit one to identify the error stage. Once it runs, compare an owned copy with a borrowed frame. Time from camera delivery until the last consumer finishes. For a GPU include transfers and completion of asynchronous work.</p>
+<table class="comparison" aria-label="Worked example"><thead><tr><th scope="col">Linked files</th><th scope="col">Outcome</th></tr></thead>
+<tbody><tr><th scope="row">main.o</th><td>undefined symbol</td></tr>
+<tr><th scope="row">main.o + frame.o</th><td>resolved</td></tr>
+</tbody></table>
+
 <p>The winning design must still show the sunset when a slow reader asks for frame 41 after frame 42 has arrived. That one test makes the lifetime requirement precise.</p>
 <details><summary>Original source references and provenance</summary><p>Original teaching text covering the cited topics, not a verbatim mirror. These references are provenance; no external reading is required to use this chapter.</p><ul><li><a href="http://c-faq.com/">http://c-faq.com/</a></li><li><a href="http://make.mad-scientist.net/papers/advanced-auto-dependency-generation/">http://make.mad-scientist.net/papers/advanced-auto-dependency-generation/</a></li><li><a href="http://make.mad-scientist.net/papers/multi-architecture-builds/">http://make.mad-scientist.net/papers/multi-architecture-builds/</a></li><li><a href="http://www.cplusplus.com/doc/tutorial/">http://www.cplusplus.com/doc/tutorial/</a></li><li><a href="http://www.ericbrasseur.org/cppcen.html">http://www.ericbrasseur.org/cppcen.html</a></li><li><a href="https://arxiv.org/abs/1602.02830">https://arxiv.org/abs/1602.02830</a></li><li><a href="https://berthub.eu/articles/posts/cpp-intro/">https://berthub.eu/articles/posts/cpp-intro/</a></li><li><a href="https://docs.google.com/presentation/d/1XTYlX8d0c-5N5RRqymkGA0HoNu9oQmgcORKBZ5_61Uc/edit">https://docs.google.com/presentation/d/1XTYlX8d0c-5N5RRqymkGA0HoNu9oQmgcORKBZ5_61Uc/edit</a></li><li><a href="https://github.com/CVBranch/Fast-GEMM">https://github.com/CVBranch/Fast-GEMM</a></li><li><a href="https://github.com/CVBranch/QR-Reader">https://github.com/CVBranch/QR-Reader</a></li><li><a href="https://github.com/planetchili/snek">https://github.com/planetchili/snek</a></li><li><a href="https://hackaday.com/2019/07/30/c20-is-feature-complete-heres-what-changes-are-coming/">https://hackaday.com/2019/07/30/c20-is-feature-complete-heres-what-changes-are-coming/</a></li><li><a href="https://interrupt.memfault.com/blog/get-the-most-out-of-the-linker-map-file">https://interrupt.memfault.com/blog/get-the-most-out-of-the-linker-map-file</a></li><li><a href="https://medium.com/@__r/installing-clion-on-windows-for-c-c-newbies-like-me-4a346aaf9557">https://medium.com/@__r/installing-clion-on-windows-for-c-c-newbies-like-me-4a346aaf9557</a></li><li><a href="https://smartbear.com/blog/develop/the-biggest-changes-in-c11-and-why-you-should-care/">https://smartbear.com/blog/develop/the-biggest-changes-in-c11-and-why-you-should-care/</a></li><li><a href="https://www.artima.com/cppsource/bigtwo.html">https://www.artima.com/cppsource/bigtwo.html</a></li><li><a href="https://www.codingame.com/playgrounds/2205/7-features-of-c17-that-will-simplify-your-code/introduction">https://www.codingame.com/playgrounds/2205/7-features-of-c17-that-will-simplify-your-code/introduction</a></li><li><a href="https://www.cprogramming.com/challenge.html?inl=nv">https://www.cprogramming.com/challenge.html?inl=nv</a></li><li><a href="https://www.geeksforgeeks.org/difference-pointer-array-c/">https://www.geeksforgeeks.org/difference-pointer-array-c/</a></li><li><a href="https://www.gnu.org/software/make/manual/make.html">https://www.gnu.org/software/make/manual/make.html</a></li><li><a href="https://www.learn-c.org/">https://www.learn-c.org/</a></li><li><a href="https://www.tutorialspoint.com/makefile/why_makefile.htm">https://www.tutorialspoint.com/makefile/why_makefile.htm</a></li></ul></details>
 <section class="challenge"><p><strong>Try it yourself</strong></p><p>Six of eight binary signs agree. What is the dot product?</p><details><summary>Check my reasoning</summary><p>Six positive products and two negative products sum to four.</p></details></section>

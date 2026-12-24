@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 240" role="img" font-family="DejaVu Sans, sans-serif"><title>Frame splitting shares backgrounds across train and test. Holding out a camera keeps them separate.</title>
+<rect x="0" y="0" width="720" height="240" rx="12" fill="#f2f6fa" stroke="none" stroke-width="2"/>
+<text x="257" y="36" fill="#142e45" font-size="21" font-weight="600" text-anchor="middle">Train</text>
+<text x="545" y="36" fill="#142e45" font-size="21" font-weight="600" text-anchor="middle">Test</text>
+<text x="70" y="93" fill="#142e45" font-size="18" font-weight="600" text-anchor="middle">Frames</text>
+<rect x="141" y="58" width="75" height="56" rx="6" fill="#d8defd" stroke="none" stroke-width="2"/>
+<text x="178" y="94" fill="#142e45" font-size="23" font-weight="600" text-anchor="middle">B</text>
+<rect x="221" y="58" width="75" height="56" rx="6" fill="#c2efdf" stroke="none" stroke-width="2"/>
+<text x="258" y="94" fill="#142e45" font-size="23" font-weight="600" text-anchor="middle">A</text>
+<rect x="301" y="58" width="75" height="56" rx="6" fill="#c2efdf" stroke="none" stroke-width="2"/>
+<text x="338" y="94" fill="#142e45" font-size="23" font-weight="600" text-anchor="middle">A</text>
+<rect x="433" y="58" width="75" height="56" rx="6" fill="#d8defd" stroke="none" stroke-width="2"/>
+<text x="470" y="94" fill="#142e45" font-size="23" font-weight="600" text-anchor="middle">B</text>
+<rect x="513" y="58" width="75" height="56" rx="6" fill="#c2efdf" stroke="none" stroke-width="2"/>
+<text x="550" y="94" fill="#142e45" font-size="23" font-weight="600" text-anchor="middle">A</text>
+<rect x="593" y="58" width="75" height="56" rx="6" fill="#c2efdf" stroke="none" stroke-width="2"/>
+<text x="630" y="94" fill="#142e45" font-size="23" font-weight="600" text-anchor="middle">A</text>
+<text x="70" y="180" fill="#142e45" font-size="18" font-weight="600" text-anchor="middle">Camera</text>
+<rect x="141" y="145" width="75" height="56" rx="6" fill="#c2efdf" stroke="none" stroke-width="2"/>
+<text x="178" y="181" fill="#142e45" font-size="23" font-weight="600" text-anchor="middle">A</text>
+<rect x="221" y="145" width="75" height="56" rx="6" fill="#c2efdf" stroke="none" stroke-width="2"/>
+<text x="258" y="181" fill="#142e45" font-size="23" font-weight="600" text-anchor="middle">A</text>
+<rect x="301" y="145" width="75" height="56" rx="6" fill="#c2efdf" stroke="none" stroke-width="2"/>
+<text x="338" y="181" fill="#142e45" font-size="23" font-weight="600" text-anchor="middle">A</text>
+<rect x="433" y="145" width="75" height="56" rx="6" fill="#d8defd" stroke="none" stroke-width="2"/>
+<text x="470" y="181" fill="#142e45" font-size="23" font-weight="600" text-anchor="middle">B</text>
+<rect x="513" y="145" width="75" height="56" rx="6" fill="#d8defd" stroke="none" stroke-width="2"/>
+<text x="550" y="181" fill="#142e45" font-size="23" font-weight="600" text-anchor="middle">B</text>
+<rect x="593" y="145" width="75" height="56" rx="6" fill="#d8defd" stroke="none" stroke-width="2"/>
+<text x="630" y="181" fill="#142e45" font-size="23" font-weight="600" text-anchor="middle">B</text>
+</svg>

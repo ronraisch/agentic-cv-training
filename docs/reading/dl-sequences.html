@@ -1,16 +1,21 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>RNNs, LSTMs, temporal models and video understanding | Research training</title><link rel="stylesheet" href="style.css"></head><body><header><nav aria-label="Training navigation"><a href="chapter-index.html">All training</a><a href="deep.html">Stage syllabus</a><a href="sources.html">Source coverage</a></nav><p class="eyebrow">Research training · Read, investigate, explain</p><h1>RNNs, LSTMs, temporal models and video understanding</h1>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>RNNs, LSTMs, temporal models and video understanding | Research training</title><link rel="stylesheet" href="style.css"><script defer src="skim.js"></script></head><body><header><nav aria-label="Training navigation"><a href="chapter-index.html">All training</a><a href="deep.html">Stage syllabus</a><a href="sources.html">Source coverage</a></nav><p class="eyebrow">Research training · Read, investigate, explain</p><h1>RNNs, LSTMs, temporal models and video understanding</h1>
 <nav class="trainee-navigation" aria-label="Previous and next pages"><a rel="prev" href="dl-detection.html">← Previous — Detection, segmentation, OCR and the retained paper families</a> <a rel="next" href="dl-attention.html">Next → — The Transformer: from translation to self-attention</a></nav>
 </header><main>
 <section class="opening"><h2>A security camera hands you three photos. Did anyone open the door?</h2>
 <figure><img src="assets/openings/dl-sequences.svg" alt="Three unordered stills show the same door wide open, closed and partly open. The timestamps are missing."></figure>
 <p>The camera lost its timestamps. Put the photos in one plausible order, then try another.</p><details><summary>Check your prediction</summary><p>Put the closed frame first and the open frame last. Now reverse them. Every pixel in the collection is unchanged, yet the event has reversed. A model that averages the frames gets exactly the same evidence in both directions.</p></details></section>
-<p>Companion lab: <a href="../../labs/research/05-video.md">Ordinary-camera video</a>.</p><details><summary>Jump to a concept</summary><ul><li><a href="#time-changes-the-task">Time changes the task</a></li><li><a href="#start-with-a-case">The same frames can describe opening or closing</a></li><li><a href="#recurrent-state">Recurrent state</a></li><li><a href="#video-representations">Video representations</a></li><li><a href="#sampling-and-realistic-evaluation">Sampling and realistic evaluation</a></li><li><a href="#pseudo-labels-and-teacher-models">Pseudo-labels and teacher models</a></li><li><a href="#from-clip-classification-to-a-working-video-path">From clip classification to a working video path</a></li></ul></details>
-<h2 id="time-changes-the-task">Time changes the task</h2>
+<p>Companion lab: <a href="../../labs/research/05-video.md">Ordinary-camera video</a>.</p><details><summary>Jump to a concept</summary><ul><li><a href="#time-changes-the-task">A single frame tells you the door angle. Motion needs time</a></li><li><a href="#start-with-a-case">Reverse the frames and opening becomes closing</a></li><li><a href="#recurrent-state">An RNN updates a memory. An LSTM learns what to keep</a></li><li><a href="#video-representations">The same three frames span different durations at different frame rates</a></li><li><a href="#sampling-and-realistic-evaluation">One sample per second can miss a half-second event</a></li><li><a href="#pseudo-labels-and-teacher-models">A teacher can use future frames a live student will never see</a></li><li><a href="#from-clip-classification-to-a-working-video-path">Measure the delay from the event to the first usable alert</a></li></ul></details>
+<h2 id="time-changes-the-task">A single frame tells you the door angle. Motion needs time</h2>
 <p>A door seen at 45° gives you a good answer to “is it ajar?” It gives you a terrible answer to “did it just open?” A frame label describes one moment. A clip label can describe a transition. A localization task also asks when it began and ended.</p>
+<table class="comparison" aria-label="Worked example"><thead><tr><th scope="col">Time</th><th scope="col">Before</th><th scope="col">Now</th><th scope="col">After</th></tr></thead>
+<tbody><tr><th scope="row">Opening</th><td>30°</td><td>45°</td><td>60°</td></tr>
+<tr><th scope="row">Closing</th><td>60°</td><td>45°</td><td>30°</td></tr>
+</tbody></table>
+
 <p>If an alert must fire before a person steps inside, put that deadline beside the label. A model allowed to inspect the whole visit has an easier job than the one answering live.</p>
 <section class="toy">
-<h2 id="start-with-a-case">The same frames can describe opening or closing</h2>
+<h2 id="start-with-a-case">Reverse the frames and opening becomes closing</h2>
 <p>Recover the three angles 0°, 45° and 90°. Average them and you get 45°. Reverse the order. The mean is still 45°. The signed differences tell a completely different story.</p>
 <figure class="motion"><img src="assets/worked/dl-sequences-0.svg" alt="Each door passes through 45 degrees. Only the ordered frames tell us which way it moves."><figcaption>Each door passes through 45 degrees. Only the ordered frames tell us which way it moves.</figcaption></figure>
 <pre><code class="language-python">angles = [0, 45, 90]
@@ -23,24 +28,44 @@ for a in [angles, angles[::-1]]:
 
 
 </section>
-<h2 id="recurrent-state">Recurrent state</h2>
+<h2 id="recurrent-state">An RNN updates a memory. An LSTM learns what to keep</h2>
 <p>What must we remember to distinguish opening from closing? Think of a guard writing one note after every frame. At the start the note says closed. At the next frame it says partly open, previously closed. That tiny piece of state makes direction visible. A recurrent neural network (RNN) learns how to update a vector in place of the note using the current frame and previous state.</p>
+<figure class="motion"><img src="assets/atlas/20-2.svg" alt="The memory keeps which door we are watching while it replaces an old angle with a new reading."></figure>
+
 <p>A long short-term memory network (LSTM) adds a memory cell. Learned gates control which values survive, which new evidence enters and which parts the next layer sees. Sketch two frames and the state between them. What should remain in memory if a passing person briefly blocks the door? What should be reset when we switch cameras?</p>
 
-<h2 id="video-representations">Video representations</h2>
+<h2 id="video-representations">The same three frames span different durations at different frame rates</h2>
 <p>A 3D convolution slides over time as well as space. A three-frame window spans 80 ms between its first and last centres at 25 samples per second. At five samples per second it spans 400 ms. Identical tensor shapes can represent five times as much movement.</p>
+<table class="comparison" aria-label="Worked example"><thead><tr><th scope="col">Frame rate</th><th scope="col">First</th><th scope="col">Second</th><th scope="col">Third</th></tr></thead>
+<tbody><tr><th scope="row">25 fps</th><td>0 ms</td><td>40 ms</td><td>80 ms</td></tr>
+<tr><th scope="row">5 fps</th><td>0 ms</td><td>200 ms</td><td>400 ms</td></tr>
+</tbody></table>
+
 <p>A frame encoder followed by a temporal model lets you compare appearance and order separately. A two-stream design can give motion and colour different paths. Temporal attention lets distant moments exchange information directly if you provide their positions. Run the reversed clip through each candidate. If a direction-sensitive answer stays fixed, inspect the inputs before blaming the architecture.</p>
 <section class="self-check"><h3>Self-check</h3><p>A model averages frame embeddings. What happens to that average if the exact same frames are reversed?</p><ul><li>A. It becomes the last frame embedding</li><li>B. It stays the same</li><li>C. It gives twice the original value</li><li>D. It changes sign</li></ul><details><summary>Show answer and explanation</summary><p><strong>B. It stays the same</strong></p><p>A mean depends on which vectors are included, and reversing their order leaves it unchanged. A direction-sensitive task needs order information.</p></details></section>
-<h2 id="sampling-and-realistic-evaluation">Sampling and realistic evaluation</h2>
+<h2 id="sampling-and-realistic-evaluation">One sample per second can miss a half-second event</h2>
 <p>A half-second opening can fall entirely between samples one second apart. Draw the event on a timeline and slide the sampling grid. Test a few starting offsets. Read timestamps from decoded frames, especially when recordings skip frames or vary their rate.</p>
+<figure class="motion"><img src="assets/atlas/20-4.svg" alt="A half-second event between two samples disappears at one frame per second."></figure>
+
 <p>Keep overlapping clips from one source together. For a tracklet, preserve gaps and object identity. If the transition falls inside an occlusion, let the label reflect uncertainty. Report performance for short events separately and count false alarms per hour. A model can look excellent on long clips while missing every brief entry.</p>
 <section class="self-check"><h3>Self-check</h3><p>You generate overlapping clips from long recordings. Which split best tests performance on unseen recordings?</p><ul><li>A. Split by recording before extracting clips</li><li>B. Assign every other clip to validation</li><li>C. Split individual frames independently</li><li>D. Select clips with the highest model confidence</li></ul><details><summary>Show answer and explanation</summary><p><strong>A. Split by recording before extracting clips</strong></p><p>Grouping by recording prevents nearby or shared frames from appearing on both sides of the evaluation.</p></details></section>
-<h2 id="pseudo-labels-and-teacher-models">Pseudo-labels and teacher models</h2>
+<h2 id="pseudo-labels-and-teacher-models">A teacher can use future frames a live student will never see</h2>
 <p>A teacher allowed to see the complete recording can infer that the visitor went inside. The online student might still be watching a hand reach for the handle. Inspect what was knowable at the student’s deadline before treating teacher disagreement as a mistake.</p>
+<table class="comparison" aria-label="Worked example"><thead><tr><th scope="col">At time t</th><th scope="col">Past</th><th scope="col">Now</th><th scope="col">Future</th></tr></thead>
+<tbody><tr><th scope="row">Offline teacher</th><td>yes</td><td>yes</td><td>yes</td></tr>
+<tr><th scope="row">Live student</th><td>yes</td><td>yes</td><td>no</td></tr>
+</tbody></table>
+
 <p>One bad pseudo-label can recur across hundreds of neighbouring frames. Review by event, record teacher revision, timestamps, prompt and confidence, and keep unknown frames distinct from verified negatives. In the RabbitMQ exercise, make a redelivery of one SAM3 job produce one durable training record. Split by video before exporting clips. Compare with a labelled-only baseline on independently reviewed recordings.</p>
 
-<h2 id="from-clip-classification-to-a-working-video-path">From clip classification to a working video path</h2>
+<h2 id="from-clip-classification-to-a-working-video-path">Measure the delay from the event to the first usable alert</h2>
 <p>Choose one ten-second clip. Record which timestamps reach the encoder, the frame shapes, the pooled representation and the fields returned to the consumer. Replay it after a clean notebook restart and through the service. If the answers differ, compare the chosen timestamps first.</p>
+<table class="comparison" aria-label="Worked example"><thead><tr><th scope="col">Time since start</th><th scope="col">Event</th></tr></thead>
+<tbody><tr><th scope="row">0.0 s</th><td>door moves</td></tr>
+<tr><th scope="row">0.4 s</th><td>sample captured</td></tr>
+<tr><th scope="row">0.6 s</th><td>alert delivered</td></tr>
+</tbody></table>
+
 <p>Finally reverse it. You now have two inputs with exactly the same pictures and a different correct answer. That’s a much harder test to bluff than a demonstration on one familiar clip.</p>
 <details><summary>Original source references and provenance</summary><p>Original teaching text covering the cited topics, not a verbatim mirror. These references are provenance; no external reading is required to use this chapter.</p><ul><li><a href="https://colah.github.io/posts/2015-08-Understanding-LSTMs/">https://colah.github.io/posts/2015-08-Understanding-LSTMs/</a></li><li><a href="https://cs231n.stanford.edu/slides/2025/lecture_10.pdf">https://cs231n.stanford.edu/slides/2025/lecture_10.pdf</a></li><li><a href="https://cs231n.stanford.edu/slides/2025/lecture_7.pdf">https://cs231n.stanford.edu/slides/2025/lecture_7.pdf</a></li></ul></details>
 

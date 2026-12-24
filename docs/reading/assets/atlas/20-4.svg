@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 240" role="img" font-family="DejaVu Sans, sans-serif"><title>A half-second event between two samples disappears at one frame per second.</title>
+<rect x="0" y="0" width="720" height="240" rx="12" fill="#f2f6fa" stroke="none" stroke-width="2"/>
+<text x="36" y="46" fill="#142e45" font-size="20" font-weight="600" text-anchor="start">1 fps</text>
+<rect x="176" y="58" width="304" height="28" rx="6" fill="#ffc35d" stroke="none" stroke-width="2"/>
+<path d="M58 72 L666 72" stroke="#526579" stroke-width="2" stroke-dasharray="none" stroke-linecap="round"/>
+<circle cx="58" cy="72" r="10" fill="#142e45"/>
+<circle cx="666" cy="72" r="10" fill="#142e45"/>
+<text x="36" y="156" fill="#142e45" font-size="20" font-weight="600" text-anchor="start">4 fps</text>
+<rect x="176" y="168" width="304" height="28" rx="6" fill="#ffc35d" stroke="none" stroke-width="2"/>
+<path d="M58 182 L666 182" stroke="#526579" stroke-width="2" stroke-dasharray="none" stroke-linecap="round"/>
+<circle cx="58" cy="182" r="10" fill="#142e45"/>
+<circle cx="210" cy="182" r="10" fill="#007765"/>
+<circle cx="362" cy="182" r="10" fill="#007765"/>
+<circle cx="514" cy="182" r="10" fill="#142e45"/>
+<circle cx="666" cy="182" r="10" fill="#142e45"/>
+<text x="58" y="222" fill="#142e45" font-size="18" font-weight="600" text-anchor="middle">0 s</text>
+<text x="662" y="222" fill="#142e45" font-size="18" font-weight="600" text-anchor="middle">1 s</text>
+<text x="328" y="222" fill="#142e45" font-size="18" font-weight="600" text-anchor="middle">Door moving</text>
+</svg>

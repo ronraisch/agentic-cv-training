@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 240" role="img" font-family="DejaVu Sans, sans-serif"><title>Three queries return the first useful result second, first or never. Mean reciprocal rank is one half.</title>
+<rect x="0" y="0" width="720" height="240" rx="12" fill="#f2f6fa" stroke="none" stroke-width="2"/>
+<text x="90" y="50" fill="#142e45" font-size="20" font-weight="600" text-anchor="middle">Query A</text>
+<rect x="176" y="22" width="66" height="39" rx="9" fill="#dae4eb" stroke="none" stroke-width="2"/>
+<text x="209.0" y="48.5" fill="#526579" font-size="20" font-weight="600" text-anchor="middle">1</text>
+<rect x="251" y="22" width="66" height="39" rx="9" fill="#007765" stroke="none" stroke-width="2"/>
+<text x="284.0" y="48.5" fill="#ffffff" font-size="20" font-weight="600" text-anchor="middle">2</text>
+<rect x="326" y="22" width="66" height="39" rx="9" fill="#dae4eb" stroke="none" stroke-width="2"/>
+<text x="359.0" y="48.5" fill="#526579" font-size="20" font-weight="600" text-anchor="middle">3</text>
+<rect x="401" y="22" width="66" height="39" rx="9" fill="#dae4eb" stroke="none" stroke-width="2"/>
+<text x="434.0" y="48.5" fill="#526579" font-size="20" font-weight="600" text-anchor="middle">4</text>
+<rect x="476" y="22" width="66" height="39" rx="9" fill="#dae4eb" stroke="none" stroke-width="2"/>
+<text x="509.0" y="48.5" fill="#526579" font-size="20" font-weight="600" text-anchor="middle">5</text>
+<text x="615" y="50" fill="#007765" font-size="23" font-weight="600" text-anchor="middle">½</text>
+<text x="90" y="103" fill="#142e45" font-size="20" font-weight="600" text-anchor="middle">Query B</text>
+<rect x="176" y="75" width="66" height="39" rx="9" fill="#007765" stroke="none" stroke-width="2"/>
+<text x="209.0" y="101.5" fill="#ffffff" font-size="20" font-weight="600" text-anchor="middle">1</text>
+<rect x="251" y="75" width="66" height="39" rx="9" fill="#dae4eb" stroke="none" stroke-width="2"/>
+<text x="284.0" y="101.5" fill="#526579" font-size="20" font-weight="600" text-anchor="middle">2</text>
+<rect x="326" y="75" width="66" height="39" rx="9" fill="#dae4eb" stroke="none" stroke-width="2"/>
+<text x="359.0" y="101.5" fill="#526579" font-size="20" font-weight="600" text-anchor="middle">3</text>
+<rect x="401" y="75" width="66" height="39" rx="9" fill="#dae4eb" stroke="none" stroke-width="2"/>
+<text x="434.0" y="101.5" fill="#526579" font-size="20" font-weight="600" text-anchor="middle">4</text>
+<rect x="476" y="75" width="66" height="39" rx="9" fill="#dae4eb" stroke="none" stroke-width="2"/>
+<text x="509.0" y="101.5" fill="#526579" font-size="20" font-weight="600" text-anchor="middle">5</text>
+<text x="615" y="103" fill="#007765" font-size="23" font-weight="600" text-anchor="middle">1</text>
+<text x="90" y="156" fill="#142e45" font-size="20" font-weight="600" text-anchor="middle">Query C</text>
+<rect x="176" y="128" width="66" height="39" rx="9" fill="#dae4eb" stroke="none" stroke-width="2"/>
+<text x="209.0" y="154.5" fill="#526579" font-size="20" font-weight="600" text-anchor="middle">1</text>
+<rect x="251" y="128" width="66" height="39" rx="9" fill="#dae4eb" stroke="none" stroke-width="2"/>
+<text x="284.0" y="154.5" fill="#526579" font-size="20" font-weight="600" text-anchor="middle">2</text>
+<rect x="326" y="128" width="66" height="39" rx="9" fill="#dae4eb" stroke="none" stroke-width="2"/>
+<text x="359.0" y="154.5" fill="#526579" font-size="20" font-weight="600" text-anchor="middle">3</text>
+<rect x="401" y="128" width="66" height="39" rx="9" fill="#dae4eb" stroke="none" stroke-width="2"/>
+<text x="434.0" y="154.5" fill="#526579" font-size="20" font-weight="600" text-anchor="middle">4</text>
+<rect x="476" y="128" width="66" height="39" rx="9" fill="#dae4eb" stroke="none" stroke-width="2"/>
+<text x="509.0" y="154.5" fill="#526579" font-size="20" font-weight="600" text-anchor="middle">5</text>
+<text x="615" y="156" fill="#007765" font-size="23" font-weight="600" text-anchor="middle">0</text>
+<text x="360" y="216" fill="#142e45" font-size="23" font-weight="600" text-anchor="middle">MRR = (½ + 1 + 0) / 3 = 0.5</text>
+</svg>

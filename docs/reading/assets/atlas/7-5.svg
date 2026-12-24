@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 240" role="img" font-family="DejaVu Sans, sans-serif"><title>A vertical edge sliding up looks unchanged inside the window. Sliding right shifts the boundary.</title>
+<rect x="0" y="0" width="720" height="240" rx="12" fill="#f2f6fa" stroke="none" stroke-width="2"/>
+<text x="130" y="37" fill="#142e45" font-size="21" font-weight="600" text-anchor="middle">First frame</text>
+<rect x="25" y="58" width="206" height="156" rx="6" fill="#ffffff" stroke="none" stroke-width="2"/>
+<rect x="25" y="58" width="103" height="156" rx="0" fill="#007765" stroke="none" stroke-width="2"/>
+<path d="M128 49 L128 217" stroke="#ffc35d" stroke-width="3" stroke-dasharray="5 6" stroke-linecap="round"/>
+<text x="360" y="37" fill="#142e45" font-size="21" font-weight="600" text-anchor="middle">Up 30 px</text>
+<rect x="255" y="58" width="206" height="156" rx="6" fill="#ffffff" stroke="none" stroke-width="2"/>
+<rect x="255" y="58" width="103" height="156" rx="0" fill="#007765" stroke="none" stroke-width="2"/>
+<path d="M358 49 L358 217" stroke="#ffc35d" stroke-width="3" stroke-dasharray="5 6" stroke-linecap="round"/>
+<text x="590" y="37" fill="#142e45" font-size="21" font-weight="600" text-anchor="middle">Right 30 px</text>
+<rect x="485" y="58" width="206" height="156" rx="6" fill="#ffffff" stroke="none" stroke-width="2"/>
+<rect x="485" y="58" width="133" height="156" rx="0" fill="#007765" stroke="none" stroke-width="2"/>
+<path d="M588 49 L588 217" stroke="#ffc35d" stroke-width="3" stroke-dasharray="5 6" stroke-linecap="round"/>
+</svg>

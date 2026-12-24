@@ -1,13 +1,13 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Feature maps: what the backbone keeps | Research training</title><link rel="stylesheet" href="style.css"></head><body><header><nav aria-label="Training navigation"><a href="chapter-index.html">All training</a><a href="deep.html">Stage syllabus</a><a href="sources.html">Source coverage</a></nav><p class="eyebrow">Research training · Read, investigate, explain</p><h1>Feature maps: what the backbone keeps</h1>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Feature maps: what the backbone keeps | Research training</title><link rel="stylesheet" href="style.css"><script defer src="skim.js"></script></head><body><header><nav aria-label="Training navigation"><a href="chapter-index.html">All training</a><a href="deep.html">Stage syllabus</a><a href="sources.html">Source coverage</a></nav><p class="eyebrow">Research training · Read, investigate, explain</p><h1>Feature maps: what the backbone keeps</h1>
 <nav class="trainee-navigation" aria-label="Previous and next pages"><a rel="prev" href="dl-cnns.html">← Previous — CNNs, receptive fields and efficient architecture families</a> <a rel="next" href="dl-detection.html">Next → — Detection, segmentation, OCR and the retained paper families</a></nav>
 </header><main>
 <section class="opening"><h2>The car moved. Which number noticed?</h2>
 <figure><img src="assets/openings/dl-feature-maps.svg" alt="Two four-by-four maps each have one bright cell of value 12 at different positions. Both average to 0.75."></figure>
 <p>Only one cell responds to the car. Imagine passing just the mean to the part of the network that draws boxes.</p><details><summary>Check your prediction</summary><p>The number 0.75 is correct in both images, yet the car crossed the entire tile. A detector needs access to the grid before that information disappears.</p></details></section>
-<details><summary>Jump to a concept</summary><ul><li><a href="#read-a-feature-map">What one entry means</a></li><li><a href="#how-the-map-is-made">Make a map by sliding one filter</a></li><li><a href="#stride-and-receptive-field">Where is a cell looking?</a></li><li><a href="#maps-in-network-design">Design backward from the answer you need</a></li><li><a href="#transfer-learning">Transfer learning: borrow the representation that fits the job</a></li><li><a href="#inspect-before-interpreting">Look at what the representation keeps</a></li><li><a href="#sources">Further reading</a></li></ul></details>
+<details><summary>Jump to a concept</summary><ul><li><a href="#read-a-feature-map">One feature map records where a learned pattern fires</a></li><li><a href="#how-the-map-is-made">Each filter turns a neighbourhood into one number</a></li><li><a href="#stride-and-receptive-field">Stride 16 puts neighbouring cells 16 input pixels apart</a></li><li><a href="#maps-in-network-design">Global averaging can dilute a tiny truck’s strongest response</a></li><li><a href="#transfer-learning">Transfer learning starts by choosing which grid to borrow</a></li><li><a href="#inspect-before-interpreting">Remove the vehicle to see whether the embedding recognises the road</a></li><li><a href="#sources">Trace a backbone backwards to the last grid with enough detail</a></li></ul></details>
 
-<h2 id="read-a-feature-map">What one entry means</h2>
+<h2 id="read-a-feature-map">One feature map records where a learned pattern fires</h2>
 <p>Go back to the two grids in the opening. We know the bright spot moved. The average insists nothing happened. What else could we have saved?</p>
 <p>A feature map is a grid of responses to a learned test. The backbone is the part of the network that produces these grids. A head reads them to answer a particular question, such as “where are the cars?”</p>
 <p>Suppose a backbone turns a 256 × 256 tile into 64 grids of 32 × 32 numbers. In PyTorch a batch of one might read (1, 64, 32, 32). Freeze the second index and you get a picture of where one response is strong. Freeze the last two indices instead and you get a 64-number description of one neighbourhood. People call both the stack and its individual slices feature maps. Check the shape when you hear the term.</p>
@@ -19,7 +19,7 @@
 <tr><td>All channels and all positions</td><td>64 × 32 × 32 numbers</td><td>What spatial evidence is available to the next layer?</td></tr>
 <tr><td>Average each channel over the grid</td><td>64 numbers</td><td>What evidence is present overall?</td></tr>
 </tbody></table>
-<h2 id="how-the-map-is-made">Make a map by sliding one filter</h2>
+<h2 id="how-the-map-is-made">Each filter turns a neighbourhood into one number</h2>
 <p>Let’s manufacture two channels so we actually know their names. Put the row [10, 10, 40, 40] under a two-pixel window. At each step compute the difference between neighbours and their sum. One answers “did brightness change?” The other answers “how bright is the pair?”</p>
 <pre><code class="language-python">import numpy as np
 
@@ -29,12 +29,16 @@ filters = np.array([[-1, 1], [1, 1]])
 print(filters @ windows.T)  # channels × positions</code></pre>
 <p>The first row of the result is [0, 30, 0]. The second is [20, 50, 80]. Read the middle column vertically. The next layer receives [30, 50], evidence of an edge at a particular brightness. A 1 × 1 convolution could mix those two numbers at each location. A wider filter could also compare that edge to its neighbours.</p>
 <img src="assets/dl-feature-map-edge.svg" alt="An input row 10, 10, 40, 40 yields a difference channel 0, 30, 0 and a sum channel 20, 50, 80.">
-<h2 id="stride-and-receptive-field">Where is a cell looking?</h2>
+<h2 id="stride-and-receptive-field">Stride 16 puts neighbouring cells 16 input pixels apart</h2>
 <p>Take a deeper layer with stride 16. Its adjacent centres are 16 original pixels apart even if their receptive fields overlap by a hundred. Shift an eight-pixel car by eight pixels and it can land halfway between the old centres. It may affect several responses and still be difficult to separate from a second car.</p>
+<figure class="motion"><img src="assets/atlas/18-2.svg" alt="Grid centres are 16 pixels apart even when their 31-pixel receptive fields overlap."></figure>
+
 <p>To trace exact positions, track the first centre as well as the spacing. A filter of effective width k and left padding p shifts the first centre by ((k − 1)/2 − p) times the old spacing. Even widths can move it half a step. Draw those centres over the original crop before assuming a heatmap aligns.</p>
 
-<h2 id="maps-in-network-design">Design backward from the answer you need</h2>
+<h2 id="maps-in-network-design">Global averaging can dilute a tiny truck’s strongest response</h2>
 <p>Imagine one channel reads 12 on the car and zero on every other cell of a 32 × 32 grid. Mean pooling gives less than 0.012. Max pooling keeps the full 12. Try the following with one and two cars.</p>
+<figure class="motion"><img src="assets/atlas/18-3.svg" alt="One active cell in 1,024 dominates max pooling but contributes only 12 divided by 1,024 to the mean."></figure>
+
 <pre><code class="language-python">for cars in [1, 2]:
     grid = [12] * cars + [0] * (1024 - cars)
     print(cars, sum(grid)/len(grid), max(grid))</code></pre>
@@ -47,19 +51,35 @@ print(filters @ windows.T)  # channels × positions</code></pre>
 <tr><td>Segment a boundary</td><td>Spatial features and a route back to fine detail</td><td>Decode class scores per location</td></tr>
 <tr><td>Search by a proposed object</td><td>One vector per crop or pooled region</td><td>Rank by similarity and inspect what the chosen crop contains</td></tr>
 </tbody></table>
-<h2 id="transfer-learning">Transfer learning: borrow the representation that fits the job</h2>
+<h2 id="transfer-learning">Transfer learning starts by choosing which grid to borrow</h2>
 <p>Transfer learning lets us borrow these grids. Freeze the encoder, fit the same small classifier on different layers and keep the support examples fixed. An earlier layer might preserve a narrow roof edge. A later one might recognize the surrounding depot. Compare both on new locations.</p>
+<table class="comparison" aria-label="Worked example"><thead><tr><th scope="col">Input shape</th><th scope="col">Stride</th><th scope="col">Grid</th></tr></thead>
+<tbody><tr><th scope="row">512 × 512</th><td>8</td><td>64 × 64</td></tr>
+<tr><th scope="row">512 × 512</th><td>32</td><td>16 × 16</td></tr>
+</tbody></table>
+
 <p>If you cache the vectors, save which checkpoint, layer, normalization, crop, pooling and dtype produced them. Changing crop margins changes the representation. Unfreezing the encoder makes the old cache stale. In PyTorch, freezing gradients leaves BatchNorm running statistics free to change in training mode. Check the same crop alone and in a batch.</p>
 <ol>
 <li><strong>Start with a frozen probe.</strong> Train a small head on a fixed representation. Compare pooled vectors for classification, or compare a dense head on a fine versus coarse map for localization. Use the same split, crop size and evaluation rule. A good result shows that the head can read useful information from the fixed representation.</li>
 <li><strong>Change one input to the head.</strong> If background dominates truck retrieval, compare tighter crops with the same encoder. If the mask boundary disappears on the final grid, compare an intermediate map or a skip connection. Look at the same hard cases on both variants.</li>
 <li><strong>Adapt the backbone when you need to change the representation.</strong> Compare a frozen backbone with partial fine-tuning or adapters. A gain suggests the new training signal helps adapt the representation or its interaction with the head. Keep a separate validation scene set and measure the cost of training and inference.</li>
 </ol>
-<h2 id="inspect-before-interpreting">Look at what the representation keeps</h2>
+<h2 id="inspect-before-interpreting">Remove the vehicle to see whether the embedding recognises the road</h2>
 <p>Compare a tight vehicle crop, a wider crop with the same vehicle and the empty road next door. Retrieve neighbours from different acquisitions using the same normalization. If the last two queries agree, cover the road and repeat. Plot retrieval success against native vehicle width and against shifts of a few pixels. These controls help separate a background shortcut from sensitivity to the sampling grid.</p>
+<table class="comparison" aria-label="Worked example"><thead><tr><th scope="col">Example search</th><th scope="col">Top match</th></tr></thead>
+<tbody><tr><th scope="row">Vehicle on road</th><td>road A</td></tr>
+<tr><th scope="row">Vehicle alone</th><td>truck B</td></tr>
+<tr><th scope="row">Road alone</th><td>road A</td></tr>
+</tbody></table>
+
 <section class="self-check"><h3>Self-check</h3><p>You have a 32 × 32 feature grid and a global mean of that grid. Which output can you still use to check whether the car was on the left or the right? Would bilinear upsampling of the global vector recover that evidence?</p><details><summary>Show answer and explanation</summary><p>Use the 32 × 32 grid. It has separate spatial entries. The global mean mixes the positions and does not preserve an explicit grid, so upsampling cannot reconstruct it.</p></details></section>
-<h2 id="sources">Further reading</h2>
+<h2 id="sources">Trace a backbone backwards to the last grid with enough detail</h2>
 <p>Read a backbone diagram from the task end. Circle the last place you could recover a feature’s row and column. If the product asks you to draw a box and your exported file contains only the mean, you now know exactly which earlier tensor to request.</p>
+<table class="comparison" aria-label="Worked example"><thead><tr><th scope="col">Need</th><th scope="col">Last usable output</th></tr></thead>
+<tbody><tr><th scope="row">Where?</th><td>spatial grid</td></tr>
+<tr><th scope="row">Present?</th><td>pooled vector</td></tr>
+</tbody></table>
+
 <ul><li><a href="https://d2l.ai/chapter_convolutional-neural-networks/channels.html">Dive into Deep Learning: input and output channels</a></li><li><a href="https://distill.pub/2019/computing-receptive-fields/">Distill: computing receptive fields</a></li><li><a href="https://distill.pub/2017/feature-visualization/">Distill: feature visualization</a> and <a href="https://distill.pub/2018/building-blocks/">the building blocks of interpretability</a></li><li><a href="https://cs231n.github.io/transfer-learning/">CS231n: transfer learning</a> and <a href="https://cs231n.github.io/understanding-cnn/">visualizing CNN activations</a></li><li><a href="https://yosinski.com/transfer">Yosinski et al.: how transferable are features?</a> and <a href="https://keras.io/guides/transfer_learning/">Keras: transfer learning and fine-tuning</a></li></ul>
 
 

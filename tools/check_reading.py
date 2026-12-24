@@ -74,6 +74,34 @@ def check_curriculum():
     return errors
 
 
+def check_visual_sections(slugs):
+    """Check the structural prerequisite for the human skim review."""
+    errors = []
+    diagrams = grids = 0
+    for slug in slugs:
+        page = READING / f"{slug}.html"
+        if not page.exists():
+            errors.append(f"Missing chapter {slug}")
+            continue
+        source = page.read_text(encoding="utf-8")
+        if 'src="skim.js"' not in source:
+            errors.append(f"{slug}: missing offline skim control")
+        visible = re.sub(r"<details\b.*?</details>", "", source, flags=re.S)
+        sections = re.split(r'<h2\s+id="([^"]+)">', visible)
+        if len(sections) == 1 or 'src="assets/openings/' not in sections[0]:
+            errors.append(f"{slug}: check opening and section anchors")
+        for anchor, body in zip(sections[1::2], sections[2::2]):
+            if re.search(r'<img\b[^>]*alt="[^"]+"', body):
+                diagrams += 1
+            elif ('<table class="comparison"' in body and '<th scope="col">' in body
+                  and '<th scope="row">' in body):
+                grids += 1
+            else:
+                errors.append(f"{slug}#{anchor}: no illustrated example in skim view")
+    print(f"Skim coverage: {diagrams} sections with illustrations, {grids} with comparison grids.")
+    return errors
+
+
 def check():
     pages = {}
     errors = check_curriculum()
@@ -98,6 +126,7 @@ def check():
     # Use the actual reading path as well as the catalog. A correct catalog
     # alone does not stop a syllabus edit from changing the Next links.
     expected = [c["slug"] for c in chapters]
+    errors.extend(check_visual_sections([*expected, "development-cpp"]))
     index = Page()
     # The introduction links to three example chapters out of order.
     source = (READING / "chapter-index.html").read_text(encoding="utf-8")

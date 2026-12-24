@@ -22,29 +22,43 @@ The disk serves one request at a time. Even with four workers, every file needs 
 <details>
 <summary>Jump to a concept</summary>
 
-- [Type information is a contract to check](#type-information-is-a-contract-to-check)
+- [An iterable may only give you one pass](#type-information-is-a-contract-to-check)
 
-- [Decorators and descriptors](#decorators-and-descriptors)
+- [Decorator order decides whether the timer sees cache hits](#decorators-and-descriptors)
 
-- [Concurrency starts with the bottleneck](#concurrency-starts-with-the-bottleneck)
+- [Overlap disk reads with scoring to keep both busy](#concurrency-starts-with-the-bottleneck)
 
-- [Choosing workers for the work you actually have](#start-with-a-case)
+- [Threads overlap waiting. Processes can split Python computation](#start-with-a-case)
 
-- [Queues and failure](#queues-and-failure)
+- [A queue fills whenever arrivals outpace the worker](#queues-and-failure)
 
-- [Making a concurrency comparison useful](#making-a-concurrency-comparison-useful)
+- [Benchmark throughput and tail latency on the same images](#making-a-concurrency-comparison-useful)
 
 </details>
 
-## Type information is a contract to check
+<a name="type-information-is-a-contract-to-check"></a>
+
+## An iterable may only give you one pass
 
 The file reader looks innocent. It accepts an iterable of paths and returns a result for each. Then someone logs the number of inputs before starting the workers, and the workers have nothing to do.
 
+| Object | Pass 1 | Pass 2 |
+| --- | --- | --- |
+| List | a, b, c | a, b, c |
+| Generator | a, b, c | empty |
+
 An iterable promises that you can ask for an iterator. A generator might only give you one pass. If a function really needs a length and repeated indexing, say so with a Sequence. Use a dataclass for a record with an ID, path and status, and an enum for a finite set of states. Check values arriving from the outside. An annotation cannot open a file to see if it’s valid.
 
-## Decorators and descriptors
+<a name="decorators-and-descriptors"></a>
+
+## Decorator order decides whether the timer sees cache hits
 
 We need a timer, and we’d like the reader to keep its name and return value. Decorating read with timer means Python computes timer(read) when the definition runs. The object returned by timer handles later calls. Run this with a tiny stand-in for the expensive reader.
+
+| Same input twice | Timed calls | Disk reads |
+| --- | --- | --- |
+| Timer outside | 2 | 1 |
+| Cache outside | 1 | 1 |
 
 ```python
 from functools import lru_cache, wraps
@@ -73,7 +87,7 @@ print(read("a"), read("a"), len(calls))
 A A 1
 ```
 
-### Build the timer yourself
+### Time the call and preserve its name with functools.wraps
 
 Close the example and implement a timing decorator with `functools.wraps`. Decorate a function that takes a keyword argument and another that raises an exception. Make sure the name and return value survive, the original exception reaches the caller and each call records exactly one duration. Now predict how many readings you’ll get for two identical requests if caching runs first.
 
@@ -106,7 +120,9 @@ The filename can stay constant while the bytes change. Include an identity for t
 
 [Design patterns playground](../playgrounds/design-patterns.html)
 
-## Concurrency starts with the bottleneck
+<a name="concurrency-starts-with-the-bottleneck"></a>
+
+## Overlap disk reads with scoring to keep both busy
 
 A reader spends 80 ms waiting and a scorer spends 20 ms computing. While the scorer works, can the disk serve the next file? Draw the two resources on separate lines.
 
@@ -120,7 +136,7 @@ Threads can overlap blocking reads. An async loop switches work at points where 
 
 <a name="start-with-a-case"></a>
 
-## Choosing workers for the work you actually have
+## Threads overlap waiting. Processes can split Python computation
 
 Now give each of four files an independent 40 ms wait and a 10 ms turn on one scorer. The serial run takes 200 ms. Launch all reads together and the first result can arrive at 50 ms, the last at 80. That estimate assumes independent reads. Put them on the shared disk from the first picture and the assumption breaks.
 
@@ -149,15 +165,26 @@ Separate processes can execute Python calculations in parallel. Serialization an
 
 </details>
 
-## Queues and failure
+<a name="queues-and-failure"></a>
+
+## A queue fills whenever arrivals outpace the worker
 
 Ten images arrive every second and the GPU finishes six. A queue with space for 120 fills in thirty seconds. When it fills, do you pause the producer, reject new work or discard an old frame? A live preview and an archive import need different answers.
 
+![Ten arrivals and six completions each second leave 120 jobs waiting after 30 seconds.](assets/atlas/3-4.svg)
+
 Keep a stable job ID across attempts. Acknowledge a RabbitMQ message after the result is durable. Put permanently malformed inputs on a separate failure path. Bound both in-flight work and internal decoder threads. Four processes each running eight threads can be a surprise on a four-core pod.
 
-## Making a concurrency comparison useful
+<a name="making-a-concurrency-comparison-useful"></a>
+
+## Benchmark throughput and tail latency on the same images
 
 Use one manifest for every run. Record startup, images per second, high-percentile latency, peak memory and failed IDs. Sort by ID before comparing outputs because workers can finish out of order. Include one unreadable file. Did the remaining jobs finish?
+
+| Example run | Images / s | p95 wait |
+| --- | --- | --- |
+| One worker | 20 | 60 ms |
+| Batched | 50 | 120 ms |
 
 You can now explain two different speedups. Moving a timer outside the cache changes what you measure. Overlapping reads and scoring changes what the machine actually does.
 

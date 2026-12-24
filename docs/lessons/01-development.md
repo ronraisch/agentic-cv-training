@@ -19,7 +19,9 @@ A join on the shape ID returns two pairs. The renderer can draw the same circle 
 
 Put a breakpoint on the drawing call. Shape 42 arrives once in the React and TypeScript client, once at the Python API and twice at the canvas. Have we just found two copies in storage?
 
-## Follow the data
+<a name="follow-the-data"></a>
+
+## A join can turn one shape into two drawing calls
 
 Try the smallest possible join. Before running it, add a second 42 to the list of shapes. How many drawing calls will that produce?
 
@@ -40,7 +42,9 @@ Use a dataclass to give the fields names and an enum for supported shape types. 
 
 Check dtype, channel order and broadcasting before drawing. If changing the crop also changes the parent, check whether the slice shares its buffer. Compare the result with a few hand-computed pixels. Only then time file reads, loops and vectorized operations separately. A timing decorator should pass the result through unchanged. Bounded parallel reads may help with waiting. They won’t fix the join.
 
-## Review what actually happened
+<a name="review-what-actually-happened"></a>
+
+## Compare the duplicate policy with the observed output
 
 Write the product owner’s duplicate policy next to the result you observed. Find the architecture decision record (ADR) that explains the choice and follow the live caller to check whether the choice survived.
 
@@ -48,7 +52,9 @@ Read [AGENTS](../../AGENTS.md) before asking an agent for a fix. A skill supplie
 
 Review the diff. Attach the commit, commands, fixture ID and observed count. A passing smoke test on 42 says exactly that. Keep scientific and deployment claims separate. See [Engineering](../reference/ENGINEERING.md) and [Agent work](../reference/AGENT_WORK.md).
 
-## Writing code someone else can read
+<a name="writing-code-someone-else-can-read"></a>
+
+## Keep input spelling in the parser and geometry in the renderer
 
 The panda renderer gains a new input format tomorrow. Where would you change it? Let `parse_shape` own the spelling of `"circle"`, let geometry work with `radius_px`, and let the drawing function handle pixels. A repeated string with an unexplained meaning is a magic string. Giving it one home makes changes easier to review.
 

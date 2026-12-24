@@ -24,31 +24,39 @@ Keep the car park handy. After attention and image patches, we’ll revisit it i
 <details>
 <summary>Jump to a concept</summary>
 
-- [Outputs determine the formulation](#outputs-determine-the-formulation)
+- [Classification names a car. Detection needs a box for every car](#outputs-determine-the-formulation)
 
-- [Finding the stage that lost an object](#start-with-a-case)
+- [A missed car can vanish before the classifier sees it](#start-with-a-case)
 
-- [From R-CNN to shared features](#from-r-cnn-to-shared-features)
+- [Fast R-CNN shares the expensive convolution across proposals](#from-r-cnn-to-shared-features)
 
-- [Which box learns?](#assign-boxes)
+- [Assignment chooses training positives. NMS removes duplicates at inference](#assign-boxes)
 
-- [Single-stage and multiscale detection](#single-stage-and-multiscale-detection)
+- [Small objects need predictions on a fine grid](#single-stage-and-multiscale-detection)
 
-- [Dense masks and OCR](#dense-masks-and-ocr)
+- [Semantic masks merge touching cars into one class. Instance masks keep them separate](#dense-masks-and-ocr)
 
-- [Faces and embeddings](#faces-and-embeddings)
+- [RetinaFace locates faces and landmarks before recognition](#faces-and-embeddings)
 
-- [Comparing detectors through the same scene](#comparing-detectors-through-the-same-scene)
+- [Trace the same crowded row through each detector](#comparing-detectors-through-the-same-scene)
 
-- [Recognizing an identity](#angular-margin-detail)
+- [ArcFace trains identity vectors to separate by angle](#angular-margin-detail)
 
-- [Missing labels and fair paper comparisons](#missing-labels-and-fair-paper-comparisons)
+- [A missing annotation can turn a correct box into a false positive](#missing-labels-and-fair-paper-comparisons)
 
 </details>
 
-## Outputs determine the formulation
+<a name="outputs-determine-the-formulation"></a>
+
+## Classification names a car. Detection needs a box for every car
 
 Object detection answers two questions for every object in a picture. What is it, and where is it? A detector can reuse a single grid of features to propose many boxes. A proposal is a candidate crop. The model can still reject it or adjust its edges.
+
+| Two cars | Output |
+| --- | --- |
+| Classification | car present |
+| Counting | 2 |
+| Detection | box A and box B |
 
 Take the eight-car photograph. Put four questions underneath it. “Is there a car?” needs one label. “Where can I crop each car?” needs separate locations. “How much pavement do cars occupy?” can use their combined mask. “Which car owns this plate?” requires an association between two objects.
 
@@ -56,7 +64,7 @@ Now imagine a classifier that recognizes any car crop perfectly. We could slide 
 
 <a name="start-with-a-case"></a>
 
-## Finding the stage that lost an object
+## A missed car can vanish before the classifier sees it
 
 The opening system sends only three usable crops. At most three of eight cars can be found. In a second run improve the proposal stage until six have a good box. One gets the wrong label and a second is removed during filtering. Where did the four misses happen?
 
@@ -89,13 +97,20 @@ The classifier can recover at most the three represented objects. The other five
 
 </details>
 
-## From R-CNN to shared features
+<a name="from-r-cnn-to-shared-features"></a>
+
+## Fast R-CNN shares the expensive convolution across proposals
 
 A region-based convolutional neural network (R-CNN) tried to spend its expensive network evaluations on likely regions. Crop each proposal and classify it. When two proposals overlap heavily, almost the same pixels go through the network twice. Fast R-CNN moves the expensive computation before the crop. Compute one image feature map and extract a fixed-size region for each proposal. Faster R-CNN learns where to propose regions on that same map.
 
+| 100 regions | Convolution passes |
+| --- | --- |
+| R-CNN | 100 crops |
+| Fast R-CNN | 1 shared image |
+
 <a name="assign-boxes"></a>
 
-## Which box learns?
+## Assignment chooses training positives. NMS removes duplicates at inference
 
 Stamp a few reference rectangles at each grid location. Each rectangle is an anchor. Imagine a truck eight pixels wide and 24 long. One anchor fits exactly. Slide another of the same size four pixels sideways. Would you teach both to say “truck”?
 
@@ -113,7 +128,9 @@ The Faster R-CNN region proposal network scores reference boxes for objectness a
 
 RoI pooling rounds boundaries into grid bins. On a stride-16 feature map a one-cell shift matters to a small car. RoIAlign samples fractional positions by bilinear interpolation. Mask R-CNN can then predict a local mask aligned to the selected region.
 
-## Single-stage and multiscale detection
+<a name="single-stage-and-multiscale-detection"></a>
+
+## Small objects need predictions on a fine grid
 
 ### How can one pass return a variable number of cars?
 
@@ -140,7 +157,7 @@ print((col + dx)*size, (row + dy)*size)
 
 The original You Only Look Once (YOLO) formulation used a fixed grid with B boxes per cell, five numbers per box and C class scores shared within the cell. That gives S × S × (5B + C) values. For S = 7, B = 2 and C = 20, the output has 1,470 entries. Its confidence combines object presence with localization quality. This is a historical example. Later YOLO implementations use different heads, assignments and score conventions.
 
-### What happens to the spare boxes?
+### Unmatched predictions need a background target
 
 Training assigns labels to candidates. At inference we have no labels. How can we avoid reporting the same truck twice? Sort candidates by score, keep the highest and remove lower-scoring same-class neighbours whose intersection over union exceeds the chosen threshold. Repeat with the survivors.
 
@@ -169,9 +186,13 @@ A single shot detector (SSD) predicts from multiple feature resolutions with def
 
 One-stage detectors also face a vast number of easy negatives. Focal loss scales negative log likelihood by (1 − p)ᵞ for correct-class probability p. With γ = 2 an easy case at 0.99 receives multiplier 0.0001. At 0.5 the multiplier is 0.25. This changes how much training effort the easy cases demand.
 
-## Dense masks and OCR
+<a name="dense-masks-and-ocr"></a>
+
+## Semantic masks merge touching cars into one class. Instance masks keep them separate
 
 Suppose two cars touch. Semantic segmentation labels each pixel by class. Both cars can form one continuous patch of “car”. Instance segmentation assigns separate masks so you can ask which pixels belong to car 2. Draw the line you would need between the cars before choosing a training target.
+
+![The same foreground pixels form one semantic class and two instance IDs.](assets/atlas/19-5.svg)
 
 A fully convolutional network returns spatial scores. U-Net uses finer encoder features to sharpen boundaries. A region-based instance model predicts inside each selected crop, so project the result back before comparing whole-image masks. A paired translation model such as Pix2pix can learn to clean up a plate. Verify any apparent improvement against the actual string.
 
@@ -179,23 +200,47 @@ Optical character recognition (OCR) turns a picture of writing into text. First 
 
 What if the first letter occupies three columns? A reader trained with connectionist temporal classification (CTC) can learn from the whole string without a box for each letter. At decoding time, one simple rule merges repeated neighbours before dropping blanks. B B blank B becomes BB. Test hand-cropped and predicted plates separately to tell reading failures from crop failures.
 
-## Faces and embeddings
+<a name="faces-and-embeddings"></a>
+
+## RetinaFace locates faces and landmarks before recognition
 
 Finding a face, aligning a crop and comparing identities are three decisions. RetinaFace supplies locations and landmarks. Alignment uses those landmarks to reduce differences in pose before embedding. To test verification, compare genuine pairs and impostor pairs. Lowering a similarity cutoff can admit more of both. Choose a false acceptance rate the application can tolerate and measure true acceptance there.
 
-## Comparing detectors through the same scene
+| Stage | Result |
+| --- | --- |
+| Locate | face box |
+| Align | eyes level |
+| Compare | identity score |
+
+<a name="comparing-detectors-through-the-same-scene"></a>
+
+## Trace the same crowded row through each detector
 
 Replay a small isolated car and a crowded row through every candidate. For two-stage systems save proposal recall. For dense heads count positive assignments and inspect suppression. Match resolution and evaluation rules, or show operating curves where a threshold cannot be shared. Include preprocessing and decoding in latency if the caller waits for them.
 
+| Candidate recall | Isolated | Crowded |
+| --- | --- | --- |
+| Before NMS | 1 / 1 | 5 / 5 |
+| After NMS | 1 / 1 | 3 / 5 |
+
 <a name="angular-margin-detail"></a>
 
-## Recognizing an identity
+## ArcFace trains identity vectors to separate by angle
 
 ArcFace trains a representation so images of the same identity tend to point in similar directions. At deployment you can compare normalized embeddings by their dot product. A detector can localize both faces perfectly and still pass a poor crop to the encoder. Test a controlled pair of aligned crops before blaming the embedding. In an open gallery the person may have no match at all.
 
-## Missing labels and fair paper comparisons
+![Two pictures of one person point in similar directions. A third identity is farther away in angle.](assets/atlas/19-8.svg)
+
+<a name="missing-labels-and-fair-paper-comparisons"></a>
+
+## A missing annotation can turn a correct box into a false positive
 
 A confident response on an unlabelled truck can be punished as background in training and scored as a false alarm at evaluation. Audit randomly chosen image regions as well as model disagreements. Background Recalibration Loss and positive-unlabelled approaches change how uncertain negatives contribute under particular assumptions. Check those assumptions against the annotation process.
+
+| Same prediction | Annotation | Scored as |
+| --- | --- | --- |
+| Review A | missing | false alarm |
+| Review B | present | true match |
 
 When a paper reports better performance, put its pretraining, backbone, sampling, test split and matching rules beside yours. Change one at a time where you can. Then revisit the opening car park. Did the new system actually recover one of the missing five, or did it just score the same three more confidently?
 

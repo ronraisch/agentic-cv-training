@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 240" role="img" font-family="DejaVu Sans, sans-serif"><title>The nearest point is a car. The next two are pedestrians and change the majority.</title>
+<rect x="0" y="0" width="720" height="240" rx="12" fill="#f2f6fa" stroke="none" stroke-width="2"/>
+<circle cx="170" cy="120" r="98" fill="#dae4eb"/>
+<circle cx="170" cy="120" r="95" fill="#ffffff"/>
+<circle cx="170" cy="120" r="40" fill="#dae4eb"/>
+<circle cx="170" cy="120" r="37" fill="#ffffff"/>
+<circle cx="170" cy="120" r="10" fill="#142e45"/>
+<circle cx="195" cy="104" r="10" fill="#007765"/>
+<circle cx="110" cy="100" r="10" fill="#bc4029"/>
+<circle cx="206" cy="187" r="10" fill="#bc4029"/>
+<circle cx="342" cy="58" r="9" fill="#142e45"/>
+<text x="365" y="65" fill="#142e45" font-size="21" font-weight="600" text-anchor="start">Query</text>
+<circle cx="342" cy="119" r="9" fill="#007765"/>
+<text x="365" y="126" fill="#007765" font-size="21" font-weight="600" text-anchor="start">k = 1    car</text>
+<circle cx="342" cy="180" r="9" fill="#bc4029"/>
+<text x="365" y="187" fill="#bc4029" font-size="21" font-weight="600" text-anchor="start">k = 3    two pedestrians</text>
+</svg>

@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Writing good code</title>
 <link rel="stylesheet" href="style.css">
-</head>
+<script defer src="skim.js"></script></head>
 <body>
 <header>
 <nav aria-label="Training navigation"><a href="index.html">All training</a><a href="development.html">Stage syllabus</a><a href="sources.html">Source coverage</a></nav>
@@ -30,12 +30,12 @@
 </details>
 
 
-<h2 id="clean-code-fundamentals">Clean-code fundamentals and the original talks</h2>
+<h2 id="clean-code-fundamentals">An empty road and a failed camera need different return values</h2>
 <p>Your road monitor has one very short function. It returns a list of vehicles. The interface seems perfect until a camera dies and the road miraculously clears. To repair it, work backward from the two people using the result. An operator wants to know whether to send a warning. An exporter wants to know which images were actually inspected.</p>
-<h3>Read a call site first</h3>
+<h3>A call site should reveal what happens on failure</h3>
 <p>A caller can do something sensible with detect(image) if success always means the image was processed. An empty collection is then a real observation. A timeout needs its own path. Name the failing image and operation in the error so the caller can decide whether a retry makes sense.</p>
 <p>What else happens when detect runs? If it also paints on the caller’s image, the next attempt sees the previous boxes. An in-place drawing function can be useful. Give it a name that advertises the change and keep inference independent.</p>
-<h3>Which rules should change together?</h3>
+<h3>Keep the threshold in one place so callers agree</h3>
 <p>An operator asks for a preview of weak detections. Someone lowers its minimum score to 0.3. A car at 0.4 appears on screen and vanishes from the exported file. Before you change the exporter, ask whether the preview promised to show the exported set.</p>
 <figure class="motion"><img src="assets/worked/good-code-0.svg" alt="The same detection clears the preview cutoff and falls short of the export cutoff."><figcaption>The same detection clears the preview cutoff and falls short of the export cutoff.</figcaption></figure>
 <p>If the answer is yes, share one rule and give both callers the same setting. If the preview is deliberately exploratory, let the two settings differ and show them to the user. Two copies of 0.5 can represent either one policy or two coincidences.</p>
@@ -57,7 +57,7 @@ def export_accepts(score):
 minimum_score = 0.3
 assert accepts_detection(0.4, minimum_score)
 </code></pre>
-<h3>What belongs in an enum?</h3>
+<h3>An enum names the allowed choices</h3>
 <p>A string such as completed is a promise between the service and the interface. Parse it once. If a newer worker sends an unfamiliar state, make that uncertainty visible instead of treating it as success.</p>
 <pre><code class="language-python">from enum import StrEnum
 
@@ -72,7 +72,7 @@ stored_status = "completed"
 status = JobStatus(stored_status)
 assert status == JobStatus.COMPLETED
 </code></pre>
-<h3>Refactor without changing the result</h3>
+<h3>Pin down the boundary cases before refactoring</h3>
 <p>Record the accepted IDs for one batch. Extract the decision, move one caller, compare the IDs, then move the other. Give a module responsibility for the rules that change together. The table shows where to look when a request changes. A useful comment explains why equality belongs on one side of the cutoff. The comparison itself is already written in Python.</p>
 <table>
 <thead><tr><th>Boundary</th><th>Responsibility</th><th>How a caller uses it</th></tr></thead>
@@ -92,8 +92,10 @@ assert status == JobStatus.COMPLETED
 <li>What valid boundary case and failure case would you run after the next refactoring?</li>
 </ul>
 <p><a href="https://youtu.be/7EmboKQH8lM">First original talk</a> · <a href="https://youtu.be/2a_ytyt9sf8">Second original talk</a> · <a href="../DATA_FORMATS.md">Local data and artifact contracts</a></p>
-<h2 id="make-the-contract-visible">Make the contract visible</h2>
+<h2 id="make-the-contract-visible">A box contract needs units, coordinate order and endpoint rules</h2>
 <p>Try reviewing the next function without its caller. What are the four numbers? Are they corners or a position and a size? Do they count pixels or metres?</p>
+<figure class="motion"><img src="assets/atlas/2-1.svg" alt="Columns 2 through 4 and rows 1 through 2 give an area of six. The upper bounds 5 and 3 are excluded."></figure>
+
 <pre><code class="language-python">def area(b):
     return (b[2] - b[0]) * (b[3] - b[1])
 </code></pre>
@@ -110,8 +112,13 @@ assert status == JobStatus.COMPLETED
 </code></pre>
 <p>Give reversed coordinates, zero width and an out-of-image box separate examples. An area function can reject reversal while a cropper owns clipping. That separation lets the two rules evolve independently.</p>
 
-<h2 id="hide-complexity-behind-a-small-interface">Hide complexity behind a small interface</h2>
+<h2 id="hide-complexity-behind-a-small-interface">Convert inclusive boxes once, at the file boundary</h2>
 <p>An old file names the last included pixel. Your cropper expects the first excluded pixel. Where should that extra one go?</p>
+<table class="comparison" aria-label="Worked example"><thead><tr><th scope="col">Same three pixels</th><th scope="col">Start</th><th scope="col">Stop</th></tr></thead>
+<tbody><tr><th scope="row">Inclusive</th><td>2</td><td>4</td></tr>
+<tr><th scope="row">Python slice</th><td>2</td><td>5</td></tr>
+</tbody></table>
+
 <p>Translate once as you read the file. A one-pixel annotation is a particularly good test because identical endpoints must become a width and height of one. Apply the conversion twice and you have manufactured three extra pixels.</p>
 <pre><code class="language-python">def inclusive_box_to_exclusive(
     box: tuple[int, int, int, int],
@@ -132,8 +139,10 @@ assert status == JobStatus.COMPLETED
 </tbody>
 </table>
 <p><a href="../playgrounds/design-patterns.html">Code design playground</a></p>
-<h2 id="test-the-behavior-that-could-break">Test the behavior that could break</h2>
+<h2 id="test-the-behavior-that-could-break">Test just below, at and above the score threshold</h2>
 <p>The minimum score is 0.5 and the product owner says “at least.” Imagine changing the operator from greater-than-or-equal to strictly greater. Which input would catch you?</p>
+<figure class="motion"><img src="assets/atlas/2-3.svg" alt="The exact threshold is the only disagreement between greater than and greater than or equal in this example."></figure>
+
 <pre><code class="language-python">for score in [0.49, 0.50, 0.51]:
     print(score, score &gt;= 0.50, score &gt; 0.50)</code></pre>
 <pre><code>0.49 False False
@@ -159,8 +168,13 @@ assert keep_detection(0.51)
 <p>The assertions for <code>0.50</code> and <code>0.51</code> would fail. The assertion for <code>0.49</code> would still pass. The return line is executed in either version, so line coverage is the same when all cases run.</p>
 </details>
 </section>
-<h2 id="software-fundamentals-in-the-age-of-ai">Software fundamentals in the age of AI</h2>
+<h2 id="software-fundamentals-in-the-age-of-ai">An agent can repeat the same mistake in code and tests</h2>
 <p>A coding agent can make the very same wrong assumption in the implementation, the tests and the README. Hand it a one-pixel example whose answer you already know. Ask where the input gets converted and which caller consumes the result. Open those functions and run a fresh example yourself.</p>
+<table class="comparison" aria-label="Worked example"><thead><tr><th scope="col">At score 0.50</th><th scope="col">Test says</th><th scope="col">Code says</th></tr></thead>
+<tbody><tr><th scope="row">Copied rule</th><td>reject</td><td>reject</td></tr>
+<tr><th scope="row">User’s rule</th><td>keep</td><td>reject</td></tr>
+</tbody></table>
+
 <p>Test-driven development starts with a behaviour that fails, adds the smallest change that passes and then improves the design with the tests running. In a review, ask to see what failed on the old code. Passing on both versions is a clue that the check misses the change.</p>
 <p>AGENTS.md and skills help direct the work. Automated checks enforce particular properties. A complexity and coverage measure such as CRAP draws attention to risky branches. Inspect the decisions those branches implement before dividing them into smaller pieces.</p>
 <p>Return to the road monitor. Disconnect the camera during a test. The operator should see a failure, the exporter should preserve the missing observation, and no layer should announce a clear road. That is the review you were trying to make easy.</p>

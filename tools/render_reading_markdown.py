@@ -190,6 +190,8 @@ def render(node):
         return '\n\n```' + language + '\n' + raw.strip('`\n') + '\n```\n\n'
     if tag == 'code':
         return '`' + content + '`'
+    if tag == 'a' and node.attrs.get('name') and not content.strip():
+        return f'\n\n<a name="{escape(node.attrs["name"], quote=True)}"></a>\n\n'
     if tag == 'a':
         return '[' + content.strip() + '](' + local_link(node.attrs.get('href', '')) + ')' if content.strip() else ''
     if tag == 'img':

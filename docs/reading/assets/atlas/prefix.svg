@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 240" role="img" font-family="DejaVu Sans, sans-serif"><title>During generation each predicted token becomes part of the next input. The end token stops the loop.</title>
+<rect x="0" y="0" width="720" height="240" rx="12" fill="#f2f6fa" stroke="none" stroke-width="2"/>
+<text x="241" y="35" fill="#142e45" font-size="21" font-weight="600" text-anchor="middle">Visible prefix</text>
+<text x="595" y="35" fill="#142e45" font-size="21" font-weight="600" text-anchor="middle">Prediction</text>
+<rect x="22" y="54" width="142" height="48" rx="9" fill="#ffffff" stroke="none" stroke-width="2"/>
+<text x="93.0" y="85.35" fill="#142e45" font-size="21" font-weight="600" text-anchor="middle">START</text>
+<rect x="511" y="54" width="174" height="48" rx="9" fill="#c2efdf" stroke="none" stroke-width="2"/>
+<text x="598.0" y="86.05" fill="#142e45" font-size="23" font-weight="600" text-anchor="middle">camion</text>
+<rect x="22" y="114" width="142" height="48" rx="9" fill="#ffffff" stroke="none" stroke-width="2"/>
+<text x="93.0" y="145.35" fill="#142e45" font-size="21" font-weight="600" text-anchor="middle">START</text>
+<rect x="168" y="114" width="142" height="48" rx="9" fill="#c2efdf" stroke="none" stroke-width="2"/>
+<text x="239.0" y="145.35" fill="#142e45" font-size="21" font-weight="600" text-anchor="middle">camion</text>
+<rect x="511" y="114" width="174" height="48" rx="9" fill="#d8defd" stroke="none" stroke-width="2"/>
+<text x="598.0" y="146.05" fill="#142e45" font-size="23" font-weight="600" text-anchor="middle">rouge</text>
+<rect x="22" y="174" width="142" height="48" rx="9" fill="#ffffff" stroke="none" stroke-width="2"/>
+<text x="93.0" y="205.35" fill="#142e45" font-size="21" font-weight="600" text-anchor="middle">START</text>
+<rect x="168" y="174" width="142" height="48" rx="9" fill="#c2efdf" stroke="none" stroke-width="2"/>
+<text x="239.0" y="205.35" fill="#142e45" font-size="21" font-weight="600" text-anchor="middle">camion</text>
+<rect x="314" y="174" width="142" height="48" rx="9" fill="#d8defd" stroke="none" stroke-width="2"/>
+<text x="385.0" y="205.35" fill="#142e45" font-size="21" font-weight="600" text-anchor="middle">rouge</text>
+<rect x="511" y="174" width="174" height="48" rx="9" fill="#ffc35d" stroke="none" stroke-width="2"/>
+<text x="598.0" y="206.05" fill="#142e45" font-size="23" font-weight="600" text-anchor="middle">END</text>
+</svg>

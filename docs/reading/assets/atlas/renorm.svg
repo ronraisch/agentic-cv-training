@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 243" role="img" font-family="DejaVu Sans, sans-serif"><title>Masking before softmax removes the third position from the denominator. Zeroing it afterwards loses probability mass.</title>
+<rect x="0" y="0" width="720" height="243" rx="12" fill="#f2f6fa" stroke="none" stroke-width="2"/>
+<text x="130" y="32" fill="#142e45" font-size="21" font-weight="600" text-anchor="middle">Value</text>
+<text x="311" y="32" fill="#142e45" font-size="21" font-weight="600" text-anchor="middle">2</text>
+<text x="416" y="32" fill="#142e45" font-size="21" font-weight="600" text-anchor="middle">4</text>
+<text x="516" y="32" fill="#142e45" font-size="21" font-weight="600" text-anchor="middle">12</text>
+<text x="644" y="32" fill="#142e45" font-size="21" font-weight="600" text-anchor="middle">Output</text>
+<text x="28" y="85" fill="#142e45" font-size="21" font-weight="600" text-anchor="start">All visible</text>
+<rect x="263" y="50" width="98" height="50" rx="9" fill="#c2efdf" stroke="none" stroke-width="2"/>
+<text x="312.0" y="84.1" fill="#142e45" font-size="26" font-weight="600" text-anchor="middle">⅓</text>
+<rect x="365" y="50" width="98" height="50" rx="9" fill="#c2efdf" stroke="none" stroke-width="2"/>
+<text x="414.0" y="84.1" fill="#142e45" font-size="26" font-weight="600" text-anchor="middle">⅓</text>
+<rect x="467" y="50" width="98" height="50" rx="9" fill="#c2efdf" stroke="none" stroke-width="2"/>
+<text x="516.0" y="84.1" fill="#142e45" font-size="26" font-weight="600" text-anchor="middle">⅓</text>
+<text x="645" y="86" fill="#142e45" font-size="27" font-weight="600" text-anchor="middle">6</text>
+<text x="28" y="147" fill="#142e45" font-size="21" font-weight="600" text-anchor="start">Mask first</text>
+<rect x="263" y="112" width="98" height="50" rx="9" fill="#c2efdf" stroke="none" stroke-width="2"/>
+<text x="312.0" y="146.1" fill="#142e45" font-size="26" font-weight="600" text-anchor="middle">½</text>
+<rect x="365" y="112" width="98" height="50" rx="9" fill="#c2efdf" stroke="none" stroke-width="2"/>
+<text x="414.0" y="146.1" fill="#142e45" font-size="26" font-weight="600" text-anchor="middle">½</text>
+<rect x="467" y="112" width="98" height="50" rx="9" fill="#dae4eb" stroke="none" stroke-width="2"/>
+<text x="516.0" y="146.1" fill="#142e45" font-size="26" font-weight="600" text-anchor="middle">×</text>
+<text x="645" y="148" fill="#007765" font-size="27" font-weight="600" text-anchor="middle">3</text>
+<text x="28" y="209" fill="#142e45" font-size="21" font-weight="600" text-anchor="start">Zero afterwards</text>
+<rect x="263" y="174" width="98" height="50" rx="9" fill="#c2efdf" stroke="none" stroke-width="2"/>
+<text x="312.0" y="208.1" fill="#142e45" font-size="26" font-weight="600" text-anchor="middle">⅓</text>
+<rect x="365" y="174" width="98" height="50" rx="9" fill="#c2efdf" stroke="none" stroke-width="2"/>
+<text x="414.0" y="208.1" fill="#142e45" font-size="26" font-weight="600" text-anchor="middle">⅓</text>
+<rect x="467" y="174" width="98" height="50" rx="9" fill="#ffdbcd" stroke="none" stroke-width="2"/>
+<text x="516.0" y="208.1" fill="#142e45" font-size="26" font-weight="600" text-anchor="middle">0</text>
+<text x="645" y="210" fill="#bc4029" font-size="27" font-weight="600" text-anchor="middle">2</text>
+</svg>

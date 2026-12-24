@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 240" role="img" font-family="DejaVu Sans, sans-serif"><title>Positive distance 0.4 plus margin 0.3 requires a negative at 0.7 or beyond. The observed 0.6 falls short.</title>
+<rect x="0" y="0" width="720" height="240" rx="12" fill="#f2f6fa" stroke="none" stroke-width="2"/>
+<path d="M54 120 L654 120" stroke="#142e45" stroke-width="3" stroke-dasharray="none" stroke-linecap="round"/>
+<path d="M294 61 L474 61" stroke="#007765" stroke-width="4" stroke-dasharray="none" stroke-linecap="round"/>
+<text x="384" y="41" fill="#007765" font-size="19" font-weight="600" text-anchor="middle">Margin 0.3</text>
+<circle cx="54" cy="120" r="8" fill="#142e45"/>
+<text x="54" y="157" fill="#142e45" font-size="19" font-weight="600" text-anchor="middle">0</text>
+<text x="54" y="193" fill="#142e45" font-size="18" font-weight="600" text-anchor="middle">Anchor</text>
+<circle cx="294.0" cy="120" r="8" fill="#007765"/>
+<text x="294.0" y="157" fill="#007765" font-size="19" font-weight="600" text-anchor="middle">0.4</text>
+<text x="294.0" y="193" fill="#007765" font-size="18" font-weight="600" text-anchor="middle">Match</text>
+<circle cx="414.0" cy="120" r="8" fill="#bc4029"/>
+<text x="414.0" y="157" fill="#bc4029" font-size="19" font-weight="600" text-anchor="middle">0.6</text>
+<text x="395.0" y="193" fill="#bc4029" font-size="18" font-weight="600" text-anchor="middle">Other</text>
+<circle cx="474.0" cy="120" r="8" fill="#3c58ba"/>
+<text x="474.0" y="157" fill="#3c58ba" font-size="19" font-weight="600" text-anchor="middle">0.7</text>
+<text x="525.0" y="193" fill="#3c58ba" font-size="18" font-weight="600" text-anchor="middle">Required</text>
+</svg>

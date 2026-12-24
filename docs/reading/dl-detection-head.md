@@ -26,17 +26,17 @@ For worked anchor-assignment and query-ceiling diagnostics, see [Deep learning i
 <details>
 <summary>Jump to a concept</summary>
 
-- [CNN detection: let many locations propose boxes](#dense-detection)
+- [A CNN proposes boxes at many locations and suppresses duplicates](#dense-detection)
 
-- [DETR: let queries ask for objects](#set-detection)
+- [DETR matches each target to one query and trains spare queries on no object](#set-detection)
 
-- [Where did the small truck disappear?](#trace-a-small-object)
+- [Resizing a tile can shrink an eight-pixel truck to two pixels](#trace-a-small-object)
 
 </details>
 
 <a name="dense-detection"></a>
 
-## CNN detection: let many locations propose boxes
+## A CNN proposes boxes at many locations and suppresses duplicates
 
 Draw a 64 × 64 tile. The truck covers x from 20 to 52 and y from 8 to 32. Your head can read a feature every 16 pixels. What could one of those features possibly output that would let us draw the truck again?
 
@@ -66,7 +66,7 @@ An anchor-based head starts with reference boxes and predicts corrections to the
 
 <a name="set-detection"></a>
 
-## DETR: let queries ask for objects
+## DETR matches each target to one query and trains spare queries on no object
 
 The Detection Transformer (DETR) treats an image as a collection of objects to find. A query is a learned vector that gathers information for one potential object. Revisit the crowded car park. What if predictions weren’t assigned to fixed cells at all? Original DETR projects a CNN map to a sequence of spatial vectors, keeps their positions and lets learned queries read from them. Each query eventually supplies a class and a normalized box. There can be far more slots than objects. How do you decide which prediction should learn which truck?
 
@@ -101,7 +101,7 @@ The learned query starts as a reusable parameter. Cross-attention mixes in featu
 | Deformable DETR | Samples a small set of learned offsets around reference points across feature levels | Makes multi-scale access practical and improves convergence and small-object performance in the paper |
 | Detection DINO | Builds on deformable detection with box-related queries and refinement | Denoising training and improved query initialization strengthen the detector; this is a different model family from the self-supervised DINO encoder |
 
-### Where do the spare predictions go?
+### Unmatched queries learn to predict no object
 
 Deformable DETR samples a few locations around reference points across scales. Detection DINO adds training examples made from perturbed labels and boxes. Those extra queries disappear at inference. Don’t confuse this detector with the DINO image encoder in the self-supervision chapter.
 
@@ -130,9 +130,11 @@ Two distinct slots can match the two labels. The remaining slot receives the unm
 
 <a name="trace-a-small-object"></a>
 
-## Where did the small truck disappear?
+## Resizing a tile can shrink an eight-pixel truck to two pixels
 
 A truck eight pixels wide in a 2,048-pixel tile becomes two pixels wide at 512. Open the resized image. If you can barely see it there, try a larger crop before changing the head. If it survives, find the candidate with the highest overlap before filtering.
+
+![The same truck spans eight native pixels and two resized pixels. Both grids use one square per pixel.](assets/atlas/24-2.svg)
 
 Follow that candidate through decoding, the score cutoff, the top-K cap and suppression. A good box lost at the end needs a different experiment from a label that never produced a positive location. Overlay the surviving and rejected boxes. One truck on a line and two trucks in adjacent lanes can look dangerously similar in a list of scores.
 

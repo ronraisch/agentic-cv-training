@@ -22,25 +22,25 @@ The number 0.75 is correct in both images, yet the car crossed the entire tile. 
 <details>
 <summary>Jump to a concept</summary>
 
-- [What one entry means](#read-a-feature-map)
+- [One feature map records where a learned pattern fires](#read-a-feature-map)
 
-- [Make a map by sliding one filter](#how-the-map-is-made)
+- [Each filter turns a neighbourhood into one number](#how-the-map-is-made)
 
-- [Where is a cell looking?](#stride-and-receptive-field)
+- [Stride 16 puts neighbouring cells 16 input pixels apart](#stride-and-receptive-field)
 
-- [Design backward from the answer you need](#maps-in-network-design)
+- [Global averaging can dilute a tiny truck’s strongest response](#maps-in-network-design)
 
-- [Transfer learning: borrow the representation that fits the job](#transfer-learning)
+- [Transfer learning starts by choosing which grid to borrow](#transfer-learning)
 
-- [Look at what the representation keeps](#inspect-before-interpreting)
+- [Remove the vehicle to see whether the embedding recognises the road](#inspect-before-interpreting)
 
-- [Further reading](#sources)
+- [Trace a backbone backwards to the last grid with enough detail](#sources)
 
 </details>
 
 <a name="read-a-feature-map"></a>
 
-## What one entry means
+## One feature map records where a learned pattern fires
 
 Go back to the two grids in the opening. We know the bright spot moved. The average insists nothing happened. What else could we have saved?
 
@@ -63,7 +63,7 @@ A location has a vector. A channel has a spatial pattern. Neither comes with a h
 
 <a name="how-the-map-is-made"></a>
 
-## Make a map by sliding one filter
+## Each filter turns a neighbourhood into one number
 
 Let’s manufacture two channels so we actually know their names. Put the row [10, 10, 40, 40] under a two-pixel window. At each step compute the difference between neighbours and their sum. One answers “did brightness change?” The other answers “how bright is the pair?”
 
@@ -82,17 +82,21 @@ The first row of the result is [0, 30, 0]. The second is [20, 50, 80]. Read the 
 
 <a name="stride-and-receptive-field"></a>
 
-## Where is a cell looking?
+## Stride 16 puts neighbouring cells 16 input pixels apart
 
 Take a deeper layer with stride 16. Its adjacent centres are 16 original pixels apart even if their receptive fields overlap by a hundred. Shift an eight-pixel car by eight pixels and it can land halfway between the old centres. It may affect several responses and still be difficult to separate from a second car.
+
+![Grid centres are 16 pixels apart even when their 31-pixel receptive fields overlap.](assets/atlas/18-2.svg)
 
 To trace exact positions, track the first centre as well as the spacing. A filter of effective width k and left padding p shifts the first centre by ((k − 1)/2 − p) times the old spacing. Even widths can move it half a step. Draw those centres over the original crop before assuming a heatmap aligns.
 
 <a name="maps-in-network-design"></a>
 
-## Design backward from the answer you need
+## Global averaging can dilute a tiny truck’s strongest response
 
 Imagine one channel reads 12 on the car and zero on every other cell of a 32 × 32 grid. Mean pooling gives less than 0.012. Max pooling keeps the full 12. Try the following with one and two cars.
+
+![One active cell in 1,024 dominates max pooling but contributes only 12 divided by 1,024 to the mean.](assets/atlas/18-3.svg)
 
 ```python
 for cars in [1, 2]:
@@ -116,9 +120,14 @@ The maximum can survive a second identical car without changing. The mean notice
 
 <a name="transfer-learning"></a>
 
-## Transfer learning: borrow the representation that fits the job
+## Transfer learning starts by choosing which grid to borrow
 
 Transfer learning lets us borrow these grids. Freeze the encoder, fit the same small classifier on different layers and keep the support examples fixed. An earlier layer might preserve a narrow roof edge. A later one might recognize the surrounding depot. Compare both on new locations.
+
+| Input shape | Stride | Grid |
+| --- | --- | --- |
+| 512 × 512 | 8 | 64 × 64 |
+| 512 × 512 | 32 | 16 × 16 |
 
 If you cache the vectors, save which checkpoint, layer, normalization, crop, pooling and dtype produced them. Changing crop margins changes the representation. Unfreezing the encoder makes the old cache stale. In PyTorch, freezing gradients leaves BatchNorm running statistics free to change in training mode. Check the same crop alone and in a batch.
 
@@ -130,9 +139,15 @@ If you cache the vectors, save which checkpoint, layer, normalization, crop, poo
 
 <a name="inspect-before-interpreting"></a>
 
-## Look at what the representation keeps
+## Remove the vehicle to see whether the embedding recognises the road
 
 Compare a tight vehicle crop, a wider crop with the same vehicle and the empty road next door. Retrieve neighbours from different acquisitions using the same normalization. If the last two queries agree, cover the road and repeat. Plot retrieval success against native vehicle width and against shifts of a few pixels. These controls help separate a background shortcut from sensitivity to the sampling grid.
+
+| Example search | Top match |
+| --- | --- |
+| Vehicle on road | road A |
+| Vehicle alone | truck B |
+| Road alone | road A |
 
 ### Self-check
 
@@ -147,9 +162,14 @@ Use the 32 × 32 grid. It has separate spatial entries. The global mean mixes th
 
 <a name="sources"></a>
 
-## Further reading
+## Trace a backbone backwards to the last grid with enough detail
 
 Read a backbone diagram from the task end. Circle the last place you could recover a feature’s row and column. If the product asks you to draw a box and your exported file contains only the mean, you now know exactly which earlier tensor to request.
+
+| Need | Last usable output |
+| --- | --- |
+| Where? | spatial grid |
+| Present? | pooled vector |
 
 - [Dive into Deep Learning: input and output channels](https://d2l.ai/chapter_convolutional-neural-networks/channels.html)
 

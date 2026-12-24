@@ -19,13 +19,17 @@ Five previously correct plates are now wrong. Seven others improved. If you look
 
 Your new reader gained two plates. Your colleague has five photographs proving it got worse. Both of you are right. Open the twelve disagreements before anyone presents a percentage.
 
-## One valid experiment
+<a name="one-valid-experiment"></a>
+
+## Hold out whole cameras to measure generalization to new sites
 
 Define the decision first. Are we replacing the reader on existing cameras or deploying to new ones? For the latter, reserve entire cameras. Keep related recordings and fragments of one trajectory together. Fit preprocessing on training groups, choose settings on validation groups and open the test set after the choice.
 
 Start with a [linear or logistic model](../reading/ml-foundations.md). Compare [neighbours and support vectors](../reading/ml-generative-neighbors.md) or [trees and boosting](../reading/ml-trees-ensembles.md) on identical splits. Changing metres to centimetres alters distances and regularization. Unpenalized least squares can compensate by rescaling a coefficient. Correlated inputs can still make the coefficients unstable. A big weight doesn’t establish a cause. Colour [PCA and clustering](../reading/ml-unsupervised.md) plots by camera and check any apparent separation on new data.
 
-## Paired license-plate recognition evaluation
+<a name="paired-license-plate-recognition-evaluation"></a>
+
+## Seven wins and five regressions give a net gain of two plates
 
 Freeze the detector, recognizer and text normalization. Toggle only Hough rectification. Let a win count +1, a regression −1 and a tie zero.
 
@@ -39,13 +43,17 @@ A gain of 0.02 hides twelve changed outcomes. Sort them by angle, size and light
 
 Keep failures and fallbacks. Report coverage and latency. Evaluate provided crops separately from the whole system so detection misses stay visible. Resample independent vehicles or recordings with both methods together to estimate uncertainty. With very few groups, show each and keep the claim narrow.
 
-## Motion from tracklets
+<a name="motion-from-tracklets"></a>
+
+## A two-second tracklet decision cannot use a later frame
 
 A tracklet is a short sequence of observations believed to belong to one object. If the decision is due at two seconds, hide the rest. Estimate turns, stops, speed and stability from timestamps. A 12-pixel displacement over 0.4 seconds gives 30 pixels per second. Converting that to metres takes calibration. Check gaps, fragments and camera movement.
 
 Compare a majority guess and a speed rule with a small boosted model such as XGBoost. Boosting adds learners in sequence. Bootstrapping draws new samples with replacement. Limit tuning, save feature order and missing-value rules, reload the winner and verify the service loads that artifact.
 
-## Detection rescoring
+<a name="detection-rescoring"></a>
+
+## Rescoring changes the ranking of existing detections
 
 Freeze the detector. Match predictions to independent annotations by class and intersection over union, crediting an object once. Train on held-out or out-of-fold predictions and reserve separate groups to test the combined system. A rescorer can move a box up the list. It cannot rank a missing box.
 

@@ -26,27 +26,29 @@ For a worked example of choosing a frozen feature layer before fine-tuning, see 
 <details>
 <summary>Jump to a concept</summary>
 
-- [Adapt only what the task needs](#adapt-only-what-the-task-needs)
+- [Low-rank adapters change a layer through two small matrices](#adapt-only-what-the-task-needs)
 
-- [Latency, throughput and memory](#latency-throughput-and-memory)
+- [Eight images in 40 ms means 200 per second at full load](#latency-throughput-and-memory)
 
-- [Where an inference request spends its time](#start-with-a-case)
+- [Faster inference only saves the time spent inside the model](#start-with-a-case)
 
-- [Quantization, pruning and distillation](#quantization-pruning-and-distillation)
+- [Quantization rounds weights. Pruning removes them. Distillation teaches a smaller model](#quantization-pruning-and-distillation)
 
-- [Compilation](#compilation)
+- [Fusing operations can save a trip to memory](#compilation)
 
-- [Production handover](#production-handover)
+- [Replay a difficult input in a fresh installation](#production-handover)
 
 </details>
 
-## Adapt only what the task needs
+<a name="adapt-only-what-the-task-needs"></a>
+
+## Low-rank adapters change a layer through two small matrices
 
 We have two complaints about the same service. It misses vans and it feels slow. A new training run can consume a week without touching the 45 ms spent waiting. Let’s put a separate experiment behind each complaint.
 
 Freeze the image encoder and cache its features. Fit a small van classifier. If it struggles even on training examples, compare with unfreezing the last block. Once that block changes, its old outputs are stale. You can still cache the unchanged prefix if its inputs stay fixed.
 
-### Count the adapter parameters
+### Two narrow matrices replace one full update
 
 Suppose one layer uses a 512 × 512 matrix W. Instead of updating all 262,144 entries, send the input through a narrow detour. Matrix A reduces 512 numbers to eight. Matrix B expands them back. Add this result, scaled by s, to the original output. In symbols the weight update is $\Delta W=sBA$.
 
@@ -77,9 +79,16 @@ Fixed preprocessing and encoder weights produce the same features, so the featur
 
 </details>
 
-## Latency, throughput and memory
+<a name="latency-throughput-and-memory"></a>
+
+## Eight images in 40 ms means 200 per second at full load
 
 A batch of eight finishes in 40 ms. Keep the device busy and that’s 200 images per second. No image in that batch received a five-millisecond response. One that narrowly missed the previous departure also waited for a batch to form.
+
+| Batch | Time | Images / s |
+| --- | --- | --- |
+| 1 | 10 ms | 100 |
+| 8 | 40 ms | 200 |
 
 Time from arrival to response for each request. Report the median and the slow tail, such as the 95th percentile, at realistic concurrency. Separate cold start, warmup and steady state. Use device events or synchronize at measurement boundaries when timing asynchronous GPU work.
 
@@ -87,7 +96,7 @@ Count weights, cached state, temporary workspaces, inputs and activations at the
 
 <a name="start-with-a-case"></a>
 
-## Where an inference request spends its time
+## Faster inference only saves the time spent inside the model
 
 In the opening trace, decoding takes 18 ms, waiting 45, inference 12 and cleanup 15. Pick the faster change before running this calculation.
 
@@ -128,21 +137,39 @@ Only the 10 ms stage changes. It becomes 5 ms, so the total is 25 + 5 + 65 = 95 
 
 </details>
 
-## Quantization, pruning and distillation
+<a name="quantization-pruning-and-distillation"></a>
+
+## Quantization rounds weights. Pruning removes them. Distillation teaches a smaller model
 
 Quantization maps a real number x to an integer by rounding x/s, adding a zero point z and clipping to the allowed range. Recover an approximation with s(q − z). At scale 0.1 and zero point 0, 0.34 returns as 0.3. A threshold at 0.32 would notice. Calibrate on representative data and inspect borderline vans after conversion.
 
+| Step 0.1 | Code | Restored |
+| --- | --- | --- |
+| x = 0.18 | 2 | 0.2 |
+| x = 0.21 | 2 | 0.2 |
+
 Pruning individual weights leaves scattered zeros. A dense kernel can happily multiply every one of them. Removing whole channels changes the work more directly. Distillation trains a smaller student to imitate a larger teacher, often using soft class scores alongside labels. Check the student on the teacher’s mistakes too.
 
-## Compilation
+<a name="compilation"></a>
+
+## Fusing operations can save a trip to memory
 
 Picture a bias addition writing an entire feature map to memory and an activation reading it straight back. A compiler can capture the operations and fuse them so intermediate values stay local. The arithmetic count barely changes. The time can change considerably if memory traffic was the limit.
 
+![A fused operation avoids writing the intermediate activation to memory and reading it back.](assets/atlas/32-4.svg)
+
 Measure the first compilation separately. Repeat with the shapes used in production, including odd sizes. A specialized graph might run quickly for 640 × 640 and compile all over again for the next camera. Compare outputs and timing for every supported path.
 
-## Production handover
+<a name="production-handover"></a>
+
+## Replay a difficult input in a fresh installation
 
 Give a teammate the versioned bundle and one troublesome van. Include preprocessing, weights, runtime versions, class order, thresholds and postprocessing. Reload in a clean environment. Compare the input tensor, raw scores and final boxes in that order. The first disagreement narrows the search.
+
+| Same van | Input | Result |
+| --- | --- | --- |
+| Lab | RGB | van |
+| Service | BGR | car |
 
 Attach a benchmark with hardware, precision, shapes, batch policy, concurrency, warmup, latency percentiles, throughput, memory and quality by slice. Keep a known-good version and rehearse restoring it. The next person should be able to reproduce both the van decision and the wait.
 

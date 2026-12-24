@@ -24,23 +24,25 @@ Companion lab: [Plate rectification](../../labs/research/02-classical-cv.md#task
 <details>
 <summary>Jump to a concept</summary>
 
-- [Voting for a geometric explanation](#voting-for-a-geometric-explanation)
+- [Collinear pixels vote for the same Hough peak](#voting-for-a-geometric-explanation)
 
-- [Homogeneous coordinates and transformations](#homogeneous-coordinates-and-transformations)
+- [A homography straightens a plane using four corner pairs](#homogeneous-coordinates-and-transformations)
 
-- [Camera projection](#camera-projection)
+- [Pinhole projection divides by depth](#camera-projection)
 
-- [When one warp aligns the road but misses the roof](#start-with-a-case)
+- [Parallax moves the roof farther than the road](#start-with-a-case)
 
-- [What makes a dense match trustworthy?](#checking-dense-matches)
+- [A wrong dense match can pass the round-trip test](#checking-dense-matches)
 
-- [Stereo and epipolar geometry](#stereo-and-epipolar-geometry)
+- [Epipolar geometry narrows the search to a line](#stereo-and-epipolar-geometry)
 
-- [Reading an airborne alignment](#reading-an-airborne-alignment)
+- [Residual arrows reveal where registration failed](#reading-an-airborne-alignment)
 
 </details>
 
-## Voting for a geometric explanation
+<a name="voting-for-a-geometric-explanation"></a>
+
+## Collinear pixels vote for the same Hough peak
 
 Look back at the double roof. To decide whether it moved, we first need to know where the road moved. Take the simpler case of a straight painted stripe with gaps in it. How do we find a line when the edge detector only gives us disconnected pixels?
 
@@ -56,7 +58,9 @@ Each coloured point traces a curve of possible lines. All four curves meet at 45
 
 Count votes in angle and distance bins. Too fine and noise scatters the votes. Too coarse and adjacent borders merge. Use a peak to propose a line, then draw it on the image and check its support. A licence plate gives us an excellent test because we know what four convincing sides should enclose.
 
-## Homogeneous coordinates and transformations
+<a name="homogeneous-coordinates-and-transformations"></a>
+
+## A homography straightens a plane using four corner pairs
 
 We’ll straighten a photographed plate before returning to the roof. Pick the four corners in order around the frame. Now imagine cutting out the quadrilateral, pinning its top left to the top left of a rectangle and stretching the rest until the other three pins land.
 
@@ -109,15 +113,19 @@ Four corresponding points in general position provide independent constraints. C
 
 </details>
 
-## Camera projection
+<a name="camera-projection"></a>
+
+## Pinhole projection divides by depth
 
 Where did that denominator come from? Draw rays from the camera centre through the top and bottom of a pole. Similar triangles give image height fH/Z for focal length f in pixels, pole height H and camera depth Z. Doubling Z halves the projection.
+
+![Equal height poles at depths Z and 2Z project to heights h and h/2.](assets/atlas/6-2.svg)
 
 For an arbitrary world point P, first rotate and translate into camera coordinates with RP + t. Divide horizontal and vertical coordinates by camera depth. Scale by the focal lengths and add the principal point. These last quantities are the camera intrinsics. A crop moves the origin. Resizing changes the pixel scale. Lens distortion can push points farther from this ideal projection near the edges.
 
 <a name="start-with-a-case"></a>
 
-## When one warp aligns the road but misses the roof
+## Parallax moves the roof farther than the road
 
 A camera rotating about its optical centre changes where a ray lands while keeping its origin. A homography can relate the two views even when the scene has several depths. Translate the camera sideways and the origins separate.
 
@@ -127,7 +135,7 @@ A sideways step B shifts the image of a point by fB/Z in the simple parallel set
 
 <a name="checking-dense-matches"></a>
 
-## What makes a dense match trustworthy?
+## A wrong dense match can pass the round-trip test
 
 Registration means bringing views into a common coordinate system. A sparse matcher gives you a few landmarks. A dense one estimates a correspondence over a grid. Pick a road marking and a roof corner before admiring the whole overlay.
 
@@ -139,7 +147,7 @@ Run a forward match from (40, 20) and then a reverse match from its proposed des
 
 A repeated window can lead you to the wrong floor and back again with zero round-trip error. Hold out landmarks across the scene and measure their one-way error as an independent check. In video an actual moving car can disagree with an otherwise excellent background alignment.
 
-### A round trip with the wrong ticket
+### Two wrong matches can close a perfect round trip
 
 A dense matcher returns a displacement at each sampled point. Start at p, add the forward displacement to reach q and look up the backward displacement **at q**. A backward vector at p would describe a different point. For subpixel q, interpolate the reverse field only where the neighbours are valid. Mark out-of-bounds samples invalid.
 
@@ -168,13 +176,17 @@ On an aerial pair, hold back road markings and roof corners across the overlap. 
 
 For both tasks reserve independent points before fitting or threshold selection. Compare the original alignment, a homography and the dense result on the same visible points in original pixels. Report median and 95th percentile endpoint error, counts of invalid returns and errors by surface. Keep a separate list of real occlusions. Never give a missing correspondence zero error. Plot residual arrows before blending. A perfect-looking seam can conceal a displaced building.
 
-## Stereo and epipolar geometry
+<a name="stereo-and-epipolar-geometry"></a>
+
+## Epipolar geometry narrows the search to a line
 
 A point in the first image defines a ray. That ray and the second camera centre define a plane. Its intersection with the second image is an epipolar line. Instead of searching the entire second image, search along that line. Write a pixel (u, v) as the column (u, v, 1). Call the two image points x₁ and x₂. The fundamental matrix F encodes the relationship between the cameras. In homogeneous coordinates the test is $x_2^\top F x_1=0$. Multiplying F by the first point gives line coefficients. A candidate in the second view should satisfy the equation within measurement tolerance.
 
+![The same knot lies at column 80 in the left image and 60 in the right. Search along the matching row and subtract the columns.](assets/worked/dl-3d-0.svg)
+
 Rectification arranges the two views so corresponding lines share a row. Subtract their horizontal projections and the point’s unknown sideways position cancels. The remaining disparity d gives $Z=\frac{fB}{d}$. With f = 800 pixels and B = 0.2 m, disparities of eight and four pixels mean 20 and 40 metres respectively. For satellite strips check the sensor model before assuming one straight epipolar line fits the entire image.
 
-### How far off the line?
+### Measure perpendicular distance to the epipolar line
 
 F is the fundamental matrix for a pair of pinhole views. Estimate it from calibration or independent static correspondences in the same pixel coordinates. For a line (a, b, c) = F x₁, divide |au + bv + c| by √(a² + b²) to get the perpendicular distance in pixels from candidate (u, v). Why divide? Doubling all three coefficients leaves the line unchanged. The denominator cancels that arbitrary scale.
 
@@ -212,9 +224,13 @@ Depth is fB/d. Holding focal length and baseline fixed while halving disparity d
 
 </details>
 
-## Reading an airborne alignment
+<a name="reading-an-airborne-alignment"></a>
+
+## Residual arrows reveal where registration failed
 
 Draw arrows from projected landmarks to observed ones before blending. A constant offset suggests checking the origin. Errors growing toward the edges suggest checking distortion. Errors grouped by height bring us back to that second roof.
+
+![After a road fit the ground residuals are tiny. The roof points all miss in the same direction.](assets/atlas/6-6.svg)
 
 Map the same corners after a height-aware correction. If the road stays aligned and the roof comes back together, you have evidence for parallax. If one building still disagrees, you have a smaller, more interesting change-detection problem.
 

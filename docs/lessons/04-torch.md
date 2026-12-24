@@ -19,7 +19,9 @@ A single stationary weight proves little. Compare the whole head before and afte
 
 The loss fell by two thirds. Your chosen weight still reads 0.37. First print more digits. Then ask whether the optimizer even knows the parameter exists.
 
-## Follow one batch
+<a name="follow-one-batch"></a>
+
+## Permute the axes to move channels before height and width
 
 Draw a target on a rectangular crop. Trace height × width × channels through the loader. A typical PyTorch convolution wants batch × channels × height × width. Permuting moves axes. Reshaping just changes how you group consecutive values. Predict which pair below contains only red.
 
@@ -48,19 +50,25 @@ A missing gradient suggests an unused path, a freeze or a broken connection, per
 
 Fit two to eight fixed examples without augmentation. Success tells us something about wiring. To learn about generalization we still need unseen data.
 
-## Reopen the model
+<a name="reopen-the-model"></a>
+
+## Reload the checkpoint and compare outputs on the same pixels
 
 Save the architecture, config, state dictionary, class map, preprocessing, data provenance and selection rule. Record trainable layers, seeds, devices, kernels and versions. Include optimizer state for a resume. Reload in a fresh process and inspect missing and unexpected keys. A randomly initialized head can produce very tidy numbers.
 
 Use `eval()` for dropout and batch normalization behaviour and an inference or no-gradient context for graph recording. Restore the caller’s previous mode even on errors. Save just the detached CPU values needed for comparison. Replay the original crop.
 
-## Attention and representation foundations
+<a name="attention-and-representation-foundations"></a>
+
+## Without positions, permuting tokens permutes self-attention outputs
 
 Follow [one attention calculation](../reading/dl-attention.md). Permute the inputs without position cues or an order-dependent mask. Self-attention outputs follow the permutation. In cross-attention the decoder supplies queries and encoder memory supplies keys and values. Which axis counts answers?
 
 Compare a [self-supervised embedding](../reading/dl-self-supervision.md) with a supervised one on the same car. Pool over the whole image, then just the car. Averaging across frames can also discard order. Use the [open-model lesson](07-open-models.md) to test what a score means.
 
-## Required applied pipeline
+<a name="required-applied-pipeline"></a>
+
+## Train a detector from SAM3 labels delivered through RabbitMQ
 
 Reserve the separate 24 hours for [RabbitMQ, SAM3 pseudo-labels and detector training](../../labs/research/05b-rabbitmq-sam3-detector.md). Trace one uncertain mask to its box and split by video. Evaluate on independent labels. Suppose the worker saves that box and crashes before acknowledging the message. Show what a second delivery does and how you bound simultaneous GPU work.
 

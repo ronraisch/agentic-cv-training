@@ -24,19 +24,19 @@ For the distinction between grid stride and receptive field, see [Feature maps: 
 <details>
 <summary>Jump to a concept</summary>
 
-- [Decide what a mask means](#choose-the-output)
+- [Semantic masks name pixels. Instance masks separate objects](#choose-the-output)
 
-- [CNNs: bring fine detail back to the prediction grid](#cnn-segmentation)
+- [Skip connections bring edges back to a coarse prediction](#cnn-segmentation)
 
-- [ViT: keep the patch grid](#vit-segmentation)
+- [Keep the ViT patch tokens to recover a spatial grid](#vit-segmentation)
 
-- [Mask queries: one vector per candidate mask](#query-segmentation)
+- [Each mask query scores every pixel against one candidate object](#query-segmentation)
 
 </details>
 
 <a name="choose-the-output"></a>
 
-## Decide what a mask means
+## Semantic masks name pixels. Instance masks separate objects
 
 The weather analyst asks what fraction of the tile is cloudy. The tracker asks whether the smaller cloud moved east. Start by writing the smallest possible answers on a row of touching pixels.
 
@@ -66,7 +66,7 @@ An empty denominator means the scene could not be measured. Calling it clear wou
 
 <a name="cnn-segmentation"></a>
 
-## CNNs: bring fine detail back to the prediction grid
+## Skip connections bring edges back to a coarse prediction
 
 Suppose a CNN reduces 256 × 256 pixels to a 16 × 16 grid of 128-number vectors. Apply a 1 × 1 layer with five filters. You now have five class scores at each of 256 positions. The customer expects a label at each of 65,536 positions. Where can the extra detail come from?
 
@@ -91,15 +91,17 @@ The skip carries fine features from before additional pooling. The route through
 
 <a name="vit-segmentation"></a>
 
-## ViT: keep the patch grid
+## Keep the ViT patch tokens to recover a spatial grid
 
 A ViT with 16-pixel patches reads the same tile as 16 by 16 patches. With width 768, remove any special tokens and keep a 256 × 768 matrix. Transpose the feature axis forward and put the 256 positions back into their original order. You now have 768 × 16 × 16, a perfectly good input to a spatial decoder.
+
+![Drop the summary token and rearrange the patch rows in their original order. Four by four example.](assets/atlas/25-2.svg)
 
 Try a 128 × 512 tile. It has the same 256 patch vectors but the grid is 8 × 32. A square-root trick gives you a plausible square and a completely scrambled coastline. Pass both grid dimensions. A decoder can predict several positions within a patch only to the extent that the features preserved the distinction.
 
 <a name="query-segmentation"></a>
 
-## Mask queries: one vector per candidate mask
+## Each mask query scores every pixel against one candidate object
 
 Instead of asking each pixel “what are you?”, let a candidate cloud ask each pixel “are you part of me?” Project a query q and each pixel p into the same feature space. Their dot product is a membership logit.
 

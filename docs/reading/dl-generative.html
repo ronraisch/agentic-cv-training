@@ -1,16 +1,21 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Autoencoders, VAEs, GANs and diffusion | Research training</title><link rel="stylesheet" href="style.css"></head><body><header><nav aria-label="Training navigation"><a href="chapter-index.html">All training</a><a href="deep.html">Stage syllabus</a><a href="sources.html">Source coverage</a></nav><p class="eyebrow">Research training · Read, investigate, explain</p><h1>Autoencoders, VAEs, GANs and diffusion</h1>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Autoencoders, VAEs, GANs and diffusion | Research training</title><link rel="stylesheet" href="style.css"><script defer src="skim.js"></script></head><body><header><nav aria-label="Training navigation"><a href="chapter-index.html">All training</a><a href="deep.html">Stage syllabus</a><a href="sources.html">Source coverage</a></nav><p class="eyebrow">Research training · Read, investigate, explain</p><h1>Autoencoders, VAEs, GANs and diffusion</h1>
 <nav class="trainee-navigation" aria-label="Previous and next pages"><a rel="prev" href="dl-self-supervision.html">← Previous — Self-supervision, contrastive learning, DINO and transferable embeddings</a> <a rel="next" href="dl-3d.html">Next → — Depth maps and optional camera pose</a></nav>
 </header><main>
 <section class="opening"><h2>The sign says B. Or 8. Who gets to decide?</h2>
 <figure><img src="assets/openings/dl-generative.svg" alt="A pixelated glyph is missing its left edge. Two clear candidates, B and 8, differ only behind the missing strip."></figure>
 <p>The yellow strip is missing data. Cover the first column of each candidate with your finger.</p><details><summary>Check your prediction</summary><p>Both candidates agree with every measured pixel. A restoration model can still prefer one because it saw that character more often. A beautiful reconstruction can tell you what was likely and leave what happened unresolved.</p></details></section>
-<details><summary>Jump to a concept</summary><ul><li><a href="#learning-to-model-observations">Learning to model observations</a></li><li><a href="#start-with-a-case">A plausible reconstruction may still invent a letter</a></li><li><a href="#autoencoders">Autoencoders</a></li><li><a href="#variational-autoencoders">What is a VAE?</a></li><li><a href="#generative-adversarial-networks">How does a GAN learn?</a></li><li><a href="#autoregressive-and-diffusion-models">How do other models generate images?</a></li><li><a href="#where-this-material-fits">Check your understanding</a></li></ul></details>
-<h2 id="learning-to-model-observations">Learning to model observations</h2>
+<details><summary>Jump to a concept</summary><ul><li><a href="#learning-to-model-observations">A damaged receipt can fit two different originals</a></li><li><a href="#start-with-a-case">A plausible reconstruction can invent a letter</a></li><li><a href="#autoencoders">An autoencoder squeezes an image into a code and decodes it</a></li><li><a href="#variational-autoencoders">A VAE learns a neighbourhood of possible codes for each input</a></li><li><a href="#generative-adversarial-networks">A GAN’s generator learns from a discriminator that is learning too</a></li><li><a href="#autoregressive-and-diffusion-models">Autoregression adds one piece at a time. Diffusion cleans up noise in stages</a></li><li><a href="#where-this-material-fits">Test whether a generated detail survives a check against the evidence</a></li></ul></details>
+<h2 id="learning-to-model-observations">A damaged receipt can fit two different originals</h2>
 <p>Imagine a printer with a broken leftmost column. Send it a B and then an 8. Both receipts come out identical. Your job is to write software that repairs receipts. Which original do you print?</p>
+<table class="comparison" aria-label="Worked example"><thead><tr><th scope="col">Original</th><th scope="col">Lost column</th><th scope="col">Visible</th></tr></thead>
+<tbody><tr><th scope="row">B</th><td>left</td><td>two loops</td></tr>
+<tr><th scope="row">8</th><td>left</td><td>two loops</td></tr>
+</tbody></table>
+
 <p>A classifier might estimate P(character given receipt). A generative model can learn a distribution over whole images, or over possible originals given the receipt. A shop that prints many more eights than Bs gives the model a useful prior, a preference learned before inspecting this particular scrap of paper.</p>
 <section class="toy">
-<h2 id="start-with-a-case">A plausible reconstruction may still invent a letter</h2>
+<h2 id="start-with-a-case">A plausible reconstruction can invent a letter</h2>
 <p>Run both repairs back through the broken printer. If both agree with every surviving dot, the receipt cannot settle the argument. Even a careful choice of error measure changes the repair.</p>
 <p>Suppose a missing pixel was equally likely to have intensity 0 or 100. Guess 0 and half the time you pay a squared error of 10,000. Guess 50 and you always pay 2,500. Which reconstruction looks like a dot of ink?</p>
 <figure class="motion"><img src="assets/worked/dl-generative-0.svg" alt="Squared error favours the grey midpoint. Neither possible original has that intensity."><figcaption>Squared error favours the grey midpoint. Neither possible original has that intensity.</figcaption></figure>
@@ -27,25 +32,43 @@
 
 
 </section>
-<h2 id="autoencoders">Autoencoders</h2>
+<h2 id="autoencoders">An autoencoder squeezes an image into a code and decodes it</h2>
 <p>Fold the receipt into a short list of numbers. An encoder learns that compression. A decoder takes the list, called a latent code, and paints a receipt. Compare the painting with the original to train both halves. That’s an autoencoder.</p>
+<table class="comparison" aria-label="Worked example"><thead><tr><th scope="col">Receipt</th><th scope="col">Pixels</th><th scope="col">Code</th></tr></thead>
+<tbody><tr><th scope="row">Input</th><td>1,024</td><td>—</td></tr>
+<tr><th scope="row">Compressed</th><td>—</td><td>16</td></tr>
+<tr><th scope="row">Decoded</th><td>1,024</td><td>—</td></tr>
+</tbody></table>
+
 <p>A narrow code forces choices. Spending one coordinate on the angle of the paper might save error across thousands of pixels. Saving the tiny stroke that distinguishes two characters may help only six. Check the decoded characters as well as the average pixel loss.</p>
 
-<h2 id="variational-autoencoders">What is a VAE?</h2>
+<h2 id="variational-autoencoders">A VAE learns a neighbourhood of possible codes for each input</h2>
 <p>Try inventing a code halfway between two training receipts. A plain decoder may never have seen anything there. In a variational autoencoder (VAE), the encoder gives each input a distribution, often a centre and a spread for each coordinate. Draw a code from it and ask the decoder to reconstruct the input.</p>
+<figure class="motion"><img src="assets/atlas/28-3.svg" alt="A sampled code may land near either example. A wider distribution produces more varied codes."></figure>
+
 <p>Training balances reconstruction against keeping those distributions close to a common prior, often a standard normal. At generation time we can sample from that prior and decode. Turn the spread up too far and codes for distinct characters may become hard to tell apart.</p>
 
-<h2 id="generative-adversarial-networks">How does a GAN learn?</h2>
+<h2 id="generative-adversarial-networks">A GAN’s generator learns from a discriminator that is learning too</h2>
 <p>A generative adversarial network (GAN) trains two opponents. Think of a forger and an inspector. A generator turns random numbers into receipts. A discriminator sees a mixture of genuine and generated receipts and predicts which are real. Train the inspector on the known origins. Then hold the inspector’s weights fixed and use its gradients to teach the generator to fool it.</p>
+<figure class="motion"><img src="assets/atlas/28-4.svg" alt="Real and generated examples reach one discriminator. Its scores give the generator a training signal."></figure>
+
 <p>What happens if the inspector recognizes a fake by the paper texture alone? The forger spends all day learning paper. If the inspector barely learns anything, bad characters pass without useful feedback. Both players keep changing each other’s homework. Compare batches over time for variety as well as sharpness.</p>
 <p>A GAN can produce wonderfully crisp receipts. Suppose the forger has perfected one convincing 8 and sends it every time. A gallery of samples exposes that loss of variety far better than a single beautiful example.</p>
 
-<h2 id="autoregressive-and-diffusion-models">How do other models generate images?</h2>
+<h2 id="autoregressive-and-diffusion-models">Autoregression adds one piece at a time. Diffusion cleans up noise in stages</h2>
 <p>One artist draws a receipt from left to right, consulting the parts already drawn before choosing the next token. That’s autoregressive generation. An early mistaken stroke becomes part of the evidence for later strokes.</p>
+<figure class="motion"><img src="assets/atlas/28-5.svg" alt="Autoregression fills a sequence from the left. Diffusion refines all locations through successive noise removal steps."></figure>
+
 <p>A diffusion model learns from images corrupted with different amounts of noise. At generation time a sampler starts with noise and repeatedly uses the model’s estimates to move toward a cleaner image. For restoration, the damaged receipt can guide those steps. Reapply the damage to the result as a consistency check.</p>
 
-<h2 id="where-this-material-fits">Check your understanding</h2>
+<h2 id="where-this-material-fits">Test whether a generated detail survives a check against the evidence</h2>
 <p>Cover the model names above. Which system needs a real-versus-generated judgement? Which produces a distribution of codes for each receipt? Which practises on many noise levels?</p>
+<table class="comparison" aria-label="Worked example"><thead><tr><th scope="col">Evidence</th><th scope="col">Legible digits</th></tr></thead>
+<tbody><tr><th scope="row">Damaged scan</th><td>?27</td></tr>
+<tr><th scope="row">Generated</th><td>827</td></tr>
+<tr><th scope="row">Second scan</th><td>B27</td></tr>
+</tbody></table>
+
 <p>Those clues identify the GAN, VAE and diffusion model respectively. Now ask the harder question. If every system draws an 8, which new pixel did we measure?</p>
 <details><summary>Original source references and provenance</summary><p>Original teaching text covering the cited topics, not a verbatim mirror. These references are provenance; no external reading is required to use this chapter.</p><ul><li><a href="https://cs231n.stanford.edu/slides/2025/lecture_13.pdf">https://cs231n.stanford.edu/slides/2025/lecture_13.pdf</a></li><li><a href="https://cs231n.stanford.edu/slides/2025/lecture_14.pdf">https://cs231n.stanford.edu/slides/2025/lecture_14.pdf</a></li></ul></details>
 

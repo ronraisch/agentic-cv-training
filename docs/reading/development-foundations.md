@@ -22,23 +22,25 @@ The launch directory moved. In the second terminal the program looks under /work
 <details>
 <summary>Jump to a concept</summary>
 
-- [From an experiment to a reproducible program](#from-an-experiment-to-a-reproducible-program)
+- [Relative paths start in the working directory](#from-an-experiment-to-a-reproducible-program)
 
-- [Linux and process boundaries](#linux-and-process-boundaries)
+- [A process inherits its environment and runs with its own permissions](#linux-and-process-boundaries)
 
-- [Git as an experiment record](#git-as-an-experiment-record)
+- [A Git commit leaves uncommitted edits out of the record](#git-as-an-experiment-record)
 
-- [Python execution and program design](#python-execution-and-program-design)
+- [Logging every item can exhaust a generator](#python-execution-and-program-design)
 
-- [Environments, Docker and deployment](#environments-docker-and-deployment)
+- [A Python environment isolates packages. A container also carries system libraries](#environments-docker-and-deployment)
 
-- [When the same code runs in a different environment](#start-with-a-case)
+- [A mount can hide the files already inside a container](#start-with-a-case)
 
-- [Following the shape parser through a real run](#following-the-shape-parser-through-a-real-run)
+- [Test the circle at its centre, its rim and just outside](#following-the-shape-parser-through-a-real-run)
 
 </details>
 
-## From an experiment to a reproducible program
+<a name="from-an-experiment-to-a-reproducible-program"></a>
+
+## Relative paths start in the working directory
 
 Your colleague sends a screenshot of an empty canvas. “Same code as yesterday,” she says. You have 37 circles. She has invented minimalism.
 
@@ -50,9 +52,16 @@ The same relative path begins at two different working directories.
 
 The two paths differ before Python has read a single byte. That gives you a better first experiment than stepping through the geometry.
 
-## Linux and process boundaries
+<a name="linux-and-process-boundaries"></a>
+
+## A process inherits its environment and runs with its own permissions
 
 A terminal launches a process. Think of the working directory as the little “you are here” marker on its map. A relative path begins there. An absolute path begins at the root the process can see. Here’s what the same argument means under the two prompts.
+
+| Process | Working directory | Relative path |
+| --- | --- | --- |
+| shell A | /work | data/shapes.txt |
+| shell B | /work/src | data/shapes.txt |
 
 ```python
 from pathlib import PurePosixPath
@@ -92,17 +101,31 @@ A relative path resolves against the process working directory. The script's loc
 
 </details>
 
-## Git as an experiment record
+<a name="git-as-an-experiment-record"></a>
+
+## A Git commit leaves uncommitted edits out of the record
 
 You both print the same commit ID. Case closed? Try this in a disposable checkout. Edit a line, stage it with git add, then edit the same line again. Ask git diff and git diff --cached what changed. You’ll get two different answers.
+
+| Same commit | Tracked file | Working copy |
+| --- | --- | --- |
+| Run A | radius = 20 | radius = 20 |
+| Run B | radius = 20 | radius = 10 |
 
 The first compares working files with the staging area, also called the index. The second compares that index with HEAD, the current commit. Only the staged version enters the next commit. Use git status --short to find the untracked input that never entered either comparison.
 
 A branch gives a movable name to a commit. Merging joins histories. Rebasing replays changes onto a different base and creates new identities for them. Keep work in small reviewable changes. When resolving a conflict, test both intended behaviours on the same input. An impeccably clean diff can still lose a circle.
 
-## Python execution and program design
+<a name="python-execution-and-program-design"></a>
+
+## Logging every item can exhaust a generator
 
 The file exists and both versions parse 37 records. You add a print to inspect them. Suddenly the renderer sees zero. This time you really did change the result.
+
+| One iterator | First pass | Second pass |
+| --- | --- | --- |
+| Read once | 37 shapes | 0 left |
+| Saved list | 37 shapes | 37 shapes |
 
 A generator pauses at yield and resumes when the caller asks for another item. Converting it to a list for a debug print consumes it. For a small file, save that list and pass it on. For a large one, log a sample while iterating. Keep the file open until iteration finishes. A context manager closes it even on an exception.
 
@@ -112,15 +135,22 @@ Importing a module runs its top-level statements. Put file access behind a main 
 
 [Writing good code](good-code.md)
 
-## Environments, Docker and deployment
+<a name="environments-docker-and-deployment"></a>
+
+## A Python environment isolates packages. A container also carries system libraries
 
 Suppose the parser uses a native image library. A virtual environment can give both of you the same Python package while each installation still loads a different system library. A container image packages more of that filesystem. At launch the host supplies a kernel, device access, configuration and mounts.
+
+| Dependency | Python venv | Container image |
+| --- | --- | --- |
+| Python package | isolated | can include |
+| System library | host copy | can include |
 
 Docker builds from a context, the files you make available to the build. Copy a dependency lock file before frequently edited source so an unchanged installation step can be reused. Leave data and credentials outside the context. Deleting a file in a later layer can leave its bytes in a previous layer.
 
 <a name="start-with-a-case"></a>
 
-## When the same code runs in a different environment
+## A mount can hide the files already inside a container
 
 Here is a spectacularly effective way to lose an example file. Put it in /app/data in the image, then mount an empty directory at /app/data when the worker starts. The image still contains the file. The worker sees the empty directory instead.
 
@@ -149,9 +179,13 @@ The process reads its own filesystem view. An explicit mount makes the host file
 
 </details>
 
-## Following the shape parser through a real run
+<a name="following-the-shape-parser-through-a-real-run"></a>
+
+## Test the circle at its centre, its rim and just outside
 
 Go back to the circle. For a filled circle centred at (12, 8) with radius 3, the pixel at (12, 8) should be inside and (16, 8) outside. Read those values after saving and reopening the image. Now change the radius to 5. The second pixel should flip.
+
+![The circle includes the centre and the rim. One extra step to the right is outside.](assets/atlas/0-6.svg)
 
 That tiny intervention checks that the command read your new input and that you found the new output. Save the invocation, input version, commit, environment and observed pixels together. Tomorrow’s most grateful reader might be you.
 

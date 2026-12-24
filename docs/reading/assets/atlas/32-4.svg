@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 240" role="img" font-family="DejaVu Sans, sans-serif"><title>A fused operation avoids writing the intermediate activation to memory and reading it back.</title>
+<rect x="0" y="0" width="720" height="240" rx="12" fill="#f2f6fa" stroke="none" stroke-width="2"/>
+<text x="79" y="88" fill="#142e45" font-size="20" font-weight="600" text-anchor="middle">Separate</text>
+<rect x="160" y="56" width="126" height="49" rx="9" fill="#c2efdf" stroke="none" stroke-width="2"/>
+<text x="223.0" y="87.5" fill="#142e45" font-size="20" font-weight="600" text-anchor="middle">Read</text>
+<rect x="294" y="56" width="126" height="49" rx="9" fill="#ffdbcd" stroke="none" stroke-width="2"/>
+<text x="357.0" y="87.5" fill="#142e45" font-size="20" font-weight="600" text-anchor="middle">Write</text>
+<rect x="428" y="56" width="126" height="49" rx="9" fill="#ffdbcd" stroke="none" stroke-width="2"/>
+<text x="491.0" y="87.5" fill="#142e45" font-size="20" font-weight="600" text-anchor="middle">Read</text>
+<rect x="562" y="56" width="126" height="49" rx="9" fill="#c2efdf" stroke="none" stroke-width="2"/>
+<text x="625.0" y="87.5" fill="#142e45" font-size="20" font-weight="600" text-anchor="middle">Write</text>
+<text x="79" y="181" fill="#142e45" font-size="20" font-weight="600" text-anchor="middle">Fused</text>
+<rect x="160" y="149" width="126" height="49" rx="9" fill="#c2efdf" stroke="none" stroke-width="2"/>
+<text x="223.0" y="180.5" fill="#142e45" font-size="20" font-weight="600" text-anchor="middle">Read</text>
+<text x="422" y="182" fill="#007765" font-size="20" font-weight="600" text-anchor="middle">in registers</text>
+<rect x="562" y="149" width="126" height="49" rx="9" fill="#c2efdf" stroke="none" stroke-width="2"/>
+<text x="625.0" y="180.5" fill="#142e45" font-size="20" font-weight="600" text-anchor="middle">Write</text>
+</svg>

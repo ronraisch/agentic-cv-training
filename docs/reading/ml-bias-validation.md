@@ -24,31 +24,41 @@ Companion lab: [Evaluation and ML](../../labs/research/03-evaluation-ml.md).
 <details>
 <summary>Jump to a concept</summary>
 
-- [Three meanings of bias](#three-meanings-of-bias)
+- [A model intercept, systematic error and biased sampling are different problems](#three-meanings-of-bias)
 
-- [Bias and variance in prediction](#bias-and-variance-in-prediction)
+- [Bias shifts the average prediction. Variance spreads predictions apart](#bias-and-variance-in-prediction)
 
-- [How datasets acquire bias](#how-datasets-acquire-bias)
+- [Reviewing only alerts hides the detector’s misses](#how-datasets-acquire-bias)
 
-- [Shift and drift](#shift-and-drift)
+- [New weather, new class frequencies and new rules change different distributions](#shift-and-drift)
 
-- [Split by the actual independence unit](#split-by-the-actual-independence-unit)
+- [Split by camera to test a new camera](#split-by-the-actual-independence-unit)
 
-- [When the test set contains a familiar background](#start-with-a-case)
+- [The skyline alone can predict the label in a leaky split](#start-with-a-case)
 
-- [Uncertainty and comparison](#uncertainty-and-comparison)
+- [A hundred adjacent frames give less evidence than a hundred independent trials](#uncertainty-and-comparison)
 
-- [What an honest comparison leaves visible](#what-an-honest-comparison-leaves-visible)
+- [Audit split membership before trusting a score gain](#what-an-honest-comparison-leaves-visible)
 
 </details>
 
-## Three meanings of bias
+<a name="three-meanings-of-bias"></a>
+
+## A model intercept, systematic error and biased sampling are different problems
 
 A model gets tomorrow’s junction wrong because it has never seen that junction. A teammate blames “bias.” Before changing a line, ask which of three things they mean.
 
+| Question | What to inspect |
+| --- | --- |
+| Where does the line start? | intercept |
+| Do we miss low every time? | systematic error |
+| Who never entered the data? | sampling bias |
+
 The intercept is a constant in the model, often called a bias parameter. An estimator has statistical bias when its average prediction across repeated training sets misses the target systematically. And if cameras only cover busy roads, the collection procedure itself favours high counts. An intercept, an average error and a sampling process call for three different experiments.
 
-## Bias and variance in prediction
+<a name="bias-and-variance-in-prediction"></a>
+
+## Bias shifts the average prediction. Variance spreads predictions apart
 
 Freeze one test image and train the model on five different samples. Plot its five predicted vehicle counts. Do they land in a tight group around the wrong number, or wander all over the place?
 
@@ -81,21 +91,40 @@ A large gap under comparable sampling is consistent with overfitting. Check the 
 
 </details>
 
-## How datasets acquire bias
+<a name="how-datasets-acquire-bias"></a>
+
+## Reviewing only alerts hides the detector’s misses
 
 Follow a missed car through the annotation process. If only detector alerts reach the reviewer, a car that never triggered an alert cannot become a labelled miss. That’s selection bias. If the reviewer sees the model’s guess and tends to agree with it, measurement has changed too. If you publish just the best of twenty runs, reporting creates a third distortion.
 
+| Review source | Alerts | Silent misses |
+| --- | --- | --- |
+| Alerts only | visible | invisible |
+| Random frames | visible | visible |
+
 Draw a random sample from raw footage, hide the model’s answers from a second reviewer and record the runs that failed. Each intervention tests a different link in the chain.
 
-## Shift and drift
+<a name="shift-and-drift"></a>
+
+## New weather, new class frequencies and new rules change different distributions
 
 Imagine three changes at the same junction. It rains more often. More of the vehicles are buses. The city changes its definition of illegal parking.
 
+| What shifted? | Example |
+| --- | --- |
+| Inputs | more rain |
+| Class frequency | more buses |
+| Label rule | new stop duration |
+
 The idealized case where the mix of x changes while P(y given x) stays fixed is covariate shift. A change in class frequencies while P(x given y) stays fixed is label shift. When the same evidence now demands a different answer, the conditional rule has changed. That’s concept drift. Real changes can mix them. An input histogram alone can’t tell you whether the label rule still holds.
 
-## Split by the actual independence unit
+<a name="split-by-the-actual-independence-unit"></a>
+
+## Split by camera to test a new camera
 
 Read the filenames in this split. Which part of each ID survives the split?
+
+![Frame splitting shares backgrounds across train and test. Holding out a camera keeps them separate.](assets/atlas/9-4.svg)
 
 ```python
 train = ["east/001", "north/013"]
@@ -115,7 +144,7 @@ If there are few cameras, rotate the held-out camera and report each result. Whe
 
 <a name="start-with-a-case"></a>
 
-## When the test set contains a familiar background
+## The skyline alone can predict the label in a leaky split
 
 Suppose almost every vehicle stops at camera A and almost none stop at camera B. A model that recognizes the skyline can look like an astonishingly good motion detector. Give it just the background. If it still wins, the scene deserves some credit.
 
@@ -144,15 +173,29 @@ Grouping by camera tests generalization to unseen installations and keeps valida
 
 </details>
 
-## Uncertainty and comparison
+<a name="uncertainty-and-comparison"></a>
+
+## A hundred adjacent frames give less evidence than a hundred independent trials
 
 For n independent yes-or-no outcomes with success probability p, the standard deviation of the observed fraction is $\sqrt{\frac{p(1-p)}{n}}$. At 80% across 100 independent outcomes that’s 0.04. A rough normal interval reaches about eight percentage points on either side. Use a binomial interval suited to the problem near zero or one.
 
+| 100 observations | Independent groups |
+| --- | --- |
+| 100 separate drives | 100 drives |
+| 100 adjacent frames | 1 drive |
+
 Now replace the hundred trials with a hundred neighbouring frames. The formula’s independence assumption just broke. Resample whole recordings, keep both models’ results paired and recompute the difference on each bootstrap draw. Ten thousand draws from three sites still give you three sites.
 
-## What an honest comparison leaves visible
+<a name="what-an-honest-comparison-leaves-visible"></a>
+
+## Audit split membership before trusting a score gain
 
 Hand a colleague one row per source with dates, class counts and split membership. Can they find a repeated recording, a near-identical crop or a test example that influenced threshold selection? Record individual gains and losses alongside the average. In the opening picture the answer to “what did the model generalize to?” was forty milliseconds. Make your final claim just as specific.
+
+| Source audit | Train | Test |
+| --- | --- | --- |
+| Camera A | 180 frames | 0 |
+| Camera B | 42 frames | 18 frames |
 
 <details>
 <summary>Original source references and provenance</summary>

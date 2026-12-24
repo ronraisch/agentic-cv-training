@@ -19,19 +19,25 @@ Full theory and original course links: [Deep syllabus](../syllabi/deep.md).
 
 The cloud mask could be right on 99% of the pixels and still cost us the only truck. Take that clear corner to the first proposal meeting. Would the team skip this tile?
 
-## Decide what counts as usable
+<a name="decide-what-counts-as-usable"></a>
+
+## A cloudy tile can still contain a visible target
 
 Draw the boundary you would accept on thick cloud, haze and thin cloud. Try a shadow, a snowfield and a sensor gap. A missing observation and a real white surface can produce similar numbers. Ask what the next system consumes. A probability lets it choose a threshold. A mask lets it keep the clear corner. A single skip decision discards everything.
 
 Compare running detection on uncertain regions, expanding the cloud mask and falling back to the whole tile. Mark skipped areas as unobserved. Reporting zero trucks there would turn a compute decision into a claim about the world.
 
-## Choose a fair comparison
+<a name="choose-a-fair-comparison"></a>
+
+## Compare models using only channels available in service
 
 Choose a baseline and two alternatives that could receive the service’s actual channels. An infrared band available only during evaluation would give one candidate a rather generous head start. Align sensor, geography, ground distance per pixel and labelling rules. Hold out complete acquisitions so neighbouring tiles cannot teach the model the test landscape.
 
 For a small segmentation head or an encoder–decoder, sketch the resolution after each resize and label the layers you would train. Plan how to sample rare cases, transform each image with its mask, handle ignored pixels and divide the loss. Specify the overlays and tiny fitting test you would use before scaling up.
 
-## Count the cost of skipping
+<a name="count-the-cost-of-skipping"></a>
+
+## Skipping 30 of 100 tiles saves 100 ms after paying for masks
 
 Draw a hundred boxes. Every box pays 2 ms for a cloud mask. Cross out thirty. Only the uncrossed boxes pay another 10 ms for detection.
 

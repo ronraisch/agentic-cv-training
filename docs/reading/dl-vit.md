@@ -24,19 +24,19 @@ Compare patch tokens with CNN grids in [Feature maps: what the backbone keeps](d
 <details>
 <summary>Jump to a concept</summary>
 
-- [From pixels to a sequence](#from-pixels-to-tokens)
+- [Each image patch becomes one token](#from-pixels-to-tokens)
 
-- [What changed from translation?](#what-changed-from-translation)
+- [A learned projection replaces the vocabulary lookup](#what-changed-from-translation)
 
-- [Why not use a token for every pixel?](#why-patches)
+- [Halve the patch width and attention compares sixteen times as many pairs](#why-patches)
 
-- [What the paper tested](#what-the-paper-tested)
+- [Convolution starts locally. ViT can relate distant patches in its first layer](#what-the-paper-tested)
 
 </details>
 
 <a name="from-pixels-to-tokens"></a>
 
-## From pixels to a sequence
+## Each image patch becomes one token
 
 A Vision Transformer (ViT) treats small squares of an image like words in a sentence. Each square starts with a description of its pixels and location. Attention lets the squares exchange evidence. A fragment of a wheel can now draw on the windscreen several patches away.
 
@@ -72,15 +72,22 @@ Patch 4 provides a key and a value. The learned summary token at position 0 can 
 
 </details>
 
-## What changed from translation?
+<a name="what-changed-from-translation"></a>
+
+## A learned projection replaces the vocabulary lookup
 
 The last chapter started with a token ID pointing at a vocabulary entry. A patch instead supplies its actual pixels. In both cases the result is a vector of width D. Position information lets the model distinguish the top left of a roof from the bottom right.
+
+| One token | Source | Width |
+| --- | --- | --- |
+| Text | table row | 768 |
+| Image | 16 × 16 × 3 | 768 |
 
 The summary token, often called CLS, starts with the same learned values on every image. It can receive patch evidence through attention. After several layers it can describe this image in particular. Check whether the checkpoint was trained to use CLS, a mean over patches or another readout. A tensor having a first row doesn’t automatically make that row a good summary.
 
 <a name="why-patches"></a>
 
-## Why not use a token for every pixel?
+## Halve the patch width and attention compares sixteen times as many pairs
 
 One token per pixel would give 50,176 positions and over 2.5 billion pair scores in a single head. Grouping pixels into 16 × 16 patches brings that down to 196 positions. Now compare two ways to make the grid finer.
 
@@ -104,9 +111,13 @@ Count the patch pairs as the grid gets finer. A 28 × 28 grid produces 614,656 s
 
 A summary token changes the pair counts to 197² and 785². Memory-efficient attention can avoid storing every score at once. The comparisons still cost work. Measure the entire model before turning a sixteenfold score count into a runtime estimate.
 
-## What the paper tested
+<a name="what-the-paper-tested"></a>
+
+## Convolution starts locally. ViT can relate distant patches in its first layer
 
 Convolution builds locality into the filters. ViT gives distant patches a chance to interact immediately. The original experiments asked how that trade changed with pretraining scale. When you read a comparison, keep the data, resolution and fine-tuning recipe beside the architecture name.
+
+![One layer can read a local neighbourhood in a 3 × 3 convolution or the full grid in global attention.](assets/atlas/22-3.svg)
 
 Take a five-pixel car. Shift the patch grid by a few pixels, preserving the car. Compare a pooled label, a box read from patch features and a boundary decoded with finer features. A good image label and a lost car can coexist. Follow the three heads below to see where their information needs diverge.
 

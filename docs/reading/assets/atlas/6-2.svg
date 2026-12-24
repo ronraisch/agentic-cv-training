@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 240" role="img" font-family="DejaVu Sans, sans-serif"><title>Equal height poles at depths Z and 2Z project to heights h and h/2.</title>
+<rect x="0" y="0" width="720" height="240" rx="12" fill="#f2f6fa" stroke="none" stroke-width="2"/>
+<path d="M46 188 L680 188" stroke="#142e45" stroke-width="3" stroke-dasharray="none" stroke-linecap="round"/>
+<path d="M214 44 L214 199" stroke="#526579" stroke-width="2" stroke-dasharray="4 4" stroke-linecap="round"/>
+<path d="M44 188 L624 56" stroke="#3c58ba" stroke-width="3" stroke-dasharray="none" stroke-linecap="round"/>
+<path d="M624 188 L624 56" stroke="#3c58ba" stroke-width="9" stroke-dasharray="none" stroke-linecap="round"/>
+<text x="624" y="222" fill="#3c58ba" font-size="20" font-weight="600" text-anchor="middle">2Z</text>
+<path d="M44 188 L334 56" stroke="#007765" stroke-width="3" stroke-dasharray="none" stroke-linecap="round"/>
+<path d="M334 188 L334 56" stroke="#007765" stroke-width="9" stroke-dasharray="none" stroke-linecap="round"/>
+<text x="334" y="222" fill="#007765" font-size="20" font-weight="600" text-anchor="middle">Z</text>
+<circle cx="214" cy="110" r="7" fill="#007765"/>
+<text x="187" y="102" fill="#007765" font-size="18" font-weight="600" text-anchor="middle">h</text>
+<circle cx="214" cy="149" r="7" fill="#3c58ba"/>
+<text x="187" y="141" fill="#3c58ba" font-size="18" font-weight="600" text-anchor="middle">h/2</text>
+<circle cx="44" cy="188" r="9" fill="#142e45"/>
+<text x="95" y="52" fill="#526579" font-size="19" font-weight="600" text-anchor="middle">Image plane</text>
+<text x="489" y="31" fill="#142e45" font-size="20" font-weight="600" text-anchor="middle">Same height</text>
+</svg>

@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 240" role="img" font-family="DejaVu Sans, sans-serif"><title>Of six detections, the three smaller ones contain one car and the three larger ones contain two. Each side has Gini impurity 4/9.</title>
+<rect x="0" y="0" width="720" height="240" rx="12" fill="#f2f6fa" stroke="none" stroke-width="2"/>
+<text x="130" y="36" fill="#142e45" font-size="21" font-weight="600" text-anchor="middle">Background</text>
+<text x="584" y="36" fill="#142e45" font-size="21" font-weight="600" text-anchor="middle">Car</text>
+<circle cx="38" cy="29" r="10" fill="#142e45"/>
+<circle cx="539" cy="29" r="10" fill="#007765"/>
+<path d="M358 53 L358 175" stroke="#526579" stroke-width="3" stroke-dasharray="7 6" stroke-linecap="round"/>
+<circle cx="94" cy="96" r="20" fill="#142e45"/>
+<circle cx="200" cy="96" r="20" fill="#007765"/>
+<circle cx="306" cy="96" r="20" fill="#142e45"/>
+<circle cx="412" cy="96" r="20" fill="#007765"/>
+<circle cx="518" cy="96" r="20" fill="#007765"/>
+<circle cx="624" cy="96" r="20" fill="#142e45"/>
+<text x="200" y="160" fill="#142e45" font-size="21" font-weight="600" text-anchor="middle">2 background · 1 car</text>
+<text x="514" y="160" fill="#142e45" font-size="21" font-weight="600" text-anchor="middle">1 background · 2 cars</text>
+<path d="M60 191 L660 191" stroke="#526579" stroke-width="3" stroke-dasharray="none" stroke-linecap="round"/>
+<text x="120" y="224" fill="#142e45" font-size="18" font-weight="600" text-anchor="middle">Small</text>
+<text x="360" y="224" fill="#142e45" font-size="18" font-weight="600" text-anchor="middle">Box area</text>
+<text x="613" y="224" fill="#142e45" font-size="18" font-weight="600" text-anchor="middle">Large</text>
+</svg>

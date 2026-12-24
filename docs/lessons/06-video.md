@@ -19,7 +19,9 @@ The camera is inside. Most of its view is outside. Two annotators can disagree a
 
 A camera indoors films a street outdoors. Two annotators disagree and both have excellent eyesight. One labelled where the camera sits. The other labelled what fills the picture. Settle the wording before paying them to disagree on another hundred clips.
 
-## Decide what the clip can show
+<a name="decide-what-the-clip-can-show"></a>
+
+## A one-second sampling interval can hide a brief event
 
 Define an ordinary-camera window from second 0 up to, but excluding, second 10. Sample once per second. A car enters at 3.2 and leaves at 3.8. Which frame proves it was there?
 
@@ -33,7 +35,9 @@ At one frame per second, none. Record decoded timestamps, sample interval, windo
 
 Annotate a few varied clips. Review disagreements over sky-only and useful views. Road and sky can coexist, so independent questions deserve independent targets. Reserve a shared softmax for choices that exclude each other.
 
-## Test whether order matters
+<a name="test-whether-order-matters"></a>
+
+## Reverse the clip to separate motion from appearance
 
 ![The same three door angles can record opposite events.](../reading/assets/worked/dl-sequences-0.svg)
 
@@ -41,7 +45,9 @@ Reverse the sampled frames as in [the sequence lesson](../reading/dl-sequences.m
 
 Use the [open-model lesson](07-open-models.md) to check that text and video actually share a learned space. Try synonyms, negation and reversed events. Agree on an answer format and distinguish parsing failures from uncertain answers. Compare with independent labels.
 
-## Add a question without breaking the old ones
+<a name="add-a-question-without-breaking-the-old-ones"></a>
+
+## Test cached features on the new question and replay the old questions
 
 Can the cached vectors answer it? Compare annotation time, runtime, memory, internal availability and upkeep before replacing the encoder. A changed encoder can invalidate both vectors and heads. Replay the old questions too.
 

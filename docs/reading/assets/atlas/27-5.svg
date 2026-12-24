@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 240" role="img" font-family="DejaVu Sans, sans-serif"><title>Four unit vectors along one axis and one on the other yield a mean at 0.8, 0.2 before normalization.</title>
+<rect x="0" y="0" width="720" height="240" rx="12" fill="#f2f6fa" stroke="none" stroke-width="2"/>
+<path d="M80 196 L364 196" stroke="#526579" stroke-width="3" stroke-dasharray="none" stroke-linecap="round"/>
+<path d="M80 196 L80 30" stroke="#526579" stroke-width="3" stroke-dasharray="none" stroke-linecap="round"/>
+<path d="M80 196 L340 196" stroke="#007765" stroke-width="6" stroke-dasharray="none" stroke-linecap="round"/>
+<path d="M80 196 L80 40" stroke="#3c58ba" stroke-width="6" stroke-dasharray="none" stroke-linecap="round"/>
+<path d="M80 196 L288 165" stroke="#bc4029" stroke-width="5" stroke-dasharray="none" stroke-linecap="round"/>
+<circle cx="340" cy="196" r="8" fill="#007765"/>
+<circle cx="399" cy="63" r="8" fill="#007765"/>
+<text x="422" y="70" fill="#007765" font-size="21" font-weight="600" text-anchor="start">Four trucks (1, 0)</text>
+<circle cx="80" cy="40" r="8" fill="#3c58ba"/>
+<circle cx="399" cy="121" r="8" fill="#3c58ba"/>
+<text x="422" y="128" fill="#3c58ba" font-size="21" font-weight="600" text-anchor="start">One road (0, 1)</text>
+<circle cx="288" cy="165" r="8" fill="#bc4029"/>
+<circle cx="399" cy="179" r="8" fill="#bc4029"/>
+<text x="422" y="186" fill="#bc4029" font-size="21" font-weight="600" text-anchor="start">Mean (0.8, 0.2)</text>
+</svg>

@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 244" role="img" font-family="DejaVu Sans, sans-serif"><title>Two minimal pairs isolate the grammatical subject. Each row shows the required verb, not a model score.</title>
+<rect x="0" y="0" width="720" height="244" rx="12" fill="#f2f6fa" stroke="none" stroke-width="2"/>
+<text x="124" y="36" fill="#142e45" font-size="21" font-weight="600" text-anchor="middle">Subject</text>
+<text x="370" y="36" fill="#142e45" font-size="21" font-weight="600" text-anchor="middle">Distraction</text>
+<text x="603" y="36" fill="#142e45" font-size="21" font-weight="600" text-anchor="middle">Correct verb</text>
+<rect x="19" y="57" width="224" height="39" rx="9" fill="#c2efdf" stroke="none" stroke-width="2"/>
+<text x="131.0" y="83.85" fill="#142e45" font-size="21" font-weight="600" text-anchor="middle">key</text>
+<rect x="247" y="57" width="224" height="39" rx="9" fill="#ffffff" stroke="none" stroke-width="2"/>
+<text x="359.0" y="83.85" fill="#142e45" font-size="21" font-weight="600" text-anchor="middle">cabinet</text>
+<rect x="475" y="57" width="224" height="39" rx="9" fill="#c2efdf" stroke="none" stroke-width="2"/>
+<text x="587.0" y="83.85" fill="#142e45" font-size="21" font-weight="600" text-anchor="middle">is</text>
+<rect x="19" y="100" width="224" height="39" rx="9" fill="#c2efdf" stroke="none" stroke-width="2"/>
+<text x="131.0" y="126.85" fill="#142e45" font-size="21" font-weight="600" text-anchor="middle">key</text>
+<rect x="247" y="100" width="224" height="39" rx="9" fill="#ffffff" stroke="none" stroke-width="2"/>
+<text x="359.0" y="126.85" fill="#142e45" font-size="21" font-weight="600" text-anchor="middle">cabinets</text>
+<rect x="475" y="100" width="224" height="39" rx="9" fill="#c2efdf" stroke="none" stroke-width="2"/>
+<text x="587.0" y="126.85" fill="#142e45" font-size="21" font-weight="600" text-anchor="middle">is</text>
+<rect x="19" y="143" width="224" height="39" rx="9" fill="#d8defd" stroke="none" stroke-width="2"/>
+<text x="131.0" y="169.85" fill="#142e45" font-size="21" font-weight="600" text-anchor="middle">keys</text>
+<rect x="247" y="143" width="224" height="39" rx="9" fill="#ffffff" stroke="none" stroke-width="2"/>
+<text x="359.0" y="169.85" fill="#142e45" font-size="21" font-weight="600" text-anchor="middle">cabinet</text>
+<rect x="475" y="143" width="224" height="39" rx="9" fill="#d8defd" stroke="none" stroke-width="2"/>
+<text x="587.0" y="169.85" fill="#142e45" font-size="21" font-weight="600" text-anchor="middle">are</text>
+<rect x="19" y="186" width="224" height="39" rx="9" fill="#d8defd" stroke="none" stroke-width="2"/>
+<text x="131.0" y="212.85" fill="#142e45" font-size="21" font-weight="600" text-anchor="middle">keys</text>
+<rect x="247" y="186" width="224" height="39" rx="9" fill="#ffffff" stroke="none" stroke-width="2"/>
+<text x="359.0" y="212.85" fill="#142e45" font-size="21" font-weight="600" text-anchor="middle">cabinets</text>
+<rect x="475" y="186" width="224" height="39" rx="9" fill="#d8defd" stroke="none" stroke-width="2"/>
+<text x="587.0" y="212.85" fill="#142e45" font-size="21" font-weight="600" text-anchor="middle">are</text>
+</svg>

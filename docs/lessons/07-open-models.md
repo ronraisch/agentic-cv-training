@@ -23,7 +23,9 @@ Required before the Part 4 video baseline. Count about two hours of study and se
 [ordinary-camera video work allocation](../training/EXERCISE_INDEX.md#assignments-in-order).
 Use the same images throughout so you can compare what each model tells you.
 
-## Three tools, three output contracts
+<a name="three-tools-three-output-contracts"></a>
+
+## A ranked list, a bounding box and a sentence serve different tasks
 
 A colleague asks you to “find the yellow car”. Hand them a ranked album, a box drawn on one picture or the sentence “the car is yellow”. Which one lets them crop it?
 
@@ -35,7 +37,9 @@ A colleague asks you to “find the yellow car”. Hand them a ranked album, a b
 
 The middle row gives the crop coordinates. Some models support several roles. These examples illustrate interfaces. Check what’s actually approved and installed locally.
 
-## Build an embedding intuition
+<a name="build-an-embedding-intuition"></a>
+
+## Swap the road to check what the embedding remembers
 
 Photograph one car on two roads. Add another car on the first road. Search with the first image. Did you just build a vehicle finder or a road finder?
 
@@ -55,19 +59,25 @@ Repeat the search with a tight crop. Draw the car after resizing, dividing into 
 
 Try zero-shot classification by offering two descriptions. Add a third. Even if the first two similarities stay fixed, the denominator of softmax changes. Score independent questions separately. With a few labels, compare average class vectors (prototypes) and a linear head on frozen features. Fine-tuning changes the encoder and the cost of maintaining cached results. Record how many labels and how much compute each option needs.
 
-## Open vocabulary is not unlimited visual competence
+<a name="open-vocabulary-is-not-unlimited-visual-competence"></a>
+
+## Changing the prompt can change which box wins
 
 Try “car”, “vehicle” and “yellow car” on one image. A closed-set detector has a fixed menu. Here you supply text. When the model links the phrase to a location, it grounds the phrase. A global score gives you no location. An unlabelled mask gives you no name.
 
 Inspect query syntax, threshold definitions and coordinate units. Map boxes back to the source and draw them. Now put a white car beside a yellow wall. Count false matches, duplicates and misses. Pick prompts and thresholds on development examples, then freeze them. A zero-shot task may still involve concepts seen in pretraining. Test unfamiliar languages, small objects and new settings directly.
 
-## VLM intuition and limits
+<a name="vlm-intuition-and-limits"></a>
+
+## Verify the model’s words against a crop and its surroundings
 
 A generative vision-language model lets a language decoder consult visual features while choosing one token at a time. Give it a clear crop, a blurry one and an empty road. It can write perfectly valid JSON about a car that never existed. Compare with independent labels. Record “no”, “insufficient evidence” and “couldn’t parse” separately.
 
 Before accepting a story about an event, inspect which frames reached the processor. More frames, pixels and prompt tokens can increase memory and time. Neither a fluent explanation nor the likelihood of its words establishes local accuracy.
 
-## Use an open model deliberately
+<a name="use-an-open-model-deliberately"></a>
+
+## Pin the model and processor so another reader can replay the result
 
 Try reopening yesterday’s result in a fresh process. Start from the approved model card and inference example. Record the checkpoint and code revisions, dependencies, weight and code licences, supported inputs, languages, dtype, device requirements and known limits. Downloadable weights can still have usage restrictions.
 
@@ -75,7 +85,9 @@ Load the local bundle with its config, weights, processor, tokenizer, chat templ
 
 For a compatible Transformers version use `HF_HUB_OFFLINE=1` and `local_files_only=True` with an explicit local path. Check the pinned API. Use evaluation mode and an inference context. Run one known sample and compare input shapes, ranges and original-coordinate outputs after a fresh load. Save hashes and actual settings. If preprocessing or encoder changes, recompute vectors and recheck downstream heads. Measure memory, speed and held-out quality locally. Keep model-card numbers separate.
 
-## One-hour intuition probe, not three deployments
+<a name="one-hour-intuition-probe-not-three-deployments"></a>
+
+## Spend one hour comparing all three outputs on the same images
 
 Use [the prepared data](../reference/DATASETS.md#embedding-vlm-and-open-vocabulary-probe), about 12–20 labelled COCO images, a few small-object DOTA examples and a few assigned ordinary-camera clips. Keep a small check set untouched while choosing prompts. This is a sanity check.
 
@@ -85,7 +97,9 @@ Use [the prepared data](../reference/DATASETS.md#embedding-vlm-and-open-vocabula
 
 Leave the later video requirements for their own exercise. You haven’t committed to a VLM by trying one.
 
-## Selected primary references
+<a name="selected-primary-references"></a>
+
+## Primary papers on representation, localization and visual language
 
 The examples above work offline. For the two-hour study block use approved local excerpts where available. The original sources identify the passages to mirror.
 

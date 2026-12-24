@@ -22,25 +22,33 @@ The frame contains red, a car and a roundabout. The nearby red thing is a roof. 
 <details>
 <summary>Jump to a concept</summary>
 
-- [Two ways to connect text and images](#two-ways-to-connect-text-and-images)
+- [A text match can name the scene without locating the car](#two-ways-to-connect-text-and-images)
 
-- [Zero-shot labels and prompts](#zero-shot-labels-and-prompts)
+- [Zero-shot classification compares the image with candidate phrases](#zero-shot-labels-and-prompts)
 
-- [When the best text match names an absent object](#start-with-a-case)
+- [A winning prompt can describe an absent object](#start-with-a-case)
 
-- [Open-vocabulary localization](#open-vocabulary-localization)
+- [Open-vocabulary detection scores regions against a phrase](#open-vocabulary-localization)
 
-- [VLM reasoning and uncertainty](#vlm-reasoning-and-uncertainty)
+- [The crop can prove colour while the wide shot establishes location](#vlm-reasoning-and-uncertainty)
 
-- [Using an open model responsibly in an experiment](#using-an-open-model-responsibly-in-an-experiment)
+- [Save the actual resized input alongside the model revision](#using-an-open-model-responsibly-in-an-experiment)
 
-- [Comparing whole-image and region-level evidence](#comparing-whole-image-and-region-level-evidence)
+- [Compare the frame, the car and the background separately](#comparing-whole-image-and-region-level-evidence)
 
 </details>
 
-## Two ways to connect text and images
+<a name="two-ways-to-connect-text-and-images"></a>
+
+## A text match can name the scene without locating the car
 
 Give three people the opening picture. One files it under “traffic”. One draws a box around each car. The third writes “the red car is too far away”. All three have read the same image. Which answers would let you check the distance yourself?
+
+| Query | Answer format |
+| --- | --- |
+| Which scene? | label |
+| Where is the car? | box |
+| What happened? | sentence |
 
 In a dual encoder such as CLIP, one network turns the frame into a vector and another turns the phrase into a vector. We can save the image vectors overnight and score new phrases in the morning. A vision-language model that generates text can instead let a language decoder consult visual features as it writes each word. Ask it why and you may get an explanation. You still need a way to check which pixels support it.
 
@@ -71,7 +79,9 @@ Coordinates require region-level evidence. Image-level similarity or an answer a
 
 </details>
 
-## Zero-shot labels and prompts
+<a name="zero-shot-labels-and-prompts"></a>
+
+## Zero-shot classification compares the image with candidate phrases
 
 Put one image and three descriptions on your desk. Encode each separately. Divide each vector by its length. The dot product of two normalized vectors is their cosine similarity. The description with the largest score wins. We just built a classifier without fitting a new head on labelled examples of these categories. That’s zero-shot classification.
 
@@ -94,7 +104,7 @@ The paired caption sits on the diagonal because the batch was ordered in pairs. 
 
 <a name="start-with-a-case"></a>
 
-## When the best text match names an absent object
+## A winning prompt can describe an absent object
 
 Here’s a particularly cooperative road. It will give you a winning car colour even at three in the morning with absolutely no traffic.
 
@@ -143,27 +153,52 @@ Relative similarity says which candidate ranks higher. It does not establish pre
 
 </details>
 
-## Open-vocabulary localization
+<a name="open-vocabulary-localization"></a>
+
+## Open-vocabulary detection scores regions against a phrase
 
 Keep the text query and shrink the evidence to a region. An open-vocabulary detector scores localized candidates against descriptions. A phrase-grounding model can associate particular words with particular regions. Draw the boxes on the original. Does “red” land on the roof while “car” lands on the white car?
 
+| Candidate region | Red car | Red roof |
+| --- | --- | --- |
+| Driveway | 0.84 | 0.14 |
+| Warehouse | 0.12 | 0.87 |
+
 For OWL-V2 or Grounding DINO, inspect the local processor’s query format, score definitions and thresholds. Undo padding and scale before measuring. If “near” means within 30 pixels in this camera, define the two points first. A car centre six pixels from the rim of a large circle can be a long way from its centre.
 
-## VLM reasoning and uncertainty
+<a name="vlm-reasoning-and-uncertainty"></a>
+
+## The crop can prove colour while the wide shot establishes location
 
 Give the reader a tight crop to judge colour and a wider frame with the same candidate marked to judge location. Ask for present, absent or insufficient evidence, with a region supporting the answer. Then change only the mark. An unchanged answer about a different car deserves investigation.
 
+![The tight crop shows red paint. Only the wide view places the car beside the roundabout.](assets/atlas/30-4.svg)
+
 Test an obscured car separately from an empty road. An honest “can’t tell” on the first is useful. On the second it may cost a human review. Keep both outcomes in the report.
 
-## Using an open model responsibly in an experiment
+<a name="using-an-open-model-responsibly-in-an-experiment"></a>
+
+## Save the actual resized input alongside the model revision
 
 Save the checkpoint revision, usage terms, image processor, tokenizer, chat template, prompt and decoding settings together. Try loading them with the network disabled. A missing tokenizer can stop a perfectly good set of weights from answering even one question.
 
+| Original car | Input width | Car seen |
+| --- | --- | --- |
+| 8 px in 2048 | 512 | 2 px |
+| 8 px in 128 | 512 | 32 px |
+
 Record the actual resized input too. The reader may have received a two-pixel fleck where you saw a car. Compare with a manually supplied crop under the same question before assigning blame to reasoning.
 
-## Comparing whole-image and region-level evidence
+<a name="comparing-whole-image-and-region-level-evidence"></a>
+
+## Compare the frame, the car and the background separately
 
 Run the opening case three times. Save the whole-frame ranking, the region scores and the final judgement. Supply a verified region on the last run. If that rescues the answer, inspect the proposals. If even the verified crop fails, isolate colour with the tight view and distance with the wide one. A single end-to-end accuracy number would have buried that distinction.
+
+| Evidence | Colour | Location |
+| --- | --- | --- |
+| Tight crop | clear | unknown |
+| Wide shot | unclear | clear |
 
 <details>
 <summary>Original source references and provenance</summary>

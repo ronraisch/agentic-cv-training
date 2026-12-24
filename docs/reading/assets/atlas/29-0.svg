@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 240" role="img" font-family="DejaVu Sans, sans-serif"><title>A depth map separates the near fence from the distant wall even when they have the same colour.</title>
+<rect x="0" y="0" width="720" height="240" rx="12" fill="#f2f6fa" stroke="none" stroke-width="2"/>
+<text x="184" y="36" fill="#142e45" font-size="23" font-weight="600" text-anchor="middle">Colour</text>
+<rect x="22" y="58" width="326" height="152" rx="6" fill="#dae4eb" stroke="none" stroke-width="2"/>
+<rect x="48" y="95" width="34" height="115" rx="0" fill="#c9d2dc" stroke="none" stroke-width="2"/>
+<rect x="108" y="95" width="34" height="115" rx="0" fill="#c9d2dc" stroke="none" stroke-width="2"/>
+<rect x="168" y="95" width="34" height="115" rx="0" fill="#c9d2dc" stroke="none" stroke-width="2"/>
+<rect x="228" y="95" width="34" height="115" rx="0" fill="#c9d2dc" stroke="none" stroke-width="2"/>
+<rect x="288" y="95" width="34" height="115" rx="0" fill="#c9d2dc" stroke="none" stroke-width="2"/>
+<text x="534" y="36" fill="#142e45" font-size="23" font-weight="600" text-anchor="middle">Depth</text>
+<rect x="372" y="58" width="326" height="152" rx="6" fill="#d8defd" stroke="none" stroke-width="2"/>
+<rect x="398" y="95" width="34" height="115" rx="0" fill="#007765" stroke="none" stroke-width="2"/>
+<rect x="458" y="95" width="34" height="115" rx="0" fill="#007765" stroke="none" stroke-width="2"/>
+<rect x="518" y="95" width="34" height="115" rx="0" fill="#007765" stroke="none" stroke-width="2"/>
+<rect x="578" y="95" width="34" height="115" rx="0" fill="#007765" stroke="none" stroke-width="2"/>
+<rect x="638" y="95" width="34" height="115" rx="0" fill="#007765" stroke="none" stroke-width="2"/>
+<text x="527" y="84" fill="#142e45" font-size="18" font-weight="600" text-anchor="middle">Wall   8 m</text>
+<rect x="445" y="139" width="182" height="44" rx="9" fill="#007765" stroke="none" stroke-width="2"/>
+<text x="536.0" y="167.65" fill="#ffffff" font-size="19" font-weight="600" text-anchor="middle">Fence   2 m</text>
+</svg>
