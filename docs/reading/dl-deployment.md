@@ -6,6 +6,8 @@
 
 [Chapter index](chapter-index.md) · [Source coverage](sources.md)
 
+**Would you ship a model that doubles throughput but makes every request wait longer?** A batch shares fixed work across several images. A user still waits for the entire batch. Separate the time the GPU is busy from the time spent waiting for other requests.
+
 Companion lab: [Operational handover](../../labs/research/06-handover.md).
 
 An inference request starts before the model runs and ends after a usable result has been returned. It can involve decoding an image, moving data, running the model and merging predictions. Knowing where time and memory are spent helps you choose which change to evaluate.
@@ -21,7 +23,9 @@ For a worked example of choosing a frozen feature layer before fine-tuning, see 
 
 - [Quantization, pruning and distillation](#quantization-pruning-and-distillation)
 
-- [Compilation](#compilation)
+- [A nearly free extra image can still cost a user a long wait](#worked-dl-deployment)
+
+- [Compilation trades setup time for faster repeated execution](#compilation)
 
 - [Production handover](#production-handover)
 
@@ -39,7 +43,7 @@ Suppose an encoder already produces useful vehicle embeddings, and you receive l
 
 Low-rank adaptation changes a selected weight matrix by adding a product of two smaller matrices. For a d-by-d weight and rank r, a pair of factors has 2dr entries instead of d². With d = 512 and r = 8, that is 8,192 trainable entries for the update rather than 262,144 entries for the original matrix. The base weights still need to be available. The parameter count of the update is therefore a statement about what is trained or stored as an adapter. It does not by itself establish inference speed or total training memory.
 
-Compare a frozen head and an adapted model on the same independent sources. Report which layers were trainable, what data they used and how the resulting artifacts are loaded in the consumer.
+Compare a trained head on a frozen encoder with an adapted encoder and head on the same independent sources. Report which layers were trainable, what data they used and how the resulting artifacts are loaded in the consumer.
 
 ### Self-check
 
@@ -58,7 +62,7 @@ You train only a linear head on frozen, unchanged embeddings. Which work can be 
 
 **C. The computed embeddings**
 
-Fixed preprocessing and encoder weights produce the same features, so the features can be cached across head experiments.
+Cache only deterministic features. Use evaluation mode and hold the input, preprocessing, weights and buffers fixed. A random crop or changed running statistics invalidates the comparison.
 
 </details>
 
@@ -121,7 +125,32 @@ Quantization maps values to a lower-precision representation with scales and cli
 
 Pruning removes weights, channels or structures; unstructured zeros need suitable sparse execution to become a speedup. Structured pruning changes tensor dimensions and may require retraining. Distillation trains a student using a teacher's outputs or features alongside available labels. It transfers the teacher's useful behavior and some errors; independent labels and held-out evaluation remain necessary. Compare the whole student path to the teacher rather than only parameter count.
 
-## Compilation
+<a name="worked-dl-deployment"></a>
+
+## A nearly free extra image can still cost a user a long wait
+
+Use a hypothetical device with 8 ms of setup and 2 ms per image. Requests arrive exactly 5 ms apart. Start with an idle server and collect a single batch of B images. Its first arrival waits (B − 1) × 5 ms before computation starts.
+
+![Wait plus run time for batches of 1, 2, 4, 8 and 16 gives 10, 17, 31, 59 and 115 ms. Eight is the first displayed batch over 50 ms.](assets/probe-deployment.svg)
+
+At eight images, the device spends 3 ms per image on average. The first user waits 35 ms for the batch and 24 ms for execution. This is an isolated batch, not a measured latency distribution.
+
+Find the largest batch that meets the 50 ms limit for the first arrival.
+
+```python
+rows = []
+for b in [1, 2, 4, 8, 16]:
+    run = 8 + 2*b
+    rows.append((run/b, 5*(b-1)+run))
+assert rows[3] == (3, 59)
+print(rows)
+```
+
+Six images take 45 ms and seven take 52 ms. For a 50 ms first-response budget the largest feasible batch here is six. A timeout can release partial batches. Replay the arrival trace including idle periods and bursts, then report achieved throughput and tail latency together.
+
+<a name="compilation"></a>
+
+## Compilation trades setup time for faster repeated execution
 
 A model compiler captures or traces computation, transforms a graph and generates/selects kernels. Operator fusion can reduce memory traffic and launch overhead. Dynamic shapes, unsupported operations and data-dependent control flow can cause graph breaks or multiple compiled variants. Compilation is a transformation of execution, not proof of equivalent results. Compare outputs, task metrics and error cases across representative shapes and record compile time separately from steady-state latency.
 

@@ -23,6 +23,8 @@ Let’s follow the three source words *river bank flooded* through one attention
 
 - [Attention from shapes](#attention-from-shapes)
 
+- [Stack the three queries to recover the matrix equation](#worked-dl-attention)
+
 - [Position distinguishes word order and heads mix different evidence](#order-heads-and-architecture)
 
 - [From three source vectors to the next French word](#original-transformer)
@@ -90,6 +92,8 @@ Before moving the slider, predict what happens at zero gain. All visible scores 
 bank · gain ×1 · sum (0.872, 0.284)
 
 At gain one the denominator drops to 3.028. River now receives about 0.670. Simply zeroing the last weight after normalization would leave only 0.860 total mass. A causal mask belongs before softmax. A padding mask similarly excludes empty slots. A row with every key masked has no distribution, so handle it explicitly.
+
+<a name="worked-dl-attention"></a>
 
 ## Stack the three queries to recover the matrix equation
 
@@ -160,7 +164,7 @@ Position information can enter through learned position vectors or through the w
 
 A multihead layer learns several sets of query, key and value projections. Each head gets to form its own attention rows, and the results are combined. A head might weigh nearby patches strongly, but its map only shows where its weights went for that input. To see how much a head mattered for a prediction, compare outputs with a controlled intervention and check several examples.
 
-The comparisons alone do not tell the model where a token appeared. Ordinary self-attention without positional information is permutation equivariant: rearranging the inputs rearranges the corresponding outputs. Pooling can then produce an invariant summary. Absolute or relative positions, including rotary schemes, introduce order or geometry in different ways. Multiple heads allow different learned projections and interaction maps, although that does not guarantee a distinct interpretable role for every head.
+The comparisons alone do not tell the model where a token appeared. Unmasked self-attention without positional information is permutation equivariant: rearranging the inputs rearranges the corresponding outputs. Pooling can then produce an invariant summary. Absolute or relative positions, including rotary schemes, introduce order or geometry in different ways. Multiple heads allow different learned projections and interaction maps, although that does not guarantee a distinct interpretable role for every head.
 
 A Transformer block also includes feedforward layers, residual connections and normalization. An encoder typically permits bidirectional context. An autoregressive decoder uses causal attention, and an encoder-decoder architecture additionally connects decoder queries to encoder memory. “Decoder” names an architectural role and does not mean every decoder performs text generation. A DETR decoder produces object representations through a related but task-specific design.
 

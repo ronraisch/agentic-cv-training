@@ -6,6 +6,8 @@
 
 [Chapter index](chapter-index.md) · [Source coverage](sources.md)
 
+**If a blurred character could be either of two letters, what should a reconstruction show?** Suppose one tiny stroke is equally likely to be dark or bright. A model that always paints it gray can have smaller average squared error than one that picks a plausible letter.
+
 A classifier can choose a label for an image. A generative model can produce or assign probability to possible observations, sometimes conditioned on an input. Think of an old photograph with a blurry region. There may be several plausible clear images behind the same observed pixels. That ambiguity makes it important to ask what the model learned to produce.
 
 <details>
@@ -13,9 +15,11 @@ A classifier can choose a label for an image. A generative model can produce or 
 
 - [Learning to model observations](#learning-to-model-observations)
 
-- [Autoencoders](#autoencoders)
+- [The average of two valid strokes can be an invalid stroke](#worked-dl-generative)
 
-- [What is a VAE?](#variational-autoencoders)
+- [An autoencoder compresses the input and learns to reconstruct it](#autoencoders)
+
+- [A variational autoencoder learns a distribution of codes](#variational-autoencoders)
 
 - [Generative adversarial networks](#generative-adversarial-networks)
 
@@ -41,27 +45,54 @@ The output reflects both the input and the model’s learned assumptions about p
 
 Autoencoders, VAEs, GANs and diffusion models make different choices about how to learn and use such image distributions.
 
-## Autoencoders
+<a name="worked-dl-generative"></a>
+
+## The average of two valid strokes can be an invalid stroke
+
+Use 0 for black and 1 for white. Predict intensity t. Averaging the two squared errors gives (t² + (1 − t)²)/2. Completing the square leaves (t − 0.5)² + 0.25. The best single prediction is halfway between the possible observations.
+
+![Expected squared error — black → 0.5 / 0.25 → 0.3125 / gray → 0.25 / 0.75 → 0.3125 / white → 0.5](assets/probe-generative.svg)
+
+At gray the expected loss is 0.25. At either real intensity it is 0.5. Sampling can recover realistic alternatives while leaving the hidden original uncertain.
+
+```python
+rows = []
+for t in (0, .25, .5, .75, 1):
+    loss = (t*t + (1-t)**2)/2
+    assert loss == (t-.5)**2 + .25
+    rows.append((loss,))
+print(rows)
+```
+
+Now let white occur nine times in ten. The minimum moves to 0.9. Ask for the original observation or another frame before trusting a restored identifier. A sharp reconstruction can reflect a learned prior.
+
+<a name="autoencoders"></a>
+
+## An autoencoder compresses the input and learns to reconstruct it
+
+![Autoencoder · copy a visible stroke — pixels → compact code → reconstructed pixels · VAE · sample a plausible code — pixels → mean and spread → sample → pixels · GAN · train with a two-way decision — noise → generator → fake image · Discriminator · compare both sources — real or generated image → score → feedback · Diffusion · practice reversing corruption — noisy stroke + noise level → estimated noise](assets/stroke-paths.svg)
+
+Trace where the training signal comes from. Only the GAN here trains a separate real-versus-generated classifier.
 
 What is an autoencoder? An encoder compresses an image into a code and a decoder tries to reconstruct it. An ordinary autoencoder may reconstruct familiar codes well and still produce nonsense from random codes.
 
 <a name="variational-autoencoders"></a>
 
-## What is a VAE?
+## A variational autoencoder learns a distribution of codes
 
-A variational autoencoder describes a range of plausible codes for an input. It samples one and decodes it. Training encourages those codes to follow a shared distribution, so we can also sample new codes to generate images.
+Imagine decoding a code halfway between those for P and R. A plain autoencoder may never have seen anything in that gap. A variational autoencoder describes a range of plausible codes for an input. It samples one and decodes it. Training encourages those codes to follow a shared distribution, so we can also sample new codes to generate images. For example, let one code coordinate have mean 2 and standard deviation 0.5. A standard normal draw of −1 gives 2 + 0.5 × (−1) = 1.5. A different draw changes the reconstruction even for the same input.
 
 <a name="generative-adversarial-networks"></a>
 
-## How does a GAN learn?
+## A GAN trains a generator against a discriminator
 
-A generator makes images. A discriminator sees both real training images and generated images and tries to tell them apart. Its feedback helps the generator improve. Training can stall if the discriminator wins too easily, or the generator may learn to produce only a few convincing examples.
+A generative adversarial network (GAN) plays two roles in turn. A generator makes images. A discriminator sees both real training images and generated images and tries to tell them apart. Its feedback helps the generator improve. Training can stall if the discriminator wins too easily, or the generator may learn to produce only a few convincing examples.
 
 <a name="autoregressive-and-diffusion-models"></a>
 
-## How do other models generate images?
+## Diffusion removes noise in steps while autoregression extends a prefix
 
-An autoregressive model predicts one piece at a time using the pieces it already produced. A diffusion model starts with noise and removes it in stages. Both can invent plausible details. If a blurred plate becomes readable, check it against independent evidence before trusting a character.
+An autoregressive model predicts one piece at a time using the pieces it already produced. During training, one common diffusion recipe adds a known amount of random noise to a clean image and asks the network to predict the sampled noise given the corrupted image and time step. At generation time the process starts with noise. The sampler uses each prediction to take a small step toward a cleaner sample, then asks again at a lower noise level. Both can invent plausible details. If a blurred plate becomes readable, check it against independent evidence before trusting a character.
 
 <a name="where-this-material-fits"></a>
 

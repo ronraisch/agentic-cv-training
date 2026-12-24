@@ -6,6 +6,8 @@
 
 [Chapter index](chapter-index.md) · [Source coverage](sources.md)
 
+**How can a search improve while returning fewer useful examples?** An analyst needs one precedent quickly. A curator wants every matching crop for a training set. The very same change to the ranking can help the analyst and hurt the curator.
+
 A user wants examples of trucks similar to the one in a selected crop. A model converts each crop to a vector. A search index then uses a distance rule to return nearby vectors. The model, the search implementation and the user’s idea of similarity can each affect the returned images.
 
 <details>
@@ -17,7 +19,9 @@ A user wants examples of trucks similar to the one in a selected crop. A model c
 
 - [Vector quantization](#vector-quantization)
 
-- [RAG](#rag)
+- [Reciprocal rank stops at the first useful result](#worked-dl-retrieval)
+
+- [Retrieval-augmented generation (RAG) gives a generator selected evidence](#rag)
 
 - [Ranking metrics and operational checks](#ranking-metrics-and-operational-checks)
 
@@ -90,7 +94,30 @@ A and B appear in both lists, so two of the three exact neighbours were recovere
 
 Scalar quantization represents each coordinate using fewer numerical levels with declared scales and possibly zero points. Product quantization divides vectors into subspaces and stores a codebook index for each subvector. Approximate distances can be computed efficiently from tables. Compression changes ranking; reranking candidates using higher-precision vectors can recover some accuracy at extra storage and I/O cost. Quantizing stored embeddings is distinct from quantizing a neural model's weights or activations.
 
-## RAG
+<a name="worked-dl-retrieval"></a>
+
+## Reciprocal rank stops at the first useful result
+
+For each query read from the top until the first relevant crop. Assign the reciprocal of its one-based position, or zero when the evaluated list has no hit. Average across queries to get mean reciprocal rank (MRR). For each query assume five relevant crops in the collection, and inspect just the first five results.
+
+![Reciprocal rank · Recall at five — A → 1, 0.2 / B → 0.5, 0.8 / C → 0, 0](assets/probe-retrieval.svg)
+
+Ranking A finds one hit immediately. B starts with a miss but recovers four of five. C has no relevant item in the first five. Their mean reciprocal rank is 0.5.
+
+```python
+rows = []
+for hits in [[1,0,0,0,0], [0,1,1,1,1], [0]*5]:
+    rr = next((1/i for i,v in enumerate(hits, 1) if v), 0)
+    rows.append((rr, sum(hits)/5))
+assert sum(r[0] for r in rows)/len(rows) == .5
+print(rows)
+```
+
+If an answer generator cites the wrong crop, inspect the retrieved list first. With C there was no supporting crop available in this list. With A, inspect how the generator used the first item. These require different repairs.
+
+<a name="rag"></a>
+
+## Retrieval-augmented generation (RAG) gives a generator selected evidence
 
 What is retrieval-augmented generation? A search step supplies evidence to a model before it writes an answer. Verify both the retrieved passage and the claim made from it.
 

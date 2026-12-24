@@ -36,3 +36,6 @@ button,summary,select{cursor:pointer}
 @media(max-width:680px){table{display:block;overflow:auto}h1{font-size:1.85rem}body{font-size:16px}th,td{padding:8px}figure{margin-inline:0}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 main{overflow-wrap:anywhere}math[display=block]{overflow-x:auto;max-width:100%}
+table {overflow-wrap:normal}
+@media(max-width:480px){.equation{font-size:.79em;padding-inline:.25em}td,th{min-width:6em}td:last-child{min-width:10em}}
+p math:not([display]){display:inline-block;vertical-align:middle;max-width:100%;overflow-x:auto}

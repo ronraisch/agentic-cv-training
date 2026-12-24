@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" font-family="system-ui" font-size="20" viewBox="0 0 620 320">
+<rect x="20" y="50" width="59" height="55" fill="#16354c" stroke="none" stroke-width="2"/>
+<text x="43" y="86" fill="white">8</text>
+<rect x="83" y="50" width="59" height="55" fill="#097469" stroke="none" stroke-width="2"/>
+<text x="106" y="86" fill="white">6</text>
+<rect x="146" y="50" width="59" height="55" fill="#dbe9f2" stroke="none" stroke-width="2"/>
+<text x="169" y="86" fill="#16354c">0</text>
+<rect x="209" y="50" width="59" height="55" fill="#dbe9f2" stroke="none" stroke-width="2"/>
+<text x="232" y="86" fill="#16354c">0</text>
+<text x="284" y="85" fill="#16354c">→</text>
+<rect x="325" y="50" width="65" height="55" fill="#097469" stroke="none" stroke-width="2"/>
+<text x="350" y="86" fill="white">7</text>
+<rect x="395" y="50" width="65" height="55" fill="#dbe9f2" stroke="none" stroke-width="2"/>
+<text x="420" y="86" fill="#16354c">0</text>
+<text x="484" y="85" fill="#16354c">→</text>
+<rect x="530" y="50" width="78" height="55" fill="#ffe0c2" stroke="none" stroke-width="2"/>
+<text x="551" y="85" fill="#16354c">3.5</text>
+<rect x="20" y="184" width="59" height="55" fill="#dbe9f2" stroke="none" stroke-width="2"/>
+<text x="43" y="220" fill="#16354c">0</text>
+<rect x="83" y="184" width="59" height="55" fill="#dbe9f2" stroke="none" stroke-width="2"/>
+<text x="106" y="220" fill="#16354c">0</text>
+<rect x="146" y="184" width="59" height="55" fill="#097469" stroke="none" stroke-width="2"/>
+<text x="169" y="220" fill="white">6</text>
+<rect x="209" y="184" width="59" height="55" fill="#16354c" stroke="none" stroke-width="2"/>
+<text x="232" y="220" fill="white">8</text>
+<text x="284" y="219" fill="#16354c">→</text>
+<rect x="325" y="184" width="65" height="55" fill="#dbe9f2" stroke="none" stroke-width="2"/>
+<text x="350" y="220" fill="#16354c">0</text>
+<rect x="395" y="184" width="65" height="55" fill="#097469" stroke="none" stroke-width="2"/>
+<text x="420" y="220" fill="white">7</text>
+<text x="484" y="219" fill="#16354c">→</text>
+<rect x="530" y="184" width="78" height="55" fill="#ffe0c2" stroke="none" stroke-width="2"/>
+<text x="551" y="219" fill="#16354c">3.5</text>
+<text x="20" y="30" fill="#16354c">Four locations</text>
+<text x="325" y="30" fill="#16354c">Pair means</text>
+<text x="524" y="30" fill="#16354c">Global</text>
+<text x="60" y="288" fill="#16354c">Two different arrangements give the same answer.</text>
+</svg>

@@ -6,6 +6,8 @@
 
 [Chapter index](chapter-index.md) · [Source coverage](sources.md)
 
+**What if the two views agree on the runway but only one contains the plane?** Calling two crops a positive pair encourages their embeddings to agree. Whether that helps depends on what the crops still share. Let’s isolate the cost of choosing the wrong pair.
+
 A collection of images can be useful even if nobody has labelled which objects appear in each image. The images themselves supply relationships, such as two crops of the same photo. A learning objective can use those relationships to train a representation that will later be tested on a task with its own labels.
 
 <details>
@@ -15,7 +17,9 @@ A collection of images can be useful even if nobody has labelled which objects a
 
 - [Contrastive and triplet objectives](#contrastive-and-triplet-objectives)
 
-- [Collapse and teacher/student learning](#collapse-and-teacher-student-learning)
+- [A margin stops pulling once the ordering is good enough](#worked-dl-self-supervision)
+
+- [Why identical embeddings can satisfy a naive similarity objective](#collapse-and-teacher-student-learning)
 
 - [Evaluate a frozen representation](#evaluate-a-frozen-representation)
 
@@ -84,9 +88,29 @@ Now take a second truck from a different image. In instance-level contrastive tr
 
 A representation that maps everything to one vector would make positive pairs close, with no discrimination. This is the collapse problem. Contrastive negatives provide one way to oppose it. Teacher–student approaches use other design choices to shape and stabilize the target representations.
 
+<a name="worked-dl-self-supervision"></a>
+
+## A margin stops pulling once the ordering is good enough
+
+Take an anchor crop, a second crop called positive and an unrelated negative. Let their distances from the anchor be p and n. We want n ≥ p + m for a gap m. The shortfall p + m − n matters only when positive, which gives the triplet loss max(0, p + m − n).
+
+![Triplet loss — p = 0.1 → 0 / p = 0.3 → 0 / p = 0.4 → 0 / p = 0.6 → 0.2 / p = 0.9 → 0.5](assets/probe-self-supervision.svg)
+
+The negative stays 0.6 away and the margin is 0.2. Past a positive distance of 0.4, the loss encourages closing the gap even if the plane is missing.
+
+```python
+rows = []
+for p in [.1, .3, .4, .6, .9]:
+    rows.append((round(max(0, p + .2 - .6), 6),))
+assert rows[-1] == (.5,)
+print(rows)
+```
+
+Inspect a batch of paired crops at native resolution. Evaluate scene retrieval and object retrieval separately. Strong runway matches can coexist with poor aircraft matches because the training pairs rewarded the shared background.
+
 <a name="collapse-and-teacher-student-learning"></a>
 
-## Collapse and teacher/student learning
+## Why identical embeddings can satisfy a naive similarity objective
 
 If every input maps to the same vector, matching views becomes trivial but the representation is useless. Negative comparisons, normalization, stop-gradient (blocking backpropagation through a branch), target transformations and architectural asymmetry are among the tools used to avoid collapse. Each method needs its own explanation; “it has a teacher” is not sufficient.
 

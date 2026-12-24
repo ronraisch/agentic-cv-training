@@ -6,6 +6,8 @@
 
 [Chapter index](chapter-index.md) · [Source coverage](sources.md)
 
+**How much can a one-pixel shift cost?** A narrow cloud filament and a broad cloud bank have the same boundary error. The overlap scores tell very different stories. Before changing the loss, measure how wide the missed structures are.
+
 A cloud mask should follow the boundary of a cloud. A scene-level embedding can say clouds are present. To draw the boundary, the head needs a feature grid that preserves which parts of the image contributed the evidence. Segmentation architectures differ in how they recover spatial detail and in what they predict at each location.
 
 For the distinction between grid stride and receptive field, see [Feature maps: what the backbone keeps](dl-feature-maps.md).
@@ -15,7 +17,9 @@ For the distinction between grid stride and receptive field, see [Feature maps: 
 
 - [Decide what a mask means](#choose-the-output)
 
-- [CNNs: bring fine detail back to the prediction grid](#cnn-segmentation)
+- [One lost column matters most on thin masks](#worked-dl-segmentation-head)
+
+- [CNN skip connections bring fine detail back to the prediction grid](#cnn-segmentation)
 
 - [ViT: keep the patch grid](#vit-segmentation)
 
@@ -31,9 +35,34 @@ How does semantic segmentation differ from instance segmentation? Two touching c
 
 In semantic segmentation, every pixel gets a category such as cloud, road or vehicle. Two adjacent vehicles can share one category region. In instance segmentation, the output must also separate those vehicles into two masks. Panoptic segmentation combines an image-wide semantic partition with separate identities for countable objects.
 
+<a name="worked-dl-segmentation-head"></a>
+
+## One lost column matters most on thin masks
+
+Shift a solid strip of width w right by one pixel. The common width is w − 1 and the union spans w + 1. Both areas contain the same height factor, so intersection over union simplifies to (w − 1)/(w + 1).
+
+![Mask IoU (%) — 1 px → 0 / 2 px → 33.33 / 4 px → 60 / 9 px → 80 / 19 px → 90](assets/probe-segmentation-head.svg)
+
+A one-pixel-wide filament has zero overlap after the shift. A 19-pixel strip retains 90%. Both predictions moved exactly one pixel.
+
+Keep the shift fixed and widen the strip. Count the unmatched columns.
+
+```python
+rows = []
+for w in [1, 2, 4, 9, 19]:
+    truth = set(range(w))
+    pred = set(range(1, w+1))
+    iou = len(truth & pred) / len(truth | pred)
+    assert iou == (w-1)/(w+1)
+    rows.append((100*iou,))
+print(rows)
+```
+
+Overlay predictions on the original pixel grid. If every boundary moves in the same direction, check the resize convention and crop origin. If only narrow structures disappear, inspect the spatial resolution feeding the head.
+
 <a name="cnn-segmentation"></a>
 
-## CNNs: bring fine detail back to the prediction grid
+## CNN skip connections bring fine detail back to the prediction grid
 
 A CNN encoder trades spatial resolution for increasingly contextual features. A 256 × 256 image can produce a 16 × 16 deep map. The map might tell you which broad area is cloudy, but upsampling its predictions alone makes a smooth boundary from coarse evidence. A U-Net-style decoder upsamples the deep map and combines it with earlier, finer encoder features at matching resolutions. These skip connections let high-level context decide what to look for while finer features help locate edges.
 

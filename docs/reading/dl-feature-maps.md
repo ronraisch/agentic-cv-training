@@ -6,6 +6,8 @@
 
 [Chapter index](chapter-index.md) · [Source coverage](sources.md)
 
+**Where did the two parked cars go?** The two strongest responses in a row are 8 and 6. If you keep only their average over the scene, can a later head tell which side the cars were on?
+
 Two aerial tiles contain the same number of cars. In one tile all the cars sit on the left, and in the other they sit on the right. A classifier can give both images the same answer. A detector needs its representation to preserve the difference. A **feature map** gives the model a grid of places to store evidence about what it sees.
 
 <details>
@@ -15,7 +17,9 @@ Two aerial tiles contain the same number of cars. In one tile all the cars sit o
 
 - [Make a map by sliding one filter](#how-the-map-is-made)
 
-- [Where is a cell looking?](#stride-and-receptive-field)
+- [Pooling loses the address of a response](#worked-dl-feature-maps)
+
+- [Trace a feature cell back to its input neighborhood](#stride-and-receptive-field)
 
 - [Design backward from the answer you need](#maps-in-network-design)
 
@@ -63,9 +67,31 @@ filters = np.array([[-1, 1], [1, 1]])
 print(filters @ windows.T)  # channels × positions
 ```
 
+<a name="worked-dl-feature-maps"></a>
+
+## Pooling loses the address of a response
+
+A layer’s stride counts steps on its input grid. Effective stride counts the original image pixels between neighboring outputs, so two stride-two layers give four pixels per step. Split a four-cell feature row into pairs. Average each pair first. The two outputs still tell us which half has the larger response. Average again and a left-heavy tile and its mirror become indistinguishable.
+
+![Original activation · Mirrored activation — cell 0 → 8, 0 / cell 1 → 6, 0 / cell 2 → 0, 6 / cell 3 → 0, 8](assets/probe-feature-maps.svg)
+
+The second map reverses the first. Both global averages equal 3.5. A classifier fed only that number must treat them alike.
+
+```python
+left = [8, 6, 0, 0]
+right = left[::-1]
+rows = list(zip(left, right))
+pool = lambda x: [sum(x[i:i+2])/2 for i in (0, 2)]
+assert pool(left) == [7, 0] and pool(right) == [0, 7]
+assert sum(left)/4 == sum(right)/4 == 3.5
+print(pool(left), pool(right))
+```
+
+Would max pooling recover the address? Both maxima are eight. Keep the spatial map for localization, or carry the winning indices as additional information. Check the shape at the point where the head actually reads it.
+
 <a name="stride-and-receptive-field"></a>
 
-## Where is a cell looking?
+## Trace a feature cell back to its input neighborhood
 
 Stride is spacing in the original input between neighboring map positions. For a chain of strides 2, 2 and 2, neighboring positions on the final grid are eight input pixels apart. On a 256 × 256 model input with the usual shape-preserving padding before downsampling, the resulting grid is 32 × 32. Padding and crop offsets also affect where those positions land. If a head predicts offsets from the grid, it must use the same coordinate convention when decoding.
 

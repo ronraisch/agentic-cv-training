@@ -6,6 +6,8 @@
 
 [Chapter index](chapter-index.md) · [Source coverage](sources.md)
 
+**What does a 5 × 8 pixel car look like to a patch encoder?** Inside a 16 × 16 patch it occupies at most 40 of 256 locations. It can still affect the embedding. The harder question is whether the projection preserves the evidence that separates a car from a bright roof.
+
 A Transformer encoder reads a sequence of vectors. An image is a grid of pixels. The key move in *An Image is Worth 16×16 Words* is to turn that grid into a manageable sequence while retaining enough information about where each piece came from. Start with a road image that contains a tiny car and follow it through the model.
 
 Compare patch tokens with CNN grids in [Feature maps: what the backbone keeps](dl-feature-maps.md).
@@ -15,7 +17,9 @@ Compare patch tokens with CNN grids in [Feature maps: what the backbone keeps](d
 
 - [From pixels to a sequence](#from-pixels-to-tokens)
 
-- [What changed from translation?](#what-changed-from-translation)
+- [Halving patch width quadruples the token count](#worked-dl-vit)
+
+- [Patch projections replace token lookup and positions encode a grid](#what-changed-from-translation)
 
 - [Why not use a token for every pixel?](#why-patches)
 
@@ -56,7 +60,32 @@ Patch 4 becomes one position in the input sequence. The extra learned token mark
 
 </details>
 
-## What changed from translation?
+<a name="worked-dl-vit"></a>
+
+## Halving patch width quadruples the token count
+
+Keep the same 224-pixel square. Each side fits 224 / P patches, giving N = (224 / P)² spatial tokens. Each query compares itself with N keys. Exclude the optional class token to isolate the spatial cost.
+
+![Score entries (thousands) — 32 px → 2.401 / 16 px → 38.42 / 8 px → 614.7](assets/probe-vit.svg)
+
+Each grid covers the same 224 × 224 image. The numbers underneath count the spatial tokens and the exact query–key pairs per head. Going from 16 to 8 multiplies the pair count by sixteen. Projection work follows a different scaling law.
+
+The small red mark is a 5 × 8 target. Watch the grid change while the image stays fixed.
+
+```python
+rows = []
+for p in (32, 16, 8):
+    n = (224 // p)**2
+    rows.append((n*n / 1000,))
+assert rows[-1][0] == 16 * rows[1][0]
+print(rows)
+```
+
+Cutting patches more finely can help with localization. It also changes the patch projection shape and the position grid. A fixed pretrained encoder may instead accept a larger resized crop with adapted positions. Upsampling cannot restore image detail lost by the sensor.
+
+<a name="what-changed-from-translation"></a>
+
+## Patch projections replace token lookup and positions encode a grid
 
 ViT keeps the encoder idea. Self-attention exchanges information across patches, and the same feed-forward network within a block updates each token independently. The original ViT used pre-normalization and residual connections. A patch can combine evidence from another patch across the image. The class token reads the patch sequence through the same self-attention mechanism. There is no translation decoder or causal mask in this classifier, because the full image is available at once.
 

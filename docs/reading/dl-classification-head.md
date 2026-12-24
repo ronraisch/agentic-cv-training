@@ -6,6 +6,8 @@
 
 [Chapter index](chapter-index.md) · [Source coverage](sources.md)
 
+**Would a crop change class if its embedding doubled?** Draw a two-dimensional embedding with one coordinate for each learned feature. Scale it away from the origin. A classifier with a bias can cross a decision boundary even when the direction stays fixed.
+
 A model sees a crop and returns a vector. Your job is to decide whether the crop shows a car, a truck or background. The **backbone** computes the representation. The **head** is the task-specific part that turns that representation into an answer. Start by identifying what one training label refers to. Here it refers to the whole crop.
 
 For the distinction between a spatial embedding and a pooled vector, see [Feature maps: what the backbone keeps](dl-feature-maps.md).
@@ -15,7 +17,9 @@ For the distinction between a spatial embedding and a pooled vector, see [Featur
 
 - [One vector, one decision](#one-vector-one-decision)
 
-- [CNN and Transformer inputs](#cnn-and-transformer)
+- [A bias shifts the boundary away from the origin](#worked-dl-classification-head)
+
+- [Reduce CNN grids or select Transformer tokens before scoring](#cnn-and-transformer)
 
 - [What a frozen linear probe tells you](#linear-probe)
 
@@ -33,9 +37,30 @@ The scores can be negative and their sum need not be one. With mutually exclusiv
 
 If an image can contain both a truck and a car, one label no longer excludes the other. A multi-label head can have one independent logit per category, trained with a binary loss for each known label. Apply a sigmoid and decide a threshold for each category. A missing label can mean either “absent” or “unknown” depending on your dataset. That distinction changes which loss terms you can trust.
 
+<a name="worked-dl-classification-head"></a>
+
+## A bias shifts the boundary away from the origin
+
+Take x = (t, 1). Give the car row weights (2, 0) and bias −1. Give background weights (0, 1) and zero bias. The scores are 2t − 1 and 1, so they tie at t = 1. A softmax changes their scale but preserves the winner.
+
+![Car logit · Background logit — t = 0 → -1, 1 / t = 0.5 → 0, 1 / t = 1 → 1, 1 / t = 1.5 → 2, 1 / t = 2 → 3, 1](assets/probe-classification-head.svg)
+
+The car score crosses the constant background score. In a separate test, doubling the whole vector (0.8, 1) also flips the winner, from 0.6 versus 1 to 2.2 versus 2.
+
+```python
+def scores(t, u):
+    return (2*t - 1, u)
+rows = [scores(t, 1) for t in (0, .5, 1, 1.5, 2)]
+assert scores(.8, 1)[0] < 1
+assert scores(1.6, 2)[0] > 2
+print(rows)
+```
+
+Remove both biases. Positive rescaling now multiplies every score by the same factor. The winning class stays fixed but the softmax probabilities usually change. A head trained on normalized embeddings needs that same normalization at serving time.
+
 <a name="cnn-and-transformer"></a>
 
-## CNN and Transformer inputs
+## Reduce CNN grids or select Transformer tokens before scoring
 
 | Backbone output | How the head gets a vector | What it throws away |
 | --- | --- | --- |
@@ -54,11 +79,16 @@ Freeze the backbone, train only the head and compare on held-out scenes. If a li
 The same linear layer can receive vectors from either family. The difference is how you reduce the backbone's output.
 
 ```python
+import torch
 from torch import nn
 
+torch.manual_seed(4)
+cnn_map = torch.randn(2, 768, 7, 7)
+vit_tokens = torch.randn(2, 197, 768)
 head = nn.Linear(768, 3)
-cnn_logits = head(cnn_map.mean(dim=(-2, -1)))  # [B, 768, H, W]
-vit_logits = head(vit_tokens[:, 0])            # [B, N + 1, 768], CLS first
+cnn_logits = head(cnn_map.mean(dim=(-2, -1)))  # [2, 3]
+vit_logits = head(vit_tokens[:, 0])  # CLS first
+assert cnn_logits.shape == vit_logits.shape == (2, 3)
 ```
 
 The shared layer here only illustrates the shape contract. Train or validate a head separately for each backbone. Matching dimensions do not mean the two representations use the same coordinates.

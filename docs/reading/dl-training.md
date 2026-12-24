@@ -6,6 +6,8 @@
 
 [Chapter index](chapter-index.md) · [Source coverage](sources.md)
 
+**How can every update point downhill and still make the loss worse?** Train the smallest possible regressor. It sees a single input of 1 and should return 3. Its prediction is just its weight. Start at zero and watch whether the next two predictions get closer to 3.
+
 A trainable model turns input values into a prediction. To change its predictions, we need adjustable numbers called weights, a way to measure error and a rule for updating the weights. The chapter builds this path from a single computation to a training loop that can be checked after a restart.
 
 To turn a bad learning curve or a missed object into a focused experiment, see [Deep learning intuition: find the bottleneck](dl-intuition.md).
@@ -17,7 +19,9 @@ To turn a bad learning curve or a missed object into a focused experiment, see [
 
 - [Loss and backpropagation](#loss-and-backpropagation)
 
-- [Optimization and regularization](#optimization-and-regularization)
+- [For x = 1 and half-squared loss, a step of two reverses the error](#worked-dl-training)
+
+- [How learning rate, noise and regularization change a training run](#optimization-and-regularization)
 
 - [Initialization, activations and normalization](#initialization-activations-and-normalization)
 
@@ -43,7 +47,7 @@ Say a single input has value 2 and its target is 6. A model with one weight w pr
 
 The derivative tells us how the loss changes near the current weight. Here the loss is (2w − 6)². Its derivative is 2 × (2w − 6) × 2, which is −16 at w=1. The last factor comes from how much the prediction changes for a small change in the weight. With learning rate 0.1, subtracting 0.1 times the derivative moves w to 2.6. The prediction becomes 5.2.
 
-In a larger model, each weight affects a sequence of intermediate values. Backpropagation applies the same rule for multiplying derivatives along that sequence, and adds contributions when multiple paths lead to the loss. The optimizer then uses those gradients to update the weights. In a training loop you can inspect whether the two operations happened separately.
+Why switch conventions below? Multiplying the loss by one half removes a factor of two from its derivative. Halving the learning rate has the same effect on this plain gradient step. In a larger model, each weight affects a sequence of intermediate values. Backpropagation applies the same rule for multiplying derivatives along that sequence, and adds contributions when multiple paths lead to the loss. The optimizer then uses those gradients to update the weights. In a training loop you can inspect whether the two operations happened separately.
 
 A loss compares predictions to targets and defines the optimization objective. Classification cross entropy, regression squared/absolute loss and metric-learning losses express different goals. Backpropagation uses the chain rule to propagate derivatives through a computational graph. At a node with multiple consumers, contributions to its derivative add. For y=wx and squared error L=(y-t)^2/2, the derivative with respect to w is (wx-t)x. Derive this tiny example and check it with finite differences before treating autograd as a black box.
 
@@ -103,7 +107,33 @@ The prediction error is 6 − 4 = 2. The prediction changes by 2 for each unit o
 
 </details>
 
-## Optimization and regularization
+<a name="worked-dl-training"></a>
+
+## For x = 1 and half-squared loss, a step of two reverses the error
+
+Return to our opening example with input 1, target 3 and initial weight 0. This time use half the squared error, L = (w − 3)² / 2. Differentiating gives w − 3. Subtract a fraction η of that slope. Subtracting the target from both sides leaves a simpler recurrence for the error, e_next = (1 − η)e. Now we can predict the entire run from the multiplier.
+
+![Error after one step · After two — η = 0.5 → -1.5, -0.75 / η = 1 → 0, 0 / η = 1.5 → 1.5, -0.75 / η = 2 → 3, -3 / η = 2.5 → 4.5, -6.75](assets/probe-training.svg)
+
+At η = 1.5 the sign flips but the distance halves. At 2 the model alternates forever. Beyond 2 the distance grows.
+
+Try 10, 15 and 20. Which trajectory reaches zero without crossing it?
+
+```python
+rows = []
+for rate in [0.5, 1, 1.5, 2, 2.5]:
+    error = -3
+    first = (1 - rate) * error
+    rows.append((first, (1 - rate) * first))
+assert rows[3] == (3, -3)
+print(rows)
+```
+
+The stability test is |1 − η| < 1. If the loss is ten times steeper, replace η by 10η. Even a rate of 0.5 now diverges. In a network, directions can have very different curvature, so a stable step in one direction may ruin another.
+
+<a name="optimization-and-regularization"></a>
+
+## How learning rate, noise and regularization change a training run
 
 Minibatch SGD estimates gradients from subsets. Learning rate controls update size; momentum accumulates directional history; adaptive methods such as Adam scale updates using moment estimates. A schedule changes the rate over training. Batch size affects optimization noise, memory, iteration count and hardware efficiency, so “same epochs” does not necessarily mean the same experiment.
 

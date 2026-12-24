@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" font-family="system-ui" font-size="20" viewBox="0 0 620 320">
+<text x="10" y="41" fill="#16354c">1 px</text>
+<rect x="90" y="18" width="19" height="32" fill="#b6481d" stroke="none" stroke-width="2"/>
+<rect x="111" y="18" width="19" height="32" fill="#16354c" stroke="none" stroke-width="2"/>
+<text x="525" y="41" fill="#16354c">0.0%</text>
+<text x="10" y="94" fill="#16354c">2 px</text>
+<rect x="90" y="71" width="19" height="32" fill="#b6481d" stroke="none" stroke-width="2"/>
+<rect x="111" y="71" width="19" height="32" fill="#097469" stroke="none" stroke-width="2"/>
+<rect x="132" y="71" width="19" height="32" fill="#16354c" stroke="none" stroke-width="2"/>
+<text x="525" y="94" fill="#16354c">33.3%</text>
+<text x="10" y="147" fill="#16354c">4 px</text>
+<rect x="90" y="124" width="19" height="32" fill="#b6481d" stroke="none" stroke-width="2"/>
+<rect x="111" y="124" width="19" height="32" fill="#097469" stroke="none" stroke-width="2"/>
+<rect x="132" y="124" width="19" height="32" fill="#097469" stroke="none" stroke-width="2"/>
+<rect x="153" y="124" width="19" height="32" fill="#097469" stroke="none" stroke-width="2"/>
+<rect x="174" y="124" width="19" height="32" fill="#16354c" stroke="none" stroke-width="2"/>
+<text x="525" y="147" fill="#16354c">60.0%</text>
+<text x="10" y="200" fill="#16354c">9 px</text>
+<rect x="90" y="177" width="19" height="32" fill="#b6481d" stroke="none" stroke-width="2"/>
+<rect x="111" y="177" width="19" height="32" fill="#097469" stroke="none" stroke-width="2"/>
+<rect x="132" y="177" width="19" height="32" fill="#097469" stroke="none" stroke-width="2"/>
+<rect x="153" y="177" width="19" height="32" fill="#097469" stroke="none" stroke-width="2"/>
+<rect x="174" y="177" width="19" height="32" fill="#097469" stroke="none" stroke-width="2"/>
+<rect x="195" y="177" width="19" height="32" fill="#097469" stroke="none" stroke-width="2"/>
+<rect x="216" y="177" width="19" height="32" fill="#097469" stroke="none" stroke-width="2"/>
+<rect x="237" y="177" width="19" height="32" fill="#097469" stroke="none" stroke-width="2"/>
+<rect x="258" y="177" width="19" height="32" fill="#097469" stroke="none" stroke-width="2"/>
+<rect x="279" y="177" width="19" height="32" fill="#16354c" stroke="none" stroke-width="2"/>
+<text x="525" y="200" fill="#16354c">80.0%</text>
+<text x="10" y="253" fill="#16354c">19 px</text>
+<rect x="90" y="230" width="19" height="32" fill="#b6481d" stroke="none" stroke-width="2"/>
+<rect x="111" y="230" width="19" height="32" fill="#097469" stroke="none" stroke-width="2"/>
+<rect x="132" y="230" width="19" height="32" fill="#097469" stroke="none" stroke-width="2"/>
+<rect x="153" y="230" width="19" height="32" fill="#097469" stroke="none" stroke-width="2"/>
+<rect x="174" y="230" width="19" height="32" fill="#097469" stroke="none" stroke-width="2"/>
+<rect x="195" y="230" width="19" height="32" fill="#097469" stroke="none" stroke-width="2"/>
+<rect x="216" y="230" width="19" height="32" fill="#097469" stroke="none" stroke-width="2"/>
+<rect x="237" y="230" width="19" height="32" fill="#097469" stroke="none" stroke-width="2"/>
+<rect x="258" y="230" width="19" height="32" fill="#097469" stroke="none" stroke-width="2"/>
+<rect x="279" y="230" width="19" height="32" fill="#097469" stroke="none" stroke-width="2"/>
+<rect x="300" y="230" width="19" height="32" fill="#097469" stroke="none" stroke-width="2"/>
+<rect x="321" y="230" width="19" height="32" fill="#097469" stroke="none" stroke-width="2"/>
+<rect x="342" y="230" width="19" height="32" fill="#097469" stroke="none" stroke-width="2"/>
+<rect x="363" y="230" width="19" height="32" fill="#097469" stroke="none" stroke-width="2"/>
+<rect x="384" y="230" width="19" height="32" fill="#097469" stroke="none" stroke-width="2"/>
+<rect x="405" y="230" width="19" height="32" fill="#097469" stroke="none" stroke-width="2"/>
+<rect x="426" y="230" width="19" height="32" fill="#097469" stroke="none" stroke-width="2"/>
+<rect x="447" y="230" width="19" height="32" fill="#097469" stroke="none" stroke-width="2"/>
+<rect x="468" y="230" width="19" height="32" fill="#097469" stroke="none" stroke-width="2"/>
+<rect x="489" y="230" width="19" height="32" fill="#16354c" stroke="none" stroke-width="2"/>
+<text x="525" y="253" fill="#16354c">90.0%</text>
+<text x="14" y="303" fill="#b6481d">Missed</text>
+<text x="205" y="303" fill="#097469">Shared pixels</text>
+<text x="459" y="303" fill="#16354c">Extra</text>
+</svg>

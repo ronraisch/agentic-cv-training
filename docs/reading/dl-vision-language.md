@@ -6,16 +6,20 @@
 
 [Chapter index](chapter-index.md) · [Source coverage](sources.md)
 
+**Can a model assign 99% to “red car” on an empty road?** Give it only “red car” and “blue truck” as possible labels. A normalized comparison must divide all its probability between them, even if both descriptions fit badly.
+
 Suppose someone wants to search images using a phrase such as “red car near a roundabout.” A system may rank images by similarity to the phrase, answer a question about a selected image or return a region containing the object. These outputs require different evidence. Start with how an image and a phrase can be compared at all.
 
 <details>
 <summary>Jump to a concept</summary>
 
-- [Two ways to connect text and images](#two-ways-to-connect-text-and-images)
+- [Matching and generation answer different questions about a scene](#two-ways-to-connect-text-and-images)
 
 - [Zero-shot labels and prompts](#zero-shot-labels-and-prompts)
 
-- [Open-vocabulary localization](#open-vocabulary-localization)
+- [Prompt competition can change confidence without changing the image](#worked-dl-vision-language)
+
+- [Ground each proposed label in a region before checking location](#open-vocabulary-localization)
 
 - [VLM reasoning and uncertainty](#vlm-reasoning-and-uncertainty)
 
@@ -25,7 +29,9 @@ Suppose someone wants to search images using a phrase such as “red car near a 
 
 </details>
 
-## Two ways to connect text and images
+<a name="two-ways-to-connect-text-and-images"></a>
+
+## Matching and generation answer different questions about a scene
 
 ### One frame, three different requests
 
@@ -127,7 +133,28 @@ Relative similarity says which candidate ranks higher. It does not establish pre
 
 </details>
 
-## Open-vocabulary localization
+<a name="worked-dl-vision-language"></a>
+
+## Prompt competition can change confidence without changing the image
+
+Hold the red-car score at 5 and the truck score at 0. Add an empty-road prompt whose score varies. The red share is exp(5) divided by the sum of all three exponentials. Divide numerator and denominator by exp(5) to see only score differences.
+
+![Red-car share (%) — empty = -5 → 99.33 / empty = 2 → 94.65 / empty = 5 → 49.83 / empty = 8 → 4.741](assets/probe-vision-language.svg)
+
+The red-car score stays at 5. An equally scored empty-road prompt nearly halves its share. Even a large closed-list probability needs an absent-object test.
+
+```python
+from math import exp
+rows = [(100/(1+exp(-5)+exp(s-5)),) for s in [-5, 2, 5, 8]]
+assert rows[0][0] > 99 and rows[-1][0] < 5
+print(rows)
+```
+
+For the roundabout query, keep separate checks for the car, its color and its location. Test an empty roundabout and a red car far away. A global score can increase on either scene without satisfying the whole request.
+
+<a name="open-vocabulary-localization"></a>
+
+## Ground each proposed label in a region before checking location
 
 An open-vocabulary detector connects region-level image evidence with text concepts and outputs localized predictions. OWL-ViT/OWL-V2-style families illustrate text-conditioned localization, with checkpoint-specific architecture and training. A grounding model can associate phrases with boxes. A promptable segmentation model can produce masks from supplied prompts, but the prompt source and semantic verification are separate steps. Combining a VLM with a segmenter does not automatically eliminate hallucination: an erroneous phrase or box can still trigger a plausible mask.
 

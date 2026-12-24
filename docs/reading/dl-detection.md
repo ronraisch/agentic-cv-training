@@ -6,6 +6,8 @@
 
 [Chapter index](chapter-index.md) · [Source coverage](sources.md)
 
+**When are two correct boxes one mistake?** Two high scores sit over the same truck. Keeping both costs a false positive. Suppressing the second could also erase a neighboring truck. Work out what the suppression rule can actually see.
+
 A classifier can report that an image contains a car. A detector also reports where individual cars are. That extra requirement introduces candidate locations, box coordinates, training assignments and decisions about repeated predictions. Following one image through those stages makes it possible to compare architectures and diagnose misses.
 
 For a shape-by-shape walkthrough, see the chapters on [classification](dl-classification-head.md), [detection](dl-detection-head.md) and [segmentation heads](dl-segmentation-head.md).
@@ -15,7 +17,9 @@ For a shape-by-shape walkthrough, see the chapters on [classification](dl-classi
 
 - [Outputs determine the formulation](#outputs-determine-the-formulation)
 
-- [From R-CNN to shared features](#from-r-cnn-to-shared-features)
+- [Suppression compares predictions with each other](#worked-dl-detection)
+
+- [R-CNN repeats crop computation and Faster R-CNN shares a feature map](#from-r-cnn-to-shared-features)
 
 - [Single-stage and multiscale detection](#single-stage-and-multiscale-detection)
 
@@ -78,7 +82,30 @@ The classifier can recover at most the three represented objects. The other five
 
 </details>
 
-## From R-CNN to shared features
+<a name="worked-dl-detection"></a>
+
+## Suppression compares predictions with each other
+
+Consider same-class squares of width ten at the same height. Slide the lower-scoring one horizontally by d pixels. Until they separate, the overlap width is 10 − d and the union width is 10 + d. Multiply both widths by the same height of ten. The height cancels when we divide intersection area by union area to get IoU. Hard non-maximum suppression keeps the highest score and discards its neighbors above a chosen overlap threshold.
+
+![Box-to-box IoU — 0 px → 1 / 2 px → 0.6667 / 3 px → 0.5385 / 4 px → 0.4286 / 8 px → 0.1111](assets/probe-detection.svg)
+
+With a strict 0.5 cutoff the second box survives at four pixels of offset. Geometry alone cannot tell whether the two boxes describe different trucks.
+
+Green marks the intersection. Find the first integer offset at which both candidates survive.
+
+```python
+offsets = [0, 2, 3, 4, 8]
+rows = [((10-d)/(10+d),) for d in offsets]
+assert [d for d,(v,) in zip(offsets,rows) if v > .5] == [0,2,3]
+print(rows)
+```
+
+To audit a crowded scene, match boxes to annotations before and after suppression. A drop in distinct matched objects implicates the filtering step. Missing candidates before that step require a different investigation.
+
+<a name="from-r-cnn-to-shared-features"></a>
+
+## R-CNN repeats crop computation and Faster R-CNN shares a feature map
 
 R-CNN classifies proposed crops using CNN features and separates stages for classification and localization. Its repeated crop computation is expensive. Fast R-CNN shares image feature computation and pools region features for classification and box regression. Faster R-CNN introduces a learned region-proposal network over shared features. Explain the proposal stage's recall separately from the final head: no later classifier can recover an object that never receives a usable proposal.
 

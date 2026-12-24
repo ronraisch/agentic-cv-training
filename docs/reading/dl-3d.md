@@ -6,6 +6,8 @@
 
 [Chapter index](chapter-index.md) · [Source coverage](sources.md)
 
+**Does a one-pixel error always cost the same number of metres?** A stereo matcher misses by one pixel at a fence and again on the distant road. The very same pixel residual can make the road unusable for measurement.
+
 A camera records where a point appears in its image, and several points at different distances can appear in the same place. A second viewpoint can supply information about distance. To understand when it helps, start with the geometry of projecting a 3D point into each camera.
 
 <details>
@@ -76,7 +78,32 @@ The depth is fB/d = 100/4 = 25 metres.
 
 Pose describes where the camera is and which way it points relative to a reference frame. A camera can rotate without moving its center. That can shift the image without giving us a stereo baseline.
 
-## Checking depth estimates
+<a name="worked-dl-3d"></a>
+
+## The reciprocal turns symmetric pixel errors into asymmetric distances
+
+Switch back from the 100-pixel example to the first rig. For the 600-pixel focal length and 0.2 m baseline above, depth in metres is 120 / d. Underestimating disparity by one adds 120 / (d − 1) − 120 / d = 120 / [d(d − 1)] metres. Overestimating it subtracts 120 / [d(d + 1)].
+
+![Too far (m) · Too near (m) — d = 3 → 20, 10 / d = 4 → 10, 6 / d = 6 → 4, 2.857 / d = 12 → 0.9091, 0.7692](assets/probe-3d.svg)
+
+At three pixels the point is 40 m away. The far estimate is 60 m and the near estimate is 30 m. Reporting a symmetric ±10 m interval would miss one endpoint.
+
+Follow the red estimate and the two ends of its green interval as the match moves.
+
+```python
+rows = []
+for d in [3, 4, 6, 12]:
+    z = 120/d
+    rows.append((120/(d-1)-z, z-120/(d+1)))
+assert rows[0] == (20, 10)
+print(rows)
+```
+
+At d = 1 the lower endpoint reaches zero disparity and there is no finite far bound. Flag the estimate as uncertain. Clipping the denominator silently invents a distance.
+
+<a name="worked-dl-3d"></a>
+
+## Audit distance errors by range and reject unreliable correspondences
 
 Compare predictions with independent distance measurements. Check near and distant surfaces separately and inspect object edges, where one view may be occluded. Report metric errors only when scale is known.
 

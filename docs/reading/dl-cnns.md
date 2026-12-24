@@ -6,6 +6,8 @@
 
 [Chapter index](chapter-index.md) · [Source coverage](sources.md)
 
+**Can a filter see a sharp edge and still report a perfectly flat image?** Move a two-pixel difference filter along a row. The result depends on the starting position as soon as you skip every other comparison. Keep this distinction between coverage and spacing in mind when stacking layers.
+
 An image is a grid of numbers. A useful pattern, such as a bright edge or a wheel-shaped region, can occur at many positions in that grid. A convolution applies the same learned local calculation at different positions. Stacking those calculations changes how far each output can see and how densely outputs are sampled.
 
 Follow one image through a filter, a spatial grid and a task head in [Feature maps: what the backbone keeps](dl-feature-maps.md).
@@ -17,7 +19,9 @@ For a shape-by-shape walkthrough, see the chapters on [classification](dl-classi
 
 - [Convolution as a learned local operator](#convolution-as-a-learned-local-operator)
 
-- [Receptive field](#receptive-field)
+- [Three adjacent features can cover seven original pixels](#worked-dl-cnns)
+
+- [Receptive field grows by the distance between taps](#receptive-field)
 
 - [Fully connected and fully convolutional](#fully-connected-and-fully-convolutional)
 
@@ -49,7 +53,7 @@ Take the row `[1, 1, 4, 4]` and a two-position filter with weights `[-1, 1]`, ap
 
 In two dimensions, the local calculation covers a patch of rows and columns and can combine information across channels. A learned filter can respond to a pattern more complicated than a simple difference. The output remains a grid. Padding changes which values the filter sees at the border, and stride changes how far the filter moves between outputs. With stride two, the toy row would use the first and third adjacent pairs and skip the rise between the middle two values.
 
-Stacking layers extends the set of input positions that can influence a final output. It also changes how often those outputs are sampled, especially when a layer increases stride. These are the two quantities tracked in the receptive-field calculation.
+At stride one the output is (0, 3, 0). At stride two the sampled indices are 0 and 2, leaving (0, 0). Shift the sampling origin by one pixel and the rise returns. Stacking layers extends the set of input positions that can influence a final output. It also changes how often those outputs are sampled, especially when a layer increases stride. These are the two quantities tracked in the receptive-field calculation.
 
 ### Self-check
 
@@ -72,7 +76,34 @@ The adjacent differences are 1 − 1, 4 − 1 and 4 − 4. Their values are 0, 3
 
 </details>
 
-## Receptive field
+<a name="worked-dl-cnns"></a>
+
+## Three adjacent features can cover seven original pixels
+
+Take a width-three first filter with stride two. Its first three windows cover pixels 0–2, 2–4 and 4–6. A second width-three filter combines those windows. The first gives three pixels and each additional window extends the right edge by two. Adding all three widths would count pixels 2 and 4 twice.
+
+![Input span (px) · Output jump (px) — layer 1 → 3, 2 / layer 2 → 7, 4 / layer 3 → 15, 4](assets/probe-cnns.svg)
+
+Let the second layer also take stride two. The jump doubles after each stride-two layer. The third layer inherits a jump of four and adds eight pixels of span, even if its own stride is one.
+
+Move the windows apart. Count the distinct input positions covered by all three together.
+
+```python
+rows = []
+span = jump = 1
+for kernel, stride in [(3, 2), (3, 2), (3, 1)]:
+    span += (kernel - 1) * jump
+    jump *= stride
+    rows.append((span, jump))
+assert rows == [(3, 2), (7, 4), (15, 4)]
+print(rows)
+```
+
+Change only the final stride to two. The last jump becomes eight, yet a single final unit still spans fifteen pixels. Stride changes the spacing for the *next* layer. With dilation, adjacent taps are farther apart. Multiply the inherited jump by the dilation when extending the span. Gaps inside that span can remain.
+
+<a name="receptive-field"></a>
+
+## Receptive field grows by the distance between taps
 
 Track the effective sampling jump j and receptive field r: start j=1,r=1, then update $r_{\mathrm{new}}=r+(K-1)Dj$ and $j_{\mathrm{new}}=jS$. Three stride-one 3-by-3 layers give a 7-by-7 theoretical receptive field. With equal channel counts, their convolution weights total 27C squared versus 49C squared for one 7-by-7 layer, plus more nonlinearities and intermediate activations. The theoretical field says which input could influence a feature, not how much each pixel actually influences it.
 

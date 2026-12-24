@@ -6,6 +6,8 @@
 
 [Chapter index](chapter-index.md) · [Source coverage](sources.md)
 
+**Can two clips have identical frames and opposite labels?** A door moves from closed to open. Play the clip backward. Every frame detector returns exactly the same set of opening angles, yet an alarm for a closing gate should change its answer.
+
 Companion lab: [Ordinary-camera video](../../labs/research/05-video.md).
 
 A video is a sequence of frames. A frame classifier can answer a question about one picture. A clip model also has to decide what information to preserve across time. Average appearance is enough for some questions, while direction, duration and order are essential for others.
@@ -15,7 +17,9 @@ A video is a sequence of frames. A frame classifier can answer a question about 
 
 - [Time changes the task](#time-changes-the-task)
 
-- [Recurrent state](#recurrent-state)
+- [A state update preserves evidence of direction](#worked-dl-sequences)
+
+- [RNNs update a state and LSTMs learn how much to keep](#recurrent-state)
 
 - [Video representations](#video-representations)
 
@@ -43,11 +47,42 @@ A baseline that averages independent frame embeddings loses that order. It may r
 
 The useful starting point is therefore the temporal information the output requires: order, motion, duration or context.
 
-## Recurrent state
+<a name="worked-dl-sequences"></a>
+
+## A state update preserves evidence of direction
+
+Measure the opening angle in arbitrary units. At each step keep half the old state and add half the new measurement. Expanding the recurrence gives h₃ = x₁/8 + x₂/4 + x₃/2 when h₀ = 0. Later frames count more. Compare the two passes.
+
+![Opening state · Closing state — frame 1 → 0, 1 / frame 2 → 0.5, 1 / frame 3 → 1.25, 0.5](assets/probe-sequences.svg)
+
+Both clips have mean opening angle 1. Their final states differ by 0.75. The filter remembers recency, which alone cannot prove motion.
+
+```python
+def trace(xs):
+    h = 0
+    for x in xs:
+        h = (h + x) / 2
+        yield h
+rows = list(zip(trace([0,1,2]), trace([2,1,0])))
+assert rows[-1] == (1.25, .5)
+print(rows)
+```
+
+A stationary open door can also have a high final state. If direction matters, compare endpoint differences and test clips from different starting angles. A learned recurrent cell can learn what to retain, but the evaluation still has to catch this shortcut.
+
+<a name="recurrent-state"></a>
+
+## RNNs update a state and LSTMs learn how much to keep
 
 What is an RNN? Watch a door open one frame at a time. A recurrent neural network combines each frame with a short summary of earlier frames. It passes the updated summary to the next step. The same half-open door can mean opening or closing depending on that history.
 
-What does an LSTM add? A memory cell with learned gates controls which information to keep, which to replace and which to expose. Sketch two frames and the state between them. That is enough for this topic.
+What does a long short-term memory network (LSTM) add? A memory cell with learned gates controls which information to keep, which to replace and which to expose. Each gate produces a fraction between zero and one from the current input and previous hidden state. The candidate is a proposed memory update. The function tanh squeezes a value into the range from −1 to 1.
+
+![Forget gate · how much survives? — old memory 0.8 × keep fraction 0.5 = 0.4 · Input gate · what enters? — candidate 0.6 × write fraction 0.5 = 0.3 · Cell update · add the two paths — retained 0.4 + written 0.3 = memory 0.7 · Output gate · what reaches the next reader? — 0.5 × tanh(0.7) ≈ 0.302](assets/gate-update.svg)
+
+One illustrative long short-term memory (LSTM) coordinate. Lowering the output gate can hide memory without erasing it.
+
+Cover the last frame. If the door is halfway open, the previous memory can still distinguish a door moving toward closed from one moving away. If both clips start halfway through the motion, the network may need more observations before it can decide.
 
 ## Video representations
 

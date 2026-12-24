@@ -6,6 +6,8 @@
 
 [Chapter index](chapter-index.md) · [Source coverage](sources.md)
 
+**Why would shrinking the anchors help when the model already sees every pixel?** A car occupies an 8 × 8 square. An anchor is a reference box the model can learn to adjust. Suppose this trainer assigns a positive target only when overlap reaches 0.5. Check whether the trainer ever asks for the car.
+
 You train a detector on aerial tiles. The loss comes down, the validation score looks respectable, and the model still misses most small trucks. A larger model might help. Before changing it, follow one missed truck through the system. Was it visible after resizing? Did it get a positive training assignment? Could the model emit enough boxes for that tile? Did a usable box disappear at the score threshold? Each answer points to a different experiment.
 
 <details>
@@ -15,7 +17,9 @@ You train a detector on aerial tiles. The loss comes down, the validation score 
 
 - [Anchors: check who gets taught to predict the box](#anchors-and-matching)
 
-- [Queries: count how many answers the model can emit](#query-budget)
+- [Even a centered 12-pixel anchor can miss the cutoff](#worked-dl-intuition)
+
+- [100 queries can cover at most 100 of 140 objects](#query-budget)
 
 - [What changes when you turn a knob?](#architecture-knobs)
 
@@ -49,9 +53,28 @@ Imagine an 8 × 24 truck and a centered 24 × 24 anchor. The truck is fully insi
 
 Plot the best candidate IoU and the number of positives per object after preprocessing. Split the plot by size and aspect ratio, and inspect the objects with zero positives. Then compare one change, such as adding a finer feature level, modifying anchor shapes or changing the assignment rule. Check how many positives the change adds and what happens to validation recall and false positives. A bigger anchor set can make the problem worse if it mostly adds redundant candidates.
 
+<a name="worked-dl-intuition"></a>
+
+## Even a centered 12-pixel anchor can miss the cutoff
+
+Center both squares on the same point. The smaller square lies inside the larger, so intersection over union is the squared ratio of their side lengths. A larger reference box can cover every car pixel and still be a poor match.
+
+![Centered IoU — 4 px → 0.25 / 8 px → 1 / 10 px → 0.64 / 12 px → 0.4444 / 16 px → 0.25](assets/probe-intuition.svg)
+
+Only the 8 and 10 pixel anchors clear 0.5 here. A center offset can lower the overlap further. Actual matchers may force a best match.
+
+```python
+sizes = [4, 8, 10, 12, 16]
+rows = [((min(a,8)/max(a,8))**2,) for a in sizes]
+assert [a for a,(v,) in zip(sizes,rows) if v >= .5] == [8,10]
+print(rows)
+```
+
+Log the actual positive assignments by object size before retraining. If small objects already receive targets, changing anchor sizes tests a different hypothesis. Inspect the next stage instead.
+
 <a name="query-budget"></a>
 
-## Queries: count how many answers the model can emit
+## 100 queries can cover at most 100 of 140 objects
 
 In standard DETR-style set prediction, each final object query emits at most one detection and can be matched to at most one labeled object. With 100 output queries and 140 valid objects in one tile, even a perfect set of outputs can recover at most 100/140, or about 71%, before filtering. For a validation slice with object counts nᵢ, add the smaller of nᵢ and the query count for each image, then divide by the total number of objects to get a dataset-level recall ceiling. Use the actual maximum returned by the system if top-k or a downstream cap is lower.
 

@@ -6,6 +6,8 @@
 
 [Chapter index](chapter-index.md) · [Source coverage](sources.md)
 
+**Can 64 predictions cover 90 cars?** Imagine that every prediction has perfect coordinates and a correct label. Under one-to-one matching each box can earn at most one true positive. Start by working out what this ideal detector still misses.
+
 Companion lab: [Oriented detection](../../labs/research/04-oriented-detection.md).
 
 Two trucks sit on a road. A classification head can answer “truck present.” A detector must return two separate boxes with scores. The head needs features that retain where things are, plus a training rule that decides which predictions should learn from which objects.
@@ -19,7 +21,9 @@ For worked anchor-assignment and query-ceiling diagnostics, see [Deep learning i
 
 - [DETR: let queries ask for objects](#set-detection)
 
-- [Where did the small truck disappear?](#trace-a-small-object)
+- [Distinct output slots put a ceiling on recall](#worked-dl-detection-head)
+
+- [Trace a missed truck from features through assignment to filtering](#trace-a-small-object)
 
 </details>
 
@@ -67,9 +71,29 @@ The image enters through the CNN and encoder on the left. The decoder reads that
 
 A DETR-style decoder can also read spatial ViT features. Remove special tokens before rebuilding a spatial grid, keep its dimensions and positional information, and project the channel width if the decoder expects another width. A dense convolutional head can also read a map built from ViT patch tokens. Backbone choice and head choice are separate decisions.
 
+<a name="worked-dl-detection-head"></a>
+
+## Distinct output slots put a ceiling on recall
+
+Let G count ground-truth objects and Q count available boxes. True positives cannot exceed either count, so the largest possible recall for G > 0 is min(G, Q) / G. Count the boxes after any output cap as well as before it.
+
+![64 slots (%) · 128 slots (%) — 32 cars → 100, 100 / 64 cars → 100, 100 / 90 cars → 71.11, 100 / 128 cars → 50, 100](assets/probe-detection-head.svg)
+
+At 90 cars, 64 slots permit 71.1% recall. Raising the cap cannot rescue an object if no feature ever represented it.
+
+```python
+objects = [32, 64, 90, 128]
+rows = [(100*min(64, g)/g, 100*min(128, g)/g)
+        for g in objects]
+assert rows[-1] == (50, 100)
+print(rows)
+```
+
+If two queries land on the same car, the second does not earn another match. Compare recall before and after deduplication, then inspect empty slots and duplicates. This helps diagnose the bottleneck. A low score threshold, duplicate predictions and a poor assignment can all change the number of usable slots.
+
 <a name="trace-a-small-object"></a>
 
-## Where did the small truck disappear?
+## Trace a missed truck from features through assignment to filtering
 
 Start with the input resize and the ground-truth coordinates. A tiny truck may be represented by only a fraction of a patch or a few cells after resizing. Compare fine and coarse features. Then inspect candidate boxes or query predictions *before* thresholding, and map them back to the input image to check the coordinate transform. This separates failures in features, prediction, score filtering and post-processing. For rotated boxes, also track the angle convention and the geometry used in matching and evaluation.
 
