@@ -75,3 +75,11 @@ exercise. Preserve detection AP and PR. Before publishing, run
 `python tools/check_reading.py`, `python tools/render_reading_markdown.py --check`
 and `python tools/check_course_links.py`. Check that the examples still teach these
 decisions even when terminology checks pass.
+
+## Review illustrated readings
+
+Use the [editorial guide](docs/decisions/illustrated-reading.md). Read the rendered page
+twice, first with only headings, illustrations, captions and equations visible, then as
+a newcomer. Record what you could reconstruct and where you got stuck. Execute the
+worked examples and check the same numbers in diagrams and controls. Preserve anchors,
+questions and source attribution. Regenerate Markdown from HTML and test both views.
