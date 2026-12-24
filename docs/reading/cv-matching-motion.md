@@ -6,72 +6,100 @@
 
 [Chapter index](chapter-index.md) · [Source coverage](sources.md)
 
-Companion lab: [Two-image stitching](../../labs/research/02-classical-cv.md#task-2-stitch-two-images-from-one-flight).
+Ten landmarks agree that a building shifted right. Where would you place it? Here are the ten horizontal shifts, measured in pixels between two views. We’ll assume zero vertical motion for this first experiment.
 
-To stitch two images, find small regions that appear in both and decide which regions correspond. To estimate motion between frames, ask a similar question at a smaller time interval. A feature is a location or measurement chosen for comparison. The strength of the local image pattern, the match and the geometric agreement each provide different evidence.
+```text
+18   19   20   20   20   21   22   100   101   102
+```
+
+![Seven shifts near twenty, three near a hundred and an empty gap containing their mean.](assets/cv-shift.svg)
+
+Each bar counts exact shifts. A two-pixel tolerance around 20 collects the entire left group. The arithmetic mean predicts a location that none of the ten pairs supports.
+
+These are constructed measurements in a one-dimensional example. The arithmetic looks fine. The correspondence list is suspect. Before we use a vote to decide between those two peaks, let’s find out how an incorrect match can look convincing in the first place. Keep the [two-image stitching exercise](../../labs/research/02-classical-cv.md#task-2-stitch-two-images-from-one-flight) in mind.
 
 <details>
 <summary>Jump to a concept</summary>
 
-- [Choose points that constrain motion](#choose-points-that-constrain-motion)
+- [A corner pins down two directions. An edge leaves one free.](#choose-points-that-constrain-motion)
 
-- [Ambiguity before geometry](#ambiguity-before-geometry)
+- [The closest descriptor may barely beat the runner-up](#ambiguity-before-geometry)
 
-- [RANSAC and model validity](#ransac-and-model-validity)
+- [Repeated windows can shift an entire wall by one bay](#start-with-a-case)
 
-- [Warping and blending](#warping-and-blending)
+- [RANSAC proposes a shift, counts agreement and refits](#ransac-and-model-validity)
 
-- [Optical flow from local evidence](#optical-flow-from-local-evidence)
+- [A forward map places the image. Its inverse fills the pixels.](#warping-and-blending)
 
-- [From flow to tracks and scene understanding](#from-flow-to-tracks-and-scene-understanding)
+- [Lucas–Kanade turns the same gradients into motion](#optical-flow-from-local-evidence)
+
+- [A motion estimate still needs an identity](#from-flow-to-tracks-and-scene-understanding)
 
 </details>
 
-## Choose points that constrain motion
+<a name="choose-points-that-constrain-motion"></a>
 
-A flat patch changes little under motion in any direction. An edge constrains motion across the edge but poorly along it. A corner or textured patch changes in both directions. The structure tensor sums local outer products of image gradients. Two large eigenvalues indicate two constrained directions, one large eigenvalue suggests an edge, and two small ones suggest a flat region. Harris uses a scalar response such as `det(M) - k trace(M)^2` to select corners.
+## A corner pins down two directions. An edge leaves one free.
 
-Adding a constant to intensity leaves derivatives unchanged; multiplying intensity scales derivative responses and can move points across a fixed threshold. Rotation changes gradient orientation but ideally preserves structure-tensor eigenvalues. Sampling and implementation mean practical invariance is approximate. Harris alone is not scale invariant. SIFT detects extrema in a scale-space approximation, selects an orientation and describes a local distribution of gradients. Its normalization improves robustness to illumination and contrast, while substantial viewpoint or nonrigid changes can still break matching.
+![Flat, vertical edge and corner patches constrain zero, one and two components of motion.](assets/cv-corners.svg)
 
-## Ambiguity before geometry
+Move a small viewing window down over each pattern. Only the corner reveals a vertical displacement while the edge stays inside the window.
 
-Nearest-descriptor matching compares local appearances. A small absolute distance is insufficient if many candidates are equally similar. A nearest/second-nearest distance ratio rejects ambiguous matches; mutual matching checks agreement in both directions. Neither proves geometric correctness. Repeated windows on a building may produce numerous internally consistent but wrong matches.
+Imagine nudging a patch by (u, v). For a small shift a pixel changes by roughly Iₓu + Iᵧv, where Iₓ and Iᵧ are the horizontal and vertical brightness slopes. On the straight edge Iᵧ is zero everywhere. Any v gives the same predicted change. At the corner some pixels respond to u and others respond to v.
+
+### Harris corner detection measures the weakest direction indirectly
+
+Square each predicted change and add over the patch. The coefficients of u², uv and v² are ΣIₓ², 2ΣIₓIᵧ and ΣIᵧ². Collect them in the symmetric structure tensor M with ΣIₓIᵧ on both off-diagonals. Equivalently, stack one gradient per row in A and compute M = AᵀA.
+
+The two eigenvalues of M give the minimum and maximum summed change for unit steps in this linear approximation. Large values in both directions indicate a good corner. Harris scores det(M) − k trace(M)². For eigenvalues 9 and 9 with k = 0.04, the score is 81 − 0.04 × 18² = 68.04. For 18 and 0 the same total variation gives −12.96.
+
+A constant brightness offset drops out of derivatives. Doubling contrast doubles gradients, quadruples both eigenvalues and multiplies the Harris score by sixteen. A fixed threshold may select different points. Rotation ideally preserves the eigenvalues, though sampling changes the result. Zoom changes which details a fixed window contains.
+
+<a name="ambiguity-before-geometry"></a>
+
+## The closest descriptor may barely beat the runner-up
+
+A detector chooses a location. A descriptor summarizes its surroundings for comparison. The scale-invariant feature transform (SIFT) looks for extrema across position and blur scale, assigns a dominant orientation and counts gradient directions in local cells relative to that orientation. Normalization reduces sensitivity to contrast. A severe change in viewpoint can still rearrange the cells.
+
+Suppose the two smallest descriptor distances are 0.10 and 0.11. Their ratio is 0.91. Another patch gives 0.15 and 0.50, a ratio of 0.30. A rule keeping ratios below 0.8 would prefer the second patch despite its larger best distance. Treat two exact ties at zero as ambiguous. Tune the threshold against known pairs.
 
 <a name="start-with-a-case"></a>
 
-## Matching a building with repeated windows
+## Repeated windows can shift an entire wall by one bay
 
-A facade contains many nearly identical windows. A descriptor can match the appearance of one window very well while choosing the neighbouring window in the second image. If several matches make the same mistake, they can support a coherent but shifted alignment.
+Suppose the true shift is 20 pixels and neighboring windows repeat every 81. Choosing the next window gives 101, explaining our second peak. Checking whether each patch also wins the reverse search helps with many-to-one matches. Two windows can still choose one another incorrectly. Look for an independent doorway or street sign.
 
-![Twenty confident matches. One wrong wall. Image A; Candidate matches; Image B](assets/cv-matching-motion-toy.svg)
+<a name="ransac-and-model-validity"></a>
 
-Geometric agreement is useful evidence, but it is agreement with a chosen model. It helps to inspect where the supporting matches lie and whether they include distinctive parts of the scene. A single unusual corner can expose an ambiguity that many repeated windows cannot.
+## RANSAC proposes a shift, counts agreement and refits
 
-Feature selection, descriptor matching and robust estimation address different parts of this problem; none replaces the others.
+Random sample consensus (RANSAC) starts with just enough pairs to determine a model. For translation that’s one pair. Draw 101 first. Subtract it from each observed shift and keep absolute errors of at most two pixels. Three survive. Draw 18 next. You get five votes, missing 21 and 22. A draw of 20 gathers seven.
 
-## RANSAC and model validity
+Here we can enumerate every possible sample instead of drawing randomly. Each inlier is a pair that meets the tolerance. On the winning subset the mean minimizes summed squared horizontal error.
 
-What is RANSAC? It tries candidate alignments from small random samples and counts how many other matches agree.
+```python
+import numpy as np
 
-### Ten matches and a convincing wrong answer
+dx = np.array([18, 19, 20, 20, 20, 21, 22, 100, 101, 102])
+errors = abs(dx[:, None] - dx[None, :])  # proposal × pair
+agree = errors <= 2
+winner = agree.sum(axis=1).argmax()
+kept = dx[agree[winner]]
+print(dx.mean(), kept.size, kept.mean())  # 44.3 7 20.0
+assert abs(kept.mean() - 20) < 1e-8
+```
 
-Say you matched ten corners between two views of a parking lot. Seven point pairs imply a shift of about 20 pixels right. Three come from similar-looking cars and imply shifts of 100 pixels or more. Averaging all ten shifts would produce a transformation that fits neither group well.
+### Why four-point hypotheses need more attempts
 
-For a pure translation, one point pair gives a complete hypothesis. Pick a pair, compute its shift, then apply that shift to every point from the first image. Count a match as an inlier if its predicted and observed locations differ by at most a chosen tolerance. Repeating this with several pairs lets the seven consistent matches support the same hypothesis. Once you choose it, refit the shift using those inliers.
+If each draw independently has inlier probability w, all s points are good with probability wˢ. One trial misses with probability 1 − wˢ. After N independent trials the miss probability is (1 − wˢ)ᴺ. To reach success probability p, require this to be at most 1 − p. Taking logs and dividing by a negative number reverses the inequality.
 
-RANSAC uses that propose-and-count idea with other model families too. A homography needs four point pairs in a nondegenerate configuration to generate a hypothesis, and its sample can contain bad matches. If one repeated roof pattern produces many mutually consistent wrong matches, the inlier count can favor a bad warp. Plot where the supporting points are and inspect a few landmarks that were outside the fit.
+$$
+N\geq\frac{\log(1-p)}{\log(1-w^s)}
+$$
 
-RANSAC repeatedly samples a minimal set, fits a model and counts geometrically consistent observations. If each sample independently has probability w of being an inlier, a minimal set has size s and the desired success probability is p, an idealized iteration count is $\frac{\log(1-p)}{\log(1-w^s)}$. Unknown inlier ratios and degeneracy complicate this estimate. The residual threshold sets what “consistent” means; too loose accepts wrong matches and too tight rejects noisy true matches. Refit on inliers and assess their spatial coverage.
+At w = 0.7 and p = 0.99, round up to 4 attempts for translation and 17 for a four-point homography. This estimate assumes 0 < w,p < 1 and usable samples. Drawing four distinct pairs from exactly seven good and three bad gives only (7/10)(6/9)(5/8)(4/7) = 1/6 probability, even before rejecting collinear points.
 
-RANSAC rejects outliers relative to a model, not errors in the model family itself. A global homography cannot explain arbitrary depth parallax. Compare a simpler model when possible, and avoid reporting a successful fit based only on the number of inliers without examining where they lie.
-
-### Count agreement, then inspect where it occurs
-
-Suppose you have twenty candidate correspondences between images. Several are wrong because the same window pattern appears many times. RANSAC repeatedly samples a small set, fits a model from that set and scores the model using the remaining candidates as well. A match supports the model if its projected point falls close enough to the observed destination. The distance threshold says what counts as close.
-
-A model with fifteen inliers spread across the overlap can be better evidence than one with fifteen inliers all on a single wall. A dominant surface can support a valid local warp even when roofs and ground do not align together. After fitting, plot the inliers and residuals on the actual images. Inspect an unblended overlay to see which regions disagree before deciding whether the issue is a match, an estimated transform or a poor model family.
-
-In optical flow, the local evidence is smaller. A patch with only a vertical edge can constrain sideways motion, while motion along the edge may leave its image unchanged. A corner provides intensity change in two directions. This is why the positions chosen for tracking affect what can be inferred about motion.
+Now reverse the counts. Seven repeated windows vote for 101 while three unique signs vote for 20. More attempts can expose both peaks but the biggest still wins incorrectly. Plot residuals at held-out landmarks across the overlap. A threshold too loose accepts false pairs and one too tight discards noisy true pairs. No threshold fixes parallax across distinct depths.
 
 ### Self-check
 
@@ -94,17 +122,48 @@ Inliers concentrated on one surface can support a local warp. The spatial patter
 
 </details>
 
-## Warping and blending
+<a name="warping-and-blending"></a>
 
-Forward warping pushes source pixels to destinations and may create holes or collisions. Inverse warping visits each destination and samples its preimage, using interpolation for fractional coordinates. Verify the matrix direction: swapping image-to-image and inverse maps can produce plausible but incorrect output. Bilinear interpolation weights four neighbors; nearest-neighbor preserves discrete labels. Explicitly distinguish pixels outside the image from valid dark pixels using a validity mask.
+## A forward map places the image. Its inverse fills the pixels.
 
-For stitching, transform image bounds to determine canvas extent, handle negative coordinates through an offset, and blend only valid overlap. Exposure differences and parallax produce seams and ghosting. Multiband/Laplacian blending can reduce seams, but cannot repair wrong geometry. Preserve an unblended overlay for diagnosis.
+Double the horizontal scale. Source columns 0 and 1 land at 0 and 2, leaving column 1 empty. Shrink instead and several samples can collide. Visit every output pixel and apply the inverse transformation to find its source. If the answer lies between pixels, bilinear interpolation uses four neighbors.
 
-## Optical flow from local evidence
+![A fractional coordinate one quarter across and halfway down gives intensity fifty.](assets/cv-sample.svg)
 
-Brightness constancy assumes a moving point has approximately unchanged intensity. Linearizing small motion gives $I_xu+I_yv+I_t=0$, one equation for two motion components. The aperture problem leaves motion along an edge ambiguous. Lucas–Kanade assumes approximately common motion in a local window and solves a least-squares system. Its normal matrix is the same gradient structure that explains corner quality. Use a stable solver rather than explicitly inverting a nearly singular matrix.
+The orange point is one quarter of the way across each row. Weight the left pixel three times as much as the right, then average the rows.
 
-Large motion violates the linearization. Coarse-to-fine pyramids turn it into smaller displacements at coarse scales and refine upward. They can still fail on tiny objects, occlusion, illumination changes or motion boundaries. Motion estimates require confidence and visibility checks, not merely a dense output at every pixel.
+Transform the corners to size your canvas and translate negative coordinates into it. Warp an all-ones validity mask with nearest-neighbor sampling and zero outside the image. Black pavement is valid data. Blend only where both images have support. A Laplacian pyramid lets broad exposure changes fade gradually while sharp details cross a narrow seam. Save the unblended overlay first. A double roof can disappear into blur and still be misplaced.
+
+<a name="optical-flow-from-local-evidence"></a>
+
+## Lucas–Kanade turns the same gradients into motion
+
+What if the views are successive video frames? A visible point that keeps its brightness satisfies I(x + u, y + v, t + 1) ≈ I(x, y, t). Expand the left side to first order and cancel the common intensity. With temporal change Iₜ over one frame we get Iₓu + Iᵧv ≈ −Iₜ.
+
+One equation leaves two unknowns. This is the aperture problem we saw at the edge. Lucas–Kanade assumes a common displacement across a patch. Stack the equations into A and solve for the displacement that minimizes squared residuals. The same M = AᵀA from corner detection measures how well this problem is constrained.
+
+```python
+import numpy as np
+
+A = np.array([[2., 0.], [0., 4.], [2., 0.]])
+dt = np.array([-1., 1., -1.])
+for rows in ([0, 1, 2], [0, 2]):
+    flow, _, rank, _ = np.linalg.lstsq(A[rows], -dt[rows], rcond=None)
+    print(rank, flow.round(2).tolist())
+```
+
+```text
+2 [0.5, -0.25]
+1 [0.5, 0.0]
+```
+
+![The horizontal gradient fixes u only. A vertical gradient fixes v and gives a unique intersection.](assets/cv-flow.svg)
+
+Every point on the green vertical line satisfies 2u = 1. The orange constraint 4v = −1 leaves one solution. Removing it makes the entire green line possible again.
+
+Remove the only vertical constraint and the solver returns zero for v because it chooses the shortest solution. Every vertical velocity fits equally well. Watch the smaller singular value too. Even full rank can conceal a direction overwhelmed by noise.
+
+A 16-pixel jump becomes two pixels after three halvings. Estimate motion there, double displacement when moving to the next finer grid and refine the remaining error. A tiny car may vanish at the coarsest level. Shadows break brightness constancy, and a window crossing the car boundary mixes two motions.
 
 ### Self-check
 
@@ -127,9 +186,13 @@ Moving along a uniform edge preserves its local appearance. The horizontal inten
 
 </details>
 
-## From flow to tracks and scene understanding
+<a name="from-flow-to-tracks-and-scene-understanding"></a>
 
-A tracker associates observations over time. Keep timestamps, frame gaps, association identity and missing detections explicit. Detector errors and identity switches can dominate a downstream motion classifier. A Kalman filter predicts a state and corrects it with a measurement under uncertainty assumptions; association is a separate decision. Evaluate trajectories by source video and inspect occlusion and camera-motion cases. Adjacent frames are correlated examples and must not be randomly divided across train and test.
+## A motion estimate still needs an identity
+
+Two cars pass behind a bus. Even perfect flow on the bus cannot tell you which car reappeared. A tracker predicts each car’s state, associates new detections with identities and updates the states. A Kalman filter weights prediction and measurement using their uncertainty. It still needs an association decision.
+
+Record timestamps and missing detections. A shift of 20 pixels over four frame intervals is five pixels per interval on average. Treating it as a single step invents a speed jump. Inspect identity switches, occlusion and camera motion before blaming a trajectory classifier. Keep whole source videos together when splitting data so nearby frames cannot leak into evaluation.
 
 <!-- trainee-navigation -->
 [← Previous — Hough voting, cameras, stereo and projective geometry](cv-geometry.md) · [Next → — Classical CV for plates and airborne imagery](../lessons/02-classical-cv.md)
