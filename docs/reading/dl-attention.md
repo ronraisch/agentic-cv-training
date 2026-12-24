@@ -43,7 +43,7 @@ Let’s follow the three source words *river bank flooded* through one attention
 
 ## Why translation led to the Transformer
 
-What is a transformer? It repeatedly lets tokens exchange information through attention and then updates each token with a small network. A token can represent a word fragment or an image patch.
+What is a Transformer? It lets tokens exchange information through attention and then updates each token with a small network. A token can represent a word fragment or an image patch. For translation the encoder reads the source. The decoder uses what the encoder learned about that sentence to write the translation.
 
 Translate “The truck that passed the two cars *was* red.” To choose the verb form, a model needs the singular subject *truck*, even though the nearest noun, *cars*, is plural. To place words correctly in the output language, it also needs a way to look back at the source while it is writing the translation.
 
@@ -59,11 +59,11 @@ Before the model can compare positions, it needs a representation for each input
 
 ## One query from bank scores all three keys
 
-Write each embedding as a row. For this calculation leave out position and bias. Use (1, 0) for river, (0, 1) for bank and (−1, 0) for flooded. We want a destination to select evidence independently of what each source contributes. So give each row three jobs, each with its own learned matrix.
+Write each embedding as a row. For this calculation leave out position and bias. Use (1, 0) for river, (0, 1) for bank and (−1, 0) for flooded. We want a destination to select evidence independently of what each source contributes. Give each row three jobs. Its **query** asks what to look for. Its **key** is what other rows compare against. Its **value** is the message they can receive. Learn one matrix for each job and reuse it across all rows.
 
 Our query matrix swaps coordinates, the key matrix copies them and the value matrix doubles the first coordinate. These choices are deliberately simple. A trained network can mix every input coordinate into every output coordinate.
 
-Bank sends the query (1, 0). Its dot product with a key (x, y) is 1 × x + 0 × y. River scores 1. Bank scores 0 even against itself, because the two projections differ. Flooded scores −1. Using those scores directly would let a negative score reverse the sign of a source and the total would be zero.
+Bank sends the query (1, 0). Its dot product with a key (x, y) is 1 × x + 0 × y. River scores 1. Bank scores 0 even against itself, because the two projections differ. Flooded scores −1. Using those scores directly would let a negative score reverse the sign of a source and the weights would sum to zero. The message itself would be (4, 0).
 
 ### Softmax turns three scores into shares of one unit
 
@@ -81,7 +81,16 @@ Imagine independent, zero-mean query and key entries with unit variance. Each pr
 
 ## Mask flooded and river gains weight without changing its key
 
-Before moving the slider, predict what happens at zero gain. All visible scores tie. The two opposite values cancel in the first coordinate. Then enable the causal mask, which allows only the selected position and earlier ones. With bank selected you’ve removed the negative contribution. What else changed?
+Keep bank selected. The gain multiplies the scores before softmax. At gain zero, would the message disappear? Try with all words visible, then allow bank to read only itself and earlier words (a causal mask). The translation encoder normally sees the whole source. We’re borrowing its numbers to test a decoder rule.
+
+<details>
+<summary>Predict both messages at zero gain</summary>
+
+All visible scores tie. With three words, average (2, 0), (0, 1) and (−2, 0) to get (0, ⅓). With flooded hidden, the first two split the weight evenly and give (1, ½).
+
+</details>
+
+Return to gain one. The table starts with all words visible. Which number changes for river when you hide flooded?
 
 | Key | Scaled score | Weight | Contribution |
 | --- | --- | --- | --- |
@@ -91,7 +100,7 @@ Before moving the slider, predict what happens at zero gain. All visible scores 
 
 bank · gain ×1 · sum (0.872, 0.284)
 
-At gain one the denominator drops to 3.028. River now receives about 0.670. Simply zeroing the last weight after normalization would leave only 0.860 total mass. A causal mask belongs before softmax. A padding mask similarly excludes empty slots. A row with every key masked has no distribution, so handle it explicitly.
+With the mask on at gain one the denominator drops to 3.028. River now receives about 0.670. Simply zeroing the last weight after normalization would leave only 0.860 total mass. A causal mask belongs before softmax. A padding mask similarly excludes empty slots. A row with every key masked has no distribution, so handle it explicitly.
 
 ![Removing flooded before softmax redistributes its share. Zeroing it afterwards leaves a total of only 0.860.](assets/bank-mask.svg)
 
@@ -131,7 +140,28 @@ print(Z.round(3))
 
 Subtracting the largest score divides numerator and denominator by the same factor and prevents overflow. The printed rows match the bottom of the diagram. Try normalizing down columns instead. The result still fits the next layer, but the row-sum check catches the mistake.
 
-Keep Q and K fixed and replace river’s value with (0, 0). Bank’s first coordinate drops to −0.280 while its attention picture stays identical. This is why a bright square alone tells us so little about a prediction.
+### Block river instead of flooded. Does the message change sign?
+
+Bank still asks the same question. Only river sends a positive first coordinate. Predict the sign if bank cannot read it. Use the arrays above and change just one entry. This is a deliberate test of one connection, separate from the causal mask in the slider.
+
+```python
+masked = scores.copy()
+masked[1, 0] = -np.inf  # bank is row 1, river is column 0
+e = np.exp(masked - masked.max(axis=1, keepdims=True))
+weights = e / e.sum(axis=1, keepdims=True)
+print(weights[1].round(3))
+print((weights @ V)[1].round(3))
+assert weights[1, 0] == 0
+```
+
+<details>
+<summary>Why setting a score to zero fails</summary>
+
+Bank’s weights become (0, 0.670, 0.330). Its message becomes (−0.660, 0.670). The exponential of negative infinity is zero. If you put 0 in the score instead, exp(0) = 1, so river still gets a vote. The assertion catches this even though either version sums to one.
+
+</details>
+
+Remove the mask to restore the original attention weights. Keep Q and K fixed and replace river’s value with (0, 0). Bank’s first coordinate becomes −0.280 while its unmasked attention picture stays identical. What if you leave the mask on? The coordinate stays at −0.660 because river’s value already gets zero weight. This is why a bright square alone tells us so little about a prediction.
 
 ### Self-check
 
@@ -168,9 +198,7 @@ Position information can enter through learned position vectors or through the w
 
 A multihead layer learns several sets of query, key and value projections. Each head gets to form its own attention rows, and the results are combined. A head might weigh nearby patches strongly, but its map only shows where its weights went for that input. To see how much a head mattered for a prediction, compare outputs with a controlled intervention and check several examples.
 
-The comparisons alone do not tell the model where a token appeared. Unmasked self-attention without positional information is permutation equivariant: rearranging the inputs rearranges the corresponding outputs. Pooling can then produce an invariant summary. Absolute or relative positions, including rotary schemes, introduce order or geometry in different ways. Multiple heads allow different learned projections and interaction maps, although that does not guarantee a distinct interpretable role for every head.
-
-A Transformer block also includes feedforward layers, residual connections and normalization. An encoder typically permits bidirectional context. An autoregressive decoder uses causal attention, and an encoder-decoder architecture additionally connects decoder queries to encoder memory. “Decoder” names an architectural role and does not mean every decoder performs text generation. A DETR decoder produces object representations through a related but task-specific design.
+Try the swap in the three-word calculation. Move flooded to the front and river to the end, leaving bank in the middle. Without positions or a mask, bank now assigns weights (.140, .284, .576). The values move with their keys, so bank still receives (.872, .284). Rearranging rows rearranges the corresponding outputs (permutation equivariance). Their mean stays fixed. Absolute positions can tag individual rows. Relative position methods, including rotary schemes, let the comparison depend on the separation between rows.
 
 <a name="original-transformer"></a>
 
@@ -250,7 +278,7 @@ Shifting makes the current input token the previous output token. The mask preve
 | Causal decoder | Reads river and bank | Scores for a possible continuation |
 | Encoder–decoder | French prefix queries the whole English source | Scores for rive after La |
 
-For translation, the original encoder–decoder arrangement gives each output token access to an entire source sentence and the generated prefix. An encoder-only model gives all input tokens bidirectional context and is a useful backbone for classifying a document or producing a vector for each patch. A decoder-only language model uses a stack of causally masked self-attention layers, typically without a separate source encoder. The prompt and generated answer form one sequence. The Transformer block is a reusable design. The objective, attention mask and output head determine what task it performs.
+A decoder-only language model puts the prompt and generated answer in one causally masked sequence. A decoder can also do a different job. In the [DETR detector](dl-detection-head.md#set-detection), several queries inspect the same image and return object predictions in parallel. No previous word is needed.
 
 ## Vision Transformers
 

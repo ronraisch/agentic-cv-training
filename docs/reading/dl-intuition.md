@@ -1,7 +1,7 @@
 # Deep learning intuition: find the bottleneck
 
 <!-- trainee-navigation -->
-[← Previous — Segmentation heads: feature grids, skip connections and mask queries](dl-segmentation-head.md) · [Next → — Detection, segmentation, OCR and the retained paper families](dl-detection.md)
+[← Previous — Segmentation heads: feature grids, skip connections and mask queries](dl-segmentation-head.md) · [Next → — Self-supervision, contrastive learning, DINO and transferable embeddings](dl-self-supervision.md)
 <!-- /trainee-navigation -->
 
 [Chapter index](chapter-index.md) · [Source coverage](sources.md)
@@ -36,7 +36,7 @@ You train a detector on aerial tiles. The loss comes down, the validation score 
 | Question | How learning or prediction can fail | What to look at |
 | --- | --- | --- |
 | Is the answer visible? | Resize, blur, crop or occlusion removes the distinguishing detail. | Draw labels on the actual model input, including augmented examples. |
-| Does the model keep it? | Pooling, coarse grids or a narrow feature bottleneck discard evidence the head needs. | Compare a frozen head on a fine and coarse feature map using the same images. |
+| Does the model keep it? | Pooling, coarse grids or a narrow feature bottleneck discard evidence the head needs. | Freeze the backbone. Train a separate small head on each grid with the same images and budget. |
 | Does the loss ask for it? | Missing labels, weak assignments or overwhelming background give the wrong or infrequent training signal. | Count positives and ignored targets per object and look at their assigned boxes. |
 | Can the model learn the mapping? | Optimization is unstable, or the model lacks sufficient capacity or context. | Try to fit a small, clean batch. Log per-loss terms and gradient or parameter updates. |
 | Can the system return the answer? | Query capacity, candidate limits, thresholding or suppression remove otherwise usable predictions. | Compare raw outputs, decoded candidates and the final output on the same images. |
@@ -61,7 +61,7 @@ Center both squares on the same point. The smaller square lies inside the larger
 
 ![Centered IoU — 4 px → 0.25 / 8 px → 1 / 10 px → 0.64 / 12 px → 0.4444 / 16 px → 0.25](assets/probe-intuition.svg)
 
-Only the 8 and 10 pixel anchors clear 0.5 here. A center offset can lower the overlap further. Actual matchers may force a best match.
+Only the 8 and 10 pixel anchors clear 0.5 here. Move the 8-pixel anchor three pixels sideways. It now overlaps by 5 of the 11 columns in the union. Even a perfect size match fails this cutoff unless the matcher forces a positive.
 
 ```python
 sizes = [4, 8, 10, 12, 16]
@@ -82,7 +82,16 @@ Try adding twenty slots without changing the image. Which misses could still be 
 
 ![Each square is one object. Increasing query count from 100 to 120 reduces unavoidable misses from 40 to 20.](assets/query-ceiling.svg)
 
-Both tiles show the same 140 objects. Green counts how many could receive distinct predictions in the best case. Red counts objects left over even with perfect localization.
+Both panels show the same 140 objects. Red counts unavoidable misses. The count alone cannot tell us which particular objects will be missed.
+
+Now add a second tile with just ten objects. Can its spare slots help the crowded tile?
+
+<details>
+<summary>Predict overall recall with 100 slots per tile</summary>
+
+The two tiles can contribute at most 100 and 10 matches. That gives 110/150 ≈ 73.3% across objects. Averaging the two recall percentages gives 85.7%, which weights tiles equally. Pooling all 200 slots would incorrectly suggest perfect recall.
+
+</details>
 
 First plot object counts per model input. Then count useful predictions before filtering. If many sparse tiles are missed while most query slots go unused, a larger query budget has a weaker case. Look at feature resolution, matching, query initialization or training instead. If dense tiles routinely hit the ceiling, compare more queries with tiling. More queries increase decoder work and may change the balance between matched and unmatched slots. Tiling changes object scale and context and adds merge work. Evaluate both with scene-level splits and a size- and density-stratified recall report.
 
@@ -142,5 +151,5 @@ The count alone is below the hard limit. Inspect the missing objects at input re
 - [DETR](https://arxiv.org/abs/2005.12872) for set prediction, [EfficientNet](https://arxiv.org/abs/1905.11946) for studying depth, width and resolution together, and [Roboflow's illustrated small-object tiling guide](https://roboflow.com/blog/detect-small-objects) for the mechanics of slicing and merging.
 
 <!-- trainee-navigation -->
-[← Previous — Segmentation heads: feature grids, skip connections and mask queries](dl-segmentation-head.md) · [Next → — Detection, segmentation, OCR and the retained paper families](dl-detection.md)
+[← Previous — Segmentation heads: feature grids, skip connections and mask queries](dl-segmentation-head.md) · [Next → — Self-supervision, contrastive learning, DINO and transferable embeddings](dl-self-supervision.md)
 <!-- /trainee-navigation -->

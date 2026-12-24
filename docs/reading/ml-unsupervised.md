@@ -51,15 +51,15 @@ Standardization changes the optimization from raw units to scaled units. Whiteni
 
 Suppose you measure average brightness and aspect ratio on image crops. There are bright and dark captures of both cars and trucks. Brightness changes strongly across captures, while aspect ratio varies less but helps distinguish the vehicle types. If the variation in brightness dominates the representation, the first principal component can mostly describe lighting. Keeping only that component can discard useful shape information.
 
-PCA chooses directions by variance. It uses neither vehicle labels nor the downstream retrieval objective. Scaling the original measurements can change which direction explains the most variation. This is useful when the units are arbitrary, but it does not automatically make the resulting components semantic. Inspect how reconstruction error and task performance change with the number of components. For clustering, also inspect some real members of each cluster. An appealing scatter plot can make a sensor or collection effect easy to see, which is valuable even when it does not reveal object categories.
+Before looking at the numbers, make a bet. If we standardize each feature by dividing its centered values by its own standard deviation, will the first component have to pick shape?
 
 ### Keep 90% of the variance and lose every shape distinction
 
-Use centered brightness values −3 and 3 and centered shape measurements −1 and 1. Take every combination once. Brightness has mean square 9, shape has mean square 1, and their products average to zero. A unit direction (a, b) gives projected variance 9a² + b² = 1 + 8a² because a² + b² = 1. The maximum occurs at |a| = 1.
+Use centered brightness values −3 and 3 and centered shape measurements −1 and 1. Take every combination once. Brightness has mean square 9, shape has mean square 1, and their products average to zero. Project a crop (x, y) onto a unit direction (a, b) by computing ax + by. Square and average. The middle term 2abxy averages to zero, leaving projected variance 9a² + b² = 1 + 8a² because a² + b² = 1. The maximum occurs at |a| = 1.
 
 ![Projection along brightness leaves the two shapes at each lighting level on the same coordinate.](assets/ml-unsupervised-experiment.svg)
 
-The vertical segments show reconstruction errors. Reconstructing from brightness alone puts every shape at zero, so each crop loses exactly one unit of squared distance. If shape encoded class, the compressed pairs are now indistinguishable.
+The vertical segments show reconstruction errors. Reconstructing from brightness alone puts every shape at zero, so each crop loses exactly one unit of squared distance. If shape encoded class, the compressed pairs are now indistinguishable. Standardize both features and each variance becomes 1. The projected variance becomes a² + b² = 1 in every direction. Scaling removes the preference for brightness but leaves a tie, so shape can still disappear.
 
 ### Self-check
 
@@ -117,7 +117,7 @@ The last two printed pairs both read 1.667 and 8.5. Each update minimizes the su
 
 K-means alternates assignment to the nearest center and center updates to cluster means, reducing within-cluster squared Euclidean distance. Initialization and K matter; multiple restarts help with local solutions. It prefers compact roughly isotropic groups and requires a convention for empty clusters. A small objective does not establish that the clusters match useful classes.
 
-Agglomerative hierarchical clustering repeatedly merges groups using a linkage criterion. Single linkage can chain through bridges; complete linkage prefers compact groups; average linkage averages cross-group distances. A dendrogram shows a hierarchy, but cutting it at one distance is a modeling decision. Computational and memory costs can grow quadratically, so a demonstration on a small sample may not scale to millions of proposals.
+Agglomerative hierarchical clustering repeatedly merges groups using a linkage criterion. Try merging (2, 3) with (8, 9). Single linkage uses the nearest pair, 3 and 8, for distance 5. Complete linkage uses the farthest, 2 and 9, for distance 7. A cutoff of 6 accepts only the first of those two merges. Single linkage can chain through bridges; complete linkage prefers compact groups; average linkage averages cross-group distances. A dendrogram shows a hierarchy, but cutting it at one distance is a modeling decision. Computational and memory costs can grow quadratically, so a demonstration on a small sample may not scale to millions of proposals.
 
 <a name="density-and-graph-methods"></a>
 

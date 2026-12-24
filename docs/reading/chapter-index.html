@@ -63,11 +63,11 @@ assignments and course videos, see the <a href="../TRAINING_INDEX.md">training i
 <tr><td>Classification, loss and training</td><td><a href="dl-training.html">Neural networks, backpropagation, optimization and reliable training</a> · <a href="ml-foundations.html">Learning paradigms, probability, estimation and linear models</a></td></tr>
 <tr><td>CNNs, training practice and architectures</td><td><a href="dl-cnns.html">CNNs, receptive fields and efficient architecture families</a> · <a href="dl-training.html">Neural networks, backpropagation, optimization and reliable training</a></td></tr>
 <tr><td>Feature maps and transfer</td><td><a href="dl-feature-maps.html">Feature maps: what the backbone keeps</a></td></tr>
+<tr><td>Detection and segmentation survey</td><td><a href="dl-detection.html">Detection, segmentation, OCR and the retained paper families</a></td></tr>
 <tr><td>Sequences</td><td><a href="dl-sequences.html">RNNs, LSTMs, temporal models and video understanding</a></td></tr>
 <tr><td>Transformers and ViT</td><td><a href="dl-attention.html">The Transformer: from translation to self-attention</a> · <a href="dl-vit.html">Vision Transformers: from image patches to features</a></td></tr>
 <tr><td>Task heads on visual embeddings</td><td><a href="dl-classification-head.html">Classification heads on CNN and Transformer embeddings</a> · <a href="dl-detection-head.html">Detection heads: dense CNNs and DETR-style decoders</a> · <a href="dl-segmentation-head.html">Segmentation heads: feature grids, skip connections and mask queries</a></td></tr>
 <tr><td>Architecture and training intuition</td><td><a href="dl-intuition.html">Deep learning intuition: find the bottleneck</a></td></tr>
-<tr><td>Detection and segmentation survey</td><td><a href="dl-detection.html">Detection, segmentation, OCR and the retained paper families</a></td></tr>
 <tr><td>Self-supervision and embeddings</td><td><a href="dl-self-supervision.html">Self-supervision, contrastive learning, DINO and transferable embeddings</a></td></tr>
 <tr><td>Generative models and depth</td><td><a href="dl-generative.html">Autoencoders, VAEs, GANs and diffusion</a> · <a href="dl-3d.html">Depth maps and optional camera pose</a></td></tr>
 <tr><td>Vision-language and retrieval</td><td><a href="dl-vision-language.html">CLIP, VLMs, open-vocabulary detection and open-model use</a> · <a href="dl-retrieval.html">Vector search, quantization, RAG and retrieval evaluation</a></td></tr>
@@ -75,6 +75,19 @@ assignments and course videos, see the <a href="../TRAINING_INDEX.md">training i
 </tbody>
 </table>
 <!-- chapters:end -->
+<h2>When a familiar example stops working</h2>
+<p>Try one change before opening the answer. Say what you expect, what you would measure and what would prove you wrong. If the example feels obvious, change the input again.</p>
+<ul>
+<li>Two files with the same number of rows produce too many detections. <a href="../lessons/01-development.md">Trace the join</a>.</li>
+<li>A correct crop lands in the wrong place. <a href="../lessons/02-classical-cv.md">Undo the coordinate changes</a>.</li>
+<li>The reader gets just as many plates right but needs more editing. <a href="../lessons/03-metrics-ml.md">Compare the same plates</a>.</li>
+<li>Loss fell but the new layer may have stayed frozen. <a href="../lessons/04-torch.md">Follow one weight</a>.</li>
+<li>A cloudy tile still contains a visible truck. <a href="../lessons/05-clouds.md">Price the skipped detection</a>.</li>
+<li>The camera saw an event the model missed. <a href="../lessons/06-video.md">Shift the sampling clock</a>.</li>
+<li>A crop reverses a search result. <a href="../lessons/07-open-models.md">Check which evidence changed</a>.</li>
+</ul>
+<h2>Three extension readings</h2>
+<p>For a buffer that disappears during inference, follow <a href="development-cpp.html">ownership in C++</a>. For a limited annotation budget, try <a href="ml-advanced-learning.html">choosing examples to label</a>. For a missing observation, try <a href="ml-probabilistic-survey.html">reasoning about possible routes</a>.</p>
 <p>Try the <a href="../playgrounds/README.md">offline playgrounds</a> for code design, image
 filters, decision boundaries and attention.</p>
 

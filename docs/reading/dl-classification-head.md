@@ -17,7 +17,7 @@ For the distinction between a spatial embedding and a pooled vector, see [Featur
 
 - [One row of weights scores each candidate class](#one-vector-one-decision)
 
-- [A bias shifts the boundary away from the origin](#worked-dl-classification-head)
+- [How unequal biases shift a decision boundary](#worked-dl-classification-head)
 
 - [Reduce CNN grids or select Transformer tokens before scoring](#cnn-and-transformer)
 
@@ -43,13 +43,13 @@ If an image can contain both a truck and a car, one label no longer excludes the
 
 <a name="worked-dl-classification-head"></a>
 
-## A bias shifts the boundary away from the origin
+## How unequal biases shift a decision boundary
 
-Take x = (t, 1). Give the car row weights (2, 0) and bias −1. Give background weights (0, 1) and zero bias. The scores are 2t − 1 and 1, so they tie at t = 1. A softmax changes their scale but preserves the winner.
+Keep just car and background. For the graph change only the first coordinate. Take x = (t, 1). Give the car row weights (2, 0) and bias −1. Give background weights (0, 1) and zero bias. The scores are 2t − 1 and 1, so they tie at t = 1. A softmax changes their scale but preserves the winner.
 
 ![Car logit · Background logit — t = 0 → -1, 1 / t = 0.5 → 0, 1 / t = 1 → 1, 1 / t = 1.5 → 2, 1 / t = 2 → 3, 1](assets/probe-classification-head.svg)
 
-The car score crosses the constant background score. In a separate test, doubling the whole vector (0.8, 1) also flips the winner, from 0.6 versus 1 to 2.2 versus 2.
+The background score stays at 1 along this line. To test the opening question, start at (0.8, 1) and double both coordinates. Predict the new background score before running the code.
 
 ```python
 def scores(t, u):
@@ -59,6 +59,15 @@ assert scores(.8, 1)[0] < 1
 assert scores(1.6, 2)[0] > 2
 print(rows)
 ```
+
+Doubling (0.8, 1) gives (1.6, 2). The scores change from 0.6 versus 1 to 2.2 versus 2, so car wins. The bias stays fixed while the feature contributions double.
+
+<details>
+<summary>What if both biases were −1?</summary>
+
+The scores would start at 0.6 versus 0 and end at 2.2 versus 1. Car wins both times. Equal biases cancel when comparing the two scores.
+
+</details>
 
 Remove both biases. Positive rescaling now multiplies every score by the same factor. The winning class stays fixed but the softmax probabilities usually change. A head trained on normalized embeddings needs that same normalization at serving time.
 
@@ -88,7 +97,7 @@ Try two pretrained encoders. Cache features for the same crops with both in eval
 
 These illustrative results favor B for a linear classifier on this split. They say little about which encoder would win after full fine-tuning.
 
-The same linear layer can receive vectors from either family. The difference is how you reduce the backbone's output.
+Could you plug B into a service that still has A’s trained weights? Even swapping two coordinates would break the example above. The car head turns (1.5, 1) into a win, but (1, 1.5) loses to background. The same linear layer can receive vectors from either family. The difference is how you reduce the backbone's output.
 
 ```python
 import torch

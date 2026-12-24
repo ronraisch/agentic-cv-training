@@ -31,7 +31,7 @@ Frame 7 has one car. A worker counted it, saved the result and disappeared. The 
 
 ### Trace one image from request to response
 
-The labeling app sends an image and asks a segmentation service for a mask. Both sides need to agree on what the request means. Does a point use pixel coordinates or values from 0 to 1? Are the coordinates relative to the uploaded crop or to the full image? A valid JSON object can carry the wrong answer to either question.
+The labeling app sends an image and asks a segmentation service which pixels belong to the selected object. The answer is a mask, a grid marking those pixels. Later we’ll use a simpler saved result, a car count, to isolate the retry problem. Both sides need to agree on what the request means. Does a point use pixel coordinates or values from 0 to 1? Are the coordinates relative to the uploaded crop or to the full image? A valid JSON object can carry the wrong answer to either question.
 
 Draw a 6 × 4 test image and put a point at x=4, y=1. If the service reads the pair as row then column, it may reject row 4, since valid rows run from 0 to 3. A square image with a point on the diagonal would conceal the swap. Test a non-square case and mark the expected point on the image.
 
@@ -49,9 +49,9 @@ A client might send an HTTP POST request to create a job. The following JSON bod
 
 The service should reject a reused key attached to a different request. Returning the same intended effect on repetition is called **idempotency**. A timeout only tells the caller it stopped waiting.
 
-HTTP connects clients and services through methods, paths, headers and bodies. A request to an inference endpoint needs a defined payload schema, encoding, maximum size and response/error schema. A connection timeout and a read timeout answer different questions. A successful TCP connection does not prove model readiness, and a 200 response does not prove the returned prediction belongs to the submitted image. Validate IDs, shapes and required fields at both ends.
+Follow a possible HTTP exchange. The client sends `POST /jobs`. POST is the method, `/jobs` the path, and the header `Content-Type: application/json` tells the service how to read the body above. Here `202 Accepted` with `{"job":"J"}` means the service accepted work. The client later asks `GET /jobs/J` for its status. Even a successful `200 OK` can carry `{"state":"pending"}`. Look inside the response before drawing anything.
 
-A requests-style client sends data, checks status and parses the body. Do not retry every exception blindly: a timeout can occur after the service already committed work. Retrying then duplicates side effects unless a stable request identity supports idempotency. Authentication, serialization and schema evolution are separate from model quality. Logs should carry request/task IDs without exposing credentials or large sensitive inputs.
+A connection timeout means the client could not establish a connection in time. A read timeout can happen after the service saved J. Look up J or retry under the same key if the service supports that contract. A rejected point outside the image needs a corrected request. Check the ID, dimensions, required fields, encoding and size limits on both sides. Agree on an error format and API version. Log request IDs and keep authentication credentials and image data out of logs.
 
 ### Self-check
 
@@ -78,13 +78,23 @@ A stable key gives the server an identity it can look up when a request may alre
 
 ## A stable job ID as primary key prevents a second result on retry
 
-A relational table stores rows with declared columns and constraints. A primary key identifies a row; a foreign key expresses a relationship to another table. SELECT filters and projects rows; JOIN combines related tables; GROUP BY aggregates. A many-to-many join can multiply counts, so check cardinality before interpreting a metric. NULL represents missing/unknown information and has different comparison semantics from a normal value. Use parameterized queries rather than building SQL by concatenating untrusted input.
+Why enforce uniqueness in SQL? Two workers can both look up J before either has written it. A primary key on the job column lets the database reject a second row even in that race. A foreign key can also require the job to exist in a separate jobs table.
+
+Suppose that table contains J and K, but only J has a result. An inner `JOIN` pairs matching rows and hides K. A `LEFT JOIN` starting from jobs keeps K and fills the missing result with `NULL`. Which query would you use to find unfinished jobs?
+
+```text
+SELECT jobs.job
+FROM jobs LEFT JOIN result ON jobs.job = result.job
+WHERE result.job IS NULL
+```
+
+You get K. Testing `cars = 0` would instead find completed jobs reporting no cars. Count rows per job with `GROUP BY` before trusting totals from a join where both sides may repeat keys. Bind query inputs separately from SQL text as in the Python example below.
 
 An index can accelerate selected access patterns but costs storage and write work. Query plans reveal what is actually scanned. A transaction groups operations that must succeed or fail together; isolation defines interactions with concurrent changes. Saving a prediction and marking a task complete in separate unprotected operations can leave contradictory state after a crash. Files and a broker may not share a single database transaction, so design recovery using stable IDs and explicit states.
 
 ### Trace one annotation through a retry
 
-The request for frame 7 creates job J. The server sends a response. A network timeout leaves the client unsure whether the request reached the server. When the client retries, a stable request key gives the server a way to look up the existing job. Reusing that identity also makes it possible to trace a later worker result back to the original request.
+Suppose the client changes the point from (4, 1) to (2, 1) after a timeout but reuses J. Both could produce a count of one. Can comparing counts catch the mistake? The server must check the original request associated with J, including the image revision, point and model. Reject a changed request under the same key.
 
 Now suppose the worker saves the result, then crashes before acknowledging the job. On redelivery the worker may run inference again. If the persistent result store enforces one result per job and the write is atomic, the committed result remains unambiguous. A plain read followed by an insert can race with another worker, which is why the database constraint and transaction matter.
 
@@ -152,7 +162,7 @@ conflicting result
 [('J', 1)]
 ```
 
-The first write commits when the database context exits successfully. The second insert meets the unique key and leaves the row untouched. The third attempt also leaves it alone, but reading back the stored count exposes a disagreement. That check matters for nondeterministic inference. Log a conflict for investigation instead of repeatedly retrying it.
+In `with closing(...) as db, db`, the second `db` manages the transaction. On exit it commits a successful write or rolls back on an exception. Then `closing` closes the connection. `(job,)` supplies one parameter and `fetchone()[0]` reads the first field of the returned row. The second insert meets the unique key and leaves the row untouched. The third attempt also leaves it alone, but reading back the stored count exposes a disagreement. That check matters for nondeterministic inference. Log a conflict for investigation instead of repeatedly retrying it.
 
 This example assumes one count per job and a stable request already associated with J. It tests persistence across connections. A broker, file storage, concurrent workers and real process crashes need their own integration checks.
 

@@ -77,7 +77,7 @@ A decoder allocates a buffer and returns it to a caller. The caller hands a read
 
 Read from left to right. A late read in the upper trace would have undefined behavior. The program might even appear to work. The lower trace keeps ownership through the read.
 
-The switch models a vector whose first pixel is 17. Assume no resizing and exactly one owner. The caller releases any remaining local storage on return.
+A vector owns a resizable array. Suppose its first pixel is 17. Read before the caller returns and either owner can keep the pixel alive. Read after return and only the queued owner in the lower trace still has live storage. Assume no resizing and exactly one owner. The caller releases any remaining local storage on return.
 
 ### Let the queued callable own the pixel vector
 
@@ -144,13 +144,17 @@ A view borrows access. Its address does not extend the lifetime of the data it r
 
 ## Use the language standard that supports your ownership design
 
-C++11 introduced broad support for move semantics, lambdas, type inference and standard concurrency facilities. Later standards add tools such as structured bindings, optional/variant, concepts and ranges. Exact compiler and standard-library support must be checked for a chosen toolchain. The learning goal is to write explicit ownership and clear interfaces, not memorize a feature release list. A fast matrix-multiplication exercise illustrates cache blocking, layout, vectorization and the need to verify numerical results before claiming speed.
+Why build with C++17 if C++11 already has lambdas and moves? The capture `[image = std::move(pixels)]` initializes a new member, a syntax introduced in C++14. The compiler also deduces the return type of `prepare` from its body. C++11 alone cannot compile this example. Check both compiler and library support when using later features like structured bindings, optional/variant, concepts and ranges.
+
+For a fast matrix multiply, first compare outputs against a simple implementation. Then measure whether changing the layout, processing small blocks that fit in cache or operating on several values per instruction helps on your target machine.
 
 <a name="make-cmake-and-linker-maps"></a>
 
 ## A header change must rebuild every dependent object
 
-Make rebuilds targets based on dependency relationships and freshness rules. Automatic header dependency generation prevents a changed header from leaving stale object files. Separate build directories/configurations for different architectures avoid mixing incompatible objects. CMake generates a build system from higher-level target/dependency definitions; it is not the compiler. Record toolchain, build type, flags and linked libraries.
+Read `main.d` and `geometry.d` from the first example. Both should name `geometry.hpp`. Now imagine changing only that header. If Make tracks just the two source files, neither object looks stale. Have Make read those dependency files so it knows to rebuild both objects before linking. The `-MMD` flag writes the files but cannot make the build read them.
+
+CMake generates a build system from target and dependency definitions. Keep separate build directories for different architectures. Record the toolchain, build type, flags and linked libraries.
 
 A linker map shows placement and contributions of symbols/sections, useful for diagnosing code/data size on constrained systems. Dead-code elimination, alignment and template instantiations affect binary size. Measure both build reproducibility and execution behavior, including a clean rebuild rather than only an incremental one.
 
@@ -186,7 +190,7 @@ Consider four pairs of signs. Each agreement contributes +1 to their dot product
 | Weight | + | + | + | − |
 | XNOR | 1 | 0 | 1 | 0 |
 
-For n positions and m matches, the sum is m − (n − m) = 2m − n. Two matches here give zero. Flip the final weight to positive and the sum becomes two. In a machine word with unused bits, mask the padding before counting matches or it can inflate the sum.
+For n positions and m matches, the sum is m − (n − m) = 2m − n. Two matches here give zero. Flip the final weight to positive and the sum becomes two. Pack the original four signs into eight bits and fill both unused halves with zeros. XNOR counts four extra agreements. Using six matches with the true length four would give 8, impossible for four products of ±1. Mask off the padding before counting.
 
 Binarized-network methods constrain some weights and activations to binary values, enabling compact storage and potentially efficient bitwise operations. Training commonly keeps higher-precision latent weights and uses surrogate gradients around non-differentiable quantization. The benefit depends on supported operations, packing and hardware; a binary model is not automatically faster on every GPU. First/last layers may use different precision. Compare accuracy, memory and actual end-to-end latency under the chosen implementation.
 

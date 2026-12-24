@@ -55,6 +55,10 @@ to 4/16 = 25%. Giving each plate equal weight in a mean of individual rates woul
 the question for unequal lengths. In this example an empty reference is a data error to
 audit before comparison. An empty prediction stays in the score.
 
+Try a one-character plate and a nine-character plate. Only the short plate is wrong,
+with one substitution. Averaging the two rates gives (100% + 0%)/2 = 50%. Pool all
+ten characters and CER is 10%. Decide which denominator matches the work you count.
+
 ```python
 # Four hand-checked edit distances for each path, in table order.
 truth = ["AB12", "CD34", "EF56", "GH78"]
@@ -118,6 +122,10 @@ class and overlap rule for the vehicle they cover.
 | First box | Truck | Truck |
 | First two | Truck and duplicate | Truck and car |
 | All three | Two distinct vehicles | Two distinct vehicles |
+
+Before looking at the totals, mark each proposal as a hit (1) or a miss (0). The
+original queue reads 1, 0, 1. After rescoring it reads 1, 1, 0. In both queues the
+duplicate gets zero even if it overlaps the truck perfectly.
 
 With two reviews, precision rises from 1/2 to 2/2 and recall from 1/3 to 2/3.
 The best possible recall is still 2/3. No ranking can bring back an absent proposal.

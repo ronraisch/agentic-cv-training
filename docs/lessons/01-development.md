@@ -37,7 +37,7 @@ Try adding a third prediction to frame 7. The first count should become six whil
 
 ## Find the first place where the count changes
 
-Start with the request sent by the React and TypeScript interface. Trace the Python API handler it reaches, the saved rows after a fresh read and the report query that consumes them. A monorepo keeps several components together, so start from the current call site. A directory or design note may describe a path the app no longer uses.
+Save one new label on frame 8. In the browser’s Network panel find the save request and record its method, path and label ID if available. Follow that path from the browser interface (React and TypeScript) to the Python function handling the request. Reopen the frame and count the saved labels before checking the report. A monorepo keeps these components in one repository. Start from the running app because an old design note may describe a different route.
 
 | What you observe | Which check would separate the explanations? |
 |---|---|
@@ -70,13 +70,20 @@ Use [AGENTS](../../AGENTS.md) for project constraints. An architecture decision 
 
 When reviewing Python, follow imports and function calls. Identify which class owns state, which context manager closes a resource, when an iterator produces its next item and where an exception goes. Explain one practical decorator, dataclass and enum. Type hints communicate intent, while runtime checks enforce the input contract. For performance, distinguish waiting on input, Python computation and vectorized library work. Compare bounded concurrency on the actual operation with identical outputs.
 
-**Self-check.** Predict a join with duplicate keys, explain a mutated view, and trace a request through its actual boundaries. Use the agent to learn the concept, then explain a new input without it.
+**Self-check.** Frame 8 now has two saved labels and still no predictions. How many rows does it contribute to the inner join? If the preview uses `preview = preview + 1` instead of `preview += 1`, which original values change? Which observation would persuade you to investigate saving first?
+
+<details>
+<summary>Check the two apparent data losses</summary>
+
+Two times zero gives zero pairs. Look for two labels on a fresh read. If both are there, investigate the report. If the new one is missing, trace its save request and storage. The new addition expression creates a separate array and rebinds the preview name. Both original values, 12 and 30, survive.
+
+</details>
 
 ## Writing code someone else can read
 
-Start with Robert “Uncle Bob” Martin's Clean Code videos,
+Try these ideas in your panda renderer. They also appear in Robert “Uncle Bob” Martin's Clean Code videos,
 [lesson 1](https://www.youtube.com/watch?v=7EmboKQH8lM) and
-[lesson 2](https://www.youtube.com/watch?v=2a_ytyt9sf8). Then try these ideas in your panda renderer.
+[lesson 2](https://www.youtube.com/watch?v=2a_ytyt9sf8).
 
 - **Naming.** A reader seeing `parse_shape` for the first time can guess what it does. Give
   inputs names that say what they mean or which units they use, such as `radius_px`.

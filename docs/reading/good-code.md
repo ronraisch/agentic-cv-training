@@ -33,7 +33,7 @@ Keep that bug in mind while reading the examples. Look for two kinds of decision
 
 ## A change is easier to review when each rule has a home
 
-The original training outline pairs two Uncle Bob talks with the shape-rendering exercise. Use them as the starting point for studying readable code and disciplined improvement. The explanations below apply clean-code principles to this course's Python work. [First original talk](https://youtu.be/7EmboKQH8lM) · [Second original talk](https://youtu.be/2a_ytyt9sf8)
+The original Uncle Bob talks accompany the shape-rendering exercise. You can work through this review with just the code on this page. [First original talk](https://youtu.be/7EmboKQH8lM) · [Second original talk](https://youtu.be/2a_ytyt9sf8)
 
 Imagine reviewing `crop(a, b)`. You need to find both callers before you can even guess which argument holds coordinates. Changing it to `crop(image, box)` settles that question. The endpoint convention remains invisible. Good names narrow the search, and the interface must settle the rest.
 
@@ -45,11 +45,11 @@ Verbs help describe actions, such as `load_annotations` and `save_render`. Predi
 
 ### Give each function a coherent job
 
-A function has a coherent job when its steps serve one purpose at a consistent level of detail. A top-level rendering operation might load shapes, draw them and save the image. Each of those steps can have a meaningful contract. Mixing that overview with XML attribute extraction and pixel arithmetic makes the reader switch between workflow and implementation details.
+Does `render_file` do too much if it loads shapes, draws them and saves an image? Count the decisions it makes. It can coordinate all three steps while leaving XML attribute names to the reader and pixel arithmetic to the drawing code.
 
-Extract a function when the name explains a meaningful operation, the operation has its own assumptions, or callers need to reuse it. Keep closely related calculations together when splitting them would force the reader to jump between files to understand one formula. Small functions work well when their boundaries explain the program. Function length alone gives little evidence about those boundaries.
+Try extracting just the `+ 1` from the crop fix into `increment`. Can a caller tell which endpoints need it? Now imagine calling `inclusive_box_to_exclusive` instead. Its name tells you when to apply it and its implementation keeps both axes together.
 
-Ask what you would need to explain in a function's docstring. If it loads a file, repairs missing values, updates a global cache and draws an image, several independently changing decisions are bundled together. Identify which caller needs each operation before choosing the new boundaries.
+A docstring is the short description inside a function, where callers look up its promises. If yours has to explain file access, missing-value repair, a global cache and drawing, check which callers actually need each job.
 
 ### Make arguments and side effects predictable
 
@@ -85,7 +85,16 @@ def export_accepts(score):
 
 The team agrees that preview and export should show the same accepted detections. Someone lowers the preview threshold to `0.3` to inspect weaker predictions and forgets the exporter. A detection scored `0.4` now appears in the UI and disappears from the exported dataset. Each function can pass its own tests while the user's complete workflow loses a record.
 
-Try a score of 0.50 and then 0.49. A test using only high-confidence detections can pass even while the two policies disagree. Which interval of scores exposes the disagreement? Include the lower boundary and exclude the upper one.
+Try a score of 0.50 and then 0.49. A test using only high-confidence detections can pass even while the two policies disagree. Which interval of scores exposes the disagreement?
+
+<details>
+<summary>Check both boundaries</summary>
+
+At 0.30 the preview starts keeping detections. At 0.50 the exporter catches up. They disagree for `0.30 <= score < 0.50`. Testing 0.29 and 0.50 alone would miss every disagreement.
+
+</details>
+
+In the next function, `score: float` describes a decimal input and `-> bool` a true or false result. Python’s `assert` stops a normal test run if its condition is false. Use explicit errors for invalid user input because optimized Python can skip assertions.
 
 First make the policy explicit. If both consumers must agree, load one threshold for the run and pass it to the shared selection operation. If users need different thresholds, give each setting a purpose-specific name and show the difference in the workflow. Naming a constant `THRESHOLD` in two files still leaves two independently editable copies.
 
@@ -117,7 +126,7 @@ status = JobStatus(stored_status)
 assert status == JobStatus.COMPLETED
 ```
 
-The enum gives Python callers a shared vocabulary, and constructing it at the input boundary rejects unknown values. A frontend in another language also needs the same API schema and a contract check. Trace a value through the writer, saved record, API response and reader before renaming it. If older records contain a previous spelling, define how the reader or a migration handles them. Changing the constant alone leaves those records behind.
+This example uses Python 3.11 or later. Try replacing the stored value with `"complete"`. Building `JobStatus` raises `ValueError` before a retry can begin. The enum gives Python callers a shared vocabulary, and constructing it at the input boundary rejects unknown values. A frontend in another language also needs the same API schema and a contract check. Trace a value through the writer, saved record, API response and reader before renaming it. If older records contain a previous spelling, define how the reader or a migration handles them. Changing the constant alone leaves those records behind.
 
 This repository already defines concrete meanings for annotation labels and saved records. Consult those definitions before inventing another representation. [Local data and artifact contracts](../DATA_FORMATS.md)
 
@@ -141,7 +150,7 @@ Modularity depends on these contracts and dependency directions. Moving a large 
 
 ### Review a change across the whole workflow
 
-The failures above are representative examples of repository maintenance. To catch the threshold mismatch, submit a detection scored between the old and new thresholds, inspect the preview, export it and reload the exported record. To catch the status mismatch, finish a job and read its persisted status through the dashboard's API. To check a modularity improvement, run the same application behavior through the existing entry point and the new batch caller.
+A teammate says “the new batch importer works.” Which three records would you open? Try a score of 0.40 through both paths under the shared 0.30 rule. Check the preview, the reloaded export and the dashboard’s job record. A missing detection points you toward selection or storage. A permanently pending job calls for comparing the stored status with the spelling the dashboard expects.
 
 During review, ask which files must change together, which stored values must remain readable and which consumer will reveal a disagreement. These questions turn “clean up the code” into a specific improvement with observable results.
 
@@ -227,7 +236,7 @@ def inclusive_box_to_exclusive(
 
 ### Test the file convention against a real slice
 
-Run the two functions above first. Give each pixel a distinct value so a correct area at the wrong location also fails. Python slices include the start and exclude the stop. The outer list holds rows, so y comes first.
+Run the two functions above first. Give each pixel a distinct value so a correct area at the wrong location also fails. Python slices include the start and exclude the stop. The outer list holds rows, so y comes first. Read `[100 * y + x for x in range(15)]` as “make a row by letting x run from 0 through 14.” The outer loop repeats this for each y. The last area check adds the lengths of all cropped rows.
 
 ```python
 image = [[100 * y + x for x in range(15)] for y in range(23)]
@@ -281,7 +290,7 @@ Try the same reasoning on the box converter. Changing `x_max < x_min` to `x_max 
 
 ### Self-check
 
-Suppose a mutation raises the threshold to `0.6`. Which assertions would fail? Would line coverage change?
+Suppose a mutation raises the threshold to `0.6`. Which assertions would fail? Would line coverage change? Evaluate each assertion independently. A single script would stop at the first failure.
 
 <details>
 <summary>Show answer</summary>

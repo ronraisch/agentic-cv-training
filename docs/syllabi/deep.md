@@ -10,6 +10,12 @@ Follow an image or video through a neural network and see what the model learns.
 You'll try models on real examples, check what goes wrong and hand off a working result
 that a teammate can run.
 
+Start with a car that disappears from a crowded frame. A convolution can
+respond to its edges, yet the detector can still miss it. Check which feature
+cells saw it, which boxes were trained to find it and which predictions survived
+duplicate removal. Later, when a Transformer uses a fixed number of output slots,
+ask which of those failure modes changed.
+
 ## Topics and local reading
 
 | Topic | Reading in this repository | Apply and explain |
@@ -17,11 +23,11 @@ that a teammate can run.
 | Classification, loss and training | [Neural networks, backpropagation, optimization and reliable training](../reading/dl-training.md); [Learning paradigms, probability, estimation and linear models](../reading/ml-foundations.md) | Follow CS231n lectures 1–4: linear classifiers, regularization, optimization, neural nets and backprop. |
 | CNNs, training practice and architectures | [CNNs, receptive fields and efficient architecture families](../reading/dl-cnns.md); [Neural networks, backpropagation, optimization and reliable training](../reading/dl-training.md) | Lectures 5–6: convolution, receptive fields, normalization, initialization and efficient architectures. |
 | Feature maps and transfer | [Feature maps: what the backbone keeps](../reading/dl-feature-maps.md) | Read a spatial tensor, compare strides and choose a feature layer for transfer. |
+| Detection and segmentation survey | [Detection, segmentation, OCR and the retained paper families](../reading/dl-detection.md) | Lecture 9 and wider families, including two-stage and single-stage detection, OCR and face embeddings. |
 | Sequences | [RNNs, LSTMs, temporal models and video understanding](../reading/dl-sequences.md) | Explain recurrent state and temporal context for video. |
 | Transformers and ViT | [The Transformer: from translation to self-attention](../reading/dl-attention.md); [Vision Transformers: from image patches to features](../reading/dl-vit.md) | Trace translation through encoder and decoder, then turn image patches into contextualized features. |
 | Task heads on visual embeddings | [Classification heads on CNN and Transformer embeddings](../reading/dl-classification-head.md); [Detection heads: dense CNNs and DETR-style decoders](../reading/dl-detection-head.md); [Segmentation heads: feature grids, skip connections and mask queries](../reading/dl-segmentation-head.md) | Follow CNN maps or patch tokens through pooling, box prediction or mask decoding. |
 | Architecture and training intuition | [Deep learning intuition: find the bottleneck](../reading/dl-intuition.md) | Diagnose missing training signal, anchor assignment, query limits and architecture trade-offs. |
-| Detection and segmentation survey | [Detection, segmentation, OCR and the retained paper families](../reading/dl-detection.md) | Lecture 9 and wider families, including two-stage and single-stage detection, OCR and face embeddings. |
 | Self-supervision and embeddings | [Self-supervision, contrastive learning, DINO and transferable embeddings](../reading/dl-self-supervision.md) | Lecture 12: contrastive/triplet objectives, teacher/student learning and DINO encoders. |
 | Generative models and depth | [Autoencoders, VAEs, GANs and diffusion](../reading/dl-generative.md); [Depth maps and optional camera pose](../reading/dl-3d.md) | Describe how each model generates a sample. Distinguish relative and metric depth. Camera pose is optional. |
 | Vision-language and retrieval | [CLIP, VLMs, open-vocabulary detection and open-model use](../reading/dl-vision-language.md); [Vector search, quantization, RAG and retrieval evaluation](../reading/dl-retrieval.md) | Lecture 16 plus the developer primer: CLIP/VLM/open-vocabulary localization, vectors, quantization, ANN and RAG. |

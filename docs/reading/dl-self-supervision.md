@@ -1,7 +1,7 @@
 # Self-supervision, contrastive learning, DINO and transferable embeddings
 
 <!-- trainee-navigation -->
-[← Previous — Detection, segmentation, OCR and the retained paper families](dl-detection.md) · [Next → — Autoencoders, VAEs, GANs and diffusion](dl-generative.md)
+[← Previous — Deep learning intuition: find the bottleneck](dl-intuition.md) · [Next → — Autoencoders, VAEs, GANs and diffusion](dl-generative.md)
 <!-- /trainee-navigation -->
 
 [Chapter index](chapter-index.md) · [Source coverage](sources.md)
@@ -17,7 +17,7 @@ A collection of images can be useful even if nobody has labelled which objects a
 
 - [Contrastive and triplet objectives](#contrastive-and-triplet-objectives)
 
-- [The loss reaches zero when positive distance p plus the margin fits below the negative distance or ties it](#worked-dl-self-supervision)
+- [How far can the positive move before the triplet loss rises?](#worked-dl-self-supervision)
 
 - [Why identical embeddings can satisfy a naive similarity objective](#collapse-and-teacher-student-learning)
 
@@ -41,9 +41,7 @@ A wide image contains a tiny truck. One augmented crop includes it; another cont
 
 ![Two views of the same image. Same object? Wide image; Object crop; Background-only crop](assets/dl-self-supervision-toy.svg)
 
-That supervision can be useful, but it does not explicitly say that the truck must survive in both views. The transformations help define which differences the representation learns to ignore. At small object scales, inspecting actual crop pairs can reveal a mismatch between the pretraining task and the downstream task.
-
-Contrastive objectives use similar or dissimilar examples. In a teacher–student objective, a teacher model supplies a target output and the student learns to match it. Both approaches build on such relationships, with additional mechanisms needed to avoid trivial representations.
+Try covering the truck in crop A. The road still gives you a way to match A to B. That shortcut might help retrieve a stretch of road while hurting vehicle retrieval. Inspect actual crop pairs at the scale the encoder sees.
 
 ### Self-check
 
@@ -76,23 +74,28 @@ A triplet objective can ask for the positive to be closer than the negative by a
 
 The loss trusts the pairs you supplied. If a tracker switches identities, the positive could be a different vehicle. If your actual job is grouping all trucks rather than finding the same physical truck, treating every other truck as a negative can conflict with that goal. Inspect a few examples of each pair type before interpreting a training curve.
 
-Contrastive learning encourages related views to have similar representations and distinguishes them from negatives. An InfoNCE-style objective classifies a positive among candidates using similarity divided by temperature. Temperature affects how sharply differences are weighted. Batch size, a memory queue and negative sampling change the comparison set. False negatives arise when two distinct samples depict the same semantic class, so instance discrimination need not align perfectly with category labels.
+Contrastive learning can turn this into a multiple-choice question. In an InfoNCE objective, score each candidate by similarity divided by a positive temperature, then apply softmax and train on the correct choice. Suppose the correct crop scores 0.8 and a rival 0.6 before division. At temperature 0.2, the correct share is exp(4)/(exp(4) + exp(3)) ≈ 0.73.
 
-A triplet loss such as `max(0, d(a,p)-d(a,n)+margin)` asks a positive to be closer to an anchor than a negative by a margin. Sampling easy triplets can produce zero loss without learning much; overly hard or mislabeled negatives can destabilize training. Normalization and distance choice determine scale. Compare random, semi-hard and hard mining on actual errors instead of assuming the hardest pair is always useful.
+<details>
+<summary>Does lowering temperature help if the labels are wrong?</summary>
+
+At temperature 0.1 the same choice gets about 0.88. The ranking stays fixed. You are sharpening the preference even if the higher-scoring car is actually the wrong one.
+
+</details>
+
+Larger batches or a queue of recent embeddings supply more rivals, including possible false negatives. Two samples treated as different by the training rule might depict the same vehicle.
+
+For triplets, which rivals should you sample? Easy negatives already satisfy the margin. A semi-hard negative sits farther away than the positive but inside the margin. A hard negative is closer than the positive and might even be mislabeled. Compare these choices with random sampling using the same distance and normalization. Those choices set the scale of the margin.
 
 ### What does the training objective call similar?
 
 Take a crop of a red truck and two altered versions of it. One is brighter, while the other has been cropped so tightly that only a wheel remains. Treating both as positive views asks the representation to keep them close. That may help with illumination changes. It may also teach the model to consider a partial view similar even when important information about truck type is missing.
 
-Now take a second truck from a different image. In instance-level contrastive training it may be treated as a negative even though it shares the class you care about. The objective defines its own notion of similarity through view construction and sampling. To evaluate the result for vehicle retrieval, inspect actual returned crops and use independently defined relevance labels.
-
-A representation that maps everything to one vector would make positive pairs close, with no discrimination. This is the collapse problem. Contrastive negatives provide one way to oppose it. Teacher–student approaches use other design choices to shape and stabilize the target representations.
-
 <a name="worked-dl-self-supervision"></a>
 
-## The loss reaches zero when positive distance p plus the margin fits below the negative distance or ties it
+## How far can the positive move before the triplet loss rises?
 
-Take an anchor crop, a second crop called positive and an unrelated negative. Let their distances from the anchor be p and n. We want n ≥ p + m for a gap m. The shortfall p + m − n matters only when positive, which gives the triplet loss max(0, p + m − n).
+Take the original plane photo as your reference crop (the anchor), a second crop called positive and an unrelated negative. Let their distances from the anchor be p and n. Fix n = 0.6 and margin m = 0.2. We want n ≥ p + m. The shortfall p + m − n matters only when positive, which gives the triplet loss max(0, p + m − n).
 
 ![Triplet loss — p = 0.1 → 0 / p = 0.3 → 0 / p = 0.4 → 0 / p = 0.6 → 0.2 / p = 0.9 → 0.5](assets/probe-self-supervision.svg)
 
@@ -112,7 +115,7 @@ Inspect a batch of paired crops at native resolution. Evaluate scene retrieval a
 
 ## Why identical embeddings can satisfy a naive similarity objective
 
-If every input maps to the same vector, matching views becomes trivial but the representation is useless. Negative comparisons, normalization, stop-gradient (blocking backpropagation through a branch), target transformations and architectural asymmetry are among the tools used to avoid collapse. Each method needs its own explanation; “it has a teacher” is not sufficient.
+What if the encoder simply returns (1, 0) for every input? Even a rule that requires unit-length vectors permits this failure, called **representation collapse**.
 
 ### Rewarding the match alone lets the empty runway tie for first
 
@@ -122,9 +125,11 @@ Use two unit vectors to test a shortcut. Let one view show an aircraft and the o
 
 Both encoders give the aircraft pair a dot product of 1. Only the right one gives the empty runway a lower score. A loss that compares only the two views cannot tell these encoders apart.
 
-The self-supervised DINO family trains a student to match a teacher across views, with a teacher commonly updated from the student over time and output transformations controlling training. DINOv2 and DINOv3 extend the representation-learning line through different data, objectives and training refinements. Treat each checkpoint as a specific encoder with a defined patch size, output-token convention, normalization and license. Do not assume that a pooled classification vector and a dense patch feature map are interchangeable.
+Now take away the explicit negatives. In the original self-supervised DINO, a teacher sees one crop and gives a distribution over learned outputs. A student sees a different crop and tries to predict that distribution. These outputs have no supplied names like “plane” or “road.” The teacher subtracts a running average from its scores (centering) to counter persistent favorites. A low temperature sharpens the distribution to discourage uniformly vague targets.
 
 ### DINO stops the teacher gradient (sg) and updates its weights by exponential moving average (ema)
+
+Read “sg” as stop-gradient. The student learns by cross-entropy against the teacher’s fixed target for this step. Suppose a teacher weight is 2 and the updated student weight is 4. With illustrative momentum 0.9, the next teacher weight is 0.9 × 2 + 0.1 × 4 = 2.2. Blocking the loss gradient into the teacher still lets its weights change slowly. In the figure follow the horizontal arrow to see how.
 
 [![Two views of one image enter DINO student and teacher branches; stop-gradient and an exponential moving average separate their updates.](assets/paper-figures/dino-fig2.webp)](assets/paper-figures/dino-fig2.webp)
 
@@ -169,7 +174,9 @@ Identical vectors satisfy a closeness objective trivially and cannot distinguish
 
 ## Freeze the encoder and compare object retrieval with scene retrieval
 
-Build a small gallery with three distractors for each query aircraft. Include the same runway without a plane, a similar plane at a different airport and a different plane in the original scene. Which one should rank first? Decide whether the task is identity, category or place recognition before calling any of these a mistake.
+DINOv2 and DINOv3 change aspects of the data and training recipe. Check the specific encoder’s license, patch size, normalization and output tokens. A pooled vector and a spatial grid support different tests.
+
+Build a gallery with the same aircraft photographed again plus three alternatives. Include the same runway without a plane, a similar plane at a different airport and a different plane in the original scene. Which one should rank first? Decide whether the task is identity, category or place recognition before calling any of these a mistake.
 
 Linear probing trains a small classifier on frozen features. KNN tests neighborhood structure. Fine-tuning changes the encoder as well as the head and has a different compute and overfitting profile. Report the number of labeled examples, class split and whether novel test categories were used in model selection. Strong image-level transfer does not establish precise instance localization. Crop context, object scale and resize strategy affect proposal embeddings.
 
@@ -177,7 +184,7 @@ For vector comparison, cosine similarity normalizes direction while Euclidean di
 
 ## Few-shot and feedback
 
-A prototype averages support embeddings for a class. A linear/SVM head can learn a boundary from positive and negative feedback. A Mahalanobis score accounts for covariance, but few supports make a full covariance unstable; shrinkage or shared covariance assumptions can help. Tune such choices without leaking query labels. Report uncertainty and inspect confusing negatives rather than treating a high similarity as a verified semantic label.
+Two labeled examples of a class have embeddings (1, 0) and (0, 1). Their mean (0.5, 0.5) is a class prototype. For cosine scoring, normalize that nonzero mean. With negative examples too, you can train a linear classifier such as an SVM. A Mahalanobis score weights deviations using the covariance of the labeled examples. Two samples reveal variation along only one direction, so you cannot invert their full 2D sample covariance. You could pool covariance across classes or shrink it toward a diagonal matrix with positive entries. Tune these choices without looking at the final query labels and report uncertainty.
 
 ## Inspecting an embedding at object scale
 
@@ -201,5 +208,5 @@ Original teaching text covering the cited topics, not a verbatim mirror. These r
 </details>
 
 <!-- trainee-navigation -->
-[← Previous — Detection, segmentation, OCR and the retained paper families](dl-detection.md) · [Next → — Autoencoders, VAEs, GANs and diffusion](dl-generative.md)
+[← Previous — Deep learning intuition: find the bottleneck](dl-intuition.md) · [Next → — Autoencoders, VAEs, GANs and diffusion](dl-generative.md)
 <!-- /trainee-navigation -->

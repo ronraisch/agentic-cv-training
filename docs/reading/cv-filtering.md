@@ -80,7 +80,7 @@ The three equal weights are each 1/3, so the result is (0 + 9 + 0) / 3 = 3.
 
 ### Flip a difference kernel and a rising edge changes sign
 
-Let f be the row and g the weights indexed by offsets k from −1 to 1. Correlation multiplies each weight by the sample at n + k. Convolution reverses the offset.
+A kernel is a small table of weights that slides across the input. Let f be the row, n the output position and g the weights at offsets k from −1 to 1. The sum below adds the three products. Correlation multiplies each weight by the sample at n + k. Convolution reverses the offset.
 
 $$
 (f*g)[n]=\sum_k g[k] f[n-k]
@@ -92,9 +92,9 @@ Our mean is symmetric so the flip is invisible. On [0, 0, 9], weights [−1, 0, 
 
 ## A threshold of 50 keeps the stroke and discards the speck
 
-Return to the opening image. The speck contributes 225 / 9 = 25. A window centered halfway down the stroke gives 675 / 9 = 75. Even a tip scores 450 / 9 = 50. What happens if the window grows to five pixels across?
+Return to the opening image. Each bright pixel is 225 and the background is zero. A radius of one gives a 3 × 3 window centered on the pixel, so the speck contributes 225 / 9 = 25. A window centered halfway down the stroke gives 675 / 9 = 75. Even a tip scores 450 / 9 = 50. Keep pixels scoring at least 50. If you use a strict greater-than comparison instead, both tips disappear. What happens if the window grows to five pixels across?
 
-The experiment assumes zero outside the patch and measures the two original centers. At width five even the stroke center falls to 45. And at width three the surviving mark is wider. Recognizing a character and merely detecting a mark are different goals.
+The experiment assumes zero outside the patch and measures the two original centers. At width five even the stroke center falls to 45. At width three the surviving mark is three columns wide. The windows immediately to its left and right see the same stroke pixels as the centered window. Recognizing a character and merely detecting a mark are different goals.
 
 ```python
 import cv2
@@ -115,21 +115,34 @@ for width in (1, 3, 5):
 5 [45.0, 9.0]
 ```
 
+**Did the 5 × 5 blur erase everything at threshold 50?** Both numbers we printed are below 50. Sketch a window that reaches the stroke and the speck at once. Predict where its center lands.
+
+```python
+print(np.argwhere(y >= 50).tolist())  # after the loop, width is 5
+```
+
+<details>
+<summary>Where did that extra pixel come from?</summary>
+
+The only survivor is [[3, 4]] in row, column order. Centered at x = 4, y = 3, the window catches all five stroke pixels and the speck. Their mean is 6 × 225 / 25 = 54. We have erased the real stroke and invented a bright spot in the gap. Checking just the two original centers missed it.
+
+</details>
+
 <a name="smoothing-and-separability"></a>
 
 ## Two short passes reproduce a square blur
 
 Average the three rows through the stroke separately. Each gives 75. Their vertical mean is again 75. Why bother? When the window moves down one row, two horizontal results are ready to reuse. Over a large image a K × K box costs about 2K weighted samples per pixel in two passes, compared with K² directly. Keep intermediate results in floating point and use compatible boundary rules.
 
-This works whenever the weight at row i and column j factors as aᵢbⱼ. The horizontal sum uses b, then a combines those sums vertically. The resulting nonzero matrix has rank one. For a more complicated filter the leading singular term gives a best rank-one approximation in squared error, with some loss.
+This works whenever the weight at row i and column j factors as aᵢbⱼ. The horizontal sum uses b, then a combines those sums vertically. Try using [1, 2, 1] / 4 both ways. The center gets (2/4)² = 1/4 and each corner gets (1/4)² = 1/16. Every row of the resulting grid is a multiple of the same row. This is what rank one means here. When rows differ in shape, the leading term of a singular value decomposition gives the closest rank-one approximation in squared error, but two passes can then change the answer.
 
-A Gaussian weights a sample at displacement (x, y) in proportion to exp(−(x² + y²)/(2σ²)). Splitting the exponent into a sum makes the exponential a product, so this blur separates too. Larger σ spreads influence farther. Widen the finite window to include those tails, then divide by the sum of included weights to preserve constant areas.
+A Gaussian gives nearer pixels more influence. It weights a sample at displacement (x, y) in pixels in proportion to exp(−(x² + y²)/(2σ²)). Splitting the exponent into a sum makes the exponential a product, so this blur separates too. Here σ is the blur scale in pixels. One σ from the center, a sample gets exp(−1/2) ≈ 0.61 times the center weight. Larger σ spreads influence farther. Widen the finite window to include those tails, then divide by the sum of included weights to preserve constant areas.
 
 <a name="template-matching-and-edge-detection"></a>
 
 ## Find a whole character or follow its boundary?
 
-Suppose a tiny template reads [0, 1, 0]. A brighter camera returns [10, 12, 10]. Subtract each row’s own mean and the second centered row is exactly twice the first. Divide each centered row by its Euclidean length and their dot product is 1. Sliding this calculation over a crop gives zero-mean normalized correlation. Skip flat windows where the length is zero. A tilted character can still score poorly because the samples no longer correspond.
+Suppose a tiny template reads [0, 1, 0]. A brighter camera returns [10, 12, 10]. Subtract each row’s own mean. The first becomes [−1, 2, −1] / 3 and the second [−2, 4, −2] / 3. The second is exactly twice the first. Divide each centered row by its length and both become [−1, 2, −1] / √6. Multiply corresponding entries and sum. This dot product gives (1 + 4 + 1) / 6 = 1. Reverse the contrast to [12, 10, 12] and the score becomes −1. Sliding this calculation over a crop gives zero-mean normalized correlation. Skip flat windows where the length is zero. A tilted character can still score poorly because the samples no longer correspond.
 
 To straighten a plate first, look for its border. Sobel estimates horizontal change by taking a right-minus-left difference in three rows and combining them with weights [1, 2, 1]. Swap axes for vertical change. These two components form a gradient pointing across the edge toward brighter pixels. Its length measures strength.
 
@@ -145,9 +158,9 @@ A blurred step can give several strong responses across a single border. Canny t
 
 ![Alternating dark and white stripes collapse to uniform dark or uniform white.](assets/cv-alias.svg)
 
-A one-pixel shift changes the entire reduced image. Averaging adjacent pairs first would give 125 in both cases.
+Read the two lower blocks as separate results. Keep even columns and every sample is 20. Start one pixel later and every sample is 230. Averaging adjacent pairs first gives (20 + 230) / 2 = 125 either way.
 
-This confusion between different signals after sampling is aliasing. A Gaussian pyramid blurs before each reduction to suppress fine patterns that the next grid cannot represent. To retain what vanished, expand each coarse image back to the previous size and save the signed difference from that finer image. Those differences plus the coarsest image form a Laplacian pyramid. Add the differences back in reverse order with the same expansion rule for reconstruction.
+This confusion between different signals after sampling is aliasing. A blur that suppresses rapid changes is a low-pass filter. A Gaussian pyramid blurs before each reduction to suppress fine patterns that the next grid cannot represent. To retain what vanished, expand each coarse image back to the previous size and save the signed difference from that finer image. Those differences plus the coarsest image form a Laplacian pyramid. Add the differences back in reverse order with the same expansion rule for reconstruction.
 
 For intensities you can interpolate between samples. For a mask with class IDs 1 and 3, interpolation might invent class 2. Use nearest-neighbor sampling for discrete IDs.
 
@@ -188,6 +201,8 @@ assert np.isclose(a[0], 3200)
 assert np.isclose(b[8] / a[8], -1j)
 print(round(abs(a[8])), round(abs(b[8])))  # 320 320
 ```
+
+Why 320? The constant contributes 32 × 100 = 3200 to DC. The cosine splits its amplitude between positive and negative frequencies. Each gets 32 × 20 / 2 = 320. The real-input transform `rfft` shows the positive member of this pair. A one-sample delay rotates it a quarter turn clockwise, multiplication by `-1j` in Python.
 
 The fast Fourier transform (FFT) computes these coefficients efficiently. Convolution multiplies corresponding frequency coefficients because shifting a wave only changes its phase. The FFT treats the ends as adjacent. For linear convolution of lengths N and K, pad both to at least N + K − 1, multiply transforms, invert and crop with the kernel origin in mind. A low-pass filter attenuates fine detail, a high-pass filter suppresses slow changes. A sharp spectral cut has an oscillating spatial response and can leave ripples around a plate edge. A gradual cutoff softens that trade-off.
 

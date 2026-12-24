@@ -55,13 +55,22 @@ assert compare(25, 5) == (400, 0.75)
 <details>
 <summary>Check the trade-off</summary>
 
-You paid another 400 ms and returned to break-even. To save time as well, the mask must get cheaper, the detector more expensive, or the policy more selective about which ten tiles to restore.
+You paid another 400 ms and returned to break-even. To save time as well, the mask must get cheaper, the detector more expensive, or the policy must recover the detections by restoring fewer than ten tiles.
 
 </details>
 
 ## Design a benchmark that can reveal the hidden loss
 
-Measure pixel precision and recall across thresholds. False cloud masks usable regions. Missed cloud wastes computation. Inspect boundaries and show the original, label and prediction together. Repeat by sensor, coverage and acquisition conditions. A pixel benchmark alone cannot estimate object recall. If you lack object annotations, label that effect unmeasured.
+Separate two thresholds. First call a pixel cloudy if its score reaches 0.6. Then skip a tile if at least 90% of its valid pixels are cloudy. These are example settings. Imagine 17 of 20 pixels already count as cloudy and the next score is 0.59. Lowering the first threshold to 0.58 can now cancel an entire detector call. What if two pixels are missing?
+
+<details>
+<summary>Check the denominator before skipping</summary>
+
+If the two missing pixels were among the three clear ones, the original 17/20 becomes 17/18, or about 94%. The scene did not get cloudier. Decide how to handle missing data and when to send uncertain tiles for inspection. A tile with no valid pixels has undefined coverage.
+
+</details>
+
+Measure pixel precision and recall across thresholds. A false cloud prediction can hide usable ground. A missed cloud can waste computation. Inspect boundaries and show the original, label and prediction together. Repeat by sensor, coverage and acquisition conditions. For object recall, run both policies on the same labeled scenes. Keep objects in skipped tiles in the denominator and match predictions after merging any overlapping tiles. A pixel benchmark alone cannot estimate object recall. If you lack object annotations, label that effect unmeasured.
 
 Record whether the model emits a probability map or a binary mask and how it becomes a tile decision. Compare processing uncertain tiles, expanding the mask to protect against missed cloud and falling back to the full detector. Expanding the mask can swallow the clear corner. Save the skip reason, acquisition time and model and mask revisions.
 

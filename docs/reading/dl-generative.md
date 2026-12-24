@@ -64,7 +64,7 @@ for t in (0, .25, .5, .75, 1):
 print(rows)
 ```
 
-Now let white occur nine times in ten. The minimum moves to 0.9. Ask for the original observation or another frame before trusting a restored identifier. A sharp reconstruction can reflect a learned prior.
+Now let white occur nine times in ten. The loss becomes 0.1t² + 0.9(1 − t)² = (t − 0.9)² + 0.09. The minimum moves to 0.9, even though no original stroke has that intensity. Ask for the original observation or another frame before trusting a restored identifier. A sharp reconstruction can reflect a learned prior.
 
 <a name="autoencoders"></a>
 
@@ -80,7 +80,13 @@ What is an autoencoder? An encoder compresses an image into a code and a decoder
 
 ## A variational autoencoder learns a distribution of codes
 
-Imagine decoding a code halfway between those for P and R. A plain autoencoder may never have seen anything in that gap. A variational autoencoder describes a range of plausible codes for an input. It samples one and decodes it. Training encourages those codes to follow a shared distribution, so we can also sample new codes to generate images. For example, let one code coordinate have mean 2 and standard deviation 0.5. A standard normal draw of −1 gives 2 + 0.5 × (−1) = 1.5. A different draw changes the reconstruction even for the same input.
+Imagine decoding a code halfway between those for P and R. A plain autoencoder may never have seen anything in that gap. A variational autoencoder describes a range of plausible codes for an input. It samples one and decodes it. Training encourages those codes to follow a shared distribution, so we can also sample new codes to generate images.
+
+For example, let one code coordinate have mean 2 and standard deviation 0.5. A standard normal draw of −1 gives 2 + 0.5 × (−1) = 1.5. A different draw can change the reconstruction even for the same input.
+
+### Can a VAE generate a new image with the encoder unplugged?
+
+For fresh generation we bypass the encoder and draw from the shared prior, often a standard normal with mean zero and standard deviation one. Using 2 and 0.5 again would still tie us to the original crop.
 
 <a name="generative-adversarial-networks"></a>
 
@@ -100,13 +106,26 @@ The numbers illustrate the opposing goals. The judge can improve on an unchanged
 
 ## Diffusion removes noise in steps while autoregression extends a prefix
 
-An autoregressive model predicts one piece at a time using the pieces it already produced. During training, one common diffusion recipe adds a known amount of random noise to a clean image and asks the network to predict the sampled noise given the corrupted image and time step. At generation time the process starts with noise. The sampler uses each prediction to take a small step toward a cleaner sample, then asks again at a lower noise level. Both can invent plausible details. If a blurred plate becomes readable, check it against independent evidence before trusting a character.
+An autoregressive model predicts one piece at a time using the pieces it already produced. If the first token sampled is P, the next prediction takes that P as part of its input. A diffusion model instead revisits the whole image repeatedly.
+
+During training, one common diffusion recipe adds a known amount of random noise to a clean image and asks the network to predict the sampled noise given the corrupted image and time step.
+
+Try one pixel. Mix 0.8 times a clean intensity of 1 with 0.6 times a noise draw of −0.5. The network sees 0.5 and the noise level. Its training target is −0.5. If it predicts −0.3, the implied clean estimate is (0.5 + 0.18)/0.8 = 0.85.
+
+At generation time the process starts with noise. The sampler uses each prediction to take a small step toward a cleaner sample, then asks again at a lower noise level. Both autoregressive and diffusion models can invent plausible details. If a blurred plate becomes readable, check it against independent evidence before trusting a character.
 
 <a name="where-this-material-fits"></a>
 
 ## Check your understanding
 
-Which model trains a real-versus-generated classifier? The GAN. Which learns a distribution of codes for each input? The VAE. A sketch and a plain-language explanation are enough.
+Two teams train on plates. One saves a generator but deletes the real-versus-generated classifier. The other saves a decoder but deletes the network that produced a distribution of codes for each crop. Can either team still generate an image?
+
+<details>
+<summary>Decide what each team lost</summary>
+
+Both can sample. The GAN generator takes noise without needing the discriminator at inference. The VAE decoder can take a code sampled from its prior. Its team has lost the usual way to encode a particular input. Neither team can claim that a generated plate proves which car passed the camera.
+
+</details>
 
 <details>
 <summary>Original source references and provenance</summary>

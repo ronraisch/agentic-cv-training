@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 282" role="img" font-family="DejaVu Sans,sans-serif"><title>All three truck frames are from camera A. Three empty frames are from camera B. Each camera appears in both training and test.</title>
+<rect x="0" y="0" width="720" height="282" rx="14" fill="#f1f6fa" stroke="none" stroke-width="2"/>
+<text x="211" y="32" fill="#142e45" font-size="20" font-weight="600" text-anchor="middle">Train</text>
+<rect x="123" y="45" width="176" height="108" rx="6" fill="#c0d7cf" stroke="none" stroke-width="2"/>
+<rect x="123" y="69" width="176" height="61" rx="1" fill="#6a8492" stroke="none" stroke-width="2"/>
+<path d="M129 100 L293 100" stroke="#ffffff" stroke-width="2" stroke-dasharray="10 9" stroke-linecap="round"/>
+<rect x="175" y="82" width="63" height="30" rx="5" fill="#142e45" stroke="none" stroke-width="2"/>
+<rect x="176" y="85" width="44" height="24" rx="2" fill="#ffc35d" stroke="none" stroke-width="2"/>
+<rect x="222" y="85" width="15" height="24" rx="3" fill="#ffc35d" stroke="none" stroke-width="2"/>
+<rect x="227" y="87" width="5" height="20" rx="1" fill="#142e45" stroke="none" stroke-width="2"/>
+<rect x="123" y="160" width="176" height="108" rx="6" fill="#c0d7cf" stroke="none" stroke-width="2"/>
+<rect x="123" y="184" width="176" height="61" rx="1" fill="#6a8492" stroke="none" stroke-width="2"/>
+<path d="M129 215 L293 215" stroke="#ffffff" stroke-width="2" stroke-dasharray="10 9" stroke-linecap="round"/>
+<text x="404" y="32" fill="#142e45" font-size="20" font-weight="600" text-anchor="middle">Train</text>
+<rect x="316" y="45" width="176" height="108" rx="6" fill="#c0d7cf" stroke="none" stroke-width="2"/>
+<rect x="316" y="69" width="176" height="61" rx="1" fill="#6a8492" stroke="none" stroke-width="2"/>
+<path d="M322 100 L486 100" stroke="#ffffff" stroke-width="2" stroke-dasharray="10 9" stroke-linecap="round"/>
+<rect x="368" y="82" width="63" height="30" rx="5" fill="#142e45" stroke="none" stroke-width="2"/>
+<rect x="369" y="85" width="44" height="24" rx="2" fill="#ffc35d" stroke="none" stroke-width="2"/>
+<rect x="415" y="85" width="15" height="24" rx="3" fill="#ffc35d" stroke="none" stroke-width="2"/>
+<rect x="420" y="87" width="5" height="20" rx="1" fill="#142e45" stroke="none" stroke-width="2"/>
+<rect x="316" y="160" width="176" height="108" rx="6" fill="#c0d7cf" stroke="none" stroke-width="2"/>
+<rect x="316" y="184" width="176" height="61" rx="1" fill="#6a8492" stroke="none" stroke-width="2"/>
+<path d="M322 215 L486 215" stroke="#ffffff" stroke-width="2" stroke-dasharray="10 9" stroke-linecap="round"/>
+<text x="597" y="32" fill="#bc4029" font-size="20" font-weight="600" text-anchor="middle">Test</text>
+<rect x="509" y="45" width="176" height="108" rx="6" fill="#c0d7cf" stroke="none" stroke-width="2"/>
+<rect x="509" y="69" width="176" height="61" rx="1" fill="#6a8492" stroke="none" stroke-width="2"/>
+<path d="M515 100 L679 100" stroke="#ffffff" stroke-width="2" stroke-dasharray="10 9" stroke-linecap="round"/>
+<rect x="561" y="82" width="63" height="30" rx="5" fill="#142e45" stroke="none" stroke-width="2"/>
+<rect x="562" y="85" width="44" height="24" rx="2" fill="#ffc35d" stroke="none" stroke-width="2"/>
+<rect x="608" y="85" width="15" height="24" rx="3" fill="#ffc35d" stroke="none" stroke-width="2"/>
+<rect x="613" y="87" width="5" height="20" rx="1" fill="#142e45" stroke="none" stroke-width="2"/>
+<rect x="509" y="160" width="176" height="108" rx="6" fill="#c0d7cf" stroke="none" stroke-width="2"/>
+<rect x="509" y="184" width="176" height="61" rx="1" fill="#6a8492" stroke="none" stroke-width="2"/>
+<path d="M515 215 L679 215" stroke="#ffffff" stroke-width="2" stroke-dasharray="10 9" stroke-linecap="round"/>
+<path d="M500 19 L500 268" stroke="#bc4029" stroke-width="2" stroke-dasharray="4 5" stroke-linecap="round"/>
+<text x="61" y="104" fill="#142e45" font-size="20" font-weight="600" text-anchor="middle">Cam A</text>
+<text x="61" y="219" fill="#142e45" font-size="20" font-weight="600" text-anchor="middle">Cam B</text>
+</svg>

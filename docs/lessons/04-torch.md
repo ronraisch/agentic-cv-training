@@ -18,7 +18,7 @@ Take a one-row image with two RGB pixels. The storage order is red, green and bl
 | Channels after a permutation | R (10, 40) | G (20, 50) | B (30, 60) |
 | Channels after a plain reshape | (10, 20) | (30, 40) | (50, 60) |
 
-Both proposed outputs have shape (3, 1, 2). Only a permutation from height, width, channels to channels, height, width preserves the intended colors. In PyTorch, `image.permute(2, 0, 1)` puts the old channel axis first. Check a pixel before following the tensor through convolution channels, stride, padding, receptive fields, residual paths and normalization.
+Both proposed outputs have shape (3, 1, 2). Only a permutation from height, width, channels to channels, height, width preserves the intended colors. In PyTorch, `image.permute(2, 0, 1)` puts the old channel axis first. What is the red value of the second pixel? Index the output at `[0, 0, 1]`. A permutation gives 40. A reshape gives 20, the green value of the first pixel. Both pass the same shape check.
 
 ## Follow one weight from a loss of 4 to a loss of 0.16
 
@@ -76,6 +76,7 @@ optimizer.zero_grad()
 for expected in [-8, -16]:
     ((2 * w - 6) ** 2).backward()
     assert w.grad.item() == expected
+assert w.item() == 2.0  # Backward has only accumulated gradients.
 optimizer.step()
 print(round(w.item(), 2), round((2 * w.item() - 6) ** 2, 2))
 ```
@@ -94,9 +95,13 @@ Keep the architecture, configuration, `state_dict`, class map, preprocessing, in
 
 ## Attention and representation foundations
 
-Attention scores compare projected queries and keys and aggregate values; explain shapes and
-scaling with a toy example. Unmasked self-attention without positional information is permutation-equivariant
-at token level, not a general claim that every transformer output is invariant. In ordinary decoder
+One query of shape (1, 4) meets two keys of shape (2, 4). Suppose their dot products
+are 0 and 2. Divide by the square root of the key width, 2. Softmax turns (0, 1)
+into weights about (0.27, 0.73). With scalar values 0 and 10, the result is 7.3.
+Swap the two keys together with their values and the query still returns 7.3.
+Swap just the values and it returns 2.7. In unmasked self-attention without position
+information the queries move with the tokens too. The output rows follow the same
+permutation. This property is called permutation equivariance. In ordinary decoder
 cross-attention, decoder states supply queries and encoder memory supplies keys/values.
 Patch resolution, pooling and spatial/temporal information affect small-object and event evidence.
 

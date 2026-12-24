@@ -94,7 +94,7 @@ print(chosen)
 
 Here each first character stands for one track. The output is A1, B1 and C1. If all six frames came from the same track the loop would stop with one label. You would have to request new candidates or explicitly relax the cap.
 
-Sampling strategy changes the distribution of reviewed data. Cases selected for uncertainty are not a representative estimate of overall error. Keep a separate random or deployment-matched audit for evaluation. Use the selected labels for training, and record the selection policy so any improvement can be interpreted.
+Did reviewing three tracks teach the model more? Save the starting model. Retrain once with three near-ties and once with the three capped choices, keeping everything else fixed. Compare both on the same independent tracks. Record the selection policy so you can repeat the comparison across batches.
 
 <a name="start-with-a-case"></a>
 
@@ -141,8 +141,6 @@ The sign stays at distance 0.8. A rank-only evaluation already places the match 
 
 Metric learning shapes a space so selected relationships correspond to distance or similarity. Pair/triplet construction defines the supervision and can leak identity or acquisition context. Learning to rank optimizes ordering, with pointwise relevance, pairwise comparisons or listwise objectives. Recommendation adds user/item interaction data, exposure effects and cold-start constraints. A missing interaction is not always a negative preference: a user may never have seen an item.
 
-Market-basket analysis finds co-occurring items. Support measures how often an itemset appears; confidence estimates a conditional frequency; lift compares that confidence to the consequent's base frequency. A high-confidence rule can merely predict a very common item. Co-occurrence is not causality, and repeated exploratory searches need independent validation. These ideas were present in the legacy primer even though they are not required current projects.
-
 <a name="multiple-inputs-outputs-and-losses"></a>
 
 ## A second training target changes the shared update
@@ -159,7 +157,9 @@ Combining image, metadata and text can improve predictions but also introduces m
 
 ## Separate the training budget from the audit budget
 
-Suppose your next batch contains only nighttime images scored confidently as background. The uncertainty rule may never request them. Spend a separate random audit on the stream, compare night and day errors, and use the finding to design the next training batch. Once you have used an audit to make that decision, reserve new evidence for the final evaluation.
+Would three distinct tracks actually help more than three nearby frames? Train twice from the same checkpoint with the same label budget, changing only the selection rule. If both models find seven of ten trucks on separate, unseen tracks, neither gained recall on this test. Look at which trucks each missed before declaring a tie in every condition.
+
+Suppose each day you can label three frames. Five daytime frames score near 0.5 and every nighttime frame scores near zero, even the ones with trucks. Which night errors will the three most uncertain predictions reveal? None. Every slot goes to daylight. Spend a separate random audit on the stream, compare night and day errors, and use the finding to design the next training batch. Once you have used an audit to make that decision, reserve new evidence for the final evaluation.
 
 <details>
 <summary>Original source references and provenance</summary>

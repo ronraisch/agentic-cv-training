@@ -33,7 +33,7 @@ Try this on the [plate rectification lab](../../labs/research/02-classical-cv.md
 
 ## Hough voting turns three scattered pixels into one line
 
-Start at (1, 2). Infinitely many lines pass through that pixel. Pick a direction perpendicular to a candidate line, at angle θ from the positive x axis. Its unit vector is (cos θ, sin θ). Project a point onto it and you get the signed distance ρ from the origin to the line.
+Count pixels right and down from the top left. Start at (1, 2). Infinitely many lines pass through that pixel. Pick a direction perpendicular to a candidate line. This is its normal. Measure the angle θ from the positive x axis toward the positive y axis. Its unit vector is (cos θ, sin θ). Project a point onto it and you get the signed distance ρ from the origin to the line.
 
 $$
 \rho=x\cos\theta+y\sin\theta
@@ -59,7 +59,7 @@ Use image coordinates increasing right and down. A tempting shortcut for upright
 
 A and D have the two smallest x coordinates. A and B have the two smallest y coordinates. Yet A beats D for the smallest x − y. Mark the corners in cyclic order before fitting the warp.
 
-For four distinct vertices of a convex plate, average their coordinates to get an interior point. Sort by the angle around it using `atan2`. That gives a cyclic order. You still need an anchor such as a known mark or readable text to resolve rotation. Match the winding direction in both images to avoid mirroring.
+For four distinct vertices of a convex plate, average their coordinates to get an interior point. Sort by the angle around it using `atan2`. For these points the center is (50, 22.5). Sorting by `atan2(y − 22.5, x − 50)` visits A, B, C, D in order. You still need an anchor such as a known mark or readable text to resolve rotation. Match the winding direction in both images to avoid mirroring.
 
 ### Perspective division lets the scale change across a plate
 
@@ -67,13 +67,34 @@ A translation sends (100, 50) to (120, 45) by adding (20, −5) everywhere. Allo
 
 Write a point as the column (x, y, 1). Multiplying by a 3 × 3 matrix H gives (u, v, w). The first two rows produce ordinary linear combinations plus offsets. The last produces w = h₃₁x + h₃₂y + h₃₃. Divide to get (u/w, v/w) when w is nonzero. This is a projective map, or homography. Straight lines stay straight. Setting the last row to (0, 0, 1) recovers the affine case.
 
+Try a simpler map by hand before fitting the plate. Keep u = x and v = y but use w = 1 + x/100. The vertical segment from (0, 0) to (0, 40) keeps its height. How tall is the matching segment at x = 100?
+
+<details>
+<summary>Follow the two endpoints</summary>
+
+The divisor there is 2. The endpoints (100, 0) and (100, 40) become (50, 0) and (50, 20). The right side is half as tall as the left. Skipping the division would leave both heights at 40.
+
+</details>
+
 Uniformly scaling H by any nonzero factor cancels in division. Nine entries therefore leave eight free parameters. Each target (a, b) imposes two linear constraints, u = aw and v = bw. Four pairs with no three collinear in either view determine the map. Compare the two distinct pairs for an orientation-preserving similarity and three noncollinear pairs for an affine map.
+
+### The detector hands you C, A, D, B. Which one goes first?
+
+Draw an arrow from the center to each point. `atan2(dy, dx)` returns the direction of that arrow, using the signs of both components to distinguish opposite directions. Here angles increase clockwise on the picture because y points down. Sorting makes a walk around the rim. That direction of travel is the **winding**.
+
+A small stamp identifies A as the original top-left corner. Rotate the sorted list so A comes first. The destination starts at top left and walks clockwise too. If the plate rotates in the camera, follow the stamp even when another point has the smallest angle.
 
 ```python
 import cv2
 import numpy as np
 
-p = np.float32([[10,10], [70,5], [85,45], [35,30]])
+raw = np.float32([[85,45], [10,10], [35,30], [70,5]])
+delta = raw - raw.mean(axis=0)
+order = np.argsort(np.arctan2(delta[:, 1], delta[:, 0]))
+stamp = 1  # A is at index 1 in raw
+first = np.flatnonzero(order == stamp)[0]
+p = raw[np.roll(order, -first)]
+assert p.tolist() == [[10,10], [70,5], [85,45], [35,30]]
 q = np.float32([[0,0], [80,0], [80,40], [0,40]])
 H = cv2.getPerspectiveTransform(p, q)
 points = np.column_stack([p, np.ones(4)])
@@ -82,6 +103,23 @@ xy = uvw[:, :2] / uvw[:, 2:]
 assert np.allclose(xy, q)
 print(np.round(xy[2], 2))  # [80. 40.]
 ```
+
+Suppose a fifth mark at (45, 20) was measured separately at (53, 12) on the reference plate. It never entered the fit. Would it pass a one-pixel tolerance? Keep H from the previous block.
+
+```python
+u, v, w = H @ np.array([45., 20., 1.])
+error = np.linalg.norm([u/w - 53, v/w - 12])
+print(round(float(error), 2))
+```
+
+<details>
+<summary>Compare the fifth mark</summary>
+
+The warp predicts about (52.87, 11.50). The straight-line error is 0.52 pixels, so this one check passes. Four fitted corners alone could never have caught a cyclic shift in which all four were sent to the wrong corners. Check several independent marks across the plate.
+
+</details>
+
+Each row of `points` is one corner with a final 1. Multiplying on the right by `H.T` applies H to each point. The slice `uvw[:, 2:]` keeps the divisors in a 4 × 1 column so each corner divides both coordinates by its own w.
 
 For a real crop `cv2.warpPerspective(image, H, (81, 41))` includes both endpoints. It samples through the inverse map so every destination has a lookup. A perfect fit to these four points is almost guaranteed. Check extra landmarks. For noisy data use more well-spread points, center and scale coordinates before a numerical fit and watch for near-collinearity. Tiny corner errors can then move distant pixels dramatically.
 
@@ -110,7 +148,7 @@ Four corresponding points in general position provide independent constraints. C
 
 ## Why a nearer point moves farther when the camera translates
 
-Draw the ray from a pinhole to (X, Y, Z) in camera coordinates. Similar triangles give horizontal position fX/Z relative to the principal point, with focal length f in pixels. At half the depth the same sideways displacement spans twice as many pixels.
+Imagine a tiny hole admitting one ray from a scene point (X, Y, Z). X is distance right and Z is depth straight ahead. At X = 1 m and Z = 5 m the ray moves one unit right for every five forward. On a virtual image plane f = 500 pixels ahead, it lands 100 pixels right of the point straight ahead, called the principal point. These similar triangles give horizontal offset fX/Z, with focal length f in pixels. At half the depth the same sideways displacement spans twice as many pixels.
 
 In matrix form p ∼ K [R | t] P. P is a world point with a final 1. Rotation R and translation t bring it into camera coordinates. The intrinsic matrix K scales by focal lengths and adds the principal point after division. The symbol ∼ allows a nonzero common scale. Correct lens distortion separately before relying on straight lines.
 
@@ -134,13 +172,15 @@ One pixel in the left image fixes a ray, leaving depth unknown. The ray and both
 
 View the camera pair from above. The thin horizontal line marks virtual image planes. The two possible points give one left pixel and two different right pixels. The nearer one shifts farther left in the right image.
 
-The 3 × 3 fundamental matrix F takes a homogeneous left pixel x₁ to the three line coefficients (a, b, c). For a matching right pixel x₂ = (u, v, 1), the test x₂ᵀ F x₁ = au + bv + c = 0 follows immediately. With camera intrinsics removed use the essential matrix instead. Check the sensor model for satellite strips before assuming this straight-line constraint.
+The 3 × 3 fundamental matrix F takes a homogeneous left pixel x₁ to the three line coefficients (a, b, c). For a matching right pixel x₂ = (u, v, 1), the test x₂ᵀ F x₁ = au + bv + c = 0 follows immediately. With camera intrinsics removed use the essential matrix instead.
+
+Try line coefficients (0, 1, −20). Both (30, 20) and (60, 20) pass. The candidate (30, 23) misses by three rows. For a general line, divide the absolute value of au + bv + c by √(a² + b²) to get pixel distance. Otherwise doubling all three coefficients would double the reported error for the very same line. Check the sensor model for satellite strips before assuming this straight-line constraint.
 
 Rectification warps the images to put corresponding lines on the same row. For ideal aligned cameras with equal focal lengths and principal points, shift the right camera by baseline B to the right. Subtract its coordinate f(X − B)/Z from fX/Z. The unknown X cancels, leaving disparity d = fB/Z.
 
 ### Halve disparity and depth doubles
 
-Set f = 500 pixels and B = 0.2 meters. In our diagram the roof is 100/20 = 5 meters away along the optical axis and the road is at 100/10 = 10 meters. Try adding one pixel of error to a distant point.
+Set f = 500 pixels and B = 0.2 meters. In our diagram the roof is 100/20 = 5 meters away along the optical axis and the road is at 100/10 = 10 meters. Try adding one pixel of error to a distant point. At disparity 2, changing to 3 moves the estimate from 50 m to about 33.3 m. At disparity 20, changing to 21 changes depth by only about 0.24 m.
 
 ### Self-check
 

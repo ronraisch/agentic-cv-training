@@ -6,7 +6,7 @@
 
 [Chapter index](chapter-index.md) · [Source coverage](sources.md)
 
-Two flats sold for the same price. One is much larger. Did our model miss something, or was price never a deterministic function of area? Follow a tiny set of sales from the source of the answers through a fitted line, one update at a time. Then try the same reasoning when the answer is a class.
+A flat of 80 m² just sold for ₪1.4 million. A line that matched every sale in our training set predicted ₪1.6 million. How could a simpler rule have beaten it? Follow a tiny set of sales from the source of the answers through a fitted line, one update at a time. Then try the same reasoning when the answer is a class.
 
 Train on past sales with the prices attached and you have a supervised learning problem. Remove the prices and you can still ask which apartments look alike. The available evidence determines what we can learn.
 
@@ -112,7 +112,7 @@ Try a candidate line with `w = 18` and `b = 100`. It predicts 1,000, 1,360 and 1
 
 **Least squares** chooses the line with the smallest sum of squared residuals. In these toy rows the line with slope 20 and intercept zero gives zero training error. That is a statement about these three rows. To learn how useful it is for future sales, evaluate it on sales kept out of the fit. A future-month split may make more sense than mixing dates randomly if the system will price future transactions.
 
-Start the comparison with a baseline you can calculate without any fitted slope. The average price of these training sales is 1,400, so a constant predictor would give that number for every apartment. It is right at 70 m² and misses the other two prices by 400 in opposite directions. This helps make the role of the area feature concrete. On real data, compare the constant and line on the same held-out sales. A more elaborate model earns its place when it improves the decisions you care about on examples it has not seen.
+Start the comparison with a baseline you can calculate without any fitted slope. The average price of these training sales is 1,400, so a constant predictor would give that number for every apartment. It is right at 70 m² and misses the other two prices by 400 in opposite directions. On our opening sale the average wins by ₪200,000. Does that settle it? A second 80 m² sale at ₪1.8 million would reverse the verdict for that sale. One lucky hit tells us little about future errors. On real data, compare the constant and line on the same held-out sales. A more elaborate model earns its place when it improves the decisions you care about on examples it has not seen.
 
 ### More features give the model more information
 
@@ -122,9 +122,9 @@ In vector notation the same model is $\hat y=w^\top x+b$. Each position in `x` h
 
 ### How an optimizer changes the line
 
-One way to minimize the loss is to start at a candidate line and adjust it. A **gradient** tells us the local direction in which the loss increases. Gradient descent moves in the opposite direction, scaled by a learning rate.
+A **loss** puts a number on a miss. To reduce it, try nudging just one weight. How much does the loss change per unit of that nudge? As the nudge shrinks toward zero, that ratio gives the derivative. A **gradient** tells us the local direction in which the loss increases. Gradient descent moves in the opposite direction, scaled by a learning rate.
 
-For a one-weight example, predict `w × 2` when the target is 4. With `w = 3` the prediction is 6. Define the loss as half the squared error. Its derivative with respect to w is $(\hat y-y)\times2=4$. At learning rate 0.1 the update is $3-0.1\times4=2.6$. The new prediction is 5.2, with loss 0.72 instead of 2. The gradient and learning rate both matter. A sufficiently large step can cross the minimum and increase the loss.
+For a one-weight example, predict `w × 2` when the target is 4. With `w = 3` the prediction is 6. Define the loss as half the squared error. Increase w by 0.01. The loss becomes 2.02²/2 = 2.0402. Divide the change by 0.01 to get 4.02. For a nudge h, expanding (2 + 2h)²/2 gives 2 + 4h + 2h². The ratio 4 + 2h approaches 4. Equivalently, multiply the prediction error by the input. The derivative with respect to w is $(\hat y-y)\times2=4$. At learning rate 0.1 the update is $3-0.1\times4=2.6$. The new prediction is 5.2, with loss 0.72 instead of 2. The gradient and learning rate both matter. A sufficiently large step can cross the minimum and increase the loss.
 
 ### Crossing the minimum can still shrink the error
 
@@ -146,6 +146,8 @@ assert round(w, 4) == 2.1296
 ```
 
 The weights are 1.4, 2.36, 1.784 and 2.1296. Set η to 0.25 and the line lands exactly on the answer in one step. Would that work after changing the input from 2 to 20? The gradient now changes by 400 for each unit of weight. The one-step rate becomes 1/400. This is one reason to revisit feature scaling when a familiar learning rate fails.
+
+**Watch the sign.** Our residual was observed minus predicted. At a target of 4 and prediction of 6 it is −2. The derivative of half the squared loss with respect to the prediction is the opposite, +2. Raising the prediction makes the loss worse. Multiplying by the input 2 gives the weight gradient +4, so the update must decrease the weight.
 
 For squared loss on many rows, the gradient with respect to the weights is proportional to `Xᵀ(Xw − y)`, taking the intercept into account separately or through a constant feature. Each residual contributes according to the features of its row. For ordinary least squares, a numerical solver based on QR or SVD is often more direct. Those solvers can handle difficult feature matrices more reliably than explicitly inverting `XᵀX`.
 
@@ -192,11 +194,17 @@ Once x² is computed, the coefficients multiply fixed feature columns. The fit i
 
 ## A noise model explains why least squares punishes large errors
 
-The sale price for two apparently similar apartments can differ because of details the features do not capture. A **random variable** describes outcomes and their probabilities. Here we can describe a distribution of prices `y` given features `x`, written $P(y\mid x)$. The reverse expression $P(x\mid y)$ asks a different question, such as what sizes are common among apartments sold at a given price.
+The sale price for two apparently similar apartments can differ because of details the features do not capture. A **random variable** assigns a number to each possible outcome, like the price of the next sale. Its distribution tells us how likely different ranges are. Here we can describe a distribution of prices `y` given features `x`, written $P(y\mid x)$. The reverse expression $P(x\mid y)$ asks a different question, such as what sizes are common among apartments sold at a given price.
 
-Suppose prices fluctuate independently around the fitted line with Gaussian noise of fixed variance. Small residuals are then more probable than large residuals. The **likelihood** asks how probable the observed prices would be under a candidate set of weights. Under these assumptions, maximizing the likelihood gives the same weights as minimizing squared error. A different noise model can motivate a different loss. The squared loss is therefore both a computational objective and, in this example, a consequence of assumptions about observations.
+Try reading the bar as “among”. Of ten sales, four are large and five expensive. Two are both. The share expensive among large is 2/4. Reverse the question and you get 2/5.
 
-Write rᵢ for the observed price minus the prediction on sale i. With standard deviation σ, each Gaussian density contributes a factor proportional to exp(−rᵢ²/(2σ²)). Independence lets us multiply those factors. Taking a negative logarithm turns the product into a sum. All terms constant in the weights go into C.
+Now keep area fixed. If prices 40 above and 40 below the mean are equally likely and the only possibilities, the average squared distance from the mean is 1,600. That is the **variance**. Its square root, the standard deviation σ, is 40 in our original units.
+
+For a smoother model, imagine a bell-shaped curve centred on each prediction, with the same σ for every sale. This is Gaussian noise. Area under the curve over a price interval gives its probability. Height gives density. To compare candidate lines, hold the observed prices fixed and compare their joint density under each line. This function of the weights is the **likelihood**.
+
+Read exp(t) as e raised to t, where e ≈ 2.718. The natural logarithm ln asks which exponent gives a number. For example exp(0) = 1 and ln(1) = 0. Multiplying powers adds their exponents, so ln(ab) = ln(a) + ln(b) for positive a and b.
+
+Write rᵢ for the observed price minus the prediction on sale i. With standard deviation σ, each Gaussian density contributes a factor proportional to exp(−rᵢ²/(2σ²)). Independence lets us multiply those factors. Taking ln turns the product into a sum. Negating that sum makes the most likely line the one with the smallest loss. All terms constant in the weights go into C.
 
 $$
 -\ln L(w)=C+\frac{1}{2\sigma^2}\sum_i r_i^2
@@ -204,7 +212,11 @@ $$
 
 For the trial line above the squared residuals sum to 8,000. At σ = 40 this adds 2.5 to C, while the perfect line adds zero. A value twice as far from the line adds four times as much. If sales have different known noise levels, each term gets its own denominator. Noisy observations then have less influence.
 
-**Maximum likelihood** picks the parameters that make the observed data most probable under the model. **Maximum a posteriori estimation**, or MAP, also accounts for a prior on those parameters. Bayes' rule combines likelihood and prior to form a posterior distribution. Maximizing the posterior can be written as maximizing `log likelihood + log prior`. With a Gaussian likelihood and suitable priors on the weights, a Gaussian prior leads to an L2 penalty and a Laplace prior leads to an L1 penalty. MAP returns a point estimate. The full posterior also describes how plausible other parameters are under the assumptions.
+**Maximum likelihood estimation (MLE)** picks the weights with highest likelihood. But suppose we had two candidate lines, A and B, and before seeing the sales we gave A four times the probability of B. These starting probabilities form our **prior**. The data are twice as likely under B. Which line wins?
+
+MLE picks B. Bayes’ rule multiplies each prior by its likelihood and divides by the sum of those products. The updated probabilities, or **posterior**, are in the ratio 4 × 1 to 1 × 2, so A gets 2/3. **Maximum a posteriori estimation** (MAP) picks A. Keeping only this winner loses the uncertainty about B.
+
+For continuous weights, MAP maximizes posterior density. That amounts to maximizing `log likelihood + log prior`. Independent zero-centred Gaussian priors give the squared-weight penalty of ridge (L2). With Laplace priors the negative log density grows with absolute distance from zero, giving lasso (L1).
 
 Imagine collecting many independent datasets from the same population and fitting a slope to each. If the mean of those fitted slopes equals the true slope, the estimator is statistically unbiased for that quantity. The slopes can still vary a lot. A penalty can introduce some bias while reducing variance enough to improve mean squared error. Dataset bias is a separate question about what examples and labels were collected. [Bias, variance and validation](ml-bias-validation.md)
 

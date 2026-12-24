@@ -1,14 +1,14 @@
 # Feature maps: what the backbone keeps
 
 <!-- trainee-navigation -->
-[← Previous — CNNs, receptive fields and efficient architecture families](dl-cnns.md) · [Next → — RNNs, LSTMs, temporal models and video understanding](dl-sequences.md)
+[← Previous — CNNs, receptive fields and efficient architecture families](dl-cnns.md) · [Next → — Detection, segmentation, OCR and the retained paper families](dl-detection.md)
 <!-- /trainee-navigation -->
 
 [Chapter index](chapter-index.md) · [Source coverage](sources.md)
 
 **Where did the two parked cars go?** The two strongest responses in a row are 8 and 6. If you keep only their average over the scene, can a later head tell which side the cars were on?
 
-Two aerial tiles contain the same number of cars. In one tile all the cars sit on the left, and in the other they sit on the right. A classifier can give both images the same answer. A detector needs its representation to preserve the difference. A **feature map** gives the model a grid of places to store evidence about what it sees.
+The **backbone** extracts features and the **head** turns them into a task prediction. Two aerial tiles contain the same number of cars. In one tile all the cars sit on the left, and in the other they sit on the right. A classifier can give both images the same answer. A detector needs its representation to preserve the difference. A **feature map** gives the model a grid of places to store evidence about what it sees.
 
 <details>
 <summary>Jump to a concept</summary>
@@ -87,13 +87,13 @@ assert sum(left)/4 == sum(right)/4 == 3.5
 print(pool(left), pool(right))
 ```
 
-Would max pooling recover the address? Both maxima are eight. Keep the spatial map for localization, or carry the winning indices as additional information. Check the shape at the point where the head actually reads it.
+Would global max pooling recover the address? Both maxima are eight. Keep the spatial map for localization, or carry the winning indices as additional information. Check the shape at the point where the head actually reads it.
 
 <a name="stride-and-receptive-field"></a>
 
 ## Trace a feature cell back to its input neighborhood
 
-Stride is spacing in the original input between neighboring map positions. For a chain of strides 2, 2 and 2, neighboring positions on the final grid are eight input pixels apart. On a 256 × 256 model input with the usual shape-preserving padding before downsampling, the resulting grid is 32 × 32. Padding and crop offsets also affect where those positions land. If a head predicts offsets from the grid, it must use the same coordinate convention when decoding.
+Effective stride is spacing in the original input between neighboring map positions. For a chain of strides 2, 2 and 2, neighboring positions on the final grid are eight input pixels apart. On a 256 × 256 model input with the usual shape-preserving padding before downsampling, the resulting grid is 32 × 32. Padding and crop offsets also affect where those positions land. If a head predicts offsets from the grid, it must use the same coordinate convention when decoding.
 
 The **receptive field** is the input region that can influence a particular activation. It is a different quantity. Three 3 × 3 convolutions with stride 2 have output stride 8 and a theoretical receptive field 15 pixels wide along each axis. Neighboring receptive fields therefore overlap. With additional stride-1 layers the cells can see a wider area while staying eight pixels apart. The regions that strongly influence a particular prediction may occupy less than the theoretical support.
 
@@ -107,12 +107,19 @@ Return to the mirrored rows. A classifier asked “is a car present?” should a
 
 | Task | What to keep | What the head does |
 | --- | --- | --- |
-| Classify a crop | One pooled or class-token vector | Produce scores per class |
-| Detect objects | Spatial features, often several grid strides | Predict boxes at cells or let object queries read the grid |
-| Segment a boundary | Spatial features and a route back to fine detail | Decode class scores per location or generate a mask per region query |
+| Classify a crop | One pooled vector | Produce scores per class |
+| Detect objects | Spatial features, often several grid strides | Predict boxes and class scores at cells |
+| Segment a boundary | Spatial features and a route back to fine detail | Decode class scores per location |
 | Search by a proposed object | One vector per crop or pooled region | Rank by similarity and inspect what the chosen crop contains |
 
-A ViT exposes a similar contract. The spatial rows are patch tokens. Remove the special tokens according to the model's interface, then restore the patch grid in the same order used for patchification. In a global-attention encoder, each patch token still has a grid address even though it may contain evidence from distant patches. If the only output you saved was the class token, you have a global vector and have discarded the explicit spatial rows.
+Imagine a teammate saves just the 64 channel averages to save disk space. Could you still train a head to distinguish left from right? If every channel is mirrored exactly, all 64 means agree. Even a much deeper head receives identical inputs. A channel that already encodes left-side evidence could change that conclusion. Test the actual vectors.
+
+<details>
+<summary>Which axis should you average in the two-filter code to keep one number per position?</summary>
+
+Average axis 0 across channels. You get (10, 40, 40). For one number per channel, average axis 1 across positions and get (10, 50). Both operations lose information.
+
+</details>
 
 <a name="transfer-learning"></a>
 
@@ -124,7 +131,7 @@ Say a pretrained encoder retrieves similar trucks, but your new task is to outli
 
 - **Change one input to the head.** If background dominates truck retrieval, compare tighter crops with the same encoder. If the mask boundary disappears on the final grid, compare an intermediate map or a skip connection. Look at the same hard cases on both variants.
 
-- **Adapt the backbone when you need to change the representation.** Compare a frozen backbone with partial fine-tuning or adapters. A gain suggests the new training signal helps adapt the representation or its interaction with the head. Keep a separate validation scene set and measure the cost of training and inference.
+- **Adapt the backbone when you need to change the representation.** Compare a frozen backbone with updating just the last blocks (partial fine-tuning) or training small inserted layers (adapters). A gain suggests the new training signal helps adapt the representation or its interaction with the head. Keep a separate validation scene set and measure the cost of training and inference.
 
 If you cache frozen features, record the checkpoint, layer, resize and normalization, feature shape and sample ID. Changing the crop or unfreezing the encoder makes that cache stale. In PyTorch, freezing parameters and selecting evaluation mode solve different problems. Evaluation mode controls behavior such as dropout and running BatchNorm statistics. Make both choices explicit when testing a frozen extractor.
 
@@ -160,5 +167,5 @@ Use the 32 × 32 grid. It has separate spatial entries. The global mean mixes th
 - [Yosinski et al.: how transferable are features?](https://yosinski.com/transfer) and [Keras: transfer learning and fine-tuning](https://keras.io/guides/transfer_learning/)
 
 <!-- trainee-navigation -->
-[← Previous — CNNs, receptive fields and efficient architecture families](dl-cnns.md) · [Next → — RNNs, LSTMs, temporal models and video understanding](dl-sequences.md)
+[← Previous — CNNs, receptive fields and efficient architecture families](dl-cnns.md) · [Next → — Detection, segmentation, OCR and the retained paper families](dl-detection.md)
 <!-- /trainee-navigation -->

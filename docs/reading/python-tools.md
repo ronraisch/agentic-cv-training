@@ -68,7 +68,8 @@ def parse_count(text: str) -> int:
     return int(text)
 
 assert not events
-assert parse_count(text="3") == 3
+count = parse_count(text="3")
+assert count == 3
 try:
     parse_count("three")
 except ValueError:
@@ -81,13 +82,13 @@ rejected
 ['parse_count', 'parse_count']
 ```
 
-The outer function returns `measured` itself. Adding parentheses there would invoke it immediately. The returned function remembers `fn`, even after `timer` finishes. This remembered binding is a **closure**. The stars collect positional and named arguments and unpack them again at the call.
+The outer function returns `measured` itself. Adding parentheses there would invoke it immediately. The returned function remembers `fn`, even after `timer` finishes. This remembered binding is a **closure**. Trace the two calls. With `text="3"`, the wrapper collects `args=()` and `kwargs={"text": "3"}`. With `"three"`, it collects `args=("three",)` and `kwargs={}`. The stars unpack those values again when calling `fn`.
 
 On success, Python holds the return value while it executes `finally`. On failure it holds the exception instead. Either way, the timing is appended. A return inside `finally` could suppress the exception. The `wraps` decorator from `functools` copies metadata such as the original function’s name and docstring. It also exposes the original as `__wrapped__`.
 
 ### A saved answer is useful only while the key still identifies the input
 
-`lru_cache` stores return values for recently used hashable arguments. It suits deterministic computations whose results fit in memory. It can produce stale results when the function reads a changing file or model behind an unchanged path, and cached mutable return values can be modified by callers. Include artifact identity in a cache key when relevant.
+`lru_cache` stores return values for recently used hashable arguments. That means Python can use them as dictionary keys, as with strings and integers. A list can change and cannot serve as a key. It suits deterministic computations whose results fit in memory. It can produce stale results when the function reads a changing file or model behind an unchanged path, and cached mutable return values can be modified by callers. Include artifact identity in a cache key when relevant.
 
 How does an object turn a plain attribute read into a calculation? A descriptor is an object on a class that can intercept attribute access, for example by implementing `__get__`. A property uses this mechanism. Reading `frame.area` can call a getter that multiplies the current width and height. Recomputing avoids keeping an old area after a resize. A static method is a namespaced function without implicit instance/class input; a class method receives the class and is useful for alternate constructors. Single dispatch chooses an implementation by the first argument's runtime type. Use these for an actual design need, not to make simple code look advanced.
 
@@ -167,11 +168,33 @@ Compare a loop, map, a process pool and a thread pool on three workloads: squari
 
 ## Choosing workers for the work you actually have
 
-Suppose a batch has four images to fetch and four CPU-heavy Python calculations to perform. Both contain four independent tasks, but they spend their time differently. The downloads wait for I/O; the calculations keep the interpreter busy.
+A teammate times `map` and reports an astonishing speedup. How many squares have actually been calculated when the first print runs?
 
-Threads can overlap those waits. In a standard GIL-enabled CPython build, processes are usually the more relevant option for parallel CPU-heavy Python work. They also introduce startup and data-transfer costs, which can outweigh the benefit for small tasks.
+Try this miniature benchmark without the clock.
 
-A useful comparison therefore measures the same outputs across several task sizes. That distinction also explains why caching, decorators and queues need clear contracts rather than just convenient syntax.
+```python
+seen = []
+
+def square(n):
+    seen.append(n)
+    return n * n
+
+results = map(square, [2, 3, 4])
+print(seen)
+print(list(results))
+print(list(results))
+```
+
+<details>
+<summary>Check the work the timer would see</summary>
+
+You get `[]`, then `[4, 9, 16]`, then `[]`. Built-in `map` returns an iterator. It calls the function as you consume the results. The second list asks an exhausted iterator for more. Rebuild it for every timed trial.
+
+</details>
+
+With a pool of workers, work can already be running before you request results. Time through the last checked output to include waiting and data transfer.
+
+Four independent file reads might overlap on threads. For four long pure Python calculations, try separate processes and include their startup costs. A worker in another process gets its own `seen` list. Compare returned values instead of counting edits to the parent’s list.
 
 ### Self-check
 
@@ -198,9 +221,11 @@ Separate processes can execute Python calculations in parallel. Serialization an
 
 ## A full queue slows the producer. A failed task needs a result
 
-A queue separates task production from consumption. Bound its size to prevent an overloaded producer from consuming all memory. A thread queue and an interprocess queue cross different boundaries; the latter generally serializes objects. A thread-safe queue does not make a multi-step sequence of application operations atomic. Define who owns a task, how errors are reported, how workers stop and whether a failed task can be retried safely. Avoid the pattern “queue was empty once, therefore all producers are finished.”
+A producer puts frames into a queue for a worker to take. Give the queue two slots. Start the worker in another thread but suppose it has yet to take anything when the producer submits A, B and C. The third put blocks until a slot opens. What if you move the worker’s start call below those three puts in the producer? The producer waits forever. It never reaches the line that starts the only consumer. When the worker takes A, C can enter. Once the worker takes C, the queue can be empty while C is still running. Count successful and failed results by frame ID and arrange a stop signal after the last submission.
 
-For the later RabbitMQ exercise, a broker acknowledgment says which delivery can be retired. A worker that acknowledges before saving its output can lose work on a crash. Saving before acknowledging can cause redelivery, so make output identity and writes idempotent. Concurrency also changes reproducibility: unordered results should be joined by sample ID rather than positional assumptions.
+Threads share objects. Interprocess queues usually serialize them, turning them into bytes for transfer. Even a thread-safe queue protects only its own operations. Two workers could both check for an output, both find it missing and both try to write it.
+
+In the later RabbitMQ exercise, a broker holds jobs until a worker acknowledges delivery. A worker that acknowledges before saving its output can lose work on a crash. Saving before acknowledging can cause redelivery, so make writes idempotent. Saving the same result twice for one job ID should leave one record. Concurrency also changes reproducibility: unordered results should be joined by sample ID rather than positional assumptions.
 
 <a name="making-a-concurrency-comparison-useful"></a>
 

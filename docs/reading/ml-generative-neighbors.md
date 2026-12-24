@@ -39,13 +39,15 @@ A discriminative classifier models P(y|x) or directly learns a decision boundary
 
 ## Gaussian discriminants balance distance against class frequency
 
-Suppose features within each class follow a multivariate Gaussian. Estimate class priors, means and covariance matrices from training data. A shared covariance produces a linear discriminant boundary; class-specific covariances produce a quadratic boundary. In high dimensions, a covariance estimate can be unstable or singular. Shrinkage toward a diagonal or isotropic matrix trades flexibility for stability. Fit this choice within the validation design. A large likelihood under one class is not equivalent to a large posterior probability unless the other classes and priors are considered.
+Would you bet on a truck at 6.4 m if only one vehicle in ten were a truck? Sketch one bell curve per vehicle type. First compare where the peaks sit. Then adjust their heights for how often you see each type.
 
 ### From a class distribution to a prediction
 
 Imagine two vehicle classes, cars and trucks, and use length as the only feature. In training, cars have mean length 4 m and trucks have mean length 8 m. Assume both distributions are Gaussian with the same spread and both classes are equally common. At 6 m the observation is equally far from both means, so it has equal density under the two class models. Lengths above 6 m are closer to the truck mean and favour that class. This produces a boundary at 6 m.
 
-Change the assumptions and the boundary can move. If trucks are uncommon, the car prior gives cars more weight before length is observed. If truck lengths vary much more, a very large measurement may fit the truck distribution even when the mean is far away. In several dimensions a covariance describes which features tend to move together. Estimating one shared covariance gives a linear decision boundary in the usual Gaussian model. Separate covariances can produce curved boundaries. An unstable covariance estimate can erase the apparent benefit of a more flexible model.
+Change the assumptions and the boundary can move. If trucks are uncommon, the car prior gives cars more weight before length is observed. If truck lengths vary much more, a very large measurement may fit the truck distribution even when the mean is far away. Add width. If longer cars also tend to be wider, the cloud of cars tilts upward. Subtract the mean from each feature and average the products of these deviations. A positive result means the two tend to rise together. This is covariance.
+
+A multivariate Gaussian uses a covariance matrix to describe the cloud. Its diagonal holds individual variances and the other entries hold pairwise covariances. Estimate means, class frequencies and spreads from training rows. A shared covariance gives a linear boundary. Separate ones allow a quadratic boundary. With few rows and many features the matrix can be singular, meaning it has no inverse. Shrinking the estimate toward a diagonal matrix with equal positive variances can stabilize it. Choose the amount on validation data.
 
 ### How rare must trucks be to reverse the decision at 6.4 m?
 
@@ -67,7 +69,7 @@ assert round(critical_prior, 3) == .168
 print(round(critical_prior, 3))
 ```
 
-At 6.4 m the density ratio is about 4.95. A prior above 16.8% approximately tips the decision toward truck. If the measurement came from a new sensor that systematically stretches objects, changing only the prior would be the wrong repair.
+At 6.4 m the density ratio is about 4.95. Set the weighted heights equal, 4.95p = 1 − p, to get the cutoff in the code. In a stream with 10% trucks their posterior probability is only 0.495/(0.495 + 0.9) ≈ 35%. A prior above 16.8% approximately tips the decision toward truck. If the measurement came from a new sensor that systematically stretches objects, changing only the prior would be the wrong repair.
 
 <a name="naive-bayes"></a>
 
@@ -92,6 +94,8 @@ Suppose labelled training lengths are 4 m and 5 m for cars, and 7 m and 9 m for 
 ![At k of one the truck at seven votes. At three the two cars at four and five join the vote.](assets/ml-generative-neighbors-evidence.svg)
 
 Filled points vote, with one vote apiece. At k = 3 the two cars outvote the closest truck. The car at 4 beats the truck at 9 for the last seat by just 0.2 m.
+
+Change only the vote. Give each neighbor weight 1 divided by its distance. The truck gets 1/0.6 ≈ 1.67, beating both cars together at 1/1.4 + 1/2.4 ≈ 1.13. For exact matches, vote among the matches alone to avoid dividing by zero.
 
 If you add weight in kilograms alongside length in metres, a distance measured directly in those units may mostly reflect weight. One remedy is to scale each feature with statistics learned from training data. A deliberate feature weight can also express how relevant the measurement should be. Select the scaling, metric and k together on held-out data. The nearest training example is only meaningful in the representation and distance you chose.
 

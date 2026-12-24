@@ -35,7 +35,9 @@ The script calls `open("data/shape.json")`. That string gives the end of an addr
 
 The blue suffix stays fixed. A different starting directory sends the second read to a different file.
 
-Here is a small reproduction you can run in Python. A temporary directory stands in for the machine. Each launch gets its own working directory via `cwd`. The parent process keeps its own directory throughout.
+Follow the two launches by hand first. Start in `renderer`, then one level above. In both places ask whether `data/shape.json` exists. Which launch will print `False`?
+
+To try this, save the block as `probe.py` in a scratch folder and run `python probe.py` there. The imports bring in Python’s file and process tools. The indented lines under `with` run before the temporary folder is cleaned up. On a `Path`, the slash joins names. The loop starts the same Python interpreter twice, passing it a short program with `-c` and a starting directory with `cwd`.
 
 ```python
 from pathlib import Path
@@ -66,9 +68,18 @@ Both calls exited successfully. The second process answered “does this file ex
 
 Ask each terminal for its location with `pwd`. Then compare `python -c "import sys; print(sys.executable)"`. An editor may choose a different interpreter or launch the script inside a container. If the directory strings agree, check that each process can actually see the same data.
 
-A filesystem contains directories and files addressed by absolute or relative paths. Learn to inspect and navigate with `pwd`, `ls`, `cd`, `cat` and a text search tool. Standard input, standard output and standard error are distinct streams. A pipe connects output to the next process's input; redirection writes a stream to a file. Check exit status as well as printed text: a program can print a warning and exit successfully or print nothing and fail. Permissions control reading, writing and execution. Environment variables are inherited by child processes and are strings, so configuration needs parsing and validation.
+What does silence mean? Run these two lines in a Linux shell. The first command asks Python to stop with an error code without printing anything. The second prints the last command’s exit status.
 
-A process has its own address space; a terminal is just one way to interact with it. A tmux or screen session lets a long-running terminal task survive a disconnected client, but does not make the task restart after a machine failure. Know how to inspect processes, interrupt a job, read logs and distinguish a running process from a completed result. Avoid treating missing output as evidence of success.
+```text
+python -c "import sys; sys.exit(7)"
+echo $?
+```
+
+You should see 7. Insert a successful `pwd` between the commands and you’ll see 0 instead. Check status immediately. The shell keeps only the latest one in `$?`.
+
+Use `cd` to change directories and `ls -l` to check names and read, write and execute permissions. In `cat run.log | grep shape`, the pipe feeds the file contents from standard output into the search command’s standard input. Standard error travels separately, so a missing-file message can still reach you. Redirecting output with `>` overwrites the chosen file. Child processes inherit exported environment variables as strings. Parse and validate them before using them as settings.
+
+Each process has its own memory. Use `ps` to inspect processes in your terminal and Ctrl+C to interrupt a foreground job. A tmux or screen session can keep the job alive through a disconnect. After a machine failure, check the log and saved output before restarting.
 
 ### Make the error show the resolved filename
 
@@ -130,7 +141,23 @@ print(points, preview is points)
 [(1, 2)] True
 ```
 
-The assignment gives one list a second name. The call to `pop()` removes its last element. Try `preview = points.copy()` instead. That creates a second list holding the same elements. Removing an element is now local to the preview. Mutating a shared mutable element would still affect both lists.
+The assignment gives one list a second name. The call to `pop()` removes its last element. Try `preview = points.copy()` instead. That creates a second list holding the same elements. Removing an element is now local to the preview. What if a point itself can change? Replace the tuples with lists and predict the printout.
+
+```python
+points = [[1, 2], [5, 4]]
+preview = points.copy()
+preview[0][0] = 9
+print(points[0], preview is points, preview[0] is points[0])
+```
+
+<details>
+<summary>Which object changed?</summary>
+
+`[9, 2] False True`. The first zero picks the first point. The second picks its x coordinate. Both outer lists still hold that same inner list. Copy each point too if the preview will edit its coordinates.
+
+</details>
+
+Read `is` as “is this the very same object?” and `==` as “do these lists have equal values?”
 
 Python executes code through an interpreter and normally compiles source to bytecode internally. Dynamic typing means names refer to objects whose types are known at runtime. Assignment binds a name; it does not copy an object. If two variables refer to one list, mutation through either is visible through both. Prefer explicit inputs and return values to hidden mutable global state. Functions isolate behavior; modules organize related behavior; classes combine state with operations when an object's lifecycle matters.
 
@@ -152,9 +179,9 @@ Build context determines what a Dockerfile can copy. A published port and a proc
 
 ## When the same code runs in a different environment
 
-Suppose the input now lives under `/work/renderer/data` on the host. The container starts in `/app`. Predict whether moving its working directory alone can reveal a host file. Try the four combinations below. The example assumes the image contains no data and the only possible mount maps the host data folder to `/app/data`.
+Suppose the input now lives under `/work/renderer/data` on the host. The container starts in `/app`. Predict whether moving its working directory alone can reveal a host file. Keep the relative path `data/shape.json`. Try starting in `/app` and `/tmp`, each with and without the data mounted. A mount makes an outside folder visible at a chosen path inside the container. The example assumes the image contains no data and the only possible mount maps the host data folder to `/app/data`.
 
-With the mount present, an absolute argument of `/app/data/shape.json` would also work from `/tmp`. Without it, even the right absolute path fails. Record the code revision, lockfile, input manifest with checksums, launch arguments and mount mapping alongside a result.
+Only the mounted run from `/app` finds the relative path. With the mount present, an absolute argument of `/app/data/shape.json` would also work from `/tmp`. Without it, even the right absolute path fails. Record the code revision, lockfile, input manifest with checksums, launch arguments and mount mapping alongside a result.
 
 ### Self-check
 

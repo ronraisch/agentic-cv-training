@@ -16,7 +16,7 @@ Suppose the detector returns a region of interest (ROI) spanning x from 100 up t
 
 ![Green crop inside a larger frame and the same crop after resizing with vertical padding](../reading/assets/cv-crop-offset.svg)
 
-The orange corner has four addresses. Only the last two steps alter its distance from the crop origin.
+The orange corner has four addresses. The crop moves the origin, the resize changes the units and the padding moves the top edge again.
 
 | Space | Corner | Calculation |
 |---|---|---|
@@ -45,7 +45,9 @@ assert np.allclose((p - origin) * scale + padding, [20, 20])
 assert np.allclose(to_frame([0, 10]), origin)
 ```
 
-Check your resize library’s convention. If integer coordinates denote pixel centers, convert to boundary coordinates by adding 0.5 before scaling and subtract 0.5 when returning to center indices. A round trip alone can hide a shared mistake. Overlay an independently marked corner on the original too.
+Is every point inside the padded input a point in the original crop? Try (20, 4). The formula gives (110, 47), above the original crop. Reject it before using the result. The unpadded content runs from y = 10 up to 70 in the resized input.
+
+Check your resize library’s convention. With a half-pixel resize rule, add 0.5 to convert center indices to boundary coordinates before scaling and subtract 0.5 to return to center indices. For example, center index 0 becomes (0 + 0.5) × 2 − 0.5 = 0.5 before padding. A rule that aligns the first and last pixel centers uses a different scale. A round trip alone can hide a shared mistake. Overlay an independently marked corner on the original too.
 
 <a name="filtering-and-coordinates"></a>
 
@@ -71,7 +73,7 @@ That order is **closing**. Reverse it for opening, which can remove an isolated 
 
 ## Intersect lines before choosing the warp
 
-Each edge point votes for lines satisfying ρ = x cos θ + y sin θ. At θ = 0° and ρ = 20 the line is x = 20. At θ = 90° and ρ = 20 it is y = 20. Their intersection gives the corner you just mapped. Nearly parallel lines make this calculation unstable.
+Each edge point votes for lines satisfying ρ = x cos θ + y sin θ. At θ = 0° and ρ = 20 the line is x = 20. At θ = 90° and ρ = 20 it is y = 20. Their intersection gives the corner you just mapped. What about a tilted side? Keep x = 20 and use a second line at 45° with ρ = 15√2. Since sine and cosine are both 1/√2, the second line says x + y = 30. The corner is (20, 10), exactly on the top content boundary. Nearly parallel lines make this calculation unstable. With y = 20 and y = 0.01x + 19 you meet at x = 100. Move the second line up one pixel and they meet at x = 200.
 
 Standard Hough returns line parameters. Probabilistic Hough can return finite segments. Coarser bins pool votes, a higher support threshold removes weaker peaks, a minimum length rejects short segments and a larger gap allows interruptions. Show the candidate overlay. Four strong lines may surround the lettering instead of the plate.
 
@@ -83,11 +85,11 @@ If the ROI cuts off a corner, retry with a documented margin on the original. If
 
 ## A negative coordinate adds space to a two-image stitch
 
-Suppose both photos are 100 pixels wide. The transform from B into A sends B’s left edge to −30 and its right edge to 70, with no vertical change. The combined range is [−30, 100). Translate **both** views by +30 on a canvas 130 pixels wide. B now occupies [0, 100) and A occupies [30, 130). Blend only the 70-pixel overlap. A shift of −130 would leave a gap. Reject the no-overlap case before attempting a blend.
+Suppose both photos are 100 pixels wide. The transform from B into A sends B’s left edge to −30 and its right edge to 70, with no vertical change. The combined range is [−30, 100). Translate **both** views by +30 on a canvas 130 pixels wide. B now occupies [0, 100) and A occupies [30, 130). Blend only the 70-pixel overlap. Try a shift of −100. The two images touch along one boundary but share zero columns. A shift of −130 would leave a 30-pixel gap. Reject the no-overlap case before attempting a blend.
 
 For real pairs, transform all corners and round outer bounds outward. Find features that constrain both axes and describe the nearby texture. Choose the distance for that descriptor, reject ambiguous matches and inspect where [RANSAC inliers](../reading/cv-matching-motion.md) fall. Repeated windows can support the wrong translation. Detailed Harris, SIFT and optical-flow derivations are optional follow-up here.
 
-**Self-check.** Intersect the two lines again with the second ρ changed to 24. Map the corner forward and back. Why might an accurately aligned road still have a double roof?
+**Self-check.** Intersect the lines with (θ, ρ) equal to (0°, 20) and (90°, 24). Map the corner forward and back. Why might an accurately aligned road still have a double roof?
 
 <details>
 <summary>Check the numbers and the model</summary>

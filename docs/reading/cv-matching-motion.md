@@ -49,9 +49,11 @@ Imagine nudging a patch by (u, v). For a small shift a pixel changes by roughly 
 
 ### Harris corner detection measures the weakest direction indirectly
 
-Square each predicted change and add over the patch. The coefficients of u², uv and v² are ΣIₓ², 2ΣIₓIᵧ and ΣIᵧ². Collect them in the symmetric structure tensor M with ΣIₓIᵧ on both off-diagonals. Equivalently, stack one gradient per row in A and compute M = AᵀA.
+Take two pixels whose slopes are (3, 0) and (0, 3). A step (u, v) changes them by 3u and 3v. The total squared change is 9u² + 9v². Every unit step costs 9 because u² + v² = 1. Now turn both slopes horizontal, (3, 0) and (3, 0). The cost becomes 18u². Slide straight down and the cost vanishes. The same total gradient strength can hide a completely invisible direction.
 
-The two eigenvalues of M give the minimum and maximum summed change for unit steps in this linear approximation. Large values in both directions indicate a good corner. Harris scores det(M) − k trace(M)². For eigenvalues 9 and 9 with k = 0.04, the score is 81 − 0.04 × 18² = 68.04. For 18 and 0 the same total variation gives −12.96.
+For a larger patch, square each predicted change and add over the patch. The coefficients of u², uv and v² are ΣIₓ², 2ΣIₓIᵧ and ΣIᵧ². Collect them in the symmetric structure tensor M with ΣIₓIᵧ on both off-diagonals. Equivalently, stack one gradient per row in A and compute M = AᵀA.
+
+The two eigenvalues of M give the minimum and maximum summed squared change for unit steps in this linear approximation. Our examples give (9, 9) and (0, 18). The determinant det(M) is their product and the trace is their sum. Large values in both directions indicate a good corner. Harris scores det(M) − k trace(M)². For eigenvalues 9 and 9 with k = 0.04, the score is 81 − 0.04 × 18² = 68.04. For 18 and 0 the same total variation gives −12.96.
 
 A constant brightness offset drops out of derivatives. Doubling contrast doubles gradients, quadruples both eigenvalues and multiplies the Harris score by sixteen. A fixed threshold may select different points. Rotation ideally preserves the eigenvalues, though sampling changes the result. Zoom changes which details a fixed window contains.
 
@@ -59,7 +61,11 @@ A constant brightness offset drops out of derivatives. Doubling contrast doubles
 
 ## The closest descriptor may barely beat the runner-up
 
-A detector chooses a location. A descriptor summarizes its surroundings for comparison. The scale-invariant feature transform (SIFT) looks for extrema across position and blur scale, assigns a dominant orientation and counts gradient directions in local cells relative to that orientation. Normalization reduces sensitivity to contrast. A severe change in viewpoint can still rearrange the cells.
+A detector chooses a location. A descriptor summarizes its surroundings for comparison. The scale-invariant feature transform (SIFT) subtracts neighboring levels of Gaussian blur and finds peaks and troughs across position and blur scale. It assigns a dominant orientation and counts gradient directions in local cells relative to that orientation. If a patch rotates 30° and its reference direction rotates with it, a slope 10° from that reference still falls at 10°. Normalization reduces sensitivity to contrast. A severe change in viewpoint can still rearrange the cells.
+
+How far apart are two descriptors? For SIFT, take ordinary Euclidean distance. Square each difference between corresponding entries, add the squares and take the square root. Default ORB stores a series of yes/no brightness comparisons as bits. Use Hamming distance, the count of disagreeing bits.
+
+Try matching the byte 00000000. Candidate 128 is 10000000 and candidate 3 is 00000011. Which wins? Numeric distance favors 3. Hamming favors 128 because only one answer changed. Check how your descriptor stores evidence before choosing a matcher.
 
 Suppose the two smallest descriptor distances are 0.10 and 0.11. Their ratio is 0.91. Another patch gives 0.15 and 0.50, a ratio of 0.30. A rule keeping ratios below 0.8 would prefer the second patch despite its larger best distance. Treat two exact ties at zero as ambiguous. Tune the threshold against known pairs.
 
@@ -75,7 +81,7 @@ Suppose the true shift is 20 pixels and neighboring windows repeat every 81. Cho
 
 Random sample consensus (RANSAC) starts with just enough pairs to determine a model. For translation that’s one pair. Draw 101 first. Subtract it from each observed shift and keep absolute errors of at most two pixels. Three survive. Draw 18 next. You get five votes, missing 21 and 22. A draw of 20 gathers seven.
 
-Here we can enumerate every possible sample instead of drawing randomly. Each inlier is a pair that meets the tolerance. On the winning subset the mean minimizes summed squared horizontal error.
+Here we can enumerate every possible sample instead of drawing randomly. Each inlier is a pair that meets the tolerance. On the winning subset the mean minimizes summed squared horizontal error. In the code, `None` inserts a new axis. Subtracting a 1 × 10 row from a 10 × 1 column tests every proposal against every pair. Row zero starts with errors 0, 1, 2, 2, 2 and then exceeds tolerance.
 
 ```python
 import numpy as np
@@ -97,7 +103,7 @@ $$
 N\geq\frac{\log(1-p)}{\log(1-w^s)}
 $$
 
-At w = 0.7 and p = 0.99, round up to 4 attempts for translation and 17 for a four-point homography. This estimate assumes 0 < w,p < 1 and usable samples. Drawing four distinct pairs from exactly seven good and three bad gives only (7/10)(6/9)(5/8)(4/7) = 1/6 probability, even before rejecting collinear points.
+At w = 0.7 and p = 0.99, round up to 4 attempts for translation and 17 for a four-point homography. This estimate assumes 0 < w,p < 1 and usable samples. Drawing four distinct pairs from exactly seven good and three bad gives only (7/10)(6/9)(5/8)(4/7) = 1/6 probability, even before rejecting collinear points. With fresh independent four-point subsets each trial, 17 attempts now succeed only about 95.5% of the time. You need 26 for 99% under that sampling rule.
 
 Now reverse the counts. Seven repeated windows vote for 101 while three unique signs vote for 20. More attempts can expose both peaks but the biggest still wins incorrectly. Plot residuals at held-out landmarks across the overlap. A threshold too loose accepts false pairs and one too tight discards noisy true pairs. No threshold fixes parallax across distinct depths.
 
@@ -130,7 +136,7 @@ Double the horizontal scale. Source columns 0 and 1 land at 0 and 2, leaving col
 
 ![A fractional coordinate one quarter across and halfway down gives intensity fifty.](assets/cv-sample.svg)
 
-The orange point is one quarter of the way across each row. Weight the left pixel three times as much as the right, then average the rows.
+The orange point is one quarter of the way across each row. Interpolate the top row as (3 × 0 + 40) / 4 = 10 and the bottom as (3 × 80 + 120) / 4 = 90. Halfway down gives (10 + 90) / 2 = 50.
 
 Transform the corners to size your canvas and translate negative coordinates into it. Warp an all-ones validity mask with nearest-neighbor sampling and zero outside the image. Black pavement is valid data. Blend only where both images have support. A Laplacian pyramid lets broad exposure changes fade gradually while sharp details cross a narrow seam. Save the unblended overlay first. A double roof can disappear into blur and still be misplaced.
 
@@ -138,7 +144,7 @@ Transform the corners to size your canvas and translate negative coordinates int
 
 ## Lucas–Kanade turns the same gradients into motion
 
-What if the views are successive video frames? A visible point that keeps its brightness satisfies I(x + u, y + v, t + 1) ≈ I(x, y, t). Expand the left side to first order and cancel the common intensity. With temporal change Iₜ over one frame we get Iₓu + Iᵧv ≈ −Iₜ.
+What if the views are successive video frames? A visible point that keeps its brightness satisfies I(x + u, y + v, t + 1) ≈ I(x, y, t). At a fixed pixel, the next frame changes brightness by Iₜ. Moving a little in that frame adds roughly Iₓu + Iᵧv. To follow a point of unchanged brightness, those changes must cancel. With temporal change Iₜ over one frame we get Iₓu + Iᵧv ≈ −Iₜ.
 
 One equation leaves two unknowns. This is the aperture problem we saw at the edge. Lucas–Kanade assumes a common displacement across a patch. Stack the equations into A and solve for the displacement that minimizes squared residuals. The same M = AᵀA from corner detection measures how well this problem is constrained.
 
@@ -167,7 +173,7 @@ for rows in ([0, 1, 2], [0, 2]):
 
 Every point on the green vertical line satisfies 2u = 1. The orange constraint 4v = −1 leaves one solution. Removing it makes the entire green line possible again.
 
-Remove the only vertical constraint and the solver returns zero for v because it chooses the shortest solution. Every vertical velocity fits equally well. Watch the smaller singular value too. Even full rank can conceal a direction overwhelmed by noise.
+Remove the only vertical constraint and the solver returns zero for v because it chooses the shortest solution. Every vertical velocity fits equally well. Rank counts independent constraints here. Even rank two can mislead. Replace B’s slope 4 with 0.01. The same one-unit brightness change now demands −100 pixels of motion, far outside the small-step approximation. A tiny second singular value of A warns that one direction is this sensitive to noise.
 
 A 16-pixel jump becomes two pixels after three halvings. Estimate motion there, double displacement when moving to the next finer grid and refine the remaining error. A tiny car may vanish at the coarsest level. Shadows break brightness constancy, and a window crossing the car boundary mixes two motions.
 

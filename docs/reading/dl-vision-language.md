@@ -41,11 +41,11 @@ Now ask where the red car is. A whole-image score has no box coordinates. An ope
 
 Finally ask whether the red car is entering the roundabout. A generative vision–language model can produce a sentence. Entering is a claim about motion, so one frame may leave it ambiguous even if the car is visible. Matching an image, locating an object and explaining an event produce different outputs and need different evidence.
 
-A dual encoder maps an image and text into a comparable embedding space. CLIP-style training contrasts matching image/text pairs against other pairs. At inference, candidate text labels or descriptions become vectors and similarity gives a relative ranking. A generative vision-language model conditions a language model on visual information and generates tokens. A fluent generated answer and a high embedding similarity are different signals; neither is a guarantee that the described object exists.
+How can a sentence and a photograph be close? CLIP (Contrastive Language–Image Pre-training) trains two encoders together. Take a batch with a car photo and a truck photo, each with its caption. Score all four pairings. For the car photo, training favors its caption over the truck caption. For the car caption, it favors its photo over the truck photo. Repeat across batches and the two encoders learn a shared space. This is a dual encoder.
 
 ### Use the output that matches the question
 
-Suppose you want to find images containing red cars. A dual encoder maps images and text into comparable vectors, so you can rank an image collection by similarity to the phrase “red car.” If you want the coordinates of each car, you need region-level evidence. A text-conditioned detector can score image regions against the phrase and return candidate boxes. If you want an answer about whether a car is near a roundabout, a generative model can produce a written response using image and text inputs.
+Trace one row of that comparison. Suppose the unit image vector is (1, 0) and the unit text vectors are (0.8, 0.6) for “car” and (0.6, 0.8) for “truck”. Their dot products with the image are 0.8 and 0.6. To search a gallery, keep the “car” column and rank the images down it. Can you point to a pixel from that column alone?
 
 | Question | Typical output | What to check |
 | --- | --- | --- |
@@ -53,7 +53,7 @@ Suppose you want to find images containing red cars. A dual encoder maps images 
 | Where is each car? | Candidate boxes or masks | Matches to labelled objects and duplicate or missed detections |
 | Is a red car near the roundabout? | Generated answer | Whether the image supports the object, attribute and spatial relation |
 
-The same phrase can be used across these systems, but the evidence each one returns is different. Evaluate the result the user receives. A fluent answer about a scene and a box placed on the right instance require different checks.
+A generative vision–language model (VLM) feeds visual features to a language model that predicts one token at a time. It can finish “The car is entering…” from familiar wording even when the frame leaves motion ambiguous. Ask which extra frame would settle the question.
 
 ### Self-check
 
@@ -80,7 +80,7 @@ Coordinates require region-level evidence. Image-level similarity or an answer a
 
 Zero-shot classification compares an image against text candidates without fitting a task-specific classifier on labeled examples from those classes. The candidate set, wording and context affect results. Softmax over candidate similarities normalizes relative scores within that set; adding another candidate can change probabilities without changing the image. It is not an object-presence probability calibrated for arbitrary deployment scenes.
 
-A whole-image embedding can respond to context while missing a tiny object. Proposal crops localize the comparison but depend on proposal recall and surrounding context. Few-shot supports can provide visual prototypes, and a linear head can adapt an embedding to a known task. Distinguish novel class labels from new instances of classes already seen in pretraining or task supervision.
+If you have three labeled crops per class, you can average their embeddings to form a typical example, or prototype, for each class. Comparing with these prototypes is one few-shot approach. Another fits a linear classifier on the vectors. A novel label in your experiment may still describe something familiar from pretraining. Check new instances independently.
 
 [![CLIP contrastive pretraining, text-derived classifier and zero-shot image scoring.](assets/paper-figures/clip-fig1.webp)](assets/paper-figures/clip-fig1.webp)
 
@@ -108,9 +108,7 @@ An image encoder gives “red car” a higher similarity than “bicycle.” If 
 
 ![“Red car” wins. There is no red car. “Red car”: 0.31; “Bicycle”: 0.28; Neither may be present](assets/dl-vision-language-toy.svg)
 
-Candidate wording, scene context and crop scale can all affect the result. A whole-image score may reflect the general setting, while a detector or region-level comparison asks a more localized question. The scores are useful only in relation to the task and the way they were evaluated.
-
-This distinction helps separate dual-encoder matching, generative VLM answers and open-vocabulary localization.
+Try a photograph of a red sign on an empty road. Compare the full scene with a crop around the sign and another that excludes it. If “red car” drops only when you remove the sign, you have a clue about a color shortcut. Check more labeled scenes before drawing a conclusion.
 
 ### Self-check
 
@@ -137,11 +135,11 @@ Relative similarity says which candidate ranks higher. It does not establish pre
 
 ## Prompt competition can change confidence without changing the image
 
-Hold the red-car score at 5 and the truck score at 0. Add an empty-road prompt whose score varies. The red share is exp(5) divided by the sum of all three exponentials. Divide numerator and denominator by exp(5) to see only score differences.
+Start a new example. A cosine lies between −1 and 1. Before softmax, CLIP scales it by a learned positive factor. Suppose that factor is 10. Cosines of 0.5 for red car and 0 for truck give scores of 5 and 0. With only those choices, red car gets 100/(1 + exp(−5)) ≈ 99.33%. Add an empty-road prompt whose score varies. The red share is exp(5) divided by the sum of all three exponentials. Divide numerator and denominator by exp(5) to see only score differences.
 
 ![Red-car share (%) — empty = -5 → 99.33 / empty = 2 → 94.65 / empty = 5 → 49.83 / empty = 8 → 4.741](assets/probe-vision-language.svg)
 
-The red-car score stays at 5. An equally scored empty-road prompt nearly halves its share. Even a large closed-list probability needs an absent-object test.
+When the empty-road score is 5, the denominator becomes 1 + exp(−5) + 1. An equally scored empty-road prompt nearly halves its share. Even a large closed-list probability needs an absent-object test.
 
 ```python
 from math import exp
@@ -156,7 +154,9 @@ For the roundabout query, keep separate checks for the car, its color and its lo
 
 ## Ground each proposed label in a region before checking location
 
-An open-vocabulary detector connects region-level image evidence with text concepts and outputs localized predictions. OWL-ViT/OWL-V2-style families illustrate text-conditioned localization, with checkpoint-specific architecture and training. A grounding model can associate phrases with boxes. A promptable segmentation model can produce masks from supplied prompts, but the prompt source and semantic verification are separate steps. Combining a VLM with a segmenter does not automatically eliminate hallucination: an erroneous phrase or box can still trigger a plausible mask.
+Suppose a detector proposes just two regions, the sign and the road, missing a tiny car. Even a perfect classifier of those crops cannot recover the car. Count how many labeled objects have an overlapping candidate before classification (proposal recall). Then check which survive scoring. Some open-vocabulary detectors, such as OWL-ViT and OWL-V2, score text against local features and predict boxes directly. Check how your particular checkpoint produces candidates.
+
+Associating a phrase with a region is called grounding. Give a promptable segmenter the sign’s box and it might outline the sign beautifully. If a VLM called that box a car, the accurate outline still leaves you with the wrong label.
 
 Thresholds depend on classes, prompts, scale and sensor. Evaluate positive recall and confusing negatives on independent target data. An absence of returned boxes may reflect a candidate limit, crop choice or low resolution rather than true absence. Save prompts, scores and model identity with outputs so errors can be diagnosed.
 
@@ -176,7 +176,16 @@ Benchmark the whole path: preprocessing, tiling/cropping, GPU execution, merging
 
 ## Comparing whole-image and region-level evidence
 
-A useful comparison contains both a visible object and a plausible absent one, including a tiny object and a confusing category. Whole-image similarity, crop similarity and a text-conditioned detector can then disagree for understandable reasons. Inspecting their image regions helps distinguish a language prior, a scale problem and a localization failure before deciding which model to use.
+Try a fourth scene with a blue car beside the roundabout and a red truck 70 metres away. The model finds “red”, “car” and “roundabout”. Should you count a hit?
+
+<details>
+<summary>Check the two boxes</summary>
+
+No. Compare whole-image and crop scores for each vehicle, including a tiny example. Check color on the same instance as the vehicle type, then measure that instance’s distance in the mapped frame. A tight crop alone may hide the roundabout. If you lack the map scale, report that the 20-metre test remains unresolved.
+
+</details>
+
+Keep the two boxes with the original frame so another reader can check your decision.
 
 <details>
 <summary>Original source references and provenance</summary>

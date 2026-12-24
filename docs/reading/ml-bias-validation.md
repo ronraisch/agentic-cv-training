@@ -71,7 +71,7 @@ Return to predicting prices from floor area. Suppose both training and validatio
 
 Now suppose a high-degree polynomial fits the training prices almost perfectly but does badly on held-out sales. The large train–validation gap is consistent with fitting details specific to the training sample. Adding independent examples, using a simpler function or increasing regularization can each help. The curves are evidence about behaviour, and you still have to check other causes. Validation prices might also come from a different time period, when the market shifted.
 
-To see the statistical idea, imagine fitting the model to many independently sampled training sets. At a particular area, the predictions can have an average that systematically misses the true expected price, which is bias. They can also spread widely around their own average, which is variance. Squared prediction error can be decomposed into squared bias, variance and irreducible noise under the usual assumptions. This view explains how a slightly biased regularized fit can improve expected error by making predictions less sensitive to the particular training sample.
+Try a fix that makes the average prediction *worse*. Suppose regularization pulls 18 and 22 to 18 and 20 respectively. Their new mean is 19, one car too low. But the mean squared miss against 20 falls from 4 to (4 + 0)/2 = 2. The extra squared bias of 1 buys a drop in variance from 4 to 1.
 
 ### Self-check
 
@@ -115,6 +115,8 @@ Write x for the features and y for the answer. Under pure covariate shift, the i
 ## Hold out the unit that will be new at deployment
 
 Once the intended deployment is clear, the data can be divided around it. Training fits parameters; validation guides model and policy choices; a final held-out test estimates the selected system’s performance. A new-camera deployment, a future-time deployment and a new-geography deployment can require different splits. Near-duplicate tiles and neighbouring frames are particularly easy ways to share scene information across a nominal boundary. Imputation, scaling, feature selection and calibration belong inside the training folds too. If extensive tuning consumes the available evaluation data, nested cross-validation can separate selection from performance estimation.
+
+In three-fold **cross-validation**, train on A and B and score C, then train on A and C and score B, then train on B and C and score A. Refit every step each time. If these scores helped choose the model, all three cameras influenced the choice. Reserve a fourth for a final test. In nested cross-validation you repeat that entire selection process inside each larger split, rotating which camera stays untouched.
 
 Stratification preserves class proportions but does not enforce group independence. A temporal split asks about future data and may legitimately expose distribution shift. The same benchmark can become an implicit validation set through repeated manual decisions. Keep an independent final check and record what influenced model selection.
 
@@ -177,7 +179,7 @@ Grouping by camera tests generalization to unseen installations and keeps valida
 
 A split tells us what population a result is testing; uncertainty asks how much the result might vary across samples from that population. A bootstrap approximates this by resampling observed units with replacement. For correlated frames, the relevant units may be videos or sessions rather than individual frames. Cross-validation serves a different role: estimating performance and supporting model selection under a chosen split design. Neither procedure repairs a sampling design that does not represent deployment.
 
-For an independent Bernoulli proportion p estimated from n trials, the rough standard error is $\sqrt{\frac{p(1-p)}{n}}$. This approximation can be poor for small n or rare events; use suitable intervals and report counts. Zero misses among n positives does not prove perfect recall. Correlation reduces effective sample size. Decide test-set size from the precision needed around the operating point, not from a fixed percentage of the whole dataset.
+Count hits in n independent yes/no trials (Bernoulli trials). If the fraction of hits is p, the rough standard error is $\sqrt{\frac{p(1-p)}{n}}$. This approximation can be poor for small n or rare events; use suitable intervals and report counts. At 80 hits in 100 trials the estimated standard error is 0.04, roughly four percentage points of typical fluctuation across repeated samples. Halving that takes about four times as many independent trials. Zero misses among n positives does not prove perfect recall. Correlation reduces effective sample size. Decide test-set size from the precision needed around the operating point, not from a fixed percentage of the whole dataset.
 
 ### One bad recording can reverse a comparison
 

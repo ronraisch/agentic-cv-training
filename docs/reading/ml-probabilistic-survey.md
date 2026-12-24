@@ -35,13 +35,13 @@ Double the recording duration and the expected count should double too. Add the 
 
 ## A Gaussian process spreads evidence across nearby times
 
-Now estimate the truck’s sideways offset. A Gaussian process puts a distribution over functions. At any finite set of times the offsets have a joint Gaussian distribution. Start with mean zero and standard deviation one metre. Let the correlation at separation t seconds be r = exp(−t²/2), so nearby times usually have similar offsets.
+Now estimate the truck’s sideways offset. A Gaussian process puts a distribution over functions. At any finite set of times the offsets have a joint Gaussian distribution. Think of drawing a whole possible path, then reading its height at several times. Repeat with many paths. At each time the readings form a bell curve. Correlation describes how strongly readings on the same path move together across draws. Start with mean zero and standard deviation one metre. Let the correlation at separation t seconds be r = exp(−t²/2), so nearby times usually have similar offsets.
 
 ![Offset mean decreases from two metres toward zero away from the observation. The uncertainty band widens.](assets/ml-probabilistic-survey-experiment.svg)
 
 The line is the conditional mean. The band extends one conditional standard deviation on either side. A noiseless observation pins the center. Far away the prior takes over. A sensor with noise would leave uncertainty even at time zero.
 
-To see the update, write the unknown offset as rX + √(1 − r²)Z, where X is the offset at zero and Z is an independent standard normal in metre units. The two variance contributions add to one and only the first part is correlated with X. Once X = 2 is known, the mean is 2r and the remaining variance is 1 − r². This construction describes one query at a time. Sampling several times together requires their full joint covariance.
+To see the update, write the unknown offset as rX + √(1 − r²)Z, where X is the offset at zero and Z is an independent standard normal in metre units. The two variance contributions add to one and only the first part is correlated with X. For example, if r = 0.6, the offset is 0.6X + 0.8Z. The variances add to 0.36 + 0.64 = 1. Fixing X at 2 leaves 1.2 + 0.8Z, with mean 1.2 m and standard deviation 0.8 m. Once X = 2 is known, the mean is 2r and the remaining variance is 1 − r². This construction describes one query at a time. Sampling several times together requires their full joint covariance.
 
 1 s · mean 1.213 m · standard deviation 0.795 m
 
@@ -78,7 +78,7 @@ Try two possible roads, A and B. Always propose the other road, then draw a rand
 
 ![A proposal from density 0.8 to 0.2 has acceptance probability 0.25. A rejected move repeats the current road.](assets/route-chain.svg)
 
-Change the first draw from 0.60 to 0.15 and the first move succeeds. A rejection counts as another sample of A. Dropping repeats would erase information about how long the chain stayed there.
+Change the first draw from 0.60 to 0.15 and the first move succeeds. A rejection counts as another sample of A. Drop repeats and the roads must alternate. Even after a million moves you would estimate about 50% on B, though its target share is 20%. Keep repeats and the expected flows balance at the target shares, since 0.8 × 0.25 moves from A to B and 0.2 × 1 moves back.
 
 A second road might explain the observations equally well, yet every small move between roads could pass through implausible buildings. Compare chains started on both roads before trusting a route average. Even agreement cannot prove that every plausible road was explored.
 

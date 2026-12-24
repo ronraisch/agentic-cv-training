@@ -33,7 +33,7 @@ This calculation assumes exact observation times. When decoding, keep actual fra
 <details>
 <summary>Check the timestamp gap</summary>
 
-Neither schedule samples inside the interval. The last sample before the dip is at 4.5 seconds across both schedules and the next is at 5.0 seconds. Even combining the two sets leaves gaps. A guarantee would require an assumption about the shortest event and a bound on the largest actual sampling gap.
+Neither schedule samples inside the interval. In the combined schedule the samples around the dip are 4.5 and 5.0 seconds. Even combining the two sets leaves gaps. A guarantee would require an assumption about the shortest event and a bound on the largest actual sampling gap.
 
 </details>
 
@@ -57,13 +57,15 @@ Distinguish an ambiguous label, insufficient evidence for a prediction and a dec
 
 A frame encoder might produce one road score per sample. Consider [0, 0, 1, 1] and its reversal [1, 1, 0, 0]. Both average to 0.5. Even a perfect downstream head given only that mean cannot tell whether the road entered or left the view. The argument holds coordinate by coordinate for averaged frame vectors. A video encoder may already mix time before pooling, so inspect what it actually computes.
 
-For a first baseline, compare a runnable clip classifier or a frozen representation with a small learned head against held-out clips. Keep overlapping windows from one recording together. Report each question separately and test an unfamiliar camera. Cropping a camera-specific overlay can expose a shortcut. Reverse a clip as a diagnostic for an ordered question. Road presence should survive reversal, but a single vehicle still cannot prove that it passed.
+For a first baseline, compare a runnable clip classifier or a frozen representation with a small learned head against held-out clips. Keep overlapping windows from one recording together. Report each question separately and test an unfamiliar camera. Cropping a camera-specific overlay can expose a shortcut. Reverse a clip as a diagnostic for an ordered question. Road presence should survive reversal. Entering and leaving should swap.
+
+**Would max pooling fix the clip classifier?** Try the road scores [0, 0, 1, 0] with a cutoff of 0.5. The mean misses the road and the maximum catches it. Now imagine that 1 was a false alarm on a roof. The maximum still says road. Neither rule helps row A, which never sampled the road. To separate sampling misses from pooling errors, record the frame times and scores before changing the model.
 
 ## Similarity, fluent answers and evidence are different quantities
 
 Equal dimensions do not align text and video vectors. A shared space needs learned alignment. Even there, a similarity score needs calibration before you interpret it as probability. Test “road,” a near-synonym and a negation on the same clips. Check temporal claims separately.
 
-If you try a vision-language model, define a structured answer, validate parsing and evaluate abstentions on independent labels. A few still frames can support a scene description while missing the half-second road view. A larger model receiving the same ten frames has no extra visual evidence. Compare labeling effort, time to add a capability, latency, memory, internal availability and maintenance. Fixed benchmark categories may differ from a consumer’s changing definitions.
+If you try a vision-language model, define a structured answer, validate parsing and evaluate abstentions on independent labels. Suppose the model answers six of ten road questions and gets all six right. Report 6/6 correct among answers and 6/10 coverage. Inspect the other four clips for the brief views the consumer cares about. A few still frames can support a scene description while missing the half-second road view. A larger model receiving the same ten frames has no extra visual evidence. Compare labeling effort, time to add a capability, latency, memory, internal availability and maintenance. Fixed benchmark categories may differ from a consumer’s changing definitions.
 
 ## Reproduce one answer after a clean restart
 

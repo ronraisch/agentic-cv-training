@@ -1,7 +1,7 @@
 # RNNs, LSTMs, temporal models and video understanding
 
 <!-- trainee-navigation -->
-[← Previous — Feature maps: what the backbone keeps](dl-feature-maps.md) · [Next → — The Transformer: from translation to self-attention](dl-attention.md)
+[← Previous — Detection, segmentation, OCR and the retained paper families](dl-detection.md) · [Next → — The Transformer: from translation to self-attention](dl-attention.md)
 <!-- /trainee-navigation -->
 
 [Chapter index](chapter-index.md) · [Source coverage](sources.md)
@@ -51,7 +51,7 @@ The useful starting point is therefore the temporal information the output requi
 
 ## A state update preserves evidence of direction
 
-Measure the opening angle in arbitrary units. At each step keep half the old state and add half the new measurement. Expanding the recurrence gives h₃ = x₁/8 + x₂/4 + x₃/2 when h₀ = 0. Later frames count more. Compare the two passes.
+Use 0 for closed, 1 for halfway and 2 for open. Compare [0, 1, 2] with [2, 1, 0]. At each step keep half the old state and add half the new measurement. Expanding the recurrence gives h₃ = x₁/8 + x₂/4 + x₃/2 when h₀ = 0. Later frames count more. Compare the two passes.
 
 ![Opening state · Closing state — frame 1 → 0, 1 / frame 2 → 0.5, 1 / frame 3 → 1.25, 0.5](assets/probe-sequences.svg)
 
@@ -68,19 +68,19 @@ assert rows[-1] == (1.25, .5)
 print(rows)
 ```
 
-A stationary open door can also have a high final state. If direction matters, compare endpoint differences and test clips from different starting angles. A learned recurrent cell can learn what to retain, but the evaluation still has to catch this shortcut.
+Can a closing door tie our opening clip exactly? Try [2, 2, 1]. The states are 1, 1.5 and 1.25. The final state matches even though the door went the other way. If direction matters, compare endpoint differences and test clips from different starting angles. A learned recurrent cell can learn what to retain, but the evaluation still has to catch this shortcut.
 
 <a name="recurrent-state"></a>
 
 ## RNNs update a state and LSTMs learn how much to keep
 
-What is an RNN? Watch a door open one frame at a time. A recurrent neural network combines each frame with a short summary of earlier frames. It passes the updated summary to the next step. The same half-open door can mean opening or closing depending on that history.
+What is an RNN? Watch a door open one frame at a time. A recurrent neural network combines each frame with a short summary of earlier frames. It passes the updated summary to the next step. A simple cell computes `h = tanh(a × old_h + b × x + c)`. It reuses the same learned weights at every step. The function tanh squeezes values into the range from −1 to 1. Training follows the chain of updates backward and adds each step’s contribution to the shared weights. In our simpler filter the influence of an old measurement halves every frame. After ten more frames only 1/1,024 of its original influence remains.
 
-What does a long short-term memory network (LSTM) add? A memory cell with learned gates controls which information to keep, which to replace and which to expose. Each gate produces a fraction between zero and one from the current input and previous hidden state. The candidate is a proposed memory update. The function tanh squeezes a value into the range from −1 to 1.
+What does a long short-term memory network (LSTM) add? A memory cell with learned gates controls which information to keep, which to replace and which to expose. Each gate produces a fraction between zero and one from the current input and previous hidden state. The candidate proposes a new value to write. The cell carries its memory forward separately from the hidden state it exposes.
 
 ![Forget gate · how much survives? — old memory 0.8 × keep fraction 0.5 = 0.4 · Input gate · what enters? — candidate 0.6 × write fraction 0.5 = 0.3 · Cell update · add the two paths — retained 0.4 + written 0.3 = memory 0.7 · Output gate · what reaches the next reader? — 0.5 × tanh(0.7) ≈ 0.302](assets/gate-update.svg)
 
-One illustrative long short-term memory (LSTM) coordinate. Lowering the output gate can hide memory without erasing it.
+Trace one coordinate. Retain 0.8 × 0.5 and write 0.6 × 0.5 to get 0.7. The hidden state is 0.5 × tanh(0.7) ≈ 0.302. Close just the output gate to zero. The hidden value drops to zero but the memory passed to the next step still holds 0.7.
 
 Cover the last frame. If the door is halfway open, the previous memory can still distinguish a door moving toward closed from one moving away. If both clips start halfway through the motion, the network may need more observations before it can decide.
 
@@ -174,5 +174,5 @@ Original teaching text covering the cited topics, not a verbatim mirror. These r
 </details>
 
 <!-- trainee-navigation -->
-[← Previous — Feature maps: what the backbone keeps](dl-feature-maps.md) · [Next → — The Transformer: from translation to self-attention](dl-attention.md)
+[← Previous — Detection, segmentation, OCR and the retained paper families](dl-detection.md) · [Next → — The Transformer: from translation to self-attention](dl-attention.md)
 <!-- /trainee-navigation -->

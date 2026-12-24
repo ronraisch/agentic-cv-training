@@ -59,13 +59,13 @@ $$
 
 Recall is also called sensitivity. FPR is the false positive rate. False alarm rate is ambiguous in practice: it can mean FPR or a count per image/hour/area. State which is meant. Undefined ratios need an explicit convention rather than an unnoticed default.
 
-If there are 10 positives among 1,000 cases and a model reports 8 TP and 20 FP, recall is 0.8, precision is 8/28≈0.286 and FPR is 20/990≈0.0202. Accuracy is 0.978, which hides the poor yield among alerts. F1 is the harmonic mean 2PR/(P+R); F-beta weights recall by beta squared. These summaries omit true negatives and do not encode every operational cost. Select a threshold against a stated target, such as minimum recall with an acceptable number of alerts.
+Could we win on accuracy by switching the detector off? Try it on the next shift.
 
 <a name="start-with-a-case"></a>
 
 ## What 97.8% accuracy looks like in an alert inbox
 
-Imagine 1,000 cases containing ten real positives. The system finds eight, misses two and raises twenty false alarms. It makes 978 correct decisions overall, so its accuracy is 97.8%.
+Imagine 1,000 cases containing ten real positives. The system finds eight, misses two and raises twenty false alarms. It correctly ignores 970 cases, so accuracy is (970 + 8)/1,000 = 97.8%. Its false positive rate is 20/990 ≈ 2%. Turn it off and accuracy rises to 99% while recall falls to zero. Precision now has a zero denominator.
 
 ![98% accurate. Still drowning in alerts. 8 correct alerts; 20 false alerts; 2 missed positives](assets/ml-metrics-toy.svg)
 
@@ -88,7 +88,7 @@ This prints:
 
 The denominators encode two different questions: how useful are the alerts, and how many real positives did we find? These toy denominators are nonzero.
 
-Choosing a metric starts with deciding which decisions and costs the evaluation should represent.
+The F1 score combines precision P and recall R using their harmonic mean, 2PR/(P+R). Here that gives 2 × 8/(2 × 8 + 20 + 2) ≈ 0.42. F-beta gives recall more weight when beta exceeds one. Neither counts true negatives or tells you whether 28 alerts will fit into a shift.
 
 ### Self-check
 
@@ -117,7 +117,18 @@ Precision divides correct alerts by all alerts, so 5/20 = 25%. The denominator o
 
 One threshold gives one operating point, like the 28 alerts in the example. Sweeping the threshold gives a broader picture. A ROC curve plots true-positive rate against false-positive rate; ROC AUC summarizes ranking across positive/negative pairs. It does not describe probability calibration or guarantee a useful point at the required false-alarm budget. A precision–recall curve focuses on the yield and coverage of positive predictions. Its baseline depends on positive prevalence, so PR scores from different populations need care when compared.
 
-Lowering a threshold cannot reduce recall for a fixed score list, while precision need not change monotonically at every step. Average precision sums precision weighted by recall increments under one common convention. Trapezoidal PR area, interpolated AP and detection benchmark AP may differ. Record the implementation and tie handling. Macro averaging gives each class equal weight, micro averaging aggregates counts and support weighting weights class metrics. Support-weighted precision is generally not equal to micro precision. Show per-class counts as well as averages.
+Lowering a threshold cannot reduce recall for a fixed score list, while precision need not change monotonically at every step. Average precision sums precision weighted by recall increments under one common convention. Trapezoidal PR area, interpolated AP and detection benchmark AP may differ. Record the implementation and tie handling.
+
+### Can a classifier miss every truck and still get 80% recall?
+
+| Actual class | Predicted car | Predicted truck |
+| --- | --- | --- |
+| Car | 8 | 1 |
+| Truck | 1 | 0 |
+
+Read across each row. Its total is the class **support**, the number of true examples. We found eight of nine cars and zero of one truck. **Macro recall** gives each class one vote, so (8/9 + 0/1) / 2 = 4/9. **Micro recall** pools the counts first, giving (8 + 0) / (9 + 1) = 80%.
+
+Weighting the class recalls by their support gives the same 80%. Does that shortcut work for precision? The model called nine vehicles cars and one a truck. Here the predicted totals happen to match the actual totals. Change the lone truck prediction to car. Car precision becomes 9/10. With undefined truck precision set to zero, support-weighted precision becomes 0.9 × 0.9 = 0.81 while micro precision is 9/10.
 
 ### Calculate two points on the same precision–recall curve
 
@@ -163,7 +174,7 @@ $$
 
 Match detections to ground truth using a declared class and overlap rule, generally one-to-one, then accumulate TP/FP as confidence decreases. A second prediction of an already matched object is normally a duplicate FP. Detection has no obvious count of all background TN boxes, so generic binary FPR is not automatically meaningful. AP at IoU 0.5 and AP averaged over several IoUs answer different localization questions. Horizontal boxes, oriented boxes and masks require the appropriate overlap geometry.
 
-For segmentation, pixel IoU and Dice summarize set overlap; boundary metrics and object-level recall reveal other failure modes. A large background or large object can dominate a pooled metric. State whether averaging is per pixel, per image, per class or per instance. Incomplete annotation complicates FP counts and may need ignored regions or audited subsets.
+For segmentation, suppose a mask marks 12 pixels and the label contains 10. Eight are shared. Pixel IoU is 8/(12 + 10 − 8) = 8/14. Dice counts shared pixels twice and divides by the sum of mask sizes, giving 16/22. Both summarize set overlap. Other measures such as boundary metrics and object-level recall reveal other failure modes. A large background or large object can dominate a pooled metric. State whether averaging is per pixel, per image, per class or per instance. Incomplete annotation complicates FP counts and may need ignored regions or audited subsets.
 
 ### One object can produce two detections
 
@@ -206,7 +217,7 @@ Give those two proposals overlaps of 0.60 and 0.85 with the truck. With a cutoff
 
 Suppose ten alerts each scored 0.8 and only six proved correct. The observed frequency is 0.6. A small batch can fluctuate, so repeat the check with enough independent cases in each score band. If a policy sends uncertain examples for review and accepts the rest automatically, count errors in the automatic decisions and report the number sent to review. Rejecting everything would leave no automatic decisions to evaluate.
 
-If a downstream decision uses a score as a probability, ranking is only part of the story. Calibration asks whether predicted probabilities agree with observed frequencies. Reliability plots compare the two directly, while Brier score and log loss assess related aspects of probability predictions. Binning affects reliability diagrams and expected calibration error. A model can rank every positive above every negative while still assigning poor probabilities, so calibration needs separate or cross-fitted data and another check after distribution shift.
+If a downstream decision uses a score as a probability, ranking is only part of the story. Calibration asks whether predicted probabilities agree with observed frequencies. A reliability plot puts our group at (0.8, 0.6), below the diagonal where prediction equals frequency. The binary Brier score averages squared probability errors. Here it is (6 × 0.2² + 4 × 0.8²)/10 = 0.28. Log loss penalizes confident mistakes especially heavily. Binning affects reliability diagrams and expected calibration error. A model can rank every positive above every negative while still assigning poor probabilities, so calibration needs separate or cross-fitted data and another check after distribution shift.
 
 <a name="regression"></a>
 

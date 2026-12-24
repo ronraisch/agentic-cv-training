@@ -33,9 +33,9 @@ A detector scores a narrow box 0.65. Would you send it to a reviewer? A large, c
 
 Imagine a tiny tree whose first question is whether the detector score is at least 0.5. A score of 0.65 goes right. The next question on that branch asks whether the box is at least ten pixels wide. If the box is only eight pixels wide, it takes the other branch and reaches a leaf. A leaf is where the questions stop and the prediction comes from.
 
-Suppose two training boxes reached that leaf and only one was correct. The leaf can return a correctness score of 1/2. A different leaf might contain four correct boxes and return 1. That apparent certainty depends on four examples. Test it on other scenes before treating the score as a probability you can act on.
+For this first illustration, imagine a larger training archive than our six-box exercise. Suppose two training boxes reached that leaf and only one was correct. The leaf can return a correctness score of 1/2. A different leaf might contain four correct boxes and return 1. That apparent certainty depends on four examples. Test it on other scenes before treating the score as a probability you can act on.
 
-To build a tree, the algorithm looks at the available training labels and tests possible questions. A good question tends to move different labels into different branches. The next calculation measures that separation for one candidate question. After a split, each branch can consider its own next question. This is how a tree can learn that size is useful at low scores and much less useful at high scores.
+To build a tree, the algorithm looks at the available training labels and tests possible questions. A good question tends to move different labels into different branches. The next calculation measures that separation for one candidate question. After a split, each branch can consider its own next question. This is how a tree can learn that width matters only on the high-score branch.
 
 A decision tree recursively chooses a feature and threshold to split observations into more homogeneous subsets. Classification commonly reduces Gini impurity or entropy; regression reduces squared-error variation. A leaf stores a prediction or class distribution. Greedy local split selection does not guarantee a globally optimal tree. Restrict depth, minimum leaf size or pruning to control variance. Threshold rules can capture interactions without explicit polynomial features, but extrapolation beyond observed values is limited.
 
@@ -45,7 +45,7 @@ A deep tree can memorize small data changes. Missing-value routing and categoric
 
 Suppose six detector candidates have scores 0.2, 0.3, 0.4, 0.6, 0.7 and 0.9. Their correctness labels are false, false, true, false, true and true. The root contains three of each label. A split at score 0.5 puts two false and one true on the left, and one false and two true on the right. Each child is more concentrated in one label than the root. A tree can test another feature, such as object size, separately inside each child.
 
-Gini impurity uses $1-\sum_i p_i^2$, where the probabilities are observed class proportions in the node. The root has impurity 0.5. Both children have impurity $1-\left(\frac23\right)^2-\left(\frac13\right)^2=\frac49$, so this split lowers weighted impurity by about 0.056. A fitting algorithm evaluates candidate splits and chooses one according to its criterion. It may find a better threshold than this example. A small leaf can appear very pure by chance, which is why depth and leaf-size limits are useful model settings.
+Gini impurity uses $1-\sum_i p_i^2$, where the probabilities are observed class proportions in the node. The root has impurity 0.5. Both children have impurity $1-\left(\frac23\right)^2-\left(\frac13\right)^2=\frac49$, so this split lowers weighted impurity by about 0.056. A fitting algorithm evaluates candidate splits and chooses one according to its criterion. Would 0.35 do better? The left child is pure and the right has three positives and one negative. Weight each impurity by the fraction of rows reaching that child. The result is (2/6) × 0 + (4/6) × (1 − 9/16 − 1/16) = 0.25. That beats 4/9 even though the groups are less evenly sized. A small leaf can appear very pure by chance, which is why depth and leaf-size limits are useful model settings.
 
 ### Self-check
 
@@ -80,7 +80,7 @@ If one tree returns 0.8 for a new box and the other returns 0.4, averaging their
 
 Example B was absent from the first draw. The first tree can contribute to B's out-of-bag prediction, while the second tree cannot. With many trees you can average the predictions from trees that did not train on B. If B is a video frame and a near-identical frame is in the draw, B is still easier to predict than a frame from a new recording. Use held-out recordings for that comparison.
 
-Bagging trains models on bootstrap samples and averages their predictions. Averaging reduces variance when errors are not perfectly correlated. A random forest additionally samples candidate features at splits to diversify trees. More trees often stabilize the average but increase memory and inference cost. Out-of-bag predictions use trees that did not train on a given row, providing an internal diagnostic; they do not repair leakage between correlated rows or a mismatch with the deployment population.
+How much can you gain by adding trees? Bagging averages models fitted to bootstrap samples. Copy one tree a hundred times and its predictions still move together perfectly across training sets. You pay the extra memory and inference cost for no gain. A random forest tries to make those movements less alike. Correlation ρ measures how closely they track one another, from −1 for perfectly opposite movements to +1 for perfectly aligned ones.
 
 Suppose each tree has variance σ² and every pair has correlation ρ. In the variance of their sum, there are M diagonal terms σ² and M(M − 1) ordered cross terms ρσ². Divide by M² for the average. Its variance is σ²[ρ + (1 − ρ)/M]. Even a thousand trees retain about half the original variance when ρ = 0.5. Ensemble quality depends on both useful members and complementary errors, not diversity alone.
 
@@ -100,7 +100,7 @@ Area shows training weight. The first stump accepts the bad box at 0.6. The seco
 
 Why half? Start from the signed score F, the sum of the votes so far. Multiply it by the true label y. A large positive value of yF means a confident correct decision, so give it a small cost exp(−yF). Here exp means raising e to a power. Add a stump predicting h with vote α and the cost is multiplied by exp(−αyh). When the stump is wrong, yh = −1 and the multiplier is exp(α). When it is right, the multiplier is exp(−α).
 
-Use each box’s current cost as its weight after dividing by the total. With current error fraction ε, the new total before normalization is ε exp(α) + (1 − ε) exp(−α). Its derivative vanishes when the two terms are equal. At that point each accounts for half the total. Take the logarithm of both sides to solve for the vote below. The same α is the stump’s vote at prediction time. This is binary AdaBoost with exponential loss.
+Use each box’s current cost as its weight after dividing by the total. With current error fraction ε, the new total before normalization is ε exp(α) + (1 − ε) exp(−α). Call the two positive terms a and b. Their product stays fixed as α changes. Since a + b = 2√(ab) + (√a − √b)², their sum is smallest when they are equal. At that point each accounts for half the total. Take the logarithm of both sides to solve for the vote below. The same α is the stump’s vote at prediction time. This is binary AdaBoost with exponential loss.
 
 $$
 \alpha=\frac12\ln\frac{1-\varepsilon}{\varepsilon}

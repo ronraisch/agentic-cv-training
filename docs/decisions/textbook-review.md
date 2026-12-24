@@ -1,5 +1,7 @@
 # Offline textbook review
 
+See the [later trainee review](trainee-review.md) for misunderstandings, corrections and transfer questions across all 41 readings.
+
 Open the [chapter index](../reading/chapter-index.html) from an extracted checkout in a browser. The HTML edition has the controls. The generated Markdown edition contains the static explanations, figures and code. Remote videos and source links need network access. No server or package installation is needed to read the HTML.
 
 ## Scope and decision

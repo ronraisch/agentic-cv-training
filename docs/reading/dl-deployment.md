@@ -33,15 +33,34 @@ For a worked example of choosing a frozen feature layer before fine-tuning, see 
 
 ## Adapt only what the task needs
 
-Transfer learning reuses a pretrained representation. A frozen encoder plus a trained head is cheap and isolates adaptation; partial or full fine-tuning changes the representation and may improve domain fit while increasing compute and forgetting risk. Freeze requires checking both which parameters receive gradients and whether stateful layers update buffers. Keep preprocessing and label mapping coupled to the checkpoint.
+A new camera makes small trucks look like cars. Can you reuse the old encoder? Start by training a new classifier (the head) on its features. This is transfer learning. If it still confuses the vehicles, fine-tune the last block or the whole encoder and test both cameras. Learning the new view can cost accuracy on the old one.
 
-LoRA parameterizes a weight update as a low-rank product, often $\Delta W=sBA$, where *s* scales the update. Training adjusts the smaller matrices while keeping the base weight fixed. Rank limits the update family. Adapter location, scaling and initialization matter. Fewer trainable weights can reduce optimizer state without eliminating the base model's inference memory or forward cost. If merging an adapter into weights, verify that the resulting predictions match under the intended precision.
+What if updating a whole layer costs too much training memory? Low-rank adaptation (LoRA) freezes its weight matrix W and trains a correction $\Delta W=sBA$, where *s* scales the update. Feed the same input column x through two paths. Add the original output Wx to the correction sB(Ax). Read from the innermost parentheses outward.
+
+### Trace one LoRA correction from 512 inputs through 8 numbers to 512 outputs
+
+| Operation | Matrix shape | Output shape |
+| --- | --- | --- |
+| Base Wx | 512 × 512 | 512 × 1 |
+| Reduce with Ax | 8 × 512 | 8 × 1 |
+| Expand with B(Ax) | 512 × 8 | 512 × 1 |
+
+Each of the eight numbers weights one column of B. Every correction is a combination of these eight directions, so the update has rank at most eight. The original layer can still use all 512 directions.
 
 ### Choose which parameters you need to change
 
-Suppose an encoder already produces useful vehicle embeddings, and you receive labels for a small set of categories. A linear head on frozen embeddings is a reasonable first comparison. You can train the head without updating the encoder and can cache the embeddings when preprocessing and encoder weights stay fixed. If the errors show that the needed distinctions are absent from those features, updating part of the encoder may help.
+For a square layer of width d and rank limit r, the adapter has dr + rd = 2dr trainable entries. Here that is 4,096 + 4,096 = 8,192 alongside 262,144 frozen weights. The optimizer can store less training state. The base layer still runs. If you merge the correction into W, reload and compare predictions at the intended precision. Record the adapted layers, scaling and initialization.
 
-Low-rank adaptation changes a selected weight matrix by adding a product of two smaller matrices. For a d-by-d weight and rank r, a pair of factors has 2dr entries instead of d². With d = 512 and r = 8, that is 8,192 trainable entries for the update rather than 262,144 entries for the original matrix. The base weights still need to be available. The parameter count of the update is therefore a statement about what is trained or stored as an adapter. It does not by itself establish inference speed or total training memory.
+What changes if the layer has only 256 outputs?
+
+<details>
+<summary>Rebuild the two paths</summary>
+
+W is 256 × 512. A still reads 512 inputs and emits eight numbers. B must now be 256 × 8 to match the base output. The adapter trains 4,096 + 2,048 = 6,144 entries.
+
+</details>
+
+With a frozen encoder you can cache deterministic embeddings for repeated head training. Check that encoder parameters receive no gradients and that running statistics stay fixed. An adapter inside the encoder changes those features, so recompute them. Save preprocessing and label order with the weights.
 
 Compare a trained head on a frozen encoder with an adapted encoder and head on the same independent sources. Report which layers were trainable, what data they used and how the resulting artifacts are loaded in the consumer.
 
@@ -74,15 +93,11 @@ A single image request takes 40 ms from arrival to response. At that rate, proce
 
 The first number describes latency for a request. The second describes throughput. A live camera alert has a deadline per frame, while a dataset backfill may primarily care how many images finish per hour. Batch size changes which workload benefits and how much memory the system needs.
 
-Measure elapsed time from the boundary the client uses. If you start timing after preprocessing, you may miss image decoding and resizing. If a GPU call launches asynchronous work, ensure the timed interval includes completion. Keep warm-up and typical requests separate, and examine slow-tail requests if the service has a deadline.
-
-Latency measures time for a request; throughput measures completed work per unit time. Batching may improve throughput while increasing the time an individual request waits. Measure preprocessing, transfer, model forward, decoding and output merging separately and end to end. Synchronize asynchronous GPU work correctly for timing. Record warm-up, batch/shape distribution, hardware, precision and memory peaks. A FLOP estimate is not a latency measurement.
-
 ### Measure one request before changing one component
 
 Suppose an image arrives, is decoded and tiled, passes through an encoder and then has its overlapping detections merged. Record a wall-clock duration around the whole path and separate timings for stages that you can measure reliably. Device work can be asynchronous. A timer around the Python call alone may measure submission rather than execution if the work is still running after the call returns.
 
-Run representative image sizes and record warm-up conditions, batch sizes and queueing. A batch can increase images processed per second while making an individual request wait for the batch to fill. Throughput and latency therefore answer different questions. Memory also needs its own measurement because a larger batch may improve throughput until it exceeds the device budget.
+For a device-only timing experiment, wait for previous GPU work to finish, start the clock, launch the operation and wait for completion before stopping. For client latency, time the actual request from arrival through delivery without adding waits between stages. Record queueing, decoding, preprocessing, transfers, model execution and merging. Separate warm-up from typical runs. Include hardware, precision, input shapes, batch sizes and peak memory. Counting arithmetic operations alone misses data movement.
 
 Once the slow stage is known, compare a single change with the same inputs and output-quality criteria. For example, a faster encoder may have little effect when merging dominates. A change in tiling can speed both stages and still harm recall of tiny objects. Measure the tradeoff that the application would actually experience.
 
@@ -121,7 +136,9 @@ Only the 10 ms stage changes. It becomes 5 ms, so the total is 25 + 5 + 65 = 95 
 
 ## Quantization, pruning and distillation
 
-Quantization maps values to a lower-precision representation with scales and clipping ranges. Weight-only quantization, weight-and-activation quantization and mixed precision have different hardware paths. Outlier channels can dominate error; calibration data must represent deployment. Smaller storage does not guarantee faster execution if kernels or conversions dominate. Re-evaluate rare classes, small objects and calibration, not just aggregate accuracy.
+Imagine storing activations as integer codes 0 through 10 with a scale of 0.1. Divide by the scale, round and clip to that range. Both 1.2 and 1.8 become code 10 and decode to 1.0. Double the scale and they separate into codes 6 and 9, but look at 0.14 and 0.24. At scale 0.1 they had distinct codes 1 and 2. At scale 0.2 they both round to code 1. Selecting a range on representative data is called calibration here. One extreme value can waste resolution on ordinary cases.
+
+Quantization can affect only weights or also activations. Mixed precision uses different numerical formats across the computation. Check whether the device runs these operations efficiently or loses the savings converting formats. Recheck tiny objects, rare classes and whether confidence still predicts correctness.
 
 Pruning removes weights, channels or structures; unstructured zeros need suitable sparse execution to become a speedup. Structured pruning changes tensor dimensions and may require retraining. Distillation trains a student using a teacher's outputs or features alongside available labels. It transfers the teacher's useful behavior and some errors; independent labels and held-out evaluation remain necessary. Compare the whole student path to the teacher rather than only parameter count.
 
@@ -139,10 +156,11 @@ Find the largest batch that meets the 50 ms limit for the first arrival.
 
 ```python
 rows = []
-for b in [1, 2, 4, 8, 16]:
+for b in [1, 2, 4, 8, 16, 6, 7]:
     run = 8 + 2*b
     rows.append((run/b, 5*(b-1)+run))
 assert rows[3] == (3, 59)
+assert [total for _, total in rows[-2:]] == [45, 52]
 print(rows)
 ```
 
@@ -152,7 +170,7 @@ Six images take 45 ms and seven take 52 ms. For a 50 ms first-response budget th
 
 ## Compilation trades setup time for faster repeated execution
 
-A model compiler captures or traces computation, transforms a graph and generates/selects kernels. Operator fusion can reduce memory traffic and launch overhead. Dynamic shapes, unsupported operations and data-dependent control flow can cause graph breaks or multiple compiled variants. Compilation is a transformation of execution, not proof of equivalent results. Compare outputs, task metrics and error cases across representative shapes and record compile time separately from steady-state latency.
+Suppose compilation costs 2,000 ms once and saves 5 ms per batch. At 400 batches you break even. Batch 401 gives the first net saving. A compiler traces operations into a graph and generates or selects device routines called kernels. Combining two operations in a single kernel (fusion) can avoid writing and rereading an intermediate tensor. Dynamic shapes, unsupported operations and data-dependent control flow can cause graph breaks or multiple compiled variants. Compilation is a transformation of execution, not proof of equivalent results. Compare outputs, task metrics and error cases across representative shapes and record compile time separately from steady-state latency.
 
 <a name="production-handover"></a>
 

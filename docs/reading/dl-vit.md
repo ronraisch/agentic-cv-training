@@ -31,9 +31,11 @@ Compare patch tokens with CNN grids in [Feature maps: what the backbone keeps](d
 
 ## From pixels to a sequence
 
-Cut a 224 × 224 RGB image into non-overlapping 16 × 16 patches. There are 14 rows and 14 columns of patches, or 196 in all. Each patch contains 16 × 16 × 3 = 768 pixel values. Flatten them in a consistent order and apply the same learned linear projection to each patch. The output dimension is a model choice. For ViT-B/16 it happens to be 768 too. Patch size and embedding width are separate knobs.
+Cut a 224 × 224 RGB image into non-overlapping 16 × 16 patches. There are 14 rows and 14 columns of patches, or 196 in all. Each patch contains 16 × 16 × 3 = 768 pixel values. Flatten them in a consistent order and apply the same learned linear projection to each patch. The output dimension is a model choice. For ViT-B/16 it happens to be 768 too. Patch size and embedding width are separate choices.
 
-Flattening the *grid of patches* gives a sequence of 196 vectors. Add a learned positional embedding to each sequence position so the encoder has a way to tell a patch at the top of the scene from the same content at the bottom. The original ViT also prepends a learned classification token, often written `[CLS]`. That token starts as a learned vector shared across examples and acquires image-specific content as it attends to the patch tokens. The encoder processes 197 tokens in this example.
+Does flattening lose the car’s location inside a patch? Try a 2 × 2 grayscale patch with a single bright pixel of value 1 and three zeros. Flatten row by row. A projection that sums all four entries returns 1 wherever the bright pixel sits. A second row of weights (1, −1, 1, −1) returns 1 on the left and −1 on the right. Flattening kept all four addresses. The learned projection decides which differences survive.
+
+Flattening the *grid of patches* gives a sequence of 196 vectors. Add a learned positional embedding to each sequence position so the encoder has a way to tell a patch at the top of the scene from the same content at the bottom. The original ViT also prepends a learned classification token, often written `[CLS]`. That token starts as a learned vector shared across examples and acquires image-specific content as it attends to the patch tokens. The encoder processes 197 tokens in this example. The class token has its own position entry too.
 
 | Step | Shape for one example | What a row means |
 | --- | --- | --- |
@@ -66,11 +68,20 @@ Patch 4 becomes one position in the input sequence. The extra learned token mark
 
 Keep the same 224-pixel square. Each side fits 224 / P patches, giving N = (224 / P)² spatial tokens. Each query compares itself with N keys. Exclude the optional class token to isolate the spatial cost.
 
-![Score entries (thousands) — 32 px → 2.401 / 16 px → 38.42 / 8 px → 614.7](assets/probe-vit.svg)
+![Patches of width 32, 16 and 8 pixels give 49, 196 and 784 spatial tokens and 2,401, 38,416 and 614,656 pair scores respectively.](assets/probe-vit.svg)
 
-Each grid covers the same 224 × 224 image. The numbers underneath count the spatial tokens and the exact query–key pairs per head. Going from 16 to 8 multiplies the pair count by sixteen. Projection work follows a different scaling law.
+Each grid covers the same 224 × 224 image. The numbers underneath count the spatial tokens and the exact query–key pairs per head. Going from 16 to 8 multiplies the pair count by sixteen. At fixed output width D, each patch projection uses 3P² × D weights across the RGB values. Multiplying by N patches gives the same 224² × 3 × D multiply-adds at all three patch sizes, ignoring bias.
 
-The small red mark is a 5 × 8 target. Watch the grid change while the image stays fixed.
+The small red mark is a 5 × 8 target. Now include the class token. Does the factor of sixteen still hold exactly?
+
+<details>
+<summary>Check the full score matrix</summary>
+
+With patch widths 16 and 8 the counts become 197² = 38,809 and 785² = 616,225. The extra row and column include both directions of communication with the class token, plus its comparison with itself.
+
+</details>
+
+The code below reports only patch-to-patch scores, in thousands.
 
 ```python
 rows = []
@@ -95,7 +106,7 @@ The RGB patch projection takes the place of text token lookup. Position informat
 
 ## Why not use a token for every pixel?
 
-A 224 × 224 image has 50,176 pixels. Full attention over one token per pixel would have over 2.5 billion pairwise entries per head per layer. At 196 patch tokens, the patch-to-patch part has 38,416 entries. Patches make global attention practical for this input size. The cost is spatial granularity. A 7-pixel car may occupy part of a patch or cross several patch boundaries. Its appearance can still affect patch vectors, but the last patch grid gives a head fewer spatial locations to work with than a fine-resolution feature map.
+A 224 × 224 image has 50,176 pixels. Full attention over one token per pixel would have over 2.5 billion pairwise entries per head per layer. At 196 patch tokens, the patch-to-patch part has 38,416 entries. Patches make global attention practical for this input size. The cost is spatial granularity. The 5 × 8 car may occupy part of a patch or cross several patch boundaries. Its appearance can still affect patch vectors, but the last patch grid gives a head fewer spatial locations to work with than a fine-resolution feature map.
 
 At 448 × 448 with the same patch size, there are 784 patches. That is four times as many tokens and about sixteen times as many pairwise entries. Smaller patches at a fixed image size have a similar cost. When localizing small objects, compare higher-resolution crops, smaller patches and multi-scale features against the memory and latency they actually cost.
 
@@ -107,7 +118,7 @@ Imagine comparing two encoders on 100 labels. One saw millions more images durin
 
 The original study asked whether an architecture close to a standard Transformer could compete with convolutional models on image recognition. It compared models across pretraining data scales and then transferred them to downstream datasets. Its central result was that the approach worked particularly well with large-scale pretraining. A CNN builds in more locality and translation-related structure through shared local filters. ViT's global encoder has a different starting bias. The training results depend on the data scale and recipe, so treat the paper as evidence for a viable architecture and transfer strategy.
 
-For downstream work, inspect which representation you have. A global embedding is useful for [image or crop classification](dl-classification-head.md). Keep the patch grid and its size metadata for [detection](dl-detection-head.md) and [segmentation](dl-segmentation-head.md). Patch tokens have spatial addresses even though their vectors contain information from elsewhere in the image.
+For downstream work, inspect which representation you have. A global embedding is useful for [image or crop classification](dl-classification-head.md). Keep the patch grid and its size metadata for [detection](dl-detection-head.md) and [segmentation](dl-segmentation-head.md). To recover the 14 × 14 map, remove the class token and any other special tokens specified by the encoder. Arrange the remaining rows in their original patch order. With row-major order, patch index 15 (counting from zero) lands at row 1, column 1. It keeps that address even after reading evidence from distant patches. Saving only the class token would discard those explicit spatial rows.
 
 ### Self-check
 

@@ -8,7 +8,14 @@
 
 Which frames resemble a traffic scene? Where are the vehicles? Did one vehicle enter the intersection before another? The same image collection can support three very different questions. Choose the evidence the answer requires before choosing the model.
 
-This companion supplements the video route. You can demonstrate understanding in place of rereading familiar material.
+Try this before you read on. At 0 seconds you see an empty intersection. At 1 second a car is inside it. At 2 seconds it is empty again. A processor keeps only the first and last frames. What can you conclude from those two frames?
+
+<details>
+<summary>Check your claim</summary>
+
+You can report two empty views. You cannot rule out a crossing between them. Keep the timestamps of the frames actually passed to the model. If you can also explain the ranking reversal and recover the original box below, go straight to the probe.
+
+</details>
 
 Complete the probe before the Part 4 video baseline. Count about two hours of study and self-check within the
 [DL study estimate](../syllabi/deep.md#viewing-and-study), and one hour of probing within the
@@ -89,9 +96,16 @@ For a numerical check, take two equal raw scores. Exponentiating them produces e
 
 A 2,048-pixel-wide tile resized to 256 shrinks by a factor of eight. A vehicle spanning 8 × 5 pixels then spans only 1 × 0.625 output pixels geometrically. Its signal can mix with the road. A 256-pixel crop at native resolution preserves the sampling but can cut off the intersection. Compare both inputs with identical prompts and inspect the actual processor output.
 
-Pooling ordinary-camera frames may capture presence but discard order.
-A video encoder's temporal behavior must be checked; averaging image embeddings does not make an
-image encoder a video model. Draw the information lost at each resize, crop, patch and pooling step.
+Keep the first two frames of the intersection instead. Suppose empty maps to (1, 0) and occupied to (0, 1). The mean is (0.5, 0.5). Reverse the frames and recompute it. Did the car appear or disappear? Can you tell from the mean alone?
+
+<details>
+<summary>What did averaging cost?</summary>
+
+Empty then occupied shows an arrival. Reversing the order shows a departure. Both give (0.5, 0.5), so even a perfect classifier of that mean cannot tell the two apart. Even the ordered pair leaves the direction of travel along the road unknown.
+
+</details>
+
+Draw what survives each resize, crop, patch and pooling step.
 
 ## Open vocabulary is not unlimited visual competence
 
@@ -115,6 +129,15 @@ a prompt change can reflect the query, not an improved underlying detector.
 
 Suppose a crop begins at original pixel (400, 120). You enlarge it uniformly by two, with no padding, and a detector returns the top-left box edge at (20, 10) in resized coordinates. Divide by two to return to crop coordinates, then add the origin to get (410, 125). Adding the origin first would yield (210, 65), outside the crop. If the processor adds padding, undo that offset before dividing. Verify the model’s actual coordinate convention before applying this example.
 
+Now add 8 pixels of left padding and 4 above the resized crop, keeping the same object. Predict the new detector coordinates before checking.
+
+<details>
+<summary>Trace the point both ways</summary>
+
+Expect (28, 14). Subtract (8, 4), divide by two, then add (400, 120). You should still land on (410, 125). Skipping the subtraction puts the point at (414, 127). Draw it on the original frame. A four-pixel horizontal error can move the point off a tiny vehicle.
+
+</details>
+
 ## A vision-language model can answer a question about a frame it never saw
 
 A typical generative VLM encodes visual inputs into features/tokens, connects them to a language
@@ -129,12 +152,12 @@ An image VLM shown sampled frames cannot establish an event it never saw. Even a
 model needs valid sampling, timestamps and a temporal test. No grounding/VQA benchmark alone proves
 reliability on small remote-sensing objects or ordinary-camera video in the team's deployment.
 
-Consider a two-frame clip showing an empty road followed by a car, and its reversed copy. Mean pooling gives the same vector because addition ignores order. A question about whether the car appeared or disappeared demands opposite answers. Test both versions. If the processor sampled only one frame, first correct the evidence supplied to the model.
+Return to the two-frame mean. It stays (0.5, 0.5) because addition ignores order. Run the appearance question on both orders. With both frames visible, “appeared” should become “disappeared”. If only one frame reached the model, fix sampling first. If both arrived in order and the answer stayed the same, test whether the model uses their order. A correct answer on the original alone could be a guess.
 
 ## Use an open model deliberately
 
 1. Start from the task and required contract: vector retrieval, spatial detection or generated
-   answers. Read a model card and a small official inference example for the approved candidate.
+   answers. Use the approved bundle’s model card (its description of intended use and limits) and local inference example to identify the expected input and output.
 2. Record exact repository/checkpoint revision, code/package versions, model and weight terms,
    supported inputs/languages, parameter dtype, device/memory requirements and known limitations.
    Public weights are not automatically an unrestricted open-source release. Parameter count alone
@@ -144,8 +167,9 @@ Consider a two-frame clip showing an empty road followed by a car, and its rever
    A copied weights file alone may be insufficient. Review custom code before approving execution;
    do not fix load errors by blindly enabling trust_remote_code or installing arbitrary packages.
 4. Load from an explicit internal path with the version-supported offline controls. For Transformers,
-   [offline guidance](https://huggingface.co/docs/transformers/installation) describes HF_HUB_OFFLINE=1
-   and local_files_only=True. Verify the exact pinned API. Check eval mode and inference/autograd scope.
+   set `HF_HUB_OFFLINE=1` before startup and use `local_files_only=True` on supported loaders.
+   Verify the pinned API. In PyTorch, `model.eval()` selects evaluation behavior for layers like dropout.
+   Run predictions inside `with torch.inference_mode():` to skip tracking gradients.
 5. Run one known sample, inspect shapes/ranges and original-coordinate outputs, then reload in a
    fresh process. Record artifact/processor hashes and actual executed settings. Encoder or
    preprocessing changes invalidate cached features and may invalidate downstream heads.
@@ -173,11 +197,13 @@ This is an illustrative sanity check, not a statistically reliable benchmark or 
 Keep this exercise separate from later product releases: it introduces model families without
 revealing future video questions or prescribing a VLM solution. Use the agent to build a diagram,
 challenge a 'similarity = probability' claim and design a counterexample, then verify independently.
-A missing approved model bundle is a preparation block, not permission to fabricate successful runs.
+If a bundle is missing, report the expected mount path and the failing command. Ask the owner to restore the approved files using the [offline setup guide](../setup/OFFLINE_SETUP.md#model-artifacts), then rerun that command. Leave the run marked blocked until you have the files.
+
+For example, a **hypothetical** note might read “Frame 12 contains two labeled cars. The saved detector output has one box after filtering. I need the scores before filtering to tell whether lowering the threshold could recover the second car.” If both cars already have high scores before filtering, inspect whether overlap suppression discarded one. Use your own observations in the probe.
 
 ## Selected primary references
 
-Read the indicated excerpts within the two-hour cap, not entire repositories or papers:
+These are optional sources for the interfaces described above. Use approved local copies if available. You can work through the examples above offline.
 
 - [CLIP official README](https://github.com/openai/CLIP): inference/features and zero-shot example.
 - [Grounding DINO interface](https://huggingface.co/docs/transformers/model_doc/grounding-dino):
@@ -185,7 +211,7 @@ Read the indicated excerpts within the two-hour cap, not entire repositories or 
 - [Qwen2.5-VL interface](https://huggingface.co/docs/transformers/model_doc/qwen2_5_vl):
   one multimodal input/generation example; trace the processor and actual image/frame input.
 - [Transformers offline installation](https://huggingface.co/docs/transformers/installation):
-  only the offline/local-files section. Mirror approved excerpts internally before the cohort.
+  offline and local-file options.
 
 <!-- trainee-navigation -->
 [← Previous — Cloud segmentation research project](../../labs/research/04-clouds.md) · [Next → — Video representations and consumer questions](06-video.md)

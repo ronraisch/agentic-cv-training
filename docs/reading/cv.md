@@ -8,6 +8,23 @@
 
 **Reading is for you; page completion is optional.** If you can explain the concepts and answer the mentor's questions yourself, that is enough. Use these pages and the course videos to deepen understanding during the exercises with your approved agent. [Learning route and manual-work boundaries](chapter-index.md).
 
+<a name="yard-question"></a>
+
+## The road lines up. Why does the roof move?
+
+![Two views of the same yard show an unchanged road marking and a roof edge moving from x = 44 to x = 50.](assets/yard-cv.svg)
+
+An airborne camera moved between visits. You aligned the images using marks painted on the road. Has the warehouse shifted six pixels, or could a stationary building do this?
+
+<details>
+<summary>Check your prediction</summary>
+
+The warehouse can be stationary. A sideways change in viewpoint shifts objects at different depths by different amounts. Aligning the ground removes the ground motion. A tall roof can retain a residual shift. This is parallax.
+
+[Inspect the registration on independent landmarks](cv-geometry.md#reading-an-airborne-alignment)
+
+</details>
+
 <details>
 <summary>On this page</summary>
 
@@ -34,6 +51,17 @@ Recommended first-pass study: 12–18 active hours; viewing/reflection: 8–12 a
 | Cameras, perspective and stereo | [Hough voting, cameras, stereo and projective geometry](cv-geometry.md) | Use homogeneous coordinates, transforms, epipolar constraints and depth/disparity assumptions. |
 | Corners, descriptors and robust matching | [Features, RANSAC, warping, optical flow and tracking](cv-matching-motion.md) | Explain Harris/SIFT, ambiguous matches, RANSAC and geometric model failure. |
 | Warping, pyramids, flow and tracking | [Features, RANSAC, warping, optical flow and tracking](cv-matching-motion.md)<br>[Signals, filters, edges and Fourier analysis](cv-filtering.md) | Inspect inverse warp, interpolation, aliasing, brightness constancy and temporal confidence. |
+
+### Back at the loading yard
+
+You measure six pixels of residual shift on every ground mark as well as every roof. What would you inspect first?
+
+<details>
+<summary>Check the changed case</summary>
+
+A shared offset points to a common alignment or coordinate issue. Check crop origins, scale and the direction of the warp on independently marked ground points before adding a more flexible model.
+
+</details>
 
 ## Practical work
 

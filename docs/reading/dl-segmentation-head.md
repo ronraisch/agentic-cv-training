@@ -33,7 +33,7 @@ For the distinction between grid stride and receptive field, see [Feature maps: 
 
 How does semantic segmentation differ from instance segmentation? Two touching cars can share one semantic region. An instance model gives each car its own mask.
 
-In semantic segmentation, every pixel gets a category such as cloud, road or vehicle. Two adjacent vehicles can share one category region. In instance segmentation, the output must also separate those vehicles into two masks. Panoptic segmentation combines an image-wide semantic partition with separate identities for countable objects.
+For clouds, start by asking whether the consumer needs the outline of each cloud or just a cloudy/clear decision per pixel. A semantic mask can answer the second question with one category per pixel. A panoptic map assigns categories throughout the image and also keeps identities for countable objects.
 
 <a name="worked-dl-segmentation-head"></a>
 
@@ -66,7 +66,16 @@ Overlay predictions on the original pixel grid. If every boundary moves in the s
 
 A CNN encoder trades spatial resolution for increasingly contextual features. A 256 × 256 image can produce a 16 × 16 deep map. The map might tell you which broad area is cloudy, but upsampling its predictions alone makes a smooth boundary from coarse evidence. A U-Net-style decoder upsamples the deep map and combines it with earlier, finer encoder features at matching resolutions. These skip connections let high-level context decide what to look for while finer features help locate edges.
 
-A final 1 × 1 convolution can produce one raw class score (logit) per class at each decoded location. For mutually exclusive labels, train with pixelwise cross-entropy on valid pixels and read the strongest class at each pixel. For a binary cloud mask, a single logit per pixel can be trained with binary cross-entropy and then thresholded. When mask labels are resized, use an operation that preserves class IDs. Interpolation is appropriate for continuous logits, while interpolating integer class IDs can invent labels.
+A final 1 × 1 convolution can produce one raw class score (logit) per class at each decoded location. For mutually exclusive labels, train with pixelwise cross-entropy on valid pixels and read the strongest class at each pixel. For a binary cloud mask, train one logit per pixel with binary cross-entropy. A probability threshold of 0.5 corresponds to a raw logit of zero.
+
+Imagine the label IDs are 0 for clear, 1 for cloud and 2 for shadow. Resize across a clear–shadow boundary.
+
+<details>
+<summary>What goes wrong if you average the two IDs halfway across?</summary>
+
+You invent a cloud. Nearest-neighbor sampling preserves class IDs, though it can still lose thin regions. For model output you can interpolate the continuous score for each class first and choose the winner on the destination grid.
+
+</details>
 
 [![U-Net with a contracting path, expansive path and horizontal skip connections.](assets/paper-figures/unet-fig1.webp)](assets/paper-figures/unet-fig1.webp)
 
@@ -100,7 +109,7 @@ Pick a region vector (2, −1). A pixel with features (1, 0) scores 2. Its neigh
 
 ![Changing the pixel from (1, 0) to (0, 1) changes its logit from 2 to minus 1 while the mask vector stays fixed.](assets/mask-products.svg)
 
-At a probability threshold of 0.5 only the first pixel belongs to this mask. Swap their features and the boundary flips without changing the query.
+Raise the threshold to 0.9. Both pixels drop out even though the ordering and the features stay the same.
 
 In a Mask2Former-style design, a pixel decoder makes a feature vector at each spatial location. A Transformer decoder produces a vector for each candidate region. A projection maps the region vector to a mask embedding. Compare it with each pixel feature using a dot product to obtain a mask logit at each location. A separate class head says what the mask represents. With mask embedding *q* and pixel embedding *p* at location (i, j), the logit is
 
