@@ -10,6 +10,8 @@ A vehicle counter has seen 24 clips. You have 12 left for testing. If those clip
 
 A model is trained on one collection of examples and judged on another. Its score depends on what the collections contain and what they share. Imagine evaluating a motion classifier on videos from cameras it will encounter later. The validation setup needs to make that deployment question explicit before any model comparison can answer it.
 
+[Use this split in the evaluation lab.](../../labs/research/03-evaluation-ml.md)
+
 <details>
 <summary>Jump to a concept</summary>
 

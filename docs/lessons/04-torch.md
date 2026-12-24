@@ -8,7 +8,7 @@
 
 The loss went down. Did the layer you meant to train actually change? Trace one adjustable number from the input to a saved prediction. This short companion is optional once you can demonstrate the same checks on your model.
 
-## A reshape can hide a channel swap before training begins
+## A reshape can mix pixels and channels before training begins
 
 Take a one-row image with two RGB pixels. The storage order is red, green and blue for the first pixel, then the same three colors for the second. A tensor describes these values with a shape, numeric type (dtype) and device. It may also keep the computation history that automatic differentiation needs.
 
@@ -76,7 +76,7 @@ Keep the architecture, configuration, `state_dict`, class map, preprocessing, in
 ## Attention and representation foundations
 
 Attention scores compare projected queries and keys and aggregate values; explain shapes and
-scaling with a toy example. Self-attention without positional information is permutation-equivariant
+scaling with a toy example. Unmasked self-attention without positional information is permutation-equivariant
 at token level, not a general claim that every transformer output is invariant. In ordinary decoder
 cross-attention, decoder states supply queries and encoder memory supplies keys/values.
 Patch resolution, pooling and spatial/temporal information affect small-object and event evidence.

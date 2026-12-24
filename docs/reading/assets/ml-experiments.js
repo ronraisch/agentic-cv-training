@@ -39,7 +39,7 @@
     const ids = [9,3,1].map(d => Math.floor((index-1)/d)%3);
     const values = ids.map(i => [2,1,-4][i]);
     const cams = ids.map(i => 'ABC'[i]);
-    return ['Draw ' + index + ' · ' + cams.join('') + ' · mean improvement ' +
+    return ['Draw ' + index + ' · ' + cams.join('') + ' · mean improvement (positive = fewer errors) ' +
       fmt(sum(values)/3) + ' cars', values.map((v,i) => ['Camera ' + cams[i],v])];
   }
   function prior(percent) {

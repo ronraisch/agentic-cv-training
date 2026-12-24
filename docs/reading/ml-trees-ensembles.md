@@ -11,7 +11,7 @@ A detector scores a narrow box 0.65. Would you send it to a reviewer? A large, c
 <details>
 <summary>Jump to a concept</summary>
 
-- [A tree can ask about width only after it knows the score](#a-tree-partitions-feature-space)
+- [This tree checks width on the high-score branch](#a-tree-partitions-feature-space)
 
 - [Bagging changes the rows. A random forest also varies the available questions.](#bagging-and-random-forests)
 
@@ -27,7 +27,7 @@ A detector scores a narrow box 0.65. Would you send it to a reviewer? A large, c
 
 <a name="a-tree-partitions-feature-space"></a>
 
-## A tree can ask about width only after it knows the score
+## This tree checks width on the high-score branch
 
 ### Follow a new box to a prediction
 

@@ -15,7 +15,7 @@ Frame 7 has one car. A worker counted it, saved the result and disappeared. The 
 
 - [The client sends (x, y). The array reads [row, column]](#requests-are-explicit-interfaces)
 
-- [A primary key keeps one result per job](#sql-and-persistent-data)
+- [A stable job ID as primary key prevents a second result on retry](#sql-and-persistent-data)
 
 - [A database commit and a queue acknowledgement can come apart](#services-queues-and-state)
 
@@ -76,7 +76,7 @@ A stable key gives the server an identity it can look up when a request may alre
 
 <a name="sql-and-persistent-data"></a>
 
-## A primary key keeps one result per job
+## A stable job ID as primary key prevents a second result on retry
 
 A relational table stores rows with declared columns and constraints. A primary key identifies a row; a foreign key expresses a relationship to another table. SELECT filters and projects rows; JOIN combines related tables; GROUP BY aggregates. A many-to-many join can multiply counts, so check cardinality before interpreting a metric. NULL represents missing/unknown information and has different comparison semantics from a normal value. Use parameterized queries rather than building SQL by concatenating untrusted input.
 

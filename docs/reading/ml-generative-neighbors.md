@@ -8,6 +8,8 @@
 
 A sensor measures a vehicle at 6.4 metres. One nearby example says truck. Two slightly more distant cars outvote it. A third rule asks how common trucks were before the sensor reported anything. We can get opposite answers from the same measurement by changing which evidence counts.
 
+[Review conditional probability in ML foundations.](ml-foundations.md)
+
 <details>
 <summary>Jump to a concept</summary>
 

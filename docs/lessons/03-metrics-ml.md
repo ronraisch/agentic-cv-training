@@ -10,7 +10,7 @@ Your plate reader now returns more correct strings on the crops it can rectify.
 Should the team ship the change? Try scoring the four invented cases below before
 reading the answer. This companion is optional if you can already demonstrate the reasoning.
 
-## One valid experiment
+## Freeze the evaluation before comparing the readers
 
 Start with the decision you want to change. A gate may require an exact plate to open.
 A reviewer correcting text may care more about the number of character edits. Pick the

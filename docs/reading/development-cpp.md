@@ -17,7 +17,7 @@ Can a worker read the first pixel after the image decoder returns? A synchronous
 
 - [A header change must rebuild every dependent object](#make-cmake-and-linker-maps)
 
-- [A packed dot product counts matching signs](#binary-neural-networks)
+- [For ±1 entries the dot product is twice the matching signs minus the length](#binary-neural-networks)
 
 - [Verify the header change with a clean rebuild](#following-a-small-c-build)
 
@@ -177,7 +177,7 @@ Incremental builds rely on dependency edges. Missing header dependencies can lea
 
 <a name="binary-neural-networks"></a>
 
-## A packed dot product counts matching signs
+## For ±1 entries the dot product is twice the matching signs minus the length
 
 Consider four pairs of signs. Each agreement contributes +1 to their dot product and each disagreement contributes −1. Packing +1 as a one bit and −1 as a zero makes agreement a bitwise equality operation called XNOR.
 

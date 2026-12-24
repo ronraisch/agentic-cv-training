@@ -13,7 +13,7 @@ Only three more labels fit in today’s budget. The three most uncertain crops s
 
 - [An unfamiliar camera can look like an anomaly](#one-class-and-anomaly-detection)
 
-- [Learning distances changes which example appears first](#metric-learning-ranking-and-recommendation)
+- [Triplet loss can fall while the ranking stays fixed](#metric-learning-ranking-and-recommendation)
 
 - [A second training target changes the shared update](#multiple-inputs-outputs-and-losses)
 
@@ -131,7 +131,7 @@ One-class methods model accepted/normal observations and score departures. Densi
 
 <a name="metric-learning-ranking-and-recommendation"></a>
 
-## Learning distances changes which example appears first
+## Triplet loss can fall while the ranking stays fixed
 
 Suppose you want other views of the cement truck at the top of a search. For one query, the same truck is 0.7 units away in feature space and the sign is 0.8 away. The ranking is right but fragile. Demand a gap of 0.3. A triplet loss charges max(0, 0.7 − 0.8 + 0.3) = 0.2. Moving the positive to distance 0.5 eliminates the penalty. If the “sign” crop contains a second view of the truck too, this loss rewards separating a genuine match. Check the pair labels before changing the margin.
 

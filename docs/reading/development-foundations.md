@@ -11,7 +11,7 @@ Why does the same program open a file in one terminal and fail in another? You a
 <details>
 <summary>Jump to a concept</summary>
 
-- [A relative path starts where the process starts](#from-an-experiment-to-a-reproducible-program)
+- [A relative path uses the current working directory](#from-an-experiment-to-a-reproducible-program)
 
 - [Follow the file and the exit status across two terminals](#linux-and-process-boundaries)
 
@@ -27,7 +27,7 @@ Why does the same program open a file in one terminal and fail in another? You a
 
 <a name="from-an-experiment-to-a-reproducible-program"></a>
 
-## A relative path starts where the process starts
+## A relative path uses the current working directory
 
 The script calls `open("data/shape.json")`. That string gives the end of an address. The program in execution, called a **process**, supplies the beginning. Assume both terminals see one filesystem and only the editor starts in the project folder.
 

@@ -143,7 +143,7 @@ UMAP constructs a weighted neighborhood graph and optimizes a low-dimensional re
 
 An embedding plot separates a dataset into two attractive islands. Looking at the images reveals that one island is bright and the other dark; both contain cars and trucks. The grouping is real, but it may not reflect the distinction we wanted.
 
-![The prettiest cluster might be a sensor. Appearance axis; Semantic labels; Two competing structures](assets/ml-unsupervised-toy.svg)
+![The same eight points split by brightness on the left. Each island contains both cars and trucks on the right.](assets/ml-unsupervised-toy.svg)
 
 Unsupervised methods organize the representation and relationships we give them. PCA favours high-variance directions, while clustering and nonlinear visualizations impose other criteria. Colouring the same plot by class, sensor and collection time can reveal which structure each method has captured.
 

@@ -10,7 +10,7 @@ Which frames resemble a traffic scene? Where are the vehicles? Did one vehicle e
 
 This companion supplements the video route. You can demonstrate understanding in place of rereading familiar material.
 
-Required before the Part 4 video baseline. Count about two hours of study and self-check within the
+Complete the probe before the Part 4 video baseline. Count about two hours of study and self-check within the
 [DL study estimate](../syllabi/deep.md#viewing-and-study), and one hour of probing within the
 [ordinary-camera video work allocation](../training/EXERCISE_INDEX.md#assignments-in-order).
 This replaces repeated representation introductions; it is not another model-training project.

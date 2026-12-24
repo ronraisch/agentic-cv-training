@@ -15,7 +15,7 @@ Try this on the [plate rectification lab](../../labs/research/02-classical-cv.md
 
 - [Hough voting turns three scattered pixels into one line](#voting-for-a-geometric-explanation)
 
-- [Four corner pairs determine a homography. Which corner is which?](#homogeneous-coordinates-and-transformations)
+- [Four pairs in general position determine a homography. Which corners correspond?](#homogeneous-coordinates-and-transformations)
 
 - [Why a nearer point moves farther when the camera translates](#camera-projection)
 
@@ -43,7 +43,7 @@ At 0° the distance equals x. The three pixels below vote for three different ve
 
 ![Three sinusoids intersect at a normal angle of ninety degrees and a distance of two.](assets/cv-votes.svg)
 
-Follow each point’s color down to its curve. The three votes coincide only at the horizontal border’s normal. The vertical guide marks 90° and the horizontal guide marks zero distance.
+At 0°, each curve starts at the x coordinate of its point. Follow those three curves to their intersection. The three votes coincide only at the horizontal border’s normal. The vertical guide marks 90° and the horizontal guide marks zero distance.
 
 Make a table with angle columns in [0°, 180°) and signed distance rows. For each edge pixel, increment the nearest distance bin in each column. This table is the Hough accumulator. A one-degree change at a point 100 pixels along the line changes its projection by about 100π/180 ≈ 1.75 pixels. Even perfect samples can split across narrow distance bins.
 
@@ -51,7 +51,7 @@ Coarse bins can merge both sides of a narrow mark. Keep local peaks, suppress ne
 
 <a name="homogeneous-coordinates-and-transformations"></a>
 
-## Four corner pairs determine a homography. Which corner is which?
+## Four pairs in general position determine a homography. Which corners correspond?
 
 Use image coordinates increasing right and down. A tempting shortcut for upright rectangles picks the largest x − y as top right and the smallest as bottom left. Try it on A (10, 10), B (70, 5), C (85, 45), D (35, 30). The differences are 0, 65, 40 and 5. A wins bottom left even though the smallest x + y already assigned it top left.
 

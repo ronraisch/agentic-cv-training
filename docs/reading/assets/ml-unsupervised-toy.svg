@@ -1,1 +1,26 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="900" height="350" viewBox="0 0 900 350" role="img"><title>The prettiest cluster might be a sensor.</title><desc>Appearance axis; Semantic labels; Two competing structures. Schematic toy example.</desc><rect width="900" height="350" rx="22" fill="#f2f4ff"/><rect x="24" y="24" width="6" height="35" rx="3" fill="#ff9b3d"/><text x="44" y="49" font-family="DejaVu Sans, sans-serif" font-size="24" fill="#17243b">The prettiest cluster might be a sensor.</text><rect x="50" y="80" width="385" height="195" rx="8" fill="white" stroke="none" stroke-width="2"/><path d="M80 245 L400 245" stroke="#596b85" stroke-width="3" fill="none"/><path d="M80 245 L80 100" stroke="#596b85" stroke-width="3" fill="none"/><circle cx="98" cy="122" r="7" fill="#3864e8"/><circle cx="147" cy="129" r="7" fill="#ff9b3d"/><circle cx="196" cy="136" r="7" fill="#3864e8"/><circle cx="245" cy="122" r="7" fill="#ff9b3d"/><circle cx="294" cy="129" r="7" fill="#3864e8"/><circle cx="343" cy="136" r="7" fill="#ff9b3d"/><circle cx="98" cy="204" r="7" fill="#3864e8"/><circle cx="147" cy="211" r="7" fill="#ff9b3d"/><circle cx="196" cy="218" r="7" fill="#3864e8"/><circle cx="245" cy="204" r="7" fill="#ff9b3d"/><circle cx="294" cy="211" r="7" fill="#3864e8"/><circle cx="343" cy="218" r="7" fill="#ff9b3d"/><rect x="485" y="80" width="385" height="195" rx="8" fill="white" stroke="none" stroke-width="2"/><path d="M515 245 L835 245" stroke="#596b85" stroke-width="3" fill="none"/><path d="M515 245 L515 100" stroke="#596b85" stroke-width="3" fill="none"/><circle cx="533" cy="122" r="7" fill="#3864e8"/><circle cx="582" cy="129" r="7" fill="#ff9b3d"/><circle cx="631" cy="136" r="7" fill="#3864e8"/><circle cx="680" cy="122" r="7" fill="#ff9b3d"/><circle cx="729" cy="129" r="7" fill="#3864e8"/><circle cx="778" cy="136" r="7" fill="#ff9b3d"/><circle cx="533" cy="204" r="7" fill="#3864e8"/><circle cx="582" cy="211" r="7" fill="#ff9b3d"/><circle cx="631" cy="218" r="7" fill="#3864e8"/><circle cx="680" cy="204" r="7" fill="#ff9b3d"/><circle cx="729" cy="211" r="7" fill="#3864e8"/><circle cx="778" cy="218" r="7" fill="#ff9b3d"/><text x="52" y="310" font-family="DejaVu Sans, sans-serif" font-size="18" fill="#17243b">Appearance axis</text><text x="488" y="310" font-family="DejaVu Sans, sans-serif" font-size="18" fill="#17243b">Two competing structures</text></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 620 308" font-family="system-ui" font-size="20" fill="#18364d"><title>Same coordinates, two label systems</title>
+<text x="10" y="30">By brightness</text><rect x="10" y="46" width="286" height="180" fill="#f0f5fa"/>
+<circle cx="50" cy="115" r="11" fill="#087267"/>
+<circle cx="73" cy="91" r="11" fill="#087267"/>
+<circle cx="86" cy="128" r="11" fill="#087267"/>
+<circle cx="60" cy="157" r="11" fill="#087267"/>
+<rect x="207" y="122" width="20" height="20" fill="#b5501d"/>
+<rect x="235" y="85" width="20" height="20" fill="#b5501d"/>
+<rect x="248" y="138" width="20" height="20" fill="#b5501d"/>
+<rect x="226" y="165" width="20" height="20" fill="#b5501d"/>
+<circle cx="34" cy="267" r="11" fill="#087267"/>
+<rect x="162" y="257" width="20" height="20" fill="#b5501d"/>
+<text x="57" y="274">Bright</text><text x="194" y="274">Dark</text>
+<text x="320" y="30">By vehicle type</text><rect x="320" y="46" width="286" height="180" fill="#f0f5fa"/>
+<circle cx="360" cy="115" r="11" fill="#087267"/>
+<rect x="373" y="81" width="20" height="20" fill="#b5501d"/>
+<circle cx="396" cy="128" r="11" fill="#087267"/>
+<rect x="360" y="147" width="20" height="20" fill="#b5501d"/>
+<circle cx="527" cy="132" r="11" fill="#087267"/>
+<rect x="545" y="85" width="20" height="20" fill="#b5501d"/>
+<circle cx="568" cy="148" r="11" fill="#087267"/>
+<rect x="536" y="165" width="20" height="20" fill="#b5501d"/>
+<circle cx="344" cy="267" r="11" fill="#087267"/>
+<rect x="472" y="257" width="20" height="20" fill="#b5501d"/>
+<text x="367" y="274">Car</text><text x="504" y="274">Truck</text>
+</svg>
