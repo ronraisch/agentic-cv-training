@@ -6,7 +6,9 @@
 
 [Deep Learning syllabus](../syllabi/deep.md) · [Ordinary-camera video](../../labs/research/05-video.md)
 
-This short lesson supplements that route; reading completion is optional when understanding is demonstrated.
+Which frames resemble a traffic scene? Where are the vehicles? Did one vehicle enter the intersection before another? The same image collection can support three very different questions. Choose the evidence the answer requires before choosing the model.
+
+This companion supplements the video route. You can demonstrate understanding in place of rereading familiar material.
 
 Required before the Part 4 video baseline. Count about two hours of study and self-check within the
 [DL study estimate](../syllabi/deep.md#viewing-and-study), and one hour of probing within the
@@ -15,14 +17,14 @@ This replaces repeated representation introductions; it is not another model-tra
 
 ## Three tools, three output contracts
 
-| Tool | Mental model | Input and output | Example reference |
-|---|---|---|---|
-| Embedder | A learned coordinate system; distance reflects what training made similar | Image/clip to vector; aligned text encoder may put text in a comparable space | [CLIP](https://github.com/openai/CLIP) |
-| Open-vocabulary detector | Search the image for regions matching text concepts | Image plus category names/phrase to boxes, scores and phrase associations | [Grounding DINO](https://github.com/IDEA-Research/GroundingDINO) |
-| Generative VLM | Condition a language decoder on visual evidence and a prompt | Image/video plus question to generated tokens | [Qwen2.5-VL interface](https://huggingface.co/docs/transformers/model_doc/qwen2_5_vl) |
+| Model example | Input | What can you inspect? |
+|---|---|---|
+| [CLIP](https://github.com/openai/CLIP) embedder | Image or aligned text | A vector. Which gallery items rank closest? |
+| [Grounding DINO](https://github.com/IDEA-Research/GroundingDINO) detector | Image and phrase | Boxes with scores and phrase matches. Which region supports the phrase? |
+| [Qwen2.5-VL](https://huggingface.co/docs/transformers/model_doc/qwen2_5_vl) assistant | Image or video and question | Generated tokens. Which visible evidence supports the answer? |
 
 These are illustrative established references, not a claim that they are the newest/best choice or
-already installed internally. A VLM is a broad term; here it means a generative visual assistant.
+already installed internally. A vision-language model (VLM) is a broad term; here it means a generative visual assistant.
 Some models span several roles, but their particular input/output and evaluation still matter.
 
 ## Build an embedding intuition
@@ -38,11 +40,41 @@ pairs. Alignment enables comparing an image vector with text vectors. An image-o
 encoder need not have any compatible text encoder. Equal dimensions do not imply a common space,
 and vectors from different revisions are not automatically comparable.
 
-For two unit-normalized vectors, cosine similarity is their dot product. For arbitrary vectors,
-normalize nonzero vectors first; a raw dot product also depends on vector magnitude. Try the toy
-vectors (1,0), (0.8,0.6), (0,1): similarities to the first are 1, 0.8 and 0. Why is 0 not proof of
-semantic contradiction? The learned coordinate system and data distribution determine its meaning.
-A similarity of 0.8 does not mean an 80% chance that an object exists.
+### A crop can reverse a ranking without changing either candidate
+
+Imagine a full-frame embedding pointing along the first axis, (1, 0). After cropping, the embedding points along the second, (0, 1). These are invented coordinates to isolate the arithmetic. No real encoder assigns universal meanings to those axes.
+
+![A unit quarter-circle with a horizontal full-frame query and a vertical crop query. Candidate A is nearer the first and B nearer the second.](../reading/assets/program-cosine.svg)
+
+A is (0.8, 0.6) and B is (0.6, 0.8). Each candidate has length one because 0.8² + 0.6² = 1. The cosine between unit vectors is their dot product. Multiplying by (1, 0) and summing picks the horizontal coordinate. Switching to (0, 1) picks the vertical one.
+
+| Query | A | B | First |
+|---|---|---|---|
+| Full frame (1, 0) | 0.8 | 0.6 | A |
+| Crop (0, 1) | 0.6 | 0.8 | B |
+
+For vectors of arbitrary length, divide each by its length first. Doubling A doubles a raw dot product without changing direction. A zero vector has no direction at all.
+
+```python
+from math import dist
+
+def cosine(a, b):
+    pairs = list(zip(a, b, strict=True))
+    origin = [0] * len(a)
+    scale = dist(a, origin) * dist(b, origin)
+    if scale == 0:
+        raise ValueError("zero-length embedding")
+    return sum(x * y for x, y in pairs) / scale
+
+gallery = {"A": (0.8, 0.6), "B": (0.6, 0.8)}
+for query in [(1, 0), (0, 1)]:
+    print(max(gallery, key=lambda k: cosine(query, gallery[k])))
+assert cosine((1, 0), (1.6, 1.2)) == cosine((1, 0), gallery["A"])
+```
+
+The program prints A and then B. Try comparing (1, 0) with itself, A and (0, 1). The results are 1, 0.8 and 0. Orthogonality means zero dot product in this representation. It gives no proof of semantic contradiction. Likewise 0.8 does not imply an 80% chance that a vehicle exists. Check whether a neighbor shares the vehicle or merely the road.
+
+### Adding a description can change every relative score
 
 Zero-shot classification compares image/text embeddings for candidate descriptions without fitting
 a new task-specific head. Few-shot learning uses a small labeled set, for example prototypes or a
@@ -51,8 +83,13 @@ costs rather than assuming zero-shot always wins. A softmax over two description
 all mass among them, even if neither describes the image; adding a third description changes those
 relative probabilities. Independent yes/no questions need not form one mutually exclusive class set.
 
-Check full-image versus crop representations: resizing a large satellite tile can erase a vehicle
-while leaving road context. Pooling ordinary-camera frames may capture presence but discard order.
+For a numerical check, take two equal raw scores. Exponentiating them produces equal positive weights, so each receives half of the total after normalization. Add a third equally scored description and each receives one third. The image never changed. If several attributes can be true simultaneously, forcing them to divide one unit of mass can give a misleading answer.
+
+### Shrink a vehicle to one pixel, or reverse the order of two frames
+
+A 2,048-pixel-wide tile resized to 256 shrinks by a factor of eight. A vehicle spanning 8 × 5 pixels then spans only 1 × 0.625 output pixels geometrically. Its signal can mix with the road. A 256-pixel crop at native resolution preserves the sampling but can cut off the intersection. Compare both inputs with identical prompts and inspect the actual processor output.
+
+Pooling ordinary-camera frames may capture presence but discard order.
 A video encoder's temporal behavior must be checked; averaging image embeddings does not make an
 image encoder a video model. Draw the information lost at each resize, crop, patch and pooling step.
 
@@ -74,7 +111,11 @@ and postprocessing. Query-specific scores are not automatically comparable or ca
 threshold on validation data; do not select the best wording on the final test. A score change after
 a prompt change can reflect the query, not an improved underlying detector.
 
-## VLM intuition and limits
+### Move a crop detection back to the right frame
+
+Suppose a crop begins at original pixel (400, 120). You enlarge it uniformly by two, with no padding, and a detector returns the top-left box edge at (20, 10) in resized coordinates. Divide by two to return to crop coordinates, then add the origin to get (410, 125). Adding the origin first would yield (210, 65), outside the crop. If the processor adds padding, undo that offset before dividing. Verify the model’s actual coordinate convention before applying this example.
+
+## A vision-language model can answer a question about a frame it never saw
 
 A typical generative VLM encodes visual inputs into features/tokens, connects them to a language
 model, and generates an answer conditioned on text and visual evidence. Image resolution, number
@@ -87,6 +128,8 @@ absent objects, ambiguity and insufficient evidence. Distinguish a load/parse fa
 An image VLM shown sampled frames cannot establish an event it never saw. Even a video-capable
 model needs valid sampling, timestamps and a temporal test. No grounding/VQA benchmark alone proves
 reliability on small remote-sensing objects or ordinary-camera video in the team's deployment.
+
+Consider a two-frame clip showing an empty road followed by a car, and its reversed copy. Mean pooling gives the same vector because addition ignores order. A question about whether the car appeared or disappeared demands opposite answers. Test both versions. If the processor sampled only one frame, first correct the evidence supplied to the model.
 
 ## Use an open model deliberately
 

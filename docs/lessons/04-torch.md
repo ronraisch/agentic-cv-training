@@ -6,32 +6,72 @@
 
 [Deep Learning syllabus](../syllabi/deep.md) · [Oriented detection](../../labs/research/04-oriented-detection.md) · [Ordinary-camera video](../../labs/research/05-video.md) · [RabbitMQ/SAM3](../../labs/research/05b-rabbitmq-sam3-detector.md)
 
-This short lesson supplements that route; reading completion is optional when understanding is demonstrated.
+The loss went down. Did the layer you meant to train actually change? Trace one adjustable number from the input to a saved prediction. This short companion is optional once you can demonstrate the same checks on your model.
 
-A tensor has shape, dtype, device and possibly an autograd graph. HWC is not CHW: permute changes
-axis meaning; reshape alone does not. Explain convolution channels/stride/padding, receptive fields,
-residual paths and normalization using one architecture, not an exhaustive architecture history.
+## A reshape can hide a channel swap before training begins
 
-For a training batch: place inputs/targets on the right device, clear gradients according to the
-accumulation policy, compute predictions/loss, backward and step. Gradients accumulate by default.
-A detach/NumPy conversion in the loss path may cut learning. Check component gradient norms and
-parameter updates, not just a decreasing scalar loss. Match logits/probabilities, target dtype,
-missing-label masks and reduction semantics to the loss.
+Take a one-row image with two RGB pixels. The storage order is red, green and blue for the first pixel, then the same three colors for the second. A tensor describes these values with a shape, numeric type (dtype) and device. It may also keep the computation history that automatic differentiation needs.
 
-Model train/eval state affects modules such as dropout and BatchNorm. It does not switch off
-autograd. Use eval plus an appropriate no-grad/inference scope for inference. Restore caller state
-on errors when the interface promises that behavior. Retained GPU outputs can retain graphs;
-store only needed detached CPU values for reports. Seeds do not guarantee equality across all
-versions/devices/kernels.
+| View | First row or channel | Second | Third |
+|---|---|---|---|
+| Input pixels | (10, 20, 30) | (40, 50, 60) | — |
+| Channels after a permutation | R (10, 40) | G (20, 50) | B (30, 60) |
+| Channels after a plain reshape | (10, 20) | (30, 40) | (50, 60) |
 
-Debug in order: visualize a batch/GT; inspect shapes/ranges; run one forward/backward; verify an
-update; overfit two to eight fixed examples without augmentation; save/reload a fresh instance;
-then enlarge data or compute. Tiny overfit tests the pipeline, not generalization.
+Both proposed outputs have shape (3, 1, 2). Only a permutation from height, width, channels to channels, height, width preserves the intended colors. In PyTorch, `image.permute(2, 0, 1)` puts the old channel axis first. Check a pixel before following the tensor through convolution channels, stride, padding, receptive fields, residual paths and normalization.
 
-A checkpoint needs architecture/config, state_dict, class map, preprocessing, data provenance and
-selection rule. Optimizer state matters for true training resumption, not ordinary inference.
-Partial loading can conceal an uninitialized head: report missing/unexpected keys explicitly.
-Record what was actually trained when using a frozen encoder and a small head.
+## Follow one weight from a loss of 4 to a loss of 0.16
+
+Suppose an input of 2 should produce 6. Our model multiplies its input by one weight, initially 2. It predicts 4, missing the target by −2. Squaring that difference gives loss 4.
+
+A tiny increase in the weight raises the prediction by twice as much. Near an error of −2, increasing the error by a small amount changes its square by approximately −4 times that amount. Multiply those two rates to get the loss gradient with respect to the weight, −8. The negative sign tells us increasing the weight will help here.
+
+| Stage | Calculation | Result |
+|---|---|---|
+| Forward | 2 × 2 | 4 |
+| Backward | 2 × (4 − 6) × 2 | −8 |
+| Update with learning rate 0.1 | 2 − 0.1 × (−8) | 2.8 |
+| New loss | (2 × 2.8 − 6)² | 0.16 |
+
+Can we check the derivative without trusting the formula? Evaluate the loss just to either side of 2 and divide the change in loss by the distance between those weights. This Python experiment also saves the new weight and checks a previously unseen input.
+
+```python
+from math import isclose
+from pathlib import Path
+from tempfile import TemporaryDirectory
+
+def loss(weight):
+    return (2 * weight - 6) ** 2
+
+weight = 2.0
+epsilon = 1e-5
+slope = (loss(weight + epsilon) - loss(weight - epsilon)) / (2 * epsilon)
+assert isclose(slope, -8.0)
+weight -= 0.1 * slope
+with TemporaryDirectory() as folder:
+    path = Path(folder) / "weight.txt"
+    path.write_text(str(weight))
+    restored = float(path.read_text())
+    print(round(loss(restored), 2), round(3 * restored, 2))
+```
+
+The result is `0.16 8.4`. The second value checks that the reader uses the saved weight. A perfect multiplier would predict 9 on input 3. One useful update still leaves an error.
+
+## Two backward passes can turn −8 into −16
+
+In a PyTorch training loop, place inputs and targets on compatible devices. Clear old gradients with `optimizer.zero_grad()`, compute the prediction and loss, use `loss.backward()` to accumulate gradients, then call `optimizer.step()` to apply the optimizer’s rule.
+
+Two fresh forward and backward passes at the same weight without clearing gradients would accumulate −16. Plain gradient descent at the same learning rate now takes the weight to 3.6 and gives loss 1.44. That is still below 4. A falling loss alone would miss the mistake. To average two equally sized batches with mean losses, divide each loss by two before accumulation.
+
+Check gradient norms and compare parameters before and after the step. Converting a detached tensor through NumPy in the loss path can sever the graph. A frozen encoder can stay fixed while a small prediction head changes. Check logits versus probabilities, target dtype, missing-label masks and whether the reduction divides by the intended count.
+
+## Evaluation mode and gradient tracking answer different questions
+
+Calling `model.eval()` changes the behavior of layers such as dropout and BatchNorm. A gradient-enabled forward pass can still record operations in that mode. Conversely, `torch.no_grad()` by itself leaves training-mode dropout active. Use evaluation mode and an appropriate no-gradient or inference scope together for ordinary prediction. Restore the caller’s state even on failure if promised. Save only needed detached CPU values for reports so lists of outputs do not retain entire GPU graphs.
+
+Start with a visual check of the batch and ground truth, inspect ranges and shapes, verify a single update and try to overfit two to eight fixed examples without augmentation. Reload into a fresh model before scaling up. Tiny-set success tests the training path. It says little about performance on another camera.
+
+Keep the architecture, configuration, `state_dict`, class map, preprocessing, input provenance and checkpoint selection rule together. Report missing and unexpected keys when loading partial state. To resume training also preserve optimizer state, step, scheduler and relevant random state. Even fixed seeds cannot guarantee equality across different devices, kernels and software versions.
 
 ## Attention and representation foundations
 
