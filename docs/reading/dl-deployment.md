@@ -30,6 +30,8 @@ For a worked example of choosing a frozen feature layer before fine-tuning, see 
 
 - [Latency, throughput and memory](#latency-throughput-and-memory)
 
+- [Where an inference request spends its time](#start-with-a-case)
+
 - [Quantization, pruning and distillation](#quantization-pruning-and-distillation)
 
 - [Compilation](#compilation)
@@ -149,8 +151,6 @@ Attach a benchmark with hardware, precision, shapes, batch policy, concurrency, 
 
 Original teaching text covering the cited topics, not a verbatim mirror. These references are provenance; no external reading is required to use this chapter.
 
-- [https://cs231n.stanford.edu/slides/2025/lecture_11.pdf](https://cs231n.stanford.edu/slides/2025/lecture_11.pdf)
-
 - [https://docs.pytorch.org/tutorials/beginner/saving_loading_models.html](https://docs.pytorch.org/tutorials/beginner/saving_loading_models.html)
 
 - [https://huggingface.co/blog/hf-bitsandbytes-integration](https://huggingface.co/blog/hf-bitsandbytes-integration)
@@ -158,8 +158,6 @@ Original teaching text covering the cited topics, not a verbatim mirror. These r
 - [https://huggingface.co/docs/peft/main/en/conceptual_guides/lora](https://huggingface.co/docs/peft/main/en/conceptual_guides/lora)
 
 - [https://huggingface.co/docs/transformers/en/training](https://huggingface.co/docs/transformers/en/training)
-
-- [https://huggingface.co/docs/transformers/perf_train_gpu_many](https://huggingface.co/docs/transformers/perf_train_gpu_many)
 
 - [https://medium.com/geekculture/ai-compilers-ae28afbc4907](https://medium.com/geekculture/ai-compilers-ae28afbc4907)
 

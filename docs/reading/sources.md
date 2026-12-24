@@ -19,7 +19,7 @@
 
 The inventory was extracted from current learner documents, mentor references, earlier program outlines, the developer reading primer and all Word documents in the Computer Vision Training ZIP. It records embedded hyperlink targets as well as visible URLs. Duplicate source URLs share a destination; occurrence-level provenance remains in [source-map.json](source-map.json).
 
-**Migration form:** external articles/PDF topics are covered by original local chapters, not verbatim copied publications. Complete team learner handouts are preserved as local HTML. External links in this table and chapter footers are provenance only. Video/course links and dataset/exercise acquisition links remain external where appropriate. This is a link/topic coverage inventory, not a claim that every external publication was fetched or mirrored.
+**Migration form:** external articles/PDF topics are covered by original local chapters, not verbatim copied publications. Team learner handouts edited for the current curriculum are preserved as local HTML. External links in this table and chapter footers are provenance only. Video/course links and dataset/exercise acquisition links remain external where appropriate. This is a link/topic coverage inventory, not a claim that every external publication was fetched or mirrored.
 
 ## Preserved learner handouts
 
@@ -109,11 +109,9 @@ Some old outlines list YOSO, pSp, FUN, Bukch/Bukchin, Penta-AI and Clipster with
 | [Backpropagation](https://cs231n.github.io/optimization-2/) | Deep Learning Training.docx; cv/For Shampooee/Deep Learning Training.docx | [dl-training.html](dl-training.md) |
 | [CS231n from Stanford](https://cs231n.stanford.edu/schedule.html) | Deep Learning Training.docx; cv/For Shampooee/Deep Learning Training.docx | [deep.html](deep.md) |
 | [Lecture 10: Video Understanding](https://cs231n.stanford.edu/slides/2025/lecture_10.pdf) | Deep Learning Training.docx; cv/For Shampooee/Deep Learning Training.docx | [dl-sequences.html](dl-sequences.md) |
-| [Lecture 11: Large-Scale Distributed Training](https://cs231n.stanford.edu/slides/2025/lecture_11.pdf) | Deep Learning Training.docx; cv/For Shampooee/Deep Learning Training.docx | [dl-deployment.html](dl-deployment.md) |
 | [Lecture 12: Self-Supervised Learning](https://cs231n.stanford.edu/slides/2025/lecture_12.pdf) | Deep Learning Training.docx; cv/For Shampooee/Deep Learning Training.docx | [dl-self-supervision.html](dl-self-supervision.md) |
 | [Lecture 13: Generative Models (part 1)](https://cs231n.stanford.edu/slides/2025/lecture_13.pdf) | Deep Learning Training.docx; cv/For Shampooee/Deep Learning Training.docx | [dl-generative.html](dl-generative.md) |
 | [Lecture 14: Generative Models (part 2)](https://cs231n.stanford.edu/slides/2025/lecture_14.pdf) | Deep Learning Training.docx; cv/For Shampooee/Deep Learning Training.docx | [dl-generative.html](dl-generative.md) |
-| [Lecture 15: 3D Vision](https://cs231n.stanford.edu/slides/2025/lecture_15.pdf) | Deep Learning Training.docx; cv/For Shampooee/Deep Learning Training.docx | [dl-3d.html](dl-3d.md) |
 | [Lecture 16: Vision and Language](https://cs231n.stanford.edu/slides/2025/lecture_16.pdf) | Deep Learning Training.docx; cv/For Shampooee/Deep Learning Training.docx | [dl-vision-language.html](dl-vision-language.md) |
 | [CS231n: Deep Learning for Computer Vision Lecture 1: part 1](https://cs231n.stanford.edu/slides/2025/lecture_1_part_1.pdf) | Deep Learning Training.docx; cv/For Shampooee/Deep Learning Training.docx | [dl-training.html](dl-training.md) |
 | [CS231n: Deep Learning for Computer Vision Lecture 1: part 2](https://cs231n.stanford.edu/slides/2025/lecture_1_part_2.pdf) | Deep Learning Training.docx; cv/For Shampooee/Deep Learning Training.docx | [dl-training.html](dl-training.md) |
@@ -217,7 +215,6 @@ Some old outlines list YOSO, pSp, FUN, Bukch/Bukchin, Penta-AI and Clipster with
 | [A Gentle Introduction to 8-bit Matrix Multiplication](https://huggingface.co/blog/hf-bitsandbytes-integration) | reading_materials.docx | [dl-deployment.html](dl-deployment.md) |
 | [LoRA conceptual guide](https://huggingface.co/docs/peft/main/en/conceptual_guides/lora) | reading_materials.docx | [dl-deployment.html](dl-deployment.md) |
 | [Fine-tuning a pretrained model](https://huggingface.co/docs/transformers/en/training) | reading_materials.docx | [dl-deployment.html](dl-deployment.md) |
-| [Parallelism methods](https://huggingface.co/docs/transformers/perf_train_gpu_many) | reading_materials.docx | [dl-deployment.html](dl-deployment.md) |
 | [here](https://indico.belle2.org/event/11190/contributions/76556/attachments/29202/43141/ML%20Hands-on%20session%202024.pdf) | Machine Learning Training.docx | exercise-or-data — original external link retained |
 | [://interrupt.memfault.com/blog/get-the-most-out-of-the-linker-map-file](https://interrupt.memfault.com/blog/get-the-most-out-of-the-linker-map-file) | cv/Archive/Vortex Training.docx | [development-cpp.html](development-cpp.md) |
 | [The Illustrated Transformer](https://jalammar.github.io/illustrated-transformer/) | reading_materials.docx | [dl-attention.html](dl-attention.md) |
@@ -256,7 +253,6 @@ Some old outlines list YOSO, pSp, FUN, Bukch/Bukchin, Penta-AI and Clipster with
 | [https://stats.stackexchange.com/a/7210](https://stats.stackexchange.com/a/7210) | Metrics Summary.docx; cv/Machine Learning/Metrics Summary.docx | [ml-metrics.html](ml-metrics.md) |
 | [https://towardsdatascience.com/10-fabulous-python-decorators-ab674a732871](https://towardsdatascience.com/10-fabulous-python-decorators-ab674a732871) | cv/For Shampooee/Advanced Python Training.docx | [python-tools.html](python-tools.md) |
 | [https://towardsdatascience.com/dbscan-clustering-explained-97556a2ad556](https://towardsdatascience.com/dbscan-clustering-explained-97556a2ad556) | ML Additional Readings.docx; cv/Machine Learning/Additional Resources/ML Additional Readings.docx | [ml-unsupervised.html](ml-unsupervised.md) |
-| [GMM and EM](https://towardsdatascience.com/expectation-maximization-for-gmms-explained-5636161577ca) | Machine Learning Training Program.docx; Machine Learning Topics and Links.docx; cv/Machine Learning/Machine Learning Topics and Links.docx; cv/Machine Learning/Machine Learning Training Program.docx | [ml-unsupervised.html](ml-unsupervised.md) |
 | [https://towardsdatascience.com/k-means-clustering-explained-4528df86a120](https://towardsdatascience.com/k-means-clustering-explained-4528df86a120) | ML Additional Readings.docx; cv/Machine Learning/Additional Resources/ML Additional Readings.docx | [ml-unsupervised.html](ml-unsupervised.md) |
 | [https://towardsdatascience.com/t-sne-clearly-explained-d84c537f53a](https://towardsdatascience.com/t-sne-clearly-explained-d84c537f53a) | ML Additional Readings.docx; cv/Machine Learning/Additional Resources/ML Additional Readings.docx | [ml-unsupervised.html](ml-unsupervised.md) |
 | [Clustering Algorithms Blog](https://towardsdatascience.com/the-5-clustering-algorithms-data-scientists-need-to-know-a36d136ef68) | Machine Learning Training Program.docx; Machine Learning Topics and Links.docx; cv/Machine Learning/Machine Learning Topics and Links.docx; cv/Machine Learning/Machine Learning Training Program.docx | [ml-unsupervised.html](ml-unsupervised.md) |
@@ -278,8 +274,6 @@ Some old outlines list YOSO, pSp, FUN, Bukch/Bukchin, Penta-AI and Clipster with
 | [Difference between pointer and array in C?](https://www.geeksforgeeks.org/difference-pointer-array-c/) | cv/Archive/Vortex Training.docx | [development-cpp.html](development-cpp.md) |
 | [Curse of Dimensionality](https://www.geeksforgeeks.org/machine-learning/curse-of-dimensionality-in-machine-learning/) | Machine Learning Training.docx | [ml-foundations.html](ml-foundations.md) |
 | [Supervised Learning VS Unsupervised Learning](https://www.geeksforgeeks.org/machine-learning/difference-between-supervised-and-unsupervised-learning/) | Machine Learning Training.docx | [ml-foundations.html](ml-foundations.md) |
-| [GMM](https://www.geeksforgeeks.org/machine-learning/gaussian-mixture-model/) | Machine Learning Training.docx | [ml-unsupervised.html](ml-unsupervised.md) |
-| [EM](https://www.geeksforgeeks.org/machine-learning/ml-expectation-maximization-algorithm/) | Machine Learning Training.docx | [ml-unsupervised.html](ml-unsupervised.md) |
 | [GNU make](https://www.gnu.org/software/make/manual/make.html) | cv/Archive/Vortex Training.docx | [development-cpp.html](development-cpp.md) |
 | [Five machine learning types to know](https://www.ibm.com/think/topics/machine-learning-types) | reading_materials.docx | [ml-foundations.html](ml-foundations.md) |
 | [Shelter Animal Outcomes](https://www.kaggle.com/c/shelter-animal-outcomes/overview) | Machine Learning Training Program.docx; cv/Machine Learning/Machine Learning Training Program.docx | exercise-or-data — original external link retained |
@@ -312,9 +306,7 @@ Some old outlines list YOSO, pSp, FUN, Bukch/Bukchin, Penta-AI and Clipster with
 | [Stanford CS231N \| Spring 2025 \| Lecture 4: Neural Networks and Backpropagation](https://www.youtube.com/watch?v=25zD5qJHYsk&list=PLoROMvodv4rOmsNzYBMe0gJY2XS8AQg16&index=4) | Deep Learning Training.docx | video — original external link retained |
 | [Stanford CS231N Deep Learning for Computer Vision \| Spring 2025 \| Lecture 1: Introduction](https://www.youtube.com/watch?v=2fq9wYslV0A&list=PLoROMvodv4rOmsNzYBMe0gJY2XS8AQg16&index=1) | Deep Learning Training.docx | video — original external link retained |
 | [Stanford CS231N \| Spring 2025 \| Lecture 12: Self-Supervised Learning](https://www.youtube.com/watch?v=4howBU7THbM&list=PLoROMvodv4rOmsNzYBMe0gJY2XS8AQg16&index=13) | Deep Learning Training.docx | video — original external link retained |
-| [Stanford CS231N Deep Learning for Computer Vision \| Spring 2025 \| Lecture 15: 3D Vision](https://www.youtube.com/watch?v=7lxrKDKtykM&list=PLoROMvodv4rOmsNzYBMe0gJY2XS8AQg16&index=15) | Deep Learning Training.docx | video — original external link retained |
 | [Lecture 16: Detection and Segmentation](https://www.youtube.com/watch?v=9AyMR4IhSWQ&list=PL5-TkQAfAZFbzxjBHtzdVCWE0Zbhomg7r) | Deep Learning Training.docx; cv/For Shampooee/Deep Learning Training.docx | video — original external link retained |
-| [Stanford CS231N \| Spring 2025 \| Lecture 11: Large Scale Distributed Training](https://www.youtube.com/watch?v=9MvD-XsowsE&list=PLoROMvodv4rOmsNzYBMe0gJY2XS8AQg16&index=11) | Deep Learning Training.docx | video — original external link retained |
 | [Lecture 18: Videos](https://www.youtube.com/watch?v=A9D6NXBJdwU&list=PL5-TkQAfAZFbzxjBHtzdVCWE0Zbhomg7r) | Deep Learning Training.docx; cv/For Shampooee/Deep Learning Training.docx | video — original external link retained |
 | [Lecture 7: Convolutional Networks](https://www.youtube.com/watch?v=ANyxBVxmdZ0&list=PL5-TkQAfAZFbzxjBHtzdVCWE0Zbhomg7r&index=7) | Deep Learning Training.docx; cv/For Shampooee/Deep Learning Training.docx | video — original external link retained |
 | [Beginner C++ Game Programming DirectX [Snake Game] Tutorial 14b](https://www.youtube.com/watch?v=DoO_NEksf3c) | cv/Archive/Vortex Training.docx | video — original external link retained |
@@ -328,7 +320,6 @@ Some old outlines list YOSO, pSp, FUN, Bukch/Bukchin, Penta-AI and Clipster with
 | [Lecture 19: Generative Models I](https://www.youtube.com/watch?v=Q3HU2vEhD5Y&list=PL5-TkQAfAZFbzxjBHtzdVCWE0Zbhomg7r) | Deep Learning Training.docx; cv/For Shampooee/Deep Learning Training.docx | video — original external link retained |
 | [Regularization Part 1: Ridge (L2) Regression](https://www.youtube.com/watch?v=Q81RR3yKn30) | reading_materials.docx | video — original external link retained |
 | [Stanford CS231N \| Spring 2025 \| Lecture 8: Attention and Transformers](https://www.youtube.com/watch?v=RQowiOF_FvQ&list=PLoROMvodv4rOmsNzYBMe0gJY2XS8AQg16&index=8) | Deep Learning Training.docx | video — original external link retained |
-| [Lecture 17: 3D Vision](https://www.youtube.com/watch?v=S1_nCdLUQQ8&list=PL5-TkQAfAZFbzxjBHtzdVCWE0Zbhomg7r) | Deep Learning Training.docx; cv/For Shampooee/Deep Learning Training.docx | video — original external link retained |
 | [here](https://www.youtube.com/watch?v=T-smYxIQGDw) | Training Program Outline (archive).docx; Deep Learning Training.docx; cv/For Shampooee/Deep Learning Training.docx; cv/For Shampooee/Training Program Outline.docx; cv/For Shampooer/Deep Learning Training - For Shampooer.docx | video — original external link retained |
 | [DeTR](https://www.youtube.com/watch?v=T35ba_VXkMY) | Training Program Outline (archive).docx; Deep Learning Training.docx; cv/For Shampooee/Deep Learning Training.docx; cv/For Shampooee/Training Program Outline.docx | video — original external link retained |
 | [CLIP](https://www.youtube.com/watch?v=T9XSU0pKX2E) | Training Program Outline (archive).docx; Deep Learning Training.docx; cv/For Shampooee/Deep Learning Training.docx; cv/For Shampooee/Training Program Outline.docx | video — original external link retained |
@@ -364,7 +355,6 @@ Some old outlines list YOSO, pSp, FUN, Bukch/Bukchin, Penta-AI and Clipster with
 | [Ron’s AAAI](https://youtu.be/-KWgXpDZVoI?si=Za38DBG7d9ppzUdZ) | Machine Learning Training.docx | video — original external link retained |
 | [https://youtu.be/2a_ytyt9sf8](https://youtu.be/2a_ytyt9sf8) | Training Program Outline (archive).docx; Training Program Outline - New 2025.docx; cv/For Shampooee/Training Program Outline - New 2025.docx; cv/For Shampooee/Training Program Outline.docx | video — original external link retained |
 | [https://youtu.be/7EmboKQH8lM](https://youtu.be/7EmboKQH8lM) | Developer outline (archive).docx; Training Program Outline (archive).docx; Training Program Outline - New 2025.docx; cv/Archive/Training for Pianuach/Training Program Outline.docx; cv/For Shampooee/Training Program Outline - New 2025.docx; cv/For Shampooee/Training Program Outline.docx | video — original external link retained |
-| [ELBO — What & Why \| Yunfan’s Blog](https://yunfanj.com/blog/2021/01/11/ELBO.html) | Deep Learning Training.docx; cv/For Shampooee/Deep Learning Training.docx | [dl-generative.html](dl-generative.md) |
 
 ## Items without hyperlinks
 

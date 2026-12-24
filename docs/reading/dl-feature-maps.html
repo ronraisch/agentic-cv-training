@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Feature maps: what the backbone keeps | Research training</title><link rel="stylesheet" href="style.css"></head><body><header><nav aria-label="Training navigation"><a href="chapter-index.html">All training</a><a href="deep.html">Stage syllabus</a><a href="sources.html">Source coverage</a></nav><p class="eyebrow">Research training · Read, investigate, explain</p><h1>Feature maps: what the backbone keeps</h1>
-<nav class="trainee-navigation" aria-label="Previous and next pages"><a rel="prev" href="dl-cnns.html">← Previous — CNNs, receptive fields and efficient architecture families</a> <a rel="next" href="dl-sequences.html">Next → — RNNs, LSTMs, temporal models and video understanding</a></nav>
+<nav class="trainee-navigation" aria-label="Previous and next pages"><a rel="prev" href="dl-cnns.html">← Previous — CNNs, receptive fields and efficient architecture families</a> <a rel="next" href="dl-detection.html">Next → — Detection, segmentation, OCR and the retained paper families</a></nav>
 </header><main>
 <section class="opening"><h2>The car moved. Which number noticed?</h2>
 <figure><img src="assets/openings/dl-feature-maps.svg" alt="Two four-by-four maps each have one bright cell of value 12 at different positions. Both average to 0.75."></figure>
@@ -9,6 +9,7 @@
 
 <h2 id="read-a-feature-map">What one entry means</h2>
 <p>Go back to the two grids in the opening. We know the bright spot moved. The average insists nothing happened. What else could we have saved?</p>
+<p>A feature map is a grid of responses to a learned test. The backbone is the part of the network that produces these grids. A head reads them to answer a particular question, such as “where are the cars?”</p>
 <p>Suppose a backbone turns a 256 × 256 tile into 64 grids of 32 × 32 numbers. In PyTorch a batch of one might read (1, 64, 32, 32). Freeze the second index and you get a picture of where one response is strong. Freeze the last two indices instead and you get a 64-number description of one neighbourhood. People call both the stack and its individual slices feature maps. Check the shape when you hear the term.</p>
 <figure class="motion"><img src="assets/worked/dl-feature-maps-0.svg" alt="Read across a single sheet for a spatial response. Read through the stack at the gold square for one vector."><figcaption>Read across a single sheet for a spatial response. Read through the stack at the gold square for one vector.</figcaption></figure>
 <p>A location has a vector. A channel has a spatial pattern. Neither comes with a human name. To discover what a channel responds to, inspect it across very different scenes.</p>
@@ -39,11 +40,11 @@ print(filters @ windows.T)  # channels × positions</code></pre>
     print(cars, sum(grid)/len(grid), max(grid))</code></pre>
 <pre><code>1 0.01171875 12
 2 0.0234375 12</code></pre>
-<p>The maximum can survive a second identical car without changing. The mean notices extra activity but can’t locate it. A box head can preserve the full grid, and a boundary decoder can borrow finer features. With a ViT, keep the patch rows and separate summary tokens before rebuilding the grid. For retrieval, pool inside a candidate if the surrounding scene would otherwise dominate.</p>
+<p>The maximum can survive a second identical car without changing. The mean notices extra activity but can’t locate it. A box head can preserve the full grid, and a boundary decoder can borrow finer features. For retrieval, pool inside a candidate if the surrounding scene would otherwise dominate.</p>
 <table><thead><tr><th>Task</th><th>What to keep</th><th>What the head does</th></tr></thead><tbody>
-<tr><td>Classify a crop</td><td>One pooled or class-token vector</td><td>Produce scores per class</td></tr>
-<tr><td>Detect objects</td><td>Spatial features, often several grid strides</td><td>Predict boxes at cells or let object queries read the grid</td></tr>
-<tr><td>Segment a boundary</td><td>Spatial features and a route back to fine detail</td><td>Decode class scores per location or generate a mask per region query</td></tr>
+<tr><td>Classify a crop</td><td>One pooled vector</td><td>Produce scores per class</td></tr>
+<tr><td>Detect objects</td><td>Spatial features, often several grid strides</td><td>Predict boxes at grid cells</td></tr>
+<tr><td>Segment a boundary</td><td>Spatial features and a route back to fine detail</td><td>Decode class scores per location</td></tr>
 <tr><td>Search by a proposed object</td><td>One vector per crop or pooled region</td><td>Rank by similarity and inspect what the chosen crop contains</td></tr>
 </tbody></table>
 <h2 id="transfer-learning">Transfer learning: borrow the representation that fits the job</h2>
@@ -64,5 +65,5 @@ print(filters @ windows.T)  # channels × positions</code></pre>
 
 
 <section class="challenge"><p><strong>Try it yourself</strong></p><p>Can a global average distinguish two maps that differ only by a permutation of positions?</p><details><summary>Check my reasoning</summary><p>No. Every channel sum stays the same, so the pooled vectors coincide.</p></details></section>
-<nav class="trainee-navigation" aria-label="Previous and next pages"><a rel="prev" href="dl-cnns.html">← Previous — CNNs, receptive fields and efficient architecture families</a> <a rel="next" href="dl-sequences.html">Next → — RNNs, LSTMs, temporal models and video understanding</a></nav>
+<nav class="trainee-navigation" aria-label="Previous and next pages"><a rel="prev" href="dl-cnns.html">← Previous — CNNs, receptive fields and efficient architecture families</a> <a rel="next" href="dl-detection.html">Next → — Detection, segmentation, OCR and the retained paper families</a></nav>
 </main><footer>Updated 8 November 2026. Local HTML works offline; videos and provenance links require access to their original services. <a href="../TRAINING_INDEX.md">GitHub-friendly index</a></footer></body></html>

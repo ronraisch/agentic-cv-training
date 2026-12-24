@@ -45,16 +45,16 @@ Recommended first-pass study: 16–26 active hours; viewing/reflection: 18–28 
 | Topic | Local reading | What to understand and apply |
 | --- | --- | --- |
 | Classification, loss and training | [Neural networks, backpropagation, optimization and reliable training](dl-training.md)<br>[Learning paradigms, probability, estimation and linear models](ml-foundations.md) | Follow CS231n lectures 1–4: linear classifiers, regularization, optimization, neural nets and backprop. |
-| CNNs, training practice and architectures | [CNNs, receptive fields and efficient architecture families](dl-cnns.md)<br>[Neural networks, backpropagation, optimization and reliable training](dl-training.md) | Lectures 5–6: convolution, receptive fields, normalization, initialization and efficient architectures. |
+| CNNs and fully convolutional networks | [CNNs, receptive fields and efficient architecture families](dl-cnns.md)<br>[Neural networks, backpropagation, optimization and reliable training](dl-training.md) | Trace one filter, derive receptive field and stride, then turn a classifier into a grid of predictions. |
 | Feature maps and transfer | [Feature maps: what the backbone keeps](dl-feature-maps.md) | Read a spatial tensor, compare strides and choose a feature layer for transfer. |
-| Sequences | [RNNs, LSTMs, temporal models and video understanding](dl-sequences.md) | Explain recurrent state and temporal context for video. |
+| Conventional detection and segmentation | [Detection, segmentation, OCR and the retained paper families](dl-detection.md) | Follow R-CNN and YOLO from proposals or cells through anchor assignment, box decoding and NMS. Distinguish semantic and instance masks. Recognize the roles of RetinaFace and ArcFace. |
+| Sequences | [RNNs, LSTMs, temporal models and video understanding](dl-sequences.md) | Sketch how an RNN remembers a frame and how an LSTM keeps or replaces information. Test a clip in reverse. |
 | Transformers and ViT | [The Transformer: from translation to self-attention](dl-attention.md)<br>[Vision Transformers: from image patches to features](dl-vit.md) | Trace translation through encoder and decoder, then turn image patches into contextualized features. |
-| Task heads on visual embeddings | [Classification heads on CNN and Transformer embeddings](dl-classification-head.md)<br>[Detection heads: dense CNNs and DETR-style decoders](dl-detection-head.md)<br>[Segmentation heads: feature grids, skip connections and mask queries](dl-segmentation-head.md) | Follow CNN maps or patch tokens through pooling, box prediction or mask decoding. |
+| Task heads on visual embeddings | [Classification heads on CNN and Transformer embeddings](dl-classification-head.md)<br>[Detection heads: dense CNNs and DETR-style decoders](dl-detection-head.md)<br>[Segmentation heads: feature grids, skip connections and mask queries](dl-segmentation-head.md) | Trace CNN maps and ViT tokens through pooling, DETR matching and mask decoding. Check small objects before and after filtering. |
 | Architecture and training intuition | [Deep learning intuition: find the bottleneck](dl-intuition.md) | Diagnose missing training signal, anchor assignment, query limits and architecture trade-offs. |
-| Detection and segmentation survey | [Detection, segmentation, OCR and the retained paper families](dl-detection.md) | Lecture 9 and wider families, including two-stage and single-stage detection, OCR and face embeddings. |
 | Self-supervision and embeddings | [Self-supervision, contrastive learning, DINO and transferable embeddings](dl-self-supervision.md) | Lecture 12: contrastive/triplet objectives, teacher/student learning and DINO encoders. |
-| Generative models and depth | [Autoencoders, VAEs, GANs and diffusion](dl-generative.md)<br>[Depth maps and optional camera pose](dl-3d.md) | Describe how each model generates a sample. Distinguish relative and metric depth. Camera pose is optional. |
-| Vision-language and retrieval | [CLIP, VLMs, open-vocabulary detection and open-model use](dl-vision-language.md)<br>[Vector search, quantization, RAG and retrieval evaluation](dl-retrieval.md) | Lecture 16 plus the developer primer: CLIP/VLM/open-vocabulary localization, vectors, quantization, ANN and RAG. |
+| Generative models and depth | [Autoencoders, VAEs, GANs and diffusion](dl-generative.md)<br>[Depth maps and optional camera pose](dl-3d.md) | Sketch autoencoders, VAEs, GANs, autoregressive and diffusion models. Explain the feedback between generator and discriminator. Calculate depth from disparity. Camera pose is optional. |
+| Vision-language and retrieval | [CLIP, VLMs, open-vocabulary detection and open-model use](dl-vision-language.md)<br>[Vector search, quantization, RAG and retrieval evaluation](dl-retrieval.md) | Compare encoders, region predictions and generated answers. Trace retrieval failures, compute MRR and handle instructions in retrieved documents as untrusted text in RAG. |
 | Adaptation, optimization and handover | [Transfer learning, LoRA, quantization, compilation and inference](dl-deployment.md) | Fine-tuning, LoRA, quantization, compilation, loading and verified standalone inference. |
 
 ## Practical work
@@ -65,13 +65,9 @@ Read selectively before and during implementation; discuss hypotheses with your 
 
 ## Videos and course selection
 
-Retain Stanford CS231n 2025 lectures 1–16, in order. Lectures 11 and 13–15 can be studied at survey depth initially, as in the old mentor guide, but their subjects remain in the syllabus. Robot Learning/Human-Centered AI and DDPM implementation retain their old skip status. Michigan 2019 recordings are alternatives for corresponding topics, not a second course to watch in full. The list below preserves the exact URLs found in the source handouts; availability and runtimes have not been re-measured.
+The local chapters teach the whole route offline. For optional Stanford CS231n 2025 viewing, follow lectures 1–6, then 9 on conventional detection, then 7, 8, 10, 12 and 16. Use 13–14 only for sketches of how images are generated. Study depth and disparity locally. Camera pose is optional. Michigan 2019 recordings are alternatives.
 
 - [here](https://www.youtube.com/watch?v=T-smYxIQGDw)
-
-- [ViT](https://www.youtube.com/watch?v=TrdevFK_am4)
-
-- [DeTR](https://www.youtube.com/watch?v=T35ba_VXkMY)
 
 - [DINO](https://www.youtube.com/watch?v=h3ij3F3cPIk)
 
@@ -115,10 +111,6 @@ Retain Stanford CS231n 2025 lectures 1–16, in order. Lectures 11 and 13–15 c
 
 - [Lecture 11: Training Neural Networks II](https://www.youtube.com/watch?v=WUazOtlti0g&list=PL5-TkQAfAZFbzxjBHtzdVCWE0Zbhomg7r&index=11)
 
-- [Stanford CS231N | Spring 2025 | Lecture 7: Recurrent Neural Networks](https://www.youtube.com/watch?v=kG2lAPBF7zA&list=PLoROMvodv4rOmsNzYBMe0gJY2XS8AQg16&index=7)
-
-- [Stanford CS231N | Spring 2025 | Lecture 8: Attention and Transformers](https://www.youtube.com/watch?v=RQowiOF_FvQ&list=PLoROMvodv4rOmsNzYBMe0gJY2XS8AQg16&index=8)
-
 - [Stanford CS231N | Spring 2025 | Lecture 9: Object Detection, Image Segmentation, Visualizing](https://www.youtube.com/watch?v=PTypu6GqEd4&list=PLoROMvodv4rOmsNzYBMe0gJY2XS8AQg16&index=9)
 
 - [Lecture 15: Object Detection](https://www.youtube.com/watch?v=TB-fdISzpHQ&list=PL5-TkQAfAZFbzxjBHtzdVCWE0Zbhomg7r)
@@ -126,6 +118,14 @@ Retain Stanford CS231n 2025 lectures 1–16, in order. Lectures 11 and 13–15 c
 - [Lecture 16: Detection and Segmentation](https://www.youtube.com/watch?v=9AyMR4IhSWQ&list=PL5-TkQAfAZFbzxjBHtzdVCWE0Zbhomg7r)
 
 - [Lecture 14: Visualizing and Understanding](https://www.youtube.com/watch?v=G1hGwHVykDU&list=PL5-TkQAfAZFbzxjBHtzdVCWE0Zbhomg7r)
+
+- [Stanford CS231N | Spring 2025 | Lecture 7: Recurrent Neural Networks](https://www.youtube.com/watch?v=kG2lAPBF7zA&list=PLoROMvodv4rOmsNzYBMe0gJY2XS8AQg16&index=7)
+
+- [Stanford CS231N | Spring 2025 | Lecture 8: Attention and Transformers](https://www.youtube.com/watch?v=RQowiOF_FvQ&list=PLoROMvodv4rOmsNzYBMe0gJY2XS8AQg16&index=8)
+
+- [ViT](https://www.youtube.com/watch?v=TrdevFK_am4)
+
+- [DETR](https://www.youtube.com/watch?v=T35ba_VXkMY)
 
 - [Stanford CS231N Deep Learning for Computer Vision | Spring 2025 | Lecture 10: Video Understanding](https://www.youtube.com/watch?v=wElqklprhPE&list=PLoROMvodv4rOmsNzYBMe0gJY2XS8AQg16&index=10)
 
@@ -169,7 +169,7 @@ The mentor keeps the existing theory questions and probes your reasoning with a 
 
 ## Original learner material
 
-Complete historical handouts are preserved locally with their reading links redirected. Historical project requirements are not added to the current workload.
+Historical handouts are available locally. Their reading links point to the current chapters. Historical project requirements are not added to the current workload.
 
 - [Original DL training handout](legacy-dl.md)
 

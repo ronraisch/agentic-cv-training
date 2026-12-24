@@ -26,6 +26,8 @@ The middle row alone cannot tell a speck from the digit 1. The rows above and be
 
 - [Smoothing and separability](#smoothing-and-separability)
 
+- [Smoothing a plate changes the evidence](#start-with-a-case)
+
 - [Template matching and edge detection](#template-matching-and-edge-detection)
 
 - [Fourier intuition and implementation](#fourier-intuition-and-implementation)
@@ -120,7 +122,11 @@ Shrink the plate and fine stripes can masquerade as broad bands. To see why, dra
 
 Shift the row circularly by one pixel. Magnitudes stay fixed while phases change. Vertical stripes vary horizontally, so their peaks lie on the horizontal frequency axis. The zero-frequency term, or DC, is proportional to total brightness. Moving it to the centre of the display changes only the layout.
 
+A direct length-K filter spends roughly K operations per output on a long row of N pixels, or O(NK) work. A fast Fourier transform (FFT) of padded length M costs O(M log M). Two forward transforms, M multiplications and an inverse transform still cost O(M log M). That can help with large filters. On short filters, padding and temporary arrays may cost more than the arithmetic you save.
+
 Multiplying spectra performs circular convolution. If your real plate doesn’t wrap around, pad a length-N row and length-K filter to at least N + K − 1 before multiplying their FFTs. Compare with direct convolution on a short row first. For tiny kernels the simpler loop may win.
+
+Try [0, 0, 0, 1] with [1, 1]. The full linear result is [0, 0, 0, 1, 1]. With a four-point circular transform the final one wraps to the front, giving [1, 0, 0, 1]. Pad both to at least five before transforming. To reproduce a reflected boundary, extend the input by reflection before padding and crop the desired region afterwards.
 
 ## Pyramids and sampling
 

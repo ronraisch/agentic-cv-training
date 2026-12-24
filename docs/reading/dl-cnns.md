@@ -30,6 +30,8 @@ For a shape-by-shape walkthrough, see the chapters on [classification](dl-classi
 
 - [Receptive field](#receptive-field)
 
+- [How three small convolutions see a larger region](#start-with-a-case)
+
 - [Fully connected and fully convolutional](#fully-connected-and-fully-convolutional)
 
 - [Architecture ideas worth retaining](#architecture-ideas-worth-retaining)
@@ -42,11 +44,15 @@ For a shape-by-shape walkthrough, see the chapters on [classification](dl-classi
 
 ## Convolution as a learned local operator
 
+A convolution applies the same small pattern of weights at many positions. Multiply the numbers under the window by their weights, add the products and record the answer at that position. The resulting grid is a feature map. Sharing the test lets one filter notice an edge anywhere in the image.
+
 Suppose you found a useful test for a bright edge. You subtract the left neighbour from the right one. Would you really want to learn a different subtraction for every possible column?
 
 Slide [−1, 0, 1] across [1, 1, 4, 4]. The first window gives 4 − 1 = 3. The second does too. This reuse of weights is the central economy of convolution. A CNN learns the numbers in the test from data. In common deep-learning implementations the operation uses the kernel as written, technically cross-correlation.
 
 A three-by-three filter on RGB reads 27 values. A bank of 32 filters with one bias each has 32 × 28 = 896 parameters. Double the image width and you double much of the work, while those same 896 parameters still suffice.
+
+Stride tells you how far to move the window each time. Padding extends the boundary. Dilation spaces out the taps inside a window. A width-three kernel with dilation two reads positions 1, 3 and 5. It needs room for five pixels even though it reads only three.
 
 For width W, symmetric padding P, stride S and dilation D, a kernel of width K spans D(K − 1) + 1 positions. Count the legal starting positions. You get floor((W + 2P − D(K − 1) − 1)/S) + 1 outputs. At stride one a shift usually moves the response along with the input away from borders. Strided sampling can give a different answer after a one-pixel shift.
 
@@ -144,6 +150,8 @@ The receptive field starts at 1. Each layer adds two input positions at stride 1
 </details>
 
 ## Fully connected and fully convolutional
+
+A fully convolutional network (FCN) can report a grid of answers. A classifier that flattens a fixed grid into a single list expects exactly that many entries. Could we reuse its learned weights on a larger photograph without cutting the photograph into hundreds of overlapping crops?
 
 Take a classifier whose last feature grid is 7 × 7 × C. A dense unit has one weight per position and channel. Arrange those same numbers as a 7 × 7 filter. It gives the same one number on the original map. On a 9 × 9 map it fits at three positions along each axis. You just turned a classifier into a sliding predictor with nine answers.
 

@@ -24,15 +24,17 @@ Both candidates agree with every measured pixel. A restoration model can still p
 
 - [Learning to model observations](#learning-to-model-observations)
 
+- [A plausible reconstruction may still invent a letter](#start-with-a-case)
+
 - [Autoencoders](#autoencoders)
 
 - [What is a VAE?](#variational-autoencoders)
 
-- [Generative adversarial networks](#generative-adversarial-networks)
+- [How does a GAN learn?](#generative-adversarial-networks)
 
-- [Autoregressive and diffusion models](#autoregressive-and-diffusion-models)
+- [How do other models generate images?](#autoregressive-and-diffusion-models)
 
-- [Where this material fits](#where-this-material-fits)
+- [Check your understanding](#where-this-material-fits)
 
 </details>
 
@@ -70,7 +72,7 @@ for guess in [0, 25, 50, 75, 100]:
 
 The average wins on squared error even though the printer never produced grey. For a character reader, count both rescued mistakes and previously correct characters damaged by restoration. Keep the original beside every repair.
 
-![Sharper does not mean truer. Ambiguous input; Possible reconstruction A; Possible reconstruction B](assets/dl-generative-toy.svg)
+![The same damaged character could be a B or an 8. A sharp restoration can still be wrong.](assets/dl-generative-toy.svg)
 
 ## Autoencoders
 
@@ -90,9 +92,11 @@ Training balances reconstruction against keeping those distributions close to a 
 
 ## How does a GAN learn?
 
-Hire a forger and an inspector. A generator turns random numbers into receipts. A discriminator sees a mixture of genuine and generated receipts and predicts which are real. Train the inspector on the known origins. Then hold the inspector’s weights fixed and use its gradients to teach the generator to fool it.
+A generative adversarial network (GAN) trains two opponents. Think of a forger and an inspector. A generator turns random numbers into receipts. A discriminator sees a mixture of genuine and generated receipts and predicts which are real. Train the inspector on the known origins. Then hold the inspector’s weights fixed and use its gradients to teach the generator to fool it.
 
-A generative adversarial network (GAN) can produce wonderfully crisp receipts. Suppose the forger has perfected one convincing 8 and sends it every time. A gallery of samples exposes that loss of variety far better than a single beautiful example.
+What happens if the inspector recognizes a fake by the paper texture alone? The forger spends all day learning paper. If the inspector barely learns anything, bad characters pass without useful feedback. Both players keep changing each other’s homework. Compare batches over time for variety as well as sharpness.
+
+A GAN can produce wonderfully crisp receipts. Suppose the forger has perfected one convincing 8 and sends it every time. A gallery of samples exposes that loss of variety far better than a single beautiful example.
 
 <a name="autoregressive-and-diffusion-models"></a>
 

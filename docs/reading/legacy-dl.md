@@ -29,7 +29,7 @@
 
 - [Video Understanding](#video-understanding)
 
-- [Running a model](#large-scale-distributed-training-brief)
+- [Running a model](#running-a-model)
 
 - [Self-supervised Learning](#self-supervised-learning)
 
@@ -37,7 +37,7 @@
 
 - [Generative Models 2](#generative-models-2)
 
-- [Depth maps](#3d-vision)
+- [Depth maps](#depth-maps)
 
 - [Vision and Language](#vision-and-language)
 
@@ -49,11 +49,11 @@
 
 </details>
 
-**Historical handout, preserved in full.** This records the older learner text; historical schedules and instructions to complete every reading or old assignment are superseded by the stage syllabus above. Reading links now point to local explanations. Video links retain their source destinations. The current required exercises are linked from the stage syllabus.
+**Historical handout with curriculum updates.** This records the older learner text; historical schedules and instructions to complete every reading or old assignment are superseded by the stage syllabus above. Reading links now point to local explanations. Video links retain their source destinations. The current required exercises are linked from the stage syllabus.
 
 ## Deep Learning Training
 
-Complete the entire course of [CS231n from Stanford](deep.md).
+Follow the [current chapter order and video selection](deep.md). The list here records the old course.
 
 We recommend completing a chapter a day and combining the assignments after completing the relevant chapters.
 
@@ -119,7 +119,7 @@ Legacy (UMichigan 2019)
 
 [A visual proof that neural nets can compute any function](dl-training.md)
 
-Question: You showed in ML course, that RBF SVM can approximate any function; now you learned that two linear layers (using the universal approximation theorem) you can also approximate any function. When will you use SVM, and when will you use a Neural Network? Write as many points as you can and convince your shampooer.
+A linear model followed by another linear model still gives a linear map. Where would you insert a nonlinearity to model a bend? Compare with the [two-unit example](dl-training.md).
 
 Legacy (UMichigan 2019)
 
@@ -205,8 +205,6 @@ Legacy (UMichigan 2019)
 
 [Lecture 18: Videos](https://www.youtube.com/watch?v=A9D6NXBJdwU&list=PL5-TkQAfAZFbzxjBHtzdVCWE0Zbhomg7r)
 
-<a name="large-scale-distributed-training-brief"></a>
-
 ## Running a model
 
 [How much time does a prediction take?](dl-deployment.md)
@@ -244,8 +242,6 @@ Legacy (UMichigan 2019)
 [Stanford CS231N Deep Learning for Computer Vision| Spring 2025 | Lecture 14: Generative Models 2](https://www.youtube.com/watch?v=Edr4uZFh4EE&list=PLoROMvodv4rOmsNzYBMe0gJY2XS8AQg16&index=14)
 
 [Lecture 14: Generative Models (part 2)](dl-generative.md)
-
-<a name="3d-vision"></a>
 
 ## Depth maps
 
@@ -301,7 +297,7 @@ RNN_Captioning_pytorch.ipynb
 
 ### Assignment 3 - Image Captioning with Transformers, Self-Supervised Learning, Diffusion Models, CLIP and DINO Models
 
-In this assignment, you will implement language networks and apply them to image captioning on the COCO dataset. Then you will be introduced to self-supervised learning to automatically learn the visual representations of an unlabeled dataset. Next, you will explore CLIP and DINO, two self-supervised learning methods that leverage large amounts of unlabeled data to learn visual representations.
+The old exercise combined image captioning with two kinds of representation learning. DINO learns from different views of unlabelled images. CLIP learns from paired images and text. See the [self-supervision chapter](dl-self-supervision.md) and the [image and text comparison](dl-vision-language.md) for the current worked examples.
 
 Complete the following notebooks:
 

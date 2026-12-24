@@ -30,6 +30,10 @@ Companion lab: [Plate rectification](../../labs/research/02-classical-cv.md#task
 
 - [Camera projection](#camera-projection)
 
+- [When one warp aligns the road but misses the roof](#start-with-a-case)
+
+- [What makes a dense match trustworthy?](#checking-dense-matches)
+
 - [Stereo and epipolar geometry](#stereo-and-epipolar-geometry)
 
 - [Reading an airborne alignment](#reading-an-airborne-alignment)
@@ -135,11 +139,57 @@ Run a forward match from (40, 20) and then a reverse match from its proposed des
 
 A repeated window can lead you to the wrong floor and back again with zero round-trip error. Hold out landmarks across the scene and measure their one-way error as an independent check. In video an actual moving car can disagree with an otherwise excellent background alignment.
 
+### A round trip with the wrong ticket
+
+A dense matcher returns a displacement at each sampled point. Start at p, add the forward displacement to reach q and look up the backward displacement **at q**. A backward vector at p would describe a different point. For subpixel q, interpolate the reverse field only where the neighbours are valid. Mark out-of-bounds samples invalid.
+
+![Two identical windows in the second view are ten pixels apart on the same row. A reverse match from either window returns to the first window in the first image. Only one lands on the independent reference.](assets/worked/registration.svg)
+
+Both matches pass a round trip. The independent mark at column 38 exposes a ten-pixel mistake.
+
+```python
+from math import dist
+p = (40, 20)
+reference = (38, 20)   # marked independently, never used for fitting
+backward = {(38, 20): (2, 0), (48, 20): (-8, 0)}
+for dx in (-2, 8):
+    q = (p[0] + dx, p[1])
+    bx, by = backward[q]
+    returned = (q[0] + bx, q[1] + by)
+    print(q, dist(returned, p), dist(q, reference))
+```
+
+```text
+(38, 20) 0.0 0.0
+(48, 20) 0.0 10.0
+```
+
+On an aerial pair, hold back road markings and roof corners across the overlap. Fit the ground warp on other landmarks. A coherent residual on elevated roofs that changes with viewpoint suggests parallax. On ordinary-camera video, hold back background corners and measure moving objects separately. A bus can have correct optical flow and still be a terrible reference for stabilizing the street.
+
+For both tasks reserve independent points before fitting or threshold selection. Compare the original alignment, a homography and the dense result on the same visible points in original pixels. Report median and 95th percentile endpoint error, counts of invalid returns and errors by surface. Keep a separate list of real occlusions. Never give a missing correspondence zero error. Plot residual arrows before blending. A perfect-looking seam can conceal a displaced building.
+
 ## Stereo and epipolar geometry
 
-A point in the first image defines a ray. That ray and the second camera centre define a plane. Its intersection with the second image is an epipolar line. Instead of searching the entire second image, search along that line. In homogeneous coordinates the test is $x_2^\top F x_1=0$. Multiplying F by the first point gives line coefficients. A candidate in the second view should satisfy the equation within measurement tolerance.
+A point in the first image defines a ray. That ray and the second camera centre define a plane. Its intersection with the second image is an epipolar line. Instead of searching the entire second image, search along that line. Write a pixel (u, v) as the column (u, v, 1). Call the two image points x₁ and x₂. The fundamental matrix F encodes the relationship between the cameras. In homogeneous coordinates the test is $x_2^\top F x_1=0$. Multiplying F by the first point gives line coefficients. A candidate in the second view should satisfy the equation within measurement tolerance.
 
 Rectification arranges the two views so corresponding lines share a row. Subtract their horizontal projections and the point’s unknown sideways position cancels. The remaining disparity d gives $Z=\frac{fB}{d}$. With f = 800 pixels and B = 0.2 m, disparities of eight and four pixels mean 20 and 40 metres respectively. For satellite strips check the sensor model before assuming one straight epipolar line fits the entire image.
+
+### How far off the line?
+
+F is the fundamental matrix for a pair of pinhole views. Estimate it from calibration or independent static correspondences in the same pixel coordinates. For a line (a, b, c) = F x₁, divide |au + bv + c| by √(a² + b²) to get the perpendicular distance in pixels from candidate (u, v). Why divide? Doubling all three coefficients leaves the line unchanged. The denominator cancels that arbitrary scale.
+
+For the rectified line y = 20, the coefficients are (0, 1, −20). A point at (38, 23) misses by three pixels. Both windows in our drawing pass the row test. That test alone cannot identify the right window. In a calibrated stereo pair also check the allowed disparity range. For a rotating camera with no translation there is no stereo baseline to recover depth from.
+
+### Self-check
+
+A rooftop repeats every ten pixels. The proposed match has zero epipolar distance and zero forward-backward error. What should you show before trusting it?
+
+<details>
+<summary>Check your reasoning</summary>
+
+Show a held-out roof landmark or an independently identified corner and its one-way error. Compare it with the road residuals. A consistent wrong window can pass both tests, while a hidden corner has no valid partner.
+
+</details>
 
 ### Self-check
 

@@ -4,7 +4,7 @@
 <rect x="42" y="19" width="636" height="262" rx="6" fill="#526579" stroke="none" stroke-width="2"/>
 <g transform="rotate(-7 360 150)">
 <rect x="94" y="72" width="532" height="156" rx="8" fill="#dae4eb" stroke="#ffffff" stroke-width="2"/>
-<text x="360" y="188" fill="#142e45" font-size="65" font-weight="600" text-anchor="middle">11 · 711 · 11</text>
+<text x="360" y="188" fill="#142e45" font-size="49" font-weight="600" text-anchor="middle">11 · 711 · 11</text>
 <circle cx="115" cy="150" r="10" fill="#142e45"/>
 <circle cx="605" cy="150" r="10" fill="#142e45"/>
 </g>

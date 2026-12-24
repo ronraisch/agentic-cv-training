@@ -24,6 +24,8 @@ Both views borrow the same storage. The camera wrote a new frame into it. If you
 
 - [Ownership in C++](#ownership-in-c)
 
+- [Copying an address does not copy ownership](#start-with-a-case)
+
 - [Modern language features](#modern-language-features)
 
 - [Make, CMake and linker maps](#make-cmake-and-linker-maps)

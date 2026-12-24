@@ -30,6 +30,8 @@ Compare the first row. The middle grid subtracts 15 and 35. The right grid subtr
 
 - [Indexing, slicing and broadcasting](#indexing-slicing-and-broadcasting)
 
+- [A square array can hide a normalization bug](#start-with-a-case)
+
 - [Numerical work needs scale and stability](#numerical-work-needs-scale-and-stability)
 
 - [Pandas is an indexed data model](#pandas-is-an-indexed-data-model)
@@ -82,7 +84,7 @@ Turn the image into a table of measurements. Each row is now an object. The thre
 
 The two objects below give column means [2, 20, 200]. Check that each resulting column sums to zero. A third object would make the matrix square and let several wrong expressions run. A physical invariant like the zero sum catches what a shape assertion misses.
 
-![The code runs. The wrong axis wins. Objects × features; Feature means; Try a 2 × 3 input](assets/arrays-data-toy.svg)
+![Subtract 2, 20 and 200 from both rows. The resulting columns each sum to zero.](assets/arrays-data-toy.svg)
 
 ```python
 import numpy as np

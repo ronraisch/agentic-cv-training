@@ -1,7 +1,7 @@
 # PCA, clustering, t-SNE and UMAP
 
 <!-- trainee-navigation -->
-[← Previous — Trees, forests, AdaBoost, gradient boosting and model combination](ml-trees-ensembles.md) · [Next → — Evaluation and classical ML](../lessons/03-metrics-ml.md)
+[← Previous — Trees, forests, AdaBoost, gradient boosting and model combination](ml-trees-ensembles.md) · [Next → — Limited labels and active learning](ml-advanced-learning.md)
 <!-- /trainee-navigation -->
 
 [Chapter index](chapter-index.md) · [Source coverage](sources.md)
@@ -31,6 +31,8 @@ Both shapes appear on both islands. Colour the points by camera before naming th
 - [Density and graph methods](#density-and-graph-methods)
 
 - [Nonlinear visualization](#nonlinear-visualization)
+
+- [Two clusters, two possible explanations](#start-with-a-case)
 
 - [Outliers and practical interpretation](#outliers-and-practical-interpretation)
 
@@ -160,8 +162,6 @@ Original teaching text covering the cited topics, not a verbatim mirror. These r
 
 - [https://towardsdatascience.com/the-5-clustering-algorithms-data-scientists-need-to-know-a36d136ef68](https://towardsdatascience.com/the-5-clustering-algorithms-data-scientists-need-to-know-a36d136ef68)
 
-- [https://www.geeksforgeeks.org/machine-learning/ml-expectation-maximization-algorithm/](https://www.geeksforgeeks.org/machine-learning/ml-expectation-maximization-algorithm/)
-
 - [https://www.kaggle.com/code/vipulgandhi/spectral-clustering-detailed-explanation](https://www.kaggle.com/code/vipulgandhi/spectral-clustering-detailed-explanation)
 
 </details>
@@ -178,5 +178,5 @@ The groups are {0, 2} and {8, 10}. Their means are 1 and 9.
 </details>
 
 <!-- trainee-navigation -->
-[← Previous — Trees, forests, AdaBoost, gradient boosting and model combination](ml-trees-ensembles.md) · [Next → — Evaluation and classical ML](../lessons/03-metrics-ml.md)
+[← Previous — Trees, forests, AdaBoost, gradient boosting and model combination](ml-trees-ensembles.md) · [Next → — Limited labels and active learning](ml-advanced-learning.md)
 <!-- /trainee-navigation -->

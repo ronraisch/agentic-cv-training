@@ -1,4 +1,4 @@
-# Classification, detection, regression, ranking and selective prediction
+# Classification, detection, calibration, regression and retrieval
 
 <!-- trainee-navigation -->
 [← Previous — Bias, variance, dataset shift and trustworthy validation](ml-bias-validation.md) · [Next → — Naive Bayes, Gaussian discriminants, KNN and kernels](ml-generative-neighbors.md)
@@ -30,17 +30,19 @@ Raising the threshold removes six false alarms and two real alerts. Both rows co
 
 - [Confusion counts and operating points](#confusion-counts-and-operating-points)
 
+- [What 97.8% accuracy looks like in an alert inbox](#start-with-a-case)
+
 - [Curves, prevalence and aggregation](#curves-prevalence-and-aggregation)
 
 - [Detection and segmentation](#detection-and-segmentation)
 
-- [Selective prediction and calibration](#selective-prediction-and-calibration)
+- [Does 80% mean eight in ten?](#calibration)
 
 - [Regression](#regression)
 
 - [Ranking and retrieval](#ranking-and-retrieval)
 
-- [One hand calculation](#one-hand-calculation)
+- [What happens when the search fails?](#one-hand-calculation)
 
 </details>
 
@@ -93,7 +95,7 @@ print(round(recall, 3))
 
 A false positive rate of 20/990, about 2%, coexists with precision below 29%. Both numbers are honest. They answer different questions. F1 combines precision P and recall R as 2PR/(P + R), here 16/38. F-beta uses (1 + β²)PR/(β²P + R). Choose β above one to give recall more influence. Neither measure knows how long it takes you to open a message.
 
-![98% accurate. Still drowning in alerts. 8 correct alerts; 20 false alerts; 2 missed positives](assets/ml-metrics-toy.svg)
+![97.8% accurate. Still drowning in alerts. 8 correct alerts; 20 false alerts; 2 missed positives](assets/ml-metrics-toy.svg)
 
 ### Self-check
 
@@ -160,7 +162,21 @@ $$
 
 It passes a 0.4 cutoff and fails at 0.5. Use the right geometry for rotated boxes and masks. Match predictions in descending confidence under the benchmark’s class and one-to-one rules. A second claim on the same object can become a false positive. There’s no natural count of every possible negative box, so a frame-level false positive rate doesn’t carry over automatically.
 
-For masks, Dice divides twice the intersection by the sum of the areas. Here that’s 0.6. State what happens when both masks are empty, how ignored pixels are treated and whether you average images or pool pixels.
+### How expensive is a duplicate?
+
+Two cars, A and B, are labelled. Read the predictions from highest to lowest score. The first box matches A. The second also covers A. The third matches B. At a fixed intersection over union (IoU) threshold of 0.5, each car gets credit once.
+
+| Score | Decision | Precision | Recall |
+| --- | --- | --- | --- |
+| 0.96 | A found | 1 | ½ |
+| 0.90 | Duplicate A | ½ | ½ |
+| 0.72 | B found | ⅔ | 1 |
+
+Each new find buys half a unit of recall. Multiply each gain by precision there and add. Non-interpolated average precision (AP) is ½ × 1 + ½ × ⅔ = 5/6. If B never appears, AP is ½. A missed object still counts in the denominator. Move the duplicate below B and AP reaches 1, even though the final list still contains a mistake.
+
+For mean AP (mAP), state which classes and overlap thresholds you average over. Some benchmarks interpolate the precision–recall curve on a fixed grid. Use the benchmark evaluator for comparisons and this three-box trace to check duplicate handling.
+
+For masks, Dice divides twice the intersection by the sum of the areas. Return to the two regions of area 100 with 60 pixels in common. Dice is 120/200 = 0.6. State what happens when both masks are empty, how ignored pixels are treated and whether you average images or pool pixels.
 
 ### Self-check
 
@@ -183,9 +199,11 @@ The first eligible prediction claims the object. The second is a duplicate predi
 
 </details>
 
-## Selective prediction and calibration
+<a name="calibration"></a>
 
-A model answers 80 questions and passes 20 to a human. Four automatic answers are wrong. Coverage is 80% and selective risk is 4/80 = 5%. Change the abstention threshold and plot the two together. Keep the twenty human decisions visible in the workload estimate.
+## Does 80% mean eight in ten?
+
+Calibration asks whether predictions mean what their numbers promise. A model calls every alert on a foggy night 80% likely to be real. Six out of ten turn out to be real. Should we rewrite the model tonight? Ten observations leave room for luck, especially if all ten came from one camera. Repeat the check across independent nights and report how many observations went into each group.
 
 If an answer is labelled 80% confident, look across many such answers. Were about eight in ten correct? Compare observed frequency with average confidence in each bin. A Brier score averages squared probability errors. It can improve when ranking improves even if one region of the reliability plot gets worse.
 
@@ -201,9 +219,11 @@ Imagine finding one usable tile at rank two. Its reciprocal rank is ½ even if t
 
 Move the fourth-place tile to first. The mean rises to ½. Add five useful tiles below it and the score stays put. Ask whether your user needs one example or a whole collection before choosing this measure.
 
-## One hand calculation
+<a name="one-hand-calculation"></a>
 
-For [1, 0, 1, 0] and exactly two relevant results, stop at rank two. Both precision and recall equal ½. At rank three they become ⅔ and 1. Reciprocal rank stays 1. Average precision is (1 + ⅔)/2 = 5/6. Average that measure across queries to get mAP under this convention. Add an unseen relevant result below the shortlist and some of those scores change. Which ones can you still calculate from the displayed list alone?
+## What happens when the search fails?
+
+Three searches return a first useful item at ranks 1, 3 and 6. Their reciprocal ranks sum to 1½, so MRR is ½. Now stop after five results. The last query earns zero and stays in the denominator. The new mean is (1 + ⅓ + 0)/3 ≈ 0.444. Dropping failed searches would make the system look better precisely when it disappoints someone.
 
 <details>
 <summary>Original source references and provenance</summary>

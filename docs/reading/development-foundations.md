@@ -32,6 +32,8 @@ The launch directory moved. In the second terminal the program looks under /work
 
 - [Environments, Docker and deployment](#environments-docker-and-deployment)
 
+- [When the same code runs in a different environment](#start-with-a-case)
+
 - [Following the shape parser through a real run](#following-the-shape-parser-through-a-real-run)
 
 </details>

@@ -1,7 +1,7 @@
 # Deep learning intuition: find the bottleneck
 
 <!-- trainee-navigation -->
-[← Previous — Segmentation heads: feature grids, skip connections and mask queries](dl-segmentation-head.md) · [Next → — Detection, segmentation, OCR and the retained paper families](dl-detection.md)
+[← Previous — Segmentation heads: feature grids, skip connections and mask queries](dl-segmentation-head.md) · [Next → — Self-supervision, contrastive learning, DINO and transferable embeddings](dl-self-supervision.md)
 <!-- /trainee-navigation -->
 
 [Chapter index](chapter-index.md) · [Source coverage](sources.md)
@@ -161,5 +161,5 @@ The original 100 slots already exceed 40. More queries could affect learning, bu
 </details>
 
 <!-- trainee-navigation -->
-[← Previous — Segmentation heads: feature grids, skip connections and mask queries](dl-segmentation-head.md) · [Next → — Detection, segmentation, OCR and the retained paper families](dl-detection.md)
+[← Previous — Segmentation heads: feature grids, skip connections and mask queries](dl-segmentation-head.md) · [Next → — Self-supervision, contrastive learning, DINO and transferable embeddings](dl-self-supervision.md)
 <!-- /trainee-navigation -->

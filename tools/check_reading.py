@@ -31,32 +31,43 @@ class Page(HTMLParser):
 def check_curriculum():
     """Check visible lesson text independently of illustration and layout changes."""
     required = {
-        "python-tools": ["decorator"],
-        "cv-geometry": ["epipolar", "parallax", "dense match", "occlusion|occluded"],
-        "cv-filtering": [r"optional.{0,80}(fft|fast fourier)"],
+        "python-tools": ["decorator", r"@wraps\(", "perf_counter", "finally:"],
+        "cv-geometry": ["epipolar", "parallax", "dense match", "occlusion|occluded",
+                        "registration", "forward.backward", "independent", "repeated"],
+        "cv-filtering": [r"optional.{0,80}(fft|fast fourier)", "circular convolution", r"log\s*\(?[mn]"],
         "ml-trees-ensembles": ["voting", "blending", "stacking"],
-        "ml-metrics": ["mean reciprocal rank|mrr"],
-        "dl-retrieval": ["retrieval.augmented|rag", "mean reciprocal rank|mrr"],
+        "ml-metrics": ["mean reciprocal rank|mrr", "average precision", "precision.recall", "duplicate"],
+        "ml-probabilistic-survey": ["gaussian process", "graphical model", "mcmc", "latent factor"],
+        "dl-cnns": ["fully convolutional", "receptive field", "stride"],
+        "dl-detection": ["anchor", "assignment", "non.maximum suppression", "arcface", "retinaface"],
+        "dl-detection-head": ["detr", "hungarian"],
+        "dl-segmentation-head": ["semantic segmentation", "instance segmentation"],
+        "dl-retrieval": ["retrieval.augmented", "mean reciprocal rank|mrr",
+                         "retrieved documents", "untrusted", "instruction", "authori[sz]ation"],
         "dl-sequences": ["rnn|recurrent", "lstm|long short.term memory"],
-        "dl-generative": ["generator", "discriminator", "vae|variational", "diffusion"],
-        "dl-3d": ["depth", r"optional.{0,80}pose|pose.{0,40}optional"],
+        "dl-generative": ["generator", "discriminator", "vae|variational", "autoregressive", "diffusion"],
+        "dl-3d": ["depth", "disparity", r"optional.{0,80}pose|pose.{0,40}optional"],
     }
     retired = re.compile(
         r"\b(ndcg|hit.rate|risk.coverage|apriori|elbo|gmm|gmms|tensor parallelism|"
-        r"pipeline parallelism|circle hough|hough circles?)\b"
+        r"pipeline parallelism|circle hough|hough circles?|selective risk|coverage risk|"
+        r"association rules?|shopping basket|confidence.{0,60}obtain lift|"
+        r"neural rendering|3d reconstruction|gaussian mixture|expectation.maximization|"
+        r"distributed training|posterior odds|prior odds|lectures 1[–-]16)\b"
     )
     errors = []
-    for path in READING.glob("*.md"):
-        if path.stem == "sources":
-            continue
-        body = path.read_text(encoding="utf-8").split("Original source references")[0]
-        body = re.sub(r"\]\([^)]+\)", "]", body)
-        body = " ".join(body.lower().split())
-        for pattern in required.get(path.stem, []):
-            if not re.search(pattern, body):
-                errors.append(f"{path.name}: check missing curriculum topic {pattern}")
-        for match in sorted(set(retired.findall(body))):
-            errors.append(f"{path.name}: review retired topic {match}")
+    for folder in (READING, ROOT / "docs/lessons", ROOT / "docs/syllabi"):
+        for path in folder.glob("*.md"):
+            body = path.read_text(encoding="utf-8")
+            body = re.sub(r"\]\([^)]+\)", "]", body)
+            body = " ".join(body.lower().split())
+            patterns = required.get(path.stem, []) if folder == READING else []
+            lesson = body.partition("original source references")[0]
+            for pattern in patterns:
+                if not re.search(pattern, lesson):
+                    errors.append(f"{path.name}: check missing curriculum topic {pattern}")
+            for match in sorted(set(retired.findall(body))):
+                errors.append(f"{path.name}: review retired topic {match}")
     for slug in required:
         if not (READING / f"{slug}.md").is_file():
             errors.append(f"Missing lesson {slug}.md. Update its check if moved.")
@@ -84,6 +95,21 @@ def check():
                 if unquote(parsed.fragment) not in pages[dest].ids:
                     errors.append(f"{path.name}: missing anchor {target}")
     chapters = json.loads((READING / "chapters.json").read_text())
+    # Use the actual reading path as well as the catalog. A correct catalog
+    # alone does not stop a syllabus edit from changing the Next links.
+    expected = [c["slug"] for c in chapters]
+    index = Page()
+    # The introduction links to three example chapters out of order.
+    source = (READING / "chapter-index.html").read_text(encoding="utf-8")
+    index.feed(source.partition("<!-- chapters:start -->")[2].partition("<!-- chapters:end -->")[0])
+    route = list(dict.fromkeys(Path(t).stem for t in index.targets if Path(t).stem in expected))
+    if route != expected:
+        errors.append("Chapter index and chapters.json disagree on the reading order.")
+    prerequisites = [
+        "dl-cnns", "dl-feature-maps", "dl-detection", "dl-attention", "dl-vit", "dl-detection-head",
+    ]
+    if [slug for slug in route if slug in prerequisites] != prerequisites:
+        errors.append("Teach CNNs, feature maps and conventional detection before attention, ViT and DETR.")
     for chapter in chapters:
         target = chapter["slug"] + ".html"
         path = (READING / target).resolve()

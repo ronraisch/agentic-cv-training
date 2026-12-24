@@ -32,6 +32,8 @@ A majority vote still misses crop five. Model diversity helps when one model rec
 
 - [Voting, blending and stacking](#voting-blending-and-stacking)
 
+- [What an ensemble can learn from disagreement](#start-with-a-case)
+
 - [What a useful comparison shows](#what-a-useful-comparison-shows)
 
 </details>
@@ -75,28 +77,24 @@ Bagging averages these trees. Random forests also limit which features compete a
 
 ## Boosting
 
+Imagine a second teacher reading yesterday’s mistakes before preparing today’s lesson. Boosting adds small models one after another. Each gets a chance to repair what the team still gets wrong. AdaBoost gives difficult examples more influence. Gradient boosting asks the next model to predict a correction.
+
 Instead of hoping the next tree notices the dark truck, make the oversight expensive. We’ll train on five crops. Each begins with weight 0.2. A stump, a tree with just one split, gets the first four right and misses the truck. Its weighted error e is 0.2.
 
 ![The same five crops after normalization. One missed truck now accounts for half the weight.](assets/worked/ml-trees-ensembles-0.svg)
 
 The same five crops after normalization. One missed truck now accounts for half the weight.
 
-How much should that stump’s opinion count? AdaBoost gives a binary classifier a vote α = ½ ln((1 − e)/e). At e = 0.5 it gets no vote. Here α is ½ ln 4, about 0.693. Multiply each correct example’s weight by exp(−α) = ½ and each mistake’s by exp(α) = 2. Then normalize.
+For this round AdaBoost doubles the missed truck’s weight and halves each correct weight. That gives four lots of 0.1 and one lot of 0.4. Divide by the new total, 0.8. Now the truck has as much say as the other four crops combined. Try changing which crop was missed.
 
 ```python
-from math import log, exp
-weights = [0.2] * 5
 correct = [True, True, True, True, False]
-error = sum(w for w, ok in zip(weights, correct) if not ok)
-alpha = 0.5 * log((1-error)/error)
-raw = [w * exp(-alpha if ok else alpha)
-       for w, ok in zip(weights, correct)]
-weights = [w / sum(raw) for w in raw]
-print(round(alpha, 3), [round(w, 3) for w in weights])
+adjusted = [0.2 * (0.5 if ok else 2) for ok in correct]
+print([round(w / sum(adjusted), 3) for w in adjusted])
 ```
 
 ```text
-0.693 [0.125, 0.125, 0.125, 0.125, 0.5]
+[0.125, 0.125, 0.125, 0.125, 0.5]
 ```
 
 The four correct crops now weigh 0.125 each. Crop five weighs 0.5. Consider two possible second stumps. One still misses only the truck. The other rescues it but misses crops one and two. Which has smaller weighted error?
@@ -105,23 +103,36 @@ The four correct crops now weigh 0.125 each. Crop five weighs 0.5. Consider two 
 
 Stump B makes two mistakes, yet their combined weight is smaller than the truck alone.
 
-The second wins, 0.25 against 0.5. Its vote is about 0.549. At prediction time add the signed votes and take the sign. On the truck the first stump still outweighs the second. One correction may not be enough. And if crop five was mislabelled, we just gave a clerical mistake half the training budget.
+The second wins, 0.25 against 0.5. The final prediction combines votes from the whole team, giving stronger learners more say. One correction may not be enough. And if crop five was mislabelled, we just gave a clerical mistake half the training budget.
 
-Gradient boosting takes a different route. A car counter predicts six and the target is ten. With half squared error, the negative derivative is the residual four. Fit the next tree to that correction. A learning rate of ¼ moves six to seven. The next round sees a residual of three.
+Try the same idea on a counter. It predicts six cars and there are ten. With squared error the next tree tries to predict the missing four. Take just a quarter of that correction and the prediction moves to seven. What should the next tree try to add? Three.
 
 ## XGBoost and LightGBM
 
-Give the tree a table of track length, speed and apparent area. There can be thousands of possible cut points per column. Grouping values into histogram bins makes the search cheaper. XGBoost can use gradients and curvature to estimate the value of a split. LightGBM can spend the next split on the leaf with the largest estimated improvement. A difficult corner of the data can therefore grow deep quickly.
+XGBoost and LightGBM are tools for training boosted trees on tables. Give them track length, speed and apparent area. Each new tree can separate a group where earlier trees struggled, perhaps short tracks at night. Both tools can group similar measurements into bins to try fewer splits. A tiny group can also be easy to memorize.
 
 Use the same validation groups and stopping rule for both. Compare the best held-out score and the time to reach it, including data preparation. On a small table, a CPU run may finish while a GPU implementation is still setting up.
 
 ## Voting, blending and stacking
+
+An ensemble combines predictions into one answer. Say three models give truck probabilities of 0.51, 0.51 and 0.01. Two vote truck at a 0.5 cutoff. The mean is only 0.343. Which rule gets to decide?
 
 A hard vote gives 0.51 and 0.99 the same say. A probability average uses the difference, provided the scales are comparable. Blending learns how to combine models on separate held-out predictions. Stacking makes those predictions fold by fold. Each row reaches the combiner through models that didn’t train on it. Keep the same order of model outputs when you deploy.
 
 <a name="start-with-a-case"></a>
 
 ## What an ensemble can learn from disagreement
+
+### Self-check
+
+Your combiner learns from scores on the same frames used to fit every base model. What has it never seen?
+
+<details>
+<summary>Check your reasoning</summary>
+
+Predictions on genuinely new events. For blending, reserve whole events to train the combiner. For stacking, hold out each group in turn to generate its scores. Both designs still need an untouched final test.
+
+</details>
 
 If each of three independent binary voters has a 20% error rate, the majority fails when two fail or all three fail. That’s 3 × 0.2² × 0.8 + 0.2³ = 10.4%. If all the errors coincide it stays at 20%. Count how often a second model rescues the first one by weather, object size and camera. The opening panel is the worst case.
 

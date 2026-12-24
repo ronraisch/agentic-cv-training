@@ -1,7 +1,7 @@
 # Bias, variance, dataset shift and trustworthy validation
 
 <!-- trainee-navigation -->
-[← Previous — Learning paradigms, probability, estimation and linear models](ml-foundations.md) · [Next → — Classification, detection, regression, ranking and selective prediction](ml-metrics.md)
+[← Previous — Learning paradigms, probability, estimation and linear models](ml-foundations.md) · [Next → — Classification, detection, calibration, regression and retrieval](ml-metrics.md)
 <!-- /trainee-navigation -->
 
 [Chapter index](chapter-index.md) · [Source coverage](sources.md)
@@ -33,6 +33,8 @@ Companion lab: [Evaluation and ML](../../labs/research/03-evaluation-ml.md).
 - [Shift and drift](#shift-and-drift)
 
 - [Split by the actual independence unit](#split-by-the-actual-independence-unit)
+
+- [When the test set contains a familiar background](#start-with-a-case)
 
 - [Uncertainty and comparison](#uncertainty-and-comparison)
 
@@ -201,5 +203,5 @@ No. It tests unseen cars against a familiar background. Hold out the entire came
 </details>
 
 <!-- trainee-navigation -->
-[← Previous — Learning paradigms, probability, estimation and linear models](ml-foundations.md) · [Next → — Classification, detection, regression, ranking and selective prediction](ml-metrics.md)
+[← Previous — Learning paradigms, probability, estimation and linear models](ml-foundations.md) · [Next → — Classification, detection, calibration, regression and retrieval](ml-metrics.md)
 <!-- /trainee-navigation -->

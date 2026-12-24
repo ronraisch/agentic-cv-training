@@ -1,5 +1,9 @@
 # Retained advanced topics: learning setups, ranking and recommendation
 
+<!-- trainee-navigation -->
+[← Previous — PCA, clustering, t-SNE and UMAP](ml-unsupervised.md) · [Next → — Probabilistic models in pictures](ml-probabilistic-survey.md)
+<!-- /trainee-navigation -->
+
 [Chapter index](chapter-index.md) · [Source coverage](sources.md)
 
 ## You can afford three labels. Spend them here.
@@ -23,6 +27,8 @@ For a refresher on features and targets, see [ML foundations](ml-foundations.md)
 - [Choose the target structure](#choose-the-target-structure)
 
 - [Limited supervision](#limited-supervision)
+
+- [Choosing the next few examples to label](#start-with-a-case)
 
 - [One-class and anomaly detection](#one-class-and-anomaly-detection)
 
@@ -130,7 +136,7 @@ The first snowfall may outrank every broken-down bus. Sample the top alerts and 
 
 A reviewer says “more like this.” Show the query beside a good match and a distracting lookalike. A metric learning objective can ask for a gap between their distances. A ranking loss can ask only that the preferred result earn the higher score. A recommender has another complication. An item never shown had no chance of earning a click.
 
-To see why base rates matter, consider a shopping basket. Support for A and B is the fraction containing both. Confidence of A implying B is the fraction of A baskets also containing B. Divide that confidence by the frequency of B to obtain lift. If B appears in 90% of baskets anyway, 90% confidence gives lift one. A very impressive rule just told you nothing.
+Put the same three suggestions in a different order. If reviewers choose whichever appears first, an apparent preference for yellow trucks might be a preference for the top row. Record which items each reviewer saw. Ask a second reviewer to compare the pair with the positions swapped.
 
 ## Multiple inputs, outputs and losses
 
@@ -161,3 +167,7 @@ Why might high uncertainty select twenty copies of the same failure?
 Nearby frames share lighting and objects. One unfamiliar event can occupy the whole top twenty. Group by event before sampling.
 
 </details>
+
+<!-- trainee-navigation -->
+[← Previous — PCA, clustering, t-SNE and UMAP](ml-unsupervised.md) · [Next → — Probabilistic models in pictures](ml-probabilistic-survey.md)
+<!-- /trainee-navigation -->

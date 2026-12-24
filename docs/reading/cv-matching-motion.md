@@ -28,6 +28,8 @@ Companion lab: [Two-image stitching](../../labs/research/02-classical-cv.md#task
 
 - [Ambiguity before geometry](#ambiguity-before-geometry)
 
+- [Matching a building with repeated windows](#start-with-a-case)
+
 - [RANSAC and model validity](#ransac-and-model-validity)
 
 - [Warping and blending](#warping-and-blending)
@@ -124,7 +126,11 @@ Project both images’ corners into one frame. Shift the minimum coordinates ont
 
 ## Optical flow from local evidence
 
+Optical flow is the apparent displacement of image points between frames. Paint an arrow at each point from its old location to its new one. Camera motion, object motion and changing visibility all affect that picture. For registration we might want only the background arrows. For following a cyclist we want exactly the ones that disagree with the street.
+
 Imagine the same point moving by (u, v) between frames while its brightness stays fixed. Expand the next brightness to first order and cancel the current one. The leftover terms give $I_xu+I_yv+I_t=0$. The subscripts denote changes along x, y and time. Two unknowns, one equation. Along a vertical edge the vertical derivative nearly vanishes, so vertical motion is invisible. This is the aperture problem.
+
+Suppose a vertical edge gives 2u + 0v − 6 = 0. We can infer three pixels of horizontal movement and nothing about vertical movement. Add a horizontal edge from the same moving corner with 0u + 4v + 8 = 0. Now we know v = −2 as well. This is why corners keep turning up in tracking.
 
 Lucas–Kanade borrows nearby equations and solves for one shared velocity by least squares. The matrix controlling stability is the same gradient matrix we met at the corner. For larger movement, solve on a coarse pyramid level, expand the shift, warp and estimate the residual. Large errors can signal occlusion or a lighting change.
 

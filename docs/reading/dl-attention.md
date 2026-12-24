@@ -28,6 +28,8 @@ La clé is singular, so the translation is « La clé des armoires est introuvab
 
 - [Attention from shapes](#attention-from-shapes)
 
+- [Separating where attention looks from what it reads](#start-with-a-case)
+
 - [Order, heads and architecture](#order-heads-and-architecture)
 
 - [Walk through the original encoder and decoder](#original-transformer)
@@ -53,6 +55,8 @@ Imagine translating with a strip of paper covering the source sentence. You’re
 ![Switch key to keys and cabinets to cabinet. The verb follows the subject across the intervening noun in both translations.](assets/worked/dl-attention-0.svg)
 
 Switch key to keys and cabinets to cabinet. The verb follows the subject across the intervening noun in both translations.
+
+A Transformer is a network that updates a collection of vectors by letting each one read from the others. Attention decides how strongly to weigh each source for the current question. The source can be words in a sentence or, later, patches of an image.
 
 That change of focus is the idea to hold on to. An early recurrent translator could compress a sentence into one final state, like passing the translator a single note. Encoder–decoder attention let the translator consult different source states at different steps. The Transformer went further. Even while reading the source, each position can gather information from other positions.
 

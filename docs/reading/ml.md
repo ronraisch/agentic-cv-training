@@ -44,10 +44,11 @@ Recommended first-pass study: 14–22 active hours; viewing/reflection: 3–5 ac
 | --- | --- | --- |
 | Paradigms, estimation and linear models | [Learning paradigms, probability, estimation and linear models](ml-foundations.md) | Explain MLE/MAP, linear/polynomial/logistic regression, regularization and dimensionality. |
 | Bias, validation and shift | [Bias, variance, dataset shift and trustworthy validation](ml-bias-validation.md) | Distinguish statistical bias and human/data biases; design grouped splits, bootstrap/CV and drift audits. |
-| Evaluation across task types | [Classification, detection, regression, ranking and selective prediction](ml-metrics.md) | Compute classification/detection, regression, calibration and mean reciprocal rank (MRR). |
+| Evaluation across task types | [Classification, detection, calibration, regression and retrieval](ml-metrics.md) | Compute classification and regression metrics. Check calibration, detection AP and precision–recall curves. Use mean reciprocal rank (MRR) for retrieval. |
 | Generative classifiers, neighbors and SVM | [Naive Bayes, Gaussian discriminants, KNN and kernels](ml-generative-neighbors.md) | Explain Gaussian discriminants, Naive Bayes, KNN, kernel regression and margin/kernel choices. |
-| Trees and ensembles | [Trees, forests, AdaBoost, gradient boosting and model combination](ml-trees-ensembles.md) | Compare trees, forests, bagging, AdaBoost, gradient boosting, XGBoost/LightGBM, voting and stacking. |
+| Trees and ensembles | [Trees, forests, AdaBoost, gradient boosting and model combination](ml-trees-ensembles.md) | Compare voting, blending and stacking without leakage. Explain bagging and what a new tree corrects in boosting. Recognize AdaBoost, XGBoost and LightGBM. |
 | Unsupervised learning and visualization | [PCA, clustering, t-SNE and UMAP](ml-unsupervised.md)<br>[NumPy, Pandas, data contracts and visual exploration](arrays-data.md) | Use PCA, K-means, hierarchical/DBSCAN/spectral clustering, t-SNE/UMAP and clear plots. |
+| Learning with scarce observations | [Limited labels and active learning](ml-advanced-learning.md)<br>[Probabilistic models in pictures](ml-probabilistic-survey.md) | Choose diverse examples to label. Explain Gaussian processes, graphical models, MCMC and latent factors using the traffic counter. No derivations required. |
 
 ## Practical work
 
@@ -71,7 +72,7 @@ The mentor keeps the existing theory questions and probes your reasoning with a 
 
 ## Original learner material
 
-Complete historical handouts are preserved locally with their reading links redirected. Historical project requirements are not added to the current workload.
+Historical handouts are available locally. Their reading links point to the current chapters. Historical project requirements are not added to the current workload.
 
 - [Original ML training handout](legacy-ml.md)
 

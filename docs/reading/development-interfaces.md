@@ -30,6 +30,8 @@ Companion lab: [Labeling and persistence](../../labs/research/01-polygons.md) ·
 
 - [Services, queues and state](#services-queues-and-state)
 
+- [Handling a job that arrives a second time](#start-with-a-case)
+
 - [Research interfaces](#research-interfaces)
 
 - [Connecting the service boundaries](#connecting-the-service-boundaries)

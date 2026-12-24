@@ -596,13 +596,6 @@
   },
   {
     "source": "Machine Learning Training Program.docx",
-    "label": "GMM and EM",
-    "url": "https://towardsdatascience.com/expectation-maximization-for-gmms-explained-5636161577ca",
-    "kind": "reading",
-    "local": "ml-unsupervised.html"
-  },
-  {
-    "source": "Machine Learning Training Program.docx",
     "label": "Distill post on TSNE",
     "url": "https://distill.pub/2016/misread-tsne/",
     "kind": "reading",
@@ -1565,20 +1558,6 @@
   },
   {
     "source": "Deep Learning Training.docx",
-    "label": "Stanford CS231N | Spring 2025 | Lecture 11: Large Scale Distributed Training",
-    "url": "https://www.youtube.com/watch?v=9MvD-XsowsE&list=PLoROMvodv4rOmsNzYBMe0gJY2XS8AQg16&index=11",
-    "kind": "video",
-    "local": null
-  },
-  {
-    "source": "Deep Learning Training.docx",
-    "label": "Lecture 11: Large-Scale Distributed Training",
-    "url": "https://cs231n.stanford.edu/slides/2025/lecture_11.pdf",
-    "kind": "reading",
-    "local": "dl-deployment.html"
-  },
-  {
-    "source": "Deep Learning Training.docx",
     "label": "Stanford CS231N | Spring 2025 | Lecture 12: Self-Supervised Learning",
     "url": "https://www.youtube.com/watch?v=4howBU7THbM&list=PLoROMvodv4rOmsNzYBMe0gJY2XS8AQg16&index=13",
     "kind": "video",
@@ -1628,13 +1607,6 @@
   },
   {
     "source": "Deep Learning Training.docx",
-    "label": "ELBO — What & Why | Yunfan’s Blog",
-    "url": "https://yunfanj.com/blog/2021/01/11/ELBO.html",
-    "kind": "reading",
-    "local": "dl-generative.html"
-  },
-  {
-    "source": "Deep Learning Training.docx",
     "label": "Lecture 19: Generative Models I",
     "url": "https://www.youtube.com/watch?v=Q3HU2vEhD5Y&list=PL5-TkQAfAZFbzxjBHtzdVCWE0Zbhomg7r",
     "kind": "video",
@@ -1653,27 +1625,6 @@
     "url": "https://cs231n.stanford.edu/slides/2025/lecture_14.pdf",
     "kind": "reading",
     "local": "dl-generative.html"
-  },
-  {
-    "source": "Deep Learning Training.docx",
-    "label": "Stanford CS231N Deep Learning for Computer Vision | Spring 2025 | Lecture 15: 3D Vision",
-    "url": "https://www.youtube.com/watch?v=7lxrKDKtykM&list=PLoROMvodv4rOmsNzYBMe0gJY2XS8AQg16&index=15",
-    "kind": "video",
-    "local": null
-  },
-  {
-    "source": "Deep Learning Training.docx",
-    "label": "Lecture 15: 3D Vision",
-    "url": "https://cs231n.stanford.edu/slides/2025/lecture_15.pdf",
-    "kind": "reading",
-    "local": "dl-3d.html"
-  },
-  {
-    "source": "Deep Learning Training.docx",
-    "label": "Lecture 17: 3D Vision",
-    "url": "https://www.youtube.com/watch?v=S1_nCdLUQQ8&list=PL5-TkQAfAZFbzxjBHtzdVCWE0Zbhomg7r",
-    "kind": "video",
-    "local": null
   },
   {
     "source": "Deep Learning Training.docx",
@@ -1886,13 +1837,6 @@
     "local": "dl-deployment.html"
   },
   {
-    "source": "reading_materials.docx",
-    "label": "Parallelism methods",
-    "url": "https://huggingface.co/docs/transformers/perf_train_gpu_many",
-    "kind": "reading",
-    "local": "dl-deployment.html"
-  },
-  {
     "source": "Machine Learning Topics and Links.docx",
     "label": "data",
     "url": "https://drive.google.com/drive/folders/1hM7-LkPs8F97dNx1zQqpknPBnTACuoPa?usp=sharing",
@@ -2015,13 +1959,6 @@
     "source": "Machine Learning Topics and Links.docx",
     "label": "Clustering Algorithms Blog",
     "url": "https://towardsdatascience.com/the-5-clustering-algorithms-data-scientists-need-to-know-a36d136ef68",
-    "kind": "reading",
-    "local": "ml-unsupervised.html"
-  },
-  {
-    "source": "Machine Learning Topics and Links.docx",
-    "label": "GMM and EM",
-    "url": "https://towardsdatascience.com/expectation-maximization-for-gmms-explained-5636161577ca",
     "kind": "reading",
     "local": "ml-unsupervised.html"
   },
@@ -2530,20 +2467,6 @@
     "source": "Machine Learning Training.docx",
     "label": "Spectreal Clustering",
     "url": "https://www.kaggle.com/code/vipulgandhi/spectral-clustering-detailed-explanation",
-    "kind": "reading",
-    "local": "ml-unsupervised.html"
-  },
-  {
-    "source": "Machine Learning Training.docx",
-    "label": "EM",
-    "url": "https://www.geeksforgeeks.org/machine-learning/ml-expectation-maximization-algorithm/",
-    "kind": "reading",
-    "local": "ml-unsupervised.html"
-  },
-  {
-    "source": "Machine Learning Training.docx",
-    "label": "GMM",
-    "url": "https://www.geeksforgeeks.org/machine-learning/gaussian-mixture-model/",
     "kind": "reading",
     "local": "ml-unsupervised.html"
   },
@@ -3583,13 +3506,6 @@
   },
   {
     "source": "cv/For Shampooee/Deep Learning Training.docx",
-    "label": "Lecture 11: Large-Scale Distributed Training",
-    "url": "https://cs231n.stanford.edu/slides/2025/lecture_11.pdf",
-    "kind": "reading",
-    "local": "dl-deployment.html"
-  },
-  {
-    "source": "cv/For Shampooee/Deep Learning Training.docx",
     "label": "Lecture 12: Self-Supervised Learning",
     "url": "https://cs231n.stanford.edu/slides/2025/lecture_12.pdf",
     "kind": "reading",
@@ -3632,31 +3548,10 @@
   },
   {
     "source": "cv/For Shampooee/Deep Learning Training.docx",
-    "label": "ELBO — What & Why | Yunfan’s Blog",
-    "url": "https://yunfanj.com/blog/2021/01/11/ELBO.html",
-    "kind": "reading",
-    "local": "dl-generative.html"
-  },
-  {
-    "source": "cv/For Shampooee/Deep Learning Training.docx",
     "label": "Lecture 14: Generative Models (part 2)",
     "url": "https://cs231n.stanford.edu/slides/2025/lecture_14.pdf",
     "kind": "reading",
     "local": "dl-generative.html"
-  },
-  {
-    "source": "cv/For Shampooee/Deep Learning Training.docx",
-    "label": "Lecture 17: 3D Vision",
-    "url": "https://www.youtube.com/watch?v=S1_nCdLUQQ8&list=PL5-TkQAfAZFbzxjBHtzdVCWE0Zbhomg7r",
-    "kind": "video",
-    "local": null
-  },
-  {
-    "source": "cv/For Shampooee/Deep Learning Training.docx",
-    "label": "Lecture 15: 3D Vision",
-    "url": "https://cs231n.stanford.edu/slides/2025/lecture_15.pdf",
-    "kind": "reading",
-    "local": "dl-3d.html"
   },
   {
     "source": "cv/For Shampooee/Deep Learning Training.docx",
@@ -4568,13 +4463,6 @@
   },
   {
     "source": "cv/Machine Learning/Machine Learning Topics and Links.docx",
-    "label": "GMM and EM",
-    "url": "https://towardsdatascience.com/expectation-maximization-for-gmms-explained-5636161577ca",
-    "kind": "reading",
-    "local": "ml-unsupervised.html"
-  },
-  {
-    "source": "cv/Machine Learning/Machine Learning Topics and Links.docx",
     "label": "Distill post on TSNE",
     "url": "https://distill.pub/2016/misread-tsne/",
     "kind": "reading",
@@ -4717,13 +4605,6 @@
     "source": "cv/Machine Learning/Machine Learning Training Program.docx",
     "label": "Clustering Algorithms Blog",
     "url": "https://towardsdatascience.com/the-5-clustering-algorithms-data-scientists-need-to-know-a36d136ef68",
-    "kind": "reading",
-    "local": "ml-unsupervised.html"
-  },
-  {
-    "source": "cv/Machine Learning/Machine Learning Training Program.docx",
-    "label": "GMM and EM",
-    "url": "https://towardsdatascience.com/expectation-maximization-for-gmms-explained-5636161577ca",
     "kind": "reading",
     "local": "ml-unsupervised.html"
   },

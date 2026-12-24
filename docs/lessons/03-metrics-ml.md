@@ -1,7 +1,7 @@
 # Evaluation and classical ML
 
 <!-- trainee-navigation -->
-[← Previous — PCA, clustering, t-SNE and UMAP](../reading/ml-unsupervised.md) · [Next → — Evaluate a change and train two small classical models](../../labs/research/03-evaluation-ml.md)
+[← Previous — Probabilistic models in pictures](../reading/ml-probabilistic-survey.md) · [Next → — Evaluate a change and train two small classical models](../../labs/research/03-evaluation-ml.md)
 <!-- /trainee-navigation -->
 
 ## Two more correct plates. How many got worse?
@@ -56,5 +56,5 @@ At each cutoff divide hits by predictions for precision and by available targets
 Compare raw scores, a rule and learned scores using confidence, class, box dimensions, angle, image quality and sensor. Ground sample distance gives ground length per pixel. A ten-pixel width at 0.2 metres per pixel suggests two metres only if projection, clipping and orientation allow it. Record units and missing metadata. Remove sensor features and retest on unfamiliar sensors. For calibration, compare score bins with observed frequencies. A lower mean squared probability error (Brier score) can also come from separating positives and negatives better.
 
 <!-- trainee-navigation -->
-[← Previous — PCA, clustering, t-SNE and UMAP](../reading/ml-unsupervised.md) · [Next → — Evaluate a change and train two small classical models](../../labs/research/03-evaluation-ml.md)
+[← Previous — Probabilistic models in pictures](../reading/ml-probabilistic-survey.md) · [Next → — Evaluate a change and train two small classical models](../../labs/research/03-evaluation-ml.md)
 <!-- /trainee-navigation -->

@@ -1,7 +1,7 @@
 # Feature maps: what the backbone keeps
 
 <!-- trainee-navigation -->
-[← Previous — CNNs, receptive fields and efficient architecture families](dl-cnns.md) · [Next → — RNNs, LSTMs, temporal models and video understanding](dl-sequences.md)
+[← Previous — CNNs, receptive fields and efficient architecture families](dl-cnns.md) · [Next → — Detection, segmentation, OCR and the retained paper families](dl-detection.md)
 <!-- /trainee-navigation -->
 
 [Chapter index](chapter-index.md) · [Source coverage](sources.md)
@@ -43,6 +43,8 @@ The number 0.75 is correct in both images, yet the car crossed the entire tile. 
 ## What one entry means
 
 Go back to the two grids in the opening. We know the bright spot moved. The average insists nothing happened. What else could we have saved?
+
+A feature map is a grid of responses to a learned test. The backbone is the part of the network that produces these grids. A head reads them to answer a particular question, such as “where are the cars?”
 
 Suppose a backbone turns a 256 × 256 tile into 64 grids of 32 × 32 numbers. In PyTorch a batch of one might read (1, 64, 32, 32). Freeze the second index and you get a picture of where one response is strong. Freeze the last two indices instead and you get a 64-number description of one neighbourhood. People call both the stack and its individual slices feature maps. Check the shape when you hear the term.
 
@@ -103,13 +105,13 @@ for cars in [1, 2]:
 2 0.0234375 12
 ```
 
-The maximum can survive a second identical car without changing. The mean notices extra activity but can’t locate it. A box head can preserve the full grid, and a boundary decoder can borrow finer features. With a ViT, keep the patch rows and separate summary tokens before rebuilding the grid. For retrieval, pool inside a candidate if the surrounding scene would otherwise dominate.
+The maximum can survive a second identical car without changing. The mean notices extra activity but can’t locate it. A box head can preserve the full grid, and a boundary decoder can borrow finer features. For retrieval, pool inside a candidate if the surrounding scene would otherwise dominate.
 
 | Task | What to keep | What the head does |
 | --- | --- | --- |
-| Classify a crop | One pooled or class-token vector | Produce scores per class |
-| Detect objects | Spatial features, often several grid strides | Predict boxes at cells or let object queries read the grid |
-| Segment a boundary | Spatial features and a route back to fine detail | Decode class scores per location or generate a mask per region query |
+| Classify a crop | One pooled vector | Produce scores per class |
+| Detect objects | Spatial features, often several grid strides | Predict boxes at grid cells |
+| Segment a boundary | Spatial features and a route back to fine detail | Decode class scores per location |
 | Search by a proposed object | One vector per crop or pooled region | Rank by similarity and inspect what the chosen crop contains |
 
 <a name="transfer-learning"></a>
@@ -171,5 +173,5 @@ No. Every channel sum stays the same, so the pooled vectors coincide.
 </details>
 
 <!-- trainee-navigation -->
-[← Previous — CNNs, receptive fields and efficient architecture families](dl-cnns.md) · [Next → — RNNs, LSTMs, temporal models and video understanding](dl-sequences.md)
+[← Previous — CNNs, receptive fields and efficient architecture families](dl-cnns.md) · [Next → — Detection, segmentation, OCR and the retained paper families](dl-detection.md)
 <!-- /trainee-navigation -->

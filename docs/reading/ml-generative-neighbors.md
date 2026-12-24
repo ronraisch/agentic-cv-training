@@ -1,7 +1,7 @@
 # Naive Bayes, Gaussian discriminants, KNN and kernels
 
 <!-- trainee-navigation -->
-[← Previous — Classification, detection, regression, ranking and selective prediction](ml-metrics.md) · [Next → — Trees, forests, AdaBoost, gradient boosting and model combination](ml-trees-ensembles.md)
+[← Previous — Classification, detection, calibration, regression and retrieval](ml-metrics.md) · [Next → — Trees, forests, AdaBoost, gradient boosting and model combination](ml-trees-ensembles.md)
 <!-- /trainee-navigation -->
 
 [Chapter index](chapter-index.md) · [Source coverage](sources.md)
@@ -42,7 +42,7 @@ For a refresher on features and targets, see [ML foundations](ml-foundations.md)
 
 ## Modeling a class versus modeling its boundary
 
-The track moves at four pixels per frame. One neighbour says car, three neighbours vote pedestrian. Before calling in a fourth witness, try a different question. How often would each class have produced this measurement?
+The track moves at four pixels per frame. One neighbour says car. Ask the nearest three and two vote pedestrian. Before calling in a fourth witness, try a different question. How often would each class have produced this measurement?
 
 Call the class C and speed x. A generative classifier models the frequency P(C) and the distribution of measurements p(x given C). Multiply them for each class. The winner has the largest product. Divide a product by the sum across all classes to obtain its posterior probability. A discriminative model such as logistic regression goes straight from measurements to the class probability or decision boundary.
 
@@ -175,5 +175,5 @@ A model that assumes independent clues may count the evidence twice.
 </details>
 
 <!-- trainee-navigation -->
-[← Previous — Classification, detection, regression, ranking and selective prediction](ml-metrics.md) · [Next → — Trees, forests, AdaBoost, gradient boosting and model combination](ml-trees-ensembles.md)
+[← Previous — Classification, detection, calibration, regression and retrieval](ml-metrics.md) · [Next → — Trees, forests, AdaBoost, gradient boosting and model combination](ml-trees-ensembles.md)
 <!-- /trainee-navigation -->

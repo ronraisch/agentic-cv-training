@@ -15,9 +15,9 @@ license plate and stitch two aerial photos together, then explain what makes tho
 |---|---|---|
 | Images, convolution, correlation and filters | [Signals, filters, edges and Fourier analysis](../reading/cv-filtering.md) | Explain sampling, padding, Gaussian/separable filters, normalized correlation and edge detection. |
 | Hough and Fourier | [Hough voting, cameras, stereo and projective geometry](../reading/cv-geometry.md); [Signals, filters, edges and Fourier analysis](../reading/cv-filtering.md) | Draw line voting and explain accumulator bins. FFT filtering is optional. |
-| Cameras, perspective and stereo | [Hough voting, cameras, stereo and projective geometry](../reading/cv-geometry.md) | Use homogeneous coordinates, transforms, epipolar constraints and depth/disparity assumptions. |
+| Cameras, perspective and stereo | [Hough voting, cameras, stereo and projective geometry](../reading/cv-geometry.md) | Fit a homography and explain parallax. Check epipolar distance and compute depth from disparity. |
 | Corners, descriptors and robust matching | [Features, RANSAC, warping, optical flow and tracking](../reading/cv-matching-motion.md) | Explain Harris/SIFT, ambiguous matches, RANSAC and geometric model failure. |
-| Warping, pyramids, flow and tracking | [Features, RANSAC, warping, optical flow and tracking](../reading/cv-matching-motion.md); [Signals, filters, edges and Fourier analysis](../reading/cv-filtering.md) | Inspect inverse warp, interpolation, aliasing, brightness constancy and temporal confidence. |
+| Warping, pyramids, flow and tracking | [Features, RANSAC, warping, optical flow and tracking](../reading/cv-matching-motion.md); [Signals, filters, edges and Fourier analysis](../reading/cv-filtering.md) | Test registration and dense matching on aerial views and ordinary-camera video. Measure independent landmark errors alongside forward-backward consistency. Diagnose repeated patterns, occlusions and motion. Explain interpolation, pyramids and optical flow. |
 
 ## Practical work
 
@@ -30,7 +30,7 @@ Companion lesson: [Classical CV lesson](../lessons/02-classical-cv.md).
 Recommended first-pass study: 12–18 h; viewing/reflection: 8–12 h. These ranges are estimates, not hard caps or measured course runtimes. Record actual effort and deepen unfamiliar subjects.
 See [course videos](../reading/cv.md#videos-and-course-selection).
 
-Retained UD810 / CS4495 selection: units 1, 2, 3, 4, 6, 7A, 9A and 9B.
+For video examples, use the topics above from UD810 / CS4495 units 1, 2, 3, 4, 6, 7A, 9A and 9B. Focus on lines in Hough.
 
 ## Mentor conversations
 

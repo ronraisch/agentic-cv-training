@@ -28,6 +28,8 @@ The disk serves one request at a time. Even with four workers, every file needs 
 
 - [Concurrency starts with the bottleneck](#concurrency-starts-with-the-bottleneck)
 
+- [Choosing workers for the work you actually have](#start-with-a-case)
+
 - [Queues and failure](#queues-and-failure)
 
 - [Making a concurrency comparison useful](#making-a-concurrency-comparison-useful)
@@ -70,6 +72,10 @@ print(read("a"), read("a"), len(calls))
 ```text
 A A 1
 ```
+
+### Build the timer yourself
+
+Close the example and implement a timing decorator with `functools.wraps`. Decorate a function that takes a keyword argument and another that raises an exception. Make sure the name and return value survive, the original exception reaches the caller and each call records exactly one duration. Now predict how many readings you’ll get for two identical requests if caching runs first.
 
 The result reports one call to the underlying operation even though we asked twice. The cache saw the second request first. Reverse the two wrappers and the timer sees both calls. A stopwatch placed outside a restaurant counts everyone who asks for a table. In the kitchen it counts meals.
 

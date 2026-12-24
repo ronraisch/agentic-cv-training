@@ -90,11 +90,16 @@ Keep the backbone fixed and train only that last linear map. This experiment is 
 The PyTorch fragment assumes cnn_map and vit_tokens are backbone outputs with compatible widths. It reuses a layer to show the shape calculation. Fit separate weights when comparing unrelated representations.
 
 ```python
+import torch
 from torch import nn
 
+# Two tiny inputs for a shape check. Replace with actual features to train.
+cnn_map = torch.zeros(2, 768, 7, 7)
+vit_tokens = torch.zeros(2, 197, 768)
 head = nn.Linear(768, 3)
 cnn_logits = head(cnn_map.mean(dim=(-2, -1)))  # [B, 768, H, W]
 vit_logits = head(vit_tokens[:, 0])            # [B, N + 1, 768], CLS first
+assert cnn_logits.shape == vit_logits.shape == (2, 3)
 ```
 
 Check that the backbone’s weights and running statistics stayed fixed. Repeat with several labelled subsets and compare tight proposals with full tiles. Finally, open a failed crop. A beautifully trained head has little chance of recognizing a truck that was cut off upstream.

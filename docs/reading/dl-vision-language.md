@@ -26,6 +26,8 @@ The frame contains red, a car and a roundabout. The nearby red thing is a roof. 
 
 - [Zero-shot labels and prompts](#zero-shot-labels-and-prompts)
 
+- [When the best text match names an absent object](#start-with-a-case)
+
 - [Open-vocabulary localization](#open-vocabulary-localization)
 
 - [VLM reasoning and uncertainty](#vlm-reasoning-and-uncertainty)

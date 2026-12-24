@@ -5,7 +5,7 @@
 <section class="opening"><h2>The sign says B. Or 8. Who gets to decide?</h2>
 <figure><img src="assets/openings/dl-generative.svg" alt="A pixelated glyph is missing its left edge. Two clear candidates, B and 8, differ only behind the missing strip."></figure>
 <p>The yellow strip is missing data. Cover the first column of each candidate with your finger.</p><details><summary>Check your prediction</summary><p>Both candidates agree with every measured pixel. A restoration model can still prefer one because it saw that character more often. A beautiful reconstruction can tell you what was likely and leave what happened unresolved.</p></details></section>
-<details><summary>Jump to a concept</summary><ul><li><a href="#learning-to-model-observations">Learning to model observations</a></li><li><a href="#autoencoders">Autoencoders</a></li><li><a href="#variational-autoencoders">What is a VAE?</a></li><li><a href="#generative-adversarial-networks">Generative adversarial networks</a></li><li><a href="#autoregressive-and-diffusion-models">Autoregressive and diffusion models</a></li><li><a href="#where-this-material-fits">Where this material fits</a></li></ul></details>
+<details><summary>Jump to a concept</summary><ul><li><a href="#learning-to-model-observations">Learning to model observations</a></li><li><a href="#start-with-a-case">A plausible reconstruction may still invent a letter</a></li><li><a href="#autoencoders">Autoencoders</a></li><li><a href="#variational-autoencoders">What is a VAE?</a></li><li><a href="#generative-adversarial-networks">How does a GAN learn?</a></li><li><a href="#autoregressive-and-diffusion-models">How do other models generate images?</a></li><li><a href="#where-this-material-fits">Check your understanding</a></li></ul></details>
 <h2 id="learning-to-model-observations">Learning to model observations</h2>
 <p>Imagine a printer with a broken leftmost column. Send it a B and then an 8. Both receipts come out identical. Your job is to write software that repairs receipts. Which original do you print?</p>
 <p>A classifier might estimate P(character given receipt). A generative model can learn a distribution over whole images, or over possible originals given the receipt. A shop that prints many more eights than Bs gives the model a useful prior, a preference learned before inspecting this particular scrap of paper.</p>
@@ -23,7 +23,7 @@
 75 3125.0
 100 5000.0</code></pre>
 <p>The average wins on squared error even though the printer never produced grey. For a character reader, count both rescued mistakes and previously correct characters damaged by restoration. Keep the original beside every repair.</p>
-<img src="assets/dl-generative-toy.svg" alt="Sharper does not mean truer. Ambiguous input; Possible reconstruction A; Possible reconstruction B">
+<img src="assets/dl-generative-toy.svg" alt="The same damaged character could be a B or an 8. A sharp restoration can still be wrong.">
 
 
 </section>
@@ -36,8 +36,9 @@
 <p>Training balances reconstruction against keeping those distributions close to a common prior, often a standard normal. At generation time we can sample from that prior and decode. Turn the spread up too far and codes for distinct characters may become hard to tell apart.</p>
 
 <h2 id="generative-adversarial-networks">How does a GAN learn?</h2>
-<p>Hire a forger and an inspector. A generator turns random numbers into receipts. A discriminator sees a mixture of genuine and generated receipts and predicts which are real. Train the inspector on the known origins. Then hold the inspector’s weights fixed and use its gradients to teach the generator to fool it.</p>
-<p>A generative adversarial network (GAN) can produce wonderfully crisp receipts. Suppose the forger has perfected one convincing 8 and sends it every time. A gallery of samples exposes that loss of variety far better than a single beautiful example.</p>
+<p>A generative adversarial network (GAN) trains two opponents. Think of a forger and an inspector. A generator turns random numbers into receipts. A discriminator sees a mixture of genuine and generated receipts and predicts which are real. Train the inspector on the known origins. Then hold the inspector’s weights fixed and use its gradients to teach the generator to fool it.</p>
+<p>What happens if the inspector recognizes a fake by the paper texture alone? The forger spends all day learning paper. If the inspector barely learns anything, bad characters pass without useful feedback. Both players keep changing each other’s homework. Compare batches over time for variety as well as sharpness.</p>
+<p>A GAN can produce wonderfully crisp receipts. Suppose the forger has perfected one convincing 8 and sends it every time. A gallery of samples exposes that loss of variety far better than a single beautiful example.</p>
 
 <h2 id="autoregressive-and-diffusion-models">How do other models generate images?</h2>
 <p>One artist draws a receipt from left to right, consulting the parts already drawn before choosing the next token. That’s autoregressive generation. An early mistaken stroke becomes part of the evidence for later strokes.</p>

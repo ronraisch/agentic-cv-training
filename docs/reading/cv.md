@@ -44,9 +44,9 @@ Recommended first-pass study: 12–18 active hours; viewing/reflection: 8–12 a
 | --- | --- | --- |
 | Images, convolution, correlation and filters | [Signals, filters, edges and Fourier analysis](cv-filtering.md) | Explain sampling, padding, Gaussian/separable filters, normalized correlation and edge detection. |
 | Hough and Fourier | [Hough voting, cameras, stereo and projective geometry](cv-geometry.md)<br>[Signals, filters, edges and Fourier analysis](cv-filtering.md) | Draw line voting and explain accumulator bins. FFT filtering is optional. |
-| Cameras, perspective and stereo | [Hough voting, cameras, stereo and projective geometry](cv-geometry.md) | Use homogeneous coordinates, transforms, epipolar constraints and depth/disparity assumptions. |
+| Cameras, perspective and stereo | [Hough voting, cameras, stereo and projective geometry](cv-geometry.md) | Fit a homography and explain parallax. Check epipolar distance and compute depth from disparity. |
 | Corners, descriptors and robust matching | [Features, RANSAC, warping, optical flow and tracking](cv-matching-motion.md) | Explain Harris/SIFT, ambiguous matches, RANSAC and geometric model failure. |
-| Warping, pyramids, flow and tracking | [Features, RANSAC, warping, optical flow and tracking](cv-matching-motion.md)<br>[Signals, filters, edges and Fourier analysis](cv-filtering.md) | Inspect inverse warp, interpolation, aliasing, brightness constancy and temporal confidence. |
+| Warping, pyramids, flow and tracking | [Features, RANSAC, warping, optical flow and tracking](cv-matching-motion.md)<br>[Signals, filters, edges and Fourier analysis](cv-filtering.md) | Test registration and dense matching on aerial views and ordinary-camera video. Measure independent landmark errors alongside forward-backward consistency. Diagnose repeated patterns, occlusions and motion. Explain interpolation, pyramids and optical flow. |
 
 ## Practical work
 
@@ -56,7 +56,7 @@ Read selectively before and during implementation; discuss hypotheses with your 
 
 ## Videos and course selection
 
-Retain Udacity UD810 / CS4495 units 1, 2, 3, 4 and 6 in full, plus 7A, 9A and 9B. Other units remain optional. Use [the original course](https://www.udacity.com/enrollment/ud810) and [the original unit/video index](https://docs.google.com/spreadsheets/d/1ecUGIyhYOfQPi3HPXb-7NndrLgpX_zgkwsqzfqHPaus/pubhtml). The old standalone PS exercises are historical alternatives; the required LPR/stitching work is linked above.
+For optional video examples, use the matching parts of Udacity UD810 / CS4495 units 1, 2, 3, 4, 6, 7A, 9A and 9B. Focus on line voting in Hough. The FFT experiment is optional. Use [the original course](https://www.udacity.com/enrollment/ud810) and [the original unit/video index](https://docs.google.com/spreadsheets/d/1ecUGIyhYOfQPi3HPXb-7NndrLgpX_zgkwsqzfqHPaus/pubhtml). The old standalone PS exercises are historical alternatives; the required LPR/stitching work is linked above.
 
 ## Mentor conversations
 
@@ -66,7 +66,7 @@ The mentor keeps the existing theory questions and probes your reasoning with a 
 
 ## Original learner material
 
-Complete historical handouts are preserved locally with their reading links redirected. Historical project requirements are not added to the current workload.
+Historical handouts are available locally. Their reading links point to the current chapters. Historical project requirements are not added to the current workload.
 
 - [Original 2025 program outline](legacy-outline.md)
 

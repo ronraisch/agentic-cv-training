@@ -19,9 +19,9 @@
 
 </details>
 
-**Historical handout, preserved in full.** This records the older learner text; historical schedules and instructions to complete every reading or old assignment are superseded by the stage syllabus above. Reading links now point to local explanations. Video links retain their source destinations. The current required exercises are linked from the stage syllabus.
+**Historical handout with curriculum updates.** This records the older learner text; historical schedules and instructions to complete every reading or old assignment are superseded by the stage syllabus above. Reading links now point to local explanations. Video links retain their source destinations. The current required exercises are linked from the stage syllabus.
 
-**Corrections to the historical notes:** full-coverage risk equals error rate, zero-coverage risk is undefined, precision need not vary monotonically with threshold, and support-weighted precision is not generally micro precision. Use [the current metrics chapter](ml-metrics.md) for corrected definitions and examples.
+**Corrections to the historical notes:** precision need not vary monotonically with threshold, and support-weighted precision is not generally micro precision. Use [the current metrics chapter](ml-metrics.md) for corrected definitions and examples.
 
 ## ​Metrics to Know
 
@@ -79,7 +79,7 @@ But using accuracy has, perhaps, a large problem beneath the surface. Typically,
 
 Depending on your problem and the meaning of this classification, we will use a different threshold to make the decision. For example, for a decision to perform invasive surgery, you will require a much higher probability for your classification. Or you might even have three different decisions although there are only two classes (sick vs. healthy): "go home and don't worry" vs. "run another test because the one we have is inconclusive" vs. "operate immediately".
 
-Another reason that accuracy alone does not adequately reflect the performance of the model can be seen in the following example: assume that we have a binary classifier that is able to perfectly split between the positive and negative test samples. For example, all positive samples obtain a predicted probability of 0.4 and all negative samples get a predicted probability of 0.2. But let’s say that you defined your threshold as 0.4. Then, your accuracy on the positive samples is 0%. But you may not be all that interested in the actual probability, but rather the ordering of the samples (e.g., consider a ranking for a recommendation system). In the above scenario, your ranking is perfect, but this is not adequately reflected in the model’s accuracy.
+Give all positives 0.4 and all negatives 0.2. The ranking is perfect. If the rule accepts only scores strictly greater than 0.4, recall is zero. A decision threshold and an ordering answer different questions.
 
 ### Confusion Matrix
 
@@ -127,9 +127,7 @@ Recall is super important when we want to make sure that we’re able to capture
 
 Notice that in some cases, measuring the actual recall in the real-world is challenging (if not impossible). Think about a problem that we face in our research and how measuring recall there is challenging. Observe that it’s much simpler to go over the results of a model and check where the model was incorrect (i.e., compute the precision).
 
-As you may have noticed, precision and recall have an inverse relationship — as one goes up, the other goes down since you’re choosing to either control for false positives or false negatives. To try to better understand this, check out the example in the [following blog](ml-metrics.md).
-
-### <br>
+Lower the threshold to accept another example. If the next prediction is correct, both precision and recall can rise. If it is wrong, precision falls and recall stays fixed. See the [five-alert example](ml-metrics.md#curves-prevalence-and-aggregation).
 
 ### F1-Score
 
@@ -145,7 +143,7 @@ This is where the F-score comes into play.
 
 Note that the F-score doesn’t really have an intuitive meaning since it is the combination of two metrics. If you have a specific goal in your mind like “precision is the king. I don't care much about recall”, then there's no problem. Higher precision is better. But if you don't have such a strong goal, you will want a combined metric. That's where F-score helps. By using it, you will compare some of precision and some of recall.
 
-One advantage of F-score over accuracy is that it is much more suitable when faced with imbalanced data.
+F1 gives the same weight to precision and recall in their harmonic mean. If a missed alarm costs far more than an extra review, inspect the two quantities separately.
 
 There are some edge cases that make F-score a bit dangerous if you aren’t paying attention. For example, The F-score gives a larger weight to lower scores. Consider the following two binary classification scenarios:
 
@@ -167,7 +165,7 @@ Using the PR curve, we can compute the average precision, which is the weighted 
 
 $AP=\sum _{n}^{}({R}_{n}-{R}_{n-1}){P}_{n}$
 
-where ${R}_{n}$ and ${P}_{n}$ denote the precision and recall at the $n$-th threshold, respectively.
+where ${R}_{n}$ and ${P}_{n}$ denote the recall and precision at the $n$-th threshold, respectively.
 
 Note that PR curves are used in the binary classification setting. Extending this to a multi-class setting would require you to binarize the output. One option would also be creating a separate PR curve for each class.
 
@@ -195,7 +193,7 @@ $Recall=\frac{True Positive}{True Positive + False Negative}$
 
 Notice how True Negatives (TN) are absent from the equation?
 
-PR curves are useful when positive examples are rare. If your dataset is imbalanced with rare negatives, you should absolutely not use the PR curve.
+Choose the positive class to match the decision. A precision–recall curve answers how many of the cases you pursue are real and how many real cases you find. Its baseline depends on the positive fraction.
 
 So in the end it is up to you to choose which tool to use. Don't use PR curves just because you have an imbalance. Are positive examples rare? Are they rare specifically in your sample? Then stick with PR curves. Are they rare in the general population? Then you should consider precision and look at the PR curve too. Are negative cases rare? Then stick with the ROC curve.
 
@@ -211,7 +209,7 @@ If you take away one thing from this section is that micro- and macro-averages w
 
 A micro-average will aggregate the contributions of all classes to compute the average metric.
 
-In a multi-class classification setup, micro-average is preferable if you suspect there might be class imbalance.
+If every alert matters equally, pool the counts. If a rare class deserves an equal voice, inspect the macro score and each class separately.
 
 Let’s go through an example to understand why. Take for example precision. Let's imagine you have a One-vs-All (there is only one correct class output per example) multi-class classification system with four classes and the following numbers when tested:
 
@@ -235,17 +233,11 @@ While this is technically true (across classes, the average precision is 0.4), i
 
 The micro-average will adequately capture this class imbalance, and bring the overall precision average down to 0.123 (more in line with the precision of the dominating class B (0.1)).
 
-For computational reasons, it may sometimes be more convenient to compute class averages and then macro-average them. If class imbalance is known to be an issue, there are several ways around it. One is to report not only the macro-average, but also its standard deviation (for 3 or more classes). Another is to compute a weighted macro-average, in which each class contribution to the average is weighted by the relative number of examples available for it. In the above scenario, we obtain:
+To recover micro precision from class precisions, weight each class by its share of **predictions**. In this example those counts are 2, 100, 2 and 2. Weighting by true class counts answers a different question.
 
-$P{r}_{macro-mean}=0.25\cdot 0.5+0.25\cdot 0.1+0.25\cdot 0.5+0.25\cdot 0.5=0.4$
+Use exact counts before rounding. The weighted sum is (2 × 0.5 + 100 × 0.1 + 2 × 0.5 + 2 × 0.5) / 106 = 13/106 ≈ 0.123.
 
-$P{r}_{macro-std}=0.173$
-
-$P{r}_{macro-weighted}=0.0189\cdot 0.5+0.943\cdot 0.1+0.0189\cdot 0.5+0.0189\cdot 0.5$
-
-$=0.009+0.094+0.009+0.009=0.123$
-
-The large standard deviation (0.173) already tells us that the 0.4 average does not stem from a uniform precision among classes, but it might be just easier to compute the weighted macro-average, which in essence is another way of computing the micro-average.
+The low precision on B is easy to miss in a single average. Show the four class values alongside the summary.
 
 ## Regression
 
@@ -291,7 +283,7 @@ The median absolute error is a metric that is robust to outliers - a single supe
 
 [https://scikit-learn.org/stable/modules/generated/sklearn.metrics.r2_score.html#sklearn.metrics.r2_score](ml-metrics.md)
 
-The ${R}^{2}$ metric is a metric normalizing the
+The ${R}^{2}$ score compares squared error with the error from always predicting the evaluation mean. A perfect fit scores one. Doing worse than the mean gives a negative score. The usual ratio is undefined for constant targets.
 
 ## Ranking
 

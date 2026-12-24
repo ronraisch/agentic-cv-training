@@ -16,10 +16,11 @@ examples they get wrong.
 |---|---|---|
 | Paradigms, estimation and linear models | [Learning paradigms, probability, estimation and linear models](../reading/ml-foundations.md) | Explain MLE/MAP, linear/polynomial/logistic regression, regularization and dimensionality. |
 | Bias, validation and shift | [Bias, variance, dataset shift and trustworthy validation](../reading/ml-bias-validation.md) | Distinguish statistical bias and human/data biases; design grouped splits, bootstrap/CV and drift audits. |
-| Evaluation across task types | [Classification, detection, regression, ranking and selective prediction](../reading/ml-metrics.md) | Compute classification/detection, regression, calibration and mean reciprocal rank (MRR). |
+| Evaluation across task types | [Classification, detection, calibration, regression and retrieval](../reading/ml-metrics.md) | Compute classification and regression metrics. Check calibration, detection AP and precision–recall curves. Use mean reciprocal rank (MRR) for retrieval. |
 | Generative classifiers, neighbors and SVM | [Naive Bayes, Gaussian discriminants, KNN and kernels](../reading/ml-generative-neighbors.md) | Explain Gaussian discriminants, Naive Bayes, KNN, kernel regression and margin/kernel choices. |
-| Trees and ensembles | [Trees, forests, AdaBoost, gradient boosting and model combination](../reading/ml-trees-ensembles.md) | Compare trees, forests, bagging, AdaBoost, gradient boosting, XGBoost/LightGBM, voting and stacking. |
+| Trees and ensembles | [Trees, forests, AdaBoost, gradient boosting and model combination](../reading/ml-trees-ensembles.md) | Compare voting, blending and stacking without leakage. Explain bagging and what a new tree corrects in boosting. Recognize AdaBoost, XGBoost and LightGBM. |
 | Unsupervised learning and visualization | [PCA, clustering, t-SNE and UMAP](../reading/ml-unsupervised.md); [NumPy, Pandas, data contracts and visual exploration](../reading/arrays-data.md) | Use PCA, K-means, hierarchical/DBSCAN/spectral clustering, t-SNE/UMAP and clear plots. |
+| Learning with scarce observations | [Limited labels and active learning](../reading/ml-advanced-learning.md); [Probabilistic models in pictures](../reading/ml-probabilistic-survey.md) | Choose diverse examples to label. Explain Gaussian processes, graphical models, MCMC and latent factors using the traffic counter. No derivations required. |
 
 ## Practical work
 

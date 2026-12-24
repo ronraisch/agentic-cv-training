@@ -26,11 +26,15 @@ A one-pixel error from 5 to 4 changes depth by 5 m. From 20 to 19 it changes dep
 <details>
 <summary>Jump to a concept</summary>
 
-- [Geometry before architecture](#geometry-before-architecture)
+- [What is depth?](#geometry-before-architecture)
 
 - [Depth and ambiguity](#depth-and-ambiguity)
 
-- [Optional camera pose](#camera-pose)
+- [How a small disparity error changes depth](#start-with-a-case)
+
+- [Optional · What is camera pose?](#camera-pose)
+
+- [Checking depth estimates](#checking-depth-estimates)
 
 </details>
 
@@ -73,6 +77,8 @@ for d in (20, 5):
 
 The derivative −fB/d² gives the local rate in metres per pixel. At 20 it predicts about 0.25 m for a one-pixel decrease. At 5 it predicts 4 m, already quite different from the actual 5 m change. A whole pixel is a fifth of the small disparity. The tangent is a rough guide over that much of the curve. Reject invalid matches before dividing.
 
+Try an intermediate distance on the same rig. How much does the estimated distance change when you measure nine pixels instead of ten?
+
 ![One pixel of disparity can matter a lot. d=10 → Z=10 m; d=9 → Z≈11.1 m; Z=fB/d](assets/dl-3d-toy.svg)
 
 ### Self-check
@@ -110,8 +116,6 @@ Measure a few distances independently of the stereo matches. Compare absolute er
 <summary>Original source references and provenance</summary>
 
 Original teaching text covering the cited topics, not a verbatim mirror. These references are provenance; no external reading is required to use this chapter.
-
-- [https://cs231n.stanford.edu/slides/2025/lecture_15.pdf](https://cs231n.stanford.edu/slides/2025/lecture_15.pdf)
 
 </details>
 

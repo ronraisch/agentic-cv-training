@@ -4,7 +4,7 @@
 
 **Reading is for you; page completion is optional.** If you can explain the concepts and answer the mentor's questions yourself, that is enough. Use these pages and the course videos to deepen understanding during the exercises with your approved agent. [Learning route and manual-work boundaries](chapter-index.md).
 
-**Historical handout, preserved in full.** This records the older learner text; historical schedules and instructions to complete every reading or old assignment are superseded by the stage syllabus above. Reading links now point to local explanations. Video links retain their source destinations. The current required exercises are linked from the stage syllabus.
+**Historical handout with curriculum updates.** This records the older learner text; historical schedules and instructions to complete every reading or old assignment are superseded by the stage syllabus above. Reading links now point to local explanations. Video links retain their source destinations. The current required exercises are linked from the stage syllabus.
 
 Machine Learning Training Program
 
@@ -126,7 +126,7 @@ Generative algorithms and Naïve Bayes: Pages 20-23 (skip text classification)
 
 Exercises
 
-In the jupyter notebook, complete the section on Naive Bayes
+A table lists speed twice, in metres per second and kilometres per hour. Explain why Naive Bayes might count one clue twice. Keep this discussion qualitative.
 
 4. Fundamental Algorithms
 

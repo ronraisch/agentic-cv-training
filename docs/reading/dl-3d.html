@@ -6,7 +6,7 @@
 <figure><img src="assets/openings/dl-3d.svg" alt="A near stereo pair shifts by 20 pixels and a far pair by 5. Each disparity measurement may be off by one pixel."></figure>
 <p>A one-pixel error changes one measurement from 20 to 19 and the other from 5 to 4. Depth is proportional to 1/disparity.</p><details><summary>Check your prediction</summary><p>Depth is proportional to one divided by disparity. Moving from 20 to 19 barely changes the fraction. Moving from 5 to 4 changes depth by a quarter. The far wall pays the bigger price.</p></details></section>
 <figure class="motion"><img src="assets/disparity.svg" alt="A one-pixel error from 5 to 4 changes depth by 5 m. From 20 to 19 it changes depth by only 0.26 m."><figcaption>A one-pixel error from 5 to 4 changes depth by 5 m. From 20 to 19 it changes depth by only 0.26 m.</figcaption></figure>
-<details><summary>Jump to a concept</summary><ul><li><a href="#geometry-before-architecture">Geometry before architecture</a></li><li><a href="#depth-and-ambiguity">Depth and ambiguity</a></li><li><a href="#camera-pose">Optional camera pose</a></li></ul></details>
+<details><summary>Jump to a concept</summary><ul><li><a href="#geometry-before-architecture">What is depth?</a></li><li><a href="#depth-and-ambiguity">Depth and ambiguity</a></li><li><a href="#start-with-a-case">How a small disparity error changes depth</a></li><li><a href="#camera-pose">Optional · What is camera pose?</a></li><li><a href="#checking-depth-estimates">Checking depth estimates</a></li></ul></details>
 <h2 id="geometry-before-architecture">What is depth?</h2>
 <p>Point at a fence, then at a wall through a gap. A depth map attaches a number to each visible pixel. Along the same viewing ray you might have both fence and wall, but a conventional depth map records the front surface. The hidden wall is still a mystery.</p>
 <p>A relative map may correctly order fence and wall. A metric map also lets you ask whether there’s room for a three-metre van between them. Check whether the numbers measure distance along a ray or depth along the camera’s forward axis. They differ toward the edges.</p>
@@ -25,6 +25,7 @@
 <pre><code>20 5.0 5.26 0.26
 5 20.0 25.0 5.0</code></pre>
 <p>The derivative −fB/d² gives the local rate in metres per pixel. At 20 it predicts about 0.25 m for a one-pixel decrease. At 5 it predicts 4 m, already quite different from the actual 5 m change. A whole pixel is a fifth of the small disparity. The tangent is a rough guide over that much of the curve. Reject invalid matches before dividing.</p>
+<p>Try an intermediate distance on the same rig. How much does the estimated distance change when you measure nine pixels instead of ten?</p>
 <img src="assets/dl-3d-toy.svg" alt="One pixel of disparity can matter a lot. d=10 → Z=10 m; d=9 → Z≈11.1 m; Z=fB/d">
 
 
@@ -34,7 +35,7 @@
 
 <h2 id="checking-depth-estimates">Checking depth estimates</h2>
 <p>Measure a few distances independently of the stereo matches. Compare absolute errors in metres for near and far surfaces separately. Overlay the bad pixels on the image. A stripe along the fence may mark an occlusion where only one camera sees the wall. A regular jump by one fence post suggests a wrong match on the correct row. Count invalid pixels too. A system that refuses every distant point can look excellent on the remainder.</p>
-<details><summary>Original source references and provenance</summary><p>Original teaching text covering the cited topics, not a verbatim mirror. These references are provenance; no external reading is required to use this chapter.</p><ul><li><a href="https://cs231n.stanford.edu/slides/2025/lecture_15.pdf">https://cs231n.stanford.edu/slides/2025/lecture_15.pdf</a></li></ul></details>
+<details><summary>Original source references and provenance</summary><p>Original teaching text covering the cited topics, not a verbatim mirror. These references are provenance; no external reading is required to use this chapter.</p><ul></ul></details>
 
 <section class="challenge"><p><strong>Try it yourself</strong></p><p>With the same camera pair, disparity halves. What happens to estimated depth?</p><details><summary>Check my reasoning</summary><p>It doubles because depth is inversely proportional to disparity.</p></details></section>
 <nav class="trainee-navigation" aria-label="Previous and next pages"><a rel="prev" href="dl-generative.html">← Previous — Autoencoders, VAEs, GANs and diffusion</a> <a rel="next" href="dl-vision-language.html">Next → — CLIP, VLMs, open-vocabulary detection and open-model use</a></nav>

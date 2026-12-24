@@ -28,6 +28,8 @@ To turn a bad learning curve or a missed object into a focused experiment, see [
 
 - [Loss and backpropagation](#loss-and-backpropagation)
 
+- [Following one weight through a training step](#start-with-a-case)
+
 - [Optimization and regularization](#optimization-and-regularization)
 
 - [Initialization, activations and normalization](#initialization-activations-and-normalization)
@@ -54,9 +56,9 @@ Put two such layers together. Distributing the multiplication gives a new matrix
 
 The prediction is too small by two. Choose half the squared error so its derivative with respect to the prediction is simply the residual. At six the loss is two and its derivative is −2. Why should a unit change in w matter three times as much? Because $z=w\,x$ and x is three.
 
-![The tangent at weight 2 has slope â6. A step of 0.6 lands just short of the minimum at 8/3.](assets/worked/dl-training-0.svg)
+![The tangent at weight 2 has slope −6. A step of 0.6 lands just short of the minimum at 8/3.](assets/worked/dl-training-0.svg)
 
-The tangent at weight 2 has slope â6. A step of 0.6 lands just short of the minimum at 8/3.
+The tangent at weight 2 has slope −6. A step of 0.6 lands just short of the minimum at 8/3.
 
 Multiply the two local rates. The gradient is −6. Gradient descent subtracts the learning rate times the gradient, so a rate of 0.1 moves w from 2 to 2.6. The next prediction is 7.8 and the loss is 0.02. At a rate of 1 the new weight would be 8, the prediction 24 and the loss 128. A correct direction still needs a sensible step.
 

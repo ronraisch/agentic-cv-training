@@ -38,6 +38,8 @@ Compare patch tokens with CNN grids in [Feature maps: what the backbone keeps](d
 
 ## From pixels to a sequence
 
+A Vision Transformer (ViT) treats small squares of an image like words in a sentence. Each square starts with a description of its pixels and location. Attention lets the squares exchange evidence. A fragment of a wheel can now draw on the windscreen several patches away.
+
 Keep the 224 × 224 image from the opening. Cut the top left 16 × 16 square from all three colour channels. Lay its samples end to end. That makes 768 numbers. We’re going to turn this square into the first row of a sentence.
 
 Multiply by a learned 768 × D matrix and add a bias. Use the same projection on all 196 squares. A convolution with kernel and stride 16 and D output channels can implement that very operation with the weights in the corresponding order.

@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Deep learning intuition: find the bottleneck | Research training</title><link rel="stylesheet" href="style.css"></head><body><header><nav aria-label="Training navigation"><a href="chapter-index.html">All training</a><a href="deep.html">Stage syllabus</a><a href="sources.html">Source coverage</a></nav><p class="eyebrow">Research training · Read, investigate, explain</p><h1>Deep learning intuition: find the bottleneck</h1>
-<nav class="trainee-navigation" aria-label="Previous and next pages"><a rel="prev" href="dl-segmentation-head.html">← Previous — Segmentation heads: feature grids, skip connections and mask queries</a> <a rel="next" href="dl-detection.html">Next → — Detection, segmentation, OCR and the retained paper families</a></nav>
+<nav class="trainee-navigation" aria-label="Previous and next pages"><a rel="prev" href="dl-segmentation-head.html">← Previous — Segmentation heads: feature grids, skip connections and mask queries</a> <a rel="next" href="dl-self-supervision.html">Next → — Self-supervision, contrastive learning, DINO and transferable embeddings</a></nav>
 </header><main>
 <section class="opening"><h2>Can this truck qualify as a training example?</h2>
 <figure><img src="assets/openings/dl-intuition.svg" alt="A small centred 8 by 24 target lies inside a 32 by 32 reference box. The training rule requires at least 50% overlap by intersection over union."></figure>
@@ -63,5 +63,5 @@ print(round(sum(m/n for m,n in zip(found, counts))/len(counts), 3))</code></pre>
 
 
 <section class="challenge"><p><strong>Try it yourself</strong></p><p>A tile contains 40 objects and the model has 100 queries. Does increasing to 200 remove a hard count limit on this tile?</p><details><summary>Check my reasoning</summary><p>The original 100 slots already exceed 40. More queries could affect learning, but a shortage of output slots cannot explain these misses by itself.</p></details></section>
-<nav class="trainee-navigation" aria-label="Previous and next pages"><a rel="prev" href="dl-segmentation-head.html">← Previous — Segmentation heads: feature grids, skip connections and mask queries</a> <a rel="next" href="dl-detection.html">Next → — Detection, segmentation, OCR and the retained paper families</a></nav>
+<nav class="trainee-navigation" aria-label="Previous and next pages"><a rel="prev" href="dl-segmentation-head.html">← Previous — Segmentation heads: feature grids, skip connections and mask queries</a> <a rel="next" href="dl-self-supervision.html">Next → — Self-supervision, contrastive learning, DINO and transferable embeddings</a></nav>
 </main><footer>Updated 8 November 2026. Local HTML works offline; videos and provenance links require access to their original services. <a href="../TRAINING_INDEX.md">GitHub-friendly index</a></footer></body></html>

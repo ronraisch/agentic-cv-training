@@ -5,7 +5,7 @@
 <section class="opening"><h2>Would you trust three witnesses who all looked away?</h2>
 <figure><img src="assets/openings/ml-trees-ensembles.svg" alt="Three classifiers make the same mistake on the fifth crop, even though each gets the other four right."></figure>
 <p>Crop five is the one the customer called about. Would a majority vote rescue it?</p><details><summary>Check your prediction</summary><p>A majority vote still misses crop five. Model diversity helps when one model recovers something another missed. Three confident copies of the same mistake give you a very confident mistake.</p></details></section>
-<details><summary>Jump to a concept</summary><ul><li><a href="#a-tree-partitions-feature-space">A tree partitions feature space</a></li><li><a href="#bagging-and-random-forests">Bagging and random forests</a></li><li><a href="#boosting">Boosting</a></li><li><a href="#xgboost-and-lightgbm">XGBoost and LightGBM</a></li><li><a href="#voting-blending-and-stacking">Voting, blending and stacking</a></li><li><a href="#what-a-useful-comparison-shows">What a useful comparison shows</a></li></ul></details>
+<details><summary>Jump to a concept</summary><ul><li><a href="#a-tree-partitions-feature-space">A tree partitions feature space</a></li><li><a href="#bagging-and-random-forests">Bagging and random forests</a></li><li><a href="#boosting">Boosting</a></li><li><a href="#xgboost-and-lightgbm">XGBoost and LightGBM</a></li><li><a href="#voting-blending-and-stacking">Voting, blending and stacking</a></li><li><a href="#start-with-a-case">What an ensemble can learn from disagreement</a></li><li><a href="#what-a-useful-comparison-shows">What a useful comparison shows</a></li></ul></details>
 <h2 id="a-tree-partitions-feature-space">A tree partitions feature space</h2>
 <p>The fifth crop fooled three classifiers. Suppose the crop contains a dark truck. Most dark rectangles in this camera are shadows. Would you split the data by brightness first, or by area?</p>
 <p>A decision tree asks one question at a time. Its last stop is a leaf, where the training class proportions become a prediction. To choose the first question we need a way to compare the mixtures left on both sides.</p>
@@ -17,32 +17,29 @@
 <p>Bagging averages these trees. Random forests also limit which features compete at each split. This matters because T equally variable predictions with variance v and pairwise correlation ρ have average variance v[ρ + (1 − ρ)/T]. As T grows, the shared term survives. Remember crop five.</p>
 
 <h2 id="boosting">Boosting</h2>
+<p>Imagine a second teacher reading yesterday’s mistakes before preparing today’s lesson. Boosting adds small models one after another. Each gets a chance to repair what the team still gets wrong. AdaBoost gives difficult examples more influence. Gradient boosting asks the next model to predict a correction.</p>
 <p>Instead of hoping the next tree notices the dark truck, make the oversight expensive. We’ll train on five crops. Each begins with weight 0.2. A stump, a tree with just one split, gets the first four right and misses the truck. Its weighted error e is 0.2.</p>
 <figure class="motion"><img src="assets/worked/ml-trees-ensembles-0.svg" alt="The same five crops after normalization. One missed truck now accounts for half the weight."><figcaption>The same five crops after normalization. One missed truck now accounts for half the weight.</figcaption></figure>
-<p>How much should that stump’s opinion count? AdaBoost gives a binary classifier a vote α = ½ ln((1 − e)/e). At e = 0.5 it gets no vote. Here α is ½ ln 4, about 0.693. Multiply each correct example’s weight by exp(−α) = ½ and each mistake’s by exp(α) = 2. Then normalize.</p>
-<pre><code class="language-python">from math import log, exp
-weights = [0.2] * 5
-correct = [True, True, True, True, False]
-error = sum(w for w, ok in zip(weights, correct) if not ok)
-alpha = 0.5 * log((1-error)/error)
-raw = [w * exp(-alpha if ok else alpha)
-       for w, ok in zip(weights, correct)]
-weights = [w / sum(raw) for w in raw]
-print(round(alpha, 3), [round(w, 3) for w in weights])</code></pre>
-<pre><code>0.693 [0.125, 0.125, 0.125, 0.125, 0.5]</code></pre>
+<p>For this round AdaBoost doubles the missed truck’s weight and halves each correct weight. That gives four lots of 0.1 and one lot of 0.4. Divide by the new total, 0.8. Now the truck has as much say as the other four crops combined. Try changing which crop was missed.</p>
+<pre><code class="language-python">correct = [True, True, True, True, False]
+adjusted = [0.2 * (0.5 if ok else 2) for ok in correct]
+print([round(w / sum(adjusted), 3) for w in adjusted])</code></pre>
+<pre><code>[0.125, 0.125, 0.125, 0.125, 0.5]</code></pre>
 <p>The four correct crops now weigh 0.125 each. Crop five weighs 0.5. Consider two possible second stumps. One still misses only the truck. The other rescues it but misses crops one and two. Which has smaller weighted error?</p>
 <figure class="motion"><img src="assets/worked/ml-trees-ensembles-1.svg" alt="Stump B makes two mistakes, yet their combined weight is smaller than the truck alone."><figcaption>Stump B makes two mistakes, yet their combined weight is smaller than the truck alone.</figcaption></figure>
-<p>The second wins, 0.25 against 0.5. Its vote is about 0.549. At prediction time add the signed votes and take the sign. On the truck the first stump still outweighs the second. One correction may not be enough. And if crop five was mislabelled, we just gave a clerical mistake half the training budget.</p>
-<p>Gradient boosting takes a different route. A car counter predicts six and the target is ten. With half squared error, the negative derivative is the residual four. Fit the next tree to that correction. A learning rate of ¼ moves six to seven. The next round sees a residual of three.</p>
+<p>The second wins, 0.25 against 0.5. The final prediction combines votes from the whole team, giving stronger learners more say. One correction may not be enough. And if crop five was mislabelled, we just gave a clerical mistake half the training budget.</p>
+<p>Try the same idea on a counter. It predicts six cars and there are ten. With squared error the next tree tries to predict the missing four. Take just a quarter of that correction and the prediction moves to seven. What should the next tree try to add? Three.</p>
 
 <h2 id="xgboost-and-lightgbm">XGBoost and LightGBM</h2>
-<p>Give the tree a table of track length, speed and apparent area. There can be thousands of possible cut points per column. Grouping values into histogram bins makes the search cheaper. XGBoost can use gradients and curvature to estimate the value of a split. LightGBM can spend the next split on the leaf with the largest estimated improvement. A difficult corner of the data can therefore grow deep quickly.</p>
+<p>XGBoost and LightGBM are tools for training boosted trees on tables. Give them track length, speed and apparent area. Each new tree can separate a group where earlier trees struggled, perhaps short tracks at night. Both tools can group similar measurements into bins to try fewer splits. A tiny group can also be easy to memorize.</p>
 <p>Use the same validation groups and stopping rule for both. Compare the best held-out score and the time to reach it, including data preparation. On a small table, a CPU run may finish while a GPU implementation is still setting up.</p>
 
 <h2 id="voting-blending-and-stacking">Voting, blending and stacking</h2>
+<p>An ensemble combines predictions into one answer. Say three models give truck probabilities of 0.51, 0.51 and 0.01. Two vote truck at a 0.5 cutoff. The mean is only 0.343. Which rule gets to decide?</p>
 <p>A hard vote gives 0.51 and 0.99 the same say. A probability average uses the difference, provided the scales are comparable. Blending learns how to combine models on separate held-out predictions. Stacking makes those predictions fold by fold. Each row reaches the combiner through models that didn’t train on it. Keep the same order of model outputs when you deploy.</p>
 <section class="toy">
 <h2 id="start-with-a-case">What an ensemble can learn from disagreement</h2>
+<section class="self-check"><h3>Self-check</h3><p>Your combiner learns from scores on the same frames used to fit every base model. What has it never seen?</p><details><summary>Check your reasoning</summary><p>Predictions on genuinely new events. For blending, reserve whole events to train the combiner. For stacking, hold out each group in turn to generate its scores. Both designs still need an untouched final test.</p></details></section>
 <p>If each of three independent binary voters has a 20% error rate, the majority fails when two fail or all three fail. That’s 3 × 0.2² × 0.8 + 0.2³ = 10.4%. If all the errors coincide it stays at 20%. Count how often a second model rescues the first one by weather, object size and camera. The opening panel is the worst case.</p>
 <img src="assets/ml-trees-ensembles-toy.svg" alt="Three models, one shared blind spot. Model A: misses; Model B: misses; Model C: misses">
 

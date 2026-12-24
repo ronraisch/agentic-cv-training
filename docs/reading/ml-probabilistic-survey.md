@@ -1,5 +1,9 @@
 # Retained survey: GLMs, Gaussian processes, graphical models and other learning
 
+<!-- trainee-navigation -->
+[← Previous — Limited labels and active learning](ml-advanced-learning.md) · [Next → — Evaluation and classical ML](../lessons/03-metrics-ml.md)
+<!-- /trainee-navigation -->
+
 [Chapter index](chapter-index.md) · [Source coverage](sources.md)
 
 ## How bad was rush hour while the camera was offline?
@@ -18,17 +22,17 @@ Both curves touch every observation. The taller peak might reflect a stadium emp
 <details>
 <summary>Jump to a concept</summary>
 
-- [Generalized linear models](#generalized-linear-models)
+- [What is a generalized linear model?](#generalized-linear-models)
 
-- [Gaussian processes](#gaussian-processes)
+- [What is a Gaussian process?](#gaussian-processes)
 
-- [Graphical models](#graphical-models)
+- [What is a graphical model?](#graphical-models)
 
-- [MCMC and approximate inference](#mcmc-and-approximate-inference)
+- [What is MCMC?](#mcmc-and-approximate-inference)
 
-- [Topic modeling and latent factors](#topic-modeling-and-latent-factors)
+- [What is a latent factor?](#topic-modeling-and-latent-factors)
 
-- [Reinforcement and evolutionary learning](#reinforcement-and-evolutionary-learning)
+- [How can we learn from a reward?](#reinforcement-and-evolutionary-learning)
 
 - [Appropriate depth](#appropriate-depth)
 
@@ -61,9 +65,9 @@ With zero minutes of exposure, the rate is unknown. A dark camera and an empty r
 
 Draw two plausible curves through the observations before and after the outage. A Gaussian process gives a distribution over possible curves. Its kernel says how much a measurement at one time should tell you about another.
 
-![Two forecasts agree on todayâs measurements. Only the periodic one expects the same rush hour tomorrow.](assets/worked/ml-probabilistic-survey-0.svg)
+![Two forecasts agree on today’s measurements. Only the periodic one expects the same rush hour tomorrow.](assets/worked/ml-probabilistic-survey-0.svg)
 
-Two forecasts agree on todayâs measurements. Only the periodic one expects the same rush hour tomorrow.
+Two forecasts agree on today’s measurements. Only the periodic one expects the same rush hour tomorrow.
 
 A smooth kernel favours nearby times. A periodic one can borrow evidence from yesterday’s rush hour. A football match finishing during the outage could fool both. Hide a known hour and ask whether the observed counts fall in the predicted range.
 
@@ -71,7 +75,7 @@ A smooth kernel favours nearby times. A periodic one can borrow evidence from ye
 
 ## What is a graphical model?
 
-Rain changes both driving behaviour and camera visibility. A low observed count could come from either. Draw a variable for weather, one for actual traffic and one for the observed count. Weather affects both traffic and visibility, and those affect the count. A graphical model records such dependencies so you know which extra observation could help. A second counter with a clear view is suddenly quite valuable.
+Rain changes both driving behaviour and camera visibility. A low observed count could come from either. Draw four variables for weather, traffic, visibility and the observed count. Weather affects both traffic and visibility, and those affect the count. A graphical model records such dependencies so you know which extra observation could help. A second counter with a clear view is suddenly quite valuable.
 
 <a name="mcmc-and-approximate-inference"></a>
 
@@ -103,3 +107,7 @@ Which model could suggest several plausible curves through sparse observations?
 A Gaussian process.
 
 </details>
+
+<!-- trainee-navigation -->
+[← Previous — Limited labels and active learning](ml-advanced-learning.md) · [Next → — Evaluation and classical ML](../lessons/03-metrics-ml.md)
+<!-- /trainee-navigation -->

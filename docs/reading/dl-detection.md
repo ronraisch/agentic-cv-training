@@ -1,7 +1,7 @@
 # Detection, segmentation, OCR and the retained paper families
 
 <!-- trainee-navigation -->
-[← Previous — Deep learning intuition: find the bottleneck](dl-intuition.md) · [Next → — Self-supervision, contrastive learning, DINO and transferable embeddings](dl-self-supervision.md)
+[← Previous — Feature maps: what the backbone keeps](dl-feature-maps.md) · [Next → — RNNs, LSTMs, temporal models and video understanding](dl-sequences.md)
 <!-- /trainee-navigation -->
 
 [Chapter index](chapter-index.md) · [Source coverage](sources.md)
@@ -19,18 +19,20 @@ A perfect classifier still sees only three of eight cars. That caps recall at 37
 
 </details>
 
-For a shape-by-shape walkthrough, see the chapters on [classification](dl-classification-head.md), [detection](dl-detection-head.md) and [segmentation heads](dl-segmentation-head.md).
+Keep the car park handy. After attention and image patches, we’ll revisit it in the chapters on [classification](dl-classification-head.md), [detection](dl-detection-head.md) and [segmentation heads](dl-segmentation-head.md).
 
 <details>
 <summary>Jump to a concept</summary>
 
 - [Outputs determine the formulation](#outputs-determine-the-formulation)
 
+- [Finding the stage that lost an object](#start-with-a-case)
+
 - [From R-CNN to shared features](#from-r-cnn-to-shared-features)
 
-- [Single-stage and multiscale detection](#single-stage-and-multiscale-detection)
+- [Which box learns?](#assign-boxes)
 
-- [Set prediction with DETR](#set-prediction-with-detr)
+- [Single-stage and multiscale detection](#single-stage-and-multiscale-detection)
 
 - [Dense masks and OCR](#dense-masks-and-ocr)
 
@@ -38,13 +40,15 @@ For a shape-by-shape walkthrough, see the chapters on [classification](dl-classi
 
 - [Comparing detectors through the same scene](#comparing-detectors-through-the-same-scene)
 
-- [Angular-margin detail](#angular-margin-detail)
+- [Recognizing an identity](#angular-margin-detail)
 
 - [Missing labels and fair paper comparisons](#missing-labels-and-fair-paper-comparisons)
 
 </details>
 
 ## Outputs determine the formulation
+
+Object detection answers two questions for every object in a picture. What is it, and where is it? A detector can reuse a single grid of features to propose many boxes. A proposal is a candidate crop. The model can still reject it or adjust its edges.
 
 Take the eight-car photograph. Put four questions underneath it. “Is there a car?” needs one label. “Where can I crop each car?” needs separate locations. “How much pavement do cars occupy?” can use their combined mask. “Which car owns this plate?” requires an association between two objects.
 
@@ -87,9 +91,25 @@ The classifier can recover at most the three represented objects. The other five
 
 ## From R-CNN to shared features
 
-R-CNN tried to spend its expensive network evaluations on likely regions. Crop each proposal and classify it. When two proposals overlap heavily, almost the same pixels go through the network twice. Fast R-CNN moves the expensive computation before the crop. Compute one image feature map and extract a fixed-size region for each proposal. Faster R-CNN learns where to propose regions on that same map.
+A region-based convolutional neural network (R-CNN) tried to spend its expensive network evaluations on likely regions. Crop each proposal and classify it. When two proposals overlap heavily, almost the same pixels go through the network twice. Fast R-CNN moves the expensive computation before the crop. Compute one image feature map and extract a fixed-size region for each proposal. Faster R-CNN learns where to propose regions on that same map.
 
-Its region proposal network scores reference boxes for objectness and adjusts their coordinates. A second stage classifies and refines the selected regions. Inspect the proposals before touching the second stage. That’s where our missing five cars would first have become visible.
+<a name="assign-boxes"></a>
+
+## Which box learns?
+
+Stamp a few reference rectangles at each grid location. Each rectangle is an anchor. Imagine a truck eight pixels wide and 24 long. One anchor fits exactly. Slide another of the same size four pixels sideways. Would you teach both to say “truck”?
+
+![Two eight by twenty-four boxes overlap by a four-pixel strip. The shared area is 96 and the union is 288.](assets/worked/dl-intuition-0.svg)
+
+Only a third of the combined area belongs to both boxes. A four-pixel slip matters on a small vehicle.
+
+Assignment chooses the training targets. Try a rule with positives at IoU ≥ 0.5, negatives below 0.3 and everything else ignored. The perfect anchor gets a truck target. The shifted one at ⅓ gets no class loss. Move it another pixel and the overlap is 3 × 24. The union is 312. With IoU ≈ 0.23, it becomes a negative under this rule.
+
+For a positive anchor, encode the correction. If its width is 8 and its centre lies one pixel left of the target, the normalized horizontal shift is (target centre − anchor centre) / anchor width = ⅛. A common size target is log(target width / anchor width). Decode by multiplying the anchor width by the exponential of the predicted size change. A zero size change leaves it alone.
+
+Check how the actual implementation handles the best available anchor. Some rules force a match even when all overlaps are small. Count positive assignments by object size before tuning the loss. An anchor-free detector can instead select pixels near the centre and predict distances to the four sides. It still needs a rule for who learns.
+
+The Faster R-CNN region proposal network scores reference boxes for objectness and adjusts their coordinates. A second stage classifies and refines the selected regions. Inspect the proposals before touching the second stage. That’s where our missing five cars would first have become visible.
 
 RoI pooling rounds boundaries into grid bins. On a stride-16 feature map a one-cell shift matters to a small car. RoIAlign samples fractional positions by bilinear interpolation. Mask R-CNN can then predict a local mask aligned to the selected region.
 
@@ -118,50 +138,46 @@ print((col + dx)*size, (row + dy)*size)
 38.0 22.0
 ```
 
-The original YOLO formulation used a fixed grid with B boxes per cell, five numbers per box and C class scores shared within the cell. That gives S × S × (5B + C) values. For S = 7, B = 2 and C = 20, the output has 1,470 entries. Its confidence combines object presence with localization quality. This is a historical example. Later YOLO implementations use different heads, assignments and score conventions.
+The original You Only Look Once (YOLO) formulation used a fixed grid with B boxes per cell, five numbers per box and C class scores shared within the cell. That gives S × S × (5B + C) values. For S = 7, B = 2 and C = 20, the output has 1,470 entries. Its confidence combines object presence with localization quality. This is a historical example. Later YOLO implementations use different heads, assignments and score conventions.
 
 ### What happens to the spare boxes?
 
+Training assigns labels to candidates. At inference we have no labels. How can we avoid reporting the same truck twice? Sort candidates by score, keep the highest and remove lower-scoring same-class neighbours whose intersection over union exceeds the chosen threshold. Repeat with the survivors.
+
 Suppose two same-class candidates score 0.91 and 0.72 and overlap at IoU 0.8. Greedy non-maximum suppression (NMS) at 0.5 keeps the first and removes the second. Repeat with two cars parked side by side. Suppression can now erase a real object. Inspect the two boxes and use the right overlap geometry for rotated vehicles.
 
-SSD predicts from multiple feature resolutions with default boxes. A feature pyramid network combines fine spatial evidence with deeper context. EfficientDet fuses information in both directions. Tiling the image can increase the pixels available per object, but two neighbouring tiles can report the same truck. Include merging in your timing.
+```python
+# Same-height boxes in one row, sorted by decreasing score.
+boxes = [(0, 9), (1, 10), (7, 16)]
+def overlap(a, b):
+    shared = max(0, min(a[1], b[1]) - max(a[0], b[0]))
+    return shared / (a[1]-a[0] + b[1]-b[0] - shared)
+kept = []
+for box in boxes:
+    if all(overlap(box, prev) <= 0.5 for prev in kept):
+        kept.append(box)
+print(kept)
+```
+
+```text
+[(0, 9), (7, 16)]
+```
+
+The first two share eight of ten columns. The third shares just two of sixteen with the first. For rotated boxes compute the area of the polygon intersection in the original image frame. Axis-aligned envelopes can overlap even when two tilted vehicles barely touch.
+
+A single shot detector (SSD) predicts from multiple feature resolutions with default boxes. A feature pyramid network combines fine spatial evidence with deeper context. EfficientDet fuses information in both directions. Tiling the image can increase the pixels available per object, but two neighbouring tiles can report the same truck. Include merging in your timing.
 
 One-stage detectors also face a vast number of easy negatives. Focal loss scales negative log likelihood by (1 − p)ᵞ for correct-class probability p. With γ = 2 an easy case at 0.99 receives multiplier 0.0001. At 0.5 the multiplier is 0.25. This changes how much training effort the easy cases demand.
 
-## Set prediction with DETR
-
-DETR gives each output slot a query. Instead of reserving a particular street address for each prediction, let the queries read image features and assign credit jointly. If two slots both like car one, giving the more flexible slot car two may lower the total cost. Training pairs each labelled object with a distinct prediction. The remaining slots learn no-object. Inference reads the predicted set without labels.
-
-Deformable DETR reads a small collection of learned sample locations around reference points at several scales. Detection DINO adds training mechanisms including denoising queries based on perturbed targets. Those extra teaching queries are absent at inference. The self-supervised encoder named DINO has a different job.
-
-### Self-check
-
-A training image has two objects and three candidate slots. Under a one-to-one assignment covering both objects, how many slots are unmatched?
-
-- A. 1
-
-- B. 0
-
-- C. 3
-
-- D. 2
-
-<details>
-<summary>Show answer and explanation</summary>
-
-**A. 1**
-
-Two distinct slots can match the two labels. The remaining slot receives the unmatched or no-object training treatment.
-
-</details>
-
 ## Dense masks and OCR
+
+Suppose two cars touch. Semantic segmentation labels each pixel by class. Both cars can form one continuous patch of “car”. Instance segmentation assigns separate masks so you can ask which pixels belong to car 2. Draw the line you would need between the cars before choosing a training target.
 
 A fully convolutional network returns spatial scores. U-Net uses finer encoder features to sharpen boundaries. A region-based instance model predicts inside each selected crop, so project the result back before comparing whole-image masks. A paired translation model such as Pix2pix can learn to clean up a plate. Verify any apparent improvement against the actual string.
 
-A differentiable binarization text detector learns a probability and a local threshold. A steep sigmoid of their difference allows gradients during training. Rectify the resulting text region, check orientation and turn the strip into an ordered sequence of features.
+Optical character recognition (OCR) turns a picture of writing into text. First locate the strip with the letters. A text detector can learn which pixels look like ink and how high the local cutoff should be. Straighten that strip, check its orientation and read the features from left to right.
 
-A CTC reader sums probabilities across possible alignments. Merge consecutive repeats before removing blanks. Two identical letters need a blank between them. In a TRBA reader, Transformation rectifies the crop, a ResNet extracts features, a bidirectional LSTM reads both ways and Attention selects evidence for each character. Test on hand-cropped and predicted plates separately. One character can spoil an otherwise excellent plate.
+What if the first letter occupies three columns? A reader trained with connectionist temporal classification (CTC) can learn from the whole string without a box for each letter. At decoding time, one simple rule merges repeated neighbours before dropping blanks. B B blank B becomes BB. Test hand-cropped and predicted plates separately to tell reading failures from crop failures.
 
 ## Faces and embeddings
 
@@ -169,7 +185,7 @@ Finding a face, aligning a crop and comparing identities are three decisions. Re
 
 ## Comparing detectors through the same scene
 
-Replay a small isolated car and a crowded row through every candidate. For two-stage systems save proposal recall. For dense heads count positive assignments and inspect suppression. For query models compare the count with the slot budget. Match resolution and evaluation rules, or show operating curves where a threshold cannot be shared. Include preprocessing and decoding in latency if the caller waits for them.
+Replay a small isolated car and a crowded row through every candidate. For two-stage systems save proposal recall. For dense heads count positive assignments and inspect suppression. Match resolution and evaluation rules, or show operating curves where a threshold cannot be shared. Include preprocessing and decoding in latency if the caller waits for them.
 
 <a name="angular-margin-detail"></a>
 
@@ -212,5 +228,5 @@ A plate reader succeeds on 90% of correctly cropped plates. The crop stage succe
 </details>
 
 <!-- trainee-navigation -->
-[← Previous — Deep learning intuition: find the bottleneck](dl-intuition.md) · [Next → — Self-supervision, contrastive learning, DINO and transferable embeddings](dl-self-supervision.md)
+[← Previous — Feature maps: what the backbone keeps](dl-feature-maps.md) · [Next → — RNNs, LSTMs, temporal models and video understanding](dl-sequences.md)
 <!-- /trainee-navigation -->

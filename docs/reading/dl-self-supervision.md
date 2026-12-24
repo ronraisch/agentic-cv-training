@@ -1,7 +1,7 @@
 # Self-supervision, contrastive learning, DINO and transferable embeddings
 
 <!-- trainee-navigation -->
-[← Previous — Detection, segmentation, OCR and the retained paper families](dl-detection.md) · [Next → — Autoencoders, VAEs, GANs and diffusion](dl-generative.md)
+[← Previous — Deep learning intuition: find the bottleneck](dl-intuition.md) · [Next → — Autoencoders, VAEs, GANs and diffusion](dl-generative.md)
 <!-- /trainee-navigation -->
 
 [Chapter index](chapter-index.md) · [Source coverage](sources.md)
@@ -23,6 +23,8 @@ They share an image ID. They don’t share a truck. If you reward their embeddin
 <summary>Jump to a concept</summary>
 
 - [The training signal defines useful invariance](#the-training-signal-defines-useful-invariance)
+
+- [What two augmented views have in common](#start-with-a-case)
 
 - [Contrastive and triplet objectives](#contrastive-and-triplet-objectives)
 
@@ -193,5 +195,5 @@ Positive distance is 0.4, negative distance 0.6 and margin 0.3. What loss remain
 </details>
 
 <!-- trainee-navigation -->
-[← Previous — Detection, segmentation, OCR and the retained paper families](dl-detection.md) · [Next → — Autoencoders, VAEs, GANs and diffusion](dl-generative.md)
+[← Previous — Deep learning intuition: find the bottleneck](dl-intuition.md) · [Next → — Autoencoders, VAEs, GANs and diffusion](dl-generative.md)
 <!-- /trainee-navigation -->

@@ -68,7 +68,7 @@ An anchor-based head starts with reference boxes and predicts corrections to the
 
 ## DETR: let queries ask for objects
 
-What if predictions weren’t assigned to fixed cells at all? Original DETR projects a CNN map to a sequence of spatial vectors, keeps their positions and lets learned queries read from them. Each query eventually supplies a class and a normalized box. There can be far more slots than objects. How do you decide which prediction should learn which truck?
+The Detection Transformer (DETR) treats an image as a collection of objects to find. A query is a learned vector that gathers information for one potential object. Revisit the crowded car park. What if predictions weren’t assigned to fixed cells at all? Original DETR projects a CNN map to a sequence of spatial vectors, keeps their positions and lets learned queries read from them. Each query eventually supplies a class and a normalized box. There can be far more slots than objects. How do you decide which prediction should learn which truck?
 
 ![Choose a different slot for each truck. The green pair costs four. Starting with the cheapest single entry would cost at least ten in total.](assets/worked/dl-detection-head-1.svg)
 
@@ -100,6 +100,33 @@ The learned query starts as a reusable parameter. Cross-attention mixes in featu
 | Original DETR | Full attention over flattened spatial CNN features | Introduces set prediction and learned query slots; fine grids are expensive |
 | Deformable DETR | Samples a small set of learned offsets around reference points across feature levels | Makes multi-scale access practical and improves convergence and small-object performance in the paper |
 | Detection DINO | Builds on deformable detection with box-related queries and refinement | Denoising training and improved query initialization strengthen the detector; this is a different model family from the self-supervised DINO encoder |
+
+### Where do the spare predictions go?
+
+Deformable DETR samples a few locations around reference points across scales. Detection DINO adds training examples made from perturbed labels and boxes. Those extra queries disappear at inference. Don’t confuse this detector with the DINO image encoder in the self-supervision chapter.
+
+The matching step happens during training. At inference there’s no labelled answer to pair with a slot. Read its class and box directly. One-to-one supervision encourages the other slots to leave this truck alone. Original DETR can therefore return a set without the usual suppression step. A crowded image can still run out of slots.
+
+### Self-check
+
+A training image has two objects and three candidate slots. Under a one-to-one assignment covering both objects, how many slots are unmatched?
+
+- A. 1
+
+- B. 0
+
+- C. 3
+
+- D. 2
+
+<details>
+<summary>Show answer and explanation</summary>
+
+**A. 1**
+
+Two distinct slots can match the two labels. The remaining slot receives the unmatched or no-object training treatment.
+
+</details>
 
 <a name="trace-a-small-object"></a>
 

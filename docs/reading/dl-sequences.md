@@ -1,7 +1,7 @@
 # RNNs, LSTMs, temporal models and video understanding
 
 <!-- trainee-navigation -->
-[← Previous — Feature maps: what the backbone keeps](dl-feature-maps.md) · [Next → — The Transformer: from translation to self-attention](dl-attention.md)
+[← Previous — Detection, segmentation, OCR and the retained paper families](dl-detection.md) · [Next → — The Transformer: from translation to self-attention](dl-attention.md)
 <!-- /trainee-navigation -->
 
 [Chapter index](chapter-index.md) · [Source coverage](sources.md)
@@ -25,6 +25,8 @@ Companion lab: [Ordinary-camera video](../../labs/research/05-video.md).
 <summary>Jump to a concept</summary>
 
 - [Time changes the task](#time-changes-the-task)
+
+- [The same frames can describe opening or closing](#start-with-a-case)
 
 - [Recurrent state](#recurrent-state)
 
@@ -71,9 +73,9 @@ Averaging image embeddings has exactly the same problem. It doesn’t matter how
 
 ## Recurrent state
 
-Think of a guard writing one note after every frame. At the start the note says closed. At the next frame it says partly open, previously closed. That tiny piece of state makes direction visible. A recurrent neural network learns how to update a vector in place of the note using the current frame and previous state.
+What must we remember to distinguish opening from closing? Think of a guard writing one note after every frame. At the start the note says closed. At the next frame it says partly open, previously closed. That tiny piece of state makes direction visible. A recurrent neural network (RNN) learns how to update a vector in place of the note using the current frame and previous state.
 
-An LSTM adds a memory cell. Learned gates control which values survive, which new evidence enters and which parts the next layer sees. Sketch two frames and the state between them. What should remain in memory if a passing person briefly blocks the door? What should be reset when we switch cameras?
+A long short-term memory network (LSTM) adds a memory cell. Learned gates control which values survive, which new evidence enters and which parts the next layer sees. Sketch two frames and the state between them. What should remain in memory if a passing person briefly blocks the door? What should be reset when we switch cameras?
 
 ## Video representations
 
@@ -166,5 +168,5 @@ No. The recording may contain twelve event frames while the selected sequence co
 </details>
 
 <!-- trainee-navigation -->
-[← Previous — Feature maps: what the backbone keeps](dl-feature-maps.md) · [Next → — The Transformer: from translation to self-attention](dl-attention.md)
+[← Previous — Detection, segmentation, OCR and the retained paper families](dl-detection.md) · [Next → — The Transformer: from translation to self-attention](dl-attention.md)
 <!-- /trainee-navigation -->
