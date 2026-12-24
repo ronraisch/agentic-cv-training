@@ -6,38 +6,46 @@
 
 [Chapter index](chapter-index.md) · [Source coverage](sources.md)
 
-Imagine a table with one row per tracked vehicle and three measurements per row. Before computing an average, decide whether you want an average for each vehicle or for each measurement across vehicles. The same array can answer either question. Shapes, axes and row identifiers make that decision explicit.
+Two frames, three measurements per frame. You subtract an average and the whole table now averages zero. Did you remove each measurement’s baseline, or did you force each frame’s average to zero? Both operations pass that first check.
 
 <details>
 <summary>Jump to a concept</summary>
 
-- [Arrays describe both values and layout](#arrays-describe-both-values-and-layout)
+- [Read a 2 × 3 array as frames by measurements](#arrays-describe-both-values-and-layout)
 
-- [Indexing, slicing and broadcasting](#indexing-slicing-and-broadcasting)
+- [Axis 0 combines rows and leaves three column means](#indexing-slicing-and-broadcasting)
 
-- [Numerical work needs scale and stability](#numerical-work-needs-scale-and-stability)
+- [A zero spread makes normalization undefined](#numerical-work-needs-scale-and-stability)
 
-- [Pandas is an indexed data model](#pandas-is-an-indexed-data-model)
+- [Pandas aligns by labels even after rows move](#pandas-is-an-indexed-data-model)
 
-- [EDA and useful visualizations](#eda-and-useful-visualizations)
+- [Split exploratory plots by source to expose missing records](#eda-and-useful-visualizations)
 
 - [Retained practice routes](#retained-practice-routes)
 
 </details>
 
-## Arrays describe both values and layout
+<a name="arrays-describe-both-values-and-layout"></a>
 
-A NumPy array has shape, dtype, strides and an underlying storage buffer. A three-channel image could be HWC or CHW; the number of dimensions alone does not distinguish them. Define channel order, value range, coordinate units and batch dimension. An unsigned byte subtraction can wrap around; convert to a suitable signed or floating type before computing differences. A reshape reorganizes indexing and may share storage, while a transpose changes axis order. Neither operation by itself converts RGB to BGR.
+## Read a 2 × 3 array as frames by measurements
 
-## Indexing, slicing and broadcasting
+![Columns A, B, C have means 2, 20, 200. Centering leaves opposite values within each column.](assets/program-means.svg)
 
-### Follow one column through a batch
+Read down column B. Average 10 and 30 to get 20, then subtract that 20 from both entries. The green residuals sum to zero in each column.
 
-Three image tiles each have two measurements. Write them as rows (10, 1), (20, 4) and (30, 7). The array has shape (3, 2). Its first axis selects the tile and its second selects the measurement. Taking the mean over axis 0 combines the three tiles and leaves one number for each measurement, (20, 4).
+Shape gives the lengths of the axes. Here the first index picks a frame, the second a measurement. For a contiguous array of 32-bit floats, each value occupies four bytes. Advancing one column moves four bytes. Advancing one row skips three values, or twelve bytes. These byte steps are the **strides**. Transposing swaps them, so the same storage can answer a different indexing request.
 
-Subtracting (20, 4) from the array subtracts the same two numbers from every row. The result is (−10, −3), (0, 0), (10, 3). NumPy can apply this operation without you explicitly copying the pair three times. This is broadcasting. The rightmost dimensions match here, so each element in the pair lines up with its measurement column.
+A NumPy array has shape, dtype, strides and an underlying storage buffer. A three-channel image could be height × width × channels (HWC) or channels × height × width (CHW); the number of dimensions alone does not distinguish them. Define channel order, value range, coordinate units and batch dimension. An unsigned byte subtraction can wrap around; convert to a suitable signed or floating type before computing differences. A reshape reorganizes indexing and may share storage, while a transpose changes axis order. Neither operation by itself converts RGB to BGR.
 
-If you meant to subtract each tile's own mean, you would first compute three numbers instead of two. Keep that result as a (3, 1) array so the single entry per row expands across its columns. A good check is to calculate one row by hand and confirm that its two centered values add to zero.
+<a name="indexing-slicing-and-broadcasting"></a>
+
+## Axis 0 combines rows and leaves three column means
+
+The column means form one row, shape (1, 3). NumPy lines up the final dimensions first. Three means fit three measurements. The one row can serve both frames. This automatic reuse along an axis of length one is called **broadcasting**.
+
+Now switch to averaging each frame’s three measurements. Only do this if the measurements share a meaningful scale. Each frame needs its own number, reused across columns. That gives a (2, 1) column. Predict the sign of frame 101’s last residual before switching axes.
+
+With row means, 100 − (1 + 10 + 100)/3 = 63. The alternative calculation gave −100. Checking the sign of that single entry is more informative than checking the grand mean. Both grand means vanish because each group’s deviations sum to zero.
 
 Basic slices often return views. If `b = a[:, :3]`, editing b may change a. Advanced integer or boolean indexing normally produces a copy, so editing that result may leave a unchanged. Check the intended mutation explicitly rather than guessing from matching printed values. A mask over rows is not a mask over channels. Keep stable sample IDs alongside filtering and reordering.
 
@@ -48,8 +56,6 @@ Broadcasting aligns shapes from the right. Dimensions are compatible if they are
 ## A square array can hide a normalization bug
 
 Consider two objects described by three features: `[[1,10,100],[3,30,300]]`. To centre each feature, subtract its mean across objects. The means are `[2,20,200]`, so the two centred rows should be `[-1,-10,-100]` and `[1,10,100]`.
-
-![The code runs. The wrong axis wins. Objects × features; Feature means; Try a 2 × 3 input](assets/arrays-data-toy.svg)
 
 With three objects and three features, an incorrectly oriented operation may still run because both axes have length three. This two-by-three example makes the roles of the axes visible. The goal is to check what the operation means, not merely whether NumPy accepts it.
 
@@ -68,7 +74,23 @@ This prints:
 [[-1.0, -10.0, -100.0], [1.0, 10.0, 100.0]]
 ```
 
-Keeping the mean as (1, 3) makes the intended feature axis visible.
+To see the silent bug, drop the last column. The row means are 5.5 and 16.5. Remove `keepdims=True` and NumPy treats the resulting pair as a correction for the two columns. It subtracts 16.5 from 10 in the first row, even though 16.5 came from the second row.
+
+```python
+import numpy as np
+
+square = np.array([[1, 10], [3, 30]])
+wrong = square - square.mean(axis=1)
+right = square - square.mean(axis=1, keepdims=True)
+print(wrong.sum(axis=1), right.sum(axis=1))
+assert np.allclose(right.sum(axis=1), 0)
+```
+
+```text
+[-11.  11.] [0. 0.]
+```
+
+For the original three columns keep a (1, 3) feature mean. For row centering keep a (2, 1) frame mean. The singleton axis marks where reuse occurs.
 
 Shapes, dtypes and indexing become much easier to reason about once every axis has a named role.
 
@@ -93,11 +115,17 @@ Reducing axis 0 produces one mean per feature. The resulting shape (1, 3) broadc
 
 </details>
 
-## Numerical work needs scale and stability
+<a name="numerical-work-needs-scale-and-stability"></a>
+
+## A zero spread makes normalization undefined
+
+Consider a fourth measurement that is always 7. Centering turns the entire column into zeros. Standardizing would also divide by its standard deviation, the typical size of a deviation from the mean. That spread is zero here. Flag the constant column and agree whether to drop it or deliberately map it to zero. A new nonconstant value at inference then deserves attention.
 
 Floating-point sums depend on order and precision; compare with tolerances justified by scale, not exact equality by default. Normalize features using statistics fitted only on training data and reuse those values at validation/inference. Protect zero denominators explicitly and report degenerate inputs. If every pixel in a patch is constant, normalized correlation has no defined variance normalization; returning a perfect score would invent evidence.
 
-## Pandas is an indexed data model
+<a name="pandas-is-an-indexed-data-model"></a>
+
+## Pandas aligns by labels even after rows move
 
 A DataFrame pairs columns with row labels. Operations align on index labels, which can silently reorder or introduce missing values. Use `loc` for label-oriented selection and `iloc` for positions. A merge can multiply rows when keys are not unique. Before joining predictions and labels, assert expected key uniqueness and use merge validation; inspect unmatched IDs. Grouping by source video or acquisition session is different from grouping by class and is essential when creating independent evaluation sets.
 
@@ -107,7 +135,27 @@ Missingness carries information. Distinguish absent measurements, failed parsing
 
 Suppose an inference batch contains frames 101, 102 and 103. A downstream operation sorts predictions by confidence, giving order 103, 101, 102. If you append the ground-truth labels as a plain list in the original order, the row counts still match. The evaluation now compares three predictions with the wrong frames.
 
+![Frame 103 on top matches the bottom label. Frames 101 and 102 move up one row.](assets/program-join.svg)
+
+Each line connects equal frame IDs. Compare by position instead and all three pairs are wrong.
+
 A DataFrame can align values by index or join records on an explicit key. Use a stable frame identifier and check the expected relationship before joining. For one prediction per frame, duplicate IDs deserve investigation. For detections, many rows per frame may be normal, so you need the appropriate frame and detection identity for the task. Also check unmatched rows. A join that silently discards frames with no prediction can make a detector appear more complete than it is.
+
+```python
+import pandas as pd
+
+truth = pd.DataFrame({"frame": [101, 102, 103], "cars": [2, 0, 1]})
+pred = pd.DataFrame({"frame": [103, 101], "estimate": [1, 2]})
+audit = truth.merge(pred, on="frame", how="outer",
+                    validate="one_to_one", indicator=True)
+print(audit.loc[audit["_merge"] == "left_only", "frame"].tolist())
+```
+
+```text
+[102]
+```
+
+Here we deliberately lost the final prediction after sorting. An outer join keeps IDs from either table. The indicator marks IDs found only on the left or right, or in both. Frame 102 had zero cars, yet its missing prediction tells us nothing about what the model would have reported. Duplicate frame 101 in the prediction table to see the one-to-one check reject a different error.
 
 This is a useful companion to the array example. Shape checks catch many mistakes about axes. They cannot tell whether one row still refers to the same real example after sorting or filtering.
 
@@ -132,7 +180,11 @@ Sorting changes row positions. A stable identifier links a prediction to its act
 
 </details>
 
-## EDA and useful visualizations
+<a name="eda-and-useful-visualizations"></a>
+
+## Split exploratory plots by source to expose missing records
+
+Suppose all 90 daylight frames and only five of ten night frames have predictions. A report of 95% coverage hides a 50% failure rate after dark. Count expected frames before filtering. For exploratory data analysis (EDA), plot the available fraction by source with each denominator alongside it.
 
 Start with row counts, duplicate IDs, missingness, ranges and label frequencies. Plot distributions split by class, source, sensor or time, rather than only a global average. Scatterplots reveal relationships and outliers; histograms show distributions and depend on binning; box/violin plots compare groups; a confusion matrix shows directional mistakes. Seaborn gives concise statistical plots, Plotly Express adds hover and selections, and Bokeh offers interactive plots and HoverTools. A library choice does not repair a biased sample.
 

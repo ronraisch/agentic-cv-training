@@ -8,24 +8,26 @@
 
 Companion lab: [Labeling and persistence](../../labs/research/01-polygons.md) · [First SAM2 service](../../labs/research/01b-sam2-service.md) · [RabbitMQ recovery](../../labs/research/05b-rabbitmq-sam3-detector.md).
 
-A labeling request crosses several boundaries. A client sends an image reference, a worker runs the model and a store saves the result. The user needs to retrieve the correct annotation even if a worker restarts partway through. Each boundary has its own success condition, which becomes easier to understand if we follow one job all the way through.
+Frame 7 has one car. A worker counted it, saved the result and disappeared. The same job has just arrived again. Can we safely run it twice and still show exactly one result? Follow the point on the image, then follow the identity of the job.
 
 <details>
 <summary>Jump to a concept</summary>
 
-- [Requests are explicit interfaces](#requests-are-explicit-interfaces)
+- [The client sends (x, y). The array reads [row, column]](#requests-are-explicit-interfaces)
 
-- [SQL and persistent data](#sql-and-persistent-data)
+- [A primary key keeps one result per job](#sql-and-persistent-data)
 
-- [Services, queues and state](#services-queues-and-state)
+- [A database commit and a queue acknowledgement can come apart](#services-queues-and-state)
 
-- [Research interfaces](#research-interfaces)
+- [Preserve the model version when comparing saved results](#research-interfaces)
 
-- [Connecting the service boundaries](#connecting-the-service-boundaries)
+- [Check that the client can reopen the result](#connecting-the-service-boundaries)
 
 </details>
 
-## Requests are explicit interfaces
+<a name="requests-are-explicit-interfaces"></a>
+
+## The client sends (x, y). The array reads [row, column]
 
 ### Trace one image from request to response
 
@@ -33,7 +35,19 @@ The labeling app sends an image and asks a segmentation service for a mask. Both
 
 Draw a 6 × 4 test image and put a point at x=4, y=1. If the service reads the pair as row then column, it may reject row 4, since valid rows run from 0 to 3. A square image with a point on the diagonal would conceal the swap. Test a non-square case and mark the expected point on the image.
 
+![A four-row, six-column grid with a marker at row 1, column 4.](assets/program-coordinate.svg)
+
+Count from zero in both directions. A coordinate swap here crosses an image boundary. A swap of (2, 1) stays inside and silently moves the point.
+
 The response has a contract too. A mask produced at model resolution must be mapped back to the agreed image resolution before the client draws it. Record those sizes and use a stable test request through both the service and the client. A unit test that only checks a 200 status cannot tell you whether the drawn mask lines up.
+
+A client might send an HTTP POST request to create a job. The following JSON body is illustrative. Its point uses the original frame’s pixels. A retry for this exact operation reuses the key. A new point or a different model calls for a new operation.
+
+```text
+{"key":"J", "frame":7, "point_xy":[4,1], "model":"v2"}
+```
+
+The service should reject a reused key attached to a different request. Returning the same intended effect on repetition is called **idempotency**. A timeout only tells the caller it stopped waiting.
 
 HTTP connects clients and services through methods, paths, headers and bodies. A request to an inference endpoint needs a defined payload schema, encoding, maximum size and response/error schema. A connection timeout and a read timeout answer different questions. A successful TCP connection does not prove model readiness, and a 200 response does not prove the returned prediction belongs to the submitted image. Validate IDs, shapes and required fields at both ends.
 
@@ -60,7 +74,9 @@ A stable key gives the server an identity it can look up when a request may alre
 
 </details>
 
-## SQL and persistent data
+<a name="sql-and-persistent-data"></a>
+
+## A primary key keeps one result per job
 
 A relational table stores rows with declared columns and constraints. A primary key identifies a row; a foreign key expresses a relationship to another table. SELECT filters and projects rows; JOIN combines related tables; GROUP BY aggregates. A many-to-many join can multiply counts, so check cardinality before interpreting a metric. NULL represents missing/unknown information and has different comparison semantics from a normal value. Use parameterized queries rather than building SQL by concatenating untrusted input.
 
@@ -68,15 +84,17 @@ An index can accelerate selected access patterns but costs storage and write wor
 
 ### Trace one annotation through a retry
 
-A request for frame 7 creates job J and returns a response. A network timeout leaves the client unsure whether the request reached the server. When the client retries, a stable request key gives the server a way to look up the existing job. Reusing that identity also makes it possible to trace a later worker result back to the original request.
+The request for frame 7 creates job J. The server sends a response. A network timeout leaves the client unsure whether the request reached the server. When the client retries, a stable request key gives the server a way to look up the existing job. Reusing that identity also makes it possible to trace a later worker result back to the original request.
 
 Now suppose the worker saves the result, then crashes before acknowledging the job. On redelivery the worker may run inference again. If the persistent result store enforces one result per job and the write is atomic, the committed result remains unambiguous. A plain read followed by an insert can race with another worker, which is why the database constraint and transaction matter.
 
 Keep status and result separate when inspecting failures. An HTTP response accepting work establishes that the request reached the application. A saved result establishes that work reached the store. A consumer successfully loading the result establishes the next boundary.
 
-## Services, queues and state
+<a name="services-queues-and-state"></a>
 
-A service boundary should expose a meaningful operation with versioned inputs/outputs. Separate pure model prediction from transport and persistence so the same computation can be checked locally and through the actual consumer. A queue buffers jobs; a worker converts jobs into durable outputs. Define retryable errors, terminal errors and how partial results are recognized. A completed job is supported by a saved/reloaded artifact and a consumer check, not simply an in-memory flag.
+## A database commit and a queue acknowledgement can come apart
+
+In this example, version the point convention and the returned mask dimensions together. A change in either one can invalidate the overlay. Separate pure model prediction from transport and persistence so the same computation can be checked locally and through the actual consumer. A queue buffers jobs; a worker converts jobs into durable outputs. Define retryable errors, terminal errors and how partial results are recognized. A completed job is supported by a saved/reloaded artifact and a consumer check, not simply an in-memory flag.
 
 <a name="start-with-a-case"></a>
 
@@ -84,28 +102,55 @@ A service boundary should expose a meaningful operation with versioned inputs/ou
 
 A worker saves a prediction, then crashes before acknowledging its job. The broker later delivers that job again. Saving first protected the result, but it also left a window in which the same work can be repeated.
 
-![Saved. Crashed. Delivered again. Save output; Crash before ACK; Same job redelivered](assets/development-interfaces-toy.svg)
+Assume manual acknowledgements, a durable message and a broker that can redeliver after a worker disconnects. The worker sends an acknowledgement (ACK) to tell the broker it can retire the message. Send it too early and a crash can remove the only chance to finish. Send it after saving and the broker may still repeat a delivery.
 
-A stable job ID lets the system recognize that repeat. The tiny example below stores one result under that identity. A real implementation also needs durable storage, atomic operations and a policy for conflicting outputs; an in-memory dictionary does not provide those guarantees.
+| Crash point | Database | Broker can redeliver? |
+| --- | --- | --- |
+| Before commit | Empty | Yes |
+| After commit, before ACK | J → 1 car | Yes |
+| After commit and accepted ACK | J → 1 car | No, for this delivery |
+
+### Close the database between attempts and read the row back
+
+A dictionary with `outputs.setdefault(job_id, prediction)` remembers one value until the process exits. To survive a restart, make the database enforce the same rule. Each call below opens the same temporary SQLite file, performs one transaction and closes the connection. SQL’s question marks bind the arguments separately from the query text.
 
 ```python
-outputs = {}
+from contextlib import closing
+from pathlib import Path
+import sqlite3
+from tempfile import TemporaryDirectory
 
-def save_once(job_id, prediction):
-    return outputs.setdefault(job_id, prediction)
+def save(path, job, cars):
+    with closing(sqlite3.connect(path)) as db, db:
+        db.execute("CREATE TABLE IF NOT EXISTS result "
+                   "(job TEXT PRIMARY KEY NOT NULL, cars INTEGER NOT NULL)")
+        db.execute("INSERT INTO result VALUES (?, ?) "
+                   "ON CONFLICT(job) DO NOTHING", (job, cars))
+        saved = db.execute("SELECT cars FROM result WHERE job = ?",
+                           (job,)).fetchone()[0]
+        if saved != cars:
+            raise ValueError("conflicting result")
 
-save_once("frame-7", {"cars": 1})
-save_once("frame-7", {"cars": 1})  # Redelivery, same identity.
-print(len(outputs))
+with TemporaryDirectory() as folder:
+    path = Path(folder) / "jobs.db"
+    save(path, "J", 1)
+    save(path, "J", 1)
+    try:
+        save(path, "J", 2)
+    except ValueError as error:
+        print(error)
+    with closing(sqlite3.connect(path)) as reader:
+        print(reader.execute("SELECT * FROM result").fetchall())
 ```
-
-This prints:
 
 ```text
-1
+conflicting result
+[('J', 1)]
 ```
 
-HTTP, database transactions and queue acknowledgements each cover a different boundary. Recovery depends on how the application connects them.
+The first write commits when the database context exits successfully. The second insert meets the unique key and leaves the row untouched. The third attempt also leaves it alone, but reading back the stored count exposes a disagreement. That check matters for nondeterministic inference. Log a conflict for investigation instead of repeatedly retrying it.
+
+This example assumes one count per job and a stable request already associated with J. It tests persistence across connections. A broker, file storage, concurrent workers and real process crashes need their own integration checks.
 
 ### Self-check
 
@@ -128,11 +173,15 @@ Saving and acknowledgement are different operations. Durable, idempotent writes 
 
 </details>
 
-## Research interfaces
+<a name="research-interfaces"></a>
+
+## Preserve the model version when comparing saved results
 
 A component contract includes data formats, units, label order, supported shapes and relevant numerical behavior. Keep experiment changes within authorized components and compare alternatives on the same held-out population. Preserve checkpoints/configurations and visual evidence for multiple runs so tradeoffs remain inspectable. A single “best” score can conceal better recall at a slightly larger compute cost or a severe failure on one camera.
 
-## Connecting the service boundaries
+<a name="connecting-the-service-boundaries"></a>
+
+## Check that the client can reopen the result
 
 The SAM2 and RabbitMQ assignments give these interfaces a concrete setting: a request becomes model work, an output is persisted and another component consumes it. The archived HTTP/SQL outline did not specify separate exercises. In the active projects, following one result across these boundaries reveals what has actually completed and what could still be repeated after a failure.
 

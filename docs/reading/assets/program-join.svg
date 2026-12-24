@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 460 220" font-family="system-ui,sans-serif" font-size="19">
+<title>Frame 103 on top matches the bottom label. Frames 101 and 102 move up one row.</title>
+<text x="5" y="25" text-anchor="start" font-weight="700" fill="#153651">Sorted result</text>
+<text x="282" y="25" text-anchor="start" font-weight="700" fill="#153651">Label record</text>
+<path d="M138 62 L276 182" stroke="#a74310" stroke-width="3"/>
+<rect x="5" y="42" width="132" height="40" rx="5" fill="#ffe1bc"/>
+<text x="71.0" y="69.0" text-anchor="middle" font-weight="700" fill="#153651">103</text>
+<rect x="277" y="162" width="145" height="40" rx="5" fill="#ffe1bc"/>
+<text x="349.5" y="189.0" text-anchor="middle" font-weight="700" fill="#153651">103</text>
+<path d="M138 122 L276 62" stroke="#036952" stroke-width="3"/>
+<rect x="5" y="102" width="132" height="40" rx="5" fill="#c3efdf"/>
+<text x="71.0" y="129.0" text-anchor="middle" font-weight="700" fill="#153651">101</text>
+<rect x="277" y="42" width="145" height="40" rx="5" fill="#c3efdf"/>
+<text x="349.5" y="69.0" text-anchor="middle" font-weight="700" fill="#153651">101</text>
+<path d="M138 182 L276 122" stroke="#245a97" stroke-width="3"/>
+<rect x="5" y="162" width="132" height="40" rx="5" fill="#deebff"/>
+<text x="71.0" y="189.0" text-anchor="middle" font-weight="700" fill="#153651">102</text>
+<rect x="277" y="102" width="145" height="40" rx="5" fill="#deebff"/>
+<text x="349.5" y="129.0" text-anchor="middle" font-weight="700" fill="#153651">102</text>
+</svg>

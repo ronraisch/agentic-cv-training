@@ -6,50 +6,73 @@
 
 [Chapter index](chapter-index.md) · [Source coverage](sources.md)
 
-You have a Python program that reads shapes from a file and writes an image. Another researcher checks out the same code and gets a file error. To reproduce the run, you need to identify the current directory, interpreter, packages and mounted data that surround the code. This chapter follows those pieces from a local process to a container.
+Why does the same program open a file in one terminal and fail in another? You and a teammate run `python /work/renderer/render.py`. Only you get an image. Before changing a single line of the parser, work out which file each process actually tried to read.
 
 <details>
 <summary>Jump to a concept</summary>
 
-- [From an experiment to a reproducible program](#from-an-experiment-to-a-reproducible-program)
+- [A relative path starts where the process starts](#from-an-experiment-to-a-reproducible-program)
 
-- [Linux and process boundaries](#linux-and-process-boundaries)
+- [Follow the file and the exit status across two terminals](#linux-and-process-boundaries)
 
-- [Git as an experiment record](#git-as-an-experiment-record)
+- [Git records the staged snapshot. Which version ran?](#git-as-an-experiment-record)
 
-- [Python execution and program design](#python-execution-and-program-design)
+- [Two Python names can change the same list](#python-execution-and-program-design)
 
-- [Environments, Docker and deployment](#environments-docker-and-deployment)
+- [Packages travel with the environment. Data needs its own path](#environments-docker-and-deployment)
 
-- [Following the shape parser through a real run](#following-the-shape-parser-through-a-real-run)
+- [Trace the parsed shape to the saved image](#following-the-shape-parser-through-a-real-run)
 
 </details>
 
-## From an experiment to a reproducible program
+<a name="from-an-experiment-to-a-reproducible-program"></a>
 
-A research result depends on code, inputs, configuration and execution environment. A notebook output without these cannot establish which experiment produced it. Begin by locating the working directory, interpreter, imported package and input path. Relative paths resolve from the process working directory, not necessarily from the script's directory. A script that works only because an IDE silently changes that directory has an undeclared dependency.
+## A relative path starts where the process starts
 
-## Linux and process boundaries
+The script calls `open("data/shape.json")`. That string gives the end of an address. The program in execution, called a **process**, supplies the beginning. Assume both terminals see one filesystem and only the editor starts in the project folder.
 
-### Two terminals, two different worlds
+![The editor resolves the input under /work/renderer. The shell looks under /tmp.](assets/program-paths.svg)
 
-You run a script in VS Code and it reads its images. You paste the same command into a terminal on the pod and it reports that the directory is missing. Start by asking where each command ran and what directory it started in. A relative path such as data/input.png starts from the process's working directory, which can differ from the directory that contains the script.
+The blue suffix stays fixed. A different starting directory sends the second read to a different file.
 
-A program in execution is a process. It inherits a working directory and a set of environment variables from the program that launched it. Run pwd and inspect the interpreter path in both terminals before touching Python code. If one terminal is inside a container, check whether the input directory was mounted into that container. The same path string can point into a different filesystem.
+Here is a small reproduction you can run in Python. A temporary directory stands in for the machine. Each launch gets its own working directory via `cwd`. The parent process keeps its own directory throughout.
 
-Git, an environment lock file and an input manifest each answer a different question. Git can show which source you ran. The lock file records package versions. The manifest can tell you which inputs you actually used. If two runs disagree, checking each one separately gives you a much smaller problem to debug.
+```python
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from subprocess import run
+import sys
+
+with TemporaryDirectory() as folder:
+    root = Path(folder)
+    project = root / "renderer"
+    (project / "data").mkdir(parents=True)
+    (project / "data/shape.json").write_text("[]")
+    probe = "from pathlib import Path; print(Path('data/shape.json').is_file())"
+    for cwd in (project, root):
+        run([sys.executable, "-c", probe], cwd=cwd, check=True)
+```
+
+```text
+True
+False
+```
+
+Both calls exited successfully. The second process answered “does this file exist?” with False. If it had tried to open that missing file instead, an uncaught `FileNotFoundError` would have produced a failing exit status. The `check=True` option would then raise in the parent too.
+
+<a name="linux-and-process-boundaries"></a>
+
+## Follow the file and the exit status across two terminals
+
+Ask each terminal for its location with `pwd`. Then compare `python -c "import sys; print(sys.executable)"`. An editor may choose a different interpreter or launch the script inside a container. If the directory strings agree, check that each process can actually see the same data.
 
 A filesystem contains directories and files addressed by absolute or relative paths. Learn to inspect and navigate with `pwd`, `ls`, `cd`, `cat` and a text search tool. Standard input, standard output and standard error are distinct streams. A pipe connects output to the next process's input; redirection writes a stream to a file. Check exit status as well as printed text: a program can print a warning and exit successfully or print nothing and fail. Permissions control reading, writing and execution. Environment variables are inherited by child processes and are strings, so configuration needs parsing and validation.
 
 A process has its own address space; a terminal is just one way to interact with it. A tmux or screen session lets a long-running terminal task survive a disconnected client, but does not make the task restart after a machine failure. Know how to inspect processes, interrupt a job, read logs and distinguish a running process from a completed result. Avoid treating missing output as evidence of success.
 
-### Follow a relative path across two launches
+### Make the error show the resolved filename
 
-Imagine a script at `/work/renderer/render.py` that opens `data/shape.json`. Launching it while the shell is in `/work/renderer` usually resolves that relative path to `/work/renderer/data/shape.json`. Launching the same script from `/tmp` resolves it under `/tmp`. The file containing the Python code has not moved. The process started with a different working directory.
-
-Before changing the parser, inspect the working directory, the exact input path, and the interpreter used to run the script. An explicit argument for the input path makes the interface easier to reproduce. A clear error can report the resolved path, which turns an apparently mysterious missing file into a question about what was provided to the process.
-
-The same reasoning extends to a pod. A path inside a container refers to its own view of the filesystem. A file on the developer machine is available to the process only if it was included or mounted through the environment. Check the path from inside the running process's environment.
+Take the input path as an explicit argument. Report `Path(argument).resolve()` when a read fails. A path supplied by a caller normally follows its working directory. For a resource shipped beside the script, building a path from `Path(__file__).parent` expresses a different intention.
 
 ### Self-check
 
@@ -72,13 +95,42 @@ A relative path resolves against the process working directory. The script's loc
 
 </details>
 
-## Git as an experiment record
+<a name="git-as-an-experiment-record"></a>
+
+## Git records the staged snapshot. Which version ran?
+
+You stage a fix with `git add render.py`, then edit the file again to print the resolved path. You run the program and commit the fix. Will your teammate see the extra diagnostic?
+
+| Snapshot | Input handling | Prints path? |
+| --- | --- | --- |
+| Previous commit | Hard-coded | No |
+| Staged for commit | Argument | No |
+| Working file you ran | Argument | Yes |
+
+Before committing, `git diff --cached` shows the staged fix. Plain `git diff` shows the extra print. A normal `git commit` uses the middle row, leaving that print local.
 
 A commit records a tree of tracked files plus metadata and parent history. The working tree contains your current files; the staging area selects the next commit. A branch is a movable reference to a commit; HEAD identifies the current checkout. Inspect `git status` and `git diff` before staging, and inspect the staged diff before committing. A local commit is not yet a remote backup. Fetch updates your view of the remote; merging combines histories and may require resolving conflicting edits. Resolve a conflict by understanding the intended behavior on both sides, then rerun the relevant example.
 
 Use small feature branches and reviewable merge requests for exercises. Keep datasets, checkpoints, generated environments and credentials out of source history. Record their locations and checksums separately. To reproduce a result, check out the commit and load the matching configuration and model artifact, rather than assuming the current branch is equivalent.
 
-## Python execution and program design
+<a name="python-execution-and-program-design"></a>
+
+## Two Python names can change the same list
+
+The parser now succeeds, yet the second render has fewer points. Can you spot which line changes the original?
+
+```python
+points = [(1, 2), (5, 4)]
+preview = points
+preview.pop()
+print(points, preview is points)
+```
+
+```text
+[(1, 2)] True
+```
+
+The assignment gives one list a second name. The call to `pop()` removes its last element. Try `preview = points.copy()` instead. That creates a second list holding the same elements. Removing an element is now local to the preview. Mutating a shared mutable element would still affect both lists.
 
 Python executes code through an interpreter and normally compiles source to bytecode internally. Dynamic typing means names refer to objects whose types are known at runtime. Assignment binds a name; it does not copy an object. If two variables refer to one list, mutation through either is visible through both. Prefer explicit inputs and return values to hidden mutable global state. Functions isolate behavior; modules organize related behavior; classes combine state with operations when an object's lifecycle matters.
 
@@ -86,7 +138,9 @@ Use exceptions for failed operations with useful context. A broad exception hand
 
 Work through examples of naming inputs, documenting coordinate conventions and testing the exact threshold of a rule. [Writing good code](good-code.md)
 
-## Environments, Docker and deployment
+<a name="environments-docker-and-deployment"></a>
+
+## Packages travel with the environment. Data needs its own path
 
 A virtual environment isolates Python packages. Pip installs packages; uv manages environments and resolved dependencies. Conda is another environment/package system that appeared in the legacy material; this project's supported route is uv. Select the actual pod interpreter in VS Code and inspect where imports come from. A lockfile makes dependency selection repeatable; it does not include datasets or pretrained weights.
 
@@ -98,13 +152,9 @@ Build context determines what a Dockerfile can copy. A published port and a proc
 
 ## When the same code runs in a different environment
 
-The shape parser runs correctly from VS Code. Inside the container, it fails to find its input. Nothing in the parser changed: `./data` now refers to a different directory, and the file may not be mounted there at all.
+Suppose the input now lives under `/work/renderer/data` on the host. The container starts in `/app`. Predict whether moving its working directory alone can reveal a host file. Try the four combinations below. The example assumes the image contains no data and the only possible mount maps the host data folder to `/app/data`.
 
-![It works on my pod. Why not yours? VS Code: ./data; Container: /app; Missing mount](assets/development-foundations-toy.svg)
-
-This is an easy failure to misdiagnose as a Python problem. The program depends on more than its source files: its working directory, interpreter, packages and mounted data all affect what it does. Reproducing the run means making those dependencies explicit.
-
-Following one input from the terminal into the container gives the Linux, Git and environment concepts below a concrete purpose.
+With the mount present, an absolute argument of `/app/data/shape.json` would also work from `/tmp`. Without it, even the right absolute path fails. Record the code revision, lockfile, input manifest with checksums, launch arguments and mount mapping alongside a result.
 
 ### Self-check
 
@@ -127,9 +177,11 @@ The process reads its own filesystem view. An explicit mount makes the host file
 
 </details>
 
-## Following the shape parser through a real run
+<a name="following-the-shape-parser-through-a-real-run"></a>
 
-The shape-rendering capstone provides a small version of the same problem: a file is parsed, validated, turned into geometry and rendered. Running a new valid input and a malformed input reveals whether those responsibilities are actually separated. The later SAM2 service adds a container and network boundary around similar application logic. The assignments retain their manual-work requirements; understanding the path is the common thread.
+## Trace the parsed shape to the saved image
+
+In the shape-rendering capstone, take a valid input and predict which pixel will change. Log the resolved source path, inspect the parsed geometry, save the image and reopen it with a separate reader. A successful process exit still leaves the pixel prediction to check. Running a new valid input and a malformed input reveals whether those responsibilities are actually separated. The later SAM2 service adds a container and network boundary around similar application logic. The assignments retain their manual-work requirements; understanding the path is the common thread.
 
 <details>
 <summary>Original source references and provenance</summary>

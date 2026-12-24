@@ -6,30 +6,36 @@
 
 [Chapter index](chapter-index.md) · [Source coverage](sources.md)
 
-A teammate reviewing a change should be able to predict what the code does, find where a rule belongs, and check that changing it preserves the rest of the behavior. The same applies to a coding agent working with a limited slice of the repository. Start with names and contracts, then use tests and automated checks to verify the behavior that matters.
+A teammate draws a box around six pixels. The preview shows all six, but the exported crop contains only two. Where would you look first? The two functions can have equally readable names and still disagree about what the last coordinate means.
+
+![The same last coordinate (12, 21) includes six pixels under inclusive bounds and two under exclusive bounds.](assets/program-box.svg)
+
+Both readers receive (10, 20, 12, 21). The right reader drops the last row and column. To keep all six pixels it needs an exclusive stop of (13, 22).
+
+Keep that bug in mind while reading the examples. Look for two kinds of decisions. Some belong to the file format, like whether the last pixel counts. Others belong to the product, like which scores deserve to appear. Both can get duplicated when preview and export evolve separately.
 
 <details>
 <summary>Jump to a concept</summary>
 
-- [Clean-code fundamentals and the original talks](#clean-code-fundamentals)
+- [A change is easier to review when each rule has a home](#clean-code-fundamentals)
 
-- [Make the contract visible](#make-the-contract-visible)
+- [Count the pixels before naming the box coordinates](#make-the-contract-visible)
 
-- [Hide complexity behind a small interface](#hide-complexity-behind-a-small-interface)
+- [Convert inclusive endpoints once, where the file enters](#hide-complexity-behind-a-small-interface)
 
-- [Test the behavior that could break](#test-the-behavior-that-could-break)
+- [A test at exactly 0.50 catches a one-character regression](#test-the-behavior-that-could-break)
 
-- [Software fundamentals in the age of AI](#software-fundamentals-in-the-age-of-ai)
+- [Review an agent’s change through the caller and the saved result](#software-fundamentals-in-the-age-of-ai)
 
 </details>
 
 <a name="clean-code-fundamentals"></a>
 
-## Clean-code fundamentals and the original talks
+## A change is easier to review when each rule has a home
 
 The original training outline pairs two Uncle Bob talks with the shape-rendering exercise. Use them as the starting point for studying readable code and disciplined improvement. The explanations below apply clean-code principles to this course's Python work. [First original talk](https://youtu.be/7EmboKQH8lM) · [Second original talk](https://youtu.be/2a_ytyt9sf8)
 
-Code is read whenever someone diagnoses a bug, changes a requirement or reviews an implementation. Each unclear name, hidden dependency and duplicated rule adds a question the reader must answer before making a safe change. Good coding practice reduces that investigation. You should be able to follow a normal input through the program and identify where a change belongs.
+Imagine reviewing `crop(a, b)`. You need to find both callers before you can even guess which argument holds coordinates. Changing it to `crop(image, box)` settles that question. The endpoint convention remains invisible. Good names narrow the search, and the interface must settle the rest.
 
 ### Choose names that explain intent
 
@@ -78,6 +84,8 @@ def export_accepts(score):
 ```
 
 The team agrees that preview and export should show the same accepted detections. Someone lowers the preview threshold to `0.3` to inspect weaker predictions and forgets the exporter. A detection scored `0.4` now appears in the UI and disappears from the exported dataset. Each function can pass its own tests while the user's complete workflow loses a record.
+
+Try a score of 0.50 and then 0.49. A test using only high-confidence detections can pass even while the two policies disagree. Which interval of scores exposes the disagreement? Include the lower boundary and exclude the upper one.
 
 First make the policy explicit. If both consumers must agree, load one threshold for the run and pass it to the shared selection operation. If users need different thresholds, give each setting a purpose-specific name and show the difference in the workflow. Naming a constant `THRESHOLD` in two files still leaves two independently editable copies.
 
@@ -163,7 +171,9 @@ Pause the talks when a principle reminds you of a function you have written. Ide
 
 - What valid boundary case and failure case would you run after the next refactoring?
 
-## Make the contract visible
+<a name="make-the-contract-visible"></a>
+
+## Count the pixels before naming the box coordinates
 
 Suppose a detection report needs the area of a bounding box. The first version makes the reader decode four positions in a tuple. The second version names the positions and states the coordinate convention and units at the function boundary. Both compute the same area for a valid box.
 
@@ -188,7 +198,9 @@ For `(10, 20, 13, 22)`, the box covers columns 10 through 12 and rows 20 through
 
 Use names for domain meaning, such as `width_px` and `min_score`. Use docstrings for assumptions callers need, such as coordinate order, units, raised errors and output shape. Use comments for the reason behind a choice, such as a compatibility constraint that explains an otherwise surprising conversion.
 
-## Hide complexity behind a small interface
+<a name="hide-complexity-behind-a-small-interface"></a>
+
+## Convert inclusive endpoints once, where the file enters
 
 In the shape renderer, parsing interprets the input format, validation checks the values, and drawing uses validated geometry. A renderer that accepts shapes can work with an XML reader today and another format later. If drawing code reads XML attributes directly, adding a new input format also requires changing how the renderer works.
 
@@ -213,13 +225,36 @@ def inclusive_box_to_exclusive(
 | `(10, 20, 10, 20)` | `(10, 20, 11, 21)`, area 1 | Equal inclusive endpoints represent one pixel. |
 | `(12, 20, 10, 21)` | `ValueError` | A reversed bound produces an actionable error. The caller can add the record's ID. |
 
+### Test the file convention against a real slice
+
+Run the two functions above first. Give each pixel a distinct value so a correct area at the wrong location also fails. Python slices include the start and exclude the stop. The outer list holds rows, so y comes first.
+
+```python
+image = [[100 * y + x for x in range(15)] for y in range(23)]
+box = inclusive_box_to_exclusive((10, 20, 12, 21))
+left, top, right, bottom = box
+crop = [row[left:right] for row in image[top:bottom]]
+print(crop)
+assert crop == [[2010, 2011, 2012], [2110, 2111, 2112]]
+assert box_area_px2(box) == sum(map(len, crop)) == 6
+assert box_area_px2(inclusive_box_to_exclusive((0, 0, 0, 0))) == 1
+```
+
+```text
+[[2010, 2011, 2012], [2110, 2111, 2112]]
+```
+
+The first cell, 2010, identifies row 20 and column 10. Now shift the input box one column right. The area check still passes. The exact crop check catches the shift. In a real test suite keep both expectations alongside the input that justified them.
+
 The cropper and `box_area_px2` both take the converted box. When a new reader is added, verify an output from one of those consumers as well as the converted tuple. Derive the expected output by counting pixels by hand so the check can catch an error shared across the implementation.
 
 A **deep module**, in John Ousterhout's terminology, handles substantial work behind a simple interface. For example, an image loader can expose `load_rgb_image(path)` and handle decoding and color conversion internally. Its contract tells callers what array they receive and how a failed read is reported. Callers can use that contract without studying the decoder or coordinating each step themselves. A helper that just forwards the same arguments to a decoder adds a step for the reader while hiding little.
 
 Trace one valid input and one malformed input through the capstone. Identify where each gets interpreted, where invalid geometry is rejected, and which code would change if the input format changed. Try the same reasoning with the existing interactive example. [Code design playground](../playgrounds/design-patterns.html)
 
-## Test the behavior that could break
+<a name="test-the-behavior-that-could-break"></a>
+
+## A test at exactly 0.50 catches a one-character regression
 
 Suppose a detector should keep scores of at least `0.5`. This rule includes the boundary value itself.
 
@@ -231,6 +266,12 @@ assert not keep_detection(0.49)
 assert keep_detection(0.50)
 assert keep_detection(0.51)
 ```
+
+| Score | At least 0.50 | Above 0.50 |
+| --- | --- | --- |
+| 0.49 | Drop | Drop |
+| 0.50 | **Keep** | **Drop** |
+| 0.51 | Keep | Keep |
 
 Either of the outer cases executes the return line and contributes to **line coverage**. Both would still pass if someone changed `>=` to `>`. The assertion for `0.50` checks the specific behavior that would regress.
 
@@ -249,7 +290,9 @@ The assertions for `0.50` and `0.51` would fail. The assertion for `0.49` would 
 
 </details>
 
-## Software fundamentals in the age of AI
+<a name="software-fundamentals-in-the-age-of-ai"></a>
+
+## Review an agent’s change through the caller and the saved result
 
 Matt Pocock talks with Robert C. Martin (Uncle Bob) about keeping software understandable as coding agents make changes. [Watch Uncle Bob on Software Fundamentals in the Age of AI](https://www.youtube.com/watch?v=zcLPGC-tvgk)
 
