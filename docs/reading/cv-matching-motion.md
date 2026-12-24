@@ -142,6 +142,12 @@ What if the views are successive video frames? A visible point that keeps its br
 
 One equation leaves two unknowns. This is the aperture problem we saw at the edge. Lucas–Kanade assumes a common displacement across a patch. Stack the equations into A and solve for the displacement that minimizes squared residuals. The same M = AᵀA from corner detection measures how well this problem is constrained.
 
+Take right and down as positive. At A the image darkened by one unit. Moving half a pixel to the right recovers that unit because brightness increases by two units per pixel. At B the image brightened, so we need to move up.
+
+![Brightness changes give two independent equations. The repeated horizontal gradient adds no vertical information.](assets/flow-constraint.svg)
+
+The slopes are brightness units per pixel. The time change covers one frame. If B disappears, A and C agree on the horizontal displacement but leave every vertical displacement possible.
+
 ```python
 import numpy as np
 

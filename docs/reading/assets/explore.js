@@ -24,7 +24,7 @@
         rect(a-4,116-e*6,8,8,rust);
         e=next;
       }
-      label(20,30,'Signed error over seven steps');
+      label(20,30,'Seven steps at learning rate '+eta);
       label(20,220,'Start −3'); label(350,220,'End '+fmt(e));
       return 'Learning rate '+eta+' · final error '+fmt(e);
     },

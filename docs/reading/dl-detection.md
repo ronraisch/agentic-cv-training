@@ -144,6 +144,14 @@ DETR uses learned object queries, attention over image features and a matching-b
 
 Suppose a training image has two labelled cars. A DETR-style head returns three candidate slots. The training assignment compares candidates with labels using costs that can include class and box terms. It chooses a one-to-one assignment, so two slots can be matched to the two objects and the remaining slot can be trained as no object. This assignment is made from all candidate–label pairs together. A slot that is individually a good match for both objects can only take one of them.
 
+### Assign the lowest-cost pair jointly and teach the spare query “no object”
+
+Reuse the earlier costs and add a third candidate that costs 8 for either car. Cover row A with a finger. Which car would you trust B to find?
+
+![Two cars compete for three predictions. The minimum total cost is four. Query C has no match.](assets/three-queries.svg)
+
+Each numbered column needs one match. Each row can win at most once. Taking the cheapest cell first would leave car 2 with a choice between 9 and 8. The green pair costs only 4 in total.
+
 Contrast this with a detector trained on dense locations. Several neighbouring locations may receive positive supervision for one object, with duplicate removal later during inference. The training assignment and the inference duplicate policy are therefore connected design choices. Inspect both before attributing a difference in crowded scenes to the backbone or class head.
 
 Candidate or query limits can also matter. If the model can emit at most three distinct objects, an image with four valid instances cannot have perfect recall under one-to-one evaluation. In tiled images, record this limit per tile and inspect whether the misses occur before or after merging across tiles.

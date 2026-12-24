@@ -30,6 +30,8 @@ Imagine a serial pipeline. Running the detector costs 40 ms per tile and predict
 
 Each row covers 100 tiles. The added 600 ms covers all 100 segmentation calls.
 
+![The masks cost 600 ms for 100 tiles. Skipping 25 saves 1,000 ms of detection, or 400 ms net.](../reading/assets/cloud-cost.svg)
+
 If s is the fraction skipped, the average saving per tile is 40s − 6. You break even at 6/40 = 15%. Coloring cloudy pixels black in a full-sized tensor may save no detector work at all. On a batched service, time the full pipeline including data movement, partially filled batches and retries.
 
 ## A 10% time saving can cost five recall points

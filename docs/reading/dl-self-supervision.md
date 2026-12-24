@@ -17,7 +17,7 @@ A collection of images can be useful even if nobody has labelled which objects a
 
 - [Contrastive and triplet objectives](#contrastive-and-triplet-objectives)
 
-- [A margin stops pulling once the ordering is good enough](#worked-dl-self-supervision)
+- [The loss reaches zero when positive distance p plus the margin fits below the negative distance or ties it](#worked-dl-self-supervision)
 
 - [Why identical embeddings can satisfy a naive similarity objective](#collapse-and-teacher-student-learning)
 
@@ -90,7 +90,7 @@ A representation that maps everything to one vector would make positive pairs cl
 
 <a name="worked-dl-self-supervision"></a>
 
-## A margin stops pulling once the ordering is good enough
+## The loss reaches zero when positive distance p plus the margin fits below the negative distance or ties it
 
 Take an anchor crop, a second crop called positive and an unrelated negative. Let their distances from the anchor be p and n. We want n ≥ p + m for a gap m. The shortfall p + m − n matters only when positive, which gives the triplet loss max(0, p + m − n).
 
@@ -114,7 +114,17 @@ Inspect a batch of paired crops at native resolution. Evaluate scene retrieval a
 
 If every input maps to the same vector, matching views becomes trivial but the representation is useless. Negative comparisons, normalization, stop-gradient (blocking backpropagation through a branch), target transformations and architectural asymmetry are among the tools used to avoid collapse. Each method needs its own explanation; “it has a teacher” is not sufficient.
 
+### Rewarding the match alone lets the empty runway tie for first
+
+Use two unit vectors to test a shortcut. Let one view show an aircraft and the other a tighter crop of that plane. Include an empty runway as a negative example.
+
+![Two aircraft crops and an empty runway all coincide after collapse. Separating the runway keeps the positive pair together.](assets/collapsed-views.svg)
+
+Both encoders give the aircraft pair a dot product of 1. Only the right one gives the empty runway a lower score. A loss that compares only the two views cannot tell these encoders apart.
+
 The self-supervised DINO family trains a student to match a teacher across views, with a teacher commonly updated from the student over time and output transformations controlling training. DINOv2 and DINOv3 extend the representation-learning line through different data, objectives and training refinements. Treat each checkpoint as a specific encoder with a defined patch size, output-token convention, normalization and license. Do not assume that a pooled classification vector and a dense patch feature map are interchangeable.
+
+### DINO stops the teacher gradient (sg) and updates its weights by exponential moving average (ema)
 
 [![Two views of one image enter DINO student and teacher branches; stop-gradient and an exponential moving average separate their updates.](assets/paper-figures/dino-fig2.webp)](assets/paper-figures/dino-fig2.webp)
 

@@ -63,6 +63,8 @@ In a PyTorch training loop, place inputs and targets on compatible devices. Clea
 
 Two fresh forward and backward passes at the same weight without clearing gradients would accumulate −16. Plain gradient descent at the same learning rate now takes the weight to 3.6 and gives loss 1.44. That is still below 4. A falling loss alone would miss the mistake. To average two equally sized batches with mean losses, divide each loss by two before accumulation.
 
+![At a fixed weight each backward pass adds minus eight to the gradient. Clearing first restores minus eight on pass two.](../reading/assets/backward-sum.svg)
+
 Try the same operation with PyTorch on the CPU. The second pass builds a fresh graph while the parameter still holds its previous gradient.
 
 ```python

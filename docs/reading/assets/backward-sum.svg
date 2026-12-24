@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 262" role="img" font-family="DejaVu Sans, sans-serif"><title>At a fixed weight each backward pass adds minus eight to the gradient. Clearing first restores minus eight on pass two.</title>
+<rect x="0" y="0" width="720" height="262" rx="12" fill="#f2f6fa" stroke="none" stroke-width="2"/>
+<text x="150" y="40" fill="#142e45" font-size="19" font-weight="600" text-anchor="middle">Stored gradient</text>
+<text x="352" y="40" fill="#142e45" font-size="19" font-weight="600" text-anchor="middle">Start</text>
+<text x="488" y="40" fill="#142e45" font-size="19" font-weight="600" text-anchor="middle">Pass 1</text>
+<text x="631" y="40" fill="#142e45" font-size="19" font-weight="600" text-anchor="middle">Pass 2</text>
+<text x="25" y="100" fill="#142e45" font-size="20" font-weight="600" text-anchor="start">Keep gradients</text>
+<rect x="287" y="66" width="133" height="48" rx="9" fill="#ffffff" stroke="none" stroke-width="2"/>
+<text x="353.5" y="97.35" fill="#142e45" font-size="21" font-weight="600" text-anchor="middle">0</text>
+<rect x="424" y="66" width="133" height="48" rx="9" fill="#c2efdf" stroke="none" stroke-width="2"/>
+<text x="490.5" y="97.35" fill="#142e45" font-size="21" font-weight="600" text-anchor="middle">−8</text>
+<rect x="561" y="66" width="133" height="48" rx="9" fill="#ffdbcd" stroke="none" stroke-width="2"/>
+<text x="627.5" y="97.35" fill="#142e45" font-size="21" font-weight="600" text-anchor="middle">−16</text>
+<text x="25" y="170" fill="#142e45" font-size="20" font-weight="600" text-anchor="start">Clear before pass 2</text>
+<rect x="287" y="136" width="133" height="48" rx="9" fill="#ffffff" stroke="none" stroke-width="2"/>
+<text x="353.5" y="167.35" fill="#142e45" font-size="21" font-weight="600" text-anchor="middle">0</text>
+<rect x="424" y="136" width="133" height="48" rx="9" fill="#c2efdf" stroke="none" stroke-width="2"/>
+<text x="490.5" y="167.35" fill="#142e45" font-size="21" font-weight="600" text-anchor="middle">−8</text>
+<rect x="561" y="136" width="133" height="48" rx="9" fill="#c2efdf" stroke="none" stroke-width="2"/>
+<text x="627.5" y="167.35" fill="#142e45" font-size="21" font-weight="600" text-anchor="middle">−8</text>
+<text x="360" y="235" fill="#142e45" font-size="20" font-weight="600" text-anchor="middle">Same weight throughout    ·    each pass adds −8</text>
+</svg>

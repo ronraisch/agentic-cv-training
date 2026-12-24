@@ -31,6 +31,8 @@
 <output aria-live="polite">bank · gain ×1 · sum (0.872, 0.284)</output></div>
 <script src="assets/context.js"></script>
 <p>At gain one the denominator drops to 3.028. River now receives about 0.670. Simply zeroing the last weight after normalization would leave only 0.860 total mass. A causal mask belongs before softmax. A padding mask similarly excludes empty slots. A row with every key masked has no distribution, so handle it explicitly.</p>
+<figure><img src="assets/bank-mask.svg" alt="Removing flooded before softmax redistributes its share. Zeroing it afterwards leaves a total of only 0.860."><figcaption>The key for river never moved. Removing flooded changes the denominator from about 3.521 to 3.028. Only the mask-first row redistributes the missing share among the visible words.</figcaption></figure>
+
 <h2 id="worked-dl-attention">Stack the three queries to recover the matrix equation</h2>
 <figure><img src="assets/bank-matrix.svg" alt="query ↓    keys → / river / bank / flooded · river / .248 / .503 / .248 · bank / .576 / .284 / .140 · flooded / .401 / .198 / .401 · Multiply each row by the same three value vectors · river → (0, .503) / bank → (.872, .284) / flooded → (0, .198)"><figcaption>Read across for one destination. Only the middle row breaks the tie between the first and last keys. Values shown to three decimals.</figcaption></figure>
 <p>For N tokens of width D, multiply X by three matrices of shapes D × dₖ, D × dₖ and D × dᵥ. The resulting Q and K have N rows of width dₖ. Transposing K makes its keys columns, so entry (i, j) of QKᵀ compares query i with key j. Add zero for an allowed pair and negative infinity for a forbidden pair in M. Normalize across j.</p>

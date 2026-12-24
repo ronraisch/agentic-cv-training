@@ -19,7 +19,7 @@ You train a detector on aerial tiles. The loss comes down, the validation score 
 
 - [Even a centered 12-pixel anchor can miss the cutoff](#worked-dl-intuition)
 
-- [100 queries can cover at most 100 of 140 objects](#query-budget)
+- [With one box per query, 100 queries can cover at most 100 of 140 objects](#query-budget)
 
 - [What changes when you turn a knob?](#architecture-knobs)
 
@@ -74,9 +74,15 @@ Log the actual positive assignments by object size before retraining. If small o
 
 <a name="query-budget"></a>
 
-## 100 queries can cover at most 100 of 140 objects
+## With one box per query, 100 queries can cover at most 100 of 140 objects
 
 In standard DETR-style set prediction, each final object query emits at most one detection and can be matched to at most one labeled object. With 100 output queries and 140 valid objects in one tile, even a perfect set of outputs can recover at most 100/140, or about 71%, before filtering. For a validation slice with object counts nᵢ, add the smaller of nᵢ and the query count for each image, then divide by the total number of objects to get a dataset-level recall ceiling. Use the actual maximum returned by the system if top-k or a downstream cap is lower.
+
+Try adding twenty slots without changing the image. Which misses could still be caused by the query limit alone?
+
+![Each square is one object. Increasing query count from 100 to 120 reduces unavoidable misses from 40 to 20.](assets/query-ceiling.svg)
+
+Both tiles show the same 140 objects. Green counts how many could receive distinct predictions in the best case. Red counts objects left over even with perfect localization.
 
 First plot object counts per model input. Then count useful predictions before filtering. If many sparse tiles are missed while most query slots go unused, a larger query budget has a weaker case. Look at feature resolution, matching, query initialization or training instead. If dense tiles routinely hit the ceiling, compare more queries with tiling. More queries increase decoder work and may change the balance between matched and unmatched slots. Tiling changes object scale and context and adds merge work. Evaluate both with scene-level splits and a size- and density-stratified recall report.
 

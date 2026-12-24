@@ -19,6 +19,8 @@ Suppose two tables agree on a frame identifier. A **join** pairs rows whose sele
 
 Count the cells in the last two columns. Four pairs can come from two perfectly healthy tables. In general, a key occurring *m* times on one side and *n* times on the other contributes *m × n* rows to an inner join.
 
+![Two frame-7 labels produce four pairs with two predictions. One more prediction adds two pairs.](../reading/assets/join-pairs.svg)
+
 ```python
 import pandas as pd
 

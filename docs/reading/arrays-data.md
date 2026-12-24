@@ -121,6 +121,14 @@ Reducing axis 0 produces one mean per feature. The resulting shape (1, 3) broadc
 
 Consider a fourth measurement that is always 7. Centering turns the entire column into zeros. Standardizing would also divide by its standard deviation, the typical size of a deviation from the mean. That spread is zero here. Flag the constant column and agree whether to drop it or deliberately map it to zero. A new nonconstant value at inference then deserves attention.
 
+### Center each column, then divide by its spread unless that spread is zero
+
+For B the deviations are −10 and +10. Average their squares and take the square root to get σ = √100 = 10. Dividing by ten puts B on the same scale as A. Here we divide the sum of squares by the number of observations.
+
+![The first three columns all become minus one and plus one. The constant fourth column has no spread.](assets/column-spread.svg)
+
+Use the training means and spreads again at test time. A constant training column needs an explicit policy before division.
+
 Floating-point sums depend on order and precision; compare with tolerances justified by scale, not exact equality by default. Normalize features using statistics fitted only on training data and reuse those values at validation/inference. Protect zero denominators explicitly and report degenerate inputs. If every pixel in a patch is constant, normalized correlation has no defined variance normalization; returning a perfect score would invent evidence.
 
 <a name="pandas-is-an-indexed-data-model"></a>

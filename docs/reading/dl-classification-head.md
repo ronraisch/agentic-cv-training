@@ -80,6 +80,14 @@ A crop head can reuse a detector's proposals. First obtain a representation per 
 
 Freeze the backbone, train only the head and compare on held-out scenes. If a linear head separates pickups from vans, the pretrained representation already exposes a useful direction. If it fails, inspect nearest neighbors and examples before trying a larger head. A poor crop, an image resolution mismatch and a frozen feature that ignores the distinguishing detail can produce similar scores. A nonlinear head can learn more complex boundaries if you have enough labeled examples. Fine-tuning also changes the embedding itself, so it answers a different question.
 
+### A linear probe changes only the classifier while the encoder stays fixed
+
+Try two pretrained encoders. Cache features for the same crops with both in evaluation mode. Fit a fresh linear head on each training set with the same budget. Then uncover the labels on ten new scenes.
+
+![On ten unseen scenes, changing just the frozen representation and refitting a linear head changes the correct count from six to nine.](assets/probe-transfer.svg)
+
+These illustrative results favor B for a linear classifier on this split. They say little about which encoder would win after full fine-tuning.
+
 The same linear layer can receive vectors from either family. The difference is how you reduce the backbone's output.
 
 ```python

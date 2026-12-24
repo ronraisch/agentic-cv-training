@@ -93,6 +93,10 @@ bank · gain ×1 · sum (0.872, 0.284)
 
 At gain one the denominator drops to 3.028. River now receives about 0.670. Simply zeroing the last weight after normalization would leave only 0.860 total mass. A causal mask belongs before softmax. A padding mask similarly excludes empty slots. A row with every key masked has no distribution, so handle it explicitly.
 
+![Removing flooded before softmax redistributes its share. Zeroing it afterwards leaves a total of only 0.860.](assets/bank-mask.svg)
+
+The key for river never moved. Removing flooded changes the denominator from about 3.521 to 3.028. Only the mask-first row redistributes the missing share among the visible words.
+
 <a name="worked-dl-attention"></a>
 
 ## Stack the three queries to recover the matrix equation

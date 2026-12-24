@@ -169,6 +169,12 @@ Depth is fB/d. Holding focal length and baseline fixed while halving disparity d
 
 A sparse matcher pairs selected landmarks. A dense matcher estimates locations across a grid. Map (40, 20) forward and back. A return to (43, 24) misses by √(3² + 4²) = 5 pixels. A return to (40, 20) can still pair identical windows one bay apart in both directions.
 
+Suppose we accept returns within one pixel. Before you follow the red arrows, use the door to decide where window 1 belongs.
+
+![The red match skips one window and returns to its own starting point. The cycle error is zero even though the doorway proves the match wrong.](assets/false-return.svg)
+
+Number the windows from the doorway. Both directions can agree on the same bad pair. Returning to (43, 24) would fail the one-pixel check, but returning exactly to (40, 20) still leaves the wrong window.
+
 Use independent points across the overlap. A larger comparison patch can include a unique doorway but can also cross a depth boundary. Reflections change appearance, moving vehicles violate static geometry and occlusions leave no physical counterpart. Mark such regions uncertain.
 
 <a name="reading-an-airborne-alignment"></a>

@@ -69,6 +69,14 @@ Backpropagation applies the chain rule from the loss back through these operatio
 
 A small network is easier to inspect than a large one, so start with a single weight: prediction `w × x`. With x=2, w=3 and target=4, it predicts 6. The squared-error loss divided by two is 2.
 
+### A gradient of 4 and a rate of 0.1 move the weight down by 0.4
+
+Follow this particular weight through a plain gradient descent update. The target stays at 4 and the input stays at 2.
+
+![Starting at weight 3, subtract 0.1 times the gradient 4 to get 2.6. The new prediction is 5.2 and half squared error is 0.72.](assets/weight-update.svg)
+
+The gradient sets the direction. The learning rate sets how far to move. Recompute the prediction before comparing losses.
+
 ![One weight. No mystery gradients. x=2, w=3; Prediction=6; Loss=2; gradient=4](assets/dl-training-toy.svg)
 
 The derivative with respect to w is `(prediction − target) × x`, which is 4 here. A learning rate of 0.1 changes w to 2.6, giving a prediction of 5.2 and a loss of 0.72. Every part of this update can be checked by hand.

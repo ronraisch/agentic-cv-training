@@ -72,6 +72,14 @@ In a graphical model each hidden side points to the next side and to its own obs
 
 Two side states are easy to enumerate. For a whole missing route we may need an approximation. Markov chain Monte Carlo (MCMC) constructs dependent samples whose target distribution is the one we want to study. With symmetric proposals, one Metropolis step accepts a proposed route with probability min(1, new density / current density). A move from density 0.8 to 0.2 succeeds one time in four on average. Rejections leave the current route in the sample.
 
+### A rejected proposal repeats the current road in the sample
+
+Try two possible roads, A and B. Always propose the other road, then draw a random number uniformly from zero to one. Move when the number is below the acceptance probability. Read the sample row from left to right.
+
+![A proposal from density 0.8 to 0.2 has acceptance probability 0.25. A rejected move repeats the current road.](assets/route-chain.svg)
+
+Change the first draw from 0.60 to 0.15 and the first move succeeds. A rejection counts as another sample of A. Dropping repeats would erase information about how long the chain stayed there.
+
 A second road might explain the observations equally well, yet every small move between roads could pass through implausible buildings. Compare chains started on both roads before trusting a route average. Even agreement cannot prove that every plausible road was explored.
 
 <a name="topic-modeling-and-latent-factors"></a>

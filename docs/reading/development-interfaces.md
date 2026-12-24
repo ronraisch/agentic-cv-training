@@ -102,6 +102,10 @@ In this example, version the point convention and the returned mask dimensions t
 
 A worker saves a prediction, then crashes before acknowledging its job. The broker later delivers that job again. Saving first protected the result, but it also left a window in which the same work can be repeated.
 
+![Job J commits before the worker crashes. The broker retries J. Its unique key keeps a single result and the second worker acknowledges it.](assets/job-redelivery.svg)
+
+ACK is the worker’s acknowledgment. The first worker never sends it. The second checks the stored result before acknowledging delivery. A new key on retry could create a second row.
+
 Assume manual acknowledgements, a durable message and a broker that can redeliver after a worker disconnects. The worker sends an acknowledgement (ACK) to tell the broker it can retire the message. Send it too early and a crash can remove the only chance to finish. Send it after saving and the broker may still repeat a delivery.
 
 | Crash point | Database | Broker can redeliver? |

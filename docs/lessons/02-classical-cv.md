@@ -27,6 +27,8 @@ The orange corner has four addresses. Only the last two steps alter its distance
 
 To put the corner back, undo the operations in reverse order. Here the crop origin is expressed in original pixels and the padding in resized pixels. Subtracting padding after division would move the corner five original pixels too far up.
 
+![Undo ten pixels of top padding, divide by two, then add the crop origin. Moving right by eight input pixels moves the frame point by four.](../reading/assets/undo-padding.svg)
+
 ```python
 import numpy as np
 

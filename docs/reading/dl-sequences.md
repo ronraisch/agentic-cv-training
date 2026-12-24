@@ -123,6 +123,10 @@ A mean depends on which vectors are included, and reversing their order leaves i
 
 A barrier drops at 2.1 seconds and rises again at 2.4. A sampler taking frames at 2.0 and 2.5 sees it raised twice. Move the sampling clock by 0.25 seconds and the same model now gets a useful frame. Evaluate several offsets before attributing a missed event to the recurrent state.
 
+![At two frames per second a 0.25 second offset changes a miss to a hit for a barrier closed between 2.1 and 2.4 seconds.](assets/barrier-sampling.svg)
+
+Both clocks sample twice a second. Only the second clock samples inside the yellow interval. The missing observation never reaches the sequence model.
+
 Short clips can miss rare events; long clips increase context but mix irrelevant content. Sample using the deployment event duration, preserve actual timestamps and evaluate sensitivity to speed and gaps. Split by source video/session/camera as appropriate. Random frame splits reward memorizing backgrounds. Report latency from observed input to a decision, not just the model forward time. A clip-level score does not establish accurate event boundaries or stable online alerts.
 
 A **tracklet** is a short, time-ordered fragment of observations that a tracker has linked to one apparent object. An **identity switch** happens when the tracker begins following a different object under the same track ID. A missed detection can leave a gap or split the fragment. Camera motion can make a stationary object move in pixel coordinates. For event systems, define when repeated detections become one event and how cooldown periods affect precision and recall. A person appearing in many adjacent frames should not count as dozens of independent successes. Include empty scenes, partial actions and camera transitions among qualitative cases.

@@ -98,6 +98,10 @@ A ViT-B/16 at 256 × 256 returns 256 patch vectors, plus any model-specific spec
 
 Pick a region vector (2, −1). A pixel with features (1, 0) scores 2. Its neighbor (0, 1) scores −1. Passing these logits through the sigmoid, 1 / (1 + exp(−score)), gives roughly 0.88 and 0.27. At a threshold of 0.5 the mask includes only the first pixel. A second query with reversed signs would swap their membership without changing either pixel feature.
 
+![Changing the pixel from (1, 0) to (0, 1) changes its logit from 2 to minus 1 while the mask vector stays fixed.](assets/mask-products.svg)
+
+At a probability threshold of 0.5 only the first pixel belongs to this mask. Swap their features and the boundary flips without changing the query.
+
 In a Mask2Former-style design, a pixel decoder makes a feature vector at each spatial location. A Transformer decoder produces a vector for each candidate region. A projection maps the region vector to a mask embedding. Compare it with each pixel feature using a dot product to obtain a mask logit at each location. A separate class head says what the mask represents. With mask embedding *q* and pixel embedding *p* at location (i, j), the logit is
 
 $$

@@ -88,6 +88,14 @@ Imagine decoding a code halfway between those for P and R. A plain autoencoder m
 
 A generative adversarial network (GAN) plays two roles in turn. A generator makes images. A discriminator sees both real training images and generated images and tries to tell them apart. Its feedback helps the generator improve. Training can stall if the discriminator wins too easily, or the generator may learn to produce only a few convincing examples.
 
+### The judge learns to spot the fake. The generator changes its next image to fool the judge
+
+On the first turn keep the generator fixed. Train the discriminator to score a real image higher and the fake lower. On the next turn freeze the discriminator’s weights. Its gradient still tells the generator how to change its output. Repeat with new samples.
+
+![The discriminator learns to lower its score for the fake. With that judge frozen, the generator learns to raise the score of its next attempt.](assets/gan-turns.svg)
+
+The numbers illustrate the opposing goals. The judge can improve on an unchanged image. The generator has to change what it draws to earn a higher score from the same judge.
+
 <a name="autoregressive-and-diffusion-models"></a>
 
 ## Diffusion removes noise in steps while autoregression extends a prefix

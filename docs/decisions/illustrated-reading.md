@@ -26,6 +26,8 @@ of the AdaBoost and YOLO examples. Their notes draw on accessible text and the b
 
 ## What survives a fast scroll?
 
+For a stricter check, give a fresh reviewer only the headings and graphics. See the [blind review and retest](scroll-review.md) for the four questions and a teach-back for every reading.
+
 Hide body paragraphs. Ask another reader to name the problem, trace the input,
 reconstruct the calculation and point to a failure. Rewrite labels where they hesitate.
 Add a static default for every experiment. Change a single input, predict the direction

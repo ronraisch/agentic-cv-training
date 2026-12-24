@@ -38,6 +38,8 @@ uppercase letters and digits as supplied. Both paths see the same four plate reg
 | EF56 | EF56 → EF56 | 0 → 0 |
 | GH78 | GH78 → empty | 0 → 4 |
 
+![Three exact matches in each run. Fixing one character and losing a four-character plate changes the total from one edit to four.](../reading/assets/plate-errors.svg)
+
 On AB12 the angled 1 becomes legible. CD34 reads correctly either way.
 For EF56 there are no usable lines, so the system reads the original crop.
 On GH78 a returned warp cuts off the text.
