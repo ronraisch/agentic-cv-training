@@ -31,8 +31,6 @@ Hough transforms convert local evidence into votes for model parameters. A point
 
 An accumulator discretizes parameter space. Coarse bins merge nearby lines; very fine bins fragment noisy evidence. Nonmaximum suppression finds separated peaks, and fitting around a peak or refitting supporting pixels improves localization. Gradient orientation can restrict plausible votes. A large vote count does not prove a line is the desired plate edge: text, background fences and shadows can all vote strongly.
 
-A known-radius circle has two center parameters. A boundary point votes for possible centers at that radius. Unknown radius adds a third parameter and increases computation and ambiguity. Concentric circles share centers but differ in radius; suppressing peaks across too wide a radius range can remove a real second circle. Accumulator neighborhoods should reflect the geometry and desired object separation.
-
 ## Homogeneous coordinates and transformations
 
 ### Where did this corner move?
@@ -92,7 +90,17 @@ A homography can describe the relationship between views of one plane. An elevat
 
 This is why transformation families and camera geometry matter when choosing what to fit, before worrying about the optimizer.
 
+<a name="checking-dense-matches"></a>
+
+## What makes a dense match trustworthy?
+
+Registration aligns two views. A sparse matcher pairs landmarks. A dense matcher estimates a corresponding location across a grid. Pick a roof corner and a road marking. If the road aligns but the roof shifts, a change in viewpoint can explain the difference through parallax. In video a moving car can shift independently of the background.
+
+Start with stable points spread across the overlap. Hold some back to measure pixel error after fitting. Map a pixel forward and then back. If (40, 20) returns to (43, 24), the round trip misses by five pixels. Flag uncertain matches and occlusions. Two identical windows may match each other perfectly in both directions, so check independent landmarks as well.
+
 ## Stereo and epipolar geometry
+
+Where should you search for a match? In a pinhole stereo pair with known geometry, the epipolar line narrows the search for a visible static point. Several windows can lie on the same line. Compare their appearance and surrounding matches. For satellite strips, check the sensor model before assuming a single straight line applies across the image.
 
 Two cameras observe the same 3D point along two rays. The plane through that point and both camera centers intersects each image in an epipolar line. Thus a point in one image constrains its match to a line in the other, expressed by $x_2^\top F x_1=0$. The fundamental matrix applies to pixel coordinates; the essential matrix applies after intrinsic normalization. Rectification warps the pair so corresponding epipolar lines align, often horizontally. Parallel image planes alone should not be treated as a complete calibration specification.
 

@@ -166,8 +166,6 @@ The first eligible prediction claims the object. The second is a duplicate predi
 
 ## Selective prediction and calibration
 
-Sometimes the right output is to abstain and send a difficult case for review. An uncertainty score can rank cases for that policy. Coverage measures the fraction accepted; risk measures average loss on those accepted cases. At full coverage, classification risk is the overall error rate. At zero coverage there are no accepted cases, so conditional error is undefined even if a plot uses zero as a display convention. Varying the acceptance threshold gives a risk–coverage curve; whether rejecting more cases helps depends on how well the score orders actual errors.
-
 If a downstream decision uses a score as a probability, ranking is only part of the story. Calibration asks whether predicted probabilities agree with observed frequencies. Reliability plots compare the two directly, while Brier score and log loss assess related aspects of probability predictions. Binning affects reliability diagrams and expected calibration error. A model can rank every positive above every negative while still assigning poor probabilities, so calibration needs separate or cross-fitted data and another check after distribution shift.
 
 ## Regression
@@ -176,11 +174,13 @@ MAE averages absolute residuals; MSE averages squared residuals and penalizes la
 
 ## Ranking and retrieval
 
-Precision@K is relevant results among K returned, while recall@K divides retrieved relevant results by all relevant results for that query. AP averages precision at relevant ranks under its declared denominator, and mAP averages over queries. MRR averages the reciprocal rank of the first relevant result; it ignores later relevant results. Hit rate@K asks whether at least one relevant item appears. DCG discounts graded relevance by rank, commonly using (2^rel−1)/log2(rank+1); NDCG divides by the ideal ranking's DCG. Specify how queries with no relevant results and tied scores are handled.
+What does mean reciprocal rank (MRR) measure? Imagine searching for a matching aerial tile. The first useful result is second, so the query earns 1/2. A first-place match earns 1 and a search with no match earns 0. Average these three scores to get (0.5 + 1 + 0)/3 = 0.5.
+
+Would finding another relevant tile at rank four change the score? No. MRR only cares about the first useful result. State how many results you searched and apply the same cutoff to every model.
 
 ## One hand calculation
 
-For relevance [1,0,1,0] with two relevant items in total, precision@2=1/2, recall@2=1/2, AP=(1+2/3)/2=5/6 and reciprocal rank=1. Now insert an irrelevant first result and recompute. Use such a tiny case to verify the evaluator before trusting thousands of boxes or retrieval results. In the rescorer task, show both the full PR comparison and the actual alert policy chosen on validation data.
+Try ranks 1, 3 and 6. Their reciprocals sum to 1.5, so the mean is 0.5.
 
 <details>
 <summary>Original source references and provenance</summary>

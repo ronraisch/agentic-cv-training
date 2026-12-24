@@ -47,7 +47,7 @@ assignments and course videos, see the [training index](../TRAINING_INDEX.md).
 | Evaluation across task types | [Classification, detection, regression, ranking and selective prediction](ml-metrics.md) |
 | Generative classifiers, neighbors and SVM | [Naive Bayes, Gaussian discriminants, KNN and kernels](ml-generative-neighbors.md) |
 | Trees and ensembles | [Trees, forests, AdaBoost, gradient boosting and model combination](ml-trees-ensembles.md) |
-| Unsupervised learning and visualization | [PCA, clustering, EM/GMM, t-SNE and UMAP](ml-unsupervised.md) · [NumPy, Pandas, data contracts and visual exploration](arrays-data.md) |
+| Unsupervised learning and visualization | [PCA, clustering, t-SNE and UMAP](ml-unsupervised.md) · [NumPy, Pandas, data contracts and visual exploration](arrays-data.md) |
 
 ## Deep Learning
 
@@ -64,9 +64,9 @@ assignments and course videos, see the [training index](../TRAINING_INDEX.md).
 | Architecture and training intuition | [Deep learning intuition: find the bottleneck](dl-intuition.md) |
 | Detection and segmentation survey | [Detection, segmentation, OCR and the retained paper families](dl-detection.md) |
 | Self-supervision and embeddings | [Self-supervision, contrastive learning, DINO and transferable embeddings](dl-self-supervision.md) |
-| Generative models and 3D | [Autoencoders, VAEs, ELBO, GANs and diffusion](dl-generative.md) · [3D vision, depth, reconstruction and learned scene representations](dl-3d.md) |
+| Generative models and depth | [Autoencoders, VAEs, GANs and diffusion](dl-generative.md) · [Depth maps and optional camera pose](dl-3d.md) |
 | Vision-language and retrieval | [CLIP, VLMs, open-vocabulary detection and open-model use](dl-vision-language.md) · [Vector search, quantization, RAG and retrieval evaluation](dl-retrieval.md) |
-| Adaptation, optimization and handover | [Transfer learning, LoRA, quantization, compilation and parallel execution](dl-deployment.md) |
+| Adaptation, optimization and handover | [Transfer learning, LoRA, quantization, compilation and inference](dl-deployment.md) |
 
 Try the [offline playgrounds](../playgrounds/README.md) for code design, image
 filters, decision boundaries and attention.

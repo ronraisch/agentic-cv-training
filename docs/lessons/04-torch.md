@@ -1,7 +1,7 @@
 # Training and inference fundamentals
 
 <!-- trainee-navigation -->
-[← Previous — Transfer learning, LoRA, quantization, compilation and parallel execution](../reading/dl-deployment.md) · [Next → — Upgrade the detector to oriented boxes](../../labs/research/04-oriented-detection.md)
+[← Previous — Transfer learning, LoRA, quantization, compilation and inference](../reading/dl-deployment.md) · [Next → — Upgrade the detector to oriented boxes](../../labs/research/04-oriented-detection.md)
 <!-- /trainee-navigation -->
 
 [Deep Learning syllabus](../syllabi/deep.md) · [Oriented detection](../../labs/research/04-oriented-detection.md) · [Ordinary-camera video](../../labs/research/05-video.md) · [RabbitMQ/SAM3](../../labs/research/05b-rabbitmq-sam3-detector.md)
@@ -60,5 +60,5 @@ evaluation, alongside acknowledgment/redelivery, idempotent outputs and bounded 
 This has its own 24-hour project allocation; record it separately from the DL study estimate.
 
 <!-- trainee-navigation -->
-[← Previous — Transfer learning, LoRA, quantization, compilation and parallel execution](../reading/dl-deployment.md) · [Next → — Upgrade the detector to oriented boxes](../../labs/research/04-oriented-detection.md)
+[← Previous — Transfer learning, LoRA, quantization, compilation and inference](../reading/dl-deployment.md) · [Next → — Upgrade the detector to oriented boxes](../../labs/research/04-oriented-detection.md)
 <!-- /trainee-navigation -->

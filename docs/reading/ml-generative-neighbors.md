@@ -43,48 +43,7 @@ Change the assumptions and the boundary can move. If trucks are uncommon, the ca
 
 ## Naive Bayes
 
-The naive assumption is conditional independence of features given the class: $P(x\mid y)=\prod_jP(x_j\mid y)$. It is not an assumption that features are independent unconditionally. Gaussian Naive Bayes uses a Gaussian for each continuous feature/class pair; Bernoulli uses binary observations; multinomial uses count-like observations. The model family's observation assumptions matter.
-
-Compute scores in log space: $\log P(y)+\sum_j\log P(x_j\mid y)$. Smoothing prevents unseen categorical events from assigning zero likelihood to a whole class. For two binary features and two classes, manually compute a posterior from class counts and likelihoods, then duplicate one feature. The naive model now double-counts correlated evidence, often becoming overconfident. Classification can still be useful even when its probabilities are poorly calibrated. Compare it to logistic regression and inspect disagreement cases.
-
-### See the independence assumption change a probability
-
-Suppose one in four vehicles in the training sample is a truck. Three out of four trucks have a “large” feature, compared with one out of four cars. For a vehicle observed to be large, multiply each class prior by the likelihood of that feature. The truck weight is 0.25 × 0.75 and the car weight is 0.75 × 0.25. Both equal 0.1875, so after normalization the truck probability is 0.5.
-
-Copy the feature into a second column and a Naive Bayes model can multiply by the same likelihood a second time. The weights become 0.25 × 0.75² and 0.75 × 0.25². Normalizing now gives a truck probability of 0.75. The observation did not change. The model treated the two columns as separate pieces of evidence, which shows why its class decisions and the calibration of its probabilities deserve separate checks.
-
-<a name="start-with-a-case"></a>
-
-## What happens when the same evidence appears twice
-
-A classifier uses one feature indicating that a vehicle is large. Someone adds a second column containing exactly the same feature. The dataset now has two columns, but it has gained no new observation.
-
-![Copy a feature. Double the confidence? Original evidence; Duplicated feature; Overconfident score](assets/ml-generative-neighbors-toy.svg)
-
-A Naive Bayes model may nevertheless count both likelihood contributions because it assumes feature independence conditional on the class. Its confidence can change even though the evidence did not. KNN and SVM are affected by representation changes too, through their distances and margins.
-
-Comparing these methods is easier when their assumptions are attached to concrete feature choices rather than only to model names.
-
-### Self-check
-
-An input column is copied exactly into a second column. Why might Naive Bayes become more confident?
-
-- A. The model automatically drops both columns
-
-- B. The class prior is always doubled
-
-- C. The two columns create new labelled examples
-
-- D. It can count the same likelihood contribution twice
-
-<details>
-<summary>Show answer and explanation</summary>
-
-**D. It can count the same likelihood contribution twice**
-
-The conditional-independence assumption makes the likelihood factor across features. Duplicate columns violate the intended interpretation of separate evidence.
-
-</details>
+What does Naive Bayes assume? Once the class is known, it treats the features as independent clues. If two features are copies of the same brightness reading, it may count the same clue twice and become too confident.
 
 ## K-nearest neighbors
 

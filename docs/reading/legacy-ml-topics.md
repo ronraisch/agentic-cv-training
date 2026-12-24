@@ -167,8 +167,6 @@ Read [Principal Component Analysis](ml-unsupervised.md)
 
 Read [Clustering Algorithms Blog](ml-unsupervised.md)
 
-Read on [GMM and EM](ml-unsupervised.md)
-
 Read the following [Distill post on TSNE](ml-unsupervised.md)
 
 Read the following [post on UMAP](ml-unsupervised.md)

@@ -23,9 +23,9 @@ that a teammate can run.
 | Architecture and training intuition | [Deep learning intuition: find the bottleneck](../reading/dl-intuition.md) | Diagnose missing training signal, anchor assignment, query limits and architecture trade-offs. |
 | Detection and segmentation survey | [Detection, segmentation, OCR and the retained paper families](../reading/dl-detection.md) | Lecture 9 and wider families, including two-stage and single-stage detection, OCR and face embeddings. |
 | Self-supervision and embeddings | [Self-supervision, contrastive learning, DINO and transferable embeddings](../reading/dl-self-supervision.md) | Lecture 12: contrastive/triplet objectives, teacher/student learning and DINO encoders. |
-| Generative models and 3D | [Autoencoders, VAEs, ELBO, GANs and diffusion](../reading/dl-generative.md); [3D vision, depth, reconstruction and learned scene representations](../reading/dl-3d.md) | Lectures 13–15 remain available: autoencoders, VAE/ELBO, GAN/CycleGAN, diffusion and 3D representations. |
+| Generative models and depth | [Autoencoders, VAEs, GANs and diffusion](../reading/dl-generative.md); [Depth maps and optional camera pose](../reading/dl-3d.md) | Describe how each model generates a sample. Distinguish relative and metric depth. Camera pose is optional. |
 | Vision-language and retrieval | [CLIP, VLMs, open-vocabulary detection and open-model use](../reading/dl-vision-language.md); [Vector search, quantization, RAG and retrieval evaluation](../reading/dl-retrieval.md) | Lecture 16 plus the developer primer: CLIP/VLM/open-vocabulary localization, vectors, quantization, ANN and RAG. |
-| Adaptation, optimization and handover | [Transfer learning, LoRA, quantization, compilation and parallel execution](../reading/dl-deployment.md) | Fine-tuning, LoRA, quantization, compilation, loading and verified standalone inference. |
+| Adaptation, optimization and handover | [Transfer learning, LoRA, quantization, compilation and inference](../reading/dl-deployment.md) | Fine-tuning, LoRA, quantization, compilation, loading and verified standalone inference. |
 
 ## Practical work
 
@@ -46,7 +46,7 @@ Retained Stanford CS231n 2025 selection: lectures 1–16. Keep 11 and 13–15 at
 
 ## Mentor conversations
 
-Session 1: tensors, gradients, CNNs, attention and a checkpoint-to-consumer trace. Session 2: representations, detection/video, open-model failures and project choices. Retain generative/3D/distributed theory as selected mentor discussion; final handover has its own verified demonstration.
+Session 1: tensors, gradients, CNNs, attention and a checkpoint-to-consumer trace. Session 2: representations, detection/video, open-model failures and project choices. Ask for a simple sketch of each generative model. The final handover has its own verified demonstration.
 
 The mentor continues using the existing theory questions. Understanding is assessed, not reading completion.
 

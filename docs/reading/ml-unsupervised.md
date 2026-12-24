@@ -1,4 +1,4 @@
-# PCA, clustering, EM/GMM, t-SNE and UMAP
+# PCA, clustering, t-SNE and UMAP
 
 <!-- trainee-navigation -->
 [← Previous — Trees, forests, AdaBoost, gradient boosting and model combination](ml-trees-ensembles.md) · [Next → — Evaluation and classical ML](../lessons/03-metrics-ml.md)
@@ -18,8 +18,6 @@ You receive image crops without class labels. Each crop has been converted to a 
 - [K-means and hierarchical clustering](#k-means-and-hierarchical-clustering)
 
 - [Density and graph methods](#density-and-graph-methods)
-
-- [Mixtures and expectation maximization](#mixtures-and-expectation-maximization)
 
 - [Nonlinear visualization](#nonlinear-visualization)
 
@@ -80,40 +78,7 @@ Agglomerative hierarchical clustering repeatedly merges groups using a linkage c
 
 ## Density and graph methods
 
-DBSCAN joins density-connected neighborhoods, with epsilon setting a spatial scale and minimum samples defining density. It can find irregular shapes and mark noise without choosing a cluster count, but one global scale struggles with strongly varying densities and high-dimensional distances. Spectral clustering builds an affinity graph, forms a graph Laplacian, embeds vertices using selected eigenvectors and clusters the embedding. Graph connectivity, affinity bandwidth and normalization can dominate the result. A disconnected graph may encode the answer before any later clustering step.
-
-## Mixtures and expectation maximization
-
-A Gaussian mixture models $p(x)=\sum_k\pi_k\,\mathcal{N}(x\mid\mu_k,\Sigma_k)$, where nonnegative mixture weights sum to one. Components give soft membership rather than mandatory hard cluster labels. EM alternates an E-step computing responsibilities proportional to pi_k times each component likelihood, and an M-step updating weights, means and covariances with those responsibilities.
-
-In a basic full-covariance update, each mean is a responsibility-weighted average and each covariance averages centered outer products. Under regular conditions, exact EM steps do not decrease training likelihood, but may converge to a local solution. An unconstrained component can collapse onto a data point with near-singular covariance; regularize covariance, constrain the family or monitor degeneracy. Component labels can permute without changing the distribution, so compare distributions or aligned components rather than raw numeric IDs. K-means and GMM assignments reflect different noise/shape assumptions.
-
-### Let a point belong partly to each group
-
-Suppose observed vehicle lengths have two broad concentrations, one near 4 m and one near 8 m. K-means assigns a 6 m observation to one centre, with some convention if distances tie. A Gaussian mixture can give it partial membership in both components. If both components have the same spread and weight, that midpoint has equal membership. A 4 m observation is more likely under the first component, with the strength of that preference depending on the spread.
-
-Expectation maximization alternates two operations. Given the current distributions, estimate how much each component explains each observation. Given those fractional memberships, refit the component means, spreads and weights. This resembles repeatedly reassigning and averaging in k-means, with fractional assignments and a richer model. Different starting points can produce different solutions. Compare the fit and inspect examples associated with each component before giving the groups names.
-
-### Self-check
-
-What does the E-step of Gaussian-mixture EM calculate from the current component parameters?
-
-- A. A new set of observed measurements
-
-- B. The final number of components
-
-- C. Fractional membership of each observation in each component
-
-- D. An exact global optimum
-
-<details>
-<summary>Show answer and explanation</summary>
-
-**C. Fractional membership of each observation in each component**
-
-The E-step estimates responsibilities under the current model. The M-step uses those responsibilities to refit parameters.
-
-</details>
+What if the number of groups is unknown? DBSCAN connects samples through dense neighborhoods and can leave isolated points unassigned. A graph method represents each sample as a node and links similar neighbors. Spectral clustering uses that graph to find groups. Try changing the distance scale before interpreting a cluster as a new object class.
 
 ## Nonlinear visualization
 
@@ -164,15 +129,11 @@ Original teaching text covering the cited topics, not a verbatim mirror. These r
 
 - [https://towardsdatascience.com/dbscan-clustering-explained-97556a2ad556](https://towardsdatascience.com/dbscan-clustering-explained-97556a2ad556)
 
-- [https://towardsdatascience.com/expectation-maximization-for-gmms-explained-5636161577ca](https://towardsdatascience.com/expectation-maximization-for-gmms-explained-5636161577ca)
-
 - [https://towardsdatascience.com/k-means-clustering-explained-4528df86a120](https://towardsdatascience.com/k-means-clustering-explained-4528df86a120)
 
 - [https://towardsdatascience.com/t-sne-clearly-explained-d84c537f53a](https://towardsdatascience.com/t-sne-clearly-explained-d84c537f53a)
 
 - [https://towardsdatascience.com/the-5-clustering-algorithms-data-scientists-need-to-know-a36d136ef68](https://towardsdatascience.com/the-5-clustering-algorithms-data-scientists-need-to-know-a36d136ef68)
-
-- [https://www.geeksforgeeks.org/machine-learning/gaussian-mixture-model/](https://www.geeksforgeeks.org/machine-learning/gaussian-mixture-model/)
 
 - [https://www.geeksforgeeks.org/machine-learning/ml-expectation-maximization-algorithm/](https://www.geeksforgeeks.org/machine-learning/ml-expectation-maximization-algorithm/)
 

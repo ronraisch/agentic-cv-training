@@ -1,7 +1,7 @@
 # CLIP, VLMs, open-vocabulary detection and open-model use
 
 <!-- trainee-navigation -->
-[← Previous — 3D vision, depth, reconstruction and learned scene representations](dl-3d.md) · [Next → — Vector search, quantization, RAG and retrieval evaluation](dl-retrieval.md)
+[← Previous — Depth maps and optional camera pose](dl-3d.md) · [Next → — Vector search, quantization, RAG and retrieval evaluation](dl-retrieval.md)
 <!-- /trainee-navigation -->
 
 [Chapter index](chapter-index.md) · [Source coverage](sources.md)
@@ -157,5 +157,5 @@ Original teaching text covering the cited topics, not a verbatim mirror. These r
 </details>
 
 <!-- trainee-navigation -->
-[← Previous — 3D vision, depth, reconstruction and learned scene representations](dl-3d.md) · [Next → — Vector search, quantization, RAG and retrieval evaluation](dl-retrieval.md)
+[← Previous — Depth maps and optional camera pose](dl-3d.md) · [Next → — Vector search, quantization, RAG and retrieval evaluation](dl-retrieval.md)
 <!-- /trainee-navigation -->

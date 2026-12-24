@@ -140,7 +140,3 @@ Article: Hugging Face — [A Gentle Introduction to 8-bit Matrix Multiplication]
 22. Compiling models (general concept — no specific tool)
 
 Article: Medium (Geek Culture) — [AI Compilers Demystified](dl-deployment.md) — what "compiling" a model means in general: turning a graph of operations into optimized machine instructions via steps like operator fusion and kernel generation, which is why a compiled model runs faster with no change to its architecture. The specific tool (PyTorch, TensorFlow/XLA, TVM, etc.) matters less than this underlying idea.
-
-23. Model parallelism vs data parallelism
-
-Docs: Hugging Face — [Parallelism methods](dl-deployment.md) — the core distinction: copying the model across GPUs (data parallelism) vs splitting the model itself across GPUs (model parallelism).

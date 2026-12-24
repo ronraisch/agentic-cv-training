@@ -31,6 +31,8 @@ For a shape-by-shape walkthrough, see the chapters on [classification](dl-classi
 
 ## Convolution as a learned local operator
 
+What is a convolution? Slide a small grid of weights over the input and add the weighted values at each location. In a CNN the model learns those weights.
+
 ### Slide the same question across the image
 
 Take three neighboring grayscale values (20, 20, 80). A filter with weights (−1, 0, 1) multiplies corresponding entries and sums them. The result is 60. Apply the same weights to (20, 20, 20) and the result is zero. This filter responds where brightness changes along the row.

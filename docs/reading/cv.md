@@ -30,7 +30,7 @@ Recommended first-pass study: 12–18 active hours; viewing/reflection: 8–12 a
 | Topic | Local reading | What to understand and apply |
 | --- | --- | --- |
 | Images, convolution, correlation and filters | [Signals, filters, edges and Fourier analysis](cv-filtering.md) | Explain sampling, padding, Gaussian/separable filters, normalized correlation and edge detection. |
-| Hough and Fourier | [Hough voting, cameras, stereo and projective geometry](cv-geometry.md)<br>[Signals, filters, edges and Fourier analysis](cv-filtering.md) | Draw line/circle voting, accumulator discretization and frequency-domain filtering. |
+| Hough and Fourier | [Hough voting, cameras, stereo and projective geometry](cv-geometry.md)<br>[Signals, filters, edges and Fourier analysis](cv-filtering.md) | Draw line voting and explain accumulator bins. FFT filtering is optional. |
 | Cameras, perspective and stereo | [Hough voting, cameras, stereo and projective geometry](cv-geometry.md) | Use homogeneous coordinates, transforms, epipolar constraints and depth/disparity assumptions. |
 | Corners, descriptors and robust matching | [Features, RANSAC, warping, optical flow and tracking](cv-matching-motion.md) | Explain Harris/SIFT, ambiguous matches, RANSAC and geometric model failure. |
 | Warping, pyramids, flow and tracking | [Features, RANSAC, warping, optical flow and tracking](cv-matching-motion.md)<br>[Signals, filters, edges and Fourier analysis](cv-filtering.md) | Inspect inverse warp, interpolation, aliasing, brightness constancy and temporal confidence. |

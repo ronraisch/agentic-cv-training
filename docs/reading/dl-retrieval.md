@@ -1,7 +1,7 @@
 # Vector search, quantization, RAG and retrieval evaluation
 
 <!-- trainee-navigation -->
-[← Previous — CLIP, VLMs, open-vocabulary detection and open-model use](dl-vision-language.md) · [Next → — Transfer learning, LoRA, quantization, compilation and parallel execution](dl-deployment.md)
+[← Previous — CLIP, VLMs, open-vocabulary detection and open-model use](dl-vision-language.md) · [Next → — Transfer learning, LoRA, quantization, compilation and inference](dl-deployment.md)
 <!-- /trainee-navigation -->
 
 [Chapter index](chapter-index.md) · [Source coverage](sources.md)
@@ -92,34 +92,17 @@ Scalar quantization represents each coordinate using fewer numerical levels with
 
 ## RAG
 
+What is retrieval-augmented generation? A search step supplies evidence to a model before it writes an answer. Verify both the retrieved passage and the claim made from it.
+
 Retrieval-augmented generation retrieves external context and conditions a language model's answer on it. Typical stages include document ingestion, chunking, embedding/indexing, retrieval, reranking, prompt construction and answer generation. Chunk boundaries, overlap, source metadata and content freshness affect evidence quality. A perfect retriever cannot make a generator follow evidence reliably; a fluent generator cannot recover evidence that ingestion omitted.
 
 Evaluate answer correctness and source support separately from retrieval recall. Preserve citation-to-source alignment and avoid allowing retrieved text to change system instructions. Access control needs to apply to both retrieval and returned content. For internal research, use approved endpoints and data boundaries. A synthetic example can demonstrate mechanics without transmitting internal documents.
 
 ## Ranking metrics and operational checks
 
-Use the metrics chapter for precision/recall@K, mAP, MRR, NDCG and hit rate. Define relevance and query population first. Some tasks care about finding one valid support; others care about retrieving all objects of a category. Include hard negatives and no-answer queries. Report latency percentiles, throughput, memory and index build/update cost. A batch of warm cached queries is not the same workload as cold interactive use.
+What does mean reciprocal rank (MRR) measure? Imagine searching for a matching aerial tile. The first useful result is second, so the query earns 1/2. A first-place match earns 1 and a search with no match earns 0. Average these three scores to get (0.5 + 1 + 0)/3 = 0.5.
 
-### Self-check
-
-Exact search returns crops with the same snowy background but the wrong vehicle type. Which component should you examine first?
-
-- A. The random seed of index construction
-
-- B. The approximate search recall
-
-- C. The embedding and its notion of similarity
-
-- D. The number of threads used for distance calculations
-
-<details>
-<summary>Show answer and explanation</summary>
-
-**C. The embedding and its notion of similarity**
-
-Exact search already reproduces the defined distance ordering. The mismatch lies between that ordering and the user's relevance criterion.
-
-</details>
+Would finding another relevant tile at rank four change the score? No. MRR only cares about the first useful result. State how many results you searched and apply the same cutoff to every model.
 
 ## Learning from feedback
 
@@ -145,5 +128,5 @@ Original teaching text covering the cited topics, not a verbatim mirror. These r
 </details>
 
 <!-- trainee-navigation -->
-[← Previous — CLIP, VLMs, open-vocabulary detection and open-model use](dl-vision-language.md) · [Next → — Transfer learning, LoRA, quantization, compilation and parallel execution](dl-deployment.md)
+[← Previous — CLIP, VLMs, open-vocabulary detection and open-model use](dl-vision-language.md) · [Next → — Transfer learning, LoRA, quantization, compilation and inference](dl-deployment.md)
 <!-- /trainee-navigation -->

@@ -45,19 +45,9 @@ The useful starting point is therefore the temporal information the output requi
 
 ## Recurrent state
 
-### Count a crossing with a little memory
+What is an RNN? Watch a door open one frame at a time. A recurrent neural network combines each frame with a short summary of earlier frames. It passes the updated summary to the next step. The same half-open door can mean opening or closing depending on that history.
 
-Consider a video of a gate. A detector says where a vehicle is in each frame. If the current frame shows a vehicle on the right of the gate, you still need earlier frames to tell whether it crossed from the left or was already on the right when recording began.
-
-A hand-written solution keeps the last confident side for each track. On a new frame it reads the old side and the latest observation, optionally emits a crossing, and updates the stored side. The stored value is state. It carries information forward even though the next step only receives one new frame.
-
-A recurrent neural network learns a state update from examples. Its state is a vector of numbers rather than the explicit last-side variable. The state can summarize useful history, but long gaps, new camera views and recording boundaries change what should carry over. When evaluating, reset state at genuine sequence boundaries and check tracks with occlusions or broken identities separately.
-
-A basic recurrent network updates $h_t=\phi(W_xx_t+W_hh_{t-1}+b)$. The hidden state summarizes earlier inputs. Backpropagation through time multiplies derivatives along temporal paths; repeated contraction can make gradients vanish and expansion can make them explode. Clipping limits excessive gradient norms but does not create missing long-term information.
-
-An LSTM maintains a cell state and gates controlling forgetting, new information and output. A common update is $c_t=f_t\odot c_{t-1}+i_t\odot g_t$, then $h_t=o_t\odot\tanh(c_t)$, with sigmoid gates and elementwise products. The additive path can support longer-term gradients but does not guarantee perfect memory. A GRU combines state/gating more compactly, commonly using update and reset gates. Different formulas and gate conventions exist; inspect the implementation before mapping named gates.
-
-A bidirectional network uses past and future context. It is appropriate for a complete recorded clip but introduces future dependence in a live setting. Truncated backpropagation limits the training horizon. Resetting or carrying state across clip boundaries changes the task and can leak information between examples. Padding and masks must prevent variable-length batches from treating padding as observed content.
+What does an LSTM add? A memory cell with learned gates controls which information to keep, which to replace and which to expose. Sketch two frames and the state between them. That is enough for this topic.
 
 ## Video representations
 

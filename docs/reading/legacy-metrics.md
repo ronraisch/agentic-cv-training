@@ -47,8 +47,6 @@ F1-Score
 
 AUC (PR Curve and ROC Curve)
 
-Risk-Coverage
-
 Multi-Class Classification:
 
 A macro-average will compute the metric independently for each class and then take the average (hence treating all classes equally).
@@ -65,13 +63,7 @@ Median Absolute Error
 
 Ranking
 
-Ranking metrics resource
-
-Additional useful ranking metrics not covered in the resource above:
-
 MRR (Mean Reciprocal Rank)
-
-Hit Rate @ K
 
 ## Classification
 
@@ -209,36 +201,6 @@ So in the end it is up to you to choose which tool to use. Don't use PR curves j
 
 Here is a another good explanation between when to use the PR and ROC curves: [https://stats.stackexchange.com/a/7210](ml-metrics.md)
 
-### Risk-Coverage
-
-Recently, a big part of our focus in building and comparing ML models is the idea of uncertainty: aside from the prediction returned by the model, we are often (more) interested in knowing how certain the model is in its prediction.
-
-Quantitatively measuring uncertainty is a bit challenging since there is no ground truth label indicating if a sample should be marked certain or uncertain. However, there is a nice metric that allows us to compare the quality of the uncertainty metric you have designed.
-
-Here, we’ll walk through this metric. If you’d like to learn more, we highly recommend reading the first chapter of the Yonatan Geifman’s thesis: [https://www.cs.technion.ac.il/users/wwwb/cgi-bin/tr-get.cgi/2019/PHD/PHD-2019-09.pdf](ml-metrics.md)
-
-Let’s assume we have a binary classification model. In addition, let’s assume we have some sort of uncertainty model which outputs “certain” or “uncertain” for each predicted sample. For our purposes, we can think of this uncertainty model as a black box. There are various different ways to build this such a model, but this is out of the scope for our purposes.
-
-Just as we would like to quantify the performance of our binary classifier, our goal here is to measure the quality of our uncertainty model. How can we do this?
-
-This is where the risk-coverage metric will come into play.
-
-Coverage: coverage represents the percent of all predicted samples that are predicted certain by our uncertainty model.
-
-Risk: consider all samples that were predicted certain by our uncertainty model. Our risk is the percent of certain samples that were misclassified by the binary classifier.
-
-Intuitively, there is a trade-off between risk and coverage: the more samples were predicted certain, the more likely it is that we will misclassify the samples. On one end of the spectrum, if we have a coverage of 0, we have a risk of 0 (by default). On the other end, if we have a coverage of 100% (i.e., all samples are certain), then our risk is simply the overall accuracy of our binary classifier.
-
-Our goal here is to, of course, maximize the coverage while minimizing the risk of our model. In a similar sense, what we are looking for is the following: we would like our model to perform significantly better on the samples for which it is certain compared to the samples that it is uncertain on. For example, if we have a certain accuracy of 90% (i.e., on all samples predicted certain, we are correct 90% of the time) and an uncertain accuracy of 20% (i.e., on all samples predicted uncertain, we are correct 20% of the time), we should be happy. There is a clear dichotomy between the two sets of predictions. However, if we have a certain accuracy and an uncertain accuracy of around 80%, we shouldn’t be completely satisfied. We are correct on a bunch of samples that we marked as uncertain, which is wasteful.
-
-If it helps, we can consider the risk-coverage curve as the precision-recall curve of our uncertainty model. We can play around with the threshold of our uncertainty model to find a nice balance between the risk and the coverage of the model. For example, consider the following risk-coverage graph, which we obtain via different uncertainty thresholds:
-
-![Original handout figure](assets/legacy-metrics-image5.png)
-
-In the above example, we’d prefer the blue uncertainty model because at various coverage levels, we consistently get lower risk (error rates).
-
-Observe that while we want to maximize the AUC of the PR and ROC curves, we actually want to minimize the AUC of the risk-coverage curve.
-
 ## Multi-Class Classification:
 
 When working in a multi-class classification setting, you most likely want to average the per-class metrics. However, there are two ways to go about doing this. Here, we’ll take a dive into the two ways of performing this averaging and their interpretation when doing so.
@@ -333,48 +295,6 @@ The ${R}^{2}$ metric is a metric normalizing the
 
 ## Ranking
 
-Sometimes we want not just to predict what class/classes an example belongs to, but to rank classes according to how likely they are for a particular example (or rank other stuff like relevant web pages etc.).
+What does mean reciprocal rank (MRR) measure? Imagine searching for a matching aerial tile. The first useful result is second, so the query earns 1/2. A first-place match earns 1 and a search with no match earns 0. Average these three scores to get (0.5 + 1 + 0)/3 = 0.5.
 
-A good overview of some popular ranking metrics can be found in the following link, and you should read it thoroughly:
-
-### Ranking metrics resource
-
-[https://queirozf.com/entries/evaluation-metrics-for-ranking-problems-introduction-and-examples](ml-metrics.md)
-
-This resource will teach you about:
-
-<some metric>@K
-
-AP/mAP (which were partially covered already in the classification section)
-
-NDCG
-
-### Additional useful ranking metrics not covered in the resource above:
-
-### MRR (Mean Reciprocal Rank)
-
-MRR is one of the simplest metrics for evaluating ranking models. MRR is essentially the average of the reciprocal ranks of “the first relevant item” for a set of queries Q, and is defined as:
-
-$MRR = \frac{1}{|Q|}\sum _{i=1}^{|Q|}\frac{1}{ran{k}_{i}}$
-
-To illustrate this, let’s consider the below example, in which the model is trying to predict the plural form of English words by making 3 guesses. In each case, the correct answer is also given:
-
-![Original handout figure](assets/legacy-metrics-image2.png)
-
-The MRR of this system can be found as:
-
-$MRR= \frac{1}{3}\cdot (\frac{1}{2}+\frac{1}{3}+\frac{1}{1})= \frac{11}{18}$
-
-One of the limitations of MRR is that it only takes the rank of one of the items (the most relevant one) into account, and ignores other items (for example mediums as the plural form of medium is ignored). This may not be a good metric for cases where we want to browse a list of related items.
-
-### Hit Rate @ K
-
-This metric is possibly the simplest ranking metric one can think of, but it can be useful sometime. Simply put, it is the percentage of queries for which a correct result is found in the top K. Formally, this metric is defined as follows:
-
-$Q =number of queries$
-
-$Q{}_{K}^{hit} = number of queries with a correct result in the top K$
-
-$Hit Rate @ K=\frac{|Q{}_{K}^{hit}|}{|Q|}$
-
-While this metric is very naive and not sophisticated at all, it can be useful as it might represent the actual quantity your client is interested in, especially if K is relatively small.
+Would finding another relevant tile at rank four change the score? No. MRR only cares about the first useful result. State how many results you searched and apply the same cutoff to every model.

@@ -19,8 +19,6 @@ A script that processes one image is easy to follow. Once it runs thousands of j
 
 - [Queues and failure](#queues-and-failure)
 
-- [Streamlit and clear experiment controls](#streamlit-and-clear-experiment-controls)
-
 - [Making a concurrency comparison useful](#making-a-concurrency-comparison-useful)
 
 </details>
@@ -119,10 +117,6 @@ A queue separates task production from consumption. Bound its size to prevent an
 
 For the later RabbitMQ exercise, a broker acknowledgment says which delivery can be retired. A worker that acknowledges before saving its output can lose work on a crash. Saving before acknowledging can cause redelivery, so make output identity and writes idempotent. Concurrency also changes reproducibility: unordered results should be joined by sample ID rather than positional assumptions.
 
-## Streamlit and clear experiment controls
-
-An interactive app should expose the workload, input size and worker count, then display outputs and timing together. Streamlit commonly reruns an app script when a widget changes; persistent session state and caching need deliberate choices. Separate the benchmark function from UI code so it can be called from a script and checked independently. Plot timing against workload size and label the axis as latency or total elapsed time. Keep a long computation from silently rerunning on every UI edit. This legacy exercise remains a learning option; it does not replace the current required capstone.
-
 ## Making a concurrency comparison useful
 
 A bounded image-processing pipeline makes a useful comparison because its costs can be separated: reading files, transferring data and doing computation. Timing only the worker function misses the cost of feeding it. Comparing several task sizes, with identical checked outputs, shows where concurrency begins to pay for itself.
@@ -143,10 +137,6 @@ Original teaching text covering the cited topics, not a verbatim mirror. These r
 - [https://docs.python.org/3/library/queue.html](https://docs.python.org/3/library/queue.html)
 
 - [https://docs.python.org/3/library/typing.html](https://docs.python.org/3/library/typing.html)
-
-- [https://docs.streamlit.io/](https://docs.streamlit.io/)
-
-- [https://docs.streamlit.io/library/get-started](https://docs.streamlit.io/library/get-started)
 
 - [https://medium.com/data-science/10-fabulous-python-decorators-ab674a732871](https://medium.com/data-science/10-fabulous-python-decorators-ab674a732871)
 

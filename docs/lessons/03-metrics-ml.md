@@ -1,7 +1,7 @@
 # Evaluation and classical ML
 
 <!-- trainee-navigation -->
-[← Previous — PCA, clustering, EM/GMM, t-SNE and UMAP](../reading/ml-unsupervised.md) · [Next → — Evaluate a change and train two small classical models](../../labs/research/03-evaluation-ml.md)
+[← Previous — PCA, clustering, t-SNE and UMAP](../reading/ml-unsupervised.md) · [Next → — Evaluate a change and train two small classical models](../../labs/research/03-evaluation-ml.md)
 <!-- /trainee-navigation -->
 
 [ML syllabus](../syllabi/ml.md) · [Evaluation and ML](../../labs/research/03-evaluation-ml.md)
@@ -71,5 +71,5 @@ If claiming probability calibration, use reliability analysis and suitable scori
 PR or lower Brier alone does not establish better calibration. Track source assumptions explicitly.
 
 <!-- trainee-navigation -->
-[← Previous — PCA, clustering, EM/GMM, t-SNE and UMAP](../reading/ml-unsupervised.md) · [Next → — Evaluate a change and train two small classical models](../../labs/research/03-evaluation-ml.md)
+[← Previous — PCA, clustering, t-SNE and UMAP](../reading/ml-unsupervised.md) · [Next → — Evaluate a change and train two small classical models](../../labs/research/03-evaluation-ml.md)
 <!-- /trainee-navigation -->

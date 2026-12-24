@@ -40,9 +40,9 @@ Recommended first-pass study: 16–26 active hours; viewing/reflection: 18–28 
 | Architecture and training intuition | [Deep learning intuition: find the bottleneck](dl-intuition.md) | Diagnose missing training signal, anchor assignment, query limits and architecture trade-offs. |
 | Detection and segmentation survey | [Detection, segmentation, OCR and the retained paper families](dl-detection.md) | Lecture 9 and wider families, including two-stage and single-stage detection, OCR and face embeddings. |
 | Self-supervision and embeddings | [Self-supervision, contrastive learning, DINO and transferable embeddings](dl-self-supervision.md) | Lecture 12: contrastive/triplet objectives, teacher/student learning and DINO encoders. |
-| Generative models and 3D | [Autoencoders, VAEs, ELBO, GANs and diffusion](dl-generative.md)<br>[3D vision, depth, reconstruction and learned scene representations](dl-3d.md) | Lectures 13–15 remain available: autoencoders, VAE/ELBO, GAN/CycleGAN, diffusion and 3D representations. |
+| Generative models and depth | [Autoencoders, VAEs, GANs and diffusion](dl-generative.md)<br>[Depth maps and optional camera pose](dl-3d.md) | Describe how each model generates a sample. Distinguish relative and metric depth. Camera pose is optional. |
 | Vision-language and retrieval | [CLIP, VLMs, open-vocabulary detection and open-model use](dl-vision-language.md)<br>[Vector search, quantization, RAG and retrieval evaluation](dl-retrieval.md) | Lecture 16 plus the developer primer: CLIP/VLM/open-vocabulary localization, vectors, quantization, ANN and RAG. |
-| Adaptation, optimization and handover | [Transfer learning, LoRA, quantization, compilation and parallel execution](dl-deployment.md) | Fine-tuning, LoRA, quantization, compilation, loading and verified standalone inference. |
+| Adaptation, optimization and handover | [Transfer learning, LoRA, quantization, compilation and inference](dl-deployment.md) | Fine-tuning, LoRA, quantization, compilation, loading and verified standalone inference. |
 
 ## Practical work
 
@@ -118,8 +118,6 @@ Retain Stanford CS231n 2025 lectures 1–16, in order. Lectures 11 and 13–15 c
 
 - [Lecture 18: Videos](https://www.youtube.com/watch?v=A9D6NXBJdwU&list=PL5-TkQAfAZFbzxjBHtzdVCWE0Zbhomg7r)
 
-- [Stanford CS231N | Spring 2025 | Lecture 11: Large Scale Distributed Training](https://www.youtube.com/watch?v=9MvD-XsowsE&list=PLoROMvodv4rOmsNzYBMe0gJY2XS8AQg16&index=11)
-
 - [Stanford CS231N | Spring 2025 | Lecture 12: Self-Supervised Learning](https://www.youtube.com/watch?v=4howBU7THbM&list=PLoROMvodv4rOmsNzYBMe0gJY2XS8AQg16&index=13)
 
 - [Stanford CS231N Deep Learning for Computer Vision | Spring 2025 | Lecture 13: Generative Models 1](https://www.youtube.com/watch?v=zbHXQRUNlH0&list=PLoROMvodv4rOmsNzYBMe0gJY2XS8AQg16&index=13)
@@ -127,10 +125,6 @@ Retain Stanford CS231n 2025 lectures 1–16, in order. Lectures 11 and 13–15 c
 - [Lecture 19: Generative Models I](https://www.youtube.com/watch?v=Q3HU2vEhD5Y&list=PL5-TkQAfAZFbzxjBHtzdVCWE0Zbhomg7r)
 
 - [Stanford CS231N Deep Learning for Computer Vision| Spring 2025 | Lecture 14: Generative Models 2](https://www.youtube.com/watch?v=Edr4uZFh4EE&list=PLoROMvodv4rOmsNzYBMe0gJY2XS8AQg16&index=14)
-
-- [Stanford CS231N Deep Learning for Computer Vision | Spring 2025 | Lecture 15: 3D Vision](https://www.youtube.com/watch?v=7lxrKDKtykM&list=PLoROMvodv4rOmsNzYBMe0gJY2XS8AQg16&index=15)
-
-- [Lecture 17: 3D Vision](https://www.youtube.com/watch?v=S1_nCdLUQQ8&list=PL5-TkQAfAZFbzxjBHtzdVCWE0Zbhomg7r)
 
 - [Stanford CS231N Deep Learning for Computer Vision | Spring 2025 | Lecture 16: Vision and Language](https://www.youtube.com/watch?v=mQOK0Mfyrkk&list=PLoROMvodv4rOmsNzYBMe0gJY2XS8AQg16&index=16)
 
@@ -156,7 +150,7 @@ Retain Stanford CS231n 2025 lectures 1–16, in order. Lectures 11 and 13–15 c
 
 ## Mentor conversations
 
-Session 1: tensors, gradients, CNNs, attention and a checkpoint-to-consumer trace. Session 2: representations, detection/video, open-model failures and project choices. Retain generative/3D/distributed theory as selected mentor discussion; final handover has its own verified demonstration.
+Session 1: tensors, gradients, CNNs, attention and a checkpoint-to-consumer trace. Session 2: representations, detection/video, open-model failures and project choices. Ask for a simple sketch of each generative model. The final handover has its own verified demonstration.
 
 The mentor keeps the existing theory questions and probes your reasoning with a new example. Reading-page completion is not assessed. If you can answer and explain the assigned concepts yourself, your learning route is sufficient. Gaps lead to targeted study and another discussion, not an obligation to reread every source.
 

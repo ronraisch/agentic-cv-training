@@ -29,7 +29,7 @@
 
 - [Video Understanding](#video-understanding)
 
-- [Large Scale Distributed Training (brief)](#large-scale-distributed-training-brief)
+- [Running a model](#large-scale-distributed-training-brief)
 
 - [Self-supervised Learning](#self-supervised-learning)
 
@@ -37,7 +37,7 @@
 
 - [Generative Models 2](#generative-models-2)
 
-- [3D Vision](#3d-vision)
+- [Depth maps](#3d-vision)
 
 - [Vision and Language](#vision-and-language)
 
@@ -205,11 +205,11 @@ Legacy (UMichigan 2019)
 
 [Lecture 18: Videos](https://www.youtube.com/watch?v=A9D6NXBJdwU&list=PL5-TkQAfAZFbzxjBHtzdVCWE0Zbhomg7r)
 
-## Large Scale Distributed Training (brief)
+<a name="large-scale-distributed-training-brief"></a>
 
-[Stanford CS231N | Spring 2025 | Lecture 11: Large Scale Distributed Training](https://www.youtube.com/watch?v=9MvD-XsowsE&list=PLoROMvodv4rOmsNzYBMe0gJY2XS8AQg16&index=11)
+## Running a model
 
-[Lecture 11: Large-Scale Distributed Training](dl-deployment.md)
+[How much time does a prediction take?](dl-deployment.md)
 
 ## Self-supervised Learning
 
@@ -235,8 +235,6 @@ Vision: Image Embedding
 
 [Lecture 13: Generative Models (part 1)](dl-generative.md)
 
-[ELBO — What & Why | Yunfan’s Blog](dl-generative.md) - Optional
-
 Legacy (UMichigan 2019)
 
 [Lecture 19: Generative Models I](https://www.youtube.com/watch?v=Q3HU2vEhD5Y&list=PL5-TkQAfAZFbzxjBHtzdVCWE0Zbhomg7r)
@@ -247,15 +245,11 @@ Legacy (UMichigan 2019)
 
 [Lecture 14: Generative Models (part 2)](dl-generative.md)
 
-## 3D Vision
+<a name="3d-vision"></a>
 
-[Stanford CS231N Deep Learning for Computer Vision | Spring 2025 | Lecture 15: 3D Vision](https://www.youtube.com/watch?v=7lxrKDKtykM&list=PLoROMvodv4rOmsNzYBMe0gJY2XS8AQg16&index=15)
+## Depth maps
 
-[Lecture 15: 3D Vision](dl-3d.md)
-
-Legacy (UMichigan 2019)
-
-[Lecture 17: 3D Vision](https://www.youtube.com/watch?v=S1_nCdLUQQ8&list=PL5-TkQAfAZFbzxjBHtzdVCWE0Zbhomg7r)
+[How far away is the object?](dl-3d.md)
 
 ## Vision and Language
 

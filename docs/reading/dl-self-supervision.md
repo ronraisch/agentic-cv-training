@@ -1,7 +1,7 @@
 # Self-supervision, contrastive learning, DINO and transferable embeddings
 
 <!-- trainee-navigation -->
-[← Previous — Detection, segmentation, OCR and the retained paper families](dl-detection.md) · [Next → — Autoencoders, VAEs, ELBO, GANs and diffusion](dl-generative.md)
+[← Previous — Detection, segmentation, OCR and the retained paper families](dl-detection.md) · [Next → — Autoencoders, VAEs, GANs and diffusion](dl-generative.md)
 <!-- /trainee-navigation -->
 
 [Chapter index](chapter-index.md) · [Source coverage](sources.md)
@@ -163,5 +163,5 @@ Original teaching text covering the cited topics, not a verbatim mirror. These r
 </details>
 
 <!-- trainee-navigation -->
-[← Previous — Detection, segmentation, OCR and the retained paper families](dl-detection.md) · [Next → — Autoencoders, VAEs, ELBO, GANs and diffusion](dl-generative.md)
+[← Previous — Detection, segmentation, OCR and the retained paper families](dl-detection.md) · [Next → — Autoencoders, VAEs, GANs and diffusion](dl-generative.md)
 <!-- /trainee-navigation -->

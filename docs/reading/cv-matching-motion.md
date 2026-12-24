@@ -51,6 +51,8 @@ Feature selection, descriptor matching and robust estimation address different p
 
 ## RANSAC and model validity
 
+What is RANSAC? It tries candidate alignments from small random samples and counts how many other matches agree.
+
 ### Ten matches and a convincing wrong answer
 
 Say you matched ten corners between two views of a parking lot. Seven point pairs imply a shift of about 20 pixels right. Three come from similar-looking cars and imply shifts of 100 pixels or more. Averaging all ten shifts would produce a transformation that fits neither group well.

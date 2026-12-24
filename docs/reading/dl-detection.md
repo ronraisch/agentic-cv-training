@@ -143,9 +143,11 @@ RetinaFace is a face-localization/landmark-oriented detector. SphereFace and Arc
 
 A small, crowded scene is a useful common reference for detector papers. It makes proposal limits, feature resolution, matching and suppression visible in the same setting. An architecture comparison becomes more informative when it explains where one particular object is lost and what extra computation would be needed to preserve it.
 
-## Angular-margin detail
+<a name="angular-margin-detail"></a>
 
-For normalized geometry, SphereFace introduces a multiplicative angular margin, CosFace subtracts an additive margin in cosine space, and ArcFace adds a margin to the target angle before taking cosine. A scale factor sets logit magnitude. The training classifier encourages identity separation, then verification/retrieval uses the learned embeddings. Assess open-set identities separately from closed-set training accuracy and use consistent normalization.
+## Recognizing an identity
+
+What does ArcFace do? It trains embeddings so images of the same identity point in similar directions. RetinaFace solves a different step by finding where faces are in a photo.
 
 ## Missing labels and fair paper comparisons
 

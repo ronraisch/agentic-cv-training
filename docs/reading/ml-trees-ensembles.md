@@ -1,7 +1,7 @@
 # Trees, forests, AdaBoost, gradient boosting and model combination
 
 <!-- trainee-navigation -->
-[← Previous — Naive Bayes, Gaussian discriminants, KNN and kernels](ml-generative-neighbors.md) · [Next → — PCA, clustering, EM/GMM, t-SNE and UMAP](ml-unsupervised.md)
+[← Previous — Naive Bayes, Gaussian discriminants, KNN and kernels](ml-generative-neighbors.md) · [Next → — PCA, clustering, t-SNE and UMAP](ml-unsupervised.md)
 <!-- /trainee-navigation -->
 
 [Chapter index](chapter-index.md) · [Source coverage](sources.md)
@@ -82,44 +82,15 @@ For independent estimators of variance sigma squared, averaging M estimators wou
 
 ## Boosting
 
-Boosting adds weak predictors sequentially, each addressing shortcomings of the current combined model. AdaBoost reweights observations so misclassified cases receive more attention. For binary labels in {-1,+1}, if *e* is the current weighted error, a common weak-learner weight is $\alpha=\tfrac12\log\left(\frac{1-e}{e}\right)$, with a corresponding exponential reweighting. A learner at chance provides little useful weight; mislabeled outliers can attract excessive attention. The formula assumes its stated setup and needs numerical handling at zero error.
-
-Gradient boosting fits each new learner to a negative gradient of the chosen loss with respect to current predictions. For squared loss this resembles fitting residuals. For logistic classification, the gradient is computed in score space and is not simply a hard-label mistake indicator. Learning rate, tree complexity and number of rounds jointly control capacity. Early stopping chooses a round using validation data, making that validation set part of model selection.
-
-### What does the next tree learn?
-
-For a simple regression example, imagine predicting prices 100, 120 and 180 for three observations. Start by predicting their mean, about 133.3, for all three. The residuals are about −33.3, −13.3 and +46.7. A small tree can group some of those residuals and predict a correction for each group. Adding a fraction of its output moves the ensemble in a direction that reduces squared loss.
-
-The second tree is trained on a problem defined by the current model's errors. With another loss, the corrections are based on the corresponding negative gradient, rather than necessarily the raw residual. This explains how gradient boosting differs from a forest trained by sampling independent trees and averaging them. The learning rate controls the size of each correction. A small rate usually requires more rounds, and validation-based stopping is one way to choose how long to keep adding trees.
-
-### Self-check
-
-For squared-error gradient boosting, what does the next regression tree learn to approximate?
-
-- A. The feature means across all examples
-
-- B. Residual corrections to the current ensemble
-
-- C. A fresh random labeling of the data
-
-- D. A separate prediction that will replace every earlier tree
-
-<details>
-<summary>Show answer and explanation</summary>
-
-**B. Residual corrections to the current ensemble**
-
-For squared error the negative gradient is the residual. The next tree contributes a correction to the current prediction.
-
-</details>
+What does a new tree contribute? Suppose a vehicle counter predicts six cars where there are ten. Under squared error the next tree learns from the remaining error of four. AdaBoost instead puts more emphasis on misclassified examples.
 
 ## XGBoost and LightGBM
 
-XGBoost combines regularized tree boosting with efficient split search, missing-value handling and first/second-order loss information in common objectives. LightGBM emphasizes histogram-based training and leaf-wise tree growth, with techniques intended to reduce work on large datasets. Leaf-wise growth can expand a highly profitable branch deeply, so limiting leaves, depth and minimum data per leaf matters on small datasets. These are different implementations of related ideas, not universal speed or accuracy rankings.
-
-Compare wall time and memory under your data size and hardware, using consistent stopping criteria and search effort. Record whether a run uses CPU or GPU and which representation is measured. A newer boosting library does not compensate for a weak split design. Trees often work well on tabular engineered features, while a frozen image encoder can provide features a tree cannot invent from a few raw pixels.
+What are these tools? Both train boosted trees efficiently. Try them on tabular features such as track length and speed. Compare them on held-out cameras with a simpler baseline.
 
 ## Voting, blending and stacking
+
+What is an ensemble? It combines several predictions into one. Before training a model to combine them, check which examples each component has already seen.
 
 Hard voting combines class decisions; soft voting averages scores/probabilities whose interpretation and calibration need attention. Blending fits a combination on a held-out subset. Stacking learns a meta-model from out-of-fold base-model predictions so it sees predictions made without training on those same targets. Training a meta-model on in-sample base predictions encourages it to trust overfit behavior. Group boundaries apply to the folds of every layer.
 
@@ -167,5 +138,5 @@ Original teaching text covering the cited topics, not a verbatim mirror. These r
 </details>
 
 <!-- trainee-navigation -->
-[← Previous — Naive Bayes, Gaussian discriminants, KNN and kernels](ml-generative-neighbors.md) · [Next → — PCA, clustering, EM/GMM, t-SNE and UMAP](ml-unsupervised.md)
+[← Previous — Naive Bayes, Gaussian discriminants, KNN and kernels](ml-generative-neighbors.md) · [Next → — PCA, clustering, t-SNE and UMAP](ml-unsupervised.md)
 <!-- /trainee-navigation -->

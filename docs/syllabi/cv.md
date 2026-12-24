@@ -14,7 +14,7 @@ license plate and stitch two aerial photos together, then explain what makes tho
 | Topic | Reading in this repository | Apply and explain |
 |---|---|---|
 | Images, convolution, correlation and filters | [Signals, filters, edges and Fourier analysis](../reading/cv-filtering.md) | Explain sampling, padding, Gaussian/separable filters, normalized correlation and edge detection. |
-| Hough and Fourier | [Hough voting, cameras, stereo and projective geometry](../reading/cv-geometry.md); [Signals, filters, edges and Fourier analysis](../reading/cv-filtering.md) | Draw line/circle voting, accumulator discretization and frequency-domain filtering. |
+| Hough and Fourier | [Hough voting, cameras, stereo and projective geometry](../reading/cv-geometry.md); [Signals, filters, edges and Fourier analysis](../reading/cv-filtering.md) | Draw line voting and explain accumulator bins. FFT filtering is optional. |
 | Cameras, perspective and stereo | [Hough voting, cameras, stereo and projective geometry](../reading/cv-geometry.md) | Use homogeneous coordinates, transforms, epipolar constraints and depth/disparity assumptions. |
 | Corners, descriptors and robust matching | [Features, RANSAC, warping, optical flow and tracking](../reading/cv-matching-motion.md) | Explain Harris/SIFT, ambiguous matches, RANSAC and geometric model failure. |
 | Warping, pyramids, flow and tracking | [Features, RANSAC, warping, optical flow and tracking](../reading/cv-matching-motion.md); [Signals, filters, edges and Fourier analysis](../reading/cv-filtering.md) | Inspect inverse warp, interpolation, aliasing, brightness constancy and temporal confidence. |

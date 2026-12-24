@@ -27,6 +27,8 @@ For the distinction between grid stride and receptive field, see [Feature maps: 
 
 ## Decide what a mask means
 
+How does semantic segmentation differ from instance segmentation? Two touching cars can share one semantic region. An instance model gives each car its own mask.
+
 In semantic segmentation, every pixel gets a category such as cloud, road or vehicle. Two adjacent vehicles can share one category region. In instance segmentation, the output must also separate those vehicles into two masks. Panoptic segmentation combines an image-wide semantic partition with separate identities for countable objects.
 
 <a name="cnn-segmentation"></a>

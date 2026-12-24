@@ -1,4 +1,4 @@
-# Transfer learning, LoRA, quantization, compilation and parallel execution
+# Transfer learning, LoRA, quantization, compilation and inference
 
 <!-- trainee-navigation -->
 [← Previous — Vector search, quantization, RAG and retrieval evaluation](dl-retrieval.md) · [Next → — Training and inference fundamentals](../lessons/04-torch.md)
@@ -22,8 +22,6 @@ For a worked example of choosing a frozen feature layer before fine-tuning, see 
 - [Quantization, pruning and distillation](#quantization-pruning-and-distillation)
 
 - [Compilation](#compilation)
-
-- [Distributed execution](#distributed-execution)
 
 - [Production handover](#production-handover)
 
@@ -126,12 +124,6 @@ Pruning removes weights, channels or structures; unstructured zeros need suitabl
 ## Compilation
 
 A model compiler captures or traces computation, transforms a graph and generates/selects kernels. Operator fusion can reduce memory traffic and launch overhead. Dynamic shapes, unsupported operations and data-dependent control flow can cause graph breaks or multiple compiled variants. Compilation is a transformation of execution, not proof of equivalent results. Compare outputs, task metrics and error cases across representative shapes and record compile time separately from steady-state latency.
-
-## Distributed execution
-
-Data parallelism replicates a model and partitions examples; gradients are synchronized for training. Model parallelism places different model pieces on different devices. Tensor parallelism divides operations, while pipeline parallelism divides layers/stages. Communication, synchronization and idle bubbles can limit speedup. A larger global batch changes the training experiment unless learning-rate/schedule choices are reconsidered. Mixed model/data strategies require a clear accounting of replicas, batch and state.
-
-A distributed sampler must avoid unintentionally duplicating or omitting examples when evaluating. Aggregate metric numerators and denominators correctly rather than averaging unequal-batch averages. Persist a checkpoint with enough metadata to load it outside the training topology. A distributed job reporting completion is not evidence that the single-device inference consumer reads the same weights.
 
 ## Production handover
 

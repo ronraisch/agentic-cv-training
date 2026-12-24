@@ -166,8 +166,6 @@ Read [Clustering Algorithms Blog](ml-unsupervised.md)
 
 Read [Spectreal Clustering](ml-unsupervised.md) (example is optional)
 
-Read on [EM](ml-unsupervised.md) and [GMM](ml-unsupervised.md)
-
 Read the following [Distill post on TSNE](ml-unsupervised.md) (get the vibes only)
 
 Read the following [post on UMAP](ml-unsupervised.md)

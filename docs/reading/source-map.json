@@ -84,20 +84,6 @@
     "local": "python-tools.html"
   },
   {
-    "source": "Advanced Python Training.docx",
-    "label": "https://docs.streamlit.io/",
-    "url": "https://docs.streamlit.io/",
-    "kind": "reading",
-    "local": "python-tools.html"
-  },
-  {
-    "source": "Advanced Python Training.docx",
-    "label": "https://docs.streamlit.io/library/get-started",
-    "url": "https://docs.streamlit.io/library/get-started",
-    "kind": "reading",
-    "local": "python-tools.html"
-  },
-  {
     "source": "Developer outline (archive).docx",
     "label": "https://www.tutorialspoint.com/unix/index.htm",
     "url": "https://www.tutorialspoint.com/unix/index.htm",
@@ -3326,20 +3312,6 @@
     "source": "cv/For Shampooee/Advanced Python Training.docx",
     "label": "https://docs.python.org/3/library/queue.html",
     "url": "https://docs.python.org/3/library/queue.html",
-    "kind": "reading",
-    "local": "python-tools.html"
-  },
-  {
-    "source": "cv/For Shampooee/Advanced Python Training.docx",
-    "label": "https://docs.streamlit.io/",
-    "url": "https://docs.streamlit.io/",
-    "kind": "reading",
-    "local": "python-tools.html"
-  },
-  {
-    "source": "cv/For Shampooee/Advanced Python Training.docx",
-    "label": "https://docs.streamlit.io/library/get-started",
-    "url": "https://docs.streamlit.io/library/get-started",
     "kind": "reading",
     "local": "python-tools.html"
   },

@@ -31,10 +31,10 @@ Recommended first-pass study: 14–22 active hours; viewing/reflection: 3–5 ac
 | --- | --- | --- |
 | Paradigms, estimation and linear models | [Learning paradigms, probability, estimation and linear models](ml-foundations.md) | Explain MLE/MAP, linear/polynomial/logistic regression, regularization and dimensionality. |
 | Bias, validation and shift | [Bias, variance, dataset shift and trustworthy validation](ml-bias-validation.md) | Distinguish statistical bias and human/data biases; design grouped splits, bootstrap/CV and drift audits. |
-| Evaluation across task types | [Classification, detection, regression, ranking and selective prediction](ml-metrics.md) | Compute classification/detection, regression, ranking, calibration and risk-coverage metrics. |
+| Evaluation across task types | [Classification, detection, regression, ranking and selective prediction](ml-metrics.md) | Compute classification/detection, regression, calibration and mean reciprocal rank (MRR). |
 | Generative classifiers, neighbors and SVM | [Naive Bayes, Gaussian discriminants, KNN and kernels](ml-generative-neighbors.md) | Explain Gaussian discriminants, Naive Bayes, KNN, kernel regression and margin/kernel choices. |
 | Trees and ensembles | [Trees, forests, AdaBoost, gradient boosting and model combination](ml-trees-ensembles.md) | Compare trees, forests, bagging, AdaBoost, gradient boosting, XGBoost/LightGBM, voting and stacking. |
-| Unsupervised learning and visualization | [PCA, clustering, EM/GMM, t-SNE and UMAP](ml-unsupervised.md)<br>[NumPy, Pandas, data contracts and visual exploration](arrays-data.md) | Use PCA, K-means, hierarchical/DBSCAN/spectral clustering, EM/GMM, t-SNE/UMAP and clear plots. |
+| Unsupervised learning and visualization | [PCA, clustering, t-SNE and UMAP](ml-unsupervised.md)<br>[NumPy, Pandas, data contracts and visual exploration](arrays-data.md) | Use PCA, K-means, hierarchical/DBSCAN/spectral clustering, t-SNE/UMAP and clear plots. |
 
 ## Practical work
 
