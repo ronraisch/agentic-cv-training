@@ -6,6 +6,17 @@
 
 [Chapter index](chapter-index.md) · [Source coverage](sources.md)
 
+## You can review five alerts. Where would you stop?
+
+![Eight candidates are ranked by confidence. Two of the top five are false alarms. A real event sits sixth.](assets/openings/ml.svg)
+
+<details>
+<summary>Check your prediction</summary>
+
+Reviewing five finds three real events and misses the sixth-ranked one. Lowering a score threshold could catch it, but somebody still has to open the extra alert. To improve the first five, change the ranking.
+
+</details>
+
 Imagine being on the receiving end of a thousand camera alerts. Decide which events you care about, how to count mistakes and which cameras to hold back for a fair test. Then compare what different learning algorithms do with the same observations.
 
 Use the chapters offline. The video links below are optional companions for study. Check the syllabus for your assigned work.

@@ -6,9 +6,18 @@
 
 [Chapter index](chapter-index.md) · [Source coverage](sources.md)
 
-## Where did the little car go?
+## The car moved. Which number noticed?
 
-A 5 × 8 car sits inside a 256 × 256 tile. The network turns the tile into a 16 × 16 grid with 384 numbers at each location. Could one of those numbers still tell you a car was there?
+![Two four-by-four maps each have one bright cell of value 12 at different positions. Both average to 0.75.](assets/openings/dl-feature-maps.svg)
+
+Only one cell responds to the car. Imagine passing just the mean to the part of the network that draws boxes.
+
+<details>
+<summary>Check your prediction</summary>
+
+The number 0.75 is correct in both images, yet the car crossed the entire tile. A detector needs access to the grid before that information disappears.
+
+</details>
 
 <details>
 <summary>Jump to a concept</summary>
@@ -32,6 +41,8 @@ A 5 × 8 car sits inside a 256 × 256 tile. The network turns the tile into a 16
 <a name="read-a-feature-map"></a>
 
 ## What one entry means
+
+A 5 × 8 car sits inside a 256 × 256 tile. The network turns the tile into a 16 × 16 grid with 384 numbers at each location. Could one of those numbers still tell you a car was there?
 
 A feature map stores responses indexed by location and channel. At one grid position, read all 384 channels together as a description of a neighbourhood. Reading one channel across positions shows where that response is strong.
 

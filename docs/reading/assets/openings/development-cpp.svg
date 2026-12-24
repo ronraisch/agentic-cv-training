@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 300" role="img" font-family="DejaVu Sans, sans-serif">
+<title>Can one address hold two different sunsets?</title><desc>At time zero a pixel buffer contains a setting sun. One frame later the same address holds a night sky.</desc>
+<rect x="0" y="0" width="720" height="300" rx="16" fill="#edf8f5" stroke="none" stroke-width="2"/>
+<path d="M360 24 L360 274" stroke="#bdcbd7" stroke-width="2" stroke-dasharray="none" stroke-linecap="round"/>
+<text x="180" y="45" fill="#142e45" font-size="23" font-weight="600" text-anchor="middle">Frame 41</text>
+<text x="540" y="45" fill="#142e45" font-size="23" font-weight="600" text-anchor="middle">Frame 42</text>
+<rect x="35" y="69" width="290" height="144" rx="6" fill="#ffdbcd" stroke="none" stroke-width="2"/>
+<circle cx="185" cy="163" r="33" fill="#ffc35d"/>
+<path d="M35 213 v-40 l90 -37 64 40 76 -30 60 23 v44 Z" fill="#007765" stroke="none" stroke-width="3" stroke-linejoin="round"/>
+<text x="180" y="259" fill="#142e45" font-size="24" font-weight="600" text-anchor="middle">buffer 0xA400</text>
+<rect x="395" y="69" width="290" height="144" rx="6" fill="#142e45" stroke="none" stroke-width="2"/>
+<circle cx="545" cy="110" r="22" fill="#ffffff"/>
+<circle cx="557" cy="104" r="20" fill="#142e45"/>
+<path d="M395 213 v-40 l90 -37 64 40 76 -30 60 23 v44 Z" fill="#007765" stroke="none" stroke-width="3" stroke-linejoin="round"/>
+<text x="540" y="259" fill="#142e45" font-size="24" font-weight="600" text-anchor="middle">buffer 0xA400</text>
+</svg>

@@ -6,9 +6,18 @@
 
 [Chapter index](chapter-index.md) · [Source coverage](sources.md)
 
-## How can a model recognize tomorrow’s camera?
+## Spot the leak before the model does.
 
-Shuffle frames from a video into training and validation. A model appears to recognize nearly every parked car. Then it fails at a new junction. What exactly did the first experiment ask it to do?
+![Two training photos and one test photo show successive frames of the same car at the same junction, just 40 ms apart.](assets/openings/ml-bias-validation.svg)
+
+You need to predict how well a classifier will work at a new junction. Is this a fair test?
+
+<details>
+<summary>Check your prediction</summary>
+
+The split held out a frame. It gave the model the same car, camera and junction during training. To test a new camera, keep every frame from that camera together.
+
+</details>
 
 Companion lab: [Evaluation and ML](../../labs/research/03-evaluation-ml.md).
 

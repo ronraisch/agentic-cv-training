@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 300" role="img" font-family="DejaVu Sans, sans-serif">
+<title>Which smoke alarm deserves the job?</title><desc>Over 1,000 frames with ten fires, alarm A catches eight with twelve false alarms. Alarm B never rings.</desc>
+<rect x="0" y="0" width="720" height="300" rx="16" fill="#f3f1fb" stroke="none" stroke-width="2"/>
+<path d="M360 24 L360 274" stroke="#bdcbd7" stroke-width="2" stroke-dasharray="none" stroke-linecap="round"/>
+<text x="180" y="45" fill="#142e45" font-size="23" font-weight="600" text-anchor="middle">A   ·   20 alerts</text>
+<text x="540" y="45" fill="#142e45" font-size="23" font-weight="600" text-anchor="middle">B   ·   0 alerts</text>
+<circle cx="54" cy="86" r="15" fill="#007765"/>
+<circle cx="414" cy="86" r="14" fill="#dae4eb"/>
+<path d="M406 86 L422 86" stroke="#526579" stroke-width="3" stroke-dasharray="none" stroke-linecap="round"/>
+<circle cx="116" cy="86" r="15" fill="#007765"/>
+<circle cx="476" cy="86" r="14" fill="#dae4eb"/>
+<path d="M468 86 L484 86" stroke="#526579" stroke-width="3" stroke-dasharray="none" stroke-linecap="round"/>
+<circle cx="178" cy="86" r="15" fill="#007765"/>
+<circle cx="538" cy="86" r="14" fill="#dae4eb"/>
+<path d="M530 86 L546 86" stroke="#526579" stroke-width="3" stroke-dasharray="none" stroke-linecap="round"/>
+<circle cx="240" cy="86" r="15" fill="#007765"/>
+<circle cx="600" cy="86" r="14" fill="#dae4eb"/>
+<path d="M592 86 L608 86" stroke="#526579" stroke-width="3" stroke-dasharray="none" stroke-linecap="round"/>
+<circle cx="302" cy="86" r="15" fill="#007765"/>
+<circle cx="662" cy="86" r="14" fill="#dae4eb"/>
+<path d="M654 86 L670 86" stroke="#526579" stroke-width="3" stroke-dasharray="none" stroke-linecap="round"/>
+<circle cx="54" cy="127" r="15" fill="#007765"/>
+<circle cx="414" cy="127" r="14" fill="#dae4eb"/>
+<path d="M406 127 L422 127" stroke="#526579" stroke-width="3" stroke-dasharray="none" stroke-linecap="round"/>
+<circle cx="116" cy="127" r="15" fill="#007765"/>
+<circle cx="476" cy="127" r="14" fill="#dae4eb"/>
+<path d="M468 127 L484 127" stroke="#526579" stroke-width="3" stroke-dasharray="none" stroke-linecap="round"/>
+<circle cx="178" cy="127" r="15" fill="#007765"/>
+<circle cx="538" cy="127" r="14" fill="#dae4eb"/>
+<path d="M530 127 L546 127" stroke="#526579" stroke-width="3" stroke-dasharray="none" stroke-linecap="round"/>
+<path d="M240 112 l15 28 h-30 Z" fill="#bc4029" stroke="none" stroke-width="3" stroke-linejoin="round"/>
+<circle cx="600" cy="127" r="14" fill="#dae4eb"/>
+<path d="M592 127 L608 127" stroke="#526579" stroke-width="3" stroke-dasharray="none" stroke-linecap="round"/>
+<path d="M302 112 l15 28 h-30 Z" fill="#bc4029" stroke="none" stroke-width="3" stroke-linejoin="round"/>
+<circle cx="662" cy="127" r="14" fill="#dae4eb"/>
+<path d="M654 127 L670 127" stroke="#526579" stroke-width="3" stroke-dasharray="none" stroke-linecap="round"/>
+<path d="M54 153 l15 28 h-30 Z" fill="#bc4029" stroke="none" stroke-width="3" stroke-linejoin="round"/>
+<circle cx="414" cy="168" r="14" fill="#dae4eb"/>
+<path d="M406 168 L422 168" stroke="#526579" stroke-width="3" stroke-dasharray="none" stroke-linecap="round"/>
+<path d="M116 153 l15 28 h-30 Z" fill="#bc4029" stroke="none" stroke-width="3" stroke-linejoin="round"/>
+<circle cx="476" cy="168" r="14" fill="#dae4eb"/>
+<path d="M468 168 L484 168" stroke="#526579" stroke-width="3" stroke-dasharray="none" stroke-linecap="round"/>
+<path d="M178 153 l15 28 h-30 Z" fill="#bc4029" stroke="none" stroke-width="3" stroke-linejoin="round"/>
+<circle cx="538" cy="168" r="14" fill="#dae4eb"/>
+<path d="M530 168 L546 168" stroke="#526579" stroke-width="3" stroke-dasharray="none" stroke-linecap="round"/>
+<path d="M240 153 l15 28 h-30 Z" fill="#bc4029" stroke="none" stroke-width="3" stroke-linejoin="round"/>
+<circle cx="600" cy="168" r="14" fill="#dae4eb"/>
+<path d="M592 168 L608 168" stroke="#526579" stroke-width="3" stroke-dasharray="none" stroke-linecap="round"/>
+<path d="M302 153 l15 28 h-30 Z" fill="#bc4029" stroke="none" stroke-width="3" stroke-linejoin="round"/>
+<circle cx="662" cy="168" r="14" fill="#dae4eb"/>
+<path d="M654 168 L670 168" stroke="#526579" stroke-width="3" stroke-dasharray="none" stroke-linecap="round"/>
+<path d="M54 194 l15 28 h-30 Z" fill="#bc4029" stroke="none" stroke-width="3" stroke-linejoin="round"/>
+<circle cx="414" cy="209" r="14" fill="#dae4eb"/>
+<path d="M406 209 L422 209" stroke="#526579" stroke-width="3" stroke-dasharray="none" stroke-linecap="round"/>
+<path d="M116 194 l15 28 h-30 Z" fill="#bc4029" stroke="none" stroke-width="3" stroke-linejoin="round"/>
+<circle cx="476" cy="209" r="14" fill="#dae4eb"/>
+<path d="M468 209 L484 209" stroke="#526579" stroke-width="3" stroke-dasharray="none" stroke-linecap="round"/>
+<path d="M178 194 l15 28 h-30 Z" fill="#bc4029" stroke="none" stroke-width="3" stroke-linejoin="round"/>
+<circle cx="538" cy="209" r="14" fill="#dae4eb"/>
+<path d="M530 209 L546 209" stroke="#526579" stroke-width="3" stroke-dasharray="none" stroke-linecap="round"/>
+<path d="M240 194 l15 28 h-30 Z" fill="#bc4029" stroke="none" stroke-width="3" stroke-linejoin="round"/>
+<circle cx="600" cy="209" r="14" fill="#dae4eb"/>
+<path d="M592 209 L608 209" stroke="#526579" stroke-width="3" stroke-dasharray="none" stroke-linecap="round"/>
+<path d="M302 194 l15 28 h-30 Z" fill="#bc4029" stroke="none" stroke-width="3" stroke-linejoin="round"/>
+<circle cx="662" cy="209" r="14" fill="#dae4eb"/>
+<path d="M654 209 L670 209" stroke="#526579" stroke-width="3" stroke-dasharray="none" stroke-linecap="round"/>
+<text x="180" y="270" fill="#142e45" font-size="20" font-weight="600" text-anchor="middle">8 fires  ·  12 false alarms</text>
+<text x="540" y="270" fill="#bc4029" font-size="21" font-weight="600" text-anchor="middle">10 fires missed</text>
+</svg>

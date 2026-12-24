@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 300" role="img" font-family="DejaVu Sans, sans-serif">
+<title>Would you tell the driver the road is clear?</title><desc>One image shows an empty road. A second camera has lost signal. Both return an empty list.</desc>
+<rect x="0" y="0" width="720" height="300" rx="16" fill="#f0f5f8" stroke="none" stroke-width="2"/>
+<path d="M360 24 L360 274" stroke="#bdcbd7" stroke-width="2" stroke-dasharray="none" stroke-linecap="round"/>
+<text x="180" y="45" fill="#142e45" font-size="23" font-weight="600" text-anchor="middle">Camera A</text>
+<text x="540" y="45" fill="#142e45" font-size="23" font-weight="600" text-anchor="middle">Camera B</text>
+<rect x="30" y="65" width="300" height="135" rx="6" fill="#c2efdf" stroke="none" stroke-width="2"/>
+<path d="M65 200 L155 65 H205 L295 200 Z" fill="#526579" stroke="none" stroke-width="3" stroke-linejoin="round"/>
+<path d="M180 78 L180 195" stroke="#ffffff" stroke-width="4" stroke-dasharray="14 12" stroke-linecap="round"/>
+<rect x="110" y="218" width="140" height="58" rx="9" fill="#ffffff" stroke="none" stroke-width="2"/>
+<text x="180.0" y="257.5" fill="#142e45" font-size="30" font-weight="600" text-anchor="middle">[   ]</text>
+<rect x="390" y="65" width="300" height="135" rx="6" fill="#142e45" stroke="none" stroke-width="2"/>
+<text x="540" y="143" fill="#ffc35d" font-size="27" font-weight="600" text-anchor="middle">NO SIGNAL</text>
+<rect x="470" y="218" width="140" height="58" rx="9" fill="#ffffff" stroke="none" stroke-width="2"/>
+<text x="540.0" y="257.5" fill="#142e45" font-size="30" font-weight="600" text-anchor="middle">[   ]</text>
+</svg>

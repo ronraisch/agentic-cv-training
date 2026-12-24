@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 300" role="img" font-family="DejaVu Sans, sans-serif">
+<title>Which word gets to choose the verb?</title><desc>The key to the cabinets is missing. In French, La clé des armoires needs est or sont. The singular key and plural cabinets both point toward the gap.</desc>
+<rect x="0" y="0" width="720" height="300" rx="16" fill="#f3f1fb" stroke="none" stroke-width="2"/>
+<text x="360" y="46" fill="#142e45" font-size="29" font-weight="600" text-anchor="middle">The key to the cabinets is missing.</text>
+<rect x="24" y="90" width="119" height="57" rx="9" fill="#c2efdf" stroke="none" stroke-width="2"/>
+<text x="83.5" y="128.3" fill="#007765" font-size="28" font-weight="600" text-anchor="middle">La clé</text>
+<text x="183" y="128" fill="#142e45" font-size="26" font-weight="600" text-anchor="middle">des</text>
+<rect x="222" y="90" width="162" height="57" rx="9" fill="#ffdbcd" stroke="none" stroke-width="2"/>
+<text x="303.0" y="127.6" fill="#bc4029" font-size="26" font-weight="600" text-anchor="middle">armoires</text>
+<rect x="402" y="90" width="77" height="57" rx="9" fill="#142e45" stroke="none" stroke-width="2"/>
+<text x="440.5" y="129.35" fill="#ffffff" font-size="31" font-weight="600" text-anchor="middle">?</text>
+<text x="591" y="128" fill="#142e45" font-size="26" font-weight="600" text-anchor="middle">introuvable.</text>
+<path d="M84 149 C84 277 430 277 430 151" fill="none" stroke="#007765" stroke-width="4" stroke-linejoin="round"/>
+<path d="M310 149 C310 201 448 201 448 151" fill="none" stroke="#bc4029" stroke-width="4" stroke-linejoin="round"/>
+<text x="97" y="272" fill="#007765" font-size="22" font-weight="600" text-anchor="middle">one key</text>
+<text x="580" y="179" fill="#bc4029" font-size="20" font-weight="600" text-anchor="middle">many cabinets</text>
+<rect x="508" y="206" width="181" height="54" rx="9" fill="#ffffff" stroke="none" stroke-width="2"/>
+<text x="598.5" y="241.75" fill="#142e45" font-size="25" font-weight="600" text-anchor="middle">est  /  sont</text>
+</svg>

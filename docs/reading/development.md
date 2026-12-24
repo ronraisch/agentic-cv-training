@@ -6,6 +6,17 @@
 
 [Chapter index](chapter-index.md) · [Source coverage](sources.md)
 
+## We both drew a radius of 20. Why is yours twice as wide?
+
+![One program draws a circle 40 pixels across. The other draws a circle 20 pixels across.](assets/openings/development.svg)
+
+<details>
+<summary>Check your prediction</summary>
+
+The string “20” came through perfectly. Its meaning didn’t. Change the field name to radius_px, then check the saved image with a test that measures the diameter.
+
+</details>
+
 A colleague should be able to run your program tomorrow and explain where the result came from. Start with one shape in a file. Follow it through Python, an array, a test and a service request. At each boundary, try a bad input and read the error as if you were the caller.
 
 Use the chapters offline. The video links below are optional companions for study. Check the syllabus for your assigned work.

@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 300" role="img" font-family="DejaVu Sans, sans-serif">
+<title>The loss fell. Did the new head learn?</title><desc>The loss drops from 1.8 to 0.6 while a selected head weight remains exactly 0.37 at three checkpoints.</desc>
+<rect x="0" y="0" width="720" height="300" rx="16" fill="#fff4e5" stroke="none" stroke-width="2"/>
+<path d="M360 24 L360 274" stroke="#bdcbd7" stroke-width="2" stroke-dasharray="none" stroke-linecap="round"/>
+<text x="180" y="45" fill="#142e45" font-size="23" font-weight="600" text-anchor="middle">Training loss</text>
+<text x="540" y="45" fill="#142e45" font-size="23" font-weight="600" text-anchor="middle">One head weight</text>
+<path d="M45 242 L303 242" stroke="#526579" stroke-width="2" stroke-dasharray="none" stroke-linecap="round"/>
+<path d="M45 242 L45 82" stroke="#526579" stroke-width="2" stroke-dasharray="none" stroke-linecap="round"/>
+<path d="M92 100 L183 162" stroke="#007765" stroke-width="4" stroke-dasharray="none" stroke-linecap="round"/>
+<path d="M183 162 L274 213" stroke="#007765" stroke-width="4" stroke-dasharray="none" stroke-linecap="round"/>
+<circle cx="92" cy="100" r="8" fill="#007765"/>
+<text x="92" y="85" fill="#142e45" font-size="20" font-weight="600" text-anchor="middle">1.8</text>
+<text x="92" y="268" fill="#526579" font-size="18" font-weight="600" text-anchor="middle">0</text>
+<circle cx="183" cy="162" r="8" fill="#007765"/>
+<text x="183" y="147" fill="#142e45" font-size="20" font-weight="600" text-anchor="middle">1.1</text>
+<text x="183" y="268" fill="#526579" font-size="18" font-weight="600" text-anchor="middle">1</text>
+<circle cx="274" cy="213" r="8" fill="#007765"/>
+<text x="274" y="198" fill="#142e45" font-size="20" font-weight="600" text-anchor="middle">0.6</text>
+<text x="274" y="268" fill="#526579" font-size="18" font-weight="600" text-anchor="middle">2</text>
+<path d="M405 242 L663 242" stroke="#526579" stroke-width="2" stroke-dasharray="none" stroke-linecap="round"/>
+<path d="M405 242 L405 82" stroke="#526579" stroke-width="2" stroke-dasharray="none" stroke-linecap="round"/>
+<path d="M452 157 L543 157" stroke="#007765" stroke-width="4" stroke-dasharray="none" stroke-linecap="round"/>
+<path d="M543 157 L634 157" stroke="#007765" stroke-width="4" stroke-dasharray="none" stroke-linecap="round"/>
+<circle cx="452" cy="157" r="8" fill="#007765"/>
+<text x="452" y="142" fill="#142e45" font-size="20" font-weight="600" text-anchor="middle">0.37</text>
+<text x="452" y="268" fill="#526579" font-size="18" font-weight="600" text-anchor="middle">0</text>
+<circle cx="543" cy="157" r="8" fill="#007765"/>
+<text x="543" y="142" fill="#142e45" font-size="20" font-weight="600" text-anchor="middle">0.37</text>
+<text x="543" y="268" fill="#526579" font-size="18" font-weight="600" text-anchor="middle">1</text>
+<circle cx="634" cy="157" r="8" fill="#007765"/>
+<text x="634" y="142" fill="#142e45" font-size="20" font-weight="600" text-anchor="middle">0.37</text>
+<text x="634" y="268" fill="#526579" font-size="18" font-weight="600" text-anchor="middle">2</text>
+</svg>

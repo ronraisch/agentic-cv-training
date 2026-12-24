@@ -6,9 +6,18 @@
 
 [Chapter index](chapter-index.md) · [Source coverage](sources.md)
 
-## Which differences should the network ignore?
+## Are these really two pictures of the same thing?
 
-Make two crops from one aerial tile. One contains a truck and the other contains only trees. Training their embeddings to agree teaches a very particular lesson about trucks.
+![Two crops come from one aerial scene. One shows a truck and one contains only trees.](assets/openings/dl-self-supervision.svg)
+
+Suppose training rewards the model for mapping these crops to similar vectors. What would it learn to ignore?
+
+<details>
+<summary>Check your prediction</summary>
+
+They share an image ID. They don’t share a truck. If you reward their embeddings for matching, the model can learn to ignore the very object your search engine needs.
+
+</details>
 
 <details>
 <summary>Jump to a concept</summary>
@@ -28,6 +37,8 @@ Make two crops from one aerial tile. One contains a truck and the other contains
 </details>
 
 ## The training signal defines useful invariance
+
+Make two crops from one aerial tile. One contains a truck and the other contains only trees. Training their embeddings to agree teaches a very particular lesson about trucks.
 
 Self-supervision creates targets from the data itself. Treating two views as equivalent encourages invariance, meaning their representations stay close despite the change. Decide whether the downstream task needs the feature you’re discarding.
 

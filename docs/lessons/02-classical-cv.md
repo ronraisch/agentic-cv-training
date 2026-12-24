@@ -4,6 +4,17 @@
 [← Previous — Features, RANSAC, warping, optical flow and tracking](../reading/cv-matching-motion.md) · [Next → — Rectify a licence plate and stitch two airborne images](../../labs/research/02-classical-cv.md)
 <!-- /trainee-navigation -->
 
+## Which corner can a warp recover?
+
+![A tilted plate extends past the right edge of a dotted crop rectangle. Two corners are missing from the crop.](../reading/assets/openings/lesson-02.svg)
+
+<details>
+<summary>Check your prediction</summary>
+
+The original frame still has all four corners. Return to that frame or enlarge the region before estimating the warp. Straightening the clipped crop can only stretch what it received.
+
+</details>
+
 [CV syllabus](../syllabi/cv.md) · [Plate rectification and stitching](../../labs/research/02-classical-cv.md)
 
 You have a photograph of a car and a box around its plate. Before straightening anything, look at all four corners. If one falls outside the crop, go back to the original image while you still have it.

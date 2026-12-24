@@ -6,9 +6,18 @@
 
 [Chapter index](chapter-index.md) · [Source coverage](sources.md)
 
-## Why is the far building so hard to place?
+## The same one-pixel mistake. Which wall moves farther?
 
-Two stereo matches are each wrong by one pixel. One puts a nearby wall a few centimetres away from its true position. The other moves a distant building by metres.
+![A near stereo pair shifts by 20 pixels and a far pair by 5. Each disparity measurement may be off by one pixel.](assets/openings/dl-3d.svg)
+
+A one-pixel error changes one measurement from 20 to 19 and the other from 5 to 4. Depth is proportional to 1/disparity.
+
+<details>
+<summary>Check your prediction</summary>
+
+Depth is proportional to one divided by disparity. Moving from 20 to 19 barely changes the fraction. Moving from 5 to 4 changes depth by a quarter. The far wall pays the bigger price.
+
+</details>
 
 ![A one-pixel error from 5 to 4 changes depth by 5 m. From 20 to 19 it changes depth by only 0.26 m.](assets/disparity.svg)
 
@@ -28,6 +37,8 @@ A one-pixel error from 5 to 4 changes depth by 5 m. From 20 to 19 it changes dep
 <a name="geometry-before-architecture"></a>
 
 ## What is depth?
+
+Two stereo matches are each wrong by one pixel. One puts a nearby wall a few centimetres away from its true position. The other moves a distant building by metres.
 
 Imagine a road behind a fence. A depth map gives one value per visible pixel. A relative map may correctly place the fence closer without telling us how many meters separate them.
 

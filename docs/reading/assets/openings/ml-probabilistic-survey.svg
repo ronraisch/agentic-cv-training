@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 300" role="img" font-family="DejaVu Sans, sans-serif">
+<title>How bad was rush hour while the camera was offline?</title><desc>Two possible traffic curves agree outside a missing hour. One stays flat inside it and one peaks sharply.</desc>
+<rect x="0" y="0" width="720" height="300" rx="16" fill="#fff4e5" stroke="none" stroke-width="2"/>
+<rect x="240" y="28" width="240" height="213" rx="6" fill="#ffdbcd" stroke="none" stroke-width="2"/>
+<path d="M70 244 L640 244" stroke="#526579" stroke-width="2" stroke-dasharray="none" stroke-linecap="round"/>
+<path d="M70 244 L70 59" stroke="#526579" stroke-width="2" stroke-dasharray="none" stroke-linecap="round"/>
+<path d="M83 190 L240 156" stroke="#007765" stroke-width="4" stroke-dasharray="none" stroke-linecap="round"/>
+<path d="M480 156 L626 194" stroke="#007765" stroke-width="4" stroke-dasharray="none" stroke-linecap="round"/>
+<path d="M240 156 Q360 144 480 156" fill="none" stroke="#007765" stroke-width="5" stroke-linejoin="round"/>
+<path d="M240 156 C330 160 295 -35 380 60 S419 161 480 156" fill="none" stroke="#bc4029" stroke-width="4" stroke-linejoin="round"/>
+<circle cx="83" cy="190" r="8" fill="#142e45"/>
+<circle cx="161" cy="173" r="8" fill="#142e45"/>
+<circle cx="240" cy="156" r="8" fill="#142e45"/>
+<circle cx="480" cy="156" r="8" fill="#142e45"/>
+<circle cx="553" cy="175" r="8" fill="#142e45"/>
+<circle cx="626" cy="194" r="8" fill="#142e45"/>
+<text x="360" y="219" fill="#142e45" font-size="21" font-weight="600" text-anchor="middle">No observations</text>
+<text x="240" y="277" fill="#142e45" font-size="23" font-weight="600" text-anchor="middle">08:00</text>
+<text x="480" y="277" fill="#142e45" font-size="23" font-weight="600" text-anchor="middle">09:00</text>
+<text x="142" y="55" fill="#526579" font-size="20" font-weight="600" text-anchor="middle">Vehicles</text>
+</svg>

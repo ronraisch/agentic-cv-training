@@ -6,9 +6,18 @@
 
 [Chapter index](chapter-index.md) · [Source coverage](sources.md)
 
-## Teach one weight to fix a mistake
+## The update points downhill. Can you still make things worse?
 
-Start with a network small enough to train on paper. An input of 3 should produce 8. Your model multiplies the input by a weight w, currently 2. It predicts 6. Which way should w move?
+![A U-shaped loss curve bottoms out at weight 8/3. Starting at 2, one step lands at 2.6 and another at 4.](assets/openings/dl-training.svg)
+
+You want 3w to equal 8. Start at w = 2. Which of the two updates would you take?
+
+<details>
+<summary>Check your prediction</summary>
+
+At weight 2 the model predicts 6 instead of 8. Moving to 2.6 nearly fixes it. Moving to 4 predicts 12 and doubles the size of the error. The direction was useful. The stride was ambitious.
+
+</details>
 
 To turn a bad learning curve or a missed object into a focused experiment, see [Deep learning intuition: find the bottleneck](dl-intuition.md).
 
@@ -34,6 +43,8 @@ To turn a bad learning curve or a missed object into a focused experiment, see [
 </details>
 
 ## Layers and representational capacity
+
+Start with a network small enough to train on paper. An input of 3 should produce 8. Your model multiplies the input by a weight w, currently 2. It predicts 6. Which way should w move?
 
 A layer combines inputs with learned weights and usually adds a bias. Stack two linear layers and you can multiply their matrices into one. An activation such as ReLU, which replaces negative values by zero, lets different inputs follow different linear rules.
 

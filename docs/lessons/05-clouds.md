@@ -4,6 +4,17 @@
 [← Previous — Upgrade the detector to oriented boxes](../../labs/research/04-oriented-detection.md) · [Next → — Cloud segmentation research project](../../labs/research/04-clouds.md)
 <!-- /trainee-navigation -->
 
+## Would you skip this tile?
+
+![Cloud covers most of a tile. A tiny yellow truck remains visible in a clear corner at lower right.](../reading/assets/openings/lesson-05.svg)
+
+<details>
+<summary>Check your prediction</summary>
+
+A mostly cloudy tile can still contain the object you need. Compare the cost saved by skipping this tile with the price of losing that truck. A cloud label alone cannot tell you how often that happens.
+
+</details>
+
 Full theory and original course links: [Deep syllabus](../syllabi/deep.md).
 
 Imagine skipping 30 of 100 tiles because a cloud model marks them unusable. One skipped tile contains the only visible truck. Would the person waiting for detections accept that trade?

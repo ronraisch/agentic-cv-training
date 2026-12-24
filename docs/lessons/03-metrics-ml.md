@@ -4,6 +4,17 @@
 [← Previous — PCA, clustering, t-SNE and UMAP](../reading/ml-unsupervised.md) · [Next → — Evaluate a change and train two small classical models](../../labs/research/03-evaluation-ml.md)
 <!-- /trainee-navigation -->
 
+## Two more correct plates. How many got worse?
+
+![On 100 plates both readers get 83 right. Only the old one gets five right, only the new one gets seven right, and both miss five.](../reading/assets/openings/lesson-03.svg)
+
+<details>
+<summary>Check your prediction</summary>
+
+Five previously correct plates are now wrong. Seven others improved. If you look only at 88 versus 90, twelve changed outcomes disappear into one small difference.
+
+</details>
+
 [ML syllabus](../syllabi/ml.md) · [Evaluation and ML](../../labs/research/03-evaluation-ml.md)
 
 A new plate reader gets 90 plates right. Yesterday’s got 88. You can learn more from the examples where they disagree than from either total.

@@ -6,9 +6,18 @@
 
 [Chapter index](chapter-index.md) · [Source coverage](sources.md)
 
-## How does a vector turn into a label?
+## Can a crop be wet and dark at the same time?
 
-Suppose a network describes a crop with two features, brightness and texture. For one crop the vector is [2, 1]. A classification head turns this description into one score per possible answer.
+![One street scene at night in the rain is scored twice. A forced choice assigns 60% to wet and 40% to dark. Independent tags give 90% and 85%.](assets/openings/dl-classification-head.svg)
+
+You’re labelling road conditions. Can your choice of output force the model to get a perfectly clear example wrong?
+
+<details>
+<summary>Check your prediction</summary>
+
+A two-way softmax spends one shared probability budget. Independent sigmoid outputs let both tags score highly. If you force the two descriptions to compete, the model has to pretend rain and night take turns.
+
+</details>
 
 For the distinction between a spatial embedding and a pooled vector, see [Feature maps: what the backbone keeps](dl-feature-maps.md).
 
@@ -24,6 +33,8 @@ For the distinction between a spatial embedding and a pooled vector, see [Featur
 </details>
 
 ## One vector, one decision
+
+Suppose a network describes a crop with two features, brightness and texture. For one crop the vector is [2, 1]. A classification head turns this description into one score per possible answer.
 
 Give the car class weights [1, −1] and the road class [0, 2], with zero biases. The scores are 1 and 2. Softmax gives the road about 73% of the probability under this two-class model. Independent labels such as wet and dark would instead need separate decisions.
 

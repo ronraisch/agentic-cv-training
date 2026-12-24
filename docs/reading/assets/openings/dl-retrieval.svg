@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 300" role="img" font-family="DejaVu Sans, sans-serif">
+<title>Why does a search for cranes keep finding yellow roofs?</title><desc>A yellow crane is followed by three yellow roof crops ranked ahead of another crane.</desc>
+<rect x="0" y="0" width="720" height="300" rx="16" fill="#f3f1fb" stroke="none" stroke-width="2"/>
+<rect x="15" y="43" width="126" height="163" rx="6" fill="#526579" stroke="none" stroke-width="2"/>
+<text x="78" y="246" fill="#142e45" font-size="23" font-weight="600" text-anchor="middle">Query</text>
+<path d="M53 183 L53 74" stroke="#ffc35d" stroke-width="11" stroke-dasharray="none" stroke-linecap="round"/>
+<path d="M33 88 L125 88" stroke="#ffc35d" stroke-width="10" stroke-dasharray="none" stroke-linecap="round"/>
+<path d="M106 93 L106 147" stroke="#ffffff" stroke-width="3" stroke-dasharray="none" stroke-linecap="round"/>
+<path d="M53 63 L106 82" stroke="#ffffff" stroke-width="2" stroke-dasharray="none" stroke-linecap="round"/>
+<rect x="156" y="43" width="126" height="163" rx="6" fill="#526579" stroke="none" stroke-width="2"/>
+<text x="219" y="246" fill="#142e45" font-size="23" font-weight="600" text-anchor="middle">1</text>
+<rect x="170" y="73" width="98" height="94" rx="1" fill="#ffc35d" stroke="none" stroke-width="2"/>
+<path d="M219 73 L219 167" stroke="#bc4029" stroke-width="3" stroke-dasharray="none" stroke-linecap="round"/>
+<rect x="297" y="43" width="126" height="163" rx="6" fill="#526579" stroke="none" stroke-width="2"/>
+<text x="360" y="246" fill="#142e45" font-size="23" font-weight="600" text-anchor="middle">2</text>
+<rect x="311" y="78" width="98" height="94" rx="1" fill="#ffc35d" stroke="none" stroke-width="2"/>
+<path d="M360 78 L360 172" stroke="#bc4029" stroke-width="3" stroke-dasharray="none" stroke-linecap="round"/>
+<rect x="438" y="43" width="126" height="163" rx="6" fill="#526579" stroke="none" stroke-width="2"/>
+<text x="501" y="246" fill="#142e45" font-size="23" font-weight="600" text-anchor="middle">3</text>
+<rect x="452" y="83" width="98" height="94" rx="1" fill="#ffc35d" stroke="none" stroke-width="2"/>
+<path d="M501 83 L501 177" stroke="#bc4029" stroke-width="3" stroke-dasharray="none" stroke-linecap="round"/>
+<rect x="579" y="43" width="126" height="163" rx="6" fill="#526579" stroke="none" stroke-width="2"/>
+<text x="642" y="246" fill="#142e45" font-size="23" font-weight="600" text-anchor="middle">4</text>
+<path d="M617 183 L617 74" stroke="#ffffff" stroke-width="11" stroke-dasharray="none" stroke-linecap="round"/>
+<path d="M597 88 L689 88" stroke="#ffffff" stroke-width="10" stroke-dasharray="none" stroke-linecap="round"/>
+<path d="M670 93 L670 147" stroke="#ffffff" stroke-width="3" stroke-dasharray="none" stroke-linecap="round"/>
+<path d="M617 63 L670 82" stroke="#ffffff" stroke-width="2" stroke-dasharray="none" stroke-linecap="round"/>
+</svg>

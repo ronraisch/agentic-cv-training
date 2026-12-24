@@ -1,0 +1,113 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 300" role="img" font-family="DejaVu Sans, sans-serif">
+<title>Half the patch width. Twice the work?</title><desc>A 224-pixel square is shown with 14 and 28 patches per side. Each patch can compare itself to every other patch.</desc>
+<rect x="0" y="0" width="720" height="300" rx="16" fill="#fff4e5" stroke="none" stroke-width="2"/>
+<path d="M360 24 L360 274" stroke="#bdcbd7" stroke-width="2" stroke-dasharray="none" stroke-linecap="round"/>
+<text x="180" y="45" fill="#142e45" font-size="23" font-weight="600" text-anchor="middle">16 × 16 pixels</text>
+<text x="540" y="45" fill="#142e45" font-size="23" font-weight="600" text-anchor="middle">8 × 8 pixels</text>
+<rect x="88" y="58" width="182" height="182" rx="0" fill="#c2efdf" stroke="none" stroke-width="2"/>
+<g transform="translate(130 123) scale(1.05)">
+<rect x="0" y="0" width="94" height="46" rx="13" fill="#007765" stroke="none" stroke-width="2"/>
+<rect x="20" y="4" width="53" height="38" rx="8" fill="#142e45" stroke="none" stroke-width="2"/>
+<rect x="31" y="4" width="29" height="38" rx="4" fill="#007765" stroke="none" stroke-width="2"/>
+<rect x="86" y="7" width="5" height="7" rx="1" fill="#ffc35d" stroke="none" stroke-width="2"/>
+<rect x="86" y="32" width="5" height="7" rx="1" fill="#ffc35d" stroke="none" stroke-width="2"/>
+</g>
+<path d="M88.0 58 L88.0 240" stroke="#ffffff" stroke-width="1.4" stroke-dasharray="none" stroke-linecap="round"/>
+<path d="M88 58.0 L270 58.0" stroke="#ffffff" stroke-width="1.4" stroke-dasharray="none" stroke-linecap="round"/>
+<path d="M101.0 58 L101.0 240" stroke="#ffffff" stroke-width="1.4" stroke-dasharray="none" stroke-linecap="round"/>
+<path d="M88 71.0 L270 71.0" stroke="#ffffff" stroke-width="1.4" stroke-dasharray="none" stroke-linecap="round"/>
+<path d="M114.0 58 L114.0 240" stroke="#ffffff" stroke-width="1.4" stroke-dasharray="none" stroke-linecap="round"/>
+<path d="M88 84.0 L270 84.0" stroke="#ffffff" stroke-width="1.4" stroke-dasharray="none" stroke-linecap="round"/>
+<path d="M127.0 58 L127.0 240" stroke="#ffffff" stroke-width="1.4" stroke-dasharray="none" stroke-linecap="round"/>
+<path d="M88 97.0 L270 97.0" stroke="#ffffff" stroke-width="1.4" stroke-dasharray="none" stroke-linecap="round"/>
+<path d="M140.0 58 L140.0 240" stroke="#ffffff" stroke-width="1.4" stroke-dasharray="none" stroke-linecap="round"/>
+<path d="M88 110.0 L270 110.0" stroke="#ffffff" stroke-width="1.4" stroke-dasharray="none" stroke-linecap="round"/>
+<path d="M153.0 58 L153.0 240" stroke="#ffffff" stroke-width="1.4" stroke-dasharray="none" stroke-linecap="round"/>
+<path d="M88 123.0 L270 123.0" stroke="#ffffff" stroke-width="1.4" stroke-dasharray="none" stroke-linecap="round"/>
+<path d="M166.0 58 L166.0 240" stroke="#ffffff" stroke-width="1.4" stroke-dasharray="none" stroke-linecap="round"/>
+<path d="M88 136.0 L270 136.0" stroke="#ffffff" stroke-width="1.4" stroke-dasharray="none" stroke-linecap="round"/>
+<path d="M179.0 58 L179.0 240" stroke="#ffffff" stroke-width="1.4" stroke-dasharray="none" stroke-linecap="round"/>
+<path d="M88 149.0 L270 149.0" stroke="#ffffff" stroke-width="1.4" stroke-dasharray="none" stroke-linecap="round"/>
+<path d="M192.0 58 L192.0 240" stroke="#ffffff" stroke-width="1.4" stroke-dasharray="none" stroke-linecap="round"/>
+<path d="M88 162.0 L270 162.0" stroke="#ffffff" stroke-width="1.4" stroke-dasharray="none" stroke-linecap="round"/>
+<path d="M205.0 58 L205.0 240" stroke="#ffffff" stroke-width="1.4" stroke-dasharray="none" stroke-linecap="round"/>
+<path d="M88 175.0 L270 175.0" stroke="#ffffff" stroke-width="1.4" stroke-dasharray="none" stroke-linecap="round"/>
+<path d="M218.0 58 L218.0 240" stroke="#ffffff" stroke-width="1.4" stroke-dasharray="none" stroke-linecap="round"/>
+<path d="M88 188.0 L270 188.0" stroke="#ffffff" stroke-width="1.4" stroke-dasharray="none" stroke-linecap="round"/>
+<path d="M231.0 58 L231.0 240" stroke="#ffffff" stroke-width="1.4" stroke-dasharray="none" stroke-linecap="round"/>
+<path d="M88 201.0 L270 201.0" stroke="#ffffff" stroke-width="1.4" stroke-dasharray="none" stroke-linecap="round"/>
+<path d="M244.0 58 L244.0 240" stroke="#ffffff" stroke-width="1.4" stroke-dasharray="none" stroke-linecap="round"/>
+<path d="M88 214.0 L270 214.0" stroke="#ffffff" stroke-width="1.4" stroke-dasharray="none" stroke-linecap="round"/>
+<path d="M257.0 58 L257.0 240" stroke="#ffffff" stroke-width="1.4" stroke-dasharray="none" stroke-linecap="round"/>
+<path d="M88 227.0 L270 227.0" stroke="#ffffff" stroke-width="1.4" stroke-dasharray="none" stroke-linecap="round"/>
+<path d="M270.0 58 L270.0 240" stroke="#ffffff" stroke-width="1.4" stroke-dasharray="none" stroke-linecap="round"/>
+<path d="M88 240.0 L270 240.0" stroke="#ffffff" stroke-width="1.4" stroke-dasharray="none" stroke-linecap="round"/>
+<text x="179" y="275" fill="#526579" font-size="22" font-weight="600" text-anchor="middle">196 patches</text>
+<rect x="448" y="58" width="182" height="182" rx="0" fill="#c2efdf" stroke="none" stroke-width="2"/>
+<g transform="translate(490 123) scale(1.05)">
+<rect x="0" y="0" width="94" height="46" rx="13" fill="#007765" stroke="none" stroke-width="2"/>
+<rect x="20" y="4" width="53" height="38" rx="8" fill="#142e45" stroke="none" stroke-width="2"/>
+<rect x="31" y="4" width="29" height="38" rx="4" fill="#007765" stroke="none" stroke-width="2"/>
+<rect x="86" y="7" width="5" height="7" rx="1" fill="#ffc35d" stroke="none" stroke-width="2"/>
+<rect x="86" y="32" width="5" height="7" rx="1" fill="#ffc35d" stroke="none" stroke-width="2"/>
+</g>
+<path d="M448.0 58 L448.0 240" stroke="#ffffff" stroke-width="1.4" stroke-dasharray="none" stroke-linecap="round"/>
+<path d="M448 58.0 L630 58.0" stroke="#ffffff" stroke-width="1.4" stroke-dasharray="none" stroke-linecap="round"/>
+<path d="M454.5 58 L454.5 240" stroke="#ffffff" stroke-width="1.4" stroke-dasharray="none" stroke-linecap="round"/>
+<path d="M448 64.5 L630 64.5" stroke="#ffffff" stroke-width="1.4" stroke-dasharray="none" stroke-linecap="round"/>
+<path d="M461.0 58 L461.0 240" stroke="#ffffff" stroke-width="1.4" stroke-dasharray="none" stroke-linecap="round"/>
+<path d="M448 71.0 L630 71.0" stroke="#ffffff" stroke-width="1.4" stroke-dasharray="none" stroke-linecap="round"/>
+<path d="M467.5 58 L467.5 240" stroke="#ffffff" stroke-width="1.4" stroke-dasharray="none" stroke-linecap="round"/>
+<path d="M448 77.5 L630 77.5" stroke="#ffffff" stroke-width="1.4" stroke-dasharray="none" stroke-linecap="round"/>
+<path d="M474.0 58 L474.0 240" stroke="#ffffff" stroke-width="1.4" stroke-dasharray="none" stroke-linecap="round"/>
+<path d="M448 84.0 L630 84.0" stroke="#ffffff" stroke-width="1.4" stroke-dasharray="none" stroke-linecap="round"/>
+<path d="M480.5 58 L480.5 240" stroke="#ffffff" stroke-width="1.4" stroke-dasharray="none" stroke-linecap="round"/>
+<path d="M448 90.5 L630 90.5" stroke="#ffffff" stroke-width="1.4" stroke-dasharray="none" stroke-linecap="round"/>
+<path d="M487.0 58 L487.0 240" stroke="#ffffff" stroke-width="1.4" stroke-dasharray="none" stroke-linecap="round"/>
+<path d="M448 97.0 L630 97.0" stroke="#ffffff" stroke-width="1.4" stroke-dasharray="none" stroke-linecap="round"/>
+<path d="M493.5 58 L493.5 240" stroke="#ffffff" stroke-width="1.4" stroke-dasharray="none" stroke-linecap="round"/>
+<path d="M448 103.5 L630 103.5" stroke="#ffffff" stroke-width="1.4" stroke-dasharray="none" stroke-linecap="round"/>
+<path d="M500.0 58 L500.0 240" stroke="#ffffff" stroke-width="1.4" stroke-dasharray="none" stroke-linecap="round"/>
+<path d="M448 110.0 L630 110.0" stroke="#ffffff" stroke-width="1.4" stroke-dasharray="none" stroke-linecap="round"/>
+<path d="M506.5 58 L506.5 240" stroke="#ffffff" stroke-width="1.4" stroke-dasharray="none" stroke-linecap="round"/>
+<path d="M448 116.5 L630 116.5" stroke="#ffffff" stroke-width="1.4" stroke-dasharray="none" stroke-linecap="round"/>
+<path d="M513.0 58 L513.0 240" stroke="#ffffff" stroke-width="1.4" stroke-dasharray="none" stroke-linecap="round"/>
+<path d="M448 123.0 L630 123.0" stroke="#ffffff" stroke-width="1.4" stroke-dasharray="none" stroke-linecap="round"/>
+<path d="M519.5 58 L519.5 240" stroke="#ffffff" stroke-width="1.4" stroke-dasharray="none" stroke-linecap="round"/>
+<path d="M448 129.5 L630 129.5" stroke="#ffffff" stroke-width="1.4" stroke-dasharray="none" stroke-linecap="round"/>
+<path d="M526.0 58 L526.0 240" stroke="#ffffff" stroke-width="1.4" stroke-dasharray="none" stroke-linecap="round"/>
+<path d="M448 136.0 L630 136.0" stroke="#ffffff" stroke-width="1.4" stroke-dasharray="none" stroke-linecap="round"/>
+<path d="M532.5 58 L532.5 240" stroke="#ffffff" stroke-width="1.4" stroke-dasharray="none" stroke-linecap="round"/>
+<path d="M448 142.5 L630 142.5" stroke="#ffffff" stroke-width="1.4" stroke-dasharray="none" stroke-linecap="round"/>
+<path d="M539.0 58 L539.0 240" stroke="#ffffff" stroke-width="1.4" stroke-dasharray="none" stroke-linecap="round"/>
+<path d="M448 149.0 L630 149.0" stroke="#ffffff" stroke-width="1.4" stroke-dasharray="none" stroke-linecap="round"/>
+<path d="M545.5 58 L545.5 240" stroke="#ffffff" stroke-width="1.4" stroke-dasharray="none" stroke-linecap="round"/>
+<path d="M448 155.5 L630 155.5" stroke="#ffffff" stroke-width="1.4" stroke-dasharray="none" stroke-linecap="round"/>
+<path d="M552.0 58 L552.0 240" stroke="#ffffff" stroke-width="1.4" stroke-dasharray="none" stroke-linecap="round"/>
+<path d="M448 162.0 L630 162.0" stroke="#ffffff" stroke-width="1.4" stroke-dasharray="none" stroke-linecap="round"/>
+<path d="M558.5 58 L558.5 240" stroke="#ffffff" stroke-width="1.4" stroke-dasharray="none" stroke-linecap="round"/>
+<path d="M448 168.5 L630 168.5" stroke="#ffffff" stroke-width="1.4" stroke-dasharray="none" stroke-linecap="round"/>
+<path d="M565.0 58 L565.0 240" stroke="#ffffff" stroke-width="1.4" stroke-dasharray="none" stroke-linecap="round"/>
+<path d="M448 175.0 L630 175.0" stroke="#ffffff" stroke-width="1.4" stroke-dasharray="none" stroke-linecap="round"/>
+<path d="M571.5 58 L571.5 240" stroke="#ffffff" stroke-width="1.4" stroke-dasharray="none" stroke-linecap="round"/>
+<path d="M448 181.5 L630 181.5" stroke="#ffffff" stroke-width="1.4" stroke-dasharray="none" stroke-linecap="round"/>
+<path d="M578.0 58 L578.0 240" stroke="#ffffff" stroke-width="1.4" stroke-dasharray="none" stroke-linecap="round"/>
+<path d="M448 188.0 L630 188.0" stroke="#ffffff" stroke-width="1.4" stroke-dasharray="none" stroke-linecap="round"/>
+<path d="M584.5 58 L584.5 240" stroke="#ffffff" stroke-width="1.4" stroke-dasharray="none" stroke-linecap="round"/>
+<path d="M448 194.5 L630 194.5" stroke="#ffffff" stroke-width="1.4" stroke-dasharray="none" stroke-linecap="round"/>
+<path d="M591.0 58 L591.0 240" stroke="#ffffff" stroke-width="1.4" stroke-dasharray="none" stroke-linecap="round"/>
+<path d="M448 201.0 L630 201.0" stroke="#ffffff" stroke-width="1.4" stroke-dasharray="none" stroke-linecap="round"/>
+<path d="M597.5 58 L597.5 240" stroke="#ffffff" stroke-width="1.4" stroke-dasharray="none" stroke-linecap="round"/>
+<path d="M448 207.5 L630 207.5" stroke="#ffffff" stroke-width="1.4" stroke-dasharray="none" stroke-linecap="round"/>
+<path d="M604.0 58 L604.0 240" stroke="#ffffff" stroke-width="1.4" stroke-dasharray="none" stroke-linecap="round"/>
+<path d="M448 214.0 L630 214.0" stroke="#ffffff" stroke-width="1.4" stroke-dasharray="none" stroke-linecap="round"/>
+<path d="M610.5 58 L610.5 240" stroke="#ffffff" stroke-width="1.4" stroke-dasharray="none" stroke-linecap="round"/>
+<path d="M448 220.5 L630 220.5" stroke="#ffffff" stroke-width="1.4" stroke-dasharray="none" stroke-linecap="round"/>
+<path d="M617.0 58 L617.0 240" stroke="#ffffff" stroke-width="1.4" stroke-dasharray="none" stroke-linecap="round"/>
+<path d="M448 227.0 L630 227.0" stroke="#ffffff" stroke-width="1.4" stroke-dasharray="none" stroke-linecap="round"/>
+<path d="M623.5 58 L623.5 240" stroke="#ffffff" stroke-width="1.4" stroke-dasharray="none" stroke-linecap="round"/>
+<path d="M448 233.5 L630 233.5" stroke="#ffffff" stroke-width="1.4" stroke-dasharray="none" stroke-linecap="round"/>
+<path d="M630.0 58 L630.0 240" stroke="#ffffff" stroke-width="1.4" stroke-dasharray="none" stroke-linecap="round"/>
+<path d="M448 240.0 L630 240.0" stroke="#ffffff" stroke-width="1.4" stroke-dasharray="none" stroke-linecap="round"/>
+<text x="539" y="275" fill="#526579" font-size="22" font-weight="600" text-anchor="middle">784 patches</text>
+</svg>

@@ -6,9 +6,18 @@
 
 [Chapter index](chapter-index.md) · [Source coverage](sources.md)
 
-## How many pixels can influence one answer?
+## Two filters each read three pixels. How many input pixels can influence the top cell?
 
-Mark a pixel on a long row. You’re going to trace one output backwards through a convolutional neural network, or CNN. Ignore the ends of the row so padding never enters the calculation.
+![One output reads three hidden cells. Their three overlapping input windows include repeated pixels.](assets/openings/dl-cnns.svg)
+
+Trace every path down from the orange dot. Count each input pixel only once.
+
+<details>
+<summary>Check your prediction</summary>
+
+Nine connections reach the input row, but only five different pixels do. Mark the leftmost and rightmost pixel and count once across. That is the trick behind the receptive-field formula.
+
+</details>
 
 Follow one image through a filter, a spatial grid and a task head in [Feature maps: what the backbone keeps](dl-feature-maps.md).
 
@@ -32,6 +41,8 @@ For a shape-by-shape walkthrough, see the chapters on [classification](dl-classi
 </details>
 
 ## Convolution as a learned local operator
+
+Mark a pixel on a long row. You’re going to trace one output backwards through a convolutional neural network, or CNN. Ignore the ends of the row so padding never enters the calculation.
 
 What is a convolution? Slide a small grid of weights over the input and add the weighted values at each location. In a CNN the model learns those weights.
 

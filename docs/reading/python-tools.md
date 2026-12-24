@@ -6,9 +6,18 @@
 
 [Chapter index](chapter-index.md) · [Source coverage](sources.md)
 
-## Why doesn’t adding workers make this faster?
+## Four workers just joined. Why is there still a queue?
 
-A tool reads a file in 80 ms and scores it in 20 ms. Watch one worker for a second. If it spends most of that second waiting for storage, overlapping reads might help. If storage is already saturated, extra workers mostly wait together.
+![A timeline shows three reads taking turns on one disk. Scoring each file takes only 20 ms after its 80 ms read.](assets/openings/python-tools.svg)
+
+The disk handles one read at a time. Can another worker make it finish a read sooner?
+
+<details>
+<summary>Check your prediction</summary>
+
+The disk serves one request at a time. Even with four workers, every file needs its own 80 ms turn. A scorer can overlap the next read. Another reader can only wait.
+
+</details>
 
 <details>
 <summary>Jump to a concept</summary>
@@ -26,6 +35,8 @@ A tool reads a file in 80 ms and scores it in 20 ms. Watch one worker for a seco
 </details>
 
 ## Type information is a contract to check
+
+A tool reads a file in 80 ms and scores it in 20 ms. Watch one worker for a second. If it spends most of that second waiting for storage, overlapping reads might help. If storage is already saturated, extra workers mostly wait together.
 
 Start by agreeing on what travels between workers. A Python annotation describes the expected type to readers and static checkers. Validate shape, dtype and allowed values when data enters from a file or service.
 

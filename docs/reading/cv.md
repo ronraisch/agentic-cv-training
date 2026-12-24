@@ -6,6 +6,17 @@
 
 [Chapter index](chapter-index.md) · [Source coverage](sources.md)
 
+## Which four lines belong to the plate?
+
+![A slanted number plate has a faint outline, strong vertical strokes and two mounting bolts.](assets/openings/cv.svg)
+
+<details>
+<summary>Check your prediction</summary>
+
+The tall strokes of the ones make convincing edges. The four outer sides, taken together, form the shape we can rectify. A good edge detector can still leave us with a geometry problem.
+
+</details>
+
 Start with a licence plate seen at an angle. First find changes in brightness. Group the edges into lines and use their intersections to straighten the plate. Then try matching two aerial photographs and look for places where one geometric transformation fails.
 
 Use the chapters offline. The video links below are optional companions for study. Check the syllabus for your assigned work.

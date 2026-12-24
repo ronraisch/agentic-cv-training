@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 300" role="img" font-family="DejaVu Sans, sans-serif">
+<title>Where did the duplicate appear?</title><desc>One shape with ID 42 matches two rows in the tags table. Both rows refer to shape 42.</desc>
+<rect x="0" y="0" width="720" height="300" rx="16" fill="#edf8f5" stroke="none" stroke-width="2"/>
+<path d="M360 24 L360 274" stroke="#bdcbd7" stroke-width="2" stroke-dasharray="none" stroke-linecap="round"/>
+<text x="180" y="45" fill="#142e45" font-size="23" font-weight="600" text-anchor="middle">Shapes</text>
+<text x="540" y="45" fill="#142e45" font-size="23" font-weight="600" text-anchor="middle">Tags</text>
+<rect x="37" y="104" width="100" height="68" rx="9" fill="#c2efdf" stroke="none" stroke-width="2"/>
+<text x="87.0" y="146.05" fill="#142e45" font-size="23" font-weight="600" text-anchor="middle">42</text>
+<circle cx="231" cy="138" r="42" fill="#007765"/>
+<rect x="393" y="80" width="91" height="64" rx="9" fill="#c2efdf" stroke="none" stroke-width="2"/>
+<text x="438.5" y="120.05" fill="#142e45" font-size="23" font-weight="600" text-anchor="middle">42</text>
+<rect x="496" y="80" width="184" height="64" rx="9" fill="#ffffff" stroke="none" stroke-width="2"/>
+<text x="588.0" y="120.05" fill="#142e45" font-size="23" font-weight="600" text-anchor="middle">reviewed</text>
+<rect x="393" y="160" width="91" height="64" rx="9" fill="#c2efdf" stroke="none" stroke-width="2"/>
+<text x="438.5" y="200.05" fill="#142e45" font-size="23" font-weight="600" text-anchor="middle">42</text>
+<rect x="496" y="160" width="184" height="64" rx="9" fill="#ffffff" stroke="none" stroke-width="2"/>
+<text x="588.0" y="200.05" fill="#142e45" font-size="23" font-weight="600" text-anchor="middle">blue</text>
+<text x="360" y="276" fill="#526579" font-size="23" font-weight="600" text-anchor="middle">Join on shape ID</text>
+</svg>

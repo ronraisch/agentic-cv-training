@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 300" role="img" font-family="DejaVu Sans, sans-serif">
+<title>Is that one cloud or two?</title><desc>Two overlapping cloud silhouettes are shown as one continuous foreground and as two separate coloured instances.</desc>
+<rect x="0" y="0" width="720" height="300" rx="16" fill="#edf8f5" stroke="none" stroke-width="2"/>
+<path d="M360 24 L360 274" stroke="#bdcbd7" stroke-width="2" stroke-dasharray="none" stroke-linecap="round"/>
+<text x="180" y="45" fill="#142e45" font-size="23" font-weight="600" text-anchor="middle">Covered sky</text>
+<text x="540" y="45" fill="#142e45" font-size="23" font-weight="600" text-anchor="middle">Individual clouds</text>
+<rect x="22" y="74" width="316" height="185" rx="6" fill="#d8defd" stroke="none" stroke-width="2"/>
+<circle cx="75" cy="174" r="40" fill="#007765"/>
+<circle cx="123" cy="149" r="54" fill="#007765"/>
+<circle cx="169" cy="174" r="40" fill="#007765"/>
+<rect x="75" y="170" width="100" height="44" rx="6" fill="#007765" stroke="none" stroke-width="2"/>
+<circle cx="189" cy="196" r="40" fill="#007765"/>
+<circle cx="237" cy="171" r="54" fill="#007765"/>
+<circle cx="283" cy="196" r="40" fill="#007765"/>
+<rect x="189" y="192" width="100" height="44" rx="6" fill="#007765" stroke="none" stroke-width="2"/>
+<rect x="382" y="74" width="316" height="185" rx="6" fill="#d8defd" stroke="none" stroke-width="2"/>
+<circle cx="435" cy="174" r="40" fill="#007765"/>
+<circle cx="483" cy="149" r="54" fill="#007765"/>
+<circle cx="529" cy="174" r="40" fill="#007765"/>
+<rect x="435" y="170" width="100" height="44" rx="6" fill="#007765" stroke="none" stroke-width="2"/>
+<circle cx="549" cy="196" r="40" fill="#3c58ba"/>
+<circle cx="597" cy="171" r="54" fill="#3c58ba"/>
+<circle cx="643" cy="196" r="40" fill="#3c58ba"/>
+<rect x="549" y="192" width="100" height="44" rx="6" fill="#3c58ba" stroke="none" stroke-width="2"/>
+</svg>

@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 300" role="img" font-family="DejaVu Sans, sans-serif">
+<title>You matched every window. Are you one floor off?</title><desc>Two repeated window grids have three parallel matches displaced down by one floor. The chipped upper corner stays in the same place.</desc>
+<rect x="0" y="0" width="720" height="300" rx="16" fill="#fff4e5" stroke="none" stroke-width="2"/>
+<rect x="37" y="38" width="248" height="223" rx="6" fill="#dae4eb" stroke="none" stroke-width="2"/>
+<rect x="52" y="52" width="62" height="40" rx="3" fill="#526579" stroke="none" stroke-width="2"/>
+<rect x="128" y="52" width="62" height="40" rx="3" fill="#526579" stroke="none" stroke-width="2"/>
+<rect x="204" y="52" width="62" height="40" rx="3" fill="#526579" stroke="none" stroke-width="2"/>
+<rect x="52" y="104" width="62" height="40" rx="3" fill="#526579" stroke="none" stroke-width="2"/>
+<rect x="128" y="104" width="62" height="40" rx="3" fill="#526579" stroke="none" stroke-width="2"/>
+<rect x="204" y="104" width="62" height="40" rx="3" fill="#526579" stroke="none" stroke-width="2"/>
+<rect x="52" y="156" width="62" height="40" rx="3" fill="#526579" stroke="none" stroke-width="2"/>
+<rect x="128" y="156" width="62" height="40" rx="3" fill="#526579" stroke="none" stroke-width="2"/>
+<rect x="204" y="156" width="62" height="40" rx="3" fill="#526579" stroke="none" stroke-width="2"/>
+<rect x="52" y="208" width="62" height="40" rx="3" fill="#526579" stroke="none" stroke-width="2"/>
+<rect x="128" y="208" width="62" height="40" rx="3" fill="#526579" stroke="none" stroke-width="2"/>
+<rect x="204" y="208" width="62" height="40" rx="3" fill="#526579" stroke="none" stroke-width="2"/>
+<path d="M37 38 h34 l-34 34 Z" fill="#ffc35d" stroke="none" stroke-width="3" stroke-linejoin="round"/>
+<rect x="434" y="38" width="248" height="223" rx="6" fill="#dae4eb" stroke="none" stroke-width="2"/>
+<rect x="449" y="52" width="62" height="40" rx="3" fill="#526579" stroke="none" stroke-width="2"/>
+<rect x="525" y="52" width="62" height="40" rx="3" fill="#526579" stroke="none" stroke-width="2"/>
+<rect x="601" y="52" width="62" height="40" rx="3" fill="#526579" stroke="none" stroke-width="2"/>
+<rect x="449" y="104" width="62" height="40" rx="3" fill="#526579" stroke="none" stroke-width="2"/>
+<rect x="525" y="104" width="62" height="40" rx="3" fill="#526579" stroke="none" stroke-width="2"/>
+<rect x="601" y="104" width="62" height="40" rx="3" fill="#526579" stroke="none" stroke-width="2"/>
+<rect x="449" y="156" width="62" height="40" rx="3" fill="#526579" stroke="none" stroke-width="2"/>
+<rect x="525" y="156" width="62" height="40" rx="3" fill="#526579" stroke="none" stroke-width="2"/>
+<rect x="601" y="156" width="62" height="40" rx="3" fill="#526579" stroke="none" stroke-width="2"/>
+<rect x="449" y="208" width="62" height="40" rx="3" fill="#526579" stroke="none" stroke-width="2"/>
+<rect x="525" y="208" width="62" height="40" rx="3" fill="#526579" stroke="none" stroke-width="2"/>
+<rect x="601" y="208" width="62" height="40" rx="3" fill="#526579" stroke="none" stroke-width="2"/>
+<path d="M434 38 h34 l-34 34 Z" fill="#ffc35d" stroke="none" stroke-width="3" stroke-linejoin="round"/>
+<path d="M235 72 L480 124" stroke="#bc4029" stroke-width="4" stroke-dasharray="none" stroke-linecap="round"/>
+<circle cx="235" cy="72" r="7" fill="#ffc35d"/>
+<circle cx="480" cy="124" r="7" fill="#ffc35d"/>
+<path d="M235 124 L480 176" stroke="#bc4029" stroke-width="4" stroke-dasharray="none" stroke-linecap="round"/>
+<circle cx="235" cy="124" r="7" fill="#ffc35d"/>
+<circle cx="480" cy="176" r="7" fill="#ffc35d"/>
+<path d="M235 176 L480 228" stroke="#bc4029" stroke-width="4" stroke-dasharray="none" stroke-linecap="round"/>
+<circle cx="235" cy="176" r="7" fill="#ffc35d"/>
+<circle cx="480" cy="228" r="7" fill="#ffc35d"/>
+<text x="360" y="288" fill="#142e45" font-size="21" font-weight="600" text-anchor="middle">Three matches, one shared mistake?</text>
+</svg>

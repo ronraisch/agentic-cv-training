@@ -6,9 +6,18 @@
 
 [Chapter index](chapter-index.md) · [Source coverage](sources.md)
 
-## Which word tells us what “it” means?
+## Which word gets to choose the verb?
 
-“The van passed the gate before it stopped.” When you reach “it”, you can look back at both nouns. Attention gives a model a way to gather different information for each position.
+![The key to the cabinets is missing. In French, La clé des armoires needs est or sont. The singular key and plural cabinets both point toward the gap.](assets/openings/dl-attention.svg)
+
+In French, est means “is” and sont means “are”. Pick one. Which English word did you have to look back at?
+
+<details>
+<summary>Check your prediction</summary>
+
+La clé is singular, so the translation is « La clé des armoires est introuvable ». The cabinets are closer to the verb, but the key is the subject. The arcs show two clues a reader might consider. They’re not measured attention weights.
+
+</details>
 
 <details>
 <summary>Jump to a concept</summary>
@@ -38,6 +47,8 @@
 ## Why translation led to the Transformer
 
 What is a transformer? It repeatedly lets tokens exchange information through attention and then updates each token with a small network. A token can represent a word fragment or an image patch.
+
+Now change “the key to the cabinets” to “the keys to the cabinet”. The nearest noun is singular this time. The verb becomes *sont*. To decide between the two, a translator needs a way to consult a word several positions away.
 
 A translator often needs a word far from the one being translated. A recurrent encoder passes context through intermediate states. The Transformer builds direct weighted combinations of positions, so distant words can interact in one layer.
 

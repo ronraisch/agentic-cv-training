@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 300" role="img" font-family="DejaVu Sans, sans-serif">
+<title>Can this truck qualify as a training example?</title><desc>A small centred 8 by 24 target lies inside a 32 by 32 reference box. The training rule requires at least 50% overlap by intersection over union.</desc>
+<rect x="0" y="0" width="720" height="300" rx="16" fill="#edf8f5" stroke="none" stroke-width="2"/>
+<rect x="46" y="30" width="240" height="240" rx="0" fill="#ffdbcd" stroke="#bc4029" stroke-width="3"/>
+<rect x="136" y="60" width="60" height="180" rx="1" fill="#007765" stroke="none" stroke-width="2"/>
+<path d="M196 141 L353 141" stroke="#007765" stroke-width="3" stroke-dasharray="none" stroke-linecap="round"/>
+<text x="372" y="148" fill="#007765" font-size="23" font-weight="600" text-anchor="start">Truck   8 × 24</text>
+<path d="M286 57 L353 57" stroke="#bc4029" stroke-width="3" stroke-dasharray="none" stroke-linecap="round"/>
+<text x="372" y="64" fill="#bc4029" font-size="23" font-weight="600" text-anchor="start">Anchor   32 × 32</text>
+<rect x="343" y="205" width="334" height="58" rx="9" fill="#142e45" stroke="none" stroke-width="2"/>
+<text x="510.0" y="241.7" fill="#ffffff" font-size="22" font-weight="600" text-anchor="middle">IoU ≥ 0.50 required</text>
+</svg>

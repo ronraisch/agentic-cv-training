@@ -6,9 +6,18 @@
 
 [Chapter index](chapter-index.md) · [Source coverage](sources.md)
 
-## What does it cost to halve the patch size?
+## Half the patch width. Twice the work?
 
-A 224-pixel square image contains 50,176 pixels. Imagine giving every pixel a chance to compare itself with every other pixel. One attention head would have over 2.5 billion pair scores.
+![A 224-pixel square is shown with 14 and 28 patches per side. Each patch can compare itself to every other patch.](assets/openings/dl-vit.svg)
+
+Count how many comparisons you need if every patch gets to look at every patch, including itself.
+
+<details>
+<summary>Check your prediction</summary>
+
+There are four times as many patches and each has four times as many partners. That gives sixteen times as many pair scores per head. The extra detail could rescue a small car, so the question is whether you need it everywhere.
+
+</details>
 
 Compare patch tokens with CNN grids in [Feature maps: what the backbone keeps](dl-feature-maps.md).
 
@@ -28,6 +37,8 @@ Compare patch tokens with CNN grids in [Feature maps: what the backbone keeps](d
 <a name="from-pixels-to-tokens"></a>
 
 ## From pixels to a sequence
+
+A 224-pixel square image contains 50,176 pixels. Imagine giving every pixel a chance to compare itself with every other pixel. One attention head would have over 2.5 billion pair scores.
 
 Cut the image into 16 × 16 squares. Fourteen fit in each direction, giving 196 patches. Flatten each RGB patch to 768 values and apply the same learned projection to each. Add position information so the model can use their layout.
 

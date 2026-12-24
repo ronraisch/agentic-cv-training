@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 300" role="img" font-family="DejaVu Sans, sans-serif">
+<title>Which subtraction gives every row a mean of zero?</title><desc>The rows are 10, 20 and 30, 40. Option A subtracts 15 and 35 in each row. Option B subtracts 15 across the first row and 35 across the second.</desc>
+<rect x="0" y="0" width="720" height="300" rx="16" fill="#fff4e5" stroke="none" stroke-width="2"/>
+<text x="117" y="64" fill="#142e45" font-size="23" font-weight="600" text-anchor="middle">Pixels</text>
+<rect x="31" y="87" width="84" height="71" rx="9" fill="#ffffff" stroke="none" stroke-width="2"/>
+<text x="73.0" y="130.55" fill="#142e45" font-size="23" font-weight="600" text-anchor="middle">10</text>
+<rect x="119" y="87" width="84" height="71" rx="9" fill="#ffffff" stroke="none" stroke-width="2"/>
+<text x="161.0" y="130.55" fill="#142e45" font-size="23" font-weight="600" text-anchor="middle">20</text>
+<rect x="31" y="162" width="84" height="71" rx="9" fill="#ffffff" stroke="none" stroke-width="2"/>
+<text x="73.0" y="205.55" fill="#142e45" font-size="23" font-weight="600" text-anchor="middle">30</text>
+<rect x="119" y="162" width="84" height="71" rx="9" fill="#ffffff" stroke="none" stroke-width="2"/>
+<text x="161.0" y="205.55" fill="#142e45" font-size="23" font-weight="600" text-anchor="middle">40</text>
+<text x="359" y="64" fill="#142e45" font-size="23" font-weight="600" text-anchor="middle">A</text>
+<rect x="273" y="87" width="84" height="71" rx="9" fill="#c2efdf" stroke="none" stroke-width="2"/>
+<text x="315.0" y="130.55" fill="#142e45" font-size="23" font-weight="600" text-anchor="middle">15</text>
+<rect x="361" y="87" width="84" height="71" rx="9" fill="#ffdbcd" stroke="none" stroke-width="2"/>
+<text x="403.0" y="130.55" fill="#142e45" font-size="23" font-weight="600" text-anchor="middle">35</text>
+<rect x="273" y="162" width="84" height="71" rx="9" fill="#c2efdf" stroke="none" stroke-width="2"/>
+<text x="315.0" y="205.55" fill="#142e45" font-size="23" font-weight="600" text-anchor="middle">15</text>
+<rect x="361" y="162" width="84" height="71" rx="9" fill="#ffdbcd" stroke="none" stroke-width="2"/>
+<text x="403.0" y="205.55" fill="#142e45" font-size="23" font-weight="600" text-anchor="middle">35</text>
+<text x="601" y="64" fill="#142e45" font-size="23" font-weight="600" text-anchor="middle">B</text>
+<rect x="515" y="87" width="84" height="71" rx="9" fill="#c2efdf" stroke="none" stroke-width="2"/>
+<text x="557.0" y="130.55" fill="#142e45" font-size="23" font-weight="600" text-anchor="middle">15</text>
+<rect x="603" y="87" width="84" height="71" rx="9" fill="#c2efdf" stroke="none" stroke-width="2"/>
+<text x="645.0" y="130.55" fill="#142e45" font-size="23" font-weight="600" text-anchor="middle">15</text>
+<rect x="515" y="162" width="84" height="71" rx="9" fill="#ffdbcd" stroke="none" stroke-width="2"/>
+<text x="557.0" y="205.55" fill="#142e45" font-size="23" font-weight="600" text-anchor="middle">35</text>
+<rect x="603" y="162" width="84" height="71" rx="9" fill="#ffdbcd" stroke="none" stroke-width="2"/>
+<text x="645.0" y="205.55" fill="#142e45" font-size="23" font-weight="600" text-anchor="middle">35</text>
+<text x="237" y="177" fill="#142e45" font-size="34" font-weight="600" text-anchor="middle">−</text>
+<text x="480" y="170" fill="#526579" font-size="21" font-weight="600" text-anchor="middle">or</text>
+</svg>

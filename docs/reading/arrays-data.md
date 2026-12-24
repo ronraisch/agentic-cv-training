@@ -6,9 +6,18 @@
 
 [Chapter index](chapter-index.md) · [Source coverage](sources.md)
 
-## How did one subtraction move a stripe?
+## Which subtraction gives every row a mean of zero?
 
-Take a two-by-two grayscale image with rows [10, 20] and [30, 40]. You want to subtract each row’s mean. The means are [15, 35]. Try the subtraction on paper before handing it to NumPy.
+![The rows are 10, 20 and 30, 40. Option A subtracts 15 and 35 in each row. Option B subtracts 15 across the first row and 35 across the second.](assets/openings/arrays-data.svg)
+
+Subtract each proposed grid from the pixels, one entry at a time. Try just the first row.
+
+<details>
+<summary>Check your prediction</summary>
+
+B works. The first row should become −5 and 5. A gives −5 and −15 instead. Both calculations run on a square array, which makes this a particularly polite bug.
+
+</details>
 
 ![Compare the first row. The middle grid subtracts 15 and 35. The right grid subtracts 15 twice, which centres the row.](assets/axes.svg)
 
@@ -32,6 +41,8 @@ Compare the first row. The middle grid subtracts 15 and 35. The right grid subtr
 </details>
 
 ## Arrays describe both values and layout
+
+Take a two-by-two grayscale image with rows [10, 20] and [30, 40]. You want to subtract each row’s mean. The means are [15, 35]. Try the subtraction on paper before handing it to NumPy.
 
 An array carries a shape, a type for each value and strides that describe how far to move through memory along each axis. Convert unsigned pixels to a floating type before subtracting so negative differences survive.
 

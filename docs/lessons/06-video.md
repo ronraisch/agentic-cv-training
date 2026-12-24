@@ -4,6 +4,17 @@
 [← Previous — Embeddings, VLMs and open-vocabulary detection](07-open-models.md) · [Next → — Answer three questions about a ten-second clip](../../labs/research/05-video.md)
 <!-- /trainee-navigation -->
 
+## Is this camera indoors?
+
+![A camera in a dark garage sees a sunny street through a wide rectangular doorway.](../reading/assets/openings/lesson-06.svg)
+
+<details>
+<summary>Check your prediction</summary>
+
+The camera is inside. Most of its view is outside. Two annotators can disagree and both describe the scene truthfully. Choose whose question the label is meant to answer.
+
+</details>
+
 [Deep Learning syllabus](../syllabi/deep.md) · [Ordinary-camera video](../../labs/research/05-video.md) · [Operational handover](../../labs/research/06-handover.md)
 
 Stand inside a garage and point a camera through an open door. Is this an indoor video? The answer changes depending on whether the user cares about the camera’s location or what fills the frame. Agree on examples like this before annotating a hundred clips.

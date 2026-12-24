@@ -6,9 +6,18 @@
 
 [Chapter index](chapter-index.md) · [Source coverage](sources.md)
 
-## Why does a 12 ms model take 90 ms to answer?
+## The model takes 12 ms. Who spent the other 78?
 
-A user waits for an image to load, a queue to clear, a batch to form, the model to run and boxes to appear. Timing only the model leaves most of the experience unexplained.
+![A single 90 ms request spends 18 ms decoding, 45 waiting, 12 in the model and 15 preparing the output.](assets/openings/dl-deployment.svg)
+
+You have one afternoon to make this faster. Where would you spend it?
+
+<details>
+<summary>Check your prediction</summary>
+
+Cut model time in half and you save six milliseconds. Cut waiting time in half and you save 22.5, assuming other costs stay fixed. Time the whole request before choosing an optimization.
+
+</details>
 
 Companion lab: [Operational handover](../../labs/research/06-handover.md).
 
@@ -30,6 +39,8 @@ For a worked example of choosing a frozen feature layer before fine-tuning, see 
 </details>
 
 ## Adapt only what the task needs
+
+A user waits for an image to load, a queue to clear, a batch to form, the model to run and boxes to appear. Timing only the model leaves most of the experience unexplained.
 
 First try a frozen backbone with a new head. If that underfits, unfreeze selected blocks or use LoRA. LoRA represents a weight update as BA with inner dimension r. For an m × n weight it learns r(m + n) values instead of mn.
 

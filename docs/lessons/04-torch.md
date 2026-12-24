@@ -4,6 +4,17 @@
 [← Previous — Transfer learning, LoRA, quantization, compilation and inference](../reading/dl-deployment.md) · [Next → — Upgrade the detector to oriented boxes](../../labs/research/04-oriented-detection.md)
 <!-- /trainee-navigation -->
 
+## The loss fell. Did the new head learn?
+
+![The loss drops from 1.8 to 0.6 while a selected head weight remains exactly 0.37 at three checkpoints.](../reading/assets/openings/lesson-04.svg)
+
+<details>
+<summary>Check your prediction</summary>
+
+A single stationary weight proves little. Compare the whole head before and after one step, inspect its gradients and verify that the optimizer contains the new parameters. A trainable backbone can lower the loss by itself.
+
+</details>
+
 [Deep Learning syllabus](../syllabi/deep.md) · [Oriented detection](../../labs/research/04-oriented-detection.md) · [Ordinary-camera video](../../labs/research/05-video.md) · [RabbitMQ/SAM3](../../labs/research/05b-rabbitmq-sam3-detector.md)
 
 Before training overnight, make one weight change on purpose. Pick a labelled crop, draw the target on the input and find the parameter that should learn from it.

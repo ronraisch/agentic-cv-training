@@ -6,9 +6,18 @@
 
 [Chapter index](chapter-index.md) · [Source coverage](sources.md)
 
-## Can you trust the letter that came back?
+## The sign says B. Or 8. Who gets to decide?
 
-A blurred sign looks like either B or 8. A restoration model produces a beautifully sharp B. What evidence would let you say that the camera recorded a B?
+![A pixelated glyph is missing its left edge. Two clear candidates, B and 8, differ only behind the missing strip.](assets/openings/dl-generative.svg)
+
+The yellow strip is missing data. Cover the first column of each candidate with your finger.
+
+<details>
+<summary>Check your prediction</summary>
+
+Both candidates agree with every measured pixel. A restoration model can still prefer one because it saw that character more often. A beautiful reconstruction can tell you what was likely and leave what happened unresolved.
+
+</details>
 
 <details>
 <summary>Jump to a concept</summary>
@@ -28,6 +37,8 @@ A blurred sign looks like either B or 8. A restoration model produces a beautifu
 </details>
 
 ## Learning to model observations
+
+A blurred sign looks like either B or 8. A restoration model produces a beautifully sharp B. What evidence would let you say that the camera recorded a B?
 
 A generative model learns which observations are probable, sometimes conditioned on a damaged input. Multiple sharp images can produce the same blurred measurement. A learned preference can choose among them even when the sensor cannot.
 

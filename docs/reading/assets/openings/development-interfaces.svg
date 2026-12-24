@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 300" role="img" font-family="DejaVu Sans, sans-serif">
+<title>The worker died. Did the report survive?</title><desc>Job 17 saved a report at 09:01. The worker crashed before confirming it and the queue delivered job 17 again at 09:02.</desc>
+<rect x="0" y="0" width="720" height="300" rx="16" fill="#edf8f5" stroke="none" stroke-width="2"/>
+<rect x="27" y="26" width="116" height="54" rx="9" fill="#142e45" stroke="none" stroke-width="2"/>
+<text x="85.0" y="60.35" fill="#ffffff" font-size="21" font-weight="600" text-anchor="middle">09:00</text>
+<rect x="150" y="26" width="544" height="54" rx="6" fill="#ffffff" stroke="none" stroke-width="2"/>
+<text x="168" y="61" fill="#142e45" font-size="22" font-weight="600" text-anchor="start">Job 17 received</text>
+<rect x="27" y="89" width="116" height="54" rx="9" fill="#142e45" stroke="none" stroke-width="2"/>
+<text x="85.0" y="123.35" fill="#ffffff" font-size="21" font-weight="600" text-anchor="middle">09:01</text>
+<rect x="150" y="89" width="544" height="54" rx="6" fill="#c2efdf" stroke="none" stroke-width="2"/>
+<text x="168" y="124" fill="#142e45" font-size="22" font-weight="600" text-anchor="start">Report 17 saved</text>
+<rect x="27" y="152" width="116" height="54" rx="9" fill="#142e45" stroke="none" stroke-width="2"/>
+<text x="85.0" y="186.35" fill="#ffffff" font-size="21" font-weight="600" text-anchor="middle">09:01</text>
+<rect x="150" y="152" width="544" height="54" rx="6" fill="#ffdbcd" stroke="none" stroke-width="2"/>
+<text x="168" y="187" fill="#142e45" font-size="22" font-weight="600" text-anchor="start">Worker lost before confirmation</text>
+<rect x="27" y="215" width="116" height="54" rx="9" fill="#142e45" stroke="none" stroke-width="2"/>
+<text x="85.0" y="249.35" fill="#ffffff" font-size="21" font-weight="600" text-anchor="middle">09:02</text>
+<rect x="150" y="215" width="544" height="54" rx="6" fill="#ffffff" stroke="none" stroke-width="2"/>
+<text x="168" y="250" fill="#142e45" font-size="22" font-weight="600" text-anchor="start">Job 17 received</text>
+</svg>

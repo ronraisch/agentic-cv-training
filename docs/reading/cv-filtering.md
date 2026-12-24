@@ -6,9 +6,18 @@
 
 [Chapter index](chapter-index.md) · [Source coverage](sources.md)
 
-## Will the licence plate survive the blur?
+## Which dark mark would you erase?
 
-Imagine a white plate with a single black stroke. Across one row the intensities are [100, 100, 0, 100, 100]. A filter that removes a dark speck might also remove the only stroke separating two letters.
+![A thin vertical stroke in a plate and a dark speck both produce the same intensity row, 100, 100, 0, 100, 100.](assets/openings/cv-filtering.svg)
+
+Read just the highlighted row in each patch. Can you tell which one belongs on a licence plate?
+
+<details>
+<summary>Check your prediction</summary>
+
+The middle row alone cannot tell a speck from the digit 1. The rows above and below carry the missing evidence. A filter that ignores them can make a cleaner image and a worse plate reader.
+
+</details>
 
 <details>
 <summary>Jump to a concept</summary>
@@ -28,6 +37,8 @@ Imagine a white plate with a single black stroke. Across one row the intensities
 </details>
 
 ## An image is a sampled signal
+
+Imagine a white plate with a single black stroke. Across one row the intensities are [100, 100, 0, 100, 100]. A filter that removes a dark speck might also remove the only stroke separating two letters.
 
 Each pixel samples a small part of the scene. A filter slides a grid of weights called a kernel across those samples. Multiply corresponding entries and add. Correlation uses the weights as written. Convolution reverses them along each axis first.
 

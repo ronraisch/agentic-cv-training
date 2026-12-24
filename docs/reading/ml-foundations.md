@@ -6,9 +6,18 @@
 
 [Chapter index](chapter-index.md) · [Source coverage](sources.md)
 
-## Can a line learn what an apartment costs?
+## What would you pay for another ten square metres?
 
-Three apartments measure 40, 60 and 80 square metres. Their monthly rents are 3, 4 and 5 thousand. Sketch the points. What would you offer for 70 square metres? What extra assumption did you just make?
+![Three apartments sit on a straight line at area and rent pairs (40, 3), (60, 4), (80, 5). The rent at area 70 is missing.](assets/openings/ml-foundations.svg)
+
+Area is in square metres. Rent is in thousands per month. A fourth listing has no price yet.
+
+<details>
+<summary>Check your prediction</summary>
+
+The two observed increases are identical. If the pattern holds between listings, ten extra square metres add half a thousand. Now try pricing a balcony with the same rule. Which assumption just became uncomfortable?
+
+</details>
 
 <details>
 <summary>Jump to a concept</summary>
@@ -28,6 +37,8 @@ Three apartments measure 40, 60 and 80 square metres. Their monthly rents are 3,
 </details>
 
 ## Five ways to get a learning signal
+
+Three apartments measure 40, 60 and 80 square metres. Their monthly rents are 3, 4 and 5 thousand. Sketch the points. What would you offer for 70 square metres? What extra assumption did you just make?
 
 With rents attached, you can learn from examples with known answers. That’s supervised learning. Without rents you can group similar homes. With a few rents and many listings you can combine both. Hiding a field creates a self-supervised task. Choosing offers and receiving rewards introduces reinforcement learning.
 

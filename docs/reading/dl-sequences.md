@@ -6,9 +6,18 @@
 
 [Chapter index](chapter-index.md) · [Source coverage](sources.md)
 
-## Did the door open or close?
+## A security camera hands you three photos. Did anyone open the door?
 
-Print three frames showing a closed door, a half-open door and an open door. Reverse their order. Every image is still there, yet the answer has changed.
+![Three unordered stills show the same door wide open, closed and partly open. The timestamps are missing.](assets/openings/dl-sequences.svg)
+
+The camera lost its timestamps. Put the photos in one plausible order, then try another.
+
+<details>
+<summary>Check your prediction</summary>
+
+Put the closed frame first and the open frame last. Now reverse them. Every pixel in the collection is unchanged, yet the event has reversed. A model that averages the frames gets exactly the same evidence in both directions.
+
+</details>
 
 Companion lab: [Ordinary-camera video](../../labs/research/05-video.md).
 
@@ -30,6 +39,8 @@ Companion lab: [Ordinary-camera video](../../labs/research/05-video.md).
 </details>
 
 ## Time changes the task
+
+Print three frames showing a closed door, a half-open door and an open door. Reverse their order. Every image is still there, yet the answer has changed.
 
 A frame label describes a moment. A clip label can describe a transition. A temporal localization model must also find when it starts and ends. Choose the shortest piece of video that actually contains the evidence.
 

@@ -4,6 +4,17 @@
 [← Previous — Guided setup in the internal network](../setup/GETTING_STARTED_INTERNAL.md) · [Next → — Original shape-rendering exercise](../reading/legacy-shape-rendering.md)
 <!-- /trainee-navigation -->
 
+## Where did the duplicate appear?
+
+![One shape with ID 42 matches two rows in the tags table. Both rows refer to shape 42.](../reading/assets/openings/lesson-01.svg)
+
+<details>
+<summary>Check your prediction</summary>
+
+A join on the shape ID returns two pairs. The renderer can draw the same circle twice even if nobody submitted it twice. Check the row counts at each boundary before adding a deduplication rule.
+
+</details>
+
 [Development syllabus](../syllabi/development.md) · [Workspace setup](../../labs/research/00-installations.md) · [Manual Python](../../labs/research/01-python-manual.md) · [Labeling](../../labs/research/01-polygons.md) · [First SAM2 service](../../labs/research/01b-sam2-service.md)
 
 A teammate opens a saved annotation and sees two copies of one shape. Your job is to find the first place where one became two. Pick a shape ID and follow it from the React and TypeScript interface through the Python API to storage and back.

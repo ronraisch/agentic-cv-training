@@ -6,9 +6,18 @@
 
 [Chapter index](chapter-index.md) · [Source coverage](sources.md)
 
-## Did we discover two kinds of vehicle or two cameras?
+## Did the model discover cars and trucks, or just two cameras?
 
-You plot image embeddings, one point per crop. Two islands appear. Before naming either island, pick a few points from each and look at the original images.
+![Each of two point clouds contains both car circles and truck squares.](assets/openings/ml-unsupervised.svg)
+
+Each point represents an image. The symbol tells you what the photographer saw. What else could explain the two islands?
+
+<details>
+<summary>Check your prediction</summary>
+
+Both shapes appear on both islands. Colour the points by camera before naming the clusters. The watermark in the corner might have had a very successful training run.
+
+</details>
 
 <details>
 <summary>Jump to a concept</summary>

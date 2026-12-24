@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 300" role="img" font-family="DejaVu Sans, sans-serif">
+<title>Two filters each read three pixels. How many input pixels can influence the top cell?</title><desc>One output reads three hidden cells. Their three overlapping input windows include repeated pixels.</desc>
+<rect x="0" y="0" width="720" height="300" rx="16" fill="#f0f5f8" stroke="none" stroke-width="2"/>
+<path d="M440 48 L347 140" stroke="#3c58ba" stroke-width="4" stroke-dasharray="none" stroke-linecap="round"/>
+<path d="M347 140 L254 235" stroke="#007765" stroke-width="3" stroke-dasharray="none" stroke-linecap="round"/>
+<path d="M347 140 L347 235" stroke="#007765" stroke-width="3" stroke-dasharray="none" stroke-linecap="round"/>
+<path d="M347 140 L440 235" stroke="#007765" stroke-width="3" stroke-dasharray="none" stroke-linecap="round"/>
+<path d="M440 48 L440 140" stroke="#3c58ba" stroke-width="4" stroke-dasharray="none" stroke-linecap="round"/>
+<path d="M440 140 L347 235" stroke="#007765" stroke-width="3" stroke-dasharray="none" stroke-linecap="round"/>
+<path d="M440 140 L440 235" stroke="#007765" stroke-width="3" stroke-dasharray="none" stroke-linecap="round"/>
+<path d="M440 140 L533 235" stroke="#007765" stroke-width="3" stroke-dasharray="none" stroke-linecap="round"/>
+<path d="M440 48 L533 140" stroke="#3c58ba" stroke-width="4" stroke-dasharray="none" stroke-linecap="round"/>
+<path d="M533 140 L440 235" stroke="#007765" stroke-width="3" stroke-dasharray="none" stroke-linecap="round"/>
+<path d="M533 140 L533 235" stroke="#007765" stroke-width="3" stroke-dasharray="none" stroke-linecap="round"/>
+<path d="M533 140 L626 235" stroke="#007765" stroke-width="3" stroke-dasharray="none" stroke-linecap="round"/>
+<text x="25" y="55" fill="#526579" font-size="22" font-weight="600" text-anchor="start">Output</text>
+<circle cx="440" cy="48" r="17" fill="#bc4029"/>
+<text x="25" y="149" fill="#526579" font-size="22" font-weight="600" text-anchor="start">Hidden</text>
+<circle cx="347" cy="142" r="17" fill="#3c58ba"/>
+<circle cx="440" cy="142" r="17" fill="#3c58ba"/>
+<circle cx="533" cy="142" r="17" fill="#3c58ba"/>
+<text x="25" y="243" fill="#526579" font-size="22" font-weight="600" text-anchor="start">Input</text>
+<circle cx="254" cy="236" r="17" fill="#007765"/>
+<circle cx="347" cy="236" r="17" fill="#007765"/>
+<circle cx="440" cy="236" r="17" fill="#007765"/>
+<circle cx="533" cy="236" r="17" fill="#007765"/>
+<circle cx="626" cy="236" r="17" fill="#007765"/>
+<text x="440" y="282" fill="#526579" font-size="19" font-weight="600" text-anchor="middle">Stride 1   ·   no padding</text>
+</svg>

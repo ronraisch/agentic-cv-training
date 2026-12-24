@@ -6,9 +6,18 @@
 
 [Chapter index](chapter-index.md) · [Source coverage](sources.md)
 
-## Is there a red car near the roundabout?
+## Find the red car near the roundabout. Take your time.
 
-To answer yes, you need evidence for a car, its colour and its position relative to the roundabout. A red roof and a white car can make a whole-image match look surprisingly convincing.
+![A red building and a white car sit by a roundabout. The only red car is far down the road.](assets/openings/dl-vision-language.svg)
+
+Imagine you have to circle the object that proves your answer. Which pixels would you mark?
+
+<details>
+<summary>Check your prediction</summary>
+
+The frame contains red, a car and a roundabout. The nearby red thing is a roof. The nearby car is white. The red car is at the other end of the road. Ask which object satisfies every part of the question, then agree on what “near” means.
+
+</details>
 
 <details>
 <summary>Jump to a concept</summary>

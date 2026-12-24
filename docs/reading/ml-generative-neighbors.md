@@ -6,9 +6,18 @@
 
 [Chapter index](chapter-index.md) · [Source coverage](sources.md)
 
-## How much should one fast movement count?
+## One neighbour or three. Does the label change?
 
-A short track moves four pixels per frame. Is it a pedestrian or a vehicle? Build three answers from the same labelled tracks and notice where they disagree.
+![At speed 4, a query sits next to a car at 5. Pedestrians at 1 and 2 are the next nearest points. Cars also occur at 8 and 9.](assets/openings/ml-generative-neighbors.svg)
+
+The mystery track moves at four pixels per frame. Ask the nearest labelled point for its class, then ask the nearest three.
+
+<details>
+<summary>Check your prediction</summary>
+
+The closest point says car. The closest three say pedestrian by two votes to one. Before you take a majority vote, you’ve already made a modelling choice by deciding who gets a ballot.
+
+</details>
 
 For a refresher on features and targets, see [ML foundations](ml-foundations.md).
 

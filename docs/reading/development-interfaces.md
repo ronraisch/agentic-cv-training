@@ -6,9 +6,18 @@
 
 [Chapter index](chapter-index.md) · [Source coverage](sources.md)
 
-## One request, two reports
+## The worker died. Did the report survive?
 
-A worker saves a report and crashes before acknowledging the job. The queue sends it again. Both attempts did exactly what the handler asked. How do we make the second attempt safe?
+![Job 17 saved a report at 09:01. The worker crashed before confirming it and the queue delivered job 17 again at 09:02.](assets/openings/development-interfaces.svg)
+
+The job arrives again. Do you write a second report, skip the job or look for evidence first?
+
+<details>
+<summary>Check your prediction</summary>
+
+The queue knows whether the worker acknowledged the message. It cannot infer what happened to the report. Give both deliveries the same durable job ID and let storage settle the question.
+
+</details>
 
 Companion lab: [Labeling and persistence](../../labs/research/01-polygons.md) · [First SAM2 service](../../labs/research/01b-sam2-service.md) · [RabbitMQ recovery](../../labs/research/05b-rabbitmq-sam3-detector.md).
 

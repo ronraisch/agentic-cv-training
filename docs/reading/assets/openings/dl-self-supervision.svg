@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 300" role="img" font-family="DejaVu Sans, sans-serif">
+<title>Are these really two pictures of the same thing?</title><desc>Two crops come from one aerial scene. One shows a truck and one contains only trees.</desc>
+<rect x="0" y="0" width="720" height="300" rx="16" fill="#f3f1fb" stroke="none" stroke-width="2"/>
+<path d="M360 24 L360 274" stroke="#bdcbd7" stroke-width="2" stroke-dasharray="none" stroke-linecap="round"/>
+<text x="180" y="45" fill="#142e45" font-size="23" font-weight="600" text-anchor="middle">Crop 1</text>
+<text x="540" y="45" fill="#142e45" font-size="23" font-weight="600" text-anchor="middle">Crop 2</text>
+<rect x="29" y="68" width="302" height="168" rx="6" fill="#c2efdf" stroke="none" stroke-width="2"/>
+<circle cx="207.52218093347315" cy="145.2277652110857" r="15" fill="#8cb77d"/>
+<circle cx="127.88004671306184" cy="145.15819695411145" r="15" fill="#8cb77d"/>
+<circle cx="53.43433994135417" cy="215.70804459478865" r="15" fill="#8cb77d"/>
+<circle cx="46.94031577527899" cy="118.10731378181589" r="15" fill="#8cb77d"/>
+<circle cx="303.2606211578215" cy="121.40810180639482" r="15" fill="#8cb77d"/>
+<circle cx="243.95037958299872" cy="209.79390644811338" r="15" fill="#429e7c"/>
+<circle cx="164.30069955087143" cy="218.37275228705286" r="15" fill="#007765"/>
+<circle cx="249.74767989021987" cy="163.69116041871996" r="15" fill="#007765"/>
+<circle cx="164.96722665155923" cy="100.8245120117437" r="15" fill="#007765"/>
+<circle cx="143.47940930238997" cy="130.85759355995106" r="15" fill="#8cb77d"/>
+<circle cx="103.51801255171482" cy="112.90702684227557" r="15" fill="#429e7c"/>
+<circle cx="194.82671800082517" cy="132.85691588465022" r="15" fill="#429e7c"/>
+<circle cx="173.44616884148246" cy="212.01880693350986" r="15" fill="#007765"/>
+<circle cx="185.47916656399988" cy="152.99322463393807" r="15" fill="#007765"/>
+<circle cx="149.98413148304843" cy="120.99046548177618" r="15" fill="#007765"/>
+<circle cx="233.9863323600423" cy="129.85539093422548" r="15" fill="#429e7c"/>
+<circle cx="177.2216203245111" cy="160.39540619160795" r="15" fill="#8cb77d"/>
+<circle cx="131.82272382779263" cy="125.04884362666573" r="15" fill="#8cb77d"/>
+<circle cx="81.8957632994665" cy="139.96005240544318" r="15" fill="#429e7c"/>
+<circle cx="281.28575680103756" cy="160.47792974044432" r="15" fill="#429e7c"/>
+<circle cx="195.77439208711655" cy="158.2841763576807" r="15" fill="#8cb77d"/>
+<circle cx="227.3581602306515" cy="205.18862366090275" r="15" fill="#007765"/>
+<circle cx="301.579203405572" cy="162.97463725908304" r="15" fill="#007765"/>
+<circle cx="253.4987683831569" cy="117.1994299478446" r="15" fill="#8cb77d"/>
+<circle cx="123.72219620210312" cy="151.55835984920685" r="15" fill="#429e7c"/>
+<circle cx="165.06187974512207" cy="132.29478648776205" r="15" fill="#007765"/>
+<circle cx="183.7414086558666" cy="168.98219645782723" r="15" fill="#429e7c"/>
+<rect x="389" y="68" width="302" height="168" rx="6" fill="#c2efdf" stroke="none" stroke-width="2"/>
+<circle cx="493.5485893804718" cy="122.75574114214429" r="15" fill="#429e7c"/>
+<circle cx="595.2552119693465" cy="129.7009076724443" r="15" fill="#007765"/>
+<circle cx="645.5538642950366" cy="109.56703202283589" r="15" fill="#8cb77d"/>
+<circle cx="594.8534214707246" cy="212.8439179858255" r="15" fill="#8cb77d"/>
+<circle cx="579.7692133149809" cy="115.01848518543127" r="15" fill="#429e7c"/>
+<circle cx="612.9896439222848" cy="208.14538625479855" r="15" fill="#8cb77d"/>
+<circle cx="486.5107649930475" cy="217.1137881907545" r="15" fill="#429e7c"/>
+<circle cx="499.3779468029985" cy="142.30920176494448" r="15" fill="#429e7c"/>
+<circle cx="492.8411915399699" cy="156.67177605591212" r="15" fill="#007765"/>
+<circle cx="559.5748300763474" cy="156.71408831748835" r="15" fill="#007765"/>
+<circle cx="465.0878711960547" cy="138.71574954462295" r="15" fill="#429e7c"/>
+<circle cx="572.8413516982531" cy="179.37540191410508" r="15" fill="#007765"/>
+<circle cx="470.1809557511055" cy="106.54517223271068" r="15" fill="#8cb77d"/>
+<circle cx="554.2178496536189" cy="216.29421566145484" r="15" fill="#007765"/>
+<circle cx="463.2269204004915" cy="206.62332074210238" r="15" fill="#8cb77d"/>
+<circle cx="565.5009189139766" cy="91.71320753003644" r="15" fill="#007765"/>
+<circle cx="513.7366279649982" cy="92.35450803153648" r="15" fill="#8cb77d"/>
+<circle cx="604.6856950467022" cy="94.19614202889468" r="15" fill="#429e7c"/>
+<circle cx="521.7271852147633" cy="190.712396366341" r="15" fill="#8cb77d"/>
+<circle cx="519.4889891086924" cy="217.49799074118232" r="15" fill="#8cb77d"/>
+<circle cx="439.49465088373705" cy="107.67713344566181" r="15" fill="#8cb77d"/>
+<circle cx="671.1072945505477" cy="106.89319866045624" r="15" fill="#007765"/>
+<circle cx="507.8430714846078" cy="198.31978549515367" r="15" fill="#007765"/>
+<circle cx="516.8780862928762" cy="170.99823591358862" r="15" fill="#8cb77d"/>
+<circle cx="499.65864497876134" cy="106.64705546126494" r="15" fill="#429e7c"/>
+<circle cx="406.73064211791603" cy="184.05325087509377" r="15" fill="#8cb77d"/>
+<circle cx="605.2779395754876" cy="94.57192882409257" r="15" fill="#429e7c"/>
+<rect x="29" y="103" width="302" height="100" rx="0" fill="#526579" stroke="none" stroke-width="2"/>
+<g transform="translate(110 122) scale(1.45)">
+<rect x="0" y="0" width="94" height="46" rx="13" fill="#ffc35d" stroke="none" stroke-width="2"/>
+<rect x="20" y="4" width="53" height="38" rx="8" fill="#142e45" stroke="none" stroke-width="2"/>
+<rect x="31" y="4" width="29" height="38" rx="4" fill="#ffc35d" stroke="none" stroke-width="2"/>
+<rect x="86" y="7" width="5" height="7" rx="1" fill="#ffc35d" stroke="none" stroke-width="2"/>
+<rect x="86" y="32" width="5" height="7" rx="1" fill="#ffc35d" stroke="none" stroke-width="2"/>
+</g>
+<text x="360" y="277" fill="#142e45" font-size="22" font-weight="600" text-anchor="middle">Same source tile   ·   positive pair?</text>
+</svg>

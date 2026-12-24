@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 300" role="img" font-family="DejaVu Sans, sans-serif">
+<title>One car. Three perfectly reasonable answers.</title><desc>A crop labelled car, a tight bounding box around the car, and a binary silhouette preserve different spatial information.</desc>
+<rect x="0" y="0" width="720" height="300" rx="16" fill="#f3f1fb" stroke="none" stroke-width="2"/>
+<rect x="18" y="27" width="215" height="176" rx="6" fill="#526579" stroke="none" stroke-width="2"/>
+<text x="124" y="256" fill="#142e45" font-size="23" font-weight="600" text-anchor="middle">Class</text>
+<g transform="translate(52 78) scale(1.55)">
+<rect x="0" y="0" width="94" height="46" rx="13" fill="#ffc35d" stroke="none" stroke-width="2"/>
+<rect x="20" y="4" width="53" height="38" rx="8" fill="#142e45" stroke="none" stroke-width="2"/>
+<rect x="31" y="4" width="29" height="38" rx="4" fill="#ffc35d" stroke="none" stroke-width="2"/>
+<rect x="86" y="7" width="5" height="7" rx="1" fill="#ffc35d" stroke="none" stroke-width="2"/>
+<rect x="86" y="32" width="5" height="7" rx="1" fill="#ffc35d" stroke="none" stroke-width="2"/>
+</g>
+<rect x="73" y="33" width="108" height="39" rx="9" fill="#ffffff" stroke="none" stroke-width="2"/>
+<text x="127.0" y="59.85" fill="#142e45" font-size="21" font-weight="600" text-anchor="middle">car</text>
+<rect x="252" y="27" width="215" height="176" rx="6" fill="#526579" stroke="none" stroke-width="2"/>
+<text x="358" y="256" fill="#142e45" font-size="23" font-weight="600" text-anchor="middle">Box</text>
+<g transform="translate(286 78) scale(1.55)">
+<rect x="0" y="0" width="94" height="46" rx="13" fill="#ffc35d" stroke="none" stroke-width="2"/>
+<rect x="20" y="4" width="53" height="38" rx="8" fill="#142e45" stroke="none" stroke-width="2"/>
+<rect x="31" y="4" width="29" height="38" rx="4" fill="#ffc35d" stroke="none" stroke-width="2"/>
+<rect x="86" y="7" width="5" height="7" rx="1" fill="#ffc35d" stroke="none" stroke-width="2"/>
+<rect x="86" y="32" width="5" height="7" rx="1" fill="#ffc35d" stroke="none" stroke-width="2"/>
+</g>
+<rect x="284" y="76" width="150" height="76" rx="0" fill="none" stroke="#ffffff" stroke-width="3"/>
+<rect x="486" y="27" width="215" height="176" rx="6" fill="#142e45" stroke="none" stroke-width="2"/>
+<text x="592" y="256" fill="#142e45" font-size="23" font-weight="600" text-anchor="middle">Mask</text>
+<rect x="520" y="78" width="146" height="71" rx="20" fill="#ffffff" stroke="none" stroke-width="2"/>
+</svg>

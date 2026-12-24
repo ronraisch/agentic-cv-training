@@ -6,9 +6,18 @@
 
 [Chapter index](chapter-index.md) · [Source coverage](sources.md)
 
-## It worked yesterday. What changed?
+## Who moved the shapes?
 
-You ran a shape parser in a notebook. A teammate runs it from the terminal and gets zero shapes. Before either of you edits Python, pick one input you can both identify by its contents. Agree on what a successful run would write.
+![Both terminals run the same parser on data/shapes.txt. One starts in /work and sees 37 shapes. The other starts in /work/src and sees none.](assets/openings/development-foundations.svg)
+
+Both terminals run the same commit. Look at the path above each command.
+
+<details>
+<summary>Check your prediction</summary>
+
+The launch directory moved. In the second terminal the program looks under /work/src/data. A Git commit can be identical on both machines while each process reads a different file.
+
+</details>
 
 <details>
 <summary>Jump to a concept</summary>
@@ -28,6 +37,8 @@ You ran a shape parser in a notebook. A teammate runs it from the terminal and g
 </details>
 
 ## From an experiment to a reproducible program
+
+You ran a shape parser in a notebook. A teammate runs it from the terminal and gets zero shapes. Before either of you edits Python, pick one input you can both identify by its contents. Agree on what a successful run would write.
 
 A run has a starting directory, an interpreter and a set of inputs. Print them alongside the output count. A relative path like data/shapes resolves from the process’s working directory, which can differ even when two people open the same file.
 

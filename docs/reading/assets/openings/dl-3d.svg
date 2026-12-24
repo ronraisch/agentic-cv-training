@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 300" role="img" font-family="DejaVu Sans, sans-serif">
+<title>The same one-pixel mistake. Which wall moves farther?</title><desc>A near stereo pair shifts by 20 pixels and a far pair by 5. Each disparity measurement may be off by one pixel.</desc>
+<rect x="0" y="0" width="720" height="300" rx="16" fill="#edf8f5" stroke="none" stroke-width="2"/>
+<text x="30" y="83" fill="#142e45" font-size="23" font-weight="600" text-anchor="start">Near</text>
+<rect x="147" y="59" width="20" height="38" rx="2" fill="#dae4eb" stroke="none" stroke-width="2"/>
+<rect x="170" y="59" width="20" height="38" rx="2" fill="#dae4eb" stroke="none" stroke-width="2"/>
+<rect x="193" y="59" width="20" height="38" rx="2" fill="#dae4eb" stroke="none" stroke-width="2"/>
+<rect x="216" y="59" width="20" height="38" rx="2" fill="#dae4eb" stroke="none" stroke-width="2"/>
+<rect x="239" y="59" width="20" height="38" rx="2" fill="#dae4eb" stroke="none" stroke-width="2"/>
+<rect x="262" y="59" width="20" height="38" rx="2" fill="#dae4eb" stroke="none" stroke-width="2"/>
+<rect x="285" y="59" width="20" height="38" rx="2" fill="#dae4eb" stroke="none" stroke-width="2"/>
+<rect x="308" y="59" width="20" height="38" rx="2" fill="#dae4eb" stroke="none" stroke-width="2"/>
+<rect x="331" y="59" width="20" height="38" rx="2" fill="#dae4eb" stroke="none" stroke-width="2"/>
+<rect x="354" y="59" width="20" height="38" rx="2" fill="#dae4eb" stroke="none" stroke-width="2"/>
+<rect x="377" y="59" width="20" height="38" rx="2" fill="#dae4eb" stroke="none" stroke-width="2"/>
+<rect x="400" y="59" width="20" height="38" rx="2" fill="#dae4eb" stroke="none" stroke-width="2"/>
+<rect x="423" y="59" width="20" height="38" rx="2" fill="#dae4eb" stroke="none" stroke-width="2"/>
+<rect x="446" y="59" width="20" height="38" rx="2" fill="#dae4eb" stroke="none" stroke-width="2"/>
+<rect x="469" y="59" width="20" height="38" rx="2" fill="#dae4eb" stroke="none" stroke-width="2"/>
+<rect x="492" y="59" width="20" height="38" rx="2" fill="#dae4eb" stroke="none" stroke-width="2"/>
+<rect x="515" y="59" width="20" height="38" rx="2" fill="#dae4eb" stroke="none" stroke-width="2"/>
+<rect x="538" y="59" width="20" height="38" rx="2" fill="#dae4eb" stroke="none" stroke-width="2"/>
+<rect x="561" y="59" width="20" height="38" rx="2" fill="#dae4eb" stroke="none" stroke-width="2"/>
+<rect x="584" y="59" width="20" height="38" rx="2" fill="#dae4eb" stroke="none" stroke-width="2"/>
+<rect x="607" y="59" width="20" height="38" rx="2" fill="#dae4eb" stroke="none" stroke-width="2"/>
+<rect x="630" y="59" width="20" height="38" rx="2" fill="#dae4eb" stroke="none" stroke-width="2"/>
+<rect x="653" y="59" width="20" height="38" rx="2" fill="#dae4eb" stroke="none" stroke-width="2"/>
+<rect x="147" y="59" width="20" height="38" rx="2" fill="#3c58ba" stroke="none" stroke-width="2"/>
+<rect x="607" y="59" width="20" height="38" rx="2" fill="#007765" stroke="none" stroke-width="2"/>
+<path d="M157 108 L617 108" stroke="#526579" stroke-width="2" stroke-dasharray="none" stroke-linecap="round"/>
+<text x="387.0" y="137" fill="#526579" font-size="20" font-weight="600" text-anchor="middle">20 px</text>
+<text x="30" y="207" fill="#142e45" font-size="23" font-weight="600" text-anchor="start">Far</text>
+<rect x="147" y="183" width="20" height="38" rx="2" fill="#dae4eb" stroke="none" stroke-width="2"/>
+<rect x="170" y="183" width="20" height="38" rx="2" fill="#dae4eb" stroke="none" stroke-width="2"/>
+<rect x="193" y="183" width="20" height="38" rx="2" fill="#dae4eb" stroke="none" stroke-width="2"/>
+<rect x="216" y="183" width="20" height="38" rx="2" fill="#dae4eb" stroke="none" stroke-width="2"/>
+<rect x="239" y="183" width="20" height="38" rx="2" fill="#dae4eb" stroke="none" stroke-width="2"/>
+<rect x="262" y="183" width="20" height="38" rx="2" fill="#dae4eb" stroke="none" stroke-width="2"/>
+<rect x="285" y="183" width="20" height="38" rx="2" fill="#dae4eb" stroke="none" stroke-width="2"/>
+<rect x="308" y="183" width="20" height="38" rx="2" fill="#dae4eb" stroke="none" stroke-width="2"/>
+<rect x="331" y="183" width="20" height="38" rx="2" fill="#dae4eb" stroke="none" stroke-width="2"/>
+<rect x="354" y="183" width="20" height="38" rx="2" fill="#dae4eb" stroke="none" stroke-width="2"/>
+<rect x="377" y="183" width="20" height="38" rx="2" fill="#dae4eb" stroke="none" stroke-width="2"/>
+<rect x="400" y="183" width="20" height="38" rx="2" fill="#dae4eb" stroke="none" stroke-width="2"/>
+<rect x="423" y="183" width="20" height="38" rx="2" fill="#dae4eb" stroke="none" stroke-width="2"/>
+<rect x="446" y="183" width="20" height="38" rx="2" fill="#dae4eb" stroke="none" stroke-width="2"/>
+<rect x="469" y="183" width="20" height="38" rx="2" fill="#dae4eb" stroke="none" stroke-width="2"/>
+<rect x="492" y="183" width="20" height="38" rx="2" fill="#dae4eb" stroke="none" stroke-width="2"/>
+<rect x="515" y="183" width="20" height="38" rx="2" fill="#dae4eb" stroke="none" stroke-width="2"/>
+<rect x="538" y="183" width="20" height="38" rx="2" fill="#dae4eb" stroke="none" stroke-width="2"/>
+<rect x="561" y="183" width="20" height="38" rx="2" fill="#dae4eb" stroke="none" stroke-width="2"/>
+<rect x="584" y="183" width="20" height="38" rx="2" fill="#dae4eb" stroke="none" stroke-width="2"/>
+<rect x="607" y="183" width="20" height="38" rx="2" fill="#dae4eb" stroke="none" stroke-width="2"/>
+<rect x="630" y="183" width="20" height="38" rx="2" fill="#dae4eb" stroke="none" stroke-width="2"/>
+<rect x="653" y="183" width="20" height="38" rx="2" fill="#dae4eb" stroke="none" stroke-width="2"/>
+<rect x="147" y="183" width="20" height="38" rx="2" fill="#3c58ba" stroke="none" stroke-width="2"/>
+<rect x="262" y="183" width="20" height="38" rx="2" fill="#007765" stroke="none" stroke-width="2"/>
+<path d="M157 232 L272 232" stroke="#526579" stroke-width="2" stroke-dasharray="none" stroke-linecap="round"/>
+<text x="214.5" y="261" fill="#526579" font-size="20" font-weight="600" text-anchor="middle">5 px</text>
+<text x="360" y="33" fill="#142e45" font-size="20" font-weight="600" text-anchor="middle">Left image   /   right image</text>
+</svg>

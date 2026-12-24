@@ -2,9 +2,18 @@
 
 [Chapter index](chapter-index.md) · [Source coverage](sources.md)
 
-## Why did a perfectly good pixel turn into garbage?
+## Can one address hold two different sunsets?
 
-A camera hands you a buffer. You save a pointer to the first pixel. One frame later the pointer still has the same value, but the pixel has changed. To explain that, separate an address from the lifetime of what lives there.
+![At time zero a pixel buffer contains a setting sun. One frame later the same address holds a night sky.](assets/openings/development-cpp.svg)
+
+You saved the address of the first pixel before the next frame arrived. Which picture did you save?
+
+<details>
+<summary>Check your prediction</summary>
+
+Both views borrow the same storage. The camera wrote a new frame into it. If you need the sunset later, keep a separate copy or arrange for the producer to wait until you release the buffer.
+
+</details>
 
 <details>
 <summary>Jump to a concept</summary>
@@ -26,6 +35,8 @@ A camera hands you a buffer. You save a pointer to the first pixel. One frame la
 </details>
 
 ## Why retain this route
+
+A camera hands you a buffer. You save a pointer to the first pixel. One frame later the pointer still has the same value, but the pixel has changed. To explain that, separate an address from the lifetime of what lives there.
 
 You’ll meet C++ when a Python array crosses into a native library. The most useful first question is who may reuse the memory while your code is reading it.
 

@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 300" role="img" font-family="DejaVu Sans, sans-serif">
+<title>Who moved the shapes?</title><desc>Both terminals run the same parser on data/shapes.txt. One starts in /work and sees 37 shapes. The other starts in /work/src and sees none.</desc>
+<rect x="0" y="0" width="720" height="300" rx="16" fill="#fff4e5" stroke="none" stroke-width="2"/>
+<rect x="20" y="24" width="680" height="115" rx="12" fill="#142e45" stroke="none" stroke-width="2"/>
+<circle cx="43" cy="45" r="5" fill="#bc4029"/>
+<circle cx="60" cy="45" r="5" fill="#ffc35d"/>
+<circle cx="77" cy="45" r="5" fill="#007765"/>
+<text x="103" y="54" fill="#ffffff" font-size="22" font-weight="600" text-anchor="start">/work</text>
+<text x="39" y="106" fill="#ffffff" font-size="25" font-weight="600" text-anchor="start">$ parse data/shapes.txt</text>
+<rect x="489" y="66" width="185" height="54" rx="9" fill="#c2efdf" stroke="none" stroke-width="2"/>
+<text x="581.5" y="101.05" fill="#142e45" font-size="23" font-weight="600" text-anchor="middle">37 shapes</text>
+<rect x="20" y="156" width="680" height="115" rx="12" fill="#142e45" stroke="none" stroke-width="2"/>
+<circle cx="43" cy="177" r="5" fill="#bc4029"/>
+<circle cx="60" cy="177" r="5" fill="#ffc35d"/>
+<circle cx="77" cy="177" r="5" fill="#007765"/>
+<text x="103" y="186" fill="#ffffff" font-size="22" font-weight="600" text-anchor="start">/work/src</text>
+<text x="39" y="238" fill="#ffffff" font-size="25" font-weight="600" text-anchor="start">$ parse data/shapes.txt</text>
+<rect x="489" y="198" width="185" height="54" rx="9" fill="#ffdbcd" stroke="none" stroke-width="2"/>
+<text x="581.5" y="233.05" fill="#142e45" font-size="23" font-weight="600" text-anchor="middle">0 shapes</text>
+</svg>

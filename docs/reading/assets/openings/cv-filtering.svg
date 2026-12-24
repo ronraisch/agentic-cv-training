@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 300" role="img" font-family="DejaVu Sans, sans-serif">
+<title>Which dark mark would you erase?</title><desc>A thin vertical stroke in a plate and a dark speck both produce the same intensity row, 100, 100, 0, 100, 100.</desc>
+<rect x="0" y="0" width="720" height="300" rx="16" fill="#f0f5f8" stroke="none" stroke-width="2"/>
+<path d="M360 24 L360 274" stroke="#bdcbd7" stroke-width="2" stroke-dasharray="none" stroke-linecap="round"/>
+<text x="180" y="45" fill="#142e45" font-size="23" font-weight="600" text-anchor="middle">Part of a digit</text>
+<text x="540" y="45" fill="#142e45" font-size="23" font-weight="600" text-anchor="middle">A speck of dirt</text>
+<rect x="64" y="61" width="43" height="32" rx="3" fill="#ffffff" stroke="none" stroke-width="2"/>
+<rect x="64" y="97" width="43" height="32" rx="3" fill="#ffffff" stroke="none" stroke-width="2"/>
+<rect x="64" y="133" width="43" height="32" rx="3" fill="#ffffff" stroke="none" stroke-width="2"/>
+<rect x="64" y="169" width="43" height="32" rx="3" fill="#ffffff" stroke="none" stroke-width="2"/>
+<rect x="64" y="205" width="43" height="32" rx="3" fill="#ffffff" stroke="none" stroke-width="2"/>
+<rect x="111" y="61" width="43" height="32" rx="3" fill="#ffffff" stroke="none" stroke-width="2"/>
+<rect x="111" y="97" width="43" height="32" rx="3" fill="#ffffff" stroke="none" stroke-width="2"/>
+<rect x="111" y="133" width="43" height="32" rx="3" fill="#ffffff" stroke="none" stroke-width="2"/>
+<rect x="111" y="169" width="43" height="32" rx="3" fill="#ffffff" stroke="none" stroke-width="2"/>
+<rect x="111" y="205" width="43" height="32" rx="3" fill="#ffffff" stroke="none" stroke-width="2"/>
+<rect x="158" y="61" width="43" height="32" rx="3" fill="#142e45" stroke="none" stroke-width="2"/>
+<rect x="158" y="97" width="43" height="32" rx="3" fill="#142e45" stroke="none" stroke-width="2"/>
+<rect x="158" y="133" width="43" height="32" rx="3" fill="#142e45" stroke="none" stroke-width="2"/>
+<rect x="158" y="169" width="43" height="32" rx="3" fill="#142e45" stroke="none" stroke-width="2"/>
+<rect x="158" y="205" width="43" height="32" rx="3" fill="#142e45" stroke="none" stroke-width="2"/>
+<rect x="205" y="61" width="43" height="32" rx="3" fill="#ffffff" stroke="none" stroke-width="2"/>
+<rect x="205" y="97" width="43" height="32" rx="3" fill="#ffffff" stroke="none" stroke-width="2"/>
+<rect x="205" y="133" width="43" height="32" rx="3" fill="#ffffff" stroke="none" stroke-width="2"/>
+<rect x="205" y="169" width="43" height="32" rx="3" fill="#ffffff" stroke="none" stroke-width="2"/>
+<rect x="205" y="205" width="43" height="32" rx="3" fill="#ffffff" stroke="none" stroke-width="2"/>
+<rect x="252" y="61" width="43" height="32" rx="3" fill="#ffffff" stroke="none" stroke-width="2"/>
+<rect x="252" y="97" width="43" height="32" rx="3" fill="#ffffff" stroke="none" stroke-width="2"/>
+<rect x="252" y="133" width="43" height="32" rx="3" fill="#ffffff" stroke="none" stroke-width="2"/>
+<rect x="252" y="169" width="43" height="32" rx="3" fill="#ffffff" stroke="none" stroke-width="2"/>
+<rect x="252" y="205" width="43" height="32" rx="3" fill="#ffffff" stroke="none" stroke-width="2"/>
+<rect x="59" y="130" width="241" height="38" rx="4" fill="none" stroke="#bc4029" stroke-width="3"/>
+<text x="179" y="274" fill="#bc4029" font-size="20" font-weight="600" text-anchor="middle">100  100   0   100  100</text>
+<rect x="424" y="61" width="43" height="32" rx="3" fill="#ffffff" stroke="none" stroke-width="2"/>
+<rect x="424" y="97" width="43" height="32" rx="3" fill="#ffffff" stroke="none" stroke-width="2"/>
+<rect x="424" y="133" width="43" height="32" rx="3" fill="#ffffff" stroke="none" stroke-width="2"/>
+<rect x="424" y="169" width="43" height="32" rx="3" fill="#ffffff" stroke="none" stroke-width="2"/>
+<rect x="424" y="205" width="43" height="32" rx="3" fill="#ffffff" stroke="none" stroke-width="2"/>
+<rect x="471" y="61" width="43" height="32" rx="3" fill="#ffffff" stroke="none" stroke-width="2"/>
+<rect x="471" y="97" width="43" height="32" rx="3" fill="#ffffff" stroke="none" stroke-width="2"/>
+<rect x="471" y="133" width="43" height="32" rx="3" fill="#ffffff" stroke="none" stroke-width="2"/>
+<rect x="471" y="169" width="43" height="32" rx="3" fill="#ffffff" stroke="none" stroke-width="2"/>
+<rect x="471" y="205" width="43" height="32" rx="3" fill="#ffffff" stroke="none" stroke-width="2"/>
+<rect x="518" y="61" width="43" height="32" rx="3" fill="#ffffff" stroke="none" stroke-width="2"/>
+<rect x="518" y="97" width="43" height="32" rx="3" fill="#ffffff" stroke="none" stroke-width="2"/>
+<rect x="518" y="133" width="43" height="32" rx="3" fill="#142e45" stroke="none" stroke-width="2"/>
+<rect x="518" y="169" width="43" height="32" rx="3" fill="#ffffff" stroke="none" stroke-width="2"/>
+<rect x="518" y="205" width="43" height="32" rx="3" fill="#ffffff" stroke="none" stroke-width="2"/>
+<rect x="565" y="61" width="43" height="32" rx="3" fill="#ffffff" stroke="none" stroke-width="2"/>
+<rect x="565" y="97" width="43" height="32" rx="3" fill="#ffffff" stroke="none" stroke-width="2"/>
+<rect x="565" y="133" width="43" height="32" rx="3" fill="#ffffff" stroke="none" stroke-width="2"/>
+<rect x="565" y="169" width="43" height="32" rx="3" fill="#ffffff" stroke="none" stroke-width="2"/>
+<rect x="565" y="205" width="43" height="32" rx="3" fill="#ffffff" stroke="none" stroke-width="2"/>
+<rect x="612" y="61" width="43" height="32" rx="3" fill="#ffffff" stroke="none" stroke-width="2"/>
+<rect x="612" y="97" width="43" height="32" rx="3" fill="#ffffff" stroke="none" stroke-width="2"/>
+<rect x="612" y="133" width="43" height="32" rx="3" fill="#ffffff" stroke="none" stroke-width="2"/>
+<rect x="612" y="169" width="43" height="32" rx="3" fill="#ffffff" stroke="none" stroke-width="2"/>
+<rect x="612" y="205" width="43" height="32" rx="3" fill="#ffffff" stroke="none" stroke-width="2"/>
+<rect x="419" y="130" width="241" height="38" rx="4" fill="none" stroke="#bc4029" stroke-width="3"/>
+<text x="539" y="274" fill="#bc4029" font-size="20" font-weight="600" text-anchor="middle">100  100   0   100  100</text>
+</svg>

@@ -6,9 +6,18 @@
 
 [Chapter index](chapter-index.md) · [Source coverage](sources.md)
 
-## Should we buy more pixels or more layers?
+## Can this truck qualify as a training example?
 
-Your detector finds buses and misses cars. A larger network costs a week of training. Spend ten minutes first following a single labelled car through the pipeline.
+![A small centred 8 by 24 target lies inside a 32 by 32 reference box. The training rule requires at least 50% overlap by intersection over union.](assets/openings/dl-intuition.svg)
+
+The matching rule divides shared area by total covered area. Can this candidate reach the cutoff even when perfectly centred?
+
+<details>
+<summary>Check your prediction</summary>
+
+The green box fills 192 of 1,024 pixels. Even with perfect centring, it only scores 18.75%. Before adding layers, find out whether the assignment rule ever selects a positive example for this truck.
+
+</details>
 
 ![Green marks the same 4 × 4 target in each panel. Orange marks extra area inside the anchor. Shrinking the anchor improves overlap here.](assets/anchors.svg)
 
@@ -34,6 +43,8 @@ Green marks the same 4 × 4 target in each panel. Orange marks extra area inside
 <a name="what-makes-a-task-learnable"></a>
 
 ## Follow the signal from input to prediction
+
+Your detector finds buses and misses cars. A larger network costs a week of training. Spend ten minutes first following a single labelled car through the pipeline.
 
 A 6 × 10 car becomes 3 × 5 when you halve the image dimensions. Draw the resized label on the actual tensor converted back to an image. Check whether the crop clipped the car, whether channels agree and whether the coordinates moved with it.
 

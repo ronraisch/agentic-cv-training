@@ -6,9 +6,18 @@
 
 [Chapter index](chapter-index.md) · [Source coverage](sources.md)
 
-## Why does the roof move when the road lines up?
+## The road is perfect. Why are there two roofs?
 
-Place two aerial photographs of a junction on top of each other. Align four painted corners on the road. The paint coincides, yet the roof beside it appears twice. The explanation starts with a simpler problem, finding the road markings.
+![Two aerial views agree on a road but their roof outlines differ by 36 pixels after alignment.](assets/openings/cv-geometry.svg)
+
+Two images were taken from different positions. The stripes line up exactly. Which surface would you trust to measure a change?
+
+<details>
+<summary>Check your prediction</summary>
+
+The camera moved sideways. The roof is closer to it than the road, so the roof shifts farther. A single warp fitted to the asphalt can leave a convincing ghost building.
+
+</details>
 
 Companion lab: [Plate rectification](../../labs/research/02-classical-cv.md#task-1-rectify-a-plate-before-recognition).
 

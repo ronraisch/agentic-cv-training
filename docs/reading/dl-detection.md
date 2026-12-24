@@ -6,9 +6,18 @@
 
 [Chapter index](chapter-index.md) · [Source coverage](sources.md)
 
-## How many cars are in the car park?
+## A car park with eight cars and three proposals. What’s the best possible score?
 
-The same image can have one class label, twelve boxes, eleven visible licence plates and thousands of vehicle pixels. Choose which answer you’ll evaluate before choosing an architecture.
+![Eight vehicles are parked in two rows. A first stage sends only three single-car regions to the classifier.](assets/openings/dl-detection.svg)
+
+Assume each proposed box can return at most one car. The classifier is perfect. What fraction of the cars can it find?
+
+<details>
+<summary>Check your prediction</summary>
+
+A perfect classifier still sees only three of eight cars. That caps recall at 37.5% in this one-box-per-region example. An afternoon improving the classifier could leave all five missing cars exactly where they were.
+
+</details>
 
 For a shape-by-shape walkthrough, see the chapters on [classification](dl-classification-head.md), [detection](dl-detection-head.md) and [segmentation heads](dl-segmentation-head.md).
 

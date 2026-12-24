@@ -15,7 +15,9 @@
 
 </header>
 <main>
-<section class="opening"><h2>What does an empty list mean?</h2><p>A user sees “No vehicles.” The image might be empty, the detector might have failed, or the file might never have opened. If all three paths return an empty list, even a careful caller can mislead the user.</p></section>
+<section class="opening"><h2>Would you tell the driver the road is clear?</h2>
+<figure><img src="assets/openings/good-code.svg" alt="One image shows an empty road. A second camera has lost signal. Both return an empty list."></figure>
+<p>A driving assistant gets the same response from both cameras. What can it safely infer?</p><details><summary>Check your prediction</summary><p>Only the first camera supplied evidence. An empty list can be a successful result. If a lost signal produces exactly the same value, the caller has no way to tell which road it is looking at.</p></details></section>
 <details>
 <summary>Jump to a concept</summary>
 <ul>

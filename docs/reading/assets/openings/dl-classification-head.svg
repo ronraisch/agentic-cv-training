@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 300" role="img" font-family="DejaVu Sans, sans-serif">
+<title>Can a crop be wet and dark at the same time?</title><desc>One street scene at night in the rain is scored twice. A forced choice assigns 60% to wet and 40% to dark. Independent tags give 90% and 85%.</desc>
+<rect x="0" y="0" width="720" height="300" rx="16" fill="#fff4e5" stroke="none" stroke-width="2"/>
+<rect x="20" y="25" width="232" height="250" rx="6" fill="#142e45" stroke="none" stroke-width="2"/>
+<path d="M29 274 L119 115 h36 l88 159 Z" fill="#526579" stroke="none" stroke-width="3" stroke-linejoin="round"/>
+<g transform="translate(84 181) scale(1.14)">
+<rect x="0" y="0" width="94" height="46" rx="13" fill="#ffc35d" stroke="none" stroke-width="2"/>
+<rect x="20" y="4" width="53" height="38" rx="8" fill="#142e45" stroke="none" stroke-width="2"/>
+<rect x="31" y="4" width="29" height="38" rx="4" fill="#ffc35d" stroke="none" stroke-width="2"/>
+<rect x="86" y="7" width="5" height="7" rx="1" fill="#ffc35d" stroke="none" stroke-width="2"/>
+<rect x="86" y="32" width="5" height="7" rx="1" fill="#ffc35d" stroke="none" stroke-width="2"/>
+</g>
+<path d="M146 188 L138 211" stroke="#d8defd" stroke-width="2" stroke-dasharray="none" stroke-linecap="round"/>
+<path d="M195 195 L187 218" stroke="#d8defd" stroke-width="2" stroke-dasharray="none" stroke-linecap="round"/>
+<path d="M187 145 L179 168" stroke="#d8defd" stroke-width="2" stroke-dasharray="none" stroke-linecap="round"/>
+<path d="M180 226 L172 249" stroke="#d8defd" stroke-width="2" stroke-dasharray="none" stroke-linecap="round"/>
+<path d="M92 115 L84 138" stroke="#d8defd" stroke-width="2" stroke-dasharray="none" stroke-linecap="round"/>
+<path d="M41 107 L33 130" stroke="#d8defd" stroke-width="2" stroke-dasharray="none" stroke-linecap="round"/>
+<path d="M155 120 L147 143" stroke="#d8defd" stroke-width="2" stroke-dasharray="none" stroke-linecap="round"/>
+<path d="M69 168 L61 191" stroke="#d8defd" stroke-width="2" stroke-dasharray="none" stroke-linecap="round"/>
+<path d="M78 126 L70 149" stroke="#d8defd" stroke-width="2" stroke-dasharray="none" stroke-linecap="round"/>
+<path d="M141 201 L133 224" stroke="#d8defd" stroke-width="2" stroke-dasharray="none" stroke-linecap="round"/>
+<path d="M204 147 L196 170" stroke="#d8defd" stroke-width="2" stroke-dasharray="none" stroke-linecap="round"/>
+<path d="M216 113 L208 136" stroke="#d8defd" stroke-width="2" stroke-dasharray="none" stroke-linecap="round"/>
+<path d="M210 217 L202 240" stroke="#d8defd" stroke-width="2" stroke-dasharray="none" stroke-linecap="round"/>
+<path d="M156 199 L148 222" stroke="#d8defd" stroke-width="2" stroke-dasharray="none" stroke-linecap="round"/>
+<path d="M93 206 L85 229" stroke="#d8defd" stroke-width="2" stroke-dasharray="none" stroke-linecap="round"/>
+<path d="M193 152 L185 175" stroke="#d8defd" stroke-width="2" stroke-dasharray="none" stroke-linecap="round"/>
+<path d="M130 225 L122 248" stroke="#d8defd" stroke-width="2" stroke-dasharray="none" stroke-linecap="round"/>
+<path d="M207 173 L199 196" stroke="#d8defd" stroke-width="2" stroke-dasharray="none" stroke-linecap="round"/>
+<path d="M78 86 L70 109" stroke="#d8defd" stroke-width="2" stroke-dasharray="none" stroke-linecap="round"/>
+<path d="M54 112 L46 135" stroke="#d8defd" stroke-width="2" stroke-dasharray="none" stroke-linecap="round"/>
+<path d="M196 212 L188 235" stroke="#d8defd" stroke-width="2" stroke-dasharray="none" stroke-linecap="round"/>
+<path d="M114 199 L106 222" stroke="#d8defd" stroke-width="2" stroke-dasharray="none" stroke-linecap="round"/>
+<path d="M89 46 L81 69" stroke="#d8defd" stroke-width="2" stroke-dasharray="none" stroke-linecap="round"/>
+<text x="290" y="45" fill="#142e45" font-size="22" font-weight="600" text-anchor="start">Choose one</text>
+<text x="292" y="85" fill="#526579" font-size="21" font-weight="600" text-anchor="start">Wet</text>
+<rect x="363" y="65" width="153.0" height="24" rx="6" fill="#007765" stroke="none" stroke-width="2"/>
+<text x="651" y="85" fill="#142e45" font-size="20" font-weight="600" text-anchor="middle">60%</text>
+<text x="292" y="123" fill="#526579" font-size="21" font-weight="600" text-anchor="start">Dark</text>
+<rect x="363" y="103" width="102.0" height="24" rx="6" fill="#3c58ba" stroke="none" stroke-width="2"/>
+<text x="651" y="123" fill="#142e45" font-size="20" font-weight="600" text-anchor="middle">40%</text>
+<text x="290" y="171" fill="#142e45" font-size="22" font-weight="600" text-anchor="start">Allow both</text>
+<text x="292" y="211" fill="#526579" font-size="21" font-weight="600" text-anchor="start">Wet</text>
+<rect x="363" y="191" width="229.49999999999997" height="24" rx="6" fill="#007765" stroke="none" stroke-width="2"/>
+<text x="651" y="211" fill="#142e45" font-size="20" font-weight="600" text-anchor="middle">90%</text>
+<text x="292" y="249" fill="#526579" font-size="21" font-weight="600" text-anchor="start">Dark</text>
+<rect x="363" y="229" width="216.74999999999997" height="24" rx="6" fill="#3c58ba" stroke="none" stroke-width="2"/>
+<text x="651" y="249" fill="#142e45" font-size="20" font-weight="600" text-anchor="middle">85%</text>
+</svg>

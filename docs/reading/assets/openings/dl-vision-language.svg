@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 300" role="img" font-family="DejaVu Sans, sans-serif">
+<title>Find the red car near the roundabout. Take your time.</title><desc>A red building and a white car sit by a roundabout. The only red car is far down the road.</desc>
+<rect x="0" y="0" width="720" height="300" rx="16" fill="#f0f5f8" stroke="none" stroke-width="2"/>
+<rect x="0" y="0" width="720" height="300" rx="16" fill="#c2efdf" stroke="none" stroke-width="2"/>
+<rect x="0" y="110" width="720" height="80" rx="0" fill="#526579" stroke="none" stroke-width="2"/>
+<rect x="141" y="0" width="80" height="300" rx="0" fill="#526579" stroke="none" stroke-width="2"/>
+<circle cx="181" cy="150" r="117" fill="#526579"/>
+<circle cx="181" cy="150" r="62" fill="#c2efdf"/>
+<circle cx="181" cy="150" r="36" fill="#007765"/>
+<g transform="translate(284 128) scale(1)">
+<rect x="0" y="0" width="94" height="46" rx="13" fill="#ffffff" stroke="none" stroke-width="2"/>
+<rect x="20" y="4" width="53" height="38" rx="8" fill="#142e45" stroke="none" stroke-width="2"/>
+<rect x="31" y="4" width="29" height="38" rx="4" fill="#ffffff" stroke="none" stroke-width="2"/>
+<rect x="86" y="7" width="5" height="7" rx="1" fill="#ffc35d" stroke="none" stroke-width="2"/>
+<rect x="86" y="32" width="5" height="7" rx="1" fill="#ffc35d" stroke="none" stroke-width="2"/>
+</g>
+<g transform="translate(575 128) scale(1)">
+<rect x="0" y="0" width="94" height="46" rx="13" fill="#bc4029" stroke="none" stroke-width="2"/>
+<rect x="20" y="4" width="53" height="38" rx="8" fill="#142e45" stroke="none" stroke-width="2"/>
+<rect x="31" y="4" width="29" height="38" rx="4" fill="#bc4029" stroke="none" stroke-width="2"/>
+<rect x="86" y="7" width="5" height="7" rx="1" fill="#ffc35d" stroke="none" stroke-width="2"/>
+<rect x="86" y="32" width="5" height="7" rx="1" fill="#ffc35d" stroke="none" stroke-width="2"/>
+</g>
+<rect x="280" y="18" width="127" height="75" rx="1" fill="#bc4029" stroke="none" stroke-width="2"/>
+<path d="M281 54 L406 54" stroke="#ffdbcd" stroke-width="3" stroke-dasharray="none" stroke-linecap="round"/>
+<path d="M281 54 L303 20" stroke="#ffdbcd" stroke-width="3" stroke-dasharray="none" stroke-linecap="round"/>
+<path d="M281 54 L303 91" stroke="#ffdbcd" stroke-width="3" stroke-dasharray="none" stroke-linecap="round"/>
+<circle cx="46" cy="246" r="19" fill="#007765"/>
+<circle cx="334" cy="246" r="19" fill="#007765"/>
+<circle cx="415" cy="246" r="19" fill="#007765"/>
+<circle cx="487" cy="246" r="19" fill="#007765"/>
+<circle cx="631" cy="246" r="19" fill="#007765"/>
+</svg>

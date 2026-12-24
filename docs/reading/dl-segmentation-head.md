@@ -6,9 +6,18 @@
 
 [Chapter index](chapter-index.md) · [Source coverage](sources.md)
 
-## Draw the shoreline one pixel at a time
+## Is that one cloud or two?
 
-Two clouds touch in the middle of a tile. A weather analyst wants the fraction obscured. A tracking system wants to know where each cloud went. Would you draw the same target for both?
+![Two overlapping cloud silhouettes are shown as one continuous foreground and as two separate coloured instances.](assets/openings/dl-segmentation-head.svg)
+
+A weather analyst and a cloud tracker asked for the same image. Which map would you send to each?
+
+<details>
+<summary>Check your prediction</summary>
+
+A weather analyst can use either map to count covered pixels. A tracker needs to know where one cloud ends and its neighbour begins. The annotation you choose determines whether the model ever gets to learn that distinction.
+
+</details>
 
 For the distinction between grid stride and receptive field, see [Feature maps: what the backbone keeps](dl-feature-maps.md).
 
@@ -28,6 +37,8 @@ For the distinction between grid stride and receptive field, see [Feature maps: 
 <a name="choose-the-output"></a>
 
 ## Decide what a mask means
+
+Two clouds touch in the middle of a tile. A weather analyst wants the fraction obscured. A tracking system wants to know where each cloud went. Would you draw the same target for both?
 
 How does semantic segmentation differ from instance segmentation? Two touching cars can share one semantic region. An instance model gives each car its own mask.
 

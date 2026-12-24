@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 300" role="img" font-family="DejaVu Sans, sans-serif">
+<title>We both drew a radius of 20. Why is yours twice as wide?</title><desc>One program draws a circle 40 pixels across. The other draws a circle 20 pixels across.</desc>
+<rect x="0" y="0" width="720" height="300" rx="16" fill="#fff4e5" stroke="none" stroke-width="2"/>
+<path d="M360 24 L360 274" stroke="#bdcbd7" stroke-width="2" stroke-dasharray="none" stroke-linecap="round"/>
+<text x="180" y="45" fill="#142e45" font-size="23" font-weight="600" text-anchor="middle">Program A</text>
+<text x="540" y="45" fill="#142e45" font-size="23" font-weight="600" text-anchor="middle">Program B</text>
+<circle cx="180" cy="149" r="82.0" fill="#007765"/>
+<path d="M98.0 149 L262.0 149" stroke="#ffc35d" stroke-width="4" stroke-dasharray="none" stroke-linecap="round"/>
+<text x="180" y="268" fill="#142e45" font-size="23" font-weight="600" text-anchor="middle">40 pixels</text>
+<circle cx="540" cy="149" r="41.0" fill="#3c58ba"/>
+<path d="M499.0 149 L581.0 149" stroke="#ffc35d" stroke-width="4" stroke-dasharray="none" stroke-linecap="round"/>
+<text x="540" y="268" fill="#142e45" font-size="23" font-weight="600" text-anchor="middle">20 pixels</text>
+</svg>

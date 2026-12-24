@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 300" role="img" font-family="DejaVu Sans, sans-serif">
+<title>The model takes 12 ms. Who spent the other 78?</title><desc>A single 90 ms request spends 18 ms decoding, 45 waiting, 12 in the model and 15 preparing the output.</desc>
+<rect x="0" y="0" width="720" height="300" rx="16" fill="#fff4e5" stroke="none" stroke-width="2"/>
+<rect x="36" y="100" width="127.6" height="85" rx="4" fill="#d8defd" stroke="none" stroke-width="2"/>
+<text x="100.8" y="152" fill="#142e45" font-size="29" font-weight="600" text-anchor="middle">18</text>
+<text x="100.8" y="76" fill="#142e45" font-size="21" font-weight="600" text-anchor="middle">Decode</text>
+<rect x="165.6" y="100" width="322.0" height="85" rx="4" fill="#ffc35d" stroke="none" stroke-width="2"/>
+<text x="327.6" y="152" fill="#142e45" font-size="29" font-weight="600" text-anchor="middle">45</text>
+<text x="327.6" y="76" fill="#142e45" font-size="21" font-weight="600" text-anchor="middle">Wait</text>
+<rect x="489.6" y="100" width="84.4" height="85" rx="4" fill="#c2efdf" stroke="none" stroke-width="2"/>
+<text x="532.8000000000001" y="152" fill="#142e45" font-size="29" font-weight="600" text-anchor="middle">12</text>
+<text x="532.8000000000001" y="220" fill="#142e45" font-size="21" font-weight="600" text-anchor="middle">Model</text>
+<rect x="576.0" y="100" width="106.0" height="85" rx="4" fill="#ffdbcd" stroke="none" stroke-width="2"/>
+<text x="630.0" y="152" fill="#142e45" font-size="29" font-weight="600" text-anchor="middle">15</text>
+<text x="630.0" y="76" fill="#142e45" font-size="21" font-weight="600" text-anchor="middle">Output</text>
+<text x="360" y="272" fill="#526579" font-size="23" font-weight="600" text-anchor="middle">Total time   90 ms</text>
+</svg>

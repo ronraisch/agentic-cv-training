@@ -2,9 +2,18 @@
 
 [Chapter index](chapter-index.md) · [Source coverage](sources.md)
 
-## Which twenty images should we label next?
+## You can afford three labels. Spend them here.
 
-You have 50,000 unlabelled frames and enough time to annotate twenty. Your model is least confident about a single rainy minute. Should that minute consume the entire budget?
+![The six most uncertain crops include four almost identical views of a yellow car, a red car in rain and a white car at night.](assets/openings/ml-advanced-learning.svg)
+
+Each number estimates the chance of a vehicle. The model is most unsure near 0.5. You can pay to label three crops.
+
+<details>
+<summary>Check your prediction</summary>
+
+The top three scores buy three views of one event. Sampling by event buys a rainy scene and a night scene too. Try both policies at the same cost and let a separate evaluation set decide.
+
+</details>
 
 For a refresher on features and targets, see [ML foundations](ml-foundations.md).
 
@@ -26,6 +35,8 @@ For a refresher on features and targets, see [ML foundations](ml-foundations.md)
 </details>
 
 ## Choose the target structure
+
+You have 50,000 unlabelled frames and enough time to annotate twenty. Your model is least confident about a single rainy minute. Should that minute consume the entire budget?
 
 First choose what a label buys you. A frame-level tag answers whether a vehicle appears. A box teaches location. A pairwise preference tells a ranking system which result should appear first.
 

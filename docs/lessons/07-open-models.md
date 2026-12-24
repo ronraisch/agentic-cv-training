@@ -4,6 +4,17 @@
 [← Previous — Cloud segmentation research project](../../labs/research/04-clouds.md) · [Next → — Video representations and consumer questions](06-video.md)
 <!-- /trainee-navigation -->
 
+## Which answer can you draw on the image?
+
+![Three possible outputs for the same car are a similarity score of 0.84, a rectangle and the words “a yellow car”.](../reading/assets/openings/lesson-07.svg)
+
+<details>
+<summary>Check your prediction</summary>
+
+The rectangle gives coordinates. The score can rank similar images, and the description can answer a question about colour. Choosing a model starts with the information its caller actually needs.
+
+</details>
+
 [Deep Learning syllabus](../syllabi/deep.md) · [Ordinary-camera video](../../labs/research/05-video.md)
 
 

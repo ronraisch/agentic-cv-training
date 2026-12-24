@@ -6,9 +6,18 @@
 
 [Chapter index](chapter-index.md) · [Source coverage](sources.md)
 
-## Which window did the camera see twice?
+## You matched every window. Are you one floor off?
 
-A building has twelve identical windows and one chipped corner. You need to align two views. A window may be easy to find and still be a terrible way to identify a particular position.
+![Two repeated window grids have three parallel matches displaced down by one floor. The chipped upper corner stays in the same place.](assets/openings/cv-matching-motion.svg)
+
+Trust the three coloured matches for a moment. Where would they put the yellow corner?
+
+<details>
+<summary>Check your prediction</summary>
+
+The three matches agree on a translation, but the chipped corner contradicts them. A consensus can be large and wrong when the same pattern repeats. Look for evidence that breaks the symmetry.
+
+</details>
 
 Companion lab: [Two-image stitching](../../labs/research/02-classical-cv.md#task-2-stitch-two-images-from-one-flight).
 

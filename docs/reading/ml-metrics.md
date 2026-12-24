@@ -6,9 +6,18 @@
 
 [Chapter index](chapter-index.md) · [Source coverage](sources.md)
 
-## Would you want to read these alerts?
+## Which smoke alarm deserves the job?
 
-A detector checks 1,000 frames. Ten contain smoke. It catches eight and raises twelve false alarms. Before calculating accuracy, count the messages a person would open.
+![Over 1,000 frames with ten fires, alarm A catches eight with twelve false alarms. Alarm B never rings.](assets/openings/ml-metrics.svg)
+
+Both alarms watched 1,000 frames. Ten contained smoke. Which alarm has higher accuracy, and which would you hire?
+
+<details>
+<summary>Check your prediction</summary>
+
+B wins on accuracy, 99% against 98.6%, by ignoring every fire. If you’re the person on call, which number would you want printed on the box?
+
+</details>
 
 ![Raising the threshold removes six false alarms and two real alerts. Both rows come from the same ten positive frames.](assets/alert-counts.svg)
 
@@ -36,6 +45,8 @@ Raising the threshold removes six false alarms and two real alerts. Both rows co
 </details>
 
 ## Begin with the decision unit
+
+A detector checks 1,000 frames. Ten contain smoke. It catches eight and raises twelve false alarms. Before calculating accuracy, count the messages a person would open.
 
 We’re scoring one yes or no per frame. A fire lasting ten frames could instead count as one incident. Pick the unit before counting mistakes or comparing systems.
 

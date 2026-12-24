@@ -6,9 +6,18 @@
 
 [Chapter index](chapter-index.md) · [Source coverage](sources.md)
 
-## Who gets to predict this truck?
+## Who owns the truck parked on a grid line?
 
-Draw a truck across the boundary between two grid cells. Both cells can see part of it. During training the detector needs a rule for which prediction should learn from the truck.
+![One truck straddles two adjacent grid cells. Both candidate locations A and B have evidence for the same object.](assets/openings/dl-detection-head.svg)
+
+Suppose both locations predict the same truck. Should training reward both of them?
+
+<details>
+<summary>Check your prediction</summary>
+
+Both cells can see it. A matching rule tells them which predictions get credit in training. At inference, two high scores could mean a duplicate or two vehicles parked very closely. You need the coordinates to tell.
+
+</details>
 
 Companion lab: [Oriented detection](../../labs/research/04-oriented-detection.md).
 

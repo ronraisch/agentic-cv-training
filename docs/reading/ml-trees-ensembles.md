@@ -6,9 +6,18 @@
 
 [Chapter index](chapter-index.md) · [Source coverage](sources.md)
 
-## Can two bad rules make a good detector?
+## Would you trust three witnesses who all looked away?
 
-A shiny roof looks like a car until you measure its area. A small shadow has the right area but the wrong brightness. A tree can ask a different second question depending on the first answer.
+![Three classifiers make the same mistake on the fifth crop, even though each gets the other four right.](assets/openings/ml-trees-ensembles.svg)
+
+Crop five is the one the customer called about. Would a majority vote rescue it?
+
+<details>
+<summary>Check your prediction</summary>
+
+A majority vote still misses crop five. Model diversity helps when one model recovers something another missed. Three confident copies of the same mistake give you a very confident mistake.
+
+</details>
 
 <details>
 <summary>Jump to a concept</summary>

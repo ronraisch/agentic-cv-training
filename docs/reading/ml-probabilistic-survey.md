@@ -2,9 +2,18 @@
 
 [Chapter index](chapter-index.md) · [Source coverage](sources.md)
 
-## What happened while the camera was offline?
+## How bad was rush hour while the camera was offline?
 
-A traffic counter goes dark for an hour. You need both an estimate of the missing count and a way to describe how uncertain it is. Different models make different promises about that gap.
+![Two possible traffic curves agree outside a missing hour. One stays flat inside it and one peaks sharply.](assets/openings/ml-probabilistic-survey.svg)
+
+Nobody recorded the missing hour. How could two predictions disagree so much and fit the sensor readings equally well?
+
+<details>
+<summary>Check your prediction</summary>
+
+Both curves touch every observation. The taller peak might reflect a stadium emptying. The gentler curve might be a normal Tuesday. Your model’s assumptions decide which explanation wins inside the gap.
+
+</details>
 
 <details>
 <summary>Jump to a concept</summary>

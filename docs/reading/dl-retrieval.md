@@ -6,9 +6,18 @@
 
 [Chapter index](chapter-index.md) · [Source coverage](sources.md)
 
-## Where did the right image disappear?
+## Why does a search for cranes keep finding yellow roofs?
 
-You remember a yellow crane beside a warehouse. Search returns ten yellow roofs. Before changing the model, find one known crane in the collection and follow its score through the system.
+![A yellow crane is followed by three yellow roof crops ranked ahead of another crane.](assets/openings/dl-retrieval.svg)
+
+The first three results are very yellow and very stationary. Would you retrain the image model or inspect the search index first?
+
+<details>
+<summary>Check your prediction</summary>
+
+Check the exact ranking first. If the crane is already fourth there, rebuilding the approximate index may only make it retrieve the wrong roofs more faithfully. The colour cue is a hypothesis you can test by changing the crops.
+
+</details>
 
 <details>
 <summary>Jump to a concept</summary>
@@ -30,6 +39,8 @@ You remember a yellow crane beside a warehouse. Search returns ten yellow roofs.
 </details>
 
 ## Retrieval is a system of interfaces
+
+You remember a yellow crane beside a warehouse. Search returns ten yellow roofs. Before changing the model, find one known crane in the collection and follow its score through the system.
 
 The encoder turns each crop into a vector. The index maps vectors back to stable IDs. Metadata filters decide which IDs are eligible. Confirm the crane is indexed and the query and database use compatible preprocessing and versions.
 

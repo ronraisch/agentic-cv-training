@@ -6,6 +6,17 @@
 
 [Chapter index](chapter-index.md) · [Source coverage](sources.md)
 
+## One car. Three perfectly reasonable answers.
+
+![A crop labelled car, a tight bounding box around the car, and a binary silhouette preserve different spatial information.](assets/openings/deep.svg)
+
+<details>
+<summary>Check your prediction</summary>
+
+A class label tells you what is present. A box tells you where to crop. A mask tells you which pixels to keep. Once you choose the answer, you can work backward to decide what the network must remember.
+
+</details>
+
 Follow a small vehicle from its original pixels to a class score, a box and a mask. Learn how a weight changes, then how convolutions collect local evidence. After that, follow information across frames and patches. Finish by measuring what the deployed system can see and how long a user waits.
 
 Use the chapters offline. The video links below are optional companions for study. Check the syllabus for your assigned work.
