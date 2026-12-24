@@ -152,6 +152,8 @@ def render(node):
     if isinstance(node, str):
         return node
     tag = node.tag
+    if tag in {'label', 'button', 'select'}:
+        return ''
     if tag == 'math':
         formula = math(node).strip()
         if node.attrs.get('display') == 'block':

@@ -6,7 +6,13 @@
 
 [Chapter index](chapter-index.md) · [Source coverage](sources.md)
 
-A model reading a sentence or a picture receives a collection of input units. A word may depend on another word far away, and one image patch may need context from another part of the scene. Attention computes a different weighted combination of available information for each position.
+Translate “The river bank flooded.” Now translate “The central bank intervened.” French gives us *rive* in the first case and *banque* in the second. If the lookup table gives *bank* exactly the same vector both times, where does the distinction enter?
+
+![river / bank / flooded · ↓  Encoder mixes the source in both directions  ↓ · memory for river / memory for bank / memory for flooded · ↓  Decoder reads memory and its French prefix  ↓ · prefix   La / next word   rive](assets/bank-translation.svg)
+
+The decoder can consult river while choosing rive. The source stays available for every subsequent word.
+
+Let’s follow the three source words *river bank flooded* through one attention head. We’ll invent tiny weights so you can check every multiplication. The translation illustrates the task. These weights have never been trained to translate.
 
 <details>
 <summary>Jump to a concept</summary>
@@ -17,9 +23,9 @@ A model reading a sentence or a picture receives a collection of input units. A 
 
 - [Attention from shapes](#attention-from-shapes)
 
-- [Order, heads and architecture](#order-heads-and-architecture)
+- [Position distinguishes word order and heads mix different evidence](#order-heads-and-architecture)
 
-- [Walk through the original encoder and decoder](#original-transformer)
+- [From three source vectors to the next French word](#original-transformer)
 
 - [Which part would you use?](#transformer-families)
 
@@ -27,7 +33,7 @@ A model reading a sentence or a picture receives a collection of input units. A 
 
 - [What attention does not prove](#what-attention-does-not-prove)
 
-- [Seeing a mask change the computation](#seeing-a-mask-change-the-computation)
+- [Test for leakage by changing a future word](#seeing-a-mask-change-the-computation)
 
 </details>
 
@@ -47,68 +53,77 @@ In a self-attention layer the representation for *was* can get a contribution di
 
 Before the model can compare positions, it needs a representation for each input unit. A text tokenizer assigns IDs to units that may be subwords or byte-based pieces rather than whole words. A learned embedding table turns those IDs into vectors. This also explains why text length in characters is not the same as sequence length: unusual strings and different languages may produce different token counts. Word2vec provides an earlier example of learning vectors through context prediction or discrimination; its training objective determines which similarities are useful, and its static word vectors do not resolve every context-dependent meaning.
 
-## Attention from shapes
+<a name="attention-from-shapes"></a>
 
-### Calculate one attention row by hand
+## One query from bank scores all three keys
 
-Imagine three image tokens, one for a vehicle-sized patch and two for its surroundings. For the vehicle query, suppose the three compatibility scores after scaling are (0, 1, 0). Softmax exponentiates each entry and divides by the total. The resulting weights are about (0.21, 0.58, 0.21). This is one row of an attention map.
+Write each embedding as a row. For this calculation leave out position and bias. Use (1, 0) for river, (0, 1) for bank and (−1, 0) for flooded. We want a destination to select evidence independently of what each source contributes. So give each row three jobs, each with its own learned matrix.
 
-Now give those same tokens scalar values (2, 10, 4). The query's output is the weighted sum, about 7.03. If the middle value becomes 0, the output drops to about 1.27 even though the heatmap stays exactly the same. The heatmap shows the weights used to combine the values. You also need the values to know what information was combined.
+Our query matrix swaps coordinates, the key matrix copies them and the value matrix doubles the first coordinate. These choices are deliberately simple. A trained network can mix every input coordinate into every output coordinate.
 
-In a model the compatibility scores come from comparing one query vector with each key vector. Each value can be a vector too, so the weighted sum combines vectors coordinate by coordinate. Repeat for each query and stack the rows. This is the computation that the matrix notation below performs at once.
+Bank sends the query (1, 0). Its dot product with a key (x, y) is 1 × x + 0 × y. River scores 1. Bank scores 0 even against itself, because the two projections differ. Flooded scores −1. Using those scores directly would let a negative score reverse the sign of a source and the total would be zero.
 
-In a full attention layer, the weights in the numerical example are computed from the input. For N token vectors collected in X, learned projections produce queries Q, keys K and values V. Let M be the additive mask and let softmax act across the keys of each query. The output is
+### Softmax turns three scores into shares of one unit
+
+Divide each score by √2 for the two key coordinates. Exponentiation preserves their order and makes every finite entry positive. Their exponentials sum to 3.521, so river receives 2.028 / 3.521 ≈ 0.576. Multiply each value vector by its share and add coordinate by coordinate.
+
+![river / bank / flooded · x = (1, 0) / x = (0, 1) / x = (−1, 0) · ↓  Swap the two entries of bank to get q = (1, 0) · q · k = 1 / q · k = 0 / q · k = −1 · 1 / √2 = .707 / 0 / √2 = 0 / −1 / √2 = −.707 · exp → 2.028 / exp → 1 / exp → .493 · .576 × (2, 0) / .284 × (0, 1) / .140 × (−2, 0) · (1.152, 0) / (0, .284) / (−.280, 0) · Sum across columns → bank receives (.872, .284)](assets/bank-row.svg)
+
+Each column supplies a key and a value. The last column has a positive weight but subtracts from the first coordinate.
+
+### Why divide by the square root of the key width?
+
+Imagine independent, zero-mean query and key entries with unit variance. Each product has variance one. Adding *d* independent products gives variance *d* and standard deviation √*d*. Dividing by that deviation keeps a wider head from starting with much sharper preferences just because it has more coordinates. Once one weight approaches one, its softmax derivative w(1 − w) approaches zero. Learning to redistribute that weight becomes harder.
+
+<a name="start-with-a-case"></a>
+
+## Mask flooded and river gains weight without changing its key
+
+Before moving the slider, predict what happens at zero gain. All visible scores tie. The two opposite values cancel in the first coordinate. Then enable the causal mask, which allows only the selected position and earlier ones. With bank selected you’ve removed the negative contribution. What else changed?
+
+| Key | Scaled score | Weight | Contribution |
+| --- | --- | --- | --- |
+| river | 0.707 | 0.576 | (1.152, 0) |
+| bank | 0 | 0.284 | (0, 0.284) |
+| flooded | −0.707 | 0.140 | (−0.280, 0) |
+
+bank · gain ×1 · sum (0.872, 0.284)
+
+At gain one the denominator drops to 3.028. River now receives about 0.670. Simply zeroing the last weight after normalization would leave only 0.860 total mass. A causal mask belongs before softmax. A padding mask similarly excludes empty slots. A row with every key masked has no distribution, so handle it explicitly.
+
+## Stack the three queries to recover the matrix equation
+
+![query ↓    keys → / river / bank / flooded · river / .248 / .503 / .248 · bank / .576 / .284 / .140 · flooded / .401 / .198 / .401 · Multiply each row by the same three value vectors · river → (0, .503) / bank → (.872, .284) / flooded → (0, .198)](assets/bank-matrix.svg)
+
+Read across for one destination. Only the middle row breaks the tie between the first and last keys. Values shown to three decimals.
+
+For N tokens of width D, multiply X by three matrices of shapes D × dₖ, D × dₖ and D × dᵥ. The resulting Q and K have N rows of width dₖ. Transposing K makes its keys columns, so entry (i, j) of QKᵀ compares query i with key j. Add zero for an allowed pair and negative infinity for a forbidden pair in M. Normalize across j.
 
 $$
 \operatorname{Attention}(Q,K,V)=\operatorname{softmax}\left(\frac{QK^\top}{\sqrt{d_k}}+M\right)V
 $$
 
-The Q–K comparison produces a weight for each available position; multiplying by V combines the content at those positions. Self-attention creates all three projections from the same sequence, but they are generally different tensors. Cross-attention uses a separate memory for keys and values: a translation decoder, for example, queries the encoder’s representation.
-
-The division by $\sqrt{d_k}$ happens before softmax. Under common initialization assumptions it moderates the growth in score variance as key dimension increases, helping avoid an excessively sharp distribution. Multiplying the result after softmax would change its magnitude rather than serve the same purpose. Masks change which positions are available: a causal mask excludes future positions, while a padding mask excludes absent tokens. A mask broadcast along the wrong axis can leave the output shape unchanged while letting forbidden information through.
-
-### Build the weights before multiplying the values
-
-Start with one two-dimensional query `[1, 0]` and keys `[1, 0]`, `[0, 1]` and `[−1, 0]`. The dot products are 1, 0 and −1. After division by the square root of 2, softmax exponentiates the three scaled scores and divides each by their sum. This gives positive weights that add to one. The first position receives the most weight because its key aligns best with the query.
-
-Give the three positions scalar values of 10, 20 and 30. The output is the weighted sum of those numbers. Now mask the third position. Its weight becomes zero and the remaining weights are renormalized. The output can change even if the first two scores and all the values stay fixed, because the set competing for weight changed.
-
-| Change one part | What can change in the result |
-| --- | --- |
-| Change a key while keeping the query fixed | That position's score and the distribution across positions |
-| Change a value while keeping scores and masks fixed | The content of the sum, with the same weights |
-| Mask a position | Which positions contribute and how the remaining weights are normalized |
-
-In a real layer there are many queries, and the values are vectors. The same calculation runs for each query. Tracking the score matrix as query positions by key positions is especially helpful when constructing masks.
-
-<a name="start-with-a-case"></a>
-
-## Separating where attention looks from what it reads
-
-Suppose attention has assigned three input positions weights of 0.1, 0.7 and 0.2. Their scalar values are 1, 5 and 0. The weighted sum is 3.6.
-
-![Change a value. Keep the attention. Key/value A: 0.1; Key/value B: 0.7; Key/value C: 0.2](assets/dl-attention-toy.svg)
-
-Now change only the middle value from 5 to 2. With those weights unchanged, the result becomes 1.5. The example separates two jobs inside attention: queries and keys determine the weights, while values supply the content being combined.
+The N × N weights multiply N × dᵥ values to give N × dᵥ messages. The two matrix products take work proportional to N²(dₖ + dᵥ) per head. Storing the full weight grid takes N² entries. Tiled implementations can avoid holding that entire grid at once.
 
 ```python
 import numpy as np
 
-weights = np.array([0.1, 0.7, 0.2])
-values = np.array([1.0, 5.0, 0.0])
-print(round(float(weights @ values), 2))
-values[1] = 2.0
-print(round(float(weights @ values), 2))
+X = np.array([[1., 0.], [0., 1.], [-1., 0.]])
+Q = X @ np.array([[0., 1.], [1., 0.]])
+K = X.copy()
+V = X @ np.diag([2., 1.])
+scores = Q @ K.T / np.sqrt(K.shape[1])
+e = np.exp(scores - scores.max(axis=1, keepdims=True))
+A = e / e.sum(axis=1, keepdims=True)
+Z = A @ V
+assert np.allclose(A.sum(axis=1), 1)
+assert np.allclose(Z[1], [.872, .284], atol=.001)
+print(Z.round(3))
 ```
 
-This prints:
+Subtracting the largest score divides numerator and denominator by the same factor and prevents overflow. The printed rows match the bottom of the diagram. Try normalizing down columns instead. The result still fits the next layer, but the row-sum check catches the mistake.
 
-```text
-3.6
-1.5
-```
-
-This small weighted sum is the last step of attention. The rest of the layer explains how the model learns the projections and produces the weights.
+Keep Q and K fixed and replace river’s value with (0, 0). Bank’s first coordinate drops to −0.280 while its attention picture stays identical. This is why a bright square alone tells us so little about a prediction.
 
 ### Self-check
 
@@ -133,7 +148,9 @@ Q, K and the mask determine the weights. V supplies the content of the weighted 
 
 Change a key or a value and compare the attention weights with the weighted output. [Attention map playground](../playgrounds/attention-map.html)
 
-## Order, heads and architecture
+<a name="order-heads-and-architecture"></a>
+
+## Position distinguishes word order and heads mix different evidence
 
 ### When moving a token changes the meaning
 
@@ -149,7 +166,7 @@ A Transformer block also includes feedforward layers, residual connections and n
 
 <a name="original-transformer"></a>
 
-## Walk through the original encoder and decoder
+## From three source vectors to the next French word
 
 Think of the encoder as preparing a searchable version of the source. The decoder maintains a representation of the answer so far. It consults the source at each decoder layer and eventually produces a score for every token that could come next.
 
@@ -182,6 +199,10 @@ The decoder states provide the queries. The incoming encoder output provides the
 </details>
 
 </details>
+
+![one head (.872, .284) / second head (u, v) · ↓ concatenate four entries and project back to two ↓ · bank input + projected message → normalize · ↓ same small network applied separately to each row ↓ · add its input back → normalize → next encoder layer](assets/bank-block.svg)
+
+With two width-two heads, a 4 × 2 output projection makes the residual addition possible. This sketch follows the original post-normalization order.
 
 ### What each piece contributes
 
@@ -227,9 +248,11 @@ Primary source: [Vaswani et al., Attention Is All You Need](https://arxiv.org/ab
 
 An attention heatmap is a pattern of aggregation, not an automatic causal explanation or a segmentation mask. Global receptive access does not guarantee a tiny object remains detectable after patchification and preprocessing. Model output can attend to context shortcuts. Evaluate controlled occlusions and example-level behavior if making interpretability claims.
 
-## Seeing a mask change the computation
+<a name="seeing-a-mask-change-the-computation"></a>
 
-To inspect attention beyond the weighted sum, use one query and three short key vectors. Compute their dot products, scale them and apply softmax, then compare the weighted values. Masking one key should remove its contribution and redistribute the remaining weights. This small calculation is also a practical way to detect an axis error that a larger model’s output shape would not reveal.
+## Test for leakage by changing a future word
+
+Run the decoder twice in evaluation mode. Keep the source and the first two decoder inputs fixed. Change only the third decoder input. The first two output rows should agree within numerical tolerance. If either moves, inspect mask orientation and any step that mixes positions. The same test would be inappropriate for a bidirectional encoder, where the final word is allowed to disambiguate the first.
 
 <details>
 <summary>Original source references and provenance</summary>
