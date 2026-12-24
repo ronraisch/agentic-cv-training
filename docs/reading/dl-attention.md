@@ -29,7 +29,7 @@ Let’s follow the three source words *river bank flooded* through one attention
 
 - [From three source vectors to the next French word](#original-transformer)
 
-- [Which part would you use?](#transformer-families)
+- [The attention mask determines who can read which tokens](#transformer-families)
 
 - [Vision Transformers](#vision-transformers)
 
@@ -238,7 +238,13 @@ Shifting makes the current input token the previous output token. The mask preve
 
 <a name="transformer-families"></a>
 
-## Which part would you use?
+## The attention mask determines who can read which tokens
+
+| Architecture | At the word bank | What it can produce |
+| --- | --- | --- |
+| Encoder | Reads river, bank and flooded | A contextual vector for bank |
+| Causal decoder | Reads river and bank | Scores for a possible continuation |
+| Encoder–decoder | French prefix queries the whole English source | Scores for rive after La |
 
 For translation, the original encoder–decoder arrangement gives each output token access to an entire source sentence and the generated prefix. An encoder-only model gives all input tokens bidirectional context and is a useful backbone for classifying a document or producing a vector for each patch. A decoder-only language model uses a stack of causally masked self-attention layers, typically without a separate source encoder. The prompt and generated answer form one sequence. The Transformer block is a reusable design. The objective, attention mask and output head determine what task it performs.
 

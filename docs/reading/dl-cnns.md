@@ -25,7 +25,7 @@ For a shape-by-shape walkthrough, see the chapters on [classification](dl-classi
 
 - [Fully connected and fully convolutional](#fully-connected-and-fully-convolutional)
 
-- [Architecture ideas worth retaining](#architecture-ideas-worth-retaining)
+- [Residual paths add features while bottlenecks reduce the cost of mixing them](#architecture-ideas-worth-retaining)
 
 - [Dense outputs and multiscale features](#dense-outputs-and-multiscale-features)
 
@@ -146,7 +146,11 @@ The receptive field starts at 1. Each layer adds two input positions at stride 1
 
 A dense layer over flattened H-by-W-by-C features can be expressed as an H-by-W convolution with output channels matching the dense outputs, using a consistent weight reshape. A dense operation applied separately at each spatial position corresponds to a 1-by-1 convolution. These are different cases; converting every dense layer to 1-by-1 convolution is not generally correct. The conversion can slide the learned computation over larger inputs but does not guarantee unchanged semantics at different resolutions.
 
-## Architecture ideas worth retaining
+<a name="architecture-ideas-worth-retaining"></a>
+
+## Residual paths add features while bottlenecks reduce the cost of mixing them
+
+Suppose a 3 × 3 layer maps 64 channels to 64 at the same resolution. It needs 36,864 kernel weights. First squeeze 64 channels to 16 at each pixel with a 1 × 1 layer. Filter those 16 channels spatially and expand back to 64. Now the weights total 1,024 + 2,304 + 1,024 = 4,352. You’ve limited the number of features that can exchange information across pixels. Keeping the original 64-channel map alongside this branch lets you add the new features back at corresponding locations.
 
 LeNet/AlexNet illustrate learned hierarchical features and larger-scale training. VGG organizes depth with small filters. Inception combines branches at multiple effective scales. ResNet adds residual paths, easing optimization of deep networks; residual addition requires compatible shapes and may use a projection. DenseNet concatenates features from earlier blocks, changing channel growth and memory. These are design choices about information and gradients, not just year-by-year names.
 

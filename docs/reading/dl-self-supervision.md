@@ -21,7 +21,7 @@ A collection of images can be useful even if nobody has labelled which objects a
 
 - [Why identical embeddings can satisfy a naive similarity objective](#collapse-and-teacher-student-learning)
 
-- [Evaluate a frozen representation](#evaluate-a-frozen-representation)
+- [Freeze the encoder and compare object retrieval with scene retrieval](#evaluate-a-frozen-representation)
 
 - [Few-shot and feedback](#few-shot-and-feedback)
 
@@ -155,7 +155,11 @@ Identical vectors satisfy a closeness objective trivially and cannot distinguish
 
 </details>
 
-## Evaluate a frozen representation
+<a name="evaluate-a-frozen-representation"></a>
+
+## Freeze the encoder and compare object retrieval with scene retrieval
+
+Build a small gallery with three distractors for each query aircraft. Include the same runway without a plane, a similar plane at a different airport and a different plane in the original scene. Which one should rank first? Decide whether the task is identity, category or place recognition before calling any of these a mistake.
 
 Linear probing trains a small classifier on frozen features. KNN tests neighborhood structure. Fine-tuning changes the encoder as well as the head and has a different compute and overfitting profile. Report the number of labeled examples, class split and whether novel test categories were used in model selection. Strong image-level transfer does not establish precise instance localization. Crop context, object scale and resize strategy affect proposal embeddings.
 

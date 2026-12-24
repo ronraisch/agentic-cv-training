@@ -15,7 +15,7 @@ For the distinction between a spatial embedding and a pooled vector, see [Featur
 <details>
 <summary>Jump to a concept</summary>
 
-- [One vector, one decision](#one-vector-one-decision)
+- [One row of weights scores each candidate class](#one-vector-one-decision)
 
 - [A bias shifts the boundary away from the origin](#worked-dl-classification-head)
 
@@ -25,7 +25,11 @@ For the distinction between a spatial embedding and a pooled vector, see [Featur
 
 </details>
 
-## One vector, one decision
+<a name="one-vector-one-decision"></a>
+
+## One row of weights scores each candidate class
+
+For the moment hold the backbone fixed. Suppose two crops produce exactly the same vector. Every deterministic head will give them the same scores, however many layers it has. The first diagnostic for a confused pair is therefore to inspect the two input crops and their vectors. Later we’ll use a linear head to ask whether a simple boundary can already separate them.
 
 Suppose an encoder produces one 768-dimensional vector per crop. A linear head learns one row of 768 weights and a bias for each of the three classes. Each row produces one score, or logit. For a crop embedding *x*, a weight matrix *W* and bias vector *b*, the whole head is
 

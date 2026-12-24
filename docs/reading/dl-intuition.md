@@ -23,7 +23,7 @@ You train a detector on aerial tiles. The loss comes down, the validation score 
 
 - [What changes when you turn a knob?](#architecture-knobs)
 
-- [Make an experiment that can change your mind](#make-a-diagnostic-experiment)
+- [Compare spare slots and missing positives before retraining](#make-a-diagnostic-experiment)
 
 - [Further reading](#sources)
 
@@ -96,7 +96,9 @@ Keep three dimensions distinct when reading a config: **feature width** is how m
 
 <a name="make-a-diagnostic-experiment"></a>
 
-## Make an experiment that can change your mind
+## Compare spare slots and missing positives before retraining
+
+Suppose only 19 of 100 slots contain confident detections on a tile with 40 labeled targets. There is space for all 40, but low confidence might hide good boxes. Remove the score cutoff for diagnosis and match the raw boxes. If 39 objects now match, check scores and calibration first. If only 19 match, inspect feature resolution and training assignments. Make the decision on a development set and reserve untouched scenes for the final comparison.
 
 - **Start with a known batch.** Pick a few clear, fully labeled examples, turn off strong augmentation and inspect the transformed labels. Try to overfit those examples and view the decoded outputs. Failure is a reason to check loss targets, gradients and model constraints. Success only shows the system can fit those inputs.
 

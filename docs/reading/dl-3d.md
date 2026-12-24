@@ -15,7 +15,7 @@ A camera records where a point appears in its image, and several points at diffe
 
 - [Geometry before architecture](#geometry-before-architecture)
 
-- [Depth and ambiguity](#depth-and-ambiguity)
+- [A nearby small object can project like a distant large one](#depth-and-ambiguity)
 
 - [Optional camera pose](#camera-pose)
 
@@ -27,7 +27,11 @@ A camera records where a point appears in its image, and several points at diffe
 
 Imagine a road behind a fence. A depth map gives one value per visible pixel. A relative map may correctly place the fence closer without telling us how many meters separate them.
 
-## Depth and ambiguity
+<a name="depth-and-ambiguity"></a>
+
+## A nearby small object can project like a distant large one
+
+With a pinhole camera, an upright object of height H at distance Z projects to height fH/Z when the object plane is parallel to the image. A one-metre marker at ten metres and a two-metre marker at twenty metres both occupy 60 pixels for f = 600 pixels. A second viewpoint gives us a measurement that depends on distance even when we don’t know the marker height.
 
 ### Move your head and watch the near object
 

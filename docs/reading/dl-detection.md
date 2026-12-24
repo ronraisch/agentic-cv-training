@@ -23,7 +23,7 @@ For a shape-by-shape walkthrough, see the chapters on [classification](dl-classi
 
 - [Single-stage and multiscale detection](#single-stage-and-multiscale-detection)
 
-- [Set prediction with DETR](#set-prediction-with-detr)
+- [DETR assigns credit jointly across all objects](#set-prediction-with-detr)
 
 - [Dense masks and OCR](#dense-masks-and-ocr)
 
@@ -117,7 +117,18 @@ SSD predicts classes and box offsets from several feature scales using default b
 
 NMS suppresses overlapping lower-scored predictions under a specified overlap rule. It may remove duplicate predictions, but also true neighboring objects. Class-wise versus class-agnostic NMS and oriented versus horizontal overlap differ. Record threshold order and whether confidence filtering or a maximum-detections cap removes candidates first.
 
-## Set prediction with DETR
+<a name="set-prediction-with-detr"></a>
+
+## DETR assigns credit jointly across all objects
+
+Two queries, A and B, compete for two trucks. Lower costs mean better matches. A costs 1 for truck 1 and 2 for truck 2. B costs 2 for truck 1 and 9 for truck 2. Give A its favorite and you pay 1 + 9 = 10. Switch the assignments and you pay 2 + 2 = 4. A locally worse choice can improve the whole set.
+
+| Query | Truck 1 | Truck 2 |
+| --- | --- | --- |
+| A | 1 | **2 ✓** |
+| B | **2 ✓** | 9 |
+
+The Hungarian algorithm solves this assignment problem. These are illustrative combined costs. In an actual run inspect the relative scales of the class, coordinate and overlap terms. An oversized coordinate penalty can change which query learns a class.
 
 ### Decide who gets credit for one object
 

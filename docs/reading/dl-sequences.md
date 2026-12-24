@@ -23,7 +23,7 @@ A video is a sequence of frames. A frame classifier can answer a question about 
 
 - [Video representations](#video-representations)
 
-- [Sampling and realistic evaluation](#sampling-and-realistic-evaluation)
+- [Sampling can erase a short event before the model runs](#sampling-and-realistic-evaluation)
 
 - [Pseudo-labels and teacher models](#pseudo-labels-and-teacher-models)
 
@@ -117,7 +117,11 @@ A mean depends on which vectors are included, and reversing their order leaves i
 
 </details>
 
-## Sampling and realistic evaluation
+<a name="sampling-and-realistic-evaluation"></a>
+
+## Sampling can erase a short event before the model runs
+
+A barrier drops at 2.1 seconds and rises again at 2.4. A sampler taking frames at 2.0 and 2.5 sees it raised twice. Move the sampling clock by 0.25 seconds and the same model now gets a useful frame. Evaluate several offsets before attributing a missed event to the recurrent state.
 
 Short clips can miss rare events; long clips increase context but mix irrelevant content. Sample using the deployment event duration, preserve actual timestamps and evaluate sensitivity to speed and gaps. Split by source video/session/camera as appropriate. Random frame splits reward memorizing backgrounds. Report latency from observed input to a decision, not just the model forward time. A clip-level score does not establish accurate event boundaries or stable online alerts.
 

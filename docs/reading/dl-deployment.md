@@ -27,7 +27,7 @@ For a worked example of choosing a frozen feature layer before fine-tuning, see 
 
 - [Compilation trades setup time for faster repeated execution](#compilation)
 
-- [Production handover](#production-handover)
+- [Measure the complete request and replay the first bad result](#production-handover)
 
 </details>
 
@@ -154,7 +154,11 @@ Six images take 45 ms and seven take 52 ms. For a 50 ms first-response budget th
 
 A model compiler captures or traces computation, transforms a graph and generates/selects kernels. Operator fusion can reduce memory traffic and launch overhead. Dynamic shapes, unsupported operations and data-dependent control flow can cause graph breaks or multiple compiled variants. Compilation is a transformation of execution, not proof of equivalent results. Compare outputs, task metrics and error cases across representative shapes and record compile time separately from steady-state latency.
 
-## Production handover
+<a name="production-handover"></a>
+
+## Measure the complete request and replay the first bad result
+
+Record a request whose total time exceeds the budget, then split it into queueing, decoding, preprocessing, execution and postprocessing. If the 59 ms batch example spends 35 ms filling the batch, even halving the 24 ms device time leaves 47 ms before decoding and transfer. A faster kernel alone may leave too little room for the rest.
 
 The final deliverable is an inference-only notebook that loads inputs, preprocesses, constructs/loads the model, predicts, postprocesses and writes outputs using declared packages. Demonstrate it from a fresh process and compare to the verified research path on representative and edge cases. Keep a separate validation entry point for output comparisons and dataset checks. Document observed limitations and missing assets explicitly; do not hide a model download inside inference.
 

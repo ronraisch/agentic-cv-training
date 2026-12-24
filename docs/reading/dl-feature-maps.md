@@ -21,7 +21,7 @@ Two aerial tiles contain the same number of cars. In one tile all the cars sit o
 
 - [Trace a feature cell back to its input neighborhood](#stride-and-receptive-field)
 
-- [Design backward from the answer you need](#maps-in-network-design)
+- [A crop label can use one vector while a boundary needs a grid](#maps-in-network-design)
 
 - [Transfer learning: borrow the representation that fits the job](#transfer-learning)
 
@@ -101,7 +101,9 @@ Consider an eight-pixel car after resizing. At stride 8 it spans about one grid 
 
 <a name="maps-in-network-design"></a>
 
-## Design backward from the answer you need
+## A crop label can use one vector while a boundary needs a grid
+
+Return to the mirrored rows. A classifier asked “is a car present?” should answer yes for both. A segmenter asked “which cells contain cars?” should reverse its answer. Before choosing a layer, write down how its output ought to change when you mirror the input. That is a test you can run with one labeled image.
 
 | Task | What to keep | What the head does |
 | --- | --- | --- |

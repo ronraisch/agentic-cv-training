@@ -21,7 +21,7 @@ Suppose someone wants to search images using a phrase such as “red car near a 
 
 - [Ground each proposed label in a region before checking location](#open-vocabulary-localization)
 
-- [VLM reasoning and uncertainty](#vlm-reasoning-and-uncertainty)
+- [Test the spatial claim by moving the car away from the roundabout](#vlm-reasoning-and-uncertainty)
 
 - [Using an open model responsibly in an experiment](#using-an-open-model-responsibly-in-an-experiment)
 
@@ -160,7 +160,11 @@ An open-vocabulary detector connects region-level image evidence with text conce
 
 Thresholds depend on classes, prompts, scale and sensor. Evaluate positive recall and confusing negatives on independent target data. An absence of returned boxes may reflect a candidate limit, crop choice or low resolution rather than true absence. Save prompts, scores and model identity with outputs so errors can be diagnosed.
 
-## VLM reasoning and uncertainty
+<a name="vlm-reasoning-and-uncertainty"></a>
+
+## Test the spatial claim by moving the car away from the roundabout
+
+Take three labeled examples. One contains a red car near the roundabout. A second shows the same intersection empty. A third contains a red car on a distant road. An answer of “yes” on all three gives one correct answer and two distinct failures. The empty scene tests whether the model requires vehicle evidence. The third tests whether it uses distance. Define “near” before collecting the labels, for example a center within 20 metres of the mapped boundary on a georeferenced image.
 
 A VLM can describe a scene, compare hypotheses or answer a bounded question. Ask for observable evidence and allow abstention, but verify against annotated examples. It can exploit language priors or overlook fine visual differences. A verbal confidence statement is not a measured uncertainty estimate. Test counterexamples with absent objects, misleading text and changed spatial relations.
 

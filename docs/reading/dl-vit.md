@@ -23,7 +23,7 @@ Compare patch tokens with CNN grids in [Feature maps: what the backbone keeps](d
 
 - [Why not use a token for every pixel?](#why-patches)
 
-- [What the paper tested](#what-the-paper-tested)
+- [A fair transfer comparison needs the pretraining data scale](#what-the-paper-tested)
 
 </details>
 
@@ -99,7 +99,11 @@ A 224 × 224 image has 50,176 pixels. Full attention over one token per pixel wo
 
 At 448 × 448 with the same patch size, there are 784 patches. That is four times as many tokens and about sixteen times as many pairwise entries. Smaller patches at a fixed image size have a similar cost. When localizing small objects, compare higher-resolution crops, smaller patches and multi-scale features against the memory and latency they actually cost.
 
-## What the paper tested
+<a name="what-the-paper-tested"></a>
+
+## A fair transfer comparison needs the pretraining data scale
+
+Imagine comparing two encoders on 100 labels. One saw millions more images during pretraining. Its better validation score can still guide a deployment choice, but it cannot isolate the effect of replacing convolutions with attention. Keep those two questions separate when reading the results.
 
 The original study asked whether an architecture close to a standard Transformer could compete with convolutional models on image recognition. It compared models across pretraining data scales and then transferred them to downstream datasets. Its central result was that the approach worked particularly well with large-scale pretraining. A CNN builds in more locality and translation-related structure through shared local filters. ViT's global encoder has a different starting bias. The training results depend on the data scale and recipe, so treat the paper as evidence for a viable architecture and transfer strategy.
 

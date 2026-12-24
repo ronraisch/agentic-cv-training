@@ -17,7 +17,7 @@ A user wants examples of trucks similar to the one in a selected crop. A model c
 
 - [Exact and approximate search](#exact-and-approximate-search)
 
-- [Vector quantization](#vector-quantization)
+- [Compressing vectors can reverse a near tie](#vector-quantization)
 
 - [Reciprocal rank stops at the first useful result](#worked-dl-retrieval)
 
@@ -90,7 +90,11 @@ A and B appear in both lists, so two of the three exact neighbours were recovere
 
 </details>
 
-## Vector quantization
+<a name="vector-quantization"></a>
+
+## Compressing vectors can reverse a near tie
+
+On a one-dimensional line a query at 0.49 is 0.09 from A at 0.40 and 0.02 from B at 0.51. Store only the nearest codeword from {0, 1} for each candidate. A becomes 0 and B becomes 1. The original query is now closer to A. Fetching both original vectors and rescoring them repairs this ranking. Fetching only A cannot bring B back.
 
 Scalar quantization represents each coordinate using fewer numerical levels with declared scales and possibly zero points. Product quantization divides vectors into subspaces and stores a codebook index for each subvector. Approximate distances can be computed efficiently from tables. Compression changes ranking; reranking candidates using higher-precision vectors can recover some accuracy at extra storage and I/O cost. Quantizing stored embeddings is distinct from quantizing a neural model's weights or activations.
 

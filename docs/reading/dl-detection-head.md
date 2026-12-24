@@ -17,7 +17,7 @@ For worked anchor-assignment and query-ceiling diagnostics, see [Deep learning i
 <details>
 <summary>Jump to a concept</summary>
 
-- [CNN detection: let many locations propose boxes](#dense-detection)
+- [Dense detection turns four distances at a grid point into a box](#dense-detection)
 
 - [DETR: let queries ask for objects](#set-detection)
 
@@ -29,7 +29,11 @@ For worked anchor-assignment and query-ceiling diagnostics, see [Deep learning i
 
 <a name="dense-detection"></a>
 
-## CNN detection: let many locations propose boxes
+## Dense detection turns four distances at a grid point into a box
+
+![From reference x 40, y 32 move 8 left and 4 up to 32,28 or 12 right and 6 down to 52,38.](assets/dense-distances.svg)
+
+Image y increases downward. The distances are measured in image pixels here. Multiplying by the stride again would enlarge the box.
 
 Start with a CNN map of shape B × D × H × W. Each location represents a neighborhood in the image. A dense head applies small convolutional branches across that map to predict class scores and box geometry at each location. In a simplified anchor-free design, each location predicts left, top, right and bottom distances from a reference point. For a reference point at image coordinates (40, 32), distances (8, 4, 12, 6) decode to corners (32, 28) and (52, 38). Real implementations define whether distances are in grid units or image pixels.
 

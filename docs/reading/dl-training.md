@@ -15,7 +15,7 @@ To turn a bad learning curve or a missed object into a focused experiment, see [
 <details>
 <summary>Jump to a concept</summary>
 
-- [Layers and representational capacity](#layers-and-representational-capacity)
+- [Why stack layers if two straight lines still give a straight line?](#layers-and-representational-capacity)
 
 - [Loss and backpropagation](#loss-and-backpropagation)
 
@@ -35,7 +35,11 @@ To turn a bad learning curve or a missed object into a focused experiment, see [
 
 </details>
 
-## Layers and representational capacity
+<a name="layers-and-representational-capacity"></a>
+
+## Why stack layers if two straight lines still give a straight line?
+
+Let the first layer double its input and add 1. Let the second multiply by 3 and subtract 4. Together they compute 3(2x + 1) − 4 = 6x − 1. We could have written that with one layer. Insert a rectified linear unit (ReLU) between them, replacing every negative intermediate value with zero. For inputs below −0.5 the output is now fixed at −4. Above that point it follows 6x − 1. We just learned how to put a bend in a graph.
 
 A linear layer applies an affine transformation $h=Wx+b$. Composing affine layers without nonlinearities is still an affine transformation, regardless of depth. Activations such as ReLU, sigmoid and tanh change the function family and gradient behavior. A network with sufficient capacity can approximate broad function classes under a theorem's assumptions, but that theorem does not promise a useful optimizer, a small dataset or good extrapolation.
 
