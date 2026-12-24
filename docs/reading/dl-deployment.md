@@ -1,4 +1,4 @@
-# Transfer learning, LoRA, quantization, compilation and parallel execution
+# Transfer learning, LoRA, quantization, compilation and inference
 
 <!-- trainee-navigation -->
 [← Previous — Vector search, quantization, RAG and retrieval evaluation](dl-retrieval.md) · [Next → — Training and inference fundamentals](../lessons/04-torch.md)
@@ -24,8 +24,6 @@ For a worked example of choosing a frozen feature layer before fine-tuning, see 
 - [Quantization, pruning and distillation](#quantization-pruning-and-distillation)
 
 - [Compilation](#compilation)
-
-- [Distributed execution](#distributed-execution)
 
 - [Production handover](#production-handover)
 
@@ -120,14 +118,6 @@ Compilation can combine operations and specialize them for particular shapes. Se
 A compiler captures a graph of operations. Fusing a bias addition and activation can avoid writing and rereading an intermediate tensor. Dynamic shapes or data-dependent Python control flow can break a graph or force several specialized variants. Replay common and unusual shapes, count compilations and compare outputs with the original model. Near a score threshold, a tiny numeric difference can change the final number of boxes.
 
 A FLOP count estimates arithmetic. A layer that mostly moves activations between memory and the processor may spend most of its time waiting for bytes. Fusion can accelerate that layer without reducing the operation count. Compare a profiler trace with the predicted change.
-
-## Distributed execution
-
-Data parallelism sends different examples to model replicas. Tensor parallelism divides operations across devices. Pipeline parallelism assigns successive stages to different devices. Communication and idle time can outweigh the work saved.
-
-With data parallelism each worker owns a replica, processes a different batch and synchronizes gradients. Four devices with eight examples each and two accumulation steps see 64 examples per update if batches are full and disjoint. Check how the distributed sampler handles a partial final batch. Repeated evaluation samples can bias metrics.
-
-Tensor parallelism splits one operation across devices and communicates partial results. Pipeline parallelism sends microbatches through groups of layers. Early and late stages can sit idle while the pipeline fills and drains. For inference, independent replicas may be simpler when the model fits on one device. Measure communication and utilization before choosing.
 
 ## Production handover
 

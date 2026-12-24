@@ -47,13 +47,9 @@ Give the three frames opening angles 0°, 45° and 90°. Their mean is 45° in e
 
 ## Recurrent state
 
-A recurrent network updates a hidden state hₜ using the current frame and hₜ₋₁. An LSTM maintains a memory with learned gates controlling what to forget, add and expose. Across long clips, even a good memory needs useful sampled frames.
+What is an RNN? Watch a door open one frame at a time. A recurrent neural network combines each frame with a short summary of earlier frames. It passes the updated summary to the next step. The same half-open door can mean opening or closing depending on that history.
 
-To count a crossing, store the last reliable side of a line for each identity. A recurrent network generalizes that hand-written state through $h_t=\phi(W_xx_t+W_hh_{t-1}+b)$. The matrices map the new input and previous state into a common width. The same parameters are reused at each step. During backpropagation through time, repeated Jacobian products can shrink or amplify gradients.
-
-An LSTM updates memory through $c_t=f_t\odot c_{t-1}+i_t\odot g_t$. The forget gate f controls retained memory. The input gate i controls how much candidate g enters. The symbol ⊙ means elementwise multiplication. The output gate exposes $h_t=o_t\odot\tanh(c_t)$. If f stays near one and i near zero, memory can persist through many frames. Reset state when a new recording begins.
-
-A gated recurrent unit (GRU) keeps one state. A reset gate controls how much old information enters the proposed update. An update gate blends the old state with the candidate. In the convention h = (1 − z)h_old + z h_candidate, z = 0.1 keeps 90% of the previous state. Check the convention in the implementation before interpreting a gate plot.
+What does an LSTM add? A memory cell with learned gates controls which information to keep, which to replace and which to expose. Sketch two frames and the state between them. That is enough for this topic.
 
 ## Video representations
 

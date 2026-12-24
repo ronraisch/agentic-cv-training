@@ -5,7 +5,7 @@
 <section class="opening"><h2>Draw the shoreline one pixel at a time</h2><p>Two clouds touch in the middle of a tile. A weather analyst wants the fraction obscured. A tracking system wants to know where each cloud went. Would you draw the same target for both?</p></section>
 <p>For the distinction between grid stride and receptive field, see <a href="dl-feature-maps.html">Feature maps: what the backbone keeps</a>.</p><details><summary>Jump to a concept</summary><ul><li><a href="#choose-the-output">Decide what a mask means</a></li><li><a href="#cnn-segmentation">CNNs: bring fine detail back to the prediction grid</a></li><li><a href="#vit-segmentation">ViT: keep the patch grid</a></li><li><a href="#query-segmentation">Mask queries: one vector per candidate mask</a></li></ul></details>
 
-<h2 id="choose-the-output">Decide what a mask means</h2>
+<h2 id="choose-the-output">Decide what a mask means</h2><p>How does semantic segmentation differ from instance segmentation? Two touching cars can share one semantic region. An instance model gives each car its own mask.</p>
 <p>Semantic segmentation assigns a class to each pixel. Instance segmentation separates individual objects even when their classes match. For cloud coverage, divide cloud pixels by valid observed pixels. Exclude missing data from both counts.</p>
 
 <p>Give every foreground pixel a class ID for semantic segmentation. For instances, assign each car a separate mask and class. Panoptic segmentation combines countable instances with broad regions such as road or sky into a consistent pixel assignment. At a touching boundary a semantic prediction may be perfect even when an instance model has merged two cars. Evaluate the representation your consumer actually needs.</p>

@@ -1,7 +1,7 @@
 # Evaluation and classical ML
 
 <!-- trainee-navigation -->
-[← Previous — PCA, clustering, EM/GMM, t-SNE and UMAP](../reading/ml-unsupervised.md) · [Next → — Evaluate a change and train two small classical models](../../labs/research/03-evaluation-ml.md)
+[← Previous — PCA, clustering, t-SNE and UMAP](../reading/ml-unsupervised.md) · [Next → — Evaluate a change and train two small classical models](../../labs/research/03-evaluation-ml.md)
 <!-- /trainee-navigation -->
 
 [ML syllabus](../syllabi/ml.md) · [Evaluation and ML](../../labs/research/03-evaluation-ml.md)
@@ -37,5 +37,5 @@ Try raw confidence, class, box dimensions, sensor, angle and image quality. Grou
 Compare the raw ranking, a simple rule and the learned scores. Repeat without metadata and on unfamiliar sensors. For calibration, group predictions by score and compare each group with observed frequencies. A better Brier score can also reflect improved discrimination.
 
 <!-- trainee-navigation -->
-[← Previous — PCA, clustering, EM/GMM, t-SNE and UMAP](../reading/ml-unsupervised.md) · [Next → — Evaluate a change and train two small classical models](../../labs/research/03-evaluation-ml.md)
+[← Previous — PCA, clustering, t-SNE and UMAP](../reading/ml-unsupervised.md) · [Next → — Evaluate a change and train two small classical models](../../labs/research/03-evaluation-ml.md)
 <!-- /trainee-navigation -->

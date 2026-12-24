@@ -33,6 +33,8 @@ For a shape-by-shape walkthrough, see the chapters on [classification](dl-classi
 
 ## Convolution as a learned local operator
 
+What is a convolution? Slide a small grid of weights over the input and add the weighted values at each location. In a CNN the model learns those weights.
+
 A learned filter uses the same weights at every position. With three taps it reads a left neighbour, a centre and a right neighbour. In an image, a 3 × 3 filter reads a square and combines contributions across input channels.
 
 Slide [−1, 0, 1] across [1, 1, 4, 4]. The two valid windows each give 3. For a horizontal RGB filter, each spatial weight becomes three weights, one per channel. Sum over space and channels and add a bias. A bank of 32 filters of size 3 × 3 on RGB therefore has 32 × (27 + 1) = 896 parameters with biases, regardless of image size.

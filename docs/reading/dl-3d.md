@@ -1,7 +1,7 @@
-# 3D vision, depth, reconstruction and learned scene representations
+# Depth maps and optional camera pose
 
 <!-- trainee-navigation -->
-[← Previous — Autoencoders, VAEs, ELBO, GANs and diffusion](dl-generative.md) · [Next → — CLIP, VLMs, open-vocabulary detection and open-model use](dl-vision-language.md)
+[← Previous — Autoencoders, VAEs, GANs and diffusion](dl-generative.md) · [Next → — CLIP, VLMs, open-vocabulary detection and open-model use](dl-vision-language.md)
 <!-- /trainee-navigation -->
 
 [Chapter index](chapter-index.md) · [Source coverage](sources.md)
@@ -21,44 +21,15 @@ A one-pixel error from 5 to 4 changes depth by 5 m. From 20 to 19 it changes dep
 
 - [Depth and ambiguity](#depth-and-ambiguity)
 
-- [3D representations](#3d-representations)
-
-- [Differentiable rendering and neural fields](#differentiable-rendering-and-neural-fields)
-
-- [Data and evaluation](#data-and-evaluation)
-
-- [Connection to airborne imagery](#connection-to-airborne-imagery)
+- [Optional camera pose](#camera-pose)
 
 </details>
 
-## Geometry before architecture
+<a name="geometry-before-architecture"></a>
 
-A pixel specifies a ray through the camera centre. A second calibrated view supplies another ray. Triangulation estimates where the rays meet, or where they come closest when measurements are noisy.
+## What is depth?
 
-Hold a finger in front of a distant wall and alternate eyes. The finger moves more against the background because its rays meet closer to you. In calibrated stereo the cameras supply the baseline and ray directions. With unknown camera poses, structure from motion estimates poses and sparse points from correspondences. Bundle adjustment jointly refines both by minimizing reprojection error. Multiview stereo then seeks denser surface coverage.
-
-A reconstruction from ordinary uncalibrated-scale motion can have the right projections at many global scales. A measured distance, known baseline or trusted position information is needed to anchor metric scale.
-
-### Self-check
-
-A calibrated single image supplies the pixel location of a point. What does that location determine in the ideal camera model?
-
-- A. Its unique distance from the camera
-
-- B. Its depth without additional assumptions
-
-- C. Its complete world coordinates
-
-- D. A viewing ray along which the point could lie
-
-<details>
-<summary>Show answer and explanation</summary>
-
-**D. A viewing ray along which the point could lie**
-
-Several 3D points along the same ray project to the same pixel. Another observation or assumption is needed to determine distance.
-
-</details>
+Imagine a road behind a fence. A depth map gives one value per visible pixel. A relative map may correctly place the fence closer without telling us how many meters separate them.
 
 ## Depth and ambiguity
 
@@ -97,33 +68,15 @@ The depth is fB/d = 100/4 = 25 metres.
 
 </details>
 
-## 3D representations
+<a name="camera-pose"></a>
 
-A point cloud stores samples, a mesh connects vertices into surfaces and a voxel grid divides space into cells. Halving voxel width along all three axes multiplies dense storage by eight.
+## Optional · What is camera pose?
 
-A point cloud samples a surface without specifying connections. A mesh connects vertices into faces. A voxel grid labels cells, while a signed distance field stores distance to a surface with opposite signs on its two sides. The zero level defines the boundary. A dense 512³ grid of float32 values takes 512 MiB before adding features.
+Pose describes where the camera is and which way it points relative to a reference frame. A camera can rotate without moving its center. That can shift the image without giving us a stereo baseline.
 
-A symmetric Chamfer-style distance averages nearest-point errors in both directions. One direction can miss absent surfaces. Even both directions depend on point density and can conceal poor topology. Evaluate completeness and accuracy at a stated physical tolerance.
+## Checking depth estimates
 
-## Differentiable rendering and neural fields
-
-A differentiable renderer lets image errors change scene parameters through gradients. A neural radiance field predicts density and view-dependent colour along rays. Gaussian splatting projects and blends many spatial blobs to synthesize a view.
-
-Sample a camera ray from front to back. For density σ over interval Δ, opacity is 1 − exp(−σΔ). Weight each colour by its opacity and the fraction of light transmitted through all earlier samples. If the first sample blocks 80%, a fully opaque second sample can contribute only the remaining 20%. A neural radiance field learns these densities and colours through image error.
-
-Gaussian splatting instead projects spatial Gaussians with learned shape, colour and opacity and blends their footprints in depth order. Both approaches can reproduce appearances using geometry that is only approximately correct. Check unseen viewpoints and independent depth.
-
-## Data and evaluation
-
-Reserve cameras the model never saw. Compare rendered views there and measure depth against independent geometry where available. A convincing view can coexist with an incorrect surface.
-
-Split by camera position and scene. A test photo taken centimetres from a training view is a weak test of extrapolation. Compare rendering errors on held-out views and geometry errors against independent measurements. State any scale or pose alignment performed before scoring. Fitting scale to test depths can hide a model’s inability to predict metric distance.
-
-## Connection to airborne imagery
-
-In aerial imagery, lay residuals over a height map. Large errors at building edges can indicate occlusion or parallax. Check coordinate frames and height references before blaming reconstruction.
-
-Before declaring a roof extension between flights, inspect the direction of the camera shift and the local terrain. A road-plane warp can leave height-dependent displacement along the roof edge. Reproject a height estimate into both views, flag occluded surfaces and compare the remaining change with stable landmarks. Record the map projection, vertical reference and acquisition time used for each measurement.
+Compare predictions with independent distance measurements. Check near and distant surfaces separately and inspect object edges, where one view may be occluded. Report metric errors only when scale is known.
 
 <details>
 <summary>Original source references and provenance</summary>
@@ -146,5 +99,5 @@ It doubles because depth is inversely proportional to disparity.
 </details>
 
 <!-- trainee-navigation -->
-[← Previous — Autoencoders, VAEs, ELBO, GANs and diffusion](dl-generative.md) · [Next → — CLIP, VLMs, open-vocabulary detection and open-model use](dl-vision-language.md)
+[← Previous — Autoencoders, VAEs, GANs and diffusion](dl-generative.md) · [Next → — CLIP, VLMs, open-vocabulary detection and open-model use](dl-vision-language.md)
 <!-- /trainee-navigation -->

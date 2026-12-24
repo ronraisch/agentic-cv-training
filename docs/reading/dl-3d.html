@@ -1,19 +1,11 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>3D vision, depth, reconstruction and learned scene representations | Research training</title><link rel="stylesheet" href="style.css"></head><body><header><nav aria-label="Training navigation"><a href="chapter-index.html">All training</a><a href="deep.html">Stage syllabus</a><a href="sources.html">Source coverage</a></nav><p class="eyebrow">Research training · Read, investigate, explain</p><h1>3D vision, depth, reconstruction and learned scene representations</h1>
-<nav class="trainee-navigation" aria-label="Previous and next pages"><a rel="prev" href="dl-generative.html">← Previous — Autoencoders, VAEs, ELBO, GANs and diffusion</a> <a rel="next" href="dl-vision-language.html">Next → — CLIP, VLMs, open-vocabulary detection and open-model use</a></nav>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Depth maps and optional camera pose | Research training</title><link rel="stylesheet" href="style.css"></head><body><header><nav aria-label="Training navigation"><a href="chapter-index.html">All training</a><a href="deep.html">Stage syllabus</a><a href="sources.html">Source coverage</a></nav><p class="eyebrow">Research training · Read, investigate, explain</p><h1>Depth maps and optional camera pose</h1>
+<nav class="trainee-navigation" aria-label="Previous and next pages"><a rel="prev" href="dl-generative.html">← Previous — Autoencoders, VAEs, GANs and diffusion</a> <a rel="next" href="dl-vision-language.html">Next → — CLIP, VLMs, open-vocabulary detection and open-model use</a></nav>
 </header><main>
 <section class="opening"><h2>Why is the far building so hard to place?</h2><p>Two stereo matches are each wrong by one pixel. One puts a nearby wall a few centimetres away from its true position. The other moves a distant building by metres.</p></section>
 <figure class="motion"><img src="assets/disparity.svg" alt="A one-pixel error from 5 to 4 changes depth by 5 m. From 20 to 19 it changes depth by only 0.26 m."><figcaption>A one-pixel error from 5 to 4 changes depth by 5 m. From 20 to 19 it changes depth by only 0.26 m.</figcaption></figure>
-<details><summary>Jump to a concept</summary><ul><li><a href="#geometry-before-architecture">Geometry before architecture</a></li><li><a href="#depth-and-ambiguity">Depth and ambiguity</a></li><li><a href="#3d-representations">3D representations</a></li><li><a href="#differentiable-rendering-and-neural-fields">Differentiable rendering and neural fields</a></li><li><a href="#data-and-evaluation">Data and evaluation</a></li><li><a href="#connection-to-airborne-imagery">Connection to airborne imagery</a></li></ul></details>
-<h2 id="geometry-before-architecture">Geometry before architecture</h2>
-<p>A pixel specifies a ray through the camera centre. A second calibrated view supplies another ray. Triangulation estimates where the rays meet, or where they come closest when measurements are noisy.</p>
-
-<p>Hold a finger in front of a distant wall and alternate eyes. The finger moves more against the background because its rays meet closer to you. In calibrated stereo the cameras supply the baseline and ray directions. With unknown camera poses, structure from motion estimates poses and sparse points from correspondences. Bundle adjustment jointly refines both by minimizing reprojection error. Multiview stereo then seeks denser surface coverage.</p>
-<p>A reconstruction from ordinary uncalibrated-scale motion can have the right projections at many global scales. A measured distance, known baseline or trusted position information is needed to anchor metric scale.</p>
-
-
-
-<section class="self-check"><h3>Self-check</h3><p>A calibrated single image supplies the pixel location of a point. What does that location determine in the ideal camera model?</p><ul><li>A. Its unique distance from the camera</li><li>B. Its depth without additional assumptions</li><li>C. Its complete world coordinates</li><li>D. A viewing ray along which the point could lie</li></ul><details><summary>Show answer and explanation</summary><p><strong>D. A viewing ray along which the point could lie</strong></p><p>Several 3D points along the same ray project to the same pixel. Another observation or assumption is needed to determine distance.</p></details></section>
+<details><summary>Jump to a concept</summary><ul><li><a href="#geometry-before-architecture">Geometry before architecture</a></li><li><a href="#depth-and-ambiguity">Depth and ambiguity</a></li><li><a href="#camera-pose">Optional camera pose</a></li></ul></details>
+<h2 id="geometry-before-architecture">What is depth?</h2><p>Imagine a road behind a fence. A depth map gives one value per visible pixel. A relative map may correctly place the fence closer without telling us how many meters separate them.</p>
 <h2 id="depth-and-ambiguity">Depth and ambiguity</h2>
 <p>A single image can show a small nearby object and a large distant object at the same apparent size. A monocular model uses learned cues to prefer one explanation. Check how its scale relates to metres before measuring a building.</p>
 
@@ -30,41 +22,9 @@
 
 
 </section><section class="self-check"><h3>Self-check</h3><p>For a rectified rig with fB = 100 metre-pixels, what depth corresponds to a disparity of 4 pixels?</p><ul><li>A. 4 metres</li><li>B. 40 metres</li><li>C. 10 metres</li><li>D. 25 metres</li></ul><details><summary>Show answer and explanation</summary><p><strong>D. 25 metres</strong></p><p>The depth is fB/d = 100/4 = 25 metres.</p></details></section>
-<h2 id="3d-representations">3D representations</h2>
-<p>A point cloud stores samples, a mesh connects vertices into surfaces and a voxel grid divides space into cells. Halving voxel width along all three axes multiplies dense storage by eight.</p>
-
-<p>A point cloud samples a surface without specifying connections. A mesh connects vertices into faces. A voxel grid labels cells, while a signed distance field stores distance to a surface with opposite signs on its two sides. The zero level defines the boundary. A dense 512³ grid of float32 values takes 512 MiB before adding features.</p>
-<p>A symmetric Chamfer-style distance averages nearest-point errors in both directions. One direction can miss absent surfaces. Even both directions depend on point density and can conceal poor topology. Evaluate completeness and accuracy at a stated physical tolerance.</p>
-
-
-
-
-<h2 id="differentiable-rendering-and-neural-fields">Differentiable rendering and neural fields</h2>
-<p>A differentiable renderer lets image errors change scene parameters through gradients. A neural radiance field predicts density and view-dependent colour along rays. Gaussian splatting projects and blends many spatial blobs to synthesize a view.</p>
-
-<p>Sample a camera ray from front to back. For density σ over interval Δ, opacity is 1 − exp(−σΔ). Weight each colour by its opacity and the fraction of light transmitted through all earlier samples. If the first sample blocks 80%, a fully opaque second sample can contribute only the remaining 20%. A neural radiance field learns these densities and colours through image error.</p>
-<p>Gaussian splatting instead projects spatial Gaussians with learned shape, colour and opacity and blends their footprints in depth order. Both approaches can reproduce appearances using geometry that is only approximately correct. Check unseen viewpoints and independent depth.</p>
-
-
-
-
-<h2 id="data-and-evaluation">Data and evaluation</h2>
-<p>Reserve cameras the model never saw. Compare rendered views there and measure depth against independent geometry where available. A convincing view can coexist with an incorrect surface.</p>
-
-<p>Split by camera position and scene. A test photo taken centimetres from a training view is a weak test of extrapolation. Compare rendering errors on held-out views and geometry errors against independent measurements. State any scale or pose alignment performed before scoring. Fitting scale to test depths can hide a model’s inability to predict metric distance.</p>
-
-
-
-
-<h2 id="connection-to-airborne-imagery">Connection to airborne imagery</h2>
-<p>In aerial imagery, lay residuals over a height map. Large errors at building edges can indicate occlusion or parallax. Check coordinate frames and height references before blaming reconstruction.</p>
-
-<p>Before declaring a roof extension between flights, inspect the direction of the camera shift and the local terrain. A road-plane warp can leave height-dependent displacement along the roof edge. Reproject a height estimate into both views, flag occluded surfaces and compare the remaining change with stable landmarks. Record the map projection, vertical reference and acquisition time used for each measurement.</p>
-
-
-
+<h2 id="camera-pose">Optional · What is camera pose?</h2><p>Pose describes where the camera is and which way it points relative to a reference frame. A camera can rotate without moving its center. That can shift the image without giving us a stereo baseline.</p><h2>Checking depth estimates</h2><p>Compare predictions with independent distance measurements. Check near and distant surfaces separately and inspect object edges, where one view may be occluded. Report metric errors only when scale is known.</p>
 <details><summary>Original source references and provenance</summary><p>Original teaching text covering the cited topics, not a verbatim mirror. These references are provenance; no external reading is required to use this chapter.</p><ul><li><a href="https://cs231n.stanford.edu/slides/2025/lecture_15.pdf">https://cs231n.stanford.edu/slides/2025/lecture_15.pdf</a></li></ul></details>
 
 <section class="challenge"><p><strong>Try it yourself</strong></p><p>With the same camera pair, disparity halves. What happens to estimated depth?</p><details><summary>Check my reasoning</summary><p>It doubles because depth is inversely proportional to disparity.</p></details></section>
-<nav class="trainee-navigation" aria-label="Previous and next pages"><a rel="prev" href="dl-generative.html">← Previous — Autoencoders, VAEs, ELBO, GANs and diffusion</a> <a rel="next" href="dl-vision-language.html">Next → — CLIP, VLMs, open-vocabulary detection and open-model use</a></nav>
+<nav class="trainee-navigation" aria-label="Previous and next pages"><a rel="prev" href="dl-generative.html">← Previous — Autoencoders, VAEs, GANs and diffusion</a> <a rel="next" href="dl-vision-language.html">Next → — CLIP, VLMs, open-vocabulary detection and open-model use</a></nav>
 </main><footer>Updated 8 November 2026. Local HTML works offline; videos and provenance links require access to their original services. <a href="../TRAINING_INDEX.md">GitHub-friendly index</a></footer></body></html>

@@ -29,6 +29,8 @@ For the distinction between grid stride and receptive field, see [Feature maps: 
 
 ## Decide what a mask means
 
+How does semantic segmentation differ from instance segmentation? Two touching cars can share one semantic region. An instance model gives each car its own mask.
+
 Semantic segmentation assigns a class to each pixel. Instance segmentation separates individual objects even when their classes match. For cloud coverage, divide cloud pixels by valid observed pixels. Exclude missing data from both counts.
 
 Give every foreground pixel a class ID for semantic segmentation. For instances, assign each car a separate mask and class. Panoptic segmentation combines countable instances with broad regions such as road or sky into a consistent pixel assignment. At a touching boundary a semantic prediction may be perfect even when an instance model has merged two cars. Evaluate the representation your consumer actually needs.

@@ -147,11 +147,11 @@ Replay the same car park through each model. Match resolution, class definitions
 
 Place a tiny isolated car and a row of touching trucks in your test set. For a two-stage detector inspect proposal recall. For a dense detector inspect positive assignments and suppression. For a set predictor compare count with query capacity and examine unmatched labels. Match preprocessing and score policies or draw full operating curves. Record latency from input decoding to the final coordinate conversion.
 
-## Angular-margin detail
+<a name="angular-margin-detail"></a>
 
-For unit vectors the dot product equals the cosine of their angle. An angular-margin loss makes the target class meet a stricter angular condition during training, encouraging separation between identities.
+## Recognizing an identity
 
-Normalize the embedding and classifier weights. Their dot product becomes cos θ. SphereFace multiplies the target angle, CosFace subtracts a margin from its cosine and ArcFace uses cos(θ + m). For θ = 60° and an illustrative 10° ArcFace margin, the target score falls from 0.5 to about 0.342 before scaling. Training must move the example closer to its class direction to compensate. At verification time compare embeddings directly and select a threshold on separate pairs.
+What does ArcFace do? It trains embeddings so images of the same identity point in similar directions. RetinaFace solves a different step by finding where faces are in a photo.
 
 ## Missing labels and fair paper comparisons
 

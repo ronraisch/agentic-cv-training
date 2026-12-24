@@ -1,7 +1,7 @@
 # Vector search, quantization, RAG and retrieval evaluation
 
 <!-- trainee-navigation -->
-[← Previous — CLIP, VLMs, open-vocabulary detection and open-model use](dl-vision-language.md) · [Next → — Transfer learning, LoRA, quantization, compilation and parallel execution](dl-deployment.md)
+[← Previous — CLIP, VLMs, open-vocabulary detection and open-model use](dl-vision-language.md) · [Next → — Transfer learning, LoRA, quantization, compilation and inference](dl-deployment.md)
 <!-- /trainee-navigation -->
 
 [Chapter index](chapter-index.md) · [Source coverage](sources.md)
@@ -86,6 +86,8 @@ For each query, tabulate distances from each query block to its codewords. Sum t
 
 ## RAG
 
+What is retrieval-augmented generation? A search step supplies evidence to a model before it writes an answer. Verify both the retrieved passage and the claim made from it.
+
 Retrieval-augmented generation gives retrieved evidence to a language model. Save the retrieved IDs and the exact context passed to it. A correct crop can vanish during context selection or be misread in the final answer.
 
 A retrieval-augmented answer can fail at ingestion, retrieval, reranking, context assembly or generation. Store the exact evidence passed into the generator. A crop may survive ranking but be dropped when a context budget is exceeded. Give the generator the known correct evidence directly and repeat the question. Then remove it to see whether the answer actually depends on it.
@@ -94,32 +96,9 @@ Check whether each claim is supported by a specific returned item. Also include 
 
 ## Ranking metrics and operational checks
 
-Compare approximate results to exact neighbours for index quality and to human relevance labels for task quality. Record query latency at a high percentile, memory and performance on rare categories.
+What does mean reciprocal rank (MRR) measure? Imagine searching for a matching aerial tile. The first useful result is second, so the query earns 1/2. A first-place match earns 1 and a search with no match earns 0. Average these three scores to get (0.5 + 1 + 0)/3 = 0.5.
 
-Measure recall at K for tasks needing several relevant items and reciprocal rank for tasks where one match is enough. Remove the query itself and near duplicates when they would trivialize the test. Record the eligible gallery size, filters, index-build time, memory and median and high-percentile latency. Compare cold and warm queries under the same concurrency.
-
-Compare mean reciprocal rank (MRR) for finding one usable example with normalized discounted cumulative gain (NDCG) for graded matches. If every query has its first relevant item at rank one, MRR is already perfect. NDCG can still reveal that excellent matches appear below weak ones.
-
-### Self-check
-
-Exact search returns crops with the same snowy background but the wrong vehicle type. Which component should you examine first?
-
-- A. The random seed of index construction
-
-- B. The approximate search recall
-
-- C. The embedding and its notion of similarity
-
-- D. The number of threads used for distance calculations
-
-<details>
-<summary>Show answer and explanation</summary>
-
-**C. The embedding and its notion of similarity**
-
-Exact search already reproduces the defined distance ordering. The mismatch lies between that ordering and the user's relevance criterion.
-
-</details>
+Would finding another relevant tile at rank four change the score? No. MRR only cares about the first useful result. State how many results you searched and apply the same cutoff to every model.
 
 ## Learning from feedback
 
@@ -160,5 +139,5 @@ Index recall at ten is 80%. Task precision at ten is 30%. They compare against d
 </details>
 
 <!-- trainee-navigation -->
-[← Previous — CLIP, VLMs, open-vocabulary detection and open-model use](dl-vision-language.md) · [Next → — Transfer learning, LoRA, quantization, compilation and parallel execution](dl-deployment.md)
+[← Previous — CLIP, VLMs, open-vocabulary detection and open-model use](dl-vision-language.md) · [Next → — Transfer learning, LoRA, quantization, compilation and inference](dl-deployment.md)
 <!-- /trainee-navigation -->

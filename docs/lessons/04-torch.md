@@ -1,7 +1,7 @@
 # Training and inference fundamentals
 
 <!-- trainee-navigation -->
-[← Previous — Transfer learning, LoRA, quantization, compilation and parallel execution](../reading/dl-deployment.md) · [Next → — Upgrade the detector to oriented boxes](../../labs/research/04-oriented-detection.md)
+[← Previous — Transfer learning, LoRA, quantization, compilation and inference](../reading/dl-deployment.md) · [Next → — Upgrade the detector to oriented boxes](../../labs/research/04-oriented-detection.md)
 <!-- /trainee-navigation -->
 
 [Deep Learning syllabus](../syllabi/deep.md) · [Oriented detection](../../labs/research/04-oriented-detection.md) · [Ordinary-camera video](../../labs/research/05-video.md) · [RabbitMQ/SAM3](../../labs/research/05b-rabbitmq-sam3-detector.md)
@@ -35,5 +35,5 @@ Compare a [self-supervised embedding](../reading/dl-self-supervision.md) with a 
 Complete [RabbitMQ, SAM3 pseudo-labels and detector training](../../labs/research/05b-rabbitmq-sam3-detector.md). Budget its 24 hours separately. Follow a mask into a box, record uncertainty and split by video. Use independent labels for evaluation. Explain how you bound GPU work and handle redelivery if a worker saves a result but crashes before acknowledgement.
 
 <!-- trainee-navigation -->
-[← Previous — Transfer learning, LoRA, quantization, compilation and parallel execution](../reading/dl-deployment.md) · [Next → — Upgrade the detector to oriented boxes](../../labs/research/04-oriented-detection.md)
+[← Previous — Transfer learning, LoRA, quantization, compilation and inference](../reading/dl-deployment.md) · [Next → — Upgrade the detector to oriented boxes](../../labs/research/04-oriented-detection.md)
 <!-- /trainee-navigation -->

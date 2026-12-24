@@ -37,6 +37,8 @@
 
 ## Why translation led to the Transformer
 
+What is a transformer? It repeatedly lets tokens exchange information through attention and then updates each token with a small network. A token can represent a word fragment or an image patch.
+
 A translator often needs a word far from the one being translated. A recurrent encoder passes context through intermediate states. The Transformer builds direct weighted combinations of positions, so distant words can interact in one layer.
 
 Translate “The truck that passed the parked cars is red.” A decoder choosing the verb needs information about the singular truck even after several intervening words. Early recurrent encoder–decoders summarized a sentence in a final state. Encoder–decoder attention let each target step retrieve a different mixture of source states. The Transformer extended that idea so source positions could also exchange information directly.

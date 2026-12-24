@@ -111,7 +111,7 @@ For vertical stripes the variation is horizontal, so the bright frequency peaks 
 
 The zero-frequency term is also called DC. A camera brightness offset changes that coefficient. A change in focus attenuates high frequencies. For optical character recognition (OCR), compare the spectrum with the legibility of narrow strokes before trying to sharpen them. Boosting high frequencies amplifies noise as well.
 
-Multiplication in frequency corresponds to circular convolution in space. For a length-N signal and length-K kernel, pad both to at least N + K − 1 before using an FFT for linear convolution. Otherwise a feature leaving one edge can wrap around to the opposite side. For a small kernel, direct filtering may still be faster.
+**Optional · FFT filtering.** Multiplication in frequency corresponds to circular convolution in space. For a length-N signal and length-K kernel, pad both to at least N + K − 1 before using an FFT for linear convolution. Otherwise a feature leaving one edge can wrap around to the opposite side. For a small kernel, direct filtering may still be faster.
 
 ## Pyramids and sampling
 

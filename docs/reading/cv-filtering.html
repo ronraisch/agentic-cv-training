@@ -52,7 +52,7 @@ print(smoothed.tolist())</code></pre>
 <p>A row of 64 pixels with a pattern repeating every eight pixels contains eight cycles. A discrete Fourier transform represents those cycles using complex coefficients. Magnitude measures how much of a wave is present. Phase records where the wave sits. Shift the row circularly by one pixel and the magnitude stays fixed while phase changes. This explains why two images can share a magnitude spectrum and place objects differently.</p>
 <p>For vertical stripes the variation is horizontal, so the bright frequency peaks lie along the horizontal frequency axis. The zero-frequency coefficient is proportional to the sum of the image. Moving it to the centre is a display convention.</p>
 <p>The zero-frequency term is also called DC. A camera brightness offset changes that coefficient. A change in focus attenuates high frequencies. For optical character recognition (OCR), compare the spectrum with the legibility of narrow strokes before trying to sharpen them. Boosting high frequencies amplifies noise as well.</p>
-<p>Multiplication in frequency corresponds to circular convolution in space. For a length-N signal and length-K kernel, pad both to at least N + K − 1 before using an FFT for linear convolution. Otherwise a feature leaving one edge can wrap around to the opposite side. For a small kernel, direct filtering may still be faster.</p>
+<p><strong>Optional · FFT filtering.</strong> Multiplication in frequency corresponds to circular convolution in space. For a length-N signal and length-K kernel, pad both to at least N + K − 1 before using an FFT for linear convolution. Otherwise a feature leaving one edge can wrap around to the opposite side. For a small kernel, direct filtering may still be faster.</p>
 
 
 

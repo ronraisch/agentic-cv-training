@@ -20,16 +20,7 @@
 
 
 </section>
-<h2 id="recurrent-state">Recurrent state</h2>
-<p>A recurrent network updates a hidden state hₜ using the current frame and hₜ₋₁. An LSTM maintains a memory with learned gates controlling what to forget, add and expose. Across long clips, even a good memory needs useful sampled frames.</p>
-
-<p>To count a crossing, store the last reliable side of a line for each identity. A recurrent network generalizes that hand-written state through <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>h</mi><mi>t</mi></msub><mo>=</mo><mi>ϕ</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>W</mi><mi>x</mi></msub><msub><mi>x</mi><mi>t</mi></msub><mo>+</mo><msub><mi>W</mi><mi>h</mi></msub><msub><mi>h</mi><mrow><mi>t</mi><mo>−</mo><mn>1</mn></mrow></msub><mo>+</mo><mi>b</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">h_t=\phi(W_xx_t+W_hh_{t-1}+b)</annotation></semantics></math>. The matrices map the new input and previous state into a common width. The same parameters are reused at each step. During backpropagation through time, repeated Jacobian products can shrink or amplify gradients.</p>
-<p>An LSTM updates memory through <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>c</mi><mi>t</mi></msub><mo>=</mo><msub><mi>f</mi><mi>t</mi></msub><mo>⊙</mo><msub><mi>c</mi><mrow><mi>t</mi><mo>−</mo><mn>1</mn></mrow></msub><mo>+</mo><msub><mi>i</mi><mi>t</mi></msub><mo>⊙</mo><msub><mi>g</mi><mi>t</mi></msub></mrow><annotation encoding="application/x-tex">c_t=f_t\odot c_{t-1}+i_t\odot g_t</annotation></semantics></math>. The forget gate f controls retained memory. The input gate i controls how much candidate g enters. The symbol ⊙ means elementwise multiplication. The output gate exposes <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>h</mi><mi>t</mi></msub><mo>=</mo><msub><mi>o</mi><mi>t</mi></msub><mo>⊙</mo><mo>tanh</mo><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>c</mi><mi>t</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">h_t=o_t\odot\tanh(c_t)</annotation></semantics></math>. If f stays near one and i near zero, memory can persist through many frames. Reset state when a new recording begins.</p>
-<p>A gated recurrent unit (GRU) keeps one state. A reset gate controls how much old information enters the proposed update. An update gate blends the old state with the candidate. In the convention h = (1 − z)h_old + z h_candidate, z = 0.1 keeps 90% of the previous state. Check the convention in the implementation before interpreting a gate plot.</p>
-
-
-
-
+<h2 id="recurrent-state">Recurrent state</h2><p>What is an RNN? Watch a door open one frame at a time. A recurrent neural network combines each frame with a short summary of earlier frames. It passes the updated summary to the next step. The same half-open door can mean opening or closing depending on that history.</p><p>What does an LSTM add? A memory cell with learned gates controls which information to keep, which to replace and which to expose. Sketch two frames and the state between them. That is enough for this topic.</p>
 <h2 id="video-representations">Video representations</h2>
 <p>A 3D convolution slides across time as well as space. A frame encoder followed by a temporal model separates appearance from sequence reasoning. Temporal attention can connect distant moments at the cost of comparing many pairs.</p>
 

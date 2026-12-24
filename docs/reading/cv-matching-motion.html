@@ -29,7 +29,7 @@
 
 
 </section>
-<h2 id="ransac-and-model-validity">RANSAC and model validity</h2>
+<h2 id="ransac-and-model-validity">RANSAC and model validity</h2><p>What is RANSAC? It tries candidate alignments from small random samples and counts how many other matches agree.</p>
 <p>RANSAC repeatedly fits a model to a small random sample and counts matches within a chosen error tolerance. Refit on the best consensus. With independent draws and inlier fraction w, a sample of s matches is all good with probability wˢ.</p>
 
 <p>For a translation, one pair proposes a displacement. For a homography you need four pairs in general position. Draw the smallest sample, fit, project all candidate points and count how many land within a stated pixel tolerance. Refit on the winning inliers and recompute errors.</p>

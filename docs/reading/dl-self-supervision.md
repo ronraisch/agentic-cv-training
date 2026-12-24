@@ -1,7 +1,7 @@
 # Self-supervision, contrastive learning, DINO and transferable embeddings
 
 <!-- trainee-navigation -->
-[← Previous — Detection, segmentation, OCR and the retained paper families](dl-detection.md) · [Next → — Autoencoders, VAEs, ELBO, GANs and diffusion](dl-generative.md)
+[← Previous — Detection, segmentation, OCR and the retained paper families](dl-detection.md) · [Next → — Autoencoders, VAEs, GANs and diffusion](dl-generative.md)
 <!-- /trainee-navigation -->
 
 [Chapter index](chapter-index.md) · [Source coverage](sources.md)
@@ -169,5 +169,5 @@ Positive distance is 0.4, negative distance 0.6 and margin 0.3. What loss remain
 </details>
 
 <!-- trainee-navigation -->
-[← Previous — Detection, segmentation, OCR and the retained paper families](dl-detection.md) · [Next → — Autoencoders, VAEs, ELBO, GANs and diffusion](dl-generative.md)
+[← Previous — Detection, segmentation, OCR and the retained paper families](dl-detection.md) · [Next → — Autoencoders, VAEs, GANs and diffusion](dl-generative.md)
 <!-- /trainee-navigation -->

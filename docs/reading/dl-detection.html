@@ -77,14 +77,7 @@
 
 
 
-<h2 id="angular-margin-detail">Angular-margin detail</h2>
-<p>For unit vectors the dot product equals the cosine of their angle. An angular-margin loss makes the target class meet a stricter angular condition during training, encouraging separation between identities.</p>
-
-<p>Normalize the embedding and classifier weights. Their dot product becomes cos θ. SphereFace multiplies the target angle, CosFace subtracts a margin from its cosine and ArcFace uses cos(θ + m). For θ = 60° and an illustrative 10° ArcFace margin, the target score falls from 0.5 to about 0.342 before scaling. Training must move the example closer to its class direction to compensate. At verification time compare embeddings directly and select a threshold on separate pairs.</p>
-
-
-
-
+<h2 id="angular-margin-detail">Recognizing an identity</h2><p>What does ArcFace do? It trains embeddings so images of the same identity point in similar directions. RetinaFace solves a different step by finding where faces are in a photo.</p>
 <h2 id="missing-labels-and-fair-paper-comparisons">Missing labels and fair paper comparisons</h2>
 <p>A correct prediction on an unlabelled car can count as a false positive. Audit a sample of disagreements under the same policy for every model. Keep the original benchmark result visible alongside any corrected evaluation.</p>
 

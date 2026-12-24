@@ -1,4 +1,4 @@
-# PCA, clustering, EM/GMM, t-SNE and UMAP
+# PCA, clustering, t-SNE and UMAP
 
 <!-- trainee-navigation -->
 [← Previous — Trees, forests, AdaBoost, gradient boosting and model combination](ml-trees-ensembles.md) · [Next → — Evaluation and classical ML](../lessons/03-metrics-ml.md)
@@ -20,8 +20,6 @@ You plot image embeddings, one point per crop. Two islands appear. Before naming
 - [K-means and hierarchical clustering](#k-means-and-hierarchical-clustering)
 
 - [Density and graph methods](#density-and-graph-methods)
-
-- [Mixtures and expectation maximization](#mixtures-and-expectation-maximization)
 
 - [Nonlinear visualization](#nonlinear-visualization)
 
@@ -80,40 +78,7 @@ Agglomerative clustering starts with singletons. Single linkage merges through t
 
 ## Density and graph methods
 
-For curved groups, ask who can reach whom through dense neighbourhoods. DBSCAN expands around points with enough nearby neighbours and can leave isolated points unassigned. Graph methods connect neighbours and search for strongly connected communities.
-
-For DBSCAN, choose a radius and a minimum count. A core point has enough neighbours in that radius. Connected core points form groups, with nearby border points attached. A bridge of sparse points need not merge two dense regions. One radius can fail when densities vary strongly.
-
-Spectral clustering builds a weighted neighbour graph. The graph Laplacian encodes how rapidly a quantity changes between connected points. Eigenvectors with small eigenvalues vary slowly within well-connected regions, giving coordinates in which a cut can be easier to find.
-
-## Mixtures and expectation maximization
-
-A Gaussian mixture gives each point a share of membership in each bell-shaped component. Expectation maximization alternates estimating those shares and updating each component’s mean, covariance and weight from them.
-
-A mixture distribution $p(x)=\sum_k\pi_k\,\mathcal{N}(x\mid\mu_k,\Sigma_k)$ chooses a component with probability πₖ and draws a sample from its Gaussian. For one observation, multiply each density by its component weight and normalize. If the products are 0.12 and 0.08, the responsibilities are 0.6 and 0.4.
-
-In the maximization step each component gets a weighted mean and covariance. Its new mixture weight is its total responsibility divided by the sample count. Iterate and track log likelihood. A covariance can collapse around one point, so add a small variance floor. Compare initializations and inspect components with tiny effective membership.
-
-### Self-check
-
-What does the E-step of Gaussian-mixture EM calculate from the current component parameters?
-
-- A. A new set of observed measurements
-
-- B. The final number of components
-
-- C. Fractional membership of each observation in each component
-
-- D. An exact global optimum
-
-<details>
-<summary>Show answer and explanation</summary>
-
-**C. Fractional membership of each observation in each component**
-
-The E-step estimates responsibilities under the current model. The M-step uses those responsibilities to refit parameters.
-
-</details>
+What if the number of groups is unknown? DBSCAN connects samples through dense neighborhoods and can leave isolated points unassigned. A graph method represents each sample as a node and links similar neighbors. Spectral clustering uses that graph to find groups. Try changing the distance scale before interpreting a cluster as a new object class.
 
 ## Nonlinear visualization
 
@@ -164,15 +129,11 @@ Original teaching text covering the cited topics, not a verbatim mirror. These r
 
 - [https://towardsdatascience.com/dbscan-clustering-explained-97556a2ad556](https://towardsdatascience.com/dbscan-clustering-explained-97556a2ad556)
 
-- [https://towardsdatascience.com/expectation-maximization-for-gmms-explained-5636161577ca](https://towardsdatascience.com/expectation-maximization-for-gmms-explained-5636161577ca)
-
 - [https://towardsdatascience.com/k-means-clustering-explained-4528df86a120](https://towardsdatascience.com/k-means-clustering-explained-4528df86a120)
 
 - [https://towardsdatascience.com/t-sne-clearly-explained-d84c537f53a](https://towardsdatascience.com/t-sne-clearly-explained-d84c537f53a)
 
 - [https://towardsdatascience.com/the-5-clustering-algorithms-data-scientists-need-to-know-a36d136ef68](https://towardsdatascience.com/the-5-clustering-algorithms-data-scientists-need-to-know-a36d136ef68)
-
-- [https://www.geeksforgeeks.org/machine-learning/gaussian-mixture-model/](https://www.geeksforgeeks.org/machine-learning/gaussian-mixture-model/)
 
 - [https://www.geeksforgeeks.org/machine-learning/ml-expectation-maximization-algorithm/](https://www.geeksforgeeks.org/machine-learning/ml-expectation-maximization-algorithm/)
 

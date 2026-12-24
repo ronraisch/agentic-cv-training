@@ -2,66 +2,12 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Retained survey: GLMs, Gaussian processes, graphical models and other learning | Research training</title><link rel="stylesheet" href="style.css"></head><body><header><nav aria-label="Training navigation"><a href="chapter-index.html">All training</a><a href="ml.html">Stage syllabus</a><a href="sources.html">Source coverage</a></nav><p class="eyebrow">Research training · Read, investigate, explain</p><h1>Retained survey: GLMs, Gaussian processes, graphical models and other learning</h1></header><main>
 <section class="opening"><h2>What happened while the camera was offline?</h2><p>A traffic counter goes dark for an hour. You need both an estimate of the missing count and a way to describe how uncertain it is. Different models make different promises about that gap.</p></section>
 <details><summary>Jump to a concept</summary><ul><li><a href="#generalized-linear-models">Generalized linear models</a></li><li><a href="#gaussian-processes">Gaussian processes</a></li><li><a href="#graphical-models">Graphical models</a></li><li><a href="#mcmc-and-approximate-inference">MCMC and approximate inference</a></li><li><a href="#topic-modeling-and-latent-factors">Topic modeling and latent factors</a></li><li><a href="#reinforcement-and-evolutionary-learning">Reinforcement and evolutionary learning</a></li><li><a href="#appropriate-depth">Appropriate depth</a></li></ul></details>
-<h2 id="generalized-linear-models">Generalized linear models</h2>
-<p>A generalized linear model links an expected outcome to a linear score. For counts a Poisson model often uses log μ = wx + b. Increasing the score by log 2 doubles the expected count and keeps it positive.</p>
-
-<p>A generalized linear model combines a distribution for the observation with a linear predictor and a link between that predictor and the conditional mean. For counts observed over unequal durations, include log(duration) as an offset with coefficient one. Doubling observation time doubles expected count at fixed rate. A Poisson model ties conditional variance to the mean. Persistent extra variability may call for a negative-binomial model.</p>
-
-
-
-<section class="self-check"><h3>Self-check</h3><p>A Poisson regression predicts log expected count as a linear score s. How do you recover the expected count?</p><ul><li>A. exp(s)</li><li>B. s² for every model</li><li>C. log(s)</li><li>D. 1/s</li></ul><details><summary>Show answer and explanation</summary><p><strong>A. exp(s)</strong></p><p>The log link relates the log of the mean to the score, so exponentiation maps the score back to a positive mean.</p></details></section>
-<h2 id="gaussian-processes">Gaussian processes</h2>
-<p>A Gaussian process puts a probability distribution over functions. Its kernel says how strongly values at two times should co-vary. Conditioning on observed counts or transformed rates narrows the possibilities nearby under a suitable observation model.</p>
-
-<p>At a finite set of times a Gaussian process specifies a jointly Gaussian vector of function values. In the simplest zero-mean case, suppose the value at noon has variance one and covariance 0.8 with the value one minute later. Observing 2 at noon without noise gives a conditional mean of 1.6 and variance 1 − 0.8² = 0.36 at the next minute.</p>
-<p>Observation noise weakens this update. The kernel sets which times can inform one another. Standard dense exact fitting factorizes an N × N covariance matrix, using roughly cubic time and quadratic storage.</p>
-
-
-
-<section class="toy">
-<h2 id="start-with-a-case">What a model assumes between observations</h2>
-<p>A smooth kernel prefers gradual changes. A periodic kernel can borrow information from yesterday’s rush hour. Neither automatically knows that a football match ended during the outage.</p>
-
-<p>Three readings can agree with a straight line, a smooth bend or a rapid oscillation. A long length scale suppresses rapid changes. A short one lets the prediction revert toward its prior mean between samples. Hide an entire contiguous interval and compare coverage and error. Randomly hiding isolated points mostly tests interpolation next to observations.</p>
-<img src="assets/ml-probabilistic-survey-toy.svg" alt="Two curves agree exactly where you looked. Observed points; Plausible function A; Plausible function B">
-
-
-</section>
-<h2 id="graphical-models">Graphical models</h2>
-<p>A graphical model represents dependencies among variables. If weather affects both traffic and visibility, observing low counts alone leaves two explanations. A weather observation can help separate them.</p>
-
-<p>A directed graph factors a joint distribution into one conditional distribution per node given its parents. If weather influences both traffic and visibility, the two can be associated even without a direct link. A hidden Markov model uses a chain of hidden states, each emitting an observation. Filtering estimates the current state from past evidence. Smoothing uses later evidence too, which changes whether the estimate is available live.</p>
-
-
-
-
-<h2 id="mcmc-and-approximate-inference">MCMC and approximate inference</h2>
-<p>When summing over every hidden state is too expensive, Markov chain Monte Carlo samples a sequence whose long-run distribution targets the posterior. Check whether chains explore the same regions. Variational inference fits a simpler distribution by optimization.</p>
-
-<p>A Metropolis sampler proposes a move, compares target density and proposal probabilities, then accepts or stays put. With symmetric proposals the acceptance probability is the smaller of one and the new-to-old density ratio. The unknown normalization constant cancels. Staying put counts as a sample.</p>
-<p>Nearby draws can be highly correlated. Run dispersed chains, examine traces, compare effective sample sizes and check whether they visit the same modes. Variational inference instead optimizes a tractable family of distributions. It can be faster while missing a separated mode or underestimating uncertainty.</p>
-
-
-
-<section class="self-check"><h3>Self-check</h3><p>A chain has many draws but stays near only one of two plausible posterior regions. Which conclusion is warranted?</p><ul><li>A. The chain's draws are independent</li><li>B. The posterior is necessarily unimodal</li><li>C. The large sample count proves convergence</li><li>D. The draws may poorly represent the full posterior</li></ul><details><summary>Show answer and explanation</summary><p><strong>D. The draws may poorly represent the full posterior</strong></p><p>Repeated samples from one region leave the other region unexplored. Raw sample count does not measure independent coverage.</p></details></section>
-<h2 id="topic-modeling-and-latent-factors">Topic modeling and latent factors</h2>
-<p>A latent factor is an unseen quantity inferred from repeated patterns. Topic models explain word counts using mixtures of topics. An analogous traffic model might mix commuter and weekend patterns across sites.</p>
-
-<p>In a topic model, each document has a mixture of topics and each topic a probability distribution over words. To generate a word, draw a topic from the document mixture and then a word from that topic. Topic names come from readers interpreting high-probability words. In matrix factorization, low-dimensional user and item vectors play a related role. Their dot product predicts an observed preference. Missing entries may reflect lack of exposure.</p>
-<p>In latent Dirichlet allocation (LDA), a Dirichlet prior describes plausible topic mixtures. Smaller symmetric concentration parameters tend to favour documents dominated by fewer topics. The same initials also stand for linear discriminant analysis, a supervised classifier. Check whether the observations are word counts or labelled feature vectors.</p>
-
-
-
-
-<h2 id="reinforcement-and-evolutionary-learning">Reinforcement and evolutionary learning</h2>
-<p>If the system can change the traffic lights, its decisions affect later observations. Reinforcement learning optimizes cumulative reward. Evolutionary methods can instead score a population of timing plans and vary the strongest candidates.</p>
-
-<p>For a traffic controller, state includes current queues, actions select a signal phase and rewards might penalize waiting. A discount γ weights a reward k steps away by γᵏ. Maximizing immediate flow on one lane can starve another. Evaluate complete trajectories under varying arrival patterns.</p>
-<p>An evolutionary search can encode a timing plan as a vector, evaluate a population, retain promising plans and generate variants through mutation and recombination. Use common traffic scenarios to compare candidates and separate unseen scenarios to check generalization.</p>
-
-
-
-
+<h2 id="generalized-linear-models">What is a generalized linear model?</h2><p>It connects a weighted sum of features to a suitable prediction. Logistic regression predicts a probability. Poisson regression can predict a count.</p>
+<h2 id="gaussian-processes">What is a Gaussian process?</h2><p>Imagine drawing many plausible curves through a handful of noisy measurements. A Gaussian process describes a distribution over functions. Predictions can become less certain far from observed points.</p>
+<h2 id="graphical-models">What is a graphical model?</h2><p>Nodes stand for variables and edges describe dependencies. In a tracker, the position now helps predict the next position.</p>
+<h2 id="mcmc-and-approximate-inference">What is MCMC?</h2><p>It explores a probability distribution by drawing a sequence of related samples. A chain can get stuck in one region and miss other plausible explanations.</p>
+<h2 id="topic-modeling-and-latent-factors">What is a latent factor?</h2><p>It is a hidden pattern inferred from observations. A topic model might group words about runways and aircraft into an aviation topic.</p>
+<h2 id="reinforcement-and-evolutionary-learning">How can we learn from a reward?</h2><p>Reinforcement learning improves decisions using rewards from interaction. Evolutionary methods try variants and retain better performers.</p>
 <h2 id="appropriate-depth">Appropriate depth</h2>
 <p>Hide a known hour and predict it. Repeat at different times. If intervals labelled 90% cover only half the hidden counts, identify which assumptions break before relying on them.</p>
 
@@ -70,5 +16,5 @@
 
 
 
-<section class="challenge"><p><strong>Try it yourself</strong></p><p>Why might a smooth model report a narrow interval and still miss the true count?</p><details><summary>Check my reasoning</summary><p>Its interval depends on the assumed function and noise. An unmodelled surge can violate both assumptions.</p></details></section>
+<section class="challenge"><p>Which model could suggest several plausible curves through sparse observations?</p><details><summary>Check</summary><p>A Gaussian process.</p></details></section>
 </main><footer>Updated 8 November 2026. Local HTML works offline; videos and provenance links require access to their original services. <a href="../TRAINING_INDEX.md">GitHub-friendly index</a></footer></body></html>

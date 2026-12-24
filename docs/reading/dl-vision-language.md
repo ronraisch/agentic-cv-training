@@ -1,7 +1,7 @@
 # CLIP, VLMs, open-vocabulary detection and open-model use
 
 <!-- trainee-navigation -->
-[← Previous — 3D vision, depth, reconstruction and learned scene representations](dl-3d.md) · [Next → — Vector search, quantization, RAG and retrieval evaluation](dl-retrieval.md)
+[← Previous — Depth maps and optional camera pose](dl-3d.md) · [Next → — Vector search, quantization, RAG and retrieval evaluation](dl-retrieval.md)
 <!-- /trainee-navigation -->
 
 [Chapter index](chapter-index.md) · [Source coverage](sources.md)
@@ -161,5 +161,5 @@ Its position relative to the roundabout. Recover the crop coordinates in a wider
 </details>
 
 <!-- trainee-navigation -->
-[← Previous — 3D vision, depth, reconstruction and learned scene representations](dl-3d.md) · [Next → — Vector search, quantization, RAG and retrieval evaluation](dl-retrieval.md)
+[← Previous — Depth maps and optional camera pose](dl-3d.md) · [Next → — Vector search, quantization, RAG and retrieval evaluation](dl-retrieval.md)
 <!-- /trainee-navigation -->

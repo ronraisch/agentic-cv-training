@@ -156,8 +156,6 @@ The first eligible prediction claims the object. The second is a duplicate predi
 
 Among predictions near 0.8, about eight in ten should be correct if probabilities are calibrated for that event. If uncertain cases go to people, report coverage, the fraction handled automatically, alongside errors on that fraction.
 
-A model accepts 80 of 100 cases and makes four errors among those accepted. Coverage is 80% and selective risk is 5%. Plot risk as you change coverage and count the remaining twenty cases as human work. For calibration, group examples by predicted probability and compare each group mean with the observed frequency. A Brier score averages squared probability errors. It can improve through better separation even when some groups remain miscalibrated.
-
 ## Regression
 
 For signed errors −1 and 3, mean absolute error is 2 and root mean square error is √5. Squaring gives the larger miss more influence.
@@ -168,17 +166,13 @@ For the errors −1 and 3, MAE averages magnitudes, MSE averages squares to get 
 
 ## Ranking and retrieval
 
-If relevant results appear at ranks two and five, reciprocal rank is ½. Precision at five is 2/5. To compute recall you also need the number of relevant items available.
+What does mean reciprocal rank (MRR) measure? Imagine searching for a matching aerial tile. The first useful result is second, so the query earns 1/2. A first-place match earns 1 and a search with no match earns 0. Average these three scores to get (0.5 + 1 + 0)/3 = 0.5.
 
-A search engine may need one usable match or every matching example. Reciprocal rank rewards finding the first quickly. Recall at K rewards recovering the collection. For graded relevance, discounted cumulative gain gives higher ranks more weight, often dividing each gain by log₂(rank + 1). Divide by the ideal ordering’s gain for normalized DCG. Define the policy for queries with no relevant results.
-
-For multiple queries, average the reciprocal ranks to obtain MRR and the average precisions to obtain mAP. Hit rate at K counts the fraction of queries with any relevant result in the first K. For graded labels, one common DCG contribution is (2ʳ − 1)/log₂(k + 1) for relevance r at rank k. With r = 2 this contributes 3 at rank one and 1.5 at rank three. NDCG divides total gain by the best attainable total for that query. Specify tie handling and what happens when that ideal total is zero.
+Would finding another relevant tile at rank four change the score? No. MRR only cares about the first useful result. State how many results you searched and apply the same cutoff to every model.
 
 ## One hand calculation
 
-Move the smoke threshold high enough to remove six false alarms and two true alarms. You now have six hits in twelve alerts. Precision rose to 50% while recall fell to 60%.
-
-For [1, 0, 1, 0] and exactly two relevant items in the gallery, precision at two is ½ and recall at two is ½. At three they become ⅔ and 1. Reciprocal rank is 1. Average precision is (1 + ⅔)/2 = 5/6. If another relevant item lies outside this shortlist, recall and full-ranking AP must be reconsidered even though the displayed results are identical.
+Try ranks 1, 3 and 6. Their reciprocals sum to 1.5, so the mean is 0.5.
 
 <details>
 <summary>Original source references and provenance</summary>

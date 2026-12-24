@@ -63,14 +63,6 @@ Boosting and Ensembles
 
 <br>
 
-Probability Models / Mixtures / EM Algorithm (Start at slide 15):
-
-[http://www.ai.mit.edu/courses/6.867-f04/lectures/lecture-13.pdf](ml-unsupervised.md)
-
-EM and GMMs:
-
-[http://www.ai.mit.edu/courses/6.867-f04/lectures/lecture-14.pdf](ml-unsupervised.md)
-
 Clustering:
 
 [http://www.ai.mit.edu/courses/6.867-f04/lectures/lecture-16.pdf](ml-unsupervised.md)

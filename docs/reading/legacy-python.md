@@ -17,8 +17,6 @@
 
 - [Multiprocessing](#multiprocessing)
 
-- [Streamlit](#streamlit)
-
 </details>
 
 **Historical handout, preserved in full.** This records the older learner text; historical schedules and instructions to complete every reading or old assignment are superseded by the stage syllabus above. Reading links now point to local explanations. Video links retain their source destinations. The current required exercises are linked from the stage syllabus.
@@ -40,8 +38,6 @@ Pydantic
 Enums
 
 Multiprocessing/multithreading
-
-Streamlit
 
 You are expected to learn stuff on your own (by googling etc), but feel free to ask for help if you need it.
 
@@ -148,17 +144,3 @@ fp.write(text.encode())
 Explain - which multiprocessing method is better for which scenario, and why?
 
 Read about the python Queue ([https://docs.python.org/3/library/queue.html](python-tools.md))
-
-## Streamlit
-
-First, learn about Streamlit - what it is and why it is needed ([https://docs.streamlit.io/](python-tools.md)). Get familiar with the basics (start here: [https://docs.streamlit.io/library/get-started](python-tools.md)).
-
-### Your first streamlit app
-
-Implement an app that presents the experiments you did in the multiprocessing exercise. You should provide the following:
-
-Let the user decide which functionality (from sections 1-3 in the multiprocessing exercise) he wants to check
-
-Let the user insert the parameters to the function he is benchmarking
-
-Present the results to the user in a nice way.

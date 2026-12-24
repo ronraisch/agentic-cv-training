@@ -1,7 +1,7 @@
 # Trees, forests, AdaBoost, gradient boosting and model combination
 
 <!-- trainee-navigation -->
-[← Previous — Naive Bayes, Gaussian discriminants, KNN and kernels](ml-generative-neighbors.md) · [Next → — PCA, clustering, EM/GMM, t-SNE and UMAP](ml-unsupervised.md)
+[← Previous — Naive Bayes, Gaussian discriminants, KNN and kernels](ml-generative-neighbors.md) · [Next → — PCA, clustering, t-SNE and UMAP](ml-unsupervised.md)
 <!-- /trainee-navigation -->
 
 [Chapter index](chapter-index.md) · [Source coverage](sources.md)
@@ -66,42 +66,15 @@ For T predictions with common variance v and pairwise correlation ρ, their aver
 
 ## Boosting
 
-Boosting builds a sequence. AdaBoost raises the influence of misclassified examples. Gradient boosting fits a new tree to a direction that reduces the current loss. With half squared error that direction is the residual.
-
-For binary AdaBoost, a learner with weighted error e receives vote $\alpha=\tfrac12\log\left(\frac{1-e}{e}\right)$. At e = 0.5 its vote is zero. At e = 0.2 it is about 0.693. Misclassified examples gain weight relative to correct ones before the next learner is fit. Persistently wrong annotations can attract disproportionate attention.
-
-Gradient boosting uses the negative derivative of the loss with respect to the current prediction. For half squared loss this is y − ŷ. For binary cross-entropy differentiated with respect to the logit it is y − p. Fit a tree to these directions and scale the update. A small learning rate generally needs more rounds, so monitor validation loss across rounds.
-
-### Self-check
-
-For squared-error gradient boosting, what does the next regression tree learn to approximate?
-
-- A. The feature means across all examples
-
-- B. Residual corrections to the current ensemble
-
-- C. A fresh random labeling of the data
-
-- D. A separate prediction that will replace every earlier tree
-
-<details>
-<summary>Show answer and explanation</summary>
-
-**B. Residual corrections to the current ensemble**
-
-For squared error the negative gradient is the residual. The next tree contributes a correction to the current prediction.
-
-</details>
+What does a new tree contribute? Suppose a vehicle counter predicts six cars where there are ten. Under squared error the next tree learns from the remaining error of four. AdaBoost instead puts more emphasis on misclassified examples.
 
 ## XGBoost and LightGBM
 
-XGBoost uses loss curvature and regularization to score candidate changes. LightGBM can grow the leaf with the greatest available improvement next. Limit capacity on small datasets and choose the stopping round on validation data.
-
-In a second-order approximation, a leaf with summed gradients G, summed curvature H and L2 penalty λ gets an optimal correction −G/(H + λ). Increasing the penalty shrinks a poorly supported update. XGBoost uses quantities like these to evaluate splits. Histogram methods group values into bins to reduce candidate search. LightGBM’s leaf-wise growth can spend many splits on one branch. Compare leaf limits, stopping round, memory and elapsed time on the same split.
-
-On a small table, CPU training may finish before a GPU implementation has transferred and prepared the data. Compare both using the same validation metric, stopping rule and feature encoding. Include preprocessing and transfer time when the whole run matters.
+What are these tools? Both train boosted trees efficiently. Try them on tabular features such as track length and speed. Compare them on held-out cameras with a simpler baseline.
 
 ## Voting, blending and stacking
+
+What is an ensemble? It combines several predictions into one. Before training a model to combine them, check which examples each component has already seen.
 
 Voting combines decisions. Blending fits a combiner on separate held-out predictions. Stacking can obtain those predictions fold by fold so every training row reaches the combiner through models that held it out.
 
@@ -160,5 +133,5 @@ The residual is 4. Add one quarter of it to reach 7. The next tree will see a sm
 </details>
 
 <!-- trainee-navigation -->
-[← Previous — Naive Bayes, Gaussian discriminants, KNN and kernels](ml-generative-neighbors.md) · [Next → — PCA, clustering, EM/GMM, t-SNE and UMAP](ml-unsupervised.md)
+[← Previous — Naive Bayes, Gaussian discriminants, KNN and kernels](ml-generative-neighbors.md) · [Next → — PCA, clustering, t-SNE and UMAP](ml-unsupervised.md)
 <!-- /trainee-navigation -->

@@ -37,7 +37,7 @@ Each coloured point traces a curve of possible lines. All four curves meet at 45
 
 In $\rho=x\cos\theta+y\sin\theta$, the normal vector (cos θ, sin θ) has length one. Projecting a point onto that direction gives the signed distance of its line from the origin. Points (1, 4) and (2, 3) both give 5/√2 at 45°. The normal form also represents vertical lines without an infinite slope.
 
-Discretize angle and distance into bins. Very fine bins split noisy votes across neighbours. Coarse bins merge nearby borders. Look for local peaks and check how much of each proposed line has support. For a circle of known radius each edge pixel votes for possible centres on a circle around it. Unknown radius adds another search dimension.
+Discretize angle and distance into bins. Very fine bins split noisy votes across neighbours. Coarse bins merge nearby borders. Look for local peaks and check how much of each proposed line has support.
 
 ## Homogeneous coordinates and transformations
 
@@ -90,7 +90,17 @@ A camera that rotates about its optical centre sees each ray from the same origi
 
 ![Why do roads align but roofs drift? View A; One planar warp; View B](assets/cv-geometry-toy.svg)
 
+<a name="checking-dense-matches"></a>
+
+## What makes a dense match trustworthy?
+
+Registration aligns two views. A sparse matcher pairs landmarks. A dense matcher estimates a corresponding location across a grid. Pick a roof corner and a road marking. If the road aligns but the roof shifts, a change in viewpoint can explain the difference through parallax. In video a moving car can shift independently of the background.
+
+Start with stable points spread across the overlap. Hold some back to measure pixel error after fitting. Map a pixel forward and then back. If (40, 20) returns to (43, 24), the round trip misses by five pixels. Flag uncertain matches and occlusions. Two identical windows may match each other perfectly in both directions, so check independent landmarks as well.
+
 ## Stereo and epipolar geometry
+
+Where should you search for a match? In a pinhole stereo pair with known geometry, the epipolar line narrows the search for a visible static point. Several windows can lie on the same line. Compare their appearance and surrounding matches. For satellite strips, check the sensor model before assuming a single straight line applies across the image.
 
 In a rectified stereo pair corresponding points lie on the same row. Subtract their horizontal coordinates to get disparity d. With cameras B metres apart, d = fB/Z. A general camera pair constrains the match to an epipolar line.
 

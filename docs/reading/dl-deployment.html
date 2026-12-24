@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Transfer learning, LoRA, quantization, compilation and parallel execution | Research training</title><link rel="stylesheet" href="style.css"></head><body><header><nav aria-label="Training navigation"><a href="chapter-index.html">All training</a><a href="deep.html">Stage syllabus</a><a href="sources.html">Source coverage</a></nav><p class="eyebrow">Research training · Read, investigate, explain</p><h1>Transfer learning, LoRA, quantization, compilation and parallel execution</h1>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Transfer learning, LoRA, quantization, compilation and inference | Research training</title><link rel="stylesheet" href="style.css"></head><body><header><nav aria-label="Training navigation"><a href="chapter-index.html">All training</a><a href="deep.html">Stage syllabus</a><a href="sources.html">Source coverage</a></nav><p class="eyebrow">Research training · Read, investigate, explain</p><h1>Transfer learning, LoRA, quantization, compilation and inference</h1>
 <nav class="trainee-navigation" aria-label="Previous and next pages"><a rel="prev" href="dl-retrieval.html">← Previous — Vector search, quantization, RAG and retrieval evaluation</a> <a rel="next" href="../lessons/04-torch.md">Next → — Training and inference fundamentals</a></nav>
 </header><main>
 <section class="opening"><h2>Why does a 12 ms model take 90 ms to answer?</h2><p>A user waits for an image to load, a queue to clear, a batch to form, the model to run and boxes to appear. Timing only the model leaves most of the experience unexplained.</p></section>
-<p>Companion lab: <a href="../../labs/research/06-handover.md">Operational handover</a>.</p><p>For a worked example of choosing a frozen feature layer before fine-tuning, see <a href="dl-feature-maps.html#transfer-learning">Feature maps: what the backbone keeps</a>.</p><details><summary>Jump to a concept</summary><ul><li><a href="#adapt-only-what-the-task-needs">Adapt only what the task needs</a></li><li><a href="#latency-throughput-and-memory">Latency, throughput and memory</a></li><li><a href="#quantization-pruning-and-distillation">Quantization, pruning and distillation</a></li><li><a href="#compilation">Compilation</a></li><li><a href="#distributed-execution">Distributed execution</a></li><li><a href="#production-handover">Production handover</a></li></ul></details>
+<p>Companion lab: <a href="../../labs/research/06-handover.md">Operational handover</a>.</p><p>For a worked example of choosing a frozen feature layer before fine-tuning, see <a href="dl-feature-maps.html#transfer-learning">Feature maps: what the backbone keeps</a>.</p><details><summary>Jump to a concept</summary><ul><li><a href="#adapt-only-what-the-task-needs">Adapt only what the task needs</a></li><li><a href="#latency-throughput-and-memory">Latency, throughput and memory</a></li><li><a href="#quantization-pruning-and-distillation">Quantization, pruning and distillation</a></li><li><a href="#compilation">Compilation</a></li><li><a href="#production-handover">Production handover</a></li></ul></details>
 <h2 id="adapt-only-what-the-task-needs">Adapt only what the task needs</h2>
 <p>First try a frozen backbone with a new head. If that underfits, unfreeze selected blocks or use LoRA. LoRA represents a weight update as BA with inner dimension r. For an m × n weight it learns r(m + n) values instead of mn.</p>
 
@@ -48,14 +48,6 @@
 <p>A compiler captures a graph of operations. Fusing a bias addition and activation can avoid writing and rereading an intermediate tensor. Dynamic shapes or data-dependent Python control flow can break a graph or force several specialized variants. Replay common and unusual shapes, count compilations and compare outputs with the original model. Near a score threshold, a tiny numeric difference can change the final number of boxes.</p>
 <p>A FLOP count estimates arithmetic. A layer that mostly moves activations between memory and the processor may spend most of its time waiting for bytes. Fusion can accelerate that layer without reducing the operation count. Compare a profiler trace with the predicted change.</p>
 
-
-
-
-<h2 id="distributed-execution">Distributed execution</h2>
-<p>Data parallelism sends different examples to model replicas. Tensor parallelism divides operations across devices. Pipeline parallelism assigns successive stages to different devices. Communication and idle time can outweigh the work saved.</p>
-
-<p>With data parallelism each worker owns a replica, processes a different batch and synchronizes gradients. Four devices with eight examples each and two accumulation steps see 64 examples per update if batches are full and disjoint. Check how the distributed sampler handles a partial final batch. Repeated evaluation samples can bias metrics.</p>
-<p>Tensor parallelism splits one operation across devices and communicates partial results. Pipeline parallelism sends microbatches through groups of layers. Early and late stages can sit idle while the pipeline fills and drains. For inference, independent replicas may be simpler when the model fits on one device. Measure communication and utilization before choosing.</p>
 
 
 

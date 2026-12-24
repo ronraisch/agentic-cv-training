@@ -61,7 +61,7 @@
   },
   {
     "slug": "ml-unsupervised",
-    "title": "PCA, clustering, EM/GMM, t-SNE and UMAP",
+    "title": "PCA, clustering, t-SNE and UMAP",
     "stage": "ml"
   },
   {
@@ -126,12 +126,12 @@
   },
   {
     "slug": "dl-generative",
-    "title": "Autoencoders, VAEs, ELBO, GANs and diffusion",
+    "title": "Autoencoders, VAEs, GANs and diffusion",
     "stage": "deep"
   },
   {
     "slug": "dl-3d",
-    "title": "3D vision, depth, reconstruction and learned scene representations",
+    "title": "Depth maps and optional camera pose",
     "stage": "deep"
   },
   {
@@ -146,7 +146,7 @@
   },
   {
     "slug": "dl-deployment",
-    "title": "Transfer learning, LoRA, quantization, compilation and parallel execution",
+    "title": "Transfer learning, LoRA, quantization, compilation and inference",
     "stage": "deep"
   },
   {

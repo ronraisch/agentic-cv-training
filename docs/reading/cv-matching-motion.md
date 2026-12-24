@@ -55,6 +55,8 @@ Suppose the windows repeat every 40 pixels. A whole group of matches can be off 
 
 ## RANSAC and model validity
 
+What is RANSAC? It tries candidate alignments from small random samples and counts how many other matches agree.
+
 RANSAC repeatedly fits a model to a small random sample and counts matches within a chosen error tolerance. Refit on the best consensus. With independent draws and inlier fraction w, a sample of s matches is all good with probability wˢ.
 
 For a translation, one pair proposes a displacement. For a homography you need four pairs in general position. Draw the smallest sample, fit, project all candidate points and count how many land within a stated pixel tolerance. Refit on the winning inliers and recompute errors.

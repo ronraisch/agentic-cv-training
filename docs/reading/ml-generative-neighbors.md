@@ -47,42 +47,7 @@ In several dimensions, covariance tells you how to scale differences and account
 
 ## Naive Bayes
 
-Naive Bayes multiplies feature likelihoods within each class. It assumes conditional independence. A speed and a colour might provide different clues even when both are associated with vehicles.
-
-The assumption $P(x\mid y)=\prod_jP(x_j\mid y)$ concerns features after the class is known. Two words can frequently appear together overall simply because both occur in spam. Check whether their association persists within spam and within ordinary messages. To avoid numerical underflow, compare $\log P(y)+\sum_j\log P(x_j\mid y)$. To recover probabilities, subtract the largest score, exponentiate and normalize.
-
-For word counts, one unseen word could make a whole message impossible under the fitted model. Add a small count to each vocabulary item before normalizing. For a continuous feature, a Gaussian likelihood per class is one possible replacement for the count table.
-
-<a name="start-with-a-case"></a>
-
-## What happens when the same evidence appears twice
-
-Suppose speed favours a vehicle by a likelihood ratio of three. Adding the same speed in another unit can make a naive model multiply by three again. Its odds jump ninefold from one measurement.
-
-Take prior odds of 1 to 3 and one measurement with likelihood ratio 3. The correct updated odds are 1 to 1. Count that same measurement a second time and the reported odds become 3 to 1, or 75%. The decision boundary may barely change while confidence becomes misleading. Compare calibration before and after removing redundant inputs.
-
-![Copy a feature. Double the confidence? Original evidence; Duplicated feature; Overconfident score](assets/ml-generative-neighbors-toy.svg)
-
-### Self-check
-
-An input column is copied exactly into a second column. Why might Naive Bayes become more confident?
-
-- A. The model automatically drops both columns
-
-- B. The class prior is always doubled
-
-- C. The two columns create new labelled examples
-
-- D. It can count the same likelihood contribution twice
-
-<details>
-<summary>Show answer and explanation</summary>
-
-**D. It can count the same likelihood contribution twice**
-
-The conditional-independence assumption makes the likelihood factor across features. Duplicate columns violate the intended interpretation of separate evidence.
-
-</details>
+What does Naive Bayes assume? Once the class is known, it treats the features as independent clues. If two features are copies of the same brightness reading, it may count the same clue twice and become too confident.
 
 ## K-nearest neighbors
 
@@ -180,12 +145,12 @@ Original teaching text covering the cited topics, not a verbatim mirror. These r
 
 **Try it yourself**
 
-The prior odds of a car are 1 to 3. A measurement favours cars threefold. What are the posterior odds?
+What can go wrong if two features contain the same measurement?
 
 <details>
 <summary>Check my reasoning</summary>
 
-Even odds. Multiplying 1/3 by 3 gives 1, equivalent to probability ½.
+A model that assumes independent clues may count the evidence twice.
 
 </details>
 

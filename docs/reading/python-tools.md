@@ -21,8 +21,6 @@ A tool reads a file in 80 ms and scores it in 20 ms. Watch one worker for a seco
 
 - [Queues and failure](#queues-and-failure)
 
-- [Streamlit and clear experiment controls](#streamlit-and-clear-experiment-controls)
-
 - [Making a concurrency comparison useful](#making-a-concurrency-comparison-useful)
 
 </details>
@@ -113,12 +111,6 @@ A queue holds work until a consumer is ready. Bound its size so a fast reader sl
 
 If arrivals exceed completions by four frames a second, a queue with space for 120 frames fills in thirty seconds. Choose in advance whether to block the producer, reject work or drop stale frames. Preserve job IDs across retries and send permanently malformed inputs to a separate failure path. Acknowledging before saving risks losing work on a crash.
 
-## Streamlit and clear experiment controls
-
-Streamlit can rerun the script when a control changes. Keep the selected file and threshold visible. Cache expensive results using every input that changes them, including the model version.
-
-In Streamlit, changing a widget can execute the script again from the top. Store the current selection in session state and cache a deterministic computation using its data and configuration. Changing a display palette should reuse predictions. Changing the model should invalidate them. Keep expensive operations behind an explicit action when a slider produces many intermediate values.
-
 ## Making a concurrency comparison useful
 
 Use the same file list for every worker count. Time the entire run, count successful outputs and compare them by ID. A faster run that silently skipped slow files has answered a different question.
@@ -141,10 +133,6 @@ Original teaching text covering the cited topics, not a verbatim mirror. These r
 - [https://docs.python.org/3/library/queue.html](https://docs.python.org/3/library/queue.html)
 
 - [https://docs.python.org/3/library/typing.html](https://docs.python.org/3/library/typing.html)
-
-- [https://docs.streamlit.io/](https://docs.streamlit.io/)
-
-- [https://docs.streamlit.io/library/get-started](https://docs.streamlit.io/library/get-started)
 
 - [https://medium.com/data-science/10-fabulous-python-decorators-ab674a732871](https://medium.com/data-science/10-fabulous-python-decorators-ab674a732871)
 
