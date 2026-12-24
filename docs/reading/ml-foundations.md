@@ -6,20 +6,20 @@
 
 [Chapter index](chapter-index.md) · [Source coverage](sources.md)
 
-Suppose you want to estimate the selling price of an apartment. You have records of apartments that already sold, including their size, neighbourhood and selling price. For the next apartment you know its size and neighbourhood, and you want to estimate a price you have yet to observe. The earlier sales give you examples of the relationship you want to learn.
+Two flats sold for the same price. One is much larger. Did our model miss something, or was price never a deterministic function of area? Follow a tiny set of sales from the source of the answers through a fitted line, one update at a time. Then try the same reasoning when the answer is a class.
 
-That setup is called supervised learning. Changing what information you have, or what you want the system to do, can turn it into a different kind of learning problem. It helps to sort out those differences before choosing a model or writing a loss function.
+Train on past sales with the prices attached and you have a supervised learning problem. Remove the prices and you can still ask which apartments look alike. The available evidence determines what we can learn.
 
 <details>
 <summary>Jump to a concept</summary>
 
-- [Five ways to get a learning signal](#five-ways-to-get-a-learning-signal)
+- [Where does the model get an answer to learn from?](#five-ways-to-get-a-learning-signal)
 
 - [Fit a line to apartment prices](#fit-a-line-to-apartment-prices)
 
-- [What assumptions make a loss reasonable?](#what-assumptions-make-a-loss-reasonable)
+- [A noise model explains why least squares punishes large errors](#what-assumptions-make-a-loss-reasonable)
 
-- [From a numerical prediction to a class decision](#from-a-numerical-prediction-to-a-class-decision)
+- [Logistic regression turns a linear score into a probability](#from-a-numerical-prediction-to-a-class-decision)
 
 - [Decide what a new example is similar to](#decide-what-a-new-example-is-similar-to)
 
@@ -27,7 +27,9 @@ That setup is called supervised learning. Changing what information you have, or
 
 </details>
 
-## Five ways to get a learning signal
+<a name="five-ways-to-get-a-learning-signal"></a>
+
+## Where does the model get an answer to learn from?
 
 ### Supervised learning uses answers from past examples
 
@@ -124,6 +126,27 @@ One way to minimize the loss is to start at a candidate line and adjust it. A **
 
 For a one-weight example, predict `w × 2` when the target is 4. With `w = 3` the prediction is 6. Define the loss as half the squared error. Its derivative with respect to w is $(\hat y-y)\times2=4$. At learning rate 0.1 the update is $3-0.1\times4=2.6$. The new prediction is 5.2, with loss 0.72 instead of 2. The gradient and learning rate both matter. A sufficiently large step can cross the minimum and increase the loss.
 
+### Crossing the minimum can still shrink the error
+
+Subtract the best weight, 2, from the current weight and call this gap d. The loss becomes 2d² and the gradient becomes 4d. A step of size η therefore leaves **next gap = (1 − 4η)d**. A negative multiplier flips the side. Only its magnitude decides whether we get closer.
+
+![All three runs start at +1. One decays, one oscillates while shrinking and one keeps bouncing.](assets/ml-foundations-experiment.svg)
+
+Read steps 0 through 4 from left to right. At 0.1 (solid) and 0.4 (long dashes) the gap shrinks by the same factor of 0.6 in magnitude. At 0.5 (short dashes) the gap jumps between +1 and −1 forever.
+
+η = 0.10 · gaps 1, 0.6, 0.36, 0.216, 0.1296
+
+```python
+w = 3.0
+for _ in range(4):
+    gradient = (2*w - 4) * 2
+    w -= .4 * gradient
+    print(round(w, 4))
+assert round(w, 4) == 2.1296
+```
+
+The weights are 1.4, 2.36, 1.784 and 2.1296. Set η to 0.25 and the line lands exactly on the answer in one step. Would that work after changing the input from 2 to 20? The gradient now changes by 400 for each unit of weight. The one-step rate becomes 1/400. This is one reason to revisit feature scaling when a familiar learning rate fails.
+
 For squared loss on many rows, the gradient with respect to the weights is proportional to `Xᵀ(Xw − y)`, taking the intercept into account separately or through a constant feature. Each residual contributes according to the features of its row. For ordinary least squares, a numerical solver based on QR or SVD is often more direct. Those solvers can handle difficult feature matrices more reliably than explicitly inverting `XᵀX`.
 
 ### A curved fit can still be linear in its weights
@@ -165,19 +188,41 @@ Once x² is computed, the coefficients multiply fixed feature columns. The fit i
 
 </details>
 
-## What assumptions make a loss reasonable?
+<a name="what-assumptions-make-a-loss-reasonable"></a>
+
+## A noise model explains why least squares punishes large errors
 
 The sale price for two apparently similar apartments can differ because of details the features do not capture. A **random variable** describes outcomes and their probabilities. Here we can describe a distribution of prices `y` given features `x`, written $P(y\mid x)$. The reverse expression $P(x\mid y)$ asks a different question, such as what sizes are common among apartments sold at a given price.
 
 Suppose prices fluctuate independently around the fitted line with Gaussian noise of fixed variance. Small residuals are then more probable than large residuals. The **likelihood** asks how probable the observed prices would be under a candidate set of weights. Under these assumptions, maximizing the likelihood gives the same weights as minimizing squared error. A different noise model can motivate a different loss. The squared loss is therefore both a computational objective and, in this example, a consequence of assumptions about observations.
 
+Write rᵢ for the observed price minus the prediction on sale i. With standard deviation σ, each Gaussian density contributes a factor proportional to exp(−rᵢ²/(2σ²)). Independence lets us multiply those factors. Taking a negative logarithm turns the product into a sum. All terms constant in the weights go into C.
+
+$$
+-\ln L(w)=C+\frac{1}{2\sigma^2}\sum_i r_i^2
+$$
+
+For the trial line above the squared residuals sum to 8,000. At σ = 40 this adds 2.5 to C, while the perfect line adds zero. A value twice as far from the line adds four times as much. If sales have different known noise levels, each term gets its own denominator. Noisy observations then have less influence.
+
 **Maximum likelihood** picks the parameters that make the observed data most probable under the model. **Maximum a posteriori estimation**, or MAP, also accounts for a prior on those parameters. Bayes' rule combines likelihood and prior to form a posterior distribution. Maximizing the posterior can be written as maximizing `log likelihood + log prior`. With a Gaussian likelihood and suitable priors on the weights, a Gaussian prior leads to an L2 penalty and a Laplace prior leads to an L1 penalty. MAP returns a point estimate. The full posterior also describes how plausible other parameters are under the assumptions.
 
 Imagine collecting many independent datasets from the same population and fitting a slope to each. If the mean of those fitted slopes equals the true slope, the estimator is statistically unbiased for that quantity. The slopes can still vary a lot. A penalty can introduce some bias while reducing variance enough to improve mean squared error. Dataset bias is a separate question about what examples and labels were collected. [Bias, variance and validation](ml-bias-validation.md)
 
-## From a numerical prediction to a class decision
+<a name="from-a-numerical-prediction-to-a-class-decision"></a>
+
+## Logistic regression turns a linear score into a probability
 
 For spam filtering, a useful output is the chance that a message belongs to the spam class. Start with a linear score formed from features such as link count and sender history. Map that score through a **sigmoid**, a function that turns any real-valued score into a number between 0 and 1. A score of zero gives 0.5. Larger scores move the output toward 1, and smaller ones move it toward 0.
+
+![The sigmoid rises rapidly through 0.5 at score zero, flattening near zero and one.](assets/ml-foundations-evidence.svg)
+
+A two-unit change from 0 to 2 moves the probability from 0.50 to about 0.88. The same change from 2 to 4 only reaches about 0.98. Equal score increments have different probability effects.
+
+$$
+p=\frac{1}{1+e^{-z}}\qquad \ell=-y\ln p-(1-y)\ln(1-p)
+$$
+
+Here z is the linear score, p the predicted spam probability and y the recorded label. A spam message has y = 1, so only −ln p remains. A legitimate message leaves −ln(1 − p). If the model gives spam probability 0.9, those losses are about 0.105 and 2.303 respectively. The two terms let one expression select the probability of the observed answer.
 
 This is binary **logistic regression**. With observed labels of 0 or 1, the negative log likelihood is binary cross entropy. It assigns a much larger loss when a model confidently gives the actual class a very small probability. Implementations typically work from the raw score, or **logit**, for numerical stability.
 

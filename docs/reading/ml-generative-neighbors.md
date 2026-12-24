@@ -6,32 +6,36 @@
 
 [Chapter index](chapter-index.md) · [Source coverage](sources.md)
 
-Suppose a vehicle record contains a measured size and a few shape features, and we want to assign it a class. We could model what measurements each class tends to produce, look up nearby labelled examples or learn a boundary between classes. These approaches answer the same prediction question using different information from the training data. Review features, labels and fitting in the foundations chapter if those terms are new. [ML foundations](ml-foundations.md)
+A sensor measures a vehicle at 6.4 metres. One nearby example says truck. Two slightly more distant cars outvote it. A third rule asks how common trucks were before the sensor reported anything. We can get opposite answers from the same measurement by changing which evidence counts.
 
 <details>
 <summary>Jump to a concept</summary>
 
-- [Modeling a class versus modeling its boundary](#modeling-a-class-versus-modeling-its-boundary)
+- [Model the measurements in each class or learn the decision directly](#modeling-a-class-versus-modeling-its-boundary)
 
-- [Gaussian discriminant analysis](#gaussian-discriminant-analysis)
+- [Gaussian discriminants balance distance against class frequency](#gaussian-discriminant-analysis)
 
-- [Naive Bayes](#naive-bayes)
+- [Naive Bayes can count the same clue twice](#naive-bayes)
 
-- [K-nearest neighbors](#k-nearest-neighbors)
+- [K-nearest neighbors flips the vote when k changes from one to three](#k-nearest-neighbors)
 
-- [Kernel regression and the kernel trick](#kernel-regression-and-the-kernel-trick)
+- [Kernel regression trades a hard cutoff for a gradual falloff](#kernel-regression-and-the-kernel-trick)
 
-- [Support vector machines](#support-vector-machines)
+- [Support vector machines choose the widest separating strip](#support-vector-machines)
 
 - [Comparing models on the same motion task](#comparing-models-on-the-same-motion-task)
 
 </details>
 
-## Modeling a class versus modeling its boundary
+<a name="modeling-a-class-versus-modeling-its-boundary"></a>
+
+## Model the measurements in each class or learn the decision directly
 
 A discriminative classifier models P(y|x) or directly learns a decision boundary. A generative classifier models P(x|y) and P(y), then applies Bayes' rule. Here “generative” describes a statistical model of the observations; it does not require a modern image generator. With limited data, a strong distributional assumption can reduce estimation variance. If the assumption is badly wrong, more optimization will not remove its bias.
 
-## Gaussian discriminant analysis
+<a name="gaussian-discriminant-analysis"></a>
+
+## Gaussian discriminants balance distance against class frequency
 
 Suppose features within each class follow a multivariate Gaussian. Estimate class priors, means and covariance matrices from training data. A shared covariance produces a linear discriminant boundary; class-specific covariances produce a quadratic boundary. In high dimensions, a covariance estimate can be unstable or singular. Shrinkage toward a diagonal or isotropic matrix trades flexibility for stability. Fit this choice within the validation design. A large likelihood under one class is not equivalent to a large posterior probability unless the other classes and priors are considered.
 
@@ -41,11 +45,39 @@ Imagine two vehicle classes, cars and trucks, and use length as the only feature
 
 Change the assumptions and the boundary can move. If trucks are uncommon, the car prior gives cars more weight before length is observed. If truck lengths vary much more, a very large measurement may fit the truck distribution even when the mean is far away. In several dimensions a covariance describes which features tend to move together. Estimating one shared covariance gives a linear decision boundary in the usual Gaussian model. Separate covariances can produce curved boundaries. An unstable covariance estimate can erase the apparent benefit of a more flexible model.
 
-## Naive Bayes
+### How rare must trucks be to reverse the decision at 6.4 m?
+
+Give both classes a standard deviation of one metre. A Gaussian assigns density proportional to exp(−(x − μ)²/2), with μ the class mean. Multiply each density by its prior probability, then compare heights. Division by the sum of both heights would give posterior probabilities, but it cannot change which height wins.
+
+![Prior-weighted Gaussian densities intersect at 6 m with equal priors and 6.55 m with 10% trucks.](assets/ml-generative-neighbors-experiment.svg)
+
+The vertical mark is the equal-height boundary. Reducing truck frequency lowers the right peak and pushes the boundary right. At 6.4 m, a change in traffic mix alone can reverse the decision.
+
+Take the natural logarithm of the truck height divided by the car height. The common Gaussian constant cancels. With truck fraction p, this gives ln(p/(1 − p)) + [(x − 4)² − (x − 8)²]/2. Both squares contain x², which cancels too, leaving **ln(p/(1 − p)) + 4(x − 6)**. Trucks win above zero. Different variances would leave different coefficients on x².
+
+10% · boundary 6.55 m · car at 6.4 m
+
+```python
+from math import exp
+odds = exp(4 * (6.4 - 6))
+critical_prior = 1 / (1 + odds)
+assert round(critical_prior, 3) == .168
+print(round(critical_prior, 3))
+```
+
+At 6.4 m the density ratio is about 4.95. A prior above 16.8% approximately tips the decision toward truck. If the measurement came from a new sensor that systematically stretches objects, changing only the prior would be the wrong repair.
+
+<a name="naive-bayes"></a>
+
+## Naive Bayes can count the same clue twice
 
 What does Naive Bayes assume? Once the class is known, it treats the features as independent clues. If two features are copies of the same brightness reading, it may count the same clue twice and become too confident.
 
-## K-nearest neighbors
+Suppose a long silhouette is three times as likely for trucks as for cars. With equal priors that single clue gives odds 3 to 1, or probability ¾. Feed the same flag twice to a model that multiplies conditionally independent likelihoods and the odds become 9 to 1, or 90%. The label stays the same. A review policy that automatically accepts 90% predictions now behaves differently.
+
+<a name="k-nearest-neighbors"></a>
+
+## K-nearest neighbors flips the vote when k changes from one to three
 
 KNN stores training observations and predicts from their neighbors. Classification can use uniform or distance-weighted votes; regression averages nearby target values. Feature representation and distance define “near.” Standardizing features changes the neighborhood; standardize with training statistics only. A high-dimensional irrelevant feature block can overwhelm a genuinely informative direction. Small K yields a flexible boundary sensitive to noise; larger K smooths but may erase rare local structure.
 
@@ -55,39 +87,33 @@ A straightforward query costs roughly N distance computations over D features an
 
 Suppose labelled training lengths are 4 m and 5 m for cars, and 7 m and 9 m for trucks. A new measurement is 6.4 m. The three closest lengths are 7, 5 and 4, so an unweighted three-neighbour vote predicts car. With one neighbour it predicts truck. Both predictions follow their rules correctly. A small k lets the closest observation have more influence, while a larger k smooths the decision over a larger local region.
 
+![At k of one the truck at seven votes. At three the two cars at four and five join the vote.](assets/ml-generative-neighbors-evidence.svg)
+
+Filled points vote, with one vote apiece. At k = 3 the two cars outvote the closest truck. The car at 4 beats the truck at 9 for the last seat by just 0.2 m.
+
 If you add weight in kilograms alongside length in metres, a distance measured directly in those units may mostly reflect weight. One remedy is to scale each feature with statistics learned from training data. A deliberate feature weight can also express how relevant the measurement should be. Select the scaling, metric and k together on held-out data. The nearest training example is only meaningful in the representation and distance you chose.
 
-## Kernel regression and the kernel trick
+<a name="kernel-regression-and-the-kernel-trick"></a>
+
+## Kernel regression trades a hard cutoff for a gradual falloff
+
+What if our target were payload instead? Give two neighbors payloads 100 and 400 kg and similarity weights 3 and 1. We predict (3 × 100 + 1 × 400)/(3 + 1) = 175 kg. The denominator keeps the output in kilograms and makes doubling every weight harmless. An almost-zero total weight signals weak support even if a ratio can still be computed.
 
 Kernel regression predicts a locally weighted average with weights set by a similarity function and bandwidth. A narrow bandwidth fits local fluctuations; a wide one smooths aggressively. It gives a continuous alternative to choosing exactly K neighbors. Boundary regions and sparse support require particular care. A kernel used for an SVM plays a related but different role: it specifies inner products in an implicit feature space. A valid positive-semidefinite kernel permits the corresponding optimization formulation without explicitly constructing the feature vector.
 
-## Support vector machines
+<a name="support-vector-machines"></a>
 
-### Move the boundary without changing a single training label
+## Support vector machines choose the widest separating strip
 
-Suppose one feature measures how much a track moved. Your stationary examples have values 0 and 1. Your moving examples have values 3 and 4. A cutoff anywhere between 1 and 3 fits all four labels. A cutoff at 2 leaves the most room on either side before a training point changes class. The closest examples, at 1 and 3, determine that choice. These are the support vectors in this simple hard-margin example.
-
-In two dimensions the cutoff becomes a line. Think of drawing two parallel lines through the closest examples on either side, then looking for the widest strip between them. Points far from the strip matter less to this particular choice. You can move the example at 4 to 40 without changing the answer in the one-feature case.
-
-If you add a mislabeled stationary example at 3.5, no cutoff can perfectly separate the two classes in the expected order. A soft-margin SVM can accept points inside the strip or on the wrong side, at a cost. The parameter C sets how much the optimization penalizes those violations relative to keeping a wider margin. Compare C on validation scenes and check the feature scales first. Changing meters to centimeters can change which distances dominate the fit.
-
-### When a straight boundary needs a different view
-
-Imagine plotting two features for each proposal. Correct proposals form a small cluster near the origin, and false proposals form a ring around it. A straight line cannot enclose the central cluster. If you add a feature equal to the squared distance from the origin, a threshold on that single new feature can separate an idealized version of the two classes. The separation looks straight in the expanded feature space and circular in the original plot.
-
-A kernel gives the SVM a way to compute how pairs of inputs relate in a feature space. In the usual kernel formulation, the score of a new point is a weighted sum of its kernel values against support vectors, plus an offset. With an RBF kernel, a nearby support vector has a larger kernel value than a distant one. Its signed coefficient determines which way it pulls the decision score.
-
-For an RBF kernel, gamma sets how quickly the kernel value drops with squared distance. With a larger gamma, each support vector affects a smaller neighborhood and the boundary can follow isolated examples more closely. With a smaller gamma, their effects extend farther and the decision tends to vary more slowly. Feature scaling changes what counts as nearby, so fit the scaler on the training split and keep it in the same pipeline as the SVM.
-
-For a first comparison, fit a linear SVM and an RBF SVM on the same train scenes. Select C and, where applicable, gamma using held-out validation scenes. Inspect which examples move across the boundary, then check whether those gains hold on a separate test set. If the SVM is rescoring boxes from a frozen detector, neither kernel can recover a truck that was missing from the candidate list.
-
-A support vector machine, or SVM, can learn a boundary between labelled classes. Its starting idea is to choose a boundary with room between it and the nearest examples. A line of measured values is enough to see how this works.
+Can we put a boundary somewhere safe even when several cutoffs fit perfectly? A support vector machine (SVM) answers by considering how far each training point sits from the boundary.
 
 ### The widest gap between labelled points
 
 Use one feature first. Place negative examples at x = 0 and 1, and positives at x = 3 and 4. Any threshold between 1 and 3 separates these points. A threshold at 1.1 is close to a negative example. At 2, the closest points of both classes are one unit away. The latter threshold gives the widest empty strip around the decision boundary. The points at 1 and 3 touch that strip. They are the **support vectors** in this hard-margin example.
 
 ![On the feature axis, negative points at 0 and 1 and positive points at 3 and 4 surround a boundary at 2. The support vectors at 1 and 3 bound a margin strip two units wide.](assets/ml-svm-margin.svg)
+
+Push the point at 4 out to 40. The gap stays the same because the two points touching it did not move. Rescale the entire feature from metres to centimetres, however, and every distance changes. With multiple features this can rotate the preferred boundary.
 
 In more dimensions a linear score is $f(x)=w^\top x+b$. Its zero level is the boundary. Let labels be −1 and +1. Multiplying the score by the label makes correct sides have positive values. We can rescale w and b so the closest training points on the two sides have signed scores equal to 1. The two parallel supporting planes then have scores −1 and +1.
 

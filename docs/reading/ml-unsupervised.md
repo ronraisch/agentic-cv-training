@@ -6,30 +6,34 @@
 
 [Chapter index](chapter-index.md) · [Source coverage](sources.md)
 
-You receive image crops without class labels. Each crop has been converted to a vector of measurements. Can you find related groups, compress the measurements or draw a map that helps you inspect the collection? Those are different goals. The geometry of the vectors determines what structure is available to each method.
+Can an excellent compression scheme erase the one feature that distinguishes cars from trucks? Start with a folder of unlabeled crops. We will choose one number to store per crop, use that number to form groups, then check whether the groups mean what we hoped.
 
 <details>
 <summary>Jump to a concept</summary>
 
-- [Structure depends on representation](#structure-depends-on-representation)
+- [A crop can resemble another in shape or in lighting](#structure-depends-on-representation)
 
-- [Principal component analysis](#principal-component-analysis)
+- [Principal component analysis rotates the axes to keep the most variance](#principal-component-analysis)
 
-- [K-means and hierarchical clustering](#k-means-and-hierarchical-clustering)
+- [K-means moves centers while hierarchical clustering merges groups](#k-means-and-hierarchical-clustering)
 
-- [Density and graph methods](#density-and-graph-methods)
+- [DBSCAN follows chains of dense neighborhoods](#density-and-graph-methods)
 
-- [Nonlinear visualization](#nonlinear-visualization)
+- [t-SNE and UMAP preserve parts of the neighborhood structure](#nonlinear-visualization)
 
-- [Outliers and practical interpretation](#outliers-and-practical-interpretation)
+- [Inspect unusual crops before calling them errors](#outliers-and-practical-interpretation)
 
 </details>
 
-## Structure depends on representation
+<a name="structure-depends-on-representation"></a>
+
+## A crop can resemble another in shape or in lighting
 
 Unsupervised methods optimize a structure criterion without direct class supervision. A cluster is not automatically a semantic category. Feature scaling, distance, density and acquisition artifacts all change the discovered structure. Inspect examples and stability before assigning meaning. Keep data used for exploratory visualization distinct from a claim of predictive performance.
 
-## Principal component analysis
+<a name="principal-component-analysis"></a>
+
+## Principal component analysis rotates the axes to keep the most variance
 
 ### Which direction captures the variation?
 
@@ -48,6 +52,14 @@ Standardization changes the optimization from raw units to scaled units. Whiteni
 Suppose you measure average brightness and aspect ratio on image crops. There are bright and dark captures of both cars and trucks. Brightness changes strongly across captures, while aspect ratio varies less but helps distinguish the vehicle types. If the variation in brightness dominates the representation, the first principal component can mostly describe lighting. Keeping only that component can discard useful shape information.
 
 PCA chooses directions by variance. It uses neither vehicle labels nor the downstream retrieval objective. Scaling the original measurements can change which direction explains the most variation. This is useful when the units are arbitrary, but it does not automatically make the resulting components semantic. Inspect how reconstruction error and task performance change with the number of components. For clustering, also inspect some real members of each cluster. An appealing scatter plot can make a sensor or collection effect easy to see, which is valuable even when it does not reveal object categories.
+
+### Keep 90% of the variance and lose every shape distinction
+
+Use centered brightness values −3 and 3 and centered shape measurements −1 and 1. Take every combination once. Brightness has mean square 9, shape has mean square 1, and their products average to zero. A unit direction (a, b) gives projected variance 9a² + b² = 1 + 8a² because a² + b² = 1. The maximum occurs at |a| = 1.
+
+![Projection along brightness leaves the two shapes at each lighting level on the same coordinate.](assets/ml-unsupervised-experiment.svg)
+
+The vertical segments show reconstruction errors. Reconstructing from brightness alone puts every shape at zero, so each crop loses exactly one unit of squared distance. If shape encoded class, the compressed pairs are now indistinguishable.
 
 ### Self-check
 
@@ -70,17 +82,56 @@ PCA chooses directions of variance without class labels. High variance can descr
 
 </details>
 
-## K-means and hierarchical clustering
+<a name="k-means-and-hierarchical-clustering"></a>
+
+## K-means moves centers while hierarchical clustering merges groups
+
+### Which crop switches groups on the second pass?
+
+Now retain one coordinate for five crops, with values 0, 2, 3, 8 and 9. Pick two initial centers 0 and 3. Every point chooses the closer center. The boundary lies halfway between, at 1.5. Only 0 chooses the first center, so it stays at 0. The other center moves to (2 + 3 + 8 + 9)/4 = 5.5.
+
+![Four rows show boundaries moving from 1.5 to 2.75, 3.83 and 5.08.](assets/ml-unsupervised-evidence.svg)
+
+Triangles mark centers, vertical lines their midpoints. Read down from crop 2, then crop 3. Both start on the right. They switch on different passes because reassigning 2 changes both means.
+
+The new midpoint is 2.75. The crop at 2 crosses into the left group without moving at all. The centers become 1 and 20/3. This shifts the boundary past 3 as well, and the next update gives 5/3 and 8.5. No crop changes sides after that.
+
+Centers 0, 5.5 · boundary 2.75 · groups [0, 2] and [3, 8, 9]
+
+```python
+from statistics import mean
+
+xs = [0, 2, 3, 8, 9]
+a, b = 0, 3
+for _ in range(4):
+    mid = (a+b)/2
+    left = [x for x in xs if x <= mid]
+    right = [x for x in xs if x > mid]
+    assert left and right
+    a, b = mean(left), mean(right)
+    print(round(a, 3), round(b, 3))
+assert (a, b) == (5/3, 8.5)
+```
+
+The last two printed pairs both read 1.667 and 8.5. Each update minimizes the sum of squared distances within a group. Differentiate the sum of (x − c)² over the assigned points with respect to center c. Setting 2Σ(c − x) to zero gives c = Σx / n, their mean. Empty groups have no mean. This tiny example stops if one occurs. A practical implementation can reseed that center and record the restart.
 
 K-means alternates assignment to the nearest center and center updates to cluster means, reducing within-cluster squared Euclidean distance. Initialization and K matter; multiple restarts help with local solutions. It prefers compact roughly isotropic groups and requires a convention for empty clusters. A small objective does not establish that the clusters match useful classes.
 
 Agglomerative hierarchical clustering repeatedly merges groups using a linkage criterion. Single linkage can chain through bridges; complete linkage prefers compact groups; average linkage averages cross-group distances. A dendrogram shows a hierarchy, but cutting it at one distance is a modeling decision. Computational and memory costs can grow quadratically, so a demonstration on a small sample may not scale to millions of proposals.
 
-## Density and graph methods
+<a name="density-and-graph-methods"></a>
+
+## DBSCAN follows chains of dense neighborhoods
 
 What if the number of groups is unknown? DBSCAN connects samples through dense neighborhoods and can leave isolated points unassigned. A graph method represents each sample as a node and links similar neighbors. Spectral clustering uses that graph to find groups. Try changing the distance scale before interpreting a cluster as a new object class.
 
-## Nonlinear visualization
+Try those five positions again with DBSCAN, the density-based spatial clustering of applications with noise algorithm. Count the point itself and require two points within radius 1, inclusive. The pairs (2, 3) and (8, 9) qualify, while 0 is noise. Increase the radius to 2 and 0 joins the first pair. At 5, a single bridge from 3 to 8 joins both groups. A chain of locally valid links can span the entire scene.
+
+Spectral clustering gives an alternative when you can score affinity between pairs. Imagine labeling graph nodes with numbers that change very little across strong links. A constant solves this trivially. The graph Laplacian, the degree matrix minus the symmetric affinity matrix, lets us find the next smooth directions through its low eigenvalues. Cluster those coordinates instead of the original measurements. If the links mostly connect crops from one sensor, the result may simply reproduce sensor identity.
+
+<a name="nonlinear-visualization"></a>
+
+## t-SNE and UMAP preserve parts of the neighborhood structure
 
 t-SNE emphasizes local neighbor relationships by matching probability distributions in high and low dimensions. Perplexity, learning rate, initialization and sample density affect its map. Visual cluster area is not population size or original variance, and distances between separated groups are not a calibrated semantic distance. Repeat with several settings before interpreting an apparent island.
 
@@ -98,7 +149,9 @@ Unsupervised methods organize the representation and relationships we give them.
 
 That makes representation, scaling and distance part of the explanation, rather than details to choose after seeing the plot.
 
-## Outliers and practical interpretation
+<a name="outliers-and-practical-interpretation"></a>
+
+## Inspect unusual crops before calling them errors
 
 An anomaly is unusual relative to a reference distribution, not necessarily an error or threat. Density models, one-class methods and reconstruction residuals reveal different notions of unusualness. A new legitimate sensor can look anomalous while an adversarially plausible failure appears normal. In the proposal-retrieval workflow, show nearest examples for each discovered group, audit noise points and record the sampling design. Ask your agent for a plausible alternative explanation for each cluster, then test it on metadata and held-out inputs.
 

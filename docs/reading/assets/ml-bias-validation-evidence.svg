@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="440" height="253" viewBox="0 0 440 253" font-family="system-ui,sans-serif" font-size="16" fill="#173354"><title>Four repeated predictions are always 18 for one model and equally split between 18 and 22 for another.</title><rect width="440" height="253" rx="12" fill="#f2f6fb"/><text x="220" y="25" text-anchor="middle" fill="#174577" font-weight="650">Same mean squared miss, different causes</text>
+<text x="60" y="56" text-anchor="middle" fill="#174577" font-weight="450">16</text>
+
+<text x="140" y="56" text-anchor="middle" fill="#174577" font-weight="450">18</text>
+<line x1="140" y1="65" x2="140" y2="213" stroke="#b2c4d4" stroke-width="1"/>
+<text x="220" y="56" text-anchor="middle" fill="#174577" font-weight="450">20</text>
+<line x1="220" y1="65" x2="220" y2="213" stroke="#007568" stroke-width="3"/>
+<text x="300" y="56" text-anchor="middle" fill="#174577" font-weight="450">22</text>
+<line x1="300" y1="65" x2="300" y2="213" stroke="#b2c4d4" stroke-width="1"/>
+<text x="380" y="56" text-anchor="middle" fill="#174577" font-weight="450">24</text>
+<line x1="380" y1="65" x2="380" y2="213" stroke="#b2c4d4" stroke-width="1"/>
+<text x="16" y="87" text-anchor="start" fill="#174577" font-weight="650">Rigid fit</text>
+<circle cx="117.5" cy="114" r="6" fill="#174577"/>
+<circle cx="132.5" cy="114" r="6" fill="#174577"/>
+<circle cx="147.5" cy="114" r="6" fill="#174577"/>
+<circle cx="162.5" cy="114" r="6" fill="#174577"/>
+<text x="16" y="167" text-anchor="start" fill="#174577" font-weight="650">Variable fit</text>
+<circle cx="132.5" cy="194" r="6" fill="#174577"/>
+<circle cx="147.5" cy="194" r="6" fill="#174577"/>
+<circle cx="292.5" cy="194" r="6" fill="#174577"/>
+<circle cx="307.5" cy="194" r="6" fill="#174577"/>
+<text x="220" y="237" text-anchor="middle" fill="#007568" font-weight="650">True mean = 20 cars</text>
+</svg>

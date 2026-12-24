@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="440" height="244" viewBox="0 0 440 244" font-family="system-ui,sans-serif" font-size="16" fill="#173354"><title>Moving the same-truck match closer by 0.2 meets the required separation from the sign.</title><rect width="440" height="244" rx="12" fill="#f2f6fb"/><text x="220" y="26" text-anchor="middle" fill="#174577" font-weight="650">Distances from a truck query</text>
+<line x1="35" y1="93" x2="405" y2="93" stroke="#174577" stroke-width="2"/>
+<circle cx="35" cy="93" r="6" fill="#174577"/>
+<text x="35" y="117" text-anchor="middle" fill="#174577" font-weight="450">Query</text>
+<circle cx="266.0" cy="93" r="7" fill="#007568"/>
+<text x="266.0" y="117" text-anchor="middle" fill="#007568" font-weight="650">Match 0.7</text>
+<rect x="292" y="86" width="14" height="14" rx="3" fill="#ab4426"/>
+<text x="317" y="77" text-anchor="middle" fill="#ab4426" font-weight="650">Sign 0.8</text>
+<text x="22" y="59" text-anchor="start" fill="#174577" font-weight="650">Before · gap 0.1</text>
+<line x1="35" y1="199" x2="405" y2="199" stroke="#174577" stroke-width="2"/>
+<circle cx="35" cy="199" r="6" fill="#174577"/>
+<text x="35" y="223" text-anchor="middle" fill="#174577" font-weight="450">Query</text>
+<circle cx="200.0" cy="199" r="7" fill="#007568"/>
+<text x="200.0" y="223" text-anchor="middle" fill="#007568" font-weight="650">Match 0.5</text>
+<rect x="292" y="192" width="14" height="14" rx="3" fill="#ab4426"/>
+<text x="317" y="183" text-anchor="middle" fill="#ab4426" font-weight="650">Sign 0.8</text>
+<text x="22" y="165" text-anchor="start" fill="#174577" font-weight="650">After · gap 0.3</text>
+</svg>

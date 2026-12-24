@@ -2,63 +2,94 @@
 
 [Chapter index](chapter-index.md) · [Source coverage](sources.md)
 
-Suppose several functions explain the observations you collected. Their predictions may disagree where you have no data. A probabilistic model specifies how observations and unknown quantities relate, and an inference method uses that specification to update what you know. The examples below make different choices about the kind of quantity being predicted and how uncertainty is represented.
+A tracker loses a truck behind a building. The last observation placed it on the east side of the road. How far should we trust that observation five seconds later? We can pose several questions about this one gap. Each requires a different choice about what is random, what we know and what a wrong answer costs.
 
 <details>
 <summary>Jump to a concept</summary>
 
-- [Generalized linear models](#generalized-linear-models)
+- [A log link turns a linear score into a positive count rate](#generalized-linear-models)
 
-- [Gaussian processes](#gaussian-processes)
+- [A Gaussian process spreads evidence across nearby times](#gaussian-processes)
 
-- [Graphical models](#graphical-models)
+- [A hidden position can connect two noisy measurements](#graphical-models)
 
-- [MCMC and approximate inference](#mcmc-and-approximate-inference)
+- [A chain of samples can miss an entire route](#mcmc-and-approximate-inference)
 
-- [Topic modeling and latent factors](#topic-modeling-and-latent-factors)
+- [Shared patterns in reports suggest hidden topics](#topic-modeling-and-latent-factors)
 
-- [Reinforcement and evolutionary learning](#reinforcement-and-evolutionary-learning)
+- [The best camera action depends on the next observation](#reinforcement-and-evolutionary-learning)
 
-- [Appropriate depth](#appropriate-depth)
+- [Choose the uncertainty that matters for the decision](#appropriate-depth)
 
 </details>
 
 <a name="generalized-linear-models"></a>
 
-## What is a generalized linear model?
+## A log link turns a linear score into a positive count rate
 
-It connects a weighted sum of features to a suitable prediction. Logistic regression predicts a probability. Poisson regression can predict a count.
+First ask how often this camera loses tracks. A straight line can predict a negative count. A generalized linear model (GLM) lets us fit a linear score to a transformed mean. With a Poisson count model and a log link, ln μ = b + wx, where x equals 1 at night and 0 by day. Then the expected number of failures per hour is μ = exp(b + wx). Setting b = ln 2 and w = ln 3 gives two by day and six at night. Night multiplies the mean by three.
+
+Double the recording duration and the expected count should double too. Add the log of exposure in hours to the score. If one obstruction makes failures occur in bursts, the Poisson assumption of variance equal to the mean can badly understate uncertainty. For a single track’s yes/no failure, logistic regression instead models log odds.
 
 <a name="gaussian-processes"></a>
 
-## What is a Gaussian process?
+## A Gaussian process spreads evidence across nearby times
 
-Imagine drawing many plausible curves through a handful of noisy measurements. A Gaussian process describes a distribution over functions. Predictions can become less certain far from observed points.
+Now estimate the truck’s sideways offset. A Gaussian process puts a distribution over functions. At any finite set of times the offsets have a joint Gaussian distribution. Start with mean zero and standard deviation one metre. Let the correlation at separation t seconds be r = exp(−t²/2), so nearby times usually have similar offsets.
+
+![Offset mean decreases from two metres toward zero away from the observation. The uncertainty band widens.](assets/ml-probabilistic-survey-experiment.svg)
+
+The line is the conditional mean. The band extends one conditional standard deviation on either side. A noiseless observation pins the center. Far away the prior takes over. A sensor with noise would leave uncertainty even at time zero.
+
+To see the update, write the unknown offset as rX + √(1 − r²)Z, where X is the offset at zero and Z is an independent standard normal in metre units. The two variance contributions add to one and only the first part is correlated with X. Once X = 2 is known, the mean is 2r and the remaining variance is 1 − r². This construction describes one query at a time. Sampling several times together requires their full joint covariance.
+
+1 s · mean 1.213 m · standard deviation 0.795 m
+
+```python
+from math import exp, sqrt
+for seconds in [0, 1, 5]:
+    r = exp(-seconds**2 / 2)
+    print(round(2*r, 3), round(sqrt(1-r*r), 3))
+```
+
+The three pairs are (2, 0), (1.213, 0.795) and approximately (0, 1). A truck changing lanes abruptly violates our smoothness assumption. To deploy this model, check the frequency with which real positions fall inside its reported bands.
 
 <a name="graphical-models"></a>
 
-## What is a graphical model?
+## A hidden position can connect two noisy measurements
 
-Nodes stand for variables and edges describe dependencies. In a tracker, the position now helps predict the next position.
+Suppose the truck is on the east side with probability 0.8. It stays on its current side with probability 0.9. Before the next image, the east probability is 0.8 × 0.9 + 0.2 × 0.1 = 0.74. A camera reporting east with probability 0.9 on east and 0.1 on west raises that to 0.666 / (0.666 + 0.026) ≈ 0.962.
+
+![Two mutually exclusive side states contribute 0.666 and 0.026 to the evidence.](assets/ml-probabilistic-survey-evidence.svg)
+
+Each bar measures a joint probability. Divide the long bar by the sum of both to get the probability of east after the report arrives. An east report is strong evidence because a west-side false alarm is rare in this model.
+
+In a graphical model each hidden side points to the next side and to its own observed report. We assumed the latest report depends only on the current side. Repeated errors caused by glare could make successive reports dependent even after conditioning on side. Treating those reports as fresh evidence would produce unwarranted confidence.
 
 <a name="mcmc-and-approximate-inference"></a>
 
-## What is MCMC?
+## A chain of samples can miss an entire route
 
-It explores a probability distribution by drawing a sequence of related samples. A chain can get stuck in one region and miss other plausible explanations.
+Two side states are easy to enumerate. For a whole missing route we may need an approximation. Markov chain Monte Carlo (MCMC) constructs dependent samples whose target distribution is the one we want to study. With symmetric proposals, one Metropolis step accepts a proposed route with probability min(1, new density / current density). A move from density 0.8 to 0.2 succeeds one time in four on average. Rejections leave the current route in the sample.
+
+A second road might explain the observations equally well, yet every small move between roads could pass through implausible buildings. Compare chains started on both roads before trusting a route average. Even agreement cannot prove that every plausible road was explored.
 
 <a name="topic-modeling-and-latent-factors"></a>
 
-## What is a latent factor?
+## Shared patterns in reports suggest hidden topics
 
-It is a hidden pattern inferred from observations. A topic model might group words about runways and aircraft into an aviation topic.
+Operators write reports after each loss. A topic model can explain word counts through a mixture of hidden topics. If “glare” has probability 0.10 under lighting and 0.01 under obstruction, a report mixing them 60/40 gives it probability 0.064. Fitting estimates these hidden patterns from repeated co-occurrences. A common reporting template may form its own topic. Read the reports before treating a topic as a physical cause.
 
 <a name="reinforcement-and-evolutionary-learning"></a>
 
-## How can we learn from a reward?
+## The best camera action depends on the next observation
 
-Reinforcement learning improves decisions using rewards from interaction. Evolutionary methods try variants and retain better performers.
+Would you pan the camera to the exit now? Waiting gives one unit of reward immediately. Panning costs one now and gives five next step with probability 0.6. With future rewards discounted by 0.9 and no further payoff, its expected return is −1 + 0.9 × 0.6 × 5 = 1.7. At probability 0.3 it falls to 0.35. The preferred action reverses.
 
-## Appropriate depth
+Reinforcement learning can estimate such returns through interaction, accounting for how the action changes later observations. An evolutionary search can instead vary entire camera policies and retain those with higher episode returns. Both can exploit a flawed reward. Giving credit for uninterrupted tracks alone may reward following an easy vehicle while ignoring every difficult one.
 
-These topics come from the legacy broad-reading checklist and are extensions beyond the current project core. For each, be able to state the problem it solves, its main assumptions, one computation or inference idea and a failure case. A learner taking a role-specific extension can deepen the selected section with the mentor. Do not claim these paragraphs replace a full specialist course; they keep the previously named subjects visible and give a self-contained starting explanation.
+<a name="appropriate-depth"></a>
+
+## Choose the uncertainty that matters for the decision
+
+If the tracker reports a precise route after a long gap, first ask whether other routes were plausible. A narrow band may reflect an overly smooth motion model or a sampler trapped on one road. Test the model on hidden segments with known positions, then repeat inference with different initial routes. The first check probes predictive behavior. The second probes the computation used to obtain it.

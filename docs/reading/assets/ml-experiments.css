@@ -1,0 +1,14 @@
+.ml-plot {margin: 1.6rem auto; max-width: 62ch}
+.ml-plot img {display:block; width:min(100%,32rem); margin:auto}
+.ml-plot figcaption {margin-top:.7em; color:#34465b; font-size:.94em}
+.ml-experiment {max-width:62ch; margin:1.6rem auto; border-block:1px solid #b8c7d8; padding:1rem 0; font-variant-numeric:tabular-nums}
+.ml-experiment label {display:block; font-weight:650}
+.ml-experiment input {width:calc(100% - 6rem); vertical-align:middle; accent-color:#007568; height:44px}
+.ml-experiment button {background:#fff; color:#174577; border:1px solid #7589a2; border-radius:.4em; min-height:44px; font:inherit; padding:0 .8em; cursor:pointer}
+.ml-experiment output {display:block; margin:.6em 0}
+.ml-experiment output span {display:grid; grid-template-columns:5.8em 1fr 4em; gap:.5em; align-items:center; font-size:.91em; margin:.25rem 0}
+.ml-experiment i {display:block; position:relative; height:.65rem; background:#e2eaf4}
+.ml-experiment i.signed {background:linear-gradient(90deg,#e2eaf4 49.6%,#566880 49.6% 50.4%,#e2eaf4 50.4%)}
+.ml-experiment i i {background:#007568}
+.ml-experiment i i.negative {background:#ab4426}
+@media print {.ml-experiment button,.ml-experiment input {display:none}}

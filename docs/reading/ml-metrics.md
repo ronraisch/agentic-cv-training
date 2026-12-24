@@ -6,34 +6,38 @@
 
 [Chapter index](chapter-index.md) · [Source coverage](sources.md)
 
-An evaluation starts with decisions a system makes on examples whose outcomes we can check. An inbox filter decides which messages to flag. A detector returns boxes, which first have to be matched to objects. A price model gives a number, which we can compare with a sale. A useful metric summarizes the errors relevant to the decision.
+Your reviewer can check six alerts per shift. Five events deserve attention. Can you catch all five without exceeding the budget? Follow the alerts from a ranked list to a queue, then see what breaks when two alerts point to the same truck.
 
 <details>
 <summary>Jump to a concept</summary>
 
-- [Begin with the decision unit](#begin-with-the-decision-unit)
+- [Decide whether one mistake means a frame, an event or an object](#begin-with-the-decision-unit)
 
-- [Confusion counts and operating points](#confusion-counts-and-operating-points)
+- [Precision counts useful alerts. Recall counts recovered events.](#confusion-counts-and-operating-points)
 
-- [Curves, prevalence and aggregation](#curves-prevalence-and-aggregation)
+- [Sweeping the threshold traces precision against recall](#curves-prevalence-and-aggregation)
 
-- [Detection and segmentation](#detection-and-segmentation)
+- [Detection adds a second test — does the box match an unclaimed object?](#detection-and-segmentation)
 
-- [Selective prediction and calibration](#selective-prediction-and-calibration)
+- [Does a score of 0.8 mean eight successes in ten?](#selective-prediction-and-calibration)
 
-- [Regression](#regression)
+- [Regression makes the size of a miss count](#regression)
 
-- [Ranking and retrieval](#ranking-and-retrieval)
+- [Retrieval rewards finding the first useful match early](#ranking-and-retrieval)
 
-- [One hand calculation](#one-hand-calculation)
+- [Three ranks become one mean reciprocal rank](#one-hand-calculation)
 
 </details>
 
-## Begin with the decision unit
+<a name="begin-with-the-decision-unit"></a>
+
+## Decide whether one mistake means a frame, an event or an object
 
 The alert example treats each case as one binary decision. Detection changes that unit: one image may contain many objects and many proposed boxes. Video can change it again, because the useful output may be a track or an event rather than a frame. Before comparing numbers, the evaluation needs to say which of these decisions it counts, how predictions match labels and which cases are excluded. Failed samples matter too: silently dropping them can make a broken pipeline look better.
 
-## Confusion counts and operating points
+<a name="confusion-counts-and-operating-points"></a>
+
+## Precision counts useful alerts. Recall counts recovered events.
 
 ### Work through one page of alerts
 
@@ -107,7 +111,9 @@ Precision divides correct alerts by all alerts, so 5/20 = 25%. The denominator o
 
 </details>
 
-## Curves, prevalence and aggregation
+<a name="curves-prevalence-and-aggregation"></a>
+
+## Sweeping the threshold traces precision against recall
 
 One threshold gives one operating point, like the 28 alerts in the example. Sweeping the threshold gives a broader picture. A ROC curve plots true-positive rate against false-positive rate; ROC AUC summarizes ranking across positive/negative pairs. It does not describe probability calibration or guarantee a useful point at the required false-alarm budget. A precision–recall curve focuses on the yield and coverage of positive predictions. Its baseline depends on positive prevalence, so PR scores from different populations need care when compared.
 
@@ -115,7 +121,7 @@ Lowering a threshold cannot reduce recall for a fixed score list, while precisio
 
 ### Calculate two points on the same precision–recall curve
 
-Take five predictions sorted by descending score. Their labels in that order are positive, negative, positive, negative, positive. There are three positives in total. A threshold accepting only the highest score gets precision 1 and recall 1/3. A threshold accepting the top three gets two true positives and one false positive, so precision is 2/3 and recall is 2/3. Accepting all five gets precision 3/5 and recall 1. A threshold changes which predictions count as decisions while the ordering stays fixed.
+Take five predictions sorted by descending score. Their labels in that order are positive, negative, positive, negative, positive. There are three positives in total. A threshold accepting only the highest score gets precision 1 and recall 1/3. A threshold accepting the top three gets two true positives and one false positive, so precision is 2/3 and recall is 2/3. Accepting all five gets precision 3/5 and recall 1. A threshold changes which predictions count as decisions while the ordering stays fixed. That answers our opening question. If the first six alerts include only four of five violations, no threshold on the same strict ordering can catch all five within six reviews. We need a better order or more reviewers.
 
 | Accepted predictions | True positives | False positives | Precision | Recall |
 | --- | --- | --- | --- | --- |
@@ -123,9 +129,31 @@ Take five predictions sorted by descending score. Their labels in that order are
 | Top 3 | 2 | 1 | 2/3 | 2/3 |
 | All 5 | 3 | 2 | 3/5 | 1 |
 
+![Positive ranks are 1, 3 and 5. Negative ranks cut precision without changing recall.](assets/ml-metrics-experiment.svg)
+
+Each column includes all alerts to its left. At ranks two and four the queue grows but recall stays flat. These columns receive zero weight when we sum precision over gains in recall.
+
+Top 3 · 2 true, 1 false · precision 0.667 · recall 0.667
+
 Each additional positive increases recall by 1/3 here. Average precision with the step-wise convention is therefore `(1 + 2/3 + 3/5) / 3 ≈ 0.756`. Interpolated AP definitions used by detection benchmarks can differ. Reporting a number without its convention makes comparisons hard to reproduce.
 
-## Detection and segmentation
+```python
+hits = [1, 0, 1, 0, 1]
+found = 0
+area = 0
+for rank, hit in enumerate(hits, start=1):
+    found += hit
+    if hit:
+        area += (found / rank) / sum(hits)
+assert round(area, 3) == .756
+print(round(area, 3))
+```
+
+Swap ranks two and three. The final queue still has three hits in five, but average precision rises to (1 + 1 + 0.6)/3 ≈ 0.867. In this calculation the list contains every positive. For a detector, a missing proposal can leave a real object outside the list entirely. Divide by the number of labeled objects when measuring recall. If there are none, specify how that case enters the evaluation.
+
+<a name="detection-and-segmentation"></a>
+
+## Detection adds a second test — does the box match an unclaimed object?
 
 Intersection over union measures the overlap between predicted region *A* and labeled region *B*.
 
@@ -164,21 +192,41 @@ The first eligible prediction claims the object. The second is a duplicate predi
 
 </details>
 
-## Selective prediction and calibration
+### Why a stricter overlap test can change which box gets credit
+
+![Two contained boxes cover 12 and 17 of the same 20 width units, at equal height.](assets/ml-metrics-evidence.svg)
+
+The full rectangle is the labeled truck in each row. Each proposal lies inside it and spans its height, so the matching fraction is simply covered width divided by 20. The more confident box covers less.
+
+Give those two proposals overlaps of 0.60 and 0.85 with the truck. With a cutoff of 0.50, the first earns credit. At 0.75 the first fails and the second succeeds. Both runs finish at precision ½ and recall 1. Stepwise AP drops from 1 to ½ because the only rise in recall now occurs at rank two. If the reviewer sees just one prediction, that difference is the whole result.
+
+<a name="selective-prediction-and-calibration"></a>
+
+## Does a score of 0.8 mean eight successes in ten?
+
+Suppose ten alerts each scored 0.8 and only six proved correct. The observed frequency is 0.6. A small batch can fluctuate, so repeat the check with enough independent cases in each score band. If a policy sends uncertain examples for review and accepts the rest automatically, count errors in the automatic decisions and report the number sent to review. Rejecting everything would leave no automatic decisions to evaluate.
 
 If a downstream decision uses a score as a probability, ranking is only part of the story. Calibration asks whether predicted probabilities agree with observed frequencies. Reliability plots compare the two directly, while Brier score and log loss assess related aspects of probability predictions. Binning affects reliability diagrams and expected calibration error. A model can rank every positive above every negative while still assigning poor probabilities, so calibration needs separate or cross-fitted data and another check after distribution shift.
 
-## Regression
+<a name="regression"></a>
+
+## Regression makes the size of a miss count
+
+One vehicle counter misses by 0, 0 and 6 cars. Another misses by 2, 2 and 2. Both average two cars of absolute error, yet their mean squared errors are 12 and 4 cars squared. A single large miss may matter if six uncounted vehicles overflow the waiting area.
 
 MAE averages absolute residuals; MSE averages squared residuals and penalizes large errors strongly; RMSE restores target units. Median absolute error is resistant to a few extreme residuals. MAPE divides absolute error by target magnitude and is problematic near zero. R-squared compares squared error with predicting the evaluation-set mean and can be negative. Constant targets need a defined convention. Report units, residual distributions and relevant slices alongside a scalar.
 
-## Ranking and retrieval
+<a name="ranking-and-retrieval"></a>
+
+## Retrieval rewards finding the first useful match early
 
 What does mean reciprocal rank (MRR) measure? Imagine searching for a matching aerial tile. The first useful result is second, so the query earns 1/2. A first-place match earns 1 and a search with no match earns 0. Average these three scores to get (0.5 + 1 + 0)/3 = 0.5.
 
 Would finding another relevant tile at rank four change the score? No. MRR only cares about the first useful result. State how many results you searched and apply the same cutoff to every model.
 
-## One hand calculation
+<a name="one-hand-calculation"></a>
+
+## Three ranks become one mean reciprocal rank
 
 Try ranks 1, 3 and 6. Their reciprocals sum to 1.5, so the mean is 0.5.
 
