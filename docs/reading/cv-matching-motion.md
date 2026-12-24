@@ -33,25 +33,15 @@ Companion lab: [Two-image stitching](../../labs/research/02-classical-cv.md#task
 
 Move a small patch up, down and sideways. A blank wall looks the same in every direction. Along a straight edge one direction remains ambiguous. At a corner both directions change. Corner detectors measure that local variation.
 
-<details>
-<summary>Read the full explanation</summary>
+Approximate the change under a small patch shift by the image gradient dotted with the shift. Summing squared changes gives a quadratic form whose matrix sums gradient outer products. Both eigenvalues small means a nearly flat patch. One large eigenvalue means strong change across an edge. Two large eigenvalues indicate a well-constrained corner. Harris combines determinant and trace to score this pattern.
 
-A flat patch changes little under motion in any direction. An edge constrains motion across the edge but poorly along it. A corner or textured patch changes in both directions. The structure tensor sums local outer products of image gradients. Two large eigenvalues indicate two constrained directions, one large eigenvalue suggests an edge, and two small ones suggest a flat region. Harris uses a scalar response such as `det(M) - k trace(M)^2` to select corners.
-
-Adding a constant to intensity leaves derivatives unchanged; multiplying intensity scales derivative responses and can move points across a fixed threshold. Rotation changes gradient orientation but ideally preserves structure-tensor eigenvalues. Sampling and implementation mean practical invariance is approximate. Harris alone is not scale invariant. SIFT detects extrema in a scale-space approximation, selects an orientation and describes a local distribution of gradients. Its normalization improves robustness to illumination and contrast, while substantial viewpoint or nonrigid changes can still break matching.
-
-</details>
+A constant brightness offset disappears under differentiation. A contrast gain still rescales gradients. Descriptors such as SIFT use normalized histograms of local gradient orientations to tolerate some appearance change. Choose an appropriate scale and orientation before comparing patches.
 
 ## Ambiguity before geometry
 
 A descriptor summarizes the neighbourhood so you can compare patches numerically. If the closest match is almost as far away as the runner-up, its identity is doubtful. Test the ratio of distances before fitting geometry.
 
-<details>
-<summary>Read the full explanation</summary>
-
-Nearest-descriptor matching compares local appearances. A small absolute distance is insufficient if many candidates are equally similar. A nearest/second-nearest distance ratio rejects ambiguous matches; mutual matching checks agreement in both directions. Neither proves geometric correctness. Repeated windows on a building may produce numerous internally consistent but wrong matches.
-
-</details>
+For a floating-point descriptor, compare Euclidean distances. For a binary descriptor, Hamming distance counts disagreeing bits. If the two nearest distances are 12 and 13, the winner has little advantage. Distances 12 and 40 are more persuasive. The ratio test asks about distinctiveness, while a mutual-nearest check asks whether the second image chooses the first point in return. Neither proves a physical match.
 
 <a name="start-with-a-case"></a>
 
@@ -59,47 +49,19 @@ Nearest-descriptor matching compares local appearances. A small absolute distanc
 
 A whole row of windows can shift by one bay and still look convincing. Add matches from the roof and the chipped corner. Spread matters because a tiny error near one window can grow far away from it.
 
-<details>
-<summary>Read the full explanation</summary>
-
-A facade contains many nearly identical windows. A descriptor can match the appearance of one window very well while choosing the neighbouring window in the second image. If several matches make the same mistake, they can support a coherent but shifted alignment.
+Suppose the windows repeat every 40 pixels. A whole group of matches can be off by 40 in the same direction. Their reprojection errors may be tiny under the wrong translation. Add an asymmetric sign or a roof corner and inspect the agreement there. A useful test set includes places where the competing transformations predict visibly different results.
 
 ![Twenty confident matches. One wrong wall. Image A; Candidate matches; Image B](assets/cv-matching-motion-toy.svg)
-
-Geometric agreement is useful evidence, but it is agreement with a chosen model. It helps to inspect where the supporting matches lie and whether they include distinctive parts of the scene. A single unusual corner can expose an ambiguity that many repeated windows cannot.
-
-Feature selection, descriptor matching and robust estimation address different parts of this problem; none replaces the others.
-
-</details>
 
 ## RANSAC and model validity
 
 RANSAC repeatedly fits a model to a small random sample and counts matches within a chosen error tolerance. Refit on the best consensus. With independent draws and inlier fraction w, a sample of s matches is all good with probability wˢ.
 
-<details>
-<summary>See the calculation</summary>
+For a translation, one pair proposes a displacement. For a homography you need four pairs in general position. Draw the smallest sample, fit, project all candidate points and count how many land within a stated pixel tolerance. Refit on the winning inliers and recompute errors.
 
-### Ten matches and a convincing wrong answer
+If the inlier fraction is w and sample size is s, a random trial fails with probability 1 − wˢ under independent sampling. After N independent trials that failure probability is raised to N. Requiring it to be at most 1 − p gives a trial budget of $\frac{\log(1-p)}{\log(1-w^s)}$ rounded up. At w = 0.5, s = 4 and p = 0.99 you need 72 trials.
 
-Say you matched ten corners between two views of a parking lot. Seven point pairs imply a shift of about 20 pixels right. Three come from similar-looking cars and imply shifts of 100 pixels or more. Averaging all ten shifts would produce a transformation that fits neither group well.
-
-For a pure translation, one point pair gives a complete hypothesis. Pick a pair, compute its shift, then apply that shift to every point from the first image. Count a match as an inlier if its predicted and observed locations differ by at most a chosen tolerance. Repeating this with several pairs lets the seven consistent matches support the same hypothesis. Once you choose it, refit the shift using those inliers.
-
-RANSAC uses that propose-and-count idea with other model families too. A homography needs four point pairs in a nondegenerate configuration to generate a hypothesis, and its sample can contain bad matches. If one repeated roof pattern produces many mutually consistent wrong matches, the inlier count can favor a bad warp. Plot where the supporting points are and inspect a few landmarks that were outside the fit.
-
-RANSAC repeatedly samples a minimal set, fits a model and counts geometrically consistent observations. If each sample independently has probability w of being an inlier, a minimal set has size s and the desired success probability is p, an idealized iteration count is $\frac{\log(1-p)}{\log(1-w^s)}$. Unknown inlier ratios and degeneracy complicate this estimate. The residual threshold sets what “consistent” means; too loose accepts wrong matches and too tight rejects noisy true matches. Refit on inliers and assess their spatial coverage.
-
-RANSAC rejects outliers relative to a model, not errors in the model family itself. A global homography cannot explain arbitrary depth parallax. Compare a simpler model when possible, and avoid reporting a successful fit based only on the number of inliers without examining where they lie.
-
-### Count agreement, then inspect where it occurs
-
-Suppose you have twenty candidate correspondences between images. Several are wrong because the same window pattern appears many times. RANSAC repeatedly samples a small set, fits a model from that set and scores the model using the remaining candidates as well. A match supports the model if its projected point falls close enough to the observed destination. The distance threshold says what counts as close.
-
-A model with fifteen inliers spread across the overlap can be better evidence than one with fifteen inliers all on a single wall. A dominant surface can support a valid local warp even when roofs and ground do not align together. After fitting, plot the inliers and residuals on the actual images. Inspect an unblended overlay to see which regions disagree before deciding whether the issue is a match, an estimated transform or a poor model family.
-
-In optical flow, the local evidence is smaller. A patch with only a vertical edge can constrain sideways motion, while motion along the edge may leave its image unchanged. A corner provides intensity change in two directions. This is why the positions chosen for tracking affect what can be inferred about motion.
-
-</details>
+An all-inlier sample can still be nearly collinear. Fifteen matches concentrated on a single vehicle may describe its motion better than the road. Plot coverage and test fixed landmarks before calling the consensus camera motion.
 
 ### Self-check
 
@@ -126,27 +88,17 @@ Inliers concentrated on one surface can support a local warp. The spatial patter
 
 For each output pixel, map backward into the source and interpolate nearby samples. Forward rounding can leave holes. Blend overlaps only after inspecting alignment, since blending can hide doubled edges.
 
-<details>
-<summary>Read the full explanation</summary>
+Suppose the inverse mapping lands at (3.25, 5.5). Bilinear interpolation weights columns 3 and 4 by 0.75 and 0.25 and both rows equally. The four weights are 0.375, 0.125, 0.375 and 0.125. For class IDs, use a categorical rule such as nearest neighbour so interpolation never invents a class.
 
-Forward warping pushes source pixels to destinations and may create holes or collisions. Inverse warping visits each destination and samples its preimage, using interpolation for fractional coordinates. Verify the matrix direction: swapping image-to-image and inverse maps can produce plausible but incorrect output. Bilinear interpolation weights four neighbors; nearest-neighbor preserves discrete labels. Explicitly distinguish pixels outside the image from valid dark pixels using a validity mask.
-
-For stitching, transform image bounds to determine canvas extent, handle negative coordinates through an offset, and blend only valid overlap. Exposure differences and parallax produce seams and ghosting. Multiband/Laplacian blending can reduce seams, but cannot repair wrong geometry. Preserve an unblended overlay for diagnosis.
-
-</details>
+Project both sets of corners into one coordinate frame. Translate the minimum corner to a nonnegative location and allocate the canvas from the extrema. Warp validity masks too. A black pixel may contain genuine data, so it cannot double as the marker for empty canvas.
 
 ## Optical flow from local evidence
 
 Optical flow estimates motion per pixel. Assuming brightness stays constant gives Iₓu + Iᵧv + Iₜ ≈ 0. One equation leaves two velocity components unknown. Lucas–Kanade borrows equations from neighbours assumed to move together.
 
-<details>
-<summary>See the calculation</summary>
+Expand the next frame’s intensity at a displaced location to first order. Cancel the original brightness and you obtain $I_xu+I_yv+I_t=0$. Along a straight vertical edge the vertical gradient is close to zero, leaving vertical speed unconstrained. This aperture problem is the same ambiguity you met when selecting corners.
 
-Brightness constancy assumes a moving point has approximately unchanged intensity. Linearizing small motion gives $I_xu+I_yv+I_t=0$, one equation for two motion components. The aperture problem leaves motion along an edge ambiguous. Lucas–Kanade assumes approximately common motion in a local window and solves a least-squares system. Its normal matrix is the same gradient structure that explains corner quality. Use a stable solver rather than explicitly inverting a nearly singular matrix.
-
-Large motion violates the linearization. Coarse-to-fine pyramids turn it into smaller displacements at coarse scales and refine upward. They can still fail on tiny objects, occlusion, illumination changes or motion boundaries. Motion estimates require confidence and visibility checks, not merely a dense output at every pixel.
-
-</details>
+Lucas–Kanade stacks nearby equations into a least-squares system for a shared velocity. A nearly singular gradient matrix makes the estimate unstable. For large motion solve at coarse resolution, scale the displacement up, warp and estimate the remaining shift. Test for occlusion and lighting changes where brightness constancy breaks.
 
 ### Self-check
 
@@ -173,12 +125,9 @@ Moving along a uniform edge preserves its local appearance. The horizontal inten
 
 A tracklet is a short chain of observations believed to belong to one object. Predict where it should appear, compare nearby detections and record ambiguous crossings. Camera movement alone can make a parked car trace a long path.
 
-<details>
-<summary>Read the full explanation</summary>
+A tracker predicts the next location and uses a gate to discard implausible associations. A cost combining overlap, motion and appearance scores the remaining pairs. A one-to-one assignment prevents two tracks from claiming the same detection. Carry an unmatched track briefly with growing uncertainty. After a long occlusion a new tracklet may be more honest than a confident identity switch.
 
-A tracker associates observations over time. Keep timestamps, frame gaps, association identity and missing detections explicit. Detector errors and identity switches can dominate a downstream motion classifier. A Kalman filter predicts a state and corrects it with a measurement under uncertainty assumptions; association is a separate decision. Evaluate trajectories by source video and inspect occlusion and camera-motion cases. Adjacent frames are correlated examples and must not be randomly divided across train and test.
-
-</details>
+For a crossing event, count a persistent identity changing sides of a line. Stabilize the camera or express motion relative to fixed landmarks first. Audit duplicate counts when one physical trajectory is broken into several tracklets.
 
 **Try it yourself**
 

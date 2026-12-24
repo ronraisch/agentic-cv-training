@@ -39,20 +39,7 @@ For a shape-by-shape walkthrough, see the chapters on [classification](dl-classi
 
 Classification answers what is present. Detection adds locations. Semantic masks describe occupied pixels. Instance masks tell touching cars apart. Recognition can then read the text inside a detected plate.
 
-<details>
-<summary>Read the full explanation</summary>
-
-Classification predicts labels for an image or crop. Detection predicts a variable set of localized objects. Semantic segmentation predicts a category per pixel; instance segmentation separates individual objects. Panoptic segmentation combines semantic coverage with instance identity for appropriate classes. A detector's class vocabulary, box parameterization and maximum output count are operational constraints. Record whether geometry is horizontal, oriented or mask-based.
-
-### Follow two neighbouring cars through the output
-
-An image-level classifier might answer that cars are present. A semantic segmentation model could mark car pixels, including pixels belonging to both cars. An instance segmentation model would also distinguish which pixels belong to each car. A bounding-box detector represents the cars by separate boxes, which can be enough for counting or for cropping candidates for another model.
-
-Now suppose one car is partly occluded and two predicted boxes overlap its neighbour. The task needs a definition of what counts as one instance, a geometry for representing it and a rule for matching predictions to labels. These choices affect both training and evaluation. For remote-sensing scenes, an oriented box may describe a tilted long vehicle more tightly than an axis-aligned box. The overlap calculation and labels should use the geometry the evaluation declares.
-
-When a detector misses one car, inspect the earliest stage at which its evidence disappears. A model can have enough capacity to classify a crop accurately and still never propose a usable crop in a dense scene.
-
-</details>
+Two adjacent cars can produce the same image-level label as one car. A semantic mask may also merge their touching silhouettes. For a count, require separate instances. For a road-occupancy estimate the union of their masks may suffice. For a plate string you need a readable region and a sequence prediction. Sketch the smallest output that lets the consumer distinguish two scenes requiring different actions.
 
 <a name="start-with-a-case"></a>
 
@@ -60,18 +47,11 @@ When a detector misses one car, inspect the earliest stage at which its evidence
 
 Save the candidates before and after every filter. If the best overlap with a labelled car starts at 0.8 and ends at zero, inspect the score and suppression decisions before changing the backbone.
 
-<details>
-<summary>Read the full explanation</summary>
+The figure shows a proposal limit of three out of eight. Now try a second run with eight labelled vehicles. Six have a candidate with sufficient overlap. One of those six gets the wrong class and another disappears during suppression. The final recall is four eighths. A perfect replacement classifier alone could recover at most one of the four misses if the candidates and suppression decisions stay fixed.
 
-Eight objects are visible in an image, but only three usable proposals reach the classifier. Even a perfect classifier at that point can recover at most three of the eight objects in this toy example.
+Build a table with one row per label. Record the best overlap before scoring, class rank, survival through filtering and final match. Keep a separate list of duplicates. A single candidate overlapping two adjacent objects cannot claim both under one-to-one matching.
 
 ![The classifier never saw the missing truck. 8 visible objects; 3 usable proposals; Recall ceiling: 3/8](assets/dl-detection-toy.svg)
-
-The missed detections need to be traced through the pipeline: resizing may erase detail, proposal generation may miss the object, classification may reject it, or postprocessing may suppress it. These causes call for different changes. Increasing classifier capacity addresses only some of them.
-
-The detection architectures below distribute those responsibilities differently, which is more useful to understand than their names alone.
-
-</details>
 
 ### Self-check
 
@@ -98,54 +78,29 @@ The classifier can recover at most the three represented objects. The other five
 
 R-CNN ran a network on each proposed region. Fast R-CNN shared the image feature map and extracted a fixed-size representation per region. Faster R-CNN learned a region proposal network on shared features. Sharing matters when many proposals overlap.
 
-<details>
-<summary>Read the full explanation</summary>
+R-CNN cropped each proposed region and ran the feature extractor again. Fast R-CNN computes one image map and pools a fixed grid per proposal. Faster R-CNN learns the proposals as well. Its region proposal network predicts objectness and adjustments to reference boxes. The second stage classifies and refines the selected regions.
 
-R-CNN classifies proposed crops using CNN features and separates stages for classification and localization. Its repeated crop computation is expensive. Fast R-CNN shares image feature computation and pools region features for classification and box regression. Faster R-CNN introduces a learned region-proposal network over shared features. Explain the proposal stage's recall separately from the final head: no later classifier can recover an object that never receives a usable proposal.
-
-ROI pooling discretizes region locations; ROIAlign samples continuously to reduce alignment errors. Background/negative sampling, class assignment, box coding and loss balance all affect behavior. Dense unlabeled objects can become harmful negatives if annotation completeness is assumed incorrectly. A successful detector training run does not prove that the intended class definition matches operational users.
-
-</details>
+RoI pooling rounds region boundaries and bins to feature coordinates. A one-cell rounding error on a stride-16 map can move a boundary by many input pixels. RoIAlign samples at fractional coordinates using bilinear interpolation. Mask R-CNN uses that alignment to predict a separate mask in each selected region.
 
 ## Single-stage and multiscale detection
 
 Single-stage detectors such as SSD and YOLO predict directly from grids. Multiple resolutions let small cars use fine features and buses use coarser ones. RetinaNet’s focal loss reduces the influence of easy examples among the many background locations.
 
-<details>
-<summary>Read the full explanation</summary>
+SSD attaches predictions to several feature levels using default boxes. YOLO implementations differ in their matching rules and whether they use anchors. Trace the installed version from output tensor to decoded boxes. A pyramid helps small objects reach a finer prediction grid, but the labels still need positive assignments there.
 
-SSD predicts classes and box offsets from several feature scales using default boxes. YOLO families use dense prediction designs with implementation-specific assignment, heads and postprocessing; do not infer a particular anchor or loss design solely from the family name. FPN combines semantic information across feature resolutions. EfficientDet combines an efficient backbone, bidirectional feature fusion and a scaled detection design. Small objects benefit from appropriate resolution and assignment, but increasing resolution also increases memory, duplicates at tile boundaries and merging costs.
+For a correct-class probability p, focal loss scales the ordinary negative log likelihood by (1 − p)ᵞ. At γ = 2 a case with p = 0.99 gets a multiplier of 0.0001. At p = 0.5 the multiplier is 0.25. This stops a huge population of easy background examples from dominating the total.
 
-NMS suppresses overlapping lower-scored predictions under a specified overlap rule. It may remove duplicate predictions, but also true neighboring objects. Class-wise versus class-agnostic NMS and oriented versus horizontal overlap differ. Record threshold order and whether confidence filtering or a maximum-detections cap removes candidates first.
+Non-maximum suppression takes the highest-scoring remaining box and removes sufficiently overlapping competitors under the chosen class policy. In a crowded lot, inspect which real neighbours it removes. Rotated and horizontal overlap can yield very different decisions for parked trucks.
 
-</details>
+A feature pyramid network (FPN) carries context toward higher resolutions. EfficientDet uses weighted bidirectional fusion so information can also travel from finer maps back toward coarse ones. When you increase resolution by tiling, include the time to merge detections. Non-maximum suppression (NMS) at tile borders can lose one of two genuine neighbours or retain two clipped views of one object.
 
 ## Set prediction with DETR
 
 DETR treats the answer as an unordered set. It pairs predictions with labels by minimizing a joint assignment cost. If two queries claim the same car, only one can match that label. This gives training a way to discourage duplicates.
 
-<details>
-<summary>Read the full explanation</summary>
+Two predictions both prefer the first car. If one also fits the second car well, assigning it to the second can lower the total cost. The Hungarian algorithm solves this joint assignment. Classification gives gradients to matched and unmatched slots, while box losses normally apply only to matched slots. Matching uses the annotations during training. Inference reads the predicted set directly.
 
-### Decide who gets credit for one object
-
-An image contains one truck. A detector produces two nearly identical boxes over it and a third over empty road. If you trained all three predictions independently, both overlapping boxes could learn to say truck and leave duplication to a cleanup step.
-
-DETR-style training uses one-to-one matching between predictions and labeled objects. For this image, a training cost compares each prediction with the truck using class and box terms. The best assignment pairs one prediction with the truck. The other predictions receive a no-object target. With several trucks, matching chooses assignments jointly so each prediction and labeled object can be used at most once.
-
-This pairing is part of training. At inference there are no labeled boxes to assign, so you inspect the predicted classes, boxes and scores directly. If the label set missed a real truck, a good prediction on that truck can be treated as unmatched in training. For pseudo-labels, inspect those misses before interpreting unmatched predictions as ordinary background.
-
-DETR uses learned object queries, attention over image features and a matching-based training objective for a fixed set of output slots. Bipartite matching associates predictions with ground-truth objects; unmatched predictions learn a no-object outcome. Query count limits simultaneous outputs and feature stride affects small objects. Deformable attention samples selected feature locations across scales to improve efficiency and learning. The DINO detector line and the DINO self-supervised encoder line share a name but solve different problems.
-
-### Two objects and three predictions
-
-Suppose a training image has two labelled cars. A DETR-style head returns three candidate slots. The training assignment compares candidates with labels using costs that can include class and box terms. It chooses a one-to-one assignment, so two slots can be matched to the two objects and the remaining slot can be trained as no object. This assignment is made from all candidate–label pairs together. A slot that is individually a good match for both objects can only take one of them.
-
-Contrast this with a detector trained on dense locations. Several neighbouring locations may receive positive supervision for one object, with duplicate removal later during inference. The training assignment and the inference duplicate policy are therefore connected design choices. Inspect both before attributing a difference in crowded scenes to the backbone or class head.
-
-Candidate or query limits can also matter. If the model can emit at most three distinct objects, an image with four valid instances cannot have perfect recall under one-to-one evaluation. In tiled images, record this limit per tile and inspect whether the misses occur before or after merging across tiles.
-
-</details>
+Deformable DETR samples a small number of locations around reference points at multiple scales, reducing the cost of reading dense feature grids. Detection DINO adds training mechanisms including denoising queries built from perturbed targets. Those teaching queries are absent at inference. Keep this detector distinct from the self-supervised encoder with the same name.
 
 ### Self-check
 
@@ -172,56 +127,39 @@ Two distinct slots can match the two labels. The remaining slot receives the unm
 
 For optical character recognition, detect the plate, rectify it and decode a sequence. Test the recognizer on hand-cropped plates and predicted crops separately. Their gap tells you how much the upstream stages matter.
 
-<details>
-<summary>Read the full explanation</summary>
+A semantic head can predict a class distribution at each pixel. A region-based instance head predicts a mask in the selected box’s coordinate frame. Project it back before comparing it with a full-image label. U-Net uses fine encoder features during upsampling to recover boundaries.
 
-FCN replaces fixed classification outputs with spatial predictions. U-Net adds skip connections that carry fine detail into a decoder. Pix2pix learns conditional image translation with a paired reconstruction term and an adversarial objective, often using a U-Net generator. Segmentation confidence and boundary quality require separate checks. DB text detection uses differentiable binarization-related training to form text regions. TRBA summarizes a recognition pipeline with Transformation, ResNet feature extraction, BiLSTM sequence modeling and Attention prediction. A text crop needs orientation, character mapping and preprocessing consistent with recognition training.
+For a plate, turn a rectified strip into ordered features across its width. A CTC recognizer sums probabilities over alignments that decode to the target text. Collapse repeated adjacent symbols and then remove blanks. For a doubled letter, the blank between identical symbols is essential. Compare character edit distance and exact-string accuracy because one wrong character can invalidate an entire plate.
 
-</details>
+A differentiable binarization (DB) text detector learns a text probability map and a local threshold map. During training a steep sigmoid of their difference approximates the hard foreground decision while passing gradients. A connected text region then supplies a crop. Check orientation and the character vocabulary before blaming recognition.
+
+TRBA names four recognition steps. Transformation rectifies the crop. A ResNet extracts visual features. A bidirectional LSTM (BiLSTM) uses context from both ends of the strip. Attention selects context for each predicted character. Compare this recognizer on original and rectified crops using identical text normalization. A fully convolutional network (FCN) or a paired translation model such as Pix2pix may help preprocessing, but a sharpened stroke can change the decoded string.
 
 ## Faces and embeddings
 
 A face detector gives a crop. An embedding model maps it to a vector for comparison. Two crops can have excellent boxes and incompatible embeddings if one crop is badly aligned. Evaluate localization and similarity decisions separately.
 
-<details>
-<summary>Read the full explanation</summary>
-
-RetinaFace is a face-localization/landmark-oriented detector. SphereFace and ArcFace train identity embeddings with angular-margin objectives on normalized feature/weight geometry, using different margin formulations. Their scores do not by themselves establish a universal verification threshold across populations and cameras. Evaluate genuine/impostor pairs or retrieval under independent identities and acquisition conditions. ArcFace's training classes and the identities evaluated at deployment play different roles.
-
-</details>
+RetinaFace localizes faces and landmarks. A recognition encoder can use the landmarks to align a crop before embedding it. Evaluate verification with genuine and impostor pairs. Lowering the similarity threshold generally accepts more of both. Report the true acceptance rate at the false acceptance rate the application can tolerate. For identification, ask whether the correct identity appears in the gallery and whether an unknown subject can be rejected.
 
 ## Comparing detectors through the same scene
 
 Replay the same car park through each model. Match resolution, class definitions and evaluation rules. Include preprocessing and filtering in timing if the user waits for both.
 
-<details>
-<summary>Read the full explanation</summary>
-
-A small, crowded scene is a useful common reference for detector papers. It makes proposal limits, feature resolution, matching and suppression visible in the same setting. An architecture comparison becomes more informative when it explains where one particular object is lost and what extra computation would be needed to preserve it.
-
-</details>
+Place a tiny isolated car and a row of touching trucks in your test set. For a two-stage detector inspect proposal recall. For a dense detector inspect positive assignments and suppression. For a set predictor compare count with query capacity and examine unmatched labels. Match preprocessing and score policies or draw full operating curves. Record latency from input decoding to the final coordinate conversion.
 
 ## Angular-margin detail
 
 For unit vectors the dot product equals the cosine of their angle. An angular-margin loss makes the target class meet a stricter angular condition during training, encouraging separation between identities.
 
-<details>
-<summary>Read the full explanation</summary>
-
-For normalized geometry, SphereFace introduces a multiplicative angular margin, CosFace subtracts an additive margin in cosine space, and ArcFace adds a margin to the target angle before taking cosine. A scale factor sets logit magnitude. The training classifier encourages identity separation, then verification/retrieval uses the learned embeddings. Assess open-set identities separately from closed-set training accuracy and use consistent normalization.
-
-</details>
+Normalize the embedding and classifier weights. Their dot product becomes cos θ. SphereFace multiplies the target angle, CosFace subtracts a margin from its cosine and ArcFace uses cos(θ + m). For θ = 60° and an illustrative 10° ArcFace margin, the target score falls from 0.5 to about 0.342 before scaling. Training must move the example closer to its class direction to compensate. At verification time compare embeddings directly and select a threshold on separate pairs.
 
 ## Missing labels and fair paper comparisons
 
 A correct prediction on an unlabelled car can count as a false positive. Audit a sample of disagreements under the same policy for every model. Keep the original benchmark result visible alongside any corrected evaluation.
 
-<details>
-<summary>Read the full explanation</summary>
+An unlabelled truck can be assigned to background. A confident prediction then produces a strong gradient discouraging the very response you want. Background Recalibration Loss and positive-unlabelled methods change how such examples contribute under different assumptions. Measure what is missing by auditing a random sample including regions without predictions.
 
-Background Recalibration Loss and positive-unlabeled detection investigate training when unannotated objects would otherwise be treated as negatives. Their motivation is to reduce harmful background supervision; applying either requires its stated assumptions and implementation. A Metric Learning Reality Check highlights how training/evaluation protocol differences can distort comparisons. When comparing losses, control backbone, preprocessing, split, tuning budget and retrieval convention before attributing a gain to the loss.
-
-</details>
+When comparing papers, hold the backbone, pretraining, sampling strategy, test split and evaluation rules fixed where possible. A Metric Learning Reality Check is a useful reminder that a stronger training recipe can masquerade as a better objective. Label uncontrolled differences in a comparison table.
 
 <details>
 <summary>Original source references and provenance</summary>

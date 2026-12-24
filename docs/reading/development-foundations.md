@@ -31,41 +31,19 @@ You ran a shape parser in a notebook. A teammate runs it from the terminal and g
 
 A run has a starting directory, an interpreter and a set of inputs. Print them alongside the output count. A relative path like data/shapes resolves from the process’s working directory, which can differ even when two people open the same file.
 
-<details>
-<summary>Read the full explanation</summary>
-
-A research result depends on code, inputs, configuration and execution environment. A notebook output without these cannot establish which experiment produced it. Begin by locating the working directory, interpreter, imported package and input path. Relative paths resolve from the process working directory, not necessarily from the script's directory. A script that works only because an IDE silently changes that directory has an undeclared dependency.
-
-</details>
+Imagine you want to reproduce a count of 37 circles. The commit tells you how the parser worked. The input version tells you which shapes it saw. You still need the invocation, configuration, dependencies and rule for counting malformed rows. Write those alongside the count. You can now explain a disagreement by comparing two records instead of reconstructing yesterday from memory.
 
 ## Linux and process boundaries
 
 In the terminal, run pwd and id. The first tells you where you are, the second which user and groups are trying to read the directory. Inside a container, a mount makes a directory from outside visible at a specific path. Check that path from inside the process’s environment.
 
-<details>
-<summary>Read the full explanation</summary>
+Run the same file from two directories. From /work, the name data/a.txt resolves to /work/data/a.txt. From /work/src it resolves to /work/src/data/a.txt. Python knows where the script lives, but opening a relative path uses the working directory that the launching process supplied. Print both paths and the interpreter before the first read.
 
-### Two terminals, two different worlds
+A process has its own address space and inherits an environment and open file descriptors at launch. Standard input, output and error are three such descriptors. Send diagnostic messages to standard error so another process can read clean output. Use the exit status to distinguish success from failure. If a job hangs, find its PID with ps and check whether it is waiting for input before stopping it.
 
-You run a script in VS Code and it reads its images. You paste the same command into a terminal on the pod and it reports that the directory is missing. Start by asking where each command ran and what directory it started in. A relative path such as data/input.png starts from the process's working directory, which can differ from the directory that contains the script.
+A directory needs search permission for you to traverse it. Check each parent as well as the file. A symbolic link can point beyond a mounted directory, leaving the name visible but its target inaccessible. Repeat the check in the pod that runs the job. Your laptop’s permissions and mounts say little about that process.
 
-A program in execution is a process. It inherits a working directory and a set of environment variables from the program that launched it. Run pwd and inspect the interpreter path in both terminals before touching Python code. If one terminal is inside a container, check whether the input directory was mounted into that container. The same path string can point into a different filesystem.
-
-Git, an environment lock file and an input manifest each answer a different question. Git can show which source you ran. The lock file records package versions. The manifest can tell you which inputs you actually used. If two runs disagree, checking each one separately gives you a much smaller problem to debug.
-
-A filesystem contains directories and files addressed by absolute or relative paths. Learn to inspect and navigate with `pwd`, `ls`, `cd`, `cat` and a text search tool. Standard input, standard output and standard error are distinct streams. A pipe connects output to the next process's input; redirection writes a stream to a file. Check exit status as well as printed text: a program can print a warning and exit successfully or print nothing and fail. Permissions control reading, writing and execution. Environment variables are inherited by child processes and are strings, so configuration needs parsing and validation.
-
-A process has its own address space; a terminal is just one way to interact with it. A tmux or screen session lets a long-running terminal task survive a disconnected client, but does not make the task restart after a machine failure. Know how to inspect processes, interrupt a job, read logs and distinguish a running process from a completed result. Avoid treating missing output as evidence of success.
-
-### Follow a relative path across two launches
-
-Imagine a script at `/work/renderer/render.py` that opens `data/shape.json`. Launching it while the shell is in `/work/renderer` usually resolves that relative path to `/work/renderer/data/shape.json`. Launching the same script from `/tmp` resolves it under `/tmp`. The file containing the Python code has not moved. The process started with a different working directory.
-
-Before changing the parser, inspect the working directory, the exact input path, and the interpreter used to run the script. An explicit argument for the input path makes the interface easier to reproduce. A clear error can report the resolved path, which turns an apparently mysterious missing file into a question about what was provided to the process.
-
-The same reasoning extends to a pod. A path inside a container refers to its own view of the filesystem. A file on the developer machine is available to the process only if it was included or mounted through the environment. Check the path from inside the running process's environment.
-
-</details>
+In VS Code, a local terminal and a terminal connected to an OpenShift pod may display the same project name. Check the hostname and interpreter from inside the launch configuration. For a SAM2 request, separately record which process opens the image and which loads the model. A path valid on the client may be meaningless to the service.
 
 ### Self-check
 
@@ -92,44 +70,29 @@ A relative path resolves against the process working directory. The script's loc
 
 Git records snapshots. Run git status --short to find untracked inputs and edits, git diff to read unstaged changes and git diff --cached to inspect what the next commit will contain. Two people can share a commit and still run different code.
 
-<details>
-<summary>Read the full explanation</summary>
+Think of three copies of one file. HEAD names the committed version, the index holds the version staged for the next commit, and the working tree contains your edits. Stage a change, edit again and compare the two diffs. The second edit will stay behind when you commit.
 
-A commit records a tree of tracked files plus metadata and parent history. The working tree contains your current files; the staging area selects the next commit. A branch is a movable reference to a commit; HEAD identifies the current checkout. Inspect `git status` and `git diff` before staging, and inspect the staged diff before committing. A local commit is not yet a remote backup. Fetch updates your view of the remote; merging combines histories and may require resolving conflicting edits. Resolve a conflict by understanding the intended behavior on both sides, then rerun the relevant example.
-
-Use small feature branches and reviewable merge requests for exercises. Keep datasets, checkpoints, generated environments and credentials out of source history. Record their locations and checksums separately. To reproduce a result, check out the commit and load the matching configuration and model artifact, rather than assuming the current branch is equivalent.
-
-</details>
+A branch is a movable name for a commit. Merge combines histories. Rebase replays changes onto another base and gives the replayed commits new identities. Keep a shared history stable. Resolve conflicts by exercising both intended behaviours, since removing conflict markers alone proves very little.
 
 ## Python execution and program design
 
 Importing a module executes its top-level statements. Put parsing in a function that accepts text and returns shapes. Put file access in a small entry point guarded by if __name__ == "__main__". Now a test can import the parser without launching a job.
 
-<details>
-<summary>Read the full explanation</summary>
+A name in Python refers to an object. Assign a list to a second name and append through it. Both names see the change. Rebinding the second name to a fresh list leaves the first alone. That distinction explains why a function can mutate its caller’s input even if it returns nothing.
 
-Python executes code through an interpreter and normally compiles source to bytecode internally. Dynamic typing means names refer to objects whose types are known at runtime. Assignment binds a name; it does not copy an object. If two variables refer to one list, mutation through either is visible through both. Prefer explicit inputs and return values to hidden mutable global state. Functions isolate behavior; modules organize related behavior; classes combine state with operations when an object's lifecycle matters.
+A generator suspends execution at yield. A second loop over the same exhausted generator sees no records. Place the consuming loop inside the file’s context manager so the file stays open until iteration finishes. Catch parsing errors where you can add a filename and row number, preserving the underlying exception for debugging.
 
-Use exceptions for failed operations with useful context. A broad exception handler that returns an empty list can turn a failed image read into an apparently valid negative prediction. Validate file formats, coordinate systems and required fields at the boundary. Context managers close files even on exceptions. Iterators and generators support streaming, avoiding a full in-memory list when handling large data. Write docstrings for assumptions that types cannot express, such as units, array layout or whether a box endpoint is inclusive.
+Organize free functions around operations that need only their arguments. Introduce a class when multiple operations share state whose validity you must protect. Import a module in a fresh interpreter to check that creating those definitions never launches a training job.
 
-Work through examples of naming inputs, documenting coordinate conventions and testing the exact threshold of a rule. [Writing good code](good-code.md)
-
-</details>
+[Writing good code](good-code.md)
 
 ## Environments, Docker and deployment
 
 An image packages files and software. A container is a running instance with its own view of those files. Pin the Python dependencies as well as the image. Record the actual interpreter with python -c "import sys; print(sys.executable)".
 
-<details>
-<summary>Read the full explanation</summary>
+A virtual environment controls Python packages. A native extension can still depend on system libraries and drivers. A container image adds a filesystem and a startup command. At launch the runtime supplies mounts, environment variables and access to devices through the host kernel.
 
-A virtual environment isolates Python packages. Pip installs packages; uv manages environments and resolved dependencies. Conda is another environment/package system that appeared in the legacy material; this project's supported route is uv. Select the actual pod interpreter in VS Code and inspect where imports come from. A lockfile makes dependency selection repeatable; it does not include datasets or pretrained weights.
-
-A Docker image is a layered filesystem and execution specification. A container is an instance with its own running processes and writable layer. Mount persistent data explicitly: deleting a container can remove unmounted results.
-
-Build context determines what a Dockerfile can copy. A published port and a process listening on the expected interface are both needed for access. Compose describes connected services for local work; an OpenShift Deployment manages replicas, a Service provides an internal address and a Route exposes the chosen service. Check readiness, requests, logs and a real response instead of equating an accepted manifest with a working deployment.
-
-</details>
+Docker builds layers from instructions and a build context. Copying the dependency lock before frequently edited source lets a later build reuse installation work. Exclude datasets and credentials from the context. Deleting a secret in a later layer can leave its bytes in the earlier layer.
 
 <a name="start-with-a-case"></a>
 
@@ -137,18 +100,9 @@ Build context determines what a Dockerfile can copy. A published port and a proc
 
 Change one thing at a time. If the same bytes parse correctly when passed directly, the parser has already survived the first test. Compare the file discovery rules next, including letter case and extensions.
 
-<details>
-<summary>Read the full explanation</summary>
-
-The shape parser runs correctly from VS Code. Inside the container, it fails to find its input. Nothing in the parser changed: `./data` now refers to a different directory, and the file may not be mounted there at all.
+A mount hides files already present at its destination. Suppose an image contains /app/data/example.txt and the job mounts an empty directory at /app/data. The example disappears for that job even though the image digest matches. Inspect the mount and list its contents in the running environment. An empty directory and a permission error deserve different messages.
 
 ![It works on my pod. Why not yours? VS Code: ./data; Container: /app; Missing mount](assets/development-foundations-toy.svg)
-
-This is an easy failure to misdiagnose as a Python problem. The program depends on more than its source files: its working directory, interpreter, packages and mounted data all affect what it does. Reproducing the run means making those dependencies explicit.
-
-Following one input from the terminal into the container gives the Linux, Git and environment concepts below a concrete purpose.
-
-</details>
 
 ### Self-check
 
@@ -175,12 +129,7 @@ The process reads its own filesystem view. An explicit mount makes the host file
 
 Trace one known shape through discovery, parsing and saving. Close the program and reopen the saved result. That last step catches a surprisingly common mistake, inspecting yesterday’s output in a different folder.
 
-<details>
-<summary>Read the full explanation</summary>
-
-The shape-rendering capstone provides a small version of the same problem: a file is parsed, validated, turned into geometry and rendered. Running a new valid input and a malformed input reveals whether those responsibilities are actually separated. The later SAM2 service adds a container and network boundary around similar application logic. The assignments retain their manual-work requirements; understanding the path is the common thread.
-
-</details>
+Pick a line that specifies a circle. Trace its text into typed fields, find the conversion to image coordinates and predict one pixel inside and one outside. Read those positions from the saved rendering. Now change just the radius. If both outputs remain identical, check whether you opened the new file before debugging the circle equation.
 
 <details>
 <summary>Original source references and provenance</summary>

@@ -31,22 +31,13 @@ Companion lab: [Labeling and persistence](../../labs/research/01-polygons.md) ·
 
 HTTP gives the caller a method, a destination, a body and a status. A service can accept a long job with 202 and return an ID. The caller can use that ID to check whether the report is ready.
 
-<details>
-<summary>Read the full explanation</summary>
-
 ### Trace one image from request to response
 
-The labeling app sends an image and asks a segmentation service for a mask. Both sides need to agree on what the request means. Does a point use pixel coordinates or values from 0 to 1? Are the coordinates relative to the uploaded crop or to the full image? A valid JSON object can carry the wrong answer to either question.
+A client sends an image ID and a click. Suppose the original has six columns and four rows and the preview doubles both dimensions. Under an edge-coordinate convention a preview click at (8, 4) maps to (4, 2). The array lookup uses row 2, column 4. Padding must be removed before scaling. Return coordinates in a named frame so the caller can undo the transformation.
 
-Draw a 6 × 4 test image and put a point at x=4, y=1. If the service reads the pair as row then column, it may reject row 4, since valid rows run from 0 to 3. A square image with a point on the diagonal would conceal the swap. Test a non-square case and mark the expected point on the image.
+HTTP separates headers, method, target and body. Use a read request to retrieve a result and a creation request to submit work. Validate the media type and payload, set a timeout and inspect the status before decoding the body. A timeout leaves the server’s completion state unknown. Retrying safely requires a stable request identity.
 
-The response has a contract too. A mask produced at model resolution must be mapped back to the agreed image resolution before the client draws it. Record those sizes and use a stable test request through both the service and the client. A unit test that only checks a 200 status cannot tell you whether the drawn mask lines up.
-
-HTTP connects clients and services through methods, paths, headers and bodies. A request to an inference endpoint needs a defined payload schema, encoding, maximum size and response/error schema. A connection timeout and a read timeout answer different questions. A successful TCP connection does not prove model readiness, and a 200 response does not prove the returned prediction belongs to the submitted image. Validate IDs, shapes and required fields at both ends.
-
-A requests-style client sends data, checks status and parses the body. Do not retry every exception blindly: a timeout can occur after the service already committed work. Retrying then duplicates side effects unless a stable request identity supports idempotency. Authentication, serialization and schema evolution are separate from model quality. Logs should carry request/task IDs without exposing credentials or large sensitive inputs.
-
-</details>
+A TCP connection tells you the server accepted a connection. A connect timeout limits this first wait. A read timeout limits waiting for incoming data under the client’s rules. A successful response can still contain unusable JSON. Validate required fields, mask dimensions, units and payload size before storing a result. Retry transient failures only when the request can be repeated safely.
 
 ### Self-check
 
@@ -73,33 +64,19 @@ A stable key gives the server an identity it can look up when a request may alre
 
 Give each logical request a stable key. A unique constraint lets the database arbitrate simultaneous inserts. A transaction groups related database writes so they commit together or roll back together.
 
-<details>
-<summary>Read the full explanation</summary>
+Create an annotation row with a primary key and a foreign key to the frame. A uniqueness rule on frame alone would forbid two objects in one image. Choose the logical key at the granularity of a single submission. Use bound parameters for values so text remains data. An index speeds lookup at the cost of storage and maintenance on writes.
 
-A relational table stores rows with declared columns and constraints. A primary key identifies a row; a foreign key expresses a relationship to another table. SELECT filters and projects rows; JOIN combines related tables; GROUP BY aggregates. A many-to-many join can multiply counts, so check cardinality before interpreting a metric. NULL represents missing/unknown information and has different comparison semantics from a normal value. Use parameterized queries rather than building SQL by concatenating untrusted input.
+Try SELECT f.id, COUNT(a.id) FROM frames f LEFT JOIN annotations a ON a.frame_id = f.id GROUP BY f.id. The left join keeps a frame with no annotations. Its annotation columns are NULL, so COUNT(a.id) returns zero when IDs are non-null in real rows. COUNT(*) would count the placeholder row and report one. An inner join would lose that frame entirely.
 
-An index can accelerate selected access patterns but costs storage and write work. Query plans reveal what is actually scanned. A transaction groups operations that must succeed or fail together; isolation defines interactions with concurrent changes. Saving a prediction and marking a task complete in separate unprotected operations can leave contradictory state after a crash. Files and a broker may not share a single database transaction, so design recovery using stable IDs and explicit states.
+### What happens after a lost response?
 
-### Trace one annotation through a retry
-
-A request for frame 7 creates job J and returns a response. A network timeout leaves the client unsure whether the request reached the server. When the client retries, a stable request key gives the server a way to look up the existing job. Reusing that identity also makes it possible to trace a later worker result back to the original request.
-
-Now suppose the worker saves the result, then crashes before acknowledging the job. On redelivery the worker may run inference again. If the persistent result store enforces one result per job and the write is atomic, the committed result remains unambiguous. A plain read followed by an insert can race with another worker, which is why the database constraint and transaction matter.
-
-Keep status and result separate when inspecting failures. An HTTP response accepting work establishes that the request reached the application. A saved result establishes that work reached the store. A consumer successfully loading the result establishes the next boundary.
-
-</details>
+Replay a submission for frame 7 after the response is lost. In one transaction, claim the request ID and record its durable state. A competing insert can fail the unique constraint. Read the existing record and compare its payload before returning a saved result. Reusing a key for different data is a conflict.
 
 ## Services, queues and state
 
 A broker delivers messages. A worker takes a message, computes a result and acknowledges completion. If delivery can repeat, the durable record must survive the worker that created it.
 
-<details>
-<summary>Read the full explanation</summary>
-
-A service boundary should expose a meaningful operation with versioned inputs/outputs. Separate pure model prediction from transport and persistence so the same computation can be checked locally and through the actual consumer. A queue buffers jobs; a worker converts jobs into durable outputs. Define retryable errors, terminal errors and how partial results are recognized. A completed job is supported by a saved/reloaded artifact and a consumer check, not simply an in-memory flag.
-
-</details>
+A synchronous handler keeps a connection open while work runs. A queued design returns a job identifier and makes pending, running, completed and failed states observable. Decide who owns transitions and what happens when a worker disappears. Bound the number of deliveries held by each GPU worker so queued jobs stay available to other consumers.
 
 <a name="start-with-a-case"></a>
 
@@ -107,14 +84,9 @@ A service boundary should expose a meaningful operation with versioned inputs/ou
 
 Make retries idempotent, meaning they leave the same observable result. For an existing completed key, return its report. For an unfinished key, distinguish an active owner from an abandoned attempt before taking over.
 
-<details>
-<summary>Work through the code</summary>
-
-A worker saves a prediction, then crashes before acknowledging its job. The broker later delivers that job again. Saving first protected the result, but it also left a window in which the same work can be repeated.
+The dictionary example demonstrates a single process receiving the same ID twice. It ends with one record. Restart the process and that memory is gone. Start two workers and each has its own dictionary. For durable deduplication, enforce the key in shared storage and publish a complete result before acknowledging the message.
 
 ![Saved. Crashed. Delivered again. Save output; Crash before ACK; Same job redelivered](assets/development-interfaces-toy.svg)
-
-A stable job ID lets the system recognize that repeat. The tiny example below stores one result under that identity. A real implementation also needs durable storage, atomic operations and a policy for conflicting outputs; an in-memory dictionary does not provide those guarantees.
 
 ```python
 outputs = {}
@@ -127,15 +99,9 @@ save_once("frame-7", {"cars": 1})  # Redelivery, same identity.
 print(len(outputs))
 ```
 
-This prints:
-
 ```text
 1
 ```
-
-HTTP, database transactions and queue acknowledgements each cover a different boundary. Recovery depends on how the application connects them.
-
-</details>
 
 ### Self-check
 
@@ -162,23 +128,13 @@ Saving and acknowledgement are different operations. Durable, idempotent writes 
 
 Tie the key to the input version, preprocessing, model and requested settings. A new threshold may legitimately produce a new report. Store units and coordinate conventions so another service can read it.
 
-<details>
-<summary>Read the full explanation</summary>
-
-A component contract includes data formats, units, label order, supported shapes and relevant numerical behavior. Keep experiment changes within authorized components and compare alternatives on the same held-out population. Preserve checkpoints/configurations and visual evidence for multiple runs so tradeoffs remain inspectable. A single “best” score can conceal better recall at a slightly larger compute cost or a severe failure on one camera.
-
-</details>
+A model interface needs enough information to reconstruct a prediction. Include the input identity, image dimensions, coordinate system, checkpoint and preprocessing version. For masks, specify which label means missing data and how resizing works. For failures, return a reason and whether retrying could help. Test the smallest valid response with a real downstream reader.
 
 ## Connecting the service boundaries
 
 Walk through a crash after saving a file but before committing the database row. A database transaction alone can’t roll back that file. Use a stable location and verify the finished artifact before publishing its reference.
 
-<details>
-<summary>Read the full explanation</summary>
-
-The SAM2 and RabbitMQ assignments give these interfaces a concrete setting: a request becomes model work, an output is persisted and another component consumes it. The archived HTTP/SQL outline did not specify separate exercises. In the active projects, following one result across these boundaries reveals what has actually completed and what could still be repeated after a failure.
-
-</details>
+Follow a prompt into the SAM2 service and map its mask back onto the source. Then follow a RabbitMQ job through delivery, prediction, durable storage and acknowledgement. Interrupt a test run after storage. A successful replay should recover the same result ID and leave one published artifact. That experiment checks a property an ordinary successful request never exercises.
 
 **Try it yourself**
 

@@ -27,20 +27,13 @@ For the distinction between a spatial embedding and a pooled vector, see [Featur
 
 Give the car class weights [1, −1] and the road class [0, 2], with zero biases. The scores are 1 and 2. Softmax gives the road about 73% of the probability under this two-class model. Independent labels such as wet and dark would instead need separate decisions.
 
-<details>
-<summary>See the calculation</summary>
+Take a batch of eight vectors of width 768 and three exclusive classes. Store the class vectors as the rows of a 3 × 768 matrix W. For one column vector x the expression below gives three raw scores. For a row-major batch compute XWᵀ and broadcast the bias over rows. The result has shape 8 × 3.
 
-Suppose an encoder produces one 768-dimensional vector per crop. A linear head learns one row of 768 weights and a bias for each of the three classes. Each row produces one score, or logit. For a crop embedding *x*, a weight matrix *W* and bias vector *b*, the whole head is
+A logit can be negative. Subtracting the same number from all three changes no softmax probability. With two independent tags such as night and rain, one high logit should leave the other free to rise too. Use independent binary targets and tune their thresholds separately.
 
 $$
 z=Wx+b
 $$
-
-The scores can be negative and their sum need not be one. With mutually exclusive labels, cross-entropy trains the three logits together. At inference, softmax gives a distribution across the classes and the largest logit chooses the class.
-
-If an image can contain both a truck and a car, one label no longer excludes the other. A multi-label head can have one independent logit per category, trained with a binary loss for each known label. Apply a sigmoid and decide a threshold for each category. A missing label can mean either “absent” or “unknown” depending on your dataset. That distinction changes which loss terms you can trust.
-
-</details>
 
 <a name="cnn-and-transformer"></a>
 
@@ -48,8 +41,7 @@ If an image can contain both a truck and a car, one label no longer excludes the
 
 For a CNN you can average each channel across the grid. A Transformer may provide a summary token or use an average of patch vectors. In each case a D-dimensional input and C classes need C × D weights and C biases.
 
-<details>
-<summary>Read the full explanation</summary>
+A CNN map of shape B × 768 × 7 × 7 becomes B × 768 when you average the two spatial axes. A Transformer can expose a summary token of the same width. Equal width makes the same layer shape legal. The meaning of coordinate 42 can differ completely, so train and evaluate each head on its own representation. For an object crop extracted from a shared detector map, verify that the pooled region actually covers the intended object.
 
 | Backbone output | How the head gets a vector | What it throws away |
 | --- | --- | --- |
@@ -57,22 +49,15 @@ For a CNN you can average each channel across the grid. A Transformer may provid
 | Original ViT output, B × (N+1) × D | Read the contextualized class token | The explicit patch-by-patch output |
 | Spatial ViT tokens, B × N × D | Mean-pool the valid patches if that matches your head design | Which patch supplied a feature |
 
-A crop head can reuse a detector's proposals. First obtain a representation per region, from a crop encoder or by pooling a region of a shared map. Then classify each proposal independently. Changing that classifier can recover misclassified proposals, but a missed proposal never reaches the classifier.
-
-</details>
-
 <a name="linear-probe"></a>
 
 ## What a frozen linear probe tells you
 
 Freeze the feature extractor and train only this linear head. Good held-out results show that the classes can be separated with a simple rule in this representation. Poor results might come from pooling away a small object. Compare a crop and a full tile before retraining everything.
 
-<details>
-<summary>Work through the code</summary>
+Freeze the backbone, set its inference behaviour explicitly and train the linear weights on the labelled training split. Keep a validation split for regularization. Verify that running statistics stayed fixed if you intend a strictly frozen comparison. Repeat across several labelled subsets. A linear probe tests what a linear boundary can recover with the given data. A nonlinear head or a better crop may recover information that the probe missed.
 
-Freeze the backbone, train only the head and compare on held-out scenes. If a linear head separates pickups from vans, the pretrained representation already exposes a useful direction. If it fails, inspect nearest neighbors and examples before trying a larger head. A poor crop, an image resolution mismatch and a frozen feature that ignores the distinguishing detail can produce similar scores. A nonlinear head can learn more complex boundaries if you have enough labeled examples. Fine-tuning also changes the embedding itself, so it answers a different question.
-
-The same linear layer can receive vectors from either family. The difference is how you reduce the backbone's output.
+The example reuses a layer to demonstrate compatible shapes. Sharing trained weights across independently learned feature spaces would need a separate alignment argument.
 
 ```python
 from torch import nn
@@ -81,10 +66,6 @@ head = nn.Linear(768, 3)
 cnn_logits = head(cnn_map.mean(dim=(-2, -1)))  # [B, 768, H, W]
 vit_logits = head(vit_tokens[:, 0])            # [B, N + 1, 768], CLS first
 ```
-
-The shared layer here only illustrates the shape contract. Train or validate a head separately for each backbone. Matching dimensions do not mean the two representations use the same coordinates.
-
-</details>
 
 ### Self-check
 

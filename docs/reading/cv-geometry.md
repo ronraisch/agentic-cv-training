@@ -35,45 +35,21 @@ Represent a line by its normal angle θ and distance ρ from the origin. Each ed
 
 Each coloured point traces a curve of possible lines. All four curves meet at 45°, where the points agree on one line.
 
-<details>
-<summary>See the calculation</summary>
+In $\rho=x\cos\theta+y\sin\theta$, the normal vector (cos θ, sin θ) has length one. Projecting a point onto that direction gives the signed distance of its line from the origin. Points (1, 4) and (2, 3) both give 5/√2 at 45°. The normal form also represents vertical lines without an infinite slope.
 
-Hough transforms convert local evidence into votes for model parameters. A point (x,y) lies on every line satisfying $\rho=x\cos\theta+y\sin\theta$. It therefore traces a sinusoid in parameter space. Collinear points vote at a common parameter pair. Unlike slope/intercept coordinates, polar parameters include vertical lines without infinite slopes. Choose consistent ranges for signed rho and angle so equivalent lines are not mistakenly counted twice.
-
-An accumulator discretizes parameter space. Coarse bins merge nearby lines; very fine bins fragment noisy evidence. Nonmaximum suppression finds separated peaks, and fitting around a peak or refitting supporting pixels improves localization. Gradient orientation can restrict plausible votes. A large vote count does not prove a line is the desired plate edge: text, background fences and shadows can all vote strongly.
-
-A known-radius circle has two center parameters. A boundary point votes for possible centers at that radius. Unknown radius adds a third parameter and increases computation and ambiguity. Concentric circles share centers but differ in radius; suppressing peaks across too wide a radius range can remove a real second circle. Accumulator neighborhoods should reflect the geometry and desired object separation.
-
-</details>
+Discretize angle and distance into bins. Very fine bins split noisy votes across neighbours. Coarse bins merge nearby borders. Look for local peaks and check how much of each proposed line has support. For a circle of known radius each edge pixel votes for possible centres on a circle around it. Unknown radius adds another search dimension.
 
 ## Homogeneous coordinates and transformations
 
 Write a point as (x, y, 1). A 3 × 3 matrix can now express translation as well as rotation. When the result is (u, v, w), divide by w to recover (u/w, v/w). A projective mapping between planes is called a homography.
 
-<details>
-<summary>Read the full explanation</summary>
+Translate the point (2, 3) by (5, −1). In homogeneous coordinates the last column of the matrix contributes that offset because the third component is one. You get (7, 2, 1). Scaling all three coordinates by two represents the same point. A zero last coordinate describes a direction at infinity.
 
-### Where did this corner move?
+A rigid transform preserves distances, a similarity also allows uniform scaling and an affine transform preserves parallel lines. A homography can send parallel edges toward a finite vanishing point. It has nine coefficients up to a common scale, hence eight degrees of freedom. Each matched point supplies two equations. Four well-spread pairs in general position suffice in exact arithmetic.
 
-Pick the corner of a painted parking bay in two photographs. In the first it is at pixel (100, 50). In the second it is at (120, 45). A translation by (20, −5) accounts for that one corner. If every other corner moves by the same amount, you can use that same translation for the image.
+Order corners consistently. A swapped pair can fold the plate. Check orientation and area, then map held-out points forward and back. A tiny residual on the four fitted corners says little about stability beyond them.
 
-If a second corner moves by a different amount, one translation cannot align both. A rotation or change of scale could account for it. Looking down from a tilted camera introduces another effect. A rectangular bay can look like a trapezoid, so a model that preserves parallel lines cannot account for everything you see. A homography is a mapping that can represent that kind of perspective change for points on one plane.
-
-To keep translations and perspective mappings in the same matrix notation, write an image point as (x, y, 1). After applying the matrix, you may get three coordinates (u, v, w). If w is nonzero, the image location is (u/w, v/w). The division matters. When w changes with the input point, the apparent scale changes across the image.
-
-Represent a 2D point as (x,y,1), with any nonzero scalar multiple representing the same projective point. Translation becomes matrix multiplication. A rigid planar transform rotates and translates; a similarity also scales uniformly. An affine transform allows shear and independent linear scaling while preserving parallel lines. A projective homography has eight degrees of freedom up to scale and maps lines to lines, but need not preserve parallelism or angles.
-
-For generic nondegenerate point correspondences, a similarity can be determined from two points, an affine transform from three noncollinear points and a homography from four with no problematic collinear configuration. More correspondences allow a noisy fit and validation. Parameter count is necessary but not sufficient: repeated, collinear or poorly spread points can make the estimate unstable. Normalize coordinates, inspect conditioning and measure residuals in meaningful units.
-
-### What changes when an image is tilted?
-
-Imagine four detected corners of a licence plate. You want to map them onto the four corners of a rectangle that an OCR model expects. Translation moves every point by the same offset. An affine mapping can also rotate, scale and shear the shape while keeping parallel lines parallel. A perspective view can make originally parallel sides converge, so a projective mapping gives more flexibility.
-
-Four point correspondences in general position can determine a planar homography. Points all lying along one edge do not constrain how the rest of the plate moves. In real data, localization errors can also make the estimated mapping unstable. Check whether the points span the intended surface, and inspect the reprojection errors of extra correspondences if available.
-
-When rendering the output crop, an inverse warp asks where each destination pixel came from in the original image. Interpolation supplies a value when that source location falls between pixel centres. This separates the geometric mapping from the sampling step. A correct transformation can still produce a degraded crop if the source plate covers very few pixels.
-
-</details>
+For OCR, a consistent clockwise order still leaves four possible starting corners. A cyclic shift can rotate a geometrically perfect plate by 90°. Put a visible marker near the intended top left in a test image and verify where it lands.
 
 ### Self-check
 
@@ -100,12 +76,9 @@ Four corresponding points in general position provide independent constraints. C
 
 In a pinhole camera, similar triangles give x − cₓ = fX/Z. Here f is focal length in pixels, cₓ is the image centre along x, and X and Z are sideways position and depth in camera coordinates. Double the depth and the offset halves.
 
-<details>
-<summary>Read the full explanation</summary>
+Start with world coordinates P. Rotate and translate into the camera frame using RP + t. Divide the first two components by camera depth. Intrinsics then scale the normalized coordinates by focal lengths in pixels and add the principal point. The principal point can differ from the image centre. Lens distortion adds another displacement, especially near the edges.
 
-A pinhole camera maps a 3D homogeneous point through `p ~ K [R | t] X`. K describes intrinsics such as focal length in pixels and principal point; R and t describe the world-to-camera pose under a declared convention. Perspective division converts homogeneous coordinates to image coordinates. Lens distortion is a separate model and can break a simple projective fit at wide fields of view. A planar scene or pure camera rotation supports a global inter-image homography. A scene with depth variation and camera translation usually produces parallax that one homography cannot remove.
-
-</details>
+If the image is resized by half, halve focal lengths and principal-point coordinates under the same coordinate convention. Cropping shifts the origin. Using intrinsics from the original image on a resized crop introduces systematic error even with perfect correspondences.
 
 <a name="start-with-a-case"></a>
 
@@ -113,37 +86,17 @@ A pinhole camera maps a 3D homogeneous point through `p ~ K [R | t] X`. K descri
 
 Move the camera sideways. Nearby surfaces shift farther across the image than distant ones. This difference is parallax. A homography fitted to the road captures its depth geometry. The roof belongs to another plane.
 
-<details>
-<summary>Read the full explanation</summary>
-
-Two airborne images show the same street from different viewpoints. After fitting a homography, road markings overlap neatly while building roofs remain doubled. This can look like a poor fit even when the estimated road alignment is correct.
+A camera that rotates about its optical centre sees each ray from the same origin. A homography can then relate views across many depths. Translation changes the origin. For a horizontal displacement B, two front-facing surfaces at depths Z₁ and Z₂ differ in shift by fB(1/Z₁ − 1/Z₂). Align one surface and that difference remains on the other. Increasing the match count cannot remove this residual.
 
 ![Why do roads align but roofs drift? View A; One planar warp; View B](assets/cv-geometry-toy.svg)
-
-A homography can describe the relationship between views of one plane. An elevated roof lies on a different surface; camera translation can shift it differently through parallax. More iterations cannot make that single planar model describe arbitrary scene depth.
-
-This is why transformation families and camera geometry matter when choosing what to fit, before worrying about the optimizer.
-
-</details>
 
 ## Stereo and epipolar geometry
 
 In a rectified stereo pair corresponding points lie on the same row. Subtract their horizontal coordinates to get disparity d. With cameras B metres apart, d = fB/Z. A general camera pair constrains the match to an epipolar line.
 
-<details>
-<summary>See the calculation</summary>
+The first camera centre, the second centre and a scene point define a plane. Its intersection with the second image plane is the epipolar line. In homogeneous pixel coordinates $x_2^\top F x_1=0$. Multiplying the fundamental matrix F by x₁ yields the line coefficients. A candidate x₂ must lie on that line within measurement tolerance.
 
-Two cameras observe the same 3D point along two rays. The plane through that point and both camera centers intersects each image in an epipolar line. Thus a point in one image constrains its match to a line in the other, expressed by $x_2^\top F x_1=0$. The fundamental matrix applies to pixel coordinates; the essential matrix applies after intrinsic normalization. Rectification warps the pair so corresponding epipolar lines align, often horizontally. Parallel image planes alone should not be treated as a complete calibration specification.
-
-In a rectified ideal pair, disparity is inversely proportional to depth: $Z=\frac{fB}{d}$ for compatible units and conventions. Small disparity errors at long distance create large depth errors. Occlusion, repeated textures and non-Lambertian surfaces make matching difficult. A larger matching window reduces noise but crosses depth boundaries; a smaller window preserves detail but lacks evidence.
-
-### Reduce a search from an area to a line
-
-Pick a corner in the left image. Every physical point along the camera ray through that corner would project to the same left pixel. Project that ray into the right image and it traces a line, except in degenerate configurations. The matching corner therefore has to lie on the corresponding epipolar line in the ideal geometry. This is why geometric calibration can reduce the search space even before depth is known.
-
-Rectification transforms both images so these searches can be made along corresponding rows. If multiple similar corners appear on a row, geometry alone may not identify the correct one. Texture, consistency with nearby matches and visibility matter too. One camera may see a point that the other camera cannot see at all. A forced correspondence there can produce a plausible disparity with no physical match.
-
-</details>
+Rectification warps both images so the lines become horizontal. In the ideal parallel pair, subtracting the two projection equations cancels the point’s horizontal position. Rearrangement gives $Z=\frac{fB}{d}$. Occlusion can leave no valid correspondence at all. Check that the right-to-left match returns near the starting pixel before accepting depth.
 
 ### Self-check
 
@@ -170,12 +123,7 @@ Depth is fB/d. Holding focal length and baseline fixed while halving disparity d
 
 Draw residual arrows from predicted to measured positions on independent landmarks. If arrows agree on rooftops and vanish on asphalt, try separating surfaces before fitting a more flexible warp.
 
-<details>
-<summary>Read the full explanation</summary>
-
-An unblended overlay can be more informative than a finished panorama. In the two-image stitching assignment, residuals distributed across the overlap help distinguish a local matching failure from a global model mismatch. Roads and roofs behaving differently suggest parallax; a uniformly reversed displacement suggests checking the transform direction. The same visual symptom can therefore lead to very different repairs.
-
-</details>
+Choose independent landmarks on both asphalt and roofs. Draw the vector from each projected location to the observed one. A common offset suggests a translation or origin error. Residuals growing toward image edges suggest distortion. Errors that change with height suggest parallax. Keep those as hypotheses until you compare a corrected model on held-out landmarks with known coordinate units.
 
 **Try it yourself**
 

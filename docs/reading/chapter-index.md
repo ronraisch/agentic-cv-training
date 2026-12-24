@@ -8,7 +8,7 @@
 
 [Source coverage](sources.md)
 
-Open a chapter and try to predict the answer to its opening problem. Read the short explanation under each heading. Expand the sections for worked calculations, code and technical detail. At the end, commit to an answer before opening the solution.
+Open a chapter and try to predict the answer to its opening problem. Follow the worked calculations and try the code with one input of your own. Use the self-checks along the way to catch anything you missed. At the end, commit to an answer before opening the solution.
 
 Everything you need for the readings and quizzes is stored here. Open this HTML file from your local copy to see the animations and formulas. External references and videos need a connection. For assignments, use the [training index](../TRAINING_INDEX.md).
 

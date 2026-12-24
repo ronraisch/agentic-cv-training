@@ -35,22 +35,13 @@ For a worked example of choosing a frozen feature layer before fine-tuning, see 
 
 First try a frozen backbone with a new head. If that underfits, unfreeze selected blocks or use LoRA. LoRA represents a weight update as BA with inner dimension r. For an m × n weight it learns r(m + n) values instead of mn.
 
-<details>
-<summary>See the calculation</summary>
+A frozen encoder allows cached features and a cheap head. Unfreezing the last block lets features adapt but requires fresh forward and backward computation. Full fine-tuning updates all layers and may overfit a tiny dataset. Compare these options at matched validation opportunities and record which parameters actually received gradients.
 
-Transfer learning reuses a pretrained representation. A frozen encoder plus a trained head is cheap and isolates adaptation; partial or full fine-tuning changes the representation and may improve domain fit while increasing compute and forgetting risk. Freeze requires checking both which parameters receive gradients and whether stateful layers update buffers. Keep preprocessing and label mapping coupled to the checkpoint.
+### Count the adapter parameters
 
-LoRA parameterizes a weight update as a low-rank product, often $\Delta W=sBA$, where *s* scales the update. Training adjusts the smaller matrices while keeping the base weight fixed. Rank limits the update family. Adapter location, scaling and initialization matter. Fewer trainable weights can reduce optimizer state without eliminating the base model's inference memory or forward cost. If merging an adapter into weights, verify that the resulting predictions match under the intended precision.
+For a matrix W with m rows and n columns, low-rank adaptation learns $\Delta W=sBA$ with B of shape m × r, A of shape r × n and scale s. At m = n = 1,024 and r = 8, that is 16,384 trainable values instead of 1,048,576. The frozen base weights still occupy memory. The reduction mainly affects gradients and optimizer state.
 
-### Choose which parameters you need to change
-
-Suppose an encoder already produces useful vehicle embeddings, and you receive labels for a small set of categories. A linear head on frozen embeddings is a reasonable first comparison. You can train the head without updating the encoder and can cache the embeddings when preprocessing and encoder weights stay fixed. If the errors show that the needed distinctions are absent from those features, updating part of the encoder may help.
-
-Low-rank adaptation changes a selected weight matrix by adding a product of two smaller matrices. For a d-by-d weight and rank r, a pair of factors has 2dr entries instead of d². With d = 512 and r = 8, that is 8,192 trainable entries for the update rather than 262,144 entries for the original matrix. The base weights still need to be available. The parameter count of the update is therefore a statement about what is trained or stored as an adapter. It does not by itself establish inference speed or total training memory.
-
-Compare a frozen head and an adapted model on the same independent sources. Report which layers were trainable, what data they used and how the resulting artifacts are loaded in the consumer.
-
-</details>
+For a linear layer, merging the update into W can remove extra inference operations. Compare merged and unmerged predictions at the deployed precision. Keep the base revision with the adapter because the same update applied to different weights defines a different model.
 
 ### Self-check
 
@@ -77,28 +68,11 @@ Fixed preprocessing and encoder weights produce the same features, so the featur
 
 Latency measures one request’s wait. Throughput counts completed items per unit time. A batch of eight taking 40 ms processes 200 items per second while each member waits at least 40 ms. Larger batches also need more activation memory.
 
-<details>
-<summary>Read the full explanation</summary>
+Consider one request arriving just after a batch launches. It waits for the current batch, for enough new inputs or a timeout, then for its own computation. A full batch can give excellent throughput and poor tail latency. Report completed examples divided by elapsed time and a distribution of individual arrival-to-response times.
 
-### Two systems can be faster in different ways
+Separate cold start, warmup and steady state. GPU work can be asynchronous, so a host timer around a launch may stop while the device is still busy. Use device events for kernels and a synchronized completion boundary for an isolated end-to-end measurement. Avoid adding synchronization to every production stage just to simplify timing.
 
-A single image request takes 40 ms from arrival to response. At that rate, processing requests sequentially gives up to 25 images per second. A batch of eight may finish in 100 ms, giving 80 images per second once each batch starts. Each image in a batch can still wait at least 100 ms, plus whatever time it spent waiting for the batch to fill.
-
-The first number describes latency for a request. The second describes throughput. A live camera alert has a deadline per frame, while a dataset backfill may primarily care how many images finish per hour. Batch size changes which workload benefits and how much memory the system needs.
-
-Measure elapsed time from the boundary the client uses. If you start timing after preprocessing, you may miss image decoding and resizing. If a GPU call launches asynchronous work, ensure the timed interval includes completion. Keep warm-up and typical requests separate, and examine slow-tail requests if the service has a deadline.
-
-Latency measures time for a request; throughput measures completed work per unit time. Batching may improve throughput while increasing the time an individual request waits. Measure preprocessing, transfer, model forward, decoding and output merging separately and end to end. Synchronize asynchronous GPU work correctly for timing. Record warm-up, batch/shape distribution, hardware, precision and memory peaks. A FLOP estimate is not a latency measurement.
-
-### Measure one request before changing one component
-
-Suppose an image arrives, is decoded and tiled, passes through an encoder and then has its overlapping detections merged. Record a wall-clock duration around the whole path and separate timings for stages that you can measure reliably. Device work can be asynchronous. A timer around the Python call alone may measure submission rather than execution if the work is still running after the call returns.
-
-Run representative image sizes and record warm-up conditions, batch sizes and queueing. A batch can increase images processed per second while making an individual request wait for the batch to fill. Throughput and latency therefore answer different questions. Memory also needs its own measurement because a larger batch may improve throughput until it exceeds the device budget.
-
-Once the slow stage is known, compare a single change with the same inputs and output-quality criteria. For example, a faster encoder may have little effect when merging dominates. A change in tiling can speed both stages and still harm recall of tiny objects. Measure the tradeoff that the application would actually experience.
-
-</details>
+Budget memory for weights, cached state, temporary workspaces, inputs and activations. During training include gradients and optimizer buffers. Test the largest resolution and realistic concurrency because several workers can each load a full model.
 
 <a name="start-with-a-case"></a>
 
@@ -106,18 +80,9 @@ Once the slow stage is known, compare a single change with the same inputs and o
 
 Suppose decoding takes 18 ms, waiting 45, inference 12 and postprocessing 15. Halving inference saves just 6 ms of the 90. Measure each stage under realistic load and synchronize device timing before interpreting the result.
 
-<details>
-<summary>Read the full explanation</summary>
-
-Consider a request with illustrative timings of 25 ms for preprocessing, 10 ms in the model and 65 ms for postprocessing. Halving model time reduces the total from 100 to 95 ms.
+The illustration uses a separate 100 ms request. Halving its 10 ms model time saves 5 ms. If a fraction f of elapsed time speeds up by a factor k and everything else is fixed, total speedup is 1/((1 − f) + f/k). In the opening example f = 12/90. Doubling model speed gives 90/84, about 1.07 times faster overall. Under load a faster model might also shorten queues. Measure that effect with a realistic arrival pattern instead of treating the fixed-cost calculation as a forecast.
 
 ![Make inference twice as fast. Save 5 ms. Preprocess: 25 ms; Model: 10 ms; Postprocess: 65 ms](assets/dl-deployment-toy.svg)
-
-The model did become twice as fast, but the user sees only a five-millisecond improvement. Reducing the 65 ms stage has more room to help this workload. Batching, data transfer and queueing can change the picture again, which is why the whole request needs measuring.
-
-Quantization, compilation and adaptation techniques are useful tools once we know which constraint we need to change.
-
-</details>
 
 ### Self-check
 
@@ -144,51 +109,33 @@ Only the 10 ms stage changes. It becomes 5 ms, so the total is 25 + 5 + 65 = 95 
 
 Quantization stores or computes with fewer bits. Pruning removes parameters or structures. Distillation trains a smaller model on a teacher’s predictions. Recheck accuracy on rare small targets and verify that the hardware actually accelerates the chosen operations.
 
-<details>
-<summary>Read the full explanation</summary>
+For affine quantization choose a positive scale s and zero point z. Round x/s, add z and clamp to the available integer range. Reconstruct with s(q − z). A broad range avoids clipping but spends fewer levels on common small values. Calibrate on representative data and examine rare cases separately. Quantization-aware training simulates these effects during optimization.
 
-Quantization maps values to a lower-precision representation with scales and clipping ranges. Weight-only quantization, weight-and-activation quantization and mixed precision have different hardware paths. Outlier channels can dominate error; calibration data must represent deployment. Smaller storage does not guarantee faster execution if kernels or conversions dominate. Re-evaluate rare classes, small objects and calibration, not just aggregate accuracy.
-
-Pruning removes weights, channels or structures; unstructured zeros need suitable sparse execution to become a speedup. Structured pruning changes tensor dimensions and may require retraining. Distillation trains a student using a teacher's outputs or features alongside available labels. It transfers the teacher's useful behavior and some errors; independent labels and held-out evaluation remain necessary. Compare the whole student path to the teacher rather than only parameter count.
-
-</details>
+Unstructured pruning creates scattered zeros. A dense kernel may still perform all the multiplications. Removing entire channels changes tensor dimensions and can save work on ordinary hardware. Distillation trains a smaller student to match a teacher’s softened outputs, often alongside the original labels. Compare the student’s mistakes with the teacher’s on independent annotations.
 
 ## Compilation
 
 Compilation can combine operations and specialize them for particular shapes. Separate the first compilation from steady-state timing. Replay the range of tile sizes in production to expose recompilation or fallback paths.
 
-<details>
-<summary>Read the full explanation</summary>
+A compiler captures a graph of operations. Fusing a bias addition and activation can avoid writing and rereading an intermediate tensor. Dynamic shapes or data-dependent Python control flow can break a graph or force several specialized variants. Replay common and unusual shapes, count compilations and compare outputs with the original model. Near a score threshold, a tiny numeric difference can change the final number of boxes.
 
-A model compiler captures or traces computation, transforms a graph and generates/selects kernels. Operator fusion can reduce memory traffic and launch overhead. Dynamic shapes, unsupported operations and data-dependent control flow can cause graph breaks or multiple compiled variants. Compilation is a transformation of execution, not proof of equivalent results. Compare outputs, task metrics and error cases across representative shapes and record compile time separately from steady-state latency.
-
-</details>
+A FLOP count estimates arithmetic. A layer that mostly moves activations between memory and the processor may spend most of its time waiting for bytes. Fusion can accelerate that layer without reducing the operation count. Compare a profiler trace with the predicted change.
 
 ## Distributed execution
 
 Data parallelism sends different examples to model replicas. Tensor parallelism divides operations across devices. Pipeline parallelism assigns successive stages to different devices. Communication and idle time can outweigh the work saved.
 
-<details>
-<summary>Read the full explanation</summary>
+With data parallelism each worker owns a replica, processes a different batch and synchronizes gradients. Four devices with eight examples each and two accumulation steps see 64 examples per update if batches are full and disjoint. Check how the distributed sampler handles a partial final batch. Repeated evaluation samples can bias metrics.
 
-Data parallelism replicates a model and partitions examples; gradients are synchronized for training. Model parallelism places different model pieces on different devices. Tensor parallelism divides operations, while pipeline parallelism divides layers/stages. Communication, synchronization and idle bubbles can limit speedup. A larger global batch changes the training experiment unless learning-rate/schedule choices are reconsidered. Mixed model/data strategies require a clear accounting of replicas, batch and state.
-
-A distributed sampler must avoid unintentionally duplicating or omitting examples when evaluating. Aggregate metric numerators and denominators correctly rather than averaging unequal-batch averages. Persist a checkpoint with enough metadata to load it outside the training topology. A distributed job reporting completion is not evidence that the single-device inference consumer reads the same weights.
-
-</details>
+Tensor parallelism splits one operation across devices and communicates partial results. Pipeline parallelism sends microbatches through groups of layers. Early and late stages can sit idle while the pipeline fills and drains. For inference, independent replicas may be simpler when the model fits on one device. Measure communication and utilization before choosing.
 
 ## Production handover
 
 Package the preprocessing, weights, class order, thresholds and runtime versions together. Reload in a clean environment, process a new image and verify that the consuming application draws the right boxes. Record the previous working version for rollback.
 
-<details>
-<summary>Read the full explanation</summary>
+Rebuild the service from a versioned bundle containing weights, preprocessing, runtime configuration, label order and thresholds. Compare one reference request through the eager model, optimized model and serialized service response. Then send a new input, a malformed input and an unusually large valid one. Check the downstream display and failure handling.
 
-The final deliverable is an inference-only notebook that loads inputs, preprocesses, constructs/loads the model, predicts, postprocesses and writes outputs using declared packages. Demonstrate it from a fresh process and compare to the verified research path on representative and edge cases. Keep a separate validation entry point for output comparisons and dataset checks. Document observed limitations and missing assets explicitly; do not hide a model download inside inference.
-
-An optimization is useful when the complete inference path becomes cheaper while retaining the agreed behaviour on representative inputs and edge cases. Reloading the saved artifact in a fresh process checks that the delivered system includes the change. The comparison needs both the measured savings and any remaining limits.
-
-</details>
+Record hardware, precision, shapes, concurrency, warmup, throughput, latency percentiles and quality by slice. Define the change that would trigger rollback. Keep a previous working bundle available and verify that its result can still be read by the current consumer.
 
 <details>
 <summary>Original source references and provenance</summary>

@@ -37,39 +37,19 @@ To turn a bad learning curve or a missed object into a focused experiment, see [
 
 A layer combines inputs with learned weights and usually adds a bias. Stack two linear layers and you can multiply their matrices into one. An activation such as ReLU, which replaces negative values by zero, lets different inputs follow different linear rules.
 
-<details>
-<summary>See the calculation</summary>
+For a vector with four entries and three output units, $h=Wx+b$ uses a 3 × 4 matrix and three biases. Each output reads all four inputs. Compose two affine maps and distribute the second matrix through the first. You get a new matrix W₂W₁ and bias W₂b₁ + b₂. Depth alone has added no new kind of function.
 
-A linear layer applies an affine transformation $h=Wx+b$. Composing affine layers without nonlinearities is still an affine transformation, regardless of depth. Activations such as ReLU, sigmoid and tanh change the function family and gradient behavior. A network with sufficient capacity can approximate broad function classes under a theorem's assumptions, but that theorem does not promise a useful optimizer, a small dataset or good extrapolation.
-
-</details>
+ReLU introduces a bend at zero. For example ReLU(x) + ReLU(−x) gives the absolute value of x. Two units can now express a shape that a single straight line cannot. Increasing width supplies more intermediate features. Increasing depth lets later units combine earlier decisions.
 
 ## Loss and backpropagation
 
 Use half the squared error L = (ŷ − y)²/2. The derivative with respect to the prediction is ŷ − y = −2. Since ŷ = 3w, changing w changes the prediction three times as fast. The chain rule multiplies these effects to give −6.
 
-<details>
-<summary>See the calculation</summary>
+Consider $z=w\,x$ followed by a square, so the final prediction is z². At x = 2 and w = 3, z is 6 and the prediction is 36. Increasing z slightly changes the prediction at rate 12. Changing w changes z at rate 2. Multiply to obtain 24 for the derivative of the prediction with respect to w. For a loss, multiply once more by the derivative of the loss with respect to that prediction.
 
-### One prediction, one update
+When one value feeds two branches, add the contributions coming back from both. Automatic differentiation records the operations and traverses them in reverse, reusing intermediate values. A detached branch contributes nothing through the cut even if its output still affects the reported loss.
 
-Say a single input has value 2 and its target is 6. A model with one weight w predicts 2w. At w=1 the prediction is 2 and the squared error is 16. Increasing w a little moves the prediction toward 6 and makes that error smaller.
-
-The derivative tells us how the loss changes near the current weight. Here the loss is (2w − 6)². Its derivative is 2 × (2w − 6) × 2, which is −16 at w=1. The last factor comes from how much the prediction changes for a small change in the weight. With learning rate 0.1, subtracting 0.1 times the derivative moves w to 2.6. The prediction becomes 5.2.
-
-In a larger model, each weight affects a sequence of intermediate values. Backpropagation applies the same rule for multiplying derivatives along that sequence, and adds contributions when multiple paths lead to the loss. The optimizer then uses those gradients to update the weights. In a training loop you can inspect whether the two operations happened separately.
-
-A loss compares predictions to targets and defines the optimization objective. Classification cross entropy, regression squared/absolute loss and metric-learning losses express different goals. Backpropagation uses the chain rule to propagate derivatives through a computational graph. At a node with multiple consumers, contributions to its derivative add. For y=wx and squared error L=(y-t)^2/2, the derivative with respect to w is (wx-t)x. Derive this tiny example and check it with finite differences before treating autograd as a black box.
-
-A gradient check perturbs a parameter and compares the numerical change to the analytic derivative, using a small deterministic double-precision example where possible. Kinks, random dropout, state updates and a poor step size can invalidate a naive comparison. A detached tensor or non-differentiable path can quietly stop learning even though the loss still prints.
-
-### Follow the gradient across two operations
-
-Take one scalar input x = 2. First compute $z=w\,x$ with w = 3, then let the prediction be `z + b` with b = 0. A target of 4 gives an error of 2. Using half the squared error makes the derivative with respect to the prediction equal to that error. The derivative with respect to b is therefore 2, because a unit change in b changes the prediction by one unit. The derivative with respect to w is 4, because a unit change in w changes the prediction by two units.
-
-Backpropagation applies the chain rule from the loss back through these operations. It tells each parameter how a small change would affect the loss with other values fixed. A gradient does not specify how far to move. The optimizer applies its own update rule and learning rate. In the single-weight code example below, b is held fixed so one step is easy to calculate.
-
-</details>
+For a numerical check, evaluate the loss at w + ε and w − ε and divide their difference by 2ε. Use a deterministic example away from activation corners. A large ε tests a wide interval and a tiny ε loses precision through subtraction.
 
 <a name="start-with-a-case"></a>
 
@@ -81,14 +61,9 @@ Gradient descent subtracts the derivative times a learning rate. At rate 0.1 the
 
 Try a smaller step size of 0.05. The prediction approaches 8 more slowly. The orange segment shows the remaining error.
 
-<details>
-<summary>Work through the code</summary>
-
-A small network is easier to inspect than a large one, so start with a single weight: prediction `w × x`. With x=2, w=3 and target=4, it predicts 6. The squared-error loss divided by two is 2.
+The code uses a second example where the prediction starts too high. At input 2 and weight 3, the model predicts 6 against a target of 4. The residual is +2. The derivative of half squared loss with respect to the weight is 2 × 2 = 4. A step of 0.1 lowers the weight to 2.6. Recompute the prediction before checking the new loss. Half of 1.2 squared is 0.72.
 
 ![One weight. No mystery gradients. x=2, w=3; Prediction=6; Loss=2; gradient=4](assets/dl-training-toy.svg)
-
-The derivative with respect to w is `(prediction − target) × x`, which is 4 here. A learning rate of 0.1 changes w to 2.6, giving a prediction of 5.2 and a loss of 0.72. Every part of this update can be checked by hand.
 
 ```python
 x, target, w = 2.0, 4.0, 3.0
@@ -99,15 +74,9 @@ new_loss = 0.5 * (w * x - target) ** 2
 print(round(w, 2), round(new_loss, 2))
 ```
 
-This prints:
-
 ```text
 2.6 0.72
 ```
-
-A larger network applies the same chain rule through many operations. The practical difficulty is tracking the right values, shapes and state.
-
-</details>
 
 ### Self-check
 
@@ -134,55 +103,35 @@ The prediction error is 6 − 4 = 2. The prediction changes by 2 for each unit o
 
 A minibatch estimates the gradient from a few examples. Momentum carries some direction across batches. Adam also scales updates using recent squared gradients. Weight decay discourages large weights and dropout randomly removes activations during training.
 
-<details>
-<summary>Read the full explanation</summary>
+For stochastic gradient descent, sample a batch and average its gradients. A larger batch often reduces variation between updates, but at a fixed epoch count it also means fewer updates. Momentum smooths the direction over time. Adam tracks first and second moments and corrects their early bias. Its denominator reduces the step for coordinates with consistently large squared gradients.
 
-Minibatch SGD estimates gradients from subsets. Learning rate controls update size; momentum accumulates directional history; adaptive methods such as Adam scale updates using moment estimates. A schedule changes the rate over training. Batch size affects optimization noise, memory, iteration count and hardware efficiency, so “same epochs” does not necessarily mean the same experiment.
-
-L2 regularization adds a weight-dependent term to the loss. Decoupled weight decay applies a direct shrinkage step; AdamW separates that from adaptive gradient scaling. L2 and decay are equivalent only under restricted optimizer formulations. Dropout samples a subnetwork-like mask during training and uses a defined deterministic scaling convention at inference. Augmentation encodes assumptions about which image changes should preserve the label. A horizontal flip can be inappropriate for text recognition even if useful for generic object classification.
-
-</details>
+Adding an L2 penalty contributes a gradient proportional to the weights. With ordinary SGD this can act like multiplying weights by a shrinkage factor. Adaptive scaling changes that relationship. AdamW applies weight decay separately. Dropout randomly masks activations during training and scales the survivors, so evaluate with the correct mode. Choose a learning-rate schedule using held-out performance.
 
 ## Initialization, activations and normalization
 
 Initial weights determine whether signals shrink or grow across layers. Normalization stabilizes their scale. Batch normalization usually uses running statistics at evaluation, so switching the model to evaluation mode matters even when you never update a weight.
 
-<details>
-<summary>Read the full explanation</summary>
+If a neuron sums n independent unit-variance inputs with centred independent weights, its preactivation variance is roughly n times the weight variance. For a symmetric signal, ReLU discards about half the second moment. He initialization uses weight variance near 2/n to compensate. Xavier initialization balances input and output widths for approximately linear activations.
 
-Poorly scaled initialization can make activations or gradients vanish or explode across depth. Variance-aware initializations help under their assumptions. Sigmoid saturates at large magnitudes; ReLU has zero gradient for negative inputs and can produce inactive units. BatchNorm normalizes using batch statistics during training and commonly stored running statistics during inference; LayerNorm normalizes a different set of dimensions and does not use the same running-batch mechanism. Check the actual model implementation, especially for small batches or domain shifts.
+A saturated sigmoid has a tiny derivative. A ReLU receiving only negative inputs receives zero local gradient. Plot activation ranges and the fraction of zeros across layers. Batch normalization estimates statistics across examples and often spatial positions per channel. Layer normalization usually normalizes features within one example or token. Tiny batches affect the former much more directly.
 
-</details>
+In PyTorch, BatchNorm commonly tracks running estimates for evaluation. LayerNorm computes statistics over its configured dimensions for each input in both modes. Compare one image alone and in a mixed batch. If evaluation unexpectedly changes with batch composition, inspect mode and normalization settings before investigating random seeds.
 
 ## A training loop you can defend
 
 For each batch, clear old gradients unless accumulating intentionally, run the forward calculation, compute the loss, backpropagate and update. Evaluate separately on held-out examples with training-only behaviour disabled.
 
-<details>
-<summary>Read the full explanation</summary>
+Take a two-image batch. Record the axes and type of every target. Cross-entropy for a single class per image normally takes raw class scores and integer indices. Binary cross-entropy with logits expects compatible floating targets. For a partially labelled mask, remove ignored pixels from both the numerator and the averaging count. Handle a batch with no valid targets explicitly.
 
-Load the batch, move data and model to compatible devices, zero gradients, compute predictions and loss, backpropagate and step the optimizer. Gradient accumulation deliberately postpones zeroing/stepping and needs consistent loss scaling. Set train/eval mode for the intended behavior. `eval()` changes module behavior; `no_grad()` or `inference_mode()` controls gradient recording and associated overhead. Neither alone does the other's job.
-
-Overfit a tiny clean subset as a diagnostic, inspect label and tensor shapes, verify that intended parameters change and compare train/validation curves. A decreasing loss is insufficient if labels are shifted by one or preprocessing differs at inference. Mixed precision reduces some costs but introduces scaling and numerical considerations. Record seeds, versions and nondeterministic operations; a seed alone does not guarantee identical results on every machine.
-
-</details>
+Gradients accumulate until cleared. To reproduce an average over four equal-sized microbatches, backpropagate a quarter of each mean loss before one optimizer step. Unequal valid counts need corresponding weights. Verify that a trainable parameter changes and a frozen parameter stays fixed. Batch-dependent layers can still behave differently from a single larger batch.
 
 ## Checkpoint and operational evidence
 
 Save the weights, class order and preprocessing together. To resume training, include optimizer and schedule state and the training position. Reload in a fresh process and compare predictions for a known example.
 
-<details>
-<summary>Read the full explanation</summary>
+Save a reference input and its expected predictions alongside the selected checkpoint. Reconstruct the architecture in a clean process, check missing and unexpected state keys, restore class order and preprocessing and compare within an appropriate numeric tolerance. Then try an input absent from the saved report. The first comparison tests reproducibility and the second catches accidental reuse of an old prediction.
 
-Save architecture/config identity, model weights, preprocessing and label mapping. A resumable checkpoint also needs optimizer/scheduler and relevant state. Reload in a fresh process, run a new input and compare outputs with an appropriate tolerance. Do not confuse a Python object still resident in memory with a successful load. For the inference-only handover notebook, preserve all necessary preprocessing, construction, checkpoint loading and postprocessing without importing project internals.
-
-### What should happen after a restart?
-
-Keep a small input whose preprocessing and prediction you can reproduce. Run it in evaluation mode before saving a checkpoint. Then load the checkpoint in a fresh process and run the same path. Matching the expected result checks more than reading a file successfully. It also checks that the model configuration and preprocessing were reconstructed and that the consumer actually uses the restored weights.
-
-Use a separate new input to exercise the intended interface. If continuing training is part of the experiment, optimizer state and schedule may matter as well. An inference checkpoint and a resume checkpoint answer different questions. Record which behaviour you verified.
-
-</details>
+For a genuine restart, restore optimizer moments, scheduler position, mixed-precision scaler where used, training step and random state. A resumed optimizer with empty moments can change the next update even when the loaded predictions match exactly.
 
 ### Self-check
 
@@ -209,23 +158,15 @@ A fresh process exercises loading, configuration and the inference consumer. The
 
 Try fitting a handful of correctly labelled examples first. If the loss barely moves, inspect gradients and compare a weight before and after the update. If that works but validation fails, inspect the split and example differences.
 
-<details>
-<summary>Read the full explanation</summary>
-
-A useful diagnosis predicts something observable. If gradients are disconnected, particular parameters should fail to change; if inference uses the wrong checkpoint, reloading the selected artifact should alter the prediction path. Testing one such claim on a tiny input makes the next change easier to justify. A list of general training tips rarely identifies which of these failures occurred.
-
-</details>
+If one tiny batch never fits, inspect the transformed labels and whether the optimizer owns the current parameter objects. A head replaced after optimizer construction can receive gradients yet never update. If training succeeds and inference fails, compare preprocessing and model mode on the very same tensor. If only new sites fail, separate data shift from model wiring by replaying known samples through the deployment path.
 
 ## Softmax derivatives and label conventions
 
 Softmax turns scores into probabilities by exponentiating and dividing by their sum. For cross-entropy with a one-hot target, each logit’s derivative is predicted probability minus target. The correct class therefore gets a negative derivative until its probability reaches one.
 
-<details>
-<summary>Read the full explanation</summary>
+Let sᵢ = exp(zᵢ)/Σⱼ exp(zⱼ). Differentiating the numerator contributes sᵢ when i = k. Differentiating the denominator subtracts sᵢsₖ for every pair. Thus ∂sᵢ/∂zₖ = sᵢ(δᵢₖ − sₖ), where δ is one for equal indices and zero otherwise.
 
-For s_i=exp(z_i)/sum_j exp(z_j), the Jacobian is ds_i/dz_j=s_i(delta_ij-s_j). With a one-hot target and cross entropy, the logit gradient simplifies to s−y. Subtracting the maximum logit before exponentiating preserves probabilities and improves numerical stability. A softmax assumes mutually exclusive alternatives, whereas independent binary labels need a different likelihood. Verify that target indices and class order survive dataset export and checkpoint loading.
-
-</details>
+For a target distribution y summing to one, cross-entropy equals log Σⱼ exp(zⱼ) − Σᵢ yᵢzᵢ. Differentiate to obtain sₖ − yₖ. The gradients sum to zero because adding the same constant to every logit leaves probabilities unchanged. Independent multilabel targets need their own binary losses because several can be true at once.
 
 <details>
 <summary>Original source references and provenance</summary>

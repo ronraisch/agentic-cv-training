@@ -31,12 +31,9 @@ Imagine a white plate with a single black stroke. Across one row the intensities
 
 Each pixel samples a small part of the scene. A filter slides a grid of weights called a kernel across those samples. Multiply corresponding entries and add. Correlation uses the weights as written. Convolution reverses them along each axis first.
 
-<details>
-<summary>See the calculation</summary>
+A camera lens spreads light before the sensor integrates it over a pixel. Sampling records those measurements on a grid, and quantization rounds them to available levels. A line narrower than a pixel may still affect brightness even if you cannot recover its width. Sampling twice as often helps only if the optics preserved the detail.
 
-An image samples a scene after optics, sensor response and processing. Resolution, dynamic range and noise affect what can be recovered. Spatial filters combine nearby samples. In one dimension, convolution is $(f*g)[n]=\sum_k f[k]g[n-k]$; correlation uses the unflipped relative kernel. They agree for a symmetric real kernel, but derivative signs can differ for an asymmetric one. An impulse kernel reproduces or shifts a signal depending on its location. Linearity follows by distributing the sum over a weighted combination of inputs.
-
-</details>
+In $(f*g)[n]=\sum_k f[k]g[n-k]$, k runs over input positions and n picks the output position. As k increases, n − k decreases. That reversal distinguishes convolution from cross-correlation. Reversing a symmetric Gaussian changes nothing. Reversing a derivative kernel changes its sign. Convert unsigned pixels to floating point before testing that difference.
 
 ## Smoothing and separability
 
@@ -46,30 +43,9 @@ With weights [¼, ½, ¼], the middle output is 25 + 0 + 25 = 50. A separable tw
 
 Watch the dark centre rise to 50 as the window moves. The two neighbouring outputs fall to 75.
 
-<details>
-<summary>See the calculation</summary>
+Try an equal-weight average on [0, 0, 9, 0, 0]. At the centre $\frac{0+9+0}{3}=3$. Both adjacent windows contain the same 9, so one narrow peak becomes three lower values. A uniform region stays constant because the weights sum to one. At a border, padding with zeros darkens a bright region while reflection can preserve it.
 
-### One bright pixel, then a bright stripe
-
-Take a row of five grayscale pixels with values 10, 10, 100, 10, 10. The 100 might be sensor noise. Replace the middle pixel with the mean of itself and its two neighbors and it becomes 40. A neighbor also becomes 40 if its window includes the bright pixel. The filter has weakened the spike and spread its effect into nearby pixels.
-
-Now imagine a thin bright stripe across a dark image. A horizontal row across that stripe can have exactly the same five values. An averaging filter sees those values and behaves the same way, even when the stripe belongs to the letter you are trying to read. Changing the window size changes which details survive. That trade-off is visible when you look at a crop of the actual object.
-
-In two dimensions, a square mean gives equal weight to all pixels in a square window. You get the same mean by averaging each row horizontally and then averaging those results vertically, provided the boundary rules agree. Those two passes are what separability buys you. For a 5 × 5 window, each output can use two five-element passes instead of a 25-element sum.
-
-A normalized box filter averages a neighborhood. A Gaussian gives more weight to nearby pixels and controls smoothing with sigma. Increasing sigma reduces fine detail and suppresses high-frequency noise. Kernel support must be large enough to represent the selected Gaussian; truncation and renormalization affect its behavior. Specify boundary padding: zero padding can create a dark edge, reflection synthesizes different neighboring values and valid filtering shrinks the result.
-
-A separable two-dimensional kernel is an outer product of two one-dimensional kernels. Apply a horizontal filter and then a vertical one. A K-by-K filter then needs roughly 2K rather than K squared operations per pixel, ignoring constants and memory costs. Exact separability means rank one; the leading singular vectors give a rank-one approximation when it is not exact. A Gaussian is separable. Normalizing a kernel to sum to one preserves constant regions away from boundaries.
-
-### Calculate one filtered pixel
-
-Take a one-dimensional row of intensities `[0, 0, 9, 0, 0]`. A three-position average gives equal weight to the centre and its two neighbours. The value at the peak becomes $\frac{0+9+0}{3}=3$. Each immediate neighbour also becomes 3 because its window includes the original peak. The intensity is spread out across nearby positions. The code example shows the same operation with extra zero positions on the sides.
-
-Now replace the row by a step, such as `[0, 0, 9, 9, 9]`. At the transition, an averaging window contains both dark and bright samples, so the edge gets less sharp. Inside a constant region the average preserves the original value as long as the weights sum to one and the window stays inside that region. Near the image boundary the padding convention decides what samples the filter sees.
-
-For an LPR crop, evaluate the impact on the recognizer as well as the filtered pixels. Smoothing may make a noisy background more stable and also erase a narrow stroke. An edge detector applied after smoothing inherits both changes.
-
-</details>
+A two-dimensional kernel is separable when each entry is a row weight times a column weight. Substitute that product into the double sum. All horizontal terms can be added first and the resulting image filtered vertically. A Gaussian has this property. Its standard deviation sets the smoothing scale. A larger window merely gives more room to represent the tails at that scale.
 
 <a name="start-with-a-case"></a>
 
@@ -77,14 +53,9 @@ For an LPR crop, evaluate the impact on the recognizer as well as the filtered p
 
 The neighbours of the stroke now read 75. The jump from 100 down to 0 has shrunk to 75 down to 50. Decide how much blur to use by looking at the thinnest feature you need to read.
 
-<details>
-<summary>Work through the code</summary>
-
-A bright pixel in a dark region may be sensor noise. A thin bright stroke may be part of a licence-plate character. A smoothing filter does not know the difference: it combines neighbouring intensities in both cases.
+Compare the dark stroke in the opening example with the bright impulse in the code. The impulse uses equal weights and extra zeros to show where the response ends. Each output is a weighted vote from nearby inputs. Two strokes separated by a narrow gap may fill each other’s gap. Inspect the spacing between letters after filtering and again after resizing the plate for recognition.
 
 ![A cleaner image can lose the plate. Raw patch; Box average; Less noise; less detail](assets/cv-filtering-toy.svg)
-
-In the illustration, a narrow peak spreads across neighbouring positions and becomes weaker. That may help a noisy image, but the same effect can remove detail needed by OCR. A smoother-looking crop is therefore only an intermediate result; the recognition result still needs checking.
 
 ```python
 import numpy as np
@@ -95,17 +66,9 @@ smoothed = np.convolve(signal, kernel, mode="same")
 print(smoothed.tolist())
 ```
 
-This prints:
-
 ```text
 [0.0, 0.0, 3.0, 3.0, 3.0, 0.0, 0.0]
 ```
-
-The one-dimensional signal makes the averaging visible without image-display settings.
-
-The filter definitions below explain how much information is mixed, where it comes from and what happens near an image boundary.
-
-</details>
 
 ### Self-check
 
@@ -134,46 +97,29 @@ Change the blur radius and see which plate strokes survive an edge threshold. [I
 
 A template rewards agreement with a known pattern. A derivative filter rewards change. Sobel estimates change along two axes. Canny thins the strongest responses and keeps weaker edges connected to strong ones. A plate screw can pass all those tests.
 
-<details>
-<summary>Read the full explanation</summary>
+To find a template, slide it across the image and score each window. A raw dot product rewards bright patches. Subtracting each patch mean and dividing by the product of the centred vector lengths makes normalized correlation insensitive to an additive brightness offset and positive gain. A perfectly flat patch has zero length after centring, so handle it explicitly.
 
-Correlation can search for a known template, but raw intensity similarity changes with illumination. Zero-mean normalized correlation removes additive offsets and positive multiplicative contrast changes when both patches have nonzero variance. It does not create invariance to perspective, scale or occlusion. Large windows collect evidence but may mix multiple surfaces; small windows localize precisely but are noisy and ambiguous.
-
-A derivative estimates local intensity change. Sobel combines differentiation with smoothing in the perpendicular direction. Differentiating a smoothed image reduces noise amplification. Gradient magnitude indicates edge strength; gradient direction indicates the local normal. Canny adds directional nonmaximum suppression and hysteresis: strong responses seed edges and connected weaker responses may survive. The thresholds affect fragmentation and false edges, while smoothing affects localization and sensitivity to noise.
-
-</details>
+Sobel smooths along one axis while estimating the derivative across the other. Combine horizontal and vertical responses for gradient magnitude and direction. Canny suppresses responses that are weaker than neighbours along the gradient direction. Hysteresis starts at a high threshold and follows connected responses down to a lower one. This can keep a faint border attached to a strong corner.
 
 ## Fourier intuition and implementation
 
 Fourier analysis describes the row as a sum of waves. Slow waves describe broad lighting changes, fast waves describe fine stripes. Blur attenuates fast waves. In a spectrum display, shifting the zero frequency to the centre makes that easier to see.
 
-<details>
-<summary>Read the full explanation</summary>
+A row of 64 pixels with a pattern repeating every eight pixels contains eight cycles. A discrete Fourier transform represents those cycles using complex coefficients. Magnitude measures how much of a wave is present. Phase records where the wave sits. Shift the row circularly by one pixel and the magnitude stays fixed while phase changes. This explains why two images can share a magnitude spectrum and place objects differently.
 
-### Compare stripes that repeat at different rates
+For vertical stripes the variation is horizontal, so the bright frequency peaks lie along the horizontal frequency axis. The zero-frequency coefficient is proportional to the sum of the image. Moving it to the centre is a display convention.
 
-Imagine an image made of vertical stripes. In a row of 32 pixels, a dark-to-light-to-dark pattern might repeat twice or eight times. A Fourier representation can describe both rows using repeating waves. The eight-repeat pattern has a higher spatial frequency because the brightness changes more often over the same distance.
+The zero-frequency term is also called DC. A camera brightness offset changes that coefficient. A change in focus attenuates high frequencies. For optical character recognition (OCR), compare the spectrum with the legibility of narrow strokes before trying to sharpen them. Boosting high frequencies amplifies noise as well.
 
-A smooth background and fine texture can coexist in one image. Their frequency contributions can differ, so reducing high frequencies often makes the image smoother. A sharp edge also needs higher frequencies. If you remove those components to suppress noise, a sharp boundary spreads across neighboring pixels. Look at the edge itself to see whether the result still serves the task.
-
-The transform stores both the strength and phase of each component. If you shift the stripes sideways, their spacing is the same, but the location of the bright bands changes. The magnitude spectrum can stay the same for a circular shift while the phases change. That is why a picture of spectral magnitudes can tell you which patterns repeat without telling you where the objects are.
-
-The Fourier transform represents a signal as a weighted combination of frequencies. A complex coefficient has magnitude and phase. Low frequencies capture slowly varying structure; high frequencies capture fast changes, including both edges and noise. The DC coefficient represents the sum of samples under the common unnormalized forward transform. A display using fftshift moves DC to the center; the transform itself need not store it there.
-
-Convolution in space corresponds to multiplication in frequency. A discrete FFT directly implements circular convolution; use appropriate padding and cropping for linear convolution. A low-pass mask suppresses high frequencies; a high-pass mask suppresses low ones. A hard frequency cutoff creates ringing because its spatial response is extended and oscillatory. Smooth cutoffs reduce that artifact. Phase often carries strong information about spatial structure, but magnitude also matters: “phase alone contains the image” is an overstatement.
-
-</details>
+Multiplication in frequency corresponds to circular convolution in space. For a length-N signal and length-K kernel, pad both to at least N + K − 1 before using an FFT for linear convolution. Otherwise a feature leaving one edge can wrap around to the opposite side. For a small kernel, direct filtering may still be faster.
 
 ## Pyramids and sampling
 
 Keep every other sample of [0, 100, 0, 100] and you get all black or all white depending on where you start. This false low-frequency pattern is aliasing. Smooth before shrinking. Repeating that pair of operations builds an image pyramid.
 
-<details>
-<summary>Read the full explanation</summary>
+Halving the sampling rate halves the highest frequency you can represent without ambiguity. A pattern with three cycles per eight original pixels lies above the new limit of two. Once sampled it impersonates a slower wave. Blurring afterward cannot tell the two apart.
 
-Downsampling without limiting frequencies can cause aliasing: different signals become indistinguishable at the lower sampling rate. A Gaussian pyramid smooths and downsamples repeatedly. A Laplacian pyramid stores differences between a level and an expanded coarse estimate; together with the coarse residual it supports reconstruction and multiscale blending. Upsampling creates more samples, not new measured detail. Bilinear interpolation is useful for continuous intensities; nearest-neighbor is often appropriate for categorical segmentation labels.
-
-</details>
+A Gaussian pyramid repeatedly smooths and downsamples. A Laplacian pyramid stores the difference between each level and an expanded version of the next coarser level. Add those differences back during reconstruction. Blending broad lighting changes at coarse levels and fine details locally can soften exposure seams.
 
 ### Self-check
 
@@ -200,12 +146,7 @@ Reducing high-frequency detail before sampling lowers aliasing. Sharpening after
 
 Compare two filters on the same plates. Save the edge image and the final recognized string for each. Count which characters changed. Cleaner-looking edges can still cost you a digit.
 
-<details>
-<summary>Read the full explanation</summary>
-
-For LPR preprocessing, edge quality matters through its effect on geometry and recognition. An impulse image makes the kernel’s behaviour easy to see; a constant image exposes boundary effects. On real plate crops, a fixed display scale then helps distinguish actual changes from a plotting adjustment. The final comparison belongs at the recognizer output, with examples of characters that improved or became harder to read.
-
-</details>
+Pick a clean plate and one with glare. Hold the recognizer and crop fixed. Sweep the blur scale and edge thresholds and record the chosen quadrilateral, the rectified image and the text. A change can improve border selection while making letters harder to read. Reuse the original pixels for the final warp if filtering was needed only to estimate geometry.
 
 <details>
 <summary>Original source references and provenance</summary>

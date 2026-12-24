@@ -6,7 +6,7 @@
 
 You have 50,000 unlabelled frames and enough time to annotate twenty. Your model is least confident about a single rainy minute. Should that minute consume the entire budget?
 
-Your model finds common trucks, but reviewed examples of cement trucks are scarce. You have to decide what to label, how to use the labels and what prediction the result should make. Those decisions change the learning setup even if you keep the same encoder. This chapter assumes the basic distinction between features, targets and fitted models. [ML foundations](ml-foundations.md)
+For a refresher on features and targets, see [ML foundations](ml-foundations.md).
 
 <details>
 <summary>Jump to a concept</summary>
@@ -29,12 +29,7 @@ Your model finds common trucks, but reviewed examples of cement trucks are scarc
 
 First choose what a label buys you. A frame-level tag answers whether a vehicle appears. A box teaches location. A pairwise preference tells a ranking system which result should appear first.
 
-<details>
-<summary>Read the full explanation</summary>
-
-Multiclass classification chooses among mutually exclusive labels. Multilabel classification permits multiple labels per example and needs both per-label and per-example evaluation. Multiple-output regression predicts several numerical targets. A sequence-labeling system emits a label per token or time step, while sequence-to-sequence learning produces an output sequence with a potentially different length. Input/output structure determines losses, masks and metrics; replacing a final layer alone may not define the correct task.
-
-</details>
+A frame containing a person and a truck needs two positive labels. A single object forced into exactly one category needs a multiclass decision. Predicting both speed and direction is multi-output regression. Returning all objects requires a variable-size set and a matching rule. Start with two concrete ground-truth records. Their structure often determines which loss and evaluation protocol make sense.
 
 ### Self-check
 
@@ -61,28 +56,9 @@ The two properties can co-occur. A multilabel target permits both to be present 
 
 Weak supervision uses imperfect clues such as a clip tag applied to a bag of frames. Semi-supervised learning combines labelled and unlabelled data. A teacher can propose labels, but systematic mistakes can spread through the student.
 
-<details>
-<summary>Read the full explanation</summary>
+A clip labelled “contains a truck” tells you at least one frame is positive. Treat the clip as a bag of instances. Max pooling lets the strongest frame explain the label, but gradients then concentrate on that frame. Averaging can dilute a brief appearance. Inspect which frames actually supply evidence before trusting clip-level accuracy.
 
-### Which ten labels would you buy?
-
-You have a thousand proposed boxes and time to label ten. If you sample at random, you may get eight common cars, one truck and one background patch. That batch is useful for estimating what the stream usually contains. It may teach the current model very little about the classes it struggles with.
-
-Active learning spends labels where they could improve the model. One heuristic picks boxes near the current decision boundary. If fifty near-boundary boxes come from consecutive frames of one truck, their labels are likely to repeat the same lesson. You could cap the number per track and spread the rest across distinct scenes or visual groups.
-
-Keep a separate evaluation set before making those choices. Measuring on the same uncertain cases you selected for labeling answers how well the model does on that selection. A held-out sample that reflects deployment answers how well the whole system does on its ordinary stream. You can keep an additional hard-case slice and report both results.
-
-Active learning chooses which examples to label next, often using uncertainty, diversity or expected gain. Uncertainty-only selection can oversample outliers and overlook confidently wrong regions. Evaluate label efficiency on independent data and retain random sampling as an audit. Semi-supervised learning combines labeled and unlabeled observations through assumptions such as smoothness, consistency or low-density class boundaries. Pseudo-label thresholds can reinforce existing biases; unlabeled data is not guaranteed to improve a misspecified task.
-
-One-shot/few-shot learning uses very few labeled supports for a new task or class. Meta-learning can optimize adaptation across tasks, while pretrained embeddings with prototypes are a simpler alternative. Zero-shot learning uses semantic descriptions or other transferable supervision without task-class examples in the declared adaptation set. Clarify whether “unseen” means unseen during a small adaptation run or unseen anywhere in pretraining. Test novel categories and acquisition conditions separately.
-
-### Choose three labels from a correlated pool
-
-Imagine six uncertain crops. Four are adjacent frames of the same cement truck, one is a partly occluded crane truck and one is an unusual road sign. If you label the three most uncertain frames and all belong to the same truck, the model receives repeated information about one object. If you use the three labels on separate groups, you can investigate a broader set of errors. That is useful when the goal is coverage of failure modes. If the deployment question is how one specific truck behaves over a sequence, the repeated frames can instead be useful evidence.
-
-Sampling strategy changes the distribution of reviewed data. Cases selected for uncertainty are not a representative estimate of overall error. Keep a separate random or deployment-matched audit for evaluation. Use the selected labels for training, and record the selection policy so any improvement can be interpreted.
-
-</details>
+In few-shot learning, the support set provides labelled examples of the categories and a separate query set tests generalization. With one example per class, an unusual viewpoint can define the entire prototype. Repeat with different support selections. For semi-supervised learning, track pseudo-label precision by class on a manually reviewed subset.
 
 <a name="start-with-a-case"></a>
 
@@ -90,18 +66,9 @@ Sampling strategy changes the distribution of reviewed data. Cases selected for 
 
 Active learning chooses examples to send for annotation. Rank by uncertainty, then group near duplicates and take representatives. Reserve a random sample to measure how much this strategy misses.
 
-<details>
-<summary>Read the full explanation</summary>
-
-You have time to label three more images. The three most uncertain predictions are almost identical crops from one video; other candidates cover several different failure groups. Choosing solely by uncertainty may spend the whole budget on nearly the same case.
+Rank six uncertain crops. The first four come from one vehicle and the other two from new cameras. With three labels, compare the three highest scores with one representative per source event. Retrain from the same starting checkpoint. Measure gain per minute on an independent test sample. Keep some randomly chosen items because a confidently wrong model rarely asks for help.
 
 ![You can label only three more images. Three near-duplicates; Three distinct groups; Same label budget](assets/ml-advanced-learning-toy.svg)
-
-Active learning treats the choice of observations as part of the learning process. Diversity, representativeness and the cost of annotation can matter alongside uncertainty. A small random audit remains useful because a model can be confidently wrong in a region it never asks anyone to label.
-
-The learning setups below make different assumptions about which labels and relationships are available.
-
-</details>
 
 ### Self-check
 
@@ -128,47 +95,29 @@ Selecting for diversity reduces repeated review of nearly identical evidence. A 
 
 When you mostly have normal traffic, fit a description of normality and flag unusually distant observations. A one-class boundary can alert on a new camera angle. Inspect false alarms before interpreting distance as danger.
 
-<details>
-<summary>Read the full explanation</summary>
-
-One-class methods model accepted/normal observations and score departures. Density estimation, one-class SVMs, isolation approaches and reconstruction-based methods define normality differently. A high-dimensional Gaussian can have most of its probability mass far from its mean; density at a point is not an intuitive universal typicality score. Set thresholds against the operational false-alarm budget and a representative reference population. New legitimate conditions may look anomalous.
-
-</details>
+A one-class SVM seeks a boundary containing most examples in a feature space. An isolation forest instead measures how quickly random splits isolate an observation. An autoencoder can flag unusually high reconstruction error. Each method can rank corrupted inputs ahead of meaningful rare events. Validate on the kinds of anomalies the operator actually needs and set the alert budget before choosing a threshold.
 
 ## Metric learning, ranking and recommendation
 
 Metric learning brings useful pairs closer and pushes mismatched pairs apart. A ranking loss can reward the correct match for outranking a distractor. Recommendations also depend on which items users were shown in the first place.
 
-<details>
-<summary>Read the full explanation</summary>
+A triplet contains an anchor, a relevant example and a distractor. Training can enforce that the distractor lies farther away by a margin. For ranking, compare two candidate scores for the same query and penalize reversed preferences. Unseen recommendations are ambiguous because a user may never have had a chance to select them.
 
-Metric learning shapes a space so selected relationships correspond to distance or similarity. Pair/triplet construction defines the supervision and can leak identity or acquisition context. Learning to rank optimizes ordering, with pointwise relevance, pairwise comparisons or listwise objectives. Recommendation adds user/item interaction data, exposure effects and cold-start constraints. A missing interaction is not always a negative preference: a user may never have seen an item.
-
-Market-basket analysis finds co-occurring items. Support measures how often an itemset appears; confidence estimates a conditional frequency; lift compares that confidence to the consequent's base frequency. A high-confidence rule can merely predict a very common item. Co-occurrence is not causality, and repeated exploratory searches need independent validation. These ideas were present in the legacy primer even though they are not required current projects.
-
-</details>
+For a basket rule A implies B, support is the fraction containing both, confidence is P(B given A) and lift divides that confidence by P(B). If B occurs in 90% of baskets, 90% confidence provides no gain over its base rate.
 
 ## Multiple inputs, outputs and losses
 
 A model can read an image and metadata and predict both type and location. With total loss L = Ltype + λLbox, λ changes the influence of localization. Mask missing labels so unknown locations never become invented targets.
 
-<details>
-<summary>Read the full explanation</summary>
+Imagine a batch with 32 class labels and only two known boxes. Dividing the summed box loss by 32 makes its influence depend heavily on annotation coverage. Average over supervised boxes when that matches your objective and define the zero-box case. Compare gradient magnitudes on shared layers. A large numerical loss can still produce a small gradient.
 
-Combining image, metadata and text can improve predictions but also introduces missingness, synchronization and leakage risks. A multi-task network shares some parameters and has task-specific outputs. Loss weights, sampling frequencies and gradient scales determine which task dominates. Apparent regularization from auxiliary supervision can disappear if the auxiliary target leaks the main answer. Evaluate each output and relevant subgroups, not only a weighted training objective.
-
-</details>
+When joining image and metadata features, test a missing sensor field at inference. Train a fallback or expose an explicit missingness indicator. Compare image-only and metadata-only models to reveal shortcuts.
 
 ## Reading the broader learning setups
 
 Compare strategies at equal annotation time. Keep the evaluation sample independent of the selection policy. Track performance after each round and show which kinds of cases gained coverage.
 
-<details>
-<summary>Read the full explanation</summary>
-
-The older broad syllabus included these topics without making each one a separate project. They remain useful vocabulary for choices that arise in motion classification, rescoring and retrieval. For a role-specific extension, the useful depth is enough to explain the supervision available, the method’s main assumption and a case in which that assumption fails.
-
-</details>
+A useful way to distinguish learning setups is to specify what can be observed at training time, what a prediction must contain and who decides which example arrives next. A system can use a few labelled crops, ask for more through active learning and rank results with a metric loss. Those terms describe three independent design choices.
 
 <details>
 <summary>Original source references and provenance</summary>

@@ -33,41 +33,17 @@ You remember a yellow crane beside a warehouse. Search returns ten yellow roofs.
 
 The encoder turns each crop into a vector. The index maps vectors back to stable IDs. Metadata filters decide which IDs are eligible. Confirm the crane is indexed and the query and database use compatible preprocessing and versions.
 
-<details>
-<summary>Read the full explanation</summary>
-
-A query is encoded into the same space as indexed items, neighbors are found, metadata and filters select candidates, and the result is consumed by a user or another model. Encoder identity, normalization, distance and item ID are persistent contracts. Re-encoding queries with a new checkpoint while retaining old indexed vectors silently changes the meaning of distance. Version both sides and make reindexing explicit.
-
-</details>
+Define one record per searchable unit. A tile vector answers a different question from a vector for an individual proposal. Store source ID, spatial extent, timestamp, encoder revision and preprocessing alongside the vector. Reopen a returned crop by ID and check the coordinates. A ranking can be mathematically correct and still display the wrong region because a row number changed during reindexing.
 
 ## Exact and approximate search
 
 Score every eligible vector to obtain an exact baseline. For unit vectors, squared Euclidean distance is 2 − 2 times their dot product. The two rankings agree when higher similarity and lower distance are preferred. An approximate index visits fewer candidates to save time.
 
-<details>
-<summary>Read the full explanation</summary>
+For unit vectors u and v, expand ‖u − v‖² into ‖u‖² + ‖v‖² − 2uᵀv. The first two terms sum to two. Without normalization a large vector norm can dominate inner-product ranking. Pick the metric before building the index and use the identical metric for the exact reference.
 
-### Separate a bad neighbor from a missed neighbor
+A graph index such as HNSW navigates neighbour links and explores a candidate set. An inverted-file index groups vectors around coarse centroids and searches selected lists. Increasing the search budget generally improves agreement with exact search while increasing work. Measure both on representative queries.
 
-You search for a quarry truck using one example crop. A vector index returns a few paved-road vehicles. There are two places to look. First compute similarities between the query vector and every gallery vector for a small gallery. That exhaustive ranking is exact for your chosen representation and distance.
-
-If exact search also returns paved-road vehicles first, the index has successfully found the neighbors the embedding describes. Inspect what the crop contains. The road surface or an oversized box may dominate its representation. Try the same comparison with tighter crops and look at which results move.
-
-If exact search finds quarry trucks but the approximate index drops them, compare the returned IDs to the exact top k. That measures search recall for the index. Then compare each result set against relevance labels to evaluate usefulness to the researcher. Those two comparisons isolate different failures and can send you toward different fixes.
-
-Exact search computes all relevant distances and ranks them. Approximate nearest-neighbor structures reduce work or memory while allowing some true neighbors to be missed. Graph indices route through connected candidate neighborhoods; inverted-file indices partition coarse regions and search a selected subset. Faiss supplies several implementations; it is not a single approximation method. More search effort commonly improves recall at additional latency.
-
-Measure index recall against exact search on a bounded sample, separately from semantic relevance against task labels. An exact neighbor can be semantically wrong because the embedding is poor; an approximate miss can hide an otherwise useful match. Metadata filters can interact with index search and return too few results. Evaluate filtered queries, index updates and deletion consistency, not just an unfiltered static benchmark.
-
-### Separate search error from representation error
-
-For one query crop, suppose the exact nearest candidates are A, B and C. An approximate index returns A, B and D. At three results, it recovered two of the three exact neighbours. If C and D are both irrelevant to the user, this loss of index recall may have no task impact on this query. If C is the only relevant example, the same index difference matters much more.
-
-Conversely, if A, B and C all match the snowy background instead of vehicle type, an exact index reproduces the wrong notion of similarity perfectly. Start with exact search on a small set, inspect retrieved images and define relevance independently of the embedding. Then change the approximation settings and measure what they cost in task quality, latency and memory.
-
-Metadata constraints can also change the eligible candidates. If a query asks for crops from a specific sensor, compare systems against an exact baseline over that same eligible collection. A filter applied after a very short candidate list can leave too few results even when valid matches exist elsewhere in the index.
-
-</details>
+Suppose exact search returns A, B, C and approximate search returns A, C, D. Index recall at three is ⅔. If B is irrelevant and D is a real truck, task precision may actually rise. Keep separate labels for human relevance and exact-neighbour membership.
 
 <a name="start-with-a-case"></a>
 
@@ -75,18 +51,9 @@ Metadata constraints can also change the eligible candidates. If a query asks fo
 
 If exhaustive search also returns roofs, the index may be working perfectly. Inspect the crop and compare the crane with hard negatives. If exact search finds it but approximate search loses it, investigate the search budget.
 
-<details>
-<summary>Read the full explanation</summary>
-
-Suppose the embedding places snowy scenes close together. An exact index returns those neighbours perfectly, but the user wanted other images of the same vehicle type. The search calculation is correct; the representation is emphasizing a different relationship.
+Apply a date filter before ranking and the nearest eligible item might be rank 101 in the full gallery. Fetching the global top 100 and filtering afterward returns nothing in that case. Compare with exact search restricted to eligible IDs. Then inspect whether the best eligible items match the intended concept. This separates filter placement from search approximation and representation quality.
 
 ![Perfect neighbours. Wrong answers. Exact neighbours; Semantic relevance; Different evaluations](assets/dl-retrieval-toy.svg)
-
-There are consequently two evaluations to keep apart. Index recall measures whether an approximate index recovers the exact neighbours. Task relevance measures whether those neighbours answer the user’s query. Improving one does not automatically improve the other.
-
-A retrieval system also depends on ingestion, filters, model versions and downstream consumers, so those boundaries belong in the diagnosis.
-
-</details>
 
 ### Self-check
 
@@ -113,36 +80,25 @@ A and B appear in both lists, so two of the three exact neighbours were recovere
 
 Quantization stores compact codes instead of full vectors. Product quantization divides a vector into blocks and stores the nearest codeword ID for each block. Small score errors can swap nearly tied candidates. Rerank a shortlist with the original vectors.
 
-<details>
-<summary>Read the full explanation</summary>
+A 768-dimensional float32 vector occupies 3,072 bytes. Storing one byte per coordinate reduces that to 768 bytes plus quantization parameters. Product quantization might divide the same vector into 96 blocks of eight coordinates. With 256 codewords per block, each block needs one byte, for a 96-byte code plus shared codebooks.
 
-Scalar quantization represents each coordinate using fewer numerical levels with declared scales and possibly zero points. Product quantization divides vectors into subspaces and stores a codebook index for each subvector. Approximate distances can be computed efficiently from tables. Compression changes ranking; reranking candidates using higher-precision vectors can recover some accuracy at extra storage and I/O cost. Quantizing stored embeddings is distinct from quantizing a neural model's weights or activations.
-
-</details>
+For each query, tabulate distances from each query block to its codewords. Sum the entries indexed by a stored code to approximate squared distance. Compare rank changes near the cutoff and rerank a larger shortlist with original vectors when the extra storage and latency are justified.
 
 ## RAG
 
 Retrieval-augmented generation gives retrieved evidence to a language model. Save the retrieved IDs and the exact context passed to it. A correct crop can vanish during context selection or be misread in the final answer.
 
-<details>
-<summary>Read the full explanation</summary>
+A retrieval-augmented answer can fail at ingestion, retrieval, reranking, context assembly or generation. Store the exact evidence passed into the generator. A crop may survive ranking but be dropped when a context budget is exceeded. Give the generator the known correct evidence directly and repeat the question. Then remove it to see whether the answer actually depends on it.
 
-Retrieval-augmented generation retrieves external context and conditions a language model's answer on it. Typical stages include document ingestion, chunking, embedding/indexing, retrieval, reranking, prompt construction and answer generation. Chunk boundaries, overlap, source metadata and content freshness affect evidence quality. A perfect retriever cannot make a generator follow evidence reliably; a fluent generator cannot recover evidence that ingestion omitted.
-
-Evaluate answer correctness and source support separately from retrieval recall. Preserve citation-to-source alignment and avoid allowing retrieved text to change system instructions. Access control needs to apply to both retrieval and returned content. For internal research, use approved endpoints and data boundaries. A synthetic example can demonstrate mechanics without transmitting internal documents.
-
-</details>
+Check whether each claim is supported by a specific returned item. Also include questions with no eligible evidence. A system that always supplies a citation can still attach a true-looking statement to the wrong image.
 
 ## Ranking metrics and operational checks
 
 Compare approximate results to exact neighbours for index quality and to human relevance labels for task quality. Record query latency at a high percentile, memory and performance on rare categories.
 
-<details>
-<summary>Read the full explanation</summary>
+Measure recall at K for tasks needing several relevant items and reciprocal rank for tasks where one match is enough. Remove the query itself and near duplicates when they would trivialize the test. Record the eligible gallery size, filters, index-build time, memory and median and high-percentile latency. Compare cold and warm queries under the same concurrency.
 
-Use the metrics chapter for precision/recall@K, mAP, MRR, NDCG and hit rate. Define relevance and query population first. Some tasks care about finding one valid support; others care about retrieving all objects of a category. Include hard negatives and no-answer queries. Report latency percentiles, throughput, memory and index build/update cost. A batch of warm cached queries is not the same workload as cold interactive use.
-
-</details>
+Compare mean reciprocal rank (MRR) for finding one usable example with normalized discounted cumulative gain (NDCG) for graded matches. If every query has its first relevant item at rank one, MRR is already perfect. NDCG can still reveal that excellent matches appear below weak ones.
 
 ### Self-check
 
@@ -169,23 +125,13 @@ Exact search already reproduces the defined distance ordering. The mismatch lies
 
 A click is evidence that an item was seen and selected. Top-ranked items get more exposure. Collect explicit judgements on a varied sample before treating unclicked results as negatives.
 
-<details>
-<summary>Read the full explanation</summary>
-
-A user accepting or rejecting results gives sparse, biased feedback: they see only what was retrieved. Train a small classifier or reranker if appropriate, but keep random audits and independent query evaluation so missed groups remain visible. Preserve old and new experiment results to compare recall, alert burden and compute simultaneously. Repeatedly optimizing on the same clicked examples can overfit user behavior rather than improve the underlying retrieval task.
-
-</details>
+An accepted item was exposed to the user. An unseen item has no recorded judgement. If you train only on clicks, the existing ranking partly defines your next training set. Log which candidates were shown and their positions. Ask reviewers to judge a sample outside the usual top results and keep a fixed evaluation set for detecting regressions.
 
 ## Locating the source of a retrieval error
 
 Try handing the correct crop directly to the final reader. If the answer remains wrong, investigate the reader or its context. If it succeeds, move backward through ranking, candidate search and ingestion.
 
-<details>
-<summary>Read the full explanation</summary>
-
-Exact search over a small approved vector set provides a reference for an approximate or compressed index. A changed rank can then be attributed to the search approximation, while irrelevant exact neighbours point back toward the representation or task definition. Displaying the underlying images or text makes that distinction visible.
-
-</details>
+Choose one known target and record its rank after each operation. If it is missing from the source manifest, fix ingestion. If it ranks poorly under exhaustive scoring, inspect the image and encoder. If it falls only after compression, compare uncompressed approximate search. If it survives all stages yet the answer is wrong, open the exact final context and check the consumer’s interpretation.
 
 <details>
 <summary>Original source references and provenance</summary>

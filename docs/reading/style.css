@@ -14,14 +14,12 @@ header,footer{max-width:900px}
 .opening{border-top:4px solid #087568;padding:.4rem 0 0}
 .opening h2{margin:.7rem 0;font-size:1.62rem;letter-spacing:-.02em}
 .opening p{font:1.26rem/1.55 Georgia,serif}
-.depth{background:#f5f8fc;border:1px solid #dee7f2;border-radius:10px;padding:.75rem 1rem;margin:.8rem 0;overflow-wrap:anywhere}
-.depth summary,.challenge summary{cursor:pointer;color:#145892;font-weight:600}
-.depth[open]{background:white}
+.challenge summary{cursor:pointer;color:#145892;font-weight:600}
 .motion{margin:1.5rem 0}
 .motion img{width:100%;display:block;border-radius:12px}
 .motion figcaption{font-size:.95em;color:#465970;margin:.55rem 0}
 .challenge{background:#e6f7f3;border-left:5px solid #097a69;padding:.8rem 1.3rem 1.3rem;margin:2rem 0}
 .challenge strong{color:#096256}
 .challenge details{background:white;padding:.7rem 1rem;border-radius:8px}
-@media(max-width:600px){main,header,footer{padding:16px}.depth{padding:.65rem}.opening p{font-size:1.12rem}table{display:block;overflow:auto}}
+@media(max-width:600px){main,header,footer{padding:16px}.opening p{font-size:1.12rem}table{display:block;overflow:auto}}
 @media print{details::details-content{content-visibility:visible}}

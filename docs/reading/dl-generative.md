@@ -31,12 +31,7 @@ A blurred sign looks like either B or 8. A restoration model produces a beautifu
 
 A generative model learns which observations are probable, sometimes conditioned on a damaged input. Multiple sharp images can produce the same blurred measurement. A learned preference can choose among them even when the sensor cannot.
 
-<details>
-<summary>Read the full explanation</summary>
-
-A generative model describes or samples an observation distribution. Useful applications include conditional image synthesis, restoration, simulation and representation learning. Realistic images alone do not establish that the model learned the target distribution or preserved an input's identity. A generated detail is a model hypothesis, not a measurement recovered from the sensor.
-
-</details>
+In a classifier you often want P(label given image). A generator may instead model P(image), or P(sharp image given blurred image). The second conditional distribution can have several plausible peaks. A point estimate hides that ambiguity. Draw several candidates, apply the known degradation to each and ask which differences remain observable after the sensor has acted.
 
 <a name="start-with-a-case"></a>
 
@@ -44,29 +39,17 @@ A generative model describes or samples an observation distribution. Useful appl
 
 Blur both candidate characters with the same imaging model. If their results are indistinguishable at the observed noise level, a clean reconstruction alone cannot establish which character was there.
 
-<details>
-<summary>Read the full explanation</summary>
+Assume two equally likely one-pixel originals, 0 and 100, produce the same damaged observation. Under squared error the best single prediction is 50. Its expected squared error is 2,500 compared with 5,000 for always predicting zero. Yet neither original ever contained 50. This explains why a low reconstruction error and a realistic-looking image reward different behaviour. For recognition, compare predictions against the original labels and mark restored pixels as inferred.
 
-A blurred crop might be consistent with either a P or an R. A generative model can produce a crisp version of one letter, but the visual improvement does not establish which letter the sensor originally observed.
+For an OCR system, report how often restoration changes a correct character into an incorrect one as well as how often it rescues a miss. Both outcomes can occur on examples with equally low reconstruction error.
 
 ![Sharper does not mean truer. Ambiguous input; Possible reconstruction A; Possible reconstruction B](assets/dl-generative-toy.svg)
-
-The output reflects both the input and the model’s learned assumptions about plausible images. That is useful in synthesis and some restoration settings. In OCR, identification or remote-sensing measurement, the distinction between inferred detail and observed evidence may be essential.
-
-Autoencoders, VAEs, GANs and diffusion models make different choices about how to learn and use such image distributions.
-
-</details>
 
 ## Autoencoders
 
 An autoencoder compresses an input into a latent vector and decodes it. Minimizing squared reconstruction error favours an average when several answers are possible. Averaging a B and an 8 can look blurry.
 
-<details>
-<summary>Read the full explanation</summary>
-
-An autoencoder maps x to a latent code z and reconstructs x from it. A bottleneck, noise or other constraints encourage the code to preserve selected structure rather than copy input trivially. Pixel reconstruction loss favors some information differently from a semantic objective. A low reconstruction error need not produce a useful classification embedding, and a high error can arise from a new camera rather than an anomalous object.
-
-</details>
+An encoder maps x to z and a decoder maps z back to an estimate of x. A narrow bottleneck limits the information that can pass. A denoising autoencoder instead receives a corrupted input and learns to reconstruct the clean version. If the model can copy everything, reconstruction success says little about what the code means. Evaluate a downstream classifier and inspect what changes when a latent coordinate moves.
 
 ### Self-check
 
@@ -93,64 +76,31 @@ Reconstruction checks codes produced by the encoder. Random sampling may land in
 
 A variational autoencoder predicts a distribution over latent vectors. Sample z = μ + σε with standard normal noise ε. The evidence lower bound rewards expected log likelihood of the input and subtracts a KL divergence that keeps the encoder distribution close to the prior.
 
-<details>
-<summary>See the calculation</summary>
+An ordinary autoencoder can assign two training images distant codes and leave the region between them unexplored. A variational autoencoder defines a prior p(z), a decoder p(x given z) and an encoder q(z given x) approximating the posterior. For a Gaussian encoder use $z=\mu+\sigma\varepsilon$ with standard normal noise ε. The random draw is now independent of the encoder parameters, so gradients can pass through the mean and scale.
 
-### What happens between two encoded images?
+### Where the lower bound comes from
 
-An ordinary autoencoder can compress an image into a vector and reconstruct the image from that vector. Suppose it places two examples at latent positions −3 and +3. Good reconstructions at those two positions tell you little about what the decoder produces at 0, where it may rarely see training inputs.
+Write log p(x) as the expected log likelihood under q minus KL(q(z given x) ‖ p(z)), plus KL(q(z given x) ‖ p(z given x)). The last divergence is nonnegative. Dropping it gives the evidence lower bound, or ELBO. The gap closes when the approximate posterior equals the true posterior.
 
-A variational autoencoder gives each image a distribution over latent codes. In a simple one-dimensional version the encoder predicts a mean and a scale. During training you sample a code from that distribution and ask the decoder to explain the original image from it. Repeated samples train the decoder around each encoded image as well as near its mean.
-
-A regularization term measures how far the encoder's distribution is from a shared prior, often a standard normal distribution. This encourages a latent space you can sample from using the prior. The objective balances explaining observed images with keeping their code distributions compatible with that prior. Better samples and sharper reconstructions can pull the model in different directions, so examine both when comparing settings.
-
-A VAE uses a prior p(z), a decoder distribution p_theta(x|z) and an approximate posterior q_phi(z|x). Its evidence lower bound is `E_q[log p_theta(x|z)] - KL(q_phi(z|x) || p(z))`. The difference between log p_theta(x) and this bound is a nonnegative KL divergence to the true posterior. The first term rewards reconstruction likelihood; the second regularizes the latent distribution. A deterministic reconstruction penalty is not automatically the same as a specified likelihood without assumptions about output noise.
-
-For a Gaussian approximate posterior, the reparameterization $z=\mu+\sigma\varepsilon$ with epsilon sampled from a standard Gaussian allows gradients through mu and sigma. A strong decoder may ignore latent variables, and changing the balance of reconstruction and KL changes the model's behavior. Show both generated samples and reconstruction/latent diagnostics.
-
-### Distinguish a code for one image from a source of new images
-
-An ordinary autoencoder can turn an image into a short vector and reconstruct it from that vector. You can inspect the reconstruction of a specific input. If you pick a random vector, however, you have no guarantee that the decoder has seen anything near it during training. The learned codes may occupy separated regions of the space.
-
-A variational autoencoder gives each input a distribution of latent codes and learns a decoder that can reconstruct samples from it. Its objective includes a term that encourages the code distribution to stay close to a chosen prior. This helps make sampling from the prior useful. The reconstruction term still matters because a code that ignores the input can lose the detail needed to reconstruct it.
-
-The ELBO expresses this balance using an expected reconstruction log likelihood and a divergence from the prior. Read the two terms as answers to different questions: how well can the code explain the image, and how much does its distribution depart from the sampling distribution we planned to use? The weighting and decoder capacity influence what the model retains.
-
-</details>
+For one Gaussian coordinate against a standard normal prior, the penalty is (μ² + σ² − 1 − log σ²)/2. At μ = 0 and σ = 1 it vanishes. If every input gets that distribution, z carries no information about the input. Check whether changing z changes the reconstruction.
 
 ## Generative adversarial networks
 
 A generative adversarial network trains a discriminator to distinguish real from generated examples and a generator to fool it. Sharp samples can coexist with mode collapse, where the generator covers only a few kinds of examples.
 
-<details>
-<summary>Read the full explanation</summary>
+The discriminator receives real examples and generated samples G(z). In the original minimax objective it rewards high log D(x) on real data and high log(1 − D(G(z))) on generated data. The generator tries to make its samples look real. A common alternative gives the generator the loss −log D(G(z)) so it receives a stronger learning signal early on.
 
-A GAN trains a generator to produce samples and a discriminator to distinguish generated from real examples. In the original minimax form, discriminator training and generator training optimize opposing objectives. The original saturating generator loss can provide weak gradients when the discriminator confidently rejects poor samples. A common nonsaturating alternative maximizes the discriminator's log probability of generated samples being real. Other losses change the game and its stability.
-
-Generator loss decreasing does not prove sample quality improves: the discriminator may simply be weak. Mode collapse produces a narrow variety of convincing outputs. Training can oscillate because both objectives change as the opponent changes. Evaluate diversity, conditional consistency and downstream use, not one loss trace. Pix2pix uses paired conditional data; CycleGAN uses unpaired domains with cycle-consistency and adversarial terms. Cycle consistency does not guarantee truthful recovery of medically or geographically meaningful details.
-
-</details>
+Both players change during training. A lower generator loss can result from a weaker discriminator. Save outputs at fixed noise values to follow development, then sample fresh noise to inspect diversity. Repeated convincing versions of one object can signal mode collapse.
 
 ## Autoregressive and diffusion models
 
 Autoregressive models generate one element conditioned on earlier elements. Diffusion models learn to reverse a gradual noising process. Repeating a conditional generation with different noise can expose several plausible readings of the same sign.
 
-<details>
-<summary>Read the full explanation</summary>
+An autoregressive model factors a sequence probability into a product of next-element probabilities conditioned on earlier elements. During training you can supply the true prefix. During sampling you must use generated prefixes. A different ordering of image tokens changes which context is available at each step.
 
-An autoregressive model factors a joint distribution into ordered conditional predictions. It can optimize likelihood but generation may require a sequence of steps. A diffusion model adds noise through a defined forward process and learns a reverse denoising/score-related process. Training often predicts noise, clean signal or a parameterized combination. Sampling choices trade compute and quality and must match the model's assumptions.
+Diffusion training chooses a noise level and mixes a clean sample with Gaussian noise. Given the noisy sample and time index, a network may predict the added noise. A sampler uses those estimates to move from noise toward data over several steps. Text or a mask can condition each prediction. Compare several seeds and sampling budgets with the same condition.
 
-Conditioning with text, masks or images changes which distribution is modeled. Guidance can strengthen conditioning while reducing diversity or increasing artifacts. Evaluate on held-out conditions and check whether identity, geometry or small objects are preserved. A sharpened image can look more detailed while inventing structure.
-
-### Follow the generation order
-
-For an autoregressive image model, choose an ordering of the values to be generated. Generate the first value, then condition the second on the first, and continue. A language model predicting one next token at a time is a familiar version of the same factorization. The model can often learn from known prefixes during training, while generation has to continue from its own earlier outputs.
-
-Diffusion uses a different path. Imagine adding increasing amounts of noise to a clean training image. The model learns a prediction that helps undo corruption at different noise levels, such as estimating the added noise. At generation time, a sampler starts from a noisy state and uses a sequence of learned updates to reach a sample. A condition, such as text, can guide those updates. The exact training objective and sampling procedure depend on the model.
-
-Both methods can produce one of several plausible images. When the input leaves a region ambiguous, agreement with the observed pixels can coexist with disagreement about the hidden details. In an image analysis task, keep generated content identifiable as an inference and evaluate its effect on the downstream decision.
-
-</details>
+Image translation can use different supervision. Pix2pix trains with paired inputs and targets, combining a reconstruction loss with a discriminator that judges the pair. CycleGAN can use unpaired collections. It learns mappings in both directions and penalizes a round trip that fails to reconstruct the starting image. A reversible colour swap could pass that test while giving every vehicle the wrong colour. Check physical attributes independently.
 
 ### Self-check
 
@@ -177,12 +127,7 @@ The model can infer details compatible with the input. Sharpness alone gives no 
 
 Evaluate on pairs with known originals. Report character errors and show cases where visual quality improved but accuracy fell. Keep the observed crop available beside every generated version.
 
-<details>
-<summary>Read the full explanation</summary>
-
-The generative-model lectures and optional ELBO explanation remain part of the reading route; the historical diffusion implementation remains optional. For the current tasks, the important distinction is what a reconstruction preserves and what it infers. That provides a concrete reason to understand the model objectives even without training a generator.
-
-</details>
+Choose the evaluation from the intended use. For compression, compare reconstruction quality at a fixed bit rate. For synthetic training data, measure the downstream gain on untouched real scenes and check for memorized examples. For restoration, show incorrect but convincing outputs and preserve the original observation. A visually striking sample settles none of these questions by itself.
 
 <details>
 <summary>Original source references and provenance</summary>

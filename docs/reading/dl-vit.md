@@ -31,12 +31,11 @@ Compare patch tokens with CNN grids in [Feature maps: what the backbone keeps](d
 
 Cut the image into 16 × 16 squares. Fourteen fit in each direction, giving 196 patches. Flatten each RGB patch to 768 values and apply the same learned projection to each. Add position information so the model can use their layout.
 
-<details>
-<summary>Read the full explanation</summary>
+A patch of 16 × 16 RGB samples has 768 input values. Choose an embedding width D and multiply each flattened patch by the same 768 × D matrix, then add a bias. A convolution with kernel and stride 16 and D output channels performs the same projection with compatible weight ordering. An image of width 224 yields fourteen output columns.
 
-Cut a 224 × 224 RGB image into non-overlapping 16 × 16 patches. There are 14 rows and 14 columns of patches, or 196 in all. Each patch contains 16 × 16 × 3 = 768 pixel values. Flatten them in a consistent order and apply the same learned linear projection to each patch. The output dimension is a model choice. For ViT-B/16 it happens to be 768 too. Patch size and embedding width are separate knobs.
+The first patch of the second row has zero-based index 14 before adding special tokens. Prepending a class token moves that index to 15. Forgetting the offset shifts every visualized token and can create an artificial seam at each row boundary.
 
-Flattening the *grid of patches* gives a sequence of 196 vectors. Add a learned positional embedding to each sequence position so the encoder has a way to tell a patch at the top of the scene from the same content at the bottom. The original ViT also prepends a learned classification token, often written `[CLS]`. That token starts as a learned vector shared across examples and acquires image-specific content as it attends to the patch tokens. The encoder processes 197 tokens in this example.
+The summary token is often called CLS. It starts with the same learned vector for each image and becomes image-specific through attention. If a checkpoint was trained with mean pooling, verify which output the authors used before substituting CLS.
 
 | Step | Shape for one example | What a row means |
 | --- | --- | --- |
@@ -45,23 +44,18 @@ Flattening the *grid of patches* gives a sequence of 196 vectors. Add a learned 
 | Prepend class token and encode | 197 × D | One image summary and 196 contextualized patch vectors |
 | Read class token with the classification head | K | One raw score (logit) per class in the output vector |
 
-</details>
-
 [![ViT patch projection, position embeddings, class token and Transformer encoder block.](assets/paper-figures/vit-fig1.webp)](assets/paper-figures/vit-fig1.webp)
 
 Original figure from [Dosovitskiy et al., An Image Is Worth 16×16 Words (2021), Fig. 1](https://arxiv.org/abs/2010.11929). Open the image for full size.
 
-<details>
-<summary>Read the figure</summary>
+**Read the figure**
 
-Follow the patch marked 4 through the figure. Which token reaches the classification head, and why is it not one of the image patches?
+Trace patch 4 through the encoder. How can it affect the classifier if the classifier reads token 0?
 
 <details>
 <summary>Show answer</summary>
 
-Patch 4 becomes one position in the input sequence. The extra learned token marked 0 reads from the sequence through self-attention, and its final representation goes to the MLP head.
-
-</details>
+Patch 4 provides a key and a value. The learned summary token at position 0 can gather information from it through attention. Later layers can also relay the information through other patches. The head reads the updated summary vector.
 
 </details>
 
@@ -69,14 +63,7 @@ Patch 4 becomes one position in the input sequence. The extra learned token mark
 
 In translation, a token ID selects a vector. Here the pixel values determine the vector through the projection. Both yield a sequence. A learned class token can gather a whole-image summary while the patch tokens retain spatial addresses.
 
-<details>
-<summary>Read the full explanation</summary>
-
-ViT keeps the encoder idea. Self-attention exchanges information across patches, and the same feed-forward network within a block updates each token independently. The original ViT used pre-normalization and residual connections. A patch can combine evidence from another patch across the image. The class token reads the patch sequence through the same self-attention mechanism. There is no translation decoder or causal mask in this classifier, because the full image is available at once.
-
-The RGB patch projection takes the place of text token lookup. Position information remains necessary for spatial arrangement. A classification head takes the place of the vocabulary prediction layer. During supervised pretraining it learns to classify images. During transfer to another label set, the paper replaced the classifier and fine-tuned the model. At a higher input resolution, the patch grid changes and the original work interpolated the learned position embeddings over the new two-dimensional grid.
-
-</details>
+Language tokenization selects predefined vocabulary entries. Patch projection learns a continuous map from pixel values. A one-pixel translation can change many patch vectors because it changes which pixels share a patch. Global attention can combine evidence across boundaries, but it can use only the projected information. Test the same small object at several offsets relative to the patch grid.
 
 <a name="why-patches"></a>
 
@@ -88,27 +75,17 @@ At patch size eight the grid becomes 28 × 28. Four times as many patches create
 
 Count the patch pairs as the grid gets finer. A 28 × 28 grid produces 614,656 scores per head before adding a class token.
 
-<details>
-<summary>Read the full explanation</summary>
-
-A 224 × 224 image has 50,176 pixels. Full attention over one token per pixel would have over 2.5 billion pairwise entries per head per layer. At 196 patch tokens, the patch-to-patch part has 38,416 entries. Patches make global attention practical for this input size. The cost is spatial granularity. A 7-pixel car may occupy part of a patch or cross several patch boundaries. Its appearance can still affect patch vectors, but the last patch grid gives a head fewer spatial locations to work with than a fine-resolution feature map.
-
-At 448 × 448 with the same patch size, there are 784 patches. That is four times as many tokens and about sixteen times as many pairwise entries. Smaller patches at a fixed image size have a similar cost. When localizing small objects, compare higher-resolution crops, smaller patches and multi-scale features against the memory and latency they actually cost.
-
-</details>
+At 224 × 224 with patch width 16 there are 196 image tokens, so one head compares 38,416 ordered patch pairs. At 448 × 448 there are 784 tokens and 614,656 pairs. Doubling both sides quadruples token-wise work and multiplies pair comparisons by sixteen. Including one summary token changes those counts to 197² and 785². Memory-efficient attention can avoid materializing every score simultaneously while still computing the interactions.
 
 ## What the paper tested
 
 To interpret a comparison between a ViT and a CNN, check the training data, resolution and pretraining budget. Then test a frozen representation on small objects. A patch projection can encode subpatch detail even when the output grid is coarse.
 
-<details>
-<summary>Read the full explanation</summary>
+The original ViT study compared recognition after pretraining at different data scales. Convolutions impose locality and weight sharing directly. A Transformer can learn broad spatial relationships but may need more data or stronger training choices to learn useful image structure. Separate the architecture, pretraining corpus, input resolution and fine-tuning recipe when interpreting results.
 
-The original study asked whether an architecture close to a standard Transformer could compete with convolutional models on image recognition. It compared models across pretraining data scales and then transferred them to downstream datasets. Its central result was that the approach worked particularly well with large-scale pretraining. A CNN builds in more locality and translation-related structure through shared local filters. ViT's global encoder has a different starting bias. The training results depend on the data scale and recipe, so treat the paper as evidence for a viable architecture and transfer strategy.
+For a new dataset, test three readouts on held-out scenes. Compare a pooled vector for classification, spatial tokens for detection and a decoder with finer features for boundaries. A strong image-level result alone leaves both localization tasks unresolved.
 
-For downstream work, inspect which representation you have. A global embedding is useful for [image or crop classification](dl-classification-head.md). Keep the patch grid and its size metadata for [detection](dl-detection-head.md) and [segmentation](dl-segmentation-head.md). Patch tokens have spatial addresses even though their vectors contain information from elsewhere in the image.
-
-</details>
+[image or crop classification](dl-classification-head.md) · [detection](dl-detection-head.md) · [segmentation](dl-segmentation-head.md)
 
 ### Self-check
 

@@ -31,32 +31,15 @@ To answer yes, you need evidence for a car, its colour and its position relative
 
 A dual encoder such as CLIP maps images and text into a shared space. Compare their normalized vectors to rank descriptions. A generative vision-language model, or VLM, uses visual features and a text prompt to produce an answer token by token.
 
-<details>
-<summary>Read the full explanation</summary>
+Ask three questions about one frame. “Which frames resemble this one?” needs a ranking. “Where is the truck?” needs a spatial answer. “Did it enter the yard?” needs observations across time. These outputs require different evidence even when the same encoder participates in each system.
 
-### One frame, three different requests
-
-Give a model an image of a roundabout and ask it to choose between red car, crane truck and empty road. An image–text encoder can compare the image vector with vectors for those phrases. It returns a ranking over the phrases you offered. A high relative score can still occur when all three choices are poor descriptions.
-
-Now ask where the red car is. A whole-image score has no box coordinates. An open-vocabulary detector can take the phrase and return candidate regions with scores. You can check whether the region actually overlaps the car and whether the score changes when you crop away the background.
-
-Finally ask whether the red car is entering the roundabout. A generative vision–language model can produce a sentence. Entering is a claim about motion, so one frame may leave it ambiguous even if the car is visible. Matching an image, locating an object and explaining an event produce different outputs and need different evidence.
-
-A dual encoder maps an image and text into a comparable embedding space. CLIP-style training contrasts matching image/text pairs against other pairs. At inference, candidate text labels or descriptions become vectors and similarity gives a relative ranking. A generative vision-language model conditions a language model on visual information and generates tokens. A fluent generated answer and a high embedding similarity are different signals; neither is a guarantee that the described object exists.
-
-### Use the output that matches the question
-
-Suppose you want to find images containing red cars. A dual encoder maps images and text into comparable vectors, so you can rank an image collection by similarity to the phrase “red car.” If you want the coordinates of each car, you need region-level evidence. A text-conditioned detector can score image regions against the phrase and return candidate boxes. If you want an answer about whether a car is near a roundabout, a generative model can produce a written response using image and text inputs.
+A dual encoder computes one vector per input independently. This lets you precompute a gallery and score many text queries cheaply. A generative VLM projects visual features into a representation the language model can read, then predicts answer tokens. Its output depends on wording and decoding as well as the visual input.
 
 | Question | Typical output | What to check |
 | --- | --- | --- |
 | Which images look relevant? | Ranked images | Relevance of the returned images and missed small objects |
 | Where is each car? | Candidate boxes or masks | Matches to labelled objects and duplicate or missed detections |
 | Is a red car near the roundabout? | Generated answer | Whether the image supports the object, attribute and spatial relation |
-
-The same phrase can be used across these systems, but the evidence each one returns is different. Evaluate the result the user receives. A fluent answer about a scene and a box placed on the right instance require different checks.
-
-</details>
 
 ### Self-check
 
@@ -83,30 +66,20 @@ Coordinates require region-level evidence. Image-level similarity or an answer a
 
 For zero-shot classification, write candidate descriptions and compare each with the image. Try several phrasings on validation data. Record the exact candidates, since adding another description changes the normalized scores.
 
-<details>
-<summary>Read the full explanation</summary>
-
-Zero-shot classification compares an image against text candidates without fitting a task-specific classifier on labeled examples from those classes. The candidate set, wording and context affect results. Softmax over candidate similarities normalizes relative scores within that set; adding another candidate can change probabilities without changing the image. It is not an object-presence probability calibrated for arbitrary deployment scenes.
-
-A whole-image embedding can respond to context while missing a tiny object. Proposal crops localize the comparison but depend on proposal recall and surrounding context. Few-shot supports can provide visual prototypes, and a linear head can adapt an embedding to a known task. Distinguish novel class labels from new instances of classes already seen in pretraining or task supervision.
-
-</details>
+For an image and several text descriptions, normalize each vector and compute cosine scores. A learned scale can make softmax over the candidates very sharp. If the first two scaled scores tie, each receives half the mass. Add an equally plausible third and each receives a third although the image is unchanged. Validate the entire prompt set and use independent decisions for labels that can coexist.
 
 [![CLIP contrastive pretraining, text-derived classifier and zero-shot image scoring.](assets/paper-figures/clip-fig1.webp)](assets/paper-figures/clip-fig1.webp)
 
 Original figure from [Radford et al., Learning Transferable Visual Models From Natural Language Supervision (2021), Fig. 1](https://proceedings.mlr.press/v139/radford21a.html). Open the image for full size.
 
-<details>
-<summary>Read the figure</summary>
+**Read the figure**
 
-In panel 1, identify which cells are the matched image–caption pairs. In panel 3, find what replaces the training captions when a new image is classified.
+Choose one image row in the training matrix. Which caption should win, and where do the candidate texts come from at inference?
 
 <details>
 <summary>Show answer</summary>
 
-The matched pairs lie on the diagonal. At inference, the text encoder embeds prompts built from the candidate labels. The image embedding is compared with those prompt embeddings.
-
-</details>
+The paired caption sits on the diagonal because the batch was ordered in pairs. At classification time the text encoder embeds descriptions of candidate classes. A new image competes against those descriptions, so the choice of candidates matters.
 
 </details>
 
@@ -116,18 +89,9 @@ The matched pairs lie on the diagonal. At inference, the text encoder embeds pro
 
 Offer only “red car” and “blue car” for an empty road. One still wins. Include empty scenes in validation and choose a rejection policy for weak evidence. A high relative score alone gives no calibrated guarantee.
 
-<details>
-<summary>Read the full explanation</summary>
-
-An image encoder gives “red car” a higher similarity than “bicycle.” If these are the only candidates, red car wins. It may still be absent: the comparison ranks supplied descriptions rather than establishing that one must be true.
+Compare a red car, a white car beside a red sign and an empty road under the same prompts. If all three favour “red car” over “blue car”, inspect the absolute scores and the crops. A direction associated with red may dominate the class comparison. Add examples where the object is absent and estimate how frequently the rejection policy fails. Keep the final examples separate from prompt selection.
 
 ![“Red car” wins. There is no red car. “Red car”: 0.31; “Bicycle”: 0.28; Neither may be present](assets/dl-vision-language-toy.svg)
-
-Candidate wording, scene context and crop scale can all affect the result. A whole-image score may reflect the general setting, while a detector or region-level comparison asks a more localized question. The scores are useful only in relation to the task and the way they were evaluated.
-
-This distinction helps separate dual-encoder matching, generative VLM answers and open-vocabulary localization.
-
-</details>
 
 ### Self-check
 
@@ -154,49 +118,27 @@ Relative similarity says which candidate ranks higher. It does not establish pre
 
 An open-vocabulary detector uses a text description to score localized regions. Draw the returned boxes and inspect whether the colour belongs to the car or nearby pavement. A small crop can remove the roundabout needed to answer the spatial question.
 
-<details>
-<summary>Read the full explanation</summary>
+A phrase-grounding model links text tokens to regions. Check whether the returned score refers to a whole phrase, a token or a detection. Convert normalized coordinates using the size the processor used, then reverse padding and resizing. Overlay the result on the original image. A box over the whole street can score well for a phrase while failing the requirement to locate individual cars.
 
-An open-vocabulary detector connects region-level image evidence with text concepts and outputs localized predictions. OWL-ViT/OWL-V2-style families illustrate text-conditioned localization, with checkpoint-specific architecture and training. A grounding model can associate phrases with boxes. A promptable segmentation model can produce masks from supplied prompts, but the prompt source and semantic verification are separate steps. Combining a VLM with a segmenter does not automatically eliminate hallucination: an erroneous phrase or box can still trigger a plausible mask.
-
-Thresholds depend on classes, prompts, scale and sensor. Evaluate positive recall and confusing negatives on independent target data. An absence of returned boxes may reflect a candidate limit, crop choice or low resolution rather than true absence. Save prompts, scores and model identity with outputs so errors can be diagnosed.
-
-</details>
+For OWL-V2 or Grounding DINO, check the local processor’s supported query format and threshold conventions. Time image decoding, text encoding, GPU inference and box conversion separately. Reusing text features can change the cost of a fixed vocabulary compared with a fresh user query on every image.
 
 ## VLM reasoning and uncertainty
 
 Give the VLM a detailed crop and a wider view with the same candidate marked. Ask which evidence supports each part of the claim and allow an uncertain answer. Check the spatial relation from coordinates when possible.
 
-<details>
-<summary>Read the full explanation</summary>
-
-A VLM can describe a scene, compare hypotheses or answer a bounded question. Ask for observable evidence and allow abstention, but verify against annotated examples. It can exploit language priors or overlook fine visual differences. A verbal confidence statement is not a measured uncertainty estimate. Test counterexamples with absent objects, misleading text and changed spatial relations.
-
-</details>
+Give the model a question with three possible outcomes, present, absent and insufficient evidence. Check the decoded image or sampled frames yourself. If the event falls between samples, the correct operational response may be uncertainty. Track malformed answers separately. A model that always abstains can make accepted-case accuracy look perfect while solving almost no cases. Report both coverage and error.
 
 ## Using an open model responsibly in an experiment
 
 Record the local checkpoint, revision, preprocessing, prompt and decoding settings. Check the model’s usage terms and required files before moving it offline. Test on known positives, confusing negatives and genuinely unreadable cases.
 
-<details>
-<summary>Read the full explanation</summary>
-
-Read the model card for intended tasks, input normalization, supported resolutions, checkpoint loading, output convention and use conditions. Freeze the chosen revision and weights, record their hash and load from an approved local path. Tokenizer/processor versions are part of the model interface. A forward method existing in a repository does not establish that a particular exported checkpoint uses it. Confirm a real loaded checkpoint and a consumed output.
-
-Benchmark the whole path: preprocessing, tiling/cropping, GPU execution, merging and downstream decisions. In a proposal/embedding/classifier system, evaluate each stage and the end-to-end result. A verifier can improve precision while reducing recall or adding substantial latency. Decide its use from measured tradeoffs, and retain a route for uncertain examples to be reviewed.
-
-</details>
+A checkpoint may need a matching tokenizer, chat template, image processor and generation configuration. Load the approved local bundle in a fresh process with network access disabled. Record actual image size, token count, frame selection, model revision, dtype and device. Measure peak memory and elapsed time including preprocessing and decoding. A published parameter count omits the cost of activations and generated context.
 
 ## Comparing whole-image and region-level evidence
 
 Compare whole images, object crops and paired views on the same examples. Break errors into missed candidates, wrong colours and wrong spatial relations. Each suggests a different change.
 
-<details>
-<summary>Read the full explanation</summary>
-
-A useful comparison contains both a visible object and a plausible absent one, including a tiny object and a confusing category. Whole-image similarity, crop similarity and a text-conditioned detector can then disagree for understandable reasons. Inspecting their image regions helps distinguish a language prior, a scale problem and a localization failure before deciding which model to use.
-
-</details>
+Pair each full image with a detailed crop and a wider view retaining landmarks. Keep the question and decoding settings fixed. Label separately whether the object exists, whether its attribute is visible and whether the spatial relation holds. A crop that fixes colour but removes the landmark has solved only one subproblem. Compare answers on matched cases and include hard negatives from the same sites.
 
 <details>
 <summary>Original source references and provenance</summary>

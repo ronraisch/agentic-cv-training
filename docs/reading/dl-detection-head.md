@@ -31,14 +31,9 @@ For worked anchor-assignment and query-ceiling diagnostics, see [Deep learning i
 
 A dense head produces class scores and box coordinates at many positions. Anchor-based heads adjust reference boxes. Anchor-free heads might predict distances to four sides. A matching rule assigns positives. At inference, non-maximum suppression can discard lower-scoring boxes that overlap a stronger one too much.
 
-<details>
-<summary>Read the full explanation</summary>
+On an 80 × 80 grid, three anchors per location give 19,200 candidates. A head that predicts four offsets, one objectness logit and C class scores per anchor has 3(5 + C) output channels in that design. Other heads omit explicit objectness. Inspect the actual decoder before multiplying scores.
 
-Start with a CNN map of shape B × D × H × W. Each location represents a neighborhood in the image. A dense head applies small convolutional branches across that map to predict class scores and box geometry at each location. In a simplified anchor-free design, each location predicts left, top, right and bottom distances from a reference point. For a reference point at image coordinates (40, 32), distances (8, 4, 12, 6) decode to corners (32, 28) and (52, 38). Real implementations define whether distances are in grid units or image pixels.
-
-Anchor-based heads instead predict offsets from predefined boxes. A feature pyramid gives the head grids at several strides, so small objects have more possible prediction sites on finer maps. During training a rule assigns locations or anchors to targets. Several locations can legitimately learn about the same object, so typical dense inference filters overlapping detections with non-maximum suppression (NMS). A two-stage CNN detector such as Faster R-CNN first makes proposals, then pools features in each proposal and predicts its class and box refinement.
-
-</details>
+An anchor-free location at (12, 10) predicting distances left 3, top 2, right 5 and bottom 6 gives corners (9, 8) and (17, 16) in matching units. If distances are in grid cells, apply the stride before evaluating overlap. Undo padding and scaling once.
 
 <a name="set-detection"></a>
 
@@ -46,30 +41,22 @@ Anchor-based heads instead predict offsets from predefined boxes. A feature pyra
 
 In DETR a fixed number of learned queries each proposes a class and box. During training, one-to-one matching chooses distinct predictions for the labelled objects using classification and geometric costs. Unmatched queries learn the no-object class. During inference there are no labels to match against.
 
-<details>
-<summary>Read the full explanation</summary>
+Original DETR flattens a projected CNN feature map into spatial tokens with position information. Decoder queries read this memory and predict classes including no-object and normalized boxes. During training a global minimum-cost assignment compares class evidence, coordinate distance and generalized IoU. Generalized IoU adds a penalty for unused area in the smallest enclosing box, giving a signal even for disjoint boxes.
 
-Original DETR starts with a CNN feature map, projects and flattens it into spatial tokens, and supplies position information. A Transformer encoder contextualizes those image features. The decoder keeps a fixed number of object slots. Learned object-query embeddings distinguish those slots, and cross-attention lets each slot read spatial image features. Decoder self-attention lets slots exchange information. The resulting vector for each slot goes through two small heads, one for raw class scores (logits), including a no-object class for slots that represent no detection, and one for normalized box coordinates.
-
-Take three prediction slots for two trucks. The training matcher considers the class and box costs for each slot–truck pair, and chooses a one-to-one assignment with the lowest total cost. Two slots receive object targets and the remaining slot learns no-object. When predicting on a new image there are no target boxes to match against. The model outputs its slot predictions and you read their class scores and boxes. The one-to-one training objective is what lets the original DETR omit NMS in its standard inference path.
-
-</details>
+Take two objects and three candidate slots. Slot A costs 1 and 2 for the two objects, B costs 2 and 10, C costs 9 and 9. Greedily giving A to the first object costs at least 10 overall. Assigning B to the first and A to the second costs 4. C learns no-object. The assignment is recomputed from predictions during training.
 
 [![A CNN feature map feeds a Transformer encoder and decoder. Colored object queries become class-and-box or no-object outputs.](assets/paper-figures/detr-fig2.webp)](assets/paper-figures/detr-fig2.webp)
 
 Original figure from [Carion et al., End-to-End Object Detection with Transformers (2020), Fig. 2](https://arxiv.org/abs/2005.12872). Open the image for full size.
 
-<details>
-<summary>Read the figure</summary>
+**Read the figure**
 
-Follow one colored object query from the bottom of the decoder to its prediction head. Where does the image enter, and what happens to an unused slot?
+Choose one coloured query and follow it to the output. How can it describe an image it has never seen during training?
 
 <details>
 <summary>Show answer</summary>
 
-The image enters through the CNN and encoder on the left. The decoder reads that spatial memory. A slot can predict no object, as shown for two of the slots in the diagram.
-
-</details>
+The learned query starts as a reusable parameter. Cross-attention mixes in features from this particular image, extracted by the CNN and encoder. The final query state predicts a box and a class. During training an unused slot gets the no-object target.
 
 </details>
 
@@ -81,7 +68,7 @@ The image enters through the CNN and encoder on the left. The decoder reads that
 | Deformable DETR | Samples a small set of learned offsets around reference points across feature levels | Makes multi-scale access practical and improves convergence and small-object performance in the paper |
 | Detection DINO | Builds on deformable detection with box-related queries and refinement | Denoising training and improved query initialization strengthen the detector; this is a different model family from the self-supervised DINO encoder |
 
-A DETR-style decoder can also read spatial ViT features. Remove special tokens before rebuilding a spatial grid, keep its dimensions and positional information, and project the channel width if the decoder expects another width. A dense convolutional head can also read a map built from ViT patch tokens. Backbone choice and head choice are separate decisions.
+Try replacing the CNN with a ViT. For a dense head, recover the rows and columns of patches after removing special tokens. For a DETR decoder, supply spatial memory and positions. Either head may need a projection to its expected channel width. This lets you vary the backbone while keeping the prediction rule fixed.
 
 <a name="trace-a-small-object"></a>
 
@@ -89,12 +76,9 @@ A DETR-style decoder can also read spatial ViT features. Remove special tokens b
 
 Take one missed truck. Check its size after resizing, count its positive assignments, then inspect decoded boxes before the score cutoff and after suppression. A good box removed by suppression calls for a different fix from a truck that never received supervision.
 
-<details>
-<summary>Read the full explanation</summary>
+Shrink a 2,048-pixel tile to 512 pixels. An eight-pixel truck now spans two pixels. Check the resized image before tracing the model. If a candidate still covers it, inspect class rank, confidence cutoff, top-K truncation and suppression in order. If none covers it, compare finer feature levels and the training assignments. Save the highest-overlap candidate at each step so the explanation is reproducible.
 
-Start with the input resize and the ground-truth coordinates. A tiny truck may be represented by only a fraction of a patch or a few cells after resizing. Compare fine and coarse features. Then inspect candidate boxes or query predictions *before* thresholding, and map them back to the input image to check the coordinate transform. This separates failures in features, prediction, score filtering and post-processing. For rotated boxes, also track the angle convention and the geometry used in matching and evaluation.
-
-</details>
+To isolate non-maximum suppression (NMS), find the higher-scoring box that eliminated the truck and display both over the original pixels. If the boxes belong to different objects, sweep the overlap threshold on validation data and count the duplicate detections introduced by the change.
 
 ### Self-check
 

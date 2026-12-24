@@ -35,39 +35,15 @@ Companion lab: [Evaluation and ML](../../labs/research/03-evaluation-ml.md).
 
 Bias can mean a constant added to a model score, a systematic estimation error, or a distortion in who gets represented. A camera facing only the sunny lane creates the third kind even if the model has no intercept.
 
-<details>
-<summary>Read the full explanation</summary>
-
-### One optimistic report, three different causes
-
-A vehicle counter predicts about 15 cars on streets where the true count ranges from 3 to 40. If you repeatedly trained the same deliberately simple model and averaged its predictions for a busy street, it might still predict far too few cars. That systematic error is the kind of bias discussed alongside variance.
-
-Now inspect the training images and find that nearly all came from clear days. Predictions at night can fail because the examples you collected underrepresent the conditions you care about. To test this explanation, report day and night results separately and record how many images each group contains.
-
-Finally, suppose your validation set was made by randomly splitting video frames. A model can see nearly identical frames during training and validation. The optimistic score then comes from the measurement procedure. Splitting by recording is a concrete way to remove that particular path for leakage. These failures can coexist, and each suggests changing a different part of the experiment.
-
-The word bias describes several different things in this discussion. A model can have an additive intercept called a bias. An estimator can have statistical bias, meaning its expectation differs systematically from the quantity being estimated. A dataset can also reflect biased collection, labels or human decisions. These meanings should stay separate: fitting a more flexible model may reduce approximation bias without making the collected sample more representative.
-
-</details>
+Suppose a counter always predicts two cars too many. That is a systematic estimation error. Its learned intercept could be negative if the feature contributions already overshoot. If reviewers label only crowded scenes, the data collection itself favours high counts. Changing the intercept, changing the estimator and sampling new scenes address different causes. Diagnose each with a separate comparison.
 
 ## Bias and variance in prediction
 
 Imagine training on many fresh datasets. If the average prediction misses the target, that’s statistical bias. If predictions jump around between datasets, that’s variance. Under squared loss the expected error separates into squared bias, variance and irreducible noise.
 
-<details>
-<summary>Read the full explanation</summary>
+Fix one input and imagine many training samples. Write each prediction error as its deviation from the average prediction plus the average prediction’s deviation from the true conditional mean plus observation noise. Under independent zero-mean test noise the cross terms vanish in expectation. The remaining terms are variance, squared bias and noise variance.
 
-For squared-error regression, expected prediction error can be decomposed into squared bias, variance and irreducible noise under stated assumptions. A rigid model can underfit even its training set. A very flexible model can fit noise and vary strongly between training samples. More data often reduces variance; a better representation can reduce approximation bias. The familiar U-shaped curve is a teaching pattern, not a universal law for every modern model and training regime. Diagnose with learning curves and independent errors instead of assigning a model to a slogan.
-
-### Read a learning curve with a specific hypothesis
-
-Return to predicting prices from floor area. Suppose both training and validation errors stay high as you add data. A straight line might be too restrictive, or the input might omit information such as location. Increasing the number of rows will not add a missing feature. Try a representation change and compare both curves under the same validation split.
-
-Now suppose a high-degree polynomial fits the training prices almost perfectly but does badly on held-out sales. The large train–validation gap is consistent with fitting details specific to the training sample. Adding independent examples, using a simpler function or increasing regularization can each help. The curves are evidence about behaviour, and you still have to check other causes. Validation prices might also come from a different time period, when the market shifted.
-
-To see the statistical idea, imagine fitting the model to many independently sampled training sets. At a particular area, the predictions can have an average that systematically misses the true expected price, which is bias. They can also spread widely around their own average, which is variance. Squared prediction error can be decomposed into squared bias, variance and irreducible noise under the usual assumptions. This view explains how a slightly biased regularized fit can improve expected error by making predictions less sensitive to the particular training sample.
-
-</details>
+Plot training and validation error against training size. Both high and close suggests an inadequate representation or noisy target. Very low training error and a large validation gap suggests sensitivity to the sample. Repeat across splits before deciding whether more data or a different model is likely to help.
 
 ### Self-check
 
@@ -94,48 +70,21 @@ A large gap under comparable sampling is consistent with overfitting. Check the 
 
 Review how an example gets into the table. If only detector alerts reach annotators, missed objects rarely acquire labels. Randomly splitting that table preserves the blind spot.
 
-<details>
-<summary>Read the full explanation</summary>
-
-Reporting bias arises when recorded events differ from actual frequencies: a log of reported incidents omits unreported ones. Historical bias carries earlier inequities or policies into labels. Automation bias is undue trust in an automated suggestion; annotators accepting every SAM mask can reinforce its systematic misses.
-
-Selection bias comes from who or what is sampled. Coverage bias leaves parts of the target population out; nonresponse bias reflects who fails to provide data; sampling bias reflects a nonrepresentative collection process. Group attribution bias generalizes properties of individuals to groups or assumes group averages describe each individual. Implicit assumptions can influence category definitions and ambiguous labels.
-
-For imagery, imagine a vehicle dataset collected only in clear weather and labeled from detector proposals. It underrepresents clouds and occlusion, and objects missed by the proposal model may never be reviewed. Add random spatial audits rather than inspecting predictions alone. Record sensor, geography, time and annotation protocol so performance can be stratified. A balanced class count does not guarantee representative nuisance conditions or equivalent label quality.
-
-</details>
+Follow an event from occurrence to the final report. A camera installed only near busy roads selects which events enter the sample. A reviewer who sees the model answer may lean toward confirming it. A team that publishes only successful runs distorts the evidence again. Separate selection, measurement and reporting bias. Blind a subset of labels and sample raw footage independently of detector alerts.
 
 ## Shift and drift
 
 Compare training and deployment. New weather changes the inputs. More traffic changes class frequencies. A new definition of illegal parking changes what the same image should mean. Each calls for a different investigation.
 
-<details>
-<summary>Read the full explanation</summary>
-
-Covariate shift changes P(x), label/prior shift changes P(y), and concept shift changes P(y|x). Their clean theoretical forms hold other distributions fixed; real deployments can combine them. Data drift describes observed distribution change over time, while performance degradation requires labels or an appropriate audit to establish. A different embedding histogram is an alert, not proof of reduced recall. Monitor input quality, scores, subgroup errors and delayed labels. Changing class prevalence can change precision even if class-conditional score behavior stays the same.
-
-</details>
+Write the joint distribution as P(x)P(y given x). Covariate shift changes the input mix while the conditional rule holds. Label shift changes class proportions while the distribution of inputs within a class stays fixed. Concept drift changes the conditional rule. Comparing input histograms can reveal the first warning signs, but a new labelled sample is needed to test whether the decision rule still works.
 
 ## Split by the actual independence unit
 
 Write down what will be new tomorrow. Hold out whole cameras for a new-site claim, or later time periods for a forecasting claim. Compute normalization and select settings inside the training portion.
 
-<details>
-<summary>Read the full explanation</summary>
+Twelve clips from each camera can be stratified to preserve class frequencies and still leak nearly identical backgrounds. Group by the unit that must generalize. If there are too few sites for a stable fixed split, rotate the held-out site and show the spread. A class seen at only one site creates a genuine coverage problem that shuffling cannot solve.
 
-Once the intended deployment is clear, the data can be divided around it. Training fits parameters; validation guides model and policy choices; a final held-out test estimates the selected system’s performance. A new-camera deployment, a future-time deployment and a new-geography deployment can require different splits. Near-duplicate tiles and neighbouring frames are particularly easy ways to share scene information across a nominal boundary. Imputation, scaling, feature selection and calibration belong inside the training folds too. If extensive tuning consumes the available evaluation data, nested cross-validation can separate selection from performance estimation.
-
-Stratification preserves class proportions but does not enforce group independence. A temporal split asks about future data and may legitimately expose distribution shift. The same benchmark can become an implicit validation set through repeated manual decisions. Keep an independent final check and record what influenced model selection.
-
-### What the split knows about the deployment
-
-Imagine 12 clips from each of cameras A, B and C. A random clip split can put clips from all three cameras into both training and validation. That may fit an application that sees new clips from the same installations. If deployment adds cameras the model has never seen, set aside a whole camera or group of installations. This reveals whether the model learned motion features that survive a change of background, viewpoint and capture settings.
-
-There is no guarantee that a grouped split will have the same label proportions as the original data. For instance, only one camera may record stationary objects at night. Record which groups contain those cases and interpret the held-out result accordingly. Randomly moving clips across the boundary to make the counts nicer could recreate the leakage. More independent sources are a better basis for a confident claim when a behaviour appears in very few groups.
-
-Preprocessing follows the same boundary. If you standardize features, calculate training means and standard deviations from the training groups. Apply those values to validation groups as they would be applied to a future camera. The same principle applies to feature selection, threshold tuning and calibration.
-
-</details>
+Fit imputation, feature scaling and dimensionality reduction separately inside each training fold. If you choose hyperparameters by cross-validation and also need an independent performance estimate, use an outer split or a separate untouched test set.
 
 <a name="start-with-a-case"></a>
 
@@ -143,18 +92,9 @@ Preprocessing follows the same boundary. If you standardize features, calculate 
 
 Adjacent frames share the same road, lighting and often the same vehicle. Try predicting with background alone. Strong performance suggests a shortcut worth testing on the held-out sites.
 
-<details>
-<summary>Read the full explanation</summary>
-
-A motion classifier performs well after frames are split randomly into training and test sets. But neighbouring frames share backgrounds, camera properties and often the same moving objects. Recognizing those details can make the task easier than recognizing motion in a new video.
+Imagine a camera where almost every observed vehicle stops and another where none do. A classifier can learn the horizon line and score well on random frames. Test a still background crop, then evaluate on new sites. A performance drop supports a shortcut hypothesis, although the new sites may also have different weather or traffic. Compare matched conditions to narrow the explanation.
 
 ![Your model recognizes the camera. Random frame split; Camera shortcut; Split by source](assets/ml-bias-validation-toy.svg)
-
-A source-grouped split asks a different question: can the system handle videos it has not already encountered? A lower score on that split can reveal a limitation hidden by the random split. The appropriate split depends on what will actually be new at deployment.
-
-This is one way data collection and evaluation shape apparent performance. It also helps separate dataset bias from the statistical bias–variance discussion.
-
-</details>
 
 ### Self-check
 
@@ -181,25 +121,15 @@ Grouping by camera tests generalization to unseen installations and keeps valida
 
 Compare models on identical groups. For a bootstrap interval, sample sites with replacement, recompute the paired difference and repeat. Ten thousand frames from one site still provide only one site for this exercise.
 
-<details>
-<summary>See the calculation</summary>
+For n independent binary outcomes, the standard deviation of their average is $\sqrt{\frac{p(1-p)}{n}}$. With p near 0.8 and n = 100 this is 0.04. A rough normal interval spans about eight percentage points on either side. Near zero or one use an interval suited to binomial data.
 
-A split tells us what population a result is testing; uncertainty asks how much the result might vary across samples from that population. A bootstrap approximates this by resampling observed units with replacement. For correlated frames, the relevant units may be videos or sessions rather than individual frames. Cross-validation serves a different role: estimating performance and supporting model selection under a chosen split design. Neither procedure repairs a sampling design that does not represent deployment.
-
-For an independent Bernoulli proportion p estimated from n trials, the rough standard error is $\sqrt{\frac{p(1-p)}{n}}$. This approximation can be poor for small n or rare events; use suitable intervals and report counts. Zero misses among n positives does not prove perfect recall. Correlation reduces effective sample size. Decide test-set size from the precision needed around the operating point, not from a fixed percentage of the whole dataset.
-
-</details>
+Frames within a recording share errors. Resample whole recordings, keeping both models’ predictions together, and compute the difference for each resample. With only a handful of independent recordings, include the individual differences. Repeating the resampling thousands of times cannot create more sites.
 
 ## What an honest comparison leaves visible
 
 Report the difference at each site alongside the combined result. Keep a final test set untouched until the model and threshold are chosen. Repeatedly choosing the best test score turns the test into validation.
 
-<details>
-<summary>Read the full explanation</summary>
-
-A split audit can be small: inspect the source IDs of a few examples on each side, check how preprocessing was fitted and look for overlapping scenes. The resulting evaluation may be less flattering, but its failures are more informative. They describe what the system still struggles with when familiar context no longer helps it.
-
-</details>
+Build a split table with one row per source, dates, class counts and a split name. Look for shared IDs, overlapping crops and near-identical images across splits. Record every choice made after seeing validation results. For a final comparison, publish denominators and paired gains and losses alongside the aggregate. A reader should be able to reconstruct which population each number describes.
 
 <details>
 <summary>Original source references and provenance</summary>

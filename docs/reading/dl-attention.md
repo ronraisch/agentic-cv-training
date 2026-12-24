@@ -39,58 +39,33 @@
 
 A translator often needs a word far from the one being translated. A recurrent encoder passes context through intermediate states. The Transformer builds direct weighted combinations of positions, so distant words can interact in one layer.
 
-<details>
-<summary>Read the full explanation</summary>
+Translate “The truck that passed the parked cars is red.” A decoder choosing the verb needs information about the singular truck even after several intervening words. Early recurrent encoder–decoders summarized a sentence in a final state. Encoder–decoder attention let each target step retrieve a different mixture of source states. The Transformer extended that idea so source positions could also exchange information directly.
 
-Translate “The truck that passed the two cars *was* red.” To choose the verb form, a model needs the singular subject *truck*, even though the nearest noun, *cars*, is plural. To place words correctly in the output language, it also needs a way to look back at the source while it is writing the translation.
-
-One early encoder–decoder approach read the source from left to right with a recurrent network and handed the decoder a summary. In an RNN, the state at position 8 depends on the state at position 7, which depends on position 6. Information from the beginning travels through those intermediate updates. An attention-equipped recurrent decoder could already look back at all the encoder states instead of relying on a single summary. The 2017 Transformer took the next step. It used attention to exchange information across positions inside the encoder and decoder too, replacing recurrence in the architecture.
-
-In a self-attention layer the representation for *was* can get a contribution directly from *truck*. A learned comparison decides how much to read from each position. During training the source tokens are known, so the encoder can calculate all those comparisons in parallel within a layer. The trade-off is a matrix with one entry for every query–key pair. Doubling a sequence length quadruples the number of entries in ordinary full self-attention.
-
-</details>
+All encoder positions in one layer can be computed in parallel from the previous layer. An autoregressive decoder still needs its last generated token before producing the next one at inference. Parallel training and sequential generation can therefore coexist.
 
 ## Tokens and embeddings
 
 A tokenizer cuts the sentence into units, sometimes smaller than words. Each ID selects a learned vector called an embedding. Stack n vectors of width d into an n × d matrix. Position information helps distinguish repeated words.
 
-<details>
-<summary>Read the full explanation</summary>
-
-Before the model can compare positions, it needs a representation for each input unit. A text tokenizer assigns IDs to units that may be subwords or byte-based pieces rather than whole words. A learned embedding table turns those IDs into vectors. This also explains why text length in characters is not the same as sequence length: unusual strings and different languages may produce different token counts. Word2vec provides an earlier example of learning vectors through context prediction or discrimination; its training objective determines which similarities are useful, and its static word vectors do not resolve every context-dependent meaning.
-
-</details>
+A vocabulary of 30,000 entries with width 512 requires 15,360,000 embedding values. A token ID is a row address. Two adjacent IDs have no inherent semantic relation. Subword tokenization lets a rare word use several known pieces, lengthening the sequence. Keep the map between pieces and words when inspecting attention. The input embedding for two occurrences may match while their contextual outputs differ.
 
 ## Attention from shapes
 
 Project each row into a query, a key and a value. Queries compare with keys. With n queries and n keys of width dₖ, QKᵀ is n × n. Divide by √dₖ to control the scale and apply softmax across each row. Multiply by V to mix the value vectors.
 
-<details>
-<summary>See the calculation</summary>
+### Calculate a row by hand
 
-### Calculate one attention row by hand
+Take a query [1, 0] and keys [0, 2], [1, 0] and [2, −1]. Their dot products are 0, 1 and 2. With key width two, divide by $\sqrt{d_k}$. Exponentiate the scaled scores and divide by their sum to obtain roughly [0.14, 0.28, 0.58]. For scalar values [10, 0, 2] the output is about 2.56. The largest weight belongs to the last key, yet the first value contributes more to the sum.
 
-Imagine three image tokens, one for a vehicle-sized patch and two for its surroundings. For the vehicle query, suppose the three compatibility scores after scaling are (0, 1, 0). Softmax exponentiates each entry and divides by the total. The resulting weights are about (0.21, 0.58, 0.21). This is one row of an attention map.
+### Why divide before softmax?
 
-Now give those same tokens scalar values (2, 10, 4). The query's output is the weighted sum, about 7.03. If the middle value becomes 0, the output drops to about 1.27 even though the heatmap stays exactly the same. The heatmap shows the weights used to combine the values. You also need the values to know what information was combined.
+Why scale? If the components are independent, centred and unit variance, each product has variance one. Adding dₖ products gives variance dₖ. Scaling returns the variance near one and reduces premature softmax saturation. In the formula below M adds zero at allowed entries and excludes forbidden ones before normalization.
 
-In a model the compatibility scores come from comparing one query vector with each key vector. Each value can be a vector too, so the weighted sum combines vectors coordinate by coordinate. Repeat for each query and stack the rows. This is the computation that the matrix notation below performs at once.
-
-In a full attention layer, the weights in the numerical example are computed from the input. For N token vectors collected in X, learned projections produce queries Q, keys K and values V. Let M be the additive mask and let softmax act across the keys of each query. The output is
+For m queries and n keys the scores have shape m × n. Multiply by n × dᵥ values to get m × dᵥ. Each query receives its own mixture. Keys and values must agree on the number and ordering of memory positions, but their feature widths can differ.
 
 $$
 \operatorname{Attention}(Q,K,V)=\operatorname{softmax}\left(\frac{QK^\top}{\sqrt{d_k}}+M\right)V
 $$
-
-The Q–K comparison produces a weight for each available position; multiplying by V combines the content at those positions. Self-attention creates all three projections from the same sequence, but they are generally different tensors. Cross-attention uses a separate memory for keys and values: a translation decoder, for example, queries the encoder’s representation.
-
-The division by $\sqrt{d_k}$ happens before softmax. Under common initialization assumptions it moderates the growth in score variance as key dimension increases, helping avoid an excessively sharp distribution. Multiplying the result after softmax would change its magnitude rather than serve the same purpose. Masks change which positions are available: a causal mask excludes future positions, while a padding mask excludes absent tokens. A mask broadcast along the wrong axis can leave the output shape unchanged while letting forbidden information through.
-
-### Build the weights before multiplying the values
-
-Start with one two-dimensional query `[1, 0]` and keys `[1, 0]`, `[0, 1]` and `[−1, 0]`. The dot products are 1, 0 and −1. After division by the square root of 2, softmax exponentiates the three scaled scores and divides each by their sum. This gives positive weights that add to one. The first position receives the most weight because its key aligns best with the query.
-
-Give the three positions scalar values of 10, 20 and 30. The output is the weighted sum of those numbers. Now mask the third position. Its weight becomes zero and the remaining weights are renormalized. The output can change even if the first two scores and all the values stay fixed, because the set competing for weight changed.
 
 | Change one part | What can change in the result |
 | --- | --- |
@@ -98,24 +73,15 @@ Give the three positions scalar values of 10, 20 and 30. The output is the weigh
 | Change a value while keeping scores and masks fixed | The content of the sum, with the same weights |
 | Mask a position | Which positions contribute and how the remaining weights are normalized |
 
-In a real layer there are many queries, and the values are vectors. The same calculation runs for each query. Tracking the score matrix as query positions by key positions is especially helpful when constructing masks.
-
-</details>
-
 <a name="start-with-a-case"></a>
 
 ## Separating where attention looks from what it reads
 
 Give the van weight 0.75 and the gate 0.25. If their values are [4, 0] and [0, 8], the result is [3, 2]. The scores chose how much to read. The values determined what arrived.
 
-<details>
-<summary>Work through the code</summary>
-
-Suppose attention has assigned three input positions weights of 0.1, 0.7 and 0.2. Their scalar values are 1, 5 and 0. The weighted sum is 3.6.
+Hold weights at [0.1, 0.7, 0.2]. The first weighted sum below is 0.1 × 1 + 0.7 × 5 + 0.2 × 0 = 3.6. Replacing the middle value by 2 subtracts 0.7 × 3 = 2.1. The result becomes 1.5 while the attention map is identical. In a real network changing an input token can affect all three projections. Holding weights fixed isolates the value path.
 
 ![Change a value. Keep the attention. Key/value A: 0.1; Key/value B: 0.7; Key/value C: 0.2](assets/dl-attention-toy.svg)
-
-Now change only the middle value from 5 to 2. With those weights unchanged, the result becomes 1.5. The example separates two jobs inside attention: queries and keys determine the weights, while values supply the content being combined.
 
 ```python
 import numpy as np
@@ -127,16 +93,10 @@ values[1] = 2.0
 print(round(float(weights @ values), 2))
 ```
 
-This prints:
-
 ```text
 3.6
 1.5
 ```
-
-This small weighted sum is the last step of attention. The rest of the layer explains how the model learns the projections and produces the weights.
-
-</details>
 
 ### Self-check
 
@@ -165,22 +125,9 @@ Change a key or a value and compare the attention weights with the weighted outp
 
 Each attention head learns its own projections. Concatenate their outputs and project back to the model width. Residual connections preserve an input path. A feed-forward network transforms each position separately after information has moved between positions.
 
-<details>
-<summary>Read the full explanation</summary>
+Without positions or an order-dependent mask, permuting the rows of the input permutes the queries, keys and values together. The score matrix’s rows and columns rearrange consistently and the output rows follow the same permutation. Mean pooling then erases that distinction. Positional encodings break the symmetry by attaching information about where each token occurs.
 
-### When moving a token changes the meaning
-
-Read “truck follows car” and “car follows truck.” The tokens are the same, but the two statements reverse the relationship. Plain self-attention with no position information treats a reordering of input tokens as a corresponding reordering of its outputs. For a given query it can compare content, but the calculation has no direct clue which token came first.
-
-Position information can enter through learned position vectors or through the way query and key vectors interact. For image patches, two-dimensional position can tell the model which patches are neighbors. A causal mask has a different job. It prevents a query from reading future positions, which matters when training a model to predict the next token. It changes which entries a row can use before softmax.
-
-A multihead layer learns several sets of query, key and value projections. Each head gets to form its own attention rows, and the results are combined. A head might weigh nearby patches strongly, but its map only shows where its weights went for that input. To see how much a head mattered for a prediction, compare outputs with a controlled intervention and check several examples.
-
-The comparisons alone do not tell the model where a token appeared. Ordinary self-attention without positional information is permutation equivariant: rearranging the inputs rearranges the corresponding outputs. Pooling can then produce an invariant summary. Absolute or relative positions, including rotary schemes, introduce order or geometry in different ways. Multiple heads allow different learned projections and interaction maps, although that does not guarantee a distinct interpretable role for every head.
-
-A Transformer block also includes feedforward layers, residual connections and normalization. An encoder typically permits bidirectional context. An autoregressive decoder uses causal attention, and an encoder-decoder architecture additionally connects decoder queries to encoder memory. “Decoder” names an architectural role and does not mean every decoder performs text generation. A DETR decoder produces object representations through a related but task-specific design.
-
-</details>
+Each head has separate learned projections. Concatenate the resulting vectors and apply an output projection. A residual connection adds a path around the sublayer. Layer normalization stabilizes feature scale. A position-wise feed-forward network applies the same nonlinear transformation independently to each updated token. Its hidden width can differ from the residual width.
 
 <a name="original-transformer"></a>
 
@@ -188,10 +135,9 @@ A Transformer block also includes feedforward layers, residual connections and n
 
 The original encoder reads the source sentence in both directions. A decoder position can attend to earlier target tokens and use cross-attention to read the encoded source. A causal mask keeps later target words from revealing the answer during training.
 
-<details>
-<summary>Read the full explanation</summary>
+The original base Transformer uses six encoder layers and six decoder layers, a residual width of 512, eight heads and a feed-forward hidden width of 2,048. At 64 dimensions per head, concatenation restores width 512. The encoder combines self-attention and feed-forward sublayers. The decoder inserts cross-attention between causal self-attention and its feed-forward step.
 
-Think of the encoder as preparing a searchable version of the source. The decoder maintains a representation of the answer so far. It consults the source at each decoder layer and eventually produces a score for every token that could come next.
+During training the correct target prefix is available. Shift targets by one place and mask later positions so the current prediction never reads its own answer. This is teacher forcing. During generation the decoder consumes its own preceding outputs. A mistake can change every later prefix, even when teacher-forced accuracy is high.
 
 - **Prepare the input.** Token IDs index a learned embedding table. A vector is added for each position, so two copies of a word can carry different positions. The original paper used sinusoidal position vectors in its reported architecture.
 
@@ -203,25 +149,18 @@ Think of the encoder as preparing a searchable version of the source. The decode
 
 - **Predict the next token.** A linear projection maps each final decoder vector to one raw score (logit) per vocabulary entry. During training, token-level cross-entropy rewards the correct next token. At inference, a decoding rule chooses an output token from the logits, appends it and repeats until the end token or a length limit.
 
-The original base model stacked six encoder layers and six decoder layers. The decoder has three sublayers in each layer: masked self-attention, source cross-attention and a position-wise feed-forward network. Each sublayer in the original used a residual addition followed by layer normalization. The addition gives the incoming representation a direct path, while normalization operates across the features of each token. Many later Transformers move the normalization before the sublayer.
-
-</details>
-
 [![Original Transformer with encoder at left and decoder at right; encoder memory feeds decoder cross-attention.](assets/paper-figures/transformer-fig1.webp)](assets/paper-figures/transformer-fig1.webp)
 
 Original figure from [Vaswani et al., Attention Is All You Need (2017), Fig. 1](https://arxiv.org/html/1706.03762#S3.F1). Open the image for full size.
 
-<details>
-<summary>Read the figure</summary>
+**Read the figure**
 
-Read from the bottom up. Find the arrow crossing from the encoder to the decoder. In the attention block it enters, where do the queries come from?
+Trace the line crossing from the encoder into the decoder. Does its length determine the number of output rows?
 
 <details>
 <summary>Show answer</summary>
 
-The decoder states provide the queries. The incoming encoder output provides the keys and values. The masked self-attention block below it reads the target prefix.
-
-</details>
+The source sequence supplies one key and one value per source position. Each decoder query gets a separate weighted sum of those values. Five source words and three target positions therefore yield three output rows, each computed from five candidate values.
 
 </details>
 
@@ -238,9 +177,9 @@ The decoder states provide the queries. The incoming encoder output provides the
 
 ### Why training can predict a whole sentence at once
 
-Suppose the target tokens are `camion rouge <end>`. Feed the decoder `<start> camion rouge`. At the first position it predicts `camion`, at the second it predicts `rouge`, and at the third it predicts `<end>`. The causal mask stops the first position from seeing the second input. This use of the true prefix during training is called teacher forcing. At inference the model must use its own earlier choices, so token generation still proceeds step by step even though training can score all target positions together.
+Try translating into two words. Put `<start> camion rouge` on the input row and `camion rouge <end>` directly underneath. At position two the model must predict `rouge`. That word already appears in the third input slot. Cover the third slot and you can see why shifting the inputs still requires a causal mask.
 
-With three target positions and five source positions, one decoder self-attention head has a 3 × 3 score matrix and one cross-attention head has a 3 × 5 matrix. The output has three rows in both cases because there are three queries. If you remember only one shape rule, count the queries to know how many output vectors come back.
+Draw a square with three rows and three columns for decoder self-attention. Cross out the triangle above the diagonal. Now draw three rows and five columns for a source of length five. Cross-attention can read all five source positions for each target query, apart from any padding.
 
 ### Self-check
 
@@ -259,47 +198,29 @@ Shifting makes the current input token the previous output token. The mask preve
 
 For a label on a complete sentence, a bidirectional encoder can use all words. For next-token generation, a causal decoder can repeatedly extend a prefix. For translation, an encoder and decoder can work with different sequence lengths.
 
-<details>
-<summary>Read the full explanation</summary>
+An encoder-only model can inspect both sides of a masked word or output a label for each input position. A decoder-only model extends a prefix and usually uses causal self-attention throughout. An encoder–decoder model can reuse one encoded source for several generated target tokens. Choose by asking which evidence must be available at each prediction and whether the output length is tied to the input length.
 
-For translation, the original encoder–decoder arrangement gives each output token access to an entire source sentence and the generated prefix. An encoder-only model gives all input tokens bidirectional context and is a useful backbone for classifying a document or producing a vector for each patch. A decoder-only language model uses a stack of causally masked self-attention layers, typically without a separate source encoder. The prompt and generated answer form one sequence. The Transformer block is a reusable design. The objective, attention mask and output head determine what task it performs.
-
-</details>
+DETR uses the same cross-attention shape rule for a different output. With 100 object queries and 400 image locations, one head builds 100 × 400 scores and returns 100 vectors. The number of image locations controls the evidence each slot can read. The number of queries limits how many slots can report objects.
 
 ## Vision Transformers
 
 In an image, replace the text units with patch vectors. A vehicle patch can gather context from a road patch. The attention matrix now indexes image regions, so keep the mapping from token index to patch location.
 
-<details>
-<summary>Read the full explanation</summary>
+A text embedding begins with a vocabulary lookup. An image embedding can begin with a linear projection of a flattened patch. After projection both are sequences of vectors, so the same attention calculation works. A patch’s position has two spatial coordinates. When moving between image sizes, check how the model adapts its learned position grid and whether it treats a summary token separately.
 
-Now replace the text input with a grid of patches and keep the encoder. Follow the input shapes, position embeddings, class token and transfer recipe in [the Vision Transformer chapter](dl-vit.md).
-
-Primary source: [Vaswani et al., Attention Is All You Need](https://arxiv.org/abs/1706.03762), sections 1–4 and Figure 1.
-
-</details>
+[the Vision Transformer chapter](dl-vit.md) · [Vaswani et al., Attention Is All You Need](https://arxiv.org/abs/1706.03762)
 
 ## What attention does not prove
 
 A large attention weight can multiply a nearly zero value. Other heads and residual paths also contribute. Change the candidate evidence and measure the final prediction before attributing a decision to one patch.
 
-<details>
-<summary>Read the full explanation</summary>
-
-An attention heatmap is a pattern of aggregation, not an automatic causal explanation or a segmentation mask. Global receptive access does not guarantee a tiny object remains detectable after patchification and preprocessing. Model output can attend to context shortcuts. Evaluate controlled occlusions and example-level behavior if making interpretability claims.
-
-</details>
+A heatmap usually shows one query row from one head and one layer. Its entries sum to one even when every available patch is unhelpful. Inspect the values, output projection and residual path as well. To test a hypothesis, change a suspected region and compare the chosen class logit with a control edit of equal size. Repeat on several examples before inferring a pattern.
 
 ## Seeing a mask change the computation
 
 Mask a future position by excluding its score before softmax. If two allowed scores are equal they each get half the weight. Zeroing a forbidden weight afterwards without renormalizing would shrink the output.
 
-<details>
-<summary>Read the full explanation</summary>
-
-To inspect attention beyond the weighted sum, use one query and three short key vectors. Compute their dot products, scale them and apply softmax, then compare the weighted values. Masking one key should remove its contribution and redistribute the remaining weights. This small calculation is also a practical way to detect an axis error that a larger model’s output shape would not reveal.
-
-</details>
+With three scores all equal, an unrestricted row gives each value weight ⅓. A causal mask at the second position permits only the first two entries. Their weights rise to ½. If every column is masked, ordinary softmax has no finite normalizer. Define how padding-only rows are handled and check that the implementation never lets them contaminate valid outputs.
 
 <details>
 <summary>Original source references and provenance</summary>

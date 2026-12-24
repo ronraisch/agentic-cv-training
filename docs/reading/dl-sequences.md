@@ -33,12 +33,7 @@ Companion lab: [Ordinary-camera video](../../labs/research/05-video.md).
 
 A frame label describes a moment. A clip label can describe a transition. A temporal localization model must also find when it starts and ends. Choose the shortest piece of video that actually contains the evidence.
 
-<details>
-<summary>Read the full explanation</summary>
-
-A frame model sees appearance at one time. A video model may need action order, duration, motion and interactions. A sequence has timestamps, sampling rate and possibly gaps. Uniformly taking every tenth frame means a different temporal interval at different frame rates. Define whether the output is per clip, per frame, per track or an event with start/end boundaries.
-
-</details>
+A clip label such as “someone entered” can be correct even if the event occupies only half a second. Frame classification asks what is visible at an instant. Temporal localization predicts an interval. Online detection must decide using only the past. When you define the target, include the latest acceptable decision time and whether a later correction counts as success.
 
 <a name="start-with-a-case"></a>
 
@@ -46,60 +41,25 @@ A frame model sees appearance at one time. A video model may need action order, 
 
 Average the three frame vectors. Reversing them leaves the sum unchanged. Subtract the first opening angle from the last instead. The sign now distinguishes opening from closing, provided the camera and angle estimate are stable.
 
-<details>
-<summary>Read the full explanation</summary>
-
-A clip shows a door moving from closed to open. Reverse the frames and it shows the opposite action. The individual appearances are unchanged; only their order differs.
+Give the three frames opening angles 0°, 45° and 90°. Their mean is 45° in either order. The signed changes are +45° twice for opening and −45° twice for closing. A model using two successive frames can represent that difference. A model receiving only the mean cannot reconstruct it. Reversing a held-out clip is a direct test when reversal changes the correct label.
 
 ![Same frames. Opposite action. Closed; Half open; Open](assets/dl-sequences-toy.svg)
-
-A baseline that averages independent frame embeddings loses that order. It may recognize the door or the scene very well while lacking the information needed to distinguish these two actions. Temporal models provide ways to preserve or combine evidence across time, each with its own assumptions.
-
-The useful starting point is therefore the temporal information the output requires: order, motion, duration or context.
-
-</details>
 
 ## Recurrent state
 
 A recurrent network updates a hidden state hₜ using the current frame and hₜ₋₁. An LSTM maintains a memory with learned gates controlling what to forget, add and expose. Across long clips, even a good memory needs useful sampled frames.
 
-<details>
-<summary>See the calculation</summary>
+To count a crossing, store the last reliable side of a line for each identity. A recurrent network generalizes that hand-written state through $h_t=\phi(W_xx_t+W_hh_{t-1}+b)$. The matrices map the new input and previous state into a common width. The same parameters are reused at each step. During backpropagation through time, repeated Jacobian products can shrink or amplify gradients.
 
-### Count a crossing with a little memory
+An LSTM updates memory through $c_t=f_t\odot c_{t-1}+i_t\odot g_t$. The forget gate f controls retained memory. The input gate i controls how much candidate g enters. The symbol ⊙ means elementwise multiplication. The output gate exposes $h_t=o_t\odot\tanh(c_t)$. If f stays near one and i near zero, memory can persist through many frames. Reset state when a new recording begins.
 
-Consider a video of a gate. A detector says where a vehicle is in each frame. If the current frame shows a vehicle on the right of the gate, you still need earlier frames to tell whether it crossed from the left or was already on the right when recording began.
-
-A hand-written solution keeps the last confident side for each track. On a new frame it reads the old side and the latest observation, optionally emits a crossing, and updates the stored side. The stored value is state. It carries information forward even though the next step only receives one new frame.
-
-A recurrent neural network learns a state update from examples. Its state is a vector of numbers rather than the explicit last-side variable. The state can summarize useful history, but long gaps, new camera views and recording boundaries change what should carry over. When evaluating, reset state at genuine sequence boundaries and check tracks with occlusions or broken identities separately.
-
-A basic recurrent network updates $h_t=\phi(W_xx_t+W_hh_{t-1}+b)$. The hidden state summarizes earlier inputs. Backpropagation through time multiplies derivatives along temporal paths; repeated contraction can make gradients vanish and expansion can make them explode. Clipping limits excessive gradient norms but does not create missing long-term information.
-
-An LSTM maintains a cell state and gates controlling forgetting, new information and output. A common update is $c_t=f_t\odot c_{t-1}+i_t\odot g_t$, then $h_t=o_t\odot\tanh(c_t)$, with sigmoid gates and elementwise products. The additive path can support longer-term gradients but does not guarantee perfect memory. A GRU combines state/gating more compactly, commonly using update and reset gates. Different formulas and gate conventions exist; inspect the implementation before mapping named gates.
-
-A bidirectional network uses past and future context. It is appropriate for a complete recorded clip but introduces future dependence in a live setting. Truncated backpropagation limits the training horizon. Resetting or carrying state across clip boundaries changes the task and can leak information between examples. Padding and masks must prevent variable-length batches from treating padding as observed content.
-
-</details>
+A gated recurrent unit (GRU) keeps one state. A reset gate controls how much old information enters the proposed update. An update gate blends the old state with the candidate. In the convention h = (1 − z)h_old + z h_candidate, z = 0.1 keeps 90% of the previous state. Check the convention in the implementation before interpreting a gate plot.
 
 ## Video representations
 
 A 3D convolution slides across time as well as space. A frame encoder followed by a temporal model separates appearance from sequence reasoning. Temporal attention can connect distant moments at the cost of comparing many pairs.
 
-<details>
-<summary>Read the full explanation</summary>
-
-A frame encoder with temporal pooling is a simple baseline. It can recognize static context but may discard order: opening and closing a door can have similar pooled features. A 3D convolution filters across space and time, while factorized spatial/temporal layers trade capacity and cost. Two-stream approaches combine appearance and motion representations such as optical flow, whose preprocessing has its own failure modes and compute. Temporal attention can connect distant frames but requires explicit timing/position and can be expensive with many spatial tokens.
-
-### What information does the clip representation keep?
-
-Consider two three-frame clips with a tracked position sequence `[0, 1, 2]` and `[2, 1, 0]`. Both have mean position 1. If the task asks whether an object appears near the centre on average, that feature can be useful. If it asks which way the object moves, the first-to-last difference distinguishes the clips immediately. A model cannot recover order from an average that discarded it.
-
-Frame sampling can remove evidence even before the model combines it. If an object is visible for only one of ten frames, a sampler taking every fifth frame may miss it. Increasing the sampling rate can improve coverage and increase compute. Preserve timestamps so that the same number of frames is not silently treated as the same duration when clips have different frame rates.
-
-In an evaluation, compare clips on which order matters with clips on which appearance alone suffices. A strong average-frame baseline on a road-presence question does not tell you whether it can recognize an action. Split by source video before sampling clips to keep related frames together.
-
-</details>
+A 3D filter of temporal width three reads three adjacent samples. At 25 sampled frames per second the first and last centres are 80 ms apart. At five per second the same filter spans 400 ms. A two-stream model can process appearance and motion separately. A temporal Transformer can connect distant observations directly, provided it receives time or position information. Compare the actual seconds seen by each architecture.
 
 ### Self-check
 
@@ -126,14 +86,7 @@ A mean depends on which vectors are included, and reversing their order leaves i
 
 Sampling every second can skip a half-second event entirely. Try several starting offsets. Keep overlapping clips from the same recording in one split and restrict live predictions to frames available at decision time.
 
-<details>
-<summary>Read the full explanation</summary>
-
-Short clips can miss rare events; long clips increase context but mix irrelevant content. Sample using the deployment event duration, preserve actual timestamps and evaluate sensitivity to speed and gaps. Split by source video/session/camera as appropriate. Random frame splits reward memorizing backgrounds. Report latency from observed input to a decision, not just the model forward time. A clip-level score does not establish accurate event boundaries or stable online alerts.
-
-A **tracklet** is a short, time-ordered fragment of observations that a tracker has linked to one apparent object. An **identity switch** happens when the tracker begins following a different object under the same track ID. A missed detection can leave a gap or split the fragment. Camera motion can make a stationary object move in pixel coordinates. For event systems, define when repeated detections become one event and how cooldown periods affect precision and recall. A person appearing in many adjacent frames should not count as dozens of independent successes. Include empty scenes, partial actions and camera transitions among qualitative cases.
-
-</details>
+Inspect decoded timestamps because nominal frame rate can hide variable timing or missing frames. Keep windows from a shared recording together during splitting. For a tracklet, preserve identity and gaps. If an object disappears during the key transition, mark uncertainty instead of assuming the path between observations. Evaluate short and long events separately and count false alarms per monitored hour.
 
 ### Self-check
 
@@ -160,23 +113,15 @@ Grouping by recording prevents nearby or shared frames from appearing on both si
 
 A teacher using the full recording can suggest labels for a smaller online model. Inspect transitions where future frames resolve ambiguity. A student seeing only the past may be unable to reproduce those labels.
 
-<details>
-<summary>Read the full explanation</summary>
+Teacher errors are often correlated across adjacent frames. A single confident mistake can therefore generate hundreds of training targets. Review examples by event, retain confidence and model provenance and distinguish unlabelled frames from verified negatives. Hold out manually annotated recordings for evaluation. Compare the student against the teacher and a labelled-only baseline so you can measure what the extra data contributed.
 
-A strong teacher can generate candidate annotations at scale, but its errors become training data. Audit randomly selected frames as well as high-confidence proposals so missed objects become visible. Keep teacher identity, prompt, confidence filters and export geometry with the dataset version. Do not evaluate on the same unverified pseudo-labels used for training. Measure the student on independently checked frames from held-out videos.
-
-</details>
+In the RabbitMQ exercise, tie each SAM3 pseudo-label to its video, timestamp, prompt and model revision. A redelivered message must leave one training example. Otherwise repeated frames can gain extra weight and leak into another split if the split happens after export.
 
 ## From clip classification to a working video path
 
 Run one clip forward, reversed and with shuffled middle frames. Compare event times and scores. If all three answers agree, inspect whether a static cue predicts the training labels.
 
-<details>
-<summary>Read the full explanation</summary>
-
-The ordinary-camera project introduces temporal decisions separately from the satellite and airborne tasks. Its baseline gives a concrete place to examine sampling and event definitions. The RabbitMQ/SAM3 exercise adds batch processing and pseudo-labels, where durable outputs and independently checked, source-separated evaluation frames matter as much as model training.
-
-</details>
+Trace a ten-second source through decoding, timestamp selection, frame transforms, temporal pooling and the final answer. Store a small reproducible record of which timestamps actually reached the encoder. Run the same clip through the service and the restarted notebook. If answers differ, compare the selected frames before investigating model weights.
 
 <details>
 <summary>Original source references and provenance</summary>

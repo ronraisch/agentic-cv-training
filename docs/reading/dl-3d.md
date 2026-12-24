@@ -35,20 +35,9 @@ A one-pixel error from 5 to 4 changes depth by 5 m. From 20 to 19 it changes dep
 
 A pixel specifies a ray through the camera centre. A second calibrated view supplies another ray. Triangulation estimates where the rays meet, or where they come closest when measurements are noisy.
 
-<details>
-<summary>Read the full explanation</summary>
+Hold a finger in front of a distant wall and alternate eyes. The finger moves more against the background because its rays meet closer to you. In calibrated stereo the cameras supply the baseline and ray directions. With unknown camera poses, structure from motion estimates poses and sparse points from correspondences. Bundle adjustment jointly refines both by minimizing reprojection error. Multiview stereo then seeks denser surface coverage.
 
-A 2D image collapses depth through projection, so reconstructing a 3D scene requires extra observations or assumptions. Calibrated stereo provides two rays; structure from motion estimates camera poses and sparse points from multiple views; multiview stereo densifies geometry given sufficient overlap and reliable appearance. Bundle adjustment jointly refines camera/point parameters by minimizing reprojection error. Its gauge freedoms, outliers and initialization need explicit handling.
-
-### Why two camera positions can reveal distance
-
-Hold up a finger and look at it with one eye, then the other. The finger shifts against the background. The two viewpoints see the same 3D point at different image positions, and nearby points usually shift more. Stereo depth uses that difference after accounting for camera geometry.
-
-A camera model gives the relationship between image positions and viewing rays. Once the relative camera poses are known, matching a point in both views gives two rays that ideally intersect at the point. Noise and imperfect calibration mean they may not meet exactly. Triangulation estimates a 3D position consistent with the observations. With nearly parallel rays, small matching errors can move that estimate a long way.
-
-In a rectified stereo pair, matching points share a row under the ideal model. Disparity is their horizontal coordinate difference. Rectification and known focal length and baseline make the later depth calculation possible. A visually plausible match across repeated windows still needs to correspond to the same physical point.
-
-</details>
+A reconstruction from ordinary uncalibrated-scale motion can have the right projections at many global scales. A measured distance, known baseline or trusted position information is needed to anchor metric scale.
 
 ### Self-check
 
@@ -75,20 +64,7 @@ Several 3D points along the same ray project to the same pixel. Another observat
 
 A single image can show a small nearby object and a large distant object at the same apparent size. A monocular model uses learned cues to prefer one explanation. Check how its scale relates to metres before measuring a building.
 
-<details>
-<summary>Read the full explanation</summary>
-
-### Move your head and watch the near object
-
-Hold a finger in front of a far wall and alternate which eye is open. The finger appears to move more against the wall. Two cameras observe a similar effect. After aligning their images so matches lie on the same rows, the horizontal difference between two views of the same point is called disparity.
-
-For a rectified stereo pair, depth is focal length in pixels times camera separation divided by disparity in pixels. With a focal length of 600 pixels and camera separation of 0.2 meters, a point with disparity 12 pixels is 10 meters away. A disparity of 3 pixels gives 40 meters.
-
-If the second match is off by one pixel, the 40-meter estimate can jump to 30 or 60 meters. The same one-pixel error matters less at larger disparities. This makes distant geometry sensitive to matching error, especially on repeated patterns or surfaces with little texture. Mark uncertain or unmatched regions when you show the result.
-
-A monocular network can learn depth-related priors from data, but the image alone does not uniquely determine metric depth in every scene. A model may infer typical object size or camera height and fail when those priors change. Relative depth ordering and metric depth are different targets. Aligning predictions to ground truth with a fitted scale/shift changes what the metric claims; declare that protocol. Evaluate boundaries, reflective surfaces, occlusions and depth ranges rather than one global mean.
-
-</details>
+A vertical pole of height H at depth Z projects to approximately fH/Z pixels under a front-facing simplified model. Double both H and Z and the image height stays the same. A monocular network can exploit familiar sizes, shadows and perspective. Those cues can shift between scenes. Check whether the output represents depth, inverse depth or relative ordering before converting values into distances.
 
 <a name="start-with-a-case"></a>
 
@@ -96,18 +72,9 @@ A monocular network can learn depth-related priors from data, but the image alon
 
 Let focal length times baseline be 100 pixel-metres. At disparity 20 pixels the depth is 5 m. At 19 it is 5.26 m. At disparity 5 the depth is 20 m, but at 4 it jumps to 25 m. The same error has grown to five metres.
 
-<details>
-<summary>See the calculation</summary>
-
-In an ideal rectified stereo pair, depth follows $Z=\frac{fB}{d}$. With a focal length of 100 pixels and a one-metre baseline, a disparity of ten pixels corresponds to ten metres. A disparity of nine pixels corresponds to about 11.1 metres.
+Differentiate $Z=\frac{fB}{d}$ with respect to d. The slope is −fB/d². Near disparity 20 with fB = 100, a small disparity error changes depth by roughly 0.25 m per pixel. Near disparity 5 the local sensitivity is 4 m per pixel. For a whole pixel the exact difference can be larger because the curve bends. Compare the derivative with the finite changes in the graph above. Low texture and occlusion also make the correspondence less reliable.
 
 ![One pixel of disparity can matter a lot. d=10 → Z=10 m; d=9 → Z≈11.1 m; Z=fB/d](assets/dl-3d-toy.svg)
-
-The same one-pixel change matters much more at smaller disparities: changing two pixels to one changes the inferred depth from 50 to 100 metres. A visually small matching error can therefore become a large error in world coordinates.
-
-Calibration, viewpoint and the chosen scene representation determine what can be inferred from the images and how reliable that inference is.
-
-</details>
 
 ### Self-check
 
@@ -134,49 +101,29 @@ The depth is fB/d = 100/4 = 25 metres.
 
 A point cloud stores samples, a mesh connects vertices into surfaces and a voxel grid divides space into cells. Halving voxel width along all three axes multiplies dense storage by eight.
 
-<details>
-<summary>Read the full explanation</summary>
+A point cloud samples a surface without specifying connections. A mesh connects vertices into faces. A voxel grid labels cells, while a signed distance field stores distance to a surface with opposite signs on its two sides. The zero level defines the boundary. A dense 512³ grid of float32 values takes 512 MiB before adding features.
 
-A point cloud stores sampled locations, optionally colors, features and uncertainty. A voxel grid discretizes space and becomes costly as resolution increases in three dimensions. A mesh represents surfaces using vertices and faces; its connectivity can express shape compactly but requires topology decisions. Implicit fields represent quantities such as occupancy or signed distance as a function of position. Each representation supports different rendering, editing and loss calculations.
-
-Distances between point sets, such as Chamfer-like objectives, depend on sampling density and can hide topological problems. A dense point cloud can be systematically offset. Metric units, coordinate axes and world-to-camera conventions need the same care as array layouts in 2D. A left-handed/right-handed mismatch can yield a recognizable but reflected reconstruction.
-
-</details>
+A symmetric Chamfer-style distance averages nearest-point errors in both directions. One direction can miss absent surfaces. Even both directions depend on point density and can conceal poor topology. Evaluate completeness and accuracy at a stated physical tolerance.
 
 ## Differentiable rendering and neural fields
 
 A differentiable renderer lets image errors change scene parameters through gradients. A neural radiance field predicts density and view-dependent colour along rays. Gaussian splatting projects and blends many spatial blobs to synthesize a view.
 
-<details>
-<summary>Read the full explanation</summary>
+Sample a camera ray from front to back. For density σ over interval Δ, opacity is 1 − exp(−σΔ). Weight each colour by its opacity and the fraction of light transmitted through all earlier samples. If the first sample blocks 80%, a fully opaque second sample can contribute only the remaining 20%. A neural radiance field learns these densities and colours through image error.
 
-Differentiable rendering connects a scene representation to predicted images and propagates image losses toward scene parameters. A neural radiance field models viewing-dependent radiance and volume density and renders by integrating along camera rays. It can synthesize novel views when trained with suitable images/poses, but visual agreement does not automatically give an accurate physical surface or generalize to unseen lighting. Gaussian-splat-style scene representations use explicit spatial primitives with learned appearance for efficient rendering; visibility and geometry assumptions still matter.
-
-</details>
+Gaussian splatting instead projects spatial Gaussians with learned shape, colour and opacity and blends their footprints in depth order. Both approaches can reproduce appearances using geometry that is only approximately correct. Check unseen viewpoints and independent depth.
 
 ## Data and evaluation
 
 Reserve cameras the model never saw. Compare rendered views there and measure depth against independent geometry where available. A convincing view can coexist with an incorrect surface.
 
-<details>
-<summary>Read the full explanation</summary>
-
-Learned reconstruction may memorize scene identity or infer hidden surfaces from a prior. Test novel viewpoints separately from novel scenes. Record camera calibration, exposure, motion blur and rolling-shutter considerations when relevant. Check geometric consistency, held-out image rendering and metric measurements according to the application. A good rendered view can coexist with poor depth behind an observed surface.
-
-</details>
+Split by camera position and scene. A test photo taken centimetres from a training view is a weak test of extrapolation. Compare rendering errors on held-out views and geometry errors against independent measurements. State any scale or pose alignment performed before scoring. Fitting scale to test depths can hide a model’s inability to predict metric distance.
 
 ## Connection to airborne imagery
 
 In aerial imagery, lay residuals over a height map. Large errors at building edges can indicate occlusion or parallax. Check coordinate frames and height references before blaming reconstruction.
 
-<details>
-<summary>Read the full explanation</summary>
-
-Buildings and elevated structures produce viewpoint-dependent displacement. A planar warp that aligns roads may misalign roofs, which can mimic construction change. Use multiview geometry and metadata to reason about parallax before labeling a difference as semantic. For a bounded exercise, project a few known 3D points into two synthetic cameras, triangulate them and perturb image locations to inspect depth uncertainty.
-
-The old 3D lecture remains in the course map. No separate reconstruction project is required by this syllabus. Ask the agent to explain the geometric ambiguity of one image and then demonstrate it using two different 3D configurations that produce similar projections. Bring that example to the mentor instead of only listing model names.
-
-</details>
+Before declaring a roof extension between flights, inspect the direction of the camera shift and the local terrain. A road-plane warp can leave height-dependent displacement along the roof edge. Reproject a height estimate into both views, flag occluded surfaces and compare the remaining change with stable landmarks. Record the map projection, vertical reference and acquisition time used for each measurement.
 
 <details>
 <summary>Original source references and provenance</summary>

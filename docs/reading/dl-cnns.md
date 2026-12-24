@@ -35,28 +35,9 @@ For a shape-by-shape walkthrough, see the chapters on [classification](dl-classi
 
 A learned filter uses the same weights at every position. With three taps it reads a left neighbour, a centre and a right neighbour. In an image, a 3 × 3 filter reads a square and combines contributions across input channels.
 
-<details>
-<summary>Read the full explanation</summary>
+Slide [−1, 0, 1] across [1, 1, 4, 4]. The two valid windows each give 3. For a horizontal RGB filter, each spatial weight becomes three weights, one per channel. Sum over space and channels and add a bias. A bank of 32 filters of size 3 × 3 on RGB therefore has 32 × (27 + 1) = 896 parameters with biases, regardless of image size.
 
-### Slide the same question across the image
-
-Take three neighboring grayscale values (20, 20, 80). A filter with weights (−1, 0, 1) multiplies corresponding entries and sums them. The result is 60. Apply the same weights to (20, 20, 20) and the result is zero. This filter responds where brightness changes along the row.
-
-Move that filter one pixel and ask the same question again. Reusing weights across locations lets a feature respond to a transition wherever it appears in the image, subject to boundary and sampling effects. A two-dimensional filter uses a small grid of weights. With color inputs it can look at local patterns across channels as well.
-
-A CNN learns these weights from the task's loss. One output channel can respond to one kind of local pattern and another channel to a different one. Later layers combine nearby responses. If several layers sample more sparsely, details smaller than that spacing can become hard to recover. This is one reason to inspect small objects at each resolution rather than only the final image-level result.
-
-A convolutional layer shares local weights across positions, giving an inductive preference for local, translation-related patterns. Many software layers compute cross-correlation under the name convolution. With input height H, padding P, dilation D, kernel K and stride S, output height is `floor((H+2P-D(K-1)-1)/S)+1`. Compute width similarly. For groups=1, the parameter count is K_h K_w C_in C_out plus optional biases. Activation storage and memory traffic can dominate cost even when parameter count is modest.
-
-### One edge detector applied across a row
-
-Take the row `[1, 1, 4, 4]` and a two-position filter with weights `[-1, 1]`, applied in the order commonly used by neural network layers. With stride one and no padding, it computes differences on the three adjacent pairs. The outputs are 0, 3 and 0. The same weights detect a rise wherever it occurs, which is the basic idea behind sharing a filter across positions.
-
-In two dimensions, the local calculation covers a patch of rows and columns and can combine information across channels. A learned filter can respond to a pattern more complicated than a simple difference. The output remains a grid. Padding changes which values the filter sees at the border, and stride changes how far the filter moves between outputs. With stride two, the toy row would use the first and third adjacent pairs and skip the rise between the middle two values.
-
-Stacking layers extends the set of input positions that can influence a final output. It also changes how often those outputs are sampled, especially when a layer increases stride. These are the two quantities tracked in the receptive-field calculation.
-
-</details>
+For an input width W, symmetric padding P, kernel K, dilation D and stride S, the filter spans D(K − 1) + 1 positions. Count the valid starting points to get floor((W + 2P − D(K − 1) − 1)/S) + 1 outputs. A stride-one filter shifts with the input away from borders. Strided sampling can change its response after a one-pixel shift.
 
 ### Self-check
 
@@ -83,14 +64,15 @@ The adjacent differences are 1 − 1, 4 − 1 and 4 − 4. Their values are 0, 3
 
 Call the receptive field width r and the distance between neighbouring centres in original pixels j. Start with r = j = 1. A kernel of width k spans k − 1 gaps between centres. Add those gaps to the previous width. Then multiply the spacing by stride s. Thus r′ = r + (k − 1)j and j′ = sj for unit dilation.
 
-<details>
-<summary>See the calculation</summary>
+### Derive the recurrence
 
-Track the effective sampling jump j and receptive field r: start j=1,r=1, then update $r_{\mathrm{new}}=r+(K-1)Dj$ and $j_{\mathrm{new}}=jS$. Three stride-one 3-by-3 layers give a 7-by-7 theoretical receptive field. With equal channel counts, their convolution weights total 27C squared versus 49C squared for one 7-by-7 layer, plus more nonlinearities and intermediate activations. The theoretical field says which input could influence a feature, not how much each pixel actually influences it.
+Suppose one previous output covers r pixels and consecutive centres are j pixels apart. A dilated filter reads centres jD apart. The first contributes its full width. The remaining K − 1 centres extend the far edge by jD each. Hence $r_{\mathrm{new}}=r+(K-1)Dj$. The next output moves S old positions, so $j_{\mathrm{new}}=jS$. Update the width using the old spacing before changing it.
 
-For VGG-16, apply the recurrence separately to every convolution and pool, rather than assuming pooling adds no receptive field. With 3-by-3 stride-one padded convolutions and 2-by-2 stride-two pools, the receptive field after pool5 is 212 pixels with a jump of 32. Counting after conv5_3 gives 196 instead. State exactly which output is measured. For L identical stride-S, dilation-one convolutions, r is $1+(K-1)\sum_{i=0}^{L-1}S^i$; when S=1 this becomes 1+L(K-1).
+At layer ℓ the incoming spacing is the product of all earlier strides. Add (Kℓ − 1)Dℓ times that product for each layer to the initial width one. For repeated identical undilated filters this gives $1+(K-1)\sum_{i=0}^{L-1}S^i$. With S greater than one the sum becomes (Sᴸ − 1)/(S − 1). With S = 1 each of L terms equals one. Dilation can leave gaps inside the bounding span.
 
-</details>
+### Count the pooling layers too
+
+Check VGG-16 by grouping its convolutions into blocks of 2, 2, 3, 3 and 3. Each 3 × 3 convolution adds 2j. Each 2 × 2 pool adds j and doubles j. Widths from pool1 through pool5 are 6, 16, 44, 100 and 212. The last convolution ends at 196 because the final pool contributes another 16.
 
 <a name="start-with-a-case"></a>
 
@@ -102,18 +84,9 @@ At stride one, each width-three layer adds two. The widths go 1, 3, 5, 7. A widt
 
 Follow the highlighted output down to the input. Three layers reach seven pixels at stride one and fifteen at stride two.
 
-<details>
-<summary>Read the full explanation</summary>
-
-Three stride-one 3×3 convolutions give a final output a theoretical 7×7 receptive field. The last layer reads nearby features, but those features already contain information from their own neighbours.
+Compare three stride-one 3 × 3 layers with one 7 × 7 layer at constant channel width C. Both can see a seven-pixel square. Ignoring biases, the stack costs 27C² weights and the single filter costs 49C². Intervening activations let the stack represent nonlinear relationships. Its extra intermediate maps also consume memory. Equal receptive field tells you neither the learned response nor the runtime.
 
 ![Three small filters see one bigger patch. First layer: 3×3; Second: 5×5; Third: 7×7](assets/dl-cnns-toy.svg)
-
-This matters for small objects. A deep feature may have access to a large input region while being sampled on a coarse grid. Access to the object does not guarantee that its detail survives resizing, downsampling or the learned computation.
-
-Kernel size, stride and feature scale describe different aspects of this process. Keeping them separate helps explain both localization behaviour and compute cost.
-
-</details>
 
 ### Self-check
 
@@ -140,52 +113,38 @@ The receptive field starts at 1. Each layer adds two input positions at stride 1
 
 Flattening a fixed grid into one vector lets a fully connected layer assign a different weight to every position. A fully convolutional network keeps the grid and applies shared calculations across it. A 1 × 1 filter can classify each cell using all its channels.
 
-<details>
-<summary>Read the full explanation</summary>
-
-A dense layer over flattened H-by-W-by-C features can be expressed as an H-by-W convolution with output channels matching the dense outputs, using a consistent weight reshape. A dense operation applied separately at each spatial position corresponds to a 1-by-1 convolution. These are different cases; converting every dense layer to 1-by-1 convolution is not generally correct. The conversion can slide the learned computation over larger inputs but does not guarantee unchanged semantics at different resolutions.
-
-</details>
+A linear layer reading a 7 × 7 × C tensor has one weight for each position and channel per output. Reshape those weights into 7 × 7 filters and the same calculation produces one spatial result on that input. Apply the filters to a 9 × 9 map without padding and you obtain a 3 × 3 grid of overlapping predictions. Later linear layers on the output vector can become 1 × 1 convolutions.
 
 ## Architecture ideas worth retaining
 
 A residual block adds a learned correction to its input, giving gradients a direct path. A depthwise separable block first filters channels independently and then mixes them with a 1 × 1 convolution. These choices solve different problems.
 
-<details>
-<summary>Read the full explanation</summary>
+LeNet and AlexNet illustrate how learned local filters build increasingly complex patterns. VGG repeats small kernels. Inception processes several scales in parallel, often using 1 × 1 projections to reduce cost. ResNet adds a shortcut, projecting when shapes differ. DenseNet concatenates earlier features so later layers can reuse them, increasing the number of stored channels.
 
-LeNet/AlexNet illustrate learned hierarchical features and larger-scale training. VGG organizes depth with small filters. Inception combines branches at multiple effective scales. ResNet adds residual paths, easing optimization of deep networks; residual addition requires compatible shapes and may use a projection. DenseNet concatenates features from earlier blocks, changing channel growth and memory. These are design choices about information and gradients, not just year-by-year names.
+For C input and M output channels, a conventional 3 × 3 filter bank costs 9CM weights. MobileNet’s depthwise step costs 9C and its pointwise mixer costs CM. The ratio is 1/M + 1/9. Actual speed depends on memory access and available kernels. An inverted residual block expands channels, filters them separately and projects them back to a narrow representation.
 
-MobileNet uses depthwise spatial filtering followed by pointwise channel mixing to reduce arithmetic. An ordinary K-by-K layer costs roughly K squared C_in C_out per location, while a depthwise/pointwise pair costs K squared C_in plus C_in C_out. Actual latency depends on kernels, tensor sizes and hardware. EfficientNet coordinates depth, width and resolution scaling instead of independently increasing one dimension. EfficientDet adds a multiscale feature-fusion/detection design; backbone efficiency does not alone determine detection performance.
-
-</details>
+EfficientNet scales depth, width and resolution together. Doubling width in a conventional interior convolution roughly quadruples arithmetic because both channel counts grow. Doubling both spatial dimensions adds another factor of four. EfficientDet also scales its detector and feature fusion. Time the entire model before attributing a speedup to its backbone.
 
 ## Dense outputs and multiscale features
 
 A feature pyramid combines fine grids that preserve location with coarse grids that see more context. For a five-pixel vehicle, compare the finest available grid with the last grid before deciding where to attach a detector.
 
-<details>
-<summary>Read the full explanation</summary>
+A fully convolutional network (FCN) for segmentation can enlarge coarse class scores to image size. U-Net also passes fine encoder features directly to corresponding decoder levels. In a feature pyramid network (FPN), a lateral projection adjusts the backbone channel count and an upsampled deeper map brings context. Add them at compatible spatial sizes and refine the result with a convolution.
 
-A **fully convolutional network (FCN)** keeps predictions on a spatial grid and can enlarge that grid by upsampling. U-Net combines a downsampling path with an upsampling path and skip features taken directly from earlier layers. A **feature pyramid network (FPN)** combines deeper features with finer-resolution backbone maps. A **lateral connection** carries a backbone map sideways into the pyramid at the same grid resolution. Interpolation creates a denser grid but does not restore measurements already discarded by a coarse feature extractor. For tiny objects, examine input resolution, stride, receptive field, feature fusion and target assignment together.
-
-</details>
+Follow one boundary through the pyramid. A shallow feature can preserve a narrow edge but confuse it with a road marking. A deeper feature may identify a truck but localize its edge poorly. Compare scores with and without the fine connection at the same input scale.
 
 [![Feature Pyramid Network diagrams showing top-down connections and predictions from multiple pyramid levels.](assets/paper-figures/fpn-fig2.webp)](assets/paper-figures/fpn-fig2.webp)
 
 Original figure from [Lin et al., Feature Pyramid Networks for Object Detection (2017), Fig. 2](https://arxiv.org/abs/1612.03144). Open the image for full size.
 
-<details>
-<summary>Read the figure</summary>
+**Read the figure**
 
-In the upper diagram, follow one horizontal arrow and one downward arrow into the right-hand stack. What does each path bring? Then count the prediction arrows in the lower panel.
+Cover the horizontal arrows in the upper panel. Which information would the right-hand maps now have to recover from a coarser grid?
 
 <details>
 <summary>Show answer</summary>
 
-A horizontal lateral connection brings a same-resolution map from the backbone. The downward path brings coarser information after upsampling. The lower panel has three prediction levels in this illustration.
-
-</details>
+The lateral arrows supply features at the resolution of each level. The top-down path upsamples a coarser representation. Without the lateral input the decoder loses direct access to fine features such as a narrow roof edge. The lower drawing shows three places where a prediction is made.
 
 </details>
 
@@ -193,12 +152,7 @@ A horizontal lateral connection brings a same-resolution map from the backbone. 
 
 The calculation gives the largest possible span. To see which pixels actually influenced a score on one example, perturb small regions and measure the score change. Repeat across several images.
 
-<details>
-<summary>Read the full explanation</summary>
-
-Activation maps show where a model responds; saliency/gradient maps show sensitivity under a chosen calculation. Neither is automatically a causal explanation. Compare changed inputs, occluded regions and known failure cases. In the cloud-segmentation proposal, specify spectral bands, cloud/shadow definitions and cross-scene evaluation. A pretty mask on a handpicked scene is useful for understanding, while held-out measurements establish generalization.
-
-</details>
+An activation map describes what responded. A gradient describes local sensitivity of a chosen score. An occlusion experiment measures how that score changes after replacing a region. The three can disagree because a feature may be redundant or saturated. Repeat the occlusion with different replacement values and include an equally sized background patch. A black square can introduce an artificial edge of its own.
 
 <details>
 <summary>Original source references and provenance</summary>
