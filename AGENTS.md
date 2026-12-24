@@ -63,3 +63,15 @@ page aloud and revise the parts you wrote that you wouldn't say to a new teammat
 Before opening a docs PR, follow the path from the README as a new trainee and run
 `python3 tools/check_course_links.py`, `python3 tools/check_reading.py` and
 `python3 tools/render_reading_markdown.py --check`.
+
+## Preserve teaching depth during textbook rewrites
+
+Start each topic with a plain question and a small example. Keep the timing decorator,
+ensembles, RAG, depth and practical epipolar geometry in the core. Both teams need to
+check dense correspondences on independent points, including parallax, repeated patterns
+and occlusions. Leave FFT filtering and camera pose optional. Teach recurrent and generative
+models with sketches of the parts and their roles. Keep MRR as the retrieval ranking
+exercise. Preserve detection AP and PR. Before publishing, run
+`python tools/check_reading.py`, `python tools/render_reading_markdown.py --check`
+and `python tools/check_course_links.py`. Check that the examples still teach these
+decisions even when terminology checks pass.

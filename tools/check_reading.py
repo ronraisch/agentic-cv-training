@@ -1,6 +1,7 @@
 """Check local reading navigation and the original-source destination inventory."""
 
 import json
+import re
 from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import unquote, urlsplit
@@ -27,9 +28,44 @@ class Page(HTMLParser):
                 self.targets.append(target)
 
 
+def check_curriculum():
+    """Check visible lesson text independently of illustration and layout changes."""
+    required = {
+        "python-tools": ["decorator"],
+        "cv-geometry": ["epipolar", "parallax", "dense match", "occlusion|occluded"],
+        "cv-filtering": [r"optional.{0,80}(fft|fast fourier)"],
+        "ml-trees-ensembles": ["voting", "blending", "stacking"],
+        "ml-metrics": ["mean reciprocal rank|mrr"],
+        "dl-retrieval": ["retrieval.augmented|rag", "mean reciprocal rank|mrr"],
+        "dl-sequences": ["rnn|recurrent", "lstm|long short.term memory"],
+        "dl-generative": ["generator", "discriminator", "vae|variational", "diffusion"],
+        "dl-3d": ["depth", r"optional.{0,80}pose|pose.{0,40}optional"],
+    }
+    retired = re.compile(
+        r"\b(ndcg|hit.rate|risk.coverage|apriori|elbo|gmm|gmms|tensor parallelism|"
+        r"pipeline parallelism|circle hough|hough circles?)\b"
+    )
+    errors = []
+    for path in READING.glob("*.md"):
+        if path.stem == "sources":
+            continue
+        body = path.read_text(encoding="utf-8").split("Original source references")[0]
+        body = re.sub(r"\]\([^)]+\)", "]", body)
+        body = " ".join(body.lower().split())
+        for pattern in required.get(path.stem, []):
+            if not re.search(pattern, body):
+                errors.append(f"{path.name}: check missing curriculum topic {pattern}")
+        for match in sorted(set(retired.findall(body))):
+            errors.append(f"{path.name}: review retired topic {match}")
+    for slug in required:
+        if not (READING / f"{slug}.md").is_file():
+            errors.append(f"Missing lesson {slug}.md. Update its check if moved.")
+    return errors
+
+
 def check():
     pages = {}
-    errors = []
+    errors = check_curriculum()
     for path in READING.glob("*.html"):
         page = Page()
         page.feed(path.read_text())
