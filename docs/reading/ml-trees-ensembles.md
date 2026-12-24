@@ -6,7 +6,9 @@
 
 [Chapter index](chapter-index.md) · [Source coverage](sources.md)
 
-Suppose a detector has proposed many vehicle boxes. For each box you have a score, an estimated size and a label saying whether the box is correct. A decision tree learns a sequence of questions about those features. Combining several trees can change the stability and errors of the resulting predictions. Start with one split so that the combination has something concrete to build on.
+## Can two bad rules make a good detector?
+
+A shiny roof looks like a car until you measure its area. A small shadow has the right area but the wrong brightness. A tree can ask a different second question depending on the first answer.
 
 <details>
 <summary>Jump to a concept</summary>
@@ -27,6 +29,11 @@ Suppose a detector has proposed many vehicle boxes. For each box you have a scor
 
 ## A tree partitions feature space
 
+A split sends examples down two branches. In a leaf with class proportions pᵢ, Gini impurity is 1 − Σpᵢ². A half-and-half leaf scores 0.5. A pure leaf scores zero. Choose a split by how much it reduces the size-weighted impurity.
+
+<details>
+<summary>See the calculation</summary>
+
 ### Follow a new box to a prediction
 
 Imagine a tiny tree whose first question is whether the detector score is at least 0.5. A score of 0.65 goes right. The next question on that branch asks whether the box is at least ten pixels wide. If the box is only eight pixels wide, it takes the other branch and reaches a leaf. A leaf is where the questions stop and the prediction comes from.
@@ -44,6 +51,8 @@ A deep tree can memorize small data changes. Missing-value routing and categoric
 Suppose six detector candidates have scores 0.2, 0.3, 0.4, 0.6, 0.7 and 0.9. Their correctness labels are false, false, true, false, true and true. The root contains three of each label. A split at score 0.5 puts two false and one true on the left, and one false and two true on the right. Each child is more concentrated in one label than the root. A tree can test another feature, such as object size, separately inside each child.
 
 Gini impurity uses $1-\sum_i p_i^2$, where the probabilities are observed class proportions in the node. The root has impurity 0.5. Both children have impurity $1-\left(\frac23\right)^2-\left(\frac13\right)^2=\frac49$, so this split lowers weighted impurity by about 0.056. A fitting algorithm evaluates candidate splits and chooses one according to its criterion. It may find a better threshold than this example. A small leaf can appear very pure by chance, which is why depth and leaf-size limits are useful model settings.
+
+</details>
 
 ### Self-check
 
@@ -68,6 +77,11 @@ A pure node contains one label. A split that separates the two labels gives zero
 
 ## Bagging and random forests
 
+A single deep tree can change dramatically if one example moves. Bagging trains trees on resampled rows and averages their predictions. Random forests also restrict which features compete at each split so trees make less similar mistakes.
+
+<details>
+<summary>Read the full explanation</summary>
+
 ### Why two trees disagree about the same box
 
 Suppose the training list has six examples A through F. Draw six times from that list, allowing repeats. You might get A, A, C, D, F, F. Another draw could give A, B, C, C, E, F. Both draws have six rows but emphasize different examples. These are bootstrap samples. A tree fitted to the first draw can choose a different first question from one fitted to the second.
@@ -80,7 +94,14 @@ Bagging trains models on bootstrap samples and averages their predictions. Avera
 
 For independent estimators of variance sigma squared, averaging M estimators would give variance sigma squared/M. Correlation adds a nonvanishing term, which explains why identical trees give little gain. Ensemble quality depends on both useful members and complementary errors, not diversity alone.
 
+</details>
+
 ## Boosting
+
+Boosting builds a sequence. AdaBoost raises the influence of misclassified examples. Gradient boosting fits a new tree to a direction that reduces the current loss. With half squared error that direction is the residual.
+
+<details>
+<summary>See the calculation</summary>
 
 Boosting adds weak predictors sequentially, each addressing shortcomings of the current combined model. AdaBoost reweights observations so misclassified cases receive more attention. For binary labels in {-1,+1}, if *e* is the current weighted error, a common weak-learner weight is $\alpha=\tfrac12\log\left(\frac{1-e}{e}\right)$, with a corresponding exponential reweighting. A learner at chance provides little useful weight; mislabeled outliers can attract excessive attention. The formula assumes its stated setup and needs numerical handling at zero error.
 
@@ -91,6 +112,8 @@ Gradient boosting fits each new learner to a negative gradient of the chosen los
 For a simple regression example, imagine predicting prices 100, 120 and 180 for three observations. Start by predicting their mean, about 133.3, for all three. The residuals are about −33.3, −13.3 and +46.7. A small tree can group some of those residuals and predict a correction for each group. Adding a fraction of its output moves the ensemble in a direction that reduces squared loss.
 
 The second tree is trained on a problem defined by the current model's errors. With another loss, the corrections are based on the corresponding negative gradient, rather than necessarily the raw residual. This explains how gradient boosting differs from a forest trained by sampling independent trees and averaging them. The learning rate controls the size of each correction. A small rate usually requires more rounds, and validation-based stopping is one way to choose how long to keep adding trees.
+
+</details>
 
 ### Self-check
 
@@ -115,19 +138,38 @@ For squared error the negative gradient is the residual. The next tree contribut
 
 ## XGBoost and LightGBM
 
+XGBoost uses loss curvature and regularization to score candidate changes. LightGBM can grow the leaf with the greatest available improvement next. Limit capacity on small datasets and choose the stopping round on validation data.
+
+<details>
+<summary>Read the full explanation</summary>
+
 XGBoost combines regularized tree boosting with efficient split search, missing-value handling and first/second-order loss information in common objectives. LightGBM emphasizes histogram-based training and leaf-wise tree growth, with techniques intended to reduce work on large datasets. Leaf-wise growth can expand a highly profitable branch deeply, so limiting leaves, depth and minimum data per leaf matters on small datasets. These are different implementations of related ideas, not universal speed or accuracy rankings.
 
 Compare wall time and memory under your data size and hardware, using consistent stopping criteria and search effort. Record whether a run uses CPU or GPU and which representation is measured. A newer boosting library does not compensate for a weak split design. Trees often work well on tabular engineered features, while a frozen image encoder can provide features a tree cannot invent from a few raw pixels.
 
+</details>
+
 ## Voting, blending and stacking
+
+Voting combines decisions. Blending fits a combiner on separate held-out predictions. Stacking can obtain those predictions fold by fold so every training row reaches the combiner through models that held it out.
+
+<details>
+<summary>Read the full explanation</summary>
 
 Hard voting combines class decisions; soft voting averages scores/probabilities whose interpretation and calibration need attention. Blending fits a combination on a held-out subset. Stacking learns a meta-model from out-of-fold base-model predictions so it sees predictions made without training on those same targets. Training a meta-model on in-sample base predictions encourages it to trust overfit behavior. Group boundaries apply to the folds of every layer.
 
 Measure the cost of the whole ensemble, including all feature extractors, preprocessing, model loads and output merging. A second model is worthwhile only if its gain at the relevant operating point justifies the latency, memory and maintenance. In detection rescoring, distinguish changing scores from adding proposals: a rescorer cannot recover an object absent from the frozen detector's candidate set.
 
+</details>
+
 <a name="start-with-a-case"></a>
 
 ## What an ensemble can learn from disagreement
+
+If one model fails in shade and another fails on roofs, a combiner could use lighting or area to decide whom to trust. If both fail on exactly the same examples, averaging may change confidence without fixing the errors.
+
+<details>
+<summary>Read the full explanation</summary>
 
 Three truck classifiers agree on most easy examples. They also all miss cement trucks. Combining their votes does not recover a category that none of them recognizes.
 
@@ -137,9 +179,18 @@ An ensemble is more useful when its members make different, informative errors. 
 
 Bagging, random forests and boosting create and combine predictors in different ways. Their value becomes clearer when we examine what each member contributes.
 
+</details>
+
 ## What a useful comparison shows
 
+Compare the ensemble to its strongest member on the same scenes. Count rescued cases, newly introduced failures and extra milliseconds per frame.
+
+<details>
+<summary>Read the full explanation</summary>
+
 For the rescorer, a small comparison can include a shallow tree, a forest and one boosted model. Their operating points, runtime and disagreement examples explain more than a single winner. The frozen detector also sets a boundary on the experiment: changing scores may improve which candidates survive, but cannot recover an object that never entered the candidate set.
+
+</details>
 
 <details>
 <summary>Original source references and provenance</summary>
@@ -163,6 +214,17 @@ Original teaching text covering the cited topics, not a verbatim mirror. These r
 - [https://medium.com/@abhishekjainindore24/different-types-of-ensemble-techniques-bagging-boosting-stacking-voting-blending-b04355a03c93](https://medium.com/@abhishekjainindore24/different-types-of-ensemble-techniques-bagging-boosting-stacking-voting-blending-b04355a03c93)
 
 - [https://www.nvidia.com/en-eu/glossary/xgboost/](https://www.nvidia.com/en-eu/glossary/xgboost/)
+
+</details>
+
+**Try it yourself**
+
+The current prediction is 6 and the target is 10. A tree fits the residual perfectly. What happens with learning rate ¼?
+
+<details>
+<summary>Check my reasoning</summary>
+
+The residual is 4. Add one quarter of it to reach 7. The next tree will see a smaller residual.
 
 </details>
 

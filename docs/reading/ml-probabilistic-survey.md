@@ -2,7 +2,9 @@
 
 [Chapter index](chapter-index.md) · [Source coverage](sources.md)
 
-Suppose several functions explain the observations you collected. Their predictions may disagree where you have no data. A probabilistic model specifies how observations and unknown quantities relate, and an inference method uses that specification to update what you know. The examples below make different choices about the kind of quantity being predicted and how uncertainty is represented.
+## What happened while the camera was offline?
+
+A traffic counter goes dark for an hour. You need both an estimate of the missing count and a way to describe how uncertain it is. Different models make different promises about that gap.
 
 <details>
 <summary>Jump to a concept</summary>
@@ -25,6 +27,11 @@ Suppose several functions explain the observations you collected. Their predicti
 
 ## Generalized linear models
 
+A generalized linear model links an expected outcome to a linear score. For counts a Poisson model often uses log μ = wx + b. Increasing the score by log 2 doubles the expected count and keeps it positive.
+
+<details>
+<summary>Read the full explanation</summary>
+
 A GLM combines a linear predictor, a link function and a response distribution from an exponential family. Linear Gaussian regression and logistic Bernoulli regression are familiar examples; Poisson regression models count-like responses under suitable assumptions. Link and distribution are separate choices. A linear predictor does not mean the expected response must be a straight line in raw input space. Overdispersion and zero inflation can invalidate a simple count model.
 
 ### Use a model for the kind of observation you receive
@@ -32,6 +39,8 @@ A GLM combines a linear predictor, a link function and a response distribution f
 Consider predicting how many vehicles a camera will detect per minute. An unconstrained straight-line prediction can go below zero. A Poisson model with a log link uses a linear score for the log of the expected count, so exponentiating produces a positive mean. The link describes how features affect that mean. The Poisson assumption describes the distribution of counts around it. They are separate choices.
 
 Compare this with a binary observation such as whether any vehicle appears. Logistic regression maps a linear score into a probability of that event. It answers a different question and can lose useful information about whether there are two vehicles or twenty. Choose the observation and model together. For counts, compare empirical variability with what the Poisson assumption implies. If rush-hour bursts produce greater variability than expected, the uncertainty under that model can be too narrow even if the mean is useful.
+
+</details>
 
 ### Self-check
 
@@ -56,6 +65,11 @@ The log link relates the log of the mean to the score, so exponentiation maps th
 
 ## Gaussian processes
 
+A Gaussian process puts a probability distribution over functions. Its kernel says how strongly values at two times should co-vary. Conditioning on observed counts or transformed rates narrows the possibilities nearby under a suitable observation model.
+
+<details>
+<summary>Read the full explanation</summary>
+
 ### Predicting between two measurements
 
 You sample a temperature sensor at 10:00 and 10:05 and miss the 10:02 reading. Many curves pass through the two recorded values. If you expect the temperature to change slowly, nearly flat curves between those readings seem plausible. If the sensor measures a cycling heater, much quicker variation may be plausible.
@@ -66,9 +80,16 @@ Conditioning on the measurements changes the distribution at unobserved timestam
 
 A Gaussian process defines a distribution over functions through a mean and covariance kernel. Finite collections of function values have a joint Gaussian distribution. In regression, conditioning on observed inputs/targets yields a predictive mean and uncertainty under the chosen kernel/noise model. Kernel length scale encodes smoothness and relevance assumptions. Standard exact inference can require cubic-time matrix factorization and quadratic storage in observation count; sparse/approximate methods change this tradeoff. A narrow posterior from a misspecified kernel is not a universal guarantee of confidence.
 
+</details>
+
 <a name="start-with-a-case"></a>
 
 ## What a model assumes between observations
+
+A smooth kernel prefers gradual changes. A periodic kernel can borrow information from yesterday’s rush hour. Neither automatically knows that a football match ended during the outage.
+
+<details>
+<summary>Read the full explanation</summary>
 
 Three observations can be consistent with more than one function. The figure shows two functions that pass through the same points but behave differently elsewhere. Fitting those points alone does not choose how the prediction should continue.
 
@@ -78,11 +99,25 @@ A prior or covariance kernel expresses preferences over the unobserved behaviour
 
 The following survey introduces several ways to express those choices and perform inference under them.
 
+</details>
+
 ## Graphical models
+
+A graphical model represents dependencies among variables. If weather affects both traffic and visibility, observing low counts alone leaves two explanations. A weather observation can help separate them.
+
+<details>
+<summary>Read the full explanation</summary>
 
 Probabilistic graphical models express a joint distribution through factorization and conditional-independence structure. A directed graph can represent a Bayesian network; an undirected factorization can represent a Markov random field. A conditional random field models structured outputs given inputs, useful for sequence labeling or spatial dependencies. An edge in a statistical model does not automatically establish a causal relationship. Inference computes marginals, conditionals or likely configurations, while learning estimates parameters or structure.
 
+</details>
+
 ## MCMC and approximate inference
+
+When summing over every hidden state is too expensive, Markov chain Monte Carlo samples a sequence whose long-run distribution targets the posterior. Check whether chains explore the same regions. Variational inference fits a simpler distribution by optimization.
+
+<details>
+<summary>Read the full explanation</summary>
 
 When a posterior is hard to normalize or integrate, Monte Carlo methods approximate expectations from samples. Markov chain Monte Carlo constructs dependent samples whose stationary distribution is the target under appropriate conditions. Burn-in, mixing, autocorrelation, multiple chains and effective sample size matter. A long chain stuck in one region is not equivalent to many independent posterior samples. Convergence diagnostics can identify some problems but cannot prove every aspect of inference is correct.
 
@@ -91,6 +126,8 @@ When a posterior is hard to normalize or integrate, Monte Carlo methods approxim
 Suppose a posterior puts weight on two plausible explanations for a collection of observations. A sampling algorithm starts near one and proposes nearby parameter values. Many consecutive draws can look almost identical. If the chain rarely moves to the other region, a histogram of those draws can miss an important part of the posterior even when it contains thousands of samples.
 
 Multiple chains started in different places, traces over time and an estimate of effective sample size can help diagnose the problem. The practical idea is that correlated draws contain less independent information than their count suggests. Before trusting uncertainty from approximate inference, ask which regions were explored and whether the diagnostic is sensitive to the failure you care about.
+
+</details>
 
 ### Self-check
 
@@ -115,14 +152,46 @@ Repeated samples from one region leave the other region unexplored. Raw sample c
 
 ## Topic modeling and latent factors
 
+A latent factor is an unseen quantity inferred from repeated patterns. Topic models explain word counts using mixtures of topics. An analogous traffic model might mix commuter and weekend patterns across sites.
+
+<details>
+<summary>Read the full explanation</summary>
+
 A topic model represents documents using latent themes and themes using word distributions. LDA uses a mixture-style probabilistic construction with priors over topic proportions and topic-word probabilities. Topics are statistical patterns, not guaranteed human concepts. Stop-word handling, vocabulary and document length influence results. Matrix factorization provides another latent-factor perspective and appears in recommendation and dimensionality reduction. Interpret a factor by inspecting representative examples and stability under data changes.
 
+</details>
+
 ## Reinforcement and evolutionary learning
+
+If the system can change the traffic lights, its decisions affect later observations. Reinforcement learning optimizes cumulative reward. Evolutionary methods can instead score a population of timing plans and vary the strongest candidates.
+
+<details>
+<summary>Read the full explanation</summary>
 
 Reinforcement learning models states, actions, transitions, rewards and often a discount factor. A policy chooses actions; a value estimates expected future return. Exploration changes what data is collected, and off-policy evaluation requires assumptions beyond ordinary supervised random splits. A reward proxy can be optimized while failing the actual user goal. This program retains the idea as a survey; it does not require building a control agent.
 
 Genetic/evolutionary algorithms maintain candidate solutions and use selection, variation and evaluation to search a space. They can work when differentiable gradients are unavailable, but evaluation may be expensive and population search can overfit a reused benchmark. Fitness design, mutation/crossover and stopping conditions define the experiment. They are not guaranteed to find a global optimum.
 
+</details>
+
 ## Appropriate depth
 
+Hide a known hour and predict it. Repeat at different times. If intervals labelled 90% cover only half the hidden counts, identify which assumptions break before relying on them.
+
+<details>
+<summary>Read the full explanation</summary>
+
 These topics come from the legacy broad-reading checklist and are extensions beyond the current project core. For each, be able to state the problem it solves, its main assumptions, one computation or inference idea and a failure case. A learner taking a role-specific extension can deepen the selected section with the mentor. Do not claim these paragraphs replace a full specialist course; they keep the previously named subjects visible and give a self-contained starting explanation.
+
+</details>
+
+**Try it yourself**
+
+Why might a smooth model report a narrow interval and still miss the true count?
+
+<details>
+<summary>Check my reasoning</summary>
+
+Its interval depends on the assumed function and noise. An unmodelled surge can violate both assumptions.
+
+</details>

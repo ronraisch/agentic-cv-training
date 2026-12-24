@@ -6,7 +6,13 @@
 
 [Chapter index](chapter-index.md) · [Source coverage](sources.md)
 
-You train a detector on aerial tiles. The loss comes down, the validation score looks respectable, and the model still misses most small trucks. A larger model might help. Before changing it, follow one missed truck through the system. Was it visible after resizing? Did it get a positive training assignment? Could the model emit enough boxes for that tile? Did a usable box disappear at the score threshold? Each answer points to a different experiment.
+## Should we buy more pixels or more layers?
+
+Your detector finds buses and misses cars. A larger network costs a week of training. Spend ten minutes first following a single labelled car through the pipeline.
+
+![Green marks the same 4 × 4 target in each panel. Orange marks extra area inside the anchor. Shrinking the anchor improves overlap here.](assets/anchors.svg)
+
+Green marks the same 4 × 4 target in each panel. Orange marks extra area inside the anchor. Shrinking the anchor improves overlap here.
 
 <details>
 <summary>Jump to a concept</summary>
@@ -29,6 +35,11 @@ You train a detector on aerial tiles. The loss comes down, the validation score 
 
 ## Follow the signal from input to prediction
 
+A 6 × 10 car becomes 3 × 5 when you halve the image dimensions. Draw the resized label on the actual tensor converted back to an image. Check whether the crop clipped the car, whether channels agree and whether the coordinates moved with it.
+
+<details>
+<summary>Read the full explanation</summary>
+
 | Question | How learning or prediction can fail | What to look at |
 | --- | --- | --- |
 | Is the answer visible? | Resize, blur, crop or occlusion removes the distinguishing detail. | Draw labels on the actual model input, including augmented examples. |
@@ -39,9 +50,16 @@ You train a detector on aerial tiles. The loss comes down, the validation score 
 
 Shortcuts can make a task look easier during training. If almost all trucks in training are photographed on gravel, predicting “truck” from gravel is rewarded. Hold out a site and add examples of trucks on pavement and gravel without trucks. This tests whether the model learned a transferable cue.
 
+</details>
+
 <a name="anchors-and-matching"></a>
 
 ## Anchors: check who gets taught to predict the box
+
+An anchor is a reference box the model can adjust. A centred 4 × 4 object inside a 16 × 16 anchor has IoU 16/256 = 0.0625. A strict 0.5 rule would reject it unless another rule forces a match. Count positives per object.
+
+<details>
+<summary>Read the full explanation</summary>
 
 In an anchor-based detector, anchors are reference boxes. During training an assigner compares candidate anchors with the ground-truth boxes. A positive assignment tells the class branch to recognize an object and gives the regression branch a box to learn. The anchor can be a rough starting point, since the head can predict offsets. What matters first is which targets actually receive useful supervision.
 
@@ -49,17 +67,31 @@ Imagine an 8 × 24 truck and a centered 24 × 24 anchor. The truck is fully insi
 
 Plot the best candidate IoU and the number of positives per object after preprocessing. Split the plot by size and aspect ratio, and inspect the objects with zero positives. Then compare one change, such as adding a finer feature level, modifying anchor shapes or changing the assignment rule. Check how many positives the change adds and what happens to validation recall and false positives. A bigger anchor set can make the problem worse if it mostly adds redundant candidates.
 
+</details>
+
 <a name="query-budget"></a>
 
 ## Queries: count how many answers the model can emit
+
+A query-based detector has a finite number of output slots. Sort tiles by labelled count and mark those exceeding the slot count. Extra layers can refine existing answers while leaving the maximum count unchanged.
+
+<details>
+<summary>Read the full explanation</summary>
 
 In standard DETR-style set prediction, each final object query emits at most one detection and can be matched to at most one labeled object. With 100 output queries and 140 valid objects in one tile, even a perfect set of outputs can recover at most 100/140, or about 71%, before filtering. For a validation slice with object counts nᵢ, add the smaller of nᵢ and the query count for each image, then divide by the total number of objects to get a dataset-level recall ceiling. Use the actual maximum returned by the system if top-k or a downstream cap is lower.
 
 First plot object counts per model input. Then count useful predictions before filtering. If many sparse tiles are missed while most query slots go unused, a larger query budget has a weaker case. Look at feature resolution, matching, query initialization or training instead. If dense tiles routinely hit the ceiling, compare more queries with tiling. More queries increase decoder work and may change the balance between matched and unmatched slots. Tiling changes object scale and context and adds merge work. Evaluate both with scene-level splits and a size- and density-stratified recall report.
 
+</details>
+
 <a name="architecture-knobs"></a>
 
 ## What changes when you turn a knob?
+
+Increasing width gives each position more features. Increasing depth adds transformations. Reducing stride keeps more locations. Halving stride along both axes roughly quadruples grid storage at fixed channel count. Choose the change that affects the suspected failure.
+
+<details>
+<summary>Read the full explanation</summary>
 
 | Change | What the model gets | What you pay or still need to check |
 | --- | --- | --- |
@@ -71,9 +103,16 @@ First plot object counts per model input. Then count useful predictions before f
 
 Keep three dimensions distinct when reading a config: **feature width** is how many numbers describe each location, **spatial resolution** is how many locations describe the image, and **query count** is how many candidate output slots the decoder can use. Doubling one does not double the others.
 
+</details>
+
 <a name="make-a-diagnostic-experiment"></a>
 
 ## Make an experiment that can change your mind
+
+Hold the detector fixed and change only tile scale. Compare small-object recall at a matched false-alarm budget. If misses concentrate in crowded scenes even at the larger scale, investigate the output cap and suppression next.
+
+<details>
+<summary>Read the full explanation</summary>
 
 - **Start with a known batch.** Pick a few clear, fully labeled examples, turn off strong augmentation and inspect the transformed labels. Try to overfit those examples and view the decoded outputs. Failure is a reason to check loss targets, gradients and model constraints. Success only shows the system can fit those inputs.
 
@@ -84,6 +123,8 @@ Keep three dimensions distinct when reading a config: **feature width** is how m
 - **Decide using paired evidence.** Keep the split and metric code fixed. Compare results on the same examples, repeat noisy runs when practical, and report latency and memory alongside the improvement. Treat a change that also altered preprocessing or training budget as a combined intervention.
 
 For example, suppose most missed trucks are eight pixels wide after resize. In a fixed run, annotate how often each one gets a positive and whether a decoded candidate overlaps it before thresholding. If the fine head yields more useful raw boxes but final recall stays flat, inspect score ranking and suppression. The model learned something even if the final number failed to move. If raw boxes do not improve and the input no longer shows the trucks clearly, preserving resolution upstream is a more targeted experiment.
+
+</details>
 
 ### Self-check
 
@@ -100,6 +141,11 @@ The count alone is below the hard limit. Inspect the missing objects at input re
 
 ## Further reading
 
+For every proposed explanation, write one observation that would change your mind. For a claim about anchors, finding plentiful positive assignments for the missed objects is a useful reason to look elsewhere.
+
+<details>
+<summary>Read the full explanation</summary>
+
 - [Andrej Karpathy: A Recipe for Training Neural Networks](https://karpathy.github.io/2019/04/25/recipe/) for inspecting inputs and establishing a tiny baseline.
 
 - [Jay Alammar: A Visual and Interactive Guide to the Basics of Neural Networks](https://jalammar.github.io/visual-interactive-guide-basics-neural-networks/) for tracing predictions and updates in small examples.
@@ -109,6 +155,19 @@ The count alone is below the hard limit. Inspect the missing objects at input re
 - [Dive into Deep Learning: Anchor Boxes](https://d2l.ai/chapter_computer-vision/anchor.html) for assignment and offset targets.
 
 - [DETR](https://arxiv.org/abs/2005.12872) for set prediction, [EfficientNet](https://arxiv.org/abs/1905.11946) for studying depth, width and resolution together, and [Roboflow's illustrated small-object tiling guide](https://roboflow.com/blog/detect-small-objects) for the mechanics of slicing and merging.
+
+</details>
+
+**Try it yourself**
+
+A tile contains 40 objects and the model has 100 queries. Does increasing to 200 remove a hard count limit on this tile?
+
+<details>
+<summary>Check my reasoning</summary>
+
+The original 100 slots already exceed 40. More queries could affect learning, but a shortage of output slots cannot explain these misses by itself.
+
+</details>
 
 <!-- trainee-navigation -->
 [← Previous — Segmentation heads: feature grids, skip connections and mask queries](dl-segmentation-head.md) · [Next → — Detection, segmentation, OCR and the retained paper families](dl-detection.md)

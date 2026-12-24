@@ -6,9 +6,9 @@
 
 [Chapter index](chapter-index.md) · [Source coverage](sources.md)
 
-Suppose you want to estimate the selling price of an apartment. You have records of apartments that already sold, including their size, neighbourhood and selling price. For the next apartment you know its size and neighbourhood, and you want to estimate a price you have yet to observe. The earlier sales give you examples of the relationship you want to learn.
+## Can a line learn what an apartment costs?
 
-That setup is called supervised learning. Changing what information you have, or what you want the system to do, can turn it into a different kind of learning problem. It helps to sort out those differences before choosing a model or writing a loss function.
+Three apartments measure 40, 60 and 80 square metres. Their monthly rents are 3, 4 and 5 thousand. Sketch the points. What would you offer for 70 square metres? What extra assumption did you just make?
 
 <details>
 <summary>Jump to a concept</summary>
@@ -28,6 +28,11 @@ That setup is called supervised learning. Changing what information you have, or
 </details>
 
 ## Five ways to get a learning signal
+
+With rents attached, you can learn from examples with known answers. That’s supervised learning. Without rents you can group similar homes. With a few rents and many listings you can combine both. Hiding a field creates a self-supervised task. Choosing offers and receiving rewards introduces reinforcement learning.
+
+<details>
+<summary>Read the full explanation</summary>
 
 ### Supervised learning uses answers from past examples
 
@@ -69,6 +74,8 @@ A record of apartment sales tells us the price for each past example. In the rob
 | Semi-supervised | A mix of labelled and unlabelled examples | Train a spam classifier with reviewed messages and selected pseudo-labels |
 | Reinforcement learning | Rewards from actions and their consequences | Choose movements that help a robot reach a charger |
 
+</details>
+
 ### Self-check
 
 A model learns to predict each next token from prefixes in existing text. Where do its targets come from?
@@ -91,6 +98,11 @@ The text supplies both prefix and target. That derived prediction task is self-s
 </details>
 
 ## Fit a line to apartment prices
+
+Each extra 20 square metres adds one thousand in this sample. The slope is 1/20 and the intercept is 3 − 40/20 = 1. Our fitted rule ŷ = 1 + x/20 predicts 4.5. Extending it to a zero-size home illustrates the risk of extrapolation.
+
+<details>
+<summary>See the calculation</summary>
 
 Return to the supervised example. Start with a deliberately small dataset where floor area is the only feature. Prices in this example are in thousands of shekels.
 
@@ -144,6 +156,8 @@ When many features compete to explain a small dataset, fitting the training rows
 
 The weights and intercept are **parameters** learned by fitting. The penalty strength is a **hyperparameter** chosen as part of model selection. The intercept is often left out of the penalty. Feature units matter because changing a feature's scale changes the weight needed for the same prediction. This is one reason scaling belongs inside the fitted preprocessing pipeline.
 
+</details>
+
 ### Self-check
 
 A model is b + w₁x + w₂x². Why can it be fitted by linear least squares?
@@ -167,6 +181,11 @@ Once x² is computed, the coefficients multiply fixed feature columns. The fit i
 
 ## What assumptions make a loss reasonable?
 
+A residual is observed rent minus predicted rent. Squaring residuals makes a miss of four cost as much as sixteen misses of one. Independent Gaussian errors of equal variance lead to this same fitting rule when you maximize the probability density assigned to the observations.
+
+<details>
+<summary>See the calculation</summary>
+
 The sale price for two apparently similar apartments can differ because of details the features do not capture. A **random variable** describes outcomes and their probabilities. Here we can describe a distribution of prices `y` given features `x`, written $P(y\mid x)$. The reverse expression $P(x\mid y)$ asks a different question, such as what sizes are common among apartments sold at a given price.
 
 Suppose prices fluctuate independently around the fitted line with Gaussian noise of fixed variance. Small residuals are then more probable than large residuals. The **likelihood** asks how probable the observed prices would be under a candidate set of weights. Under these assumptions, maximizing the likelihood gives the same weights as minimizing squared error. A different noise model can motivate a different loss. The squared loss is therefore both a computational objective and, in this example, a consequence of assumptions about observations.
@@ -175,7 +194,14 @@ Suppose prices fluctuate independently around the fitted line with Gaussian nois
 
 Imagine collecting many independent datasets from the same population and fitting a slope to each. If the mean of those fitted slopes equals the true slope, the estimator is statistically unbiased for that quantity. The slopes can still vary a lot. A penalty can introduce some bias while reducing variance enough to improve mean squared error. Dataset bias is a separate question about what examples and labels were collected. [Bias, variance and validation](ml-bias-validation.md)
 
+</details>
+
 ## From a numerical prediction to a class decision
+
+Suppose the question becomes whether a tenant will accept. Logistic regression maps a linear score z to p = 1/(1 + exp(−z)). At z = 0 the probability is one half. The cost of a missed deal helps determine where to act.
+
+<details>
+<summary>Read the full explanation</summary>
 
 For spam filtering, a useful output is the chance that a message belongs to the spam class. Start with a linear score formed from features such as link count and sender history. Map that score through a **sigmoid**, a function that turns any real-valued score into a number between 0 and 1. A score of zero gives 0.5. Larger scores move the output toward 1, and smaller ones move it toward 0.
 
@@ -187,17 +213,33 @@ When exactly one of several classes applies, a softmax can turn their scores int
 
 Train a small classifier and compare which boundaries different features let it learn. [Decision boundaries playground](../playgrounds/decision-boundaries.html)
 
+</details>
+
 ## Decide what a new example is similar to
+
+A nearest-neighbour model borrows answers from similar listings. Measuring price in individual units and area in square metres can make price dominate a distance. Choose features available at prediction time and fit scaling on training examples.
+
+<details>
+<summary>Read the full explanation</summary>
 
 Fitting a line is one way to use past sales. Another is to keep the records and predict from nearby apartments. You could choose the three sales most similar in size and location and average their prices. That is an instance-based approach such as K-nearest neighbours. A model-based approach such as linear regression instead stores fitted parameters summarizing the observations. The two approaches use the same supervision, with different representations of what they learned.
 
 Similarity gets harder to define as features accumulate. With a fixed number of examples in a high-dimensional space, observations can be sparse. Irrelevant columns can dominate distances, and features with large numerical scales can outweigh smaller ones. Scaling, meaningful domain features, regularization, more representative observations and learned embeddings are different ways to address parts of the problem. If you use labels to select features, make that selection inside the training folds. Selecting on the full dataset leaks information even if the final fit uses only training rows. [Nearest neighbours, probabilistic classifiers and SVMs](ml-generative-neighbors.md)
 
+</details>
+
 ## Carry the same questions into tracklet motion
+
+Now replace an apartment with a short sequence of positions, a tracklet. Estimate speed from distance divided by elapsed time. To learn whether it shows a moving vehicle, collect labels and test on unseen camera sessions. A speed in pixels per frame can identify the camera itself.
+
+<details>
+<summary>Read the full explanation</summary>
 
 A **tracklet** is a short, time-ordered fragment of observations that a tracker has linked to one apparent object. For example, five boxes around the same car in five frames form one tracklet. Each observation can include a timestamp and box geometry. Gaps or tracking errors can split one car into several tracklets or join observations from different cars. You might turn those observations into features such as average speed and change in direction, then train a model to distinguish moving and stationary objects. The target should match the decision you want to make. If you need to decide after five frames, features computed from later frames are unavailable at that decision point.
 
 Apparent size can be useful, but it may also identify the camera instead of the motion. Evaluate on separated video sources to see how much of the prediction survives a change of scene. This brings the apartment example back to a practical research question. First define the input and target. Then choose the representation, fit a model and check whether the result transfers to the examples you actually care about.
+
+</details>
 
 <details>
 <summary>Original source references and provenance</summary>
@@ -243,6 +285,17 @@ Original teaching text covering the cited topics, not a verbatim mirror. These r
 - [https://www.geeksforgeeks.org/machine-learning/difference-between-supervised-and-unsupervised-learning/](https://www.geeksforgeeks.org/machine-learning/difference-between-supervised-and-unsupervised-learning/)
 
 - [https://www.ibm.com/think/topics/machine-learning-types](https://www.ibm.com/think/topics/machine-learning-types)
+
+</details>
+
+**Try it yourself**
+
+An 80 m² listing actually costs 7 thousand. What is its squared error under the original line?
+
+<details>
+<summary>Check my reasoning</summary>
+
+The prediction is 5, the residual is 2 and the squared error is 4 in squared thousands.
 
 </details>
 

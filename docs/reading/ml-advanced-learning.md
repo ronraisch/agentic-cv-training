@@ -2,6 +2,10 @@
 
 [Chapter index](chapter-index.md) · [Source coverage](sources.md)
 
+## Which twenty images should we label next?
+
+You have 50,000 unlabelled frames and enough time to annotate twenty. Your model is least confident about a single rainy minute. Should that minute consume the entire budget?
+
 Your model finds common trucks, but reviewed examples of cement trucks are scarce. You have to decide what to label, how to use the labels and what prediction the result should make. Those decisions change the learning setup even if you keep the same encoder. This chapter assumes the basic distinction between features, targets and fitted models. [ML foundations](ml-foundations.md)
 
 <details>
@@ -23,7 +27,14 @@ Your model finds common trucks, but reviewed examples of cement trucks are scarc
 
 ## Choose the target structure
 
+First choose what a label buys you. A frame-level tag answers whether a vehicle appears. A box teaches location. A pairwise preference tells a ranking system which result should appear first.
+
+<details>
+<summary>Read the full explanation</summary>
+
 Multiclass classification chooses among mutually exclusive labels. Multilabel classification permits multiple labels per example and needs both per-label and per-example evaluation. Multiple-output regression predicts several numerical targets. A sequence-labeling system emits a label per token or time step, while sequence-to-sequence learning produces an output sequence with a potentially different length. Input/output structure determines losses, masks and metrics; replacing a final layer alone may not define the correct task.
+
+</details>
 
 ### Self-check
 
@@ -48,6 +59,11 @@ The two properties can co-occur. A multilabel target permits both to be present 
 
 ## Limited supervision
 
+Weak supervision uses imperfect clues such as a clip tag applied to a bag of frames. Semi-supervised learning combines labelled and unlabelled data. A teacher can propose labels, but systematic mistakes can spread through the student.
+
+<details>
+<summary>Read the full explanation</summary>
+
 ### Which ten labels would you buy?
 
 You have a thousand proposed boxes and time to label ten. If you sample at random, you may get eight common cars, one truck and one background patch. That batch is useful for estimating what the stream usually contains. It may teach the current model very little about the classes it struggles with.
@@ -66,9 +82,16 @@ Imagine six uncertain crops. Four are adjacent frames of the same cement truck, 
 
 Sampling strategy changes the distribution of reviewed data. Cases selected for uncertainty are not a representative estimate of overall error. Keep a separate random or deployment-matched audit for evaluation. Use the selected labels for training, and record the selection policy so any improvement can be interpreted.
 
+</details>
+
 <a name="start-with-a-case"></a>
 
 ## Choosing the next few examples to label
+
+Active learning chooses examples to send for annotation. Rank by uncertainty, then group near duplicates and take representatives. Reserve a random sample to measure how much this strategy misses.
+
+<details>
+<summary>Read the full explanation</summary>
 
 You have time to label three more images. The three most uncertain predictions are almost identical crops from one video; other candidates cover several different failure groups. Choosing solely by uncertainty may spend the whole budget on nearly the same case.
 
@@ -77,6 +100,8 @@ You have time to label three more images. The three most uncertain predictions a
 Active learning treats the choice of observations as part of the learning process. Diversity, representativeness and the cost of annotation can matter alongside uncertainty. A small random audit remains useful because a model can be confidently wrong in a region it never asks anyone to label.
 
 The learning setups below make different assumptions about which labels and relationships are available.
+
+</details>
 
 ### Self-check
 
@@ -101,21 +126,49 @@ Selecting for diversity reduces repeated review of nearly identical evidence. A 
 
 ## One-class and anomaly detection
 
+When you mostly have normal traffic, fit a description of normality and flag unusually distant observations. A one-class boundary can alert on a new camera angle. Inspect false alarms before interpreting distance as danger.
+
+<details>
+<summary>Read the full explanation</summary>
+
 One-class methods model accepted/normal observations and score departures. Density estimation, one-class SVMs, isolation approaches and reconstruction-based methods define normality differently. A high-dimensional Gaussian can have most of its probability mass far from its mean; density at a point is not an intuitive universal typicality score. Set thresholds against the operational false-alarm budget and a representative reference population. New legitimate conditions may look anomalous.
 
+</details>
+
 ## Metric learning, ranking and recommendation
+
+Metric learning brings useful pairs closer and pushes mismatched pairs apart. A ranking loss can reward the correct match for outranking a distractor. Recommendations also depend on which items users were shown in the first place.
+
+<details>
+<summary>Read the full explanation</summary>
 
 Metric learning shapes a space so selected relationships correspond to distance or similarity. Pair/triplet construction defines the supervision and can leak identity or acquisition context. Learning to rank optimizes ordering, with pointwise relevance, pairwise comparisons or listwise objectives. Recommendation adds user/item interaction data, exposure effects and cold-start constraints. A missing interaction is not always a negative preference: a user may never have seen an item.
 
 Market-basket analysis finds co-occurring items. Support measures how often an itemset appears; confidence estimates a conditional frequency; lift compares that confidence to the consequent's base frequency. A high-confidence rule can merely predict a very common item. Co-occurrence is not causality, and repeated exploratory searches need independent validation. These ideas were present in the legacy primer even though they are not required current projects.
 
+</details>
+
 ## Multiple inputs, outputs and losses
+
+A model can read an image and metadata and predict both type and location. With total loss L = Ltype + λLbox, λ changes the influence of localization. Mask missing labels so unknown locations never become invented targets.
+
+<details>
+<summary>Read the full explanation</summary>
 
 Combining image, metadata and text can improve predictions but also introduces missingness, synchronization and leakage risks. A multi-task network shares some parameters and has task-specific outputs. Loss weights, sampling frequencies and gradient scales determine which task dominates. Apparent regularization from auxiliary supervision can disappear if the auxiliary target leaks the main answer. Evaluate each output and relevant subgroups, not only a weighted training objective.
 
+</details>
+
 ## Reading the broader learning setups
 
+Compare strategies at equal annotation time. Keep the evaluation sample independent of the selection policy. Track performance after each round and show which kinds of cases gained coverage.
+
+<details>
+<summary>Read the full explanation</summary>
+
 The older broad syllabus included these topics without making each one a separate project. They remain useful vocabulary for choices that arise in motion classification, rescoring and retrieval. For a role-specific extension, the useful depth is enough to explain the supervision available, the method’s main assumption and a case in which that assumption fails.
+
+</details>
 
 <details>
 <summary>Original source references and provenance</summary>
@@ -123,5 +176,16 @@ The older broad syllabus included these topics without making each one a separat
 Original teaching text covering the cited topics, not a verbatim mirror. These references are provenance; no external reading is required to use this chapter.
 
 - [https://file.ai100.com.cn/files/file-code/original/cd136ebe-0e34-4e43-966b-224acff83005/100MLBOOK/The+Hundred-Page+Machine+Learning+Book.pdf](https://file.ai100.com.cn/files/file-code/original/cd136ebe-0e34-4e43-966b-224acff83005/100MLBOOK/The+Hundred-Page+Machine+Learning+Book.pdf)
+
+</details>
+
+**Try it yourself**
+
+Why might high uncertainty select twenty copies of the same failure?
+
+<details>
+<summary>Check my reasoning</summary>
+
+Nearby frames share lighting and objects. One unfamiliar event can occupy the whole top twenty. Group by event before sampling.
 
 </details>

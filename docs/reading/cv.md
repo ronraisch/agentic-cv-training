@@ -6,7 +6,9 @@
 
 [Chapter index](chapter-index.md) · [Source coverage](sources.md)
 
-**Reading is for you; page completion is optional.** If you can explain the concepts and answer the mentor's questions yourself, that is enough. Use these pages and the course videos to deepen understanding during the exercises with your approved agent. [Learning route and manual-work boundaries](chapter-index.md).
+Start with a licence plate seen at an angle. First find changes in brightness. Group the edges into lines and use their intersections to straighten the plate. Then try matching two aerial photographs and look for places where one geometric transformation fails.
+
+Use the chapters offline. The video links below are optional companions for study. Check the syllabus for your assigned work.
 
 <details>
 <summary>On this page</summary>

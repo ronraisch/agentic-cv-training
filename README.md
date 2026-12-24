@@ -8,6 +8,7 @@ Welcome to the team! You'll learn how we turn satellite images, aerial photos an
 into things a computer can recognize and measure. You'll start with Python and work up to a
 project you can hand over to a teammate.
 
+- [Offline textbook](docs/reading/chapter-index.html) — open this file in a browser from your local copy for illustrated chapters and quizzes. [Browse the Markdown edition](docs/reading/chapter-index.md) on GitHub.
 - [Start here](docs/training/START_HERE.md) for your workspace, your first exercise and the path through onboarding.
 - [Training index](docs/TRAINING_INDEX.md) to see the four stages and open each syllabus.
 - [Practical work and exercise index](docs/training/EXERCISE_INDEX.md) for assignment order, what to hand in and time estimates.

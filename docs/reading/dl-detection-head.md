@@ -6,9 +6,11 @@
 
 [Chapter index](chapter-index.md) · [Source coverage](sources.md)
 
-Companion lab: [Oriented detection](../../labs/research/04-oriented-detection.md).
+## Who gets to predict this truck?
 
-Two trucks sit on a road. A classification head can answer “truck present.” A detector must return two separate boxes with scores. The head needs features that retain where things are, plus a training rule that decides which predictions should learn from which objects.
+Draw a truck across the boundary between two grid cells. Both cells can see part of it. During training the detector needs a rule for which prediction should learn from the truck.
+
+Companion lab: [Oriented detection](../../labs/research/04-oriented-detection.md).
 
 For worked anchor-assignment and query-ceiling diagnostics, see [Deep learning intuition: find the bottleneck](dl-intuition.md).
 
@@ -27,17 +29,31 @@ For worked anchor-assignment and query-ceiling diagnostics, see [Deep learning i
 
 ## CNN detection: let many locations propose boxes
 
+A dense head produces class scores and box coordinates at many positions. Anchor-based heads adjust reference boxes. Anchor-free heads might predict distances to four sides. A matching rule assigns positives. At inference, non-maximum suppression can discard lower-scoring boxes that overlap a stronger one too much.
+
+<details>
+<summary>Read the full explanation</summary>
+
 Start with a CNN map of shape B × D × H × W. Each location represents a neighborhood in the image. A dense head applies small convolutional branches across that map to predict class scores and box geometry at each location. In a simplified anchor-free design, each location predicts left, top, right and bottom distances from a reference point. For a reference point at image coordinates (40, 32), distances (8, 4, 12, 6) decode to corners (32, 28) and (52, 38). Real implementations define whether distances are in grid units or image pixels.
 
 Anchor-based heads instead predict offsets from predefined boxes. A feature pyramid gives the head grids at several strides, so small objects have more possible prediction sites on finer maps. During training a rule assigns locations or anchors to targets. Several locations can legitimately learn about the same object, so typical dense inference filters overlapping detections with non-maximum suppression (NMS). A two-stage CNN detector such as Faster R-CNN first makes proposals, then pools features in each proposal and predicts its class and box refinement.
+
+</details>
 
 <a name="set-detection"></a>
 
 ## DETR: let queries ask for objects
 
+In DETR a fixed number of learned queries each proposes a class and box. During training, one-to-one matching chooses distinct predictions for the labelled objects using classification and geometric costs. Unmatched queries learn the no-object class. During inference there are no labels to match against.
+
+<details>
+<summary>Read the full explanation</summary>
+
 Original DETR starts with a CNN feature map, projects and flattens it into spatial tokens, and supplies position information. A Transformer encoder contextualizes those image features. The decoder keeps a fixed number of object slots. Learned object-query embeddings distinguish those slots, and cross-attention lets each slot read spatial image features. Decoder self-attention lets slots exchange information. The resulting vector for each slot goes through two small heads, one for raw class scores (logits), including a no-object class for slots that represent no detection, and one for normalized box coordinates.
 
 Take three prediction slots for two trucks. The training matcher considers the class and box costs for each slot–truck pair, and chooses a one-to-one assignment with the lowest total cost. Two slots receive object targets and the remaining slot learns no-object. When predicting on a new image there are no target boxes to match against. The model outputs its slot predictions and you read their class scores and boxes. The one-to-one training objective is what lets the original DETR omit NMS in its standard inference path.
+
+</details>
 
 [![A CNN feature map feeds a Transformer encoder and decoder. Colored object queries become class-and-box or no-object outputs.](assets/paper-figures/detr-fig2.webp)](assets/paper-figures/detr-fig2.webp)
 
@@ -71,7 +87,14 @@ A DETR-style decoder can also read spatial ViT features. Remove special tokens b
 
 ## Where did the small truck disappear?
 
+Take one missed truck. Check its size after resizing, count its positive assignments, then inspect decoded boxes before the score cutoff and after suppression. A good box removed by suppression calls for a different fix from a truck that never received supervision.
+
+<details>
+<summary>Read the full explanation</summary>
+
 Start with the input resize and the ground-truth coordinates. A tiny truck may be represented by only a fraction of a patch or a few cells after resizing. Compare fine and coarse features. Then inspect candidate boxes or query predictions *before* thresholding, and map them back to the input image to check the coordinate transform. This separates failures in features, prediction, score filtering and post-processing. For rotated boxes, also track the angle convention and the geometry used in matching and evaluation.
+
+</details>
 
 ### Self-check
 
@@ -85,6 +108,17 @@ Original DETR extracts image features with a CNN and then uses a Transformer enc
 </details>
 
 Primary sources: [DETR](https://arxiv.org/abs/2005.12872), [Deformable DETR](https://arxiv.org/abs/2010.04159) and [Detection DINO](https://arxiv.org/abs/2203.03605). See the [detection and segmentation survey](dl-detection.md) for the wider architecture families.
+
+**Try it yourself**
+
+A decoder emits one box per query and has 64 queries. What is the best possible recall on 80 objects in one pass?
+
+<details>
+<summary>Check my reasoning</summary>
+
+At most 64/80 = 80%, assuming one-to-one evaluation and no extra predictions.
+
+</details>
 
 <!-- trainee-navigation -->
 [← Previous — Classification heads on CNN and Transformer embeddings](dl-classification-head.md) · [Next → — Segmentation heads: feature grids, skip connections and mask queries](dl-segmentation-head.md)

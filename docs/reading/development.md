@@ -6,7 +6,9 @@
 
 [Chapter index](chapter-index.md) · [Source coverage](sources.md)
 
-**Reading is for you; page completion is optional.** If you can explain the concepts and answer the mentor's questions yourself, that is enough. Use these pages and the course videos to deepen understanding during the exercises with your approved agent. [Learning route and manual-work boundaries](chapter-index.md).
+A colleague should be able to run your program tomorrow and explain where the result came from. Start with one shape in a file. Follow it through Python, an array, a test and a service request. At each boundary, try a bad input and read the error as if you were the caller.
+
+Use the chapters offline. The video links below are optional companions for study. Check the syllabus for your assigned work.
 
 <details>
 <summary>On this page</summary>

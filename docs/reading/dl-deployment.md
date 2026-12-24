@@ -6,9 +6,11 @@
 
 [Chapter index](chapter-index.md) · [Source coverage](sources.md)
 
-Companion lab: [Operational handover](../../labs/research/06-handover.md).
+## Why does a 12 ms model take 90 ms to answer?
 
-An inference request starts before the model runs and ends after a usable result has been returned. It can involve decoding an image, moving data, running the model and merging predictions. Knowing where time and memory are spent helps you choose which change to evaluate.
+A user waits for an image to load, a queue to clear, a batch to form, the model to run and boxes to appear. Timing only the model leaves most of the experience unexplained.
+
+Companion lab: [Operational handover](../../labs/research/06-handover.md).
 
 For a worked example of choosing a frozen feature layer before fine-tuning, see [Feature maps: what the backbone keeps](dl-feature-maps.md#transfer-learning).
 
@@ -31,6 +33,11 @@ For a worked example of choosing a frozen feature layer before fine-tuning, see 
 
 ## Adapt only what the task needs
 
+First try a frozen backbone with a new head. If that underfits, unfreeze selected blocks or use LoRA. LoRA represents a weight update as BA with inner dimension r. For an m × n weight it learns r(m + n) values instead of mn.
+
+<details>
+<summary>See the calculation</summary>
+
 Transfer learning reuses a pretrained representation. A frozen encoder plus a trained head is cheap and isolates adaptation; partial or full fine-tuning changes the representation and may improve domain fit while increasing compute and forgetting risk. Freeze requires checking both which parameters receive gradients and whether stateful layers update buffers. Keep preprocessing and label mapping coupled to the checkpoint.
 
 LoRA parameterizes a weight update as a low-rank product, often $\Delta W=sBA$, where *s* scales the update. Training adjusts the smaller matrices while keeping the base weight fixed. Rank limits the update family. Adapter location, scaling and initialization matter. Fewer trainable weights can reduce optimizer state without eliminating the base model's inference memory or forward cost. If merging an adapter into weights, verify that the resulting predictions match under the intended precision.
@@ -42,6 +49,8 @@ Suppose an encoder already produces useful vehicle embeddings, and you receive l
 Low-rank adaptation changes a selected weight matrix by adding a product of two smaller matrices. For a d-by-d weight and rank r, a pair of factors has 2dr entries instead of d². With d = 512 and r = 8, that is 8,192 trainable entries for the update rather than 262,144 entries for the original matrix. The base weights still need to be available. The parameter count of the update is therefore a statement about what is trained or stored as an adapter. It does not by itself establish inference speed or total training memory.
 
 Compare a frozen head and an adapted model on the same independent sources. Report which layers were trainable, what data they used and how the resulting artifacts are loaded in the consumer.
+
+</details>
 
 ### Self-check
 
@@ -66,6 +75,11 @@ Fixed preprocessing and encoder weights produce the same features, so the featur
 
 ## Latency, throughput and memory
 
+Latency measures one request’s wait. Throughput counts completed items per unit time. A batch of eight taking 40 ms processes 200 items per second while each member waits at least 40 ms. Larger batches also need more activation memory.
+
+<details>
+<summary>Read the full explanation</summary>
+
 ### Two systems can be faster in different ways
 
 A single image request takes 40 ms from arrival to response. At that rate, processing requests sequentially gives up to 25 images per second. A batch of eight may finish in 100 ms, giving 80 images per second once each batch starts. Each image in a batch can still wait at least 100 ms, plus whatever time it spent waiting for the batch to fill.
@@ -84,9 +98,16 @@ Run representative image sizes and record warm-up conditions, batch sizes and qu
 
 Once the slow stage is known, compare a single change with the same inputs and output-quality criteria. For example, a faster encoder may have little effect when merging dominates. A change in tiling can speed both stages and still harm recall of tiny objects. Measure the tradeoff that the application would actually experience.
 
+</details>
+
 <a name="start-with-a-case"></a>
 
 ## Where an inference request spends its time
+
+Suppose decoding takes 18 ms, waiting 45, inference 12 and postprocessing 15. Halving inference saves just 6 ms of the 90. Measure each stage under realistic load and synchronize device timing before interpreting the result.
+
+<details>
+<summary>Read the full explanation</summary>
 
 Consider a request with illustrative timings of 25 ms for preprocessing, 10 ms in the model and 65 ms for postprocessing. Halving model time reduces the total from 100 to 95 ms.
 
@@ -95,6 +116,8 @@ Consider a request with illustrative timings of 25 ms for preprocessing, 10 ms i
 The model did become twice as fast, but the user sees only a five-millisecond improvement. Reducing the 65 ms stage has more room to help this workload. Batching, data transfer and queueing can change the picture again, which is why the whole request needs measuring.
 
 Quantization, compilation and adaptation techniques are useful tools once we know which constraint we need to change.
+
+</details>
 
 ### Self-check
 
@@ -119,25 +142,53 @@ Only the 10 ms stage changes. It becomes 5 ms, so the total is 25 + 5 + 65 = 95 
 
 ## Quantization, pruning and distillation
 
+Quantization stores or computes with fewer bits. Pruning removes parameters or structures. Distillation trains a smaller model on a teacher’s predictions. Recheck accuracy on rare small targets and verify that the hardware actually accelerates the chosen operations.
+
+<details>
+<summary>Read the full explanation</summary>
+
 Quantization maps values to a lower-precision representation with scales and clipping ranges. Weight-only quantization, weight-and-activation quantization and mixed precision have different hardware paths. Outlier channels can dominate error; calibration data must represent deployment. Smaller storage does not guarantee faster execution if kernels or conversions dominate. Re-evaluate rare classes, small objects and calibration, not just aggregate accuracy.
 
 Pruning removes weights, channels or structures; unstructured zeros need suitable sparse execution to become a speedup. Structured pruning changes tensor dimensions and may require retraining. Distillation trains a student using a teacher's outputs or features alongside available labels. It transfers the teacher's useful behavior and some errors; independent labels and held-out evaluation remain necessary. Compare the whole student path to the teacher rather than only parameter count.
 
+</details>
+
 ## Compilation
+
+Compilation can combine operations and specialize them for particular shapes. Separate the first compilation from steady-state timing. Replay the range of tile sizes in production to expose recompilation or fallback paths.
+
+<details>
+<summary>Read the full explanation</summary>
 
 A model compiler captures or traces computation, transforms a graph and generates/selects kernels. Operator fusion can reduce memory traffic and launch overhead. Dynamic shapes, unsupported operations and data-dependent control flow can cause graph breaks or multiple compiled variants. Compilation is a transformation of execution, not proof of equivalent results. Compare outputs, task metrics and error cases across representative shapes and record compile time separately from steady-state latency.
 
+</details>
+
 ## Distributed execution
+
+Data parallelism sends different examples to model replicas. Tensor parallelism divides operations across devices. Pipeline parallelism assigns successive stages to different devices. Communication and idle time can outweigh the work saved.
+
+<details>
+<summary>Read the full explanation</summary>
 
 Data parallelism replicates a model and partitions examples; gradients are synchronized for training. Model parallelism places different model pieces on different devices. Tensor parallelism divides operations, while pipeline parallelism divides layers/stages. Communication, synchronization and idle bubbles can limit speedup. A larger global batch changes the training experiment unless learning-rate/schedule choices are reconsidered. Mixed model/data strategies require a clear accounting of replicas, batch and state.
 
 A distributed sampler must avoid unintentionally duplicating or omitting examples when evaluating. Aggregate metric numerators and denominators correctly rather than averaging unequal-batch averages. Persist a checkpoint with enough metadata to load it outside the training topology. A distributed job reporting completion is not evidence that the single-device inference consumer reads the same weights.
 
+</details>
+
 ## Production handover
+
+Package the preprocessing, weights, class order, thresholds and runtime versions together. Reload in a clean environment, process a new image and verify that the consuming application draws the right boxes. Record the previous working version for rollback.
+
+<details>
+<summary>Read the full explanation</summary>
 
 The final deliverable is an inference-only notebook that loads inputs, preprocesses, constructs/loads the model, predicts, postprocesses and writes outputs using declared packages. Demonstrate it from a fresh process and compare to the verified research path on representative and edge cases. Keep a separate validation entry point for output comparisons and dataset checks. Document observed limitations and missing assets explicitly; do not hide a model download inside inference.
 
 An optimization is useful when the complete inference path becomes cheaper while retaining the agreed behaviour on representative inputs and edge cases. Reloading the saved artifact in a fresh process checks that the delivered system includes the change. The comparison needs both the measured savings and any remaining limits.
+
+</details>
 
 <details>
 <summary>Original source references and provenance</summary>
@@ -159,6 +210,17 @@ Original teaching text covering the cited topics, not a verbatim mirror. These r
 - [https://medium.com/geekculture/ai-compilers-ae28afbc4907](https://medium.com/geekculture/ai-compilers-ae28afbc4907)
 
 - [https://www.ultralytics.com/glossary/inference-latency](https://www.ultralytics.com/glossary/inference-latency)
+
+</details>
+
+**Try it yourself**
+
+What is the best possible latency if inference in the 90 ms request becomes instantaneous and other costs stay fixed?
+
+<details>
+<summary>Check my reasoning</summary>
+
+78 ms. The queue alone still accounts for 45 ms.
 
 </details>
 

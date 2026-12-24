@@ -6,69 +6,35 @@
 
 [ML syllabus](../syllabi/ml.md) · [Evaluation and ML](../../labs/research/03-evaluation-ml.md)
 
-This short lesson supplements that route; reading completion is optional when understanding is demonstrated.
+A new plate reader gets 90 plates right. Yesterday’s got 88. You can learn more from the examples where they disagree than from either total.
 
 ## One valid experiment
 
-Define the target, sampling unit, grouped splits, baseline and metric before tuning. A **tracklet**
-is a short fragment of time-ordered observations linked to one apparent object. Several tracklets
-from the same video can be dependent, as can overlapping satellite tiles or images from one flight.
-Do not split only by rows. Fit preprocessing on training data; choose thresholds/hyperparameters
-on validation; evaluate the frozen decision on test. Preserve data/split hashes and model versions.
+Write down the decision, baseline, metric and unit of independence. Keep related examples together, including tracklets from one recording, overlapping tiles and images from the same flight. Fit preprocessing on training data, choose settings on validation and run the frozen decision on a locked test set. Save data and split hashes and model versions.
 
-Know linear/logistic regression, regularization, nearest-neighbor and SVM intuition, and tree/
-boosting behavior. These foundations are learned once, not repeated in ML and DL lectures.
-A linear model's coefficients are not generally causal feature importance. Scaling affects units,
-optimization and regularization; it need not change fitted predictions of equivalent unregularized
-least squares. Correlated features can make coefficients unstable without necessarily ruining
-predictions. PCA/clustering concepts are useful; full EM/spectral/visualization algorithm exercises
-are optional. High-dimensional separation on tiny data is not evidence of generalization.
+Compare a [linear or logistic model](../reading/ml-foundations.md) with [neighbours and support vectors](../reading/ml-generative-neighbors.md) or [trees and boosting](../reading/ml-trees-ensembles.md). Rescaling can change regularization and distances even when ordinary least squares could compensate through its coefficients. Correlated inputs can make coefficients unstable. A large coefficient alone establishes no causal effect. Use [PCA and clustering](../reading/ml-unsupervised.md) to explore structure and check apparent separation on new data.
 
-Precision = TP/(TP+FP), recall = TP/(TP+FN). Accuracy alone can hide rare-class failure. Show PR,
-confusion, denominators and slices; define behavior for absent classes or zero denominators.
-Threshold selection and calibration are distinct from ranking. A confident score is not automatically
-a probability. A metric does not encode the consumer's costs until an operating decision is defined.
+Show counts by class and condition. Precision divides hits by predictions. Recall divides hits by targets. Mark undefined ratios explicitly. A precision–recall curve describes a ranking across thresholds. Choosing a point on it requires knowing what a miss and a false alarm cost.
 
 ## Paired license-plate recognition evaluation
 
-Hold the detector and recognizer fixed and compare identical examples with and without Hough
-rectification. Freeze text normalization. Report exact-plate match and character error rate (CER): summed edit distances
-divided by summed ground-truth character counts, with an explicit empty-GT policy. Include failure,
-fallback, coverage and latency. Do not score only examples that rectified successfully.
+Run the same detector and recognizer on the same examples with and without Hough rectification. Freeze text normalization. Count exact matches. For character error rate, sum insertions, deletions and substitutions in the shortest edits, then divide by the total number of reference characters. State how you handle empty references.
 
-Separate evaluation on supplied plate regions of interest (ROIs) from end-to-end evaluation including detector misses.
-Inspect helped and harmed examples by angle, size and lighting. If estimating uncertainty, resample
-independent vehicles/videos/flight groups rather than individual dependent frames. Few groups limit
-the conclusion; do not invent confidence. Preserve a locked final test set.
+Keep failed rectifications and fallbacks in the results. Report coverage and latency. Score supplied crops separately from the whole pipeline, where the detector can miss. Inspect wins and losses by angle, size and lighting. For uncertainty, resample independent vehicles or recordings together. With very few groups, show each result and limit the claim.
 
 ## Motion from tracklets
 
-A row may summarize speed, direction change, duration, stops and stability. Define timestamps,
-missing frames, fragmentation, camera motion and units. Pixel displacement may reflect camera
-motion; meters per second require geometry/calibration. For an online decision at two seconds,
-features from the completed track leak the future. Offline use is valid only if that is the contract.
+A tracklet links observations of one apparent object over a short time. If the decision is due after two seconds, stop there. Compute speed, turns, stops and stability from available timestamps. Specify how you handle missing frames, fragmented tracks and camera movement. Converting pixels to metres needs calibration.
 
-Start with a simple rule/majority and a small model such as XGBoost. Boosting adds learners
-sequentially; bootstrapping is resampling, not boosting. Limit configurations, inspect failure
-slices, save feature order/missingness rules and reload the selected artifact. A successful search
-log does not prove that best_estimator was what the service loaded.
+Compare a majority prediction or speed rule with a small boosted model such as XGBoost. Boosting adds learners sequentially. Bootstrapping resamples observations. Limit the search, save feature order and missing-value rules, reload the winner and verify which artifact the service used.
 
 ## Detection rescoring
 
-Freeze the detector and define correctness against independent ground-truth annotations. Use a one-to-one matching rule based on
-class and intersection over union (IoU), the overlap area divided by the union area. Do not use predicted classes/scores as truth. Use detections
-from groups held out from detector fitting or a planned out-of-fold procedure, and reserve an
-independent test for the combined decision. Rescoring cannot recover absent proposals.
+Freeze the detector. Match detections to independent labels once per object using class and intersection over union. Train the rescorer on predictions from held-out groups or out-of-fold models. Reserve another test set for the combined system. A missing proposal cannot be rescued by changing scores.
 
-Candidate features include raw score, class, geometry, ground sample distance (GSD, ground distance per image pixel), sensor, viewing angle and quality.
-Define angle convention, units and missing values. There is no universal rule that more vertical
-imagery is worse; test that hypothesis on this data. Pixels times GSD approximate a footprint only
-under suitable geometry. Axis-aligned boxes, clipping, partial objects and incorrect metadata can
-make physically implausible dimensions misleading.
+Try raw confidence, class, box dimensions, sensor, angle and image quality. Ground sample distance measures ground distance per pixel. Multiplying by box width estimates physical width only when geometry, clipping and metadata allow it. Record units, angle convention and missing values. Test the effect of viewing angle on your data.
 
-Compare raw score, a simple rule and the learned model; ablate metadata and check new scenes/sensors.
-If claiming probability calibration, use reliability analysis and suitable scoring rules; better
-PR or lower Brier alone does not establish better calibration. Track source assumptions explicitly.
+Compare the raw ranking, a simple rule and the learned scores. Repeat without metadata and on unfamiliar sensors. For calibration, group predictions by score and compare each group with observed frequencies. A better Brier score can also reflect improved discrimination.
 
 <!-- trainee-navigation -->
 [← Previous — PCA, clustering, EM/GMM, t-SNE and UMAP](../reading/ml-unsupervised.md) · [Next → — Evaluate a change and train two small classical models](../../labs/research/03-evaluation-ml.md)

@@ -6,7 +6,9 @@
 
 [Chapter index](chapter-index.md) · [Source coverage](sources.md)
 
-**Reading is for you; page completion is optional.** If you can explain the concepts and answer the mentor's questions yourself, that is enough. Use these pages and the course videos to deepen understanding during the exercises with your approved agent. [Learning route and manual-work boundaries](chapter-index.md).
+Follow a small vehicle from its original pixels to a class score, a box and a mask. Learn how a weight changes, then how convolutions collect local evidence. After that, follow information across frames and patches. Finish by measuring what the deployed system can see and how long a user waits.
+
+Use the chapters offline. The video links below are optional companions for study. Check the syllabus for your assigned work.
 
 <details>
 <summary>On this page</summary>

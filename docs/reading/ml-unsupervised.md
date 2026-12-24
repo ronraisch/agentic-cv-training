@@ -6,7 +6,9 @@
 
 [Chapter index](chapter-index.md) · [Source coverage](sources.md)
 
-You receive image crops without class labels. Each crop has been converted to a vector of measurements. Can you find related groups, compress the measurements or draw a map that helps you inspect the collection? Those are different goals. The geometry of the vectors determines what structure is available to each method.
+## Did we discover two kinds of vehicle or two cameras?
+
+You plot image embeddings, one point per crop. Two islands appear. Before naming either island, pick a few points from each and look at the original images.
 
 <details>
 <summary>Jump to a concept</summary>
@@ -29,9 +31,21 @@ You receive image crops without class labels. Each crop has been converted to a 
 
 ## Structure depends on representation
 
+An embedding is a list of numbers used to represent an example. Distance measures similarity only in the features that made it into that list. A camera watermark can be a wonderfully consistent feature.
+
+<details>
+<summary>Read the full explanation</summary>
+
 Unsupervised methods optimize a structure criterion without direct class supervision. A cluster is not automatically a semantic category. Feature scaling, distance, density and acquisition artifacts all change the discovered structure. Inspect examples and stability before assigning meaning. Keep data used for exploratory visualization distinct from a claim of predictive performance.
 
+</details>
+
 ## Principal component analysis
+
+Centre the points by subtracting their mean. Principal component analysis finds the direction along which their projections vary most. Project onto it by taking a dot product. The next direction captures as much remaining variation as possible while staying perpendicular.
+
+<details>
+<summary>Read the full explanation</summary>
 
 ### Which direction captures the variation?
 
@@ -50,6 +64,8 @@ Standardization changes the optimization from raw units to scaled units. Whiteni
 Suppose you measure average brightness and aspect ratio on image crops. There are bright and dark captures of both cars and trucks. Brightness changes strongly across captures, while aspect ratio varies less but helps distinguish the vehicle types. If the variation in brightness dominates the representation, the first principal component can mostly describe lighting. Keeping only that component can discard useful shape information.
 
 PCA chooses directions by variance. It uses neither vehicle labels nor the downstream retrieval objective. Scaling the original measurements can change which direction explains the most variation. This is useful when the units are arbitrary, but it does not automatically make the resulting components semantic. Inspect how reconstruction error and task performance change with the number of components. For clustering, also inspect some real members of each cluster. An appealing scatter plot can make a sensor or collection effect easy to see, which is valuable even when it does not reveal object categories.
+
+</details>
 
 ### Self-check
 
@@ -74,15 +90,38 @@ PCA chooses directions of variance without class labels. High variance can descr
 
 ## K-means and hierarchical clustering
 
+K-means alternates two steps. Assign each point to its nearest centre, then move each centre to its assigned mean. Hierarchical clustering instead builds a nested family of groups. Where you cut the resulting tree determines the grouping.
+
+![Each ring moves to the mean of its assigned dots. Watch the colours change when a different ring becomes closer.](assets/means.gif)
+
+Each ring moves to the mean of its assigned dots. Watch the colours change when a different ring becomes closer.
+
+<details>
+<summary>Read the full explanation</summary>
+
 K-means alternates assignment to the nearest center and center updates to cluster means, reducing within-cluster squared Euclidean distance. Initialization and K matter; multiple restarts help with local solutions. It prefers compact roughly isotropic groups and requires a convention for empty clusters. A small objective does not establish that the clusters match useful classes.
 
 Agglomerative hierarchical clustering repeatedly merges groups using a linkage criterion. Single linkage can chain through bridges; complete linkage prefers compact groups; average linkage averages cross-group distances. A dendrogram shows a hierarchy, but cutting it at one distance is a modeling decision. Computational and memory costs can grow quadratically, so a demonstration on a small sample may not scale to millions of proposals.
 
+</details>
+
 ## Density and graph methods
+
+For curved groups, ask who can reach whom through dense neighbourhoods. DBSCAN expands around points with enough nearby neighbours and can leave isolated points unassigned. Graph methods connect neighbours and search for strongly connected communities.
+
+<details>
+<summary>Read the full explanation</summary>
 
 DBSCAN joins density-connected neighborhoods, with epsilon setting a spatial scale and minimum samples defining density. It can find irregular shapes and mark noise without choosing a cluster count, but one global scale struggles with strongly varying densities and high-dimensional distances. Spectral clustering builds an affinity graph, forms a graph Laplacian, embeds vertices using selected eigenvectors and clusters the embedding. Graph connectivity, affinity bandwidth and normalization can dominate the result. A disconnected graph may encode the answer before any later clustering step.
 
+</details>
+
 ## Mixtures and expectation maximization
+
+A Gaussian mixture gives each point a share of membership in each bell-shaped component. Expectation maximization alternates estimating those shares and updating each component’s mean, covariance and weight from them.
+
+<details>
+<summary>See the calculation</summary>
 
 A Gaussian mixture models $p(x)=\sum_k\pi_k\,\mathcal{N}(x\mid\mu_k,\Sigma_k)$, where nonnegative mixture weights sum to one. Components give soft membership rather than mandatory hard cluster labels. EM alternates an E-step computing responsibilities proportional to pi_k times each component likelihood, and an M-step updating weights, means and covariances with those responsibilities.
 
@@ -93,6 +132,8 @@ In a basic full-covariance update, each mean is a responsibility-weighted averag
 Suppose observed vehicle lengths have two broad concentrations, one near 4 m and one near 8 m. K-means assigns a 6 m observation to one centre, with some convention if distances tie. A Gaussian mixture can give it partial membership in both components. If both components have the same spread and weight, that midpoint has equal membership. A 4 m observation is more likely under the first component, with the strength of that preference depending on the spread.
 
 Expectation maximization alternates two operations. Given the current distributions, estimate how much each component explains each observation. Given those fractional memberships, refit the component means, spreads and weights. This resembles repeatedly reassigning and averaging in k-means, with fractional assignments and a richer model. Different starting points can produce different solutions. Compare the fit and inspect examples associated with each component before giving the groups names.
+
+</details>
 
 ### Self-check
 
@@ -117,13 +158,25 @@ The E-step estimates responsibilities under the current model. The M-step uses t
 
 ## Nonlinear visualization
 
+t-SNE and UMAP try to keep important neighbourhood relationships in a low-dimensional picture. Layout changes with settings and initialization. Measure neighbour agreement in the original space before interpreting a gap on the screen.
+
+<details>
+<summary>Read the full explanation</summary>
+
 t-SNE emphasizes local neighbor relationships by matching probability distributions in high and low dimensions. Perplexity, learning rate, initialization and sample density affect its map. Visual cluster area is not population size or original variance, and distances between separated groups are not a calibrated semantic distance. Repeat with several settings before interpreting an apparent island.
 
 UMAP constructs a weighted neighborhood graph and optimizes a low-dimensional representation. Neighbor count and minimum distance change the local/global appearance. It can provide useful projections and transformations, but a clean picture remains a model output. Validate meaningful neighborhood structure in the original representation and with actual examples. Do not use a visually separated t-SNE figure as evidence that a classifier will generalize to new sensors.
 
+</details>
+
 <a name="start-with-a-case"></a>
 
 ## Two clusters, two possible explanations
+
+Colour the same plot by camera, then by vehicle type. If camera explains the split, repeat the analysis inside each camera. Look for cross-camera neighbours depicting the same vehicle type.
+
+<details>
+<summary>Read the full explanation</summary>
 
 An embedding plot separates a dataset into two attractive islands. Looking at the images reveals that one island is bright and the other dark; both contain cars and trucks. The grouping is real, but it may not reflect the distinction we wanted.
 
@@ -133,9 +186,18 @@ Unsupervised methods organize the representation and relationships we give them.
 
 That makes representation, scaling and distance part of the explanation, rather than details to choose after seeing the plot.
 
+</details>
+
 ## Outliers and practical interpretation
 
+An isolated point could be rare equipment or a decoding error. Open the crop, trace its source and check whether the same conclusion survives another representation.
+
+<details>
+<summary>Read the full explanation</summary>
+
 An anomaly is unusual relative to a reference distribution, not necessarily an error or threat. Density models, one-class methods and reconstruction residuals reveal different notions of unusualness. A new legitimate sensor can look anomalous while an adversarially plausible failure appears normal. In the proposal-retrieval workflow, show nearest examples for each discovered group, audit noise points and record the sampling design. Ask your agent for a plausible alternative explanation for each cluster, then test it on metadata and held-out inputs.
+
+</details>
 
 <details>
 <summary>Original source references and provenance</summary>
@@ -177,6 +239,17 @@ Original teaching text covering the cited topics, not a verbatim mirror. These r
 - [https://www.geeksforgeeks.org/machine-learning/ml-expectation-maximization-algorithm/](https://www.geeksforgeeks.org/machine-learning/ml-expectation-maximization-algorithm/)
 
 - [https://www.kaggle.com/code/vipulgandhi/spectral-clustering-detailed-explanation](https://www.kaggle.com/code/vipulgandhi/spectral-clustering-detailed-explanation)
+
+</details>
+
+**Try it yourself**
+
+For points 0, 2, 8 and 10, start centres at 0 and 8. Where do they move after one step?
+
+<details>
+<summary>Check my reasoning</summary>
+
+The groups are {0, 2} and {8, 10}. Their means are 1 and 9.
 
 </details>
 

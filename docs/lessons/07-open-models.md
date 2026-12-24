@@ -6,12 +6,11 @@
 
 [Deep Learning syllabus](../syllabi/deep.md) · [Ordinary-camera video](../../labs/research/05-video.md)
 
-This short lesson supplements that route; reading completion is optional when understanding is demonstrated.
 
 Required before the Part 4 video baseline. Count about two hours of study and self-check within the
 [DL study estimate](../syllabi/deep.md#viewing-and-study), and one hour of probing within the
 [ordinary-camera video work allocation](../training/EXERCISE_INDEX.md#assignments-in-order).
-This replaces repeated representation introductions; it is not another model-training project.
+Use the same images throughout so you can compare what each model tells you.
 
 ## Three tools, three output contracts
 
@@ -27,66 +26,27 @@ Some models span several roles, but their particular input/output and evaluation
 
 ## Build an embedding intuition
 
-An embedding is a vector learned for an objective, not a list of named facts. Two images can be
-close because of background or appearance even when their tiny objects differ. Image-image
-similarity can support retrieval, nearest-neighbor labels or a small learned classifier. A frozen
-encoder turns supervised learning into learning a decision rule over its representation; it saves
-training work but cannot promise to preserve every detail the consumer needs.
+Find two photographs of the same car on different roads and a third showing a different car on the first road. Which pair do you expect an image search to return? An embedding encodes whatever distinctions helped its training objective. Background may win.
 
-Contrastive image/text learning pulls matched pairs toward one another relative to mismatched
-pairs. Alignment enables comparing an image vector with text vectors. An image-only self-supervised
-encoder need not have any compatible text encoder. Equal dimensions do not imply a common space,
-and vectors from different revisions are not automatically comparable.
+Take the unit vectors (1, 0), (0.8, 0.6) and (0, 1). Their dot products with the first are 1, 0.8 and 0. For nonzero vectors, divide each by its length first to get cosine similarity. Zero means perpendicular in this space. It says nothing by itself about contradictory meanings. A score of 0.8 gives no guarantee of an 80% success rate.
 
-For two unit-normalized vectors, cosine similarity is their dot product. For arbitrary vectors,
-normalize nonzero vectors first; a raw dot product also depends on vector magnitude. Try the toy
-vectors (1,0), (0.8,0.6), (0,1): similarities to the first are 1, 0.8 and 0. Why is 0 not proof of
-semantic contradiction? The learned coordinate system and data distribution determine its meaning.
-A similarity of 0.8 does not mean an 80% chance that an object exists.
+Contrastive training rewards matching images and captions relative to mismatches. That shared training makes text queries possible. Two unrelated encoders can both output 768 numbers and disagree completely about what each direction means. Check compatibility again after a revision.
 
-Zero-shot classification compares image/text embeddings for candidate descriptions without fitting
-a new task-specific head. Few-shot learning uses a small labeled set, for example prototypes or a
-linear head. Fine-tuning updates some encoder weights. Compare their label, compute and maintenance
-costs rather than assuming zero-shot always wins. A softmax over two descriptions will distribute
-all mass among them, even if neither describes the image; adding a third description changes those
-relative probabilities. Independent yes/no questions need not form one mutually exclusive class set.
+Try zero-shot classification by comparing an image with candidate descriptions. Add a third description and watch the softmax shares change. Even an empty road gets a winner. For independent questions, score each separately. With a few labels, average examples into class prototypes or learn a linear classifier on frozen vectors. Fine-tuning changes the encoder itself. Compare label cost, compute and maintenance.
 
-Check full-image versus crop representations: resizing a large satellite tile can erase a vehicle
-while leaving road context. Pooling ordinary-camera frames may capture presence but discard order.
-A video encoder's temporal behavior must be checked; averaging image embeddings does not make an
-image encoder a video model. Draw the information lost at each resize, crop, patch and pooling step.
+Repeat the search on a vehicle crop. Resizing a full tile may erase the car. Averaging frame vectors may erase order. Sketch what survives each crop, resize, patch projection and pooling operation.
 
 ## Open vocabulary is not unlimited visual competence
 
-A closed-set detector has a predefined output label set. An open-vocabulary detector accepts text
-concepts beyond a fixed downstream label list, using learned vision/language relationships. Text
-conditioning does not guarantee that an unseen class, small object, language or domain will work.
-Zero-shot on a target benchmark also does not prove absence of related concepts in pretraining.
+Ask for “car”, “vehicle” and “red car” on the same image. A closed-set detector offers fixed categories. An open-vocabulary detector lets you supply text. A phrase becomes grounded when the model associates it with a region. A global match gives you no box, and an unlabelled mask gives you no category.
 
-A global CLIP similarity cannot directly localize all instances. A detector needs spatial evidence
-and region outputs; generic segmentation alone does not identify their category. Text grounding
-associates a phrase with a region. Inspect the selected model's supported phrase syntax, score and
-coordinate definitions rather than treating all detector interfaces as interchangeable.
-
-Compare prompts such as 'car', 'vehicle' and 'red car' on the same image. Record missed objects,
-duplicate boxes and attribute errors. Inspect resizing, original-image coordinate mapping, thresholds
-and postprocessing. Query-specific scores are not automatically comparable or calibrated. Tune a
-threshold on validation data; do not select the best wording on the final test. A score change after
-a prompt change can reflect the query, not an improved underlying detector.
+Read the phrase syntax and coordinate convention for your detector. Map boxes back to the original image. Count misses, duplicates and cases where a red background fools the model. Scores can shift with wording. Choose prompts and thresholds on validation data and check them on untouched examples. A zero-shot benchmark can still include concepts seen during pretraining. Test new languages, small objects and new domains directly.
 
 ## VLM intuition and limits
 
-A typical generative VLM encodes visual inputs into features/tokens, connects them to a language
-model, and generates an answer conditioned on text and visual evidence. Image resolution, number
-of frames and prompt length affect cost. A structured JSON response makes parsing easier, but does
-not make the answer true. A fluent answer can rely on language priors rather than visible evidence.
-Generated confidence and token likelihood are not automatically calibrated answer probabilities.
+A generative vision-language model passes visual features to a language model that writes an answer one token at a time. More pixels, frames and prompt tokens can raise cost. A valid JSON answer is easy to parse and can still describe an object that never appeared.
 
-Ask a grounded question, inspect the actual visual input, and compare to independent labels. Include
-absent objects, ambiguity and insufficient evidence. Distinguish a load/parse failure from 'no'.
-An image VLM shown sampled frames cannot establish an event it never saw. Even a video-capable
-model needs valid sampling, timestamps and a temporal test. No grounding/VQA benchmark alone proves
-reliability on small remote-sensing objects or ordinary-camera video in the team's deployment.
+Show an empty crop, an ambiguous crop and a clear one. Compare the answers with independent labels. Keep “no”, “insufficient evidence” and “failed to parse” separate. Check which frames reached the model before trusting an event claim. A fluent explanation, a token probability and a public benchmark score each leave local reliability to be measured.
 
 ## Use an open model deliberately
 

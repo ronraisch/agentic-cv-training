@@ -6,7 +6,9 @@
 
 [Chapter index](chapter-index.md) · [Source coverage](sources.md)
 
-**Reading is for you; page completion is optional.** If you can explain the concepts and answer the mentor's questions yourself, that is enough. Use these pages and the course videos to deepen understanding during the exercises with your approved agent. [Learning route and manual-work boundaries](chapter-index.md).
+Imagine being on the receiving end of a thousand camera alerts. Decide which events you care about, how to count mistakes and which cameras to hold back for a fair test. Then compare what different learning algorithms do with the same observations.
+
+Use the chapters offline. The video links below are optional companions for study. Check the syllabus for your assigned work.
 
 <details>
 <summary>On this page</summary>

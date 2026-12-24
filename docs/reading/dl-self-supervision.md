@@ -6,7 +6,9 @@
 
 [Chapter index](chapter-index.md) · [Source coverage](sources.md)
 
-A collection of images can be useful even if nobody has labelled which objects appear in each image. The images themselves supply relationships, such as two crops of the same photo. A learning objective can use those relationships to train a representation that will later be tested on a task with its own labels.
+## Which differences should the network ignore?
+
+Make two crops from one aerial tile. One contains a truck and the other contains only trees. Training their embeddings to agree teaches a very particular lesson about trucks.
 
 <details>
 <summary>Jump to a concept</summary>
@@ -27,11 +29,23 @@ A collection of images can be useful even if nobody has labelled which objects a
 
 ## The training signal defines useful invariance
 
+Self-supervision creates targets from the data itself. Treating two views as equivalent encourages invariance, meaning their representations stay close despite the change. Decide whether the downstream task needs the feature you’re discarding.
+
+<details>
+<summary>Read the full explanation</summary>
+
 Self-supervision creates a learning target from the observations. Two transformed views of one image may be a positive pair, a masked patch may be a reconstruction target, or one model's output may supervise another view. The chosen transformations define what the representation should ignore. Cropping can remove the object of interest, and color invariance can be harmful if color is the operational attribute. Pretraining is not automatically neutral with respect to the downstream task.
+
+</details>
 
 <a name="start-with-a-case"></a>
 
 ## What two augmented views have in common
+
+Inspect paired views after all transformations. Colour jitter may help when lighting varies. It can hurt when the user asks for a red car. Random crops need enough shared evidence for the intended task.
+
+<details>
+<summary>Read the full explanation</summary>
 
 A wide image contains a tiny truck. One augmented crop includes it; another contains only the surrounding background. The training process still treats these as related views of the same source image.
 
@@ -40,6 +54,8 @@ A wide image contains a tiny truck. One augmented crop includes it; another cont
 That supervision can be useful, but it does not explicitly say that the truck must survive in both views. The transformations help define which differences the representation learns to ignore. At small object scales, inspecting actual crop pairs can reveal a mismatch between the pretraining task and the downstream task.
 
 Contrastive objectives use similar or dissimilar examples. In a teacher–student objective, a teacher model supplies a target output and the student learns to match it. Both approaches build on such relationships, with additional mechanisms needed to avoid trivial representations.
+
+</details>
 
 ### Self-check
 
@@ -64,6 +80,11 @@ A view can remain a positive under the training rule while losing relevant conte
 
 ## Contrastive and triplet objectives
 
+A contrastive objective rewards a matching pair relative to alternatives. A triplet loss max(0, dpositive − dnegative + margin) becomes zero when the negative is farther away by at least the margin. Two views of similar trucks can become accidental negatives.
+
+<details>
+<summary>Read the full explanation</summary>
+
 ### Put a number on a useful neighbor
 
 Take two crops of the same car from consecutive frames and one crop of a different car. An encoder maps each crop to a vector. Suppose a distance function gives 0.7 between the first two vectors and 0.5 between the first and third. The different car is currently closer to your query than the same car.
@@ -84,13 +105,22 @@ Now take a second truck from a different image. In instance-level contrastive tr
 
 A representation that maps everything to one vector would make positive pairs close, with no discrimination. This is the collapse problem. Contrastive negatives provide one way to oppose it. Teacher–student approaches use other design choices to shape and stabilize the target representations.
 
+</details>
+
 <a name="collapse-and-teacher-student-learning"></a>
 
 ## Collapse and teacher/student learning
 
+If every image receives the same vector, positive pairs agree perfectly and retrieval fails. This is collapse. DINO trains a student to predict a slowly updated teacher’s outputs across views, using centring and sharpening to help keep the targets informative.
+
+<details>
+<summary>Read the full explanation</summary>
+
 If every input maps to the same vector, matching views becomes trivial but the representation is useless. Negative comparisons, normalization, stop-gradient (blocking backpropagation through a branch), target transformations and architectural asymmetry are among the tools used to avoid collapse. Each method needs its own explanation; “it has a teacher” is not sufficient.
 
 The self-supervised DINO family trains a student to match a teacher across views, with a teacher commonly updated from the student over time and output transformations controlling training. DINOv2 and DINOv3 extend the representation-learning line through different data, objectives and training refinements. Treat each checkpoint as a specific encoder with a defined patch size, output-token convention, normalization and license. Do not assume that a pooled classification vector and a dense patch feature map are interchangeable.
+
+</details>
 
 [![Two views of one image enter DINO student and teacher branches; stop-gradient and an exponential moving average separate their updates.](assets/paper-figures/dino-fig2.webp)](assets/paper-figures/dino-fig2.webp)
 
@@ -133,17 +163,38 @@ Identical vectors satisfy a closeness objective trivially and cannot distinguish
 
 ## Evaluate a frozen representation
 
+Freeze the encoder. Retrieve nearest neighbours and train a small linear classifier using the same split for each candidate. Inspect performance by object size and camera so a better scene representation cannot hide worse object features.
+
+<details>
+<summary>Read the full explanation</summary>
+
 Linear probing trains a small classifier on frozen features. KNN tests neighborhood structure. Fine-tuning changes the encoder as well as the head and has a different compute and overfitting profile. Report the number of labeled examples, class split and whether novel test categories were used in model selection. Strong image-level transfer does not establish precise instance localization. Crop context, object scale and resize strategy affect proposal embeddings.
 
 For vector comparison, cosine similarity normalizes direction while Euclidean distance also reflects norms unless vectors are normalized. On unit vectors, squared Euclidean distance is 2−2 cosine similarity. Verify that stored and queried vectors use the same encoder, preprocessing and normalization. An index of mixed versions can return mathematically valid but semantically meaningless neighbors.
 
+</details>
+
 ## Few-shot and feedback
+
+With five labels per class, repeat the experiment with several selections. Keep the evaluation examples separate from the support examples used to define each class. Review feedback for repeated near duplicates.
+
+<details>
+<summary>Read the full explanation</summary>
 
 A prototype averages support embeddings for a class. A linear/SVM head can learn a boundary from positive and negative feedback. A Mahalanobis score accounts for covariance, but few supports make a full covariance unstable; shrinkage or shared covariance assumptions can help. Tune such choices without leaking query labels. Report uncertainty and inspect confusing negatives rather than treating a high similarity as a verified semantic label.
 
+</details>
+
 ## Inspecting an embedding at object scale
 
+Compare the full tile, a tight truck crop and a ring of background. If the ring alone retrieves the same neighbours, the representation may be matching parking lots. Try pooling features inside the truck region.
+
+<details>
+<summary>Read the full explanation</summary>
+
 With a frozen encoder, changing only the crop context or resize policy isolates a small but important part of the retrieval system. The nearest images show whether the representation follows the object, the background or an attribute such as colour. Proposal recall remains a separate limit: a good embedding cannot retrieve a crop the detector never produced.
+
+</details>
 
 <details>
 <summary>Original source references and provenance</summary>
@@ -159,6 +210,17 @@ Original teaching text covering the cited topics, not a verbatim mirror. These r
 - [https://lilianweng.github.io/posts/2019-11-10-self-supervised/](https://lilianweng.github.io/posts/2019-11-10-self-supervised/)
 
 - [https://lilianweng.github.io/posts/2021-05-31-contrastive/#moco--moco-v2](https://lilianweng.github.io/posts/2021-05-31-contrastive/#moco--moco-v2)
+
+</details>
+
+**Try it yourself**
+
+Positive distance is 0.4, negative distance 0.6 and margin 0.3. What loss remains?
+
+<details>
+<summary>Check my reasoning</summary>
+
+0.4 − 0.6 + 0.3 = 0.1. The order is right, but the gap is still too small.
 
 </details>
 

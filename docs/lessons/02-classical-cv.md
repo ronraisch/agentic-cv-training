@@ -6,58 +6,31 @@
 
 [CV syllabus](../syllabi/cv.md) · [Plate rectification and stitching](../../labs/research/02-classical-cv.md)
 
-This short lesson supplements that route; reading completion is optional when understanding is demonstrated.
+You have a photograph of a car and a box around its plate. Before straightening anything, look at all four corners. If one falls outside the crop, go back to the original image while you still have it.
 
 ## Filtering and coordinates
 
-An image has channel order, dtype, range and spatial meaning. RGB and BGR are different; uint8
-arithmetic can overflow. Convolution aggregates a neighborhood with a kernel. Blur can suppress
-noise and erase small details. Sobel measures local changes; Canny produces edges, not guaranteed
-object boundaries. Letters and bolts may create stronger edges than a plate frame.
+Write down the channel order and range. Swapping RGB and BGR changes colours. Subtracting unsigned bytes can wrap around. Convert to a suitable type before measuring differences.
 
-Explain correlation versus convolution, Gaussian scale, separable filtering and why smoothing
-before downsampling reduces aliasing. Use one small example rather than a full second signal course.
-Morphology changes binary shapes: erosion shrinks, dilation expands, opening erodes then dilates,
-and closing reverses the order. The kernel can remove true small objects or merge adjacent ones.
-Preserve class IDs when resizing label masks. Keep the coordinate/inverse-transform contract.
+Follow [one stroke through a filter](../reading/cv-filtering.md). Reverse an asymmetric kernel to compare convolution with correlation. Increase the Gaussian width and watch the stroke fade. A separable blur runs along rows and then columns. Blur before shrinking to reduce aliasing.
+
+Sobel estimates intensity changes. Canny links selected edges. A bolt can produce a stronger response than a plate border. On a binary mask, erosion removes foreground near the boundary and dilation expands it. Opening erodes then dilates to remove small features. Closing reverses the steps to bridge gaps. Check for merged letters. Resize class IDs with nearest-neighbour sampling.
 
 ## Hough and plate rectification
 
-A useful line representation is rho = x*cos(theta) + y*sin(theta). Edge points vote in parameter
-space; compatible support forms candidate lines. Standard Hough produces line parameters;
-probabilistic Hough may produce segments. Bin size, support threshold, segment length and gaps
-control different tradeoffs. Select plausible plate boundaries, not blindly the four strongest lines.
-Show candidate overlays as well as the final crop.
+Use [the voting animation](../reading/cv-geometry.md) to see how points agree on a line. Standard Hough returns line parameters. A probabilistic variant can return segments. Adjust angle and distance bins to control resolution, the vote threshold to control support, and segment length and gap settings to handle broken borders.
 
-Four consistent nondegenerate correspondences can determine a planar projective mapping, but
-four points alone do not establish stable estimation. Check corner ordering, convexity, area,
-orientation and degeneracy. An affine map cannot represent every perspective distortion.
-Homogeneous coordinates allow translation and projection to be expressed with matrices.
+Overlay the candidates. Choose four sides that form a plausible plate. Intersect them, order the corners consistently and inspect area, convexity and orientation. Four point pairs in general position determine a homography, but nearly collinear points make it unstable. A projective transform can straighten converging edges that an affine transform leaves converging.
 
-An axis-aligned detector ROI may truncate the true plate. A warp cannot recover pixels that were
-removed; clarify margins and use of the original image. Keep x/y, width/height, resize and padding
-conventions explicit. Missing reliable boundaries require a documented failure/fallback policy.
-Part 2 checks geometry and examples. Formal evidence of improved recognition comes in part 3.
+Record the crop offset, padding, width and height. Map a point from the original to the result and back. Decide what the caller sees when an edge is missing. You’ll measure recognition gains in Part 3. Here you’re checking geometry.
 
 ## Stitching exactly two images
 
-Find features and descriptors, match with a suitable distance and reject ambiguous matches.
-RANSAC reduces the effect of outliers under its assumed model; repeated patterns, poor spatial
-coverage or the wrong geometry can still produce a bad transform. Inspect inlier distribution,
-not just count. Explain a corner detector/descriptor at a conceptual level; exhaustive Harris/SIFT
-and optical-flow derivations are optional follow-up.
+Choose distinctive corners, describe their neighbourhoods and compare descriptors using an appropriate distance. Reject ambiguous pairs. Fit a homography with [RANSAC](../reading/cv-matching-motion.md) and plot the agreeing matches. A cluster on one building leaves the far side poorly constrained.
 
-State the direction of the homography. Transform image corners to compute a canvas and translation
-that preserve negative coordinates, then warp and blend the overlap. A smooth seam does not repair
-bad registration. Use independent check points, reprojection error and an explicit no-overlap case.
+If you map image B into A, transform B’s corners into A’s coordinates. Include both sets of corners when computing the canvas. A minimum x of −30 means both images need a 30-pixel shift to the right. Warp first and inspect independent landmark errors before blending.
 
-An airborne sensor translates; buildings and terrain introduce parallax. A single homography is
-a planar approximation, not a general orthomosaic. Lens distortion, rolling shutter, scene motion
-and exposure changes may matter. Explain when to reject a stitch or choose another model; do not
-claim geospatial accuracy without reference-system checks and independent measurements.
-
-Self-check: intersect known lines, map a point forward/backward and explain a parallax counterexample.
-Two-image stitching is required; extending to more images requires explicit mentor approval.
+Try a pair with no overlap. Reject unsupported alignments. For aerial views, check whether parallax separates rooftops from roads. Lens distortion, rolling shutter, movement and exposure changes can also spoil a seam. Claim geographic accuracy only after checking the coordinate reference system and measuring independent landmarks. Ask your mentor before extending this exercise beyond two images.
 
 <!-- trainee-navigation -->
 [← Previous — Features, RANSAC, warping, optical flow and tracking](../reading/cv-matching-motion.md) · [Next → — Rectify a licence plate and stitch two airborne images](../../labs/research/02-classical-cv.md)

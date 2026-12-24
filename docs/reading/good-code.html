@@ -15,8 +15,7 @@
 
 </header>
 <main>
-<p>A teammate reviewing a change should be able to predict what the code does, find where a rule belongs, and check that changing it preserves the rest of the behavior. The same applies to a coding agent working with a limited slice of the repository. Start with names and contracts, then use tests and automated checks to verify the behavior that matters.</p>
-
+<section class="opening"><h2>What does an empty list mean?</h2><p>A user sees “No vehicles.” The image might be empty, the detector might have failed, or the file might never have opened. If all three paths return an empty list, even a careful caller can mislead the user.</p></section>
 <details>
 <summary>Jump to a concept</summary>
 <ul>
@@ -28,7 +27,10 @@
 </ul>
 </details>
 
+
 <h2 id="clean-code-fundamentals">Clean-code fundamentals and the original talks</h2>
+<p>Read the calling code first. Imagine replacing the detector with a different one tomorrow. Which decisions should the person drawing boxes still have to make? Keep decoding and model-specific details close to the detector.</p>
+<details class="depth"><summary>Work through the code</summary>
 <p>The original training outline pairs two Uncle Bob talks with the shape-rendering exercise. Use them as the starting point for studying readable code and disciplined improvement. The explanations below apply clean-code principles to this course's Python work. <a href="https://youtu.be/7EmboKQH8lM">First original talk</a> · <a href="https://youtu.be/2a_ytyt9sf8">Second original talk</a></p>
 <p>Code is read whenever someone diagnoses a bug, changes a requirement or reviews an implementation. Each unclear name, hidden dependency and duplicated rule adds a question the reader must answer before making a safe change. Good coding practice reduces that investigation. You should be able to follow a normal input through the program and identify where a change belongs.</p>
 
@@ -131,8 +133,12 @@ assert status == JobStatus.COMPLETED
 <li>Where do two consumers implement the same rule, and which check would expose disagreement?</li>
 <li>What valid boundary case and failure case would you run after the next refactoring?</li>
 </ul>
+</details>
+
 
 <h2 id="make-the-contract-visible">Make the contract visible</h2>
+<p>Give a successful detection a simple meaning. An empty collection means the image was processed and no boxes survived. A missing file raises an error with the path. Document whether the right and bottom edges belong to a box.</p>
+<details class="depth"><summary>Work through the code</summary>
 <p>Suppose a detection report needs the area of a bounding box. The first version makes the reader decode four positions in a tuple. The second version names the positions and states the coordinate convention and units at the function boundary. Both compute the same area for a valid box.</p>
 <pre><code class="language-python">def area(b):
     return (b[2] - b[0]) * (b[3] - b[1])
@@ -149,8 +155,12 @@ assert status == JobStatus.COMPLETED
 </code></pre>
 <p>For <code>(10, 20, 13, 22)</code>, the box covers columns 10 through 12 and rows 20 through 21, so the area is 6 square pixels. Including both upper bounds would give 12. The signature expects four integers, and the docstring gives their order and meaning. Validate external coordinates where they enter the program so the area calculation can assume the bounds are ordered.</p>
 <p>Use names for domain meaning, such as <code>width_px</code> and <code>min_score</code>. Use docstrings for assumptions callers need, such as coordinate order, units, raised errors and output shape. Use comments for the reason behind a choice, such as a compatibility constraint that explains an otherwise surprising conversion.</p>
+</details>
+
 
 <h2 id="hide-complexity-behind-a-small-interface">Hide complexity behind a small interface</h2>
+<p>Separate loading, predicting and drawing. A function that takes an image and returns boxes can serve both a notebook and a worker. The worker decides whether to retry. The drawing function needs neither a queue nor a model.</p>
+<details class="depth"><summary>Work through the code</summary>
 <p>In the shape renderer, parsing interprets the input format, validation checks the values, and drawing uses validated geometry. A renderer that accepts shapes can work with an XML reader today and another format later. If drawing code reads XML attributes directly, adding a new input format also requires changing how the renderer works.</p>
 
 <h3>Convert a bounding box at the input boundary</h3>
@@ -176,8 +186,12 @@ assert status == JobStatus.COMPLETED
 
 <p>A <strong>deep module</strong>, in John Ousterhout's terminology, handles substantial work behind a simple interface. For example, an image loader can expose <code>load_rgb_image(path)</code> and handle decoding and color conversion internally. Its contract tells callers what array they receive and how a failed read is reported. Callers can use that contract without studying the decoder or coordinating each step themselves. A helper that just forwards the same arguments to a decoder adds a step for the reader while hiding little.</p>
 <p>Trace one valid input and one malformed input through the capstone. Identify where each gets interpreted, where invalid geometry is rejected, and which code would change if the input format changed. Try the same reasoning with the existing interactive example. <a href="../playgrounds/design-patterns.html">Code design playground</a></p>
+</details>
+
 
 <h2 id="test-the-behavior-that-could-break">Test the behavior that could break</h2>
+<p>For a half-open box extending from x = 2 to x = 5, assert that the crop has width three and starts at column two. A test that checks width alone passes if every box shifts one pixel.</p>
+<details class="depth"><summary>Work through the code</summary>
 <p>Suppose a detector should keep scores of at least <code>0.5</code>. This rule includes the boundary value itself.</p>
 <pre><code class="language-python">def keep_detection(score: float) -&gt; bool:
     return score &gt;= 0.5
@@ -190,6 +204,8 @@ assert keep_detection(0.51)
 <p>Either of the outer cases executes the return line and contributes to <strong>line coverage</strong>. Both would still pass if someone changed <code>&gt;=</code> to <code>&gt;</code>. The assertion for <code>0.50</code> checks the specific behavior that would regress.</p>
 <p><strong>Mutation testing</strong> temporarily makes small code changes like this and reruns the tests. If an assertion fails, the tests detected that mutation. If the suite still passes, investigate whether a behavior is missing from the tests or the mutation is equivalent under the module's contract. Repeated test runs take time, so try it on a focused module first. An agent can propose a test for a surviving mutation, and a reviewer can check that its expected result matches the intended behavior.</p>
 <p>Try the same reasoning on the box converter. Changing <code>x_max &lt; x_min</code> to <code>x_max &lt;= x_min</code> still rejects reversed coordinates and still accepts the larger valid box. The one-pixel case catches the regression because equal endpoints are valid in the source format.</p>
+</details>
+
 <section class="self-check">
 <h3>Self-check</h3>
 <p>Suppose a mutation raises the threshold to <code>0.6</code>. Which assertions would fail? Would line coverage change?</p>
@@ -199,7 +215,10 @@ assert keep_detection(0.51)
 </details>
 </section>
 
+
 <h2 id="software-fundamentals-in-the-age-of-ai">Software fundamentals in the age of AI</h2>
+<p>Ask a coding agent to trace one result to the screen. Check the cited caller yourself, run a new input and reopen the output. If you only ran a unit test, say exactly which behavior that test covered.</p>
+<details class="depth"><summary>Read the full explanation</summary>
 <p>Matt Pocock talks with Robert C. Martin (Uncle Bob) about keeping software understandable as coding agents make changes. <a href="https://www.youtube.com/watch?v=zcLPGC-tvgk">Watch Uncle Bob on Software Fundamentals in the Age of AI</a></p>
 
 <h3>Give agents code they can reason about</h3>
@@ -225,7 +244,10 @@ assert keep_detection(0.51)
 <p>For the box example, give the implementer both coordinate conventions and the expected one-pixel result. Give the reviewer the same contract, the diff and the test command. The reviewer can check the public reader with an unseen input, follow the box to the cropper, and confirm that existing inputs still work.</p>
 <p>Correctness, simplicity, maintainability, testability and sound architecture are outcomes to verify. In test-driven development (TDD), you write a failing test for a small behavior, make it pass, then improve the design while tests stay green. Martin allows an agent flexibility in when it writes those tests as long as the delivered behavior and checks meet expectations.</p>
 <p>Faster implementation makes it cheaper to try a small change and revise it after feedback. Humans still decide what the software should do, where module boundaries belong and which trade-offs to accept. For example, a human defines which coordinate convention the renderer promises callers. An agent can then implement and test the conversion in a focused change. Junior developers build that judgment by writing, debugging and reviewing code themselves. <a href="../../labs/research/01-python-manual.md">Manual Python capstone</a></p>
+</details>
 
+
+<section class="challenge"><p><strong>Try it yourself</strong></p><p>A timeout returns an empty list. How does this affect a count of empty roads?</p><details><summary>Check my reasoning</summary><p>It inflates the count whenever a failed request is counted as a successful observation. Track failures separately and report the fraction of roads actually processed.</p></details></section>
 <nav class="trainee-navigation" aria-label="Previous and next pages"><a rel="prev" href="arrays-data.html">← Previous — NumPy, Pandas, data contracts and visual exploration</a> <a rel="next" href="python-tools.html">Next → — Types, decorators, concurrency and interactive experiments</a></nav>
 </main>
 <footer>The chapter and examples work offline. The video requires YouTube access. <a href="good-code.md">GitHub-friendly chapter</a></footer>

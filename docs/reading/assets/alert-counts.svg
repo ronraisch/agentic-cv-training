@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 350" role="img">
+<rect width="800" height="350" fill="#10263d" rx="18"/>
+<g font-family="system-ui,sans-serif" fill="#f2f6fa" font-size="21">
+<text x="30" y="42" fill="#f2f6fa">Smoke alerts   /   one square per message</text>
+<text x="30" y="97" fill="#f2f6fa">Lower threshold     8 hits in 20 alerts</text>
+<rect x="30" y="115" width="31" height="39" rx="4" fill="#43ddba"/>
+<rect x="67" y="115" width="31" height="39" rx="4" fill="#43ddba"/>
+<rect x="104" y="115" width="31" height="39" rx="4" fill="#43ddba"/>
+<rect x="141" y="115" width="31" height="39" rx="4" fill="#43ddba"/>
+<rect x="178" y="115" width="31" height="39" rx="4" fill="#43ddba"/>
+<rect x="215" y="115" width="31" height="39" rx="4" fill="#43ddba"/>
+<rect x="252" y="115" width="31" height="39" rx="4" fill="#43ddba"/>
+<rect x="289" y="115" width="31" height="39" rx="4" fill="#43ddba"/>
+<rect x="326" y="115" width="31" height="39" rx="4" fill="#ffae85"/>
+<rect x="363" y="115" width="31" height="39" rx="4" fill="#ffae85"/>
+<rect x="400" y="115" width="31" height="39" rx="4" fill="#ffae85"/>
+<rect x="437" y="115" width="31" height="39" rx="4" fill="#ffae85"/>
+<rect x="474" y="115" width="31" height="39" rx="4" fill="#ffae85"/>
+<rect x="511" y="115" width="31" height="39" rx="4" fill="#ffae85"/>
+<rect x="548" y="115" width="31" height="39" rx="4" fill="#ffae85"/>
+<rect x="585" y="115" width="31" height="39" rx="4" fill="#ffae85"/>
+<rect x="622" y="115" width="31" height="39" rx="4" fill="#ffae85"/>
+<rect x="659" y="115" width="31" height="39" rx="4" fill="#ffae85"/>
+<rect x="696" y="115" width="31" height="39" rx="4" fill="#ffae85"/>
+<rect x="733" y="115" width="31" height="39" rx="4" fill="#ffae85"/>
+<text x="30" y="183" fill="#f2f6fa">40% precision    ·    80% recall</text>
+<text x="30" y="219" fill="#f2f6fa">Higher threshold    6 hits in 12 alerts</text>
+<rect x="30" y="237" width="31" height="39" rx="4" fill="#43ddba"/>
+<rect x="67" y="237" width="31" height="39" rx="4" fill="#43ddba"/>
+<rect x="104" y="237" width="31" height="39" rx="4" fill="#43ddba"/>
+<rect x="141" y="237" width="31" height="39" rx="4" fill="#43ddba"/>
+<rect x="178" y="237" width="31" height="39" rx="4" fill="#43ddba"/>
+<rect x="215" y="237" width="31" height="39" rx="4" fill="#43ddba"/>
+<rect x="252" y="237" width="31" height="39" rx="4" fill="#ffae85"/>
+<rect x="289" y="237" width="31" height="39" rx="4" fill="#ffae85"/>
+<rect x="326" y="237" width="31" height="39" rx="4" fill="#ffae85"/>
+<rect x="363" y="237" width="31" height="39" rx="4" fill="#ffae85"/>
+<rect x="400" y="237" width="31" height="39" rx="4" fill="#ffae85"/>
+<rect x="437" y="237" width="31" height="39" rx="4" fill="#ffae85"/>
+<text x="30" y="305" fill="#f2f6fa">50% precision    ·    60% recall</text>
+<text x="465" y="320" fill="#43ddba">Hits</text>
+<text x="565" y="320" fill="#ffae85">False alarms</text>
+</g></svg>

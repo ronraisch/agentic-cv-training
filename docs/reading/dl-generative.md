@@ -6,7 +6,9 @@
 
 [Chapter index](chapter-index.md) · [Source coverage](sources.md)
 
-A classifier can choose a label for an image. A generative model can produce or assign probability to possible observations, sometimes conditioned on an input. Think of an old photograph with a blurry region. There may be several plausible clear images behind the same observed pixels. That ambiguity makes it important to ask what the model learned to produce.
+## Can you trust the letter that came back?
+
+A blurred sign looks like either B or 8. A restoration model produces a beautifully sharp B. What evidence would let you say that the camera recorded a B?
 
 <details>
 <summary>Jump to a concept</summary>
@@ -27,11 +29,23 @@ A classifier can choose a label for an image. A generative model can produce or 
 
 ## Learning to model observations
 
+A generative model learns which observations are probable, sometimes conditioned on a damaged input. Multiple sharp images can produce the same blurred measurement. A learned preference can choose among them even when the sensor cannot.
+
+<details>
+<summary>Read the full explanation</summary>
+
 A generative model describes or samples an observation distribution. Useful applications include conditional image synthesis, restoration, simulation and representation learning. Realistic images alone do not establish that the model learned the target distribution or preserved an input's identity. A generated detail is a model hypothesis, not a measurement recovered from the sensor.
+
+</details>
 
 <a name="start-with-a-case"></a>
 
 ## A plausible reconstruction may still invent a letter
+
+Blur both candidate characters with the same imaging model. If their results are indistinguishable at the observed noise level, a clean reconstruction alone cannot establish which character was there.
+
+<details>
+<summary>Read the full explanation</summary>
 
 A blurred crop might be consistent with either a P or an R. A generative model can produce a crisp version of one letter, but the visual improvement does not establish which letter the sensor originally observed.
 
@@ -41,9 +55,18 @@ The output reflects both the input and the model’s learned assumptions about p
 
 Autoencoders, VAEs, GANs and diffusion models make different choices about how to learn and use such image distributions.
 
+</details>
+
 ## Autoencoders
 
+An autoencoder compresses an input into a latent vector and decodes it. Minimizing squared reconstruction error favours an average when several answers are possible. Averaging a B and an 8 can look blurry.
+
+<details>
+<summary>Read the full explanation</summary>
+
 An autoencoder maps x to a latent code z and reconstructs x from it. A bottleneck, noise or other constraints encourage the code to preserve selected structure rather than copy input trivially. Pixel reconstruction loss favors some information differently from a semantic objective. A low reconstruction error need not produce a useful classification embedding, and a high error can arise from a new camera rather than an anomalous object.
+
+</details>
 
 ### Self-check
 
@@ -68,6 +91,11 @@ Reconstruction checks codes produced by the encoder. Random sampling may land in
 
 ## Variational autoencoders and ELBO
 
+A variational autoencoder predicts a distribution over latent vectors. Sample z = μ + σε with standard normal noise ε. The evidence lower bound rewards expected log likelihood of the input and subtracts a KL divergence that keeps the encoder distribution close to the prior.
+
+<details>
+<summary>See the calculation</summary>
+
 ### What happens between two encoded images?
 
 An ordinary autoencoder can compress an image into a vector and reconstruct the image from that vector. Suppose it places two examples at latent positions −3 and +3. Good reconstructions at those two positions tell you little about what the decoder produces at 0, where it may rarely see training inputs.
@@ -88,13 +116,27 @@ A variational autoencoder gives each input a distribution of latent codes and le
 
 The ELBO expresses this balance using an expected reconstruction log likelihood and a divergence from the prior. Read the two terms as answers to different questions: how well can the code explain the image, and how much does its distribution depart from the sampling distribution we planned to use? The weighting and decoder capacity influence what the model retains.
 
+</details>
+
 ## Generative adversarial networks
+
+A generative adversarial network trains a discriminator to distinguish real from generated examples and a generator to fool it. Sharp samples can coexist with mode collapse, where the generator covers only a few kinds of examples.
+
+<details>
+<summary>Read the full explanation</summary>
 
 A GAN trains a generator to produce samples and a discriminator to distinguish generated from real examples. In the original minimax form, discriminator training and generator training optimize opposing objectives. The original saturating generator loss can provide weak gradients when the discriminator confidently rejects poor samples. A common nonsaturating alternative maximizes the discriminator's log probability of generated samples being real. Other losses change the game and its stability.
 
 Generator loss decreasing does not prove sample quality improves: the discriminator may simply be weak. Mode collapse produces a narrow variety of convincing outputs. Training can oscillate because both objectives change as the opponent changes. Evaluate diversity, conditional consistency and downstream use, not one loss trace. Pix2pix uses paired conditional data; CycleGAN uses unpaired domains with cycle-consistency and adversarial terms. Cycle consistency does not guarantee truthful recovery of medically or geographically meaningful details.
 
+</details>
+
 ## Autoregressive and diffusion models
+
+Autoregressive models generate one element conditioned on earlier elements. Diffusion models learn to reverse a gradual noising process. Repeating a conditional generation with different noise can expose several plausible readings of the same sign.
+
+<details>
+<summary>Read the full explanation</summary>
 
 An autoregressive model factors a joint distribution into ordered conditional predictions. It can optimize likelihood but generation may require a sequence of steps. A diffusion model adds noise through a defined forward process and learns a reverse denoising/score-related process. Training often predicts noise, clean signal or a parameterized combination. Sampling choices trade compute and quality and must match the model's assumptions.
 
@@ -107,6 +149,8 @@ For an autoregressive image model, choose an ordering of the values to be genera
 Diffusion uses a different path. Imagine adding increasing amounts of noise to a clean training image. The model learns a prediction that helps undo corruption at different noise levels, such as estimating the added noise. At generation time, a sampler starts from a noisy state and uses a sequence of learned updates to reach a sample. A condition, such as text, can guide those updates. The exact training objective and sampling procedure depend on the model.
 
 Both methods can produce one of several plausible images. When the input leaves a region ambiguous, agreement with the observed pixels can coexist with disagreement about the hidden details. In an image analysis task, keep generated content identifiable as an inference and evaluate its effect on the downstream decision.
+
+</details>
 
 ### Self-check
 
@@ -131,7 +175,14 @@ The model can infer details compatible with the input. Sharpness alone gives no 
 
 ## Where this material fits
 
+Evaluate on pairs with known originals. Report character errors and show cases where visual quality improved but accuracy fell. Keep the observed crop available beside every generated version.
+
+<details>
+<summary>Read the full explanation</summary>
+
 The generative-model lectures and optional ELBO explanation remain part of the reading route; the historical diffusion implementation remains optional. For the current tasks, the important distinction is what a reconstruction preserves and what it infers. That provides a concrete reason to understand the model objectives even without training a generator.
+
+</details>
 
 <details>
 <summary>Original source references and provenance</summary>
@@ -143,6 +194,17 @@ Original teaching text covering the cited topics, not a verbatim mirror. These r
 - [https://cs231n.stanford.edu/slides/2025/lecture_14.pdf](https://cs231n.stanford.edu/slides/2025/lecture_14.pdf)
 
 - [https://yunfanj.com/blog/2021/01/11/ELBO.html](https://yunfanj.com/blog/2021/01/11/ELBO.html)
+
+</details>
+
+**Try it yourself**
+
+Ten samples all show B. Is that equivalent to ten independent camera observations?
+
+<details>
+<summary>Check my reasoning</summary>
+
+No. They share one measurement and the same learned preferences. Agreement tells you about the generator under those conditions.
 
 </details>
 

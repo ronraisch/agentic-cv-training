@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 350" role="img">
+<rect width="800" height="350" fill="#10263d" rx="18"/>
+<g font-family="system-ui,sans-serif" fill="#f2f6fa" font-size="21">
+<text x="30" y="42" fill="#f2f6fa">Which direction does NumPy repeat the means?</text>
+<text x="40" y="105" fill="#f2f6fa">Input</text>
+<rect x="40" y="130" width="89" height="77" rx="4" fill="#355069"/>
+<text x="70" y="176" fill="white">10</text>
+<rect x="135" y="130" width="89" height="77" rx="4" fill="#355069"/>
+<text x="165" y="176" fill="white">20</text>
+<rect x="40" y="213" width="89" height="77" rx="4" fill="#355069"/>
+<text x="70" y="259" fill="white">30</text>
+<rect x="135" y="213" width="89" height="77" rx="4" fill="#355069"/>
+<text x="165" y="259" fill="white">40</text>
+<text x="40" y="320" fill="#f2f6fa">Row means 15, 35</text>
+<text x="298" y="105" fill="#f2f6fa">Means (2,)</text>
+<rect x="298" y="130" width="89" height="77" rx="4" fill="#43ddba"/>
+<text x="328" y="176" fill="#10263d">15</text>
+<rect x="393" y="130" width="89" height="77" rx="4" fill="#ffae85"/>
+<text x="423" y="176" fill="#10263d">35</text>
+<rect x="298" y="213" width="89" height="77" rx="4" fill="#43ddba"/>
+<text x="328" y="259" fill="#10263d">15</text>
+<rect x="393" y="213" width="89" height="77" rx="4" fill="#ffae85"/>
+<text x="423" y="259" fill="#10263d">35</text>
+<text x="298" y="320" fill="#f2f6fa">Across columns</text>
+<text x="556" y="105" fill="#f2f6fa">Means (2, 1)</text>
+<rect x="556" y="130" width="89" height="77" rx="4" fill="#43ddba"/>
+<text x="586" y="176" fill="#10263d">15</text>
+<rect x="651" y="130" width="89" height="77" rx="4" fill="#43ddba"/>
+<text x="681" y="176" fill="#10263d">15</text>
+<rect x="556" y="213" width="89" height="77" rx="4" fill="#ffae85"/>
+<text x="586" y="259" fill="#10263d">35</text>
+<rect x="651" y="213" width="89" height="77" rx="4" fill="#ffae85"/>
+<text x="681" y="259" fill="#10263d">35</text>
+<text x="556" y="320" fill="#f2f6fa">Down rows</text>
+</g></svg>

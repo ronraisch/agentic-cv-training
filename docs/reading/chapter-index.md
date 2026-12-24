@@ -8,8 +8,11 @@
 
 [Source coverage](sources.md)
 
-Find the chapter for the topic you're studying. Each section follows its syllabus. For
-assignments and course videos, see the [training index](../TRAINING_INDEX.md).
+Open a chapter and try to predict the answer to its opening problem. Read the short explanation under each heading. Expand the sections for worked calculations, code and technical detail. At the end, commit to an answer before opening the solution.
+
+Everything you need for the readings and quizzes is stored here. Open this HTML file from your local copy to see the animations and formulas. External references and videos need a connection. For assignments, use the [training index](../TRAINING_INDEX.md).
+
+Three places to start experimenting are [line voting](cv-geometry.md), [moving cluster centres](ml-unsupervised.md) and [receptive fields](dl-cnns.md).
 
 ## Development
 
@@ -68,8 +71,11 @@ assignments and course videos, see the [training index](../TRAINING_INDEX.md).
 | Vision-language and retrieval | [CLIP, VLMs, open-vocabulary detection and open-model use](dl-vision-language.md) · [Vector search, quantization, RAG and retrieval evaluation](dl-retrieval.md) |
 | Adaptation, optimization and handover | [Transfer learning, LoRA, quantization, compilation and parallel execution](dl-deployment.md) |
 
-Try the [offline playgrounds](../playgrounds/README.md) for code design, image
-filters, decision boundaries and attention.
+## Explore on your own
+
+Change a parameter and predict the result before you run it. Try [design patterns](../playgrounds/design-patterns.html), [image filters](../playgrounds/image-filters.html), [decision boundaries](../playgrounds/decision-boundaries.html) or [attention weights](../playgrounds/attention-map.html).
+
+Three additional chapters cover [C++ ownership and builds](development-cpp.md), [learning with limited labels](ml-advanced-learning.md) and [probabilistic models](ml-probabilistic-survey.md).
 
 <!-- trainee-navigation -->
 [← Previous — Practical work and exercise index](../training/EXERCISE_INDEX.md) · [Next → — Stage 0 · Set up your workspace](../../labs/research/00-installations.md)

@@ -6,7 +6,9 @@
 
 [Chapter index](chapter-index.md) · [Source coverage](sources.md)
 
-A teammate reviewing a change should be able to predict what the code does, find where a rule belongs, and check that changing it preserves the rest of the behavior. The same applies to a coding agent working with a limited slice of the repository. Start with names and contracts, then use tests and automated checks to verify the behavior that matters.
+## What does an empty list mean?
+
+A user sees “No vehicles.” The image might be empty, the detector might have failed, or the file might never have opened. If all three paths return an empty list, even a careful caller can mislead the user.
 
 <details>
 <summary>Jump to a concept</summary>
@@ -26,6 +28,11 @@ A teammate reviewing a change should be able to predict what the code does, find
 <a name="clean-code-fundamentals"></a>
 
 ## Clean-code fundamentals and the original talks
+
+Read the calling code first. Imagine replacing the detector with a different one tomorrow. Which decisions should the person drawing boxes still have to make? Keep decoding and model-specific details close to the detector.
+
+<details>
+<summary>Work through the code</summary>
 
 The original training outline pairs two Uncle Bob talks with the shape-rendering exercise. Use them as the starting point for studying readable code and disciplined improvement. The explanations below apply clean-code principles to this course's Python work. [First original talk](https://youtu.be/7EmboKQH8lM) · [Second original talk](https://youtu.be/2a_ytyt9sf8)
 
@@ -163,7 +170,14 @@ Pause the talks when a principle reminds you of a function you have written. Ide
 
 - What valid boundary case and failure case would you run after the next refactoring?
 
+</details>
+
 ## Make the contract visible
+
+Give a successful detection a simple meaning. An empty collection means the image was processed and no boxes survived. A missing file raises an error with the path. Document whether the right and bottom edges belong to a box.
+
+<details>
+<summary>Work through the code</summary>
 
 Suppose a detection report needs the area of a bounding box. The first version makes the reader decode four positions in a tuple. The second version names the positions and states the coordinate convention and units at the function boundary. Both compute the same area for a valid box.
 
@@ -188,7 +202,14 @@ For `(10, 20, 13, 22)`, the box covers columns 10 through 12 and rows 20 through
 
 Use names for domain meaning, such as `width_px` and `min_score`. Use docstrings for assumptions callers need, such as coordinate order, units, raised errors and output shape. Use comments for the reason behind a choice, such as a compatibility constraint that explains an otherwise surprising conversion.
 
+</details>
+
 ## Hide complexity behind a small interface
+
+Separate loading, predicting and drawing. A function that takes an image and returns boxes can serve both a notebook and a worker. The worker decides whether to retry. The drawing function needs neither a queue nor a model.
+
+<details>
+<summary>Work through the code</summary>
 
 In the shape renderer, parsing interprets the input format, validation checks the values, and drawing uses validated geometry. A renderer that accepts shapes can work with an XML reader today and another format later. If drawing code reads XML attributes directly, adding a new input format also requires changing how the renderer works.
 
@@ -219,7 +240,14 @@ A **deep module**, in John Ousterhout's terminology, handles substantial work be
 
 Trace one valid input and one malformed input through the capstone. Identify where each gets interpreted, where invalid geometry is rejected, and which code would change if the input format changed. Try the same reasoning with the existing interactive example. [Code design playground](../playgrounds/design-patterns.html)
 
+</details>
+
 ## Test the behavior that could break
+
+For a half-open box extending from x = 2 to x = 5, assert that the crop has width three and starts at column two. A test that checks width alone passes if every box shifts one pixel.
+
+<details>
+<summary>Work through the code</summary>
 
 Suppose a detector should keep scores of at least `0.5`. This rule includes the boundary value itself.
 
@@ -238,6 +266,8 @@ Either of the outer cases executes the return line and contributes to **line cov
 
 Try the same reasoning on the box converter. Changing `x_max < x_min` to `x_max <= x_min` still rejects reversed coordinates and still accepts the larger valid box. The one-pixel case catches the regression because equal endpoints are valid in the source format.
 
+</details>
+
 ### Self-check
 
 Suppose a mutation raises the threshold to `0.6`. Which assertions would fail? Would line coverage change?
@@ -250,6 +280,11 @@ The assertions for `0.50` and `0.51` would fail. The assertion for `0.49` would 
 </details>
 
 ## Software fundamentals in the age of AI
+
+Ask a coding agent to trace one result to the screen. Check the cited caller yourself, run a new input and reopen the output. If you only ran a unit test, say exactly which behavior that test covered.
+
+<details>
+<summary>Read the full explanation</summary>
 
 Matt Pocock talks with Robert C. Martin (Uncle Bob) about keeping software understandable as coding agents make changes. [Watch Uncle Bob on Software Fundamentals in the Age of AI](https://www.youtube.com/watch?v=zcLPGC-tvgk)
 
@@ -282,6 +317,19 @@ For the box example, give the implementer both coordinate conventions and the ex
 Correctness, simplicity, maintainability, testability and sound architecture are outcomes to verify. In test-driven development (TDD), you write a failing test for a small behavior, make it pass, then improve the design while tests stay green. Martin allows an agent flexibility in when it writes those tests as long as the delivered behavior and checks meet expectations.
 
 Faster implementation makes it cheaper to try a small change and revise it after feedback. Humans still decide what the software should do, where module boundaries belong and which trade-offs to accept. For example, a human defines which coordinate convention the renderer promises callers. An agent can then implement and test the conversion in a focused change. Junior developers build that judgment by writing, debugging and reviewing code themselves. [Manual Python capstone](../../labs/research/01-python-manual.md)
+
+</details>
+
+**Try it yourself**
+
+A timeout returns an empty list. How does this affect a count of empty roads?
+
+<details>
+<summary>Check my reasoning</summary>
+
+It inflates the count whenever a failed request is counted as a successful observation. Track failures separately and report the fraction of roads actually processed.
+
+</details>
 
 <!-- trainee-navigation -->
 [← Previous — NumPy, Pandas, data contracts and visual exploration](arrays-data.md) · [Next → — Types, decorators, concurrency and interactive experiments](python-tools.md)

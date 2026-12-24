@@ -6,7 +6,9 @@
 
 [Chapter index](chapter-index.md) · [Source coverage](sources.md)
 
-Two aerial tiles contain the same number of cars. In one tile all the cars sit on the left, and in the other they sit on the right. A classifier can give both images the same answer. A detector needs its representation to preserve the difference. A **feature map** gives the model a grid of places to store evidence about what it sees.
+## Where did the little car go?
+
+A 5 × 8 car sits inside a 256 × 256 tile. The network turns the tile into a 16 × 16 grid with 384 numbers at each location. Could one of those numbers still tell you a car was there?
 
 <details>
 <summary>Jump to a concept</summary>
@@ -31,6 +33,11 @@ Two aerial tiles contain the same number of cars. In one tile all the cars sit o
 
 ## What one entry means
 
+A feature map stores responses indexed by location and channel. At one grid position, read all 384 channels together as a description of a neighbourhood. Reading one channel across positions shows where that response is strong.
+
+<details>
+<summary>Read the full explanation</summary>
+
 Start with the input image. At each position it stores three numbers for red, green and blue. After a CNN layer, each output position can store 64 numbers instead. They are activations computed from the input. A single **channel** is one sheet in that stack of 64. A single **spatial embedding** is the stack of 64 numbers at one location.
 
 | Read along | Example in a 64 × 32 × 32 map | Question it can help answer |
@@ -42,9 +49,16 @@ Start with the input image. At each position it stores three numbers for red, gr
 
 People use “feature map” for both one activation sheet and the whole stack. Here we call the stack a map and specify its shape. In PyTorch a batch of maps commonly has axes B × C × H × W. The numbers can be signed or unbounded depending on the layer. A value of 4.2 is an activation. To call it a probability or a score for “truck,” you need a prediction head and a definition of its output.
 
+</details>
+
 <a name="how-the-map-is-made"></a>
 
 ## Make a map by sliding one filter
+
+Slide [−1, 0, 1] over [2, 2, 8, 8]. The first window gives 8 − 2 = 6 and the second also gives 6. A constant region gives zero. Even this simple filter exchanges exact brightness for information about change.
+
+<details>
+<summary>Work through the code</summary>
 
 Suppose we look at a row of four grayscale values, (10, 10, 40, 40). A two-entry filter with weights (−1, 1) compares neighbors. Move it one place at a time. It produces (0, 30, 0). The middle response is high because the row gets brighter there. Apply a second filter with weights (1, 1) to the same row and you get (20, 50, 80). Both maps describe the same three positions, with a different measurement at each position.
 
@@ -63,9 +77,16 @@ filters = np.array([[-1, 1], [1, 1]])
 print(filters @ windows.T)  # channels × positions
 ```
 
+</details>
+
 <a name="stride-and-receptive-field"></a>
 
 ## Where is a cell looking?
+
+Here the grid spacing is 16 input pixels for regular stride-16 sampling. The receptive field can be much wider. A car smaller than the spacing may influence several values, yet two adjacent cars can be hard to separate.
+
+<details>
+<summary>Read the full explanation</summary>
 
 Stride is spacing in the original input between neighboring map positions. For a chain of strides 2, 2 and 2, neighboring positions on the final grid are eight input pixels apart. On a 256 × 256 model input with the usual shape-preserving padding before downsampling, the resulting grid is 32 × 32. Padding and crop offsets also affect where those positions land. If a head predicts offsets from the grid, it must use the same coordinate convention when decoding.
 
@@ -73,9 +94,16 @@ The **receptive field** is the input region that can influence a particular acti
 
 Consider an eight-pixel car after resizing. At stride 8 it spans about one grid interval. At stride 32 it spans a quarter of an interval. This is a clue about how finely a head can sample evidence, and it leaves room for sub-cell box offsets and overlapping receptive fields. To see whether useful information survived, check objects of that size on fine and coarse levels. An upsampled coarse map gives you more output locations but has no new image measurements. A skip connection from an earlier fine map can supply evidence that was absent from the coarse map.
 
+</details>
+
 <a name="maps-in-network-design"></a>
 
 ## Design backward from the answer you need
+
+For a yes-or-no tile label, averaging over positions may work. For a box, keep the grid. For a boundary, combine it with a finer map. Enlarging a coarse map by interpolation creates more samples of the same evidence.
+
+<details>
+<summary>Read the full explanation</summary>
 
 | Task | What to keep | What the head does |
 | --- | --- | --- |
@@ -86,9 +114,16 @@ Consider an eight-pixel car after resizing. At stride 8 it spans about one grid 
 
 A ViT exposes a similar contract. The spatial rows are patch tokens. Remove the special tokens according to the model's interface, then restore the patch grid in the same order used for patchification. In a global-attention encoder, each patch token still has a grid address even though it may contain evidence from distant patches. If the only output you saved was the class token, you have a global vector and have discarded the explicit spatial rows.
 
+</details>
+
 <a name="transfer-learning"></a>
 
 ## Transfer learning: borrow the representation that fits the job
+
+Transfer learning reuses a network trained on another task. Freeze its weights and fit the same small classifier to several layers. Earlier features may preserve detail that the final image representation learned to ignore.
+
+<details>
+<summary>Read the full explanation</summary>
 
 Say a pretrained encoder retrieves similar trucks, but your new task is to outline each one. The global embedding can be a good starting point for crop classification, while segmentation needs a spatial output and may benefit from several levels. Choose the tensor before choosing the head. Inspect its stage, stride, number of channels, preprocessing, and token or pixel ordering. Two backbones can both emit 768 numbers per position while using entirely different feature coordinates.
 
@@ -100,11 +135,20 @@ Say a pretrained encoder retrieves similar trucks, but your new task is to outli
 
 If you cache frozen features, record the checkpoint, layer, resize and normalization, feature shape and sample ID. Changing the crop or unfreezing the encoder makes that cache stale. In PyTorch, freezing parameters and selecting evaluation mode solve different problems. Evaluation mode controls behavior such as dropout and running BatchNorm statistics. Make both choices explicit when testing a frozen extractor.
 
+</details>
+
 <a name="inspect-before-interpreting"></a>
 
 ## Look at what the representation keeps
 
+Move the crop by a few pixels and compare responses at corresponding locations. Mask the vehicle and repeat with a similar patch of background. A large response to both hints that the road may explain the score.
+
+<details>
+<summary>Read the full explanation</summary>
+
 Take three crops of the same kind of truck: one clear, one tiny and one beside a bright road marking. For each crop, display a few channels on the same numeric scale and mark the grid cells over the object. Compare activations with those from matched background crops. This tells you how the feature responds on those examples. To test whether the head uses that evidence, intervene on the input or feature and check the prediction. A heatmap and a dependence test answer different questions.
+
+</details>
 
 ### Self-check
 
@@ -121,6 +165,11 @@ Use the 32 × 32 grid. It has separate spatial entries. The global mean mixes th
 
 ## Further reading
 
+When reading a model diagram, write the height, width and number of channels beside every grid. Mark the first operation that removes position. That’s the point to revisit if a later task needs coordinates.
+
+<details>
+<summary>Read the full explanation</summary>
+
 - [Dive into Deep Learning: input and output channels](https://d2l.ai/chapter_convolutional-neural-networks/channels.html)
 
 - [Distill: computing receptive fields](https://distill.pub/2019/computing-receptive-fields/)
@@ -130,6 +179,19 @@ Use the 32 × 32 grid. It has separate spatial entries. The global mean mixes th
 - [CS231n: transfer learning](https://cs231n.github.io/transfer-learning/) and [visualizing CNN activations](https://cs231n.github.io/understanding-cnn/)
 
 - [Yosinski et al.: how transferable are features?](https://yosinski.com/transfer) and [Keras: transfer learning and fine-tuning](https://keras.io/guides/transfer_learning/)
+
+</details>
+
+**Try it yourself**
+
+Can a global average distinguish two maps that differ only by a permutation of positions?
+
+<details>
+<summary>Check my reasoning</summary>
+
+No. Every channel sum stays the same, so the pooled vectors coincide.
+
+</details>
 
 <!-- trainee-navigation -->
 [← Previous — CNNs, receptive fields and efficient architecture families](dl-cnns.md) · [Next → — RNNs, LSTMs, temporal models and video understanding](dl-sequences.md)

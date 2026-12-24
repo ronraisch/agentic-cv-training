@@ -6,6 +6,10 @@
 
 [Chapter index](chapter-index.md) · [Source coverage](sources.md)
 
+## How much should one fast movement count?
+
+A short track moves four pixels per frame. Is it a pedestrian or a vehicle? Build three answers from the same labelled tracks and notice where they disagree.
+
 Suppose a vehicle record contains a measured size and a few shape features, and we want to assign it a class. We could model what measurements each class tends to produce, look up nearby labelled examples or learn a boundary between classes. These approaches answer the same prediction question using different information from the training data. Review features, labels and fitting in the foundations chapter if those terms are new. [ML foundations](ml-foundations.md)
 
 <details>
@@ -29,9 +33,21 @@ Suppose a vehicle record contains a measured size and a few shape features, and 
 
 ## Modeling a class versus modeling its boundary
 
+A generative classifier asks how often each class occurs and how likely that speed is within each class. Multiply prior by likelihood and normalize across classes. A discriminative classifier learns the boundary or conditional probabilities directly.
+
+<details>
+<summary>Read the full explanation</summary>
+
 A discriminative classifier models P(y|x) or directly learns a decision boundary. A generative classifier models P(x|y) and P(y), then applies Bayes' rule. Here “generative” describes a statistical model of the observations; it does not require a modern image generator. With limited data, a strong distributional assumption can reduce estimation variance. If the assumption is badly wrong, more optimization will not remove its bias.
 
+</details>
+
 ## Gaussian discriminant analysis
+
+Fit a bell curve to each class. With equal spreads and equal priors the midpoint between means is the boundary in one dimension. A broader class can explain extreme values on either side. In several dimensions shared covariance gives a linear boundary, separate covariances allow quadratic ones.
+
+<details>
+<summary>Read the full explanation</summary>
 
 Suppose features within each class follow a multivariate Gaussian. Estimate class priors, means and covariance matrices from training data. A shared covariance produces a linear discriminant boundary; class-specific covariances produce a quadratic boundary. In high dimensions, a covariance estimate can be unstable or singular. Shrinkage toward a diagonal or isotropic matrix trades flexibility for stability. Fit this choice within the validation design. A large likelihood under one class is not equivalent to a large posterior probability unless the other classes and priors are considered.
 
@@ -41,7 +57,14 @@ Imagine two vehicle classes, cars and trucks, and use length as the only feature
 
 Change the assumptions and the boundary can move. If trucks are uncommon, the car prior gives cars more weight before length is observed. If truck lengths vary much more, a very large measurement may fit the truck distribution even when the mean is far away. In several dimensions a covariance describes which features tend to move together. Estimating one shared covariance gives a linear decision boundary in the usual Gaussian model. Separate covariances can produce curved boundaries. An unstable covariance estimate can erase the apparent benefit of a more flexible model.
 
+</details>
+
 ## Naive Bayes
+
+Naive Bayes multiplies feature likelihoods within each class. It assumes conditional independence. A speed and a colour might provide different clues even when both are associated with vehicles.
+
+<details>
+<summary>See the calculation</summary>
 
 The naive assumption is conditional independence of features given the class: $P(x\mid y)=\prod_jP(x_j\mid y)$. It is not an assumption that features are independent unconditionally. Gaussian Naive Bayes uses a Gaussian for each continuous feature/class pair; Bernoulli uses binary observations; multinomial uses count-like observations. The model family's observation assumptions matter.
 
@@ -53,9 +76,16 @@ Suppose one in four vehicles in the training sample is a truck. Three out of fou
 
 Copy the feature into a second column and a Naive Bayes model can multiply by the same likelihood a second time. The weights become 0.25 × 0.75² and 0.75 × 0.25². Normalizing now gives a truck probability of 0.75. The observation did not change. The model treated the two columns as separate pieces of evidence, which shows why its class decisions and the calibration of its probabilities deserve separate checks.
 
+</details>
+
 <a name="start-with-a-case"></a>
 
 ## What happens when the same evidence appears twice
+
+Suppose speed favours a vehicle by a likelihood ratio of three. Adding the same speed in another unit can make a naive model multiply by three again. Its odds jump ninefold from one measurement.
+
+<details>
+<summary>Read the full explanation</summary>
 
 A classifier uses one feature indicating that a vehicle is large. Someone adds a second column containing exactly the same feature. The dataset now has two columns, but it has gained no new observation.
 
@@ -64,6 +94,8 @@ A classifier uses one feature indicating that a vehicle is large. Someone adds a
 A Naive Bayes model may nevertheless count both likelihood contributions because it assumes feature independence conditional on the class. Its confidence can change even though the evidence did not. KNN and SVM are affected by representation changes too, through their distances and margins.
 
 Comparing these methods is easier when their assumptions are attached to concrete feature choices rather than only to model names.
+
+</details>
 
 ### Self-check
 
@@ -88,6 +120,11 @@ The conditional-independence assumption makes the likelihood factor across featu
 
 ## K-nearest neighbors
 
+K-nearest neighbours takes a local vote. If three of five neighbours are cars, the vote favours a car. Scale each feature using training statistics and inspect which examples became close.
+
+<details>
+<summary>Read the full explanation</summary>
+
 KNN stores training observations and predicts from their neighbors. Classification can use uniform or distance-weighted votes; regression averages nearby target values. Feature representation and distance define “near.” Standardizing features changes the neighborhood; standardize with training statistics only. A high-dimensional irrelevant feature block can overwhelm a genuinely informative direction. Small K yields a flexible boundary sensitive to noise; larger K smooths but may erase rare local structure.
 
 A straightforward query costs roughly N distance computations over D features and stores the training vectors. Trees can accelerate suitable low-dimensional geometry; approximate indices trade exactness for speed and memory at scale. An approximate search miss and a classifier error are different events. Benchmark both if a model depends on approximate neighbors. A label tie needs a deterministic policy. Detect a query that is unlike all training observations rather than assuming its nearest neighbor is close in an absolute sense.
@@ -98,11 +135,25 @@ Suppose labelled training lengths are 4 m and 5 m for cars, and 7 m and 9 m for 
 
 If you add weight in kilograms alongside length in metres, a distance measured directly in those units may mostly reflect weight. One remedy is to scale each feature with statistics learned from training data. A deliberate feature weight can also express how relevant the measurement should be. Select the scaling, metric and k together on held-out data. The nearest training example is only meaningful in the representation and distance you chose.
 
+</details>
+
 ## Kernel regression and the kernel trick
+
+Kernel regression makes the vote gradual. Weight each observation by similarity and divide the weighted sum by total weight. The kernel trick lets some algorithms compute inner products in a richer feature space without explicitly constructing its coordinates.
+
+<details>
+<summary>Read the full explanation</summary>
 
 Kernel regression predicts a locally weighted average with weights set by a similarity function and bandwidth. A narrow bandwidth fits local fluctuations; a wide one smooths aggressively. It gives a continuous alternative to choosing exactly K neighbors. Boundary regions and sparse support require particular care. A kernel used for an SVM plays a related but different role: it specifies inner products in an implicit feature space. A valid positive-semidefinite kernel permits the corresponding optimization formulation without explicitly constructing the feature vector.
 
+</details>
+
 ## Support vector machines
+
+A support vector machine places a boundary with a wide gap to nearby examples. The examples that constrain the solution are support vectors. Larger C makes margin violations more expensive relative to keeping the boundary simple.
+
+<details>
+<summary>See the calculation</summary>
 
 ### Move the boundary without changing a single training label
 
@@ -156,6 +207,8 @@ A **tracklet** is a short, time-ordered fragment of observations that a tracker 
 
 Training a kernel SVM can require a large matrix of pairwise similarities. Prediction can depend on how many support vectors the model retains, because each new example must be compared with them. A linear classifier on frozen embeddings can be cheaper. Expressiveness, whether from a kernel or a neural network, is one factor in the choice alongside sample efficiency, optimization, generalization and measured compute.
 
+</details>
+
 ### Self-check
 
 In the usual soft-margin objective with a fixed weight penalty, what changes when C increases?
@@ -179,7 +232,14 @@ C multiplies the training violation cost. Larger values put more emphasis on sat
 
 ## Comparing models on the same motion task
 
+Evaluate all three approaches on the same unseen cameras. Save a disagreement and inspect its neighbours, class likelihoods and distance from the separating boundary.
+
+<details>
+<summary>Read the full explanation</summary>
+
 A scaled linear model, KNN and an SVM provide three different views of the tracklet features. Keeping the grouped split and evaluation policy fixed makes their disagreements interpretable. Saving preprocessing with the fitted model is equally important: otherwise a change in feature scaling can be mistaken for a change in model quality.
+
+</details>
 
 <details>
 <summary>Original source references and provenance</summary>
@@ -199,6 +259,17 @@ Original teaching text covering the cited topics, not a verbatim mirror. These r
 - [https://ocw.mit.edu/courses/sloan-school-of-management/15-097-prediction-machine-learning-and-statistics-spring-2012/lecture-notes/MIT15_097S12_lec07.pdf](https://ocw.mit.edu/courses/sloan-school-of-management/15-097-prediction-machine-learning-and-statistics-spring-2012/lecture-notes/MIT15_097S12_lec07.pdf)
 
 - [https://sebastianraschka.com/pdf/lecture-notes/stat479fs18/02_knn_notes.pdf](https://sebastianraschka.com/pdf/lecture-notes/stat479fs18/02_knn_notes.pdf)
+
+</details>
+
+**Try it yourself**
+
+The prior odds of a car are 1 to 3. A measurement favours cars threefold. What are the posterior odds?
+
+<details>
+<summary>Check my reasoning</summary>
+
+Even odds. Multiplying 1/3 by 3 gives 1, equivalent to probability ½.
 
 </details>
 

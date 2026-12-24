@@ -5,31 +5,26 @@
 <!-- /trainee-navigation -->
 
 Full theory and original course links: [Deep syllabus](../syllabi/deep.md).
-This short lesson supplements that route; reading completion is optional when understanding is demonstrated.
 
-The consumer wants to avoid object-detector work where imagery is unusable. A cloud mask does not
-mean there are no objects. Define thick/thin clouds, shadows, haze, snow, no-data and partial cover,
-and whether output is a mask, probability map or tile decision. A skipped area is unobserved.
+Imagine skipping 30 of 100 tiles because a cloud model marks them unusable. One skipped tile contains the only visible truck. Would the person waiting for detections accept that trade?
 
-Compare sensors, channels, GSD, acquisition geography and label protocols. A method needing bands
-absent from the RGB service is not a drop-in replacement. Split by scene/acquisition, not overlapping
-tiles. Consider domain shift explicitly. A short survey needs a baseline and two plausible research
-alternatives, not a ranking of dozens of papers.
+## Decide what counts as usable
 
-A light segmentation head or encoder-decoder may be a reasonable proposal depending on data and
-compute. Explain freeze/fine-tune, sampling, augmentation, imbalance and loss. Keep target masks,
-ignore labels, resizing and reduction semantics explicit. A tiny-overfit/overlay check precedes a
-large training plan. Do not promise that a published architecture will transfer successfully.
+Draw examples of thick cloud, haze, thin cloud, shadow, snow and missing coverage. Decide whether the consumer needs a probability, a mask or one decision per tile. Mark skipped areas as unobserved. For partial coverage, compare processing the uncertain area, expanding the mask and falling back to full detection.
 
-Evaluate pixel metrics plus consumer impact: false cloud on clear areas, missed cloud, boundary
-behavior, new sensors, net detector work saved and object recall lost through gating. Include the
-segmentation overhead. Object annotations are needed to measure false-cloud harm; if absent,
-state that the operational effect is unmeasured rather than fabricate it.
+## Choose a fair comparison
 
-Define partial-tile behavior and the tradeoff between skipping, expanding a mask, processing uncertain
-areas or falling back. Save the reason for skipped coverage, model/mask revision and acquisition time.
-The proposal ends with a small falsifiable experiment, data/resource requirements and a conditional
-recommendation. Training a full cloud system is not a core assignment.
+Compare one baseline and two alternatives. Check channels, sensor, ground distance per pixel, geography and annotation policy. An RGB service cannot supply extra spectral bands. Hold out complete acquisitions so overlapping tiles stay together.
+
+For a small segmentation head or encoder–decoder, explain which layers learn, how you sample rare cases and how augmentation moves masks with images. Define ignored labels, resizing and loss averaging. Before scaling up, overlay predictions and try fitting a few examples.
+
+## Count the cost of skipping
+
+If detection takes 10 ms per tile and segmentation takes 2 ms, the original run costs 1,000 ms. Processing all masks and 70 detector inputs costs 200 + 700 = 900 ms in a serial model. Measure the actual pipeline too.
+
+Report clear areas hidden by mistake, missed clouds, boundary errors and performance on unseen sensors. Measure lost object recall using object annotations. Without them, leave that impact explicitly unknown. Save the reason for skipping, mask and model versions and acquisition time.
+
+End the proposal with the smallest experiment that could overturn your recommendation. Specify the data and compute it needs and what result would change your decision. The assignment ends at the proposal.
 
 <!-- trainee-navigation -->
 [← Previous — Upgrade the detector to oriented boxes](../../labs/research/04-oriented-detection.md) · [Next → — Cloud segmentation research project](../../labs/research/04-clouds.md)

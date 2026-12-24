@@ -6,7 +6,9 @@
 
 [Chapter index](chapter-index.md) · [Source coverage](sources.md)
 
-A camera turns a scene into a grid of pixel values. A bright spot on a dark patch may come from a real detail or from noise. A filter changes a pixel using other pixels around it, so the rule that combines them determines which details survive.
+## Will the licence plate survive the blur?
+
+Imagine a white plate with a single black stroke. Across one row the intensities are [100, 100, 0, 100, 100]. A filter that removes a dark speck might also remove the only stroke separating two letters.
 
 <details>
 <summary>Jump to a concept</summary>
@@ -27,9 +29,25 @@ A camera turns a scene into a grid of pixel values. A bright spot on a dark patc
 
 ## An image is a sampled signal
 
+Each pixel samples a small part of the scene. A filter slides a grid of weights called a kernel across those samples. Multiply corresponding entries and add. Correlation uses the weights as written. Convolution reverses them along each axis first.
+
+<details>
+<summary>See the calculation</summary>
+
 An image samples a scene after optics, sensor response and processing. Resolution, dynamic range and noise affect what can be recovered. Spatial filters combine nearby samples. In one dimension, convolution is $(f*g)[n]=\sum_k f[k]g[n-k]$; correlation uses the unflipped relative kernel. They agree for a symmetric real kernel, but derivative signs can differ for an asymmetric one. An impulse kernel reproduces or shifts a signal depending on its location. Linearity follows by distributing the sum over a weighted combination of inputs.
 
+</details>
+
 ## Smoothing and separability
+
+With weights [¼, ½, ¼], the middle output is 25 + 0 + 25 = 50. A separable two-dimensional blur does one horizontal pass and one vertical pass. For a 5 × 5 window that takes ten multiplications per output instead of 25.
+
+![Watch the dark centre rise to 50 as the window moves. The two neighbouring outputs fall to 75.](assets/blur.gif)
+
+Watch the dark centre rise to 50 as the window moves. The two neighbouring outputs fall to 75.
+
+<details>
+<summary>See the calculation</summary>
 
 ### One bright pixel, then a bright stripe
 
@@ -51,9 +69,16 @@ Now replace the row by a step, such as `[0, 0, 9, 9, 9]`. At the transition, an 
 
 For an LPR crop, evaluate the impact on the recognizer as well as the filtered pixels. Smoothing may make a noisy background more stable and also erase a narrow stroke. An edge detector applied after smoothing inherits both changes.
 
+</details>
+
 <a name="start-with-a-case"></a>
 
 ## Smoothing a plate changes the evidence
+
+The neighbours of the stroke now read 75. The jump from 100 down to 0 has shrunk to 75 down to 50. Decide how much blur to use by looking at the thinnest feature you need to read.
+
+<details>
+<summary>Work through the code</summary>
 
 A bright pixel in a dark region may be sensor noise. A thin bright stroke may be part of a licence-plate character. A smoothing filter does not know the difference: it combines neighbouring intensities in both cases.
 
@@ -80,6 +105,8 @@ The one-dimensional signal makes the averaging visible without image-display set
 
 The filter definitions below explain how much information is mixed, where it comes from and what happens near an image boundary.
 
+</details>
+
 ### Self-check
 
 A three-pixel uniform average sees the window [0, 9, 0]. What does it output at the centre?
@@ -105,11 +132,23 @@ Change the blur radius and see which plate strokes survive an edge threshold. [I
 
 ## Template matching and edge detection
 
+A template rewards agreement with a known pattern. A derivative filter rewards change. Sobel estimates change along two axes. Canny thins the strongest responses and keeps weaker edges connected to strong ones. A plate screw can pass all those tests.
+
+<details>
+<summary>Read the full explanation</summary>
+
 Correlation can search for a known template, but raw intensity similarity changes with illumination. Zero-mean normalized correlation removes additive offsets and positive multiplicative contrast changes when both patches have nonzero variance. It does not create invariance to perspective, scale or occlusion. Large windows collect evidence but may mix multiple surfaces; small windows localize precisely but are noisy and ambiguous.
 
 A derivative estimates local intensity change. Sobel combines differentiation with smoothing in the perpendicular direction. Differentiating a smoothed image reduces noise amplification. Gradient magnitude indicates edge strength; gradient direction indicates the local normal. Canny adds directional nonmaximum suppression and hysteresis: strong responses seed edges and connected weaker responses may survive. The thresholds affect fragmentation and false edges, while smoothing affects localization and sensitivity to noise.
 
+</details>
+
 ## Fourier intuition and implementation
+
+Fourier analysis describes the row as a sum of waves. Slow waves describe broad lighting changes, fast waves describe fine stripes. Blur attenuates fast waves. In a spectrum display, shifting the zero frequency to the centre makes that easier to see.
+
+<details>
+<summary>Read the full explanation</summary>
 
 ### Compare stripes that repeat at different rates
 
@@ -123,9 +162,18 @@ The Fourier transform represents a signal as a weighted combination of frequenci
 
 Convolution in space corresponds to multiplication in frequency. A discrete FFT directly implements circular convolution; use appropriate padding and cropping for linear convolution. A low-pass mask suppresses high frequencies; a high-pass mask suppresses low ones. A hard frequency cutoff creates ringing because its spatial response is extended and oscillatory. Smooth cutoffs reduce that artifact. Phase often carries strong information about spatial structure, but magnitude also matters: “phase alone contains the image” is an overstatement.
 
+</details>
+
 ## Pyramids and sampling
 
+Keep every other sample of [0, 100, 0, 100] and you get all black or all white depending on where you start. This false low-frequency pattern is aliasing. Smooth before shrinking. Repeating that pair of operations builds an image pyramid.
+
+<details>
+<summary>Read the full explanation</summary>
+
 Downsampling without limiting frequencies can cause aliasing: different signals become indistinguishable at the lower sampling rate. A Gaussian pyramid smooths and downsamples repeatedly. A Laplacian pyramid stores differences between a level and an expanded coarse estimate; together with the coarse residual it supports reconstruction and multiscale blending. Upsampling creates more samples, not new measured detail. Bilinear interpolation is useful for continuous intensities; nearest-neighbor is often appropriate for categorical segmentation labels.
+
+</details>
 
 ### Self-check
 
@@ -150,7 +198,14 @@ Reducing high-frequency detail before sampling lowers aliasing. Sharpening after
 
 ## Choosing a filter for the LPR path
 
+Compare two filters on the same plates. Save the edge image and the final recognized string for each. Count which characters changed. Cleaner-looking edges can still cost you a digit.
+
+<details>
+<summary>Read the full explanation</summary>
+
 For LPR preprocessing, edge quality matters through its effect on geometry and recognition. An impulse image makes the kernel’s behaviour easy to see; a constant image exposes boundary effects. On real plate crops, a fixed display scale then helps distinguish actual changes from a plotting adjustment. The final comparison belongs at the recognizer output, with examples of characters that improved or became harder to read.
+
+</details>
 
 <details>
 <summary>Original source references and provenance</summary>
@@ -158,6 +213,17 @@ For LPR preprocessing, edge quality matters through its effect on geometry and r
 Original teaching text covering the cited topics, not a verbatim mirror. These references are provenance; no external reading is required to use this chapter.
 
 - [https://docs.opencv.org/3.0-beta/doc/py_tutorials/py_tutorials.html](https://docs.opencv.org/3.0-beta/doc/py_tutorials/py_tutorials.html)
+
+</details>
+
+**Try it yourself**
+
+What does the blur return at the centre of [0, 100, 0]?
+
+<details>
+<summary>Check my reasoning</summary>
+
+50 again. The dark stroke and bright spike have identical centre outputs. You need their neighbours to tell them apart.
 
 </details>
 

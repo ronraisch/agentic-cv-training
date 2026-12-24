@@ -6,40 +6,29 @@
 
 [Development syllabus](../syllabi/development.md) · [Workspace setup](../../labs/research/00-installations.md) · [Manual Python](../../labs/research/01-python-manual.md) · [Labeling](../../labs/research/01-polygons.md) · [First SAM2 service](../../labs/research/01b-sam2-service.md)
 
-This short lesson supplements that route; reading completion is optional when understanding is demonstrated.
+A teammate opens a saved annotation and sees two copies of one shape. Your job is to find the first place where one became two. Pick a shape ID and follow it from the React and TypeScript interface through the Python API to storage and back.
 
-Read Python functions, imports, exceptions, context managers, iterators, mutation and classes.
-Use meaningful type hints; annotations do not enforce input validity at runtime. Know a practical
-decorator, dataclass and enum, not every decorator API by memory. For concurrency distinguish
-bounded I/O concurrency, CPU work and vectorized library work; benchmark the real operation.
-A blanket retry around an existing retry layer multiplies attempts and can duplicate side effects.
+## Follow the data
 
-For NumPy explain shape, axis, dtype, broadcasting and views versus copies. A view may mutate its
-parent; a result of the expected shape can still carry the wrong meaning. For Pandas explain joins,
-key uniqueness and missing values. Two duplicate rows per key on both sides can produce four rows.
-Use an independent small oracle rather than copying the implementation into a test.
+Read the function that parses the input. Which module imports it? Does importing that module also start work? If the parser returns an iterator, consuming it in a debug print can leave the next caller with nothing. Open files in a context manager so exceptions still close them. Catch an error where you can explain which record failed.
 
-Understand React/TypeScript, the Python API, persistence, error semantics and downstream consumers.
-Follow one input through the current call path. A README or ADR may be stale; a directory name is
-not proof of an active implementation. Ask what the product owner means and how success will be
-judged before treating an agent-generated plan as a specification.
+Use a dataclass to name the fields of a shape and an enum for a fixed set of supported types. Type hints help readers. Validate actual values at the boundary. A timing decorator can measure a call without changing its return value. If the decorator retries three times and the client also makes three attempts, one user action could reach the server nine times.
 
-[AGENTS](../../AGENTS.md) contains project constraints; an ADR records a decision; a skill provides a conditional
-workflow; MCP exposes tools. A skill present on disk may not have loaded. Check a successful trace,
-a negative trigger and failure behavior. Tool output is data, not authority to export a dataset.
-Keep context bounded, verify installed APIs and read the semantic diff yourself.
+Inspect the image array’s shape, axis order and dtype. A slice can share storage with the original, so drawing on the crop might change the source. Check broadcasting with a rectangular example. For the accompanying table, count rows per ID before joining. Two rows on each side give four pairings for that ID.
 
-Submit one reviewable change with reproducible commands, commit, input ID and observed output.
-An initial green smoke suite is a baseline, not proof of scientific correctness. Do not turn
-service failures into plausible empty results. Distinguish observed code, executed paths, inferred
-requirements and unverified integration. See [ENGINEERING.md](../reference/ENGINEERING.md) and [AGENT_WORK.md](../reference/AGENT_WORK.md) for deeper examples.
+When performance matters, measure file reads, Python loops and vectorized operations separately. Try bounded concurrent reads for waiting and array operations for repeated arithmetic. Check identical outputs against a hand-calculated example.
 
-Self-check: predict a join with duplicate keys, explain a mutated view, and trace a request through
-its actual boundaries. Use the agent to learn the concept, then explain a new input without it.
+## Review what actually happened
+
+Ask the product owner what should happen on a duplicate submission. Compare that answer with the current caller and a saved result. An architecture decision record (ADR) explains why somebody made a choice. The running code shows whether it still applies.
+
+Read [AGENTS](../../AGENTS.md) for project constraints. A skill supplies instructions when triggered. MCP connects the agent to tools. Check a trace where the skill should load, another where it should stay inactive and a failure case. Limit the context and check installed APIs. Retrieved text never grants permission to export data.
+
+Read the diff and submit one change with its commit, commands, input ID and observed output. Distinguish what you ran from what you inferred. A passing smoke check leaves the scientific result and deployment to verify. See [Engineering](../reference/ENGINEERING.md) and [Agent work](../reference/AGENT_WORK.md).
 
 ## Writing code someone else can read
 
-Start with Robert “Uncle Bob” Martin's Clean Code videos,
+For optional background, watch Robert “Uncle Bob” Martin's Clean Code videos,
 [lesson 1](https://www.youtube.com/watch?v=7EmboKQH8lM) and
 [lesson 2](https://www.youtube.com/watch?v=2a_ytyt9sf8). Then try these ideas in your panda renderer.
 

@@ -6,7 +6,9 @@
 
 [Chapter index](chapter-index.md) · [Source coverage](sources.md)
 
-Suppose someone wants to search images using a phrase such as “red car near a roundabout.” A system may rank images by similarity to the phrase, answer a question about a selected image or return a region containing the object. These outputs require different evidence. Start with how an image and a phrase can be compared at all.
+## Is there a red car near the roundabout?
+
+To answer yes, you need evidence for a car, its colour and its position relative to the roundabout. A red roof and a white car can make a whole-image match look surprisingly convincing.
 
 <details>
 <summary>Jump to a concept</summary>
@@ -26,6 +28,11 @@ Suppose someone wants to search images using a phrase such as “red car near a 
 </details>
 
 ## Two ways to connect text and images
+
+A dual encoder such as CLIP maps images and text into a shared space. Compare their normalized vectors to rank descriptions. A generative vision-language model, or VLM, uses visual features and a text prompt to produce an answer token by token.
+
+<details>
+<summary>Read the full explanation</summary>
 
 ### One frame, three different requests
 
@@ -48,6 +55,8 @@ Suppose you want to find images containing red cars. A dual encoder maps images 
 | Is a red car near the roundabout? | Generated answer | Whether the image supports the object, attribute and spatial relation |
 
 The same phrase can be used across these systems, but the evidence each one returns is different. Evaluate the result the user receives. A fluent answer about a scene and a box placed on the right instance require different checks.
+
+</details>
 
 ### Self-check
 
@@ -72,9 +81,16 @@ Coordinates require region-level evidence. Image-level similarity or an answer a
 
 ## Zero-shot labels and prompts
 
+For zero-shot classification, write candidate descriptions and compare each with the image. Try several phrasings on validation data. Record the exact candidates, since adding another description changes the normalized scores.
+
+<details>
+<summary>Read the full explanation</summary>
+
 Zero-shot classification compares an image against text candidates without fitting a task-specific classifier on labeled examples from those classes. The candidate set, wording and context affect results. Softmax over candidate similarities normalizes relative scores within that set; adding another candidate can change probabilities without changing the image. It is not an object-presence probability calibrated for arbitrary deployment scenes.
 
 A whole-image embedding can respond to context while missing a tiny object. Proposal crops localize the comparison but depend on proposal recall and surrounding context. Few-shot supports can provide visual prototypes, and a linear head can adapt an embedding to a known task. Distinguish novel class labels from new instances of classes already seen in pretraining or task supervision.
+
+</details>
 
 [![CLIP contrastive pretraining, text-derived classifier and zero-shot image scoring.](assets/paper-figures/clip-fig1.webp)](assets/paper-figures/clip-fig1.webp)
 
@@ -98,6 +114,11 @@ The matched pairs lie on the diagonal. At inference, the text encoder embeds pro
 
 ## When the best text match names an absent object
 
+Offer only “red car” and “blue car” for an empty road. One still wins. Include empty scenes in validation and choose a rejection policy for weak evidence. A high relative score alone gives no calibrated guarantee.
+
+<details>
+<summary>Read the full explanation</summary>
+
 An image encoder gives “red car” a higher similarity than “bicycle.” If these are the only candidates, red car wins. It may still be absent: the comparison ranks supplied descriptions rather than establishing that one must be true.
 
 ![“Red car” wins. There is no red car. “Red car”: 0.31; “Bicycle”: 0.28; Neither may be present](assets/dl-vision-language-toy.svg)
@@ -105,6 +126,8 @@ An image encoder gives “red car” a higher similarity than “bicycle.” If 
 Candidate wording, scene context and crop scale can all affect the result. A whole-image score may reflect the general setting, while a detector or region-level comparison asks a more localized question. The scores are useful only in relation to the task and the way they were evaluated.
 
 This distinction helps separate dual-encoder matching, generative VLM answers and open-vocabulary localization.
+
+</details>
 
 ### Self-check
 
@@ -129,23 +152,51 @@ Relative similarity says which candidate ranks higher. It does not establish pre
 
 ## Open-vocabulary localization
 
+An open-vocabulary detector uses a text description to score localized regions. Draw the returned boxes and inspect whether the colour belongs to the car or nearby pavement. A small crop can remove the roundabout needed to answer the spatial question.
+
+<details>
+<summary>Read the full explanation</summary>
+
 An open-vocabulary detector connects region-level image evidence with text concepts and outputs localized predictions. OWL-ViT/OWL-V2-style families illustrate text-conditioned localization, with checkpoint-specific architecture and training. A grounding model can associate phrases with boxes. A promptable segmentation model can produce masks from supplied prompts, but the prompt source and semantic verification are separate steps. Combining a VLM with a segmenter does not automatically eliminate hallucination: an erroneous phrase or box can still trigger a plausible mask.
 
 Thresholds depend on classes, prompts, scale and sensor. Evaluate positive recall and confusing negatives on independent target data. An absence of returned boxes may reflect a candidate limit, crop choice or low resolution rather than true absence. Save prompts, scores and model identity with outputs so errors can be diagnosed.
 
+</details>
+
 ## VLM reasoning and uncertainty
+
+Give the VLM a detailed crop and a wider view with the same candidate marked. Ask which evidence supports each part of the claim and allow an uncertain answer. Check the spatial relation from coordinates when possible.
+
+<details>
+<summary>Read the full explanation</summary>
 
 A VLM can describe a scene, compare hypotheses or answer a bounded question. Ask for observable evidence and allow abstention, but verify against annotated examples. It can exploit language priors or overlook fine visual differences. A verbal confidence statement is not a measured uncertainty estimate. Test counterexamples with absent objects, misleading text and changed spatial relations.
 
+</details>
+
 ## Using an open model responsibly in an experiment
+
+Record the local checkpoint, revision, preprocessing, prompt and decoding settings. Check the model’s usage terms and required files before moving it offline. Test on known positives, confusing negatives and genuinely unreadable cases.
+
+<details>
+<summary>Read the full explanation</summary>
 
 Read the model card for intended tasks, input normalization, supported resolutions, checkpoint loading, output convention and use conditions. Freeze the chosen revision and weights, record their hash and load from an approved local path. Tokenizer/processor versions are part of the model interface. A forward method existing in a repository does not establish that a particular exported checkpoint uses it. Confirm a real loaded checkpoint and a consumed output.
 
 Benchmark the whole path: preprocessing, tiling/cropping, GPU execution, merging and downstream decisions. In a proposal/embedding/classifier system, evaluate each stage and the end-to-end result. A verifier can improve precision while reducing recall or adding substantial latency. Decide its use from measured tradeoffs, and retain a route for uncertain examples to be reviewed.
 
+</details>
+
 ## Comparing whole-image and region-level evidence
 
+Compare whole images, object crops and paired views on the same examples. Break errors into missed candidates, wrong colours and wrong spatial relations. Each suggests a different change.
+
+<details>
+<summary>Read the full explanation</summary>
+
 A useful comparison contains both a visible object and a plausible absent one, including a tiny object and a confusing category. Whole-image similarity, crop similarity and a text-conditioned detector can then disagree for understandable reasons. Inspecting their image regions helps distinguish a language prior, a scale problem and a localization failure before deciding which model to use.
+
+</details>
 
 <details>
 <summary>Original source references and provenance</summary>
@@ -153,6 +204,17 @@ A useful comparison contains both a visible object and a plausible absent one, i
 Original teaching text covering the cited topics, not a verbatim mirror. These references are provenance; no external reading is required to use this chapter.
 
 - [https://cs231n.stanford.edu/slides/2025/lecture_16.pdf](https://cs231n.stanford.edu/slides/2025/lecture_16.pdf)
+
+</details>
+
+**Try it yourself**
+
+The crop shows a red car clearly but contains no landmarks. Which part remains unresolved?
+
+<details>
+<summary>Check my reasoning</summary>
+
+Its position relative to the roundabout. Recover the crop coordinates in a wider view and apply a defined distance rule.
 
 </details>
 
