@@ -22,7 +22,7 @@ which numbers are invented for teaching and which came from measurement.
   that contribute, compute each penalty, then reconstruct the sum.
 
 This review sampled the rendered articles. Registration blocked full visual inspection
-of the AdaBoost and YOLO examples. Their notes draw on accessible text and the brief.
+of the AdaBoost and YOLO examples. Their notes draw on accessible text and the brief. A separately indexed AdaBoost illustration also showed how row highlights connect five mistakes to the weighted error.
 
 ## What survives a fast scroll?
 

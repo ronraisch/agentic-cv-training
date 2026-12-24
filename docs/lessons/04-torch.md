@@ -63,6 +63,23 @@ In a PyTorch training loop, place inputs and targets on compatible devices. Clea
 
 Two fresh forward and backward passes at the same weight without clearing gradients would accumulate −16. Plain gradient descent at the same learning rate now takes the weight to 3.6 and gives loss 1.44. That is still below 4. A falling loss alone would miss the mistake. To average two equally sized batches with mean losses, divide each loss by two before accumulation.
 
+Try the same operation with PyTorch on the CPU. The second pass builds a fresh graph while the parameter still holds its previous gradient.
+
+```python
+import torch
+
+w = torch.nn.Parameter(torch.tensor(2.0))
+optimizer = torch.optim.SGD([w], lr=0.1)
+optimizer.zero_grad()
+for expected in [-8, -16]:
+    ((2 * w - 6) ** 2).backward()
+    assert w.grad.item() == expected
+optimizer.step()
+print(round(w.item(), 2), round((2 * w.item() - 6) ** 2, 2))
+```
+
+This prints `3.6 1.44`. Suppose the two batches contain one example and three examples. Dividing both mean losses by two gives the first example half the influence. To recover the mean over all four examples, multiply the first mean by 1/4 and the second by 3/4. With masked labels, count the valid targets that actually contribute.
+
 Check gradient norms and compare parameters before and after the step. Converting a detached tensor through NumPy in the loss path can sever the graph. A frozen encoder can stay fixed while a small prediction head changes. Check logits versus probabilities, target dtype, missing-label masks and whether the reduction divides by the intended count.
 
 ## Evaluation mode and gradient tracking answer different questions
