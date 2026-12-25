@@ -11,6 +11,8 @@ license plate and stitch two aerial photos together, then explain what makes tho
 
 ## Topics and local reading
 
+Start with the [illustrated readings for this stage](../../readings/README.md#computer-vision). The table below links each topic to the course notes and exercises.
+
 | Topic | Reading in this repository | Apply and explain |
 |---|---|---|
 | Images, convolution, correlation and filters | [Signals, filters, edges and Fourier analysis](../reading/cv-filtering.md) | Explain sampling, padding, Gaussian/separable filters, normalized correlation and edge detection. |

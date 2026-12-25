@@ -12,6 +12,8 @@ practice asking the coding assistant for help and checking its work.
 
 ## Topics and local reading
 
+Start with the [illustrated readings for this stage](../../readings/README.md#development). The table below links each topic to the course notes and exercises.
+
 | Topic | Reading in this repository | Apply and explain |
 |---|---|---|
 | Environment, Linux, Git and containers | [Linux, Git, containers and Python foundations](../reading/development-foundations.md) | Use your devbox to explain where code runs, which Python runs it and where files are saved. |

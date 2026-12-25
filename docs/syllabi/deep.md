@@ -18,6 +18,8 @@ ask which of those failure modes changed.
 
 ## Topics and local reading
 
+Start with the [illustrated readings for this stage](../../readings/README.md#deep-learning). The table below links each topic to the course notes and exercises.
+
 | Topic | Reading in this repository | Apply and explain |
 |---|---|---|
 | Classification, loss and training | [Neural networks, backpropagation, optimization and reliable training](../reading/dl-training.md); [Learning paradigms, probability, estimation and linear models](../reading/ml-foundations.md) | Follow CS231n lectures 1–4: linear classifiers, regularization, optimization, neural nets and backprop. |

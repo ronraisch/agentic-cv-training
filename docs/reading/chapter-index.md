@@ -8,6 +8,8 @@
 
 [Source coverage](sources.md)
 
+Start with the [illustrated readings by topic](../../readings/README.md). Use the course notes below for the remaining topics and exercises.
+
 Find the chapter for the topic you're studying. Each section follows its syllabus. For
 assignments and course videos, see the [training index](../TRAINING_INDEX.md).
 

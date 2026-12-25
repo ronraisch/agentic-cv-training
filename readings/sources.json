@@ -1,0 +1,507 @@
+{
+  "d2l-en": {
+    "repo": "d2l-ai/d2l-en",
+    "commit": "23d7a5aecceee57d1292c56e90cce307f183bb0a",
+    "by": "Aston Zhang, Zachary C. Lipton, Mu Li and Alexander J. Smola · Dive into Deep Learning",
+    "terms": "[CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) · sample code under modified MIT",
+    "licenses": [
+      "LICENSE",
+      "LICENSE-SAMPLECODE",
+      "LICENSE-SUMMARY"
+    ],
+    "articles": [
+      {
+        "file": "conv-layer.md",
+        "path": "chapter_convolutional-neural-networks/conv-layer.md"
+      },
+      {
+        "file": "padding-and-strides.md",
+        "path": "chapter_convolutional-neural-networks/padding-and-strides.md"
+      },
+      {
+        "file": "channels.md",
+        "path": "chapter_convolutional-neural-networks/channels.md"
+      },
+      {
+        "file": "resnet.md",
+        "path": "chapter_convolutional-modern/resnet.md"
+      },
+      {
+        "file": "rnn.md",
+        "path": "chapter_recurrent-neural-networks/rnn.md"
+      },
+      {
+        "file": "lstm.md",
+        "path": "chapter_recurrent-modern/lstm.md"
+      },
+      {
+        "file": "vision-transformer.md",
+        "path": "chapter_attention-mechanisms-and-transformers/vision-transformer.md"
+      },
+      {
+        "file": "anchor.md",
+        "path": "chapter_computer-vision/anchor.md"
+      },
+      {
+        "file": "ssd.md",
+        "path": "chapter_computer-vision/ssd.md"
+      },
+      {
+        "file": "fcn.md",
+        "path": "chapter_computer-vision/fcn.md"
+      },
+      {
+        "file": "fine-tuning.md",
+        "path": "chapter_computer-vision/fine-tuning.md"
+      },
+      {
+        "file": "bert.md",
+        "path": "chapter_natural-language-processing-pretraining/bert.md"
+      },
+      {
+        "file": "transposed-conv.md",
+        "path": "chapter_computer-vision/transposed-conv.md"
+      },
+      {
+        "file": "rcnn.md",
+        "path": "chapter_computer-vision/rcnn.md"
+      },
+      {
+        "file": "environment-and-distribution-shift.md",
+        "path": "chapter_linear-classification/environment-and-distribution-shift.md"
+      },
+      {
+        "file": "attention-pooling.md",
+        "path": "chapter_attention-mechanisms-and-transformers/attention-pooling.md"
+      },
+      {
+        "file": "async-computation.md",
+        "path": "chapter_computational-performance/async-computation.md"
+      },
+      {
+        "file": "image-augmentation.md",
+        "path": "chapter_computer-vision/image-augmentation.md"
+      }
+    ]
+  },
+  "jalammar.github.io": {
+    "repo": "jalammar/jalammar.github.io",
+    "commit": "e4dbd4bb1cd3f05375d842b6c12f69ff37b01475",
+    "by": "Jay Alammar",
+    "terms": "[CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/) · [author notice](https://jalammar.github.io/illustrated-transformer/)",
+    "licenses": [],
+    "articles": [
+      {
+        "file": "illustrated-transformer.md",
+        "path": "_posts/2018-06-27-illustrated-transformer.md",
+        "url": "https://jalammar.github.io/illustrated-transformer/"
+      },
+      {
+        "file": "illustrated-retrieval-transformer.md",
+        "path": "_posts/2022-01-03-illustrated-retrieval-transformer.md",
+        "url": "https://jalammar.github.io/illustrated-retrieval-transformer/"
+      },
+      {
+        "file": "illustrated-word2vec.md",
+        "path": "_posts/2019-03-27-illustrated-word2vec.md",
+        "url": "https://jalammar.github.io/illustrated-word2vec/"
+      },
+      {
+        "file": "illustrated-stable-diffusion.md",
+        "path": "_posts/2022-10-04-illustrated-stable-diffusion.md",
+        "url": "https://jalammar.github.io/illustrated-stable-diffusion/"
+      },
+      {
+        "file": "illustrated-bert.md",
+        "path": "_posts/2018-12-03-illustrated-bert.md",
+        "url": "https://jalammar.github.io/illustrated-bert/"
+      },
+      {
+        "file": "gentle-visual-intro-to-data-analysis-python-pandas.md",
+        "path": "_posts/2018-10-29-gentle-visual-intro-to-data-analysis-python-pandas.md",
+        "url": "https://jalammar.github.io/gentle-visual-intro-to-data-analysis-python-pandas/"
+      },
+      {
+        "file": "visual-numpy.md",
+        "path": "_posts/2019-06-26-visual-numpy.md",
+        "url": "https://jalammar.github.io/visual-numpy/"
+      }
+    ]
+  },
+  "PythonDataScienceHandbook": {
+    "repo": "jakevdp/PythonDataScienceHandbook",
+    "commit": "d66231454ef753818dc9213c9b5942e067266966",
+    "by": "Jake VanderPlas · Python Data Science Handbook, first edition",
+    "terms": "[CC BY-NC-ND 3.0](https://creativecommons.org/licenses/by-nc-nd/3.0/) · code under MIT",
+    "licenses": [
+      "LICENSE-TEXT",
+      "LICENSE-CODE"
+    ],
+    "articles": [
+      {
+        "file": "computation-on-arrays-broadcasting.md",
+        "path": "notebooks_v1/02.05-Computation-on-arrays-broadcasting.ipynb"
+      },
+      {
+        "file": "hyperparameters-and-model-validation.md",
+        "path": "notebooks_v1/05.03-Hyperparameters-and-Model-Validation.ipynb"
+      },
+      {
+        "file": "naive-bayes.md",
+        "path": "notebooks_v1/05.05-Naive-Bayes.ipynb"
+      },
+      {
+        "file": "support-vector-machines.md",
+        "path": "notebooks_v1/05.07-Support-Vector-Machines.ipynb"
+      },
+      {
+        "file": "random-forests.md",
+        "path": "notebooks_v1/05.08-Random-Forests.ipynb"
+      },
+      {
+        "file": "principal-component-analysis.md",
+        "path": "notebooks_v1/05.09-Principal-Component-Analysis.ipynb"
+      },
+      {
+        "file": "manifold-learning.md",
+        "path": "notebooks_v1/05.10-Manifold-Learning.ipynb"
+      },
+      {
+        "file": "k-means.md",
+        "path": "notebooks_v1/05.11-K-Means.ipynb"
+      }
+    ]
+  },
+  "opencv": {
+    "repo": "opencv/opencv",
+    "commit": "3b97711e5f3006badbf7a6bd03fc7fc9f192571b",
+    "by": "OpenCV contributors",
+    "terms": "Apache-2.0",
+    "licenses": [
+      "LICENSE",
+      "COPYRIGHT"
+    ],
+    "articles": [
+      {
+        "file": "calibration.md",
+        "path": "doc/py_tutorials/py_calib3d/py_calibration/py_calibration.markdown"
+      },
+      {
+        "file": "epipolar-geometry.md",
+        "path": "doc/py_tutorials/py_calib3d/py_epipolar_geometry/py_epipolar_geometry.markdown"
+      },
+      {
+        "file": "features-harris.md",
+        "path": "doc/py_tutorials/py_features/py_features_harris/py_features_harris.markdown"
+      },
+      {
+        "file": "canny.md",
+        "path": "doc/py_tutorials/py_imgproc/py_canny/py_canny.markdown"
+      },
+      {
+        "file": "morphological-ops.md",
+        "path": "doc/py_tutorials/py_imgproc/py_morphological_ops/py_morphological_ops.markdown"
+      },
+      {
+        "file": "geometric-transformations.md",
+        "path": "doc/py_tutorials/py_imgproc/py_geometric_transformations/py_geometric_transformations.markdown"
+      },
+      {
+        "file": "houghlines.md",
+        "path": "doc/py_tutorials/py_imgproc/py_houghlines/py_houghlines.markdown"
+      },
+      {
+        "file": "thresholding.md",
+        "path": "doc/py_tutorials/py_imgproc/py_thresholding/py_thresholding.markdown"
+      },
+      {
+        "file": "filtering.md",
+        "path": "doc/py_tutorials/py_imgproc/py_filtering/py_filtering.markdown"
+      },
+      {
+        "file": "optical-flow.md",
+        "path": "doc/tutorials/others/optical_flow.markdown"
+      },
+      {
+        "file": "fourier-transform.md",
+        "path": "doc/py_tutorials/py_imgproc/py_transforms/py_fourier_transform/py_fourier_transform.markdown"
+      },
+      {
+        "file": "meanshift.md",
+        "path": "doc/tutorials/others/meanshift.markdown"
+      }
+    ]
+  },
+  "cookbook": {
+    "repo": "huggingface/cookbook",
+    "commit": "b23df069425fe24cd9a38f8a86c5cb9e163917a0",
+    "by": "Hugging Face Open-Source AI Cookbook contributors · individual authors credited in the notebook",
+    "terms": "Apache-2.0",
+    "licenses": [
+      "LICENSE"
+    ],
+    "articles": [
+      {
+        "file": "advanced-rag.md",
+        "path": "notebooks/en/advanced_rag.ipynb"
+      },
+      {
+        "file": "fine-tuning-vlm-object-detection-grounding.md",
+        "path": "notebooks/en/fine_tuning_vlm_object_detection_grounding.ipynb"
+      },
+      {
+        "file": "semantic-segmentation-fine-tuning-inference.md",
+        "path": "notebooks/en/semantic_segmentation_fine_tuning_inference.ipynb"
+      },
+      {
+        "file": "rag-evaluation.md",
+        "path": "notebooks/en/rag_evaluation.ipynb"
+      },
+      {
+        "file": "multimodal-rag-using-document-retrieval-and-smol-vlm.md",
+        "path": "notebooks/en/multimodal_rag_using_document_retrieval_and_smol_vlm.ipynb"
+      }
+    ]
+  },
+  "mooc-pages": {
+    "repo": "INRIA/scikit-learn-mooc",
+    "commit": "f09e4c5e8a624611787fca45d16ba408036d06d3",
+    "by": "The scikit-learn MOOC developers · [DOI](https://doi.org/10.5281/zenodo.7220306)",
+    "terms": "[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) · [license](https://github.com/INRIA/scikit-learn-mooc/blob/3335e11/LICENSE)",
+    "licenses": [],
+    "articles": [
+      {
+        "file": "01-tabular-data-exploration.md",
+        "path": "jupyterlite/files/notebooks/01_tabular_data_exploration.ipynb",
+        "url": "https://inria.github.io/scikit-learn-mooc/python_scripts/01_tabular_data_exploration.html"
+      },
+      {
+        "file": "02-numerical-pipeline-introduction.md",
+        "path": "jupyterlite/files/notebooks/02_numerical_pipeline_introduction.ipynb",
+        "url": "https://inria.github.io/scikit-learn-mooc/python_scripts/02_numerical_pipeline_introduction.html"
+      },
+      {
+        "file": "cross-validation-grouping.md",
+        "path": "jupyterlite/files/notebooks/cross_validation_grouping.ipynb",
+        "url": "https://inria.github.io/scikit-learn-mooc/python_scripts/cross_validation_grouping.html"
+      },
+      {
+        "file": "metrics-classification.md",
+        "path": "jupyterlite/files/notebooks/metrics_classification.ipynb",
+        "url": "https://inria.github.io/scikit-learn-mooc/python_scripts/metrics_classification.html"
+      },
+      {
+        "file": "metrics-regression.md",
+        "path": "jupyterlite/files/notebooks/metrics_regression.ipynb",
+        "url": "https://inria.github.io/scikit-learn-mooc/python_scripts/metrics_regression.html"
+      },
+      {
+        "file": "logistic-regression.md",
+        "path": "jupyterlite/files/notebooks/logistic_regression.ipynb",
+        "url": "https://inria.github.io/scikit-learn-mooc/python_scripts/logistic_regression.html"
+      },
+      {
+        "file": "trees-classification.md",
+        "path": "jupyterlite/files/notebooks/trees_classification.ipynb",
+        "url": "https://inria.github.io/scikit-learn-mooc/python_scripts/trees_classification.html"
+      },
+      {
+        "file": "ensemble-gradient-boosting.md",
+        "path": "jupyterlite/files/notebooks/ensemble_gradient_boosting.ipynb",
+        "url": "https://inria.github.io/scikit-learn-mooc/python_scripts/ensemble_gradient_boosting.html"
+      },
+      {
+        "file": "dimred-intuitions.md",
+        "path": "jupyterlite/files/notebooks/dimred_intuitions.ipynb",
+        "url": "https://inria.github.io/scikit-learn-mooc/python_scripts/dimred_intuitions.html"
+      },
+      {
+        "file": "clustering-kmeans.md",
+        "path": "jupyterlite/files/notebooks/clustering_kmeans.ipynb",
+        "url": "https://inria.github.io/scikit-learn-mooc/python_scripts/clustering_kmeans.html"
+      },
+      {
+        "file": "ensemble-bagging.md",
+        "path": "jupyterlite/files/notebooks/ensemble_bagging.ipynb",
+        "url": "https://inria.github.io/scikit-learn-mooc/python_scripts/ensemble_bagging.html"
+      }
+    ]
+  },
+  "numpy-tutorials": {
+    "repo": "numpy/numpy-tutorials",
+    "commit": "c1df81b77f71cc60e1ff7cd0c75f340238179e07",
+    "by": "NumPy developers",
+    "terms": "BSD-3-Clause",
+    "licenses": [
+      "LICENSE.txt"
+    ],
+    "articles": [
+      {
+        "file": "tutorial-svd.md",
+        "path": "content/tutorial-svd.md"
+      }
+    ]
+  },
+  "missing-semester": {
+    "repo": "missing-semester/missing-semester",
+    "commit": "1d695c94ccafdce3f06d6b9dfe3e6f106097693a",
+    "by": "The Missing Semester of Your CS Education · MIT course staff",
+    "terms": "[CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/)",
+    "licenses": [
+      "license.md"
+    ],
+    "articles": [
+      {
+        "file": "version-control.md",
+        "path": "_2026/version-control.md",
+        "url": "https://missing.csail.mit.edu/2026/version-control/"
+      }
+    ]
+  },
+  "shell-novice": {
+    "repo": "swcarpentry/shell-novice",
+    "commit": "d9a25b64b8e71ea4ddfb962eebb60659d2719625",
+    "by": "Software Carpentry · The Carpentries lesson contributors",
+    "terms": "[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) · code under MIT",
+    "licenses": [
+      "LICENSE.md"
+    ],
+    "articles": [
+      {
+        "file": "02-filedir.md",
+        "path": "episodes/02-filedir.md"
+      },
+      {
+        "file": "04-pipefilter.md",
+        "path": "episodes/04-pipefilter.md"
+      }
+    ]
+  },
+  "python-novice-inflammation": {
+    "repo": "swcarpentry/python-novice-inflammation",
+    "commit": "c3708dae3c6db02d0a6b59c8edd8548737413aa2",
+    "by": "Software Carpentry · The Carpentries lesson contributors",
+    "terms": "[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) · code under MIT",
+    "licenses": [
+      "LICENSE.md"
+    ],
+    "articles": [
+      {
+        "file": "02-numpy.md",
+        "path": "episodes/02-numpy.md"
+      },
+      {
+        "file": "08-func.md",
+        "path": "episodes/08-func.md"
+      },
+      {
+        "file": "10-defensive.md",
+        "path": "episodes/10-defensive.md"
+      }
+    ]
+  },
+  "git-novice": {
+    "repo": "swcarpentry/git-novice",
+    "commit": "13568b4aa711cc24ee1373075d0b8a00abf0b453",
+    "by": "Software Carpentry · The Carpentries lesson contributors",
+    "terms": "[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) · code under MIT",
+    "licenses": [
+      "LICENSE.md"
+    ],
+    "articles": [
+      {
+        "file": "04-changes.md",
+        "path": "episodes/04-changes.md"
+      }
+    ]
+  },
+  "sql-novice-survey": {
+    "repo": "swcarpentry/sql-novice-survey",
+    "commit": "8d39edcaf7c3be01c705ebab273042ece2602cea",
+    "by": "Software Carpentry · The Carpentries lesson contributors",
+    "terms": "[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) · code under MIT",
+    "licenses": [
+      "LICENSE.md"
+    ],
+    "articles": [
+      {
+        "file": "07-join.md",
+        "path": "episodes/07-join.md"
+      }
+    ]
+  },
+  "cs231n.github.io": {
+    "repo": "cs231n/cs231n.github.io",
+    "commit": "8ec57ccfc32379ae4b37c45de949af359673f92f",
+    "by": "Stanford CS231n course contributors, including Andrej Karpathy",
+    "terms": "MIT",
+    "licenses": [
+      "LICENSE"
+    ],
+    "articles": [
+      {
+        "file": "cs231n-classification.md",
+        "path": "classification.md"
+      },
+      {
+        "file": "cs231n-linear-classify.md",
+        "path": "linear-classify.md"
+      },
+      {
+        "file": "cs231n-optimization-1.md",
+        "path": "optimization-1.md"
+      },
+      {
+        "file": "cs231n-optimization-2.md",
+        "path": "optimization-2.md"
+      },
+      {
+        "file": "cs231n-neural-networks-1.md",
+        "path": "neural-networks-1.md"
+      },
+      {
+        "file": "cs231n-neural-networks-3.md",
+        "path": "neural-networks-3.md"
+      },
+      {
+        "file": "cs231n-convolutional-networks.md",
+        "path": "convolutional-networks.md"
+      },
+      {
+        "file": "cs231n-generative-models.md",
+        "path": "generative-models.md"
+      }
+    ]
+  },
+  "fastapi": {
+    "repo": "fastapi/fastapi",
+    "commit": "551b3d4a53c4c55c08171acde9086630ae5310d2",
+    "by": "Sebastián Ramírez and FastAPI contributors",
+    "terms": "MIT",
+    "licenses": [
+      "LICENSE"
+    ],
+    "articles": [
+      {
+        "file": "async.md",
+        "path": "docs/en/docs/async.md",
+        "url": "https://fastapi.tiangolo.com/async/"
+      }
+    ]
+  },
+  "tutorials": {
+    "repo": "pytorch/tutorials",
+    "commit": "1e1809dbe63b5d49531bbf1dd8e58b2876d2bc23",
+    "by": "Alexandros Chariton · PyTorch contributors",
+    "terms": "BSD-3-Clause",
+    "licenses": [
+      "LICENSE"
+    ],
+    "articles": [
+      {
+        "file": "knowledge-distillation.md",
+        "path": "beginner_source/knowledge_distillation_tutorial.py"
+      }
+    ]
+  }
+}

@@ -12,6 +12,8 @@ examples they get wrong.
 
 ## Topics and local reading
 
+Start with the [illustrated readings for this stage](../../readings/README.md#machine-learning). The table below links each topic to the course notes and exercises.
+
 | Topic | Reading in this repository | Apply and explain |
 |---|---|---|
 | Paradigms, estimation and linear models | [Learning paradigms, probability, estimation and linear models](../reading/ml-foundations.md) | Explain MLE/MAP, linear/polynomial/logistic regression, regularization and dimensionality. |
