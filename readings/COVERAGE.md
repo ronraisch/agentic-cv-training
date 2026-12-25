@@ -8,7 +8,7 @@ The middle column points to scored readings and required course material. See [r
 
 | Syllabus topic | Start with | Still needs course material |
 |---|---|---|
-| Environment, Linux, Git and containers | [Shell](02-filedir.md), [Git](git-branching.md) | [Containers, devbox and Python environments](../docs/reading/development-foundations.md) |
+| Environment, Linux, Git and containers | [Shell](02-filedir.md), [Git snapshots](git-recording.md), [branches](git-branching.md) | [Containers, devbox and Python environments](../docs/reading/development-foundations.md) |
 | Python, modularity and data contracts | [NumPy](visual-numpy.md) | [Packaging and the rendering project](../docs/syllabi/development.md) |
 | Readable code and verification | [Writing good code](writing-good-code.md), [Build a dependency graph](contingent.md) | [Team review practices](../docs/reading/good-code.md) |
 | Advanced Python and concurrency | [Function decorators](contingent.md), [async crawler](crawler.md) | [Typing and the timing decorator exercise](../docs/reading/python-tools.md) |
@@ -29,25 +29,25 @@ The middle column points to scored readings and required course material. See [r
 
 | Syllabus topic | Start with | Still needs course material |
 |---|---|---|
-| Paradigms, estimation and linear models | [regression](linear-regression-examples.md), [logistic regression](logistic-regression.md) | [MLE and MAP](../docs/reading/ml-foundations.md) |
+| Paradigms, estimation and linear models | [Datasets](introducing-sklearn.md), [feature scaling](ml-scaling.md), [maximum likelihood](maximum-likelihood.md), [regression](linear-regression-examples.md), [logistic regression](logistic-regression.md) | [MAP and priors](../docs/reading/ml-foundations.md) |
 | Bias, validation and shift | [Types of bias](types-of-bias.md), [Model selection](hyperparameters-and-model-validation.md), [groups](cross-validation-grouping.md) | [Data bias and drift audits](../docs/reading/ml-bias-validation.md) |
 | Evaluation across tasks | [Regression loss](regression-loss.md), [Classification](metrics-classification.md), [detection](detection-metrics.md), [ranking and MRR](offline-evaluation.md) | [Regression metrics and calibration](../docs/reading/ml-metrics.md) |
 | Generative classifiers, neighbors and SVM | [Naive Bayes](naive-bayes.md), [nearest neighbors](cs231n-classification.md), [SVM](support-vector-machines.md) | [Gaussian discriminants and kernel regression](../docs/reading/ml-generative-neighbors.md) |
 | Trees and ensembles | [Forests](random-forests.md), [AdaBoost](ensemble-adaboost.md), [gradient boosting](ensemble-gradient-boosting.md) | [Boosting libraries, voting and stacking](../docs/reading/ml-trees-ensembles.md) |
-| Unsupervised learning and visualization | [PCA](principal-component-analysis.md), [K-means](k-means.md), [UMAP](how-umap-works.md) | [Density, hierarchical and spectral clustering](../docs/reading/ml-unsupervised.md) |
+| Unsupervised learning and visualization | [PCA](principal-component-analysis.md), [K-means](k-means.md), [HDBSCAN](ml-hdbscan.md), [UMAP](how-umap-works.md) | [Hierarchical and spectral clustering](../docs/reading/ml-unsupervised.md) |
 
 ## Deep learning
 
 | Syllabus topic | Start with | Still needs course material |
 |---|---|---|
 | Classification, loss and training | [Linear classifiers](cs231n-linear-classify.md), [backpropagation](cs231n-optimization-2.md) | [Training exercises](../docs/syllabi/deep.md) |
-| CNNs, training and architectures | [Receptive fields](receptive-fields.md), [Convolutions](cs231n-convolutional-networks.md), [architecture families](uva-inception-resnet-densenet.md) | [Efficient model families](../docs/reading/dl-cnns.md) |
+| CNNs, training and architectures | [Architecture decisions](architecture-choices.md), [Receptive fields](receptive-fields.md), [Convolutions](cs231n-convolutional-networks.md), [architecture families](uva-inception-resnet-densenet.md) | [Efficient model families](../docs/reading/dl-cnns.md) |
 | Feature maps and transfer | [EfficientNet](image-classification-efficientnet-fine-tuning.md) | [Choosing a stride for small objects](../docs/reading/dl-feature-maps.md) |
 | Sequences | [Candidates under review](MISSING.md) | [Video-specific assumptions](../docs/reading/dl-sequences.md) |
-| Transformers and ViT | [Translation and attention](illustrated-transformer.md), [ViT representations](probing-vits.md) | [Building the patch sequence](../docs/reading/dl-vit.md) |
+| Transformers and ViT | [Translation and attention](illustrated-transformer.md), [Patch embeddings](dl-vit.md), [ViT representations](probing-vits.md) | [ViT course exercises](../docs/reading/dl-vit.md) |
 | Task heads on visual embeddings | [Candidates under review](MISSING.md) | [DETR set prediction and matching](../docs/reading/dl-detection-head.md) |
-| Architecture and training intuition | [Candidates under review](MISSING.md) | [Query limits and bottlenecks](../docs/reading/dl-intuition.md) |
-| Detection and segmentation survey | [YOLO](yolo-version-1.md), [region-based CNNs](rcnn.md), [OCR alignment and decoding](sequence-modeling-with-ctc.md) | [Face embeddings and other detector families](../docs/reading/dl-detection.md) |
+| Architecture and training intuition | [ResNet and detector tradeoffs](architecture-choices.md) | [Query limits and bottlenecks](../docs/reading/dl-intuition.md) |
+| Detection and segmentation survey | [SSD and anchors](dl-ssd.md), [YOLO](yolo-version-1.md), [region-based CNNs](rcnn.md), [OCR alignment and decoding](sequence-modeling-with-ctc.md) | [Face embeddings and other detector families](../docs/reading/dl-detection.md) |
 | Self-supervision and embeddings | [SimCLR](uva-simclr.md) | [Triplet loss and DINO pretraining](../docs/reading/dl-self-supervision.md) |
 | Generative models and depth | [diffusion](illustrated-stable-diffusion.md) | [GANs](../docs/reading/dl-generative.md) and [optional camera pose](../docs/reading/dl-3d.md) |
 | Vision-language and retrieval | [RAG evaluation](multi-modal-rag-evaluation.md) | [Open-vocabulary localization](../docs/reading/dl-vision-language.md) and [ANN indexes](../docs/reading/dl-retrieval.md) |

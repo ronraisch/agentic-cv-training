@@ -12136,5 +12136,3556 @@
       }
     ],
     "source": "https://keras.io/examples/vision/image_classification_with_vision_transformer/"
+  },
+  "search-dev-git": {
+    "title": "What is Git?",
+    "selected": false,
+    "median": 84,
+    "reviews": [
+      {
+        "reviewer": "A",
+        "components": [
+          18,
+          18,
+          14,
+          12,
+          9,
+          8,
+          2,
+          3
+        ],
+        "score": 84,
+        "evidence": "Paired version histories make snapshot reuse visible, then the workflow diagram locates staging. No command trace shows what happens when a staged file changes again."
+      },
+      {
+        "reviewer": "B",
+        "components": [
+          19,
+          18,
+          14,
+          13,
+          9,
+          7,
+          1,
+          3
+        ],
+        "score": 84,
+        "evidence": "Contrasting file histories clarifies snapshot reuse, and the three-state diagram anchors staging. No command trace shows a partial commit."
+      },
+      {
+        "reviewer": "C",
+        "components": [
+          19,
+          18,
+          14,
+          13,
+          10,
+          7,
+          2,
+          4
+        ],
+        "score": 87,
+        "evidence": "Paired histories make snapshot reuse visible and the three-state diagram leads into selective staging. No command trace shows a file edited again after staging."
+      }
+    ],
+    "source": "https://git-scm.com/book/en/v2/Getting-Started-What-is-Git%3F"
+  },
+  "search-dev-containers": {
+    "title": "Containers",
+    "selected": false,
+    "median": 74,
+    "reviews": [
+      {
+        "reviewer": "A",
+        "components": [
+          16,
+          9,
+          12,
+          11,
+          6,
+          9,
+          5,
+          4
+        ],
+        "score": 72,
+        "evidence": "The R report motivates packaging and the WORKDIR versus RUN cd screenshots test an easy mistake. Terminal captures leave image layers abstract and the rm -v claim overgeneralizes to named volumes."
+      },
+      {
+        "reviewer": "B",
+        "components": [
+          16,
+          9,
+          12,
+          12,
+          6,
+          9,
+          5,
+          5
+        ],
+        "score": 74,
+        "evidence": "WORKDIR versus RUN cd and disappearing files motivate volumes. Terminal captures give little help visualizing shared layers."
+      },
+      {
+        "reviewer": "C",
+        "components": [
+          16,
+          9,
+          12,
+          13,
+          7,
+          9,
+          5,
+          4
+        ],
+        "score": 75,
+        "evidence": "The R report motivates dependency isolation and paired terminal examples show why WORKDIR persists. Screenshots do little to distinguish an image, running container and volume."
+      }
+    ],
+    "source": "https://book.the-turing-way.org/reproducible-research/renv/renv-containers/"
+  },
+  "search-dev-numpy2": {
+    "title": "NumPy: the absolute basics for beginners",
+    "selected": false,
+    "median": 86,
+    "reviews": [
+      {
+        "reviewer": "A",
+        "components": [
+          17,
+          18,
+          11,
+          13,
+          8,
+          10,
+          5,
+          4
+        ],
+        "score": 86,
+        "evidence": "Colored cells and REPL outputs connect slicing, reshaping and broadcasting to concrete arrays. View mutation is memorable, though the later API catalog dilutes the progression."
+      },
+      {
+        "reviewer": "B",
+        "components": [
+          18,
+          18,
+          11,
+          14,
+          8,
+          10,
+          5,
+          4
+        ],
+        "score": 88,
+        "evidence": "Cell diagrams make slicing and broadcasting predictable and mutation exposes shared views. The long catalog loses focus after basic array operations."
+      },
+      {
+        "reviewer": "C",
+        "components": [
+          17,
+          18,
+          11,
+          13,
+          8,
+          10,
+          5,
+          4
+        ],
+        "score": 86,
+        "evidence": "Colored slices and axis diagrams complement executable examples of shape changes and shared memory. Many disconnected API examples dilute the progression."
+      }
+    ],
+    "source": "https://numpy.org/doc/stable/user/absolute_beginners.html"
+  },
+  "search-dev-http": {
+    "title": "Overview of HTTP",
+    "selected": false,
+    "median": 83,
+    "reviews": [
+      {
+        "reviewer": "A",
+        "components": [
+          17,
+          18,
+          13,
+          11,
+          9,
+          8,
+          3,
+          3
+        ],
+        "score": 82,
+        "evidence": "One page fetch branches into requests and annotated message diagrams decode the GET and 200 response. The QUIC discussion is dated and there is no hands-on request trace."
+      },
+      {
+        "reviewer": "B",
+        "components": [
+          17,
+          18,
+          13,
+          13,
+          9,
+          8,
+          2,
+          4
+        ],
+        "score": 84,
+        "evidence": "The proxy sequence and annotated GET and 200 fields connect architecture to messages. Fetch is introduced without a runnable exchange."
+      },
+      {
+        "reviewer": "C",
+        "components": [
+          17,
+          18,
+          13,
+          11,
+          9,
+          9,
+          3,
+          3
+        ],
+        "score": 83,
+        "evidence": "Proxy arrows and labeled GET and 200 messages connect the round trip to its fields. The transport discussion still describes QUIC as experimental."
+      }
+    ],
+    "source": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Overview"
+  },
+  "search-dev-hough": {
+    "title": "Straight line Hough transform",
+    "selected": false,
+    "median": 73,
+    "reviews": [
+      {
+        "reviewer": "A",
+        "components": [
+          15,
+          14,
+          12,
+          11,
+          7,
+          8,
+          5,
+          2
+        ],
+        "score": 74,
+        "evidence": "Vertical lines motivate the normal parameterization and a crossed-line image leads to two accumulator peaks. No single-pixel voting curve or example of a missed peak explains bin sensitivity."
+      },
+      {
+        "reviewer": "B",
+        "components": [
+          16,
+          15,
+          11,
+          9,
+          8,
+          8,
+          4,
+          2
+        ],
+        "score": 73,
+        "evidence": "Vertical lines motivate normal coordinates and crossing lines yield two peaks. Prose says length over 10 but code sets line_length=5 and threshold=10."
+      },
+      {
+        "reviewer": "C",
+        "components": [
+          15,
+          15,
+          12,
+          7,
+          8,
+          8,
+          5,
+          2
+        ],
+        "score": 72,
+        "evidence": "Pixel voting connects an accumulator to detected lines. The stated 45° and 135° peaks disagree with the drawn lines, and the stated minimum length 10 becomes 5 in code."
+      }
+    ],
+    "source": "https://scikit-image.org/docs/stable/auto_examples/edges/plot_line_hough_transform.html"
+  },
+  "search-dev-morph": {
+    "title": "Morphological operations",
+    "selected": false,
+    "median": 92,
+    "reviews": [
+      {
+        "reviewer": "A",
+        "components": [
+          19,
+          18,
+          14,
+          14,
+          9,
+          10,
+          3,
+          5
+        ],
+        "score": 92,
+        "evidence": "An erased component explains why opening cannot undo erosion. Side-by-side maxima failures motivate smoothing and reconstruction, though the code relies on book helpers and image data."
+      },
+      {
+        "reviewer": "B",
+        "components": [
+          19,
+          19,
+          14,
+          14,
+          8,
+          10,
+          3,
+          5
+        ],
+        "score": 92,
+        "evidence": "Repeated microscopy comparisons reveal shape changes and plateaus, motivating reconstruction. Notebook helper imports impede standalone reproduction."
+      },
+      {
+        "reviewer": "C",
+        "components": [
+          19,
+          19,
+          14,
+          14,
+          9,
+          10,
+          5,
+          5
+        ],
+        "score": 95,
+        "evidence": "Repeated image comparisons show how area opening preserves shapes and plateaus fool local maxima. Reconstruction adds marker and mask operations quickly for readers new to filtering."
+      }
+    ],
+    "source": "https://bioimagebook.github.io/chapters/2-processing/5-morph/morph.html"
+  },
+  "search-ml-ml": {
+    "title": "What Is Machine Learning?",
+    "selected": false,
+    "median": 87,
+    "reviews": [
+      {
+        "reviewer": "A",
+        "components": [
+          19,
+          19,
+          14,
+          12,
+          10,
+          9,
+          2,
+          2
+        ],
+        "score": 87,
+        "evidence": "The same points move from labels through a boundary to new predictions, and the colored spiral makes latent structure visible. Fitting and held-out evaluation are largely deferred."
+      },
+      {
+        "reviewer": "B",
+        "components": [
+          20,
+          19,
+          14,
+          12,
+          10,
+          9,
+          1,
+          2
+        ],
+        "score": 87,
+        "evidence": "The same visual vocabulary carries labeled points through fitting and prediction, then reveals hidden structure. Code lives elsewhere and generalization failures get little space."
+      },
+      {
+        "reviewer": "C",
+        "components": [
+          20,
+          19,
+          15,
+          12,
+          10,
+          9,
+          1,
+          2
+        ],
+        "score": 88,
+        "evidence": "The same points gain a boundary or a fitted plane and a spiral reveals a latent coordinate. Fitting and checking performance on unseen data remain largely conceptual."
+      }
+    ],
+    "source": "https://jakevdp.github.io/PythonDataScienceHandbook/05.01-what-is-machine-learning.html"
+  },
+  "search-ml-autoencoder": {
+    "title": "Intro to Autoencoders",
+    "selected": false,
+    "median": 86,
+    "reviews": [
+      {
+        "reviewer": "A",
+        "components": [
+          17,
+          17,
+          14,
+          12,
+          7,
+          10,
+          5,
+          3
+        ],
+        "score": 85,
+        "evidence": "Reconstruction becomes denoising and then a shaded ECG residual used for detection. The one-standard-deviation cutoff gets little justification and reported precision treats normal as positive."
+      },
+      {
+        "reviewer": "B",
+        "components": [
+          17,
+          17,
+          14,
+          12,
+          7,
+          10,
+          5,
+          4
+        ],
+        "score": 86,
+        "evidence": "Reconstruction links clothing, denoising and ECG detection. Shaded errors motivate thresholding, but the one-sigma rule lacks a validation exercise."
+      },
+      {
+        "reviewer": "C",
+        "components": [
+          18,
+          17,
+          14,
+          12,
+          9,
+          10,
+          5,
+          3
+        ],
+        "score": 88,
+        "evidence": "Reconstruction leads naturally to denoising and then shaded ECG errors. The one-standard-deviation cutoff is shown without validating that choice against alternatives."
+      }
+    ],
+    "source": "https://www.tensorflow.org/tutorials/generative/autoencoder"
+  },
+  "search-ml-anomaly": {
+    "title": "Convolutional Variational Autoencoder",
+    "selected": false,
+    "median": 64,
+    "reviews": [
+      {
+        "reviewer": "A",
+        "components": [
+          11,
+          12,
+          10,
+          11,
+          5,
+          7,
+          5,
+          2
+        ],
+        "score": 63,
+        "evidence": "The MNIST latent grid rewards following the code, but the ELBO arrives abruptly. The reparameterization prose incorrectly credits decoder parameters and no diagram traces gradient flow."
+      },
+      {
+        "reviewer": "B",
+        "components": [
+          11,
+          12,
+          10,
+          11,
+          6,
+          8,
+          5,
+          3
+        ],
+        "score": 66,
+        "evidence": "The digit manifold rewards the implementation. ELBO arrives quickly and the sampling explanation attributes parameters to the decoder despite the encoder producing them."
+      },
+      {
+        "reviewer": "C",
+        "components": [
+          11,
+          12,
+          10,
+          9,
+          6,
+          8,
+          5,
+          3
+        ],
+        "score": 64,
+        "evidence": "The evolving digits and latent grid give sampling a visible result. The reparameterization prose wrongly attributes the posterior parameters to the decoder and the ELBO arrives abruptly."
+      }
+    ],
+    "source": "https://www.tensorflow.org/tutorials/generative/cvae"
+  },
+  "search-ml-calibration": {
+    "title": "Probability Calibration curves",
+    "selected": false,
+    "median": 84,
+    "reviews": [
+      {
+        "reviewer": "A",
+        "components": [
+          15,
+          16,
+          13,
+          14,
+          7,
+          9,
+          5,
+          5
+        ],
+        "score": 84,
+        "evidence": "Opposite curve shapes for GaussianNB and LinearSVC connect confidence to calibration. Ranking and threshold effects are distinguished carefully, though no tiny bin count grounds the plots."
+      },
+      {
+        "reviewer": "B",
+        "components": [
+          14,
+          16,
+          12,
+          14,
+          7,
+          9,
+          5,
+          5
+        ],
+        "score": 82,
+        "evidence": "Curves paired with probability histograms distinguish two confidence errors and explain ranking ties. A novice needs a worked bin before comparing four models."
+      },
+      {
+        "reviewer": "C",
+        "components": [
+          16,
+          17,
+          13,
+          14,
+          8,
+          9,
+          5,
+          5
+        ],
+        "score": 87,
+        "evidence": "Opposite calibration errors and paired histograms show confidence versus frequency. The ranking and threshold caveats are precise, but several metrics arrive without worked definitions."
+      }
+    ],
+    "source": "https://scikit-learn.org/stable/auto_examples/calibration/plot_calibration_curve.html"
+  },
+  "ml-hdbscan.md": {
+    "title": "Demo of HDBSCAN clustering algorithm",
+    "selected": true,
+    "median": 88,
+    "reviews": [
+      {
+        "reviewer": "A",
+        "components": [
+          17,
+          18,
+          14,
+          12,
+          9,
+          9,
+          5,
+          4
+        ],
+        "score": 88,
+        "evidence": "Rescaling the same blobs and then mixing densities isolates two failures of fixed epsilon. Parameter sweeps are useful, but the tree and cluster selection remain abstract."
+      },
+      {
+        "reviewer": "B",
+        "components": [
+          16,
+          17,
+          13,
+          12,
+          8,
+          9,
+          5,
+          4
+        ],
+        "score": 84,
+        "evidence": "Scaling identical blobs and varying density expose fixed-radius failure. Sweeps build tuning intuition while hierarchy extraction stays opaque."
+      },
+      {
+        "reviewer": "C",
+        "components": [
+          17,
+          18,
+          14,
+          12,
+          9,
+          9,
+          5,
+          4
+        ],
+        "score": 88,
+        "evidence": "Rescaling and varying density visibly break a fixed epsilon. Parameter sweeps reveal false clusters, but how the hierarchy selects stable clusters stays unexplained."
+      }
+    ],
+    "source": "https://scikit-learn.org/stable/auto_examples/cluster/plot_hdbscan.html"
+  },
+  "ml-scaling.md": {
+    "title": "Importance of Feature Scaling",
+    "selected": true,
+    "median": 91,
+    "reviews": [
+      {
+        "reviewer": "A",
+        "components": [
+          18,
+          18,
+          14,
+          13,
+          9,
+          9,
+          5,
+          4
+        ],
+        "score": 90,
+        "evidence": "Proline and hue make distance dominance visible before PCA loadings and test scores support the story. The noisy-feature caveat is useful, though the regularization jump needs more explanation."
+      },
+      {
+        "reviewer": "B",
+        "components": [
+          18,
+          18,
+          14,
+          13,
+          9,
+          9,
+          5,
+          5
+        ],
+        "score": 91,
+        "evidence": "Wine feature ranges explain distorted neighborhoods, then PCA plots connect to held-out scores. Good noise caveat, though PCA and regularization need prior knowledge."
+      },
+      {
+        "reviewer": "C",
+        "components": [
+          18,
+          18,
+          14,
+          14,
+          9,
+          9,
+          5,
+          5
+        ],
+        "score": 92,
+        "evidence": "Wine features with different ranges transform neighbor boundaries and PCA projections. The noise warning is useful, though readers must already understand PCA loadings."
+      }
+    ],
+    "source": "https://scikit-learn.org/stable/auto_examples/preprocessing/plot_scaling_importance.html"
+  },
+  "search-ml-stack": {
+    "title": "Combine predictors using stacking",
+    "selected": false,
+    "median": 78,
+    "reviews": [
+      {
+        "reviewer": "A",
+        "components": [
+          15,
+          15,
+          13,
+          13,
+          7,
+          9,
+          5,
+          4
+        ],
+        "score": 81,
+        "evidence": "A sudden drop exposes the complementary fits of splines and trees. Overlapping scores temper the conclusion, but the crucial out-of-fold training step lacks a worked split."
+      },
+      {
+        "reviewer": "B",
+        "components": [
+          13,
+          14,
+          11,
+          13,
+          6,
+          8,
+          5,
+          4
+        ],
+        "score": 74,
+        "evidence": "Smooth and jagged fits expose complementary learners and training cost is explicit. The weight-constraint digression gets more detail than out-of-fold data flow."
+      },
+      {
+        "reviewer": "C",
+        "components": [
+          14,
+          14,
+          12,
+          14,
+          7,
+          8,
+          5,
+          4
+        ],
+        "score": 78,
+        "evidence": "Fitted curves and a negative meta-weight explain complementary errors and training cost. The plots never trace how a held-out row becomes a meta-model input."
+      }
+    ],
+    "source": "https://scikit-learn.org/stable/auto_examples/ensemble/plot_stack_predictors.html"
+  },
+  "dl-ssd.md": {
+    "title": "A PyTorch tutorial to object detection",
+    "selected": true,
+    "median": 92,
+    "reviews": [
+      {
+        "reviewer": "A",
+        "components": [
+          18,
+          19,
+          13,
+          14,
+          8,
+          10,
+          4,
+          4
+        ],
+        "score": 90,
+        "evidence": "Grids and priors lead to offset predictions, matching and suppression, with a class-shape exercise. The long VGG conversion assumes convolution fluency before readers reach the detector."
+      },
+      {
+        "reviewer": "B",
+        "components": [
+          19,
+          19,
+          14,
+          14,
+          8,
+          10,
+          4,
+          4
+        ],
+        "score": 92,
+        "evidence": "Box coordinates, prior grids, matching and suppression build on one another. Excellent imbalance rationale, though VGG conversion detail interrupts the detector story."
+      },
+      {
+        "reviewer": "C",
+        "components": [
+          19,
+          19,
+          14,
+          14,
+          8,
+          10,
+          4,
+          5
+        ],
+        "score": 93,
+        "evidence": "One feature-map tile anchors the prior-box explanation before matching, hard negatives and suppression. The convolution conversion detour assumes substantial CNN knowledge."
+      }
+    ],
+    "source": "https://github.com/sgrvinod/a-PyTorch-Tutorial-to-Object-Detection/blob/5d5b75968c3cf1ffd2718bf828a7560b7ee8e8b5/README.md"
+  },
+  "dl-vit.md": {
+    "title": "Replicating a vision transformer in PyTorch",
+    "selected": true,
+    "median": 88,
+    "reviews": [
+      {
+        "reviewer": "A",
+        "components": [
+          17,
+          17,
+          12,
+          14,
+          6,
+          10,
+          5,
+          4
+        ],
+        "score": 85,
+        "evidence": "Pizza patches, tensor shapes and a scratch versus pretrained comparison make replication concrete. Lengthy setup and screenshot-heavy paper excerpts slow access to the patch calculation."
+      },
+      {
+        "reviewer": "B",
+        "components": [
+          18,
+          18,
+          13,
+          14,
+          6,
+          10,
+          5,
+          5
+        ],
+        "score": 89,
+        "evidence": "Patch images, tensor checks and the pretrained comparison connect paper notation to working code. Extensive setup and repeated outputs bury the main sequence."
+      },
+      {
+        "reviewer": "C",
+        "components": [
+          17,
+          18,
+          13,
+          14,
+          6,
+          10,
+          5,
+          5
+        ],
+        "score": 88,
+        "evidence": "Hand-calculated patch shapes and successive modules connect equations to code. Scratch and pretrained results clarify data needs, but long setup and repeated code slow scanning."
+      }
+    ],
+    "source": "https://github.com/mrdbourke/pytorch-deep-learning/blob/a16552001d963d078390d5bbdfc321e7e7c94bd1/08_pytorch_paper_replicating.ipynb"
+  },
+  "search-dl-deploy": {
+    "title": "PyTorch Model Deployment",
+    "selected": false,
+    "median": 84,
+    "reviews": [
+      {
+        "reviewer": "A",
+        "components": [
+          16,
+          15,
+          12,
+          13,
+          6,
+          10,
+          5,
+          4
+        ],
+        "score": 81,
+        "evidence": "FoodVision compares speed, size and accuracy on actual candidate models before building the app. Repeated training and platform setup bury the decision, with little operational monitoring."
+      },
+      {
+        "reviewer": "B",
+        "components": [
+          17,
+          16,
+          13,
+          13,
+          6,
+          10,
+          5,
+          5
+        ],
+        "score": 85,
+        "evidence": "FoodVision gives latency, accuracy and model size a concrete decision. Long model construction and hosting instructions dilute the deployment comparison."
+      },
+      {
+        "reviewer": "C",
+        "components": [
+          17,
+          16,
+          13,
+          13,
+          6,
+          10,
+          5,
+          4
+        ],
+        "score": 84,
+        "evidence": "FoodVision turns speed, size and accuracy into a model choice and a working app. Repeated setup and hosting instructions obscure the central experiment."
+      }
+    ],
+    "source": "https://github.com/mrdbourke/pytorch-deep-learning/blob/a16552001d963d078390d5bbdfc321e7e7c94bd1/09_pytorch_model_deployment.ipynb"
+  },
+  "search-dl-triplet": {
+    "title": "Siamese and triplet learning with online pair/triplet mining",
+    "selected": false,
+    "median": 78,
+    "reviews": [
+      {
+        "reviewer": "A",
+        "components": [
+          16,
+          16,
+          12,
+          11,
+          8,
+          8,
+          3,
+          4
+        ],
+        "score": 78,
+        "evidence": "Embedding plots distinguish relative separation from tight clusters and explain why easy triplets stop helping. Collapse is flagged, but quantitative comparison remains a TODO."
+      },
+      {
+        "reviewer": "B",
+        "components": [
+          18,
+          17,
+          14,
+          12,
+          9,
+          9,
+          2,
+          5
+        ],
+        "score": 86,
+        "evidence": "Matched embedding plots lead from classification to mining and collapse risks. Comparable quantitative evaluation remains on the TODO list and code is mostly external."
+      },
+      {
+        "reviewer": "C",
+        "components": [
+          16,
+          14,
+          12,
+          11,
+          8,
+          8,
+          3,
+          4
+        ],
+        "score": 76,
+        "evidence": "Two-dimensional embeddings link classification to mining and the collapse warning matters. Similar scatterplots dominate without a worked triplet selection or quantitative retrieval check."
+      }
+    ],
+    "source": "https://github.com/adambielski/siamese-triplet/blob/0c719f9e8f59fa386e8c59d10b2ddde9fac46276/README.md"
+  },
+  "search-dl-cam": {
+    "title": "May the best explanation win",
+    "selected": false,
+    "median": 85,
+    "reviews": [
+      {
+        "reviewer": "A",
+        "components": [
+          17,
+          17,
+          13,
+          13,
+          7,
+          9,
+          4,
+          5
+        ],
+        "score": 85,
+        "evidence": "The cat-ear counterexample separates localization from faithfulness. Masked images and RandomCAM challenge metric choices, though interpreting the dense method grids assumes CAM familiarity."
+      },
+      {
+        "reviewer": "B",
+        "components": [
+          15,
+          17,
+          12,
+          13,
+          7,
+          9,
+          5,
+          5
+        ],
+        "score": 83,
+        "evidence": "Bear perturbations and retraining expose distribution shift and metric sensitivity. Readers must already understand how a CAM is produced."
+      },
+      {
+        "reviewer": "C",
+        "components": [
+          17,
+          18,
+          14,
+          13,
+          8,
+          9,
+          5,
+          5
+        ],
+        "score": 89,
+        "evidence": "Cat ears challenge localization and rising bear confidence exposes masking artifacts. The argument rewards prior familiarity with CAMs and logits."
+      }
+    ],
+    "source": "https://github.com/jacobgil/pytorch-grad-cam/blob/1be7f1c9622aae430c970921377eea569b159100/tutorials/CAM%20Metrics%20And%20Tuning%20Tutorial.ipynb"
+  },
+  "search-dl-clip": {
+    "title": "OpenAI CLIP",
+    "selected": false,
+    "median": 65,
+    "reviews": [
+      {
+        "reviewer": "A",
+        "components": [
+          13,
+          9,
+          9,
+          8,
+          5,
+          7,
+          4,
+          4
+        ],
+        "score": 59,
+        "evidence": "Retrieval grids show the goal and the update handles duplicate captions. The worked unnormalized identity example and similarity-derived target explanation conflict with the corrected ID-mask implementation."
+      },
+      {
+        "reviewer": "B",
+        "components": [
+          14,
+          10,
+          11,
+          10,
+          6,
+          8,
+          4,
+          4
+        ],
+        "score": 67,
+        "evidence": "Retrieval grids motivate dual encoders. The unnormalized identity example poorly explains the updated normalized logits and multiple positives per image."
+      },
+      {
+        "reviewer": "C",
+        "components": [
+          14,
+          10,
+          10,
+          9,
+          6,
+          8,
+          4,
+          4
+        ],
+        "score": 65,
+        "evidence": "Retrieval grids and tensor shapes make the goal concrete. The update and code use ID-based positives while later prose still teaches the previous similarity-derived targets."
+      }
+    ],
+    "source": "https://github.com/moein-shariatnia/OpenAI-CLIP/blob/b91c86b94911a14ac3309f1fcd3e1953616e8da3/README.md"
+  },
+  "architecture-choices.md": {
+    "title": "Why build a network this way?",
+    "selected": true,
+    "median": 93,
+    "reviews": [
+      {
+        "reviewer": "A",
+        "components": [
+          19,
+          18,
+          13,
+          14,
+          9,
+          10,
+          5,
+          5
+        ],
+        "score": 93,
+        "evidence": "One bright pixel, a cancelling residual and the 14-region crossover turn design claims into testable predictions. The script reproduces the numbers. The opening caption claims overlap despite a visible gap, and the jump to Jacobians is abrupt."
+      },
+      {
+        "reviewer": "B",
+        "components": [
+          19,
+          18,
+          14,
+          14,
+          9,
+          10,
+          4,
+          5
+        ],
+        "score": 93,
+        "evidence": "Impulse counts and skip cancellation lead to testable choices, followed by a useful proposal-cost crossover. The jump to independent filter directions needs more scaffolding and the script models arithmetic only."
+      },
+      {
+        "reviewer": "C",
+        "components": [
+          19,
+          18,
+          13,
+          14,
+          9,
+          10,
+          5,
+          5
+        ],
+        "score": 93,
+        "evidence": "Pixel counts, the residual perturbation and the 14-region break-even make design choices testable. The opening boxes do not overlap as claimed and the filter-span aside assumes linear algebra."
+      }
+    ],
+    "source": "architecture-choices.md"
+  },
+  "search-dl40": {
+    "title": "MobileNetV2 and inverted residuals",
+    "selected": false,
+    "median": 65,
+    "reviews": [
+      {
+        "reviewer": "A",
+        "components": [
+          14,
+          15,
+          11,
+          11,
+          8,
+          7,
+          2,
+          2
+        ],
+        "score": 70,
+        "evidence": "The inverted bottleneck diagram and Pixel latency curve connect design to phone performance. No worked example shows why the exit stays linear."
+      },
+      {
+        "reviewer": "B",
+        "components": [
+          12,
+          14,
+          10,
+          10,
+          8,
+          6,
+          1,
+          2
+        ],
+        "score": 63,
+        "evidence": "The inverted block and phone latency plot give scale to the efficiency claim. Why the narrow projection stays linear gets little explanation."
+      },
+      {
+        "reviewer": "C",
+        "components": [
+          13,
+          14,
+          11,
+          10,
+          8,
+          6,
+          1,
+          2
+        ],
+        "score": 65,
+        "evidence": "The bottleneck illustration and device latency plot connect architecture to cost. It gives little intuition for removing the activation in a narrow layer."
+      }
+    ],
+    "source": "https://research.google/blog/mobilenetv2-the-next-generation-of-on-device-computer-vision-networks/"
+  },
+  "search-dl41": {
+    "title": "MIT Vision Book on convolutional networks",
+    "selected": false,
+    "median": 95,
+    "reviews": [
+      {
+        "reviewer": "A",
+        "components": [
+          20,
+          20,
+          14,
+          14,
+          9,
+          10,
+          3,
+          5
+        ],
+        "score": 95,
+        "evidence": "Repeated patch classification becomes weight sharing. Constructed filters, shape checks and counterexamples expose what a CNN actually detects. The dilation algebra requires earlier chapters."
+      },
+      {
+        "reviewer": "B",
+        "components": [
+          19,
+          20,
+          14,
+          14,
+          8,
+          10,
+          2,
+          4
+        ],
+        "score": 91,
+        "evidence": "Repeated birds turn weight sharing into a visual experiment. Filter cascades and skip diagrams build toward U-Net and ResNet, but reproducing the constructions requires outside code."
+      },
+      {
+        "reviewer": "C",
+        "components": [
+          20,
+          20,
+          14,
+          15,
+          8,
+          10,
+          4,
+          5
+        ],
+        "score": 96,
+        "evidence": "The line classifier progresses from learned filters to a deliberately misleading pattern. Patch and dilation diagrams reward skimming, but the Fourier analysis assumes previous chapters."
+      }
+    ],
+    "source": "https://visionbook.mit.edu/convolutional_neural_nets.html"
+  },
+  "search-dl42": {
+    "title": "EfficientDet and BiFPN",
+    "selected": false,
+    "median": 74,
+    "reviews": [
+      {
+        "reviewer": "A",
+        "components": [
+          14,
+          16,
+          12,
+          12,
+          8,
+          7,
+          2,
+          3
+        ],
+        "score": 74,
+        "evidence": "Side-by-side pyramids and latency results motivate bidirectional fusion. Normalized fusion weights are described without tracing a single node."
+      },
+      {
+        "reviewer": "B",
+        "components": [
+          14,
+          16,
+          11,
+          11,
+          8,
+          7,
+          1,
+          3
+        ],
+        "score": 71,
+        "evidence": "Pyramid topology comparisons expose extra edges and weighted fusion. Performance tables arrive before any worked calculation with aligned features."
+      },
+      {
+        "reviewer": "C",
+        "components": [
+          15,
+          17,
+          13,
+          11,
+          9,
+          7,
+          1,
+          3
+        ],
+        "score": 76,
+        "evidence": "Side-by-side pyramid paths show where information can flow. The motivation for edge weights is clear, but no sample fusion calculation explains normalization."
+      }
+    ],
+    "source": "https://research.google/blog/efficientdet-towards-scalable-and-efficient-object-detection/"
+  },
+  "search-dl43": {
+    "title": "Video classification with a CNN–RNN",
+    "selected": false,
+    "median": 66,
+    "reviews": [
+      {
+        "reviewer": "A",
+        "components": [
+          13,
+          7,
+          12,
+          11,
+          6,
+          8,
+          5,
+          3
+        ],
+        "score": 65,
+        "evidence": "A short clip becomes padded CNN features and a recurrent mask. Small training data is flagged, though the code gives little visual intuition for temporal aggregation."
+      },
+      {
+        "reviewer": "B",
+        "components": [
+          14,
+          7,
+          12,
+          12,
+          7,
+          8,
+          5,
+          3
+        ],
+        "score": 68,
+        "evidence": "Short videos motivate padding and masks before the GRU. Frame encoding has runnable detail but temporal information flow is hard to see."
+      },
+      {
+        "reviewer": "C",
+        "components": [
+          13,
+          6,
+          12,
+          11,
+          7,
+          8,
+          5,
+          4
+        ],
+        "score": 66,
+        "evidence": "UCF101 clips become padded feature sequences and masks, with a useful small-data warning. Readers must reconstruct the CNN-to-GRU transition from code."
+      }
+    ],
+    "source": "https://keras.io/examples/vision/video_classification/"
+  },
+  "search-dl44": {
+    "title": "Convolutional LSTM",
+    "selected": false,
+    "median": 74,
+    "reviews": [
+      {
+        "reviewer": "A",
+        "components": [
+          13,
+          15,
+          12,
+          11,
+          7,
+          9,
+          5,
+          2
+        ],
+        "score": 74,
+        "evidence": "Shifting digit sequences by one frame makes the targets clear and recursive prediction shows blur. Little discussion of recurrent gates or accumulating errors."
+      },
+      {
+        "reviewer": "B",
+        "components": [
+          16,
+          16,
+          13,
+          11,
+          8,
+          9,
+          5,
+          3
+        ],
+        "score": 81,
+        "evidence": "Offset sequences and rolling digit predictions make forecasting concrete. The gates themselves and accumulated prediction error get little analysis."
+      },
+      {
+        "reviewer": "C",
+        "components": [
+          13,
+          14,
+          12,
+          10,
+          8,
+          9,
+          5,
+          2
+        ],
+        "score": 73,
+        "evidence": "Shifted moving digits make the next-frame target clear. The rollout pairs predictions with truth but says little about accumulated errors or recurrent gates."
+      }
+    ],
+    "source": "https://keras.io/examples/vision/conv_lstm/"
+  },
+  "search-dl45": {
+    "title": "Keras TCN and dilated receptive fields",
+    "selected": false,
+    "median": 80,
+    "reviews": [
+      {
+        "reviewer": "A",
+        "components": [
+          16,
+          17,
+          10,
+          12,
+          7,
+          9,
+          5,
+          4
+        ],
+        "score": 80,
+        "evidence": "Dilation diagrams count 16 and 31 reachable steps and clarify the two-convolution factor. The API catalog separates the diagrams from the motivation."
+      },
+      {
+        "reviewer": "B",
+        "components": [
+          14,
+          15,
+          9,
+          11,
+          7,
+          8,
+          5,
+          4
+        ],
+        "score": 73,
+        "evidence": "Dilated paths explain receptive field and future leakage. The layer argument catalog precedes much of the conceptual motivation."
+      },
+      {
+        "reviewer": "C",
+        "components": [
+          15,
+          17,
+          11,
+          12,
+          8,
+          9,
+          5,
+          3
+        ],
+        "score": 80,
+        "evidence": "Dilation diagrams grow the history from 16 to 31 and flag the two-convolution adjustment. API options precede the intuition and the superiority claims lack conditions."
+      }
+    ],
+    "source": "https://github.com/philipperemy/keras-tcn/blob/master/README.md"
+  },
+  "search-dl46": {
+    "title": "BertViz attention heads and neurons",
+    "selected": false,
+    "median": 80,
+    "reviews": [
+      {
+        "reviewer": "A",
+        "components": [
+          13,
+          18,
+          10,
+          11,
+          8,
+          8,
+          5,
+          3
+        ],
+        "score": 76,
+        "evidence": "Animated head, model and neuron views let readers inspect attention at three scales. Setup and API options dominate interpretation of the observed links."
+      },
+      {
+        "reviewer": "B",
+        "components": [
+          15,
+          18,
+          11,
+          11,
+          8,
+          8,
+          5,
+          4
+        ],
+        "score": 80,
+        "evidence": "Head, model and neuron views give progressively finer attention inspections with interpretation warnings. Mostly teaches the interface and presumes Q and K."
+      },
+      {
+        "reviewer": "C",
+        "components": [
+          14,
+          19,
+          11,
+          11,
+          9,
+          8,
+          5,
+          5
+        ],
+        "score": 82,
+        "evidence": "Head, model and neuron views make attention inspectable at three scales. The explanation caveat is important, but the guide expects knowledge of query and key vectors."
+      }
+    ],
+    "source": "https://github.com/jessevig/bertviz/blob/master/README.md"
+  },
+  "search-dl47": {
+    "title": "DETR from scratch",
+    "selected": false,
+    "median": 82,
+    "reviews": [
+      {
+        "reviewer": "A",
+        "components": [
+          17,
+          15,
+          13,
+          13,
+          6,
+          9,
+          5,
+          4
+        ],
+        "score": 82,
+        "evidence": "Synthetic objects, shape annotations and a greedy matching question motivate Hungarian assignment. Dense decoder code and leftover TODO labels complicate navigation."
+      },
+      {
+        "reviewer": "B",
+        "components": [
+          16,
+          11,
+          13,
+          9,
+          6,
+          9,
+          4,
+          4
+        ],
+        "score": 72,
+        "evidence": "Toy boxes, query overlays and ablations are useful. Shuffled outputs demonstrate equivariance despite the invariance label, and assignment itself is discrete."
+      },
+      {
+        "reviewer": "C",
+        "components": [
+          17,
+          14,
+          13,
+          12,
+          6,
+          10,
+          5,
+          5
+        ],
+        "score": 82,
+        "evidence": "Toy shapes and per-query overlays connect set matching to inference. Later no-gradient discussion corrects a misleading opening about differentiability of assignment."
+      }
+    ],
+    "source": "https://github.com/jpoberhauser/vision-transformers-and-ssl/blob/main/module2_detection_segmentation_tracking/001_detr_from_scratch.ipynb"
+  },
+  "search-dl49": {
+    "title": "Ultralytics fine-tuning guide",
+    "selected": false,
+    "median": 71,
+    "reviews": [
+      {
+        "reviewer": "A",
+        "components": [
+          14,
+          6,
+          12,
+          12,
+          8,
+          9,
+          5,
+          5
+        ],
+        "score": 71,
+        "evidence": "Class-name transfer, staged unfreezing and forgetting remedies are actionable. Tables and commands offer little picture of which features change."
+      },
+      {
+        "reviewer": "B",
+        "components": [
+          13,
+          5,
+          11,
+          11,
+          8,
+          8,
+          5,
+          5
+        ],
+        "score": 66,
+        "evidence": "Layer freezing and unstable loss lead to concrete adjustments. Few visual cues show which features transfer or how predictions change."
+      },
+      {
+        "reviewer": "C",
+        "components": [
+          15,
+          6,
+          13,
+          13,
+          9,
+          9,
+          5,
+          5
+        ],
+        "score": 75,
+        "evidence": "Weight-transfer rules and freeze-depth trials guide diagnosis of forgetting. Tables help lookup, but there are no validation curves to interpret."
+      }
+    ],
+    "source": "https://github.com/ultralytics/ultralytics/blob/main/docs/en/guides/finetuning-guide.md"
+  },
+  "search-dl51": {
+    "title": "DINOv2 explained",
+    "selected": false,
+    "median": 54,
+    "reviews": [
+      {
+        "reviewer": "A",
+        "components": [
+          11,
+          13,
+          10,
+          5,
+          8,
+          5,
+          1,
+          1
+        ],
+        "score": 54,
+        "evidence": "Patch PCA and the teacher diagram are useful, but the walkthrough assigns the iBOT prediction loss to unmasked student positions, reversing the central masking lesson."
+      },
+      {
+        "reviewer": "B",
+        "components": [
+          10,
+          11,
+          8,
+          4,
+          7,
+          5,
+          0,
+          1
+        ],
+        "score": 46,
+        "evidence": "The PCA patches motivate dense features, but steps 3 and 4 reverse the student mask used by the iBOT objective in DINOv2 section 4."
+      },
+      {
+        "reviewer": "C",
+        "components": [
+          12,
+          14,
+          11,
+          4,
+          8,
+          6,
+          1,
+          1
+        ],
+        "score": 57,
+        "evidence": "The PCA panels illustrate patch semantics. Steps 3 and 4 incorrectly place the patch loss on unmasked student positions, reversing the central teaching point."
+      }
+    ],
+    "source": "https://storrs.io/dinov2-explained/"
+  },
+  "search-dl52": {
+    "title": "Emerging properties of self-supervised vision transformers",
+    "selected": false,
+    "median": 78,
+    "reviews": [
+      {
+        "reviewer": "A",
+        "components": [
+          17,
+          16,
+          14,
+          14,
+          9,
+          8,
+          3,
+          5
+        ],
+        "score": 86,
+        "evidence": "The momentum-teacher ablation quantifies collapse and the attention examples distinguish localization from semantic labels. Temperature and centering would benefit from a numeric trace."
+      },
+      {
+        "reviewer": "B",
+        "components": [
+          16,
+          10,
+          13,
+          13,
+          8,
+          8,
+          2,
+          5
+        ],
+        "score": 75,
+        "evidence": "Local and global views lead to centering, sharpening and collapse. The attention montage shows the outcome better than the teacher update."
+      },
+      {
+        "reviewer": "C",
+        "components": [
+          17,
+          11,
+          13,
+          14,
+          8,
+          8,
+          2,
+          5
+        ],
+        "score": 78,
+        "evidence": "Constant predictions explain collapse and motivate centering and sharpening. The attention montage is helpful, but crop pairing and teacher updates lack a visual trace."
+      }
+    ],
+    "source": "https://mchromiak.github.io/articles/2021/May/03/DINO-Emerging-Properties-in-Self-Supervised-Vision-Transformers/"
+  },
+  "search-dl54": {
+    "title": "Canva’s depth map walkthrough",
+    "selected": false,
+    "median": 88,
+    "reviews": [
+      {
+        "reviewer": "A",
+        "components": [
+          19,
+          19,
+          14,
+          12,
+          9,
+          9,
+          2,
+          4
+        ],
+        "score": 88,
+        "evidence": "Stereo cues, a focus choice and dog portraits motivate a second saliency head on frozen depth features. The threshold and performance tradeoff lack quantitative validation."
+      },
+      {
+        "reviewer": "B",
+        "components": [
+          19,
+          18,
+          14,
+          11,
+          9,
+          9,
+          1,
+          4
+        ],
+        "score": 85,
+        "evidence": "Stereo and monocular cues lead naturally to choosing a focal subject, with a dog example and an auxiliary saliency head. Few quantitative checks support the chosen threshold."
+      },
+      {
+        "reviewer": "C",
+        "components": [
+          19,
+          18,
+          15,
+          12,
+          9,
+          9,
+          2,
+          4
+        ],
+        "score": 88,
+        "evidence": "Refocusing one photograph leads naturally from stereo limitations to monocular depth and saliency. The training strategy is explained without a reproducible loss or evaluation."
+      }
+    ],
+    "source": "https://www.canva.dev/blog/engineering/going-deeper-with-depth-maps/"
+  },
+  "search-dl55": {
+    "title": "MIT Vision Book on learning 3D",
+    "selected": false,
+    "median": 89,
+    "reviews": [
+      {
+        "reviewer": "A",
+        "components": [
+          18,
+          19,
+          13,
+          14,
+          8,
+          9,
+          3,
+          5
+        ],
+        "score": 89,
+        "evidence": "Room depth maps lead into reprojection as a training signal and visibility failures. The matrix chain demands camera geometry knowledge."
+      },
+      {
+        "reviewer": "B",
+        "components": [
+          18,
+          18,
+          14,
+          14,
+          8,
+          9,
+          1,
+          5
+        ],
+        "score": 87,
+        "evidence": "Perceptual cues motivate supervision, then reprojection turns a second view into a training signal. Camera geometry is a steep prerequisite for the warp."
+      },
+      {
+        "reviewer": "C",
+        "components": [
+          19,
+          19,
+          14,
+          14,
+          9,
+          9,
+          2,
+          5
+        ],
+        "score": 91,
+        "evidence": "Texture cues, scale ambiguity and reprojection give a coherent reason to learn depth. The view synthesis equations assume camera geometry and offer limited implementation guidance."
+      }
+    ],
+    "source": "https://visionbook.mit.edu/3d_learning.html"
+  },
+  "search-dl56": {
+    "title": "F-VLM and frozen encoders",
+    "selected": false,
+    "median": 79,
+    "reviews": [
+      {
+        "reviewer": "A",
+        "components": [
+          15,
+          17,
+          12,
+          13,
+          8,
+          8,
+          2,
+          4
+        ],
+        "score": 79,
+        "evidence": "Loose versus tight crops reveal why frozen features need localization help. The detector and language scores are harder to follow without one numerical example."
+      },
+      {
+        "reviewer": "B",
+        "components": [
+          14,
+          16,
+          11,
+          12,
+          8,
+          8,
+          1,
+          4
+        ],
+        "score": 74,
+        "evidence": "Region crops and novel-category detections motivate combining frozen and detector scores. The benchmark discussion assumes familiarity with detection metrics."
+      },
+      {
+        "reviewer": "C",
+        "components": [
+          16,
+          17,
+          13,
+          12,
+          9,
+          8,
+          2,
+          4
+        ],
+        "score": 81,
+        "evidence": "Region clusters and detections motivate keeping a frozen encoder while learning localization. Score fusion is hard to reproduce from the overview alone."
+      }
+    ],
+    "source": "https://research.google/blog/f-vlm-open-vocabulary-object-detection-upon-frozen-vision-and-language-models/"
+  },
+  "introducing-sklearn.md": {
+    "title": "Introducing scikit-learn",
+    "selected": true,
+    "median": 92,
+    "reviews": [
+      {
+        "reviewer": "A",
+        "components": [
+          19,
+          19,
+          14,
+          13,
+          9,
+          10,
+          5,
+          4
+        ],
+        "score": 93,
+        "evidence": "Feature and target shapes carry through repeated estimator steps to a digits confusion matrix and actual misses. Several model families are used before their mechanisms are explained."
+      },
+      {
+        "reviewer": "B",
+        "components": [
+          18,
+          18,
+          14,
+          13,
+          8,
+          10,
+          5,
+          3
+        ],
+        "score": 89,
+        "evidence": "Feature tables lead to a repeatable estimator workflow and misclassified digits are visible. Model validation gets deferred after the initial split."
+      },
+      {
+        "reviewer": "C",
+        "components": [
+          19,
+          18,
+          14,
+          13,
+          9,
+          10,
+          5,
+          4
+        ],
+        "score": 92,
+        "evidence": "Iris tables lead to a reusable fit/predict sequence and a digit confusion matrix with actual errors. The unsupervised estimators get much less explanation."
+      }
+    ],
+    "source": "https://jakevdp.github.io/PythonDataScienceHandbook/05.02-introducing-scikit-learn.html"
+  },
+  "search-ml24": {
+    "title": "Self-supervised learning",
+    "selected": false,
+    "median": 79,
+    "reviews": [
+      {
+        "reviewer": "A",
+        "components": [
+          17,
+          16,
+          13,
+          12,
+          8,
+          8,
+          1,
+          4
+        ],
+        "score": 79,
+        "evidence": "Missing words versus uncertain video frames motivates representation learning. Energy surfaces help but the contrastive taxonomy grows abstract without an implementation."
+      },
+      {
+        "reviewer": "B",
+        "components": [
+          18,
+          16,
+          13,
+          12,
+          7,
+          9,
+          1,
+          5
+        ],
+        "score": 81,
+        "evidence": "Masked language and uncertain futures motivate joint embeddings and collapse prevention. Energy terminology grows dense without a numerical loss example."
+      },
+      {
+        "reviewer": "C",
+        "components": [
+          17,
+          16,
+          12,
+          12,
+          7,
+          8,
+          1,
+          4
+        ],
+        "score": 77,
+        "evidence": "Predicting missing content leads into the challenge of multiple plausible futures. Energy landscapes help, but a long survey of methods replaces a worked objective."
+      }
+    ],
+    "source": "https://ai.meta.com/blog/self-supervised-learning-the-dark-matter-of-intelligence/"
+  },
+  "search-ml25": {
+    "title": "Reinforcement learning",
+    "selected": false,
+    "median": 75,
+    "reviews": [
+      {
+        "reviewer": "A",
+        "components": [
+          15,
+          11,
+          13,
+          14,
+          7,
+          7,
+          4,
+          4
+        ],
+        "score": 75,
+        "evidence": "An agent loop, categorical and Gaussian policies lead to Bellman equations with checkpoints. A numeric trajectory would make the dense return notation easier to absorb."
+      },
+      {
+        "reviewer": "B",
+        "components": [
+          15,
+          10,
+          13,
+          14,
+          7,
+          7,
+          3,
+          3
+        ],
+        "score": 72,
+        "evidence": "The agent loop grounds policies and returns before Bellman recursion. Few numerical trajectories support the long sequence of expectation equations."
+      },
+      {
+        "reviewer": "C",
+        "components": [
+          17,
+          14,
+          13,
+          15,
+          8,
+          8,
+          2,
+          4
+        ],
+        "score": 81,
+        "evidence": "The agent loop anchors the distinction between observation, state and action before the Bellman equations. A numerical episode would bridge examples and notation."
+      }
+    ],
+    "source": "https://spinningup.openai.com/en/latest/spinningup/rl_intro.html"
+  },
+  "search-ml26": {
+    "title": "Column transformer with mixed types",
+    "selected": false,
+    "median": 72,
+    "reviews": [
+      {
+        "reviewer": "A",
+        "components": [
+          13,
+          11,
+          12,
+          13,
+          6,
+          8,
+          5,
+          4
+        ],
+        "score": 72,
+        "evidence": "Titanic columns branch into numeric and categorical pipelines, then reunite for a held-out test. Estimator displays are less clear than a single transformed passenger would be."
+      },
+      {
+        "reviewer": "B",
+        "components": [
+          14,
+          10,
+          11,
+          12,
+          7,
+          8,
+          5,
+          4
+        ],
+        "score": 71,
+        "evidence": "Titanic columns illustrate different transformations and the pclass dtype surprise. The pipeline mechanics overshadow what individual encoded rows become."
+      },
+      {
+        "reviewer": "C",
+        "components": [
+          14,
+          11,
+          12,
+          13,
+          7,
+          9,
+          5,
+          4
+        ],
+        "score": 75,
+        "evidence": "Titanic data reveal why a dtype selector routes pclass differently. Pipeline displays and held-out scores help, though little explains the transformations individually."
+      }
+    ],
+    "source": "https://scikit-learn.org/stable/auto_examples/compose/plot_column_transformer_mixed_types.html"
+  },
+  "maximum-likelihood.md": {
+    "title": "Maximum likelihood and regularization",
+    "selected": true,
+    "median": 88,
+    "reviews": [
+      {
+        "reviewer": "A",
+        "components": [
+          17,
+          18,
+          12,
+          15,
+          6,
+          10,
+          5,
+          5
+        ],
+        "score": 88,
+        "evidence": "Nine heads in thirteen flips grounds likelihood, curvature and uncertainty, with simulations and regularity caveats. Fisher information and asymptotic proofs demand considerable background."
+      },
+      {
+        "reviewer": "B",
+        "components": [
+          17,
+          16,
+          13,
+          15,
+          6,
+          10,
+          4,
+          5
+        ],
+        "score": 86,
+        "evidence": "The coin returns in likelihood curves and prior pseudo-counts. Fisher information and asymptotic arguments create a large jump for beginners."
+      },
+      {
+        "reviewer": "C",
+        "components": [
+          18,
+          18,
+          13,
+          15,
+          7,
+          10,
+          5,
+          5
+        ],
+        "score": 91,
+        "evidence": "Nine heads in thirteen tosses lead to likelihood and KL, and the prior visibly pulls the optimum. Fisher information and asymptotics add a steep prerequisite jump."
+      }
+    ],
+    "source": "https://d2l.ai/chapter_appendix-mathematics-for-deep-learning/maximum-likelihood.html"
+  },
+  "search-ml28": {
+    "title": "Monitoring ML pipelines",
+    "selected": false,
+    "median": 78,
+    "reviews": [
+      {
+        "reviewer": "A",
+        "components": [
+          17,
+          10,
+          13,
+          13,
+          8,
+          9,
+          3,
+          5
+        ],
+        "score": 78,
+        "evidence": "The hospital-name shortcut and slice checks turn monitoring into concrete questions. The hashing diagram helps but there is no worked monitoring dashboard or alert trace."
+      },
+      {
+        "reviewer": "B",
+        "components": [
+          16,
+          12,
+          12,
+          12,
+          8,
+          9,
+          2,
+          5
+        ],
+        "score": 76,
+        "evidence": "Regional errors expose aggregate blind spots and query hashing makes sampling bias tangible. A working alert or schema test is missing."
+      },
+      {
+        "reviewer": "C",
+        "components": [
+          18,
+          10,
+          14,
+          13,
+          9,
+          10,
+          3,
+          5
+        ],
+        "score": 82,
+        "evidence": "Sales counts and hospital names let readers catch unavailable features and leakage. The checklist gives few executable tests or alert thresholds."
+      }
+    ],
+    "source": "https://developers.google.com/machine-learning/crash-course/production-ml-systems/monitoring"
+  },
+  "search-ml29": {
+    "title": "Calibration with isotonic and sigmoid regression",
+    "selected": false,
+    "median": 70,
+    "reviews": [
+      {
+        "reviewer": "A",
+        "components": [
+          12,
+          14,
+          10,
+          12,
+          7,
+          7,
+          5,
+          3
+        ],
+        "score": 70,
+        "evidence": "Three blobs, sorted probability curves and numeric Brier scores compare isotonic and sigmoid fits. The reason for the stepped correction gets little explanation."
+      },
+      {
+        "reviewer": "B",
+        "components": [
+          13,
+          15,
+          10,
+          11,
+          8,
+          8,
+          5,
+          3
+        ],
+        "score": 73,
+        "evidence": "Three blobs and probability shifts show what a calibrator changes. The sigmoid and isotonic mappings are used before their mechanics are clear."
+      },
+      {
+        "reviewer": "C",
+        "components": [
+          11,
+          13,
+          9,
+          11,
+          7,
+          8,
+          5,
+          2
+        ],
+        "score": 66,
+        "evidence": "The mixed middle blob gives a meaningful probability target and Brier comparisons. Readers must infer why the two calibration methods behave differently."
+      }
+    ],
+    "source": "https://scikit-learn.org/stable/auto_examples/calibration/plot_calibration.html"
+  },
+  "search-ml30": {
+    "title": "mAP at one IoU threshold versus ten",
+    "selected": false,
+    "median": 82,
+    "reviews": [
+      {
+        "reviewer": "A",
+        "components": [
+          17,
+          16,
+          14,
+          11,
+          9,
+          9,
+          2,
+          4
+        ],
+        "score": 82,
+        "evidence": "Ranked car detections and progressively overlapping boxes separate confidence from IoU. AP is summarized as area with little detail on interpolation and duplicate matching."
+      },
+      {
+        "reviewer": "B",
+        "components": [
+          17,
+          16,
+          13,
+          11,
+          8,
+          9,
+          4,
+          4
+        ],
+        "score": 82,
+        "evidence": "Progressive overlap thresholds connect precision and recall to stricter localization. Worked matching of duplicate detections deserves more detail than dashboard navigation."
+      },
+      {
+        "reviewer": "C",
+        "components": [
+          18,
+          17,
+          14,
+          12,
+          9,
+          10,
+          4,
+          4
+        ],
+        "score": 88,
+        "evidence": "Raccoon boxes make overlap concrete and the vehicle example separates class averages from averaging over ten thresholds. Duplicate matching rules receive little attention."
+      }
+    ],
+    "source": "https://blog.roboflow.com/map-0-5-vs-map-0-5-0-95/"
+  },
+  "search-ml31": {
+    "title": "Linear discriminant analysis in high dimensions",
+    "selected": false,
+    "median": 59,
+    "reviews": [
+      {
+        "reviewer": "A",
+        "components": [
+          9,
+          12,
+          8,
+          11,
+          6,
+          6,
+          5,
+          2
+        ],
+        "score": 59,
+        "evidence": "A sample-to-feature sweep shows where ordinary LDA degrades. The covariance shrinkage mechanism and differences between the estimators are barely unpacked."
+      },
+      {
+        "reviewer": "B",
+        "components": [
+          10,
+          13,
+          9,
+          11,
+          8,
+          7,
+          5,
+          2
+        ],
+        "score": 65,
+        "evidence": "The accuracy plot against dimensionality demonstrates shrinkage benefits. Little explanation of what covariance estimates are shrunk toward."
+      },
+      {
+        "reviewer": "C",
+        "components": [
+          8,
+          11,
+          7,
+          10,
+          7,
+          7,
+          5,
+          2
+        ],
+        "score": 57,
+        "evidence": "Adding noise columns around one informative feature produces a clear shrinkage comparison. The short example never builds intuition for covariance estimation."
+      }
+    ],
+    "source": "https://scikit-learn.org/stable/auto_examples/classification/plot_lda.html"
+  },
+  "search-ml33": {
+    "title": "Histogram gradient boosting in practice",
+    "selected": false,
+    "median": 84,
+    "reviews": [
+      {
+        "reviewer": "A",
+        "components": [
+          15,
+          17,
+          12,
+          14,
+          8,
+          9,
+          5,
+          5
+        ],
+        "score": 85,
+        "evidence": "Electricity transfers link temporal validation, stopping, quantiles and monotonicity to actual data. The succession of features leaves little room to explain histogram splitting."
+      },
+      {
+        "reviewer": "B",
+        "components": [
+          15,
+          17,
+          12,
+          13,
+          8,
+          9,
+          5,
+          5
+        ],
+        "score": 84,
+        "evidence": "Load curves and quantile bands connect fitting choices to forecasting, with a time-validation warning. Boosting itself remains assumed."
+      },
+      {
+        "reviewer": "C",
+        "components": [
+          15,
+          16,
+          12,
+          14,
+          8,
+          9,
+          5,
+          5
+        ],
+        "score": 84,
+        "evidence": "Electricity transfer anchors early stopping, missing data, prediction intervals and monotonicity checks. The tour largely assumes readers know boosting."
+      }
+    ],
+    "source": "https://scikit-learn.org/stable/auto_examples/ensemble/plot_hgbt_regression.html"
+  },
+  "search-ml34": {
+    "title": "Voting decision regions",
+    "selected": false,
+    "median": 81,
+    "reviews": [
+      {
+        "reviewer": "A",
+        "components": [
+          16,
+          16,
+          13,
+          12,
+          8,
+          9,
+          5,
+          3
+        ],
+        "score": 82,
+        "evidence": "Noisy XOR probability maps and a hand-checked weighted vote demonstrate soft voting. Limited guidance on choosing weights or handling miscalibrated members."
+      },
+      {
+        "reviewer": "B",
+        "components": [
+          16,
+          16,
+          12,
+          12,
+          8,
+          9,
+          5,
+          3
+        ],
+        "score": 81,
+        "evidence": "Noisy XOR exposes different probability surfaces and a single prediction checks the weighted vote. Limited discussion of confident but miscalibrated inputs."
+      },
+      {
+        "reviewer": "C",
+        "components": [
+          14,
+          16,
+          11,
+          12,
+          8,
+          8,
+          5,
+          3
+        ],
+        "score": 77,
+        "evidence": "Noisy XOR and side-by-side probability surfaces expose what weighted voting combines. One numerical voting example would clarify the weights."
+      }
+    ],
+    "source": "https://scikit-learn.org/stable/auto_examples/ensemble/plot_voting_decision_regions.html"
+  },
+  "search-ml35": {
+    "title": "Ward clustering on coins",
+    "selected": false,
+    "median": 62,
+    "reviews": [
+      {
+        "reviewer": "A",
+        "components": [
+          11,
+          12,
+          9,
+          10,
+          6,
+          6,
+          5,
+          3
+        ],
+        "score": 62,
+        "evidence": "Coin outlines show spatial connectivity and the extra clusters required by background regions. Ward merge costs are left implicit."
+      },
+      {
+        "reviewer": "B",
+        "components": [
+          12,
+          12,
+          10,
+          10,
+          8,
+          7,
+          5,
+          3
+        ],
+        "score": 67,
+        "evidence": "Coin contours show why clusters outnumber objects. Connectivity is explicit but the Ward merge criterion receives little intuition."
+      },
+      {
+        "reviewer": "C",
+        "components": [
+          8,
+          11,
+          8,
+          9,
+          7,
+          7,
+          5,
+          3
+        ],
+        "score": 58,
+        "evidence": "Coin contours illustrate oversegmentation and the extra clusters are acknowledged. The merge criterion and the effect of connectivity get little explanation."
+      }
+    ],
+    "source": "https://scikit-learn.org/stable/auto_examples/cluster/plot_coin_ward_segmentation.html"
+  },
+  "search-ml36": {
+    "title": "Spectral clustering on coins",
+    "selected": false,
+    "median": 64,
+    "reviews": [
+      {
+        "reviewer": "A",
+        "components": [
+          10,
+          13,
+          9,
+          11,
+          7,
+          7,
+          5,
+          2
+        ],
+        "score": 64,
+        "evidence": "Three coin overlays compare label assignment methods. The conversion from pixel differences to an embedding and normalized cuts remains opaque."
+      },
+      {
+        "reviewer": "B",
+        "components": [
+          11,
+          14,
+          9,
+          11,
+          7,
+          8,
+          5,
+          3
+        ],
+        "score": 68,
+        "evidence": "The coin graph and competing label assignments invite comparison. The jump from normalized cuts to an embedding is abrupt."
+      },
+      {
+        "reviewer": "C",
+        "components": [
+          10,
+          13,
+          9,
+          10,
+          7,
+          7,
+          5,
+          3
+        ],
+        "score": 64,
+        "evidence": "The same coins show three assignment methods after graph construction. How eigenspace coordinates emerge from image gradients remains implicit."
+      }
+    ],
+    "source": "https://scikit-learn.org/stable/auto_examples/cluster/plot_coin_segmentation.html"
+  },
+  "search-ml37": {
+    "title": "PyTorch DCGAN tutorial",
+    "selected": false,
+    "median": 86,
+    "reviews": [
+      {
+        "reviewer": "A",
+        "components": [
+          16,
+          17,
+          13,
+          13,
+          7,
+          9,
+          5,
+          4
+        ],
+        "score": 84,
+        "evidence": "Alternating updates and fixed-noise face grids connect adversarial objectives to visible progress. Long training output makes the gradient discussion hard to find."
+      },
+      {
+        "reviewer": "B",
+        "components": [
+          17,
+          17,
+          13,
+          13,
+          7,
+          10,
+          5,
+          4
+        ],
+        "score": 86,
+        "evidence": "Generator and discriminator diagrams lead into alternating updates and face samples. Readers must sustain long training code before interpreting progress."
+      },
+      {
+        "reviewer": "C",
+        "components": [
+          17,
+          16,
+          14,
+          13,
+          8,
+          10,
+          5,
+          4
+        ],
+        "score": 87,
+        "evidence": "Celebrity samples, fixed noise and generator diagrams give the alternating training loop visible checkpoints. Loss curves receive little diagnostic interpretation."
+      }
+    ],
+    "source": "https://docs.pytorch.org/tutorials/beginner/dcgan_faces_tutorial.html"
+  },
+  "search-ml38": {
+    "title": "From Autoencoder to Beta-VAE",
+    "selected": false,
+    "median": 82,
+    "reviews": [
+      {
+        "reviewer": "A",
+        "components": [
+          16,
+          18,
+          12,
+          14,
+          7,
+          9,
+          2,
+          4
+        ],
+        "score": 82,
+        "evidence": "Encoder schematics and latent distribution plots support the transition to variational inference. The later codebook and temporal variants add substantial notation without a runnable thread."
+      },
+      {
+        "reviewer": "B",
+        "components": [
+          15,
+          17,
+          12,
+          14,
+          7,
+          9,
+          2,
+          4
+        ],
+        "score": 80,
+        "evidence": "Corrupted inputs and reparameterization diagrams connect several autoencoder objectives. Discrete and temporal variants arrive faster than a novice can test them."
+      },
+      {
+        "reviewer": "C",
+        "components": [
+          17,
+          18,
+          13,
+          14,
+          7,
+          9,
+          2,
+          5
+        ],
+        "score": 85,
+        "evidence": "Corrupted inputs motivate denoising and diagrams isolate the sampling path. The reconstruction versus disentanglement tradeoff is clear, but the ELBO derivation expects probability fluency."
+      }
+    ],
+    "source": "https://lilianweng.github.io/posts/2018-08-12-vae/"
+  },
+  "search-ml39": {
+    "title": "Elasticsearch HNSW graph performance",
+    "selected": false,
+    "median": 83,
+    "reviews": [
+      {
+        "reviewer": "A",
+        "components": [
+          17,
+          17,
+          14,
+          12,
+          9,
+          8,
+          3,
+          4
+        ],
+        "score": 84,
+        "evidence": "A layered graph and the rejected N-to-C edge make greedy search and diversity tangible. Tuning curves help, though no full query trace quantifies a recall miss."
+      },
+      {
+        "reviewer": "B",
+        "components": [
+          17,
+          16,
+          13,
+          11,
+          8,
+          8,
+          2,
+          4
+        ],
+        "score": 79,
+        "evidence": "Layer traversal and the A-B-C neighbor example explain diversity and graph cost. Parameter effects are qualitative with little measured recall evidence."
+      },
+      {
+        "reviewer": "C",
+        "components": [
+          17,
+          17,
+          13,
+          12,
+          9,
+          8,
+          2,
+          5
+        ],
+        "score": 83,
+        "evidence": "Layered graph traversal and neighbor diversity explain why more edges can cost memory and insertion time. A reproducible parameter sweep is missing."
+      }
+    ],
+    "source": "https://www.elastic.co/search-labs/blog/hnsw-graph"
+  },
+  "search-dev2": {
+    "title": "Python virtual environments",
+    "selected": false,
+    "median": 72,
+    "reviews": [
+      {
+        "reviewer": "A",
+        "components": [
+          16,
+          4,
+          13,
+          13,
+          8,
+          9,
+          5,
+          3
+        ],
+        "score": 71,
+        "evidence": "Conflicting package versions motivate venv, then command outputs lead to a reusable requirements file. Little visual help connects shell activation to interpreter choice."
+      },
+      {
+        "reviewer": "B",
+        "components": [
+          16,
+          4,
+          13,
+          13,
+          9,
+          9,
+          5,
+          3
+        ],
+        "score": 72,
+        "evidence": "Conflicting package versions motivate isolated interpreters, then a command sequence shows pinning. Little visual support for which executable is active."
+      },
+      {
+        "reviewer": "C",
+        "components": [
+          16,
+          4,
+          13,
+          13,
+          9,
+          9,
+          5,
+          4
+        ],
+        "score": 73,
+        "evidence": "Conflicting version requirements motivate separate environments and the PYTHONPATH caveat matters. No diagram traces which interpreter owns a package."
+      }
+    ],
+    "source": "https://docs.python.org/3/tutorial/venv.html"
+  },
+  "search-dev3": {
+    "title": "PyPA · Packaging Python projects",
+    "selected": false,
+    "median": 76,
+    "reviews": [
+      {
+        "reviewer": "A",
+        "components": [
+          15,
+          7,
+          13,
+          14,
+          8,
+          10,
+          5,
+          4
+        ],
+        "score": 76,
+        "evidence": "A directory tree and TestPyPI round trip connect metadata to an installable package. Multiple build backends make the first path harder to follow."
+      },
+      {
+        "reviewer": "B",
+        "components": [
+          14,
+          7,
+          13,
+          13,
+          8,
+          10,
+          5,
+          4
+        ],
+        "score": 74,
+        "evidence": "A package tree becomes an installable TestPyPI artifact with explicit backend alternatives. The many configuration choices obscure the minimal path."
+      },
+      {
+        "reviewer": "C",
+        "components": [
+          15,
+          7,
+          14,
+          13,
+          9,
+          10,
+          5,
+          4
+        ],
+        "score": 77,
+        "evidence": "One package moves from source tree through backend selection to a TestPyPI install. The competing configuration options can obscure the minimal path."
+      }
+    ],
+    "source": "https://packaging.python.org/en/latest/tutorials/packaging-projects/"
+  },
+  "search-dev4": {
+    "title": "Google · What to look for in a code review",
+    "selected": false,
+    "median": 59,
+    "reviews": [
+      {
+        "reviewer": "A",
+        "components": [
+          13,
+          1,
+          11,
+          12,
+          8,
+          5,
+          2,
+          4
+        ],
+        "score": 56,
+        "evidence": "The distinction between necessary complexity and speculative generality helps reviewers prioritize. Questions about tests and readability never become a worked review of a patch."
+      },
+      {
+        "reviewer": "B",
+        "components": [
+          14,
+          2,
+          11,
+          12,
+          9,
+          5,
+          2,
+          4
+        ],
+        "score": 59,
+        "evidence": "Review context and exceptions temper a strong checklist. No sample diff shows how to balance design against style."
+      },
+      {
+        "reviewer": "C",
+        "components": [
+          16,
+          2,
+          12,
+          13,
+          10,
+          7,
+          3,
+          5
+        ],
+        "score": 68,
+        "evidence": "Overengineering and optional style nits make review priorities actionable. A marked-up code change would help novices apply them together."
+      }
+    ],
+    "source": "https://google.github.io/eng-practices/review/reviewer/looking-for.html"
+  },
+  "search-dev8": {
+    "title": "The Turing Way · Continuous integration",
+    "selected": false,
+    "median": 56,
+    "reviews": [
+      {
+        "reviewer": "A",
+        "components": [
+          12,
+          11,
+          9,
+          9,
+          8,
+          4,
+          1,
+          2
+        ],
+        "score": 56,
+        "evidence": "A sketch and research consequences explain why frequent integration matters. The overview stops before a failing check or concrete pipeline."
+      },
+      {
+        "reviewer": "B",
+        "components": [
+          12,
+          8,
+          9,
+          8,
+          8,
+          4,
+          1,
+          2
+        ],
+        "score": 52,
+        "evidence": "Early detection and shared changes explain the purpose of CI. No pipeline run traces a failing commit through repair."
+      },
+      {
+        "reviewer": "C",
+        "components": [
+          13,
+          13,
+          10,
+          9,
+          9,
+          4,
+          1,
+          2
+        ],
+        "score": 61,
+        "evidence": "The illustrated integration loop connects frequent merges to early feedback. No failed build or concrete pipeline shows what a developer would do next."
+      }
+    ],
+    "source": "https://book.the-turing-way.org/reproducible-research/ci/"
+  },
+  "search-dev9": {
+    "title": "FastAPI · Deployment concepts",
+    "selected": false,
+    "median": 77,
+    "reviews": [
+      {
+        "reviewer": "A",
+        "components": [
+          17,
+          14,
+          12,
+          13,
+          8,
+          9,
+          3,
+          5
+        ],
+        "score": 81,
+        "evidence": "Four copies of a 1 GB model on a 3 GB host make worker costs tangible. Process diagrams help but actual deployment steps are deferred."
+      },
+      {
+        "reviewer": "B",
+        "components": [
+          17,
+          11,
+          12,
+          12,
+          8,
+          9,
+          2,
+          5
+        ],
+        "score": 76,
+        "evidence": "Worker replication becomes concrete through duplicate RAM costs and one-time setup. Several tool lists defer actual deployment steps."
+      },
+      {
+        "reviewer": "C",
+        "components": [
+          17,
+          9,
+          13,
+          12,
+          9,
+          9,
+          3,
+          5
+        ],
+        "score": 77,
+        "evidence": "The 1 GB model replicated across workers makes process memory tangible. Multiple tool lists leave the deployment sequence largely conceptual."
+      }
+    ],
+    "source": "https://fastapi.tiangolo.com/deployment/concepts/"
+  },
+  "git-recording.md": {
+    "title": "Pro Git · Recording changes",
+    "selected": true,
+    "median": 89,
+    "reviews": [
+      {
+        "reviewer": "A",
+        "components": [
+          18,
+          15,
+          14,
+          14,
+          8,
+          10,
+          5,
+          5
+        ],
+        "score": 89,
+        "evidence": "Editing CONTRIBUTING again after staging resolves why a file appears twice in status. The lifecycle diagram anchors a long series of terminal transcripts."
+      },
+      {
+        "reviewer": "B",
+        "components": [
+          18,
+          13,
+          14,
+          14,
+          8,
+          10,
+          5,
+          4
+        ],
+        "score": 86,
+        "evidence": "One file can be staged and modified at once, made visible through status and diff output. Long ignore-pattern details interrupt that story."
+      },
+      {
+        "reviewer": "C",
+        "components": [
+          18,
+          15,
+          14,
+          14,
+          9,
+          10,
+          5,
+          5
+        ],
+        "score": 90,
+        "evidence": "The status diagram and repeated edits explain how the same file can have staged and unstaged changes. Later removal and rename commands crowd the core lesson."
+      }
+    ],
+    "source": "https://git-scm.com/book/en/v2/Git-Basics-Recording-Changes-to-the-Repository"
+  },
+  "search-dev11": {
+    "title": "Jake VanderPlas · Counting rainy days",
+    "selected": false,
+    "median": 85,
+    "reviews": [
+      {
+        "reviewer": "A",
+        "components": [
+          18,
+          11,
+          14,
+          14,
+          8,
+          10,
+          5,
+          5
+        ],
+        "score": 85,
+        "evidence": "Seattle rain motivates masks, reductions and seasonal comparisons. The bitwise versus logical operator trap is clear, though a cell-level mask picture would aid the histogram."
+      },
+      {
+        "reviewer": "B",
+        "components": [
+          18,
+          10,
+          14,
+          14,
+          8,
+          10,
+          5,
+          4
+        ],
+        "score": 83,
+        "evidence": "Seattle rainfall drives the progression from counts to masks and operator precedence. A cell-level mask illustration would help beyond the opening histogram."
+      },
+      {
+        "reviewer": "C",
+        "components": [
+          19,
+          11,
+          15,
+          14,
+          9,
+          10,
+          5,
+          5
+        ],
+        "score": 88,
+        "evidence": "Seattle rainfall gives Boolean masks a question to answer and precedence mistakes are demonstrated. A mask aligned with the original values would improve the visual explanation."
+      }
+    ],
+    "source": "https://jakevdp.github.io/PythonDataScienceHandbook/02.06-boolean-arrays-and-masks.html"
+  },
+  "search-dev12": {
+    "title": "CS50P · Unit tests",
+    "selected": false,
+    "median": 76,
+    "reviews": [
+      {
+        "reviewer": "A",
+        "components": [
+          18,
+          5,
+          14,
+          13,
+          8,
+          10,
+          5,
+          4
+        ],
+        "score": 77,
+        "evidence": "An intentionally broken square function makes pytest failure isolation useful before exceptions and string tests. Repeated code listings dominate the page."
+      },
+      {
+        "reviewer": "B",
+        "components": [
+          18,
+          5,
+          14,
+          12,
+          8,
+          10,
+          5,
+          4
+        ],
+        "score": 76,
+        "evidence": "A cumbersome calculator test evolves into smaller pytest cases including raised exceptions. Little visual structure connects branches to coverage."
+      },
+      {
+        "reviewer": "C",
+        "components": [
+          17,
+          4,
+          14,
+          13,
+          9,
+          10,
+          5,
+          4
+        ],
+        "score": 76,
+        "evidence": "The broken square function exposes why independent pytest cases beat one long assertion sequence. Mostly code and prose, with little on test design for complex dependencies."
+      }
+    ],
+    "source": "https://cs50.harvard.edu/python/notes/5/"
+  },
+  "search-dev13": {
+    "title": "MIT · Debugging and profiling",
+    "selected": false,
+    "median": 78,
+    "reviews": [
+      {
+        "reviewer": "A",
+        "components": [
+          16,
+          11,
+          11,
+          13,
+          8,
+          9,
+          5,
+          5
+        ],
+        "score": 78,
+        "evidence": "Heisenbugs motivate replay and the flame graph connects samples to bottlenecks. Numerous tool introductions interrupt the progression from diagnosis to measurement."
+      },
+      {
+        "reviewer": "B",
+        "components": [
+          15,
+          9,
+          11,
+          13,
+          7,
+          9,
+          5,
+          4
+        ],
+        "score": 73,
+        "evidence": "Flame graphs and occupied-port exercises connect symptoms to tools. Switching among many profilers limits depth on each diagnosis."
+      },
+      {
+        "reviewer": "C",
+        "components": [
+          16,
+          9,
+          12,
+          14,
+          8,
+          10,
+          5,
+          5
+        ],
+        "score": 79,
+        "evidence": "Debugger, tracer and profiling exercises connect symptoms to tools and flag replay limits for races. The breadth leaves no single bug traced through all layers."
+      }
+    ],
+    "source": "https://missing.csail.mit.edu/2026/debugging-profiling/"
+  },
+  "search-dev15": {
+    "title": "MIT · Fourier analysis",
+    "selected": false,
+    "median": 89,
+    "reviews": [
+      {
+        "reviewer": "A",
+        "components": [
+          18,
+          20,
+          13,
+          15,
+          8,
+          10,
+          3,
+          5
+        ],
+        "score": 92,
+        "evidence": "Swapping phase and magnitude and testing periodic textures corrects the simple phase-dominance story. The long complex-exponential derivations assume mathematical fluency."
+      },
+      {
+        "reviewer": "B",
+        "components": [
+          18,
+          19,
+          13,
+          15,
+          7,
+          10,
+          2,
+          4
+        ],
+        "score": 88,
+        "evidence": "Wave synthesis, image phase and visual sensitivity give several checks on Fourier intuition. The infinite-domain detour makes for a long first read."
+      },
+      {
+        "reviewer": "C",
+        "components": [
+          17,
+          19,
+          13,
+          15,
+          7,
+          10,
+          3,
+          5
+        ],
+        "score": 89,
+        "evidence": "Sine reconstructions and paired spectra give filtering a visual vocabulary. Boundary effects are explicit, but long complex-exponential derivations raise the entry cost."
+      }
+    ],
+    "source": "https://visionbook.mit.edu/image_processing_fourier.html"
+  },
+  "search-dev16": {
+    "title": "scikit-image · Template matching",
+    "selected": false,
+    "median": 70,
+    "reviews": [
+      {
+        "reviewer": "A",
+        "components": [
+          14,
+          14,
+          11,
+          10,
+          8,
+          8,
+          5,
+          3
+        ],
+        "score": 73,
+        "evidence": "A single coin, response map and marked peak explain top-left coordinates and multiple matches. Normalized correlation itself is a black box."
+      },
+      {
+        "reviewer": "B",
+        "components": [
+          12,
+          13,
+          10,
+          9,
+          8,
+          7,
+          5,
+          2
+        ],
+        "score": 66,
+        "evidence": "The coin and response peak make template coordinates visible. Normalized correlation is named with little account of how the score is formed."
+      },
+      {
+        "reviewer": "C",
+        "components": [
+          12,
+          14,
+          10,
+          10,
+          9,
+          8,
+          5,
+          2
+        ],
+        "score": 70,
+        "evidence": "A coin, image and response map make the peak location clear. The code finds one match without testing scale changes or explaining normalization."
+      }
+    ],
+    "source": "https://scikit-image.org/docs/stable/auto_examples/features_detection/plot_template.html"
+  },
+  "search-dev17": {
+    "title": "MIT · Stereo vision",
+    "selected": false,
+    "median": 91,
+    "reviews": [
+      {
+        "reviewer": "A",
+        "components": [
+          19,
+          19,
+          14,
+          14,
+          8,
+          10,
+          3,
+          4
+        ],
+        "score": 91,
+        "evidence": "Estimating boat distance leads naturally to triangulation, disparities and correspondence. The essential and fundamental matrices require sustained prior geometry knowledge."
+      },
+      {
+        "reviewer": "B",
+        "components": [
+          19,
+          19,
+          14,
+          14,
+          8,
+          10,
+          2,
+          5
+        ],
+        "score": 91,
+        "evidence": "Stereo pairs lead through correspondence failures and rectification into learned cost volumes. Camera geometry is assumed for several transitions."
+      },
+      {
+        "reviewer": "C",
+        "components": [
+          19,
+          19,
+          14,
+          15,
+          8,
+          10,
+          3,
+          5
+        ],
+        "score": 93,
+        "evidence": "Estimating a boat's distance introduces triangulation before paired image matches and error evaluation. Essential-matrix algebra presumes familiarity with projection geometry."
+      }
+    ],
+    "source": "https://visionbook.mit.edu/3d_scene_understanding_stereo.html"
+  },
+  "search-dev18": {
+    "title": "scikit-image · Robust matching using RANSAC",
+    "selected": false,
+    "median": 75,
+    "reviews": [
+      {
+        "reviewer": "A",
+        "components": [
+          15,
+          15,
+          12,
+          12,
+          8,
+          9,
+          5,
+          4
+        ],
+        "score": 80,
+        "evidence": "Known affine parameters expose bad matches and the corrected translation after RANSAC. The sampling and consensus loop is largely hidden in the function call."
+      },
+      {
+        "reviewer": "B",
+        "components": [
+          14,
+          14,
+          11,
+          10,
+          8,
+          8,
+          5,
+          3
+        ],
+        "score": 73,
+        "evidence": "Known affine deformation lets readers compare candidate and inlier matches. How random consensus chooses a model receives little space."
+      },
+      {
+        "reviewer": "C",
+        "components": [
+          13,
+          14,
+          11,
+          12,
+          8,
+          9,
+          5,
+          3
+        ],
+        "score": 75,
+        "evidence": "Known affine parameters let readers check the inlier plot and compare naive and robust fitting. Sample size and residual cutoff choices go unexplained."
+      }
+    ],
+    "source": "https://scikit-image.org/docs/stable/auto_examples/transform/plot_matching.html"
+  },
+  "search-dev19": {
+    "title": "SIFT detection and matching",
+    "selected": false,
+    "median": 62,
+    "reviews": [
+      {
+        "reviewer": "A",
+        "components": [
+          10,
+          14,
+          8,
+          10,
+          7,
+          7,
+          5,
+          2
+        ],
+        "score": 63,
+        "evidence": "Full and thinned correspondence lines show matches after rotation and affine warping. The descriptor and ratio cutoff receive minimal explanation."
+      },
+      {
+        "reviewer": "B",
+        "components": [
+          10,
+          13,
+          9,
+          8,
+          8,
+          7,
+          5,
+          2
+        ],
+        "score": 62,
+        "evidence": "Rotated and warped scenes test descriptor matching visually. The detector and descriptor mechanisms remain inside the library call."
+      },
+      {
+        "reviewer": "C",
+        "components": [
+          9,
+          13,
+          8,
+          9,
+          8,
+          7,
+          5,
+          2
+        ],
+        "score": 61,
+        "evidence": "Filtered correspondence views make transformed images easier to compare. The pipeline shows the API with almost no account of how descriptors gain invariance."
+      }
+    ],
+    "source": "https://scikit-image.org/docs/stable/auto_examples/features_detection/plot_sift.html"
+  },
+  "search-dev20": {
+    "title": "MIT · Camera modeling and calibration",
+    "selected": false,
+    "median": 86,
+    "reviews": [
+      {
+        "reviewer": "A",
+        "components": [
+          17,
+          19,
+          13,
+          12,
+          7,
+          10,
+          3,
+          4
+        ],
+        "score": 85,
+        "evidence": "Projection rays, red reprojection residuals and a noisy toy calibration connect geometry to estimation. The stated eight-correspondence minimum is too strong for a general 3D-to-2D camera matrix."
+      },
+      {
+        "reviewer": "B",
+        "components": [
+          17,
+          18,
+          13,
+          15,
+          7,
+          9,
+          2,
+          5
+        ],
+        "score": 86,
+        "evidence": "World and camera axes anchor projection equations and a toy calibration. Long matrix derivations delay the first practical check."
+      },
+      {
+        "reviewer": "C",
+        "components": [
+          18,
+          19,
+          14,
+          15,
+          8,
+          10,
+          3,
+          5
+        ],
+        "score": 92,
+        "evidence": "The photographer sketch and office measurements connect coordinate frames to calibration. Recovering camera parameters by matrix factorization assumes linear algebra."
+      }
+    ],
+    "source": "https://visionbook.mit.edu/imaging_geometry.html"
+  },
+  "search-dev21": {
+    "title": "MIT · Optical flow estimation",
+    "selected": false,
+    "median": 91,
+    "reviews": [
+      {
+        "reviewer": "A",
+        "components": [
+          19,
+          19,
+          14,
+          14,
+          8,
+          9,
+          3,
+          5
+        ],
+        "score": 91,
+        "evidence": "A rotating sphere and changing light separate apparent brightness motion from geometry. Gradient and multiscale estimates are compared, though the matrix derivation is demanding."
+      },
+      {
+        "reviewer": "B",
+        "components": [
+          19,
+          19,
+          14,
+          14,
+          8,
+          9,
+          2,
+          5
+        ],
+        "score": 90,
+        "evidence": "Moving bars reveal the aperture problem before the local gradient system. Refinement and layered motion would benefit from runnable examples."
+      },
+      {
+        "reviewer": "C",
+        "components": [
+          19,
+          19,
+          14,
+          15,
+          8,
+          9,
+          4,
+          5
+        ],
+        "score": 93,
+        "evidence": "The moving light and rotating sphere separate brightness motion from physical motion. Multiscale comparisons expose failure modes, though the least-squares derivation moves quickly."
+      }
+    ],
+    "source": "https://visionbook.mit.edu/optical_flow.html"
+  },
+  "search-dev22": {
+    "title": "scikit-image · Registering images with optical flow",
+    "selected": false,
+    "median": 72,
+    "reviews": [
+      {
+        "reviewer": "A",
+        "components": [
+          14,
+          16,
+          11,
+          11,
+          8,
+          8,
+          5,
+          2
+        ],
+        "score": 75,
+        "evidence": "Red-channel registration and a particle-flow plot give two ways to inspect alignment. Brightness changes and occlusions get little attention."
+      },
+      {
+        "reviewer": "B",
+        "components": [
+          13,
+          15,
+          10,
+          10,
+          8,
+          8,
+          5,
+          2
+        ],
+        "score": 71,
+        "evidence": "Colored registration residuals and particle vectors aid diagnosis. The rationale for selecting TV-L1 versus iterative Lucas-Kanade is brief."
+      },
+      {
+        "reviewer": "C",
+        "components": [
+          12,
+          15,
+          10,
+          11,
+          8,
+          8,
+          5,
+          3
+        ],
+        "score": 72,
+        "evidence": "Color-channel overlays and a particle vector field show registration quality. Little explains how the iterative solver chooses a displacement."
+      }
+    ],
+    "source": "https://scikit-image.org/docs/stable/auto_examples/registration/plot_opticalflow.html"
   }
 }

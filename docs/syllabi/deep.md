@@ -16,6 +16,12 @@ cells saw it, which boxes were trained to find it and which predictions survived
 duplicate removal. Later, when a Transformer uses a fixed number of output slots,
 ask which of those failure modes changed.
 
+## Explain the architecture before training it
+
+Start with [Why build a network this way?](../../readings/architecture-choices.md) after learning convolution and backpropagation. Run the [local experiment](../../readings/architecture/experiment.py) and draw a ResNet block. Explain how a signal and a gradient travel through it. Then draw an Inception or MobileNetV2 block without the diagram. Predict what changes in compute, memory and information flow if you remove one operation.
+
+For detection, sketch the dog and cat example. Trace where proposals come from and which work repeats in R-CNN, Fast R-CNN and Faster R-CNN. Compare that with the prediction grids in YOLO and [SSD](../../readings/dl-ssd.md). Add FPN and then a BiFPN return path to the drawing. For each change, name a failure it could fix and a measurement that would change your mind.
+
 ## Topics and local reading
 
 Start with the [illustrated readings for this stage](../../readings/README.md#deep-learning). The table below links each topic to the course notes and exercises.

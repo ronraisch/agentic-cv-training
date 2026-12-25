@@ -1,5 +1,5 @@
 <!-- reading-navigation -->
-[← Previous · Measuring distance with a stereo camera](3d-measurements-stereo-vision.md) · [Contents](README.md) · [Next · In Depth: Linear Regression →](linear-regression-examples.md)
+[← Previous · Introducing scikit-learn](introducing-sklearn.md) · [Contents](README.md) · [Next · Importance of Feature Scaling →](ml-scaling.md)
 <!-- /reading-navigation -->
 
 > [Reading index](README.md) · [Original](https://inria.github.io/scikit-learn-mooc/python_scripts/01_tabular_data_exploration.html) · [Pinned source](https://github.com/INRIA/scikit-learn-mooc/blob/f09e4c5e8a624611787fca45d16ba408036d06d3/jupyterlite/files/notebooks/01_tabular_data_exploration.ipynb)<br>
@@ -1129,5 +1129,5 @@ We made important observations (which will be discussed later in more detail):
   line segments at the feature threshold values.
 
 <!-- reading-navigation -->
-[← Previous · Measuring distance with a stereo camera](3d-measurements-stereo-vision.md) · [Contents](README.md) · [Next · In Depth: Linear Regression →](linear-regression-examples.md)
+[← Previous · Introducing scikit-learn](introducing-sklearn.md) · [Contents](README.md) · [Next · Importance of Feature Scaling →](ml-scaling.md)
 <!-- /reading-navigation -->

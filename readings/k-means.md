@@ -1,5 +1,5 @@
 <!-- reading-navigation -->
-[← Previous · K-means in scikit-learn](clustering-kmeans.md) · [Contents](README.md) · [Next · Dimensionality reduction →](dimred-intuitions.md)
+[← Previous · K-means in scikit-learn](clustering-kmeans.md) · [Contents](README.md) · [Next · Demo of HDBSCAN clustering algorithm →](ml-hdbscan.md)
 <!-- /reading-navigation -->
 
 > [Reading index](README.md) · [Original](https://github.com/jakevdp/PythonDataScienceHandbook/blob/d66231454ef753818dc9213c9b5942e067266966/notebooks_v1/05.11-K-Means.ipynb) · [Pinned source](https://github.com/jakevdp/PythonDataScienceHandbook/blob/d66231454ef753818dc9213c9b5942e067266966/notebooks_v1/05.11-K-Means.ipynb)<br>
@@ -524,5 +524,5 @@ But the example shows the power of thinking outside of the box with unsupervised
 <a href="https://colab.research.google.com/github/jakevdp/PythonDataScienceHandbook/blob/master/notebooks/05.11-K-Means.ipynb"><img align="left" src="media/a590b05e22690c59d120ad56.svg" alt="Open in Colab" title="Open and Execute in Google Colaboratory"></a>
 
 <!-- reading-navigation -->
-[← Previous · K-means in scikit-learn](clustering-kmeans.md) · [Contents](README.md) · [Next · Dimensionality reduction →](dimred-intuitions.md)
+[← Previous · K-means in scikit-learn](clustering-kmeans.md) · [Contents](README.md) · [Next · Demo of HDBSCAN clustering algorithm →](ml-hdbscan.md)
 <!-- /reading-navigation -->

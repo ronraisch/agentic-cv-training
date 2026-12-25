@@ -1,6 +1,6 @@
 # Illustrated readings
 
-Choose your stage and open the topic you’re studying. Each article links to its original and keeps the author’s wording. The number beside it is the median of three independent reviewer scores out of 100. The cutoff is 88, or 90 for receptive fields. Required course references sit outside this ranking. They include Writing good code (84), Google’s Types of bias (58) and the two coding-agent references.
+Choose your stage and open the topic you’re studying. The course lesson on architecture decisions includes its own experiment. Imported articles link to their sources and keep the authors’ wording. The number beside it is the median of three independent reviewer scores out of 100. The cutoff is 88, or 90 for receptive fields. Required course references sit outside this ranking. They include Writing good code (84), Google’s Types of bias (58) and the two coding-agent references.
 
 [Development](#development) · [Computer vision](#computer-vision) · [Machine learning](#machine-learning) · [Deep learning](#deep-learning)
 
@@ -14,6 +14,7 @@ See [coverage and remaining gaps](COVERAGE.md) for topics that still need the co
 
 - [Navigating files and directories](02-filedir.md) · 88
 - [Pipes and filters](04-pipefilter.md) · 89
+- [Pro Git · Recording changes](git-recording.md) · 89
 - [Basic branching and merging](git-branching.md) · 96
 
 ### Python and arrays
@@ -65,9 +66,12 @@ See [coverage and remaining gaps](COVERAGE.md) for topics that still need the co
 
 ### Datasets, regression and validation
 
+- [Introducing scikit-learn](introducing-sklearn.md) · 92
 - [Exploring tabular data](01-tabular-data-exploration.md) · 89
+- [Importance of Feature Scaling](ml-scaling.md) · 91
 - [In Depth: Linear Regression](linear-regression-examples.md) · 97
 - [Linear regression · Loss](regression-loss.md) · 88
+- [Maximum likelihood and regularization](maximum-likelihood.md) · 88
 - [Logistic regression](logistic-regression.md) · 89
 - [Types of bias](types-of-bias.md) · Required
 - [Hyperparameters and model validation](hyperparameters-and-model-validation.md) · 97
@@ -94,6 +98,7 @@ See [coverage and remaining gaps](COVERAGE.md) for topics that still need the co
 
 - [K-means in scikit-learn](clustering-kmeans.md) · 89
 - [K-means in depth](k-means.md) · 98
+- [Demo of HDBSCAN clustering algorithm](ml-hdbscan.md) · 88
 - [Dimensionality reduction](dimred-intuitions.md) · 96
 - [Principal component analysis](principal-component-analysis.md) · 96
 - [Manifold learning](manifold-learning.md) · 99
@@ -119,6 +124,7 @@ Try [one 5×5 filter versus two 3×3 filters](../docs/reading/dl-cnns.md#pixel-p
 - [Padding and stride](padding-and-strides.md) · 89
 - [Computing receptive fields of convolutional neural networks](receptive-fields.md) · 90
 - [Convolutional networks](cs231n-convolutional-networks.md) · 93
+- [Why build a network this way?](architecture-choices.md) · 93
 - [Residual networks](resnet.md) · 91
 - [Inception, ResNet and DenseNet](uva-inception-resnet-densenet.md) · 92
 - [Image classification via fine-tuning with EfficientNet](image-classification-efficientnet-fine-tuning.md) · 88
@@ -127,12 +133,14 @@ Try [one 5×5 filter versus two 3×3 filters](../docs/reading/dl-cnns.md#pixel-p
 
 - [The Illustrated Word2vec](illustrated-word2vec.md) · 93
 - [The Illustrated Transformer](illustrated-transformer.md) · 90
+- [Replicating a vision transformer in PyTorch](dl-vit.md) · 88
 - [Investigating Vision Transformer representations](probing-vits.md) · 89
 
 ### Detection and localization
 
 - [Region-based CNNs](rcnn.md) · 89
 - [YOLO: You Look Only Once (The 1st Version)](yolo-version-1.md) · 91
+- [A PyTorch tutorial to object detection](dl-ssd.md) · 92
 - [Object Detection: Non-Maximum Suppression (NMS)](object-detection-non-maximum-suppression.md) · 92
 
 ### Self-supervision and segmentation
@@ -161,8 +169,8 @@ Try [one 5×5 filter versus two 3×3 filters](../docs/reading/dl-cnns.md#pixel-p
 
 The order above drives the Previous and Next links. After changing the list locally, run `python tools/render_reading_navigation.py`. GitHub Actions runs the same command when this index changes on `offline-textbook`.
 
-Keep the entire repository together. An offline Markdown viewer that supports math and HTML can display the local text, figures, formulas and expandable sections. The coding glossary and skill instructions are included locally. The CTC article includes its static figures and links to the author’s interactive demo. The two WebM animations in the diffusion article open as local video links. Source citations, hosted demos, and downloads outside the repository require a connection. The image basics lesson includes the two sample image files locally. Running code examples can require preinstalled dependencies and datasets. For a local HTML preview with Pandoc, open a shell in `readings/` and run `pandoc -f gfm+tex_math_dollars --mathml -s image-basics.md -o image-basics.html`. Open the result from the same folder so the local image paths resolve.
+Keep the entire repository together. An offline Markdown viewer that supports math and HTML can display the local text, figures, formulas and expandable sections. The coding glossary and skill instructions are included locally. The CTC article includes its static figures and links to the author’s interactive demo. Animations in the diffusion, SSD and ViT readings open as local WebM files. The [architecture experiment](architecture/experiment.py) runs offline with standard Python 3.10 or later. Source citations, hosted demos, and downloads outside the repository require a connection. The image basics lesson includes the two sample image files locally. Running code examples can require preinstalled dependencies and datasets. For a local HTML preview with Pandoc, open a shell in `readings/` and run `pandoc -f gfm+tex_math_dollars --mathml -s image-basics.md -o image-basics.html`. Open the result from the same folder so the local image paths resolve.
 
 This collection is for noncommercial training. Each source keeps its own terms, including restrictions on adaptations and commercial use. See the header on each reading and the [license files](licenses/). Third-party credits still apply, including [Git by Randall Munroe](https://xkcd.com/1597/) under [CC BY-NC 2.5](https://creativecommons.org/licenses/by-nc/2.5/).
 
-[Sources and revisions](sources.json) · [Web snapshots and hashes](web.json) · [Linked assets](linked.json) · [Verification records](checksums.json) · [Reproduction instructions](REVIEWS.md#checking-the-copies)
+[Sources and revisions](sources.json) · [Web snapshots and hashes](web.json) · [Linked assets](linked.json) · [Verification records](checksums.json) · [Additional editions](editions.json) · [Reproduction instructions](REVIEWS.md#checking-the-copies)

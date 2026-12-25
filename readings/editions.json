@@ -1,0 +1,723 @@
+{
+  "ml-hdbscan.md": {
+    "source": "https://scikit-learn.org/stable/auto_examples/cluster/plot_hdbscan.html",
+    "source_sha256": "2daa730339b3d9a86f04d09b2c33dd04f42ef646c27aa27a5daa1dbcedb6aa28",
+    "body": "67af2ccc383c4bd04568d36aa29de11a007601613e2c309acfd15459b2628a3d",
+    "assets": {
+      "media/8e7a03f75ab9ca31c9c96b48.png": {
+        "url": "https://scikit-learn.org/stable/_images/sphx_glr_plot_hdbscan_001.png",
+        "sha256": "8e7a03f75ab9ca31c9c96b4873bab7c502f3f30814364ef57146bda65263c859",
+        "local_sha256": "8e7a03f75ab9ca31c9c96b4873bab7c502f3f30814364ef57146bda65263c859"
+      },
+      "media/54fba69abf9fbc61a790861c.png": {
+        "url": "https://scikit-learn.org/stable/_images/sphx_glr_plot_hdbscan_002.png",
+        "sha256": "54fba69abf9fbc61a790861ca56a6e6641b9d3a4afec3304069e3507362019ad",
+        "local_sha256": "54fba69abf9fbc61a790861ca56a6e6641b9d3a4afec3304069e3507362019ad"
+      },
+      "media/1b8f5798e18a494318dac091.png": {
+        "url": "https://scikit-learn.org/stable/_images/sphx_glr_plot_hdbscan_003.png",
+        "sha256": "1b8f5798e18a494318dac09173944c5ea561dd9e6af5ed6fc940a6fceb15fbfe",
+        "local_sha256": "1b8f5798e18a494318dac09173944c5ea561dd9e6af5ed6fc940a6fceb15fbfe"
+      },
+      "media/62dd44385bc015c9f0929ba7.png": {
+        "url": "https://scikit-learn.org/stable/_images/sphx_glr_plot_hdbscan_004.png",
+        "sha256": "62dd44385bc015c9f0929ba70d7eed2f529c71227168d22bb270cbf735a28204",
+        "local_sha256": "62dd44385bc015c9f0929ba70d7eed2f529c71227168d22bb270cbf735a28204"
+      },
+      "media/72fc3dcfc244d792d570ad30.png": {
+        "url": "https://scikit-learn.org/stable/_images/sphx_glr_plot_hdbscan_005.png",
+        "sha256": "72fc3dcfc244d792d570ad30c47e08c5da2423402209539d849ee4c6231392cd",
+        "local_sha256": "72fc3dcfc244d792d570ad30c47e08c5da2423402209539d849ee4c6231392cd"
+      },
+      "media/3042572fa095c6d902d05969.png": {
+        "url": "https://scikit-learn.org/stable/_images/sphx_glr_plot_hdbscan_006.png",
+        "sha256": "3042572fa095c6d902d059695f0b4d7396d161b65a28a5289a997c281f1d7090",
+        "local_sha256": "3042572fa095c6d902d059695f0b4d7396d161b65a28a5289a997c281f1d7090"
+      },
+      "media/1d02f7ce7f0198b333cce291.png": {
+        "url": "https://scikit-learn.org/stable/_images/sphx_glr_plot_hdbscan_007.png",
+        "sha256": "1d02f7ce7f0198b333cce291ea9c3ebcb2c7ef2269a6c06ab82000c7fa3ed870",
+        "local_sha256": "1d02f7ce7f0198b333cce291ea9c3ebcb2c7ef2269a6c06ab82000c7fa3ed870"
+      },
+      "media/2f83a1c10b70ba62e61e9094.png": {
+        "url": "https://scikit-learn.org/stable/_images/sphx_glr_plot_hdbscan_008.png",
+        "sha256": "2f83a1c10b70ba62e61e909496dda9f17d4f8b33c5cd02fe0bbdfb08049f7407",
+        "local_sha256": "2f83a1c10b70ba62e61e909496dda9f17d4f8b33c5cd02fe0bbdfb08049f7407"
+      },
+      "media/78daa4a363c31da606c05f11.png": {
+        "url": "https://scikit-learn.org/stable/_images/sphx_glr_plot_hdbscan_009.png",
+        "sha256": "78daa4a363c31da606c05f118d5d94b59cafa11440b1deee8e0abdb8b8d7b202",
+        "local_sha256": "78daa4a363c31da606c05f118d5d94b59cafa11440b1deee8e0abdb8b8d7b202"
+      },
+      "media/e376876c7315a0656190d8e8.png": {
+        "url": "https://scikit-learn.org/stable/_images/sphx_glr_plot_hdbscan_010.png",
+        "sha256": "e376876c7315a0656190d8e8aa969c605caeb92abb4295642ff12d9eb05a7b50",
+        "local_sha256": "e376876c7315a0656190d8e8aa969c605caeb92abb4295642ff12d9eb05a7b50"
+      }
+    },
+    "license": "50d6a9d340f19ab355609917993114daf5f47e3161067bcf34955bbd05cd9cb0"
+  },
+  "ml-scaling.md": {
+    "source": "https://scikit-learn.org/stable/auto_examples/preprocessing/plot_scaling_importance.html",
+    "source_sha256": "7de47bce880c06a02c5a663210975d8d6473151254654edfacd1df92a5930828",
+    "body": "d20beaf96b8a1c9e878ce4e770b833216d3a79c3c74407603c13bc70b27a65a9",
+    "assets": {
+      "media/cf7f1cd6cef3e354d7a20e05.png": {
+        "url": "https://scikit-learn.org/stable/_images/sphx_glr_plot_scaling_importance_001.png",
+        "sha256": "cf7f1cd6cef3e354d7a20e0544b179d717e5063ccbf139ef7d414e7200b862e8",
+        "local_sha256": "cf7f1cd6cef3e354d7a20e0544b179d717e5063ccbf139ef7d414e7200b862e8"
+      },
+      "media/baa561284bc4c4454e245da4.png": {
+        "url": "https://scikit-learn.org/stable/_images/sphx_glr_plot_scaling_importance_002.png",
+        "sha256": "baa561284bc4c4454e245da4181c9d2662490d7d6f7633d6eebb393d3d54d3f0",
+        "local_sha256": "baa561284bc4c4454e245da4181c9d2662490d7d6f7633d6eebb393d3d54d3f0"
+      },
+      "media/bace98e3dcdfbe1c9dc260f9.png": {
+        "url": "https://scikit-learn.org/stable/_images/sphx_glr_plot_scaling_importance_003.png",
+        "sha256": "bace98e3dcdfbe1c9dc260f93a64e404ffba4613297c2cac5986540f9bf4c9b5",
+        "local_sha256": "bace98e3dcdfbe1c9dc260f93a64e404ffba4613297c2cac5986540f9bf4c9b5"
+      }
+    },
+    "license": "50d6a9d340f19ab355609917993114daf5f47e3161067bcf34955bbd05cd9cb0"
+  },
+  "dl-ssd.md": {
+    "source": "https://github.com/sgrvinod/a-PyTorch-Tutorial-to-Object-Detection/blob/5d5b75968c3cf1ffd2718bf828a7560b7ee8e8b5/README.md",
+    "source_sha256": "e8b9885f4c96630026837549d7da130201b9e3331970a6d585102d8aa375320c",
+    "body": "7e6c2f92ac25160fe96eb4d6fcc8d6d55018a58f55abe803a5a89f9092aa2694",
+    "assets": {
+      "media/e75d8ddbdb41b2262211970e.webp": {
+        "url": "https://raw.githubusercontent.com/sgrvinod/a-PyTorch-Tutorial-to-Object-Detection/master/img/jaccard.jpg",
+        "sha256": "e1575dd3220788883e44ff589cb7f5fbf335eb0dcf703c8cacc1ab8d2bc555f9",
+        "local_sha256": "e75d8ddbdb41b2262211970e8a21b4a8d900ff9bd61e641c1eeb24960bc5fa73"
+      },
+      "media/43a37a365e45d0788c493ec2.webp": {
+        "url": "https://raw.githubusercontent.com/sgrvinod/a-PyTorch-Tutorial-to-Object-Detection/master/img/confloss.jpg",
+        "sha256": "5fdca958b91fb9c0c93efc7e23137f75e0731f0cfa0dd6131802b2a68dcfb694",
+        "local_sha256": "43a37a365e45d0788c493ec21167015f2c55e654b2d229a28307ed7b81402be3"
+      },
+      "media/2d966679c3af339805c33cf4.webp": {
+        "url": "https://raw.githubusercontent.com/sgrvinod/a-PyTorch-Tutorial-to-Object-Detection/master/img/fcconv3.jpg",
+        "sha256": "a13209bf7654af0e0633afdea32d7d9c9de29d6bc7deed29267f30beb1a108fa",
+        "local_sha256": "2d966679c3af339805c33cf4cca4e8966f37225473b9d30a8b7b99bb414a3a98"
+      },
+      "media/016980eba2d4138adc5a6e76.jpg": {
+        "url": "https://raw.githubusercontent.com/sgrvinod/a-PyTorch-Tutorial-to-Object-Detection/master/img/000144.jpg",
+        "sha256": "016980eba2d4138adc5a6e760a488be80be94552713063ab90fde2f35dd88a5d",
+        "local_sha256": "016980eba2d4138adc5a6e760a488be80be94552713063ab90fde2f35dd88a5d"
+      },
+      "media/14c5962f88a75db512721e0c.webp": {
+        "url": "https://raw.githubusercontent.com/sgrvinod/a-PyTorch-Tutorial-to-Object-Detection/master/img/predconv3.jpg",
+        "sha256": "d5ae05165c0fd7b319d2b65863961e46ea936d74777c6f17988d5533dd79c061",
+        "local_sha256": "14c5962f88a75db512721e0c720415def90753cf34284d1ad9d0c1a5f68e5d1c"
+      },
+      "media/34c5014851953fdc1051430f.webp": {
+        "url": "https://raw.githubusercontent.com/sgrvinod/a-PyTorch-Tutorial-to-Object-Detection/master/img/bc2.PNG",
+        "sha256": "e5bebe2f48b70f998aa306f8aa060f3b21bf8579a96c194e3e1f487919351b9e",
+        "local_sha256": "34c5014851953fdc1051430f17b1ba3e70d1ca7722fdc67d368d6623c451c14a"
+      },
+      "media/2e0eaba95850ceb8ab09e85b.webp": {
+        "url": "https://raw.githubusercontent.com/sgrvinod/a-PyTorch-Tutorial-to-Object-Detection/master/img/reshaping2.jpg",
+        "sha256": "c69939c8ae7e64b559d7beed9d9dddc3ced7cf8ca7294bb582b9927f26cedc4b",
+        "local_sha256": "2e0eaba95850ceb8ab09e85b75e4667b1dd0507bf5fd4e830001257b8849fef4"
+      },
+      "media/08125ebe8b0dc5652d980c0c.webp": {
+        "url": "https://raw.githubusercontent.com/sgrvinod/a-PyTorch-Tutorial-to-Object-Detection/master/img/vgg16.PNG",
+        "sha256": "640ddeb0e4b862129a7a8be1bc74170d130dda6f353e25c376d3ac1394ec1c7e",
+        "local_sha256": "08125ebe8b0dc5652d980c0c67d0e019bb050e8418e5df3e1d8a1ef905450c3b"
+      },
+      "media/0f37a08e6b5c47e8d7031a81.webp": {
+        "url": "https://raw.githubusercontent.com/sgrvinod/a-PyTorch-Tutorial-to-Object-Detection/master/img/nms1.PNG",
+        "sha256": "f0115e7ccb41f785623a294105fef7f2986d79f2efe2c96270e9edbcfd993c1c",
+        "local_sha256": "0f37a08e6b5c47e8d7031a816f3dad8a2c03d9aaf770a23ca5d06f9506bfeab6"
+      },
+      "media/f172d3453fb0df5b123732b0.jpg": {
+        "url": "https://raw.githubusercontent.com/sgrvinod/a-PyTorch-Tutorial-to-Object-Detection/master/img/000100.jpg",
+        "sha256": "f172d3453fb0df5b123732b01a775ba848a12798d4ce4687b34d82e567916fb8",
+        "local_sha256": "f172d3453fb0df5b123732b01a775ba848a12798d4ce4687b34d82e567916fb8"
+      },
+      "media/9d8cc0102011931fa1927328.jpg": {
+        "url": "https://raw.githubusercontent.com/sgrvinod/a-PyTorch-Tutorial-to-Object-Detection/master/img/000124.jpg",
+        "sha256": "9d8cc0102011931fa1927328fba733d7bbc16788c62fc5ab3714e9242aa1eb95",
+        "local_sha256": "9d8cc0102011931fa1927328fba733d7bbc16788c62fc5ab3714e9242aa1eb95"
+      },
+      "media/d321e2ff827bb719f75e4715.jpg": {
+        "url": "https://raw.githubusercontent.com/sgrvinod/a-PyTorch-Tutorial-to-Object-Detection/master/img/000001.jpg",
+        "sha256": "d321e2ff827bb719f75e4715fa47a05e221260af7133276c143bc4ab115ce306",
+        "local_sha256": "d321e2ff827bb719f75e4715fa47a05e221260af7133276c143bc4ab115ce306"
+      },
+      "media/e6f8a090993edde06119594f.jpg": {
+        "url": "https://raw.githubusercontent.com/sgrvinod/a-PyTorch-Tutorial-to-Object-Detection/master/img/000045.jpg",
+        "sha256": "e6f8a090993edde06119594f77dfdecce75e3c76af26bfc89f1e9c3a7b5e4f33",
+        "local_sha256": "e6f8a090993edde06119594f77dfdecce75e3c76af26bfc89f1e9c3a7b5e4f33"
+      },
+      "media/f208441b0891cd4790e0b81f.webp": {
+        "url": "https://raw.githubusercontent.com/sgrvinod/a-PyTorch-Tutorial-to-Object-Detection/master/img/ecs1.PNG",
+        "sha256": "bbcb5aeedcfd8940cc3e3856354043b01893abfb55cd6e34c52762dd6bd6e12f",
+        "local_sha256": "f208441b0891cd4790e0b81f29a8e9b88f4ca186ec877e7272998258a4976d7b"
+      },
+      "media/3f896f9acbc5b277bd53b3b4.jpg": {
+        "url": "https://raw.githubusercontent.com/sgrvinod/a-PyTorch-Tutorial-to-Object-Detection/master/img/000075.jpg",
+        "sha256": "3f896f9acbc5b277bd53b3b45472a3e95bae52742b04df3d92c7f942618d29b1",
+        "local_sha256": "3f896f9acbc5b277bd53b3b45472a3e95bae52742b04df3d92c7f942618d29b1"
+      },
+      "media/beeaf88dc9ce99c973235d24.webp": {
+        "url": "https://raw.githubusercontent.com/sgrvinod/a-PyTorch-Tutorial-to-Object-Detection/master/img/wh2.jpg",
+        "sha256": "9484028dd325e9ec0a9d63d4c7b42c6e2e8c596c07e59da4a8fdf6db91e61d0f",
+        "local_sha256": "beeaf88dc9ce99c973235d2480f78e040df1e0b2a32f73d6c198b81975bf10bf"
+      },
+      "media/f8e978838eaa61902eb4cdf8.webp": {
+        "url": "https://raw.githubusercontent.com/sgrvinod/a-PyTorch-Tutorial-to-Object-Detection/master/img/predconv1.jpg",
+        "sha256": "b47358d03e23a933a3c02d589164f94a9b636050028da0723b2a4da56c95b313",
+        "local_sha256": "f8e978838eaa61902eb4cdf8f874a9230ff9d78606216574f3b872c11ab7f8dd"
+      },
+      "media/3b8c110ee8fcdcf7b756d9b9.webp": {
+        "url": "https://raw.githubusercontent.com/sgrvinod/a-PyTorch-Tutorial-to-Object-Detection/master/img/fcconv4.jpg",
+        "sha256": "8b2c17d45c41af0727da74c9bef97409c2d327f526b0ac4e0ad34599b87a4c2b",
+        "local_sha256": "3b8c110ee8fcdcf7b756d9b91dc800794f46561c53928285eef1019fe6bf55db"
+      },
+      "media/0711d9c060dcdc7933649841.jpg": {
+        "url": "https://raw.githubusercontent.com/sgrvinod/a-PyTorch-Tutorial-to-Object-Detection/master/img/000082.jpg",
+        "sha256": "0711d9c060dcdc79336498416a78ca2270e589191dbde92ff719f43734c6b199",
+        "local_sha256": "0711d9c060dcdc79336498416a78ca2270e589191dbde92ff719f43734c6b199"
+      },
+      "media/da982938a1658db5d452b71e.jpg": {
+        "url": "https://raw.githubusercontent.com/sgrvinod/a-PyTorch-Tutorial-to-Object-Detection/master/img/000139.jpg",
+        "sha256": "da982938a1658db5d452b71ef5c9bf02807b0175c11cda64c2f192f154211ab3",
+        "local_sha256": "da982938a1658db5d452b71ef5c9bf02807b0175c11cda64c2f192f154211ab3"
+      },
+      "media/f38abf87357cc60df9d65c4b.webp": {
+        "url": "https://raw.githubusercontent.com/sgrvinod/a-PyTorch-Tutorial-to-Object-Detection/master/img/nms4.PNG",
+        "sha256": "cd8aa36af55f8c8ed361a307019f2a8f7f2522ba5b60e9bacfabf21ff2e40b64",
+        "local_sha256": "f38abf87357cc60df9d65c4b46e291504b1e4a4beea6655f009448ca0385d999"
+      },
+      "media/7969f2e1ed3f9520a471b458.webp": {
+        "url": "https://raw.githubusercontent.com/sgrvinod/a-PyTorch-Tutorial-to-Object-Detection/master/img/cs.PNG",
+        "sha256": "222b5fefbf06e1142e479f38d24e575af4335fe0d3c15b814b40198908d3b194",
+        "local_sha256": "7969f2e1ed3f9520a471b45815cb8d7af3bb31cdef62f89b32c96b6e0e4bb9e7"
+      },
+      "media/986c5fa97afd81656ad4ec07.jpg": {
+        "url": "https://raw.githubusercontent.com/sgrvinod/a-PyTorch-Tutorial-to-Object-Detection/master/img/000069.jpg",
+        "sha256": "986c5fa97afd81656ad4ec07904ab5a4263281b480f6bee6c42b856b3cd49324",
+        "local_sha256": "986c5fa97afd81656ad4ec07904ab5a4263281b480f6bee6c42b856b3cd49324"
+      },
+      "media/deeb3fcfc610f52b2097976a.webp": {
+        "url": "https://raw.githubusercontent.com/sgrvinod/a-PyTorch-Tutorial-to-Object-Detection/master/img/matching1.PNG",
+        "sha256": "6b18fa56fadf4d428b686fb9b734e4ea26a5a9ec95ff54f1974e5e6efddc78e6",
+        "local_sha256": "deeb3fcfc610f52b2097976a098786c033400493ce61ce57770fdaf0da389b90"
+      },
+      "media/de8720fcf4eecc06bc0551d9.jpg": {
+        "url": "https://raw.githubusercontent.com/sgrvinod/a-PyTorch-Tutorial-to-Object-Detection/master/img/000127.jpg",
+        "sha256": "de8720fcf4eecc06bc0551d941cb8158629a8a43f5ed4805a1d676c0d3f7eacd",
+        "local_sha256": "de8720fcf4eecc06bc0551d941cb8158629a8a43f5ed4805a1d676c0d3f7eacd"
+      },
+      "media/560c170bd7340318707fa62f.webp": {
+        "url": "https://raw.githubusercontent.com/sgrvinod/a-PyTorch-Tutorial-to-Object-Detection/master/img/nms3.jpg",
+        "sha256": "ca9c43ba0bca878ab741bda11aa124c1837d3df0c7afcf126971c049d224ef5b",
+        "local_sha256": "560c170bd7340318707fa62f219760195b41003801882ce9e3ed06bbcb30e4db"
+      },
+      "media/225879748995d65d53da0bf4.jpg": {
+        "url": "https://raw.githubusercontent.com/sgrvinod/a-PyTorch-Tutorial-to-Object-Detection/master/img/000085.jpg",
+        "sha256": "225879748995d65d53da0bf411512a1dc4f663db6b202c338ce161492672831c",
+        "local_sha256": "225879748995d65d53da0bf411512a1dc4f663db6b202c338ce161492672831c"
+      },
+      "media/5f7c6133e46f664bce10c924.jpg": {
+        "url": "https://raw.githubusercontent.com/sgrvinod/a-PyTorch-Tutorial-to-Object-Detection/master/img/000128.jpg",
+        "sha256": "5f7c6133e46f664bce10c924572d70e11c69be7a5b5145a75cd64ccd0c42b091",
+        "local_sha256": "5f7c6133e46f664bce10c924572d70e11c69be7a5b5145a75cd64ccd0c42b091"
+      },
+      "media/588da9aa4739473b597bfb5a.jpg": {
+        "url": "https://raw.githubusercontent.com/sgrvinod/a-PyTorch-Tutorial-to-Object-Detection/master/img/totalloss.jpg",
+        "sha256": "588da9aa4739473b597bfb5a5d7b800d5e79f83cfc44b2df528e2115e6ad6754",
+        "local_sha256": "588da9aa4739473b597bfb5a5d7b800d5e79f83cfc44b2df528e2115e6ad6754"
+      },
+      "media/16c7c953c4a06758d0cfd77a.webp": {
+        "url": "https://raw.githubusercontent.com/sgrvinod/a-PyTorch-Tutorial-to-Object-Detection/master/img/nms2.PNG",
+        "sha256": "5478483f652c309e5c9302188dcf529e0e55661313a5fe9c3120e0432475e968",
+        "local_sha256": "16c7c953c4a06758d0cfd77abe51deca0dc6679a11e401c6710482f257cc8f64"
+      },
+      "media/b969808f3414ad0a17d085b6.webp": {
+        "url": "https://raw.githubusercontent.com/sgrvinod/a-PyTorch-Tutorial-to-Object-Detection/master/img/modifiedvgg.PNG",
+        "sha256": "4e92b5704a11e4d09d6468616441ef221df616128336346224a06acb9179ea9b",
+        "local_sha256": "b969808f3414ad0a17d085b66152bd992e12662258b4578b25621feb86dd2910"
+      },
+      "media/c68cbcf725e54438d818caca.jpg": {
+        "url": "https://raw.githubusercontent.com/sgrvinod/a-PyTorch-Tutorial-to-Object-Detection/master/img/000116.jpg",
+        "sha256": "c68cbcf725e54438d818cacae5f47a640ee0f41fa6c30fbe8e459f6dded60905",
+        "local_sha256": "c68cbcf725e54438d818cacae5f47a640ee0f41fa6c30fbe8e459f6dded60905"
+      },
+      "media/59157fcefdd66217fc0e7f0b.jpg": {
+        "url": "https://raw.githubusercontent.com/sgrvinod/a-PyTorch-Tutorial-to-Object-Detection/master/img/000098.jpg",
+        "sha256": "59157fcefdd66217fc0e7f0b2ba12e6f1c0f7e7ba530a6a4a1a127fd79b9515f",
+        "local_sha256": "59157fcefdd66217fc0e7f0b2ba12e6f1c0f7e7ba530a6a4a1a127fd79b9515f"
+      },
+      "media/72ff33b82da090230cf878c8.webp": {
+        "url": "https://raw.githubusercontent.com/sgrvinod/a-PyTorch-Tutorial-to-Object-Detection/master/img/bc1.PNG",
+        "sha256": "c73cb6e3498ba418d8a328655025728771dc0045686171178c6b5eca3d223055",
+        "local_sha256": "72ff33b82da090230cf878c8fe790c6ff8beafb14802afecf7a42a345e438f1f"
+      },
+      "media/d60927fec96ecf01b68a2b40.jpg": {
+        "url": "https://raw.githubusercontent.com/sgrvinod/a-PyTorch-Tutorial-to-Object-Detection/master/img/000145.jpg",
+        "sha256": "d60927fec96ecf01b68a2b401125e0dc0f7f48624cc53c716633f5dbf74e749b",
+        "local_sha256": "d60927fec96ecf01b68a2b401125e0dc0f7f48624cc53c716633f5dbf74e749b"
+      },
+      "media/b4a45162dbd7cc84499312a8.webp": {
+        "url": "https://raw.githubusercontent.com/sgrvinod/a-PyTorch-Tutorial-to-Object-Detection/master/img/predconv2.jpg",
+        "sha256": "428e5d04378b67a162241b282608c4e3e8a2665e059b654a5366522f81acc670",
+        "local_sha256": "b4a45162dbd7cc84499312a853ebdec17c8c9ff8bfbec7c0ce5f1c2d2f4ecffb"
+      },
+      "media/ea0a1838859f329dd0747e41.jpg": {
+        "url": "https://raw.githubusercontent.com/sgrvinod/a-PyTorch-Tutorial-to-Object-Detection/master/img/000029.jpg",
+        "sha256": "ea0a1838859f329dd0747e41a73231d13c7c48da9601cd02ef45758faff3ede8",
+        "local_sha256": "ea0a1838859f329dd0747e41a73231d13c7c48da9601cd02ef45758faff3ede8"
+      },
+      "media/e3d75f1a55541a97a8e2b6b8.webp": {
+        "url": "https://raw.githubusercontent.com/sgrvinod/a-PyTorch-Tutorial-to-Object-Detection/master/img/priors1.jpg",
+        "sha256": "2fc753fa67842e0ce1387a64304d2baa7c0550b85ed2ffa541fbaebe596bdd24",
+        "local_sha256": "e3d75f1a55541a97a8e2b6b86448fcbd8ff608959591f545dedb6b5994e34ff5"
+      },
+      "media/20ad4da0bacc60acb0e3198a.webp": {
+        "url": "https://raw.githubusercontent.com/sgrvinod/a-PyTorch-Tutorial-to-Object-Detection/master/img/baseball.gif",
+        "sha256": "dac3f01a134f23ca80ef3922767c4c4ee5682998a9c7b38c2937d76782a72d7c",
+        "local_sha256": "20ad4da0bacc60acb0e3198a68d9fbe9dfc046c80b295104a0180bdc4e0d70cd"
+      },
+      "media/6ab26ebcb3cc2a2caf17126a.webm": {
+        "url": "https://raw.githubusercontent.com/sgrvinod/a-PyTorch-Tutorial-to-Object-Detection/master/img/baseball.gif",
+        "sha256": "dac3f01a134f23ca80ef3922767c4c4ee5682998a9c7b38c2937d76782a72d7c",
+        "local_sha256": "6ab26ebcb3cc2a2caf17126ac339f2e43e9e00f9cf10825706082259f5c8c0dd"
+      },
+      "media/81405a1ca32c65675ea4d33f.webp": {
+        "url": "https://raw.githubusercontent.com/sgrvinod/a-PyTorch-Tutorial-to-Object-Detection/master/img/priors2.jpg",
+        "sha256": "0677fca7680b9d0e94e86ff7d1ff56953a8eaa70d46313a1e265edc9155697ca",
+        "local_sha256": "81405a1ca32c65675ea4d33f6529fcf70da83a530cccd2d32a817dce2e58894d"
+      },
+      "media/ab831d74820ffa8acdef6892.jpg": {
+        "url": "https://raw.githubusercontent.com/sgrvinod/a-PyTorch-Tutorial-to-Object-Detection/master/img/000062.jpg",
+        "sha256": "ab831d74820ffa8acdef6892d4a078ef9e687a38a9e023db69242b9ac28c5f2e",
+        "local_sha256": "ab831d74820ffa8acdef6892d4a078ef9e687a38a9e023db69242b9ac28c5f2e"
+      },
+      "media/b17c0715b04340e25d17713d.webp": {
+        "url": "https://raw.githubusercontent.com/sgrvinod/a-PyTorch-Tutorial-to-Object-Detection/master/img/fcconv2.jpg",
+        "sha256": "5117d17a178156badf818b0a4118f8354087d2c25e27462879da18367475dff8",
+        "local_sha256": "b17c0715b04340e25d17713d0879e5598c1a2f9e8464b477431216b45e81060f"
+      },
+      "media/9e532e250da62d6deaff475d.webp": {
+        "url": "https://raw.githubusercontent.com/sgrvinod/a-PyTorch-Tutorial-to-Object-Detection/master/img/auxconv.jpg",
+        "sha256": "f8727f920a5943bcd7ff0d17151c902dcf1aefe88a70be9a822f66c9e6a85f15",
+        "local_sha256": "9e532e250da62d6deaff475d4e798c1283cc207e82e7c3ee0a5de50cb7990d81"
+      },
+      "media/7278132e82015d24d63b5556.webp": {
+        "url": "https://raw.githubusercontent.com/sgrvinod/a-PyTorch-Tutorial-to-Object-Detection/master/img/ecs2.PNG",
+        "sha256": "69c0e31691a3963c61cdd82117201b4f4a973a2493c55297907b7d14fcf371d4",
+        "local_sha256": "7278132e82015d24d63b55561e0ab311ec9b8649981509f8c14a40396311d4ae"
+      },
+      "media/fb1205fe808c80adf9f01450.webp": {
+        "url": "https://raw.githubusercontent.com/sgrvinod/a-PyTorch-Tutorial-to-Object-Detection/master/img/predconv4.jpg",
+        "sha256": "8c25bb3b0dbaee35e9c0f7e8da69f71a27dfea19425ef9df93b0cd6a75b3c29f",
+        "local_sha256": "fb1205fe808c80adf9f0145091a0a8d675f05935d5c2f570a7df048f8a867fe2"
+      },
+      "media/624296a5dce084eb9f287a79.webp": {
+        "url": "https://raw.githubusercontent.com/sgrvinod/a-PyTorch-Tutorial-to-Object-Detection/master/img/fcconv1.jpg",
+        "sha256": "116bff4982c25f3db701f094776cfe3c0a0c711b1ff063eea076c4af104c240d",
+        "local_sha256": "624296a5dce084eb9f287a7918bac13cc113f578f818884a1ac9bd0db903e213"
+      },
+      "media/4fd38712bcb4aa5baf595229.webp": {
+        "url": "https://raw.githubusercontent.com/sgrvinod/a-PyTorch-Tutorial-to-Object-Detection/master/img/matching2.jpg",
+        "sha256": "dfb27c34e37b245479a775876a3489e3cd16633d17bd94180c4b590ad535a91c",
+        "local_sha256": "4fd38712bcb4aa5baf595229fde4af55e49f3352791187105523245a1e64833d"
+      },
+      "media/cac176833e6a2edd50b16f5b.webp": {
+        "url": "https://raw.githubusercontent.com/sgrvinod/a-PyTorch-Tutorial-to-Object-Detection/master/img/reshaping1.jpg",
+        "sha256": "10fc5e8d906d1225b44f38522fbf0f676a54ccb589311901a847aed6c5dd4db1",
+        "local_sha256": "cac176833e6a2edd50b16f5b72b845bf77808d91b6457f535a91dfc6cfa42c95"
+      },
+      "media/736066f6b539d4ae8e19bf80.webp": {
+        "url": "https://raw.githubusercontent.com/sgrvinod/a-PyTorch-Tutorial-to-Object-Detection/master/img/locloss.jpg",
+        "sha256": "fb968437f9f07b23de6012007e08f43270895bab1ab3e1c81c1c1f1ac179a357",
+        "local_sha256": "736066f6b539d4ae8e19bf807616fdcf3f044e05b53df967bfd3ae3e205a6182"
+      },
+      "media/40b67f4019b9bf2439a5de3f.jpg": {
+        "url": "https://raw.githubusercontent.com/sgrvinod/a-PyTorch-Tutorial-to-Object-Detection/master/img/000022.jpg",
+        "sha256": "40b67f4019b9bf2439a5de3fe099637bab6d8cbb1c9f27bd2a31e347867b1dbe",
+        "local_sha256": "40b67f4019b9bf2439a5de3fe099637bab6d8cbb1c9f27bd2a31e347867b1dbe"
+      },
+      "media/07c7aeb9f7ba5f580253d379.jpg": {
+        "url": "https://raw.githubusercontent.com/sgrvinod/a-PyTorch-Tutorial-to-Object-Detection/master/img/000092.jpg",
+        "sha256": "07c7aeb9f7ba5f580253d379e8c92abd897d01de3dc64ba11030e5377f1e2bb8",
+        "local_sha256": "07c7aeb9f7ba5f580253d379e8c92abd897d01de3dc64ba11030e5377f1e2bb8"
+      },
+      "media/cf0bbd01ce8c032a9c4f76a6.jpg": {
+        "url": "https://raw.githubusercontent.com/sgrvinod/a-PyTorch-Tutorial-to-Object-Detection/master/img/wh1.jpg",
+        "sha256": "cf0bbd01ce8c032a9c4f76a66bb49d1b0c06d693bbf597827cbb634a8842f0f0",
+        "local_sha256": "cf0bbd01ce8c032a9c4f76a66bb49d1b0c06d693bbf597827cbb634a8842f0f0"
+      }
+    },
+    "license": "49124bdec6dfdb262106985005054b19726ac73fe210000f019b35a245a541d0"
+  },
+  "dl-vit.md": {
+    "source": "https://github.com/mrdbourke/pytorch-deep-learning/blob/a16552001d963d078390d5bbdfc321e7e7c94bd1/08_pytorch_paper_replicating.ipynb",
+    "source_sha256": "5b039f9665273f95036dc50c9831d707fdbac0b005c782fc49a2138c000bebe6",
+    "body": "8cc147c713937aa45d7ed89e025bf1f5835bec35ca0a9175916148ebc3696c07",
+    "assets": {
+      "media/7f0226e9dc5b11ed1f2c1b8e.webp": {
+        "url": "https://github.com/mrdbourke/pytorch-deep-learning/blob/a16552001d963d078390d5bbdfc321e7e7c94bd1/08_pytorch_paper_replicating.ipynb#out-26-0",
+        "sha256": "5b6269bcaf2b1f7df6f51d177cf38ec99f9bc6380f70394a57adc600c2a4c8bd",
+        "local_sha256": "7f0226e9dc5b11ed1f2c1b8e8f61a1f82de2cde9ebeb91d7d62a2620f2ebe0d8"
+      },
+      "media/02004d0a37ea4344096ff3a0.webp": {
+        "url": "https://raw.githubusercontent.com/mrdbourke/pytorch-deep-learning/main/images/08-vit-paper-equation-1-patch-embeddings-with-learnable-class-token-and-position-embeddings.png",
+        "sha256": "7deb3f6183626b313dd66a7f9eeed7180e530e7da316d06ce06baaee84c4cc5a",
+        "local_sha256": "02004d0a37ea4344096ff3a0a31c95d9646c3766adb0357739d3d75aa874f2b9"
+      },
+      "media/81d7ea2ca6156b28ddaf34c2.png": {
+        "url": "https://github.com/mrdbourke/pytorch-deep-learning/blob/a16552001d963d078390d5bbdfc321e7e7c94bd1/08_pytorch_paper_replicating.ipynb#out-60-1",
+        "sha256": "81d7ea2ca6156b28ddaf34c2d14b552dcbf88c19ae1aaaa0bd9e3b5c1e8eb9da",
+        "local_sha256": "81d7ea2ca6156b28ddaf34c2d14b552dcbf88c19ae1aaaa0bd9e3b5c1e8eb9da"
+      },
+      "media/32a35faf5a154b5f0df73488.webp": {
+        "url": "https://raw.githubusercontent.com/mrdbourke/pytorch-deep-learning/main/images/08-vit-paper-equation-1-the-class-token.png",
+        "sha256": "f0814385026a6bd3e3bbac32be4d6819e2fe1f69c203e55a4b1e640d5f5b300c",
+        "local_sha256": "32a35faf5a154b5f0df73488e67b6ef6a19c76550e3ecaca862f95b95b2fb66a"
+      },
+      "media/25897b90a86440206ab2a631.webp": {
+        "url": "https://raw.githubusercontent.com/mrdbourke/pytorch-deep-learning/main/images/08-vit-paper-summary-output-pytorch-transformer-encoder.png",
+        "sha256": "2c38e39b34a901868b746abfdf7fa18daec57076e64136ab3cd0518699b8fa06",
+        "local_sha256": "25897b90a86440206ab2a6317d464424a92f1415e0fc3df3b75e5f0f1100b4d2"
+      },
+      "media/32e226ed30db5cf57999f3fa.webp": {
+        "url": "https://raw.githubusercontent.com/mrdbourke/pytorch-deep-learning/main/images/08-vit-paper-figure-1-inputs-and-outputs-food-mini.png",
+        "sha256": "e81c3f9866229422be096b42df7bb60470fe27555df04db151690b99085fea14",
+        "local_sha256": "32e226ed30db5cf57999f3faa9ea017ee1ad7dc90edfe268d99e8f0be0aeb365"
+      },
+      "media/ffb20866c2c73c7bbcbf32f3.png": {
+        "url": "https://github.com/mrdbourke/pytorch-deep-learning/blob/a16552001d963d078390d5bbdfc321e7e7c94bd1/08_pytorch_paper_replicating.ipynb#out-50-1",
+        "sha256": "ffb20866c2c73c7bbcbf32f31080a490ca0257fb7c22e4c5161771526fff69e8",
+        "local_sha256": "ffb20866c2c73c7bbcbf32f31080a490ca0257fb7c22e4c5161771526fff69e8"
+      },
+      "media/a4bb48fb2ce86b2f04697243.webp": {
+        "url": "https://raw.githubusercontent.com/mrdbourke/pytorch-deep-learning/main/images/08-vit-paper-what-is-paper-replicating-images-math-text-to-code.png",
+        "sha256": "54eab39e3f0b10d034e990ca2fef7a6934d85fbea6557b8700914970d955d52c",
+        "local_sha256": "a4bb48fb2ce86b2f04697243c4ec8b3064ae33df709d5d705f08b84dbadcf617"
+      },
+      "media/ea3ec7a3ef48f925e7416b0e.webp": {
+        "url": "https://raw.githubusercontent.com/mrdbourke/pytorch-deep-learning/main/images/08-george-hotz-quote.png",
+        "sha256": "98bd9372bea0f81386defa31140e0a35527991a29a2f5eaee631789d168600e4",
+        "local_sha256": "ea3ec7a3ef48f925e7416b0e702ab5217e7d3bdd4360949ba5fa3e1df5019ed2"
+      },
+      "media/1b19ae36623c07108d14e45b.webp": {
+        "url": "https://raw.githubusercontent.com/mrdbourke/pytorch-deep-learning/main/images/08-vit-paper-mapping-the-four-equations-to-figure-1.png",
+        "sha256": "49cc40ab7fb67139532866f61161aa90748165808787540081ccb058abd3eb06",
+        "local_sha256": "1b19ae36623c07108d14e45b4762e1e17c1fc7d160b53995c5c9015029f5a1d2"
+      },
+      "media/c3181edf3985f678ef08bfb2.webp": {
+        "url": "https://raw.githubusercontent.com/mrdbourke/pytorch-deep-learning/main/images/08-vit-paper-replicating-the-patch-embedding-layer.png",
+        "sha256": "679f8bda2e1efb0e475e2be5fbbdf5e5855909d944ab6b08aaa8b0e99ef0f15c",
+        "local_sha256": "c3181edf3985f678ef08bfb222cb44396d4f5422f2ac04d34a393b96dbd633b3"
+      },
+      "media/62c702b498da8a73114bbf45.png": {
+        "url": "https://github.com/mrdbourke/pytorch-deep-learning/blob/a16552001d963d078390d5bbdfc321e7e7c94bd1/08_pytorch_paper_replicating.ipynb#out-169-0",
+        "sha256": "62c702b498da8a73114bbf458510a1522e78820d0150c408077809526f2f2b76",
+        "local_sha256": "62c702b498da8a73114bbf458510a1522e78820d0150c408077809526f2f2b76"
+      },
+      "media/91e82b82b979290b4b48e954.webp": {
+        "url": "https://raw.githubusercontent.com/mrdbourke/pytorch-deep-learning/main/images/08-vit-paper-summary-output-patchembedding.png",
+        "sha256": "552f020d40a387457e28f45cbf7d9666fbcc517b7461ce99c9f2b218ab6cbaa9",
+        "local_sha256": "91e82b82b979290b4b48e9549b3b30840aa7018eeb6d00b8cd37d0eade764515"
+      },
+      "media/1909fef972c5158cfc3a8fe5.webp": {
+        "url": "https://raw.githubusercontent.com/mrdbourke/pytorch-deep-learning/main/images/08-vit-paper-summary-output-transformer-encoder.png",
+        "sha256": "29c7cf6f33ca1fcc1b3f64249f75bbcb5ee39b0d3322cff17955a330a8bd7104",
+        "local_sha256": "1909fef972c5158cfc3a8fe5981cb8f6ba5d61380f9ba81dbfa90a31640bbacb"
+      },
+      "media/a590b05e22690c59d120ad56.svg": {
+        "url": "https://colab.research.google.com/assets/colab-badge.svg",
+        "sha256": "a590b05e22690c59d120ad562fa6bd74f9e2e8e5f5a8c88381e1bebc99ad0f22",
+        "local_sha256": "a590b05e22690c59d120ad562fa6bd74f9e2e8e5f5a8c88381e1bebc99ad0f22"
+      },
+      "media/4e506a6f70110de73b6d052b.webp": {
+        "url": "https://raw.githubusercontent.com/mrdbourke/pytorch-deep-learning/main/images/08-vit-paper-equation-2-msa-block-mapped-to-equation.png",
+        "sha256": "ad540a69df648b7848b68e3311c5794e9df8d1a4e68986749cb766b3c76be82b",
+        "local_sha256": "4e506a6f70110de73b6d052be46e61b36812b1c1da155b5b3ce2bb867521cf85"
+      },
+      "media/468e4cb0663031eead43e23a.webp": {
+        "url": "https://raw.githubusercontent.com/mrdbourke/pytorch-deep-learning/main/images/08-vit-paper-mathpix-demo.gif",
+        "sha256": "4d78773388f2fbbde488879fdff0d7bf02f90da763f319aea8f55d90357039e3",
+        "local_sha256": "468e4cb0663031eead43e23a40d29f1bb01b6cdad5155715f5f429d2189d4f28"
+      },
+      "media/56e9e258b5e52a4c7bf60883.webm": {
+        "url": "https://raw.githubusercontent.com/mrdbourke/pytorch-deep-learning/main/images/08-vit-paper-mathpix-demo.gif",
+        "sha256": "4d78773388f2fbbde488879fdff0d7bf02f90da763f319aea8f55d90357039e3",
+        "local_sha256": "56e9e258b5e52a4c7bf608835854b4ec4a14f1e0ef90f43d29d5a633be6bf819"
+      },
+      "media/4d48b8f8e726aa971ba19a3b.webp": {
+        "url": "https://raw.githubusercontent.com/mrdbourke/pytorch-deep-learning/main/images/08-vit-paper-architecture-animation-full-architecture.gif",
+        "sha256": "e0894b321d1bc57cfd2bfbfa9ae9bc10810eff60e24c59853034a4e97c8e2686",
+        "local_sha256": "4d48b8f8e726aa971ba19a3bfea00176be258ad27bb0b0c97bba1f8acb1ecec5"
+      },
+      "media/287cad093eea22863b344169.webm": {
+        "url": "https://raw.githubusercontent.com/mrdbourke/pytorch-deep-learning/main/images/08-vit-paper-architecture-animation-full-architecture.gif",
+        "sha256": "e0894b321d1bc57cfd2bfbfa9ae9bc10810eff60e24c59853034a4e97c8e2686",
+        "local_sha256": "287cad093eea22863b3441696b41b575f7125d96febd903893f99f834bdf6471"
+      },
+      "media/e63cab81242a43b64f2c0bb8.webp": {
+        "url": "https://raw.githubusercontent.com/mrdbourke/pytorch-deep-learning/main/images/08-vit-paper-equation-1-the-position-embeddings.png",
+        "sha256": "66fdc0d7972c649280a71d91f569a09b57b5529dffb59d562785b28995940b76",
+        "local_sha256": "e63cab81242a43b64f2c0bb8c3d6caa21dc5eaa0576f888d9198e55b74db3b23"
+      },
+      "media/bc5b65c9544e99154412b848.webp": {
+        "url": "https://raw.githubusercontent.com/mrdbourke/pytorch-deep-learning/main/images/08-vit-paper-applying-vit-to-food-vision-mini.png",
+        "sha256": "f96742e98230e9a69e749ce6db8fde81375583aaa76f2018890d7c413df20a4a",
+        "local_sha256": "bc5b65c9544e99154412b848fe0c00ec05aa3a26e4789de101d2796338295037"
+      },
+      "media/c40b32565965276c432441d3.webp": {
+        "url": "https://raw.githubusercontent.com/mrdbourke/pytorch-deep-learning/main/images/08-vit-paper-patch-embedding-animation.gif",
+        "sha256": "da01d84fc2f857530afc5c5841ce02c46caf91d3928431453b31faa63801022c",
+        "local_sha256": "c40b32565965276c432441d3fe2346fdb71157f4b18a84566cd1565e5f9879b8"
+      },
+      "media/7695e846c8c5e4485e1854f2.webm": {
+        "url": "https://raw.githubusercontent.com/mrdbourke/pytorch-deep-learning/main/images/08-vit-paper-patch-embedding-animation.gif",
+        "sha256": "da01d84fc2f857530afc5c5841ce02c46caf91d3928431453b31faa63801022c",
+        "local_sha256": "7695e846c8c5e4485e1854f240fd56dd6d6abf7cc4909f1f3fe6a2fabb734d87"
+      },
+      "media/c67a0c65eacf78f04432fde5.webp": {
+        "url": "https://raw.githubusercontent.com/mrdbourke/pytorch-deep-learning/main/images/08-vit-paper-intputs-outputs-layers-and-blocks.png",
+        "sha256": "db3411d7acc92886ca8993b3d0f55e1585ded04846765c67fb9ad07c94765b44",
+        "local_sha256": "c67a0c65eacf78f04432fde55d4ee33ad3d7871805c1bff957c01db4c00d0399"
+      },
+      "media/63545bceadf3f5ba740cfc98.png": {
+        "url": "https://github.com/mrdbourke/pytorch-deep-learning/blob/a16552001d963d078390d5bbdfc321e7e7c94bd1/08_pytorch_paper_replicating.ipynb#out-73-0",
+        "sha256": "63545bceadf3f5ba740cfc98f3d954f29280d6c7669814786e6b4b329cb9d383",
+        "local_sha256": "63545bceadf3f5ba740cfc98f3d954f29280d6c7669814786e6b4b329cb9d383"
+      },
+      "media/bb8263c4122683cd48dcfb35.webp": {
+        "url": "https://raw.githubusercontent.com/mrdbourke/pytorch-deep-learning/main/images/08-vit-paper-equation-3-mapped-to-code.png",
+        "sha256": "8f9e2faa62b86249ac944b10fda48a4bec7d0a5be67841dafd8dc7307f72b052",
+        "local_sha256": "bb8263c4122683cd48dcfb3512092db96943f55172ad8ad07777a28b78d32feb"
+      },
+      "media/471183a3586a5b7a25d88d80.webp": {
+        "url": "https://raw.githubusercontent.com/mrdbourke/pytorch-deep-learning/main/images/08-vit-paper-equation-1-putting-it-all-together.png",
+        "sha256": "4a211de45e81cec5ec68965628c7838d0906e8ab30c58245965d4621526b7541",
+        "local_sha256": "471183a3586a5b7a25d88d808f2cee0ea06343b14a05bbd1fd841f917ce0d65d"
+      },
+      "media/d400b14ce66c0308dcfc947a.webp": {
+        "url": "https://raw.githubusercontent.com/mrdbourke/pytorch-deep-learning/main/images/08-vit-paper-image-size-and-batch-size.png",
+        "sha256": "07f0d98a354dab2a4aec800f4ffd79322e27e97b31fab093306e6843447cf86d",
+        "local_sha256": "d400b14ce66c0308dcfc947a4cea07e3939ddce03f96e4429bb804fef6b4578d"
+      },
+      "media/492ff364e2941741fb1ee669.webp": {
+        "url": "https://raw.githubusercontent.com/mrdbourke/pytorch-deep-learning/main/images/08-vit-paper-summary-output-custom-vit-model.png",
+        "sha256": "29ae247940c88dba4c6f66b32d3a213b4c87892a852cc23c7cb20332dd4096ce",
+        "local_sha256": "492ff364e2941741fb1ee66950da2a48b5a3c139a400616503d24a380d8ec893"
+      },
+      "media/d4577e941bbffb31aa2052da.webp": {
+        "url": "https://raw.githubusercontent.com/mrdbourke/pytorch-deep-learning/main/images/08-vit-paper-summary-output-pytorch-vit.png",
+        "sha256": "59ce435cf164e381e088134e68fc75f3468f40976d9b514d5709e84cda929ac4",
+        "local_sha256": "d4577e941bbffb31aa2052da70726180c0339fac820ecbde6a45bc1e2c98a333"
+      },
+      "media/58db05c1c910da4a25bda8b0.webp": {
+        "url": "https://github.com/mrdbourke/pytorch-deep-learning/blob/a16552001d963d078390d5bbdfc321e7e7c94bd1/08_pytorch_paper_replicating.ipynb#out-52-1",
+        "sha256": "a74fae94c1c6c0e1d4813915e960d87140dfa78bbf51f60f0b894f87249478c8",
+        "local_sha256": "58db05c1c910da4a25bda8b026d4c286c3153e351b0df5e4adbac9176cab74f2"
+      },
+      "media/f2db77e84192df3a0f9586bb.webp": {
+        "url": "https://raw.githubusercontent.com/mrdbourke/pytorch-deep-learning/main/images/08-vit-paper-equation-3-annotated.png",
+        "sha256": "67421531acefd347cd87208d2c09a1e44d98e92c9d28f99c149a1fd2f02534bd",
+        "local_sha256": "f2db77e84192df3a0f9586bb0faf10cc57547ac2b5ff33757f8bb065368feb45"
+      },
+      "media/0884eb754ec0180fdb10d89f.webp": {
+        "url": "https://raw.githubusercontent.com/mrdbourke/pytorch-deep-learning/main/images/08-vit-paper-four-equations.png",
+        "sha256": "98f1802f5bd2046c687062abdd739f8905c7e2baf39a8a1d3f796645a087ecbb",
+        "local_sha256": "0884eb754ec0180fdb10d89fc090943149b4a066de50577b17c802a8641566a7"
+      },
+      "media/ac89c8b7850473aca43469f3.webp": {
+        "url": "https://raw.githubusercontent.com/mrdbourke/pytorch-deep-learning/main/images/08-vit-paper-transformer-encoder-mapped-to-code.png",
+        "sha256": "c20e1f81a038d9eb2697c79535486c3ffe27a2aaa27ee92ce41e51227053b37d",
+        "local_sha256": "ac89c8b7850473aca43469f34bc2bb1ac72fbd6c13723d55433ee0de805133be"
+      },
+      "media/1935869d77f28f0acde42360.webp": {
+        "url": "https://github.com/mrdbourke/pytorch-deep-learning/blob/a16552001d963d078390d5bbdfc321e7e7c94bd1/08_pytorch_paper_replicating.ipynb#out-177-1",
+        "sha256": "e2f5c2ef70ab7bbabdd578d09938736c27c5fe37a7129422590f3c29eedfdc43",
+        "local_sha256": "1935869d77f28f0acde42360d19e856ebe0d67784faa2a8115bc80d94ff19b2e"
+      },
+      "media/27b0d92773d1175abab1a064.png": {
+        "url": "https://github.com/mrdbourke/pytorch-deep-learning/blob/a16552001d963d078390d5bbdfc321e7e7c94bd1/08_pytorch_paper_replicating.ipynb#out-145-0",
+        "sha256": "27b0d92773d1175abab1a06482dfa8538fcfe145402bf45598d5d825741fa2bf",
+        "local_sha256": "27b0d92773d1175abab1a06482dfa8538fcfe145402bf45598d5d825741fa2bf"
+      },
+      "media/d7ff69ba5863e8af9f918060.webp": {
+        "url": "https://raw.githubusercontent.com/mrdbourke/pytorch-deep-learning/main/images/08-vit-paper-figure-1-inputs-and-outputs.png",
+        "sha256": "5184c1810a0c702848b24be23120e1af8409ab3488e35ce7882fea08d8c33ee7",
+        "local_sha256": "d7ff69ba5863e8af9f918060383eb09e2adf584955072d91da23baf475562553"
+      },
+      "media/e37b3becb2068d46547fd966.webp": {
+        "url": "https://raw.githubusercontent.com/mrdbourke/pytorch-deep-learning/main/images/08-vit-paper-equation-1-prepending-the-learnable-class-token.png",
+        "sha256": "57e8979cdf9954949c5b822c3c7dcba2293a591e102e6a34aa0f275ba566aa20",
+        "local_sha256": "e37b3becb2068d46547fd9665844f6e82b6a10f9d7c5c9eee6caa01422edfd90"
+      },
+      "media/361c32b2e09b2c99b41ae90f.webp": {
+        "url": "https://raw.githubusercontent.com/mrdbourke/pytorch-deep-learning/main/images/08-vit-paper-transformer-encoder-highlighted.png",
+        "sha256": "cd96a14259fc5e679bbbd23c7dd56ddbaa4eefc29fe55964a7d89d726ef2eec4",
+        "local_sha256": "361c32b2e09b2c99b41ae90f046267945e0ec23a7ac2114eb52973b8c454f20a"
+      },
+      "media/f127b67047df91e7b6cc9465.png": {
+        "url": "https://github.com/mrdbourke/pytorch-deep-learning/blob/a16552001d963d078390d5bbdfc321e7e7c94bd1/08_pytorch_paper_replicating.ipynb#out-48-0",
+        "sha256": "f127b67047df91e7b6cc9465d0b37284ef0fdeb8ace2e66aa81a4d2df2152a55",
+        "local_sha256": "f127b67047df91e7b6cc9465d0b37284ef0fdeb8ace2e66aa81a4d2df2152a55"
+      },
+      "media/5fdb7299b7f0ea18c9248360.webp": {
+        "url": "https://raw.githubusercontent.com/mrdbourke/pytorch-deep-learning/main/images/08-vit-paper-equation-1-annotated.png",
+        "sha256": "77a65f4e2c55e9db86454eea0b4ee0f2a7dc16db9efe00ba3fadf8138c033151",
+        "local_sha256": "5fdb7299b7f0ea18c9248360b68ee3234a72f9f680af6ef73bb25bbd71640e22"
+      },
+      "media/ffe65ac254d206abcb80bcb7.webp": {
+        "url": "https://raw.githubusercontent.com/mrdbourke/pytorch-deep-learning/main/images/08-vit-paper-equation-2-in-code.png",
+        "sha256": "4d367be6400ff0902ecf9b046b333eb369994b2a3a186ccf4f228431c4e3be2b",
+        "local_sha256": "ffe65ac254d206abcb80bcb75bb1caeada07a89ee53385cbb0fdfe0d1a6d4769"
+      },
+      "media/580d6ae67574fef62f130293.webp": {
+        "url": "https://raw.githubusercontent.com/mrdbourke/pytorch-deep-learning/main/images/08-vit-paper-equation-2-appendix-A.png",
+        "sha256": "0f95c0fbd877c5334fd781bffdc9e7de01c92d35e023bee44e8a0d9c14c27c24",
+        "local_sha256": "580d6ae67574fef62f13029355203fa5b5aa5add2eeef08705e6adf3bfce7483"
+      }
+    },
+    "license": "08190308f918f7b406f857dd39cd900e7b5563dc2403376f12fcd2edce7b9a54"
+  },
+  "maximum-likelihood.md": {
+    "source": "https://d2l.ai/chapter_appendix-mathematics-for-deep-learning/maximum-likelihood.html",
+    "source_sha256": "e7d4191539816497d6f25dfdc7c91811babfbbc350743ecab66d000fb03a31e5",
+    "body": "442dc1962ddf456f3ed1bc770aba94fd90af7f05655b07743b50aee7ad4c20cc",
+    "assets": {
+      "media/183f17a9c7d81e8974a6ac74.svg": {
+        "url": "https://d2l.ai/img/outputs/chapter_mdl-probability-statistics/mdl-maximum-likelihood-maximum-likelihood-a-concrete-example-pytorch-1.svg",
+        "sha256": "183f17a9c7d81e8974a6ac7401e59c2f0ec7f89f024d20fc50080763c7ca9d36",
+        "local_sha256": "183f17a9c7d81e8974a6ac7401e59c2f0ec7f89f024d20fc50080763c7ca9d36"
+      },
+      "media/f1e6c8d760bfd910149c3293.svg": {
+        "url": "https://d2l.ai/img/outputs/chapter_mdl-probability-statistics/mdl-maximum-likelihood-maximum-likelihood-a-concrete-example-tensorflow-1.svg",
+        "sha256": "f1e6c8d760bfd910149c3293c4882b828f8715ffaf0969fe83278fc3ec0526a5",
+        "local_sha256": "f1e6c8d760bfd910149c3293c4882b828f8715ffaf0969fe83278fc3ec0526a5"
+      },
+      "media/fe0a50153c5e393e784b9518.svg": {
+        "url": "https://d2l.ai/img/outputs/chapter_mdl-probability-statistics/mdl-maximum-likelihood-maximum-likelihood-a-concrete-example-jax-1.svg",
+        "sha256": "fe0a50153c5e393e784b9518919531b32fdb3fef9d41f4fbaae5a6df6624516b",
+        "local_sha256": "fe0a50153c5e393e784b9518919531b32fdb3fef9d41f4fbaae5a6df6624516b"
+      },
+      "media/8f75a01ee748a26ec4db220c.svg": {
+        "url": "https://d2l.ai/img/outputs/chapter_mdl-probability-statistics/mdl-maximum-likelihood-maximum-likelihood-a-concrete-example-mxnet-1.svg",
+        "sha256": "8f75a01ee748a26ec4db220cb36f312449ecda6fec5854272ebe68b79fbebfbf",
+        "local_sha256": "8f75a01ee748a26ec4db220cb36f312449ecda6fec5854272ebe68b79fbebfbf"
+      },
+      "media/cd866525ec945b2443cf0749.svg": {
+        "url": "https://d2l.ai/img/mdl-prob-mle-kl.svg",
+        "sha256": "cd866525ec945b2443cf0749395c96649277d2dfb96f801efb9f38037f07cb03",
+        "local_sha256": "cd866525ec945b2443cf0749395c96649277d2dfb96f801efb9f38037f07cb03"
+      },
+      "media/6b4450ba129fa0fe57bb4455.svg": {
+        "url": "https://d2l.ai/img/mdl-prob-mle-gauss-laplace.svg",
+        "sha256": "6b4450ba129fa0fe57bb4455da6834a95d3c7bf75d585fe52366f7f52a1b83e3",
+        "local_sha256": "6b4450ba129fa0fe57bb4455da6834a95d3c7bf75d585fe52366f7f52a1b83e3"
+      },
+      "media/24c588a5c74b8e6e7f89b3aa.svg": {
+        "url": "https://d2l.ai/img/mdl-prob-mle-fisher.svg",
+        "sha256": "24c588a5c74b8e6e7f89b3aa90fbc9bbf597e656f827f9edd63c09d1c3a6f848",
+        "local_sha256": "24c588a5c74b8e6e7f89b3aa90fbc9bbf597e656f827f9edd63c09d1c3a6f848"
+      },
+      "media/ae75e849ce496e6768d26504.svg": {
+        "url": "https://d2l.ai/img/outputs/chapter_mdl-probability-statistics/mdl-maximum-likelihood-mdl-maximum-likelihood-estimator-theory-why-maximum-likelihood-works-pytorch-1.svg",
+        "sha256": "ae75e849ce496e6768d265048260faacf1141e5bd3c93408abf2e766e02e03fe",
+        "local_sha256": "ae75e849ce496e6768d265048260faacf1141e5bd3c93408abf2e766e02e03fe"
+      },
+      "media/1c951a06a7e1b95573afaa4c.svg": {
+        "url": "https://d2l.ai/img/outputs/chapter_mdl-probability-statistics/mdl-maximum-likelihood-mdl-maximum-likelihood-estimator-theory-why-maximum-likelihood-works-tensorflow-1.svg",
+        "sha256": "1c951a06a7e1b95573afaa4c57a18d3fc1b941b1d1af5cfefd715f04a282a020",
+        "local_sha256": "1c951a06a7e1b95573afaa4c57a18d3fc1b941b1d1af5cfefd715f04a282a020"
+      },
+      "media/23f526ed0a66d1c9e7002354.svg": {
+        "url": "https://d2l.ai/img/outputs/chapter_mdl-probability-statistics/mdl-maximum-likelihood-mdl-maximum-likelihood-estimator-theory-why-maximum-likelihood-works-jax-1.svg",
+        "sha256": "23f526ed0a66d1c9e7002354659fecdde909aee8a1fb62c93a6a7a391502eeda",
+        "local_sha256": "23f526ed0a66d1c9e7002354659fecdde909aee8a1fb62c93a6a7a391502eeda"
+      },
+      "media/7acfea8f1102d5edae13e903.svg": {
+        "url": "https://d2l.ai/img/outputs/chapter_mdl-probability-statistics/mdl-maximum-likelihood-mdl-maximum-likelihood-estimator-theory-why-maximum-likelihood-works-mxnet-1.svg",
+        "sha256": "7acfea8f1102d5edae13e903e4f571ee216bfa9f2033319b77e6fef9569060d7",
+        "local_sha256": "7acfea8f1102d5edae13e903e4f571ee216bfa9f2033319b77e6fef9569060d7"
+      },
+      "media/39f3b538392a319c02bc0270.svg": {
+        "url": "https://d2l.ai/img/mdl-prob-map-prior.svg",
+        "sha256": "39f3b538392a319c02bc027007c8a5a138415afd106e6b12a70ee6acccf7f56a",
+        "local_sha256": "39f3b538392a319c02bc027007c8a5a138415afd106e6b12a70ee6acccf7f56a"
+      }
+    },
+    "license": "7e8c5b120d2524bcbe0f305a0c401652d2c62a241e2a879bf4f9507a10336d89"
+  },
+  "introducing-sklearn.md": {
+    "source": "https://jakevdp.github.io/PythonDataScienceHandbook/05.02-introducing-scikit-learn.html",
+    "source_sha256": "30539ae6928ca1224e5677806ac286f9a1b6e0f044f9a78b5afe01ac6672ff0f",
+    "body": "f69f38a76232bb1cdfc292b419ee47b39b3f34f6726d5cc2c41e38cf670262c6",
+    "assets": {
+      "media/b9430e29ccb7c7bc93b76f5f.png": {
+        "url": "https://jakevdp.github.io/PythonDataScienceHandbook/05.02-introducing-scikit-learn.html#embedded-plot-1",
+        "sha256": "b9430e29ccb7c7bc93b76f5fd421e11748dbf2726b87781003aba17c764b5607",
+        "local_sha256": "b9430e29ccb7c7bc93b76f5fd421e11748dbf2726b87781003aba17c764b5607"
+      },
+      "media/658d88771135e987e8dc63c4.png": {
+        "url": "https://jakevdp.github.io/PythonDataScienceHandbook/figures/05.02-samples-features.png",
+        "sha256": "658d88771135e987e8dc63c4525037d1b46372d19251b63bd63c08d5f0a61ec6",
+        "local_sha256": "658d88771135e987e8dc63c4525037d1b46372d19251b63bd63c08d5f0a61ec6"
+      },
+      "media/77d89a6bbcfae50984fa6c7b.png": {
+        "url": "https://jakevdp.github.io/PythonDataScienceHandbook/05.02-introducing-scikit-learn.html#embedded-plot-3",
+        "sha256": "77d89a6bbcfae50984fa6c7bd5d8a357b4f146c2a54018c8c480e3cec539a1dc",
+        "local_sha256": "77d89a6bbcfae50984fa6c7bd5d8a357b4f146c2a54018c8c480e3cec539a1dc"
+      },
+      "media/9e19e8c6d6ca9e7687205aae.png": {
+        "url": "https://jakevdp.github.io/PythonDataScienceHandbook/05.02-introducing-scikit-learn.html#embedded-plot-4",
+        "sha256": "9e19e8c6d6ca9e7687205aae69c3eabd058b4a7147446bfb6221e60ebeed037d",
+        "local_sha256": "9e19e8c6d6ca9e7687205aae69c3eabd058b4a7147446bfb6221e60ebeed037d"
+      },
+      "media/504fd9ee617153f612ff5b0a.png": {
+        "url": "https://jakevdp.github.io/PythonDataScienceHandbook/05.02-introducing-scikit-learn.html#embedded-plot-5",
+        "sha256": "504fd9ee617153f612ff5b0af4cb49beac7a096429808b8789e53e94ba624cb7",
+        "local_sha256": "504fd9ee617153f612ff5b0af4cb49beac7a096429808b8789e53e94ba624cb7"
+      },
+      "media/38b97d7b25aca2c26e9c33f5.png": {
+        "url": "https://jakevdp.github.io/PythonDataScienceHandbook/05.02-introducing-scikit-learn.html#embedded-plot-6",
+        "sha256": "38b97d7b25aca2c26e9c33f57248c78a62767276f8cc95685d4db39c48375e18",
+        "local_sha256": "38b97d7b25aca2c26e9c33f57248c78a62767276f8cc95685d4db39c48375e18"
+      },
+      "media/e05ff09b68acd725442ba704.png": {
+        "url": "https://jakevdp.github.io/PythonDataScienceHandbook/05.02-introducing-scikit-learn.html#embedded-plot-7",
+        "sha256": "e05ff09b68acd725442ba70498b21de9254c33669cc15578889b8c461efd6828",
+        "local_sha256": "e05ff09b68acd725442ba70498b21de9254c33669cc15578889b8c461efd6828"
+      },
+      "media/bcf19f00ebfefb1a1ae44eb6.png": {
+        "url": "https://jakevdp.github.io/PythonDataScienceHandbook/05.02-introducing-scikit-learn.html#embedded-plot-8",
+        "sha256": "bcf19f00ebfefb1a1ae44eb69fb974a5b25187bf6d8fe4646a04f952ec2dc782",
+        "local_sha256": "bcf19f00ebfefb1a1ae44eb69fb974a5b25187bf6d8fe4646a04f952ec2dc782"
+      },
+      "media/ecd7fa3ebc51e5a8a906ad13.png": {
+        "url": "https://jakevdp.github.io/PythonDataScienceHandbook/05.02-introducing-scikit-learn.html#embedded-plot-9",
+        "sha256": "ecd7fa3ebc51e5a8a906ad1351601646e5d4af43bbccd5ee7be7301db38f4ec2",
+        "local_sha256": "ecd7fa3ebc51e5a8a906ad1351601646e5d4af43bbccd5ee7be7301db38f4ec2"
+      },
+      "media/261bbb6e939e74743c8d4005.png": {
+        "url": "https://jakevdp.github.io/PythonDataScienceHandbook/05.02-introducing-scikit-learn.html#embedded-plot-10",
+        "sha256": "261bbb6e939e74743c8d4005df47dafc32c4081a549f8d5aeffec052bcea3b94",
+        "local_sha256": "261bbb6e939e74743c8d4005df47dafc32c4081a549f8d5aeffec052bcea3b94"
+      }
+    },
+    "license": "d2c8d4d429b671e56475c6d132232fd4dd7777c258f878cdde6694283f9b39d7"
+  },
+  "git-recording.md": {
+    "source": "https://git-scm.com/book/en/v2/Git-Basics-Recording-Changes-to-the-Repository",
+    "source_sha256": "a669691c67a1e01f4e05332b09e2f8b5c5769c13dd73421c602e398d7b55e0b6",
+    "body": "ddf5bd09754323593afe2c7bb56fc68adf7f1a307660606e83d269fd2671d933",
+    "assets": {
+      "media/93428ef7b129b538587ef36d.png": {
+        "url": "https://git-scm.com/book/en/v2/images/lifecycle.png",
+        "sha256": "93428ef7b129b538587ef36d091edc4e8b5f4e3f7b917c3e1994bb513f16b3a5",
+        "local_sha256": "93428ef7b129b538587ef36d091edc4e8b5f4e3f7b917c3e1994bb513f16b3a5"
+      }
+    },
+    "license": "10332ca5127ffe7acd5526b0dad1f3b73f0191f725e656e2e86c35bc123aa3e3"
+  }
+}

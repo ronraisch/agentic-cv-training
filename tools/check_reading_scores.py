@@ -25,7 +25,28 @@ def check():
     files = {a["file"] for group in load("sources.json").values() for a in group["articles"]}
     files.update(a["file"] for a in load("web.json"))
     assert files == {p for p in checks["copies"] if p.endswith(".md")}
-    assert files <= reviews.keys()
+    editions = load("editions.json")
+    lesson = "architecture-choices.md"
+    for name, record in editions.items():
+        text = strip_navigation((ROOT / name).read_bytes().decode())
+        assert hashlib.sha256(text.encode()).hexdigest() == record["body"], name
+        assert f"[Original]({record['source']})" in text, name
+        notice = ROOT / "licenses" / (Path(name).stem + ".txt")
+        assert hashlib.sha256(notice.read_bytes()).hexdigest() == record["license"], name
+        for path, image in record["assets"].items():
+            assert path in text, (name, path)
+            assert (
+                hashlib.sha256((ROOT / path).read_bytes()).hexdigest() == image["local_sha256"]
+            ), path
+    for name in [*editions, lesson]:
+        text = (ROOT / name).read_text()
+        for target in re.findall(r'!\[[^\n]*?\]\(([^)]+)\)|<img[^>]*?src="([^"]+)"', text):
+            path = next(filter(bool, target))
+            assert (ROOT / path).is_file(), (name, path)
+        assert "[TABLE]" not in text
+    assert (ROOT / "architecture/experiment.py").is_file()
+    eligible = files | set(editions) | {lesson}
+    assert eligible <= reviews.keys()
     for name, record in reviews.items():
         panel = record["reviews"]
         assert [r["reviewer"] for r in panel] == ["A", "B", "C"], name
@@ -39,7 +60,10 @@ def check():
         score = median(row["score"] for row in panel)
         assert record["median"] == score, name
         if record["selected"]:
-            assert score >= (90 if name == "receptive-fields.md" else 88) and name in files, name
+            assert (
+                score >= (90 if name in {"receptive-fields.md", lesson} else 88)
+                and name in eligible
+            ), name
             selected[name] = score
     listing = (ROOT / "README.md").read_text()
     links = re.findall(r"(?m)^- \[.*?\]\(([^)]+\.md)\) · (\d+)$", listing)
@@ -61,7 +85,7 @@ def check():
                 assert (ROOT / dest.split("#")[0]).exists(), (page, dest)
     check_or_render(True)
     print(
-        f"{len(reviews)} candidates, {len(reviews) * 3} scores, {len(selected)} selected, {len(files)} verified copies."
+        f"{len(reviews)} candidates, {len(reviews) * 3} scores, {len(selected)} selected, {len(files) + len(editions)} verified copies and one local lesson."
     )
 
 

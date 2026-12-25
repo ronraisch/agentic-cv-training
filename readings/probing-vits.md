@@ -1,5 +1,5 @@
 <!-- reading-navigation -->
-[← Previous · The Illustrated Transformer](illustrated-transformer.md) · [Contents](README.md) · [Next · Region-based CNNs →](rcnn.md)
+[← Previous · Replicating a vision transformer in PyTorch](dl-vit.md) · [Contents](README.md) · [Next · Region-based CNNs →](rcnn.md)
 <!-- /reading-navigation -->
 
 > [Reading index](README.md) · [Original](https://keras.io/examples/vision/probing_vits/) · [Pinned source](https://github.com/keras-team/keras-io/blob/7efe982e0ff7b1463a04a31eed19fce3e87515ee/examples/vision/md/probing_vits.md)<br>
@@ -807,5 +807,5 @@ custom images using our Hugging Face spaces.
 - [GDE Program](https://developers.google.com/programs/experts/)
 
 <!-- reading-navigation -->
-[← Previous · The Illustrated Transformer](illustrated-transformer.md) · [Contents](README.md) · [Next · Region-based CNNs →](rcnn.md)
+[← Previous · Replicating a vision transformer in PyTorch](dl-vit.md) · [Contents](README.md) · [Next · Region-based CNNs →](rcnn.md)
 <!-- /reading-navigation -->
