@@ -1,5 +1,5 @@
 <!-- reading-navigation -->
-[← Previous · Anchor boxes](anchor.md) · [Contents](README.md) · [Next · YOLO: You Look Only Once (The 1st Version) →](yolo-version-1.md)
+[← Previous · Investigating Vision Transformer representations](probing-vits.md) · [Contents](README.md) · [Next · YOLO: You Look Only Once (The 1st Version) →](yolo-version-1.md)
 <!-- /reading-navigation -->
 
 > [Reading index](README.md) · [Original](https://github.com/d2l-ai/d2l-en/blob/23d7a5aecceee57d1292c56e90cce307f183bb0a/chapter_computer-vision/rcnn.md) · [Pinned source](https://github.com/d2l-ai/d2l-en/blob/23d7a5aecceee57d1292c56e90cce307f183bb0a/chapter_computer-vision/rcnn.md)<br>
@@ -309,5 +309,5 @@ in subsequent sections of this chapter.
 [Discussions](https://discuss.d2l.ai/t/1409)
 
 <!-- reading-navigation -->
-[← Previous · Anchor boxes](anchor.md) · [Contents](README.md) · [Next · YOLO: You Look Only Once (The 1st Version) →](yolo-version-1.md)
+[← Previous · Investigating Vision Transformer representations](probing-vits.md) · [Contents](README.md) · [Next · YOLO: You Look Only Once (The 1st Version) →](yolo-version-1.md)
 <!-- /reading-navigation -->

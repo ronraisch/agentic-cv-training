@@ -1,6 +1,6 @@
 # Illustrated readings
 
-Choose your stage and open the topic you’re studying. Each article links to its original and keeps the author’s wording. The number beside it is the median of three independent reviewer scores out of 100. The scored selection starts at 85. Required skills and the ML primer carry their own labels.
+Choose your stage and open the topic you’re studying. Each article links to its original and keeps the author’s wording. The number beside it is the median of three independent reviewer scores out of 100. The cutoff is 88, or 90 for receptive fields. Required course references sit outside this ranking. They include Writing good code (84), Google’s Types of bias (58) and the two coding-agent references.
 
 [Development](#development) · [Computer vision](#computer-vision) · [Machine learning](#machine-learning) · [Deep learning](#deep-learning)
 
@@ -14,24 +14,21 @@ See [coverage and remaining gaps](COVERAGE.md) for topics that still need the co
 
 - [Navigating files and directories](02-filedir.md) · 88
 - [Pipes and filters](04-pipefilter.md) · 89
-- [Tracking changes in Git](04-changes.md) · 87
-- [CS50 · Git](cs50-web-2020-1.md) · 86
+- [Basic branching and merging](git-branching.md) · 96
 
 ### Python and arrays
 
 - [A visual introduction to NumPy](visual-numpy.md) · 88
-- [Analyzing patient data](02-numpy.md) · 85
 - [Broadcasting arrays](computation-on-arrays-broadcasting.md) · 94
-- [Defensive programming](10-defensive.md) · 86
 
 ### Code design, decorators and concurrency
 
+- [Writing good code](writing-good-code.md) · Required
 - [Contingent: A Fully Dynamic Build System](contingent.md) · 95
 - [A Web Crawler With asyncio Coroutines](crawler.md) · 91
 
 ### HTTP, services and SQL
 
-- [A Simple Web Server](web-server.md) · 87
 - [CS50 · HTTP and Django](cs50-web-2020-3.md) · 92
 - [CS50 · Relating tables with SQL](cs50-sql-1.md) · 95
 
@@ -52,34 +49,27 @@ See [coverage and remaining gaps](COVERAGE.md) for topics that still need the co
 
 - [Filtering images, gradients and convolution](1-image-filters.md) · 96
 - [Image thresholding](thresholding.md) · 93
-- [Fourier transforms](fourier-transform.md) · 85
 
 ### Edges and line detection
 
-- [Hough line detection](houghlines.md) · 86
 - [Lane Detection with Python OpenCV](finding-lane-lines-on-the-road.md) · 92
 
 ### Cameras, warping and motion
 
-- [Camera calibration](calibration.md) · 86
 - [Basic concepts of the homography explained with code](homography.md) · 93
 - [Measuring distance with a stereo camera](3d-measurements-stereo-vision.md) · 93
-- [Optical flow](optical-flow.md) · 85
 
 ## Machine learning
 
 [Stage syllabus](../docs/syllabi/ml.md)
 
-### Datasets and ways to learn from them
-
-- [Datasets and kinds of machine learning](ml-datasets-and-paradigms.md) · Primer
-
-### Data, regression and validation
+### Datasets, regression and validation
 
 - [Exploring tabular data](01-tabular-data-exploration.md) · 89
-- [Building a numerical pipeline](02-numerical-pipeline-introduction.md) · 87
 - [In Depth: Linear Regression](linear-regression-examples.md) · 97
+- [Linear regression · Loss](regression-loss.md) · 88
 - [Logistic regression](logistic-regression.md) · 89
+- [Types of bias](types-of-bias.md) · Required
 - [Hyperparameters and model validation](hyperparameters-and-model-validation.md) · 97
 - [Cross-validation with groups](cross-validation-grouping.md) · 90
 
@@ -90,7 +80,6 @@ See [coverage and remaining gaps](COVERAGE.md) for topics that still need the co
 - [Support vector machines](support-vector-machines.md) · 96
 - [Classification metrics](metrics-classification.md) · 93
 - [A Comparative Analysis of Object Detection Metrics with a Companion Open-Source Toolkit](detection-metrics.md) · 88
-- [Object Detection: mean Average Precision (mAP)](object-detection-mean-average-precision.md) · 86
 - [Offline evaluation](offline-evaluation.md) · 98
 
 ### Trees and ensembles
@@ -124,53 +113,41 @@ See [coverage and remaining gaps](COVERAGE.md) for topics that still need the co
 
 ### CNNs, feature maps and transfer
 
+Try [one 5×5 filter versus two 3×3 filters](../docs/reading/dl-cnns.md#pixel-paths) alongside the Distill reading. Move one bright pixel from the corner to the centre and predict which output changes.
+
 - [Image convolutions](conv-layer.md) · 91
 - [Padding and stride](padding-and-strides.md) · 89
-- [Input and output channels](channels.md) · 87
+- [Computing receptive fields of convolutional neural networks](receptive-fields.md) · 90
 - [Convolutional networks](cs231n-convolutional-networks.md) · 93
 - [Residual networks](resnet.md) · 91
 - [Inception, ResNet and DenseNet](uva-inception-resnet-densenet.md) · 92
-- [Grad-CAM class activation maps](grad-cam.md) · 86
 - [Image classification via fine-tuning with EfficientNet](image-classification-efficientnet-fine-tuning.md) · 88
 
-### Sequences, attention and vision transformers
+### Attention and vision transformers
 
-- [Long short-term memory](lstm.md) · 85
-- [Temporal Convolutional Networks](temporal-convolutional-networks.md) · 85
 - [The Illustrated Word2vec](illustrated-word2vec.md) · 93
 - [The Illustrated Transformer](illustrated-transformer.md) · 90
-- [The Illustrated BERT](illustrated-bert.md) · 85
 - [Investigating Vision Transformer representations](probing-vits.md) · 89
 
 ### Detection and localization
 
-- [Anchor boxes](anchor.md) · 86
 - [Region-based CNNs](rcnn.md) · 89
 - [YOLO: You Look Only Once (The 1st Version)](yolo-version-1.md) · 91
 - [Object Detection: Non-Maximum Suppression (NMS)](object-detection-non-maximum-suppression.md) · 92
-- [RetinaNet: One-stage Detector + Focal Loss (2017)](retinanet-focal-loss.md) · 85
-- [Fine-tuning YOLOv5 on dogs and cats](yolov5-transfer-learning-dogs-cats.md) · 85
 
 ### Self-supervision and segmentation
 
 - [Semi-supervised image classification using contrastive pretraining with SimCLR](semisupervised-simclr.md) · 90
 - [Self-supervised contrastive learning with SimCLR](uva-simclr.md) · 95
-- [DINOv2 patch features and a linear segmentation head](train-a-linear-classifier-on-top-of-dinov2-for-semantic-segmentation.md) · 87
 - [Transposed convolution](transposed-conv.md) · 90
-- [Inference with Mask2Former](tutorial-inference-with-mask2former.md) · 85
 
-### OCR, depth and image generation
+### OCR and image generation
 
 - [Sequence Modeling with CTC — handwritten text and alignment](sequence-modeling-with-ctc.md) · 98
-- [Metric and Relative Monocular Depth Estimation: An Overview. Fine-Tuning Depth Anything V2 👐 📚](monocular-depth-estimation.md) · 85
-- [Deep autoencoders](uva-ae-cifar10.md) · 87
-- [VAE: Variational Auto-Encoder (2013)](vae-2013.md) · 86
 - [The Illustrated Stable Diffusion](illustrated-stable-diffusion.md) · 88
 
 ### Vision-language models and retrieval
 
-- [CLIP and zero-shot classification](clip-2103.md) · 85
-- [Searching product reviews with text and images](multimodal-retrieval-amazon-reviews.md) · 86
 - [Evaluating multimodal RAG](multi-modal-rag-evaluation.md) · 88
 
 ### Adaptation and inference

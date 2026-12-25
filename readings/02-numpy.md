@@ -1,5 +1,5 @@
 <!-- reading-navigation -->
-[← Previous · A visual introduction to NumPy](visual-numpy.md) · [Contents](README.md) · [Next · Broadcasting arrays →](computation-on-arrays-broadcasting.md)
+[Contents](README.md)
 <!-- /reading-navigation -->
 
 > [Reading index](README.md) · [Original](https://github.com/swcarpentry/python-novice-inflammation/blob/c3708dae3c6db02d0a6b59c8edd8548737413aa2/episodes/02-numpy.md) · [Pinned source](https://github.com/swcarpentry/python-novice-inflammation/blob/c3708dae3c6db02d0a6b59c8edd8548737413aa2/episodes/02-numpy.md)<br>
@@ -830,5 +830,5 @@ array([ 12.,  14.,  11.,  13.,  11.,  13.,  10.,  12.,  10.,  10.,  10.,
 - Use `numpy.mean(array, axis=0)` or `numpy.mean(array, axis=1)` to calculate statistics across the specified axis.
 
 <!-- reading-navigation -->
-[← Previous · A visual introduction to NumPy](visual-numpy.md) · [Contents](README.md) · [Next · Broadcasting arrays →](computation-on-arrays-broadcasting.md)
+[Contents](README.md)
 <!-- /reading-navigation -->

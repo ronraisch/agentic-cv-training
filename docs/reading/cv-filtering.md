@@ -160,7 +160,7 @@ A blurred step can give several strong responses across a single border. Canny t
 
 Read the two lower blocks as separate results. Keep even columns and every sample is 20. Start one pixel later and every sample is 230. Averaging adjacent pairs first gives (20 + 230) / 2 = 125 either way.
 
-This confusion between different signals after sampling is aliasing. A blur that suppresses rapid changes is a low-pass filter. A Gaussian pyramid blurs before each reduction to suppress fine patterns that the next grid cannot represent. To retain what vanished, expand each coarse image back to the previous size and save the signed difference from that finer image. Those differences plus the coarsest image form a Laplacian pyramid. Add the differences back in reverse order with the same expansion rule for reconstruction.
+This confusion between different signals after sampling is aliasing. A blur that suppresses rapid changes is a low-pass filter.
 
 For intensities you can interpolate between samples. For a mask with class IDs 1 and 3, interpolation might invent class 2. Use nearest-neighbor sampling for discrete IDs.
 

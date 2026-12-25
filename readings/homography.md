@@ -1,5 +1,5 @@
 <!-- reading-navigation -->
-[← Previous · Camera calibration](calibration.md) · [Contents](README.md) · [Next · Measuring distance with a stereo camera →](3d-measurements-stereo-vision.md)
+[← Previous · Lane Detection with Python OpenCV](finding-lane-lines-on-the-road.md) · [Contents](README.md) · [Next · Measuring distance with a stereo camera →](3d-measurements-stereo-vision.md)
 <!-- /reading-navigation -->
 
 > [Reading index](README.md) · [Original](https://github.com/opencv/opencv/blob/3b97711e5f3006badbf7a6bd03fc7fc9f192571b/doc/tutorials/features/homography/homography.markdown) · [Pinned source](https://github.com/opencv/opencv/blob/3b97711e5f3006badbf7a6bd03fc7fc9f192571b/doc/tutorials/features/homography/homography.markdown)<br>
@@ -1104,5 +1104,5 @@ Additional references
 *   <a name="answer_blender"></a>11. [3x4 camera matrix from blender camera](https://blender.stackexchange.com/a/38210)
 
 <!-- reading-navigation -->
-[← Previous · Camera calibration](calibration.md) · [Contents](README.md) · [Next · Measuring distance with a stereo camera →](3d-measurements-stereo-vision.md)
+[← Previous · Lane Detection with Python OpenCV](finding-lane-lines-on-the-road.md) · [Contents](README.md) · [Next · Measuring distance with a stereo camera →](3d-measurements-stereo-vision.md)
 <!-- /reading-navigation -->

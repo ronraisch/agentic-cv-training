@@ -1,5 +1,5 @@
 <!-- reading-navigation -->
-[← Previous · Analyzing patient data](02-numpy.md) · [Contents](README.md) · [Next · Defensive programming →](10-defensive.md)
+[← Previous · A visual introduction to NumPy](visual-numpy.md) · [Contents](README.md) · [Next · Writing good code →](writing-good-code.md)
 <!-- /reading-navigation -->
 
 > [Reading index](README.md) · [Original](https://github.com/jakevdp/PythonDataScienceHandbook/blob/d66231454ef753818dc9213c9b5942e067266966/notebooks_v1/02.05-Computation-on-arrays-broadcasting.ipynb) · [Pinned source](https://github.com/jakevdp/PythonDataScienceHandbook/blob/d66231454ef753818dc9213c9b5942e067266966/notebooks_v1/02.05-Computation-on-arrays-broadcasting.ipynb)<br>
@@ -431,5 +431,5 @@ The result is a compelling visualization of the two-dimensional function.
 <a href="https://colab.research.google.com/github/jakevdp/PythonDataScienceHandbook/blob/master/notebooks/02.05-Computation-on-arrays-broadcasting.ipynb"><img align="left" src="media/a590b05e22690c59d120ad56.svg" alt="Open in Colab" title="Open and Execute in Google Colaboratory"></a>
 
 <!-- reading-navigation -->
-[← Previous · Analyzing patient data](02-numpy.md) · [Contents](README.md) · [Next · Defensive programming →](10-defensive.md)
+[← Previous · A visual introduction to NumPy](visual-numpy.md) · [Contents](README.md) · [Next · Writing good code →](writing-good-code.md)
 <!-- /reading-navigation -->

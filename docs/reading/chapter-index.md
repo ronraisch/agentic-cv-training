@@ -35,8 +35,8 @@ assignments and course videos, see the [training index](../TRAINING_INDEX.md).
 | Images, convolution, correlation and filters | [Signals, filters, edges and Fourier analysis](cv-filtering.md) |
 | Hough and Fourier | [Hough voting, cameras, stereo and projective geometry](cv-geometry.md) · [Signals, filters, edges and Fourier analysis](cv-filtering.md) |
 | Cameras, perspective and stereo | [Hough voting, cameras, stereo and projective geometry](cv-geometry.md) |
-| Corners, descriptors and robust matching | [Features, RANSAC, warping, optical flow and tracking](cv-matching-motion.md) |
-| Warping, pyramids, flow and tracking | [Features, RANSAC, warping, optical flow and tracking](cv-matching-motion.md) · [Signals, filters, edges and Fourier analysis](cv-filtering.md) |
+| Corners, descriptors and robust matching | [Features, RANSAC, warping and optical flow](cv-matching-motion.md) |
+| Warping and optical flow | [Features, RANSAC, warping and optical flow](cv-matching-motion.md) · [Signals, filters, edges and Fourier analysis](cv-filtering.md) |
 
 ## Machine Learning
 

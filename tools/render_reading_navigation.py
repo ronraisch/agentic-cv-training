@@ -17,6 +17,26 @@ def strip_navigation(text):
 
 
 def check_or_render(check, root=ROOT):
+    course = root.parent / "docs/reading/good-code.md"
+    if course.is_file():
+        original = course.read_text()
+        body = re.sub(
+            r"<!-- trainee-navigation -->.*?<!-- /trainee-navigation -->\n*",
+            "",
+            original,
+            flags=re.S,
+        )
+        body = re.sub(r"\]\((?!#|https?://)", "](../docs/reading/", body)
+        expected = (
+            "> [Original](../docs/reading/good-code.md) · Course reference\n\n"
+            + body.rstrip()
+            + "\n"
+        )
+        page = root / "writing-good-code.md"
+        if not page.exists() or strip_navigation(page.read_text()) != expected:
+            if check:
+                raise SystemExit("Refresh Writing good code from the course chapter")
+            page.write_text(expected)
     entries = ENTRY.findall((root / "README.md").read_text())
     titles = {name: title for title, name in entries}
     if len(titles) != len(entries):

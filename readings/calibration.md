@@ -1,5 +1,5 @@
 <!-- reading-navigation -->
-[← Previous · Lane Detection with Python OpenCV](finding-lane-lines-on-the-road.md) · [Contents](README.md) · [Next · Basic concepts of the homography explained with code →](homography.md)
+[Contents](README.md)
 <!-- /reading-navigation -->
 
 > [Reading index](README.md) · [Original](https://github.com/opencv/opencv/blob/3b97711e5f3006badbf7a6bd03fc7fc9f192571b/doc/py_tutorials/py_calib3d/py_calibration/py_calibration.markdown) · [Pinned source](https://github.com/opencv/opencv/blob/3b97711e5f3006badbf7a6bd03fc7fc9f192571b/doc/py_tutorials/py_calib3d/py_calibration/py_calibration.markdown)<br>
@@ -293,5 +293,5 @@ Exercises
 1.  Try camera calibration with circular grid.
 
 <!-- reading-navigation -->
-[← Previous · Lane Detection with Python OpenCV](finding-lane-lines-on-the-road.md) · [Contents](README.md) · [Next · Basic concepts of the homography explained with code →](homography.md)
+[Contents](README.md)
 <!-- /reading-navigation -->

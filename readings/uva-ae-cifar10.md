@@ -1,5 +1,5 @@
 <!-- reading-navigation -->
-[← Previous · Metric and Relative Monocular Depth Estimation: An Overview. Fine-Tuning Depth Anything V2 👐 📚](monocular-depth-estimation.md) · [Contents](README.md) · [Next · VAE: Variational Auto-Encoder (2013) →](vae-2013.md)
+[Contents](README.md)
 <!-- /reading-navigation -->
 
 > [Reading index](README.md) · [Original](https://github.com/phlippe/uvadlc_notebooks/blob/c7d9e18f42fee53bc8925f08ec2358371b1e9200/docs/tutorial_notebooks/tutorial9/AE_CIFAR10.ipynb) · [Pinned source](https://github.com/phlippe/uvadlc_notebooks/blob/c7d9e18f42fee53bc8925f08ec2358371b1e9200/docs/tutorial_notebooks/tutorial9/AE_CIFAR10.ipynb)<br>
@@ -970,5 +970,5 @@ In this tutorial, we have implemented our own autoencoder on small RGB images an
 ---
 
 <!-- reading-navigation -->
-[← Previous · Metric and Relative Monocular Depth Estimation: An Overview. Fine-Tuning Depth Anything V2 👐 📚](monocular-depth-estimation.md) · [Contents](README.md) · [Next · VAE: Variational Auto-Encoder (2013) →](vae-2013.md)
+[Contents](README.md)
 <!-- /reading-navigation -->

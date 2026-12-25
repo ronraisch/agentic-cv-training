@@ -1,5 +1,5 @@
 <!-- reading-navigation -->
-[← Previous · In Depth: Linear Regression](linear-regression-examples.md) · [Contents](README.md) · [Next · Hyperparameters and model validation →](hyperparameters-and-model-validation.md)
+[← Previous · Linear regression · Loss](regression-loss.md) · [Contents](README.md) · [Next · Types of bias →](types-of-bias.md)
 <!-- /reading-navigation -->
 
 > [Reading index](README.md) · [Original](https://inria.github.io/scikit-learn-mooc/python_scripts/logistic_regression.html) · [Pinned source](https://github.com/INRIA/scikit-learn-mooc/blob/f09e4c5e8a624611787fca45d16ba408036d06d3/jupyterlite/files/notebooks/logistic_regression.ipynb)<br>
@@ -343,5 +343,5 @@ for a more mathematical description of the `predict_proba` method of the
 `LogisticRegression` and the respective normalization functions.
 
 <!-- reading-navigation -->
-[← Previous · In Depth: Linear Regression](linear-regression-examples.md) · [Contents](README.md) · [Next · Hyperparameters and model validation →](hyperparameters-and-model-validation.md)
+[← Previous · Linear regression · Loss](regression-loss.md) · [Contents](README.md) · [Next · Types of bias →](types-of-bias.md)
 <!-- /reading-navigation -->

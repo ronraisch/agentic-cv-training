@@ -1,5 +1,5 @@
 <!-- reading-navigation -->
-[← Previous · Fine-tuning YOLOv5 on dogs and cats](yolov5-transfer-learning-dogs-cats.md) · [Contents](README.md) · [Next · Self-supervised contrastive learning with SimCLR →](uva-simclr.md)
+[← Previous · Object Detection: Non-Maximum Suppression (NMS)](object-detection-non-maximum-suppression.md) · [Contents](README.md) · [Next · Self-supervised contrastive learning with SimCLR →](uva-simclr.md)
 <!-- /reading-navigation -->
 
 > [Reading index](README.md) · [Original](https://keras.io/examples/vision/semisupervised_simclr/) · [Pinned source](https://github.com/keras-team/keras-io/blob/7efe982e0ff7b1463a04a31eed19fce3e87515ee/examples/vision/md/semisupervised_simclr.md)<br>
@@ -1004,5 +1004,5 @@ You can use the trained model hosted on [Hugging Face Hub](https://huggingface.c
 and try the demo on [Hugging Face Spaces](https://huggingface.co/spaces/keras-io/semi-supervised-classification).
 
 <!-- reading-navigation -->
-[← Previous · Fine-tuning YOLOv5 on dogs and cats](yolov5-transfer-learning-dogs-cats.md) · [Contents](README.md) · [Next · Self-supervised contrastive learning with SimCLR →](uva-simclr.md)
+[← Previous · Object Detection: Non-Maximum Suppression (NMS)](object-detection-non-maximum-suppression.md) · [Contents](README.md) · [Next · Self-supervised contrastive learning with SimCLR →](uva-simclr.md)
 <!-- /reading-navigation -->

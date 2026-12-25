@@ -22,5 +22,41 @@
     "by": "Brian Yu and David J. Malan · Harvard CS50",
     "license": "https://cs50.harvard.edu/web/2020/license/",
     "title": "CS50 · HTTP and Django"
+  },
+  {
+    "file": "git-branching.md",
+    "url": "https://git-scm.com/book/en/v2/Git-Branching-Basic-Branching-and-Merging",
+    "by": "Scott Chacon and Ben Straub",
+    "title": "Basic Branching and Merging",
+    "format": "gitbranch",
+    "license": "https://creativecommons.org/licenses/by-nc-sa/3.0/",
+    "snapshot": "b05c3891859eb039f86a00edad52ef0e9091c29d0c0a823b8d662134b2322e37.html"
+  },
+  {
+    "file": "regression-loss.md",
+    "url": "https://developers.google.com/machine-learning/crash-course/linear-regression/loss",
+    "by": "Google",
+    "title": "Linear regression: Loss",
+    "format": "loss",
+    "license": "https://creativecommons.org/licenses/by/4.0/",
+    "snapshot": "0c54a65dcf1c0861d9990a7a0619e0f3f65b2830e38f1b33e14290814b04dcda.html"
+  },
+  {
+    "file": "types-of-bias.md",
+    "url": "https://developers.google.com/machine-learning/crash-course/fairness/types-of-bias",
+    "by": "Google",
+    "title": "Types of bias",
+    "format": "bias",
+    "license": "https://creativecommons.org/licenses/by/4.0/",
+    "snapshot": "199feee620befeae2620851b8c9339bc22fb794be3385c4ee9889e6d2524ff09.html"
+  },
+  {
+    "file": "receptive-fields.md",
+    "url": "https://distill.pub/2019/computing-receptive-fields/",
+    "by": "André Araujo, Wade Norris and Jack Sim",
+    "title": "Computing Receptive Fields of Convolutional Neural Networks",
+    "format": "rf",
+    "license": "https://creativecommons.org/licenses/by/4.0/",
+    "snapshot": "9d4e3122fad321b57b21ccbe3722196b2f7c63169a157e7992f5f23dde1c1abe.html"
   }
 ]

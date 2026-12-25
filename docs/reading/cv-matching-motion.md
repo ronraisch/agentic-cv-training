@@ -1,4 +1,4 @@
-# Features, RANSAC, warping, optical flow and tracking
+# Features, RANSAC, warping and optical flow
 
 <!-- trainee-navigation -->
 [← Previous — Hough voting, cameras, stereo and projective geometry](cv-geometry.md) · [Next → — Classical CV for plates and airborne imagery](../lessons/02-classical-cv.md)
@@ -138,7 +138,7 @@ Double the horizontal scale. Source columns 0 and 1 land at 0 and 2, leaving col
 
 The orange point is one quarter of the way across each row. Interpolate the top row as (3 × 0 + 40) / 4 = 10 and the bottom as (3 × 80 + 120) / 4 = 90. Halfway down gives (10 + 90) / 2 = 50.
 
-Transform the corners to size your canvas and translate negative coordinates into it. Warp an all-ones validity mask with nearest-neighbor sampling and zero outside the image. Black pavement is valid data. Blend only where both images have support. A Laplacian pyramid lets broad exposure changes fade gradually while sharp details cross a narrow seam. Save the unblended overlay first. A double roof can disappear into blur and still be misplaced.
+Transform the corners to size your canvas and translate negative coordinates into it. Warp an all-ones validity mask with nearest-neighbor sampling and zero outside the image. Black pavement is valid data. Blend only where both images have support. Save the unblended overlay first. A double roof can disappear into blur and still be misplaced.
 
 <a name="optical-flow-from-local-evidence"></a>
 

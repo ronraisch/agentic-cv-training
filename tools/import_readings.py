@@ -15,6 +15,7 @@ from urllib.parse import quote, unquote, urljoin
 
 from lxml import html
 
+from reading_articles import article
 from format_reading import format_reading
 from render_reading_navigation import check_or_render, strip_navigation
 
@@ -608,38 +609,48 @@ class Edition:
             self.repo = ""
             raw = (self.cache / "linked" / item["snapshot"]).read_bytes()
             assert digest(raw) == Path(item["snapshot"]).stem
-            main = html.fromstring(raw.decode()).xpath("//main")[0]
-            for el in main.xpath(".//img"):
-                el.set("src", self.localize(urljoin(source, el.get("src"))))
-            for el in main.xpath(".//a[@href]"):
-                if not el.get("href").startswith("#"):
-                    el.set("href", urljoin(source, el.get("href")))
-            codes = []
-            for el in main.xpath(".//pre"):
-                codes.append(el.text_content().strip("\n"))
-                classes = el.xpath('ancestor::div[starts-with(@class,"language-")]/@class')
-                el.set("class", classes[-1].split()[0].removeprefix("language-") if classes else "")
-            for el in main.xpath(".//div|.//span"):
-                el.drop_tag()
-            s = subprocess.check_output(
-                ["pandoc", "-f", "html", "-t", "gfm-raw_html", "--wrap=none"],
-                input=html.tostring(main, encoding="unicode"),
-                text=True,
-            )
-            check = html.fromstring(
-                subprocess.check_output(["pandoc", "-f", "gfm", "-t", "html"], input=s, text=True)
-            )
-            assert [el.text_content().strip("\n") for el in check.xpath("//pre")] == codes, source
-            assert len(main.xpath(".//img")) == len(check.xpath("//img")), source
             name = item["file"]
-            self.emit(
-                name,
-                f"> [Reading index](README.md) · [Original]({source}) · [Snapshot hash](checksums.json)<br>\n"
-                f"> {item['by']} · [CC BY-NC-SA 4.0]({item['license']})<br>\n"
-                "> Markdown edition. Formatting and resource links converted for this collection.\n\n---\n\n"
-                + s.strip()
-                + "\n",
-            )
+            if item.get("format"):
+                self.emit(name, article(item, raw, self.localize))
+            else:
+                main = html.fromstring(raw.decode()).xpath("//main")[0]
+                for el in main.xpath(".//img"):
+                    el.set("src", self.localize(urljoin(source, el.get("src"))))
+                for el in main.xpath(".//a[@href]"):
+                    if not el.get("href").startswith("#"):
+                        el.set("href", urljoin(source, el.get("href")))
+                codes = []
+                for el in main.xpath(".//pre"):
+                    codes.append(el.text_content().strip("\n"))
+                    classes = el.xpath('ancestor::div[starts-with(@class,"language-")]/@class')
+                    el.set(
+                        "class", classes[-1].split()[0].removeprefix("language-") if classes else ""
+                    )
+                for el in main.xpath(".//div|.//span"):
+                    el.drop_tag()
+                s = subprocess.check_output(
+                    ["pandoc", "-f", "html", "-t", "gfm-raw_html", "--wrap=none"],
+                    input=html.tostring(main, encoding="unicode"),
+                    text=True,
+                )
+                check = html.fromstring(
+                    subprocess.check_output(
+                        ["pandoc", "-f", "gfm", "-t", "html"], input=s, text=True
+                    )
+                )
+                assert [el.text_content().strip("\n") for el in check.xpath("//pre")] == codes, (
+                    source
+                )
+                assert len(main.xpath(".//img")) == len(check.xpath("//img")), source
+                name = item["file"]
+                self.emit(
+                    name,
+                    f"> [Reading index](README.md) · [Original]({source}) · [Snapshot hash](checksums.json)<br>\n"
+                    f"> {item['by']} · [CC BY-NC-SA 4.0]({item['license']})<br>\n"
+                    "> Markdown edition. Formatting and resource links converted for this collection.\n\n---\n\n"
+                    + s.strip()
+                    + "\n",
+                )
             report[name] = {
                 "source_sha256": digest(raw),
                 "media": sorted(self.assets),

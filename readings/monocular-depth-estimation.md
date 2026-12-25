@@ -1,5 +1,5 @@
 <!-- reading-navigation -->
-[← Previous · Sequence Modeling with CTC — handwritten text and alignment](sequence-modeling-with-ctc.md) · [Contents](README.md) · [Next · Deep autoencoders →](uva-ae-cifar10.md)
+[Contents](README.md)
 <!-- /reading-navigation -->
 
 > [Reading index](README.md) · [Original](https://github.com/huggingface/computer-vision-course/blob/8569c3cbd2f8960bcb55dec429015620e1a1b129/chapters/en/unit8/monocular_depth_estimation.mdx) · [Pinned source](https://github.com/huggingface/computer-vision-course/blob/8569c3cbd2f8960bcb55dec429015620e1a1b129/chapters/en/unit8/monocular_depth_estimation.mdx)<br>
@@ -606,5 +606,5 @@ In general, the key takeaway is that the model’s quality heavily depends on th
 - [Depth Anything V2](https://arxiv.org/abs/2406.09414)
 
 <!-- reading-navigation -->
-[← Previous · Sequence Modeling with CTC — handwritten text and alignment](sequence-modeling-with-ctc.md) · [Contents](README.md) · [Next · Deep autoencoders →](uva-ae-cifar10.md)
+[Contents](README.md)
 <!-- /reading-navigation -->

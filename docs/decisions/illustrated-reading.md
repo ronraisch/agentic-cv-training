@@ -37,7 +37,7 @@ both editions. Record actual evidence separately from editorial opinion.
 
 Score intuition and visuals out of 20 each, narrative and mathematics out of 15 each,
 scrolling and examples out of 10 each, implementation and limitations out of 5 each.
-Require 85 overall and respectively 16, 16, 12 and 8 for intuition, visuals, math and
+Require a three-reviewer median of 88 overall (90 for receptive fields) and respectively 16, 16, 12 and 8 for intuition, visuals, math and
 scrolling. Keep missing evidence unscored. Independently require correctness, fast scroll,
 beginner comprehension, visual necessity, motivation, mathematical reconstruction,
 transfer, implementation, failure analysis, layout and controls, offline use and curriculum

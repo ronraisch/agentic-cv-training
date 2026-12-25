@@ -1,7 +1,7 @@
 # Hough voting, cameras, stereo and projective geometry
 
 <!-- trainee-navigation -->
-[← Previous — Signals, filters, edges and Fourier analysis](cv-filtering.md) · [Next → — Features, RANSAC, warping, optical flow and tracking](cv-matching-motion.md)
+[← Previous — Signals, filters, edges and Fourier analysis](cv-filtering.md) · [Next → — Features, RANSAC, warping and optical flow](cv-matching-motion.md)
 <!-- /trainee-navigation -->
 
 [Chapter index](chapter-index.md) · [Source coverage](sources.md)
@@ -224,5 +224,5 @@ Use independent points across the overlap. A larger comparison patch can include
 On the airborne pair, plot arrows from predicted to observed landmarks. Uniformly reversed shifts warrant a transform-direction check. Errors concentrated on roofs suggest parallax. If both road and roof align but a single vehicle drifts, check acquisition times. The next chapter tackles the problem we assumed away here. Where do reliable landmark pairs come from?
 
 <!-- trainee-navigation -->
-[← Previous — Signals, filters, edges and Fourier analysis](cv-filtering.md) · [Next → — Features, RANSAC, warping, optical flow and tracking](cv-matching-motion.md)
+[← Previous — Signals, filters, edges and Fourier analysis](cv-filtering.md) · [Next → — Features, RANSAC, warping and optical flow](cv-matching-motion.md)
 <!-- /trainee-navigation -->

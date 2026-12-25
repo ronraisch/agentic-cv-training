@@ -105,7 +105,7 @@
   },
   "04-changes.md": {
     "title": "Tracking changes in Git",
-    "selected": true,
+    "selected": false,
     "median": 87,
     "reviews": [
       {
@@ -157,7 +157,7 @@
   },
   "cs50-web-2020-1.md": {
     "title": "CS50 · Git",
-    "selected": true,
+    "selected": false,
     "median": 86,
     "reviews": [
       {
@@ -261,7 +261,7 @@
   },
   "02-numpy.md": {
     "title": "Analyzing patient data",
-    "selected": true,
+    "selected": false,
     "median": 85,
     "reviews": [
       {
@@ -365,7 +365,7 @@
   },
   "10-defensive.md": {
     "title": "Defensive programming",
-    "selected": true,
+    "selected": false,
     "median": 86,
     "reviews": [
       {
@@ -521,7 +521,7 @@
   },
   "web-server.md": {
     "title": "A Simple Web Server",
-    "selected": true,
+    "selected": false,
     "median": 87,
     "reviews": [
       {
@@ -940,7 +940,7 @@
   },
   "fourier-transform.md": {
     "title": "Fourier transforms",
-    "selected": true,
+    "selected": false,
     "median": 85,
     "reviews": [
       {
@@ -992,7 +992,7 @@
   },
   "houghlines.md": {
     "title": "Hough line detection",
-    "selected": true,
+    "selected": false,
     "median": 86,
     "reviews": [
       {
@@ -1096,7 +1096,7 @@
   },
   "calibration.md": {
     "title": "Camera calibration",
-    "selected": true,
+    "selected": false,
     "median": 86,
     "reviews": [
       {
@@ -1252,7 +1252,7 @@
   },
   "optical-flow.md": {
     "title": "Optical flow",
-    "selected": true,
+    "selected": false,
     "median": 85,
     "reviews": [
       {
@@ -1356,7 +1356,7 @@
   },
   "02-numerical-pipeline-introduction.md": {
     "title": "Building a numerical pipeline",
-    "selected": true,
+    "selected": false,
     "median": 87,
     "reviews": [
       {
@@ -1876,7 +1876,7 @@
   },
   "object-detection-mean-average-precision.md": {
     "title": "Object Detection: mean Average Precision (mAP)",
-    "selected": true,
+    "selected": false,
     "median": 86,
     "reviews": [
       {
@@ -2916,7 +2916,7 @@
   },
   "channels.md": {
     "title": "Input and output channels",
-    "selected": true,
+    "selected": false,
     "median": 87,
     "reviews": [
       {
@@ -3124,7 +3124,7 @@
   },
   "grad-cam.md": {
     "title": "Grad-CAM class activation maps",
-    "selected": true,
+    "selected": false,
     "median": 86,
     "reviews": [
       {
@@ -3228,7 +3228,7 @@
   },
   "lstm.md": {
     "title": "Long short-term memory",
-    "selected": true,
+    "selected": false,
     "median": 85,
     "reviews": [
       {
@@ -3280,7 +3280,7 @@
   },
   "temporal-convolutional-networks.md": {
     "title": "Temporal Convolutional Networks",
-    "selected": true,
+    "selected": false,
     "median": 85,
     "reviews": [
       {
@@ -3436,7 +3436,7 @@
   },
   "illustrated-bert.md": {
     "title": "The Illustrated BERT",
-    "selected": true,
+    "selected": false,
     "median": 85,
     "reviews": [
       {
@@ -3540,7 +3540,7 @@
   },
   "anchor.md": {
     "title": "Anchor boxes",
-    "selected": true,
+    "selected": false,
     "median": 86,
     "reviews": [
       {
@@ -3748,7 +3748,7 @@
   },
   "retinanet-focal-loss.md": {
     "title": "RetinaNet: One-stage Detector + Focal Loss (2017)",
-    "selected": true,
+    "selected": false,
     "median": 85,
     "reviews": [
       {
@@ -3800,7 +3800,7 @@
   },
   "yolov5-transfer-learning-dogs-cats.md": {
     "title": "Fine-tuning YOLOv5 on dogs and cats",
-    "selected": true,
+    "selected": false,
     "median": 85,
     "reviews": [
       {
@@ -3956,7 +3956,7 @@
   },
   "train-a-linear-classifier-on-top-of-dinov2-for-semantic-segmentation.md": {
     "title": "DINOv2 patch features and a linear segmentation head",
-    "selected": true,
+    "selected": false,
     "median": 87,
     "reviews": [
       {
@@ -4060,7 +4060,7 @@
   },
   "tutorial-inference-with-mask2former.md": {
     "title": "Inference with Mask2Former",
-    "selected": true,
+    "selected": false,
     "median": 85,
     "reviews": [
       {
@@ -4164,7 +4164,7 @@
   },
   "monocular-depth-estimation.md": {
     "title": "Metric and Relative Monocular Depth Estimation: An Overview. Fine-Tuning Depth Anything V2 👐 📚",
-    "selected": true,
+    "selected": false,
     "median": 85,
     "reviews": [
       {
@@ -4216,7 +4216,7 @@
   },
   "uva-ae-cifar10.md": {
     "title": "Deep autoencoders",
-    "selected": true,
+    "selected": false,
     "median": 87,
     "reviews": [
       {
@@ -4268,7 +4268,7 @@
   },
   "vae-2013.md": {
     "title": "VAE: Variational Auto-Encoder (2013)",
-    "selected": true,
+    "selected": false,
     "median": 86,
     "reviews": [
       {
@@ -4372,7 +4372,7 @@
   },
   "clip-2103.md": {
     "title": "CLIP and zero-shot classification",
-    "selected": true,
+    "selected": false,
     "median": 85,
     "reviews": [
       {
@@ -4424,7 +4424,7 @@
   },
   "multimodal-retrieval-amazon-reviews.md": {
     "title": "Searching product reviews with text and images",
-    "selected": true,
+    "selected": false,
     "median": 86,
     "reviews": [
       {
@@ -10869,5 +10869,1272 @@
         "evidence": "The reading illustrates labeled data and the RL loop. Unsupervised and self-supervised learning rely mostly on prose."
       }
     ]
+  },
+  "shipping": {
+    "title": "Packaging and Shipping Code",
+    "selected": false,
+    "median": 67,
+    "reviews": [
+      {
+        "reviewer": "A",
+        "components": [
+          15,
+          3,
+          11,
+          13,
+          7,
+          8,
+          5,
+          5
+        ],
+        "score": 67,
+        "evidence": "The library versus application dependency example motivates version constraints, but the long sequence of deployment topics lacks a diagram connecting them."
+      },
+      {
+        "reviewer": "B",
+        "components": [
+          16,
+          5,
+          12,
+          14,
+          6,
+          9,
+          5,
+          5
+        ],
+        "score": 72,
+        "evidence": "Following a greeting package to TestPyPI grounds the commands, though the detour through orchestration makes the release flow hard to scan."
+      },
+      {
+        "reviewer": "C",
+        "components": [
+          15,
+          1,
+          12,
+          13,
+          6,
+          8,
+          5,
+          5
+        ],
+        "score": 65,
+        "evidence": "The dependency and packaging commands connect reproducibility to deployment, but the many environments have no visual map."
+      }
+    ],
+    "source": "https://missing.csail.mit.edu/2026/shipping-code/"
+  },
+  "mle": {
+    "title": "Full Explanation of MLE, MAP and Bayesian Inference",
+    "selected": false,
+    "median": 86,
+    "reviews": [
+      {
+        "reviewer": "A",
+        "components": [
+          19,
+          16,
+          15,
+          13,
+          8,
+          10,
+          5,
+          4
+        ],
+        "score": 90,
+        "evidence": "The two coins with identical MAP estimates make posterior uncertainty vivid, though the sampler gets little convergence analysis."
+      },
+      {
+        "reviewer": "B",
+        "components": [
+          17,
+          14,
+          14,
+          14,
+          7,
+          10,
+          4,
+          4
+        ],
+        "score": 84,
+        "evidence": "Reusing 36 heads in 100 tosses makes the prior’s effect measurable, though the derivation assumes comfort with calculus."
+      },
+      {
+        "reviewer": "C",
+        "components": [
+          18,
+          15,
+          14,
+          14,
+          6,
+          10,
+          5,
+          4
+        ],
+        "score": 86,
+        "evidence": "One unfair coin connects all three estimates and a sampled posterior checks the algebra, though the derivations slow scanning."
+      }
+    ],
+    "source": "https://medium.com/data-science/full-explanation-of-mle-map-and-bayesian-inference-1db9a7fb1d2b"
+  },
+  "detrmedium": {
+    "title": "DETR (Transformers for Object Detection)",
+    "selected": false,
+    "median": 77,
+    "reviews": [
+      {
+        "reviewer": "A",
+        "components": [
+          17,
+          17,
+          13,
+          11,
+          8,
+          6,
+          1,
+          4
+        ],
+        "score": 77,
+        "evidence": "The matching diagram and overlapping objects explain one-to-one detection, but no numerical cost matrix is solved."
+      },
+      {
+        "reviewer": "B",
+        "components": [
+          17,
+          17,
+          13,
+          11,
+          8,
+          6,
+          1,
+          4
+        ],
+        "score": 77,
+        "evidence": "Overlapping instances and matching diagrams motivate one-to-one prediction, though no numerical assignment is solved."
+      },
+      {
+        "reviewer": "C",
+        "components": [
+          16,
+          16,
+          13,
+          12,
+          7,
+          6,
+          0,
+          4
+        ],
+        "score": 74,
+        "evidence": "The move from duplicate boxes to bipartite matching motivates DETR well, but trainees must already understand attention."
+      }
+    ],
+    "source": "https://medium.com/data-science/detr-transformers-for-object-detection-a8b3327b737a"
+  },
+  "calibrationcurves": {
+    "title": "Probability calibration",
+    "selected": false,
+    "median": 80,
+    "reviews": [
+      {
+        "reviewer": "A",
+        "components": [
+          16,
+          16,
+          12,
+          15,
+          8,
+          8,
+          3,
+          5
+        ],
+        "score": 83,
+        "evidence": "The 80% example makes the reliability plot readable and the Brier caveat matters, though runnable examples require following links."
+      },
+      {
+        "reviewer": "B",
+        "components": [
+          16,
+          15,
+          11,
+          15,
+          8,
+          7,
+          3,
+          5
+        ],
+        "score": 80,
+        "evidence": "The reliability plot and prediction histograms explain overconfidence together, though readers must follow links to reproduce the comparison."
+      },
+      {
+        "reviewer": "C",
+        "components": [
+          16,
+          15,
+          11,
+          15,
+          7,
+          7,
+          2,
+          5
+        ],
+        "score": 78,
+        "evidence": "The reliability plot and bin counts explain confidence errors together, but fitting a calibrator requires following a separate example."
+      }
+    ],
+    "source": "https://scikit-learn.org/stable/modules/calibration.html"
+  },
+  "clustering": {
+    "title": "Clustering",
+    "selected": false,
+    "median": 80,
+    "reviews": [
+      {
+        "reviewer": "A",
+        "components": [
+          15,
+          19,
+          8,
+          15,
+          6,
+          8,
+          4,
+          5
+        ],
+        "score": 80,
+        "evidence": "The shared datasets expose where clustering algorithms disagree, but the extensive catalogue makes a first learning path hard to choose."
+      },
+      {
+        "reviewer": "B",
+        "components": [
+          15,
+          19,
+          8,
+          15,
+          6,
+          8,
+          4,
+          5
+        ],
+        "score": 80,
+        "evidence": "The same toy datasets expose failures across algorithms, though the long metrics catalogue interrupts a first guided reading."
+      },
+      {
+        "reviewer": "C",
+        "components": [
+          15,
+          19,
+          8,
+          15,
+          5,
+          8,
+          5,
+          5
+        ],
+        "score": 80,
+        "evidence": "The comparison grid reveals which algorithms fail on irregular shapes, but the long catalog interrupts a first lesson."
+      }
+    ],
+    "source": "https://scikit-learn.org/stable/modules/clustering.html"
+  },
+  "regression-loss.md": {
+    "title": "Linear regression: Loss",
+    "selected": true,
+    "median": 88,
+    "reviews": [
+      {
+        "reviewer": "A",
+        "components": [
+          19,
+          18,
+          14,
+          12,
+          10,
+          10,
+          1,
+          4
+        ],
+        "score": 88,
+        "evidence": "Residual arrows and the car example lead into outlier sensitivity, though calling a signed residual negative loss can confuse beginners."
+      },
+      {
+        "reviewer": "B",
+        "components": [
+          19,
+          18,
+          14,
+          13,
+          9,
+          10,
+          1,
+          4
+        ],
+        "score": 88,
+        "evidence": "Residual arrows and a worked table make outlier penalties concrete, though students must implement the calculations themselves."
+      },
+      {
+        "reviewer": "C",
+        "components": [
+          19,
+          17,
+          14,
+          13,
+          9,
+          10,
+          0,
+          4
+        ],
+        "score": 86,
+        "evidence": "Residual lines and numerical losses show why outliers change the preferred fit, though there is no implementation exercise."
+      }
+    ]
+  },
+  "lstmcolah": {
+    "title": "Understanding LSTM Networks",
+    "selected": false,
+    "median": 89,
+    "reviews": [
+      {
+        "reviewer": "A",
+        "components": [
+          20,
+          20,
+          15,
+          13,
+          9,
+          8,
+          1,
+          3
+        ],
+        "score": 89,
+        "evidence": "Highlighting one gate at a time connects linguistic context to state updates, but there is no numerical trace through a cell."
+      },
+      {
+        "reviewer": "B",
+        "components": [
+          20,
+          20,
+          15,
+          13,
+          9,
+          8,
+          1,
+          3
+        ],
+        "score": 89,
+        "evidence": "The repeating cell diagram isolates each gate as the sentence subject changes, though no numeric state update is worked through."
+      },
+      {
+        "reviewer": "C",
+        "components": [
+          20,
+          20,
+          15,
+          13,
+          9,
+          8,
+          0,
+          4
+        ],
+        "score": 89,
+        "evidence": "Highlighted gates make the language example easy to follow, but there is no numerical state update to reproduce."
+      }
+    ],
+    "source": "https://colah.github.io/posts/2015-08-Understanding-LSTMs/"
+  },
+  "hnsw": {
+    "title": "Hierarchical Navigable Small Worlds (HNSW)",
+    "selected": false,
+    "median": 89,
+    "reviews": [
+      {
+        "reviewer": "A",
+        "components": [
+          18,
+          18,
+          13,
+          13,
+          7,
+          10,
+          5,
+          5
+        ],
+        "score": 89,
+        "evidence": "Skip-list traversal leads into graph navigation and measured memory costs, though the later database tuning sections stretch the lesson."
+      },
+      {
+        "reviewer": "B",
+        "components": [
+          18,
+          18,
+          13,
+          14,
+          7,
+          10,
+          5,
+          5
+        ],
+        "score": 90,
+        "evidence": "The skip-list walk prepares students for layered search and Faiss benchmarks, though the later database sections stretch the lesson."
+      },
+      {
+        "reviewer": "C",
+        "components": [
+          18,
+          18,
+          13,
+          13,
+          7,
+          9,
+          5,
+          5
+        ],
+        "score": 88,
+        "evidence": "Skip lists and layered search diagrams lead into FAISS tuning, though the later database comparisons widen the lesson considerably."
+      }
+    ],
+    "source": "https://www.pinecone.io/learn/series/faiss/hnsw/"
+  },
+  "voting": {
+    "title": "Ensemble Learning: Stacking, Blending & Voting",
+    "selected": false,
+    "median": 80,
+    "reviews": [
+      {
+        "reviewer": "A",
+        "components": [
+          17,
+          17,
+          12,
+          10,
+          8,
+          9,
+          4,
+          3
+        ],
+        "score": 80,
+        "evidence": "Separate voting diagrams and test accuracies make aggregation concrete, but the soft vote gets little discussion of probability calibration."
+      },
+      {
+        "reviewer": "B",
+        "components": [
+          17,
+          17,
+          13,
+          11,
+          8,
+          9,
+          4,
+          3
+        ],
+        "score": 82,
+        "evidence": "Hard and soft voting diagrams lead into a three-model accuracy comparison, though a single split gives little evidence about stability."
+      },
+      {
+        "reviewer": "C",
+        "components": [
+          16,
+          16,
+          12,
+          10,
+          8,
+          8,
+          4,
+          3
+        ],
+        "score": 77,
+        "evidence": "Architecture diagrams distinguish held-out blending from stacking, but a small accuracy gain gets little uncertainty analysis."
+      }
+    ],
+    "source": "https://medium.com/data-science/ensemble-learning-stacking-blending-voting-b37737c4f483"
+  },
+  "owl": {
+    "title": "Zero-shot object detection",
+    "selected": false,
+    "median": 77,
+    "reviews": [
+      {
+        "reviewer": "A",
+        "components": [
+          14,
+          16,
+          12,
+          10,
+          8,
+          10,
+          5,
+          2
+        ],
+        "score": 77,
+        "evidence": "Pipeline and manual predictions on the astronaut image make postprocessing concrete, but prompt sensitivity receives little analysis."
+      },
+      {
+        "reviewer": "B",
+        "components": [
+          13,
+          16,
+          13,
+          11,
+          8,
+          10,
+          5,
+          3
+        ],
+        "score": 79,
+        "evidence": "Boxes on the astronaut and beach images connect prompts to outputs, though the detector’s scoring mechanism stays implicit."
+      },
+      {
+        "reviewer": "C",
+        "components": [
+          15,
+          15,
+          12,
+          11,
+          8,
+          9,
+          5,
+          2
+        ],
+        "score": 77,
+        "evidence": "Annotated predictions connect text and image prompts to actual detections, but failure cases receive little attention."
+      }
+    ],
+    "source": "https://huggingface.co/docs/transformers/v4.38.1/en/tasks/zero_shot_object_detection"
+  },
+  "qda": {
+    "title": "Linear and Quadratic Discriminant Analysis with covariance ellipsoid",
+    "selected": false,
+    "median": 82,
+    "reviews": [
+      {
+        "reviewer": "A",
+        "components": [
+          14,
+          18,
+          10,
+          11,
+          6,
+          9,
+          5,
+          3
+        ],
+        "score": 76,
+        "evidence": "The boundary and ellipse grid compares covariance assumptions well, but the data generator calls linear transforms covariance matrices."
+      },
+      {
+        "reviewer": "B",
+        "components": [
+          15,
+          18,
+          11,
+          13,
+          7,
+          9,
+          5,
+          4
+        ],
+        "score": 82,
+        "evidence": "Covariance ellipses show when the boundaries diverge, though plotting helpers delay the central comparison."
+      },
+      {
+        "reviewer": "C",
+        "components": [
+          15,
+          18,
+          11,
+          13,
+          7,
+          9,
+          5,
+          4
+        ],
+        "score": 82,
+        "evidence": "The three covariance settings make curved boundaries meaningful, though plotting code delays the comparison."
+      }
+    ],
+    "source": "https://scikit-learn.org/stable/auto_examples/classification/plot_lda_qda.html"
+  },
+  "onnx": {
+    "title": "Introduction to ONNX",
+    "selected": false,
+    "median": 41,
+    "reviews": [
+      {
+        "reviewer": "A",
+        "components": [
+          9,
+          0,
+          7,
+          9,
+          9,
+          2,
+          3,
+          2
+        ],
+        "score": 41,
+        "evidence": "The graph capture explanation leads to dependency checks, but the actual export is in another tutorial."
+      },
+      {
+        "reviewer": "B",
+        "components": [
+          9,
+          2,
+          8,
+          10,
+          9,
+          2,
+          2,
+          2
+        ],
+        "score": 44,
+        "evidence": "The graph capture explanation clarifies the export path, though an actual model export is deferred to another tutorial."
+      },
+      {
+        "reviewer": "C",
+        "components": [
+          8,
+          0,
+          7,
+          9,
+          9,
+          3,
+          3,
+          2
+        ],
+        "score": 41,
+        "evidence": "The exporter overview explains graph capture, but the runnable check stops at dependency imports."
+      }
+    ],
+    "source": "https://docs.pytorch.org/tutorials/beginner/onnx/intro_onnx.html"
+  },
+  "git-branching.md": {
+    "title": "Basic Branching and Merging",
+    "selected": true,
+    "median": 96,
+    "reviews": [
+      {
+        "reviewer": "A",
+        "components": [
+          19,
+          20,
+          15,
+          14,
+          9,
+          10,
+          5,
+          4
+        ],
+        "score": 96,
+        "evidence": "The urgent fix interrupts issue 53 and pointer diagrams follow each command, though the final conflict is a simple single-file case."
+      },
+      {
+        "reviewer": "B",
+        "components": [
+          19,
+          19,
+          15,
+          14,
+          9,
+          10,
+          5,
+          5
+        ],
+        "score": 96,
+        "evidence": "An urgent hotfix gives each commit diagram a purpose, though the conflict example covers only a small text edit."
+      },
+      {
+        "reviewer": "C",
+        "components": [
+          19,
+          19,
+          15,
+          14,
+          9,
+          10,
+          5,
+          5
+        ],
+        "score": 96,
+        "evidence": "The urgent hotfix and issue branch keep the commit graphs grounded, though the closing conflict example covers one file."
+      }
+    ]
+  },
+  "packaginguv": {
+    "title": "Building and publishing a package",
+    "selected": false,
+    "median": 62,
+    "reviews": [
+      {
+        "reviewer": "A",
+        "components": [
+          11,
+          1,
+          11,
+          13,
+          9,
+          7,
+          5,
+          5
+        ],
+        "score": 62,
+        "evidence": "The isolated installation check catches local imports after publishing, though placeholders leave readers to assemble their own project."
+      },
+      {
+        "reviewer": "B",
+        "components": [
+          11,
+          4,
+          12,
+          13,
+          9,
+          8,
+          5,
+          4
+        ],
+        "score": 66,
+        "evidence": "The version bump examples show concrete inputs and outputs, though the guide assumes familiarity with distribution formats."
+      },
+      {
+        "reviewer": "C",
+        "components": [
+          11,
+          0,
+          10,
+          13,
+          9,
+          7,
+          5,
+          4
+        ],
+        "score": 59,
+        "evidence": "Version commands and installation checks support a real release, but newcomers get little explanation of distribution formats."
+      }
+    ],
+    "source": "https://docs.astral.sh/uv/guides/package/"
+  },
+  "fourierbetter": {
+    "title": "An Interactive Guide to the Fourier Transform",
+    "selected": false,
+    "median": 90,
+    "reviews": [
+      {
+        "reviewer": "A",
+        "components": [
+          20,
+          20,
+          15,
+          11,
+          8,
+          10,
+          3,
+          3
+        ],
+        "score": 90,
+        "evidence": "The smoothie analogy becomes a concrete reconstruction of a spike by rotating vectors, but the formal derivation is brief."
+      },
+      {
+        "reviewer": "B",
+        "components": [
+          20,
+          20,
+          15,
+          12,
+          8,
+          10,
+          3,
+          3
+        ],
+        "score": 91,
+        "evidence": "Moving a spike by changing phase makes the circular construction memorable, though sampling limits receive little attention."
+      },
+      {
+        "reviewer": "C",
+        "components": [
+          20,
+          20,
+          15,
+          12,
+          7,
+          9,
+          2,
+          3
+        ],
+        "score": 88,
+        "evidence": "Rotating circles and time spikes turn decomposition into something trainees can explore, but formal projection comes late."
+      }
+    ],
+    "source": "https://betterexplained.com/articles/an-interactive-guide-to-the-fourier-transform/"
+  },
+  "types-of-bias.md": {
+    "title": "Fairness: Types of bias",
+    "selected": false,
+    "median": 58,
+    "reviews": [
+      {
+        "reviewer": "A",
+        "components": [
+          16,
+          1,
+          10,
+          12,
+          8,
+          8,
+          0,
+          3
+        ],
+        "score": 58,
+        "evidence": "Résumé screening scenarios distinguish forms of bias, though expandable examples hide the distinctions during a quick scan."
+      },
+      {
+        "reviewer": "B",
+        "components": [
+          17,
+          3,
+          11,
+          11,
+          9,
+          8,
+          0,
+          3
+        ],
+        "score": 62,
+        "evidence": "The sprocket example and quiz help students recognize automation bias, though they leave measurement and remediation open."
+      },
+      {
+        "reviewer": "C",
+        "components": [
+          16,
+          1,
+          10,
+          11,
+          9,
+          7,
+          0,
+          3
+        ],
+        "score": 57,
+        "evidence": "The buyer survey makes selection bias recognizable, but the taxonomy gives little practice measuring its effects."
+      }
+    ]
+  },
+  "receptive-fields.md": {
+    "title": "Computing Receptive Fields of Convolutional Neural Networks",
+    "selected": true,
+    "median": 90,
+    "reviews": [
+      {
+        "reviewer": "A",
+        "components": [
+          18,
+          19,
+          14,
+          15,
+          7,
+          9,
+          3,
+          5
+        ],
+        "score": 90,
+        "evidence": "Tracing input boundaries into branched graphs exposes alignment failures, but the later recurrences demand careful rereading."
+      },
+      {
+        "reviewer": "B",
+        "components": [
+          18,
+          19,
+          14,
+          15,
+          7,
+          10,
+          4,
+          5
+        ],
+        "score": 92,
+        "evidence": "Tracing input bounds from a single path into branching networks explains alignment, though the recurrence proofs slow a first pass."
+      },
+      {
+        "reviewer": "C",
+        "components": [
+          17,
+          19,
+          14,
+          15,
+          6,
+          9,
+          4,
+          5
+        ],
+        "score": 89,
+        "evidence": "Layer diagrams build toward exact region and alignment calculations, though the multi-path algebra demands slow reading."
+      }
+    ]
+  },
+  "rfguide": {
+    "title": "What is the receptive field in deep learning?",
+    "selected": false,
+    "median": 80,
+    "reviews": [
+      {
+        "reviewer": "A",
+        "components": [
+          17,
+          17,
+          12,
+          12,
+          8,
+          9,
+          1,
+          4
+        ],
+        "score": 80,
+        "evidence": "The stacked dilation example shows how coverage grows, though readers get little help implementing a general calculator."
+      },
+      {
+        "reviewer": "B",
+        "components": [
+          18,
+          17,
+          12,
+          12,
+          8,
+          8,
+          2,
+          4
+        ],
+        "score": 81,
+        "evidence": "Dilation diagrams connect larger footprints to sparse sampling, though the many layer variants get little hands-on practice."
+      },
+      {
+        "reviewer": "C",
+        "components": [
+          17,
+          17,
+          12,
+          13,
+          7,
+          8,
+          2,
+          4
+        ],
+        "score": 80,
+        "evidence": "Dilation and pooling illustrations connect depth to context, but the tour of architectures leaves little implementation practice."
+      }
+    ],
+    "source": "https://theaisummer.com/receptive-field/"
+  },
+  "rfweights": {
+    "title": "Across the CNNVerse: A Visual Guide to CNN Architectures",
+    "selected": false,
+    "median": 92,
+    "reviews": [
+      {
+        "reviewer": "A",
+        "components": [
+          20,
+          20,
+          14,
+          14,
+          7,
+          10,
+          2,
+          5
+        ],
+        "score": 92,
+        "evidence": "The editable nine-weight filter makes weight sharing tangible, though the architecture history takes considerable scrolling."
+      },
+      {
+        "reviewer": "B",
+        "components": [
+          20,
+          20,
+          14,
+          14,
+          8,
+          10,
+          3,
+          5
+        ],
+        "score": 94,
+        "evidence": "The adjustable kernel and four receptive-field cones connect arithmetic to geometry, though the PyTorch exercises live in a separate lab."
+      },
+      {
+        "reviewer": "C",
+        "components": [
+          19,
+          20,
+          14,
+          14,
+          7,
+          9,
+          2,
+          5
+        ],
+        "score": 90,
+        "evidence": "Editable filters and field growth controls connect local weights to distant pixels, though the broader CNN tour can distract."
+      }
+    ],
+    "source": "https://srini-anirudh.github.io/blogs/across-the-cnnverse/"
+  },
+  "mlintro": {
+    "title": "What is Machine Learning?",
+    "selected": false,
+    "median": 72,
+    "reviews": [
+      {
+        "reviewer": "A",
+        "components": [
+          17,
+          14,
+          12,
+          11,
+          9,
+          7,
+          0,
+          2
+        ],
+        "score": 72,
+        "evidence": "Weather clusters and short quizzes distinguish learning tasks, but readers never fit a model or investigate a failed prediction."
+      },
+      {
+        "reviewer": "B",
+        "components": [
+          17,
+          14,
+          12,
+          10,
+          9,
+          7,
+          1,
+          2
+        ],
+        "score": 72,
+        "evidence": "The cluster sequence and prediction quizzes distinguish learning tasks, though students never train a model."
+      },
+      {
+        "reviewer": "C",
+        "components": [
+          17,
+          14,
+          11,
+          10,
+          9,
+          6,
+          0,
+          2
+        ],
+        "score": 69,
+        "evidence": "Alternative cluster groupings make unsupervised learning tangible, while reinforcement learning gets only a short introduction."
+      }
+    ],
+    "source": "https://developers.google.com/machine-learning/intro-to-ml/what-is-ml"
+  },
+  "writing-good-code.md": {
+    "title": "Writing good code",
+    "selected": false,
+    "median": 84,
+    "reviews": [
+      {
+        "reviewer": "A",
+        "components": [
+          18,
+          11,
+          13,
+          14,
+          8,
+          10,
+          5,
+          5
+        ],
+        "score": 84,
+        "evidence": "The six-pixel crop diagram and boundary tests expose contract errors, but a long refactoring discussion delays the crop fix."
+      },
+      {
+        "reviewer": "B",
+        "components": [
+          18,
+          11,
+          13,
+          14,
+          8,
+          10,
+          5,
+          5
+        ],
+        "score": 84,
+        "evidence": "The six-pixel crop and threshold tests make regressions observable, though the long middle section has few visual anchors."
+      },
+      {
+        "reviewer": "C",
+        "components": [
+          18,
+          13,
+          13,
+          14,
+          7,
+          10,
+          5,
+          5
+        ],
+        "score": 85,
+        "evidence": "The six-pixel crop and threshold tests make contracts concrete, but the long refactoring section delays the crop fix."
+      }
+    ]
+  },
+  "gan": {
+    "title": "Overview of GAN Structure",
+    "selected": false,
+    "median": 73,
+    "reviews": [
+      {
+        "reviewer": "A",
+        "components": [
+          17,
+          17,
+          12,
+          9,
+          10,
+          4,
+          0,
+          1
+        ],
+        "score": 70,
+        "evidence": "Successive diagrams show the discriminator struggling as samples improve, but omit unstable training and a numerical update."
+      },
+      {
+        "reviewer": "B",
+        "components": [
+          17,
+          18,
+          13,
+          9,
+          10,
+          5,
+          0,
+          1
+        ],
+        "score": 73,
+        "evidence": "Successive diagrams build the adversarial loop one component at a time, though they omit a worked training step and failure cases."
+      },
+      {
+        "reviewer": "C",
+        "components": [
+          17,
+          17,
+          13,
+          9,
+          10,
+          5,
+          0,
+          2
+        ],
+        "score": 73,
+        "evidence": "Successive fake samples show the changing discriminator response, but the overview never computes a training update."
+      }
+    ],
+    "source": "https://developers.google.com/machine-learning/gan/gan_structure"
+  },
+  "feature": {
+    "title": "Homography examples using OpenCV (Python / C++)",
+    "selected": false,
+    "median": 87,
+    "reviews": [
+      {
+        "reviewer": "A",
+        "components": [
+          18,
+          18,
+          13,
+          13,
+          8,
+          10,
+          5,
+          5
+        ],
+        "score": 90,
+        "evidence": "The book aligns while its background drifts, making planarity visible, though the examples rely on selected correspondences."
+      },
+      {
+        "reviewer": "B",
+        "components": [
+          17,
+          17,
+          13,
+          11,
+          8,
+          10,
+          5,
+          3
+        ],
+        "score": 84,
+        "evidence": "The book alignment and billboard warp give four correspondences a clear purpose, though the matrix treatment glosses over homogeneous scaling."
+      },
+      {
+        "reviewer": "C",
+        "components": [
+          17,
+          18,
+          13,
+          13,
+          7,
+          9,
+          5,
+          5
+        ],
+        "score": 87,
+        "evidence": "Planar alignment and the billboard make corresponding points tangible, but the corrected code is separated from older snippets."
+      }
+    ],
+    "source": "https://learnopencv.com/homography-examples-using-opencv-python-c/"
+  },
+  "patches": {
+    "title": "Image classification with Vision Transformer",
+    "selected": false,
+    "median": 80,
+    "reviews": [
+      {
+        "reviewer": "A",
+        "components": [
+          14,
+          15,
+          12,
+          12,
+          8,
+          10,
+          5,
+          4
+        ],
+        "score": 80,
+        "evidence": "The CIFAR patch grid connects image slicing to tokens, but the attention blocks arrive mainly as code."
+      },
+      {
+        "reviewer": "B",
+        "components": [
+          14,
+          13,
+          13,
+          13,
+          8,
+          10,
+          5,
+          4
+        ],
+        "score": 80,
+        "evidence": "The patch grid and CIFAR-100 comparison ground the implementation, though readers must infer attention mechanics from library calls."
+      },
+      {
+        "reviewer": "C",
+        "components": [
+          14,
+          13,
+          11,
+          12,
+          7,
+          9,
+          5,
+          4
+        ],
+        "score": 75,
+        "evidence": "The patch grid and CIFAR results ground the implementation, though attention itself gets little visual explanation."
+      }
+    ],
+    "source": "https://keras.io/examples/vision/image_classification_with_vision_transformer/"
   }
 }

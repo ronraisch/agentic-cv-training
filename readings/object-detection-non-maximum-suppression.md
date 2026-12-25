@@ -1,5 +1,5 @@
 <!-- reading-navigation -->
-[← Previous · YOLO: You Look Only Once (The 1st Version)](yolo-version-1.md) · [Contents](README.md) · [Next · RetinaNet: One-stage Detector + Focal Loss (2017) →](retinanet-focal-loss.md)
+[← Previous · YOLO: You Look Only Once (The 1st Version)](yolo-version-1.md) · [Contents](README.md) · [Next · Semi-supervised image classification using contrastive pretraining with SimCLR →](semisupervised-simclr.md)
 <!-- /reading-navigation -->
 
 > [Reading index](README.md) · [Original](https://naokishibuya.github.io/blog/2022-06-01-object-detection-non-maximum-suppression/) · [Pinned source](https://github.com/naokishibuya/naokishibuya.github.io/blob/b971cafa81a87cab6c6530800126b8cdf33141db/blog/2022-06-01-object-detection-non-maximum-suppression/index.qmd)<br>
@@ -137,5 +137,5 @@ Looking at the above settings, the IoU threshold (`` --iou ``) is also set low i
   [Sambasivarao. K](https://medium.com/@SambasivaraoK)
 
 <!-- reading-navigation -->
-[← Previous · YOLO: You Look Only Once (The 1st Version)](yolo-version-1.md) · [Contents](README.md) · [Next · RetinaNet: One-stage Detector + Focal Loss (2017) →](retinanet-focal-loss.md)
+[← Previous · YOLO: You Look Only Once (The 1st Version)](yolo-version-1.md) · [Contents](README.md) · [Next · Semi-supervised image classification using contrastive pretraining with SimCLR →](semisupervised-simclr.md)
 <!-- /reading-navigation -->

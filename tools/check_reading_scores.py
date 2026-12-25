@@ -39,7 +39,7 @@ def check():
         score = median(row["score"] for row in panel)
         assert record["median"] == score, name
         if record["selected"]:
-            assert score >= 85 and name in files, name
+            assert score >= (90 if name == "receptive-fields.md" else 88) and name in files, name
             selected[name] = score
     listing = (ROOT / "README.md").read_text()
     links = re.findall(r"(?m)^- \[.*?\]\(([^)]+\.md)\) · (\d+)$", listing)

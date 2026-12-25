@@ -1,5 +1,5 @@
 <!-- reading-navigation -->
-[← Previous · Padding and stride](padding-and-strides.md) · [Contents](README.md) · [Next · Convolutional networks →](cs231n-convolutional-networks.md)
+[Contents](README.md)
 <!-- /reading-navigation -->
 
 > [Reading index](README.md) · [Original](https://github.com/d2l-ai/d2l-en/blob/23d7a5aecceee57d1292c56e90cce307f183bb0a/chapter_convolutional-neural-networks/channels.md) · [Pinned source](https://github.com/d2l-ai/d2l-en/blob/23d7a5aecceee57d1292c56e90cce307f183bb0a/chapter_convolutional-neural-networks/channels.md)<br>
@@ -330,5 +330,5 @@ Note, though, that this flexibility comes at a price. Given an image of size $(h
 [Discussions](https://discuss.d2l.ai/t/17998)
 
 <!-- reading-navigation -->
-[← Previous · Padding and stride](padding-and-strides.md) · [Contents](README.md) · [Next · Convolutional networks →](cs231n-convolutional-networks.md)
+[Contents](README.md)
 <!-- /reading-navigation -->

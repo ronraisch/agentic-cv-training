@@ -1,7 +1,7 @@
 # Classical CV for plates and airborne imagery
 
 <!-- trainee-navigation -->
-[← Previous — Features, RANSAC, warping, optical flow and tracking](../reading/cv-matching-motion.md) · [Next → — Rectify a licence plate and stitch two airborne images](../../labs/research/02-classical-cv.md)
+[← Previous — Features, RANSAC, warping and optical flow](../reading/cv-matching-motion.md) · [Next → — Rectify a licence plate and stitch two airborne images](../../labs/research/02-classical-cv.md)
 <!-- /trainee-navigation -->
 
 [CV syllabus](../syllabi/cv.md) · [Plate rectification and stitching](../../labs/research/02-classical-cv.md)
@@ -101,5 +101,5 @@ The padded point (20, 24) maps to (110, 57). Subtracting the origin, doubling an
 Check lens distortion, rolling shutter, moving objects and exposure differences before changing models. Reject a global warp when independent residuals exceed the agreed tolerance. Geospatial accuracy requires a reference system and independent measurements. A two-image planar approximation does not establish an orthomosaic. Stitch exactly two images. Extending the exercise requires explicit mentor approval.
 
 <!-- trainee-navigation -->
-[← Previous — Features, RANSAC, warping, optical flow and tracking](../reading/cv-matching-motion.md) · [Next → — Rectify a licence plate and stitch two airborne images](../../labs/research/02-classical-cv.md)
+[← Previous — Features, RANSAC, warping and optical flow](../reading/cv-matching-motion.md) · [Next → — Rectify a licence plate and stitch two airborne images](../../labs/research/02-classical-cv.md)
 <!-- /trainee-navigation -->

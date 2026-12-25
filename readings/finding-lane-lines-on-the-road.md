@@ -1,5 +1,5 @@
 <!-- reading-navigation -->
-[← Previous · Hough line detection](houghlines.md) · [Contents](README.md) · [Next · Camera calibration →](calibration.md)
+[← Previous · Image thresholding](thresholding.md) · [Contents](README.md) · [Next · Basic concepts of the homography explained with code →](homography.md)
 <!-- /reading-navigation -->
 
 > [Reading index](README.md) · [Original](https://naokishibuya.github.io/blog/2017-02-04-finding-lane-lines-on-the-road/) · [Pinned source](https://github.com/naokishibuya/naokishibuya.github.io/blob/b971cafa81a87cab6c6530800126b8cdf33141db/blog/2017-02-04-finding-lane-lines-on-the-road/index.qmd)<br>
@@ -209,5 +209,5 @@ We first need to detect the horizontal line (between the sky and the earth) for 
   Udacity
 
 <!-- reading-navigation -->
-[← Previous · Hough line detection](houghlines.md) · [Contents](README.md) · [Next · Camera calibration →](calibration.md)
+[← Previous · Image thresholding](thresholding.md) · [Contents](README.md) · [Next · Basic concepts of the homography explained with code →](homography.md)
 <!-- /reading-navigation -->

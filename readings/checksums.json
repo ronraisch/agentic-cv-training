@@ -453,6 +453,7 @@
     "fourier-transform.md": "79852660930faedaca035e7499a916129505cb71202ff7a9a8785a63bc692edb",
     "gentle-visual-intro-to-data-analysis-python-pandas.md": "aec1ca3124205d0c7785b024892ab29c7e57cb8caceff79688e9cec89c0f1e89",
     "geometric-transformations.md": "d98cf7158c0ee90cb9e3224d14711ecca660c46528cb3d09bff5c335dca52ebe",
+    "git-branching.md": "124a3e9417ba55b7e894d643c8ef5cb795dbe80a84b09612ab0ab28594ac018e",
     "grad-cam.md": "7758c4309beba5cfdcbaf1f3ead4ca23f171693c041b0cbc8ad12760758d3797",
     "homography.md": "049adf3897b535840b4585d0a1ffdd22daf46ea393a9529a940fd953b4e8f2e6",
     "houghlines.md": "2ebbe78beb3ed34476053346d8d251615b7abd13bf38da06db4086e672c165be",
@@ -733,6 +734,7 @@
     "media/3299e1ace7e22b7b7db30eb0.png": "3299e1ace7e22b7b7db30eb0da0989e0e21957e9ac5f90e918eea3f47c4eddb1",
     "media/329cc9d2251837e26578f133.png": "329cc9d2251837e26578f1330aee55feba5bd2307934105a48ca7eaee9ee6b1e",
     "media/3327349d11697c2309388fd6.png": "3327349d11697c2309388fd633db766197b2c414cf3c1b70ca5b702256251925",
+    "media/333ca1f1949b8b0f9c09cd59.png": "333ca1f1949b8b0f9c09cd59803fdb5383790e2e6463d5151175aa16ae2f83df",
     "media/333f83b82de52d15316300ab.png": "333f83b82de52d15316300ab6f111b9d6749873f79d73c1c239383324dddae0e",
     "media/33c8d437f6de47073d99c36c.svg": "33c8d437f6de47073d99c36c239132aef2f1c7f0b64e952610d7c6bf79da5590",
     "media/3453082eba2029e5d7329a28.png": "3453082eba2029e5d7329a2874ca152c8a7f5dfd2dfb18d4b38239fab6f23073",
@@ -895,6 +897,7 @@
     "media/5962d26d9bc59dd72536cd64.png": "5962d26d9bc59dd72536cd64ca54bff11a818b27a79fafd957326e8e3166376c",
     "media/599f85f603f12977d87aa825.jpg": "599f85f603f12977d87aa825c570a589782c43e9e8077054c58c557c4c399b6f",
     "media/59b0daa246e8bf09b06ce1a8.png": "59b0daa246e8bf09b06ce1a84b02ec3c6e35170ac59475164fba73c52a43e812",
+    "media/59b6fb032833cfb9cb5349f3.png": "59b6fb032833cfb9cb5349f3ce1a0478035e9344c459c304fd893d21bdee14fc",
     "media/59fa8ca609df86f666a09a65.png": "59fa8ca609df86f666a09a65fd7d3b08a0a06ed6004bfa3099eecfc21e2654da",
     "media/5a1c88f5ebb9bd515d251869.png": "5a1c88f5ebb9bd515d251869656b13f9d21d04c6f500d8b0b752e2d10a7a2f59",
     "media/5a539762bf8b00de45ae5004.png": "5a539762bf8b00de45ae5004e660d439b6031b64d113f443913460499b3bfa4b",
@@ -918,6 +921,7 @@
     "media/5d6dea64ae6f491ef2de2120.png": "5d6dea64ae6f491ef2de21201b932c1564ffbb3c5c74b46dc13d8f1275fc67f5",
     "media/5d8a9c6cc74a10ea24975284.png": "5d8a9c6cc74a10ea249752842d0b5d4080296f87dc4e78acfbcf804e6beeee18",
     "media/5f2b6bb2468e6203c16316f3.png": "5f2b6bb2468e6203c16316f3da505e64777e5ee2ca62b7f318b9f62a6f44e607",
+    "media/5f673cedb38f9ca7165a1466.png": "5f673cedb38f9ca7165a14662acc45d772fcc9f50a3f9a55a0c7771318fc5e4d",
     "media/5f85f00a27e48125cd9445f5.png": "5f85f00a27e48125cd9445f562943b2ca8e7a73d61e9de381fc106a21463e5c4",
     "media/5f90d8240ab238363da0df2f.jpg": "5f90d8240ab238363da0df2f9cc2b0ab30657fd941b18e2069d5f2aba1a43208",
     "media/5fdec28c30c2e4c014a342a4.png": "5fdec28c30c2e4c014a342a4c46e6bd342e59f9f88076dd10273a3400cbb5951",
@@ -935,6 +939,7 @@
     "media/61aaabda50b93058dad22cb7.png": "61aaabda50b93058dad22cb79766d09dbde0c61374b19a8e217fa5b76f39bfd6",
     "media/61b75357a7a4d43d80081f91.gif": "61b75357a7a4d43d80081f9183ddf0d139d879bc674a6bbbac1bcd4c95f2860f",
     "media/61e7e4fde15a6bed9b9cc423.png": "61e7e4fde15a6bed9b9cc423e75ca0e1565fa58ef289b38db9c809c16a56b741",
+    "media/625c2a96cadff819676c0027.png": "625c2a96cadff819676c0027292e261d04e1a59631a3557c5214d25cbd0e8327",
     "media/62ddbefb3945d497f3e9b0b9.jpg": "62ddbefb3945d497f3e9b0b9b1d9864b8285a5f6c5cfe317b4cb5a7fea166795",
     "media/632e07bf903e7362c9d79f97.png": "632e07bf903e7362c9d79f97a3210f703a9517b157d05ca980fb691615d2d57d",
     "media/636483e610fd733678bc2ef2.png": "636483e610fd733678bc2ef296d9723dfe48560c0a577293b12c6ca741292ca1",
@@ -961,6 +966,7 @@
     "media/692515459247c6f1b1bf30b4.png": "692515459247c6f1b1bf30b4a86b425e0b13506d85fb9612971595be352c7b23",
     "media/6931151ee38ccf86fbafea51.png": "6931151ee38ccf86fbafea51de19c6d741cc36aab9be6f0f0cb19f21e4cf534d",
     "media/6940ba5c8c2c53cc7a4fc6e4.png": "6940ba5c8c2c53cc7a4fc6e4f2b986203d55af3e0a6eec38ecbb781c7f695606",
+    "media/6978f99aca0e75529141852f.png": "6978f99aca0e75529141852fd327115170f6d0bcc866068b3b3988ed10fb66ac",
     "media/6983d86d2743705e2ae171e0.png": "6983d86d2743705e2ae171e0db0491d07e0be48f07fa46d32590cb83ca11109e",
     "media/6993d758e1afc3d24572cb7f.svg": "6993d758e1afc3d24572cb7f416d3ef8e133f296826e0fb52123f465018339cc",
     "media/69e3763c6e6ca75ae3b54b16.png": "69e3763c6e6ca75ae3b54b16fea7c4d3e58a4900c6366b51b03d5abe4668d7a2",
@@ -972,6 +978,7 @@
     "media/6b9c73f5f6e21ac9a7affbd6.png": "6b9c73f5f6e21ac9a7affbd6c1f87247a472a0421e7575ba7178145e0da0676c",
     "media/6c110d332146593f84d7e021.png": "6c110d332146593f84d7e021e81ae1ada4fd1a0c8f2c0d28738d959997196d41",
     "media/6c22b143a14db3df796814db.png": "6c22b143a14db3df796814dbfecaf63f310fc0385bd2783f56961e482d6aafd3",
+    "media/6c4867e9c975a5cb277f9622.png": "6c4867e9c975a5cb277f96220f0eb5e5e7c6cbab2f32f623b91af00156a0b0fb",
     "media/6cb95e911ad4572718b2cd3a.png": "6cb95e911ad4572718b2cd3a650db2ba6d983b1513ae8bdaa7b6d1230484e3b0",
     "media/6cf29bda9b73a6b7d9d582dc.png": "6cf29bda9b73a6b7d9d582dc40278a0c306f515b6a194b739913f7503257c459",
     "media/6d1901080861046555bbebcd.jpg": "6d1901080861046555bbebcd40661185902e7fe393db2dc24115966e57cd23b0",
@@ -1094,6 +1101,7 @@
     "media/8992b43866d694bd3efea5c4.png": "8992b43866d694bd3efea5c4e39449d8797a2f2ef9b612d1a5805aef11fae306",
     "media/8a01523b117bd8c902e55b9f.png": "8a01523b117bd8c902e55b9f615a5743fbd1630430dfe3d81da24d8423454bc7",
     "media/8a09227bc20f2e2d12957dc5.png": "8a09227bc20f2e2d12957dc5fc008c484c20ed4ec9d6181be316de805b901782",
+    "media/8a2089c22b305201b1c876b5.png": "8a2089c22b305201b1c876b5fdebc598d3027df5b1f0421e0cd9eea77044fdde",
     "media/8a6be9a4f003e6c979d2129b.jpg": "8a6be9a4f003e6c979d2129b4134bd72f521644be2756d0ded81bbc96872e818",
     "media/8a72106df50e29807c26160f.jpg": "8a72106df50e29807c26160fa769ba914351d9238180d2f9e04f14bf96d1db34",
     "media/8a98f3d545756a359c93254b.png": "8a98f3d545756a359c93254b3cea67471ee41cca5332693f02024b059a7c9d48",
@@ -1129,6 +1137,7 @@
     "media/91520b3ec028bac85f176dfa.png": "91520b3ec028bac85f176dfac3aa9753254625118d18c098322a0a369c6c8770",
     "media/918bbd20bc19ecf5f2d7b293.webm": "918bbd20bc19ecf5f2d7b293e4bc66de5024c329bd923061ec5e4018ab8d45db",
     "media/919fff9f092e1cd1e1451674.png": "919fff9f092e1cd1e14516743b5e70a9dbfdf1de4b4755800455d369dd205bec",
+    "media/9268b5ac7a17777e11b1f5c9.png": "9268b5ac7a17777e11b1f5c976534a5e92f805526fde8bb47bec4d5400f9a240",
     "media/92cc7d636ca4e62b2677cd85.png": "92cc7d636ca4e62b2677cd8511b30d9d957421323e60e49c63b5f12a0e6c62d0",
     "media/92d07ec40d678a5b1af7b3d9.png": "92d07ec40d678a5b1af7b3d9112b234ca71804013856a0a6402c5e2ac5ed6017",
     "media/92f9c3d15dacf4bf3208c3fb.png": "92f9c3d15dacf4bf3208c3fb0ff5db5e301df8e510e58b094d567103725b295b",
@@ -1209,6 +1218,7 @@
     "media/a1f5c7484f5c11cadc9495c0.png": "a1f5c7484f5c11cadc9495c0462677a57d158420c6cbd988665b14ca2196b6b1",
     "media/a217a50809cf47458ce65569.png": "a217a50809cf47458ce6556989c6bef1d7d7ec913588f96ca3f69c1674c54118",
     "media/a22b2b6b189c15564352bf47.png": "a22b2b6b189c15564352bf4709a1edf7755e1cc10158b4101e3011f39dbf84ac",
+    "media/a23d0f28c61c646f124768dc.png": "a23d0f28c61c646f124768dc8019232a6bfe4be8999050774146c851fbd4f687",
     "media/a251742a6afc14468d82a3a4.svg": "a251742a6afc14468d82a3a4a2df989a304d7440e74dc18a7300e67d2c08b7b7",
     "media/a262fd818979b2edd5644d15.png": "a262fd818979b2edd5644d15d85bc6c0bdb630e1588eb25ba152eaab910a3216",
     "media/a2c3f4a5a7f9838d302ee224.png": "a2c3f4a5a7f9838d302ee2247e69db2d374e79bb87331a68f5dbbde7e1727400",
@@ -1296,6 +1306,7 @@
     "media/be8c720830b41556ec588e02.png": "be8c720830b41556ec588e0222620e397c9c1d60f649245982e56bbe7b0ce8d5",
     "media/bead3dcd79bbdb7db4c5eaf1.png": "bead3dcd79bbdb7db4c5eaf1c4e297d52db87b8d65e508d6322768291bd9ddbf",
     "media/bee0c0af268b099cd250d169.jpeg": "bee0c0af268b099cd250d169c3cdcf2af7077ea79696662e969c4e696dddd2b7",
+    "media/bf42b507770a57f33b987cb5.png": "bf42b507770a57f33b987cb5e0689e626fade195cdedaedf8b8f228602c9a4e6",
     "media/bf480b5e31e0ee2f4f27e0fa.png": "bf480b5e31e0ee2f4f27e0fa0f9638addbbc343f6104fb8f7b5e367705c5bdd6",
     "media/c051ac12469afafaddf5b3cf.png": "c051ac12469afafaddf5b3cf9b7a32502df04e7721a521e0402f2cc6831b991c",
     "media/c089810f035adb9a413c7b2b.png": "c089810f035adb9a413c7b2bcca3e9dff0c668baf3fbf26a56147f4f2e226468",
@@ -1322,6 +1333,7 @@
     "media/c57269430066a8567b3a0587.png": "c57269430066a8567b3a058710107f91f984c03546051ee0752d86730c82b4c2",
     "media/c57841b34cf1d0adfc60ecdf.svg": "c57841b34cf1d0adfc60ecdfb250962c6898b09f2c2950f8620334e9bad1434c",
     "media/c599107951905474b4aa6d3a.png": "c599107951905474b4aa6d3aaf9b96c8499f51c0918021d21f2648df4b6a0569",
+    "media/c5fb87cff6f27351d27d0a1e.png": "c5fb87cff6f27351d27d0a1ef6c8a109c7e232312e6a92cbd2c5f493cf429f81",
     "media/c66f4509da1c189a11006d43.jpg": "c66f4509da1c189a11006d4361746948dea745746192edf43a12fd0d9a8cf229",
     "media/c685bd6852b1cb8df542f02f.png": "c685bd6852b1cb8df542f02f40fcd6c7016e2f5581e481518b917fdbbb434916",
     "media/c6d3360f8c0a4701b7334818.png": "c6d3360f8c0a4701b73348186ef0ac01e635a297a99cec1c59451b4f7cdce691",
@@ -1339,9 +1351,13 @@
     "media/c9eed0981bc12080620e5b18.jpg": "c9eed0981bc12080620e5b18495d1243101e61822cad9c1c077f5d32a9856f77",
     "media/c9f713d3af3f74d20acbf9e8.jpg": "c9f713d3af3f74d20acbf9e89012f4a74b9511009ff0e6a0fd49a7f675357d0f",
     "media/c9fff160cf6dbe143d30e5b5.png": "c9fff160cf6dbe143d30e5b5f9bdcad17f97b993486f5f5c14e8d1d207d19d8d",
+    "media/ca602c7c4220de54384fe845.png": "ca602c7c4220de54384fe845cf963358bedf898cd8c01c894176bcf39a0dfff8",
     "media/caaf80d0a3638a438e092640.png": "caaf80d0a3638a438e092640ea3a44b58f448b646cff67838978502076d6c2bc",
+    "media/cad6c7ee9e7dea004f03a297.png": "cad6c7ee9e7dea004f03a297e186b60a32581ae1148f1e06277a1f53d4fa7dd4",
     "media/cae7f4f5d7d8a49e63588721.png": "cae7f4f5d7d8a49e635887216f53e1cf4721581f8528c99cfca31f1f6a15e82f",
     "media/cbb54a130d8e9eb4c259c022.png": "cbb54a130d8e9eb4c259c0224e9a82bbc50ed2c29fb5dab6e71874f49dd34520",
+    "media/cbebbe6ec9042eeb7706fcea.png": "cbebbe6ec9042eeb7706fcea0bfb27a053740e11dd5079a0fcb7b828ffe08536",
+    "media/cbf9851807d9f3be823dccf5.png": "cbf9851807d9f3be823dccf5edeb1e0d5d6a917fe3a6280df3531665fbfe1c16",
     "media/cc7f5da512bdab1e1a053f1a.svg": "cc7f5da512bdab1e1a053f1a819b8af8307efe8aca829b1d6a39df6f9943c993",
     "media/cccec8a29b6991383d006b9c.png": "cccec8a29b6991383d006b9c18265f2413f058f8b40d8f40357c3676a1234289",
     "media/ccf8cb7c34c6a6036dcc1261.png": "ccf8cb7c34c6a6036dcc126124991aa9485011d2e1c2ebb6749af21442466c95",
@@ -1423,6 +1439,7 @@
     "media/dcef18b296a7b577e7b27238.png": "dcef18b296a7b577e7b272382e3be657e9079003fc641bfe0695a5ed17d1cdf4",
     "media/dd1f5b0392f9adb44ffaee9e.png": "dd1f5b0392f9adb44ffaee9e205f1d87fe3653a071c7a2d652c3f7f930755649",
     "media/de1644882340523d74d93fa4.jpg": "de1644882340523d74d93fa4b858a182ccaa7780c8eb429ed1217e712fd374ed",
+    "media/de3e86920aa3ca981e8d6899.png": "de3e86920aa3ca981e8d6899b8faa02220ab492e4d36b8aedbcdd7e1bbe42763",
     "media/de63e09ac1525e5bd47a0044.png": "de63e09ac1525e5bd47a00440b5c0d645309db0a846b957cd40699598dfe70fa",
     "media/de65309953f108ee9132d1c3.png": "de65309953f108ee9132d1c3326a630102d4d91237c24de9010b6a5a375ada3f",
     "media/de6af732ed2be1e841cefbbf.png": "de6af732ed2be1e841cefbbff59bcf2afa978c2d82bf340045fdb535908b60d6",
@@ -1478,6 +1495,8 @@
     "media/ed40570f7df9f1edb439a1bb.png": "ed40570f7df9f1edb439a1bb2b24666d477e8096a2f984953af44d7123c46aea",
     "media/ed650e68c3ee4dc9e4ad7889.svg": "ed650e68c3ee4dc9e4ad788996442ef1a1f2044dc7cab699afe6f02f8468bda2",
     "media/ed90132b13892b846cb5903f.png": "ed90132b13892b846cb5903fbc00d73a8fbbd3c1f71e6d9948b5f3c9864f0d76",
+    "media/edbd9662d54a9b91de55bf6f.png": "edbd9662d54a9b91de55bf6f7427018eaece78fa29b51e96e122f36723668cca",
+    "media/edf86e8f02e8e0aabb45d138.png": "edf86e8f02e8e0aabb45d138b48d98c16ad749bfd616b7b2b272fe2ab25d1b73",
     "media/ee69731424e4e755eb41b3c3.png": "ee69731424e4e755eb41b3c317cae207f98e269aaea6250cf541d3f6910e8ba9",
     "media/ee69e76ebb5ffafcef9cb76a.png": "ee69e76ebb5ffafcef9cb76aedab4e0b2f08cbe41942f39ef1d564210ed2933e",
     "media/ef10ed124e39df37055a2680.svg": "ef10ed124e39df37055a26808da195d0ef624129e7f14b5f753f3058c4178f5d",
@@ -1507,6 +1526,7 @@
     "media/f49eba502395449bcc1a6b50.jpg": "f49eba502395449bcc1a6b50be076b71921aa93ac8b0a263dbce5056d52b3763",
     "media/f4caba89aed17b54e84a9a78.png": "f4caba89aed17b54e84a9a78adf88585f7af1f792d991576742e0565f9e26a62",
     "media/f4eb32e1b4596fb3340b3035.png": "f4eb32e1b4596fb3340b3035bd3d163a0d5bd63f807de5c5e3e675294dd1f887",
+    "media/f5171f8c5c7d8e62b6962c16.png": "f5171f8c5c7d8e62b6962c1621eefaa4575e40a99bb1a76df20469fab2194673",
     "media/f55751e03248f41ff427a969.png": "f55751e03248f41ff427a969e93cee291bf29c3dcf8eb8edd4f6c27e10f3e8b3",
     "media/f58dd3a57c47429ea7ab020b.gif": "f58dd3a57c47429ea7ab020b370e62e361670cd1f8a502dbaa3c0a2c67662d49",
     "media/f5bf1bb9326ccc3fc91ecd42.png": "f5bf1bb9326ccc3fc91ecd42aaf178618804d6a2d46f719be16843210942a3d7",
@@ -1541,12 +1561,15 @@
     "media/fc4c4eada4610bbdcf6bf9ca.png": "fc4c4eada4610bbdcf6bf9ca7ef0456bbe76efa5f3707a84d0ce6e353a42502c",
     "media/fc52c2120e3f788f546cdc2e.png": "fc52c2120e3f788f546cdc2e47691d050f2cc73d44446b8fa356e2e115e192c3",
     "media/fc9210304cb0303ed3796ce3.png": "fc9210304cb0303ed3796ce3a84dc5c2a54cb0ead610dfab68e61270fe35b23b",
+    "media/fc9544fdafcad2fc9179385f.png": "fc9544fdafcad2fc9179385f589121bcd8d2dae22b4e686788a529718c90a1c0",
     "media/fd06ffe2fca74105bf79e0d1.svg": "fd06ffe2fca74105bf79e0d1a9e30d4af1b2c2a80d58e3e25556f3c2f3045040",
     "media/fd3af705e8cafdc1b58ac8b5.svg": "fd3af705e8cafdc1b58ac8b5043c1e5f8bf5666b52484983dcc06532cfb9ae95",
     "media/fd6a14cb559f2e4552aeb5ca.png": "fd6a14cb559f2e4552aeb5ca631daa09994c50cf480a8c905668cb9a024e5335",
     "media/fd6e2158c1ec73294a2915b5.png": "fd6e2158c1ec73294a2915b5637d77f6913fe361316b3df397c398cc6128b8a1",
     "media/fe3679e25fb2457e77268039.png": "fe3679e25fb2457e772680390f65054917de71d4a5cdde4e0eb430c65455b528",
     "media/fe384aa69895ad5997cb3d8d.png": "fe384aa69895ad5997cb3d8d6a7bee9bfd1c8f26154402d6d0bfed78a73fc697",
+    "media/fe9caaf4e7e45c907d05a1e5.png": "fe9caaf4e7e45c907d05a1e5a57c97516b938689f3362c25836e4f3afd579e83",
+    "media/fea56bea4d8ff7f47aea2f3b.png": "fea56bea4d8ff7f47aea2f3b38fc62812cb0a809bbbf0cd5a3260b93397f9f21",
     "media/ff089bad81c62a500e32b77f.png": "ff089bad81c62a500e32b77f7999940b749ed31d0d71a9b72bf71beb2c95128b",
     "media/ff0abbce5538575bf1049cf7.png": "ff0abbce5538575bf1049cf76e1379af4e67873ded586432c038ff34b4f88f2a",
     "media/ffaa695dc150bf8e90678938.png": "ffaa695dc150bf8e90678938fba4e4e6a19f6b9e0600b41f2036fe1b7f7acb89",
@@ -1569,6 +1592,8 @@
     "rag-evaluation.md": "ebba4f8d9178a3c58f76574c45e638e3d5537c6b74fc8de543f780f2751e32f4",
     "random-forests.md": "b3a815b1a65c56615d0869802fff7a7787ea9d37415cd155f99f821adb01c5c2",
     "rcnn.md": "647ea228f6446cc1973b87fa9283cebc6393fece08a72e33186a71ced35baaf9",
+    "receptive-fields.md": "088fe437285293dd26e720b7238a60e4113f071efb24417ce2170cbc30944280",
+    "regression-loss.md": "5eb144d2140dfb56baba410db27d4f8650be201330c205b1a816bbc7f66a04cb",
     "resnet.md": "ef1fda76be35165b97de25de459a38835ad66df96d062a3caca78749f509da4f",
     "retinanet-focal-loss.md": "fddcbc892c8760151065a2531bccbb84f77786722b81cf5a617cbcd88c3a01e5",
     "rnn.md": "20fe1e54ce44035e2dec6659ee6f90df69f53828f3423cfcb40b76b03aecc7d5",
@@ -1585,6 +1610,7 @@
     "trees-classification.md": "086bc58858e756bcb89d017c8e2fc73d316a6a251c3941f710478fd7e5f82ec1",
     "tutorial-inference-with-mask2former.md": "e0ed805a69b045614b2e1bc247105851b4327960ec3003b46c0e3b6860f1980a",
     "tutorial-svd.md": "de60e638adcfd4e7e02e9966f499a27855e4baa86a127ae9ec4ae6631da0162b",
+    "types-of-bias.md": "5e8297b54ee67071b76f74608b57880015a7b24d2e0ad9293acea5906b2351f8",
     "uva-ae-cifar10.md": "070ac7c327d75672c8a9d6008e351d669512d4c94c690ccced4af7538d34dd4c",
     "uva-inception-resnet-densenet.md": "11f1df56c29ff5486ffca3f7f1814e19113321850a41c094ddec3a2945a26fe6",
     "uva-simclr.md": "93f63d32fca9d96b8563176cae220c95e4c8868b6c6388ad60fda842d2cf890b",
@@ -2321,6 +2347,30 @@
     ],
     "online_images": [],
     "source_sha256": "e7e4ea1741483f41354549bd1bc1ddaf63fd0d88ea22b50eb6d65d11252f35cc"
+  },
+  "git-branching.md": {
+    "inputs": {
+      "https://git-scm.com/book/en/v2/images/basic-branching-1.png": "a23d0f28c61c646f124768dc8019232a6bfe4be8999050774146c851fbd4f687",
+      "https://git-scm.com/book/en/v2/images/basic-branching-2.png": "edf86e8f02e8e0aabb45d138b48d98c16ad749bfd616b7b2b272fe2ab25d1b73",
+      "https://git-scm.com/book/en/v2/images/basic-branching-3.png": "edbd9662d54a9b91de55bf6f7427018eaece78fa29b51e96e122f36723668cca",
+      "https://git-scm.com/book/en/v2/images/basic-branching-4.png": "625c2a96cadff819676c0027292e261d04e1a59631a3557c5214d25cbd0e8327",
+      "https://git-scm.com/book/en/v2/images/basic-branching-5.png": "333ca1f1949b8b0f9c09cd59803fdb5383790e2e6463d5151175aa16ae2f83df",
+      "https://git-scm.com/book/en/v2/images/basic-branching-6.png": "cad6c7ee9e7dea004f03a297e186b60a32581ae1148f1e06277a1f53d4fa7dd4",
+      "https://git-scm.com/book/en/v2/images/basic-merging-1.png": "cbf9851807d9f3be823dccf5edeb1e0d5d6a917fe3a6280df3531665fbfe1c16",
+      "https://git-scm.com/book/en/v2/images/basic-merging-2.png": "fea56bea4d8ff7f47aea2f3b38fc62812cb0a809bbbf0cd5a3260b93397f9f21"
+    },
+    "media": [
+      "media/333ca1f1949b8b0f9c09cd59.png",
+      "media/625c2a96cadff819676c0027.png",
+      "media/a23d0f28c61c646f124768dc.png",
+      "media/cad6c7ee9e7dea004f03a297.png",
+      "media/cbf9851807d9f3be823dccf5.png",
+      "media/edbd9662d54a9b91de55bf6f.png",
+      "media/edf86e8f02e8e0aabb45d138.png",
+      "media/fea56bea4d8ff7f47aea2f3b.png"
+    ],
+    "online_images": [],
+    "source_sha256": "b05c3891859eb039f86a00edad52ef0e9091c29d0c0a823b8d662134b2322e37"
   },
   "git-novice": {
     "upstream_files": {
@@ -3741,6 +3791,50 @@
     "online_images": [],
     "source_sha256": "039e028b8d7e637dbeb304bca9b1db5a824b6762353c73aa589820ba51784755"
   },
+  "receptive-fields.md": {
+    "inputs": {
+      "https://distill.pub/2019/computing-receptive-fields/#figure0": "ca602c7c4220de54384fe845cf963358bedf898cd8c01c894176bcf39a0dfff8",
+      "https://distill.pub/2019/computing-receptive-fields/#figure1": "c5fb87cff6f27351d27d0a1ef6c8a109c7e232312e6a92cbd2c5f493cf429f81",
+      "https://distill.pub/2019/computing-receptive-fields/#figure2": "fc9544fdafcad2fc9179385f589121bcd8d2dae22b4e686788a529718c90a1c0",
+      "https://distill.pub/2019/computing-receptive-fields/#figure3": "8a2089c22b305201b1c876b5fdebc598d3027df5b1f0421e0cd9eea77044fdde",
+      "https://distill.pub/2019/computing-receptive-fields/#figure4": "f5171f8c5c7d8e62b6962c1621eefaa4575e40a99bb1a76df20469fab2194673",
+      "https://distill.pub/2019/computing-receptive-fields/#figure5": "cbebbe6ec9042eeb7706fcea0bfb27a053740e11dd5079a0fcb7b828ffe08536",
+      "https://distill.pub/2019/computing-receptive-fields/#figure6": "de3e86920aa3ca981e8d6899b8faa02220ab492e4d36b8aedbcdd7e1bbe42763",
+      "https://distill.pub/2019/computing-receptive-fields/#figure7": "9268b5ac7a17777e11b1f5c976534a5e92f805526fde8bb47bec4d5400f9a240",
+      "https://distill.pub/2019/computing-receptive-fields/#figure8": "59b6fb032833cfb9cb5349f3ce1a0478035e9344c459c304fd893d21bdee14fc"
+    },
+    "media": [
+      "media/59b6fb032833cfb9cb5349f3.png",
+      "media/8a2089c22b305201b1c876b5.png",
+      "media/9268b5ac7a17777e11b1f5c9.png",
+      "media/c5fb87cff6f27351d27d0a1e.png",
+      "media/ca602c7c4220de54384fe845.png",
+      "media/cbebbe6ec9042eeb7706fcea.png",
+      "media/de3e86920aa3ca981e8d6899.png",
+      "media/f5171f8c5c7d8e62b6962c16.png",
+      "media/fc9544fdafcad2fc9179385f.png"
+    ],
+    "online_images": [],
+    "source_sha256": "9d4e3122fad321b57b21ccbe3722196b2f7c63169a157e7992f5f23dde1c1abe"
+  },
+  "regression-loss.md": {
+    "inputs": {
+      "https://developers.google.com/static/machine-learning/crash-course/linear-regression/images/loss-lines.png": "6c4867e9c975a5cb277f96220f0eb5e5e7c6cbab2f32f623b91af00156a0b0fb",
+      "https://developers.google.com/static/machine-learning/crash-course/linear-regression/images/model-mae.png": "6978f99aca0e75529141852fd327115170f6d0bcc866068b3b3988ed10fb66ac",
+      "https://developers.google.com/static/machine-learning/crash-course/linear-regression/images/model-mse.png": "bf42b507770a57f33b987cb5e0689e626fade195cdedaedf8b8f228602c9a4e6",
+      "https://developers.google.com/static/machine-learning/crash-course/linear-regression/images/mse-left.png": "fe9caaf4e7e45c907d05a1e5a57c97516b938689f3362c25836e4f3afd579e83",
+      "https://developers.google.com/static/machine-learning/crash-course/linear-regression/images/mse-right.png": "5f673cedb38f9ca7165a14662acc45d772fcc9f50a3f9a55a0c7771318fc5e4d"
+    },
+    "media": [
+      "media/5f673cedb38f9ca7165a1466.png",
+      "media/6978f99aca0e75529141852f.png",
+      "media/6c4867e9c975a5cb277f9622.png",
+      "media/bf42b507770a57f33b987cb5.png",
+      "media/fe9caaf4e7e45c907d05a1e5.png"
+    ],
+    "online_images": [],
+    "source_sha256": "0c54a65dcf1c0861d9990a7a0619e0f3f65b2830e38f1b33e14290814b04dcda"
+  },
   "resnet.md": {
     "media": [
       "media/0bf41e3a670d140a4df2b0a0.svg",
@@ -4006,6 +4100,12 @@
       "_static/img/knowledge_distillation/fitnets_knowledge_distill.png": "1570e6d5c5fc1dee2b59e2eecd30b4b5bce732dee5e3c179bf4db47f0849aa8c",
       "beginner_source/knowledge_distillation_tutorial.py": "3b67a998c063bf54638a3d0092ad1546a256adf8f49a94f4228d123f4022a69c"
     }
+  },
+  "types-of-bias.md": {
+    "inputs": {},
+    "media": [],
+    "online_images": [],
+    "source_sha256": "199feee620befeae2620851b8c9339bc22fb794be3385c4ee9889e6d2524ff09"
   },
   "umap": {
     "upstream_files": {

@@ -23,6 +23,8 @@ For a shape-by-shape walkthrough, see the chapters on [classification](dl-classi
 
 - [Receptive field grows by the distance between taps](#receptive-field)
 
+- [One 5×5 filter or two 3×3 filters?](#pixel-paths)
+
 - [Fully connected and fully convolutional](#fully-connected-and-fully-convolutional)
 
 - [Residual paths add features while bottlenecks reduce the cost of mixing them](#architecture-ideas-worth-retaining)
@@ -148,6 +150,62 @@ How wide is the theoretical receptive field after three 3-wide layers with strid
 The receptive field starts at 1. Each layer adds two input positions at stride 1, so the total is 1 + 3 × 2 = 7.
 
 </details>
+
+<a name="pixel-paths"></a>
+
+## One 5×5 filter or two 3×3 filters?
+
+Light up one pixel in an otherwise dark 5×5 patch. Move it from the corner to the centre. Will the output change? Compare two networks with one channel throughout, stride one, no padding, no bias and no activation. Set every weight to one.
+
+The large filter sums the patch once. Either pixel gives **1**. The first small filter produces a 3×3 map. Its nine overlapping windows all include the centre, but only one includes the top left corner. Summing the map gives **9** for the centre and **1** for the corner.
+
+![Each entry gives the response to a unit pixel there. The large filter gives one everywhere. The stack gives one at the corners and nine at the centre.](assets/cnn-pixel-paths.svg)
+
+Each square represents a separate experiment. The number counts routes from that pixel to the same output.
+
+### What happens if each filter takes an average?
+
+Both networks preserve a constant image. The direct filter gives every pixel weight **1/25**. Each route through the stack contributes (1/9) × (1/9) = 1/81. The centre gets **9/81** and a corner gets **1/81**. For the pixel immediately to the right of centre, three rows of windows and two columns cover it, giving 6/81.
+
+```python
+import numpy as np
+from numpy.lib.stride_tricks import sliding_window_view
+
+for pixel in [(0, 0), (2, 2), (2, 3)]:
+    x = np.zeros((5, 5))
+    x[pixel] = 1
+    windows = sliding_window_view(x, (3, 3))
+    hidden = windows.mean(axis=(-2, -1))
+    print(pixel, x.mean(), round(hidden.mean(), 4))
+# (0, 0) 0.04 0.0123
+# (2, 2) 0.04 0.1111
+# (2, 3) 0.04 0.0741
+```
+
+With learned filters, each route contributes the *product* of its two weights. Products can cancel or vanish. To measure local influence on a trained network, change one pixel slightly and measure the output change per unit perturbation. The receptive field tells you where to look. The weights and activations determine what you will find.
+
+### Can the stack learn every 5×5 filter?
+
+Without activations, the two layers collapse to one linear filter. A direct kernel lets you pick 25 coefficients independently. The stack uses 18 weights, but doubling the first filter and halving the second preserves every product. The resulting family has **17 independent dimensions** at a typical pair of filters.
+
+<details>
+<summary>Why exactly 17 dimensions if the linear span is 25?</summary>
+
+For any nonzero result, divide the first filter by one of its nonzero taps and multiply the second by the same number. Fixing that tap to one leaves 8 + 9 free numbers. Each output coefficient is a polynomial in them, so the family has dimension at most 17.
+
+To see that 17 directions are possible, give the first filter a single one at the top left and the second a single one at the bottom right. Varying the first filter alone changes the bottom right 3×3 block of the effective kernel. Varying the second alone changes the top left 3×3 block. They overlap only at the centre, giving 9 + 9 − 1 = 17 independent directions of small change.
+
+Now choose any one pixel in the 5×5 patch. Pick a window that contains it and use one tap in each filter to select the pixel and then its window. Set those taps to one and all others to zero. This realizes each of the 25 single-pixel selectors, or delta kernels, separately. Their **linear span** contains every 5×5 kernel because we can add arbitrary weighted copies. One narrow stack cannot set all 25 coefficients independently.
+
+</details>
+
+### What do extra channels and activations buy?
+
+With one input and one output, two hidden channels let the second layer add two independently filtered results. That costs 9 × 2 + 2 × 9 = **36 weights**, already above 25. Four hidden channels suffice to reproduce any 5×5 kernel. Use the second layer to select the four corner windows, one per channel. In the first layer assign each desired coefficient to one covering window and set duplicate entries to zero.
+
+Insert a ReLU between the two layers and keep only the centre tap of each filter at one, with all other taps zero. The stack returns 0 for a centre value of −1 and 1 for +1. A linear filter would have to give opposite outputs. Now the input itself determines which routes carry a signal.
+
+On a large image with equal width C throughout and padding that preserves resolution, two layers use 18C² multiply-adds per spatial location versus 25C² for the direct layer. The stack also produces an intermediate map. For the single unpadded patch above, it actually uses 9 × (9 + 1) = 90 multiply-adds versus 25. Check the map sizes and measure latency on the intended device before choosing.
 
 ## Fully connected and fully convolutional
 

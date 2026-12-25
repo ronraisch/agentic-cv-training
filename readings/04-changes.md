@@ -1,5 +1,5 @@
 <!-- reading-navigation -->
-[← Previous · Pipes and filters](04-pipefilter.md) · [Contents](README.md) · [Next · CS50 · Git →](cs50-web-2020-1.md)
+[Contents](README.md)
 <!-- /reading-navigation -->
 
 > [Reading index](README.md) · [Original](https://github.com/swcarpentry/git-novice/blob/13568b4aa711cc24ee1373075d0b8a00abf0b453/episodes/04-changes.md) · [Pinned source](https://github.com/swcarpentry/git-novice/blob/13568b4aa711cc24ee1373075d0b8a00abf0b453/episodes/04-changes.md)<br>
@@ -828,5 +828,5 @@ $ git diff me.txt
 - Write a commit message that accurately describes your changes.
 
 <!-- reading-navigation -->
-[← Previous · Pipes and filters](04-pipefilter.md) · [Contents](README.md) · [Next · CS50 · Git →](cs50-web-2020-1.md)
+[Contents](README.md)
 <!-- /reading-navigation -->

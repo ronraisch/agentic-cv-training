@@ -1,5 +1,5 @@
 <!-- reading-navigation -->
-[← Previous · Measuring distance with a stereo camera](3d-measurements-stereo-vision.md) · [Contents](README.md) · [Next · Datasets and kinds of machine learning →](ml-datasets-and-paradigms.md)
+[Contents](README.md)
 <!-- /reading-navigation -->
 
 > [Reading index](README.md) · [Original](https://github.com/opencv/opencv/blob/3b97711e5f3006badbf7a6bd03fc7fc9f192571b/doc/tutorials/others/optical_flow.markdown) · [Pinned source](https://github.com/opencv/opencv/blob/3b97711e5f3006badbf7a6bd03fc7fc9f192571b/doc/tutorials/others/optical_flow.markdown)<br>
@@ -701,5 +701,5 @@ fb.calc(prvs, next, flow);
 ```
 
 <!-- reading-navigation -->
-[← Previous · Measuring distance with a stereo camera](3d-measurements-stereo-vision.md) · [Contents](README.md) · [Next · Datasets and kinds of machine learning →](ml-datasets-and-paradigms.md)
+[Contents](README.md)
 <!-- /reading-navigation -->

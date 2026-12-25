@@ -1,5 +1,5 @@
 <!-- reading-navigation -->
-[← Previous · Grad-CAM class activation maps](grad-cam.md) · [Contents](README.md) · [Next · Long short-term memory →](lstm.md)
+[← Previous · Inception, ResNet and DenseNet](uva-inception-resnet-densenet.md) · [Contents](README.md) · [Next · The Illustrated Word2vec →](illustrated-word2vec.md)
 <!-- /reading-navigation -->
 
 > [Reading index](README.md) · [Original](https://keras.io/examples/vision/image_classification_efficientnet_fine_tuning/) · [Pinned source](https://github.com/keras-team/keras-io/blob/7efe982e0ff7b1463a04a31eed19fce3e87515ee/examples/vision/md/image_classification_efficientnet_fine_tuning.md)<br>
@@ -1620,5 +1620,5 @@ regularization.
 - [Chapter 8: Image classification](https://deeplearningwithpython.io/chapters/chapter08_image-classification)
 
 <!-- reading-navigation -->
-[← Previous · Grad-CAM class activation maps](grad-cam.md) · [Contents](README.md) · [Next · Long short-term memory →](lstm.md)
+[← Previous · Inception, ResNet and DenseNet](uva-inception-resnet-densenet.md) · [Contents](README.md) · [Next · The Illustrated Word2vec →](illustrated-word2vec.md)
 <!-- /reading-navigation -->

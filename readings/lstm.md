@@ -1,5 +1,5 @@
 <!-- reading-navigation -->
-[← Previous · Image classification via fine-tuning with EfficientNet](image-classification-efficientnet-fine-tuning.md) · [Contents](README.md) · [Next · Temporal Convolutional Networks →](temporal-convolutional-networks.md)
+[Contents](README.md)
 <!-- /reading-navigation -->
 
 > [Reading index](README.md) · [Original](https://github.com/d2l-ai/d2l-en/blob/23d7a5aecceee57d1292c56e90cce307f183bb0a/chapter_recurrent-modern/lstm.md) · [Pinned source](https://github.com/d2l-ai/d2l-en/blob/23d7a5aecceee57d1292c56e90cce307f183bb0a/chapter_recurrent-modern/lstm.md)<br>
@@ -568,5 +568,5 @@ LSTMs can alleviate vanishing and exploding gradients.
 [Discussions](https://discuss.d2l.ai/t/18016)
 
 <!-- reading-navigation -->
-[← Previous · Image classification via fine-tuning with EfficientNet](image-classification-efficientnet-fine-tuning.md) · [Contents](README.md) · [Next · Temporal Convolutional Networks →](temporal-convolutional-networks.md)
+[Contents](README.md)
 <!-- /reading-navigation -->

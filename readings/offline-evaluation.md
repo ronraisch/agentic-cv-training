@@ -1,5 +1,5 @@
 <!-- reading-navigation -->
-[← Previous · Object Detection: mean Average Precision (mAP)](object-detection-mean-average-precision.md) · [Contents](README.md) · [Next · Decision trees for classification →](trees-classification.md)
+[← Previous · A Comparative Analysis of Object Detection Metrics with a Companion Open-Source Toolkit](detection-metrics.md) · [Contents](README.md) · [Next · Decision trees for classification →](trees-classification.md)
 <!-- /reading-navigation -->
 
 > [Reading index](README.md) · [Original](https://github.com/pinecone-io/examples/blob/22ceec40536f29bbe192625493b6ad2474d0a423/learn/experimental/algos-and-libraries/offline-evaluation/offline-evaluation.ipynb) · [Pinned source](https://github.com/pinecone-io/examples/blob/22ceec40536f29bbe192625493b6ad2474d0a423/learn/experimental/algos-and-libraries/offline-evaluation/offline-evaluation.ipynb)<br>
@@ -519,5 +519,5 @@ NDCG@8 = 0.73
 ---
 
 <!-- reading-navigation -->
-[← Previous · Object Detection: mean Average Precision (mAP)](object-detection-mean-average-precision.md) · [Contents](README.md) · [Next · Decision trees for classification →](trees-classification.md)
+[← Previous · A Comparative Analysis of Object Detection Metrics with a Companion Open-Source Toolkit](detection-metrics.md) · [Contents](README.md) · [Next · Decision trees for classification →](trees-classification.md)
 <!-- /reading-navigation -->

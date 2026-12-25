@@ -1,5 +1,5 @@
 <!-- reading-navigation -->
-[← Previous · Broadcasting arrays](computation-on-arrays-broadcasting.md) · [Contents](README.md) · [Next · Contingent: A Fully Dynamic Build System →](contingent.md)
+[Contents](README.md)
 <!-- /reading-navigation -->
 
 > [Reading index](README.md) · [Original](https://github.com/swcarpentry/python-novice-inflammation/blob/c3708dae3c6db02d0a6b59c8edd8548737413aa2/episodes/10-defensive.md) · [Pinned source](https://github.com/swcarpentry/python-novice-inflammation/blob/c3708dae3c6db02d0a6b59c8edd8548737413aa2/episodes/10-defensive.md)<br>
@@ -608,5 +608,5 @@ def get_total_cars(values):
 - Write tests before writing code in order to help determine exactly what that code is supposed to do.
 
 <!-- reading-navigation -->
-[← Previous · Broadcasting arrays](computation-on-arrays-broadcasting.md) · [Contents](README.md) · [Next · Contingent: A Fully Dynamic Build System →](contingent.md)
+[Contents](README.md)
 <!-- /reading-navigation -->

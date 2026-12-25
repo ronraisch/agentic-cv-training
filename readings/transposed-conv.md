@@ -1,5 +1,5 @@
 <!-- reading-navigation -->
-[← Previous · DINOv2 patch features and a linear segmentation head](train-a-linear-classifier-on-top-of-dinov2-for-semantic-segmentation.md) · [Contents](README.md) · [Next · Inference with Mask2Former →](tutorial-inference-with-mask2former.md)
+[← Previous · Self-supervised contrastive learning with SimCLR](uva-simclr.md) · [Contents](README.md) · [Next · Sequence Modeling with CTC — handwritten text and alignment →](sequence-modeling-with-ctc.md)
 <!-- /reading-navigation -->
 
 > [Reading index](README.md) · [Original](https://github.com/d2l-ai/d2l-en/blob/23d7a5aecceee57d1292c56e90cce307f183bb0a/chapter_computer-vision/transposed-conv.md) · [Pinned source](https://github.com/d2l-ai/d2l-en/blob/23d7a5aecceee57d1292c56e90cce307f183bb0a/chapter_computer-vision/transposed-conv.md)<br>
@@ -349,5 +349,5 @@ $\mathbf{W}^\top$ and $\mathbf{W}$, respectively.
 [Discussions](https://discuss.d2l.ai/t/1450)
 
 <!-- reading-navigation -->
-[← Previous · DINOv2 patch features and a linear segmentation head](train-a-linear-classifier-on-top-of-dinov2-for-semantic-segmentation.md) · [Contents](README.md) · [Next · Inference with Mask2Former →](tutorial-inference-with-mask2former.md)
+[← Previous · Self-supervised contrastive learning with SimCLR](uva-simclr.md) · [Contents](README.md) · [Next · Sequence Modeling with CTC — handwritten text and alignment →](sequence-modeling-with-ctc.md)
 <!-- /reading-navigation -->

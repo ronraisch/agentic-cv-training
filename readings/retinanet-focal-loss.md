@@ -1,5 +1,5 @@
 <!-- reading-navigation -->
-[← Previous · Object Detection: Non-Maximum Suppression (NMS)](object-detection-non-maximum-suppression.md) · [Contents](README.md) · [Next · Fine-tuning YOLOv5 on dogs and cats →](yolov5-transfer-learning-dogs-cats.md)
+[Contents](README.md)
 <!-- /reading-navigation -->
 
 > [Reading index](README.md) · [Original](https://naokishibuya.github.io/blog/2022-10-22-retinanet-focal-loss/) · [Pinned source](https://github.com/naokishibuya/naokishibuya.github.io/blob/b971cafa81a87cab6c6530800126b8cdf33141db/blog/2022-10-22-retinanet-focal-loss/index.qmd)<br>
@@ -205,5 +205,5 @@ I wonder what Joseph Redmon (who developed the original YOLO) thought about the 
   Joseph Redmon, Ali Farhadi
 
 <!-- reading-navigation -->
-[← Previous · Object Detection: Non-Maximum Suppression (NMS)](object-detection-non-maximum-suppression.md) · [Contents](README.md) · [Next · Fine-tuning YOLOv5 on dogs and cats →](yolov5-transfer-learning-dogs-cats.md)
+[Contents](README.md)
 <!-- /reading-navigation -->

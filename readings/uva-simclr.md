@@ -1,5 +1,5 @@
 <!-- reading-navigation -->
-[← Previous · Semi-supervised image classification using contrastive pretraining with SimCLR](semisupervised-simclr.md) · [Contents](README.md) · [Next · DINOv2 patch features and a linear segmentation head →](train-a-linear-classifier-on-top-of-dinov2-for-semantic-segmentation.md)
+[← Previous · Semi-supervised image classification using contrastive pretraining with SimCLR](semisupervised-simclr.md) · [Contents](README.md) · [Next · Transposed convolution →](transposed-conv.md)
 <!-- /reading-navigation -->
 
 > [Reading index](README.md) · [Original](https://github.com/phlippe/uvadlc_notebooks/blob/c7d9e18f42fee53bc8925f08ec2358371b1e9200/docs/tutorial_notebooks/tutorial17/SimCLR.ipynb) · [Pinned source](https://github.com/phlippe/uvadlc_notebooks/blob/c7d9e18f42fee53bc8925f08ec2358371b1e9200/docs/tutorial_notebooks/tutorial17/SimCLR.ipynb)<br>
@@ -933,5 +933,5 @@ In this tutorial, we have discussed self-supervised contrastive learning and imp
 ---
 
 <!-- reading-navigation -->
-[← Previous · Semi-supervised image classification using contrastive pretraining with SimCLR](semisupervised-simclr.md) · [Contents](README.md) · [Next · DINOv2 patch features and a linear segmentation head →](train-a-linear-classifier-on-top-of-dinov2-for-semantic-segmentation.md)
+[← Previous · Semi-supervised image classification using contrastive pretraining with SimCLR](semisupervised-simclr.md) · [Contents](README.md) · [Next · Transposed convolution →](transposed-conv.md)
 <!-- /reading-navigation -->

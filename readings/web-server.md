@@ -1,5 +1,5 @@
 <!-- reading-navigation -->
-[← Previous · A Web Crawler With asyncio Coroutines](crawler.md) · [Contents](README.md) · [Next · CS50 · HTTP and Django →](cs50-web-2020-3.md)
+[Contents](README.md)
 <!-- /reading-navigation -->
 
 > [Reading index](README.md) · [Original](https://github.com/aosabook/500lines/blob/fba689d101eb5600f5c8f4d7fd79912498e950e2/web-server/web-server.markdown) · [Pinned source](https://github.com/aosabook/500lines/blob/fba689d101eb5600f5c8f4d7fd79912498e950e2/web-server/web-server.markdown)<br>
@@ -957,5 +957,5 @@ These ideas are generally useful;
 see if you can find ways to use them in your own projects.
 
 <!-- reading-navigation -->
-[← Previous · A Web Crawler With asyncio Coroutines](crawler.md) · [Contents](README.md) · [Next · CS50 · HTTP and Django →](cs50-web-2020-3.md)
+[Contents](README.md)
 <!-- /reading-navigation -->
