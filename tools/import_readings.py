@@ -1,6 +1,6 @@
 """Rebuild selected external readings from local, pinned upstream Git checkouts.
 
-Requires Python 3.11+ and lxml. Never executes article code or downloads anything.
+Requires Python 3.11+, lxml, Pillow, PyYAML and Pandoc. Never executes article code or downloads anything.
 Use --check for byte comparisons against the committed distribution.
 """
 
@@ -11,7 +11,7 @@ import json
 import re
 import subprocess
 from pathlib import Path
-from urllib.parse import unquote, urljoin
+from urllib.parse import quote, unquote, urljoin
 
 from lxml import html
 
@@ -62,6 +62,16 @@ class Edition:
         self.files[rel] = digest(data)
 
     def image(self, data, suffix):
+        if len(data) > 12_000_000 and suffix.lower() == ".png":
+            from io import BytesIO
+            from PIL import Image
+
+            original = Image.open(BytesIO(data)).convert("RGBA")
+            buffer = BytesIO()
+            original.save(buffer, "WEBP", lossless=True, exact=True, method=2)
+            data = buffer.getvalue()
+            assert Image.open(BytesIO(data)).convert("RGBA").tobytes() == original.tobytes()
+            suffix = ".webp"
         fname = "media/" + digest(data)[:24] + suffix.lower()
         self.emit(fname, data)
         self.assets.add(fname)
@@ -76,6 +86,28 @@ class Edition:
                 raise ValueError(f"Upstream image differs: {src}")
             self.inputs[src] = p.stem
             return self.image(data, p.suffix)
+        for prefix in (
+            f"https://github.com/{self.repo}/blob/main/",
+            f"https://raw.githubusercontent.com/{self.repo}/master/",
+        ):
+            if src.startswith(prefix):
+                src = "/" + src[len(prefix) :].split("?")[0]
+        if self.project == "keras-examples" and src.startswith("/img/"):
+            parts = src[5:].split("/")
+            parts.insert(-2, "img")
+            src = "/" + "/".join(parts)
+        if self.project == "skimage-tutorials" and src.startswith("../images/"):
+            src = src[2:]
+        if (
+            self.project == "uvadlc_notebooks"
+            and "tutorial_notebooks/" in src
+            and src.startswith("https://raw.githubusercontent.com/phlippe/")
+        ):
+            src = "/docs/tutorial_notebooks/" + src.split("tutorial_notebooks/", 1)[1]
+        if self.project == "examples" and src.startswith(
+            "https://raw.githubusercontent.com/pinecone-io/examples/main/"
+        ):
+            src = "/" + src.split("/main/")[1]
         if src.startswith("data:image/"):
             mime, data = src.split(",", 1)
             return self.image(base64.b64decode(data), "." + mime.split(";")[0].split("/")[1])
@@ -87,6 +119,8 @@ class Edition:
         path = self.path.parent / unquote(src)
         if src.startswith("/"):
             path = self.base / unquote(src).lstrip("/")
+            if self.project == "langchain-docs":
+                path = self.base / "src" / src.lstrip("/")
             if self.project == "fastapi":
                 path = self.base / "docs/en/docs" / unquote(src).lstrip("/")
         if not path.is_file() and self.project == "opencv":
@@ -97,6 +131,8 @@ class Edition:
 
     def markup(self, s):
         s = s.replace("<image ", "<img ")
+        if self.project == "openvino_notebooks":
+            s = re.sub(r"<img[^>]*static\.scarf\.sh/[^>]*>", "", s)
         s = re.sub(
             r'<video[^>]*>.*?<source src="([^"]+)".*?</video>',
             lambda m: "[Video](" + self.localize(m[1]) + ")",
@@ -163,6 +199,8 @@ class Edition:
                     if kind:
                         decoded = base64.b64decode("".join(data[kind]))
                         chunks.append("![](" + self.image(decoded, "." + kind.split("/")[1]) + ")")
+                    elif self.project == "langchain-academy" and "text/markdown" in data:
+                        chunks.append(self.markup("".join(data["text/markdown"])))
                     elif "text" in result or "text/plain" in data:
                         raw = "".join(result.get("text", data.get("text/plain", "")))
                         chunks.append(fence(raw, "text"))
@@ -182,6 +220,16 @@ class Edition:
         return "\n\n".join(chunks)
 
     def opencv(self, s):
+        def snippet(m):
+            f = self.base / m[1]
+            if not f.exists():
+                (f,) = list((self.base / "samples").rglob(m[1]))
+            parts = re.split(r"(?m)^.*[!#] *\[" + re.escape(m[2]) + r"\].*$", self.read(f).decode())
+            assert len(parts) == 3, (f, m[2])
+            return fence(parts[1], {".py": "python", ".cpp": "cpp", ".java": "java"}[f.suffix])
+
+        s = re.sub(r"(?m)^[ \t]*@snippet +(\S+) +([\w-]+)", snippet, s)
+
         def include(m):
             f = self.base / m[1]
             if not f.exists():
@@ -228,7 +276,214 @@ class Edition:
         s = re.sub(r"(?m)^([^\n]+)\n~{3,}$", r"## \1", s)
         return s
 
+    def distill(self, s):
+        """Convert Distill's static text, equations, figures, notes and bibliography."""
+        import re
+        from lxml import html
+
+        notes = []
+
+        def render(node):
+            t = node.tag
+            if not isinstance(t, str):
+                return ""
+            if t in ("img", "object"):
+                src = node.get("src") or node.get("data")
+                return "\n\n![](" + self.localize(src) + ")\n\n"
+            if t == "d-cite":
+                return " [" + node.get("key") + "]"
+            if t == "d-math":
+                v = " ".join(node.text_content().split())
+                if not v:
+                    return ""
+                return "\n\n$$\n" + v + "\n$$\n\n" if "block" in node.attrib else "$" + v + "$"
+
+            def clean(x):
+                return re.sub(r"\s+", " ", x or "")
+
+            v = clean(node.text) + "".join(render(ch) + clean(ch.tail) for ch in node)
+            if t == "d-footnote":
+                notes.append(v.strip())
+                return f"[^{len(notes)}]"
+            if t == "a":
+                return "[" + v + "](" + node.get("href") + ")"
+            if t in ("strong", "em"):
+                token = "**" if t == "strong" else "*"
+                return token + v.strip() + token
+            if t in ("h1", "h2", "h3", "h4"):
+                return "\n\n" + "#" * int(t[1]) + " " + v.strip() + "\n\n"
+            if t == "li":
+                return "\n" + ("1. " if node.getparent().tag == "ol" else "- ") + v.strip() + "\n"
+            if t == "br":
+                return "\n\n"
+            if t in ("p", "figure", "figcaption", "div", "ul", "ol", "hr"):
+                return "\n\n" + v.strip() + "\n\n"
+            return v
+
+        def join_formula(m):
+            # Distill displays each factor in a separate column above its caption.
+            figure = html.fragment_fromstring(m[0])
+            terms = figure.xpath(".//d-math[not(ancestor::figcaption) and not(ancestor::d-math)]")
+            eq = " ".join(t.text_content().strip() for t in terms)
+            captions = "".join(
+                html.tostring(n, encoding="unicode", with_tail=False)
+                for n in figure.xpath(".//figcaption")
+            )
+            return "<figure><d-math block>" + eq + "</d-math>" + captions + "</figure>"
+
+        s = re.sub(r'<figure class="figure-math".*?</figure>', join_formula, s, flags=re.S)
+        title = s.split("<d-title>", 1)[1].split("<figure", 1)[0]
+        parts = [title] + [
+            s.split("<" + tag + ">", 1)[1].split("</" + tag + ">", 1)[0]
+            for tag in ("d-article", "d-appendix")
+        ]
+        body = "\n\n".join(
+            render(html.fragment_fromstring(p, create_parent="section")) for p in parts
+        )
+        body = re.sub(r"\n[ \t\n]+\n", "\n\n", body.strip())
+        for i, n in enumerate(notes, 1):
+            body += f"\n\n[^{i}]: " + n.replace("\n", "\n    ")
+        bib = self.read(self.path.parent / "bibliography.bib").decode()
+        return body + "\n\n## References\n\n```bibtex\n" + bib.strip() + "\n```\n"
+
+    def lesson(self, s):
+        if self.project == "langchain-docs":
+            import textwrap
+
+            s = s.replace('style={{ height: "800px" }}', 'height="800"')
+            imports = dict(re.findall(r"""(?m)^import (\w+) from ["']/(.*?)["'];""", s))
+            s = re.sub(r"(?m)^import \w+ from .*$", "", s)
+            s = re.sub(r"(?ms)^:::js\n.*?^:::$", "", s)
+            s = re.sub(r"(?m)^:::(?:python)?$", "", s)
+            s = re.sub(
+                r"<(\w+Py)\s*/>", lambda m: self.read(self.base / "src" / imports[m[1]]).decode(), s
+            )
+
+            def card(m):
+                title = m[2]
+                link = re.search(r'href="([^"]+)"', m[3])
+                text = "[" + title + "](" + link[1] + ")" if link else title
+                return "\n**" + text + "**\n\n" + textwrap.dedent(m[4]).strip() + "\n"
+
+            s = re.sub(
+                r'(?ms)^ *(?:<(Card|Accordion|Step) title="([^"]+)"([^>]*)>)(.*?)</\1>', card, s
+            )
+            s = re.sub(
+                r"(?m)^ *</?(?:CardGroup|Steps|AccordionGroup|Tip|Note|CodeGroup)(?: [^>]+)?>$",
+                "",
+                s,
+            )
+            s = re.sub(r"\]\(/oss/(langchain|langgraph|integrations)/", r"](/oss/python/\1/", s)
+            s = re.sub(r"\n{4,}", r"\n\n\n", s)
+
+        if self.project == "cs249r_book":
+            s = re.sub(
+                r"\{\{< include ([^ ]+) >\}\}",
+                lambda m: self.read(self.path.parent / m[1]).decode(),
+                s,
+            )
+            s = re.sub(r"(?m)^```\{\.(\w+)[^}]*\}", r"```\1", s)
+
+            def directive(m):
+                cap = re.search(r'(?:fig-cap|lst-cap|title)="([^"]+)"', m[0])
+                label = re.search(r"#([a-zA-Z0-9_-]+)", m[0])
+                return (('<a name="' + label[1] + '"></a>\n\n') if label else "") + (
+                    (cap[1] + "\n") if cap else ""
+                )
+
+            s = re.sub(r"(?m)^:::+.*$", directive, s)
+
+            def figure(m):
+                cap = re.search(r'fig-alt="([^"]+)"', m[3])
+                label = re.search(r"#([a-zA-Z0-9_-]+)", m[3])
+                return (
+                    (('<a name="' + label[1] + '"></a>\n\n') if label else "")
+                    + "!["
+                    + (cap[1] if cap else "")
+                    + "]("
+                    + m[2]
+                    + ")\n\n"
+                    + m[1]
+                )
+
+            s = re.sub(r"(?m)^!\[(.*)\]\((assets/[^)]+)\)(\{.*\})$", figure, s)
+            s = re.sub(r"(?m) \{#\w[\w-]*\}$", "", s)
+            s = re.sub(r"(?m)^: (.*?) \{#(tbl-[\w-]+).*?\}$", r'\n<a name="\2"></a>\n\n\1', s)
+            s = re.sub(
+                r"@(tbl-[\w-]+|fig-[\w-]+|lst-[\w-]+|nbk-[\w-]+)",
+                lambda m: (
+                    "[" + m[1] + "](#" + m[1] + ")"
+                    if 'name="' + m[1] + '"' in s
+                    else "`" + m[1] + "`"
+                ),
+                s,
+            )
+        if s.startswith("---\n"):
+            h, s = s.split("---\n", 2)[1:]
+            desc = re.search(r"(?m)^intro: (.+)", h)
+            s = (
+                "# "
+                + self.item["title"]
+                + "\n\n"
+                + (desc[1].strip("'") + "\n\n" if desc else "")
+                + s
+            )
+        if self.project == "500lines":
+            s = (
+                "# "
+                + self.item["title"]
+                + "\n"
+                + s.split("\n", 2)[2].replace("<markdown>", "").replace("</markdown>", "")
+            )
+            refs = {}
+
+            def fig(m):
+                refs[m[3]] = len(refs) + 1
+                return "![%s](%s)\n\n*Figure %s. %s*" % (m[2], m[1], refs[m[3]], m[2])
+
+            s = re.sub(r"\\aosafigure\[[^]]+\]\{([^}]+)\}\{([^}]+)\}\{([^}]+)\}", fig, s)
+            s = re.sub(r"\\aosafigref\{([^}]+)\}", lambda m: "Figure " + str(refs[m[1]]), s)
+            s = re.sub(r"(?m)^\\(?:newline|newpage|noindent)\s*$", "", s)
+        return s
+
     def markdown(self, s):
+        if self.project == "post--ctc":
+            return self.distill(s)
+        if self.project == "mseyfi.github.io":
+            s = s.replace("](../)", "](https://mseyfi.github.io/)").replace(
+                "](#decoder-detailed-explanation)", "](#decoder-layer-workflow)"
+            )
+            s = re.sub(r"\$\$([^$\n]+)\$\$", r"$\1$", s)
+        if self.project in ("cs249r_book", "500lines", "langchain-docs"):
+            s = self.lesson(s)
+        if self.project == "keras-examples":
+            s = re.sub(
+                r'(?m)^<div class="k-default-codeblock">\s*\n(```.*?)^</div>[ \t]*$',
+                r"\n\1\n",
+                s,
+                flags=re.S,
+            )
+        if self.project == "naokishibuya.github.io":
+            import yaml
+
+            front, s = s.split("---", 2)[1:]
+            meta = yaml.safe_load(front)
+            s = "# " + meta["title"] + "\n\n" + meta.get("subtitle", "") + "\n\n" + s
+            s = re.sub(r'\{width="[^"]+"\}', "", s)
+            s = re.sub(
+                r"!\[([^\n]*?)\[([^\]]+)\]\((https?://[^)]+)\)\]\((images/[^)]+)\)",
+                r"![\1\2](\4)\n\n[\2](\3)",
+                s,
+            )
+            s = re.sub(
+                r"!\[Source: (https?://[^\]]+)\]\(([^)]+)\)", r'<img alt="Source: \1" src="\2">', s
+            )
+        if self.path.suffix == ".rst":
+            s = subprocess.check_output(
+                ["pandoc", "-f", "rst", "-t", "gfm+tex_math_dollars", "--wrap=none"],
+                input=s,
+                text=True,
+            )
         if self.path.suffix == ".py":
             return self.gallery(s)
         meta = re.match(r"^---\n(.*?)\n---\n", s, re.S)
@@ -236,6 +491,13 @@ class Edition:
             title = re.search("(?m)^title: *(.+)", meta[1])
             prefix = "# " + title[1].strip('"') + "\n\n" if title else ""
             s = prefix + s[meta.end() :]
+        if self.project == "computer-vision-course":
+            s = (
+                s.replace(r"\\(", "$")
+                .replace(r"\\)", "$")
+                .replace(r"\\[", "$$")
+                .replace(r"\\]", "$$")
+            )
         if self.project == "opencv":
             s = self.opencv(s)
             if self.path.stem == "py_canny":
@@ -286,9 +548,59 @@ class Edition:
         parts = re.split(r"(?ms)(^```[^\n]*\n.*?^```[ \t]*$|^~~~[^\n]*\n.*?^~~~[ \t]*$)", s)
         return "".join(x if i % 2 else self.markup(x) for i, x in enumerate(parts))
 
+    def web_readings(self, report, records):
+        for item in records:
+            source = item["url"]
+            self.inputs = {}
+            self.assets = set()
+            self.external = set()
+            self.project = "web"
+            self.repo = ""
+            raw = (self.cache / "linked" / item["snapshot"]).read_bytes()
+            assert digest(raw) == Path(item["snapshot"]).stem
+            main = html.fromstring(raw.decode()).xpath("//main")[0]
+            for el in main.xpath(".//img"):
+                el.set("src", self.localize(urljoin(source, el.get("src"))))
+            for el in main.xpath(".//a[@href]"):
+                if not el.get("href").startswith("#"):
+                    el.set("href", urljoin(source, el.get("href")))
+            codes = []
+            for el in main.xpath(".//pre"):
+                codes.append(el.text_content().strip("\n"))
+                classes = el.xpath('ancestor::div[starts-with(@class,"language-")]/@class')
+                el.set("class", classes[-1].split()[0].removeprefix("language-") if classes else "")
+            for el in main.xpath(".//div|.//span"):
+                el.drop_tag()
+            s = subprocess.check_output(
+                ["pandoc", "-f", "html", "-t", "gfm-raw_html", "--wrap=none"],
+                input=html.tostring(main, encoding="unicode"),
+                text=True,
+            )
+            check = html.fromstring(
+                subprocess.check_output(["pandoc", "-f", "gfm", "-t", "html"], input=s, text=True)
+            )
+            assert [el.text_content().strip("\n") for el in check.xpath("//pre")] == codes, source
+            assert len(main.xpath(".//img")) == len(check.xpath("//img")), source
+            name = item["file"]
+            self.emit(
+                name,
+                f"> [Reading index](README.md) · [Original]({source}) · [Snapshot hash](checksums.json)<br>\n"
+                f"> {item['by']} · [CC BY-NC-SA 4.0]({item['license']})<br>\n"
+                "> Markdown edition. Formatting and resource links converted for this collection.\n\n---\n\n"
+                + s.strip()
+                + "\n",
+            )
+            report[name] = {
+                "source_sha256": digest(raw),
+                "media": sorted(self.assets),
+                "online_images": sorted(self.external),
+                "inputs": self.inputs,
+            }
+
     def run(self, plan):
         report = {}
         for self.project, group in plan.items():
+            self.repo = group["repo"]
             self.base = self.cache / self.project
             self.index = {
                 row.split("\t", 1)[1]: row.split()[2]
@@ -311,6 +623,7 @@ class Edition:
                 self.public = item.get("url", prefix + item["path"])
                 raw = self.read(self.path)
                 try:
+                    self.item = item
                     body = (
                         self.notebook(raw)
                         if self.path.suffix == ".ipynb"
@@ -321,8 +634,8 @@ class Edition:
                     raise
                 notice = (
                     f"> [Reading index](README.md) · [Original]({self.public}) · "
-                    f"[Pinned source]({prefix + item['path']})<br>\n"
-                    f"> {' · '.join([group['by'], group['terms'], *licenses])}<br>\n"
+                    f"[Pinned source]({prefix + quote(item['path'])})<br>\n"
+                    f"> {' · '.join([item.get('by', group['by']), group['terms'], *licenses])}<br>\n"
                     "> Markdown edition. Formatting and resource links converted for this collection.\n\n---\n\n"
                 )
                 self.emit(item["file"], notice + body.rstrip() + "\n")
@@ -332,6 +645,9 @@ class Edition:
                     "online_images": sorted(self.external),
                 }
             report[self.project] = {"upstream_files": self.inputs}
+        web = OUT / "web.json"
+        pages = json.loads(web.read_text()) if web.exists() else []
+        self.web_readings(report, pages)
         report["copies"] = dict(self.files)
         self.emit(
             "checksums.json",
@@ -339,7 +655,7 @@ class Edition:
         )
         print(
             "Verified" if self.check else "Prepared",
-            sum(len(g["articles"]) for g in plan.values()),
+            sum(len(g["articles"]) for g in plan.values()) + len(pages),
             "readings and",
             sum(k.startswith("media/") for k in self.files),
             "distinct media files.",

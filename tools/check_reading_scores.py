@@ -1,0 +1,63 @@
+"""Verify reviewer independence identifiers, score arithmetic, local copies and navigation."""
+
+import hashlib
+import json
+import re
+from pathlib import Path
+from statistics import median
+
+ROOT = Path(__file__).resolve().parents[1] / "readings"
+LIMITS = [20, 20, 15, 15, 10, 10, 5, 5]
+
+
+def load(name):
+    return json.loads((ROOT / name).read_text())
+
+
+def check():
+    if not __debug__:
+        raise SystemExit("Run without -O to enable assertions")
+    reviews = load("assessments.json")
+    checks = load("checksums.json")
+    selected = {}
+    files = {a["file"] for group in load("sources.json").values() for a in group["articles"]}
+    files.update(a["file"] for a in load("web.json"))
+    assert files == {p for p in checks["copies"] if p.endswith(".md")}
+    assert files <= reviews.keys()
+    for name, record in reviews.items():
+        panel = record["reviews"]
+        assert [r["reviewer"] for r in panel] == ["A", "B", "C"], name
+        for row in panel:
+            parts = row["components"]
+            assert len(parts) == len(LIMITS)
+            assert all(
+                type(v) is int and 0 <= v <= m for v, m in zip(parts, LIMITS, strict=True)
+            ), name
+            assert sum(parts) == row["score"] and row["evidence"].strip(), name
+        score = median(row["score"] for row in panel)
+        assert record["median"] == score, name
+        if record["selected"]:
+            assert score >= 85 and name in files, name
+            selected[name] = score
+    listing = (ROOT / "README.md").read_text()
+    links = re.findall(r"(?m)^- \[.*?\]\(([^)]+\.md)\) · (\d+)$", listing)
+    assert len(links) == len(selected) and dict((k, int(v)) for k, v in links) == selected
+    for name in files:
+        assert not checks[name]["online_images"], name
+        text = (ROOT / name).read_text()
+        assert "[Original](https://" in text, name
+        for img in checks[name]["media"]:
+            assert img in text and img in checks["copies"], (name, img)
+    for name, digest in checks["copies"].items():
+        assert hashlib.sha256((ROOT / name).read_bytes()).hexdigest() == digest, name
+    for page in ("README.md", "REVIEWS.md", "COVERAGE.md"):
+        for dest in re.findall(r"\]\(([^)]+)\)", (ROOT / page).read_text()):
+            if not dest.startswith(("https:", "http:", "#")):
+                assert (ROOT / dest.split("#")[0]).exists(), (page, dest)
+    print(
+        f"{len(reviews)} candidates, {len(reviews) * 3} scores, {len(selected)} selected, {len(files)} verified copies."
+    )
+
+
+if __name__ == "__main__":
+    check()

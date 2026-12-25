@@ -1,0 +1,26 @@
+[
+  {
+    "file": "cs50-sql-1.md",
+    "url": "https://cs50.harvard.edu/sql/notes/1/",
+    "snapshot": "71c83697b0c9d73ed575f0d84f5eb2efbdfb7983a69dd007244561d84d55c917.html",
+    "by": "Carter Zenke and David J. Malan · Harvard CS50",
+    "license": "https://cs50.harvard.edu/sql/license/",
+    "title": "CS50 · Relating tables with SQL"
+  },
+  {
+    "file": "cs50-web-2020-1.md",
+    "url": "https://cs50.harvard.edu/web/2020/notes/1/",
+    "snapshot": "d77a678aa7962aefb3282bb6fb9d69593a1900285ffc0646839afe35cfc73f73.html",
+    "by": "Brian Yu and David J. Malan · Harvard CS50",
+    "license": "https://cs50.harvard.edu/web/2020/license/",
+    "title": "CS50 · Git"
+  },
+  {
+    "file": "cs50-web-2020-3.md",
+    "url": "https://cs50.harvard.edu/web/2020/notes/3/",
+    "snapshot": "5864d69a2eb157c2901f40471ffc233e1d8b43b45297d44853fefa52d3707465.html",
+    "by": "Brian Yu and David J. Malan · Harvard CS50",
+    "license": "https://cs50.harvard.edu/web/2020/license/",
+    "title": "CS50 · HTTP and Django"
+  }
+]

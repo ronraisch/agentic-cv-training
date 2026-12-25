@@ -1,10 +1,10 @@
 # Illustrated readings
 
-Follow your [stage syllabus](../docs/TRAINING_INDEX.md) for assignments and videos. Choose the topic you’re working on below. Each link opens the author’s article, lesson or notebook in Markdown. The header links back to the source.
+Choose your stage and open the topic you’re studying. Each article links to its original and keeps the author’s wording. The number beside it is the median of three independent reviewer scores out of 100. Every reading listed here scored at least 85.
 
 [Development](#development) · [Computer vision](#computer-vision) · [Machine learning](#machine-learning) · [Deep learning](#deep-learning)
 
-The scores measure teaching quality out of 100. **Optional** readings scored 80–84 and cover topics with fewer strong options. The [review log](REVIEWS.md) explains the scores and flags technical caveats. The course notes linked after each stage cover gaps in this collection.
+See [coverage and remaining gaps](COVERAGE.md) for topics that still need the course notes. The [review log](REVIEWS.md) includes all three scores, the evidence and the candidates that didn’t qualify.
 
 ## Development
 
@@ -12,153 +12,171 @@ The scores measure teaching quality out of 100. **Optional** readings scored 80�
 
 ### Shell and version control
 
-- [Navigating files and directories](02-filedir.md) · 90
-- [Pipes and filters](04-pipefilter.md) · 94
-- [Tracking changes in Git](04-changes.md) · 93
-- [Git’s version history and branches](version-control.md) · 88
+- [Navigating files and directories](02-filedir.md) · 88
+- [Pipes and filters](04-pipefilter.md) · 89
+- [Tracking changes in Git](04-changes.md) · 87
+- [CS50 · Git](cs50-web-2020-1.md) · 86
 
-### Python and array operations
+### Python and arrays
 
-- [Creating functions](08-func.md) · 81 · Optional
-- [Defensive programming](10-defensive.md) · 85
-- [A visual introduction to NumPy](visual-numpy.md) · 94
-- [Analyzing patient data](02-numpy.md) · 92
+- [A visual introduction to NumPy](visual-numpy.md) · 88
+- [Analyzing patient data](02-numpy.md) · 85
 - [Broadcasting arrays](computation-on-arrays-broadcasting.md) · 94
+- [Defensive programming](10-defensive.md) · 86
 
-### Tables and services
+### Code design, decorators and concurrency
 
-- [A visual introduction to pandas](gentle-visual-intro-to-data-analysis-python-pandas.md) · 85
-- [Combining tables with SQL joins](07-join.md) · 88
-- [Concurrency and async / await](async.md) · 87
+- [Contingent: A Fully Dynamic Build System](contingent.md) · 95
+- [A Web Crawler With asyncio Coroutines](crawler.md) · 91
 
-For the team workflow, use [containers and packaging](../docs/reading/development-foundations.md), [code design](../docs/reading/good-code.md), [typing and decorators](../docs/reading/python-tools.md) and [HTTP and agent workflows](../docs/reading/development-interfaces.md).
+### HTTP, services and SQL
+
+- [A Simple Web Server](web-server.md) · 87
+- [CS50 · HTTP and Django](cs50-web-2020-3.md) · 92
+- [CS50 · Relating tables with SQL](cs50-sql-1.md) · 95
+
+### Agent workflows
+
+- [A support agent that retries, escalates and resumes](agent-email.md) · 94
+- [Retrieval, grading and query rewriting](agent-retrieval.md) · 85
+- [Building a research assistant with parallel interviews](agent-research.md) · 85
 
 ## Computer vision
 
 [Stage syllabus](../docs/syllabi/cv.md)
 
-### Pixels, filters and edges
+### Pixels and filters
 
-- [Image filtering](filtering.md) · 81 · Optional
-- [Image thresholding](thresholding.md) · 91
-- [Morphological operations](morphological-ops.md) · 86
-- [Canny edge detection](canny.md) · 85
-- [Fourier transforms](fourier-transform.md) · 82 · Optional
-- [Hough line detection](houghlines.md) · 90
+- [Filtering images, gradients and convolution](1-image-filters.md) · 96
+- [Image thresholding](thresholding.md) · 93
+- [Fourier transforms](fourier-transform.md) · 85
 
-### Cameras, motion and tracking
+### Edges and line detection
 
-- [Geometric transformations](geometric-transformations.md) · 81 · Optional
-- [Camera calibration](calibration.md) · 85
-- [Epipolar geometry](epipolar-geometry.md) · 84 · Optional
-- [Harris corners](features-harris.md) · 81 · Optional
-- [Optical flow](optical-flow.md) · 86
-- [MeanShift and CamShift](meanshift.md) · 88
+- [Hough line detection](houghlines.md) · 86
+- [Lane Detection with Python OpenCV](finding-lane-lines-on-the-road.md) · 92
 
-Continue with [camera models and stereo depth](../docs/reading/cv-geometry.md) and [descriptors, matching, pyramids and RANSAC](../docs/reading/cv-matching-motion.md).
+### Cameras, warping and motion
+
+- [Camera calibration](calibration.md) · 86
+- [Basic concepts of the homography explained with code](homography.md) · 93
+- [Measuring distance with a stereo camera](3d-measurements-stereo-vision.md) · 93
+- [Optical flow](optical-flow.md) · 85
 
 ## Machine learning
 
 [Stage syllabus](../docs/syllabi/ml.md)
 
-### Data and model selection
+### Data, regression and validation
 
-- [Exploring tabular data](01-tabular-data-exploration.md) · 90
-- [Building a numerical pipeline](02-numerical-pipeline-introduction.md) · 91
-- [Hyperparameters and model validation](hyperparameters-and-model-validation.md) · 95
-- [Cross-validation with groups](cross-validation-grouping.md) · 80 · Optional
-- [Distribution shift](environment-and-distribution-shift.md) · 81 · Optional
+- [Exploring tabular data](01-tabular-data-exploration.md) · 89
+- [Building a numerical pipeline](02-numerical-pipeline-introduction.md) · 87
+- [In Depth: Linear Regression](linear-regression-examples.md) · 97
+- [Logistic regression](logistic-regression.md) · 89
+- [Hyperparameters and model validation](hyperparameters-and-model-validation.md) · 97
+- [Cross-validation with groups](cross-validation-grouping.md) · 90
 
 ### Classification and evaluation
 
-- [Image classification and nearest neighbors](cs231n-classification.md) · 94
-- [Logistic regression](logistic-regression.md) · 83 · Optional
+- [Image classification and nearest neighbors](cs231n-classification.md) · 97
+- [Naive Bayes](naive-bayes.md) · 89
+- [Support vector machines](support-vector-machines.md) · 96
 - [Classification metrics](metrics-classification.md) · 93
-- [Regression metrics](metrics-regression.md) · 80 · Optional
-- [Naive Bayes](naive-bayes.md) · 84 · Optional
-- [Support vector machines](support-vector-machines.md) · 95
+- [A Comparative Analysis of Object Detection Metrics with a Companion Open-Source Toolkit](detection-metrics.md) · 88
+- [Object Detection: mean Average Precision (mAP)](object-detection-mean-average-precision.md) · 86
+- [Offline evaluation](offline-evaluation.md) · 98
 
 ### Trees and ensembles
 
-- [Decision trees for classification](trees-classification.md) · 87
-- [Bagging](ensemble-bagging.md) · 96
-- [Random forests](random-forests.md) · 88
-- [Gradient boosting](ensemble-gradient-boosting.md) · 89
+- [Decision trees for classification](trees-classification.md) · 89
+- [Bagging](ensemble-bagging.md) · 91
+- [Random forests](random-forests.md) · 95
+- [Adaptive Boosting (AdaBoost)](ensemble-adaboost.md) · 90
+- [Gradient boosting](ensemble-gradient-boosting.md) · 93
 
-### Structure in unlabeled data
+### Clustering and dimensionality reduction
 
-- [Dimensionality reduction](dimred-intuitions.md) · 97
-- [Image compression with SVD](tutorial-svd.md) · 87
+- [K-means in scikit-learn](clustering-kmeans.md) · 89
+- [K-means in depth](k-means.md) · 98
+- [Dimensionality reduction](dimred-intuitions.md) · 96
 - [Principal component analysis](principal-component-analysis.md) · 96
-- [Manifold learning](manifold-learning.md) · 94
-- [K-means in scikit-learn](clustering-kmeans.md) · 90
-- [K-means in depth](k-means.md) · 96
-
-See [estimation and regression](../docs/reading/ml-foundations.md), [AdaBoost](../docs/reading/ml-trees-ensembles.md), [detection and ranking metrics](../docs/reading/ml-metrics.md) and [UMAP](../docs/reading/ml-unsupervised.md) for additional syllabus topics.
+- [Manifold learning](manifold-learning.md) · 99
+- [How UMAP Works](how-umap-works.md) · 92
 
 ## Deep learning
 
 [Stage syllabus](../docs/syllabi/deep.md)
 
-### Loss, gradients and training
+### Training a neural network
 
-- [Linear classification](cs231n-linear-classify.md) · 93
-- [Optimization and gradient descent](cs231n-optimization-1.md) · 90
-- [Backpropagation and computational graphs](cs231n-optimization-2.md) · 96
-- [Neural networks and architectures](cs231n-neural-networks-1.md) · 87
-- [Monitoring and improving training](cs231n-neural-networks-3.md) · 91
+- [Linear classification](cs231n-linear-classify.md) · 97
+- [Optimization and gradient descent](cs231n-optimization-1.md) · 96
+- [Backpropagation and computational graphs](cs231n-optimization-2.md) · 95
+- [Neural networks and architectures](cs231n-neural-networks-1.md) · 91
+- [Monitoring and improving training](cs231n-neural-networks-3.md) · 94
 
-### Convolutions and transfer
+### CNNs, feature maps and transfer
 
-- [Image convolutions](conv-layer.md) · 93
+- [Image convolutions](conv-layer.md) · 91
 - [Padding and stride](padding-and-strides.md) · 89
-- [Input and output channels](channels.md) · 91
-- [Convolutional networks](cs231n-convolutional-networks.md) · 94
-- [Residual networks](resnet.md) · 94
-- [Image augmentation](image-augmentation.md) · 86
-- [Fine-tuning](fine-tuning.md) · 86
+- [Input and output channels](channels.md) · 87
+- [Convolutional networks](cs231n-convolutional-networks.md) · 93
+- [Residual networks](resnet.md) · 91
+- [Inception, ResNet and DenseNet](uva-inception-resnet-densenet.md) · 92
+- [Grad-CAM class activation maps](grad-cam.md) · 86
+- [Image classification via fine-tuning with EfficientNet](image-classification-efficientnet-fine-tuning.md) · 88
 
-### Sequences and attention
+### Sequences, attention and vision transformers
 
-- [Recurrent neural networks](rnn.md) · 84 · Optional
-- [Long short-term memory](lstm.md) · 95
+- [Long short-term memory](lstm.md) · 85
+- [Temporal Convolutional Networks](temporal-convolutional-networks.md) · 85
 - [The Illustrated Word2vec](illustrated-word2vec.md) · 93
-- [Attention pooling](attention-pooling.md) · 94
 - [The Illustrated Transformer](illustrated-transformer.md) · 90
 - [The Illustrated BERT](illustrated-bert.md) · 85
-- [Bidirectional encoder representations](bert.md) · 87
-- [Vision Transformers](vision-transformer.md) · 86
+- [Investigating Vision Transformer representations](probing-vits.md) · 89
 
-### Detection and segmentation
+### Detection and localization
 
-- [Anchor boxes](anchor.md) · 90
-- [Single Shot Multibox Detection](ssd.md) · 82 · Optional
+- [Anchor boxes](anchor.md) · 86
 - [Region-based CNNs](rcnn.md) · 89
-- [Transposed convolution](transposed-conv.md) · 89
-- [Fully convolutional networks](fcn.md) · 82 · Optional
-- [Fine-tuning SegFormer](semantic-segmentation-fine-tuning-inference.md) · 86
+- [YOLO: You Look Only Once (The 1st Version)](yolo-version-1.md) · 91
+- [Object Detection: Non-Maximum Suppression (NMS)](object-detection-non-maximum-suppression.md) · 92
+- [RetinaNet: One-stage Detector + Focal Loss (2017)](retinanet-focal-loss.md) · 85
+- [Fine-tuning YOLOv5 on dogs and cats](yolov5-transfer-learning-dogs-cats.md) · 85
 
-### Generation and retrieval
+### Self-supervision and segmentation
 
-- [Generative models](cs231n-generative-models.md) · 88
-- [The Illustrated Stable Diffusion](illustrated-stable-diffusion.md) · 86
-- [The Illustrated Retrieval Transformer](illustrated-retrieval-transformer.md) · 84 · Optional
-- [Advanced retrieval-augmented generation](advanced-rag.md) · 84 · Optional
-- [Evaluating retrieval-augmented generation](rag-evaluation.md) · 87
+- [Semi-supervised image classification using contrastive pretraining with SimCLR](semisupervised-simclr.md) · 90
+- [Self-supervised contrastive learning with SimCLR](uva-simclr.md) · 95
+- [DINOv2 patch features and a linear segmentation head](train-a-linear-classifier-on-top-of-dinov2-for-semantic-segmentation.md) · 87
+- [Transposed convolution](transposed-conv.md) · 90
+- [Inference with Mask2Former](tutorial-inference-with-mask2former.md) · 85
 
-### Vision-language models and inference
+### OCR, depth and image generation
 
-- [Document retrieval with a small vision-language model](multimodal-rag-using-document-retrieval-and-smol-vlm.md) · 89
-- [Fine-tuning for object grounding](fine-tuning-vlm-object-detection-grounding.md) · 90
-- [Knowledge distillation](knowledge-distillation.md) · 92
-- [Asynchronous computation](async-computation.md) · 87
+- [Sequence Modeling with CTC — handwritten text and alignment](sequence-modeling-with-ctc.md) · 98
+- [Metric and Relative Monocular Depth Estimation: An Overview. Fine-Tuning Depth Anything V2 👐 📚](monocular-depth-estimation.md) · 85
+- [Deep autoencoders](uva-ae-cifar10.md) · 87
+- [VAE: Variational Auto-Encoder (2013)](vae-2013.md) · 86
+- [The Illustrated Stable Diffusion](illustrated-stable-diffusion.md) · 88
 
-Use the course notes for [feature maps](../docs/reading/dl-feature-maps.md), [training bottlenecks](../docs/reading/dl-intuition.md), [classification heads](../docs/reading/dl-classification-head.md), [DETR](../docs/reading/dl-detection-head.md), [mask queries](../docs/reading/dl-segmentation-head.md), [OCR and YOLO](../docs/reading/dl-detection.md), [self-supervision](../docs/reading/dl-self-supervision.md), [depth](../docs/reading/dl-3d.md), [open vocabulary](../docs/reading/dl-vision-language.md), [vector search](../docs/reading/dl-retrieval.md) and [LoRA, quantization and compilation](../docs/reading/dl-deployment.md).
+### Vision-language models and retrieval
+
+- [CLIP and zero-shot classification](clip-2103.md) · 85
+- [Searching product reviews with text and images](multimodal-retrieval-amazon-reviews.md) · 86
+- [Evaluating multimodal RAG](multi-modal-rag-evaluation.md) · 88
+
+### Adaptation and inference
+
+- [Fine-tuning GPT-2 with LoRA](lora-gpt2.md) · 88
+- [Knowledge distillation](knowledge-distillation.md) · 89
+- [INT8 quantization, rounding and saturation](int8-grid.md) · 96
+- [Extending TinyTorch — LoRA and compilation](tinytorch-extensions.md) · 92
 
 ## Reading offline
 
-Keep the entire readings folder together. Open the files in a Markdown viewer with math and HTML support. The two WebM animations in the diffusion article open as local video links. External references, hosted demos and downloadable datasets still need a connection. Code examples use the authors’ environments and versions.
+Keep the entire readings folder together. Open the files in a Markdown viewer with math and HTML support. The CTC article includes its static figures and links to the author’s interactive demo. The two WebM animations in the diffusion article open as local video links. External references, hosted demos and downloadable datasets still need a connection. Code examples use the authors’ environments and versions.
 
 This collection is for noncommercial training. Each source keeps its own terms, including restrictions on adaptations and commercial use. See the header on each reading and the [license files](licenses/). Third-party credits still apply, including [Git by Randall Munroe](https://xkcd.com/1597/) under [CC BY-NC 2.5](https://creativecommons.org/licenses/by-nc/2.5/).
 
-[Sources and revisions](sources.json) · [Linked assets](linked.json) · [Verification records](checksums.json) · [Reproduction instructions](REVIEWS.md#checking-the-copies)
+[Sources and revisions](sources.json) · [Web snapshots and hashes](web.json) · [Linked assets](linked.json) · [Verification records](checksums.json) · [Reproduction instructions](REVIEWS.md#checking-the-copies)
