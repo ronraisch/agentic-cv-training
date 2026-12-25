@@ -1,3 +1,7 @@
+<!-- reading-navigation -->
+[Contents](README.md)
+<!-- /reading-navigation -->
+
 > [Reading index](README.md) · [Original](https://github.com/huggingface/cookbook/blob/b23df069425fe24cd9a38f8a86c5cb9e163917a0/notebooks/en/advanced_rag.ipynb) · [Pinned source](https://github.com/huggingface/cookbook/blob/b23df069425fe24cd9a38f8a86c5cb9e163917a0/notebooks/en/advanced_rag.ipynb)<br>
 > Hugging Face Open-Source AI Cookbook contributors · individual authors credited in the notebook · Apache-2.0 · [LICENSE](licenses/cookbook-LICENSE.txt)<br>
 > Markdown edition. Formatting and resource links converted for this collection.
@@ -903,3 +907,7 @@ This is not the end of the journey! You can try many steps to improve your RAG s
 - Extend the RAG system to make it more user-friendly:
     - cite source
     - make conversational
+
+<!-- reading-navigation -->
+[Contents](README.md)
+<!-- /reading-navigation -->

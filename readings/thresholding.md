@@ -1,3 +1,7 @@
+<!-- reading-navigation -->
+[← Previous · Filtering images, gradients and convolution](1-image-filters.md) · [Contents](README.md) · [Next · Fourier transforms →](fourier-transform.md)
+<!-- /reading-navigation -->
+
 > [Reading index](README.md) · [Original](https://github.com/opencv/opencv/blob/3b97711e5f3006badbf7a6bd03fc7fc9f192571b/doc/py_tutorials/py_imgproc/py_thresholding/py_thresholding.markdown) · [Pinned source](https://github.com/opencv/opencv/blob/3b97711e5f3006badbf7a6bd03fc7fc9f192571b/doc/py_tutorials/py_imgproc/py_thresholding/py_thresholding.markdown)<br>
 > OpenCV contributors · Apache-2.0 · [LICENSE](licenses/opencv-LICENSE.txt) · [COPYRIGHT](licenses/opencv-COPYRIGHT.txt)<br>
 > Markdown edition. Formatting and resource links converted for this collection.
@@ -269,3 +273,7 @@ Exercises
 ---------
 
 1.  There are some optimizations available for Otsu's binarization. You can search and implement it.
+
+<!-- reading-navigation -->
+[← Previous · Filtering images, gradients and convolution](1-image-filters.md) · [Contents](README.md) · [Next · Fourier transforms →](fourier-transform.md)
+<!-- /reading-navigation -->

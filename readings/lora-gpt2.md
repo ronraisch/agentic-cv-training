@@ -1,3 +1,7 @@
+<!-- reading-navigation -->
+[← Previous · Evaluating multimodal RAG](multi-modal-rag-evaluation.md) · [Contents](README.md) · [Next · Knowledge distillation →](knowledge-distillation.md)
+<!-- /reading-navigation -->
+
 > [Reading index](README.md) · [Original](https://keras.io/examples/nlp/parameter_efficient_finetuning_of_gpt2_with_lora/) · [Pinned source](https://github.com/keras-team/keras-io/blob/7efe982e0ff7b1463a04a31eed19fce3e87515ee/examples/nlp/md/parameter_efficient_finetuning_of_gpt2_with_lora.md)<br>
 > Abheesht Sharma and Matthew Watson · Apache-2.0 · [LICENSE](licenses/keras-examples-LICENSE.txt)<br>
 > Markdown edition. Formatting and resource links converted for this collection.
@@ -884,3 +888,7 @@ And we're all done!
 ## Relevant Chapters from Deep Learning with Python
 - [Chapter 16: Text generation](https://deeplearningwithpython.io/chapters/chapter16_text-generation)
 - [Chapter 18: Best practices for the real world](https://deeplearningwithpython.io/chapters/chapter18_best-practices-for-the-real-world)
+
+<!-- reading-navigation -->
+[← Previous · Evaluating multimodal RAG](multi-modal-rag-evaluation.md) · [Contents](README.md) · [Next · Knowledge distillation →](knowledge-distillation.md)
+<!-- /reading-navigation -->

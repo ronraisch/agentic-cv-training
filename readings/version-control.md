@@ -1,3 +1,7 @@
+<!-- reading-navigation -->
+[Contents](README.md)
+<!-- /reading-navigation -->
+
 > [Reading index](README.md) · [Original](https://missing.csail.mit.edu/2026/version-control/) · [Pinned source](https://github.com/missing-semester/missing-semester/blob/1d695c94ccafdce3f06d6b9dfe3e6f106097693a/_2026/version-control.md)<br>
 > The Missing Semester of Your CS Education · MIT course staff · [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/) · [license.md](licenses/missing-semester-license.md.txt)<br>
 > Markdown edition. Formatting and resource links converted for this collection.
@@ -426,3 +430,7 @@ class website](https://github.com/missing-semester/missing-semester).
        terminal-based merge tool.
     1. Use `git log --graph --oneline` to visualize the merge history you just
        created.
+
+<!-- reading-navigation -->
+[Contents](README.md)
+<!-- /reading-navigation -->

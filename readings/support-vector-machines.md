@@ -1,3 +1,7 @@
+<!-- reading-navigation -->
+[← Previous · Naive Bayes](naive-bayes.md) · [Contents](README.md) · [Next · Classification metrics →](metrics-classification.md)
+<!-- /reading-navigation -->
+
 > [Reading index](README.md) · [Original](https://github.com/jakevdp/PythonDataScienceHandbook/blob/d66231454ef753818dc9213c9b5942e067266966/notebooks_v1/05.07-Support-Vector-Machines.ipynb) · [Pinned source](https://github.com/jakevdp/PythonDataScienceHandbook/blob/d66231454ef753818dc9213c9b5942e067266966/notebooks_v1/05.07-Support-Vector-Machines.ipynb)<br>
 > Jake VanderPlas · Python Data Science Handbook, first edition · [CC BY-NC-ND 3.0](https://creativecommons.org/licenses/by-nc-nd/3.0/) · code under MIT · [LICENSE-TEXT](licenses/PythonDataScienceHandbook-LICENSE-TEXT.txt) · [LICENSE-CODE](licenses/PythonDataScienceHandbook-LICENSE-CODE.txt)<br>
 > Markdown edition. Formatting and resource links converted for this collection.
@@ -564,3 +568,7 @@ Nevertheless, if you have the CPU cycles to commit to training and cross-validat
 < [In Depth: Linear Regression](https://github.com/jakevdp/PythonDataScienceHandbook/blob/d66231454ef753818dc9213c9b5942e067266966/notebooks_v1/05.06-Linear-Regression.ipynb) | [Contents](https://github.com/jakevdp/PythonDataScienceHandbook/blob/d66231454ef753818dc9213c9b5942e067266966/notebooks_v1/Index.ipynb) | [In-Depth: Decision Trees and Random Forests](https://github.com/jakevdp/PythonDataScienceHandbook/blob/d66231454ef753818dc9213c9b5942e067266966/notebooks_v1/05.08-Random-Forests.ipynb) >
 
 <a href="https://colab.research.google.com/github/jakevdp/PythonDataScienceHandbook/blob/master/notebooks/05.07-Support-Vector-Machines.ipynb"><img align="left" src="media/a590b05e22690c59d120ad56.svg" alt="Open in Colab" title="Open and Execute in Google Colaboratory"></a>
+
+<!-- reading-navigation -->
+[← Previous · Naive Bayes](naive-bayes.md) · [Contents](README.md) · [Next · Classification metrics →](metrics-classification.md)
+<!-- /reading-navigation -->

@@ -1,3 +1,7 @@
+<!-- reading-navigation -->
+[← Previous · Knowledge distillation](knowledge-distillation.md) · [Contents](README.md) · [Next · Extending TinyTorch — LoRA and compilation →](tinytorch-extensions.md)
+<!-- /reading-navigation -->
+
 > [Reading index](README.md) · [Original](https://github.com/harvard-edge/cs249r_book/blob/2454307e28cac6e78189e0f48d5a18b1a91fe1d1/tinytorch/book/15_quantization.qmd) · [Pinned source](https://github.com/harvard-edge/cs249r_book/blob/2454307e28cac6e78189e0f48d5a18b1a91fe1d1/tinytorch/book/15_quantization.qmd)<br>
 > President and Fellows of Harvard College and TinyTorch contributors · MIT · [LICENSE](licenses/cs249r_book-tinytorch-LICENSE.txt)<br>
 > Markdown edition. Formatting and resource links converted for this collection.
@@ -767,3 +771,7 @@ Three diagnostic principles guide empirical quantization. When a quantized model
 - **Jacob et al.** (2018). "[Quantization and training of neural networks for efficient integer-arithmetic-only inference](https://arxiv.org/abs/1712.05877)." *CVPR*. The affine scheme with a scale and zero point that this chapter implements, and the integer arithmetic it enables.
 - **Nagel et al.** (2021). "[A white paper on neural network quantization](https://arxiv.org/abs/2106.08295)." *arXiv*. Post-training quantization in practice, including per-channel scales and outliers.
 - **Gholami et al.** (2021). "[A survey of quantization methods for efficient neural network inference](https://arxiv.org/abs/2103.13630)." *arXiv*. The wider design space, from uniform grids to mixed precision.
+
+<!-- reading-navigation -->
+[← Previous · Knowledge distillation](knowledge-distillation.md) · [Contents](README.md) · [Next · Extending TinyTorch — LoRA and compilation →](tinytorch-extensions.md)
+<!-- /reading-navigation -->

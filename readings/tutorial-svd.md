@@ -1,3 +1,7 @@
+<!-- reading-navigation -->
+[Contents](README.md)
+<!-- /reading-navigation -->
+
 > [Reading index](README.md) · [Original](https://github.com/numpy/numpy-tutorials/blob/c1df81b77f71cc60e1ff7cd0c75f340238179e07/content/tutorial-svd.md) · [Pinned source](https://github.com/numpy/numpy-tutorials/blob/c1df81b77f71cc60e1ff7cd0c75f340238179e07/content/tutorial-svd.md)<br>
 > NumPy developers · BSD-3-Clause · [LICENSE.txt](licenses/numpy-tutorials-LICENSE.txt.txt)<br>
 > Markdown edition. Formatting and resource links converted for this collection.
@@ -405,3 +409,7 @@ terms of the norm of the difference. For more information, see *G. H. Golub and 
 -  [SciPy Tutorial](https://docs.scipy.org/doc/scipy/tutorial/index.html)
 -  [SciPy Lecture Notes](https://scipy-lectures.org)
 -  [A matlab, R, IDL, NumPy/SciPy dictionary](http://mathesaurus.sf.net/)
+
+<!-- reading-navigation -->
+[Contents](README.md)
+<!-- /reading-navigation -->

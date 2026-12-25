@@ -1,3 +1,7 @@
+<!-- reading-navigation -->
+[← Previous · Defensive programming](10-defensive.md) · [Contents](README.md) · [Next · A Web Crawler With asyncio Coroutines →](crawler.md)
+<!-- /reading-navigation -->
+
 > [Reading index](README.md) · [Original](https://github.com/aosabook/500lines/blob/fba689d101eb5600f5c8f4d7fd79912498e950e2/contingent/contingent.markdown) · [Pinned source](https://github.com/aosabook/500lines/blob/fba689d101eb5600f5c8f4d7fd79912498e950e2/contingent/contingent.markdown)<br>
 > Copyright (c) Brandon Rhodes and Daniel Rocco · [500 Lines or Less](https://aosabook.org/) · CC BY, code under MIT · [LICENSE.md](licenses/500lines-LICENSE.md.txt)<br>
 > Markdown edition. Formatting and resource links converted for this collection.
@@ -1602,3 +1606,7 @@ and the operations that it wants to perform.
 Inside of the Facade,
 the programmer manipulates the small and convenient moving parts
 of the Python programming language to make the operations happen.
+
+<!-- reading-navigation -->
+[← Previous · Defensive programming](10-defensive.md) · [Contents](README.md) · [Next · A Web Crawler With asyncio Coroutines →](crawler.md)
+<!-- /reading-navigation -->

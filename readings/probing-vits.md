@@ -1,3 +1,7 @@
+<!-- reading-navigation -->
+[← Previous · The Illustrated BERT](illustrated-bert.md) · [Contents](README.md) · [Next · Anchor boxes →](anchor.md)
+<!-- /reading-navigation -->
+
 > [Reading index](README.md) · [Original](https://keras.io/examples/vision/probing_vits/) · [Pinned source](https://github.com/keras-team/keras-io/blob/7efe982e0ff7b1463a04a31eed19fce3e87515ee/examples/vision/md/probing_vits.md)<br>
 > Keras contributors · author credits below · Apache-2.0 · [LICENSE](licenses/keras-examples-LICENSE.txt)<br>
 > Markdown edition. Formatting and resource links converted for this collection.
@@ -801,3 +805,7 @@ custom images using our Hugging Face spaces.
 - [PyImageSearch](https://pyimagesearch.com)
 - [Jarvislabs.ai](https://jarvislabs.ai/)
 - [GDE Program](https://developers.google.com/programs/experts/)
+
+<!-- reading-navigation -->
+[← Previous · The Illustrated BERT](illustrated-bert.md) · [Contents](README.md) · [Next · Anchor boxes →](anchor.md)
+<!-- /reading-navigation -->

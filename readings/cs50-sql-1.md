@@ -1,3 +1,7 @@
+<!-- reading-navigation -->
+[← Previous · CS50 · HTTP and Django](cs50-web-2020-3.md) · [Contents](README.md) · [Next · AI Coding Dictionary →](ai-coding-dictionary.md)
+<!-- /reading-navigation -->
+
 > [Reading index](README.md) · [Original](https://cs50.harvard.edu/sql/notes/1/) · [Snapshot hash](checksums.json)<br>
 > Carter Zenke and David J. Malan · Harvard CS50 · [CC BY-NC-SA 4.0](https://cs50.harvard.edu/sql/license/)<br>
 > Markdown edition. Formatting and resource links converted for this collection.
@@ -470,3 +474,7 @@ There is now a table called `authored` that maps the primary key of `books` (`bo
 ## Fin
 
 - This brings us to the conclusion of Lecture 1 about relating!
+
+<!-- reading-navigation -->
+[← Previous · CS50 · HTTP and Django](cs50-web-2020-3.md) · [Contents](README.md) · [Next · AI Coding Dictionary →](ai-coding-dictionary.md)
+<!-- /reading-navigation -->

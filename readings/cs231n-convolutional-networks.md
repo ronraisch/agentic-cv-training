@@ -1,3 +1,7 @@
+<!-- reading-navigation -->
+[← Previous · Input and output channels](channels.md) · [Contents](README.md) · [Next · Residual networks →](resnet.md)
+<!-- /reading-navigation -->
+
 > [Reading index](README.md) · [Original](https://github.com/cs231n/cs231n.github.io/blob/8ec57ccfc32379ae4b37c45de949af359673f92f/convolutional-networks.md) · [Pinned source](https://github.com/cs231n/cs231n.github.io/blob/8ec57ccfc32379ae4b37c45de949af359673f92f/convolutional-networks.md)<br>
 > Stanford CS231n course contributors, including Andrej Karpathy · MIT · [LICENSE](licenses/cs231n.github.io-LICENSE.txt)<br>
 > Markdown edition. Formatting and resource links converted for this collection.
@@ -395,3 +399,7 @@ Additional resources related to implementation:
 - [ConvNetJS CIFAR-10 demo](http://cs.stanford.edu/people/karpathy/convnetjs/demo/cifar10.html) allows you to play with ConvNet architectures and see the results and computations in real time, in the browser.
 - [Caffe](http://caffe.berkeleyvision.org/), one of the popular ConvNet libraries.
 - [State of the art ResNets in Torch7](http://torch.ch/blog/2016/02/04/resnets.html)
+
+<!-- reading-navigation -->
+[← Previous · Input and output channels](channels.md) · [Contents](README.md) · [Next · Residual networks →](resnet.md)
+<!-- /reading-navigation -->

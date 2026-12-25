@@ -1,3 +1,7 @@
+<!-- reading-navigation -->
+[← Previous · Object Detection: Non-Maximum Suppression (NMS)](object-detection-non-maximum-suppression.md) · [Contents](README.md) · [Next · Fine-tuning YOLOv5 on dogs and cats →](yolov5-transfer-learning-dogs-cats.md)
+<!-- /reading-navigation -->
+
 > [Reading index](README.md) · [Original](https://naokishibuya.github.io/blog/2022-10-22-retinanet-focal-loss/) · [Pinned source](https://github.com/naokishibuya/naokishibuya.github.io/blob/b971cafa81a87cab6c6530800126b8cdf33141db/blog/2022-10-22-retinanet-focal-loss/index.qmd)<br>
 > Naoki Shibuya · [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/) · code under MIT unless otherwise stated · [LICENSE](licenses/naokishibuya.github.io-LICENSE.txt)<br>
 > Markdown edition. Formatting and resource links converted for this collection.
@@ -199,3 +203,7 @@ I wonder what Joseph Redmon (who developed the original YOLO) thought about the 
   Tsung-Yi Lin, Priya Goyal, Ross Girshick, Kaiming He, Piotr Dollár
 - [YOLOv3: An Incremental Improvement](https://arxiv.org/abs/1804.02767) \
   Joseph Redmon, Ali Farhadi
+
+<!-- reading-navigation -->
+[← Previous · Object Detection: Non-Maximum Suppression (NMS)](object-detection-non-maximum-suppression.md) · [Contents](README.md) · [Next · Fine-tuning YOLOv5 on dogs and cats →](yolov5-transfer-learning-dogs-cats.md)
+<!-- /reading-navigation -->

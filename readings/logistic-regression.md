@@ -1,3 +1,7 @@
+<!-- reading-navigation -->
+[← Previous · In Depth: Linear Regression](linear-regression-examples.md) · [Contents](README.md) · [Next · Hyperparameters and model validation →](hyperparameters-and-model-validation.md)
+<!-- /reading-navigation -->
+
 > [Reading index](README.md) · [Original](https://inria.github.io/scikit-learn-mooc/python_scripts/logistic_regression.html) · [Pinned source](https://github.com/INRIA/scikit-learn-mooc/blob/f09e4c5e8a624611787fca45d16ba408036d06d3/jupyterlite/files/notebooks/logistic_regression.ipynb)<br>
 > The scikit-learn MOOC developers · [DOI](https://doi.org/10.5281/zenodo.7220306) · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) · [license](https://github.com/INRIA/scikit-learn-mooc/blob/3335e11/LICENSE)<br>
 > Markdown edition. Formatting and resource links converted for this collection.
@@ -337,3 +341,7 @@ In any case, interested users are referred to the [scikit-learn user guide](
 https://scikit-learn.org/stable/modules/linear_model.html#logistic-regression)
 for a more mathematical description of the `predict_proba` method of the
 `LogisticRegression` and the respective normalization functions.
+
+<!-- reading-navigation -->
+[← Previous · In Depth: Linear Regression](linear-regression-examples.md) · [Contents](README.md) · [Next · Hyperparameters and model validation →](hyperparameters-and-model-validation.md)
+<!-- /reading-navigation -->

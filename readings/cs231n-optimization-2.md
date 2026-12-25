@@ -1,3 +1,7 @@
+<!-- reading-navigation -->
+[← Previous · Optimization and gradient descent](cs231n-optimization-1.md) · [Contents](README.md) · [Next · Neural networks and architectures →](cs231n-neural-networks-1.md)
+<!-- /reading-navigation -->
+
 > [Reading index](README.md) · [Original](https://github.com/cs231n/cs231n.github.io/blob/8ec57ccfc32379ae4b37c45de949af359673f92f/optimization-2.md) · [Pinned source](https://github.com/cs231n/cs231n.github.io/blob/8ec57ccfc32379ae4b37c45de949af359673f92f/optimization-2.md)<br>
 > Stanford CS231n course contributors, including Andrej Karpathy · MIT · [LICENSE](licenses/cs231n.github.io-LICENSE.txt)<br>
 > Markdown edition. Formatting and resource links converted for this collection.
@@ -35,17 +39,25 @@ If you are coming to this class and you're comfortable with deriving gradients w
 
 Lets start simple so that we can develop the notation and conventions for more complex expressions. Consider a simple multiplication function of two numbers $f(x,y) = x y$. It is a matter of simple calculus to derive the partial derivative for either input:
 
+
+
 $$
-f(x,y) = x y \hspace{0.5in} \rightarrow \hspace{0.5in} \frac{\partial f}{\partial x} = y \hspace{0.5in} \frac{\partial f}{\partial y} = x 
+f(x,y) = x y \;  \rightarrow \;  \frac{\partial f}{\partial x} = y \;  \frac{\partial f}{\partial y} = x
 $$
 
+
+
 **Interpretation**. Keep in mind what the derivatives tell you: They indicate the rate of change of a function with respect to that variable surrounding an infinitesimally small region near a particular point:
+
+
 
 $$
 \frac{df(x)}{dx} = \lim_{h\ \to 0} \frac{f(x + h) - f(x)}{h}
 $$
 
-A technical note is that the division sign on the left-hand side is, unlike the division sign on the right-hand side, not a division. Instead, this notation indicates that the operator $  \frac{d}{dx} $ is being applied to the function $f$, and returns a different function (the derivative). A nice way to think about the expression above is that when $h$ is very small, then the function is well-approximated by a straight line, and the derivative is its slope. In other words, the derivative on each variable tells you the sensitivity of the whole expression on its value. For example, if $x = 4, y = -3$ then $f(x,y) = -12$ and the derivative on $x$ $\frac{\partial f}{\partial x} = -3$. This tells us that if we were to increase the value of this variable by a tiny amount, the effect on the whole expression would be to decrease it (due to the negative sign), and by three times that amount. This can be seen by rearranging the above equation ( $ f(x + h) = f(x) + h \frac{df(x)}{dx} $ ). Analogously, since $\frac{\partial f}{\partial y} = 4$, we expect that increasing the value of $y$ by some very small amount $h$ would also increase the output of the function (due to the positive sign), and by $4h$.
+
+
+A technical note is that the division sign on the left-hand side is, unlike the division sign on the right-hand side, not a division. Instead, this notation indicates that the operator $\frac{d}{dx}$ is being applied to the function $f$, and returns a different function (the derivative). A nice way to think about the expression above is that when $h$ is very small, then the function is well-approximated by a straight line, and the derivative is its slope. In other words, the derivative on each variable tells you the sensitivity of the whole expression on its value. For example, if $x = 4, y = -3$ then $f(x,y) = -12$ and the derivative on $x$ $\frac{\partial f}{\partial x} = -3$. This tells us that if we were to increase the value of this variable by a tiny amount, the effect on the whole expression would be to decrease it (due to the negative sign), and by three times that amount. This can be seen by rearranging the above equation ( $f(x + h) = f(x) + h \frac{df(x)}{dx}$ ). Analogously, since $\frac{\partial f}{\partial y} = 4$, we expect that increasing the value of $y$ by some very small amount $h$ would also increase the output of the function (due to the positive sign), and by $4h$.
 
 > The derivative on each variable tells you the sensitivity of the whole expression on its value.
 
@@ -53,15 +65,23 @@ As mentioned, the gradient $\nabla f$ is the vector of partial derivatives, so w
 
 We can also derive the derivatives for the addition operation:
 
+
+
 $$
-f(x,y) = x + y \hspace{0.5in} \rightarrow \hspace{0.5in} \frac{\partial f}{\partial x} = 1 \hspace{0.5in} \frac{\partial f}{\partial y} = 1
+f(x,y) = x + y \;  \rightarrow \;  \frac{\partial f}{\partial x} = 1 \;  \frac{\partial f}{\partial y} = 1
 $$
+
+
 
 that is, the derivative on both $x,y$ is one regardless of what the values of $x,y$ are. This makes sense, since increasing either $x,y$ would increase the output of $f$, and the rate of that increase would be independent of what the actual values of $x,y$ are (unlike the case of multiplication above). The last function we'll use quite a bit in the class is the *max* operation:
 
+
+
 $$
-f(x,y) = \max(x, y) \hspace{0.5in} \rightarrow \hspace{0.5in} \frac{\partial f}{\partial x} = \mathbb{1}(x >= y) \hspace{0.5in} \frac{\partial f}{\partial y} = \mathbb{1}(y >= x)
+f(x,y) = \max(x, y) \;  \rightarrow \;  \frac{\partial f}{\partial x} = \mathbb{1}(x >= y) \;  \frac{\partial f}{\partial y} = \mathbb{1}(y >= x)
 $$
+
+
 
 That is, the (sub)gradient is 1 on the input that was larger and 0 on the other input. Intuitively, if the inputs are $x = 4,y = 2$, then the max is 4, and the function is not sensitive to the setting of $y$. That is, if we were to increase it by a tiny amount $h$, the function would keep outputting 4, and therefore the gradient is zero: there is no effect. Of course, if we were to change $y$ by a large amount (e.g. larger than 2), then the value of $f$ would change, but the derivatives tell us nothing about the effect of such large changes on the inputs of a function; They are only informative for tiny, infinitesimally small changes on the inputs, as indicated by the $\lim_{h \rightarrow 0}$ in its definition.
 
@@ -70,7 +90,7 @@ That is, the (sub)gradient is 1 on the input that was larger and 0 on the other 
 
 ### Compound expressions with chain rule
 
-Lets now start to consider more complicated expressions that involve multiple composed functions, such as $f(x,y,z) = (x + y) z$. This expression is still simple enough to differentiate directly, but we'll take a particular approach to it that will be helpful with understanding the intuition behind backpropagation. In particular, note that this expression can be broken down into two expressions: $q = x + y$ and $f = q z$. Moreover, we know how to compute the derivatives of both expressions separately, as seen in the previous section. $f$ is just multiplication of $q$ and $z$, so $\frac{\partial f}{\partial q} = z, \frac{\partial f}{\partial z} = q$, and $q$ is addition of $x$ and $y$ so $ \frac{\partial q}{\partial x} = 1, \frac{\partial q}{\partial y} = 1 $. However, we don't necessarily care about the gradient on the intermediate value $q$ - the value of $\frac{\partial f}{\partial q}$ is not useful. Instead, we are ultimately interested in the gradient of $f$ with respect to its inputs $x,y,z$. The **chain rule** tells us that the correct way to "chain" these gradient expressions together is through multiplication. For example, $\frac{\partial f}{\partial x} = \frac{\partial f}{\partial q} \frac{\partial q}{\partial x} $. In practice this is simply a multiplication of the two numbers that hold the two gradients. Lets see this with an example:
+Lets now start to consider more complicated expressions that involve multiple composed functions, such as $f(x,y,z) = (x + y) z$. This expression is still simple enough to differentiate directly, but we'll take a particular approach to it that will be helpful with understanding the intuition behind backpropagation. In particular, note that this expression can be broken down into two expressions: $q = x + y$ and $f = q z$. Moreover, we know how to compute the derivatives of both expressions separately, as seen in the previous section. $f$ is just multiplication of $q$ and $z$, so $\frac{\partial f}{\partial q} = z, \frac{\partial f}{\partial z} = q$, and $q$ is addition of $x$ and $y$ so $\frac{\partial q}{\partial x} = 1, \frac{\partial q}{\partial y} = 1$. However, we don't necessarily care about the gradient on the intermediate value $q$ - the value of $\frac{\partial f}{\partial q}$ is not useful. Instead, we are ultimately interested in the gradient of $f$ with respect to its inputs $x,y,z$. The **chain rule** tells us that the correct way to "chain" these gradient expressions together is through multiplication. For example, $\frac{\partial f}{\partial x} = \frac{\partial f}{\partial q} \frac{\partial q}{\partial x}$. In practice this is simply a multiplication of the two numbers that hold the two gradients. Lets see this with an example:
 
 ```python
 # set some inputs
@@ -122,29 +142,39 @@ Backpropagation can thus be thought of as gates communicating to each other (thr
 
 The gates we introduced above are relatively arbitrary. Any kind of differentiable function can act as a gate, and we can group multiple gates into a single gate, or decompose a function into multiple gates whenever it is convenient. Lets look at another expression that illustrates this point:
 
+
+
 $$
 f(w,x) = \frac{1}{1+e^{-(w_0x_0 + w_1x_1 + w_2)}}
 $$
 
+
+
 as we will see later in the class, this expression describes a 2-dimensional neuron (with inputs **x** and weights **w**) that uses the *sigmoid activation* function. But for now lets think of this very simply as just a function from inputs *w,x* to a single number. The function is made up of multiple gates. In addition to the ones described already above (add, mul, max), there are four more:
 
+
+
 $$
+\begin{gathered}
 f(x) = \frac{1}{x} 
-\hspace{1in} \rightarrow \hspace{1in} 
+\;  \rightarrow \;  
 \frac{df}{dx} = -1/x^2 
-\\\\
+\\
 f_c(x) = c + x
-\hspace{1in} \rightarrow \hspace{1in} 
+\;  \rightarrow \;  
 \frac{df}{dx} = 1 
-\\\\
+\\
 f(x) = e^x
-\hspace{1in} \rightarrow \hspace{1in} 
+\;  \rightarrow \;  
 \frac{df}{dx} = e^x
-\\\\
+\\
 f_a(x) = ax
-\hspace{1in} \rightarrow \hspace{1in} 
+\;  \rightarrow \;  
 \frac{df}{dx} = a
+\end{gathered}
 $$
+
+
 
 Where the functions $f_c, f_a$ translate the input by a constant of $c$ and scale the input by a constant of $a$, respectively. These are technically special cases of addition and multiplication, but we introduce them as (new) unary gates here since we do not need the gradients for the constants $c,a$. The full circuit then looks as follows:
 
@@ -158,11 +188,17 @@ Where the functions $f_c, f_a$ translate the input by a constant of $c$ and scal
 
 In the example above, we see a long chain of function applications that operates on the result of the dot product between **w,x**. The function that these operations implement is called the *sigmoid function* $\sigma(x)$. It turns out that the derivative of the sigmoid function with respect to its input simplifies if you perform the derivation (after a fun tricky part where we add and subtract a 1 in the numerator):
 
+
+
 $$
-\sigma(x) = \frac{1}{1+e^{-x}} \\\\
-\rightarrow \hspace{0.3in} \frac{d\sigma(x)}{dx} = \frac{e^{-x}}{(1+e^{-x})^2} = \left( \frac{1 + e^{-x} - 1}{1 + e^{-x}} \right) \left( \frac{1}{1+e^{-x}} \right) 
+\begin{gathered}
+\sigma(x) = \frac{1}{1+e^{-x}} \\
+\rightarrow \;  \frac{d\sigma(x)}{dx} = \frac{e^{-x}}{(1+e^{-x})^2} = \left( \frac{1 + e^{-x} - 1}{1 + e^{-x}} \right) \left( \frac{1}{1+e^{-x}} \right) 
 = \left( 1 - \sigma(x) \right) \sigma(x)
+\end{gathered}
 $$
+
+
 
 As we see, the gradient turns out to simplify and becomes surprisingly simple. For example, the sigmoid expression receives the input 1.0 and computes the output 0.73 during the forward pass. The derivation above shows that the *local* gradient would simply be (1 - 0.73) * 0.73 ~= 0.2, as the circuit computed before (see the image above), except this way it would be done with a single, simple and efficient expression (and with less numerical issues). Therefore, in any real practical application it would be very useful to group these operations into a single gate. Lets see the backprop for this neuron in code:
 
@@ -191,9 +227,13 @@ The point of this section is that the details of how the backpropagation is perf
 
 Lets see this with another example. Suppose that we have a function of the form:
 
+
+
 $$
 f(x,y) = \frac{x + \sigma(y)}{\sigma(x) + (x+y)^2}
 $$
+
+
 
 To be clear, this function is completely useless and it's not clear why you would ever want to compute its gradient, except for the fact that it is a good example of backpropagation in practice. It is very important to stress that if you were to launch into performing the differentiation with respect to either $x$ or $y$, you would end up with very large and complex expressions. However, it turns out that doing so is completely unnecessary because we don't need to have an explicit function written down that evaluates the gradient. We only have to know how to compute it. Here is how we would structure the forward pass of such expression:
 
@@ -307,3 +347,7 @@ In the next section we will start to define neural networks, and backpropagation
 ### References
 
 - [Automatic differentiation in machine learning: a survey](http://arxiv.org/abs/1502.05767)
+
+<!-- reading-navigation -->
+[← Previous · Optimization and gradient descent](cs231n-optimization-1.md) · [Contents](README.md) · [Next · Neural networks and architectures →](cs231n-neural-networks-1.md)
+<!-- /reading-navigation -->

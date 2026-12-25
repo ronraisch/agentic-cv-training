@@ -1,10 +1,10 @@
 # Illustrated readings
 
-Choose your stage and open the topic you’re studying. Each article links to its original and keeps the author’s wording. The number beside it is the median of three independent reviewer scores out of 100. Every reading listed here scored at least 85.
+Choose your stage and open the topic you’re studying. Each article links to its original and keeps the author’s wording. The number beside it is the median of three independent reviewer scores out of 100. The scored selection starts at 85. Required skills and the ML primer carry their own labels.
 
 [Development](#development) · [Computer vision](#computer-vision) · [Machine learning](#machine-learning) · [Deep learning](#deep-learning)
 
-See [coverage and remaining gaps](COVERAGE.md) for topics that still need the course notes. The [review log](REVIEWS.md) includes all three scores, the evidence and the candidates that didn’t qualify.
+See [coverage and remaining gaps](COVERAGE.md) for topics that still need the course notes. The [missing materials list](MISSING.md) records candidates and scores for the remaining topics. The [review log](REVIEWS.md) includes all three scores, the evidence and the candidates that didn’t qualify.
 
 ## Development
 
@@ -35,15 +35,18 @@ See [coverage and remaining gaps](COVERAGE.md) for topics that still need the co
 - [CS50 · HTTP and Django](cs50-web-2020-3.md) · 92
 - [CS50 · Relating tables with SQL](cs50-sql-1.md) · 95
 
-### Agent workflows
+### Working with coding agents
 
-- [A support agent that retries, escalates and resumes](agent-email.md) · 94
-- [Retrieval, grading and query rewriting](agent-retrieval.md) · 85
-- [Building a research assistant with parallel interviews](agent-research.md) · 85
+- [AI Coding Dictionary](ai-coding-dictionary.md) · Required
+- [Matt Pocock’s skills for coding agents](matt-pocock-skills.md) · Required
 
 ## Computer vision
 
 [Stage syllabus](../docs/syllabi/cv.md)
+
+### How a computer represents an image
+
+- [Image basics · pixels, arrays and color](image-basics.md) · 92
 
 ### Pixels and filters
 
@@ -66,6 +69,10 @@ See [coverage and remaining gaps](COVERAGE.md) for topics that still need the co
 ## Machine learning
 
 [Stage syllabus](../docs/syllabi/ml.md)
+
+### Datasets and ways to learn from them
+
+- [Datasets and kinds of machine learning](ml-datasets-and-paradigms.md) · Primer
 
 ### Data, regression and validation
 
@@ -175,7 +182,9 @@ See [coverage and remaining gaps](COVERAGE.md) for topics that still need the co
 
 ## Reading offline
 
-Keep the entire readings folder together. Open the files in a Markdown viewer with math and HTML support. The CTC article includes its static figures and links to the author’s interactive demo. The two WebM animations in the diffusion article open as local video links. External references, hosted demos and downloadable datasets still need a connection. Code examples use the authors’ environments and versions.
+The order above drives the Previous and Next links. After changing the list locally, run `python tools/render_reading_navigation.py`. GitHub Actions runs the same command when this index changes on `offline-textbook`.
+
+Keep the entire repository together. An offline Markdown viewer that supports math and HTML can display the local text, figures, formulas and expandable sections. The coding glossary and skill instructions are included locally. The CTC article includes its static figures and links to the author’s interactive demo. The two WebM animations in the diffusion article open as local video links. Source citations, hosted demos, and downloads outside the repository require a connection. The image basics lesson includes the two sample image files locally. Running code examples can require preinstalled dependencies and datasets. For a local HTML preview with Pandoc, open a shell in `readings/` and run `pandoc -f gfm+tex_math_dollars --mathml -s image-basics.md -o image-basics.html`. Open the result from the same folder so the local image paths resolve.
 
 This collection is for noncommercial training. Each source keeps its own terms, including restrictions on adaptations and commercial use. See the header on each reading and the [license files](licenses/). Third-party credits still apply, including [Git by Randall Munroe](https://xkcd.com/1597/) under [CC BY-NC 2.5](https://creativecommons.org/licenses/by-nc/2.5/).
 

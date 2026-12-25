@@ -1,3 +1,7 @@
+<!-- reading-navigation -->
+[← Previous · VAE: Variational Auto-Encoder (2013)](vae-2013.md) · [Contents](README.md) · [Next · CLIP and zero-shot classification →](clip-2103.md)
+<!-- /reading-navigation -->
+
 > [Reading index](README.md) · [Original](https://jalammar.github.io/illustrated-stable-diffusion/) · [Pinned source](https://github.com/jalammar/jalammar.github.io/blob/e4dbd4bb1cd3f05375d842b6c12f69ff37b01475/_posts/2022-10-04-illustrated-stable-diffusion.md)<br>
 > Jay Alammar · [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/) · [author notice](https://jalammar.github.io/illustrated-transformer/)<br>
 > Markdown edition. Formatting and resource links converted for this collection.
@@ -468,3 +472,7 @@ If you found this work helpful for your research, please cite it as following:
 ```
 
 </div>
+
+<!-- reading-navigation -->
+[← Previous · VAE: Variational Auto-Encoder (2013)](vae-2013.md) · [Contents](README.md) · [Next · CLIP and zero-shot classification →](clip-2103.md)
+<!-- /reading-navigation -->

@@ -1,3 +1,7 @@
+<!-- reading-navigation -->
+[Contents](README.md)
+<!-- /reading-navigation -->
+
 > [Reading index](README.md) · [Original](https://github.com/huggingface/cookbook/blob/b23df069425fe24cd9a38f8a86c5cb9e163917a0/notebooks/en/semantic_segmentation_fine_tuning_inference.ipynb) · [Pinned source](https://github.com/huggingface/cookbook/blob/b23df069425fe24cd9a38f8a86c5cb9e163917a0/notebooks/en/semantic_segmentation_fine_tuning_inference.ipynb)<br>
 > Hugging Face Open-Source AI Cookbook contributors · individual authors credited in the notebook · Apache-2.0 · [LICENSE](licenses/cookbook-LICENSE.txt)<br>
 > Markdown edition. Formatting and resource links converted for this collection.
@@ -757,3 +761,7 @@ IFrame(src='https://sergiopaniego-segformer-b0-segments-sidewalk-finetuned.hf.sp
 In this guide, we successfully fine-tuned a semantic segmentation model on a custom dataset and utilized the Serverless Inference API to test it. This demonstrates how easily you can integrate the model into various applications and leverage Hugging Face tools for deployment.
 
 I hope this guide provides you with the tools and knowledge to confidently fine-tune and deploy your own models! 🚀
+
+<!-- reading-navigation -->
+[Contents](README.md)
+<!-- /reading-navigation -->

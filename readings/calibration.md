@@ -1,3 +1,7 @@
+<!-- reading-navigation -->
+[← Previous · Lane Detection with Python OpenCV](finding-lane-lines-on-the-road.md) · [Contents](README.md) · [Next · Basic concepts of the homography explained with code →](homography.md)
+<!-- /reading-navigation -->
+
 > [Reading index](README.md) · [Original](https://github.com/opencv/opencv/blob/3b97711e5f3006badbf7a6bd03fc7fc9f192571b/doc/py_tutorials/py_calib3d/py_calibration/py_calibration.markdown) · [Pinned source](https://github.com/opencv/opencv/blob/3b97711e5f3006badbf7a6bd03fc7fc9f192571b/doc/py_tutorials/py_calib3d/py_calibration/py_calibration.markdown)<br>
 > OpenCV contributors · Apache-2.0 · [LICENSE](licenses/opencv-LICENSE.txt) · [COPYRIGHT](licenses/opencv-COPYRIGHT.txt)<br>
 > Markdown edition. Formatting and resource links converted for this collection.
@@ -36,10 +40,16 @@ Radial distortion can be represented as follows:
 
 
 
+
+
 $$
+\begin{gathered}
 x_{distorted} = x( 1 + k_1 r^2 + k_2 r^4 + k_3 r^6) \\
 y_{distorted} = y( 1 + k_1 r^2 + k_2 r^4 + k_3 r^6)
+\end{gathered}
 $$
+
+
 
 
 
@@ -49,10 +59,16 @@ expected. The amount of tangential distortion can be represented as below:
 
 
 
+
+
 $$
+\begin{gathered}
 x_{distorted} = x + [ 2p_1xy + p_2(r^2+2x^2)] \\
 y_{distorted} = y + [ p_1(r^2+ 2y^2)+ 2p_2xy]
+\end{gathered}
 $$
+
+
 
 
 
@@ -60,9 +76,13 @@ In short, we need to find five parameters, known as distortion coefficients give
 
 
 
+
+
 $$
 Distortion \; coefficients=(k_1 \hspace{10pt} k_2 \hspace{10pt} p_1 \hspace{10pt} p_2 \hspace{10pt} k_3)
 $$
+
+
 
 
 
@@ -73,9 +93,13 @@ matrix:
 
 
 
+
+
 $$
 camera \; matrix = \left [ \begin{matrix}   f_x & 0 & c_x \\  0 & f_y & c_y \\   0 & 0 & 1 \end{matrix} \right ]
 $$
+
+
 
 
 
@@ -267,3 +291,7 @@ Exercises
 ---------
 
 1.  Try camera calibration with circular grid.
+
+<!-- reading-navigation -->
+[← Previous · Lane Detection with Python OpenCV](finding-lane-lines-on-the-road.md) · [Contents](README.md) · [Next · Basic concepts of the homography explained with code →](homography.md)
+<!-- /reading-navigation -->

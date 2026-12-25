@@ -1,3 +1,7 @@
+<!-- reading-navigation -->
+[← Previous · Measuring distance with a stereo camera](3d-measurements-stereo-vision.md) · [Contents](README.md) · [Next · Datasets and kinds of machine learning →](ml-datasets-and-paradigms.md)
+<!-- /reading-navigation -->
+
 > [Reading index](README.md) · [Original](https://github.com/opencv/opencv/blob/3b97711e5f3006badbf7a6bd03fc7fc9f192571b/doc/tutorials/others/optical_flow.markdown) · [Pinned source](https://github.com/opencv/opencv/blob/3b97711e5f3006badbf7a6bd03fc7fc9f192571b/doc/tutorials/others/optical_flow.markdown)<br>
 > OpenCV contributors · Apache-2.0 · [LICENSE](licenses/opencv-LICENSE.txt) · [COPYRIGHT](licenses/opencv-COPYRIGHT.txt)<br>
 > Markdown edition. Formatting and resource links converted for this collection.
@@ -695,3 +699,7 @@ fb.setFlags(Video.OPTFLOW_FARNEBACK_REUSE_EXPANSION);
 // in the loop, instead of Video.calcOpticalFlowFarneback():
 fb.calc(prvs, next, flow);
 ```
+
+<!-- reading-navigation -->
+[← Previous · Measuring distance with a stereo camera](3d-measurements-stereo-vision.md) · [Contents](README.md) · [Next · Datasets and kinds of machine learning →](ml-datasets-and-paradigms.md)
+<!-- /reading-navigation -->

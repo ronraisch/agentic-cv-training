@@ -1,3 +1,7 @@
+<!-- reading-navigation -->
+[← Previous · Classification metrics](metrics-classification.md) · [Contents](README.md) · [Next · Object Detection: mean Average Precision (mAP) →](object-detection-mean-average-precision.md)
+<!-- /reading-navigation -->
+
 > [Reading index](README.md) · [Original](https://github.com/rafaelpadilla/review_object_detection_metrics/blob/789d3cb56b4a0694b9ff401921d1c19b4df15e4a/README.md) · [Pinned source](https://github.com/rafaelpadilla/review_object_detection_metrics/blob/789d3cb56b4a0694b9ff401921d1c19b4df15e4a/README.md)<br>
 > Padilla R, Passos WL, Dias TLB, Netto SL, da Silva EAB. A Comparative Analysis of Object Detection Metrics with a Companion Open-Source Toolkit. Electronics. 2021, 10(3), 279. [DOI](https://doi.org/10.3390/electronics10030279) · MIT with additional attribution clauses · [LICENSE](licenses/review_object_detection_metrics-LICENSE.txt)<br>
 > Markdown edition. Formatting and resource links converted for this collection.
@@ -333,3 +337,7 @@ We appreciate all contributions. If you are planning to contribute with this rep
 If you plan to add new features, support other bounding box formats, create tutorials, please first open an issue and discuss the feature with us. If you send a PR without previous discussion, it might be rejected.
 
 It is also important that for each new feature, supporting other bounding box formats, and metrics, a pytest must be created.
+
+<!-- reading-navigation -->
+[← Previous · Classification metrics](metrics-classification.md) · [Contents](README.md) · [Next · Object Detection: mean Average Precision (mAP) →](object-detection-mean-average-precision.md)
+<!-- /reading-navigation -->

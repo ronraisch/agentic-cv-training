@@ -1,3 +1,7 @@
+<!-- reading-navigation -->
+[← Previous · Basic concepts of the homography explained with code](homography.md) · [Contents](README.md) · [Next · Optical flow →](optical-flow.md)
+<!-- /reading-navigation -->
+
 > [Reading index](README.md) · [Original](https://github.com/huggingface/computer-vision-course/blob/8569c3cbd2f8960bcb55dec429015620e1a1b129/chapters/en/unit8/3d_measurements_stereo_vision.mdx) · [Pinned source](https://github.com/huggingface/computer-vision-course/blob/8569c3cbd2f8960bcb55dec429015620e1a1b129/chapters/en/unit8/3d_measurements_stereo_vision.mdx)<br>
 > Hugging Face Community Computer Vision Course · Johannes Kolbe and contributors · MIT · [LICENSE](licenses/computer-vision-course-LICENSE.txt)<br>
 > Markdown edition. Formatting and resource links converted for this collection.
@@ -206,3 +210,7 @@ Calculated Dimension Results
 1. 3D Reconstruction - Multiple Viewpoints [Coursera](https://www.coursera.org/learn/3d-reconstruction-multiple-viewpoints)
 2. Stereo Vision and Depth Estimation using OpenCV AI Kit [LearnOpenCV](https://learnopencv.com/stereo-vision-and-depth-estimation-using-opencv-ai-kit/)
 3. OAK-D Lite [Luxonics](https://docs.luxonis.com/projects/hardware/en/latest/pages/DM9095/)
+
+<!-- reading-navigation -->
+[← Previous · Basic concepts of the homography explained with code](homography.md) · [Contents](README.md) · [Next · Optical flow →](optical-flow.md)
+<!-- /reading-navigation -->

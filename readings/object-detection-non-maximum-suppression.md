@@ -1,3 +1,7 @@
+<!-- reading-navigation -->
+[← Previous · YOLO: You Look Only Once (The 1st Version)](yolo-version-1.md) · [Contents](README.md) · [Next · RetinaNet: One-stage Detector + Focal Loss (2017) →](retinanet-focal-loss.md)
+<!-- /reading-navigation -->
+
 > [Reading index](README.md) · [Original](https://naokishibuya.github.io/blog/2022-06-01-object-detection-non-maximum-suppression/) · [Pinned source](https://github.com/naokishibuya/naokishibuya.github.io/blob/b971cafa81a87cab6c6530800126b8cdf33141db/blog/2022-06-01-object-detection-non-maximum-suppression/index.qmd)<br>
 > Naoki Shibuya · [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/) · code under MIT unless otherwise stated · [LICENSE](licenses/naokishibuya.github.io-LICENSE.txt)<br>
 > Markdown edition. Formatting and resource links converted for this collection.
@@ -131,3 +135,7 @@ Looking at the above settings, the IoU threshold (`` --iou ``) is also set low i
 - [NMS (Non-maximum Suppression)](https://naokishibuya.github.io/blog/2022-06-01-object-detection-non-maximum-suppression/)
 - [Non-maximum Suppression (NMS)](https://towardsdatascience.com/non-maximum-suppression-nms-93ce178e177c) \
   [Sambasivarao. K](https://medium.com/@SambasivaraoK)
+
+<!-- reading-navigation -->
+[← Previous · YOLO: You Look Only Once (The 1st Version)](yolo-version-1.md) · [Contents](README.md) · [Next · RetinaNet: One-stage Detector + Focal Loss (2017) →](retinanet-focal-loss.md)
+<!-- /reading-navigation -->

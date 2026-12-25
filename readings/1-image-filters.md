@@ -1,3 +1,7 @@
+<!-- reading-navigation -->
+[← Previous · Image basics · pixels, arrays and color](image-basics.md) · [Contents](README.md) · [Next · Image thresholding →](thresholding.md)
+<!-- /reading-navigation -->
+
 > [Reading index](README.md) · [Original](https://github.com/scikit-image/skimage-tutorials/blob/26e2d4d27113a86b9dd99dc7e559ab25aa782436/lectures/solutions/1_image_filters.ipynb) · [Pinned source](https://github.com/scikit-image/skimage-tutorials/blob/26e2d4d27113a86b9dd99dc7e559ab25aa782436/lectures/solutions/1_image_filters.ipynb)<br>
 > scikit-image tutorial contributors · CC0-1.0 except individual data files · [LICENSE.txt](licenses/skimage-tutorials-LICENSE.txt.txt)<br>
 > Markdown edition. Formatting and resource links converted for this collection.
@@ -1076,3 +1080,7 @@ imshow_all(image, median, denoised, titles=titles)
 Take a look at this [neat feature](https://github.com/scikit-image/scikit-image/pull/2647):
 
 ![cycle spinning](media/54e523cca2f2d2e531b49d01.png)
+
+<!-- reading-navigation -->
+[← Previous · Image basics · pixels, arrays and color](image-basics.md) · [Contents](README.md) · [Next · Image thresholding →](thresholding.md)
+<!-- /reading-navigation -->

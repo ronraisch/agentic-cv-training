@@ -1,3 +1,7 @@
+<!-- reading-navigation -->
+[← Previous · Datasets and kinds of machine learning](ml-datasets-and-paradigms.md) · [Contents](README.md) · [Next · Building a numerical pipeline →](02-numerical-pipeline-introduction.md)
+<!-- /reading-navigation -->
+
 > [Reading index](README.md) · [Original](https://inria.github.io/scikit-learn-mooc/python_scripts/01_tabular_data_exploration.html) · [Pinned source](https://github.com/INRIA/scikit-learn-mooc/blob/f09e4c5e8a624611787fca45d16ba408036d06d3/jupyterlite/files/notebooks/01_tabular_data_exploration.ipynb)<br>
 > The scikit-learn MOOC developers · [DOI](https://doi.org/10.5281/zenodo.7220306) · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) · [license](https://github.com/INRIA/scikit-learn-mooc/blob/3335e11/LICENSE)<br>
 > Markdown edition. Formatting and resource links converted for this collection.
@@ -1123,3 +1127,7 @@ We made important observations (which will be discussed later in more detail):
   threshold value, resulting in decision boundaries that are always parallel
   to the axes. In 2D, this means the boundaries are vertical or horizontal
   line segments at the feature threshold values.
+
+<!-- reading-navigation -->
+[← Previous · Datasets and kinds of machine learning](ml-datasets-and-paradigms.md) · [Contents](README.md) · [Next · Building a numerical pipeline →](02-numerical-pipeline-introduction.md)
+<!-- /reading-navigation -->

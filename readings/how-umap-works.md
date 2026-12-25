@@ -1,3 +1,7 @@
+<!-- reading-navigation -->
+[← Previous · Manifold learning](manifold-learning.md) · [Contents](README.md) · [Next · Linear classification →](cs231n-linear-classify.md)
+<!-- /reading-navigation -->
+
 > [Reading index](README.md) · [Original](https://umap-learn.readthedocs.io/en/latest/how_umap_works.html) · [Pinned source](https://github.com/lmcinnes/umap/blob/9245cfe4c33f9f67a5873dea398ef116e2af05ec/doc/how_umap_works.rst)<br>
 > Leland McInnes and UMAP developers · BSD-3-Clause · [LICENSE.txt](licenses/umap-LICENSE.txt.txt)<br>
 > Markdown edition. Formatting and resource links converted for this collection.
@@ -157,3 +161,7 @@ When constructing the initial fuzzy topological representation we can take a few
 In optimizing the low dimensional embedding we can again take some shortcuts. We can use stochastic gradient descent for the optimization process. To make the gradient descent problem easier it is beneficial if the final objective function is differentiable. We can arrange for that by using a smooth approximation of the actual membership strength function for the low dimensional representation, selecting from a suitably versatile family. In practice UMAP uses the family of curves of the form $\frac{1}{1 + a x^{2b}}$. Equally we don't want to have to deal with all possible edges, so we can use the negative sampling trick (as used by word2vec and LargeVis), to simply sample negative examples as needed. Finally since the Laplacian of the topological representation is an approximation of the Laplace-Beltrami operator of the manifold we can use spectral embedding techniques to initialize the low dimensional representation into a good state.
 
 Putting all these pieces together we arrive at an algorithm that is fast and scalable, yet still built out of sound mathematical theory. Hopefully this introduction has helped provide some intuition for that underlying theory, and for how the UMAP algorithm works in practice.
+
+<!-- reading-navigation -->
+[← Previous · Manifold learning](manifold-learning.md) · [Contents](README.md) · [Next · Linear classification →](cs231n-linear-classify.md)
+<!-- /reading-navigation -->

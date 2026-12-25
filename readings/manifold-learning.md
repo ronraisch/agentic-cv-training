@@ -1,3 +1,7 @@
+<!-- reading-navigation -->
+[← Previous · Principal component analysis](principal-component-analysis.md) · [Contents](README.md) · [Next · How UMAP Works →](how-umap-works.md)
+<!-- /reading-navigation -->
+
 > [Reading index](README.md) · [Original](https://github.com/jakevdp/PythonDataScienceHandbook/blob/d66231454ef753818dc9213c9b5942e067266966/notebooks_v1/05.10-Manifold-Learning.ipynb) · [Pinned source](https://github.com/jakevdp/PythonDataScienceHandbook/blob/d66231454ef753818dc9213c9b5942e067266966/notebooks_v1/05.10-Manifold-Learning.ipynb)<br>
 > Jake VanderPlas · Python Data Science Handbook, first edition · [CC BY-NC-ND 3.0](https://creativecommons.org/licenses/by-nc-nd/3.0/) · code under MIT · [LICENSE-TEXT](licenses/PythonDataScienceHandbook-LICENSE-TEXT.txt) · [LICENSE-CODE](licenses/PythonDataScienceHandbook-LICENSE-CODE.txt)<br>
 > Markdown edition. Formatting and resource links converted for this collection.
@@ -551,3 +555,7 @@ Now, this in itself may not be useful for the task of classifying digits, but it
 < [In Depth: Principal Component Analysis](https://github.com/jakevdp/PythonDataScienceHandbook/blob/d66231454ef753818dc9213c9b5942e067266966/notebooks_v1/05.09-Principal-Component-Analysis.ipynb) | [Contents](https://github.com/jakevdp/PythonDataScienceHandbook/blob/d66231454ef753818dc9213c9b5942e067266966/notebooks_v1/Index.ipynb) | [In Depth: k-Means Clustering](https://github.com/jakevdp/PythonDataScienceHandbook/blob/d66231454ef753818dc9213c9b5942e067266966/notebooks_v1/05.11-K-Means.ipynb) >
 
 <a href="https://colab.research.google.com/github/jakevdp/PythonDataScienceHandbook/blob/master/notebooks/05.10-Manifold-Learning.ipynb"><img align="left" src="media/a590b05e22690c59d120ad56.svg" alt="Open in Colab" title="Open and Execute in Google Colaboratory"></a>
+
+<!-- reading-navigation -->
+[← Previous · Principal component analysis](principal-component-analysis.md) · [Contents](README.md) · [Next · How UMAP Works →](how-umap-works.md)
+<!-- /reading-navigation -->

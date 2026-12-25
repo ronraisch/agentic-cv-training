@@ -1,3 +1,7 @@
+<!-- reading-navigation -->
+[← Previous · Exploring tabular data](01-tabular-data-exploration.md) · [Contents](README.md) · [Next · In Depth: Linear Regression →](linear-regression-examples.md)
+<!-- /reading-navigation -->
+
 > [Reading index](README.md) · [Original](https://inria.github.io/scikit-learn-mooc/python_scripts/02_numerical_pipeline_introduction.html) · [Pinned source](https://github.com/INRIA/scikit-learn-mooc/blob/f09e4c5e8a624611787fca45d16ba408036d06d3/jupyterlite/files/notebooks/02_numerical_pipeline_introduction.ipynb)<br>
 > The scikit-learn MOOC developers · [DOI](https://doi.org/10.5281/zenodo.7220306) · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) · [license](https://github.com/INRIA/scikit-learn-mooc/blob/3335e11/LICENSE)<br>
 > Markdown edition. Formatting and resource links converted for this collection.
@@ -576,3 +580,7 @@ In this notebook we:
   `.predict(X)` (to make predictions) and `.score(X, y)` (to evaluate a
   model);
 * introduced the jargon for estimator, predictor and model.
+
+<!-- reading-navigation -->
+[← Previous · Exploring tabular data](01-tabular-data-exploration.md) · [Contents](README.md) · [Next · In Depth: Linear Regression →](linear-regression-examples.md)
+<!-- /reading-navigation -->

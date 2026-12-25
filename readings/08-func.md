@@ -1,3 +1,7 @@
+<!-- reading-navigation -->
+[Contents](README.md)
+<!-- /reading-navigation -->
+
 > [Reading index](README.md) · [Original](https://github.com/swcarpentry/python-novice-inflammation/blob/c3708dae3c6db02d0a6b59c8edd8548737413aa2/episodes/08-func.md) · [Pinned source](https://github.com/swcarpentry/python-novice-inflammation/blob/c3708dae3c6db02d0a6b59c8edd8548737413aa2/episodes/08-func.md)<br>
 > Software Carpentry · The Carpentries lesson contributors · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) · code under MIT · [LICENSE.md](licenses/python-novice-inflammation-LICENSE.md.txt)<br>
 > Markdown edition. Formatting and resource links converted for this collection.
@@ -983,3 +987,7 @@ could be further improved to make them more readable.
 - Specify default values for parameters when defining a function using `name=value` in the parameter list.
 - Parameters can be passed by matching based on name, by position, or by omitting them (in which case the default value is used).
 - Put code whose parameters change frequently in a function, then call it with different parameter values to customize its behavior.
+
+<!-- reading-navigation -->
+[Contents](README.md)
+<!-- /reading-navigation -->

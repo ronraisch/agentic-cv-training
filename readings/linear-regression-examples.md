@@ -1,3 +1,7 @@
+<!-- reading-navigation -->
+[← Previous · Building a numerical pipeline](02-numerical-pipeline-introduction.md) · [Contents](README.md) · [Next · Logistic regression →](logistic-regression.md)
+<!-- /reading-navigation -->
+
 > [Reading index](README.md) · [Original](https://github.com/jakevdp/PythonDataScienceHandbook/blob/d66231454ef753818dc9213c9b5942e067266966/notebooks_v1/05.06-Linear-Regression.ipynb) · [Pinned source](https://github.com/jakevdp/PythonDataScienceHandbook/blob/d66231454ef753818dc9213c9b5942e067266966/notebooks_v1/05.06-Linear-Regression.ipynb)<br>
 > Jake VanderPlas · Python Data Science Handbook, first edition · [CC BY-NC-ND 3.0](https://creativecommons.org/licenses/by-nc-nd/3.0/) · code under MIT · [LICENSE-TEXT](licenses/PythonDataScienceHandbook-LICENSE-TEXT.txt) · [LICENSE-CODE](licenses/PythonDataScienceHandbook-LICENSE-CODE.txt)<br>
 > Markdown edition. Formatting and resource links converted for this collection.
@@ -608,3 +612,7 @@ These are all potentially interesting effects, and you now have the tools to beg
 < [In Depth: Naive Bayes Classification](https://github.com/jakevdp/PythonDataScienceHandbook/blob/d66231454ef753818dc9213c9b5942e067266966/notebooks_v1/05.05-Naive-Bayes.ipynb) | [Contents](https://github.com/jakevdp/PythonDataScienceHandbook/blob/d66231454ef753818dc9213c9b5942e067266966/notebooks_v1/Index.ipynb) | [In-Depth: Support Vector Machines](https://github.com/jakevdp/PythonDataScienceHandbook/blob/d66231454ef753818dc9213c9b5942e067266966/notebooks_v1/05.07-Support-Vector-Machines.ipynb) >
 
 <a href="https://colab.research.google.com/github/jakevdp/PythonDataScienceHandbook/blob/master/notebooks/05.06-Linear-Regression.ipynb"><img align="left" src="media/a590b05e22690c59d120ad56.svg" alt="Open in Colab" title="Open and Execute in Google Colaboratory"></a>
+
+<!-- reading-navigation -->
+[← Previous · Building a numerical pipeline](02-numerical-pipeline-introduction.md) · [Contents](README.md) · [Next · Logistic regression →](logistic-regression.md)
+<!-- /reading-navigation -->

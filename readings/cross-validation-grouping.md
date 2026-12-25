@@ -1,3 +1,7 @@
+<!-- reading-navigation -->
+[← Previous · Hyperparameters and model validation](hyperparameters-and-model-validation.md) · [Contents](README.md) · [Next · Image classification and nearest neighbors →](cs231n-classification.md)
+<!-- /reading-navigation -->
+
 > [Reading index](README.md) · [Original](https://inria.github.io/scikit-learn-mooc/python_scripts/cross_validation_grouping.html) · [Pinned source](https://github.com/INRIA/scikit-learn-mooc/blob/f09e4c5e8a624611787fca45d16ba408036d06d3/jupyterlite/files/notebooks/cross_validation_grouping.ipynb)<br>
 > The scikit-learn MOOC developers · [DOI](https://doi.org/10.5281/zenodo.7220306) · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) · [license](https://github.com/INRIA/scikit-learn-mooc/blob/3335e11/LICENSE)<br>
 > Markdown edition. Formatting and resource links converted for this collection.
@@ -360,3 +364,7 @@ performance.
 The interested reader can learn about other group-aware cross-validation
 techniques in the [scikit-learn user
 guide](https://scikit-learn.org/stable/modules/cross_validation.html#cross-validation-iterators-for-grouped-data).
+
+<!-- reading-navigation -->
+[← Previous · Hyperparameters and model validation](hyperparameters-and-model-validation.md) · [Contents](README.md) · [Next · Image classification and nearest neighbors →](cs231n-classification.md)
+<!-- /reading-navigation -->

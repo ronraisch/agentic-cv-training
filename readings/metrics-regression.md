@@ -1,3 +1,7 @@
+<!-- reading-navigation -->
+[Contents](README.md)
+<!-- /reading-navigation -->
+
 > [Reading index](README.md) · [Original](https://inria.github.io/scikit-learn-mooc/python_scripts/metrics_regression.html) · [Pinned source](https://github.com/INRIA/scikit-learn-mooc/blob/f09e4c5e8a624611787fca45d16ba408036d06d3/jupyterlite/files/notebooks/metrics_regression.ipynb)<br>
 > The scikit-learn MOOC developers · [DOI](https://doi.org/10.5281/zenodo.7220306) · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) · [license](https://github.com/INRIA/scikit-learn-mooc/blob/3335e11/LICENSE)<br>
 > Markdown edition. Formatting and resource links converted for this collection.
@@ -382,3 +386,7 @@ of this MOOC.
 The interested readers are encouraged to learn more about those models, in
 particular by reading their respective docstrings and the linked sections
 in the scikit-learn user guide reachable from the links above.
+
+<!-- reading-navigation -->
+[Contents](README.md)
+<!-- /reading-navigation -->

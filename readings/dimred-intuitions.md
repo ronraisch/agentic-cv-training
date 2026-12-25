@@ -1,3 +1,7 @@
+<!-- reading-navigation -->
+[← Previous · K-means in depth](k-means.md) · [Contents](README.md) · [Next · Principal component analysis →](principal-component-analysis.md)
+<!-- /reading-navigation -->
+
 > [Reading index](README.md) · [Original](https://inria.github.io/scikit-learn-mooc/python_scripts/dimred_intuitions.html) · [Pinned source](https://github.com/INRIA/scikit-learn-mooc/blob/f09e4c5e8a624611787fca45d16ba408036d06d3/jupyterlite/files/notebooks/dimred_intuitions.ipynb)<br>
 > The scikit-learn MOOC developers · [DOI](https://doi.org/10.5281/zenodo.7220306) · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) · [license](https://github.com/INRIA/scikit-learn-mooc/blob/3335e11/LICENSE)<br>
 > Markdown edition. Formatting and resource links converted for this collection.
@@ -615,3 +619,7 @@ plt.show()
 
 Next, we'll explore how PCA behaves with outliers and noise, helping you
 understand when PCA works well and when to be cautious.
+
+<!-- reading-navigation -->
+[← Previous · K-means in depth](k-means.md) · [Contents](README.md) · [Next · Principal component analysis →](principal-component-analysis.md)
+<!-- /reading-navigation -->

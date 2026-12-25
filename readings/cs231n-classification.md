@@ -1,3 +1,7 @@
+<!-- reading-navigation -->
+[← Previous · Cross-validation with groups](cross-validation-grouping.md) · [Contents](README.md) · [Next · Naive Bayes →](naive-bayes.md)
+<!-- /reading-navigation -->
+
 > [Reading index](README.md) · [Original](https://github.com/cs231n/cs231n.github.io/blob/8ec57ccfc32379ae4b37c45de949af359673f92f/classification.md) · [Pinned source](https://github.com/cs231n/cs231n.github.io/blob/8ec57ccfc32379ae4b37c45de949af359673f92f/classification.md)<br>
 > Stanford CS231n course contributors, including Andrej Karpathy · MIT · [LICENSE](licenses/cs231n.github.io-LICENSE.txt)<br>
 > Markdown edition. Formatting and resource links converted for this collection.
@@ -290,3 +294,7 @@ Here are some (optional) links you may find interesting for further reading:
 - [A Few Useful Things to Know about Machine Learning](https://homes.cs.washington.edu/~pedrod/papers/cacm12.pdf), where especially section 6 is related but the whole paper is a warmly recommended reading.
 
 - [Recognizing and Learning Object Categories](https://people.csail.mit.edu/torralba/shortCourseRLOC/index.html), a short course of object categorization at ICCV 2005.
+
+<!-- reading-navigation -->
+[← Previous · Cross-validation with groups](cross-validation-grouping.md) · [Contents](README.md) · [Next · Naive Bayes →](naive-bayes.md)
+<!-- /reading-navigation -->

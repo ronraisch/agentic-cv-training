@@ -1,3 +1,7 @@
+<!-- reading-navigation -->
+[Contents](README.md)
+<!-- /reading-navigation -->
+
 > [Reading index](README.md) · [Original](https://github.com/huggingface/cookbook/blob/b23df069425fe24cd9a38f8a86c5cb9e163917a0/notebooks/en/rag_evaluation.ipynb) · [Pinned source](https://github.com/huggingface/cookbook/blob/b23df069425fe24cd9a38f8a86c5cb9e163917a0/notebooks/en/rag_evaluation.ipynb)<br>
 > Hugging Face Open-Source AI Cookbook contributors · individual authors credited in the notebook · Apache-2.0 · [LICENSE](licenses/cookbook-LICENSE.txt)<br>
 > Markdown edition. Formatting and resource links converted for this collection.
@@ -999,3 +1003,7 @@ fig.show()
 As you can see, these had varying impact on performance. In particular, tuning the chunk size is both easy and very impactful.
 
 But this is our case: your results could be very different: now that you have a robust evaluation pipeline, you can set on to explore other options! 🗺️
+
+<!-- reading-navigation -->
+[Contents](README.md)
+<!-- /reading-navigation -->

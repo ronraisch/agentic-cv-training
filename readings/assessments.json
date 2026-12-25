@@ -677,7 +677,7 @@
   },
   "agent-email.md": {
     "title": "A support agent that retries, escalates and resumes",
-    "selected": true,
+    "selected": false,
     "median": 94,
     "reviews": [
       {
@@ -725,11 +725,12 @@
         ],
         "evidence": "One support email drives state design, retries, human review and resumption through a branching workflow."
       }
-    ]
+    ],
+    "source": "https://docs.langchain.com/oss/python/langgraph/thinking-in-graph-api"
   },
   "agent-retrieval.md": {
     "title": "Retrieval, grading and query rewriting",
-    "selected": true,
+    "selected": false,
     "median": 85,
     "reviews": [
       {
@@ -777,11 +778,12 @@
         ],
         "evidence": "A relevance decision routes failed retrieval into query rewriting, though repeated misses lack a clear stopping example."
       }
-    ]
+    ],
+    "source": "https://docs.langchain.com/oss/python/langgraph/agentic-rag"
   },
   "agent-research.md": {
     "title": "Building a research assistant with parallel interviews",
-    "selected": true,
+    "selected": false,
     "median": 85,
     "reviews": [
       {
@@ -829,7 +831,8 @@
         ],
         "evidence": "Parallel interviews converge into a report after feedback, though long outputs obscure source verification."
       }
-    ]
+    ],
+    "source": "https://github.com/langchain-ai/langchain-academy/blob/c91e13b761d58623e331d4019ede9d24157b342d/module-4/research-assistant.ipynb"
   },
   "1-image-filters.md": {
     "title": "Filtering images, gradients and convolution",
@@ -10760,6 +10763,110 @@
           5
         ],
         "evidence": "The notes distinguish matching from training and flag slow convergence, but incorrectly claim negative log probability approaches one as probability vanishes."
+      }
+    ]
+  },
+  "image-basics.md": {
+    "title": "Image Basics",
+    "selected": true,
+    "median": 92,
+    "reviews": [
+      {
+        "reviewer": "A",
+        "score": 92,
+        "components": [
+          19,
+          20,
+          14,
+          12,
+          7,
+          10,
+          5,
+          5
+        ],
+        "evidence": "Pixel zoom, a single NumPy edit and compression figures explain representation. The BMP storage-order explanation overlooks bottom-up bitmaps."
+      },
+      {
+        "reviewer": "B",
+        "score": 91,
+        "components": [
+          19,
+          19,
+          13,
+          12,
+          8,
+          10,
+          5,
+          5
+        ],
+        "evidence": "The 5×3 digit and RGB panels reinforce the explanation. The format summary says PNG is RGB only despite the grayscale discussion."
+      },
+      {
+        "reviewer": "C",
+        "score": 92,
+        "components": [
+          19,
+          19,
+          14,
+          12,
+          8,
+          10,
+          5,
+          5
+        ],
+        "evidence": "The digit, coordinate diagrams and compression exercises work together. Setup and format detail slow a first pass."
+      }
+    ]
+  },
+  "ml-datasets-and-paradigms.md": {
+    "title": "Dive into Deep Learning · Introduction",
+    "selected": false,
+    "median": 76,
+    "reviews": [
+      {
+        "reviewer": "A",
+        "score": 76,
+        "components": [
+          18,
+          14,
+          13,
+          12,
+          6,
+          7,
+          1,
+          5
+        ],
+        "evidence": "Concrete feature, label and loss vocabulary. The chapter has no runnable implementation and historical sections slow skimming."
+      },
+      {
+        "reviewer": "B",
+        "score": 76,
+        "components": [
+          18,
+          14,
+          13,
+          12,
+          7,
+          6,
+          1,
+          5
+        ],
+        "evidence": "The image and tabular examples make representations concrete. The RL analogy equates reward with loss and validation is left for later."
+      },
+      {
+        "reviewer": "C",
+        "score": 79,
+        "components": [
+          18,
+          15,
+          14,
+          12,
+          7,
+          7,
+          1,
+          5
+        ],
+        "evidence": "The reading illustrates labeled data and the RL loop. Unsupervised and self-supervised learning rely mostly on prose."
       }
     ]
   }

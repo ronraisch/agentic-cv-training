@@ -1,3 +1,7 @@
+<!-- reading-navigation -->
+[← Previous · Bagging](ensemble-bagging.md) · [Contents](README.md) · [Next · Adaptive Boosting (AdaBoost) →](ensemble-adaboost.md)
+<!-- /reading-navigation -->
+
 > [Reading index](README.md) · [Original](https://github.com/jakevdp/PythonDataScienceHandbook/blob/d66231454ef753818dc9213c9b5942e067266966/notebooks_v1/05.08-Random-Forests.ipynb) · [Pinned source](https://github.com/jakevdp/PythonDataScienceHandbook/blob/d66231454ef753818dc9213c9b5942e067266966/notebooks_v1/05.08-Random-Forests.ipynb)<br>
 > Jake VanderPlas · Python Data Science Handbook, first edition · [CC BY-NC-ND 3.0](https://creativecommons.org/licenses/by-nc-nd/3.0/) · code under MIT · [LICENSE-TEXT](licenses/PythonDataScienceHandbook-LICENSE-TEXT.txt) · [LICENSE-CODE](licenses/PythonDataScienceHandbook-LICENSE-CODE.txt)<br>
 > Markdown edition. Formatting and resource links converted for this collection.
@@ -374,3 +378,7 @@ A primary disadvantage of random forests is that the results are not easily inte
 < [In-Depth: Support Vector Machines](https://github.com/jakevdp/PythonDataScienceHandbook/blob/d66231454ef753818dc9213c9b5942e067266966/notebooks_v1/05.07-Support-Vector-Machines.ipynb) | [Contents](https://github.com/jakevdp/PythonDataScienceHandbook/blob/d66231454ef753818dc9213c9b5942e067266966/notebooks_v1/Index.ipynb) | [In Depth: Principal Component Analysis](https://github.com/jakevdp/PythonDataScienceHandbook/blob/d66231454ef753818dc9213c9b5942e067266966/notebooks_v1/05.09-Principal-Component-Analysis.ipynb) >
 
 <a href="https://colab.research.google.com/github/jakevdp/PythonDataScienceHandbook/blob/master/notebooks/05.08-Random-Forests.ipynb"><img align="left" src="media/a590b05e22690c59d120ad56.svg" alt="Open in Colab" title="Open and Execute in Google Colaboratory"></a>
+
+<!-- reading-navigation -->
+[← Previous · Bagging](ensemble-bagging.md) · [Contents](README.md) · [Next · Adaptive Boosting (AdaBoost) →](ensemble-adaboost.md)
+<!-- /reading-navigation -->

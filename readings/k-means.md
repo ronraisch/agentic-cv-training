@@ -1,3 +1,7 @@
+<!-- reading-navigation -->
+[← Previous · K-means in scikit-learn](clustering-kmeans.md) · [Contents](README.md) · [Next · Dimensionality reduction →](dimred-intuitions.md)
+<!-- /reading-navigation -->
+
 > [Reading index](README.md) · [Original](https://github.com/jakevdp/PythonDataScienceHandbook/blob/d66231454ef753818dc9213c9b5942e067266966/notebooks_v1/05.11-K-Means.ipynb) · [Pinned source](https://github.com/jakevdp/PythonDataScienceHandbook/blob/d66231454ef753818dc9213c9b5942e067266966/notebooks_v1/05.11-K-Means.ipynb)<br>
 > Jake VanderPlas · Python Data Science Handbook, first edition · [CC BY-NC-ND 3.0](https://creativecommons.org/licenses/by-nc-nd/3.0/) · code under MIT · [LICENSE-TEXT](licenses/PythonDataScienceHandbook-LICENSE-TEXT.txt) · [LICENSE-CODE](licenses/PythonDataScienceHandbook-LICENSE-CODE.txt)<br>
 > Markdown edition. Formatting and resource links converted for this collection.
@@ -518,3 +522,7 @@ But the example shows the power of thinking outside of the box with unsupervised
 < [In-Depth: Manifold Learning](https://github.com/jakevdp/PythonDataScienceHandbook/blob/d66231454ef753818dc9213c9b5942e067266966/notebooks_v1/05.10-Manifold-Learning.ipynb) | [Contents](https://github.com/jakevdp/PythonDataScienceHandbook/blob/d66231454ef753818dc9213c9b5942e067266966/notebooks_v1/Index.ipynb) | [In Depth: Gaussian Mixture Models](https://github.com/jakevdp/PythonDataScienceHandbook/blob/d66231454ef753818dc9213c9b5942e067266966/notebooks_v1/05.12-Gaussian-Mixtures.ipynb) >
 
 <a href="https://colab.research.google.com/github/jakevdp/PythonDataScienceHandbook/blob/master/notebooks/05.11-K-Means.ipynb"><img align="left" src="media/a590b05e22690c59d120ad56.svg" alt="Open in Colab" title="Open and Execute in Google Colaboratory"></a>
+
+<!-- reading-navigation -->
+[← Previous · K-means in scikit-learn](clustering-kmeans.md) · [Contents](README.md) · [Next · Dimensionality reduction →](dimred-intuitions.md)
+<!-- /reading-navigation -->

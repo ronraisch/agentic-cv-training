@@ -1,3 +1,7 @@
+<!-- reading-navigation -->
+[← Previous · The Illustrated Word2vec](illustrated-word2vec.md) · [Contents](README.md) · [Next · The Illustrated BERT →](illustrated-bert.md)
+<!-- /reading-navigation -->
+
 > [Reading index](README.md) · [Original](https://jalammar.github.io/illustrated-transformer/) · [Pinned source](https://github.com/jalammar/jalammar.github.io/blob/e4dbd4bb1cd3f05375d842b6c12f69ff37b01475/_posts/2018-06-27-illustrated-transformer.md)<br>
 > Jay Alammar · [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/) · [author notice](https://jalammar.github.io/illustrated-transformer/)<br>
 > Markdown edition. Formatting and resource links converted for this collection.
@@ -32,13 +36,8 @@ The Transformer was proposed in the paper [Attention is All You Need](https://ar
 
 **2025 Update**: We've built a <a href="https://bit.ly/4aRnn7Z">free short course</a> that brings the contents of this post up-to-date with animations:
 
- <div style="text-align:center">
+ [Watch the Transformer walkthrough](https://www.youtube.com/embed/k1ILy23t89E?si=UEqgMCVxYfMBkEtj)
 
-
-<https://www.youtube.com/embed/k1ILy23t89E?si=UEqgMCVxYfMBkEtj>
-
-
-</div>
 ## A High-Level Look
 Let's begin by looking at the model as a single black box. In a machine translation application, it would take a sentence in one language, and output its translation in another.
 
@@ -522,3 +521,7 @@ Follow-up works:
 Thanks to <a href="https://twitter.com/ilblackdragon">Illia Polosukhin</a>, <a href="http://jakob.uszkoreit.net/">Jakob Uszkoreit</a>, <a href="https://www.linkedin.com/in/llion-jones-9ab3064b">Llion Jones </a>, <a href="https://ai.google/research/people/LukaszKaiser">Lukasz Kaiser</a>, <a href="https://twitter.com/nikiparmar09">Niki Parmar</a>, and <a href="https://dblp.org/pers/hd/s/Shazeer:Noam">Noam Shazeer</a> for providing feedback on earlier versions of this post.
 
 Please hit me up on <a href="https://twitter.com/JayAlammar">Twitter</a> for any corrections or feedback.
+
+<!-- reading-navigation -->
+[← Previous · The Illustrated Word2vec](illustrated-word2vec.md) · [Contents](README.md) · [Next · The Illustrated BERT →](illustrated-bert.md)
+<!-- /reading-navigation -->

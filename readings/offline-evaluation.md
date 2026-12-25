@@ -1,3 +1,7 @@
+<!-- reading-navigation -->
+[← Previous · Object Detection: mean Average Precision (mAP)](object-detection-mean-average-precision.md) · [Contents](README.md) · [Next · Decision trees for classification →](trees-classification.md)
+<!-- /reading-navigation -->
+
 > [Reading index](README.md) · [Original](https://github.com/pinecone-io/examples/blob/22ceec40536f29bbe192625493b6ad2474d0a423/learn/experimental/algos-and-libraries/offline-evaluation/offline-evaluation.ipynb) · [Pinned source](https://github.com/pinecone-io/examples/blob/22ceec40536f29bbe192625493b6ad2474d0a423/learn/experimental/algos-and-libraries/offline-evaluation/offline-evaluation.ipynb)<br>
 > Pinecone Systems, Inc. · MIT · [LICENSE](licenses/examples-LICENSE.txt)<br>
 > Markdown edition. Formatting and resource links converted for this collection.
@@ -256,7 +260,7 @@ $$mAP@K = \frac{1}{Q} \sum_{q = 1}^{Q} AP@K_q$$
 
 where $Q$ is the number of queries, and $AP@K_q$ is the average precision@k across $k = [1, ... K]$ for the query $q$ and is calculated using the *Precision@k* metric discussed above (note that we are using lowercase $k$ as we are calculating for several $k$ values up to the maximum $K$ value).
 
-$$AP@K_q = \frac{\sum_{k = 1}^{K} (Precision@k * rel_k)}{\# \space of \space relevant \space results}$$
+$$AP@K_q = \frac{\sum_{k = 1}^{K} (Precision@k * rel_k)}{\# \; of \; relevant \; results}$$
 
 $rel_k$ is an *indicator* or *characteristic function*, equal to $1$ when the $k^{th}$ result is an actual relevant value, and $0$ otherwise.
 
@@ -513,3 +517,7 @@ NDCG@8 = 0.73
 
 
 ---
+
+<!-- reading-navigation -->
+[← Previous · Object Detection: mean Average Precision (mAP)](object-detection-mean-average-precision.md) · [Contents](README.md) · [Next · Decision trees for classification →](trees-classification.md)
+<!-- /reading-navigation -->

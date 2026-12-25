@@ -1,3 +1,7 @@
+<!-- reading-navigation -->
+[← Previous · Region-based CNNs](rcnn.md) · [Contents](README.md) · [Next · Object Detection: Non-Maximum Suppression (NMS) →](object-detection-non-maximum-suppression.md)
+<!-- /reading-navigation -->
+
 > [Reading index](README.md) · [Original](https://naokishibuya.github.io/blog/2022-07-26-yolo-version-1/) · [Pinned source](https://github.com/naokishibuya/naokishibuya.github.io/blob/b971cafa81a87cab6c6530800126b8cdf33141db/blog/2022-07-26-yolo-version-1/index.qmd)<br>
 > Naoki Shibuya · [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/) · code under MIT unless otherwise stated · [LICENSE](licenses/naokishibuya.github.io-LICENSE.txt)<br>
 > Markdown edition. Formatting and resource links converted for this collection.
@@ -322,3 +326,7 @@ As they said, YOLOv2 became "Better, Faster, Stronger".
   Joseph Redmon
 - [Darknet (GitHub Repository)](https://github.com/pjreddie/darknet) \
   Joseph Redmon, Alexey Bochkovskiy
+
+<!-- reading-navigation -->
+[← Previous · Region-based CNNs](rcnn.md) · [Contents](README.md) · [Next · Object Detection: Non-Maximum Suppression (NMS) →](object-detection-non-maximum-suppression.md)
+<!-- /reading-navigation -->

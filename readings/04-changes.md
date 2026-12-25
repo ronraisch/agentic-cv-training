@@ -1,3 +1,7 @@
+<!-- reading-navigation -->
+[← Previous · Pipes and filters](04-pipefilter.md) · [Contents](README.md) · [Next · CS50 · Git →](cs50-web-2020-1.md)
+<!-- /reading-navigation -->
+
 > [Reading index](README.md) · [Original](https://github.com/swcarpentry/git-novice/blob/13568b4aa711cc24ee1373075d0b8a00abf0b453/episodes/04-changes.md) · [Pinned source](https://github.com/swcarpentry/git-novice/blob/13568b4aa711cc24ee1373075d0b8a00abf0b453/episodes/04-changes.md)<br>
 > Software Carpentry · The Carpentries lesson contributors · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) · code under MIT · [LICENSE.md](licenses/git-novice-LICENSE.md.txt)<br>
 > Markdown edition. Formatting and resource links converted for this collection.
@@ -822,3 +826,7 @@ $ git diff me.txt
 - `git add` puts files in the staging area.
 - `git commit` saves the staged content as a new commit in the local repository.
 - Write a commit message that accurately describes your changes.
+
+<!-- reading-navigation -->
+[← Previous · Pipes and filters](04-pipefilter.md) · [Contents](README.md) · [Next · CS50 · Git →](cs50-web-2020-1.md)
+<!-- /reading-navigation -->

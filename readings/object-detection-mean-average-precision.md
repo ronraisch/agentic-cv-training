@@ -1,3 +1,7 @@
+<!-- reading-navigation -->
+[← Previous · A Comparative Analysis of Object Detection Metrics with a Companion Open-Source Toolkit](detection-metrics.md) · [Contents](README.md) · [Next · Offline evaluation →](offline-evaluation.md)
+<!-- /reading-navigation -->
+
 > [Reading index](README.md) · [Original](https://naokishibuya.github.io/blog/2022-05-27-object-detection-mean-average-precision/) · [Pinned source](https://github.com/naokishibuya/naokishibuya.github.io/blob/b971cafa81a87cab6c6530800126b8cdf33141db/blog/2022-05-27-object-detection-mean-average-precision/index.qmd)<br>
 > Naoki Shibuya · [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/) · code under MIT unless otherwise stated · [LICENSE](licenses/naokishibuya.github.io-LICENSE.txt)<br>
 > Markdown edition. Formatting and resource links converted for this collection.
@@ -275,3 +279,7 @@ So, mAP gives a convenient single metric value incorporating precision and recal
   [Jonathan Hui](https://jonathan-hui.medium.com/)
 - [Breaking Down Mean Average Precision (mAP)](https://towardsdatascience.com/breaking-down-mean-average-precision-map-ae462f623a52) \
   [Ren Jie Tan](https://medium.com/@renjietan)
+
+<!-- reading-navigation -->
+[← Previous · A Comparative Analysis of Object Detection Metrics with a Companion Open-Source Toolkit](detection-metrics.md) · [Contents](README.md) · [Next · Offline evaluation →](offline-evaluation.md)
+<!-- /reading-navigation -->

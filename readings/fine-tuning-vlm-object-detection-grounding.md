@@ -1,3 +1,7 @@
+<!-- reading-navigation -->
+[Contents](README.md)
+<!-- /reading-navigation -->
+
 > [Reading index](README.md) · [Original](https://github.com/huggingface/cookbook/blob/b23df069425fe24cd9a38f8a86c5cb9e163917a0/notebooks/en/fine_tuning_vlm_object_detection_grounding.ipynb) · [Pinned source](https://github.com/huggingface/cookbook/blob/b23df069425fe24cd9a38f8a86c5cb9e163917a0/notebooks/en/fine_tuning_vlm_object_detection_grounding.ipynb)<br>
 > Hugging Face Open-Source AI Cookbook contributors · individual authors credited in the notebook · Apache-2.0 · [LICENSE](licenses/cookbook-LICENSE.txt)<br>
 > Markdown edition. Formatting and resource links converted for this collection.
@@ -939,3 +943,7 @@ To further enhance your understanding and skills, check out these valuable resou
 - [Check out other multimodal recipes in the HF Open-Source AI Cookbook](https://huggingface.co/learn/cookbook/index)
 
 Feel free to explore these to deepen your knowledge and keep pushing the boundaries!
+
+<!-- reading-navigation -->
+[Contents](README.md)
+<!-- /reading-navigation -->

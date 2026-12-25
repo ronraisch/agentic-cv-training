@@ -1,3 +1,7 @@
+<!-- reading-navigation -->
+[← Previous · Grad-CAM class activation maps](grad-cam.md) · [Contents](README.md) · [Next · Long short-term memory →](lstm.md)
+<!-- /reading-navigation -->
+
 > [Reading index](README.md) · [Original](https://keras.io/examples/vision/image_classification_efficientnet_fine_tuning/) · [Pinned source](https://github.com/keras-team/keras-io/blob/7efe982e0ff7b1463a04a31eed19fce3e87515ee/examples/vision/md/image_classification_efficientnet_fine_tuning.md)<br>
 > Yixing Fu · Apache-2.0 · [LICENSE](licenses/keras-examples-LICENSE.txt)<br>
 > Markdown edition. Formatting and resource links converted for this collection.
@@ -1614,3 +1618,7 @@ regularization.
 ---
 ## Relevant Chapters from Deep Learning with Python
 - [Chapter 8: Image classification](https://deeplearningwithpython.io/chapters/chapter08_image-classification)
+
+<!-- reading-navigation -->
+[← Previous · Grad-CAM class activation maps](grad-cam.md) · [Contents](README.md) · [Next · Long short-term memory →](lstm.md)
+<!-- /reading-navigation -->

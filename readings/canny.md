@@ -1,3 +1,7 @@
+<!-- reading-navigation -->
+[Contents](README.md)
+<!-- /reading-navigation -->
+
 > [Reading index](README.md) · [Original](https://github.com/opencv/opencv/blob/3b97711e5f3006badbf7a6bd03fc7fc9f192571b/doc/py_tutorials/py_imgproc/py_canny/py_canny.markdown) · [Pinned source](https://github.com/opencv/opencv/blob/3b97711e5f3006badbf7a6bd03fc7fc9f192571b/doc/py_tutorials/py_imgproc/py_canny/py_canny.markdown)<br>
 > OpenCV contributors · Apache-2.0 · [LICENSE](licenses/opencv-LICENSE.txt) · [COPYRIGHT](licenses/opencv-COPYRIGHT.txt)<br>
 > Markdown edition. Formatting and resource links converted for this collection.
@@ -34,12 +38,16 @@ images, we can find edge gradient and direction for each pixel as follows:
 
 
 
-$$
 
+
+$$
+\begin{gathered}
 Edge\_Gradient \; (G) = \sqrt{G_x^2 + G_y^2} \\
 Angle \; (\theta) = \tan^{-1} \bigg(\frac{G_y}{G_x}\bigg)
-
+\end{gathered}
 $$
+
+
 
 
 
@@ -122,3 +130,7 @@ Exercises
 
 1.  Write a small application to find the Canny edge detection whose threshold values can be varied
     using two trackbars. This way, you can understand the effect of threshold values.
+
+<!-- reading-navigation -->
+[Contents](README.md)
+<!-- /reading-navigation -->

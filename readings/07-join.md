@@ -1,3 +1,7 @@
+<!-- reading-navigation -->
+[Contents](README.md)
+<!-- /reading-navigation -->
+
 > [Reading index](README.md) · [Original](https://github.com/swcarpentry/sql-novice-survey/blob/8d39edcaf7c3be01c705ebab273042ece2602cea/episodes/07-join.md) · [Pinned source](https://github.com/swcarpentry/sql-novice-survey/blob/8d39edcaf7c3be01c705ebab273042ece2602cea/episodes/07-join.md)<br>
 > Software Carpentry · The Carpentries lesson contributors · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) · code under MIT · [LICENSE.md](licenses/sql-novice-survey-LICENSE.md.txt)<br>
 > Markdown edition. Formatting and resource links converted for this collection.
@@ -396,3 +400,7 @@ A good visual explanation of joins can be [found here][joinref]
 - A foreign key is a field (or set of fields) in one table whose values are a primary key in another table.
 - We can eliminate meaningless combinations of records by matching primary keys and foreign keys between tables.
 - The most common join condition is matching keys.
+
+<!-- reading-navigation -->
+[Contents](README.md)
+<!-- /reading-navigation -->

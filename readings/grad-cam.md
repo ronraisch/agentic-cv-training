@@ -1,3 +1,7 @@
+<!-- reading-navigation -->
+[← Previous · Inception, ResNet and DenseNet](uva-inception-resnet-densenet.md) · [Contents](README.md) · [Next · Image classification via fine-tuning with EfficientNet →](image-classification-efficientnet-fine-tuning.md)
+<!-- /reading-navigation -->
+
 > [Reading index](README.md) · [Original](https://keras.io/examples/vision/grad_cam/) · [Pinned source](https://github.com/keras-team/keras-io/blob/7efe982e0ff7b1463a04a31eed19fce3e87515ee/examples/vision/md/grad_cam.md)<br>
 > fchollet · Apache-2.0 · [LICENSE](licenses/keras-examples-LICENSE.txt)<br>
 > Markdown edition. Formatting and resource links converted for this collection.
@@ -280,3 +284,7 @@ save_and_display_gradcam(img_path, heatmap)
 ---
 ## Relevant Chapters from Deep Learning with Python
 - [Chapter 10: Interpreting what ConvNets learn](https://deeplearningwithpython.io/chapters/chapter10_interpreting-what-convnets-learn)
+
+<!-- reading-navigation -->
+[← Previous · Inception, ResNet and DenseNet](uva-inception-resnet-densenet.md) · [Contents](README.md) · [Next · Image classification via fine-tuning with EfficientNet →](image-classification-efficientnet-fine-tuning.md)
+<!-- /reading-navigation -->

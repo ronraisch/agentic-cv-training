@@ -1,3 +1,7 @@
+<!-- reading-navigation -->
+[← Previous · Fine-tuning GPT-2 with LoRA](lora-gpt2.md) · [Contents](README.md) · [Next · INT8 quantization, rounding and saturation →](int8-grid.md)
+<!-- /reading-navigation -->
+
 > [Reading index](README.md) · [Original](https://github.com/pytorch/tutorials/blob/1e1809dbe63b5d49531bbf1dd8e58b2876d2bc23/beginner_source/knowledge_distillation_tutorial.py) · [Pinned source](https://github.com/pytorch/tutorials/blob/1e1809dbe63b5d49531bbf1dd8e58b2876d2bc23/beginner_source/knowledge_distillation_tutorial.py)<br>
 > Alexandros Chariton · PyTorch contributors · BSD-3-Clause · [LICENSE](licenses/tutorials-LICENSE.txt)<br>
 > Markdown edition. Formatting and resource links converted for this collection.
@@ -90,14 +94,14 @@ test_dataset = datasets.CIFAR10(root='./data', train=False, download=True, trans
 ```
 
 
-.. note:: This section is for CPU users only who are interested in quick results. Use this option only if you're interested in a small scale experiment. Keep in mind the code should run fairly quickly using any GPU. Select only the first ``num_images_to_keep`` images from the train/test dataset
+> **Note.** This section is for CPU users only who are interested in quick results. Use this option only if you're interested in a small scale experiment. Keep in mind the code should run fairly quickly using any GPU. Select only the first `num_images_to_keep` images from the train/test dataset
 
-   .. code-block:: python
-
-      #from torch.utils.data import Subset
-      #num_images_to_keep = 2000
-      #train_dataset = Subset(train_dataset, range(min(num_images_to_keep, 50_000)))
-      #test_dataset = Subset(test_dataset, range(min(num_images_to_keep, 10_000)))
+```python
+#from torch.utils.data import Subset
+#num_images_to_keep = 2000
+#train_dataset = Subset(train_dataset, range(min(num_images_to_keep, 50_000)))
+#test_dataset = Subset(test_dataset, range(min(num_images_to_keep, 10_000)))
+```
 
 
 ```python
@@ -825,3 +829,7 @@ For more information, see:
 * `Hinton, G., Vinyals, O., Dean, J.: Distilling the knowledge in a neural network. In: Neural Information Processing System Deep Learning Workshop (2015) <https://arxiv.org/abs/1503.02531>`_
 
 * `Romero, A., Ballas, N., Kahou, S.E., Chassang, A., Gatta, C., Bengio, Y.: Fitnets: Hints for thin deep nets. In: Proceedings of the International Conference on Learning Representations (2015) <https://arxiv.org/abs/1412.6550>`_
+
+<!-- reading-navigation -->
+[← Previous · Fine-tuning GPT-2 with LoRA](lora-gpt2.md) · [Contents](README.md) · [Next · INT8 quantization, rounding and saturation →](int8-grid.md)
+<!-- /reading-navigation -->

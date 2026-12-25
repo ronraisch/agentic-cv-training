@@ -1,3 +1,7 @@
+<!-- reading-navigation -->
+[Contents](README.md)
+<!-- /reading-navigation -->
+
 > [Reading index](README.md) · [Original](https://fastapi.tiangolo.com/async/) · [Pinned source](https://github.com/fastapi/fastapi/blob/551b3d4a53c4c55c08171acde9086630ae5310d2/docs/en/docs/async.md)<br>
 > Sebastián Ramírez and FastAPI contributors · MIT · [LICENSE](licenses/fastapi-LICENSE.txt)<br>
 > Markdown edition. Formatting and resource links converted for this collection.
@@ -448,3 +452,7 @@ If your utility function is a normal function with `def`, it will be called dire
 Again, these are very technical details that would probably be useful if you came searching for them.
 
 Otherwise, you should be good with the guidelines from the section above: <a href="#in-a-hurry">In a hurry?</a>.
+
+<!-- reading-navigation -->
+[Contents](README.md)
+<!-- /reading-navigation -->

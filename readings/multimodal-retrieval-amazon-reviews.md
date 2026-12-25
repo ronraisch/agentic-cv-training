@@ -1,3 +1,7 @@
+<!-- reading-navigation -->
+[← Previous · CLIP and zero-shot classification](clip-2103.md) · [Contents](README.md) · [Next · Evaluating multimodal RAG →](multi-modal-rag-evaluation.md)
+<!-- /reading-navigation -->
+
 > [Reading index](README.md) · [Original](https://github.com/milvus-io/bootcamp/blob/b2be8cc8308ec33c0cf957929b4f208d85b758a9/tutorials/quickstart/multimodal_retrieval_amazon_reviews.ipynb) · [Pinned source](https://github.com/milvus-io/bootcamp/blob/b2be8cc8308ec33c0cf957929b4f208d85b758a9/tutorials/quickstart/multimodal_retrieval_amazon_reviews.ipynb)<br>
 > Milvus contributors · Apache-2.0 · [LICENSE](licenses/bootcamp-LICENSE.txt)<br>
 > Markdown edition. Formatting and resource links converted for this collection.
@@ -584,3 +588,7 @@ The reranker has successfully chosen (the previous) image 7 as the top match for
 
 
 ### Go to https://milvus.io/bootcamp for more content on awesome vector database applications!
+
+<!-- reading-navigation -->
+[← Previous · CLIP and zero-shot classification](clip-2103.md) · [Contents](README.md) · [Next · Evaluating multimodal RAG →](multi-modal-rag-evaluation.md)
+<!-- /reading-navigation -->

@@ -6,6 +6,8 @@ import re
 from pathlib import Path
 from statistics import median
 
+from render_reading_navigation import check_or_render, strip_navigation
+
 ROOT = Path(__file__).resolve().parents[1] / "readings"
 LIMITS = [20, 20, 15, 15, 10, 10, 5, 5]
 
@@ -49,11 +51,15 @@ def check():
         for img in checks[name]["media"]:
             assert img in text and img in checks["copies"], (name, img)
     for name, digest in checks["copies"].items():
-        assert hashlib.sha256((ROOT / name).read_bytes()).hexdigest() == digest, name
-    for page in ("README.md", "REVIEWS.md", "COVERAGE.md"):
+        data = (ROOT / name).read_bytes()
+        if name.endswith(".md"):
+            data = strip_navigation(data.decode()).encode()
+        assert hashlib.sha256(data).hexdigest() == digest, name
+    for page in ("README.md", "REVIEWS.md", "COVERAGE.md", "MISSING.md"):
         for dest in re.findall(r"\]\(([^)]+)\)", (ROOT / page).read_text()):
             if not dest.startswith(("https:", "http:", "#")):
                 assert (ROOT / dest.split("#")[0]).exists(), (page, dest)
+    check_or_render(True)
     print(
         f"{len(reviews)} candidates, {len(reviews) * 3} scores, {len(selected)} selected, {len(files)} verified copies."
     )

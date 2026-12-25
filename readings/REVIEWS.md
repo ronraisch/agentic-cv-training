@@ -31,9 +31,7 @@ The Illustrated Transformer simplifies two details. The current token need not g
 | [A Simple Web Server](web-server.md) | 85 | 87 | 90 | **87** | Message layouts anchor progressive request handling but the code depends on obsolete Python interfaces. |
 | [CS50 · HTTP and Django](cs50-web-2020-3.md) | 92 | 92 | 86 | **92** | Shared tasks expose the need for sessions after routes and forms build the same app. |
 | [CS50 · Relating tables with SQL](cs50-sql-1.md) | 95 | 95 | 94 | **95** | Author relationships lead from diagrams to joins, though duplicate-row pitfalls deserve more emphasis. |
-| [A support agent that retries, escalates and resumes](agent-email.md) | 94 | 88 | 94 | **94** | The same support email connects state design to retries and approval, with some external actions simulated. |
-| [Retrieval, grading and query rewriting](agent-retrieval.md) | 85 | 83 | 87 | **85** | Rejected context leads to a visible rewrite loop, though repeated rejection lacks an explicit stopping rule. |
-| [Building a research assistant with parallel interviews](agent-research.md) | 86 | 85 | 83 | **85** | Analyst feedback and interview graphs explain parallel report assembly but generated reports bury evaluation. |
+| [Image Basics](image-basics.md) | 92 | 91 | 92 | **92** | A magnified photograph, a one-pixel digit edit and RGB channel panels explain how images become arrays. |
 | [Filtering images, gradients and convolution](1-image-filters.md) | 94 | 96 | 96 | **96** | Step signals lead to image filters and reveal the cost of smoothing edges. |
 | [Image thresholding](thresholding.md) | 87 | 93 | 96 | **93** | Uneven lighting motivates adaptive thresholds and histograms reveal noise effects. |
 | [Fourier transforms](fourier-transform.md) | 81 | 87 | 85 | **85** | Frequency masks produce visible ringing, though the spatial frequency explanation is brief. |
@@ -109,6 +107,24 @@ The Illustrated Transformer simplifies two details. The current token need not g
 | [Knowledge distillation](knowledge-distillation.md) | 89 | 91 | 89 | **89** | CIFAR comparisons extend soft targets to intermediate features and expose representation mismatch. |
 | [INT8 quantization, rounding and saturation](int8-grid.md) | 94 | 96 | 97 | **96** | The affine grid connects zero points to code and distinguishes rounding from saturation. |
 | [Extending TinyTorch — LoRA and compilation](tinytorch-extensions.md) | 93 | 90 | 92 | **92** | Seven trainable LoRA values replace twelve and the traffic calculation distinguishes symbolic tracing from hypothetical loop fusion. |
+
+## ML primer
+
+The linked offline excerpt starts at the data vocabulary and runs through reinforcement learning. The panel scored the full source chapter.
+
+| Reading | A | B | C | Median | Evidence |
+|---|---:|---:|---:|---:|---|
+| [Datasets and kinds of machine learning](ml-datasets-and-paradigms.md) | 76 | 76 | 79 | **76** | Examples make features and labels concrete. The introduction has no runnable implementation. |
+
+## Removed agent-workflow readings
+
+These assessments are retained as historical records.
+
+| Reading | A | B | C | Median | Evidence |
+|---|---:|---:|---:|---:|---|
+| [A support agent that retries, escalates and resumes](https://docs.langchain.com/oss/python/langgraph/thinking-in-graph-api) | 94 | 88 | 94 | **94** | The same support email connects state design to retries and approval, with some external actions simulated. |
+| [Retrieval, grading and query rewriting](https://docs.langchain.com/oss/python/langgraph/agentic-rag) | 85 | 83 | 87 | **85** | Rejected context leads to a visible rewrite loop, though repeated rejection lacks an explicit stopping rule. |
+| [Building a research assistant with parallel interviews](https://github.com/langchain-ai/langchain-academy/blob/c91e13b761d58623e331d4019ede9d24157b342d/module-4/research-assistant.ipynb) | 86 | 85 | 83 | **85** | Analyst feedback and interview graphs explain parallel report assembly but generated reports bury evaluation. |
 
 ## Earlier selections below 85
 
@@ -256,4 +272,4 @@ python tools/import_readings.py /path/to/cache --check
 python tools/check_reading_scores.py
 ```
 
-The importer checks upstream Git blobs and linked file hashes, rebuilds the Markdown and compares each byte against the committed copies and [verification manifest](checksums.json). It checks the published scikit-learn cells against the corresponding notebooks, and CS50 code blocks against the HTML. One large PNG is re-encoded as lossless WebP with identical decoded RGBA pixels. Web demos and alternative language tabs may require the original site. These checks verify reproducibility. They cannot guarantee identical layout or math display in every viewer.
+The importer checks upstream Git blobs and linked file hashes, rebuilds the Markdown body and compares it against the committed copies and [verification manifest](checksums.json). It checks the published scikit-learn cells against the corresponding notebooks, and CS50 code blocks against the HTML. One large PNG is re-encoded as lossless WebP with identical decoded RGBA pixels. Web demos and alternative language tabs may require the original site. These checks verify reproducibility. They cannot guarantee identical layout or math display in every viewer.

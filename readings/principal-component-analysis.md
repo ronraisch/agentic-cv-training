@@ -1,3 +1,7 @@
+<!-- reading-navigation -->
+[← Previous · Dimensionality reduction](dimred-intuitions.md) · [Contents](README.md) · [Next · Manifold learning →](manifold-learning.md)
+<!-- /reading-navigation -->
+
 > [Reading index](README.md) · [Original](https://github.com/jakevdp/PythonDataScienceHandbook/blob/d66231454ef753818dc9213c9b5942e067266966/notebooks_v1/05.09-Principal-Component-Analysis.ipynb) · [Pinned source](https://github.com/jakevdp/PythonDataScienceHandbook/blob/d66231454ef753818dc9213c9b5942e067266966/notebooks_v1/05.09-Principal-Component-Analysis.ipynb)<br>
 > Jake VanderPlas · Python Data Science Handbook, first edition · [CC BY-NC-ND 3.0](https://creativecommons.org/licenses/by-nc-nd/3.0/) · code under MIT · [LICENSE-TEXT](licenses/PythonDataScienceHandbook-LICENSE-TEXT.txt) · [LICENSE-CODE](licenses/PythonDataScienceHandbook-LICENSE-CODE.txt)<br>
 > Markdown edition. Formatting and resource links converted for this collection.
@@ -242,16 +246,24 @@ We can go a bit further here, and begin to ask what the reduced dimensions *mean
 This meaning can be understood in terms of combinations of basis vectors.
 For example, each image in the training set is defined by a collection of 64 pixel values, which we will call the vector $x$:
 
+
+
 $$
 x = [x_1, x_2, x_3 \cdots x_{64}]
 $$
 
+
+
 One way we can think about this is in terms of a pixel basis.
 That is, to construct the image, we multiply each element of the vector by the pixel it describes, and then add the results together to build the image:
 
+
+
 $$
-{\rm image}(x) = x_1 \cdot{\rm (pixel~1)} + x_2 \cdot{\rm (pixel~2)} + x_3 \cdot{\rm (pixel~3)} \cdots x_{64} \cdot{\rm (pixel~64)}
+\text{image}(x) = x_1 \cdot\text{(pixel 1)} + x_2 \cdot\text{(pixel 2)} + x_3 \cdot\text{(pixel 3)} \cdots x_{64} \cdot\text{(pixel 64)}
 $$
+
+
 
 One way we might imagine reducing the dimension of this data is to zero out all but a few of these basis vectors.
 For example, if we use only the first eight pixels, we get an eight-dimensional projection of the data, but it is not very reflective of the whole image: we've thrown out nearly 90% of the pixels!
@@ -265,9 +277,13 @@ Were we to continue this sequence and use all 64 pixels, we would recover the or
 
 But the pixel-wise representation is not the only choice of basis. We can also use other basis functions, which each contain some pre-defined contribution from each pixel, and write something like
 
+
+
 $$
-image(x) = {\rm mean} + x_1 \cdot{\rm (basis~1)} + x_2 \cdot{\rm (basis~2)} + x_3 \cdot{\rm (basis~3)} \cdots
+image(x) = \text{mean} + x_1 \cdot\text{(basis 1)} + x_2 \cdot\text{(basis 2)} + x_3 \cdot\text{(basis 3)} \cdots
 $$
+
+
 
 PCA can be thought of as a process of choosing optimal basis functions, such that adding together just the first few of them is enough to suitably reconstruct the bulk of the elements in the dataset.
 The principal components, which act as the low-dimensional representation of our data, are simply the coefficients that multiply each of the elements in this series.
@@ -492,3 +508,7 @@ In the following sections, we will look at other unsupervised learning methods t
 < [In-Depth: Decision Trees and Random Forests](https://github.com/jakevdp/PythonDataScienceHandbook/blob/d66231454ef753818dc9213c9b5942e067266966/notebooks_v1/05.08-Random-Forests.ipynb) | [Contents](https://github.com/jakevdp/PythonDataScienceHandbook/blob/d66231454ef753818dc9213c9b5942e067266966/notebooks_v1/Index.ipynb) | [In-Depth: Manifold Learning](https://github.com/jakevdp/PythonDataScienceHandbook/blob/d66231454ef753818dc9213c9b5942e067266966/notebooks_v1/05.10-Manifold-Learning.ipynb) >
 
 <a href="https://colab.research.google.com/github/jakevdp/PythonDataScienceHandbook/blob/master/notebooks/05.09-Principal-Component-Analysis.ipynb"><img align="left" src="media/a590b05e22690c59d120ad56.svg" alt="Open in Colab" title="Open and Execute in Google Colaboratory"></a>
+
+<!-- reading-navigation -->
+[← Previous · Dimensionality reduction](dimred-intuitions.md) · [Contents](README.md) · [Next · Manifold learning →](manifold-learning.md)
+<!-- /reading-navigation -->

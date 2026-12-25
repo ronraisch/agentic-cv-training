@@ -15,6 +15,9 @@ from urllib.parse import quote, unquote, urljoin
 
 from lxml import html
 
+from format_reading import format_reading
+from render_reading_navigation import check_or_render, strip_navigation
+
 OUT = Path(__file__).resolve().parents[1] / "readings"
 
 
@@ -52,10 +55,13 @@ class Edition:
 
     def emit(self, rel, data):
         if isinstance(data, str):
-            data = data.encode()
+            data = format_reading(rel, data).encode()
         p = OUT / rel
         if self.check:
-            assert p.read_bytes() == data, f"Copy differs: {rel}"
+            current = p.read_bytes()
+            if p.suffix == ".md":
+                current = strip_navigation(current.decode()).encode()
+            assert current == data, f"Copy differs: {rel}"
         else:
             p.parent.mkdir(parents=True, exist_ok=True)
             p.write_bytes(data)
@@ -508,7 +514,18 @@ class Edition:
                 )
             s = re.sub(r"(?m)^-#  ", "1.  ", s)
             s = re.sub(r"(?m)^@note ", "**Note** ", s)
-        if self.project == "d2l-en":
+        if self.project in {"d2l-en", "d2l-classic"}:
+            if self.path.stem == "bert":
+                s = re.sub(
+                    r"!\[([^\]]+\n[^\]]+)\]\((\.\./img/bert-input\.svg)\)",
+                    lambda m: "![" + " ".join(m[1].split()) + "](" + m[2] + ")",
+                    s,
+                )
+            if self.path.parent.name == "chapter_introduction":
+                excerpt = s[s.index("### Data\n") : s.index("## Roots\n")]
+                s = "# Datasets and kinds of machine learning\n\n" + excerpt.replace(
+                    "### Data\n", "## Data\n", 1
+                )
             s = re.sub(r"(?m)^```\{\.python[^}]*\}", "```python", s)
             s = re.sub(r"(?m)^:width:`[^\n]+`", "", s)
             s = re.sub(r":(?:cite|citet):`([^`]+)`", r"[`\1`]", s)
@@ -523,6 +540,39 @@ class Edition:
                     else "`" + m[1] + "`"
                 ),
                 s,
+            )
+        if self.project == "image-processing":
+            blocks = []
+            lines = []
+            for line in s.splitlines():
+                marker = re.fullmatch(r":{3,}[ \t]*(\w*)", line)
+                if marker:
+                    kind = marker[1]
+                    if kind:
+                        blocks.append(kind)
+                        if kind in {"solution", "spoiler"}:
+                            lines.extend(
+                                ["", "<details>", f"<summary>{kind.title()}</summary>", ""]
+                            )
+                        else:
+                            lines.extend(["", f"**{kind.title()}**", ""])
+                    elif blocks and blocks.pop() in {"solution", "spoiler"}:
+                        lines.extend(["", "</details>", ""])
+                else:
+                    lines.append(line)
+            s = "\n".join(lines)
+            s = re.sub(r"!\[\]\(([^)]+)\)\{alt='([^']*)'\}", r"![\2](\1)", s)
+            s = s.replace(
+                "](04-drawing.md)",
+                "](https://datacarpentry.github.io/image-processing/04-drawing.html)",
+            )
+            for name in ("eight.tif", "tree.jpg"):
+                rel = f"episodes/data/{name}"
+                self.emit(f"data/{name}", self.read(self.base / rel))
+            s = s.replace(
+                "# Image Basics",
+                "# Image Basics\n\nExample files: [eight.tif](data/eight.tif) and [tree.jpg](data/tree.jpg).",
+                1,
             )
         if "novice" in self.project:
             s = re.sub(r"(?m)^:{3,}[ \t]*(.*)$", lambda m: "**" + m[1] + "**" if m[1] else "", s)
@@ -670,3 +720,4 @@ if __name__ == "__main__":
     parser.add_argument("--check", action="store_true")
     args = parser.parse_args()
     Edition(args.cache, args.check).run(json.loads((OUT / "sources.json").read_text()))
+    check_or_render(args.check)

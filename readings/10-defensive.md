@@ -1,3 +1,7 @@
+<!-- reading-navigation -->
+[← Previous · Broadcasting arrays](computation-on-arrays-broadcasting.md) · [Contents](README.md) · [Next · Contingent: A Fully Dynamic Build System →](contingent.md)
+<!-- /reading-navigation -->
+
 > [Reading index](README.md) · [Original](https://github.com/swcarpentry/python-novice-inflammation/blob/c3708dae3c6db02d0a6b59c8edd8548737413aa2/episodes/10-defensive.md) · [Pinned source](https://github.com/swcarpentry/python-novice-inflammation/blob/c3708dae3c6db02d0a6b59c8edd8548737413aa2/episodes/10-defensive.md)<br>
 > Software Carpentry · The Carpentries lesson contributors · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) · code under MIT · [LICENSE.md](licenses/python-novice-inflammation-LICENSE.md.txt)<br>
 > Markdown edition. Formatting and resource links converted for this collection.
@@ -602,3 +606,7 @@ def get_total_cars(values):
 - Use preconditions to check that the inputs to a function are safe to use.
 - Use postconditions to check that the output from a function is safe to use.
 - Write tests before writing code in order to help determine exactly what that code is supposed to do.
+
+<!-- reading-navigation -->
+[← Previous · Broadcasting arrays](computation-on-arrays-broadcasting.md) · [Contents](README.md) · [Next · Contingent: A Fully Dynamic Build System →](contingent.md)
+<!-- /reading-navigation -->

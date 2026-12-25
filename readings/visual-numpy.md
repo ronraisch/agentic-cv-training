@@ -1,3 +1,7 @@
+<!-- reading-navigation -->
+[← Previous · CS50 · Git](cs50-web-2020-1.md) · [Contents](README.md) · [Next · Analyzing patient data →](02-numpy.md)
+<!-- /reading-navigation -->
+
 > [Reading index](README.md) · [Original](https://jalammar.github.io/visual-numpy/) · [Pinned source](https://github.com/jalammar/jalammar.github.io/blob/e4dbd4bb1cd3f05375d842b6c12f69ff37b01475/_posts/2019-06-26-visual-numpy.md)<br>
 > Jay Alammar · [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/) · [author notice](https://jalammar.github.io/illustrated-transformer/)<br>
 > Markdown edition. Formatting and resource links converted for this collection.
@@ -427,3 +431,7 @@ You can see that this NumPy array has the dimensions [embedding_dimension x sequ
 This is now a numeric volume that a model can crunch and do useful things with. I left the other rows empty, but they'd be filled with other examples for the model to train on (or predict).
 
 (It turned out the [poet's words](https://en.wikisource.org/wiki/The_Poem_of_Antara) in our example were immortalized more so than those of the other poets which trigger his anxieties. Born a slave owned by his father, [Antarah's](https://en.wikipedia.org/wiki/Antarah_ibn_Shaddad) valor and command of language gained him his freedom and the mythical status of having his poem as one of [seven poems suspended in the kaaba](https://en.wikipedia.org/wiki/Mu%27allaqat) in pre-Islamic Arabia).
+
+<!-- reading-navigation -->
+[← Previous · CS50 · Git](cs50-web-2020-1.md) · [Contents](README.md) · [Next · Analyzing patient data →](02-numpy.md)
+<!-- /reading-navigation -->

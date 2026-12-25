@@ -1,3 +1,7 @@
+<!-- reading-navigation -->
+[← Previous · Backpropagation and computational graphs](cs231n-optimization-2.md) · [Contents](README.md) · [Next · Monitoring and improving training →](cs231n-neural-networks-3.md)
+<!-- /reading-navigation -->
+
 > [Reading index](README.md) · [Original](https://github.com/cs231n/cs231n.github.io/blob/8ec57ccfc32379ae4b37c45de949af359673f92f/neural-networks-1.md) · [Pinned source](https://github.com/cs231n/cs231n.github.io/blob/8ec57ccfc32379ae4b37c45de949af359673f92f/neural-networks-1.md)<br>
 > Stanford CS231n course contributors, including Andrej Karpathy · MIT · [LICENSE](licenses/cs231n.github.io-LICENSE.txt)<br>
 > Markdown edition. Formatting and resource links converted for this collection.
@@ -230,3 +234,7 @@ In summary,
 - [deeplearning.net tutorial](http://www.deeplearning.net/tutorial/mlp.html) with Theano
 - [ConvNetJS](http://cs.stanford.edu/people/karpathy/convnetjs/) demos for intuitions
 - [Michael Nielsen's](http://neuralnetworksanddeeplearning.com/chap1.html) tutorials
+
+<!-- reading-navigation -->
+[← Previous · Backpropagation and computational graphs](cs231n-optimization-2.md) · [Contents](README.md) · [Next · Monitoring and improving training →](cs231n-neural-networks-3.md)
+<!-- /reading-navigation -->

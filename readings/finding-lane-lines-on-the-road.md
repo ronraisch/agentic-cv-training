@@ -1,3 +1,7 @@
+<!-- reading-navigation -->
+[← Previous · Hough line detection](houghlines.md) · [Contents](README.md) · [Next · Camera calibration →](calibration.md)
+<!-- /reading-navigation -->
+
 > [Reading index](README.md) · [Original](https://naokishibuya.github.io/blog/2017-02-04-finding-lane-lines-on-the-road/) · [Pinned source](https://github.com/naokishibuya/naokishibuya.github.io/blob/b971cafa81a87cab6c6530800126b8cdf33141db/blog/2017-02-04-finding-lane-lines-on-the-road/index.qmd)<br>
 > Naoki Shibuya · [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/) · code under MIT unless otherwise stated · [LICENSE](licenses/naokishibuya.github.io-LICENSE.txt)<br>
 > Markdown edition. Formatting and resource links converted for this collection.
@@ -203,3 +207,7 @@ We first need to detect the horizontal line (between the sky and the earth) for 
   Wikipedia
 - [Udacity Self-Driving Car Engineer](https://www.udacity.com/drive) \
   Udacity
+
+<!-- reading-navigation -->
+[← Previous · Hough line detection](houghlines.md) · [Contents](README.md) · [Next · Camera calibration →](calibration.md)
+<!-- /reading-navigation -->

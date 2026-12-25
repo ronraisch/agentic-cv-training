@@ -1,3 +1,7 @@
+<!-- reading-navigation -->
+[Contents](README.md)
+<!-- /reading-navigation -->
+
 > [Reading index](README.md) · [Original](https://github.com/d2l-ai/d2l-en/blob/23d7a5aecceee57d1292c56e90cce307f183bb0a/chapter_computer-vision/fine-tuning.md) · [Pinned source](https://github.com/d2l-ai/d2l-en/blob/23d7a5aecceee57d1292c56e90cce307f183bb0a/chapter_computer-vision/fine-tuning.md)<br>
 > Aston Zhang, Zachary C. Lipton, Mu Li and Alexander J. Smola · Dive into Deep Learning · [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) · sample code under modified MIT · [LICENSE](licenses/d2l-en-LICENSE.txt) · [LICENSE-SAMPLECODE](licenses/d2l-en-LICENSE-SAMPLECODE.txt) · [LICENSE-SUMMARY](licenses/d2l-en-LICENSE-SUMMARY.txt)<br>
 > Markdown edition. Formatting and resource links converted for this collection.
@@ -381,3 +385,7 @@ hotdog_w.shape
 
 **pytorch**
 [Discussions](https://discuss.d2l.ai/t/1439)
+
+<!-- reading-navigation -->
+[Contents](README.md)
+<!-- /reading-navigation -->

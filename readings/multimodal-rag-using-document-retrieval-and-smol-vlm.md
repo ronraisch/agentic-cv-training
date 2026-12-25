@@ -1,3 +1,7 @@
+<!-- reading-navigation -->
+[Contents](README.md)
+<!-- /reading-navigation -->
+
 > [Reading index](README.md) · [Original](https://github.com/huggingface/cookbook/blob/b23df069425fe24cd9a38f8a86c5cb9e163917a0/notebooks/en/multimodal_rag_using_document_retrieval_and_smol_vlm.ipynb) · [Pinned source](https://github.com/huggingface/cookbook/blob/b23df069425fe24cd9a38f8a86c5cb9e163917a0/notebooks/en/multimodal_rag_using_document_retrieval_and_smol_vlm.ipynb)<br>
 > Hugging Face Open-Source AI Cookbook contributors · individual authors credited in the notebook · Apache-2.0 · [LICENSE](licenses/cookbook-LICENSE.txt)<br>
 > Markdown edition. Formatting and resource links converted for this collection.
@@ -509,3 +513,7 @@ Below is a table comparing the memory consumption of two other multimodal RAG no
 If you're excited to keep exploring, be sure to check out the results and insights in the conclusion of our previous guide, [**Multimodal Retrieval-Augmented Generation (RAG) with Document Retrieval (ColPali) and Vision Language Models (VLMs)**](https://huggingface.co/learn/cookbook/multimodal_rag_using_document_retrieval_and_vlms), as well as the reranker guide, [**Multimodal RAG with ColQwen2, Reranker, and Quantized VLMs on Consumer GPUs**](https://huggingface.co/learn/cookbook/multimodal_rag_using_document_retrieval_and_reranker_and_vlms).
 
 Happy experimenting! 🧑‍🔬
+
+<!-- reading-navigation -->
+[Contents](README.md)
+<!-- /reading-navigation -->

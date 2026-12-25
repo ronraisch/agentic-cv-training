@@ -1,3 +1,7 @@
+<!-- reading-navigation -->
+[← Previous · Temporal Convolutional Networks](temporal-convolutional-networks.md) · [Contents](README.md) · [Next · The Illustrated Transformer →](illustrated-transformer.md)
+<!-- /reading-navigation -->
+
 > [Reading index](README.md) · [Original](https://jalammar.github.io/illustrated-word2vec/) · [Pinned source](https://github.com/jalammar/jalammar.github.io/blob/e4dbd4bb1cd3f05375d842b6c12f69ff37b01475/_posts/2019-03-27-illustrated-word2vec.md)<br>
 > Jay Alammar · [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/) · [author notice](https://jalammar.github.io/illustrated-transformer/)<br>
 > Markdown edition. Formatting and resource links converted for this collection.
@@ -756,3 +760,7 @@ I hope that you now have a sense for word embeddings and the word2vec algorithm.
 <br />
 <br />
 <br />
+
+<!-- reading-navigation -->
+[← Previous · Temporal Convolutional Networks](temporal-convolutional-networks.md) · [Contents](README.md) · [Next · The Illustrated Transformer →](illustrated-transformer.md)
+<!-- /reading-navigation -->

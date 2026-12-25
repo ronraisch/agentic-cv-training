@@ -1,3 +1,7 @@
+<!-- reading-navigation -->
+[← Previous · Image thresholding](thresholding.md) · [Contents](README.md) · [Next · Hough line detection →](houghlines.md)
+<!-- /reading-navigation -->
+
 > [Reading index](README.md) · [Original](https://github.com/opencv/opencv/blob/3b97711e5f3006badbf7a6bd03fc7fc9f192571b/doc/py_tutorials/py_imgproc/py_transforms/py_fourier_transform/py_fourier_transform.markdown) · [Pinned source](https://github.com/opencv/opencv/blob/3b97711e5f3006badbf7a6bd03fc7fc9f192571b/doc/py_tutorials/py_imgproc/py_transforms/py_fourier_transform/py_fourier_transform.markdown)<br>
 > OpenCV contributors · Apache-2.0 · [LICENSE](licenses/opencv-LICENSE.txt) · [COPYRIGHT](licenses/opencv-COPYRIGHT.txt)<br>
 > Markdown edition. Formatting and resource links converted for this collection.
@@ -315,3 +319,7 @@ Additional Resources
 
 1.  [Fourier Transform](http://homepages.inf.ed.ac.uk/rbf/HIPR2/fourier.htm) at HIPR
 2.  [What does frequency domain denote in case of images?](http://dsp.stackexchange.com/q/1637/818)
+
+<!-- reading-navigation -->
+[← Previous · Image thresholding](thresholding.md) · [Contents](README.md) · [Next · Hough line detection →](houghlines.md)
+<!-- /reading-navigation -->

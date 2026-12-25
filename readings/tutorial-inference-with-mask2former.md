@@ -1,3 +1,7 @@
+<!-- reading-navigation -->
+[← Previous · Transposed convolution](transposed-conv.md) · [Contents](README.md) · [Next · Sequence Modeling with CTC — handwritten text and alignment →](sequence-modeling-with-ctc.md)
+<!-- /reading-navigation -->
+
 > [Reading index](README.md) · [Original](https://github.com/NielsRogge/Transformers-Tutorials/blob/be5b7d64998abf7adf2f943f22053437cd10f7b1/Mask2Former/Inference_with_Mask2Former.ipynb) · [Pinned source](https://github.com/NielsRogge/Transformers-Tutorials/blob/be5b7d64998abf7adf2f943f22053437cd10f7b1/Mask2Former/Inference_with_Mask2Former.ipynb)<br>
 > Niels Rogge · MIT · [LICENSE](licenses/Transformers-Tutorials-LICENSE.txt)<br>
 > Markdown edition. Formatting and resource links converted for this collection.
@@ -609,3 +613,7 @@ Visualizing mask for: remote
 ```python
 
 ```
+
+<!-- reading-navigation -->
+[← Previous · Transposed convolution](transposed-conv.md) · [Contents](README.md) · [Next · Sequence Modeling with CTC — handwritten text and alignment →](sequence-modeling-with-ctc.md)
+<!-- /reading-navigation -->

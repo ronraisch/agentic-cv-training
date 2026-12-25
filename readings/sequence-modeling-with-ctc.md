@@ -1,3 +1,7 @@
+<!-- reading-navigation -->
+[← Previous · Inference with Mask2Former](tutorial-inference-with-mask2former.md) · [Contents](README.md) · [Next · Metric and Relative Monocular Depth Estimation: An Overview. Fine-Tuning Depth Anything V2 👐 📚 →](monocular-depth-estimation.md)
+<!-- /reading-navigation -->
+
 > [Reading index](README.md) · [Original](https://distill.pub/2017/ctc/) · [Pinned source](https://github.com/distillpub/post--ctc/blob/0b75180236978f4f76a78a5aa85d5cb502abf9f0/public/index.html)<br>
 > Awni Hannun · Distill · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) · Interactive demo available at the original · [LICENSE](licenses/post--ctc-LICENSE.txt)<br>
 > Markdown edition. Formatting and resource links converted for this collection.
@@ -658,3 +662,7 @@ Thanks to Sanjeev Satheesh, Chris Lengerich, Dan Jurafsky and the anonymous revi
     year = {2002}
 }
 ```
+
+<!-- reading-navigation -->
+[← Previous · Inference with Mask2Former](tutorial-inference-with-mask2former.md) · [Contents](README.md) · [Next · Metric and Relative Monocular Depth Estimation: An Overview. Fine-Tuning Depth Anything V2 👐 📚 →](monocular-depth-estimation.md)
+<!-- /reading-navigation -->

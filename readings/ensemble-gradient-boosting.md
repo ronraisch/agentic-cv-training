@@ -1,3 +1,7 @@
+<!-- reading-navigation -->
+[← Previous · Adaptive Boosting (AdaBoost)](ensemble-adaboost.md) · [Contents](README.md) · [Next · K-means in scikit-learn →](clustering-kmeans.md)
+<!-- /reading-navigation -->
+
 > [Reading index](README.md) · [Original](https://inria.github.io/scikit-learn-mooc/python_scripts/ensemble_gradient_boosting.html) · [Pinned source](https://github.com/INRIA/scikit-learn-mooc/blob/f09e4c5e8a624611787fca45d16ba408036d06d3/jupyterlite/files/notebooks/ensemble_gradient_boosting.ipynb)<br>
 > The scikit-learn MOOC developers · [DOI](https://doi.org/10.5281/zenodo.7220306) · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) · [license](https://github.com/INRIA/scikit-learn-mooc/blob/3335e11/LICENSE)<br>
 > Markdown edition. Formatting and resource links converted for this collection.
@@ -416,3 +420,7 @@ One of the reasons is that random forests typically rely on deep trees (that
 overfit individually) whereas boosting models build shallow trees (that
 underfit individually) which are faster to fit and predict. In the following
 exercise we will explore more in depth how these two models compare.
+
+<!-- reading-navigation -->
+[← Previous · Adaptive Boosting (AdaBoost)](ensemble-adaboost.md) · [Contents](README.md) · [Next · K-means in scikit-learn →](clustering-kmeans.md)
+<!-- /reading-navigation -->

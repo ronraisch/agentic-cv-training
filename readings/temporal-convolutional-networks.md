@@ -1,3 +1,7 @@
+<!-- reading-navigation -->
+[← Previous · Long short-term memory](lstm.md) · [Contents](README.md) · [Next · The Illustrated Word2vec →](illustrated-word2vec.md)
+<!-- /reading-navigation -->
+
 > [Reading index](README.md) · [Original](https://naokishibuya.github.io/blog/2021-09-13-temporal-convolutional-networks/) · [Pinned source](https://github.com/naokishibuya/naokishibuya.github.io/blob/b971cafa81a87cab6c6530800126b8cdf33141db/blog/2021-09-13-temporal-convolutional-networks/index.qmd)<br>
 > Naoki Shibuya · [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/) · code under MIT unless otherwise stated · [LICENSE](licenses/naokishibuya.github.io-LICENSE.txt)<br>
 > Markdown edition. Formatting and resource links converted for this collection.
@@ -210,3 +214,7 @@ They provided the source code in their <a href="https://github.com/locuslab/TCN"
   Aaron van den Oord, Sander Dieleman, Heiga Zen, Karen Simonyan, Oriol Vinyals, Alex Graves, Nal Kalchbrenner, Andrew Senior, Koray Kavukcuoglu
 - [Deep Residual Learning for Image Recognition](https://arxiv.org/abs/1512.03385) \
   Kaiming He, Xiangyu Zhang, Shaoqing Ren, Jian Sun
+
+<!-- reading-navigation -->
+[← Previous · Long short-term memory](lstm.md) · [Contents](README.md) · [Next · The Illustrated Word2vec →](illustrated-word2vec.md)
+<!-- /reading-navigation -->

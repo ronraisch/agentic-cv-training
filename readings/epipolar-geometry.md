@@ -1,3 +1,7 @@
+<!-- reading-navigation -->
+[Contents](README.md)
+<!-- /reading-navigation -->
+
 > [Reading index](README.md) · [Original](https://github.com/opencv/opencv/blob/3b97711e5f3006badbf7a6bd03fc7fc9f192571b/doc/py_tutorials/py_calib3d/py_epipolar_geometry/py_epipolar_geometry.markdown) · [Pinned source](https://github.com/opencv/opencv/blob/3b97711e5f3006badbf7a6bd03fc7fc9f192571b/doc/py_tutorials/py_calib3d/py_epipolar_geometry/py_epipolar_geometry.markdown)<br>
 > OpenCV contributors · Apache-2.0 · [LICENSE](licenses/opencv-LICENSE.txt) · [COPYRIGHT](licenses/opencv-COPYRIGHT.txt)<br>
 > Markdown edition. Formatting and resource links converted for this collection.
@@ -181,3 +185,7 @@ Exercises
 2.  Fundamental Matrix estimation is sensitive to quality of matches, outliers etc. It becomes worse
     when all selected matches lie on the same plane. [Check this
     discussion](http://answers.opencv.org/question/18125/epilines-not-correct/).
+
+<!-- reading-navigation -->
+[Contents](README.md)
+<!-- /reading-navigation -->

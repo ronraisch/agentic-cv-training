@@ -1,3 +1,7 @@
+<!-- reading-navigation -->
+[← Previous · Navigating files and directories](02-filedir.md) · [Contents](README.md) · [Next · Tracking changes in Git →](04-changes.md)
+<!-- /reading-navigation -->
+
 > [Reading index](README.md) · [Original](https://github.com/swcarpentry/shell-novice/blob/d9a25b64b8e71ea4ddfb962eebb60659d2719625/episodes/04-pipefilter.md) · [Pinned source](https://github.com/swcarpentry/shell-novice/blob/d9a25b64b8e71ea4ddfb962eebb60659d2719625/episodes/04-pipefilter.md)<br>
 > Software Carpentry · The Carpentries lesson contributors · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) · code under MIT · [LICENSE.md](licenses/shell-novice-LICENSE.md.txt)<br>
 > Markdown edition. Formatting and resource links converted for this collection.
@@ -757,3 +761,7 @@ and *only* the processed data files?
 - `command >> [file]` appends a command's output to a file.
 - `[first] | [second]` is a pipeline: the output of the first command is used as the input to the second.
 - The best way to use the shell is to use pipes to combine simple single-purpose programs (filters).
+
+<!-- reading-navigation -->
+[← Previous · Navigating files and directories](02-filedir.md) · [Contents](README.md) · [Next · Tracking changes in Git →](04-changes.md)
+<!-- /reading-navigation -->

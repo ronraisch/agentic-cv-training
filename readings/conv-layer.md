@@ -1,3 +1,7 @@
+<!-- reading-navigation -->
+[← Previous · Monitoring and improving training](cs231n-neural-networks-3.md) · [Contents](README.md) · [Next · Padding and stride →](padding-and-strides.md)
+<!-- /reading-navigation -->
+
 > [Reading index](README.md) · [Original](https://github.com/d2l-ai/d2l-en/blob/23d7a5aecceee57d1292c56e90cce307f183bb0a/chapter_convolutional-neural-networks/conv-layer.md) · [Pinned source](https://github.com/d2l-ai/d2l-en/blob/23d7a5aecceee57d1292c56e90cce307f183bb0a/chapter_convolutional-neural-networks/conv-layer.md)<br>
 > Aston Zhang, Zachary C. Lipton, Mu Li and Alexander J. Smola · Dive into Deep Learning · [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) · sample code under modified MIT · [LICENSE](licenses/d2l-en-LICENSE.txt) · [LICENSE-SAMPLECODE](licenses/d2l-en-LICENSE-SAMPLECODE.txt) · [LICENSE-SUMMARY](licenses/d2l-en-LICENSE-SUMMARY.txt)<br>
 > Markdown edition. Formatting and resource links converted for this collection.
@@ -87,12 +91,18 @@ Here, the output tensor has a height of 2 and width of 2
 and the four elements are derived from
 the two-dimensional cross-correlation operation:
 
+
+
 $$
+\begin{gathered}
 0\times0+1\times1+3\times2+4\times3=19,\\
 1\times0+2\times1+4\times2+5\times3=25,\\
 3\times0+4\times1+6\times2+7\times3=37,\\
 4\times0+5\times1+7\times2+8\times3=43.
+\end{gathered}
 $$
+
+
 
 Note that along each axis, the output size
 is slightly smaller than the input size.
@@ -599,3 +609,7 @@ In terms of convolutions themselves, they can be used for many purposes, for exa
 
 **jax**
 [Discussions](https://discuss.d2l.ai/t/17996)
+
+<!-- reading-navigation -->
+[← Previous · Monitoring and improving training](cs231n-neural-networks-3.md) · [Contents](README.md) · [Next · Padding and stride →](padding-and-strides.md)
+<!-- /reading-navigation -->

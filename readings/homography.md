@@ -1,3 +1,7 @@
+<!-- reading-navigation -->
+[← Previous · Camera calibration](calibration.md) · [Contents](README.md) · [Next · Measuring distance with a stereo camera →](3d-measurements-stereo-vision.md)
+<!-- /reading-navigation -->
+
 > [Reading index](README.md) · [Original](https://github.com/opencv/opencv/blob/3b97711e5f3006badbf7a6bd03fc7fc9f192571b/doc/tutorials/features/homography/homography.markdown) · [Pinned source](https://github.com/opencv/opencv/blob/3b97711e5f3006badbf7a6bd03fc7fc9f192571b/doc/tutorials/features/homography/homography.markdown)<br>
 > OpenCV contributors · Apache-2.0 · [LICENSE](licenses/opencv-LICENSE.txt) · [COPYRIGHT](licenses/opencv-COPYRIGHT.txt)<br>
 > Markdown edition. Formatting and resource links converted for this collection.
@@ -42,9 +46,10 @@ Briefly, the planar homography relates the transformation between two planes (up
 
 
 
-$$
 
-  s
+
+$$
+s
   \begin{bmatrix}
   x^{'} \\
   y^{'} \\
@@ -65,13 +70,14 @@ $$
   y \\
   1
   \end{bmatrix}
-
 $$
 
 
 
+
+
 The homography matrix is a `3x3` matrix but with 8 DoF (degrees of freedom) as it is estimated up to a scale. It is generally normalized (see also \ref lecture_16 "1")
-with $ h_{33} = 1 $ or $ h_{11}^2 + h_{12}^2 + h_{13}^2 + h_{21}^2 + h_{22}^2 + h_{23}^2 + h_{31}^2 + h_{32}^2 + h_{33}^2 = 1 $.
+with $h_{33} = 1$ or $h_{11}^2 + h_{12}^2 + h_{13}^2 + h_{21}^2 + h_{22}^2 + h_{23}^2 + h_{31}^2 + h_{32}^2 + h_{33}^2 = 1$.
 
 The following examples show different kinds of transformation but all relate a transformation between two planes.
 
@@ -211,19 +217,20 @@ A quick solution to retrieve the pose from the homography matrix is (see \ref po
 
 
 
-$$
 
-  \begin{align*}
+
+$$
+\begin{aligned}
   \mathbf{X} &= \left( X, Y, 0, 1 \right ) \\
   \mathbf{x} &= \mathbf{P}\mathbf{X} \\
-                 &= \mathbf{K} \left[ \mathbf{r_1} \hspace{0.5em} \mathbf{r_2} \hspace{0.5em} \mathbf{r_3} \hspace{0.5em} \mathbf{t} \right ]
+                 &= \mathbf{K} \left[ \mathbf{r_1} \;  \mathbf{r_2} \;  \mathbf{r_3} \;  \mathbf{t} \right ]
   \begin{pmatrix}
   X \\
   Y \\
   0 \\
   1
   \end{pmatrix} \\
-             &= \mathbf{K} \left[ \mathbf{r_1} \hspace{0.5em} \mathbf{r_2} \hspace{0.5em} \mathbf{t} \right ]
+             &= \mathbf{K} \left[ \mathbf{r_1} \;  \mathbf{r_2} \;  \mathbf{t} \right ]
   \begin{pmatrix}
   X \\
   Y \\
@@ -235,23 +242,26 @@ $$
   Y \\
   1
   \end{pmatrix}
-  \end{align*}
-
+  \end{aligned}
 $$
 
 
 
 
 
-$$
 
-  \begin{align*}
-  \mathbf{H} &= \lambda \mathbf{K} \left[ \mathbf{r_1} \hspace{0.5em} \mathbf{r_2} \hspace{0.5em} \mathbf{t} \right ] \\
-  \mathbf{K}^{-1} \mathbf{H} &= \lambda \left[ \mathbf{r_1} \hspace{0.5em} \mathbf{r_2} \hspace{0.5em} \mathbf{t} \right ] \\
-  \mathbf{P} &= \mathbf{K} \left[ \mathbf{r_1} \hspace{0.5em} \mathbf{r_2} \hspace{0.5em} \left( \mathbf{r_1} \times \mathbf{r_2} \right ) \hspace{0.5em} \mathbf{t} \right ]
-  \end{align*}
+
+
 
 $$
+\begin{aligned}
+  \mathbf{H} &= \lambda \mathbf{K} \left[ \mathbf{r_1} \;  \mathbf{r_2} \;  \mathbf{t} \right ] \\
+  \mathbf{K}^{-1} \mathbf{H} &= \lambda \left[ \mathbf{r_1} \;  \mathbf{r_2} \;  \mathbf{t} \right ] \\
+  \mathbf{P} &= \mathbf{K} \left[ \mathbf{r_1} \;  \mathbf{r_2} \;  \left( \mathbf{r_1} \times \mathbf{r_2} \right ) \;  \mathbf{t} \right ]
+  \end{aligned}
+$$
+
+
 
 
 
@@ -480,9 +490,10 @@ The intrinsic parameters and the distortion coefficients are required (see the c
 
 
 
-$$
 
-  \begin{align*}
+
+$$
+\begin{aligned}
   s
   \begin{bmatrix}
   u \\
@@ -505,35 +516,37 @@ $$
   Z_o \\
   1
   \end{bmatrix} \\
-  &= \mathbf{K} \hspace{0.2em} ^{c}\mathbf{M}_o
+  &= \mathbf{K} \;  ^{c}\mathbf{M}_o
   \begin{bmatrix}
   X_o \\
   Y_o \\
   Z_o \\
   1
   \end{bmatrix}
-  \end{align*}
-
+  \end{aligned}
 $$
 
 
 
-$ \mathbf{K} $ is the intrinsic matrix and $ ^{c}\mathbf{M}_o $ is the camera pose. The output of @ref cv::solvePnP is exactly this: `rvec` is the Rodrigues rotation vector and `tvec` the translation vector.
 
-$ ^{c}\mathbf{M}_o $ can be represented in a homogeneous form and allows to transform a point expressed in the object frame into the camera frame:
+
+$\mathbf{K}$ is the intrinsic matrix and $^{c}\mathbf{M}_o$ is the camera pose. The output of @ref cv::solvePnP is exactly this: `rvec` is the Rodrigues rotation vector and `tvec` the translation vector.
+
+$^{c}\mathbf{M}_o$ can be represented in a homogeneous form and allows to transform a point expressed in the object frame into the camera frame:
+
+
 
 
 
 $$
-
-  \begin{align*}
+\begin{aligned}
   \begin{bmatrix}
   X_c \\
   Y_c \\
   Z_c \\
   1
   \end{bmatrix} &=
-  \hspace{0.2em} ^{c}\mathbf{M}_o
+  \;  ^{c}\mathbf{M}_o
   \begin{bmatrix}
   X_o \\
   Y_o \\
@@ -564,34 +577,37 @@ $$
   Z_o \\
   1
   \end{bmatrix}
-  \end{align*}
-
+  \end{aligned}
 $$
+
+
 
 
 
 Transform a point expressed in one frame to another frame can be easily done with matrix multiplication:
 
-*   $ ^{c_1}\mathbf{M}_o $ is the camera pose for the camera 1
-*   $ ^{c_2}\mathbf{M}_o $ is the camera pose for the camera 2
+*   $^{c_1}\mathbf{M}_o$ is the camera pose for the camera 1
+*   $^{c_2}\mathbf{M}_o$ is the camera pose for the camera 2
 
 To transform a 3D point expressed in the camera 1 frame to the camera 2 frame:
 
 
 
-$$
 
-  ^{c_2}\mathbf{M}_{c_1} = \hspace{0.2em} ^{c_2}\mathbf{M}_{o} \cdot \hspace{0.1em} ^{o}\mathbf{M}_{c_1} = \hspace{0.2em} ^{c_2}\mathbf{M}_{o} \cdot \hspace{0.1em} \left( ^{c_1}\mathbf{M}_{o} \right )^{-1} =
+
+$$
+^{c_2}\mathbf{M}_{c_1} = \;  ^{c_2}\mathbf{M}_{o} \cdot \;  ^{o}\mathbf{M}_{c_1} = \;  ^{c_2}\mathbf{M}_{o} \cdot \;  \left( ^{c_1}\mathbf{M}_{o} \right )^{-1} =
   \begin{bmatrix}
   ^{c_2}\mathbf{R}_{o} & ^{c_2}\mathbf{t}_{o} \\
   0_{3 \times 1} & 1
   \end{bmatrix} \cdot
   \begin{bmatrix}
-  ^{c_1}\mathbf{R}_{o}^T & - \hspace{0.2em} ^{c_1}\mathbf{R}_{o}^T \cdot \hspace{0.2em} ^{c_1}\mathbf{t}_{o} \\
+  ^{c_1}\mathbf{R}_{o}^T & - \;  ^{c_1}\mathbf{R}_{o}^T \cdot \;  ^{c_1}\mathbf{t}_{o} \\
   0_{1 \times 3} & 1
   \end{bmatrix}
-
 $$
+
+
 
 
 
@@ -651,16 +667,18 @@ The [equation](https://en.wikipedia.org/wiki/Homography_(computer_vision)#3D_pla
 
 
 
-$$
 
-  ^{2}\mathbf{H}_{1} = \hspace{0.2em} ^{2}\mathbf{R}_{1} - \hspace{0.1em} \frac{^{2}\mathbf{t}_{1} \cdot \hspace{0.1em} ^{1}\mathbf{n}^\top}{^1d}
 
 $$
+^{2}\mathbf{H}_{1} = \;  ^{2}\mathbf{R}_{1} - \;  \frac{^{2}\mathbf{t}_{1} \cdot \;  ^{1}\mathbf{n}^\top}{^1d}
+$$
 
 
 
-Where $ ^{2}\mathbf{H}_{1} $ is the homography matrix that maps the points in the first camera frame to the corresponding points in the second camera frame, $ ^{2}\mathbf{R}_{1} = \hspace{0.2em} ^{c_2}\mathbf{R}_{o} \cdot \hspace{0.1em} ^{c_1}\mathbf{R}_{o}^{\top} $
-is the rotation matrix that represents the rotation between the two camera frames and $ ^{2}\mathbf{t}_{1} = \hspace{0.2em} ^{c_2}\mathbf{R}_{o} \cdot \left( - \hspace{0.1em} ^{c_1}\mathbf{R}_{o}^{\top} \cdot \hspace{0.1em} ^{c_1}\mathbf{t}_{o} \right ) + \hspace{0.1em} ^{c_2}\mathbf{t}_{o} $
+
+
+Where $^{2}\mathbf{H}_{1}$ is the homography matrix that maps the points in the first camera frame to the corresponding points in the second camera frame, $^{2}\mathbf{R}_{1} = \;  ^{c_2}\mathbf{R}_{o} \cdot \;  ^{c_1}\mathbf{R}_{o}^{\top}$
+is the rotation matrix that represents the rotation between the two camera frames and $^{2}\mathbf{t}_{1} = \;  ^{c_2}\mathbf{R}_{o} \cdot \left( - \;  ^{c_1}\mathbf{R}_{o}^{\top} \cdot \;  ^{c_1}\mathbf{t}_{o} \right ) + \;  ^{c_2}\mathbf{t}_{o}$
 the translation vector between the two camera frames.
 
 Here the normal vector `n` is the plane normal expressed in the camera frame 1 and can be computed as the cross product of 2 vectors (using 3 non collinear points that lie on the plane) or in our case directly with:
@@ -684,15 +702,17 @@ The distance `d` can be computed as the dot product between the plane normal and
 ```
 
 
-The projective homography matrix $ \textbf{G} $ can be computed from the Euclidean homography $ \textbf{H} $ using the intrinsic matrix $ \textbf{K} $ (see @cite Malis2007), here assuming the same camera between the two plane views:
+The projective homography matrix $\textbf{G}$ can be computed from the Euclidean homography $\textbf{H}$ using the intrinsic matrix $\textbf{K}$ (see @cite Malis2007), here assuming the same camera between the two plane views:
+
+
 
 
 
 $$
-
-  \textbf{G} = \gamma \textbf{K} \textbf{H} \textbf{K}^{-1}
-
+\textbf{G} = \gamma \textbf{K} \textbf{H} \textbf{K}^{-1}
 $$
+
+
 
 
 
@@ -711,11 +731,13 @@ In our case, the Z-axis of the chessboard goes inside the object whereas in the 
 
 
 
-$$
 
-  ^{2}\mathbf{H}_{1} = \hspace{0.2em} ^{2}\mathbf{R}_{1} + \hspace{0.1em} \frac{^{2}\mathbf{t}_{1} \cdot \hspace{0.1em} ^{1}\mathbf{n}^\top}{^1d}
 
 $$
+^{2}\mathbf{H}_{1} = \;  ^{2}\mathbf{R}_{1} + \;  \frac{^{2}\mathbf{t}_{1} \cdot \;  ^{1}\mathbf{n}^\top}{^1d}
+$$
+
+
 
 
 
@@ -840,8 +862,8 @@ As you can see, there is one solution that matches almost perfectly with the com
 At least two of the solutions may further be invalidated if point correspondences are available by applying positive depth constraint (all points must be in front of the camera).
 ```
 
-As the result of the decomposition is a camera displacement, if we have the initial camera pose $ ^{c_1}\mathbf{M}_{o} $, we can compute the current camera pose
-$ ^{c_2}\mathbf{M}_{o} = \hspace{0.2em} ^{c_2}\mathbf{M}_{c_1} \cdot \hspace{0.1em} ^{c_1}\mathbf{M}_{o} $ and test if the 3D object points that belong to the plane are projected in front of the camera or not.
+As the result of the decomposition is a camera displacement, if we have the initial camera pose $^{c_1}\mathbf{M}_{o}$, we can compute the current camera pose
+$^{c_2}\mathbf{M}_{o} = \;  ^{c_2}\mathbf{M}_{c_1} \cdot \;  ^{c_1}\mathbf{M}_{o}$ and test if the 3D object points that belong to the plane are projected in front of the camera or not.
 Another solution could be to retain the solution with the closest normal if we know the plane normal expressed at the camera 1 pose.
 
 The same thing but with the homography matrix estimated with @ref cv::findHomography
@@ -894,22 +916,24 @@ The homography can then be computed using the rotation transformation and the ca
 
 
 
-$$
 
-  s
+
+$$
+s
   \begin{bmatrix}
   x^{'} \\
   y^{'} \\
   1
   \end{bmatrix} =
-  \bf{K} \hspace{0.1em} \bf{R} \hspace{0.1em} \bf{K}^{-1}
+  \mathbf{K} \;  \mathbf{R} \;  \mathbf{K}^{-1}
   \begin{bmatrix}
   x \\
   y \\
   1
   \end{bmatrix}
-
 $$
+
+
 
 
 
@@ -1078,3 +1102,7 @@ Additional references
 *   \anchor Kabsch_algorithm 9. [Kabsch algorithm, Computation of the optimal rotation matrix](https://en.wikipedia.org/wiki/Kabsch_algorithm#Computation_of_the_optimal_rotation_matrix)
 *   \anchor homography_course 10. [Homography](http://people.scs.carleton.ca/~c_shu/Courses/comp4900d/notes/homography.pdf), Dr. Gerhard Roth
 *   \anchor answer_blender 11. [3x4 camera matrix from blender camera](https://blender.stackexchange.com/a/38210)
+
+<!-- reading-navigation -->
+[← Previous · Camera calibration](calibration.md) · [Contents](README.md) · [Next · Measuring distance with a stereo camera →](3d-measurements-stereo-vision.md)
+<!-- /reading-navigation -->

@@ -1,3 +1,7 @@
+<!-- reading-navigation -->
+[← Previous · INT8 quantization, rounding and saturation](int8-grid.md) · [Contents](README.md)
+<!-- /reading-navigation -->
+
 > [Reading index](README.md) · [Original](https://github.com/harvard-edge/cs249r_book/blob/2454307e28cac6e78189e0f48d5a18b1a91fe1d1/tinytorch/book/21_extensions.qmd) · [Pinned source](https://github.com/harvard-edge/cs249r_book/blob/2454307e28cac6e78189e0f48d5a18b1a91fe1d1/tinytorch/book/21_extensions.qmd)<br>
 > President and Fellows of Harvard College and TinyTorch contributors · MIT · [LICENSE](licenses/cs249r_book-tinytorch-LICENSE.txt)<br>
 > Markdown edition. Formatting and resource links converted for this collection.
@@ -1318,3 +1322,7 @@ The central lesson of this chapter is the empirical invariant of systems enginee
 - **Micikevicius et al.** (2018). "[Mixed Precision Training](https://arxiv.org/abs/1710.03740)." *ICLR*. The analysis of float16 exponent ranges and loss scaling.
 - **Tillet, Kung, and Cox** (2019). "[Triton: an intermediate language and compiler for tiled neural network computations](https://doi.org/10.1145/3315508.3329973)." *MAPL*. The design behind the block programs in `triton_gelu.py`.
 - **Dao et al.** (2022). "[FlashAttention: Fast and Memory-Efficient Exact Attention with IO-Awareness](https://arxiv.org/abs/2205.14135)." *NeurIPS*. IO-aware tiling algorithms for modern attention.
+
+<!-- reading-navigation -->
+[← Previous · INT8 quantization, rounding and saturation](int8-grid.md) · [Contents](README.md)
+<!-- /reading-navigation -->

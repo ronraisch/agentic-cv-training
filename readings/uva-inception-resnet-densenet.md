@@ -1,3 +1,7 @@
+<!-- reading-navigation -->
+[← Previous · Residual networks](resnet.md) · [Contents](README.md) · [Next · Grad-CAM class activation maps →](grad-cam.md)
+<!-- /reading-navigation -->
+
 > [Reading index](README.md) · [Original](https://github.com/phlippe/uvadlc_notebooks/blob/c7d9e18f42fee53bc8925f08ec2358371b1e9200/docs/tutorial_notebooks/tutorial5/Inception_ResNet_DenseNet.ipynb) · [Pinned source](https://github.com/phlippe/uvadlc_notebooks/blob/c7d9e18f42fee53bc8925f08ec2358371b1e9200/docs/tutorial_notebooks/tutorial5/Inception_ResNet_DenseNet.ipynb)<br>
 > Phillip Lippe · University of Amsterdam · MIT · [LICENSE.md](licenses/uvadlc_notebooks-LICENSE.md.txt)<br>
 > Markdown edition. Formatting and resource links converted for this collection.
@@ -1304,3 +1308,7 @@ We have reviewed four different models. So, which one should we choose if have g
 [![Ask questions](media/989a420f41523ddd535643ac.svg)](https://github.com/phlippe/uvadlc_notebooks/issues)  For any questions, typos, or bugs that you found, please raise an issue on GitHub. 
 
 ---
+
+<!-- reading-navigation -->
+[← Previous · Residual networks](resnet.md) · [Contents](README.md) · [Next · Grad-CAM class activation maps →](grad-cam.md)
+<!-- /reading-navigation -->
