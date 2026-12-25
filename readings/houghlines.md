@@ -121,7 +121,7 @@ Hough Transform and Probabilistic Hough Transform in Hough space. (Image Courtes
 ![image](media/6dad146066ccf30b87a094d8.png)
 
 OpenCV implementation is based on Robust Detection of Lines Using the Progressive Probabilistic
-Hough Transform by Matas, J. and Galambos, C. and Kittler, J.V. @cite Matas00. The function used is
+Hough Transform by Matas, J. and Galambos, C. and Kittler, J.V. (Matas00). The function used is
 **cv.HoughLinesP()**. It has two new arguments.
 -   **minLineLength** - Minimum length of line. Line segments shorter than this are rejected.
 -   **maxLineGap** - Maximum allowed gap between line segments to treat them as a single line.

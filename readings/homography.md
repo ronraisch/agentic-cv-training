@@ -26,11 +26,11 @@ Introduction
 
 This tutorial will demonstrate the basic concepts of the homography with some codes.
 For detailed explanations about the theory, please refer to a computer vision course or a computer vision book, e.g.:
-*   Multiple View Geometry in Computer Vision, Richard Hartley and Andrew Zisserman, @cite HartleyZ00 (some sample chapters are available [here](https://www.robots.ox.ac.uk/~vgg/hzbook/), CVPR Tutorials are available [here](https://www.robots.ox.ac.uk/~az/tutorials/))
-*   An Invitation to 3-D Vision: From Images to Geometric Models, Yi Ma, Stefano Soatto, Jana Kosecka, and S. Shankar Sastry, @cite Ma:2003:IVI (a computer vision book handout is available [here](https://cs.gmu.edu/%7Ekosecka/cs685/VisionBookHandout.pdf))
-*   Computer Vision: Algorithms and Applications, Richard Szeliski, @cite RS10 (an electronic version is available [here](https://szeliski.org/Book/))
-*   Deeper understanding of the homography decomposition for vision-based control, Ezio Malis, Manuel Vargas, @cite Malis2007 (open access [here](https://hal.inria.fr/inria-00174036))
-*   Pose Estimation for Augmented Reality: A Hands-On Survey, Eric Marchand, Hideaki Uchiyama, Fabien Spindler, @cite Marchand16 (open access [here](https://hal.inria.fr/hal-01246370))
+*   Multiple View Geometry in Computer Vision, Richard Hartley and Andrew Zisserman, (HartleyZ00) (some sample chapters are available [here](https://www.robots.ox.ac.uk/~vgg/hzbook/), CVPR Tutorials are available [here](https://www.robots.ox.ac.uk/~az/tutorials/))
+*   An Invitation to 3-D Vision: From Images to Geometric Models, Yi Ma, Stefano Soatto, Jana Kosecka, and S. Shankar Sastry, (Ma:2003:IVI) (a computer vision book handout is available [here](https://cs.gmu.edu/%7Ekosecka/cs685/VisionBookHandout.pdf))
+*   Computer Vision: Algorithms and Applications, Richard Szeliski, (RS10) (an electronic version is available [here](https://szeliski.org/Book/))
+*   Deeper understanding of the homography decomposition for vision-based control, Ezio Malis, Manuel Vargas, (Malis2007) (open access [here](https://hal.inria.fr/inria-00174036))
+*   Pose Estimation for Augmented Reality: A Hands-On Survey, Eric Marchand, Hideaki Uchiyama, Fabien Spindler, (Marchand16) (open access [here](https://hal.inria.fr/hal-01246370))
 
 The tutorial code can be found here [C++](https://github.com/opencv/opencv/tree/5.x/samples/cpp/tutorial_code/features/Homography),
 [Python](https://github.com/opencv/opencv/tree/5.x/samples/python/tutorial_code/features/Homography),
@@ -76,20 +76,20 @@ $$
 
 
 
-The homography matrix is a `3x3` matrix but with 8 DoF (degrees of freedom) as it is estimated up to a scale. It is generally normalized (see also \ref lecture_16 "1")
+The homography matrix is a `3x3` matrix but with 8 DoF (degrees of freedom) as it is estimated up to a scale. It is generally normalized (see also [1](#lecture_16))
 with $h_{33} = 1$ or $h_{11}^2 + h_{12}^2 + h_{13}^2 + h_{21}^2 + h_{22}^2 + h_{23}^2 + h_{31}^2 + h_{32}^2 + h_{33}^2 = 1$.
 
 The following examples show different kinds of transformation but all relate a transformation between two planes.
 
-*   a planar surface and the image plane (image taken from \ref projective_transformations "2")
+*   a planar surface and the image plane (image taken from [2](#projective_transformations))
 
 ![](media/854909e91b3daaddb1f31ab4.jpg)
 
-*   a planar surface viewed by two camera positions (images taken from \ref szeliski "3" and \ref projective_transformations "2")
+*   a planar surface viewed by two camera positions (images taken from [3](#szeliski) and [2](#projective_transformations))
 
 ![](media/18b08b04c3329597048ccc2e.jpg)
 
-*   a rotating camera around its axis of projection, equivalent to consider that the points are on a plane at infinity (image taken from \ref projective_transformations "2")
+*   a rotating camera around its axis of projection, equivalent to consider that the points are on a plane at infinity (image taken from [2](#projective_transformations))
 
 ![](media/21caff54d1a6f9e5ceb7f925.jpg)
 
@@ -112,11 +112,11 @@ Demonstration codes
 
 ### Demo 1: Pose estimation from coplanar points
 
-\note Please note that the code to estimate the camera pose from the homography is an example and you should use instead @ref cv::solvePnP if you want to estimate the camera pose for a planar or an arbitrary object.
+> **Note.** Please note that the code to estimate the camera pose from the homography is an example and you should use instead `cv::solvePnP` if you want to estimate the camera pose for a planar or an arbitrary object.
 
-The homography can be estimated using for instance the Direct Linear Transform (DLT) algorithm (see \ref lecture_16 "1" for more information).
+The homography can be estimated using for instance the Direct Linear Transform (DLT) algorithm (see [1](#lecture_16) for more information).
 As the object is planar, the transformation between points expressed in the object frame and projected points into the image plane expressed in the normalized camera frame is a homography. Only because the object is planar,
-the camera pose can be retrieved from the homography, assuming the camera intrinsic parameters are known (see \ref projective_transformations "2" or \ref answer_dsp "4").
+the camera pose can be retrieved from the homography, assuming the camera intrinsic parameters are known (see [2](#projective_transformations) or [4](#answer_dsp)).
 This can be tested easily using a chessboard object and `findChessboardCorners()` to get the corner locations in the image.
 
 The first thing consists to detect the chessboard corners, the chessboard size (`patternSize`), here `9x6`, is required:
@@ -188,7 +188,7 @@ The homography can then be estimated with:
 ```
 
 
-A quick solution to retrieve the pose from the homography matrix is (see \ref pose_ar "5"):
+A quick solution to retrieve the pose from the homography matrix is (see [5](#pose_ar)):
 
 
 ```cpp
@@ -265,10 +265,10 @@ $$
 
 
 
-This is a quick solution (see also \ref projective_transformations "2") as this does not ensure that the resulting rotation matrix will be orthogonal and the scale is estimated roughly by normalize the first column to 1.
+This is a quick solution (see also [2](#projective_transformations)) as this does not ensure that the resulting rotation matrix will be orthogonal and the scale is estimated roughly by normalize the first column to 1.
 
 A solution to have a proper rotation matrix (with the properties of a rotation matrix) consists to apply a polar decomposition, or orthogonalization of the rotation matrix
-(see \ref polar_decomposition "6" or \ref polar_decomposition_svd "7" or \ref polar_decomposition_svd_2 "8" or \ref Kabsch_algorithm "9" for some information):
+(see [6](#polar_decomposition) or [7](#polar_decomposition_svd) or [8](#polar_decomposition_svd_2) or [9](#Kabsch_algorithm) for some information):
 
 
 ```cpp
@@ -368,7 +368,7 @@ The homography is estimated easily with:
 
 
 
-To warp the source chessboard view into the desired chessboard view, we use @ref cv::warpPerspective
+To warp the source chessboard view into the desired chessboard view, we use `cv::warpPerspective`
 
 
 
@@ -482,10 +482,10 @@ To check the correctness of the calculation, the matching lines are displayed:
 
 ### Demo 3: Homography from the camera displacement
 
-The homography relates the transformation between two planes and it is possible to retrieve the corresponding camera displacement that allows to go from the first to the second plane view (see @cite Malis2007 for more information).
+The homography relates the transformation between two planes and it is possible to retrieve the corresponding camera displacement that allows to go from the first to the second plane view (see (Malis2007) for more information).
 Before going into the details that allow to compute the homography from the camera displacement, some recalls about camera pose and homogeneous transformation.
 
-The function @ref cv::solvePnP allows to compute the camera pose from the correspondences 3D object points (points expressed in the object frame) and the projected 2D image points (object points viewed in the image).
+The function `cv::solvePnP` allows to compute the camera pose from the correspondences 3D object points (points expressed in the object frame) and the projected 2D image points (object points viewed in the image).
 The intrinsic parameters and the distortion coefficients are required (see the camera calibration process).
 
 
@@ -530,7 +530,7 @@ $$
 
 
 
-$\mathbf{K}$ is the intrinsic matrix and $^{c}\mathbf{M}_o$ is the camera pose. The output of @ref cv::solvePnP is exactly this: `rvec` is the Rodrigues rotation vector and `tvec` the translation vector.
+$\mathbf{K}$ is the intrinsic matrix and $^{c}\mathbf{M}_o$ is the camera pose. The output of `cv::solvePnP` is exactly this: `rvec` is the Rodrigues rotation vector and `tvec` the translation vector.
 
 $^{c}\mathbf{M}_o$ can be represented in a homogeneous form and allows to transform a point expressed in the object frame into the camera frame:
 
@@ -702,7 +702,7 @@ The distance `d` can be computed as the dot product between the plane normal and
 ```
 
 
-The projective homography matrix $\textbf{G}$ can be computed from the Euclidean homography $\textbf{H}$ using the intrinsic matrix $\textbf{K}$ (see @cite Malis2007), here assuming the same camera between the two plane views:
+The projective homography matrix $\textbf{G}$ can be computed from the Euclidean homography $\textbf{H}$ using the intrinsic matrix $\textbf{K}$ (see (Malis2007)), here assuming the same camera between the two plane views:
 
 
 
@@ -752,7 +752,7 @@ $$
 ```
 
 
-We will now compare the projective homography computed from the camera displacement with the one estimated with @ref cv::findHomography
+We will now compare the projective homography computed from the camera displacement with the one estimated with `cv::findHomography`
 
 ```
 findHomography H:
@@ -771,7 +771,7 @@ The homography matrices are similar. If we compare the image 1 warped using both
 
 ![Left: image warped using the estimated homography. Right: using the homography computed from the camera displacement.](media/47f64deb827a183c801dcef0.jpg)
 
-Visually, it is hard to distinguish a difference between the result image from the homography computed from the camera displacement and the one estimated with @ref cv::findHomography function.
+Visually, it is hard to distinguish a difference between the result image from the homography computed from the camera displacement and the one estimated with `cv::findHomography` function.
 
 #### Exercise
 
@@ -783,7 +783,7 @@ You should get something similar to the following:
 
 ### Demo 4: Decompose the homography matrix
 
-OpenCV 3 contains the function @ref cv::decomposeHomographyMat which allows to decompose the homography matrix to a set of rotations, translations and plane normals.
+OpenCV 3 contains the function `cv::decomposeHomographyMat` which allows to decompose the homography matrix to a set of rotations, translations and plane normals.
 First we will decompose the homography matrix computed from the camera displacement:
 
 
@@ -797,7 +797,7 @@ First we will decompose the homography matrix computed from the camera displacem
 ```
 
 
-The results of @ref cv::decomposeHomographyMat are:
+The results of `cv::decomposeHomographyMat` are:
 
 
 ```cpp
@@ -866,7 +866,7 @@ As the result of the decomposition is a camera displacement, if we have the init
 $^{c_2}\mathbf{M}_{o} = \;  ^{c_2}\mathbf{M}_{c_1} \cdot \;  ^{c_1}\mathbf{M}_{o}$ and test if the 3D object points that belong to the plane are projected in front of the camera or not.
 Another solution could be to retain the solution with the closest normal if we know the plane normal expressed at the camera 1 pose.
 
-The same thing but with the homography matrix estimated with @ref cv::findHomography
+The same thing but with the homography matrix estimated with `cv::findHomography`
 
 ```
 Solution 0:
@@ -906,13 +906,13 @@ Again, there is also a solution that matches with the computed camera displaceme
 
 ### Demo 5: Basic panorama stitching from a rotating camera
 
-\note This example is made to illustrate the concept of image stitching based on a pure rotational motion of the camera and should not be used to stitch panorama images.
-The [stitching module](https://github.com/opencv/opencv/blob/3b97711e5f3006badbf7a6bd03fc7fc9f192571b/doc/tutorials/features/homography/@ref stitching) provides a complete pipeline to stitch images.
+> **Note.** This example is made to illustrate the concept of image stitching based on a pure rotational motion of the camera and should not be used to stitch panorama images.
+The [stitching module](https://docs.opencv.org/4.x/d1/d46/group__stitching.html) provides a complete pipeline to stitch images.
 
 The homography transformation applies only for planar structure. But in the case of a rotating camera (pure rotation around the camera axis of projection, no translation), an arbitrary world can be considered
-([see previously](https://github.com/opencv/opencv/blob/3b97711e5f3006badbf7a6bd03fc7fc9f192571b/doc/tutorials/features/homography/@ref tutorial_homography_What_is_the_homography_matrix)).
+([see previously](#what-is-the-homography-matrix)).
 
-The homography can then be computed using the rotation transformation and the camera intrinsic parameters as (see for instance \ref homography_course "10"):
+The homography can then be computed using the rotation transformation and the camera intrinsic parameters as (see for instance [10](#homography_course)):
 
 
 
@@ -938,7 +938,7 @@ $$
 
 
 To illustrate, we used Blender, a free and open-source 3D computer graphics software, to generate two camera views with only a rotation transformation between each other.
-More information about how to retrieve the camera intrinsic parameters and the `3x4` extrinsic matrix with respect to the world can be found in \ref answer_blender "11" (an additional transformation
+More information about how to retrieve the camera intrinsic parameters and the `3x4` extrinsic matrix with respect to the world can be found in [11](#answer_blender) (an additional transformation
 is needed to get the transformation between the camera and the object frames) with Blender.
 
 The figure below shows the two generated views of the Suzanne model, with only a rotation transformation:
@@ -1091,17 +1091,17 @@ The resulting image is:
 Additional references
 ---------------------
 
-*   \anchor lecture_16 1. [Lecture 16: Planar Homographies](http://www.cse.psu.edu/~rtc12/CSE486/lecture16.pdf), Robert Collins
-*   \anchor projective_transformations 2. [2D projective transformations (homographies)](https://web.archive.org/web/20171226115739/https://ags.cs.uni-kl.de/fileadmin/inf_ags/3dcv-ws11-12/3DCV_WS11-12_lec04.pdf), Christiano Gava, Gabriele Bleser
-*   \anchor szeliski 3. [Computer Vision: Algorithms and Applications](https://szeliski.org/Book/), Richard Szeliski
-*   \anchor answer_dsp 4. [Step by Step Camera Pose Estimation for Visual Tracking and Planar Markers](https://dsp.stackexchange.com/a/2737)
-*   \anchor pose_ar 5. [Pose from homography estimation](https://visp-doc.inria.fr/doxygen/camera_localization/tutorial-pose-dlt-planar-opencv.html)
-*   \anchor polar_decomposition 6. [Polar Decomposition (in Continuum Mechanics)](http://www.continuummechanics.org/polardecomposition.html)
-*   \anchor polar_decomposition_svd 7. [Chapter 3 - 3.1.2 From matrices to rotations - Theorem 3.1 (Least-squares estimation of a rotation from a matrix K)](https://www-sop.inria.fr/asclepios/cours/MVA/Rotations.pdf)
-*   \anchor polar_decomposition_svd_2 8. [A Personal Interview with the Singular Value Decomposition](https://web.archive.org/web/20220609184012/https://web.stanford.edu/~gavish/documents/SVD_ans_you.pdf), Matan Gavish
-*   \anchor Kabsch_algorithm 9. [Kabsch algorithm, Computation of the optimal rotation matrix](https://en.wikipedia.org/wiki/Kabsch_algorithm#Computation_of_the_optimal_rotation_matrix)
-*   \anchor homography_course 10. [Homography](http://people.scs.carleton.ca/~c_shu/Courses/comp4900d/notes/homography.pdf), Dr. Gerhard Roth
-*   \anchor answer_blender 11. [3x4 camera matrix from blender camera](https://blender.stackexchange.com/a/38210)
+*   <a name="lecture_16"></a>1. [Lecture 16: Planar Homographies](http://www.cse.psu.edu/~rtc12/CSE486/lecture16.pdf), Robert Collins
+*   <a name="projective_transformations"></a>2. [2D projective transformations (homographies)](https://web.archive.org/web/20171226115739/https://ags.cs.uni-kl.de/fileadmin/inf_ags/3dcv-ws11-12/3DCV_WS11-12_lec04.pdf), Christiano Gava, Gabriele Bleser
+*   <a name="szeliski"></a>3. [Computer Vision: Algorithms and Applications](https://szeliski.org/Book/), Richard Szeliski
+*   <a name="answer_dsp"></a>4. [Step by Step Camera Pose Estimation for Visual Tracking and Planar Markers](https://dsp.stackexchange.com/a/2737)
+*   <a name="pose_ar"></a>5. [Pose from homography estimation](https://visp-doc.inria.fr/doxygen/camera_localization/tutorial-pose-dlt-planar-opencv.html)
+*   <a name="polar_decomposition"></a>6. [Polar Decomposition (in Continuum Mechanics)](http://www.continuummechanics.org/polardecomposition.html)
+*   <a name="polar_decomposition_svd"></a>7. [Chapter 3 - 3.1.2 From matrices to rotations - Theorem 3.1 (Least-squares estimation of a rotation from a matrix K)](https://www-sop.inria.fr/asclepios/cours/MVA/Rotations.pdf)
+*   <a name="polar_decomposition_svd_2"></a>8. [A Personal Interview with the Singular Value Decomposition](https://web.archive.org/web/20220609184012/https://web.stanford.edu/~gavish/documents/SVD_ans_you.pdf), Matan Gavish
+*   <a name="Kabsch_algorithm"></a>9. [Kabsch algorithm, Computation of the optimal rotation matrix](https://en.wikipedia.org/wiki/Kabsch_algorithm#Computation_of_the_optimal_rotation_matrix)
+*   <a name="homography_course"></a>10. [Homography](http://people.scs.carleton.ca/~c_shu/Courses/comp4900d/notes/homography.pdf), Dr. Gerhard Roth
+*   <a name="answer_blender"></a>11. [3x4 camera matrix from blender camera](https://blender.stackexchange.com/a/38210)
 
 <!-- reading-navigation -->
 [← Previous · Camera calibration](calibration.md) · [Contents](README.md) · [Next · Measuring distance with a stereo camera →](3d-measurements-stereo-vision.md)

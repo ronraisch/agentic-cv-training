@@ -55,10 +55,31 @@ def normalize_math(text):
     )
 
 
+def normalize_doxygen(text):
+    text = re.sub(r'\\ref (\w+) "([^"]+)"', r"[\2](#\1)", text)
+    text = re.sub(r"\\anchor (\w+) ", r'<a name="\1"></a>', text)
+    text = re.sub(r"(?m)^\\note ", "> **Note.** ", text)
+    text = re.sub(r"(?<=/)@ref stitching(?=\))", "STITCHING_REFERENCE", text)
+    text = re.sub(
+        r"https://github\.com/opencv/opencv/[^\s()]+/STITCHING_REFERENCE",
+        "https://docs.opencv.org/4.x/d1/d46/group__stitching.html",
+        text,
+    )
+    text = re.sub(
+        r"https://github\.com/opencv/opencv/[^\s()]+/@ref tutorial_homography_What_is_the_homography_matrix",
+        "#what-is-the-homography-matrix",
+        text,
+    )
+    text = re.sub(r"@ref (cv::\w+)", r"`\1`", text)
+    return re.sub(r"@cite ([\w:]+)", r"(\1)", text)
+
+
 def format_reading(name, text):
     chunks = re.split(r"(?ms)(^```+[^\n]*\n.*?^```+[ \t]*$)", text)
     for index in range(0, len(chunks), 2):
         part = chunks[index]
+        if name in {"homography.md", "houghlines.md", "meanshift.md"}:
+            part = normalize_doxygen(part)
         if name in MATH_READINGS:
             part = normalize_math(part)
         if name == "illustrated-transformer.md":

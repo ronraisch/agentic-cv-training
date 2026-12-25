@@ -302,7 +302,7 @@ Did you closely watch the last result? There is a problem. Our window always has
 the car is very far or very close to the camera. That is not good. We need to adapt the window
 size with size and rotation of the target. Once again, the solution came from "OpenCV Labs" and it
 is called CAMshift (Continuously Adaptive Meanshift) published by Gary Bradsky in his paper
-"Computer Vision Face Tracking for Use in a Perceptual User Interface" in 1998 @cite Bradski98 .
+"Computer Vision Face Tracking for Use in a Perceptual User Interface" in 1998 (Bradski98) .
 
 It applies meanshift first. Once meanshift converges, it updates the size of the window as,
 $s = 2 \times \sqrt{\frac{M_{00}}{256}}$. It also calculates the orientation of the best fitting ellipse
