@@ -20,9 +20,9 @@ button{cursor:pointer;font:inherit;color:#0d4657;background:white;border:1px sol
 button[aria-pressed=true]{background:#0c5664;color:white}output{display:block;margin-top:.75em;font-size:.97em}svg{display:block;width:100%;height:auto}
 @media(max-width:590px){body{font-size:16px;padding:10px 14px}.flow,.split{flex-direction:column;gap:.2em}.flow>span{transform:rotate(90deg)}figure{padding:.85em}table{font-size:.88em}th,td{padding:.45em .35em}}</style><style>.excerpt{border-left:4px solid #177478;padding:.2em 1em;background:#f3f8f7;margin:1.3em 0}.excerpt pre{max-width:100%;overflow:auto}.excerpt li{margin:.45em 0}figure canvas{image-rendering:pixelated;width:min(100%,175px);height:auto}pre{max-width:100%;overflow-x:auto}small{overflow-wrap:anywhere}</style></head><body>
 <!-- lesson-nav -->
-<nav aria-label="Reading order" style="font:16px/1.6 system-ui;text-align:center;padding:16px 4px"><a href="crawler.html">← Previous · A Web Crawler With asyncio Coroutines</a> · <a href="README.html">Contents</a> · <a href="research-sql.html">Next · What are SQL, SQLite and PostgreSQL for? →</a></nav>
+<nav aria-label="Reading order" style="font:16px/1.6 system-ui;text-align:center;padding:16px 4px"><a href="README.html">Contents</a></nav>
 <!-- /lesson-nav -->
-<main><header><small>Development · HTTP and FastAPI</small>
+<main><header><small>Course exercise · HTTP and FastAPI</small>
 <h1>How does an app ask a model for a result?</h1>
 <p>Your detector produces three scores. A teammate wants to try different thresholds in the labeling app. How can the app ask your Python code for a count without knowing how the code works?</p></header>
 <p>An <strong>API</strong> is an agreement about how one program can use another. In this web API, the app is the <strong>client</strong>. It sends an HTTP request to the <strong>server</strong>, which runs your function and sends back a response.</p>
@@ -73,36 +73,19 @@ with httpx.Client(base_url="http://127.0.0.1:8000",
 <tr><td>1.40</td><td>422</td><td>Validation error identifying <code>threshold</code> as too large. The counting function never runs.</td></tr></tbody></table>
 <p>Try 0.44 exactly. The third score qualifies because the comparison includes equality. A response can be perfectly valid JSON and still answer the wrong question if the two teams disagree about that boundary.</p></details>
 <p>Stop the server with <kbd>Ctrl</kbd> + <kbd>C</kbd>. In the <a href="../labs/research/01b-sam2-service.md">SAM2 lab</a>, your API will take image prompts and return masks. Which coordinate system and output dimensions must both sides agree on?</p>
-<section class="excerpt"><small>Source excerpt · <a href="https://github.com/SkafteNicki/dtu_mlops/blob/main/s7_deployment/apis.md#creating-apis">DTU MLOps · Requests and APIs</a> · <a href="licenses/dtu-mlops.txt">Apache 2.0</a> · opening of Creating APIs, footnote omitted</small>
-<h2 id="creating-apis">Creating APIs</h2>
-<p>Requests are all about being on the client side of our client-server
-architecture. We are now going to move on to the server side where we
-will be learning about writing the APIs that requests can interact with.
-An application programming interface (API) is essentially the way for
-the developer (you) to tell a user how to use the application that you
-have created. The API is an abstraction layer that allows the user to
-interact with our application in the way we want them to interact with
-it, without the user ever having to look at the code.</p>
-<p>We can take the API from GitHub as an example <a
-href="https://api.github.com">https://api.github.com</a>. This API
-allows any user to retrieve, integrate and send data to GitHub without
-ever having to visit their webpage. The API exposes multiple endpoints
-that have various functions:</p>
-<ul>
-<li><a
-href="https://api.github.com/repos/OWNER/REPO/branches">https://api.github.com/repos/OWNER/REPO/branches</a>:
-check out the branches on a given repository</li>
-<li><a
-href="https://api.github.com/search/repositories">https://api.github.com/search/repositories</a>:
-search through GitHub for repositories</li>
-<li><a
-href="https://api.github.com/repos/OWNER/REPO/actions/workflows">https://api.github.com/repos/OWNER/REPO/actions/workflows</a>:
-check the status of workflows for a given repository</li>
-</ul>
-<p>and we could go on. However, there may be functionality that GitHub
-is not interested in users having access to and they may therefore
-choose not to have endpoints for specific features.</p>
-</section><h2>Can the server read a handwritten digit?</h2>
+<details><summary>Already using Python’s requests package?</summary>
+<p>With the counting server running and <code>requests</code> installed, send the same JSON from a notebook. The client library changes. The endpoint and its rules stay the same.</p>
+<pre><code id="requests-client">import requests
+
+response = requests.post(
+    "http://127.0.0.1:8000/count",
+    json={"scores": [0.91, 0.73, 0.44], "threshold": 0.50},
+    timeout=5,
+)
+response.raise_for_status()
+print(response.json())  # {'count': 2}</code></pre>
+<p>Change the threshold to 1.4. Inspect <code>response.status_code</code> and <code>response.json()</code> before calling <code>raise_for_status()</code>. Which field failed validation?</p></details>
+<h2>Can the server read a handwritten digit?</h2>
 <p>Counting scores leaves the model on the client. Suppose the person using your app has only an image. Now the server has to run a model. Here is a real test image from scikit-learn’s bundled digits dataset. Each of its 64 pixels is an integer from 0 (black) to 16 (white).</p>
 <figure><div class="split"><div><strong>Image sent to the server</strong><canvas id="digit" width="8" height="8" aria-label="Handwritten digit eight"></canvas></div><div><strong>Flatten the image</strong><p>Read across each row, or down each column. Both give 64 numbers. Will the response be the same?</p><button id="row">By row</button><button id="col">By column</button><output id="result" aria-live="polite"></output></div></div><figcaption>Recorded predictions from the code below. The browser rearranges the pixels locally. The original label is 8.</figcaption></figure>
 <script>(()=>{const data=[0,0,10,14,8,1,0,0,0,2,16,14,6,1,0,0,0,0,15,15,8,15,0,0,0,0,5,16,16,10,0,0,0,0,12,15,15,12,0,0,0,4,16,6,4,16,6,0,0,8,16,10,8,16,8,0,0,1,8,12,14,12,1,0],get=id=>document.getElementById(id),ctx=get('digit').getContext('2d');function paint(t){const px=data.map((v,i)=>t?data[(i%8)*8+(i>>3)]:v);px.forEach((v,i)=>{ctx.fillStyle='hsl(0 0% '+v*6.25+'%)';ctx.fillRect(i%8,i>>3,1,1)});get('result').textContent='First eight values ['+px.slice(0,8).join(', ')+'] → 200 OK · digit '+(t?9:8);get('row').setAttribute('aria-pressed',!t);get('col').setAttribute('aria-pressed',t);get('digit').setAttribute('aria-label',t?'Transposed eight':'Handwritten eight')}get('row').onclick=()=>paint(false);get('col').onclick=()=>paint(true);paint(false)})()</script>
@@ -152,10 +135,10 @@ with httpx.Client(base_url=&quot;http://127.0.0.1:8000&quot;,
         r = client.post(&quot;/predict&quot;, json={&quot;pixels&quot;: pixels.tolist()})
         print(r.status_code, r.json())</code></pre>
 <details><summary>Why does the wrong digit get a 200?</summary><p>The original returns 8. Transposing the image swaps rows and columns. The classifier sees a different pattern and predicts 9. Both requests meet every rule in <code>Image</code>. The third request contains only 63 numbers and gets a 422 before prediction.</p><p>Keep one known image and its expected array as a check across client and server. A shape check alone would also miss RGB versus BGR channel order or an upside-down coordinate system. A single correct prediction only tests this example. You still need a held-out evaluation to measure accuracy.</p></details>
-<p>Stop this server with <kbd>Ctrl</kbd> + <kbd>C</kbd>. The course example extends the startup pattern in <a href="https://github.com/SkafteNicki/dtu_mlops/blob/main/s7_deployment/apis.md#creating-apis">DTU’s FastAPI exercise 7</a>. See also <a href="https://scikit-learn.org/stable/modules/generated/sklearn.datasets.load_digits.html">the digits dataset</a>.</p>
+<p>Stop this server with <kbd>Ctrl</kbd> + <kbd>C</kbd>. The service uses the startup pattern in <a href="https://github.com/SkafteNicki/dtu_mlops/blob/main/s7_deployment/apis.md#creating-apis">DTU’s FastAPI exercise 7</a>. See also <a href="https://scikit-learn.org/stable/modules/generated/sklearn.datasets.load_digits.html">the digits dataset</a>.</p>
 <p class="sources">Course example · References online<br><a href="https://fastapi.tiangolo.com/tutorial/body/">FastAPI request bodies</a> · <a href="https://docs.pydantic.dev/latest/concepts/fields/">Pydantic fields</a> · <a href="https://www.uvicorn.org/settings/">Uvicorn settings</a> · <a href="https://www.python-httpx.org/quickstart/">HTTPX requests</a></p>
 </main>
 <!-- lesson-nav -->
-<nav aria-label="Reading order" style="font:16px/1.6 system-ui;text-align:center;padding:16px 4px"><a href="crawler.html">← Previous · A Web Crawler With asyncio Coroutines</a> · <a href="README.html">Contents</a> · <a href="research-sql.html">Next · What are SQL, SQLite and PostgreSQL for? →</a></nav>
+<nav aria-label="Reading order" style="font:16px/1.6 system-ui;text-align:center;padding:16px 4px"><a href="README.html">Contents</a></nav>
 <!-- /lesson-nav -->
 </body></html>

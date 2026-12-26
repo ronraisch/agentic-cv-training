@@ -8,11 +8,11 @@ The middle column points to scored readings and required course material. See [r
 
 | Syllabus topic | Start with | Still needs course material |
 |---|---|---|
-| Environment, Linux, Git and containers | [Linux for experiments](research-shell.html), [GitLab workflow](research-git.html) | [Containers, devbox and Python environments](../docs/reading/development-foundations.md) |
+| Environment, Linux, Git and containers | [Visualizing Git](visual-git.html), [Linux exercise](research-shell.html), [GitLab exercise](research-git.html) | [Containers, devbox and Python environments](../docs/reading/development-foundations.md) |
 | Python, modularity and data contracts | [NumPy](visual-numpy.md) | [Packaging and the rendering project](../docs/syllabi/development.md) |
 | Readable code and verification | [Writing good code](writing-good-code.md), [Build a dependency graph](contingent.md) | [Team review practices](../docs/reading/good-code.md) |
 | Advanced Python and concurrency | [Function decorators](contingent.md), [async crawler](crawler.md) | [Typing and the timing decorator exercise](../docs/reading/python-tools.md) |
-| Services, HTTP, SQL and integration | [FastAPI](research-api.html), [SQL and database concepts](research-sql.html) | [CI/CD and service deployment](../docs/reading/development-interfaces.md) |
+| Services, HTTP and integration | [FastAPI exercise](research-api.html) | [CI/CD and service deployment](../docs/reading/development-interfaces.md) |
 | Working with coding agents | [Dictionary](ai-coding-dictionary.md), [Matt Pocock skills](matt-pocock-skills.md) | [Team practice](../docs/reference/SKILLS_STAGE1.md) |
 
 ## Computer vision

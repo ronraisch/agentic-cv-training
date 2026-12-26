@@ -19,9 +19,8 @@ Help the trainee get access to their [Stage 0 workspace](../../labs/research/00-
 - You have a local commit. Can your teammate check it out from GitLab yet? Only after you push it. A merge request lets them review it before merging.
 - The GPU shows high memory use but low utilization. Is training progressing? Check the step counter over time. Weights can occupy memory while a worker waits.
 - What does the [FastAPI example](../../readings/research-api.html) do with a threshold of 1.4? Input validation rejects it before the counting function runs.
-- Would moving the images also move their annotations? Check where the app stores them. SQLite can use a separate file, while PostgreSQL usually runs as a shared service.
 
-Keep Git and Linux at the level of the [development syllabus](../syllabi/development.md). Skip Git internals, shell scripting questions and SQL syntax.
+Keep Git and Linux at the level of the [development syllabus](../syllabi/development.md). Skip Git internals and shell scripting questions.
 
 ## Completion and fallback
 

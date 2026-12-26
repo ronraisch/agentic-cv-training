@@ -1,0 +1,1549 @@
+[
+  {
+    "title": "Finding Lane Lines on the Road",
+    "source": "https://github.com/naokishibuya/car-finding-lane-lines/blob/master/README.md",
+    "section": "Complete article",
+    "reading": "finding-lane-lines-on-the-road.md",
+    "control": false,
+    "first_pass": {
+      "reviews": [
+        {
+          "reviewer": "A",
+          "components": [
+            20,
+            20,
+            15,
+            14,
+            10,
+            10,
+            5,
+            5
+          ],
+          "score": 99,
+          "fit": true,
+          "skim": "Filtering by color, finding edges, masking a trapezoid and merging line segments produces two lane overlays.",
+          "evidence": "Repeated road views show why fragments need averaging, and the fixed mask explains failure on steep grades."
+        },
+        {
+          "reviewer": "B",
+          "components": [
+            20,
+            20,
+            15,
+            14,
+            10,
+            10,
+            5,
+            5
+          ],
+          "score": 99,
+          "fit": true,
+          "skim": "Color filtering and edge detection isolate road markings before cropping, finding segments and extending lane lines.",
+          "evidence": "Repeated road scenes reveal the effect of masking before Hough detection and the straight-line assumption explains trouble on bends."
+        },
+        {
+          "reviewer": "C",
+          "components": [
+            20,
+            20,
+            15,
+            14,
+            10,
+            10,
+            5,
+            5
+          ],
+          "score": 99,
+          "skim": "The same roads pass through color filters, edge detection, masking, line segments and full lane overlays.",
+          "fit": true,
+          "evidence": "Shade defeats the RGB mask on the same road examples, motivating HSL before fitting lines and explaining why a fixed mask fails on hills."
+        }
+      ],
+      "median": 99,
+      "passes_rubric": true
+    },
+    "reviews": [
+      {
+        "reviewer": "A",
+        "components": [
+          20,
+          20,
+          15,
+          13,
+          10,
+          10,
+          5,
+          5
+        ],
+        "score": 98,
+        "fit": true,
+        "skim": "The same roads pass through color masks, edges, a trapezoid and detected segments to full lane overlays.",
+        "evidence": "The same shadowed yellow markings explain the color-space choice before masking and combining segments into lanes."
+      },
+      {
+        "reviewer": "B",
+        "components": [
+          20,
+          20,
+          15,
+          13,
+          10,
+          10,
+          5,
+          5
+        ],
+        "score": 98,
+        "fit": true,
+        "skim": "Color filtering isolates paint, edges are cropped to the road and line segments become two long lane boundaries.",
+        "evidence": "The repeated road scenes reveal which color mask keeps yellow paint in shadow and how cropping removes distractions, though the code assumes detected segments exist."
+      },
+      {
+        "reviewer": "C",
+        "components": [
+          20,
+          20,
+          15,
+          14,
+          10,
+          10,
+          5,
+          5
+        ],
+        "score": 99,
+        "fit": true,
+        "skim": "Filter lane colors, isolate edges inside a trapezoid, detect segments and extend them into two boundaries.",
+        "evidence": "Comparing the same shadowed road markings under different color masks explains the choice before extracting line segments."
+      }
+    ],
+    "median": 98,
+    "passes_rubric": true
+  },
+  {
+    "title": "The Illustrated Transformer",
+    "source": "https://jalammar.github.io/illustrated-transformer/",
+    "section": "Complete article",
+    "reading": null,
+    "control": true,
+    "first_pass": {
+      "reviews": [
+        {
+          "reviewer": "A",
+          "components": [
+            20,
+            20,
+            15,
+            14,
+            10,
+            10,
+            4,
+            4
+          ],
+          "score": 97,
+          "fit": true,
+          "skim": "Embeddings become queries, keys and values, then attention heads combine and the decoder predicts words.",
+          "evidence": "Following two attention scores through scaling and weighting grounds the matrix expression before the decoder reuses encoder keys and values."
+        },
+        {
+          "reviewer": "B",
+          "components": [
+            20,
+            20,
+            15,
+            14,
+            10,
+            10,
+            5,
+            4
+          ],
+          "score": 98,
+          "fit": true,
+          "skim": "Token vectors yield attention weights and combined heads before the decoder projects into vocabulary probabilities.",
+          "evidence": "The two-token score calculation builds up to multiple heads and the translation sequence shows how decoder predictions feed the next step."
+        },
+        {
+          "reviewer": "C",
+          "components": [
+            20,
+            20,
+            15,
+            14,
+            10,
+            10,
+            5,
+            4
+          ],
+          "score": 98,
+          "skim": "Token vectors become weighted values, merged heads and decoder outputs with vocabulary probabilities.",
+          "fit": true,
+          "evidence": "The two-word score calculation makes weighting concrete before the decoder uses masked attention and encoder keys to generate successive tokens."
+        }
+      ],
+      "median": 98,
+      "passes_rubric": true
+    },
+    "reviews": [
+      {
+        "reviewer": "A",
+        "components": [
+          19,
+          20,
+          15,
+          14,
+          10,
+          9,
+          4,
+          4
+        ],
+        "score": 95,
+        "fit": true,
+        "skim": "The diagrams unpack translation into attention weights, parallel heads, decoding and token probabilities.",
+        "evidence": "Successive score and value diagrams lead into masked decoding and show how generated tokens feed the next step."
+      },
+      {
+        "reviewer": "B",
+        "components": [
+          20,
+          20,
+          14,
+          12,
+          10,
+          9,
+          4,
+          4
+        ],
+        "score": 93,
+        "fit": true,
+        "skim": "Attention weights combine values across tokens, heads are joined and the decoder generates successive word distributions.",
+        "evidence": "The two-token weighted sum leads into masked decoding and encoder keys and values, although the loss section incorrectly describes comparing distributions as simple subtraction."
+      },
+      {
+        "reviewer": "C",
+        "components": [
+          20,
+          20,
+          15,
+          13,
+          10,
+          9,
+          5,
+          4
+        ],
+        "score": 96,
+        "fit": true,
+        "skim": "Tokens become queries, keys and values, heads combine, and the decoder turns context into successive word distributions.",
+        "evidence": "The worked attention scores and animated word generation connect encoder context to decoder predictions, though self-attention need not peak on the same token."
+      }
+    ],
+    "median": 95,
+    "passes_rubric": true
+  },
+  {
+    "title": "DTU · Creating APIs",
+    "source": "https://github.com/SkafteNicki/dtu_mlops/blob/main/s7_deployment/apis.md#creating-apis",
+    "section": "Creating APIs",
+    "reading": null,
+    "control": false,
+    "first_pass": {
+      "reviews": [
+        {
+          "reviewer": "A",
+          "components": [
+            17,
+            7,
+            13,
+            12,
+            4,
+            8,
+            5,
+            4
+          ],
+          "score": 70,
+          "fit": true,
+          "skim": "The numbered docs screen shows trying a request and finding its response.",
+          "evidence": "The learner launches main:app and tests valid and invalid paths, though the screenshots explain only the testing interface."
+        },
+        {
+          "reviewer": "B",
+          "components": [
+            17,
+            7,
+            14,
+            13,
+            4,
+            9,
+            5,
+            4
+          ],
+          "score": 73,
+          "fit": true,
+          "skim": "Numbered docs controls connect entering parameters to reading a response.",
+          "evidence": "Editing a route and testing valid and invalid parameters in the docs gives novices a direct client-to-server exercise."
+        },
+        {
+          "reviewer": "C",
+          "components": [
+            16,
+            8,
+            12,
+            11,
+            4,
+            8,
+            5,
+            3
+          ],
+          "score": 67,
+          "skim": "The marked form connects input, curl and response but leaves routing implicit.",
+          "fit": true,
+          "evidence": "The typed item route makes validation testable in the browser, though the claim that every non-path input is a query parameter is too broad."
+        }
+      ],
+      "median": 70,
+      "passes_rubric": false
+    },
+    "reviews": [
+      {
+        "reviewer": "A",
+        "components": [
+          17,
+          8,
+          13,
+          11,
+          3,
+          9,
+          4,
+          4
+        ],
+        "score": 69,
+        "fit": true,
+        "skim": "Browser and docs screenshots hint at testing a route but give little sequence.",
+        "evidence": "A novice can launch Uvicorn and test typed routes in a browser, though the later ML solution contains an unresolved file inclusion."
+      },
+      {
+        "reviewer": "B",
+        "components": [
+          17,
+          9,
+          14,
+          12,
+          4,
+          9,
+          5,
+          4
+        ],
+        "score": 74,
+        "fit": true,
+        "skim": "A browser request appears in a server log and the docs expose fields for trying another request.",
+        "evidence": "The exercises pair a running local endpoint with a browser request and an invalid item ID, but the model solution appears as an unresolved file inclusion."
+      },
+      {
+        "reviewer": "C",
+        "components": [
+          18,
+          9,
+          14,
+          12,
+          4,
+          10,
+          5,
+          5
+        ],
+        "score": 77,
+        "fit": true,
+        "skim": "A browser sends inputs through an API explorer and displays the response beside server activity.",
+        "evidence": "Running main:app and deliberately sending foo to an integer route connects a browser request to server validation."
+      }
+    ],
+    "median": 74,
+    "passes_rubric": false
+  },
+  {
+    "title": "GitLab · From an issue",
+    "source": "https://docs.gitlab.com/user/project/merge_requests/creating_merge_requests/#from-an-issue",
+    "section": "From an issue",
+    "reading": null,
+    "control": false,
+    "first_pass": {
+      "reviews": [
+        {
+          "reviewer": "A",
+          "components": [
+            10,
+            0,
+            10,
+            15,
+            3,
+            3,
+            4,
+            3
+          ],
+          "score": 48,
+          "fit": false,
+          "skim": "Headings split issue flows by whether the branch already exists.",
+          "evidence": "Both paths explain issue linkage, but creating a merge request through menus never shows what happens to commits."
+        },
+        {
+          "reviewer": "B",
+          "components": [
+            10,
+            0,
+            10,
+            14,
+            3,
+            3,
+            3,
+            3
+          ],
+          "score": 46,
+          "fit": false,
+          "skim": "An issue can lead to a new or existing branch.",
+          "evidence": "Creating a merge request from an issue explains automatic closure but never shows how Git branches diverge or merge."
+        },
+        {
+          "reviewer": "C",
+          "components": [
+            10,
+            0,
+            9,
+            14,
+            3,
+            4,
+            4,
+            3
+          ],
+          "score": 47,
+          "skim": "Issue headings separate creation from association without showing history.",
+          "fit": false,
+          "evidence": "Issue-linked merge requests illustrate automatic closure but never demonstrate how commits move between branches."
+        }
+      ],
+      "median": 47,
+      "passes_rubric": false
+    },
+    "reviews": [
+      {
+        "reviewer": "A",
+        "components": [
+          11,
+          0,
+          10,
+          15,
+          6,
+          4,
+          5,
+          4
+        ],
+        "score": 55,
+        "fit": false,
+        "skim": "Issue headings split creating a branch from linking an existing one.",
+        "evidence": "Both paths teach issue-linked merge request creation but leave local commits and history entirely unexplained."
+      },
+      {
+        "reviewer": "B",
+        "components": [
+          11,
+          0,
+          10,
+          15,
+          7,
+          4,
+          5,
+          4
+        ],
+        "score": 56,
+        "fit": false,
+        "skim": "The two paths create a branch from an issue or associate an existing one.",
+        "evidence": "Both issue workflows explain how to open a merge request but assume the reader already understands branches and shared history."
+      },
+      {
+        "reviewer": "C",
+        "components": [
+          11,
+          1,
+          11,
+          15,
+          7,
+          4,
+          5,
+          4
+        ],
+        "score": 58,
+        "fit": false,
+        "skim": "An issue can point at a new or existing branch.",
+        "evidence": "The two issue-linking procedures assume familiarity with branches and never demonstrate a commit or synchronization."
+      }
+    ],
+    "median": 56,
+    "passes_rubric": false
+  },
+  {
+    "title": "JetBrains · How to Use FastAPI for Machine Learning",
+    "source": "https://blog.jetbrains.com/pycharm/2024/09/how-to-use-fastapi-for-machine-learning/",
+    "section": "Complete article",
+    "reading": null,
+    "control": false,
+    "first_pass": {
+      "reviews": [
+        {
+          "reviewer": "A",
+          "components": [
+            17,
+            4,
+            13,
+            13,
+            5,
+            10,
+            5,
+            4
+          ],
+          "score": 71,
+          "fit": true,
+          "skim": "I can follow project setup to a successful or invalid penguin prediction, but the route wiring requires code.",
+          "evidence": "Changing a penguin measurement to zero exposes the validation branch in the response, while the IDE screens give little insight into routing."
+        },
+        {
+          "reviewer": "B",
+          "components": [
+            18,
+            4,
+            13,
+            12,
+            5,
+            10,
+            5,
+            4
+          ],
+          "score": 71,
+          "fit": true,
+          "skim": "Setup leads to a prediction request and then to valid and invalid penguin results.",
+          "evidence": "An HTTP query produces an Adelie prediction and dropping a measurement returns a visible error despite the IDE setup overhead."
+        },
+        {
+          "reviewer": "C",
+          "components": [
+            17,
+            4,
+            14,
+            12,
+            5,
+            10,
+            5,
+            4
+          ],
+          "score": 71,
+          "skim": "Headings progress from a query to image uploads but the screenshots require code reading.",
+          "fit": true,
+          "evidence": "The penguin request pairs measurements with both a species response and a zero-input error, though the screenshots chiefly show code and IDE actions."
+        }
+      ],
+      "median": 71,
+      "passes_rubric": false
+    },
+    "reviews": [
+      {
+        "reviewer": "A",
+        "components": [
+          18,
+          9,
+          14,
+          12,
+          8,
+          10,
+          5,
+          5
+        ],
+        "score": 81,
+        "fit": true,
+        "skim": "A query returns a species or an error before the headings progress to image uploads and retraining.",
+        "evidence": "Repeating the penguin query without flipper length visibly changes a prediction to an error and connects client input to server validation."
+      },
+      {
+        "reviewer": "B",
+        "components": [
+          19,
+          9,
+          14,
+          13,
+          8,
+          10,
+          5,
+          5
+        ],
+        "score": 83,
+        "fit": true,
+        "skim": "A query reaches a model and returns a prediction or a validation error, followed by image upload and retraining.",
+        "evidence": "Testing the penguin endpoint with valid and missing measurements shows how query parameters change the JSON response before the more advanced image workflow."
+      },
+      {
+        "reviewer": "C",
+        "components": [
+          17,
+          9,
+          14,
+          11,
+          8,
+          10,
+          5,
+          5
+        ],
+        "score": 79,
+        "fit": true,
+        "skim": "Set up a server, request predictions, compare valid and invalid inputs, then add uploads and retraining.",
+        "evidence": "Paired penguin responses show how omitting a measurement changes the prediction request, though the concurrency explanation overstates async def."
+      }
+    ],
+    "median": 81,
+    "passes_rubric": false
+  },
+  {
+    "title": "Visualizing Git Concepts with D3",
+    "source": "https://onlywei.github.io/explain-git-with-d3/",
+    "section": "Commit, branch, checkout, merge, push and pull sandboxes",
+    "reading": "visual-git.html",
+    "control": false,
+    "first_pass": {
+      "reviews": [
+        {
+          "reviewer": "A",
+          "components": [
+            20,
+            20,
+            13,
+            13,
+            9,
+            10,
+            5,
+            5
+          ],
+          "score": 95,
+          "fit": true,
+          "skim": "The graphs show branches sharing commits, a two-parent merge and divergent local and remote tips.",
+          "evidence": "A rejected push leaves the diverged graphs intact, while pulling visibly incorporates remote commits into local history."
+        },
+        {
+          "reviewer": "B",
+          "components": [
+            20,
+            20,
+            13,
+            14,
+            9,
+            10,
+            5,
+            5
+          ],
+          "score": 96,
+          "fit": true,
+          "skim": "Command panels show HEAD and branch labels on local and origin histories.",
+          "evidence": "Offline interaction showed diverging histories block a push, then pull created a merge commit and retrying aligned origin with the local branch."
+        },
+        {
+          "reviewer": "C",
+          "components": [
+            19,
+            20,
+            13,
+            14,
+            9,
+            10,
+            5,
+            5
+          ],
+          "score": 95,
+          "skim": "The menu groups local operations, merges and remote transfers into separate graph experiments.",
+          "fit": true,
+          "evidence": "The simulated push rejected divergent histories and pull drew the remote commits locally, making collaboration visible despite calling a branch a tag."
+        }
+      ],
+      "median": 95,
+      "passes_rubric": true
+    },
+    "reviews": [
+      {
+        "reviewer": "A",
+        "components": [
+          20,
+          20,
+          13,
+          13,
+          9,
+          10,
+          5,
+          5
+        ],
+        "score": 95,
+        "fit": true,
+        "skim": "Local graphs mark HEAD and branches while push and pull panels add a distinct origin graph.",
+        "evidence": "A rejected push followed by pull and another push visibly brought local and origin to the same commit, making divergence concrete for beginners."
+      },
+      {
+        "reviewer": "B",
+        "components": [
+          20,
+          20,
+          13,
+          13,
+          9,
+          10,
+          5,
+          5
+        ],
+        "score": 95,
+        "fit": true,
+        "skim": "Checkout moves HEAD, merge joins two histories and pull integrates commits from origin.",
+        "evidence": "I reproduced a rejected push and watched pull join divergent local and remote histories, though the branch panel confusingly calls a branch a tag."
+      },
+      {
+        "reviewer": "C",
+        "components": [
+          20,
+          20,
+          13,
+          14,
+          9,
+          10,
+          5,
+          5
+        ],
+        "score": 96,
+        "fit": true,
+        "skim": "Commit adds a node, branching adds a label, checkout moves HEAD, and pull reconciles local and remote graphs.",
+        "evidence": "The simulator rejected my divergent push and displayed both histories, making the need to integrate remote work visible."
+      }
+    ],
+    "median": 95,
+    "passes_rubric": true
+  },
+  {
+    "title": "A Visual Git Reference",
+    "source": "https://marklodato.github.io/visual-git-guide/index-en.html",
+    "section": "Complete article",
+    "reading": null,
+    "control": false,
+    "first_pass": {
+      "reviews": [
+        {
+          "reviewer": "A",
+          "components": [
+            20,
+            20,
+            13,
+            14,
+            10,
+            10,
+            5,
+            5
+          ],
+          "score": 97,
+          "fit": true,
+          "skim": "Arrows trace changes from file to index to commit, then show checkout and two merge histories.",
+          "evidence": "Moving stable off the main ancestry makes the need for merging visible, and the file walkthrough distinguishes staged from working versions."
+        },
+        {
+          "reviewer": "B",
+          "components": [
+            20,
+            20,
+            13,
+            15,
+            10,
+            10,
+            5,
+            5
+          ],
+          "score": 98,
+          "fit": true,
+          "skim": "Arrows trace staged changes into history and compare branch movement with a two-parent merge.",
+          "evidence": "Moving HEAD away from an unnamed commit and then showing how a branch preserves it makes the local checkout risk concrete."
+        },
+        {
+          "reviewer": "C",
+          "components": [
+            20,
+            20,
+            14,
+            15,
+            10,
+            10,
+            5,
+            5
+          ],
+          "score": 99,
+          "skim": "The arrows trace staging, pointer changes on checkout and the two forms of merge.",
+          "fit": true,
+          "evidence": "Tracing HEAD after a detached commit shows why creating a branch preserves easy access to the work, though sharing is outside scope."
+        }
+      ],
+      "median": 98,
+      "passes_rubric": true
+    },
+    "reviews": [
+      {
+        "reviewer": "A",
+        "components": [
+          20,
+          20,
+          13,
+          14,
+          10,
+          10,
+          5,
+          5
+        ],
+        "score": 97,
+        "fit": true,
+        "skim": "Command diagrams trace staged files into commits, moving HEAD and splitting or joining histories.",
+        "evidence": "The same file starts at versions 2, 3 and 4 to expose checkout effects, and branch diagrams contrast merge outcomes even without remote synchronization."
+      },
+      {
+        "reviewer": "B",
+        "components": [
+          20,
+          20,
+          13,
+          14,
+          10,
+          10,
+          5,
+          5
+        ],
+        "score": 97,
+        "fit": true,
+        "skim": "Arrows show how checkout and commit move HEAD, change the index and working tree, and leave history behind.",
+        "evidence": "The same commit graph contrasts fast-forward and three-way merges, and a file walkthrough makes local staging checkable even without remote examples."
+      },
+      {
+        "reviewer": "C",
+        "components": [
+          19,
+          20,
+          13,
+          14,
+          10,
+          10,
+          5,
+          5
+        ],
+        "score": 96,
+        "fit": true,
+        "skim": "Add changes the index, commit advances the branch, and checkout moves HEAD while merge joins histories.",
+        "evidence": "Successive diagrams show how switching away from a detached commit can leave it without a branch name."
+      }
+    ],
+    "median": 97,
+    "passes_rubric": true
+  },
+  {
+    "title": "Git · The simple guide",
+    "source": "https://rogerdudler.github.io/git-guide/",
+    "section": "Complete article",
+    "reading": null,
+    "control": false,
+    "first_pass": {
+      "reviews": [
+        {
+          "reviewer": "A",
+          "components": [
+            15,
+            14,
+            12,
+            11,
+            7,
+            5,
+            5,
+            3
+          ],
+          "score": 72,
+          "fit": true,
+          "skim": "I can sketch staging and a feature branch rejoining master, but remote updates have no diagram.",
+          "evidence": "The feature branch sketch motivates isolation, but naming HEAD as the last commit you made is misleading after switching branches."
+        },
+        {
+          "reviewer": "B",
+          "components": [
+            15,
+            14,
+            12,
+            11,
+            7,
+            7,
+            5,
+            3
+          ],
+          "score": 74,
+          "fit": true,
+          "skim": "Changes pass through the index to HEAD and a feature line rejoins master.",
+          "evidence": "The feature sketch connects branching to merging, though the file checkout explanation confuses the index with the last commit."
+        },
+        {
+          "reviewer": "C",
+          "components": [
+            15,
+            14,
+            11,
+            11,
+            7,
+            6,
+            4,
+            3
+          ],
+          "score": 71,
+          "skim": "Sketches show staging and branch reunion while sharing remains a heading.",
+          "fit": true,
+          "evidence": "The feature_x example separates switching from publishing, but file checkout incorrectly attributes the restored content to HEAD instead of the index."
+        }
+      ],
+      "median": 72,
+      "passes_rubric": false
+    },
+    "reviews": [
+      {
+        "reviewer": "A",
+        "components": [
+          16,
+          14,
+          12,
+          11,
+          8,
+          5,
+          4,
+          4
+        ],
+        "score": 74,
+        "fit": true,
+        "skim": "Files pass through staging to HEAD and feature work rejoins the main line.",
+        "evidence": "The feature branch commands and local-to-remote explanation cover collaboration, though file checkout incorrectly names HEAD as the source instead of the index."
+      },
+      {
+        "reviewer": "B",
+        "components": [
+          16,
+          14,
+          12,
+          12,
+          8,
+          6,
+          5,
+          4
+        ],
+        "score": 77,
+        "fit": true,
+        "skim": "Files go through the index into HEAD and a feature branch rejoins the main line.",
+        "evidence": "The feature branch example connects checkout to sharing, though the later file restore incorrectly names HEAD as the source instead of the index."
+      },
+      {
+        "reviewer": "C",
+        "components": [
+          16,
+          16,
+          13,
+          11,
+          8,
+          7,
+          5,
+          4
+        ],
+        "score": 80,
+        "fit": true,
+        "skim": "Files pass through the index to HEAD and a feature splits off and rejoins master.",
+        "evidence": "The branch sketch and commands explain isolation and sharing, though checkout of a file actually restores the index by default."
+      }
+    ],
+    "median": 77,
+    "passes_rubric": false
+  },
+  {
+    "title": "GitLab · Get started with Git",
+    "source": "https://docs.gitlab.com/topics/git/get_started/",
+    "section": "Complete article",
+    "reading": null,
+    "control": false,
+    "first_pass": {
+      "reviews": [
+        {
+          "reviewer": "A",
+          "components": [
+            16,
+            4,
+            11,
+            13,
+            4,
+            3,
+            3,
+            4
+          ],
+          "score": 58,
+          "fit": true,
+          "skim": "The lifecycle diagram locates code work but says little about how a merge changes history.",
+          "evidence": "The clone-to-push sequence explains why collaborators isolate edits and what happens when both change the same lines."
+        },
+        {
+          "reviewer": "B",
+          "components": [
+            15,
+            1,
+            11,
+            13,
+            4,
+            4,
+            3,
+            4
+          ],
+          "score": 55,
+          "fit": true,
+          "skim": "Branches can be merged or deleted but the workflow graphic only locates Git.",
+          "evidence": "The clone-to-merge workflow distinguishes local commits from pushing and explains same-line conflicts without showing a history change."
+        },
+        {
+          "reviewer": "C",
+          "components": [
+            15,
+            2,
+            10,
+            13,
+            4,
+            3,
+            3,
+            4
+          ],
+          "score": 54,
+          "skim": "The lifecycle grid goes from planning to monitoring without showing a branch merge.",
+          "fit": true,
+          "evidence": "The clone-to-review sequence distinguishes a local snapshot from a published change and explains same-line conflicts."
+        }
+      ],
+      "median": 55,
+      "passes_rubric": false
+    },
+    "reviews": [
+      {
+        "reviewer": "A",
+        "components": [
+          16,
+          2,
+          12,
+          14,
+          6,
+          4,
+          3,
+          4
+        ],
+        "score": 61,
+        "fit": true,
+        "skim": "A workflow board suggests stages while headings identify repositories, branches, merges and forks.",
+        "evidence": "Separating a local snapshot from a push that teammates can see gives beginners a collaboration model, though there is no worked repository."
+      },
+      {
+        "reviewer": "B",
+        "components": [
+          16,
+          3,
+          12,
+          14,
+          6,
+          4,
+          3,
+          4
+        ],
+        "score": 62,
+        "fit": true,
+        "skim": "Branches can be merged and removed within a broader repository workflow.",
+        "evidence": "The clone-to-review sequence distinguishes a local snapshot from a visible push and explains same-line conflicts, though it never shows a command result."
+      },
+      {
+        "reviewer": "C",
+        "components": [
+          17,
+          3,
+          12,
+          14,
+          6,
+          4,
+          3,
+          4
+        ],
+        "score": 63,
+        "fit": true,
+        "skim": "The headings place repositories and branches before merging and deletion, while the image places Git in the development cycle.",
+        "evidence": "The staged snapshot stays local until push, a useful distinction for collaborators even without a runnable example."
+      }
+    ],
+    "median": 62,
+    "passes_rubric": false
+  },
+  {
+    "title": "Plugging AI Models into Endpoints",
+    "source": "https://blog.yanlincs.com/ai-system/ai-api-server/#plugging-ai-models-into-endpoints",
+    "section": "Plugging AI Models into Endpoints up to Going Async",
+    "reading": null,
+    "control": false,
+    "first_pass": {
+      "reviews": [
+        {
+          "reviewer": "A",
+          "components": [
+            19,
+            16,
+            14,
+            14,
+            8,
+            10,
+            4,
+            5
+          ],
+          "score": 90,
+          "fit": true,
+          "skim": "The client sends a food image to an endpoint and receives class scores from its model.",
+          "evidence": "The casserole request returns soup predictions for a reason tied to ImageNet labels, though sending the request assumes earlier client practice."
+        },
+        {
+          "reviewer": "B",
+          "components": [
+            19,
+            17,
+            14,
+            14,
+            8,
+            10,
+            4,
+            5
+          ],
+          "score": 91,
+          "fit": true,
+          "skim": "The client sends an image to a model endpoint and gets a classification back.",
+          "evidence": "The casserole request follows a model endpoint to its top five predictions and explains the mismatch through missing ImageNet classes."
+        },
+        {
+          "reviewer": "C",
+          "components": [
+            19,
+            16,
+            14,
+            13,
+            8,
+            9,
+            5,
+            5
+          ],
+          "score": 89,
+          "skim": "Arrows trace an image from client to classifier and category scores back to the client.",
+          "fit": true,
+          "evidence": "The casserole request explains the unexpected soup labels through ImageNet coverage, though sending the request assumes earlier client work."
+        }
+      ],
+      "median": 90,
+      "passes_rubric": true
+    },
+    "reviews": [
+      {
+        "reviewer": "A",
+        "components": [
+          18,
+          15,
+          14,
+          13,
+          8,
+          8,
+          4,
+          5
+        ],
+        "score": 85,
+        "fit": true,
+        "skim": "An image passes from a client through an HTTP endpoint to a classifier that returns scored labels.",
+        "evidence": "The complete classification route explains why casserole returns soup labels, though startup and the actual client call rely on prior lessons."
+      },
+      {
+        "reviewer": "B",
+        "components": [
+          18,
+          17,
+          13,
+          14,
+          8,
+          8,
+          4,
+          5
+        ],
+        "score": 87,
+        "fit": true,
+        "skim": "An image travels over HTTP to a classifier inside the API and class probabilities come back.",
+        "evidence": "The complete classification route and unexpected soup prediction teach the server side well, although sending the image requires an earlier client lesson."
+      },
+      {
+        "reviewer": "C",
+        "components": [
+          19,
+          17,
+          14,
+          13,
+          8,
+          8,
+          4,
+          5
+        ],
+        "score": 88,
+        "fit": true,
+        "skim": "A client sends an image to a model endpoint and receives a classification.",
+        "evidence": "The image request and soup predictions make the endpoint concrete despite assuming the reader can already launch a server and send requests."
+      }
+    ],
+    "median": 87,
+    "passes_rubric": false
+  },
+  {
+    "title": "Software Carpentry · Working with Files and Directories",
+    "source": "https://swcarpentry.github.io/shell-novice/03-create.html",
+    "section": "Complete article",
+    "reading": null,
+    "control": false,
+    "first_pass": {
+      "reviews": [
+        {
+          "reviewer": "A",
+          "components": [
+            20,
+            2,
+            15,
+            15,
+            5,
+            10,
+            5,
+            5
+          ],
+          "score": 77,
+          "fit": true,
+          "skim": "The headings sequence file operations and warn about deletion, while only editing is pictured.",
+          "evidence": "Listing both the missing old path and the new location of quotes.txt turns the error into evidence of a successful move."
+        },
+        {
+          "reviewer": "B",
+          "components": [
+            19,
+            2,
+            15,
+            15,
+            5,
+            10,
+            5,
+            5
+          ],
+          "score": 76,
+          "fit": true,
+          "skim": "Headings trace file creation through moving, copying and deletion but outputs require terminal reading.",
+          "evidence": "Successive listings and missing-file errors expose the consequences of moving versus copying a working draft."
+        },
+        {
+          "reviewer": "C",
+          "components": [
+            19,
+            1,
+            15,
+            15,
+            5,
+            10,
+            5,
+            5
+          ],
+          "score": 75,
+          "skim": "Headings order the file operations but only terminal output reveals their effects.",
+          "fit": true,
+          "evidence": "The thesis backup example makes recursive copying testable through paired directory listings and the missing -r error."
+        }
+      ],
+      "median": 76,
+      "passes_rubric": false
+    },
+    "reviews": [
+      {
+        "reviewer": "A",
+        "components": [
+          19,
+          9,
+          15,
+          14,
+          7,
+          10,
+          5,
+          5
+        ],
+        "score": 84,
+        "fit": true,
+        "skim": "Headings lead from inspecting a directory through file operations to wildcard choices.",
+        "evidence": "Repeated directory listings and intentional errors reveal exactly what moving and copying do to experiment files, though GPU checks are absent."
+      },
+      {
+        "reviewer": "B",
+        "components": [
+          20,
+          9,
+          15,
+          15,
+          7,
+          10,
+          5,
+          5
+        ],
+        "score": 86,
+        "fit": true,
+        "skim": "Create a directory and file, move or copy it, then select groups for further operations.",
+        "evidence": "The thesis file and experiment backup exercises let learners predict, run and verify what moves or remains after copying, renaming and deleting."
+      },
+      {
+        "reviewer": "C",
+        "components": [
+          20,
+          9,
+          15,
+          15,
+          7,
+          10,
+          5,
+          5
+        ],
+        "score": 86,
+        "fit": true,
+        "skim": "Create a directory and file, move or copy them, then remove files safely and in groups.",
+        "evidence": "Checking both paths with ls after moving and copying a draft makes the difference directly observable."
+      }
+    ],
+    "median": 86,
+    "passes_rubric": false
+  },
+  {
+    "title": "MDN · Command line crash course",
+    "source": "https://developer.mozilla.org/en-US/docs/Learn_web_development/Getting_started/Environment_setup/Command_line",
+    "section": "Complete article",
+    "reading": null,
+    "control": false,
+    "first_pass": {
+      "reviews": [
+        {
+          "reviewer": "A",
+          "components": [
+            17,
+            4,
+            11,
+            14,
+            4,
+            8,
+            5,
+            4
+          ],
+          "score": 67,
+          "fit": true,
+          "skim": "The screens compare prompts and directory listings, leaving file operations to the text.",
+          "evidence": "Comparing three directory changes with a single relative path teaches navigation before the later web tooling detour."
+        },
+        {
+          "reviewer": "B",
+          "components": [
+            16,
+            4,
+            12,
+            14,
+            5,
+            9,
+            5,
+            4
+          ],
+          "score": 69,
+          "fit": true,
+          "skim": "Navigation leads to file operations and pipes with shell comparisons requiring command reading.",
+          "evidence": "The file commands and accidental bulk deletion warning transfer directly to managing experiment files."
+        },
+        {
+          "reviewer": "C",
+          "components": [
+            15,
+            3,
+            11,
+            14,
+            5,
+            8,
+            5,
+            5
+          ],
+          "score": 66,
+          "skim": "Headings identify file actions and pipes while screenshots mainly distinguish terminals.",
+          "fit": true,
+          "evidence": "Renaming and backing up the same file teaches basic file handling before the separate web tooling material."
+        }
+      ],
+      "median": 67,
+      "passes_rubric": false
+    },
+    "reviews": [
+      {
+        "reviewer": "A",
+        "components": [
+          17,
+          7,
+          12,
+          14,
+          7,
+          9,
+          5,
+          5
+        ],
+        "score": 76,
+        "fit": true,
+        "skim": "Headings lead from opening a shell through listing and altering files to pipes and tool installation.",
+        "evidence": "The navigation and backup examples form a usable shell lesson before the optional web tooling, with no GPU example."
+      },
+      {
+        "reviewer": "B",
+        "components": [
+          17,
+          7,
+          12,
+          14,
+          7,
+          9,
+          5,
+          5
+        ],
+        "score": 76,
+        "fit": true,
+        "skim": "Open the terminal, inspect directories, manipulate files and connect tools with pipes.",
+        "evidence": "The navigation and file section explains how changing the destination turns a move into a rename and contrasts it with retaining a copy."
+      },
+      {
+        "reviewer": "C",
+        "components": [
+          17,
+          8,
+          12,
+          13,
+          7,
+          9,
+          5,
+          5
+        ],
+        "score": 76,
+        "fit": true,
+        "skim": "Open a shell, navigate and list files, modify files, then combine commands with pipes.",
+        "evidence": "The navigation and listing exercises show how to locate and manipulate files before the optional web tooling material."
+      }
+    ],
+    "median": 76,
+    "passes_rubric": false
+  },
+  {
+    "title": "Aalto · Monitoring efficient use of GPUs",
+    "source": "https://scicomp.aalto.fi/triton/tut/gpu/#monitoring-efficient-use-of-gpus",
+    "section": "Monitoring efficient use of GPUs",
+    "reading": null,
+    "control": false,
+    "first_pass": {
+      "reviews": [
+        {
+          "reviewer": "A",
+          "components": [
+            16,
+            1,
+            11,
+            12,
+            1,
+            8,
+            3,
+            4
+          ],
+          "score": 56,
+          "fit": false,
+          "skim": "The heading identifies monitoring as the goal without showing a reading to interpret.",
+          "evidence": "The 10% utilization example explains possible CPU bottlenecks through Slurm reports, leaving the pod's nvidia-smi output unexplained."
+        },
+        {
+          "reviewer": "B",
+          "components": [
+            17,
+            1,
+            12,
+            12,
+            1,
+            8,
+            3,
+            4
+          ],
+          "score": 58,
+          "fit": false,
+          "skim": "Only the topic of GPU efficiency is visible.",
+          "evidence": "The 10% utilization example explains a possible CPU bottleneck through Slurm accounting, with only a passing mention of live nvidia-smi."
+        },
+        {
+          "reviewer": "C",
+          "components": [
+            15,
+            0,
+            12,
+            12,
+            2,
+            8,
+            3,
+            4
+          ],
+          "score": 56,
+          "skim": "The title identifies GPU monitoring without showing how to diagnose idle hardware.",
+          "fit": false,
+          "evidence": "The 10% utilization example teaches Slurm accounting while the live nvidia-smi check gets no output walkthrough for a pod."
+        }
+      ],
+      "median": 56,
+      "passes_rubric": false
+    },
+    "reviews": [
+      {
+        "reviewer": "A",
+        "components": [
+          17,
+          6,
+          12,
+          13,
+          2,
+          8,
+          4,
+          4
+        ],
+        "score": 66,
+        "fit": false,
+        "skim": "The title identifies GPU monitoring without showing which readings matter.",
+        "evidence": "The 10% utilization diagnosis relies on Slurm job reports and gives no pod example beyond naming nvidia-smi."
+      },
+      {
+        "reviewer": "B",
+        "components": [
+          17,
+          7,
+          12,
+          12,
+          2,
+          7,
+          3,
+          4
+        ],
+        "score": 64,
+        "fit": false,
+        "skim": "The heading identifies GPU monitoring alone.",
+        "evidence": "A live nvidia-smi check gets one sentence without sample output, while both worked reports depend on Slurm accounting outside the requested pod workflow."
+      },
+      {
+        "reviewer": "C",
+        "components": [
+          16,
+          6,
+          12,
+          12,
+          3,
+          8,
+          4,
+          4
+        ],
+        "score": 65,
+        "fit": false,
+        "skim": "The heading identifies GPU monitoring without showing how.",
+        "evidence": "The worked diagnosis depends on Slurm accounting and gives no pod example showing which nvidia-smi field to read."
+      }
+    ],
+    "median": 65,
+    "passes_rubric": false
+  }
+]

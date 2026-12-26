@@ -35,10 +35,28 @@ of change, then compare the result against an independent calculation. Check nar
 wide screens, keyboard use, reduced motion, local files without a network, and math in
 both editions. Record actual evidence separately from editorial opinion.
 
-Score intuition and visuals out of 20 each, narrative and mathematics out of 15 each,
-scrolling and examples out of 10 each, implementation and limitations out of 5 each.
-Require a three-reviewer median of 88 overall (90 for receptive fields) and respectively 16, 16, 12 and 8 for intuition, visuals, math and
-scrolling. Keep missing evidence unscored. Independently require correctness, fast scroll,
-beginner comprehension, visual necessity, motivation, mathematical reconstruction,
-transfer, implementation, failure analysis, layout and controls, offline use and curriculum
-preservation. Record failed cases and retest after edits.
+## Blind review protocol
+
+Give three fresh reviewers the same version, section boundaries and learning goal. Withhold the acceptance cutoffs, reference identities, expected ranges, earlier scores, and each other’s reports. Mix a strong benchmark with text-heavy and off-topic candidates. Each reviewer first records what the headings and pictures alone teach. Then they read the whole assigned section and test its controls. Evaluate the upstream article separately from any course exercise. Never attach a course-page score to a source link.
+
+### Reviewer instructions
+
+Assess the supplied source alone, within its assigned boundaries. Ignore branding, age, downstream course material and author reputation. Inspect actual images and use relevant controls. Record a heading-and-graphics-only teach-back before reading paragraphs. Missing evidence must be reported. Separate teaching quality from topic fit. Judge the source for what it teaches well, then report independently whether it teaches the requested objective at the right level.
+Give integer points in the following order. Award full marks when the stated objective is met. A single shortcoming should cost points where it belongs. For instance, weak imagery is a visual deduction. The headings can still map a useful sequence of decisions. Do not penalize one limitation in several unrelated categories.
+
+1. Intuition /20. 19–20 for contrasting concrete outcomes that explain design decisions. 16–18 for motivated hands-on instruction that connects choices with consequences. At most 12 for procedures with little explanation of why.
+2. Visual teaching /20. 19–20 for comparable successive states or a simulator exposing cause and effect. 16–18 for diagrams that explain the core mechanism but skip some steps. 10–15 for partial conceptual illustrations. 5–9 for screenshots or structured input/output comparisons showing a result without explaining the mechanism. 0–4 for plain prose, commands, unrelated pictures or UI directions alone.
+3. Narrative /15. Full for an evolving example that makes each next step necessary. 12–14 for a connected progression from first working result through variations. At most 9 for disconnected lists.
+4. Rigor /15. Full for technically sound, checkable explanations within scope. 13–14 for minor omissions that leave the example reproducible. Lower for misleading claims or missing required steps.
+5. Fast scroll /10. 10 if headings and graphics reconstruct the causal sequence. 8–9 if most decisions are visible. 6–7 if descriptive headings map the practical steps but the reader must read code or prose for the mechanism. 0–5 if difficult to navigate by headings.
+6. Worked examples /10. 9–10 for executable inputs through observable outcomes and variations, 6–8 for a single worked case, at most 5 for instructions with no visible result.
+7. Application /5. Full when the reader can use the steps on a new input or reproduce a working result.
+8. Limits /5. Full for explicit failures or grounded limitations, 3–4 for specific caveats, 0–2 if mostly absent.
+
+### Selection after all reviews arrive
+
+Require medians of at least 16 intuition, 16 visual, 12 rigor, 8 skim and an overall median of 88. Independently require direct relevance to the assigned learning goal and an offline path. Do not adjust scores to obtain a pass or rejection.
+
+Use the median of the three totals, not the sum of component medians. Receptive fields and the architecture lesson still require 90. Require at least two reviewers to confirm topic fit. A correct explanation of an adjacent task cannot fill a gap. Record independent evidence, even on a failed candidate. Reviewers must never see validation targets. A failed calibration calls for a new blind panel and a documented change in the general instructions. Preserve the earlier result. Never add points to force agreement.
+
+For the blind pass give reviewers only the text between the two subheadings above. Apply the gates afterwards. [Source review records](../../readings/source-reviews.json) identify the reviewed section and the score of each reviewer. Earlier reviews remain historical unless a new panel has inspected the same source.

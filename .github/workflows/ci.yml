@@ -8,6 +8,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: python3 tools/check_reading_math.py
+      - run: python3 tools/check_source_reviews.py
       - name: Check that the onboarding entry points exist
         shell: bash
         run: |

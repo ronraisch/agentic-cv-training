@@ -681,8 +681,61 @@
   "finding-lane-lines-on-the-road.md": {
     "title": "Finding Lane Lines on the Road",
     "selected": true,
-    "median": 94,
+    "median": 98,
     "reviews": [
+      {
+        "reviewer": "A",
+        "components": [
+          20,
+          20,
+          15,
+          13,
+          10,
+          10,
+          5,
+          5
+        ],
+        "score": 98,
+        "fit": true,
+        "skim": "The same roads pass through color masks, edges, a trapezoid and detected segments to full lane overlays.",
+        "evidence": "The same shadowed yellow markings explain the color-space choice before masking and combining segments into lanes."
+      },
+      {
+        "reviewer": "B",
+        "components": [
+          20,
+          20,
+          15,
+          13,
+          10,
+          10,
+          5,
+          5
+        ],
+        "score": 98,
+        "fit": true,
+        "skim": "Color filtering isolates paint, edges are cropped to the road and line segments become two long lane boundaries.",
+        "evidence": "The repeated road scenes reveal which color mask keeps yellow paint in shadow and how cropping removes distractions, though the code assumes detected segments exist."
+      },
+      {
+        "reviewer": "C",
+        "components": [
+          20,
+          20,
+          15,
+          14,
+          10,
+          10,
+          5,
+          5
+        ],
+        "score": 99,
+        "fit": true,
+        "skim": "Filter lane colors, isolate edges inside a trapezoid, detect segments and extend them into two boundaries.",
+        "evidence": "Comparing the same shadowed road markings under different color masks explains the choice before extracting line segments."
+      }
+    ],
+    "previous_reviews": [
       {
         "reviewer": "A",
         "components": [
@@ -727,53 +780,6 @@
         ],
         "score": 94,
         "evidence": "Successive masks on the same roads reveal why color selection matters, and the conclusion ties steep-road failures to the fixed region of interest."
-      }
-    ],
-    "previous_reviews": [
-      {
-        "reviewer": "A",
-        "score": 92,
-        "components": [
-          19,
-          19,
-          15,
-          12,
-          10,
-          10,
-          2,
-          5
-        ],
-        "evidence": "Repeated road scenes trace color filtering into line fitting and expose the fixed mask assumption on slopes."
-      },
-      {
-        "reviewer": "B",
-        "score": 92,
-        "components": [
-          19,
-          19,
-          15,
-          12,
-          10,
-          10,
-          2,
-          5
-        ],
-        "evidence": "Repeated road scenes justify masking choices and expose steep-road failure but inline code is sparse."
-      },
-      {
-        "reviewer": "C",
-        "score": 94,
-        "components": [
-          19,
-          20,
-          15,
-          12,
-          10,
-          10,
-          3,
-          5
-        ],
-        "evidence": "Repeated road scenes show how shadows disrupt color selection and why spatial masks help, with external code."
       }
     ]
   },
@@ -15211,402 +15217,6 @@
       }
     ]
   },
-  "research-git.html": {
-    "title": "Git and GitLab for researchers",
-    "selected": true,
-    "median": 92,
-    "reviews": [
-      {
-        "reviewer": "A",
-        "components": [
-          19,
-          17,
-          14,
-          13,
-          9,
-          9,
-          4,
-          5
-        ],
-        "score": 90,
-        "evidence": "Following a threshold through push, merge and pull explains stale results, though learners get little practice inspecting an actual checkout."
-      },
-      {
-        "reviewer": "B",
-        "components": [
-          19,
-          17,
-          15,
-          14,
-          9,
-          9,
-          4,
-          5
-        ],
-        "score": 92,
-        "evidence": "Following the third car through push, review, merge and pull clarifies branch state, though learners get little practice checking their own checkout."
-      },
-      {
-        "reviewer": "C",
-        "components": [
-          19,
-          18,
-          14,
-          13,
-          10,
-          9,
-          5,
-          5
-        ],
-        "score": 93,
-        "evidence": "Following a threshold change through a teammate’s checkout clarifies branch state, though readers get little practice checking the commit themselves."
-      }
-    ],
-    "previous_reviews": [
-      {
-        "reviewer": "A",
-        "components": [
-          19,
-          18,
-          15,
-          14,
-          9,
-          9,
-          4,
-          5
-        ],
-        "score": 93,
-        "evidence": "A 0.44 detection makes a branch difference visible and the stage selector shows why pushing a change can leave a teammate on the old threshold."
-      },
-      {
-        "reviewer": "B",
-        "components": [
-          19,
-          17,
-          14,
-          13,
-          9,
-          9,
-          3,
-          4
-        ],
-        "score": 88,
-        "evidence": "The 0.44 detection and commit-to-pull controls explain why teammates disagree, though readers never reproduce the branch changes in Git."
-      },
-      {
-        "reviewer": "C",
-        "components": [
-          19,
-          17,
-          14,
-          13,
-          9,
-          9,
-          3,
-          4
-        ],
-        "score": 88,
-        "evidence": "A 0.44 detection makes each sharing step testable, though the learner gets no worked branch or commit comparison in a repository."
-      }
-    ]
-  },
-  "research-shell.html": {
-    "title": "Linux in a research pod",
-    "selected": true,
-    "median": 91,
-    "reviews": [
-      {
-        "reviewer": "A",
-        "components": [
-          18,
-          18,
-          13,
-          14,
-          9,
-          9,
-          5,
-          5
-        ],
-        "score": 91,
-        "evidence": "The changing preview timestamp and GPU readings teach why a quiet sample alone cannot diagnose a failed run."
-      },
-      {
-        "reviewer": "B",
-        "components": [
-          18,
-          17,
-          14,
-          14,
-          9,
-          9,
-          5,
-          5
-        ],
-        "score": 91,
-        "evidence": "The timed preview exercise combines file paths, step counts and GPU activity to show how a busy run can appear stale."
-      },
-      {
-        "reviewer": "C",
-        "components": [
-          19,
-          18,
-          14,
-          14,
-          9,
-          10,
-          5,
-          5
-        ],
-        "score": 94,
-        "evidence": "Time-stamped previews and GPU samples teach readers to check progress before relaunching a job, alongside a reproducible directory exercise."
-      }
-    ],
-    "previous_reviews": [
-      {
-        "reviewer": "A",
-        "components": [
-          19,
-          18,
-          15,
-          14,
-          9,
-          10,
-          5,
-          5
-        ],
-        "score": 95,
-        "evidence": "Three timestamps link the backup commands to GPU load and step counts, though the lesson never shows how to display the file times used in the diagnosis."
-      },
-      {
-        "reviewer": "B",
-        "components": [
-          19,
-          17,
-          14,
-          13,
-          9,
-          9,
-          5,
-          5
-        ],
-        "score": 91,
-        "evidence": "Three observations connect GPU activity and training steps to the backup path, though the final ls command alone cannot verify the preview timestamp."
-      },
-      {
-        "reviewer": "C",
-        "components": [
-          19,
-          18,
-          14,
-          14,
-          9,
-          10,
-          5,
-          5
-        ],
-        "score": 94,
-        "evidence": "Step counts, GPU meters and preview timestamps now converge on the same diagnosis, with commands to navigate from the stale backup to the active run."
-      }
-    ]
-  },
-  "research-api.html": {
-    "title": "What is an API? Build one with FastAPI",
-    "selected": true,
-    "median": 95,
-    "reviews": [
-      {
-        "reviewer": "A",
-        "components": [
-          19,
-          18,
-          15,
-          14,
-          9,
-          10,
-          5,
-          5
-        ],
-        "score": 95,
-        "evidence": "Transposing a digit while preserving its input length makes a successful HTTP response with a wrong prediction memorable."
-      },
-      {
-        "reviewer": "B",
-        "components": [
-          19,
-          17,
-          14,
-          15,
-          9,
-          10,
-          5,
-          5
-        ],
-        "score": 94,
-        "evidence": "Changing pixel order turns an 8 into a predicted 9 despite HTTP 200, a memorable counterpart to the threshold validation error."
-      },
-      {
-        "reviewer": "C",
-        "components": [
-          19,
-          18,
-          14,
-          15,
-          9,
-          10,
-          5,
-          5
-        ],
-        "score": 95,
-        "evidence": "The runnable digit requests show how transposed pixels pass validation while a missing pixel triggers a different failure."
-      }
-    ],
-    "previous_reviews": [
-      {
-        "reviewer": "A",
-        "components": [
-          19,
-          16,
-          15,
-          15,
-          9,
-          10,
-          5,
-          5
-        ],
-        "score": 94,
-        "evidence": "The runnable client and server turn one score list into two successful counts and a validation failure, with a final equality case testing the contract."
-      },
-      {
-        "reviewer": "B",
-        "components": [
-          19,
-          15,
-          15,
-          14,
-          9,
-          10,
-          5,
-          5
-        ],
-        "score": 92,
-        "evidence": "One threshold request carries through a runnable client and server, a 422 validation failure and the exact equality case."
-      },
-      {
-        "reviewer": "C",
-        "components": [
-          19,
-          15,
-          15,
-          15,
-          9,
-          10,
-          5,
-          5
-        ],
-        "score": 93,
-        "evidence": "The paired server and client test equality and rejected inputs, though the request diagram shows only a successful exchange."
-      }
-    ]
-  },
-  "research-sql.html": {
-    "title": "What are SQL, SQLite and PostgreSQL for?",
-    "selected": true,
-    "median": 90,
-    "reviews": [
-      {
-        "reviewer": "A",
-        "components": [
-          18,
-          16,
-          14,
-          14,
-          9,
-          9,
-          5,
-          5
-        ],
-        "score": 90,
-        "evidence": "Switching the annotation source explains disappearing boxes, though reusing image A with a different second label complicates the counting example."
-      },
-      {
-        "reviewer": "B",
-        "components": [
-          19,
-          17,
-          14,
-          14,
-          9,
-          9,
-          5,
-          5
-        ],
-        "score": 92,
-        "evidence": "Switching connections makes disappearing boxes easy to diagnose, and the three-car example exposes sampling bias from counting annotations as images."
-      },
-      {
-        "reviewer": "C",
-        "components": [
-          18,
-          16,
-          14,
-          14,
-          9,
-          9,
-          5,
-          5
-        ],
-        "score": 90,
-        "evidence": "Switching label sources explains missing boxes well, though reusing image A with different annotations in the counting example invites confusion."
-      }
-    ],
-    "previous_reviews": [
-      {
-        "reviewer": "A",
-        "components": [
-          19,
-          17,
-          15,
-          14,
-          9,
-          9,
-          4,
-          5
-        ],
-        "score": 92,
-        "evidence": "Switching databases traces the same image to two, one or zero boxes and distinguishes missing rows from lost work, though the display gives counts without drawing the boxes."
-      },
-      {
-        "reviewer": "B",
-        "components": [
-          18,
-          15,
-          14,
-          13,
-          9,
-          9,
-          4,
-          5
-        ],
-        "score": 87,
-        "evidence": "Tracing the same image through three connections explains why two, one or zero boxes return, though only text describes the resulting overlays."
-      },
-      {
-        "reviewer": "C",
-        "components": [
-          19,
-          16,
-          15,
-          14,
-          9,
-          9,
-          4,
-          5
-        ],
-        "score": 91,
-        "evidence": "Switching databases traces the same image to two, one or zero annotations and explains the missing edits, though the boxes appear only as text."
-      }
-    ]
-  },
   "ai-coding-dictionary.md": {
     "selected": false,
     "title": "AI Coding Dictionary",
@@ -15866,5 +15476,63 @@
       }
     ],
     "median": 86
+  },
+  "visual-git.html": {
+    "title": "Visualizing Git Concepts with D3",
+    "selected": true,
+    "median": 95,
+    "reviews": [
+      {
+        "reviewer": "A",
+        "components": [
+          20,
+          20,
+          13,
+          13,
+          9,
+          10,
+          5,
+          5
+        ],
+        "score": 95,
+        "fit": true,
+        "skim": "Local graphs mark HEAD and branches while push and pull panels add a distinct origin graph.",
+        "evidence": "A rejected push followed by pull and another push visibly brought local and origin to the same commit, making divergence concrete for beginners."
+      },
+      {
+        "reviewer": "B",
+        "components": [
+          20,
+          20,
+          13,
+          13,
+          9,
+          10,
+          5,
+          5
+        ],
+        "score": 95,
+        "fit": true,
+        "skim": "Checkout moves HEAD, merge joins two histories and pull integrates commits from origin.",
+        "evidence": "I reproduced a rejected push and watched pull join divergent local and remote histories, though the branch panel confusingly calls a branch a tag."
+      },
+      {
+        "reviewer": "C",
+        "components": [
+          20,
+          20,
+          13,
+          14,
+          9,
+          10,
+          5,
+          5
+        ],
+        "score": 96,
+        "fit": true,
+        "skim": "Commit adds a node, branching adds a label, checkout moves HEAD, and pull reconciles local and remote graphs.",
+        "evidence": "The simulator rejected my divergent push and displayed both histories, making the need to integrate remote work visible."
+      }
+    ]
   }
 }

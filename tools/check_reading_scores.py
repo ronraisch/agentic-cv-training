@@ -83,11 +83,8 @@ def check():
         "ml-introduction.html",
         "normalization.html",
         "regression-course.html",
-        "research-api.html",
-        "research-git.html",
-        "research-shell.html",
-        "research-sql.html",
         "vision-tasks.html",
+        "visual-git.html",
         "explainable-ai.html",
     }
     eligible = files | set(editions) | {lesson} | html_lessons

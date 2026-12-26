@@ -20,6 +20,11 @@ The earlier tables below preserve the search history. A replacement may teach on
 
 ## Development
 
+Two reading gaps remain in the introductory sequence. The linked course exercises remain available for practice. [All source reviews](REVIEWS.md#source-calibration) include the original links, independent scores and fit decisions.
+
+- **Basic Linux commands.** [Working with Files and Directories](https://swcarpentry.github.io/shell-novice/03-create.html) scored **86**. [MDN’s command line crash course](https://developer.mozilla.org/en-US/docs/Learn_web_development/Getting_started/Environment_setup/Command_line) scored **76**. [GPU monitoring](https://scicomp.aalto.fi/triton/tut/gpu/#monitoring-efficient-use-of-gpus) scored **65** and does not teach filesystem commands. [Offline exercise](research-shell.html)
+- **FastAPI for ML.** [Yan Lin’s classification endpoint](https://blog.yanlincs.com/ai-system/ai-api-server/#plugging-ai-models-into-endpoints) scored **87**. It assumes prior client and server setup. [JetBrains](https://blog.jetbrains.com/pycharm/2024/09/how-to-use-fastapi-for-machine-learning/) scored **81** and [DTU’s Creating APIs](https://github.com/SkafteNicki/dtu_mlops/blob/main/s7_deployment/apis.md#creating-apis) scored **74**. [Offline exercise with Python requests](research-api.html)
+
 | Topic and course notes | Earlier candidates | Newly reviewed |
 |---|---|---|
 | [Containers, OpenShift devboxes and Python environments](../docs/reading/development-foundations.md) | [Docker for beginners](https://github.com/prakhar1989/docker-curriculum/blob/4e253f70b27a6cd0740411dd1c4197b0af9e8857/tutorial/src/index.md) **83** · [Multi-container apps](https://github.com/docker/getting-started/blob/2fc666a7bcdcf7b80624926413bdc2013849e728/docs/tutorial/multi-container-apps/index.md) **79** | — |

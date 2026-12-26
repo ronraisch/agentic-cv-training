@@ -1,4 +1,4 @@
-# HTTP, SQL, services and application boundaries
+# HTTP, services and application boundaries
 
 <!-- trainee-navigation -->
 [← Previous — Types, decorators, concurrency and interactive experiments](python-tools.md) · [Next → — Guided setup in the internal network](../setup/GETTING_STARTED_INTERNAL.md)
@@ -14,8 +14,6 @@ Frame 7 has one car. A worker counted it, saved the result and disappeared. The 
 <summary>Jump to a concept</summary>
 
 - [The client sends (x, y). The array reads [row, column]](#requests-are-explicit-interfaces)
-
-- [Where are annotations saved?](#sql-and-persistent-data)
 
 - [Saving the result and acknowledging the job are separate steps](#services-queues-and-state)
 
@@ -76,13 +74,9 @@ A stable key gives the server an identity it can look up when a request may alre
 
 </details>
 
-<a name="sql-and-persistent-data"></a>
+<a name="retry"></a>
 
-## Where are annotations saved?
-
-A database lets the app retrieve saved records by image or job ID. The course labeling demo uses SQLite, a database in a local file. PostgreSQL, often called Postgres, is a database server that multiple applications can share. SQL is the language software uses to ask these systems for data. The [annotation example](../../readings/research-sql.html) shows what this looks like. You only need the concepts here.
-
-### Trace one annotation through a retry
+## Trace one annotation through a retry
 
 Suppose the client changes the point from (4, 1) to (2, 1) after a timeout but reuses J. Both could produce a count of one. Can comparing counts catch the mistake? The server must check the original request associated with J, including the image revision, point and model. Reject a changed request under the same key.
 

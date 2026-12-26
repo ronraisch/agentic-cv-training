@@ -1,7 +1,7 @@
 # Guided setup in the internal network
 
 <!-- trainee-navigation -->
-[← Previous — HTTP, SQL, services and application boundaries](../reading/development-interfaces.md) · [Next → — Development in a research monorepo](../lessons/01-development.md)
+[← Previous — HTTP, services and application boundaries](../reading/development-interfaces.md) · [Next → — Development in a research monorepo](../lessons/01-development.md)
 <!-- /trainee-navigation -->
 
 ## Stage 0: set up your workspace
@@ -219,5 +219,5 @@ Complete blocked items with the mentor. A documented access failure is not a res
 failure, and it is not a pass of an unrun integration check.
 
 <!-- trainee-navigation -->
-[← Previous — HTTP, SQL, services and application boundaries](../reading/development-interfaces.md) · [Next → — Development in a research monorepo](../lessons/01-development.md)
+[← Previous — HTTP, services and application boundaries](../reading/development-interfaces.md) · [Next → — Development in a research monorepo](../lessons/01-development.md)
 <!-- /trainee-navigation -->

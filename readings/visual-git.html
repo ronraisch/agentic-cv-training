@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta http-equiv="content-type" content="text/html; charset=UTF-8" />
+<title>Explain Git with D3</title>
+<script src="visual-git/js/require.min.js"></script>
+<script>require.config({baseUrl: "visual-git/js"})</script>
+<script src="visual-git/js/main.js"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="visual-git/git.css">
+<style>
+body{margin:0;color:#183349;font:17px/1.55 system-ui}a{color:#046486}h1{line-height:1.2}p{margin:.35em 0}.container,aside{width:min(1080px,94%);margin:0 auto}.command-list{display:flex;flex-wrap:wrap;gap:.4em;justify-content:center}.command-list a{padding:.3em .6em;border-radius:.25em;text-decoration:none;background:white}.command-list .selected{background:#085763;color:white}.concept-area{overflow:auto}.playground-container{min-width:880px}.cmd{white-space:nowrap}aside{margin:1em auto;font-size:.92em}input{box-sizing:border-box}.concept-container p{padding:4px 0}.intro h1{margin:.4em 0}
+</style></head><body><!-- lesson-nav -->
+<nav aria-label="Reading order" style="font:16px/1.6 system-ui;text-align:center;padding:16px 4px"><a href="README.html">Contents</a> · <a href="visual-numpy.html">Next · A visual introduction to NumPy →</a></nav>
+<!-- /lesson-nav --><aside><a href="https://onlywei.github.io/explain-git-with-d3/">Wei Wang · Explain Git with D3</a> · <a href="visual-git/LICENSE.txt">MIT</a> · Six original sandboxes with local assets. <a href="visual-git/d3-LICENSE.txt">D3</a> · <a href="visual-git/require-LICENSE.txt">RequireJS</a></aside>
+
+<div class="container">
+  <div class="row intro">
+    <div class="twelvecol">
+      <h1>Visualizing Git Concepts with D3</h1>
+      <p>
+        This website is designed to help you understand some basic git concepts visually.
+        This is my first attempt at using both SVG and D3. I hope it is helpful to you.
+      </p>
+      <p>
+        Adding/staging your files for commit will not be covered by this site. In all sandbox playgrounds
+        on this site, just pretend that you always have files staged and ready to commit at all times.
+        If you need a refresher on how to add or stage files for commit, please read
+        <a href="http://git-scm.com/book/en/Git-Basics-Recording-Changes-to-the-Repository">Git Basics</a>.
+      </p>
+      <p>
+        Sandboxes are split by specific git commands, listed below.
+      </p>
+    </div>
+  </div>
+  <p><strong>Course exercise.</strong> Start with <code>git commit</code> in the simulated terminal. Select a command to change examples. Each example starts with its own history. Here <code>master</code> plays the role of our <code>main</code>. No command changes your real repository.</p>
+<div class="row command-list"><a id="open-commit" class="openswitch" href="#commit">git commit</a><a id="open-branch" class="openswitch" href="#branch">git branch</a><a id="open-checkout" class="openswitch" href="#checkout">git checkout</a><a id="open-merge" class="openswitch" href="#merge">git merge</a><a id="open-push" class="openswitch" href="#push">git push</a><a id="open-pull" class="openswitch" href="#pull">git pull</a></div>
+<div class="row concept-area">
+    <div id="ExplainGitCommit-Container" class="twelvecol concept-container">
+      <p>
+        We are going to skip instructing you on how to add your files for commit in this explanation.
+        Let's assume you already know how to do that. If you don't, go read some other tutorials.
+      </p>
+      <p>
+        Pretend that you already have your files staged for commit and enter <span class="cmd">git commit</span>
+        as many times as you like in the terminal box.
+      </p>
+      <div class="playground-container"></div>
+    </div>
+
+    <div id="ExplainGitBranch-Container" class="twelvecol concept-container">
+      <p>
+        <span class="cmd">git branch name</span> will create a new branch named "name".
+        Creating branches just creates a new tag pointing to the currently checked out commit.
+      </p>
+      <p>
+        Branches can be deleted using the command <span class="cmd">git branch -d name</span>.
+      </p>
+      <p>
+        Type <span class="cmd">git commit</span> and <span class="cmd">git branch</span> commands
+        to your hearts desire until you understand this concept.
+      </p>
+      <div class="playground-container"></div>
+    </div>
+    <div id="ExplainGitCheckout-Container" class="twelvecol concept-container">
+      <p>
+        <span class="cmd">git checkout</span> has many uses,
+        but the main one is to switch between branches.</br>
+        For example, to switch from master branch to dev branch,
+        I would type <span class="cmd">git checkout dev</span>.
+        After that, if I do a git commit, notice where it goes. Try it.
+      </p>
+      <p>
+        In addition to checking out branches, you can also checkout individual commits. Try it.</br>
+        Make a new commit and then type <span class="cmd">git checkout bb92e0e</span>
+        and see what happens.
+      </p>
+      <p>
+        Type <span class="cmd">git commit</span>, <span class="cmd">git branch</span>,
+        and <span class="cmd">git checkout</span> commands to your hearts desire
+        until you understand this concept.
+      </p>
+      <div class="playground-container"></div>
+    </div>
+
+
+
+    <div id="ExplainGitMerge-Container" class="twelvecol concept-container">
+      <p>
+        <span class="cmd">git merge</span> will create a new commit with two parents. The resulting
+        commit snapshot will have the all of the work that has been done in both branches.
+      </p>
+      <p>
+        If there was no divergence between the two commits, git will do a "fast-forward" method merge.</br>
+        To see this happen, checkout the 'ff' branch and then type <span class="cmd">git merge dev</span>.
+      </p>
+      <div class="playground-container"></div>
+    </div>
+
+
+    <div id="ExplainGitPull-Container" class="twelvecol concept-container">
+      <p>
+        A <span class="cmd">git pull</span> is a two step process that first does a <span class="cmd">git fetch</span>,
+        and then does a <span class="cmd">git merge</span> of the remote tracking branch associated with your current branch.
+        If you have no current branch, the process will stop after fetching.
+      </p>
+      <p>
+        If the argument "--rebase" was given by typing <span class="cmd">git pull --rebase</span>, the second step of
+        pull process will be a rebase instead of a merge. This can be set to the default behavior by configuration by typing:
+        <span class="cmd">git config branch.BRANCHNAME.rebase true</span>.
+      </p>
+      <div class="playground-container"></div>
+    </div>
+    <div id="ExplainGitPush-Container" class="twelvecol concept-container">
+      <p>
+        A <span class="cmd">git push</span> will find the commits you have on your local branch that the corresponding branch
+        on the origin server does not have, and send them to the remote repository.
+      </p>
+      <p>
+        By default, all pushes must cause a fast-forward merge on the remote repository. If there is any divergence between
+        your local branch and the remote branch, your push will be rejected. In this scenario, you need to pull first and then
+        you will be able to push again.
+      </p>
+      <div class="playground-container"></div>
+    </div>
+
+
+
+
+  </div>
+</div>
+<aside><strong>Course note.</strong> The simulator calls the branch label a tag. A branch moves with each new commit on that branch. A Git tag normally stays at a fixed commit. These examples simplify pull and merge behavior. For the team workflow, try the <a href="research-git.html">GitLab experiment</a>.</aside><!-- lesson-nav -->
+<nav aria-label="Reading order" style="font:16px/1.6 system-ui;text-align:center;padding:16px 4px"><a href="README.html">Contents</a> · <a href="visual-numpy.html">Next · A visual introduction to NumPy →</a></nav>
+<!-- /lesson-nav -->
+<svg version="1.1" baseProfile="full"
+     xmlns="http://www.w3.org/2000/svg"
+     xmlns:xlink="http://www.w3.org/1999/xlink"
+     xmlns:ev="http://www.w3.org/2001/xml-events"
+     width="0" height="0">
+
+    <marker id="triangle" refX="5" refY="5" markerUnits="strokeWidth" fill="#666"
+            markerWidth="4" markerHeight="3" orient="auto" viewBox="0 0 10 10">
+        <path d="M 0 0 L 10 5 L 0 10 z"/>
+    </marker>
+    <marker id="faded-triangle" refX="5" refY="5" markerUnits="strokeWidth" fill="#DDD"
+            markerWidth="4" markerHeight="3" orient="auto" viewBox="0 0 10 10">
+        <path d="M 0 0 L 10 5 L 0 10 z"/>
+    </marker>
+    <marker id="brown-triangle" refX="5" refY="5" markerUnits="strokeWidth" fill="#663300"
+            markerWidth="4" markerHeight="3" orient="auto" viewBox="0 0 10 10">
+        <path d="M 0 0 L 10 5 L 0 10 z"/>
+    </marker>
+</svg>
+
+<script type="text/javascript">
+require(['explaingit'], function (explainGit) {
+    var examples = {
+        'commit': {
+            name: 'Commit',
+            height: 200,
+            baseLine: 0.4,
+            commitData: [
+                {id: 'e137e9b', tags: ['master']}
+            ],
+            initialMessage: 'Type git commit a few times.'
+        },
+        'branch': {
+            name: 'Branch',
+            baseLine: 0.6,
+            commitData: [
+                {id: 'e137e9b', tags: ['master']}
+            ]
+        },
+        'tag': {
+            name: 'Tag',
+            baseLine: 0.6,
+            commitData: [
+                {id: 'e137e9b', tags: ['master']}
+            ]
+        },
+        'checkout': {
+            name: 'Checkout',
+            height: 500,
+            commitData: [
+                {id: 'e137e9b'},
+                {id: 'bb92e0e', parent: 'e137e9b', tags: ['master']},
+                {id: 'e088135', parent: 'e137e9b', tags: ['dev']}
+            ],
+            initialMessage:
+                'Use git checkout, git branch, and git commit commands until you understand.'
+        },
+        'checkout-b': {
+            name: 'Checkout-b',
+            height: 500,
+            commitData: [
+                {id: 'e137e9b'},
+                {id: 'f5b32c8', parent: 'e137e9b'},
+                {id: 'bb92e0e', parent: 'f5b32c8', tags: ['master']},
+                {id: 'e088135', parent: 'e137e9b', tags: ['dev']}
+            ],
+            initialMessage:
+                'Use git checkout -b and git commit commands until you understand.'
+        },
+        'reset': {
+            name: 'Reset',
+            height: 200,
+            baseLine: 0.5,
+            commitData: [
+                {id: 'e137e9b'},
+                {id: '0e70093', parent: 'e137e9b'},
+                {id: '3e33afd', parent: '0e70093', tags: ['master']}
+            ],
+            initialMessage: 'Type "git reset HEAD^".'
+        },
+        'revert': {
+            name: 'Revert',
+            height: 200,
+            baseLine: 0.5,
+            commitData: [
+                {id: 'e137e9b'},
+                {id: '0e70093', parent: 'e137e9b'},
+                {id: '3e33afd', parent: '0e70093', tags: ['master']}
+            ],
+            initialMessage: 'Type "git revert 0e70093".'
+        },
+        'merge': {
+            name: 'Merge',
+            height: 500,
+            commitData: [
+                {id: 'e137e9b'},
+                {id: 'bb92e0e', parent: 'e137e9b', tags: ['master']},
+                {id: 'f5b32c8', parent: 'e137e9b', tags: ['ff']},
+                {id: 'e088135', parent: 'f5b32c8', tags: ['dev']}
+            ],
+            initialMessage:
+                'Type "git merge dev".'
+        },
+        'rebase': {
+            name: 'Rebase',
+            height: 500,
+            commitData: [
+                {id: 'e137e9b'},
+                {id: 'bb92e0e', parent: 'e137e9b', tags: ['master']},
+                {id: 'f5b32c8', parent: 'e137e9b'},
+                {id: 'e088135', parent: 'f5b32c8', tags: ['dev']}
+            ],
+            currentBranch: 'dev',
+            initialMessage:
+                'Type "git rebase master".'
+        },
+        'fetch': {
+            name: 'Fetch',
+            height: 500,
+            commitData: [
+                {id: 'e137e9b', tags: ['origin/master']},
+                {id: '6ce726f', parent: 'e137e9b'},
+                {id: 'bb92e0e', parent: '6ce726f', tags: ['master']},
+                {id: '0cff760', parent: 'e137e9b', tags: ['origin/dev']},
+                {id: '4ed301d', parent: '0cff760', tags: ['dev']}
+            ],
+            originData: [
+                {id: 'e137e9b'},
+                {id: '7eb7654', parent: 'e137e9b'},
+                {id: '090e2b8', parent: '7eb7654'},
+                {id: 'ee5df4b', parent: '090e2b8', tags: ['master']},
+                {id: '0cff760', parent: 'e137e9b'},
+                {id: '2f8d946', parent: '0cff760'},
+                {id: '29235ca', parent: '2f8d946', tags: ['dev']}
+            ],
+            initialMessage:
+                'Carefully compare the commit IDs between the origin and the local repository. ' +
+                'Then type "git fetch".'
+        },
+        'pull': {
+            name: 'Pull',
+            height: 500,
+            commitData: [
+                {id: 'e137e9b', tags: ['origin/master']},
+                {id: '46d095b', parent: 'e137e9b', tags: ['master']}
+            ],
+            originData: [
+                {id: 'e137e9b'},
+                {id: '7eb7654', parent: 'e137e9b'},
+                {id: '090e2b8', parent: '7eb7654'},
+                {id: 'ee5df4b', parent: '090e2b8', tags: ['master']}
+            ],
+            initialMessage:
+                'Carefully compare the commit IDs between the origin and the local repository. ' +
+                'Then type "git pull".'
+        },
+        'push': {
+            name: 'Push',
+            height: 500,
+            commitData: [
+                {id: 'e137e9b', tags: ['origin/master']},
+                {id: '46d095b', parent: 'e137e9b', tags: ['master']}
+            ],
+            originData: [
+                {id: 'e137e9b'},
+                {id: '7eb7654', parent: 'e137e9b', tags: ['master']}
+            ],
+            initialMessage:
+                'Carefully compare the commit IDs between the origin and the local repository. ' +
+                'Then type "git push".'
+        },
+        'clean': {
+            name: 'Clean',
+            height: 200,
+            baseLine: 0.4,
+            commitData: [
+                {id: 'e137e9b', tags: ['origin/master']},
+                {id: '0e70093', parent: 'e137e9b'},
+                {id: '3e33afd', parent: '0e70093', tags: ['master']}
+            ],
+            initialMessage: 'Type "git reset origin/master".'
+        },
+        'fetchrebase': {
+            name: 'FetchRebase',
+            height: 500,
+            commitData: [
+                {id: 'e137e9b', tags: ['origin/master', 'master']},
+                {id: '46d095b', parent: 'e137e9b'},
+                {id: 'dccdc4d', parent: '46d095b', tags: ['my-branch']}
+            ],
+            currentBranch: 'my-branch',
+            originData: [
+                {id: 'e137e9b'},
+                {id: '7eb7654', parent: 'e137e9b'},
+                {id: '090e2b8', parent: '7eb7654'},
+                {id: 'ee5df4b', parent: '090e2b8', tags: ['master']}
+            ],
+            initialMessage:
+                'First type "git fetch". Then type "git rebase origin/master".'
+        },
+        'deletebranches': {
+            name: 'DeleteBranches',
+            height: 500,
+            baseLine: 0.6,
+            commitData: [
+                {id: 'e137e9b'},
+                {id: 'bb92e0e', parent: 'e137e9b'},
+                {id: 'd25ee9b', parent: 'bb92e0e', tags: ['master']},
+                {id: '071ff28', parent: 'e137e9b', tags: ['protoss']},
+                {id: 'f5b32c8', parent: 'bb92e0e'},
+                {id: 'e088135', parent: 'f5b32c8', tags: ['zerg']},
+                {id: '9e6c322', parent: 'bb92e0e'},
+                {id: '593ae02', parent: '9e6c322', tags: ['terran']}
+            ],
+            currentBranch: 'terran',
+            initialMessage:
+                'Delete some branches.'
+        },
+        'freeplay': {
+            name: 'Free',
+            height: 500,
+            commitData: [
+                {id: 'e137e9b', tags: ['origin/master', 'master']}
+            ],
+            originData: [
+                {id: 'e137e9b'},
+                {id: '7eb7654', parent: 'e137e9b'},
+                {id: '090e2b8', parent: '7eb7654'},
+                {id: 'ee5df4b', parent: '090e2b8', tags: ['master']}
+            ],
+            initialMessage:
+                'Have fun.'
+        }
+    };
+
+    window.addEventListener('hashchange', open, false);
+    if (document.readyState === 'complete') open(); else window.addEventListener('load', open, false);
+    
+    function open() {
+        var hash = window.location.hash.substr(1),
+            linkId = 'open-' + hash,
+            example = examples[hash];
+        
+        if (['commit','branch','checkout','merge','push','pull'].indexOf(hash) === -1) {hash='commit'; linkId='open-commit'; example=examples.commit;}
+        if (example) {
+            explainGit.reset();
+            document.getElementById(linkId).classList.add('selected');
+            explainGit.open(example);
+        }
+    }
+});
+</script>
+</body>
+</html>

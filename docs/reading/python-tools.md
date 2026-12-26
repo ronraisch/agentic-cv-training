@@ -1,7 +1,7 @@
 # Types, decorators, concurrency and interactive experiments
 
 <!-- trainee-navigation -->
-[← Previous — Writing good code](good-code.md) · [Next → — HTTP, SQL, services and application boundaries](development-interfaces.md)
+[← Previous — Writing good code](good-code.md) · [Next → — HTTP, services and application boundaries](development-interfaces.md)
 <!-- /trainee-navigation -->
 
 [Chapter index](chapter-index.md) · [Source coverage](sources.md)
@@ -267,5 +267,5 @@ Original teaching text covering the cited topics, not a verbatim mirror. These r
 </details>
 
 <!-- trainee-navigation -->
-[← Previous — Writing good code](good-code.md) · [Next → — HTTP, SQL, services and application boundaries](development-interfaces.md)
+[← Previous — Writing good code](good-code.md) · [Next → — HTTP, services and application boundaries](development-interfaces.md)
 <!-- /trainee-navigation -->

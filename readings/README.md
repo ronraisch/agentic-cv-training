@@ -12,10 +12,9 @@ See [coverage and remaining gaps](COVERAGE.md) for topics that still need the co
 
 [Stage syllabus](../docs/syllabi/development.md)
 
-### Working in the research environment
+### Git for collaboration
 
-- [Linux in a research pod](research-shell.html) · 91 · [Source](https://scicomp.aalto.fi/triton/tut/gpu/#monitoring-efficient-use-of-gpus)
-- [Git and GitLab for researchers](research-git.html) · 92 · [Source](https://docs.gitlab.com/user/project/merge_requests/creating_merge_requests/#from-an-issue)
+- [Visualizing Git Concepts with D3](visual-git.html) · 95 · [Source](https://onlywei.github.io/explain-git-with-d3/)
 
 ### Python and arrays
 
@@ -28,11 +27,6 @@ See [coverage and remaining gaps](COVERAGE.md) for topics that still need the co
 - [Writing good code](writing-good-code.md) · 84 · [Source](https://github.com/ronraisch/agentic-cv-training/blob/f72832e320109c67bd1ff294fc13d75916575ddf/docs/reading/good-code.md)
 - [Contingent: A Fully Dynamic Build System](contingent.md) · 95 · [Source](https://aosabook.org/en/500L/contingent-a-fully-dynamic-build-system.html)
 - [A Web Crawler With asyncio Coroutines](crawler.md) · 91 · [Source](https://aosabook.org/en/500L/a-web-crawler-with-asyncio-coroutines.html)
-
-### APIs and databases
-
-- [What is an API? Build one with FastAPI](research-api.html) · 95 · [Source](https://github.com/SkafteNicki/dtu_mlops/blob/main/s7_deployment/apis.md#creating-apis)
-- [What are SQL, SQLite and PostgreSQL for?](research-sql.html) · 90 · [Source](https://www.postgresql.org/docs/current/tutorial-concepts.html)
 
 ### Working with coding agents
 
@@ -56,7 +50,7 @@ See [coverage and remaining gaps](COVERAGE.md) for topics that still need the co
 
 ### Edges and line detection
 
-- [Finding Lane Lines on the Road](finding-lane-lines-on-the-road.md) · 94 · [Source](https://github.com/naokishibuya/car-finding-lane-lines/blob/master/README.md)
+- [Finding Lane Lines on the Road](finding-lane-lines-on-the-road.md) · 98 · [Source](https://github.com/naokishibuya/car-finding-lane-lines/blob/master/README.md)
 
 ### Cameras, warping and motion
 

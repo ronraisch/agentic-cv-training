@@ -17,6 +17,30 @@ Three AI reviewers scored each reading independently. They examined the explanat
 
 The median of the three totals determines whether a reading clears the teaching threshold. The minimum is **88 out of 100**, or **90 for receptive fields**. Applying these thresholds to earlier scores moved 26 readings out of the selection. The current sequence and scores are in the [reading order](README.md). A qualifying article can remain external when redistribution rights are unclear or key demonstrations depend on the live page.
 
+## Source calibration
+
+The previous development ratings described edited lessons. They cannot be used as ratings of the linked articles. The new panels saw only the specified source sections. Three reviewers worked independently in each pass without seeing past scores or the expected ranges. The first pass penalized missing diagrams in several categories. The second gives separate credit for observable outcomes and useful headings while retaining the visual requirements. Use the second panel for selection.
+
+[Review instructions](../docs/decisions/illustrated-reading.md#reviewer-instructions) · [Scores, scope, visual observations and evidence for both panels](source-reviews.json)
+
+| Source or assigned section | First median | A | B | C | Final median | Topic fit | Teaching criteria |
+|---|---:|---:|---:|---:|---:|---:|---|
+| [Finding Lane Lines on the Road](https://github.com/naokishibuya/car-finding-lane-lines/blob/master/README.md) | 99 | 98 | 98 | 99 | **98** | 3/3 | Pass |
+| [The Illustrated Transformer](https://jalammar.github.io/illustrated-transformer/) | 98 | 95 | 93 | 96 | **95** | 3/3 | Pass |
+| [DTU · Creating APIs](https://github.com/SkafteNicki/dtu_mlops/blob/main/s7_deployment/apis.md#creating-apis) | 70 | 69 | 74 | 77 | **74** | 3/3 | Below gate |
+| [GitLab · From an issue](https://docs.gitlab.com/user/project/merge_requests/creating_merge_requests/#from-an-issue) | 47 | 55 | 56 | 58 | **56** | 0/3 | Below gate |
+| [JetBrains · How to Use FastAPI for Machine Learning](https://blog.jetbrains.com/pycharm/2024/09/how-to-use-fastapi-for-machine-learning/) | 71 | 81 | 83 | 79 | **81** | 3/3 | Below gate |
+| [Visualizing Git Concepts with D3](https://onlywei.github.io/explain-git-with-d3/) | 95 | 95 | 95 | 96 | **95** | 3/3 | Pass |
+| [A Visual Git Reference](https://marklodato.github.io/visual-git-guide/index-en.html) | 98 | 97 | 97 | 96 | **97** | 3/3 | Pass |
+| [Git · The simple guide](https://rogerdudler.github.io/git-guide/) | 72 | 74 | 77 | 80 | **77** | 3/3 | Below gate |
+| [GitLab · Get started with Git](https://docs.gitlab.com/topics/git/get_started/) | 55 | 61 | 62 | 63 | **62** | 3/3 | Below gate |
+| [Plugging AI Models into Endpoints](https://blog.yanlincs.com/ai-system/ai-api-server/#plugging-ai-models-into-endpoints) | 90 | 85 | 87 | 88 | **87** | 3/3 | Below gate |
+| [Software Carpentry · Working with Files and Directories](https://swcarpentry.github.io/shell-novice/03-create.html) | 76 | 84 | 86 | 86 | **86** | 3/3 | Below gate |
+| [MDN · Command line crash course](https://developer.mozilla.org/en-US/docs/Learn_web_development/Getting_started/Environment_setup/Command_line) | 67 | 76 | 76 | 76 | **76** | 3/3 | Below gate |
+| [Aalto · Monitoring efficient use of GPUs](https://scicomp.aalto.fi/triton/tut/gpu/#monitoring-efficient-use-of-gpus) | 56 | 66 | 64 | 65 | **65** | 0/3 | Below gate |
+
+The lane tutorial carries the same scenes from color selection to fitted lines, including failures in shadow. The Transformer is a repeat control, so its syllabus entry retains the original score. The visual Git reference also passes but includes internals outside this course. We selected the six interactive Git examples. Linux and FastAPI remain practice exercises while the search for qualifying standalone readings continues.
+
 ## Blind benchmark
 
 Reviewers received [The Illustrated Transformer](illustrated-transformer.md) as an ordinary candidate without its benchmark label or target score. The original panel gave it **89, 92 and 90**. A fresh panel scored it **90, 90 and 88**. Both medians were **90**. A subsequent panel scored the same unmarked source 94, 93 and 93 (median 93). The selected table retains the original assessment. This check measures consistency on one strong example and cannot estimate false positives.
@@ -33,7 +57,7 @@ In *The Illustrated Transformer*, the current token need not get the largest att
 
 ## Researcher curriculum review
 
-The new panel assessed practical application within each lesson’s objective, including how a worked example carries through to implementation. The unmarked Transformer benchmark scored 95, 93 and 94 (median 94). The SSD tutorial moved from 90, 92 and 93 (median 92) to 100, 96 and 97 (median 97). The assessment file preserves both SSD panels. The shell, SQL, ML introduction and fairness scores reflect a second review after revisions to the examples and interactive exercises.
+The new panel assessed practical application within each lesson’s objective, including how a worked example carries through to implementation. The unmarked Transformer benchmark scored 95, 93 and 94 (median 94). The SSD tutorial moved from 90, 92 and 93 (median 92) to 100, 96 and 97 (median 97). The assessment file preserves both SSD panels. The ML introduction and fairness scores reflect a second review after revisions to the examples and interactive exercises.
 
 ## Selected readings
 
@@ -46,10 +70,6 @@ The new panel assessed practical application within each lesson’s objective, i
 | [Vision tasks · what goes in and what comes out](vision-tasks.html) | 96 | 92 | 93 | **93** | The shelter photograph turns labels into boxes, masks and points, then a second dog and the floor-area question expose exactly what each output loses. |
 | [Linear regression · from loss to gradient descent and the quiz](regression-course.html) | 99 | 94 | 95 | **95** | Car weight and mileage carry through a numerical loss calculation, parameter adjustment and a sequence of updates that connects the evolving line to its loss curve. |
 | [Fairness · from identifying bias to counterfactual fairness](fairness-course.html) | 94 | 87 | 92 | **92** | Three admissions scenarios pair disparities with evidence about missing applications, past offers and unchecked flags, teaching why a gap alone cannot establish its cause. |
-| [Git and GitLab for researchers](research-git.html) | 90 | 92 | 93 | **92** | Following the third car through push, review, merge and pull clarifies branch state, though learners get little practice checking their own checkout. |
-| [Linux in a research pod](research-shell.html) | 91 | 91 | 94 | **91** | The changing preview timestamp and GPU readings teach why a quiet sample alone cannot diagnose a failed run. |
-| [What is an API? Build one with FastAPI](research-api.html) | 95 | 94 | 95 | **95** | Transposing a digit while preserving its input length makes a successful HTTP response with a wrong prediction memorable. |
-| [What are SQL, SQLite and PostgreSQL for?](research-sql.html) | 90 | 92 | 90 | **90** | Switching the annotation source explains disappearing boxes, though reusing image A with a different second label complicates the counting example. |
 | [Introducing scikit-learn](introducing-sklearn.md) | 93 | 89 | 92 | **92** | Iris tables lead to a reusable fit/predict sequence and a digit confusion matrix with actual errors. The unsupervised estimators get much less explanation. |
 | [Maximum likelihood and regularization](maximum-likelihood.md) | 88 | 86 | 91 | **88** | Nine heads in thirteen flips grounds likelihood, curvature and uncertainty, with simulations and regularity caveats. Fisher information and asymptotic proofs demand considerable background. |
 | [Importance of Feature Scaling](ml-scaling.md) | 90 | 91 | 92 | **91** | Wine feature ranges explain distorted neighborhoods, then PCA plots connect to held-out scores. Good noise caveat, though PCA and regularization need prior knowledge. |
@@ -66,7 +86,8 @@ The new panel assessed practical application within each lesson’s objective, i
 | [Image Basics](image-basics.md) | 92 | 91 | 92 | **92** | Pixel zoom, a single NumPy edit and compression figures explain representation. The BMP storage-order explanation overlooks bottom-up bitmaps. |
 | [Filtering images, gradients and convolution](1-image-filters.md) | 94 | 96 | 96 | **96** | Step signals lead to image filters and reveal the cost of smoothing edges. |
 | [Image thresholding](thresholding.md) | 87 | 93 | 96 | **93** | Uneven lighting motivates adaptive thresholds and histograms reveal noise effects. |
-| [Finding Lane Lines on the Road](finding-lane-lines-on-the-road.md) | 95 | 93 | 94 | **94** | Successive masks on the same roads reveal why color selection matters, and the conclusion ties steep-road failures to the fixed region of interest. |
+| [Visualizing Git Concepts with D3](visual-git.html) | 95 | 95 | 96 | **95** | A rejected push followed by pull and another push visibly brought local and origin to the same commit, making divergence concrete for beginners. |
+| [Finding Lane Lines on the Road](finding-lane-lines-on-the-road.md) | 98 | 98 | 99 | **98** | The same shadowed yellow markings explain the color-space choice before masking and combining segments into lanes. |
 | [Basic concepts of the homography explained with code](homography.md) | 93 | 92 | 94 | **93** | Planar rays and chessboard warps support pose derivations, though dense multilingual listings slow the progression. |
 | [Measuring distance with a stereo camera](3d-measurements-stereo-vision.md) | 94 | 93 | 93 | **93** | Stereo correspondences lead to measured dimensions and actual percentage errors, with little executable code. |
 | [Exploring tabular data](01-tabular-data-exploration.md) | 88 | 89 | 89 | **89** | Annotated income overlaps challenge simple rules but threshold performance stays qualitative. |
