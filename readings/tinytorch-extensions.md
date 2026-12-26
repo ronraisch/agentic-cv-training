@@ -846,16 +846,12 @@ Count the work an operation does for each byte it moves across the bus:
 
 - **Matrix multiply ($`n \times n`$ by $`n \times n`$ in float32):**
   $`2n^3`$ operations on $`3n^2`$ values of 4 bytes each:
-  ```math
-  \text{Arithmetic Intensity} = \frac{2n^3}{12n^2} = \frac{n}{6} \text{ FLOP/byte}
-  ```
+  $`\displaystyle \text{Arithmetic Intensity} = \frac{2n^3}{12n^2} = \frac{n}{6} \text{ FLOP/byte}`$<br>
   For $`n = 256`$, arithmetic intensity is $`\approx 43`$ FLOP/byte. For $`n = 4096`$, it reaches $`\approx 683`$ FLOP/byte. The larger the product, the more arithmetic covers transfer latency.
 
 - **Bias-plus-GELU (any size):**
   Approximately a dozen arithmetic operations per element on 8 bytes transferred (4 bytes read, 4 bytes written):
-  ```math
-  \text{Arithmetic Intensity} \approx \frac{12}{8} = 1.5 \text{ FLOP/byte}
-  ```
+  $`\displaystyle \text{Arithmetic Intensity} \approx \frac{12}{8} = 1.5 \text{ FLOP/byte}`$<br>
   The ratio remains constant regardless of array size. A lone GELU call almost never pays for its own device transfer round-trip.
 
 
@@ -1177,16 +1173,10 @@ Each project below addresses a real systems bottleneck and demonstrates how to r
 
 * **Systems Limitation:** Standard attention (@sec-attention) evaluates $`O = \text{softmax}(Q K^T / \sqrt{d_k}) V`$ by materializing the full intermediate $`S \times S`$ attention score matrix in high-bandwidth memory (DRAM). For a sequence length of $`S = 4096`$ with 32 heads, storing the attention score and weight matrices requires about 4 GB per sequence in float32. The operation is severely memory-bandwidth bound: the processor spends most of its execution cycles reading and writing the $`S \times S`$ matrix across the memory bus rather than performing floating-point math.
 * **The Project:** Implement a custom `FlashAttentionFunction` subclassing `Function`. Tile the $`Q, K, V`$ matrices into blocks ($`B_r \times d`$ and $`B_c \times d`$) sized to fit entirely inside fast on-chip memory (CPU L1/L2 cache or GPU shared memory). Instead of materializing the $`S \times S`$ matrix, use the **online softmax** algorithm (maintaining running maximum scalars $`m_i`$ and running sum scalars $`l_i`$ per row block) to incrementally update the output accumulator $`O_i`$ as column blocks of $`K`$ and $`V`$ stream through:
-  ```math
-  m_i^{\text{new}} = \max(m_i, \max(S_i)), \quad l_i^{\text{new}} = e^{m_i - m_i^{\text{new}}} l_i + \sum e^{S_i - m_i^{\text{new}}}
-  ```
-  ```math
-  O_i^{\text{new}} = \text{diag}(e^{m_i - m_i^{\text{new}}}) O_i + e^{S_i - m_i^{\text{new}}} V_j
-  ```
+  $`\displaystyle m_i^{\text{new}} = \max(m_i, \max(S_i)), \quad l_i^{\text{new}} = e^{m_i - m_i^{\text{new}}} l_i + \sum e^{S_i - m_i^{\text{new}}}`$<br>
+  $`\displaystyle O_i^{\text{new}} = \text{diag}(e^{m_i - m_i^{\text{new}}}) O_i + e^{S_i - m_i^{\text{new}}} V_j`$<br>
   Once all column blocks have been processed, normalize the output accumulator by dividing each row by its final running sum:
-  ```math
-  O_i^{\text{final}} = \text{diag}(l_i^{\text{final}})^{-1} O_i
-  ```
+  $`\displaystyle O_i^{\text{final}} = \text{diag}(l_i^{\text{final}})^{-1} O_i`$<br>
   In the backward pass, recompute the attention weights on-the-fly from the cached $`Q, K, V`$ blocks, completely eliminating the $`O(S^2)`$ memory footprint. Benchmark the tiled attention function against stock `attention.py` across sequence lengths $`S \in \{512, 1024, 2048, 4096\}`$ using `precise_timer` and `Profiler.measure_memory`.
 
 <a name="fig-flashattention-sram-tiling"></a>
