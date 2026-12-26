@@ -67,9 +67,7 @@ How is this ambiguity removed? See part 3.
 1. Compute the epipolar geometry (represented by the fundamental matrix F) from point correspondences $`\mathbf{x}_i \leftrightarrow \mathbf{x}'_i`$
 2. Compute the cameras (**motion**) from the matrix F. Obtain
 
-   ```math
-   \mathtt{P} = [\,\mathtt{I} \mid \mathbf{0}\,] \quad \mathtt{P}' = [\,[\mathbf{e}']_\times\mathtt{F} \mid \mathbf{e}'\,], \quad\text{where } \mathtt{F}^\top\mathbf{e}' = 0
-   ```
+   $`\displaystyle \mathtt{P} = [\,\mathtt{I} \mid \mathbf{0}\,] \quad \mathtt{P}' = [\,[\mathbf{e}']_\times\mathtt{F} \mid \mathbf{e}'\,], \quad\text{where } \mathtt{F}^\top\mathbf{e}' = 0`$
 
    where P and P′ are up to a projective ambiguity
 3. Compute the 3D structure $`\mathbf{X}_i`$ from the cameras P, P′ and point correspondences $`\mathbf{x}_i \leftrightarrow \mathbf{x}'_i`$ (**triangulation**)
@@ -183,9 +181,7 @@ where $`d(*,*)`$ is the Euclidean distance between the points.
 1. Compute the epipolar geometry (represented by the fundamental matrix F) from point correspondences $`\mathbf{x}_i \leftrightarrow \mathbf{x}'_i`$
 2. Compute the cameras (**motion**) from the matrix F. Obtain
 
-   ```math
-   \mathtt{P} = [\,\mathtt{I} \mid \mathbf{0}\,] \quad \mathtt{P}' = [\,[\mathbf{e}']_\times\mathtt{F} \mid \mathbf{e}'\,], \quad\text{where } \mathtt{F}^\top\mathbf{e}' = 0
-   ```
+   $`\displaystyle \mathtt{P} = [\,\mathtt{I} \mid \mathbf{0}\,] \quad \mathtt{P}' = [\,[\mathbf{e}']_\times\mathtt{F} \mid \mathbf{e}'\,], \quad\text{where } \mathtt{F}^\top\mathbf{e}' = 0`$
 
    where P and P′ are up to a projective ambiguity
 3. Compute the 3D structure $`\mathbf{X}_i`$ from the cameras P, P′ and point correspondences $`\mathbf{x}_i \leftrightarrow \mathbf{x}'_i`$ (**triangulation**)
@@ -283,14 +279,10 @@ Fundamental matrix has rank 2: $`\det(\mathtt{F}) = 0`$.
 2. The system has a 2-dimensional solution set
 3. General solution (use SVD) has the form
 
-   ```math
-   \mathbf{f} = \lambda\mathbf{f}_0 + \mu\mathbf{f}_1
-   ```
+   $`\displaystyle \mathbf{f} = \lambda\mathbf{f}_0 + \mu\mathbf{f}_1`$
 4. In matrix terms
 
-   ```math
-   \mathtt{F} = \lambda\mathtt{F}_0 + \mu\mathtt{F}_1
-   ```
+   $`\displaystyle \mathtt{F} = \lambda\mathtt{F}_0 + \mu\mathtt{F}_1`$
 5. Condition $`\det\mathtt{F} = 0`$ gives cubic equation in $`\lambda`$ and $`\mu`$
 6. Either one or three real solutions for ratio $`\lambda : \mu`$
 
@@ -393,9 +385,7 @@ There are two problems
 1. Compute the epipolar geometry (represented by the fundamental matrix F) from point correspondences $`\mathbf{x}_i \leftrightarrow \mathbf{x}'_i`$
 2. Compute the cameras (**motion**) from the matrix F. Obtain
 
-   ```math
-   \mathtt{P} = [\,\mathtt{I} \mid \mathbf{0}\,] \quad \mathtt{P}' = [\,[\mathbf{e}']_\times\mathtt{F} \mid \mathbf{e}'\,], \quad\text{where } \mathtt{F}^\top\mathbf{e}' = 0
-   ```
+   $`\displaystyle \mathtt{P} = [\,\mathtt{I} \mid \mathbf{0}\,] \quad \mathtt{P}' = [\,[\mathbf{e}']_\times\mathtt{F} \mid \mathbf{e}'\,], \quad\text{where } \mathtt{F}^\top\mathbf{e}' = 0`$
 
    where P and P′ are up to a projective ambiguity
 3. Compute the 3D structure $`\mathbf{X}_i`$ from the cameras P, P′ and point correspondences $`\mathbf{x}_i \leftrightarrow \mathbf{x}'_i`$ (**triangulation**)

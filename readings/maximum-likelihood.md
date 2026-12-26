@@ -770,9 +770,7 @@ Maximum likelihood selects the parameters under which the observed data are most
 
     2.  A network outputs a mean $`\hat y(\mathbf x)`$ and a variance $`\hat\sigma^2(\mathbf x)>0`$ for each input. Up to an additive constant, its NLL on the training set is
 
-        ```math
-        \sum_{i=1}^n\Big[\frac{(y_i-\hat y(\mathbf x_i))^2}{2\hat\sigma^2(\mathbf x_i)}+\frac12\log\hat\sigma^2(\mathbf x_i)\Big].
-        ```
+        $`\displaystyle \sum_{i=1}^n\Big[\frac{(y_i-\hat y(\mathbf x_i))^2}{2\hat\sigma^2(\mathbf x_i)}+\frac12\log\hat\sigma^2(\mathbf x_i)\Big].`$
 
         Show that this objective is unbounded below if the network can fit one training point exactly while shrinking its variance. Which property of the Gaussian mixture likelihood in [Section 24.7](https://d2l.ai/chapter_mdl-probability-statistics/mdl-latent-em-elbo.html) has the same cause?
 
@@ -803,9 +801,7 @@ Maximum likelihood selects the parameters under which the observed data are most
 8.  \[extended\] **Misspecification and the sandwich.**<a id="ex_mdl-maximum-likelihood-sandwich"></a> ●● This problem carries out the heuristic derivation of asymptotic normality when the two forms of the Fisher information differ. When no member of the model family is the data-generating law, the MLE converges to the pseudo-true parameter $`\boldsymbol{\theta}^\dagger`$ that minimizes the population KL divergence ([Section 24.6.3.5](#sec-mdl-mle-limits)), and its spread is no longer $`I^{-1}/n`$ ([White 1982](https://d2l.ai/references.html#ref-White.1982)). Write $`\mathbf A=-\mathbb{E}\big[\nabla^2_{\boldsymbol{\theta}}\log p(x\mid\boldsymbol{\theta}^\dagger)\big]`$ and $`\mathbf B=\mathbb{E}\big[s(x;\boldsymbol{\theta}^\dagger)\,s(x;\boldsymbol{\theta}^\dagger)^\top\big]`$, with expectations under the data-generating law.
     1.  Expand the first-order condition $`\sum_i s(x_i;\hat{\boldsymbol{\theta}})=\mathbf 0`$ to first order around $`\boldsymbol{\theta}^\dagger`$, and apply the central limit theorem to $`\tfrac{1}{\sqrt n}\sum_i s(x_i;\boldsymbol{\theta}^\dagger)`$ to argue that
 
-        ```math
-        \sqrt n\,\big(\hat{\boldsymbol{\theta}}-\boldsymbol{\theta}^\dagger\big)\xrightarrow{d}\mathcal N\big(\mathbf 0,\ \mathbf A^{-1}\mathbf B\mathbf A^{-1}\big). \quad (24.6.12)
-        ```
+        $`\displaystyle \sqrt n\,\big(\hat{\boldsymbol{\theta}}-\boldsymbol{\theta}^\dagger\big)\xrightarrow{d}\mathcal N\big(\mathbf 0,\ \mathbf A^{-1}\mathbf B\mathbf A^{-1}\big). \quad (24.6.12)`$
 
         Why does $`\mathbb{E}\big[s(x;\boldsymbol{\theta}^\dagger)\big]=\mathbf 0`$ hold although the model is wrong? Show that the covariance reduces to the one in [Equation 24.6.7](#eq-mdl-asymptotic-normality) when the model is correct.
 

@@ -584,7 +584,7 @@
   "maximum-likelihood.md": {
     "source": "https://d2l.ai/chapter_appendix-mathematics-for-deep-learning/maximum-likelihood.html",
     "source_sha256": "e7d4191539816497d6f25dfdc7c91811babfbbc350743ecab66d000fb03a31e5",
-    "body": "99b988a5098792280d55300a63affb36285f8821e13cc4440fe7ef7ed4b982cd",
+    "body": "8fe84bee945eb407086315b531b60fcec1036a3983c863a014f9dc929da98010",
     "assets": {
       "media/183f17a9c7d81e8974a6ac74.svg": {
         "url": "https://d2l.ai/img/outputs/chapter_mdl-probability-statistics/mdl-maximum-likelihood-maximum-likelihood-a-concrete-example-pytorch-1.svg",

@@ -401,7 +401,7 @@ def checkpoint(function, *args):
 ```
 
 
-**The Analytical Scorecard:** [tbl-checkpoint-scaling](#tbl-checkpoint-scaling) models activation memory for transformers of increasing depth $`L`$ ($`T = 2048, D = 4096`$) with and without activation checkpointing. It assumes 1.05 GB of saved activations per layer and a boundary tensor of $`T \cdot D \cdot 4 = 33.6`$ MB, so $`\sqrt{L}`$ segments hold $`M = \sqrt{L}\,b + (L/\sqrt{L})\,A`$.[^fn-activation-checkpointing-sqrt]
+**The Analytical Scorecard:** [tbl-checkpoint-scaling](#tbl-checkpoint-scaling) models activation memory for transformers of increasing depth $`L`$ ($`T = 2048, D = 4096`$) with and without activation checkpointing. It assumes 1.05 GB of saved activations per layer and a boundary tensor of $`T \cdot D \cdot 4 = 33.6`$ MB, so $`\sqrt{L}`$ segments hold $`M = \sqrt{L}\,b + (L/\sqrt{L})\,A`$. [Note 1](#note-1)
 
 | Layer Depth ($`L`$) | Standard Forward Memory | Checkpointed Memory | Compute Overhead | Peak Memory Saved |
 | ---: | ---: | ---: | ---: | ---: |
@@ -415,7 +415,9 @@ def checkpoint(function, *args):
 
 **Modeled activation memory under activation checkpointing ($`T = 2048, D = 4096`$, float32).** Standard training scales linearly $`O(L)`$; checkpointing scales sublinearly $`O(\sqrt{L})`$ with uniform segments.
 
-[^fn-activation-checkpointing-sqrt]: **Activation checkpointing trade-offs**: In an $`L`$-layer neural network, standard autograd retains $`L`$ activation tensors in memory, scaling as $`\mathcal{O}(L)`$. Checkpointing segments the model into $`k`$ subgraphs of length $`m = L / k`$, storing only the boundary activations. Minimizing total peak memory $`M(k) = k + L / k`$ yields an optimal segment length $`k^* = L^{1/2}`$, cutting peak memory from $`\mathcal{O}(L)`$ to $`\mathcal{O}(L^{1/2})`$. The cost is exactly one extra forward pass per segment during backpropagation, adding a deterministic $`33\%`$ computational overhead.
+#### Note 1
+
+**Activation checkpointing trade-offs**: In an $`L`$-layer neural network, standard autograd retains $`L`$ activation tensors in memory, scaling as $`\mathcal{O}(L)`$. Checkpointing segments the model into $`k`$ subgraphs of length $`m = L / k`$, storing only the boundary activations. Minimizing total peak memory $`M(k) = k + L / k`$ yields an optimal segment length $`k^* = L^{1/2}`$, cutting peak memory from $`\mathcal{O}(L)`$ to $`\mathcal{O}(L^{1/2})`$. The cost is exactly one extra forward pass per segment during backpropagation, adding a deterministic $`33\%`$ computational overhead.
 
 ---
 
@@ -568,10 +570,12 @@ On a 128 × 128 product, this loop runs at just 0.12 GFLOP/s. For a standard 102
 
 1. **Contiguous Pointer Passing:** Uses `.data.ctypes.data_as` to extract raw memory addresses without copying memory.
 2. **Cache-Blocked Tiling:** Tiles the matrix traversal in 64 × 64 blocks, ensuring that active working sets (48 KB) reside inside the 128 KB L1 data cache.
-3. **SIMD Vectorization:** Arranges inner loops in $`i, k, j`$ order so that memory access along `b_row[j]` and `c_row[j]` is contiguous, allowing compiler auto-vectorization (AVX2 on x86, ARM NEON on Apple Silicon).[^fn-simd-register-widths]
+3. **SIMD Vectorization:** Arranges inner loops in $`i, k, j`$ order so that memory access along `b_row[j]` and `c_row[j]` is contiguous, allowing compiler auto-vectorization (AVX2 on x86, ARM NEON on Apple Silicon). [Note 2](#note-2)
 4. **OpenMP Multithreading:** Distributes output tiles across CPU cores using `#pragma omp parallel for collapse(2)`.
 
-[^fn-simd-register-widths]: **SIMD register widths across architectures**: A single Instruction Multiple Data (SIMD) register holds multiple adjacent data values: 128-bit ARM NEON holds 4 float32 values, 256-bit AVX2 holds 8 float32 values, and 512-bit AVX-512 holds 16 float32 values. Modern 2D systolic arrays (such as Google TPUs and Apple Neural Engine) expand vector registers into two-dimensional multiply-accumulate matrices, executing outer products in lock-step across hundreds of processing elements without intermediate register writebacks.
+#### Note 2
+
+**SIMD register widths across architectures**: A single Instruction Multiple Data (SIMD) register holds multiple adjacent data values: 128-bit ARM NEON holds 4 float32 values, 256-bit AVX2 holds 8 float32 values, and 512-bit AVX-512 holds 16 float32 values. Modern 2D systolic arrays (such as Google TPUs and Apple Neural Engine) expand vector registers into two-dimensional multiply-accumulate matrices, executing outer products in lock-step across hundreds of processing elements without intermediate register writebacks.
 
 **Pedagogical Choice: Why ctypes instead of pybind11?** Modern PyTorch C++ extensions typically rely on pybind11 and `TORCH_LIBRARY` registration macros to bind native operators into Python. While pybind11 provides seamless class wrapping and exception propagation, it also conceals the actual memory boundary behind layers of C++ template metaprogramming. TinyTorch deliberately chooses Python's built-in `ctypes` foreign function interface: by extracting a raw pointer from the underlying buffer (`tensor.data.ctypes.data_as(ctypes.POINTER(ctypes.c_float))`), the developer directly confronts the C-ABI memory contract, pointer aliasing, and 64-byte cache-line alignment without any framework magic in the middle.
 

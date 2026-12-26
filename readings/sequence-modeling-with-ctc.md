@@ -106,7 +106,7 @@ computing the **probability** for a single alignment step-by-step.
 
 Models trained with CTC typically use a recurrent neural network (RNN) to estimate the per time-step probabilities, $`p_t(a_t \mid X).`$ An RNN usually works well since it accounts for context in the input, but we're free to use any learning algorithm which produces a distribution over output classes given a fixed-size slice of the input.
 
-If we aren't careful, the CTC loss can be very expensive to compute. We could try the straightforward approach and compute the score for each alignment summing them all up as we go. The problem is there can be a massive number of alignments. [^1] For most problems this would be too slow.
+If we aren't careful, the CTC loss can be very expensive to compute. We could try the straightforward approach and compute the score for each alignment summing them all up as we go. The problem is there can be a massive number of alignments.  [Note 1](#note-1) For most problems this would be too slow.
 
 Thankfully, we can compute the loss much faster with a dynamic programming algorithm. The key insight is that if two alignments have reached the same output at the same step, then we can merge them.
 
@@ -268,13 +268,13 @@ The conditional independence assumption made by CTC isn't always a bad thing. Ba
 
 ### Alignment Properties
 
-The CTC algorithm is *alignment-free*. The objective function marginalizes over all alignments. While CTC does make strong assumptions about the form of alignments between $`X`$ and $`Y`$, the model is agnostic as to how probability is distributed amongst them. In some problems CTC ends up allocating most of the probability to a single alignment. However, this isn't guaranteed. [^2]
+The CTC algorithm is *alignment-free*. The objective function marginalizes over all alignments. While CTC does make strong assumptions about the form of alignments between $`X`$ and $`Y`$, the model is agnostic as to how probability is distributed amongst them. In some problems CTC ends up allocating most of the probability to a single alignment. However, this isn't guaranteed.  [Note 2](#note-2)
 
 As mentioned before, CTC only allows *monotonic* alignments. In problems such as speech recognition this may be a valid assumption. For other problems like machine translation where a future word in a target sentence can align to an earlier part of the source sentence, this assumption is a deal-breaker.
 
 Another important property of CTC alignments is that they are *many-to-one*. Multiple inputs can align to at most one output. In some cases this may not be desirable. We might want to enforce a strict one-to-one correspondence between elements of $`X`$ and $`Y.`$ Alternatively, we may want to allow multiple output elements to align to a single input element. For example, the characters "th" might align to a single input step of audio. A character based CTC model would not allow that.
 
-The many-to-one property implies that the output can't have more time-steps than the input. [^3] This is usually not a problem for speech and handwriting recognition since the input is much longer than the output. However, for other problems where $`Y`$ is often longer than $`X`$, CTC just won't work.
+The many-to-one property implies that the output can't have more time-steps than the input.  [Note 3](#note-3) This is usually not a problem for speech and handwriting recognition since the input is much longer than the output. However, for other problems where $`Y`$ is often longer than $`X`$, CTC just won't work.
 
 ## CTC in Context
 
@@ -394,7 +394,7 @@ So far we've mostly developed a conceptual understanding of CTC. Here we’ll go
 
 - Nvidia also provides a GPU implementation of CTC in [cuDNN](https://developer.nvidia.com/cudnn) versions 7 and up.
 
-**Numerical Stability:** Computing the CTC loss naively is numerically unstable. One method to avoid this is to normalize the $`\alpha`$’s at each time-step. The original publication has more detail on this including the adjustments to the gradient.  [Graves2006] In practice this works well enough for medium length sequences but can still underflow for long sequences. A better solution is to compute the loss function in log-space with the log-sum-exp trick. [^4] Inference should also be done in log-space using the log-sum-exp trick.
+**Numerical Stability:** Computing the CTC loss naively is numerically unstable. One method to avoid this is to normalize the $`\alpha`$’s at each time-step. The original publication has more detail on this including the adjustments to the gradient.  [Graves2006] In practice this works well enough for medium length sequences but can still underflow for long sequences. A better solution is to compute the loss function in log-space with the log-sum-exp trick.  [Note 4](#note-4) Inference should also be done in log-space using the log-sum-exp trick.
 
 **Beam Search:** There are a couple of good tips to know about when implementing and using the CTC beam search.
 
@@ -436,23 +436,33 @@ Thanks to Sanjeev Satheesh, Chris Lengerich, Dan Jurafsky and the anonymous revi
 
  [Review-2 Anonymous](https://github.com/distillpub/post--ctc/issues/14)
 
-[^1]: For a $`Y`$ of length $`U`$ without any repeat characters and an $`X`$ of length $`T`$ the size of the set is $`{T + U \choose T - U}.`$ For $`T=100`$ and $`U=50`$ this number is almost $`10^{40}.`$
+## Notes
 
-[^2]: We could force the model to choose a single alignment by replacing the sum with a max in the objective function, 
-    
-    ```math
-    p(Y \mid X) \enspace = \enspace \max_{A \in \mathcal{A}_{X,Y}} \enspace \prod_{t=1}^T \; p(a_t \mid X).
-    ```
+#### Note 1
 
-[^3]: If $`Y`$ has $`r`$ consecutive repeats, then the length of $`Y`$ must be less than the length of $`X`$ by $`2r - 1.`$
+For a $`Y`$ of length $`U`$ without any repeat characters and an $`X`$ of length $`T`$ the size of the set is $`{T + U \choose T - U}.`$ For $`T=100`$ and $`U=50`$ this number is almost $`10^{40}.`$
 
-[^4]: When computing the sum of two probabilities in log space use the identity 
-    
-    ```math
-    \log(e^a + e^b) = \max\{a, b\} + \log(1 + e^{-|a-b|})
-    ```
-    
-     Most programming languages have a stable function to compute $`\log(1 + x)`$ when $`x`$ is close to zero.
+#### Note 2
+
+We could force the model to choose a single alignment by replacing the sum with a max in the objective function,
+
+```math
+p(Y \mid X) \enspace = \enspace \max_{A \in \mathcal{A}_{X,Y}} \enspace \prod_{t=1}^T \; p(a_t \mid X).
+```
+
+#### Note 3
+
+If $`Y`$ has $`r`$ consecutive repeats, then the length of $`Y`$ must be less than the length of $`X`$ by $`2r - 1.`$
+
+#### Note 4
+
+When computing the sum of two probabilities in log space use the identity
+
+```math
+\log(e^a + e^b) = \max\{a, b\} + \log(1 + e^{-|a-b|})
+```
+
+ Most programming languages have a stable function to compute $`\log(1 + x)`$ when $`x`$ is close to zero.
 
 ## References
 

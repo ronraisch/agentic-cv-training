@@ -107,7 +107,7 @@ Start with a simple case: let’s say $`u_{l}=0`$ (this corresponds to the first
 
 where the computation of $`v_l`$ differs only by adding $`k_l-1`$, which is needed since in this case we want to find the right-most position.
 
-Note that these expressions are very similar to the recursion derived for the receptive field size (1). Again, we could implement a recursion over the network to obtain $`u_l,v_l`$ for each layer; but we can also [solve for $`u_0,v_0`$](https://distill.pub/2019/computing-receptive-fields/#solving-receptive-field-region) and obtain closed-form expressions in terms of the network parameters:
+Note that these expressions are very similar to the recursion derived for the receptive field size (1). Again, we could implement a recursion over the network to obtain $`u_l,v_l`$ for each layer; but we can also [solve](https://distill.pub/2019/computing-receptive-fields/#solving-receptive-field-region) for $`u_0,v_0`$ and obtain closed-form expressions in terms of the network parameters:
 
 ```math
 \begin{aligned} u_0&= u_{L}\prod_{i=1}^{L}s_i - \sum_{l=1}^{L} p_l\prod_{i=1}^{l-1} s_i \quad (5) \end{aligned}
