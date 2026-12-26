@@ -1,5 +1,5 @@
 <!-- reading-navigation -->
-[← Previous · The Illustrated Stable Diffusion](illustrated-stable-diffusion.html) · [Contents](README.md) · [Next · Knowledge distillation →](knowledge-distillation.md)
+[Open full HTML edition](multi-modal-rag-evaluation.html) · [← Previous · The Illustrated Stable Diffusion](illustrated-stable-diffusion.html) · [Contents](README.md) · [Next · Knowledge distillation →](knowledge-distillation.md)
 <!-- /reading-navigation -->
 
 > [Reading index](README.md) · [Original](https://github.com/run-llama/llama_index/blob/84453fa82764fb8053e4ab9e32d68be486f1230d/docs/examples/evaluation/multi_modal/multi_modal_rag_evaluation.ipynb) · [Pinned source](https://github.com/run-llama/llama_index/blob/84453fa82764fb8053e4ab9e32d68be486f1230d/docs/examples/evaluation/multi_modal/multi_modal_rag_evaluation.ipynb)<br>
@@ -793,5 +793,5 @@ mean_faithfulness_score            0.851852
 In this notebook we demonstrated how one can evaluate both the Retriever and Generator of a Multi-Modal RAG. Specifically we applied existing `llama-index` evaluation tools on the ASL use case in an effort to illustrate how they could be applied to your evaluation needs. Note that Multi-Modal LLMs should still be considered beta, and special standards of care should be applied if they are going to be used in production systems to evaluate multi-modal responses.
 
 <!-- reading-navigation -->
-[← Previous · The Illustrated Stable Diffusion](illustrated-stable-diffusion.html) · [Contents](README.md) · [Next · Knowledge distillation →](knowledge-distillation.md)
+[Open full HTML edition](multi-modal-rag-evaluation.html) · [← Previous · The Illustrated Stable Diffusion](illustrated-stable-diffusion.html) · [Contents](README.md) · [Next · Knowledge distillation →](knowledge-distillation.md)
 <!-- /reading-navigation -->
