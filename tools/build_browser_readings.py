@@ -48,7 +48,11 @@ def generate(path):
     style = STYLE
     if name in {"part1-basics-and-two-view-geometry", "part2-reconstruction-and-estimation"}:
         style += "@font-face{font-family:GeometryMath;src:url('visuals/DejaVuMathTeXGyre.ttf')}math{font-family:GeometryMath,math}"
-    font = '<link rel="stylesheet" href="visuals/math.css">' if "<math " in html and "GeometryMath" not in style else ""
+    font = (
+        '<link rel="stylesheet" href="visuals/math.css">'
+        if "<math " in html and "GeometryMath" not in style
+        else ""
+    )
     page.write_text(
         f'<!doctype html><html lang="en" data-offline-render><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{title}</title><style>{style}</style>{font}</head><body>\n{NAV}\n<main>{html}</main>\n{NAV}\n</body></html>\n'
     )

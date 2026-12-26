@@ -83,3 +83,5 @@ twice, first with only headings, illustrations, captions and equations visible, 
 a newcomer. Record what you could reconstruct and where you got stuck. Execute the
 worked examples and check the same numbers in diagrams and controls. Preserve anchors,
 questions and source attribution. Regenerate Markdown from HTML and test both views.
+
+For new reading candidates, use the [blind three-reviewer workflow](.agents/skills/review-readings/SKILL.md). It generates separate assignments from the rubric and computes the median with the shared evaluator.

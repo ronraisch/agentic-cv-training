@@ -27,3 +27,18 @@ def test_nested_display_and_matrix():
     safe = github_math(f"    $${tex}$$")
     assert safe.startswith("    ```math") and f"    {tex}" in safe
     check_math(safe, "nested")
+
+
+def test_emphasis_and_escaped_punctuation():
+    assert github_math(r"$f^*$ and $a_b$ at $50\%$") == r"$`f^*`$ and $`a_b`$ at $`50\%`$"
+
+
+def test_preview_rejects_lost_or_changed_equations():
+    from github_math_preview import rendered
+
+    expected = [(r"\#2", False)]
+    good = r"<math-renderer>$\#2$</math-renderer>"
+    assert rendered("sample", good, expected) == expected
+    for bad in ("<code>$#2$</code>", good.replace("\\", "")):
+        with pytest.raises(ValueError):
+            rendered("sample", bad, expected)

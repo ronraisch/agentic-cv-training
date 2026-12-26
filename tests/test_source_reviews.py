@@ -44,3 +44,20 @@ def test_use_median_of_totals_and_reject_missing_evidence():
     rows[0]["skim"] = ""
     with pytest.raises(ValueError):
         evaluate(rows)
+
+
+def test_blind_assignments_and_advanced_gate(tmp_path):
+    import json
+
+    from reading_panel import prompt, score
+
+    rows = panel([[18, 18, 13, 13, 9, 9, 4, 5]] * 3)
+    for row in rows:
+        key = row["reviewer"]
+        instructions = prompt("candidate-url", "assigned section", "teaching goal", key)
+        assert "candidate-url" in instructions and "assigned section" in instructions
+        assert "Lane Lines" not in instructions and "Selection after" not in instructions
+        assert f'"reviewer":"{key}"' in instructions
+        (tmp_path / f"{key}.json").write_text(json.dumps(row))
+    assert score(tmp_path)["passes_rubric"]
+    assert not score(tmp_path, advanced=True)["passes_rubric"]

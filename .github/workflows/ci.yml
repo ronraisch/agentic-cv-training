@@ -3,6 +3,23 @@ on: [push, pull_request]
 permissions:
   contents: read
 jobs:
+  reading-formulas:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - run: uv run --no-project --with playwright==1.55.0 playwright install --only-shell chromium
+      - name: Validate Markdown math and offline browser output
+        env:
+          EVENT: ${{ github.event_name }}
+          PUBLIC: ${{ github.event.repository.visibility == 'public' }}
+        run: |
+          args=()
+          if [[ "$EVENT" == push && "$PUBLIC" == true ]]; then
+            args+=(--github "$GITHUB_REPOSITORY/$GITHUB_SHA")
+          fi
+          uv run --no-project --with playwright==1.55.0 python tools/check_rendered_math.py "${args[@]}"
   offline-images:
     runs-on: ubuntu-24.04
     timeout-minutes: 20
