@@ -1,5 +1,5 @@
 <!-- reading-navigation -->
-[Contents](README.md)
+[Open full HTML edition](illustrated-retrieval-transformer.html) · [Contents](README.md)
 <!-- /reading-navigation -->
 
 > [Reading index](README.md) · [Original](https://jalammar.github.io/illustrated-retrieval-transformer/) · [Pinned source](https://github.com/jalammar/jalammar.github.io/blob/e4dbd4bb1cd3f05375d842b6c12f69ff37b01475/_posts/2022-01-03-illustrated-retrieval-transformer.md)<br>
@@ -217,5 +217,5 @@ Aiding language models with retrieval techniques has been an active area of rese
 Please post in [this thread](https://github.com/jalammar/jalammar.github.io/discussions/21) or reach out to me on <a href="https://twitter.com/JayAlammar">Twitter</a> for any corrections or feedback.
 
 <!-- reading-navigation -->
-[Contents](README.md)
+[Open full HTML edition](illustrated-retrieval-transformer.html) · [Contents](README.md)
 <!-- /reading-navigation -->

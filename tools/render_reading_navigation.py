@@ -2,13 +2,14 @@
 
 import argparse
 import re
+from html import escape
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1] / "readings"
 START = "<!-- reading-navigation -->"
 END = "<!-- /reading-navigation -->"
 BLOCK = re.compile(rf"(?:\n\n)?^{START}\n[^\n]*\n{END}\n(?:\n)?", re.M)
-ENTRY = re.compile(r"^- \[([^\]]+)\]\(([\w.-]+\.md)\) · (?:\d+|Required|Primer)$", re.M)
+ENTRY = re.compile(r"^- \[([^\]]+)\]\(([\w.-]+\.(?:md|html))\) · (?:\d+|Required|Primer)$", re.M)
 
 
 def strip_navigation(text):
@@ -39,13 +40,84 @@ def check_or_render(check, root=ROOT):
             page.write_text(expected)
     entries = ENTRY.findall((root / "README.md").read_text())
     titles = {name: title for title, name in entries}
-    if len(titles) != len(entries):
+    if len({Path(n).stem for n in titles}) != len(entries):
         raise ValueError("A reading appears twice in readings/README.md")
     sequence = list(titles)
     for name in sequence:
         if name == "README.md" or not (root / name).is_file():
             raise ValueError(f"Invalid reading in readings/README.md: {name}")
     stale = []
+
+    def neighbors(name, browser):
+        ordered = [Path(n).stem for n in sequence]
+        stem = Path(name).stem
+        links = [("Contents", "README.html" if browser else "README.md")]
+        if stem in ordered:
+            pos = ordered.index(stem)
+            for offset, label in [(-1, "← Previous · "), (1, "Next · ")]:
+                if 0 <= pos + offset < len(sequence):
+                    dest = sequence[pos + offset]
+                    caption = label + titles[dest] + (" →" if offset > 0 else "")
+                    item = (caption, Path(dest).stem + ".html" if browser else dest)
+                    if offset < 0:
+                        links.insert(0, item)
+                    else:
+                        links.append(item)
+        return links
+
+    for page in sorted(root.glob("*.html")):
+        text = page.read_text()
+        if "<!-- lesson-nav -->" not in text:
+            continue
+        stem = page.stem.removesuffix("-demo")
+        links = neighbors(stem + ".html", True)
+        if page.stem.endswith("-demo"):
+            links.insert(0, ("Return to article", stem + ".html"))
+        anchors = " · ".join(
+            f'<a href="{escape(dest)}">{escape(title)}</a>' for title, dest in links
+        )
+        block = (
+            '<!-- lesson-nav -->\n<nav aria-label="Reading order" style="font:16px/1.6 system-ui;text-align:center;padding:16px 4px">'
+            + anchors
+            + "</nav>\n<!-- /lesson-nav -->"
+        )
+        expected, count = re.subn(
+            r"<!-- lesson-nav -->.*?<!-- /lesson-nav -->", lambda m: block, text, flags=re.S
+        )
+        if page.name == "README.html":
+            # The browser contents list follows the Markdown order even without Pandoc.
+            groups = []
+            for line in (root / "README.md").read_text().splitlines():
+                if line.startswith("## More from"):
+                    break
+                if line.startswith("## "):
+                    title = line[3:]
+                    groups.append(
+                        f'<h2 id="{title.lower().replace(" ", "-")}">{escape(title)}</h2>'
+                    )
+                elif line.startswith("### "):
+                    groups.append(f"<h3>{escape(line[4:])}</h3>")
+                elif item := ENTRY.fullmatch(line):
+                    title, file = item.groups()
+                    score = line.rsplit(" · ", 1)[1]
+                    groups.append(
+                        f'<p><a href="{Path(file).stem}.html">{escape(title)}</a> · {score}</p>'
+                    )
+                elif line.startswith("[Stage syllabus]"):
+                    href = line.split("](")[1].split(")")[0]
+                    groups.append(f'<p><a href="{href}">Stage syllabus</a></p>')
+            expected = re.sub(
+                r'<h2 id="development">.*?(?=<h2 id="more-from-jay-alammar">)',
+                lambda _: "\n".join(groups) + "\n",
+                expected,
+                flags=re.S,
+            )
+        if count != 2:
+            raise ValueError(page)
+        if expected != text:
+            stale.append(page.name)
+            if not check:
+                page.write_text(expected)
     for page in sorted(root.glob("*.md")):
         text = page.read_bytes().decode()
         if (
@@ -54,15 +126,11 @@ def check_or_render(check, root=ROOT):
             and not text.startswith("> [Reading index]")
         ):
             continue
-        links = ["[Contents](README.md)"]
-        if page.name in titles:
-            position = sequence.index(page.name)
-            if position > 0:
-                previous = sequence[position - 1]
-                links.insert(0, f"[← Previous · {titles[previous]}]({previous})")
-            if position + 1 < len(sequence):
-                following = sequence[position + 1]
-                links.append(f"[Next · {titles[following]} →]({following})")
+        pairs = neighbors(page.name, False)
+        companion = page.with_suffix(".html")
+        if companion.exists() and "data-offline-render" not in companion.read_text()[:150]:
+            pairs.insert(0, ("Open full HTML edition", companion.name))
+        links = [f"[{caption}]({target})" for caption, target in pairs]
         block = START + "\n" + " · ".join(links) + "\n" + END + "\n"
         expected = block + "\n" + strip_navigation(text) + "\n" + block
         if text != expected:

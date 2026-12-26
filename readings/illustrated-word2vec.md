@@ -1,5 +1,5 @@
 <!-- reading-navigation -->
-[← Previous · Image classification via fine-tuning with EfficientNet](image-classification-efficientnet-fine-tuning.md) · [Contents](README.md) · [Next · The Illustrated Transformer →](illustrated-transformer.md)
+[Open full HTML edition](illustrated-word2vec.html) · [← Previous · Explainable AI cheat sheet and video](explainable-ai.html) · [Contents](README.md) · [Next · Sequence-to-sequence translation and attention →](attention.html)
 <!-- /reading-navigation -->
 
 > [Reading index](README.md) · [Original](https://jalammar.github.io/illustrated-word2vec/) · [Pinned source](https://github.com/jalammar/jalammar.github.io/blob/e4dbd4bb1cd3f05375d842b6c12f69ff37b01475/_posts/2019-03-27-illustrated-word2vec.md)<br>
@@ -762,5 +762,5 @@ I hope that you now have a sense for word embeddings and the word2vec algorithm.
 <br />
 
 <!-- reading-navigation -->
-[← Previous · Image classification via fine-tuning with EfficientNet](image-classification-efficientnet-fine-tuning.md) · [Contents](README.md) · [Next · The Illustrated Transformer →](illustrated-transformer.md)
+[Open full HTML edition](illustrated-word2vec.html) · [← Previous · Explainable AI cheat sheet and video](explainable-ai.html) · [Contents](README.md) · [Next · Sequence-to-sequence translation and attention →](attention.html)
 <!-- /reading-navigation -->

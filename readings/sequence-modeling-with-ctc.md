@@ -1,5 +1,5 @@
 <!-- reading-navigation -->
-[← Previous · Transposed convolution](transposed-conv.md) · [Contents](README.md) · [Next · The Illustrated Stable Diffusion →](illustrated-stable-diffusion.md)
+[← Previous · Transposed convolution](transposed-conv.md) · [Contents](README.md) · [Next · The Illustrated Stable Diffusion →](illustrated-stable-diffusion.html)
 <!-- /reading-navigation -->
 
 > [Reading index](README.md) · [Original](https://distill.pub/2017/ctc/) · [Pinned source](https://github.com/distillpub/post--ctc/blob/0b75180236978f4f76a78a5aa85d5cb502abf9f0/public/index.html)<br>
@@ -664,5 +664,5 @@ Thanks to Sanjeev Satheesh, Chris Lengerich, Dan Jurafsky and the anonymous revi
 ```
 
 <!-- reading-navigation -->
-[← Previous · Transposed convolution](transposed-conv.md) · [Contents](README.md) · [Next · The Illustrated Stable Diffusion →](illustrated-stable-diffusion.md)
+[← Previous · Transposed convolution](transposed-conv.md) · [Contents](README.md) · [Next · The Illustrated Stable Diffusion →](illustrated-stable-diffusion.html)
 <!-- /reading-navigation -->

@@ -1,0 +1,130 @@
+<!doctype html><html lang="en" data-offline-render><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Geometric Transformations of Images</title><style>
+body{max-width:860px;margin:auto;padding:20px;font:18px/1.65 system-ui,sans-serif;color:#182c40}
+a{color:#065987}img,video{max-width:100%;height:auto}pre,math[display=block],table{overflow:auto;display:block}
+pre{background:#f1f6fa;padding:15px;font:15px/1.5 monospace}
+th,td{padding:6px 12px;border:1px solid #bbb}table{border-collapse:collapse}
+summary{cursor:pointer;color:#065987}blockquote{margin:12px 0;padding:8px 18px;background:#eff6fa}
+h1,h2,h3{line-height:1.25}html{overflow-wrap:anywhere}iframe{width:100%;border:0;height:680px}
+</style></head><body>
+<!-- lesson-nav -->
+<nav aria-label="Reading order" style="font:16px/1.6 system-ui;text-align:center;padding:16px 4px"><a href="README.html">Contents</a></nav>
+<!-- /lesson-nav -->
+<main><blockquote>
+<p><a href="README.html">Reading index</a> · <a href="https://github.com/opencv/opencv/blob/3b97711e5f3006badbf7a6bd03fc7fc9f192571b/doc/py_tutorials/py_imgproc/py_geometric_transformations/py_geometric_transformations.markdown">Original</a> · <a href="https://github.com/opencv/opencv/blob/3b97711e5f3006badbf7a6bd03fc7fc9f192571b/doc/py_tutorials/py_imgproc/py_geometric_transformations/py_geometric_transformations.markdown">Pinned source</a><br> OpenCV contributors · Apache-2.0 · <a href="licenses/opencv-LICENSE.txt">LICENSE</a> · <a href="licenses/opencv-COPYRIGHT.txt">COPYRIGHT</a><br> Markdown edition. Formatting and resource links converted for this collection.</p>
+</blockquote>
+<hr />
+<h1 id="geometric-transformations-of-images">Geometric Transformations of Images</h1>
+<h2 id="goals">Goals</h2>
+<ul>
+<li>Learn to apply different geometric transformations to images, like translation, rotation, affine transformation etc.</li>
+<li>You will see these functions: <strong>cv.getPerspectiveTransform</strong></li>
+</ul>
+<h2 id="transformations">Transformations</h2>
+<p>OpenCV provides two transformation functions, <strong>cv.warpAffine</strong> and <strong>cv.warpPerspective</strong>, with which you can perform all kinds of transformations. <strong>cv.warpAffine</strong> takes a 2x3 transformation matrix while <strong>cv.warpPerspective</strong> takes a 3x3 transformation matrix as input.</p>
+<h3 id="scaling">Scaling</h3>
+<p>Scaling is just resizing of the image. OpenCV comes with a function <strong>cv.resize()</strong> for this purpose. The size of the image can be specified manually, or you can specify the scaling factor. Different interpolation methods are used. Preferable interpolation methods are <strong>cv.INTER_AREA</strong> for shrinking and <strong>cv.INTER_CUBIC</strong> (slow) &amp; <strong>cv.INTER_LINEAR</strong> for zooming. By default, the interpolation method <strong>cv.INTER_LINEAR</strong> is used for all resizing purposes. You can resize an input image with either of following methods:</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> cv2 <span class="im">as</span> cv</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>img <span class="op">=</span> cv.imread(<span class="st">&#39;messi5.jpg&#39;</span>)</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> img <span class="kw">is</span> <span class="kw">not</span> <span class="va">None</span>, <span class="st">&quot;file could not be read, check with os.path.exists()&quot;</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>res <span class="op">=</span> cv.resize(img,<span class="va">None</span>,fx<span class="op">=</span><span class="dv">2</span>, fy<span class="op">=</span><span class="dv">2</span>, interpolation <span class="op">=</span> cv.INTER_CUBIC)</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a><span class="co">#OR</span></span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>height, width <span class="op">=</span> img.shape[:<span class="dv">2</span>]</span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>res <span class="op">=</span> cv.resize(img,(<span class="dv">2</span><span class="op">*</span>width, <span class="dv">2</span><span class="op">*</span>height), interpolation <span class="op">=</span> cv.INTER_CUBIC)</span></code></pre></div>
+<h3 id="translation">Translation</h3>
+<p>Translation is the shifting of an object's location. If you know the shift in the (x,y) direction and let it be <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>t</mi><mi>x</mi></msub><mo>,</mo><msub><mi>t</mi><mi>y</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(t_x,t_y)</annotation></semantics></math>, you can create the transformation matrix <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mtext mathvariant="bold">𝐌</mtext><annotation encoding="application/x-tex">\textbf{M}</annotation></semantics></math> as follows:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>M</mi><mo>=</mo><mrow><mo stretchy="true" form="prefix">[</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd><mtd columnalign="center" style="text-align: center"><msub><mi>t</mi><mi>x</mi></msub></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd><mtd columnalign="center" style="text-align: center"><msub><mi>t</mi><mi>y</mi></msub></mtd></mtr></mtable><mo stretchy="true" form="postfix">]</mo></mrow></mrow><annotation encoding="application/x-tex">
+M = \begin{bmatrix} 1 &amp; 0 &amp; t_x \\ 0 &amp; 1 &amp; t_y  \end{bmatrix}
+</annotation></semantics></math></p>
+<p>You can take make it into a Numpy array of type np.float32 and pass it into the <strong>cv.warpAffine()</strong> function. See the below example for a shift of (100,50):</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> cv2 <span class="im">as</span> cv</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>img <span class="op">=</span> cv.imread(<span class="st">&#39;messi5.jpg&#39;</span>, cv.IMREAD_GRAYSCALE)</span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> img <span class="kw">is</span> <span class="kw">not</span> <span class="va">None</span>, <span class="st">&quot;file could not be read, check with os.path.exists()&quot;</span></span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>rows,cols <span class="op">=</span> img.shape</span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>M <span class="op">=</span> np.float32([[<span class="dv">1</span>,<span class="dv">0</span>,<span class="dv">100</span>],[<span class="dv">0</span>,<span class="dv">1</span>,<span class="dv">50</span>]])</span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>dst <span class="op">=</span> cv.warpAffine(img,M,(cols,rows))</span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a>cv.imshow(<span class="st">&#39;img&#39;</span>,dst)</span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a>cv.waitKey(<span class="dv">0</span>)</span>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a>cv.destroyAllWindows()</span></code></pre></div>
+<p><strong>warning</strong></p>
+<p>The third argument of the <strong>cv.warpAffine()</strong> function is the size of the output image, which should be in the form of <strong>(width, height)</strong>. Remember width = number of columns, and height = number of rows.</p>
+<p>See the result below:</p>
+<p><img src="media/1a3602319039b84ff10ccb26.jpg" alt="image" /></p>
+<h3 id="rotation">Rotation</h3>
+<p>Rotation of an image for an angle <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>θ</mi><annotation encoding="application/x-tex">\theta</annotation></semantics></math> is achieved by the transformation matrix of the form</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>M</mi><mo>=</mo><mrow><mo stretchy="true" form="prefix">[</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mi>c</mi><mi>o</mi><mi>s</mi><mi>θ</mi></mtd><mtd columnalign="center" style="text-align: center"><mi>−</mi><mi>s</mi><mi>i</mi><mi>n</mi><mi>θ</mi></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mi>s</mi><mi>i</mi><mi>n</mi><mi>θ</mi></mtd><mtd columnalign="center" style="text-align: center"><mi>c</mi><mi>o</mi><mi>s</mi><mi>θ</mi></mtd></mtr></mtable><mo stretchy="true" form="postfix">]</mo></mrow></mrow><annotation encoding="application/x-tex">
+M = \begin{bmatrix} cos\theta &amp; -sin\theta \\ sin\theta &amp; cos\theta   \end{bmatrix}
+</annotation></semantics></math></p>
+<p>But OpenCV provides scaled rotation with adjustable center of rotation so that you can rotate at any location you prefer. The modified transformation matrix is given by</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">[</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mi>α</mi></mtd><mtd columnalign="center" style="text-align: center"><mi>β</mi></mtd><mtd columnalign="center" style="text-align: center"><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>α</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>⋅</mo><mi>c</mi><mi>e</mi><mi>n</mi><mi>t</mi><mi>e</mi><mi>r</mi><mi>.</mi><mi>x</mi><mo>−</mo><mi>β</mi><mo>⋅</mo><mi>c</mi><mi>e</mi><mi>n</mi><mi>t</mi><mi>e</mi><mi>r</mi><mi>.</mi><mi>y</mi></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mi>−</mi><mi>β</mi></mtd><mtd columnalign="center" style="text-align: center"><mi>α</mi></mtd><mtd columnalign="center" style="text-align: center"><mi>β</mi><mo>⋅</mo><mi>c</mi><mi>e</mi><mi>n</mi><mi>t</mi><mi>e</mi><mi>r</mi><mi>.</mi><mi>x</mi><mo>+</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>α</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>⋅</mo><mi>c</mi><mi>e</mi><mi>n</mi><mi>t</mi><mi>e</mi><mi>r</mi><mi>.</mi><mi>y</mi></mtd></mtr></mtable><mo stretchy="true" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">
+\begin{bmatrix} \alpha &amp;  \beta &amp; (1- \alpha )  \cdot center.x -  \beta \cdot center.y \\ - \beta &amp;  \alpha &amp;  \beta \cdot center.x + (1- \alpha )  \cdot center.y \end{bmatrix}
+</annotation></semantics></math></p>
+<p>where:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mtable><mtr><mtd columnalign="left" style="text-align: left"><mi>α</mi><mo>=</mo><mi>s</mi><mi>c</mi><mi>a</mi><mi>l</mi><mi>e</mi><mo>⋅</mo><mo>cos</mo><mi>θ</mi><mo>,</mo></mtd></mtr><mtr><mtd columnalign="left" style="text-align: left"><mi>β</mi><mo>=</mo><mi>s</mi><mi>c</mi><mi>a</mi><mi>l</mi><mi>e</mi><mo>⋅</mo><mo>sin</mo><mi>θ</mi></mtd></mtr></mtable><annotation encoding="application/x-tex">
+\begin{array}{l} \alpha =  scale \cdot \cos \theta , \\ \beta =  scale \cdot \sin \theta \end{array}
+</annotation></semantics></math></p>
+<p>To find this transformation matrix, OpenCV provides a function, <strong>cv.getRotationMatrix2D</strong>. Check out the below example which rotates the image by 90 degree with respect to center without any scaling.</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>img <span class="op">=</span> cv.imread(<span class="st">&#39;messi5.jpg&#39;</span>, cv.IMREAD_GRAYSCALE)</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> img <span class="kw">is</span> <span class="kw">not</span> <span class="va">None</span>, <span class="st">&quot;file could not be read, check with os.path.exists()&quot;</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>rows,cols <span class="op">=</span> img.shape</span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a><span class="co"># cols-1 and rows-1 are the coordinate limits.</span></span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>M <span class="op">=</span> cv.getRotationMatrix2D(((cols<span class="op">-</span><span class="dv">1</span>)<span class="op">/</span><span class="fl">2.0</span>,(rows<span class="op">-</span><span class="dv">1</span>)<span class="op">/</span><span class="fl">2.0</span>),<span class="dv">90</span>,<span class="dv">1</span>)</span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>dst <span class="op">=</span> cv.warpAffine(img,M,(cols,rows))</span></code></pre></div>
+<p>See the result:</p>
+<p><img src="media/e72f02b55db4b1c1d2512c0a.jpg" alt="image" /></p>
+<h3 id="affine-transformation">Affine Transformation</h3>
+<p>In affine transformation, all parallel lines in the original image will still be parallel in the output image. To find the transformation matrix, we need three points from the input image and their corresponding locations in the output image. Then <strong>cv.getAffineTransform</strong> will create a 2x3 matrix which is to be passed to <strong>cv.warpAffine</strong>.</p>
+<p>Check the below example, and also look at the points I selected (which are marked in green color):</p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>img <span class="op">=</span> cv.imread(<span class="st">&#39;drawing.png&#39;</span>)</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> img <span class="kw">is</span> <span class="kw">not</span> <span class="va">None</span>, <span class="st">&quot;file could not be read, check with os.path.exists()&quot;</span></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>rows,cols,ch <span class="op">=</span> img.shape</span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>pts1 <span class="op">=</span> np.float32([[<span class="dv">50</span>,<span class="dv">50</span>],[<span class="dv">200</span>,<span class="dv">50</span>],[<span class="dv">50</span>,<span class="dv">200</span>]])</span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>pts2 <span class="op">=</span> np.float32([[<span class="dv">10</span>,<span class="dv">100</span>],[<span class="dv">200</span>,<span class="dv">50</span>],[<span class="dv">100</span>,<span class="dv">250</span>]])</span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a>M <span class="op">=</span> cv.getAffineTransform(pts1,pts2)</span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a>dst <span class="op">=</span> cv.warpAffine(img,M,(cols,rows))</span>
+<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a>plt.subplot(<span class="dv">121</span>),plt.imshow(img),plt.title(<span class="st">&#39;Input&#39;</span>)</span>
+<span id="cb4-13"><a href="#cb4-13" aria-hidden="true" tabindex="-1"></a>plt.subplot(<span class="dv">122</span>),plt.imshow(dst),plt.title(<span class="st">&#39;Output&#39;</span>)</span>
+<span id="cb4-14"><a href="#cb4-14" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code></pre></div>
+<p>See the result:</p>
+<p><img src="media/0daa883e2f64d651467b4f12.jpg" alt="image" /></p>
+<h3 id="perspective-transformation">Perspective Transformation</h3>
+<p>For perspective transformation, you need a 3x3 transformation matrix. Straight lines will remain straight even after the transformation. To find this transformation matrix, you need 4 points on the input image and corresponding points on the output image. Among these 4 points, 3 of them should not be collinear. Then the transformation matrix can be found by the function <strong>cv.getPerspectiveTransform</strong>. Then apply <strong>cv.warpPerspective</strong> with this 3x3 transformation matrix.</p>
+<p>See the code below:</p>
+<div class="sourceCode" id="cb5"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>img <span class="op">=</span> cv.imread(<span class="st">&#39;sudoku.png&#39;</span>)</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> img <span class="kw">is</span> <span class="kw">not</span> <span class="va">None</span>, <span class="st">&quot;file could not be read, check with os.path.exists()&quot;</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>rows,cols,ch <span class="op">=</span> img.shape</span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>pts1 <span class="op">=</span> np.float32([[<span class="dv">56</span>,<span class="dv">65</span>],[<span class="dv">368</span>,<span class="dv">52</span>],[<span class="dv">28</span>,<span class="dv">387</span>],[<span class="dv">389</span>,<span class="dv">390</span>]])</span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>pts2 <span class="op">=</span> np.float32([[<span class="dv">0</span>,<span class="dv">0</span>],[<span class="dv">300</span>,<span class="dv">0</span>],[<span class="dv">0</span>,<span class="dv">300</span>],[<span class="dv">300</span>,<span class="dv">300</span>]])</span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>M <span class="op">=</span> cv.getPerspectiveTransform(pts1,pts2)</span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a>dst <span class="op">=</span> cv.warpPerspective(img,M,(<span class="dv">300</span>,<span class="dv">300</span>))</span>
+<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a>plt.subplot(<span class="dv">121</span>),plt.imshow(img),plt.title(<span class="st">&#39;Input&#39;</span>)</span>
+<span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a>plt.subplot(<span class="dv">122</span>),plt.imshow(dst),plt.title(<span class="st">&#39;Output&#39;</span>)</span>
+<span id="cb5-14"><a href="#cb5-14" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code></pre></div>
+<p>Result:</p>
+<p><img src="media/c66f4509da1c189a11006d43.jpg" alt="image" /></p>
+<h2 id="additional-resources">Additional Resources</h2>
+<ol type="1">
+<li>"Computer Vision: Algorithms and Applications", Richard Szeliski</li>
+</ol>
+</main>
+<!-- lesson-nav -->
+<nav aria-label="Reading order" style="font:16px/1.6 system-ui;text-align:center;padding:16px 4px"><a href="README.html">Contents</a></nav>
+<!-- /lesson-nav -->
+</body></html>

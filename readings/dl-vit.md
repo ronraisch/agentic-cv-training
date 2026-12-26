@@ -1,5 +1,5 @@
 <!-- reading-navigation -->
-[← Previous · The Illustrated Transformer](illustrated-transformer.md) · [Contents](README.md) · [Next · Investigating Vision Transformer representations →](probing-vits.md)
+[← Previous · The Illustrated GPT-2](illustrated-gpt2.html) · [Contents](README.md) · [Next · Investigating Vision Transformer representations →](probing-vits.md)
 <!-- /reading-navigation -->
 
 > [Original](https://github.com/mrdbourke/pytorch-deep-learning/blob/a16552001d963d078390d5bbdfc321e7e7c94bd1/08_pytorch_paper_replicating.ipynb) · Daniel Bourke · [MIT](licenses/dl-vit.txt)<br>
@@ -2620,7 +2620,7 @@ At least the loss looks like it's heading the right direction but the accuracy c
 
 These results are likely because of the difference in data resources and training regime of our ViT model versus the ViT paper.
 
-It seems our model is [severely underfitting](learnpytorch.io/04_pytorch_custom_datasets/#82-how-to-deal-with-underfitting) (not achieving the results we'd like it to).
+It seems our model is [severely underfitting](https://www.learnpytorch.io/04_pytorch_custom_datasets/#82-how-to-deal-with-underfitting) (not achieving the results we'd like it to).
 
 How about we see if we can fix that by bringing in a pretrained ViT model?
 
@@ -3061,5 +3061,5 @@ All exercises should be completed using [device-agnostic code](https://pytorch.o
     * [An Image is Worth 16x16 Words: Transformers for Image Recognition at Scale](https://youtu.be/TrdevFK_am4) (the paper that introduced the ViT architecture).
 
 <!-- reading-navigation -->
-[← Previous · The Illustrated Transformer](illustrated-transformer.md) · [Contents](README.md) · [Next · Investigating Vision Transformer representations →](probing-vits.md)
+[← Previous · The Illustrated GPT-2](illustrated-gpt2.html) · [Contents](README.md) · [Next · Investigating Vision Transformer representations →](probing-vits.md)
 <!-- /reading-navigation -->

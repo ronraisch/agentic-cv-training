@@ -1,5 +1,5 @@
 <!-- reading-navigation -->
-[Contents](README.md)
+[Open full HTML edition](illustrated-bert.html) · [Contents](README.md)
 <!-- /reading-navigation -->
 
 > [Reading index](README.md) · [Original](https://jalammar.github.io/illustrated-bert/) · [Pinned source](https://github.com/jalammar/jalammar.github.io/blob/e4dbd4bb1cd3f05375d842b6c12f69ff37b01475/_posts/2018-12-03-illustrated-bert.md)<br>
@@ -342,5 +342,5 @@ You can also check out the [PyTorch implementation of BERT](https://github.com/h
 Thanks to [Jacob Devlin](https://github.com/jacobdevlin-google), [Matt Gardner](https://twitter.com/nlpmattg), [Kenton Lee](https://github.com/kentonl),  [Mark Neumann](https://twitter.com/markneumannnn), and [Matthew Peters](https://twitter.com/mattthemathman) for providing feedback on earlier drafts of this post.
 
 <!-- reading-navigation -->
-[Contents](README.md)
+[Open full HTML edition](illustrated-bert.html) · [Contents](README.md)
 <!-- /reading-navigation -->

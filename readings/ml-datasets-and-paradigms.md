@@ -8,9 +8,237 @@
 
 ---
 
-# Datasets and kinds of machine learning
+# Introduction
+<a name="chap_introduction"></a>
 
-## Data
+Until recently, nearly every computer program that we interact with daily
+was coded by software developers from first principles.
+Say that we wanted to write an application to manage an e-commerce platform.
+After huddling around a whiteboard for a few hours to ponder the problem,
+we would come up with the broad strokes of a working solution that might probably look something like this:
+(i) users interact with the application through an interface
+running in a web browser or mobile application;
+(ii) our application interacts with a commercial-grade database engine
+to keep track of each user's state and maintain records
+of historical transactions; 
+and (iii) at the heart of our application,
+the *business logic* (you might say, the *brains*) of our application
+spells out in methodical detail the appropriate action
+that our program should take in every conceivable circumstance.
+
+To build the brains of our application,
+we would have to step through every possible corner case
+that we anticipate encountering, devising appropriate rules.
+Each time a customer clicks to add an item to their shopping cart,
+we add an entry to the shopping cart database table,
+associating that user's ID with the requested product's ID.
+While few developers ever get it completely right the first time
+(it might take some test runs to work out the kinks),
+for the most part, we could write such a program from first principles
+and confidently launch it 
+*before* ever seeing a real customer.
+Our ability to design automated systems from first principles
+that drive functioning products and systems, 
+often in novel situations,
+is a remarkable cognitive feat.
+And when you are able to devise solutions that work $100\%$ of the time,
+you should not be using machine learning.
+
+Fortunately for the growing community of machine learning scientists,
+many tasks that we would like to automate
+do not bend so easily to human ingenuity.
+Imagine huddling around the whiteboard with the smartest minds you know,
+but this time you are tackling one of the following problems:
+
+* Write a program that predicts tomorrow's weather given geographic information, satellite images, and a trailing window of past weather.
+* Write a program that takes in a question, expressed in free-form text, and  answers it correctly.
+* Write a program that given an image can identify all the people it contains,  drawing outlines around each.
+* Write a program that presents users with products that they are likely to   enjoy but unlikely, in the natural course of browsing, to encounter.
+
+In each of these cases, even elite programmers
+are incapable of coding up solutions from scratch.
+The reasons for this can vary. Sometimes the program
+that we are looking for follows a pattern that changes over time,
+and we need our programs to adapt.
+In other cases, the relationship (say between pixels,
+and abstract categories) may be too complicated,
+requiring thousands or millions of computations
+that are beyond our conscious understanding
+even if our eyes manage the task effortlessly.
+*Machine learning* is the study of powerful
+techniques that can learn from experience.
+As a machine learning algorithm accumulates more experience,
+typically in the form of observational data or
+interactions with an environment, its performance improves.
+Contrast this with our deterministic e-commerce platform,
+which performs according to the same business logic,
+no matter how much experience accrues,
+until the developers themselves learn and decide
+that it is time to update the software.
+In this book, we will teach you the fundamentals of machine learning,
+and focus in particular on *deep learning*, 
+a powerful set of techniques
+driving innovations in areas as diverse as computer vision,
+natural language processing, healthcare, and genomics.
+
+## A Motivating Example
+
+Before beginning writing, the authors of this book,
+like much of the work force, had to become caffeinated.
+We hopped in the car and started driving.
+Using an iPhone, Alex called out "Hey Siri",
+awakening the phone's voice recognition system.
+Then Mu commanded "directions to Blue Bottle coffee shop".
+The phone quickly displayed the transcription of his command.
+It also recognized that we were asking for directions
+and launched the Maps application (app)
+to fulfill our request.
+Once launched, the Maps app identified a number of routes.
+Next to each route, the phone displayed a predicted transit time.
+While we fabricated this story for pedagogical convenience,
+it demonstrates that in the span of just a few seconds,
+our everyday interactions with a smart phone
+can engage several machine learning models.
+
+
+Imagine just writing a program to respond to a *wake word*
+such as "Alexa", "OK Google", and "Hey Siri".
+Try coding it up in a room by yourself
+with nothing but a computer and a code editor,
+as illustrated in [fig_wake_word](#fig_wake_word).
+How would you write such a program from first principles?
+Think about it... the problem is hard.
+Every second, the microphone will collect roughly 
+44000 samples.
+Each sample is a measurement of the amplitude of the sound wave.
+What rule could map reliably from a snippet of raw audio to confident predictions 
+$\{\text{yes}, \text{no}\}$
+on whether the snippet contains the wake word?
+If you are stuck, do not worry.
+We do not know how to write such a program from scratch either.
+That is why we use machine learning.
+
+![Identify a wake word.](media/9b91dd2e83bcbdb58b3fa78e.svg)
+<a name="fig_wake_word"></a>
+
+
+Here is the trick.
+Often, even when we do not know how to tell a computer
+explicitly how to map from inputs to outputs,
+we are nonetheless capable of performing the cognitive feat ourselves.
+In other words, even if you do not know
+how to program a computer to recognize the word "Alexa",
+you yourself are able to recognize it.
+Armed with this ability, we can collect a huge *dataset*
+containing examples of audio 
+and label those that do
+and that do not contain the wake word.
+In the machine learning approach, 
+we do not attempt to design a system
+*explicitly* to recognize wake words.
+Instead, we define a flexible program
+whose behavior is determined by a number of *parameters*.
+Then we use the dataset to determine the best possible set of parameters, 
+those that improve the performance of our program
+with respect to some measure of performance on the task of interest.
+
+You can think of the parameters as knobs that we can turn,
+manipulating the behavior of the program.
+Fixing the parameters, we call the program a *model*.
+The set of all distinct programs (input-output mappings)
+that we can produce just by manipulating the parameters
+is called a *family* of models.
+And the meta-program that uses our dataset
+to choose the parameters is called a *learning algorithm*.
+
+Before we can go ahead and engage the learning algorithm,
+we have to define the problem precisely,
+pinning down the exact nature of the inputs and outputs,
+and choosing an appropriate model family.
+In this case, 
+our model receives a snippet of audio as *input*,
+and the model 
+generates a selection among 
+$\{\text{yes}, \text{no}\}$ as *output*.
+If all goes according to plan 
+the model's guesses will
+typically be correct as to 
+whether the snippet contains the wake word.
+
+If we choose the right family of models,
+there should exist one setting of the knobs
+such that the model fires "yes" every time it hears the word "Alexa".
+Because the exact choice of the wake word is arbitrary,
+we will probably need a model family sufficiently rich that,
+via another setting of the knobs, it could fire "yes"
+only upon hearing the word "Apricot".
+We expect that the same model family should be suitable
+for "Alexa" recognition and "Apricot" recognition
+because they seem, intuitively, to be similar tasks.
+However, we might need a different family of models entirely
+if we want to deal with fundamentally different inputs or outputs,
+say if we wanted to map from images to captions,
+or from English sentences to Chinese sentences.
+
+As you might guess, if we just set all of the knobs randomly,
+it is unlikely that our model will recognize "Alexa",
+"Apricot", or any other English word.
+In machine learning, 
+the *learning* is the process
+by which we discover the right setting of the knobs
+coercing the desired behavior from our model.
+In other words,
+we *train* our model with data.
+As shown in [fig_ml_loop](#fig_ml_loop), the training process usually looks like the following:
+
+1. Start off with a randomly initialized model that cannot do anything useful.
+1. Grab some of your data (e.g., audio snippets and corresponding $\{\text{yes}, \text{no}\}$ labels).
+1. Tweak the knobs so the model sucks less with respect to those examples.
+1. Repeat Step 2 and 3 until the model is awesome.
+
+![A typical training process.](media/963a7ebf0c93835dde0ba641.svg)
+<a name="fig_ml_loop"></a>
+
+To summarize, rather than code up a wake word recognizer,
+we code up a program that can *learn* to recognize wake words,
+if we present it with a large labeled dataset.
+You can think of this act of determining a program's behavior
+by presenting it with a dataset as *programming with data*.
+That is to say,
+we can "program" a cat detector by providing our machine learning system
+with many examples of cats and dogs.
+This way the detector will eventually learn to emit a very large positive number if it is a cat, a very large negative number if it is a dog,
+and something closer to zero if it is not sure,
+and this barely scratches the surface of what machine learning can do.
+Deep learning,
+which we will explain in greater detail later,
+is just one among many popular methods
+for solving machine learning problems.
+
+## Key Components
+
+In our wake word example, we described a dataset
+consisting of audio snippets and binary labels, 
+and we
+gave a hand-wavy sense of how we might train
+a model to approximate a mapping from snippets to classifications.
+This sort of problem, 
+where we try to predict a designated unknown label
+based on known inputs
+given a dataset consisting of examples
+for which the labels are known, 
+is called *supervised learning*.
+This is just one among many kinds of machine learning problems.
+Later we will take a deep dive into different machine learning problems.
+First, we would like to shed more light on some core components
+that will follow us around, no matter what kind of machine learning problem we take on:
+
+1. The *data* that we can learn from.
+1. A *model* of how to transform the data.
+1. An *objective function* that quantifies how well (or badly) the model is doing.
+1. An *algorithm* to adjust the model's parameters to optimize the objective function.
+
+### Data
 
 It might go without saying that you cannot do data science without data.
 We could lose hundreds of pages pondering what precisely constitutes data,
@@ -981,6 +1209,460 @@ we call the problem a *contextual bandit problem*.
 When there is no state, just a set of available actions
 with initially unknown rewards, this problem
 is the classic *multi-armed bandit problem*.
+
+## Roots
+
+We have just reviewed
+a small subset of problems that machine learning 
+can address.
+For a diverse set of machine learning problems,
+deep learning provides powerful tools for solving them.
+Although many deep learning methods
+are recent inventions,
+the core idea of programming with data and neural networks (names of many deep learning models)
+has been studied for centuries.
+In fact,
+humans have held the desire to analyze data
+and to predict future outcomes for long
+and much of natural science has its roots in this.
+For instance, the Bernoulli distribution is named after
+[Jacob Bernoulli (1655--1705)](https://en.wikipedia.org/wiki/Jacob_Bernoulli), and the Gaussian distribution was discovered
+by [Carl Friedrich Gauss (1777--1855)](https://en.wikipedia.org/wiki/Carl_Friedrich_Gauss).
+He invented, for instance, the least mean squares algorithm,
+which is still used today for countless problems
+from insurance calculations to medical diagnostics.
+These tools gave rise to an experimental approach
+in the natural sciences---for instance, Ohm's law
+relating current and voltage in a resistor
+is perfectly described by a linear model.
+
+Even in the middle ages, mathematicians had a keen intuition of estimates.
+For instance, the geometry book of [Jacob Köbel (1460--1533)](https://www.maa.org/press/periodicals/convergence/mathematical-treasures-jacob-kobels-geometry) illustrates
+averaging the length of 16 adult men's feet to obtain the average foot length.
+
+![Estimating the length of a foot.](media/f03795612ec9cdad1c0c0fbd.jpg)
+
+<a name="fig_koebel"></a>
+
+[fig_koebel](#fig_koebel) illustrates how this estimator works.
+The 16 adult men were asked to line up in a row, when leaving the church.
+Their aggregate length was then divided by 16
+to obtain an estimate for what now amounts to 1 foot.
+This "algorithm" was later improved to deal with misshapen feet---the
+2 men with the shortest and longest feet respectively were sent away,
+averaging only over the remainder.
+This is one of the earliest examples of the trimmed mean estimate.
+
+Statistics really took off with the collection and availability of data.
+One of its titans, [Ronald Fisher (1890--1962)](https://en.wikipedia.org/wiki/Ronald_Fisher),
+contributed significantly to its theory
+and also its applications in genetics.
+Many of his algorithms (such as linear discriminant analysis)
+and formula (such as the Fisher information matrix)
+are still in frequent use today. 
+In fact,
+even the Iris dataset
+that Fisher released in 1936 is still used sometimes
+to illustrate machine learning algorithms.
+He was also a proponent of eugenics,
+which should remind us that the morally dubious use of data science
+has as long and enduring a history as its productive use
+in industry and the natural sciences.
+
+A second influence for machine learning came from information theory by
+[Claude Shannon (1916--2001)](https://en.wikipedia.org/wiki/Claude_Shannon) and the theory of computation via [Alan Turing (1912--1954)](https://en.wikipedia.org/wiki/Alan_Turing).
+Turing posed the question "can machines think?”
+in his famous paper *Computing Machinery and Intelligence* [`Turing.1950`].
+In what he described as the Turing test, a machine
+can be considered *intelligent* if it is difficult
+for a human evaluator to distinguish between the replies
+from a machine and a human based on textual interactions.
+
+Another influence can be found in neuroscience and psychology.
+After all, humans clearly exhibit intelligent behavior.
+It is thus only reasonable to ask whether one could explain
+and possibly reverse engineer this capacity.
+One of the oldest algorithms inspired in this fashion
+was formulated by [Donald Hebb (1904--1985)](https://en.wikipedia.org/wiki/Donald_O._Hebb).
+In his groundbreaking book *The Organization of Behavior* [`Hebb.Hebb.1949`],
+he posited that neurons learn by positive reinforcement.
+This became known as the Hebbian learning rule.
+It is the prototype of Rosenblatt's perceptron learning algorithm
+and it laid the foundations of many stochastic gradient descent algorithms
+that underpin deep learning today: reinforce desirable behavior
+and diminish undesirable behavior to obtain good settings
+of the parameters in a neural network.
+
+Biological inspiration is what gave *neural networks* their name.
+For over a century (dating back to the models of Alexander Bain, 1873
+and James Sherrington, 1890), researchers have tried to assemble
+computational circuits that resemble networks of interacting neurons.
+Over time, the interpretation of biology has become less literal
+but the name stuck. At its heart, lie a few key principles
+that can be found in most networks today:
+
+* The alternation of linear and nonlinear processing units, often referred to as *layers*.
+* The use of the chain rule (also known as *backpropagation*) for adjusting parameters in the entire network at once.
+
+After initial rapid progress, research in neural networks
+languished from around 1995 until 2005.
+This was mainly due to two reasons.
+First, training a network is computationally very expensive.
+While random-access memory was plentiful at the end of the past century,
+computational power was scarce.
+Second, datasets were relatively small.
+In fact, Fisher's Iris dataset from 1932
+was a popular tool for testing the efficacy of algorithms.
+The MNIST dataset with its 60000 handwritten digits was considered huge.
+
+Given the scarcity of data and computation,
+strong statistical tools such as kernel methods,
+decision trees and graphical models proved empirically superior.
+Unlike neural networks, they did not require weeks to train
+and provided predictable results with strong theoretical guarantees.
+
+
+## The Road to Deep Learning
+
+Much of this changed with 
+the ready availability of large amounts of data,
+due to the World Wide Web, 
+the advent of companies serving
+hundreds of millions of users online, 
+a dissemination of cheap, high-quality sensors, 
+cheap data storage (Kryder's law),
+and cheap computation (Moore's law), in particular in the form of GPUs, originally engineered for computer gaming.
+Suddenly algorithms and models that seemed computationally infeasible
+became relevant (and vice versa).
+This is best illustrated in [tab_intro_decade](#tab_intro_decade).
+
+:Dataset vs. computer memory and computational power
+
+|Decade|Dataset|Memory|Floating point calculations per second|
+|:--|:-|:-|:-|
+|1970|100 (Iris)|1 KB|100 KF (Intel 8080)|
+|1980|1 K (House prices in Boston)|100 KB|1 MF (Intel 80186)|
+|1990|10 K (optical character recognition)|10 MB|10 MF (Intel 80486)|
+|2000|10 M (web pages)|100 MB|1 GF (Intel Core)|
+|2010|10 G (advertising)|1 GB|1 TF (Nvidia C2050)|
+|2020|1 T (social network)|100 GB|1 PF (Nvidia DGX-2)|
+<a name="tab_intro_decade"></a>
+
+It is evident that random-access memory has not kept pace with the growth in data.
+At the same time, the increase in computational power
+has outpaced that of the data available.
+This means that statistical models need to become more memory efficient
+(this is typically achieved by adding nonlinearities)
+while simultaneously being able to spend more time
+on optimizing these parameters, due to an increased computational budget.
+Consequently, the sweet spot in machine learning and statistics
+moved from (generalized) linear models and kernel methods to deep neural networks.
+This is also one of the reasons why many of the mainstays
+of deep learning, such as multilayer perceptrons
+[`McCulloch.Pitts.1943`], convolutional neural networks
+[`LeCun.Bottou.Bengio.ea.1998`], long short-term memory
+[`Hochreiter.Schmidhuber.1997`],
+and Q-Learning [`Watkins.Dayan.1992`],
+were essentially "rediscovered" in the past decade,
+after laying comparatively dormant for considerable time.
+
+The recent progress in statistical models, applications, and algorithms
+has sometimes been likened to the Cambrian explosion:
+a moment of rapid progress in the evolution of species.
+Indeed, the state of the art is not just a mere consequence
+of available resources, applied to decades old algorithms.
+Note that the list below barely scratches the surface
+of the ideas that have helped researchers achieve tremendous progress
+over the past decade.
+
+
+* Novel methods for capacity control, such as *dropout*
+  [`Srivastava.Hinton.Krizhevsky.ea.2014`],
+  have helped to mitigate the danger of overfitting.
+  This was achieved by applying noise injection [`Bishop.1995`]
+  throughout the neural network, replacing weights by random variables
+  for training purposes.
+* Attention mechanisms solved a second problem
+  that had plagued statistics for over a century:
+  how to increase the memory and complexity of a system without
+  increasing the number of learnable parameters.
+  Researchers found an elegant solution
+  by using what can only be viewed as a learnable pointer structure [`Bahdanau.Cho.Bengio.2014`].
+  Rather than having to remember an entire text sequence, e.g.,
+  for machine translation in a fixed-dimensional representation,
+  all that needed to be stored was a pointer to the intermediate state
+  of the translation process. This allowed for significantly
+  increased accuracy for long sequences, since the model
+  no longer needed to remember the entire sequence before
+  commencing the generation of a new sequence.
+* Multi-stage designs, e.g., via the memory networks 
+  [`Sukhbaatar.Weston.Fergus.ea.2015`] and the neural programmer-interpreter [`Reed.De-Freitas.2015`]
+  allowed statistical modelers to describe iterative approaches to reasoning. These tools allow for an internal state of the deep neural network
+  to be modified repeatedly, thus carrying out subsequent steps
+  in a chain of reasoning, similar to how a processor
+  can modify memory for a computation.
+* Another key development was the invention of generative adversarial networks
+  [`Goodfellow.Pouget-Abadie.Mirza.ea.2014`].
+  Traditionally, statistical methods for density estimation
+  and generative models focused on finding proper probability distributions
+  and (often approximate) algorithms for sampling from them.
+  As a result, these algorithms were largely limited by the lack of
+  flexibility inherent in the statistical models.
+  The crucial innovation in generative adversarial networks was to replace the sampler
+  by an arbitrary algorithm with differentiable parameters.
+  These are then adjusted in such a way that the discriminator
+  (effectively a two-sample test) cannot distinguish fake from real data.
+  Through the ability to use arbitrary algorithms to generate data,
+  it opened up density estimation to a wide variety of techniques.
+  Examples of galloping Zebras [`Zhu.Park.Isola.ea.2017`]
+  and of fake celebrity faces [`Karras.Aila.Laine.ea.2017`]
+  are both testimony to this progress.
+  Even amateur doodlers can produce
+  photorealistic images based on just sketches that describe
+  how the layout of a scene looks like [`Park.Liu.Wang.ea.2019`].
+* In many cases, a single GPU is insufficient to process
+  the large amounts of data available for training.
+  Over the past decade the ability to build parallel and
+  distributed training algorithms has improved significantly.
+  One of the key challenges in designing scalable algorithms
+  is that the workhorse of deep learning optimization,
+  stochastic gradient descent, relies on relatively
+  small minibatches of data to be processed.
+  At the same time, small batches limit the efficiency of GPUs.
+  Hence, training on 1024 GPUs with a minibatch size of,
+  say 32 images per batch amounts to an aggregate minibatch
+  of about 32000 images. Recent work, first by Li [`Li.2017`],
+  and subsequently by [`You.Gitman.Ginsburg.2017`]
+  and [`Jia.Song.He.ea.2018`] pushed the size up to 64000 observations,
+  reducing training time for the ResNet-50 model on the ImageNet dataset to less than 7 minutes.
+  For comparison---initially training times were measured in the order of days.
+* The ability to parallelize computation has also contributed quite crucially
+  to progress in reinforcement learning, at least whenever simulation is an
+  option. This has led to significant progress in computers achieving
+  superhuman performance in Go, Atari games, Starcraft, and in physics
+  simulations (e.g., using MuJoCo). See e.g.,
+  [`Silver.Huang.Maddison.ea.2016`] for a description
+  of how to achieve this in AlphaGo. In a nutshell,
+  reinforcement learning works best if plenty of (state, action, reward) triples are available, i.e., whenever it is possible to try out lots of things to learn how they relate to each
+  other. Simulation provides such an avenue.
+* Deep learning frameworks have played a crucial role
+  in disseminating ideas. The first generation of frameworks
+  allowing for easy modeling encompassed
+  [Caffe](https://github.com/BVLC/caffe),
+  [Torch](https://github.com/torch), and
+  [Theano](https://github.com/Theano/Theano).
+  Many seminal papers were written using these tools.
+  By now, they have been superseded by
+  [TensorFlow](https://github.com/tensorflow/tensorflow) (often used via its high level API [Keras](https://github.com/keras-team/keras)), [CNTK](https://github.com/Microsoft/CNTK), [Caffe 2](https://github.com/caffe2/caffe2), and [Apache MXNet](https://github.com/apache/incubator-mxnet). The third generation of tools, namely imperative tools for deep learning,
+  was arguably spearheaded by [Chainer](https://github.com/chainer/chainer),
+  which used a syntax similar to Python NumPy to describe models.
+  This idea was adopted by both [PyTorch](https://github.com/pytorch/pytorch),
+  the [Gluon API](https://github.com/apache/incubator-mxnet) of MXNet, and [Jax](https://github.com/google/jax).
+
+
+The division of labor between system researchers building better tools
+and statistical modelers building better neural networks
+has greatly simplified things. For instance,
+training a linear logistic regression model
+used to be a nontrivial homework problem,
+worthy to give to new machine learning
+Ph.D. students at Carnegie Mellon University in 2014.
+By now, this task can be accomplished with less than 10 lines of code,
+putting it firmly into the grasp of programmers.
+
+## Success Stories
+
+AI has a long history of delivering results
+that would be difficult to accomplish otherwise.
+For instance, 
+the mail sorting systems
+using optical character recognition
+have been deployed since the 1990s.
+This is, after all, the source of the famous MNIST dataset  of handwritten digits.
+The same applies to reading checks for bank deposits and scoring
+creditworthiness of applicants.
+Financial transactions are checked for fraud automatically.
+This forms the backbone of many e-commerce payment systems,
+such as PayPal, Stripe, AliPay, WeChat, Apple, Visa, and MasterCard.
+Computer programs for chess have been competitive for decades.
+Machine learning feeds search, recommendation, personalization,
+and ranking on the Internet.
+In other words, machine learning is pervasive, albeit often hidden from sight.
+
+It is only recently that AI
+has been in the limelight, mostly due to
+solutions to problems
+that were considered intractable previously
+and that are directly related to consumers.
+Many of such advances are attributed to deep learning.
+
+* Intelligent assistants, such as Apple's Siri, Amazon's Alexa, and Google's
+  assistant, are able to answer spoken questions with a reasonable degree of
+  accuracy. This includes menial tasks such as turning on light switches (a boon to the disabled) up to making barber's appointments and offering phone support dialog. This is likely the most noticeable sign that AI is affecting our lives.
+* A key ingredient in digital assistants is the ability to recognize speech
+  accurately. Gradually the accuracy of such systems has increased to the point
+  where they reach human parity for certain
+  applications [`Xiong.Wu.Alleva.ea.2018`].
+* Object recognition likewise has come a long way. Estimating the object in a
+  picture was a fairly challenging task in 2010. On the ImageNet benchmark researchers from NEC Labs and University of Illinois at Urbana-Champaign achieved a top-5 error rate of 28% [`Lin.Lv.Zhu.ea.2010`]. By 2017,
+  this error rate was reduced to 2.25% [`Hu.Shen.Sun.2018`]. Similarly, stunning
+  results have been achieved for identifying birds or diagnosing skin cancer.
+* Games used to be a bastion of human intelligence.
+  Starting from TD-Gammon, a program for playing backgammon using temporal difference reinforcement learning, algorithmic and computational progress has led to algorithms
+  for a wide range of applications. Unlike backgammon,
+  chess has a much more complex state space and set of actions.
+  DeepBlue beat Garry Kasparov using massive parallelism,
+  special-purpose hardware and efficient search through the game tree [`Campbell.Hoane-Jr.Hsu.2002`].
+  Go is more difficult still, due to its huge state space.
+  AlphaGo reached human parity in 2015, using deep learning combined with Monte Carlo tree sampling [`Silver.Huang.Maddison.ea.2016`].
+  The challenge in Poker was that the state space is
+  large and it is not fully observed (we do not know the opponents'
+  cards). Libratus exceeded human performance in Poker using efficiently
+  structured strategies [`Brown.Sandholm.2017`].
+  This illustrates the impressive progress in games
+  and the fact that advanced algorithms played a crucial part in them.
+* Another indication of progress in AI is the advent of self-driving cars
+  and trucks. While full autonomy is not quite within reach yet,
+  excellent progress has been made in this direction,
+  with companies such as Tesla, NVIDIA,
+  and Waymo shipping products that enable at least partial autonomy.
+  What makes full autonomy so challenging is that proper driving
+  requires the ability to perceive, to reason and to incorporate rules
+  into a system. At present, deep learning is used primarily
+  in the computer vision aspect of these problems.
+  The rest is heavily tuned by engineers.
+
+
+
+Again, the above list barely scratches the surface of where machine learning has impacted practical applications. For instance, robotics, logistics, computational biology, particle physics, and astronomy owe some of their most impressive recent advances at least in parts to machine learning. Machine learning is thus becoming a ubiquitous tool for engineers and scientists.
+
+Frequently, the question of the AI apocalypse, or the AI singularity
+has been raised in non-technical articles on AI.
+The fear is that somehow machine learning systems
+will become sentient and decide independently from their programmers
+(and masters) about things that directly affect the livelihood of humans.
+To some extent, AI already affects the livelihood of humans
+in an immediate way:
+creditworthiness is assessed automatically,
+autopilots mostly navigate vehicles, decisions about
+whether to grant bail use statistical data as input.
+More frivolously, we can ask Alexa to switch on the coffee machine.
+
+Fortunately, we are far from a sentient AI system
+that is ready to manipulate its human creators (or burn their coffee).
+First, AI systems are engineered, trained and deployed in a specific,
+goal-oriented manner. While their behavior might give the illusion
+of general intelligence, it is a combination of rules, heuristics
+and statistical models that underlie the design.
+Second, at present tools for *artificial general intelligence*
+simply do not exist that are able to improve themselves,
+reason about themselves, and that are able to modify,
+extend, and improve their own architecture
+while trying to solve general tasks.
+
+A much more pressing concern is how AI is being used in our daily lives.
+It is likely that many menial tasks fulfilled by truck drivers
+and shop assistants can and will be automated.
+Farm robots will likely reduce the cost for organic farming
+but they will also automate harvesting operations.
+This phase of the industrial revolution
+may have profound consequences on large swaths of society,
+since truck drivers and shop assistants are some
+of the most common jobs in many countries.
+Furthermore, statistical models, when applied without care
+can lead to racial, gender, or age bias and raise
+reasonable concerns about procedural fairness
+if automated to drive consequential decisions.
+It is important to ensure that these algorithms are used with care.
+With what we know today, this strikes us a much more pressing concern
+than the potential of malevolent superintelligence to destroy humanity.
+
+
+## Characteristics
+
+Thus far, we have talked about machine learning broadly, which is both a branch of AI and an approach to AI.
+Though deep learning is a subset of machine learning,
+the dizzying set of algorithms and applications makes it difficult to assess what specifically the ingredients for deep learning might be. 
+This is as difficult as trying to pin down required ingredients for pizza since almost every component is substitutable.
+
+As we have described, machine learning can
+use data to learn transformations between inputs and outputs,
+such as transforming audio into text in speech recognition.
+In doing so, it is often necessary to represent data in a way suitable for algorithms to transform such representations into the output.
+*Deep learning* is *deep* in precisely the sense
+that its models
+learn many *layers* of transformations,
+where each layer offers the representation
+at one level.
+For example,
+layers near the input may represent 
+low-level details of the data,
+while layers closer to the classification output
+may represent more abstract concepts used for discrimination.
+Since *representation learning* aims at
+finding the representation itself,
+deep learning can be referred to as multi-level
+representation learning.
+
+The problems that we have discussed so far, such as learning
+from the raw audio signal, 
+the raw pixel values of images,
+or mapping between sentences of arbitrary lengths and
+their counterparts in foreign languages,
+are those
+where deep learning excels and where traditional 
+machine learning
+methods falter.
+It turns out that these many-layered models
+are capable of addressing low-level perceptual data
+in a way that previous tools could not.
+Arguably the most significant commonality in deep learning methods is the use of *end-to-end training*. 
+That is, rather than assembling a system based on components that are individually tuned, one builds the system and then tunes their performance jointly.
+For instance, in computer vision scientists used to separate the process of *feature engineering* from the process of building machine learning models. The Canny edge detector [`Canny.1987`] and Lowe's SIFT feature extractor [`Lowe.2004`] reigned supreme for over a decade as algorithms for mapping images into feature vectors.
+In bygone days, the crucial part of applying machine learning to these problems
+consisted of coming up with manually-engineered ways
+of transforming the data into some form amenable to shallow models.
+Unfortunately, there is only so little that humans can accomplish by ingenuity in comparison with a consistent evaluation over millions of choices carried out automatically by an algorithm.
+When deep learning took over,
+these feature extractors were replaced by automatically tuned filters, yielding superior accuracy.
+
+Thus,
+one key advantage of deep learning is that it replaces not
+only the shallow models at the end of traditional learning pipelines,
+but also the labor-intensive process of 
+feature engineering.
+Moreover, by replacing much of the domain-specific preprocessing,
+deep learning has eliminated many of the boundaries
+that previously separated computer vision, speech recognition,
+natural language processing, medical informatics, and other application areas,
+offering a unified set of tools for tackling diverse problems.
+
+Beyond end-to-end training, 
+we are experiencing a transition from parametric statistical descriptions to fully nonparametric models. When data are scarce, one needs to rely on simplifying assumptions about reality in order to obtain useful models. When data are abundant, this can be replaced by nonparametric models that fit reality more accurately. To some extent, this mirrors the progress that physics experienced in the middle of the previous century with the availability of computers. Rather than solving parametric approximations of how electrons behave by hand, one can now resort to numerical simulations of the associated partial differential equations. This has led to much more accurate models, albeit often at the expense of explainability.
+
+Another difference to previous work is the acceptance of suboptimal solutions, dealing with nonconvex nonlinear optimization problems, and the willingness to try things before proving them. This newfound empiricism in dealing with statistical problems, combined with a rapid influx of talent has led to rapid progress of practical algorithms, albeit in many cases at the expense of modifying and re-inventing tools that existed for decades.
+
+In the end, the deep learning community prides itself on sharing tools across academic and corporate boundaries, releasing many excellent libraries, statistical models, and trained networks as open source.
+It is in this spirit that the notebooks forming this book are freely available for distribution and use. We have worked hard to lower the barriers of access for everyone to learn about deep learning and we hope that our readers will benefit from this.
+
+
+
+## Summary
+
+* Machine learning studies how computer systems can leverage experience (often data) to improve performance at specific tasks. It combines ideas from statistics, data mining, and optimization. Often, it is used as a means of implementing AI solutions.
+* As a class of machine learning, representational learning focuses on how to automatically find the appropriate way to represent data. Deep learning is multi-level representation learning through learning many layers of transformations.
+* Deep learning replaces not only the shallow models at the end of traditional machine learning pipelines, but also the labor-intensive process of feature engineering. 
+* Much of the recent progress in deep learning has been triggered by an abundance of data arising from cheap sensors and Internet-scale applications, and by significant progress in computation, mostly through GPUs.
+* Whole system optimization is a key component in obtaining high performance. The availability of efficient deep learning frameworks has made design and implementation of this significantly easier.
+
+## Exercises
+
+1. Which parts of code that you are currently writing could be "learned", i.e., improved by learning and automatically determining design choices that are made in your code? Does your code include heuristic design choices?
+1. Which problems that you encounter have many examples for how to solve them, yet no specific way to automate them? These may be prime candidates for using deep learning.
+1. Viewing the development of AI as a new industrial revolution, what is the relationship between algorithms and data? Is it similar to steam engines and coal? What is the fundamental difference?
+1. Where else can you apply the end-to-end training approach, such as in [fig_ml_loop](#fig_ml_loop), physics, engineering, and econometrics?
+
+[Discussions](https://discuss.d2l.ai/t/22)
 
 <!-- reading-navigation -->
 [Contents](README.md)

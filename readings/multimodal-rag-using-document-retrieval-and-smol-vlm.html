@@ -1,0 +1,313 @@
+<!doctype html><html lang="en" data-offline-render><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Smol Multimodal RAG: Building with ColSmolVLM and SmolVLM on Colab's Free-Tier GPU</title><style>
+body{max-width:860px;margin:auto;padding:20px;font:18px/1.65 system-ui,sans-serif;color:#182c40}
+a{color:#065987}img,video{max-width:100%;height:auto}pre,math[display=block],table{overflow:auto;display:block}
+pre{background:#f1f6fa;padding:15px;font:15px/1.5 monospace}
+th,td{padding:6px 12px;border:1px solid #bbb}table{border-collapse:collapse}
+summary{cursor:pointer;color:#065987}blockquote{margin:12px 0;padding:8px 18px;background:#eff6fa}
+h1,h2,h3{line-height:1.25}html{overflow-wrap:anywhere}iframe{width:100%;border:0;height:680px}
+</style></head><body>
+<!-- lesson-nav -->
+<nav aria-label="Reading order" style="font:16px/1.6 system-ui;text-align:center;padding:16px 4px"><a href="README.html">Contents</a></nav>
+<!-- /lesson-nav -->
+<main><blockquote>
+<p><a href="README.html">Reading index</a> · <a href="https://github.com/huggingface/cookbook/blob/b23df069425fe24cd9a38f8a86c5cb9e163917a0/notebooks/en/multimodal_rag_using_document_retrieval_and_smol_vlm.ipynb">Original</a> · <a href="https://github.com/huggingface/cookbook/blob/b23df069425fe24cd9a38f8a86c5cb9e163917a0/notebooks/en/multimodal_rag_using_document_retrieval_and_smol_vlm.ipynb">Pinned source</a><br> Hugging Face Open-Source AI Cookbook contributors · individual authors credited in the notebook · Apache-2.0 · <a href="licenses/cookbook-LICENSE.txt">LICENSE</a><br> Markdown edition. Formatting and resource links converted for this collection.</p>
+</blockquote>
+<hr />
+<h1 id="smol-multimodal-rag-building-with-colsmolvlm-and-smolvlm-on-colabs-free-tier-gpu">Smol Multimodal RAG: Building with ColSmolVLM and SmolVLM on Colab's Free-Tier GPU</h1>
+<p><em>Authored by: <a href="https://github.com/sergiopaniego">Sergio Paniego</a></em></p>
+<p>In this notebook, we go <strong>smol</strong> 🤏 and demonstrate how to build a <strong>Multimodal Retrieval-Augmented Generation (RAG)</strong> system by integrating <a href="https://huggingface.co/vidore/colsmolvlm-alpha"><strong>ColSmolVLM</strong></a> for document retrieval and <a href="https://huggingface.co/blog/smolvlm/"><strong>SmolVLM</strong></a> as the vision-language model (VLM). These lightweight models enable us to run a fully functional multimodal RAG system on consumer GPUs and even on the Google Colab free-tier.</p>
+<p>This notebook is the third installment in the <strong>Multimodal RAG Recipes</strong> series. If you're new to the topic or want to explore more, check out these previous recipes:</p>
+<ul>
+<li><a href="https://huggingface.co/learn/cookbook/multimodal_rag_using_document_retrieval_and_vlms">Multimodal Retrieval-Augmented Generation (RAG) with Document Retrieval (ColPali) and Vision Language Models (VLMs)</a></li>
+<li><a href="https://huggingface.co/learn/cookbook/multimodal_rag_using_document_retrieval_and_reranker_and_vlms">Multimodal RAG with ColQwen2, Reranker, and Quantized VLMs on Consumer GPUs</a></li>
+</ul>
+<p>Let's dive in and build a powerful yet compact RAG system! 🚀</p>
+<p><img src="media/f4caba89aed17b54e84a9a78.png" alt="multimodal_rag_using_document_retrieval_and_smol_vlm (2).png" /></p>
+<h2 id="1-install-dependencies">1. Install dependencies</h2>
+<p>Let’s kick off by installing the essential libraries for our project! 🚀</p>
+<p>For this notebook, we’ll need to download a <strong>work-in-progress PR</strong> of <a href="https://github.com/sergiopaniego/byaldi">byaldi</a>. Once the <a href="https://github.com/AnswerDotAI/byaldi/pull/69">PR</a> is merged, these installation steps can be updated accordingly.</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="op">!</span>pip install <span class="op">-</span>q git<span class="op">+</span>https:<span class="op">//</span>github.com<span class="op">/</span>sergiopaniego<span class="op">/</span>byaldi.git<span class="op">@</span>colsmolvlm<span class="op">-</span>support</span></code></pre></div>
+<h2 id="2-load-dataset-file_folder">2. Load Dataset 📁</h2>
+<p>In this notebook, we’ll use charts and maps from <a href="https://ourworldindata.org/">Our World in Data</a>, an open-access platform offering a wealth of data and visualizations. Our focus will be on the <a href="https://ourworldindata.org/life-expectancy">life expectancy data</a>, which provides insights into global trends in life expectancy over time.</p>
+<p>To simplify access and keep things smol 🤏, we’ve curated a subset of this data into a <a href="https://huggingface.co/datasets/sergiopaniego/ourworldindata_example">dataset hosted on Hugging Face</a>. This small collection is ideal for demonstration, but in practical applications, you could scale up to a much larger dataset to enhance the system’s performance.</p>
+<p><strong>Citation:</strong></p>
+<pre><code>Saloni Dattani, Lucas Rodés-Guirao, Hannah Ritchie, Esteban Ortiz-Ospina and Max Roser (2023) - “Life Expectancy” Published online at OurWorldinData.org. Retrieved from: &#39;https://ourworldindata.org/life-expectancy&#39; [Online Resource]</code></pre>
+<div class="sourceCode" id="cb3"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> datasets <span class="im">import</span> load_dataset</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>dataset <span class="op">=</span> load_dataset(<span class="st">&quot;sergiopaniego/ourworldindata_example&quot;</span>, split<span class="op">=</span><span class="st">&#39;train&#39;</span>)</span></code></pre></div>
+<p>After downloading the visual data, we’ll save it locally to prepare it for the RAG (Retrieval-Augmented Generation) system. This step is essential, as it enables the document retrieval model (ColSmolVLM) to efficiently index, process, and manipulate the visual content. Proper indexing ensures seamless integration and retrieval during system execution.</p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> os</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> PIL <span class="im">import</span> Image</span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> save_images_to_local(dataset, output_folder<span class="op">=</span><span class="st">&quot;data/&quot;</span>):</span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>    os.makedirs(output_folder, exist_ok<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> image_id, image_data <span class="kw">in</span> <span class="bu">enumerate</span>(dataset):</span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a>        image <span class="op">=</span> image_data[<span class="st">&#39;image&#39;</span>]</span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> <span class="bu">isinstance</span>(image, <span class="bu">str</span>):</span>
+<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a>            image <span class="op">=</span> Image.<span class="bu">open</span>(image)</span>
+<span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-13"><a href="#cb4-13" aria-hidden="true" tabindex="-1"></a>        output_path <span class="op">=</span> os.path.join(output_folder, <span class="ss">f&quot;image_</span><span class="sc">{</span>image_id<span class="sc">}</span><span class="ss">.png&quot;</span>)</span>
+<span id="cb4-14"><a href="#cb4-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-15"><a href="#cb4-15" aria-hidden="true" tabindex="-1"></a>        image.save(output_path, <span class="bu">format</span><span class="op">=</span><span class="st">&#39;PNG&#39;</span>)</span>
+<span id="cb4-16"><a href="#cb4-16" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-17"><a href="#cb4-17" aria-hidden="true" tabindex="-1"></a>        <span class="bu">print</span>(<span class="ss">f&quot;Image saved in: </span><span class="sc">{</span>output_path<span class="sc">}</span><span class="ss">&quot;</span>)</span>
+<span id="cb4-18"><a href="#cb4-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-19"><a href="#cb4-19" aria-hidden="true" tabindex="-1"></a>save_images_to_local(dataset)</span></code></pre></div>
+<p>Now, let’s load the images to explore the dataset and get a quick overview of the visual content we’ll be working with. This step helps us familiarize ourselves with the data and ensures everything is set up correctly for the next stages.</p>
+<div class="sourceCode" id="cb5"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> os</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> PIL <span class="im">import</span> Image</span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> load_png_images(image_folder):</span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>    png_files <span class="op">=</span> [f <span class="cf">for</span> f <span class="kw">in</span> os.listdir(image_folder) <span class="cf">if</span> f.endswith(<span class="st">&#39;.png&#39;</span>)]</span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>    all_images <span class="op">=</span> {}</span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> image_id, png_file <span class="kw">in</span> <span class="bu">enumerate</span>(png_files):</span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a>        image_path <span class="op">=</span> os.path.join(image_folder, png_file)</span>
+<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a>        image <span class="op">=</span> Image.<span class="bu">open</span>(image_path)</span>
+<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a>        all_images[image_id] <span class="op">=</span> image</span>
+<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> all_images</span>
+<span id="cb5-14"><a href="#cb5-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-15"><a href="#cb5-15" aria-hidden="true" tabindex="-1"></a>all_images <span class="op">=</span> load_png_images(<span class="st">&quot;/content/data/&quot;</span>)</span></code></pre></div>
+<p>Let’s visualize a few samples to get an understanding of how the data is structured! This will help us grasp the format and layout of the content we’ll be working with. 👀</p>
+<div class="sourceCode" id="cb6"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> matplotlib.pyplot <span class="im">as</span> plt</span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>fig, axes <span class="op">=</span> plt.subplots(<span class="dv">1</span>, <span class="dv">5</span>, figsize<span class="op">=</span>(<span class="dv">20</span>, <span class="dv">15</span>))</span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> i, ax <span class="kw">in</span> <span class="bu">enumerate</span>(axes.flat):</span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>    img <span class="op">=</span> all_images[i]</span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a>    ax.imshow(img)</span>
+<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a>    ax.axis(<span class="st">&#39;off&#39;</span>)</span>
+<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a>plt.tight_layout()</span>
+<span id="cb6-11"><a href="#cb6-11" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code></pre></div>
+<p><img src="media/c35c074dd767371090101c4f.png" /></p>
+<h2 id="3-initialize-the-colsmolvlm-multimodal-document-retrieval-model-robot">3. Initialize the ColSmolVLM Multimodal Document Retrieval Model 🤖</h2>
+<p>Now that our dataset is ready, it’s time to initialize the <strong>Document Retrieval Model</strong>, which will extract relevant information from the raw images and return the appropriate documents based on our queries. This model plays a crucial role in enhancing our system’s conversational capabilities by enabling precise information retrieval.</p>
+<p>For this task, we will use <strong><a href="https://github.com/AnswerDotAI/byaldi">Byaldi</a></strong>, a library designed to streamline multimodal RAG pipelines. Byaldi provides APIs that integrate multimodal retrievers and vision-language models for efficient retrieval-augmented generation workflows.</p>
+<p>In this notebook, we will focus specifically on <strong>ColSmolVLM</strong>.</p>
+<p><img src="media/7b977c445b1a1827a0f47c73.webp" alt="ColPali architecture" /></p>
+<p>Additionally, you can explore <strong><a href="https://huggingface.co/spaces/vidore/vidore-leaderboard">ViDore (The Visual Document Retrieval Benchmark)</a></strong> to see top-performing retrievers in action.</p>
+<p>First, we will load the model from the checkpoint.</p>
+<div class="sourceCode" id="cb7"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> byaldi <span class="im">import</span> RAGMultiModalModel</span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>docs_retrieval_model <span class="op">=</span> RAGMultiModalModel.from_pretrained(<span class="st">&quot;vidore/colsmolvlm-alpha&quot;</span>)</span></code></pre></div>
+<p>Next, we’ll index our documents using the document retrieval model by specifying the folder where the images are stored. This process allows the model to efficiently organize and process the documents, ensuring they can be quickly retrieved based on our queries.</p>
+<div class="sourceCode" id="cb8"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>docs_retrieval_model.index(</span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>    input_path<span class="op">=</span><span class="st">&quot;data/&quot;</span>,</span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>    index_name<span class="op">=</span><span class="st">&quot;image_index&quot;</span>,</span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a>    store_collection_with_index<span class="op">=</span><span class="va">False</span>,</span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a>    overwrite<span class="op">=</span><span class="va">True</span></span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div>
+<h2 id="4-retrieving-documents-with-the-document-retrieval-model-thinking">4. Retrieving Documents with the Document Retrieval Model 🤔</h2>
+<p>Now that the document retrieval model is initialized, we can test its capabilities by submitting a question and getting relevant documents that might contain the answer.</p>
+<p>The model will rank the results by relevance, returning the most pertinent documents first.</p>
+<p>Let’s give it a try and see how well it performs!</p>
+<div class="sourceCode" id="cb9"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>text_query <span class="op">=</span> <span class="st">&#39;What is the overall trend in life expectancy across different countries and regions?&#39;</span></span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>results <span class="op">=</span> docs_retrieval_model.search(text_query, k<span class="op">=</span><span class="dv">1</span>)</span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>results</span></code></pre></div>
+<pre class="text"><code>[{&#39;doc_id&#39;: 5, &#39;page_num&#39;: 1, &#39;score&#39;: 22.0, &#39;metadata&#39;: {}, &#39;base64&#39;: None}]</code></pre>
+<p>Let’s take a look at the retrieved document and check whether the model has correctly matched our query with the best possible results.</p>
+<div class="sourceCode" id="cb11"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>result_image <span class="op">=</span> all_images[results[<span class="dv">0</span>][<span class="st">&#39;doc_id&#39;</span>]]</span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>result_image</span></code></pre></div>
+<p><img src="media/0d066e0387b2a97a58ed97e6.png" /></p>
+<h2 id="5-initialize-the-visual-language-model-for-question-answering-raising_hand">5. Initialize the Visual Language Model for Question Answering 🙋</h2>
+<p>Next, we’ll initialize the <strong>Visual Language Model (VLM)</strong> for question answering. For this task, we’ll be using <strong><a href="https://huggingface.co/HuggingFaceTB/SmolVLM-Instruct">SmolVLM</a></strong>.</p>
+<p><img src="media/3c236de32da4707de97e3a2e.png" alt="SmolVLM architecture" /></p>
+<p>Stay up to date with the latest advancements in open vision language models by checking out the OpenVLMLeaderboard <a href="https://huggingface.co/spaces/opencompass/open_vlm_leaderboard">here</a>.</p>
+<p>To get started, we’ll load the model from the pretrained checkpoint and transfer it to the GPU for optimal performance. You can explore the full model collection <a href="https://huggingface.co/collections/HuggingFaceTB/smolvlm-6740bd584b2dcbf51ecb1f39">here</a>.</p>
+<div class="sourceCode" id="cb12"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> transformers <span class="im">import</span> Idefics3ForConditionalGeneration, AutoProcessor</span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> torch</span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a>model_id <span class="op">=</span> <span class="st">&quot;HuggingFaceTB/SmolVLM-Instruct&quot;</span></span>
+<span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a>vl_model <span class="op">=</span> Idefics3ForConditionalGeneration.from_pretrained(</span>
+<span id="cb12-7"><a href="#cb12-7" aria-hidden="true" tabindex="-1"></a>    model_id,</span>
+<span id="cb12-8"><a href="#cb12-8" aria-hidden="true" tabindex="-1"></a>    device_map<span class="op">=</span><span class="st">&quot;auto&quot;</span>,</span>
+<span id="cb12-9"><a href="#cb12-9" aria-hidden="true" tabindex="-1"></a>    torch_dtype<span class="op">=</span>torch.bfloat16,</span>
+<span id="cb12-10"><a href="#cb12-10" aria-hidden="true" tabindex="-1"></a>    _attn_implementation<span class="op">=</span><span class="st">&quot;eager&quot;</span>,</span>
+<span id="cb12-11"><a href="#cb12-11" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb12-12"><a href="#cb12-12" aria-hidden="true" tabindex="-1"></a>vl_model.<span class="bu">eval</span>()</span></code></pre></div>
+<p>Next, we will initialize the Visual Language Model (VLM) processor.</p>
+<div class="sourceCode" id="cb13"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a>vl_model_processor <span class="op">=</span> AutoProcessor.from_pretrained(model_id)</span></code></pre></div>
+<h2 id="6-assembling-the-vlm-model-and-testing-the-system-wrench">6. Assembling the VLM Model and Testing the System 🔧</h2>
+<p>With all components loaded, we are ready to assemble the system for testing. First, we’ll set up the chat structure by providing the system with the retrieved image and the user’s query. This step is highly customizable, offering flexibility to adjust the interaction according to your needs and enabling experimentation with different inputs and outputs.</p>
+<div class="sourceCode" id="cb14"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a>chat_template <span class="op">=</span> [</span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a>    {</span>
+<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a>        <span class="st">&quot;role&quot;</span>: <span class="st">&quot;user&quot;</span>,</span>
+<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a>        <span class="st">&quot;content&quot;</span>: [</span>
+<span id="cb14-5"><a href="#cb14-5" aria-hidden="true" tabindex="-1"></a>            {</span>
+<span id="cb14-6"><a href="#cb14-6" aria-hidden="true" tabindex="-1"></a>                <span class="st">&quot;type&quot;</span>: <span class="st">&quot;image&quot;</span>,</span>
+<span id="cb14-7"><a href="#cb14-7" aria-hidden="true" tabindex="-1"></a>            },</span>
+<span id="cb14-8"><a href="#cb14-8" aria-hidden="true" tabindex="-1"></a>            {</span>
+<span id="cb14-9"><a href="#cb14-9" aria-hidden="true" tabindex="-1"></a>                <span class="st">&quot;type&quot;</span>: <span class="st">&quot;text&quot;</span>,</span>
+<span id="cb14-10"><a href="#cb14-10" aria-hidden="true" tabindex="-1"></a>                <span class="st">&quot;text&quot;</span>: text_query</span>
+<span id="cb14-11"><a href="#cb14-11" aria-hidden="true" tabindex="-1"></a>            },</span>
+<span id="cb14-12"><a href="#cb14-12" aria-hidden="true" tabindex="-1"></a>        ],</span>
+<span id="cb14-13"><a href="#cb14-13" aria-hidden="true" tabindex="-1"></a>    }</span>
+<span id="cb14-14"><a href="#cb14-14" aria-hidden="true" tabindex="-1"></a>]</span></code></pre></div>
+<p>Now, let’s apply this chat template to set up the system for interacting with the model.</p>
+<div class="sourceCode" id="cb15"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a>text <span class="op">=</span> vl_model_processor.apply_chat_template(</span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a>    chat_template, add_generation_prompt<span class="op">=</span><span class="va">True</span></span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div>
+<p>Next, we will process the inputs to ensure they are properly formatted and ready for use with the Visual Language Model (VLM). This step is crucial for enabling the model to generate accurate responses based on the provided data.</p>
+<div class="sourceCode" id="cb16"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a>inputs <span class="op">=</span> vl_model_processor(</span>
+<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a>    text<span class="op">=</span>text,</span>
+<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a>    images<span class="op">=</span>[result_image],</span>
+<span id="cb16-4"><a href="#cb16-4" aria-hidden="true" tabindex="-1"></a>    return_tensors<span class="op">=</span><span class="st">&quot;pt&quot;</span>,</span>
+<span id="cb16-5"><a href="#cb16-5" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb16-6"><a href="#cb16-6" aria-hidden="true" tabindex="-1"></a>inputs <span class="op">=</span> inputs.to(<span class="st">&quot;cuda&quot;</span>)</span></code></pre></div>
+<p>We are now ready to generate the answer! Let’s see how the system uses the processed inputs to provide a response based on the user query and the retrieved images.</p>
+<div class="sourceCode" id="cb17"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a>generated_ids <span class="op">=</span> vl_model.generate(<span class="op">**</span>inputs, max_new_tokens<span class="op">=</span><span class="dv">500</span>)</span></code></pre></div>
+<p>Once the model generates the output, we postprocess it to generate the final answer.</p>
+<div class="sourceCode" id="cb18"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a>generated_ids_trimmed <span class="op">=</span> [</span>
+<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a>    out_ids[<span class="bu">len</span>(in_ids) :] <span class="cf">for</span> in_ids, out_ids <span class="kw">in</span> <span class="bu">zip</span>(inputs.input_ids, generated_ids)</span>
+<span id="cb18-3"><a href="#cb18-3" aria-hidden="true" tabindex="-1"></a>]</span>
+<span id="cb18-4"><a href="#cb18-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb18-5"><a href="#cb18-5" aria-hidden="true" tabindex="-1"></a>output_text <span class="op">=</span> vl_model_processor.batch_decode(</span>
+<span id="cb18-6"><a href="#cb18-6" aria-hidden="true" tabindex="-1"></a>    generated_ids_trimmed, skip_special_tokens<span class="op">=</span><span class="va">True</span>, clean_up_tokenization_spaces<span class="op">=</span><span class="va">False</span></span>
+<span id="cb18-7"><a href="#cb18-7" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div>
+<div class="sourceCode" id="cb19"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(output_text[<span class="dv">0</span>])</span></code></pre></div>
+<pre class="text"><code> The overall trend in life expectancy across different countries and regions is an increase over time.</code></pre>
+<p>As we can see, the <strong>SmolVLM</strong> is able to answer the query correctly! 🎉</p>
+<p>Now, let’s take a look at the memory consumption of the <strong>SmolVLM</strong> to understand its resource usage.</p>
+<div class="sourceCode" id="cb21"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f&quot;GPU allocated memory: </span><span class="sc">{</span>torch<span class="sc">.</span>cuda<span class="sc">.</span>memory_allocated() <span class="op">/</span> <span class="dv">1024</span><span class="op">**</span><span class="dv">3</span><span class="sc">:.2f}</span><span class="ss"> GB&quot;</span>)</span>
+<span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f&quot;GPU reserved memory: </span><span class="sc">{</span>torch<span class="sc">.</span>cuda<span class="sc">.</span>memory_reserved() <span class="op">/</span> <span class="dv">1024</span><span class="op">**</span><span class="dv">3</span><span class="sc">:.2f}</span><span class="ss"> GB&quot;</span>)</span></code></pre></div>
+<pre class="text"><code>GPU allocated memory: 8.32 GB
+GPU reserved memory: 10.38 GB</code></pre>
+<h2 id="7-assembling-it-all-factory_worker️">7. Assembling It All! 🧑‍🏭️</h2>
+<p>Now, let’s create a method that encompasses the entire pipeline, allowing us to easily reuse it in future applications.</p>
+<div class="sourceCode" id="cb23"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> answer_with_multimodal_rag(vl_model, docs_retrieval_model, vl_model_processor, all_images, text_query, retrival_top_k, max_new_tokens):</span>
+<span id="cb23-2"><a href="#cb23-2" aria-hidden="true" tabindex="-1"></a>    results <span class="op">=</span> docs_retrieval_model.search(text_query, k<span class="op">=</span>retrival_top_k)</span>
+<span id="cb23-3"><a href="#cb23-3" aria-hidden="true" tabindex="-1"></a>    result_image <span class="op">=</span> all_images[results[<span class="dv">0</span>][<span class="st">&#39;doc_id&#39;</span>]]</span>
+<span id="cb23-4"><a href="#cb23-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb23-5"><a href="#cb23-5" aria-hidden="true" tabindex="-1"></a>    chat_template <span class="op">=</span> [</span>
+<span id="cb23-6"><a href="#cb23-6" aria-hidden="true" tabindex="-1"></a>    {</span>
+<span id="cb23-7"><a href="#cb23-7" aria-hidden="true" tabindex="-1"></a>      <span class="st">&quot;role&quot;</span>: <span class="st">&quot;user&quot;</span>,</span>
+<span id="cb23-8"><a href="#cb23-8" aria-hidden="true" tabindex="-1"></a>      <span class="st">&quot;content&quot;</span>: [</span>
+<span id="cb23-9"><a href="#cb23-9" aria-hidden="true" tabindex="-1"></a>          {<span class="st">&quot;type&quot;</span>: <span class="st">&quot;image&quot;</span>},</span>
+<span id="cb23-10"><a href="#cb23-10" aria-hidden="true" tabindex="-1"></a>          {<span class="st">&quot;type&quot;</span>: <span class="st">&quot;text&quot;</span>, <span class="st">&quot;text&quot;</span>: text_query}</span>
+<span id="cb23-11"><a href="#cb23-11" aria-hidden="true" tabindex="-1"></a>        ],</span>
+<span id="cb23-12"><a href="#cb23-12" aria-hidden="true" tabindex="-1"></a>      }</span>
+<span id="cb23-13"><a href="#cb23-13" aria-hidden="true" tabindex="-1"></a>    ]</span>
+<span id="cb23-14"><a href="#cb23-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb23-15"><a href="#cb23-15" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Prepare the inputs</span></span>
+<span id="cb23-16"><a href="#cb23-16" aria-hidden="true" tabindex="-1"></a>    text <span class="op">=</span> vl_model_processor.apply_chat_template(chat_template, add_generation_prompt<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb23-17"><a href="#cb23-17" aria-hidden="true" tabindex="-1"></a>    inputs <span class="op">=</span> vl_model_processor(</span>
+<span id="cb23-18"><a href="#cb23-18" aria-hidden="true" tabindex="-1"></a>        text<span class="op">=</span>text,</span>
+<span id="cb23-19"><a href="#cb23-19" aria-hidden="true" tabindex="-1"></a>        images<span class="op">=</span>[result_image],</span>
+<span id="cb23-20"><a href="#cb23-20" aria-hidden="true" tabindex="-1"></a>        return_tensors<span class="op">=</span><span class="st">&quot;pt&quot;</span>,</span>
+<span id="cb23-21"><a href="#cb23-21" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="cb23-22"><a href="#cb23-22" aria-hidden="true" tabindex="-1"></a>    inputs <span class="op">=</span> inputs.to(<span class="st">&quot;cuda&quot;</span>)</span>
+<span id="cb23-23"><a href="#cb23-23" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb23-24"><a href="#cb23-24" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Generate text from the vl_model</span></span>
+<span id="cb23-25"><a href="#cb23-25" aria-hidden="true" tabindex="-1"></a>    generated_ids <span class="op">=</span> vl_model.generate(<span class="op">**</span>inputs, max_new_tokens<span class="op">=</span>max_new_tokens)</span>
+<span id="cb23-26"><a href="#cb23-26" aria-hidden="true" tabindex="-1"></a>    generated_ids_trimmed <span class="op">=</span> [</span>
+<span id="cb23-27"><a href="#cb23-27" aria-hidden="true" tabindex="-1"></a>        out_ids[<span class="bu">len</span>(in_ids):] <span class="cf">for</span> in_ids, out_ids <span class="kw">in</span> <span class="bu">zip</span>(inputs.input_ids, generated_ids)</span>
+<span id="cb23-28"><a href="#cb23-28" aria-hidden="true" tabindex="-1"></a>    ]</span>
+<span id="cb23-29"><a href="#cb23-29" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb23-30"><a href="#cb23-30" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Decode the generated text</span></span>
+<span id="cb23-31"><a href="#cb23-31" aria-hidden="true" tabindex="-1"></a>    output_text <span class="op">=</span> vl_model_processor.batch_decode(</span>
+<span id="cb23-32"><a href="#cb23-32" aria-hidden="true" tabindex="-1"></a>        generated_ids_trimmed, skip_special_tokens<span class="op">=</span><span class="va">True</span>, clean_up_tokenization_spaces<span class="op">=</span><span class="va">False</span></span>
+<span id="cb23-33"><a href="#cb23-33" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="cb23-34"><a href="#cb23-34" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb23-35"><a href="#cb23-35" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> output_text</span></code></pre></div>
+<p>Let’s take a look at how the complete RAG system operates!</p>
+<div class="sourceCode" id="cb24"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a>output_text <span class="op">=</span> answer_with_multimodal_rag(</span>
+<span id="cb24-2"><a href="#cb24-2" aria-hidden="true" tabindex="-1"></a>    vl_model<span class="op">=</span>vl_model,</span>
+<span id="cb24-3"><a href="#cb24-3" aria-hidden="true" tabindex="-1"></a>    docs_retrieval_model<span class="op">=</span>docs_retrieval_model,</span>
+<span id="cb24-4"><a href="#cb24-4" aria-hidden="true" tabindex="-1"></a>    vl_model_processor<span class="op">=</span>vl_model_processor,</span>
+<span id="cb24-5"><a href="#cb24-5" aria-hidden="true" tabindex="-1"></a>    all_images<span class="op">=</span>all_images,</span>
+<span id="cb24-6"><a href="#cb24-6" aria-hidden="true" tabindex="-1"></a>    text_query<span class="op">=</span><span class="st">&#39;What is the overall trend in life expectancy across different countries and regions?&#39;</span>,</span>
+<span id="cb24-7"><a href="#cb24-7" aria-hidden="true" tabindex="-1"></a>    retrival_top_k<span class="op">=</span><span class="dv">1</span>,</span>
+<span id="cb24-8"><a href="#cb24-8" aria-hidden="true" tabindex="-1"></a>    max_new_tokens<span class="op">=</span><span class="dv">500</span></span>
+<span id="cb24-9"><a href="#cb24-9" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb24-10"><a href="#cb24-10" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(output_text[<span class="dv">0</span>])</span></code></pre></div>
+<pre class="text"><code> The overall trend in life expectancy across different countries and regions is an increase over time.</code></pre>
+<p>🏆 We now have a fully operational <strong>smol RAG pipeline</strong> that integrates both a <strong>smol Document Retrieval Model</strong> and a <strong>smol Visual Language Model</strong>, optimized to run on a single consumer GPU! This powerful combination allows us to generate insightful responses based on user queries and relevant documents, delivering a seamless multimodal experience.</p>
+<h2 id="8-can-we-go-smoler-pinching_hand">8. Can We Go Smoler? 🤏</h2>
+<p>We now have a fully operational system, but can we go <strong>smoler</strong>? The answer is yes! We’ll use a quantized version of the <strong>SmolVLM</strong> model to further reduce the system’s resource requirements.</p>
+<p>To fully experience the difference in consumption, I recommend reinitializing the system and running all cells, except for the ones that instantiate the VLM model. This way, you can clearly observe the impact of using the quantized model.</p>
+<p>Let’s begin by installing <a href="https://huggingface.co/docs/bitsandbytes/main/en/index">bitsandbytes</a>.</p>
+<div class="sourceCode" id="cb26"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb26-1"><a href="#cb26-1" aria-hidden="true" tabindex="-1"></a><span class="op">!</span>pip install <span class="op">-</span>q <span class="op">-</span>U bitsandbytes</span></code></pre></div>
+<p>Let's create the <strong>BitsAndBytesConfig</strong> configuration to load our model in a quantized <strong>int-4</strong> configuration, which will help reduce the model's memory footprint and improve performance.</p>
+<div class="sourceCode" id="cb27"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb27-1"><a href="#cb27-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> transformers <span class="im">import</span> BitsAndBytesConfig</span>
+<span id="cb27-2"><a href="#cb27-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> torch</span>
+<span id="cb27-3"><a href="#cb27-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb27-4"><a href="#cb27-4" aria-hidden="true" tabindex="-1"></a>bnb_config <span class="op">=</span> BitsAndBytesConfig(</span>
+<span id="cb27-5"><a href="#cb27-5" aria-hidden="true" tabindex="-1"></a>    load_in_4bit<span class="op">=</span><span class="va">True</span>,</span>
+<span id="cb27-6"><a href="#cb27-6" aria-hidden="true" tabindex="-1"></a>    bnb_4bit_use_double_quant<span class="op">=</span><span class="va">True</span>,</span>
+<span id="cb27-7"><a href="#cb27-7" aria-hidden="true" tabindex="-1"></a>    bnb_4bit_quant_type<span class="op">=</span><span class="st">&quot;nf4&quot;</span>,</span>
+<span id="cb27-8"><a href="#cb27-8" aria-hidden="true" tabindex="-1"></a>    bnb_4bit_compute_dtype<span class="op">=</span>torch.bfloat16</span>
+<span id="cb27-9"><a href="#cb27-9" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div>
+<p>Next, we can load the model using the quantization configuration we just created:</p>
+<div class="sourceCode" id="cb28"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb28-1"><a href="#cb28-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> transformers <span class="im">import</span> Idefics3ForConditionalGeneration, AutoProcessor</span>
+<span id="cb28-2"><a href="#cb28-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb28-3"><a href="#cb28-3" aria-hidden="true" tabindex="-1"></a>model_id <span class="op">=</span> <span class="st">&quot;HuggingFaceTB/SmolVLM-Instruct&quot;</span></span>
+<span id="cb28-4"><a href="#cb28-4" aria-hidden="true" tabindex="-1"></a>vl_model <span class="op">=</span> Idefics3ForConditionalGeneration.from_pretrained(</span>
+<span id="cb28-5"><a href="#cb28-5" aria-hidden="true" tabindex="-1"></a>    model_id,</span>
+<span id="cb28-6"><a href="#cb28-6" aria-hidden="true" tabindex="-1"></a>    quantization_config<span class="op">=</span>bnb_config,</span>
+<span id="cb28-7"><a href="#cb28-7" aria-hidden="true" tabindex="-1"></a>    _attn_implementation<span class="op">=</span><span class="st">&quot;eager&quot;</span>,</span>
+<span id="cb28-8"><a href="#cb28-8" aria-hidden="true" tabindex="-1"></a>    device_map<span class="op">=</span><span class="st">&quot;auto&quot;</span></span>
+<span id="cb28-9"><a href="#cb28-9" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div>
+<div class="sourceCode" id="cb29"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb29-1"><a href="#cb29-1" aria-hidden="true" tabindex="-1"></a>vl_model_processor <span class="op">=</span> AutoProcessor.from_pretrained(model_id)</span></code></pre></div>
+<p>Finally, let’s test the capabilities of our quantized model:</p>
+<div class="sourceCode" id="cb30"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb30-1"><a href="#cb30-1" aria-hidden="true" tabindex="-1"></a>output_text <span class="op">=</span> answer_with_multimodal_rag(</span>
+<span id="cb30-2"><a href="#cb30-2" aria-hidden="true" tabindex="-1"></a>    vl_model<span class="op">=</span>vl_model,</span>
+<span id="cb30-3"><a href="#cb30-3" aria-hidden="true" tabindex="-1"></a>    docs_retrieval_model<span class="op">=</span>docs_retrieval_model,</span>
+<span id="cb30-4"><a href="#cb30-4" aria-hidden="true" tabindex="-1"></a>    vl_model_processor<span class="op">=</span>vl_model_processor,</span>
+<span id="cb30-5"><a href="#cb30-5" aria-hidden="true" tabindex="-1"></a>    all_images<span class="op">=</span>all_images,</span>
+<span id="cb30-6"><a href="#cb30-6" aria-hidden="true" tabindex="-1"></a>    text_query<span class="op">=</span><span class="st">&#39;What is the overall trend in life expectancy across different countries and regions?&#39;</span>,</span>
+<span id="cb30-7"><a href="#cb30-7" aria-hidden="true" tabindex="-1"></a>    retrival_top_k<span class="op">=</span><span class="dv">1</span>,</span>
+<span id="cb30-8"><a href="#cb30-8" aria-hidden="true" tabindex="-1"></a>    max_new_tokens<span class="op">=</span><span class="dv">500</span></span>
+<span id="cb30-9"><a href="#cb30-9" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb30-10"><a href="#cb30-10" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(output_text[<span class="dv">0</span>])</span></code></pre></div>
+<pre class="text"><code> The overall trend in life expectancy across different countries and regions is an increase over time.</code></pre>
+<p>The model is working correctly! 🎉 Now, let's take a look at the memory consumption. Below, you can see the results — we've successfully reduced memory usage even further! 🚀</p>
+<div class="sourceCode" id="cb32"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb32-1"><a href="#cb32-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f&quot;GPU allocated memory: </span><span class="sc">{</span>torch<span class="sc">.</span>cuda<span class="sc">.</span>memory_allocated() <span class="op">/</span> <span class="dv">1024</span><span class="op">**</span><span class="dv">3</span><span class="sc">:.2f}</span><span class="ss"> GB&quot;</span>)</span>
+<span id="cb32-2"><a href="#cb32-2" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f&quot;GPU reserved memory: </span><span class="sc">{</span>torch<span class="sc">.</span>cuda<span class="sc">.</span>memory_reserved() <span class="op">/</span> <span class="dv">1024</span><span class="op">**</span><span class="dv">3</span><span class="sc">:.2f}</span><span class="ss"> GB&quot;</span>)</span></code></pre></div>
+<pre class="text"><code>GPU allocated memory: 5.44 GB
+GPU reserved memory: 7.86 GB</code></pre>
+<p>Below is a table comparing the memory consumption of two other multimodal RAG notebooks in the <a href="https://huggingface.co/learn/cookbook/">Cookbook</a> alongside the two versions described here. As you can see, these systems are an order of magnitude smaller in terms of resource requirements compared to the others.</p>
+<table>
+<thead>
+<tr class="header">
+<th>Notebook</th>
+<th>GPU Allocated Memory (GB)</th>
+<th>GPU Reserved Memory (GB)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Smol Multimodal RAG with Quantization</td>
+<td>5.44 GB</td>
+<td>7.86 GB</td>
+</tr>
+<tr class="even">
+<td>Smol Multimodal RAG</td>
+<td>8.32 GB</td>
+<td>10.38 GB</td>
+</tr>
+<tr class="odd">
+<td><a href="https://huggingface.co/learn/cookbook/multimodal_rag_using_document_retrieval_and_reranker_and_vlms">Multimodal RAG with ColQwen2, Reranker, <br> and Quantized VLMs on Consumer GPUs</a></td>
+<td>13.93 GB</td>
+<td>14.59 GB</td>
+</tr>
+<tr class="even">
+<td><a href="https://huggingface.co/learn/cookbook/multimodal_rag_using_document_retrieval_and_vlms">Multimodal RAG with Document Retrieval (ColPali) <br> and Vision Language Models (VLMs)</a></td>
+<td>22.63 GB</td>
+<td>37.16 GB</td>
+</tr>
+</tbody>
+</table>
+<h2 id="8-continuing-the-journey-student️">8. Continuing the Journey 🧑‍🎓️</h2>
+<p>If you're excited to keep exploring, be sure to check out the results and insights in the conclusion of our previous guide, <a href="https://huggingface.co/learn/cookbook/multimodal_rag_using_document_retrieval_and_vlms"><strong>Multimodal Retrieval-Augmented Generation (RAG) with Document Retrieval (ColPali) and Vision Language Models (VLMs)</strong></a>, as well as the reranker guide, <a href="https://huggingface.co/learn/cookbook/multimodal_rag_using_document_retrieval_and_reranker_and_vlms"><strong>Multimodal RAG with ColQwen2, Reranker, and Quantized VLMs on Consumer GPUs</strong></a>.</p>
+<p>Happy experimenting! 🧑‍🔬</p>
+</main>
+<!-- lesson-nav -->
+<nav aria-label="Reading order" style="font:16px/1.6 system-ui;text-align:center;padding:16px 4px"><a href="README.html">Contents</a></nav>
+<!-- /lesson-nav -->
+</body></html>

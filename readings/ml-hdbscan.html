@@ -1,0 +1,172 @@
+<!doctype html><html lang="en" data-offline-render><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Demo of HDBSCAN clustering algorithm</title><style>
+body{max-width:860px;margin:auto;padding:20px;font:18px/1.65 system-ui,sans-serif;color:#182c40}
+a{color:#065987}img,video{max-width:100%;height:auto}pre,math[display=block],table{overflow:auto;display:block}
+pre{background:#f1f6fa;padding:15px;font:15px/1.5 monospace}
+th,td{padding:6px 12px;border:1px solid #bbb}table{border-collapse:collapse}
+summary{cursor:pointer;color:#065987}blockquote{margin:12px 0;padding:8px 18px;background:#eff6fa}
+h1,h2,h3{line-height:1.25}html{overflow-wrap:anywhere}iframe{width:100%;border:0;height:680px}
+</style></head><body>
+<!-- lesson-nav -->
+<nav aria-label="Reading order" style="font:16px/1.6 system-ui;text-align:center;padding:16px 4px"><a href="k-means.html">← Previous · K-means in depth</a> · <a href="README.html">Contents</a> · <a href="dimred-intuitions.html">Next · Dimensionality reduction →</a></nav>
+<!-- /lesson-nav -->
+<main><blockquote>
+<p><a href="https://scikit-learn.org/stable/auto_examples/cluster/plot_hdbscan.html">Original</a> · The scikit-learn developers · <a href="licenses/ml-hdbscan.txt">BSD 3-Clause</a><br> Offline Markdown edition with local plots and original code outputs.</p>
+</blockquote>
+<hr />
+<h1 id="demo-of-hdbscan-clustering-algorithm">Demo of HDBSCAN clustering algorithm</h1>
+<p>In this demo we will take a look at <a href="https://scikit-learn.org/stable/modules/generated/sklearn.cluster.HDBSCAN.html#sklearn.cluster.HDBSCAN" title="sklearn.cluster.HDBSCAN"><code>cluster.HDBSCAN</code></a> from the perspective of generalizing the <a href="https://scikit-learn.org/stable/modules/generated/sklearn.cluster.DBSCAN.html#sklearn.cluster.DBSCAN" title="sklearn.cluster.DBSCAN"><code>cluster.DBSCAN</code></a> algorithm. We’ll compare both algorithms on specific datasets. Finally we’ll evaluate HDBSCAN’s sensitivity to certain hyperparameters.</p>
+<p>We first define a couple utility functions for convenience.</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Authors: The scikit-learn developers</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="co"># </span><span class="an">SPDX-License-Identifier:</span><span class="co"> BSD-3-Clause</span></span></code></pre></div>
+<div class="sourceCode" id="cb2"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> matplotlib.pyplot <span class="im">as</span> plt</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.cluster <span class="im">import</span> DBSCAN, HDBSCAN</span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.datasets <span class="im">import</span> make_blobs</span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> plot(X, labels, probabilities<span class="op">=</span><span class="va">None</span>, parameters<span class="op">=</span><span class="va">None</span>, ground_truth<span class="op">=</span><span class="va">False</span>, ax<span class="op">=</span><span class="va">None</span>):</span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> ax <span class="kw">is</span> <span class="va">None</span>:</span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a>        _, ax <span class="op">=</span> plt.subplots(figsize<span class="op">=</span>(<span class="dv">10</span>, <span class="dv">4</span>))</span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a>    labels <span class="op">=</span> labels <span class="cf">if</span> labels <span class="kw">is</span> <span class="kw">not</span> <span class="va">None</span> <span class="cf">else</span> np.ones(X.shape[<span class="dv">0</span>])</span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a>    probabilities <span class="op">=</span> probabilities <span class="cf">if</span> probabilities <span class="kw">is</span> <span class="kw">not</span> <span class="va">None</span> <span class="cf">else</span> np.ones(X.shape[<span class="dv">0</span>])</span>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Black removed and is used for noise instead.</span></span>
+<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a>    unique_labels <span class="op">=</span> <span class="bu">set</span>(labels)</span>
+<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a>    colors <span class="op">=</span> [plt.cm.Spectral(each) <span class="cf">for</span> each <span class="kw">in</span> np.linspace(<span class="dv">0</span>, <span class="dv">1</span>, <span class="bu">len</span>(unique_labels))]</span>
+<span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a>    <span class="co"># The probability of a point belonging to its labeled cluster determines</span></span>
+<span id="cb2-17"><a href="#cb2-17" aria-hidden="true" tabindex="-1"></a>    <span class="co"># the size of its marker</span></span>
+<span id="cb2-18"><a href="#cb2-18" aria-hidden="true" tabindex="-1"></a>    proba_map <span class="op">=</span> {idx: probabilities[idx] <span class="cf">for</span> idx <span class="kw">in</span> <span class="bu">range</span>(<span class="bu">len</span>(labels))}</span>
+<span id="cb2-19"><a href="#cb2-19" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> k, col <span class="kw">in</span> <span class="bu">zip</span>(unique_labels, colors):</span>
+<span id="cb2-20"><a href="#cb2-20" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> k <span class="op">==</span> <span class="op">-</span><span class="dv">1</span>:</span>
+<span id="cb2-21"><a href="#cb2-21" aria-hidden="true" tabindex="-1"></a>            <span class="co"># Black used for noise.</span></span>
+<span id="cb2-22"><a href="#cb2-22" aria-hidden="true" tabindex="-1"></a>            col <span class="op">=</span> [<span class="dv">0</span>, <span class="dv">0</span>, <span class="dv">0</span>, <span class="dv">1</span>]</span>
+<span id="cb2-23"><a href="#cb2-23" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-24"><a href="#cb2-24" aria-hidden="true" tabindex="-1"></a>        class_index <span class="op">=</span> (labels <span class="op">==</span> k).nonzero()[<span class="dv">0</span>]</span>
+<span id="cb2-25"><a href="#cb2-25" aria-hidden="true" tabindex="-1"></a>        <span class="cf">for</span> ci <span class="kw">in</span> class_index:</span>
+<span id="cb2-26"><a href="#cb2-26" aria-hidden="true" tabindex="-1"></a>            ax.plot(</span>
+<span id="cb2-27"><a href="#cb2-27" aria-hidden="true" tabindex="-1"></a>                X[ci, <span class="dv">0</span>],</span>
+<span id="cb2-28"><a href="#cb2-28" aria-hidden="true" tabindex="-1"></a>                X[ci, <span class="dv">1</span>],</span>
+<span id="cb2-29"><a href="#cb2-29" aria-hidden="true" tabindex="-1"></a>                <span class="st">&quot;x&quot;</span> <span class="cf">if</span> k <span class="op">==</span> <span class="op">-</span><span class="dv">1</span> <span class="cf">else</span> <span class="st">&quot;o&quot;</span>,</span>
+<span id="cb2-30"><a href="#cb2-30" aria-hidden="true" tabindex="-1"></a>                markerfacecolor<span class="op">=</span><span class="bu">tuple</span>(col),</span>
+<span id="cb2-31"><a href="#cb2-31" aria-hidden="true" tabindex="-1"></a>                markeredgecolor<span class="op">=</span><span class="st">&quot;k&quot;</span>,</span>
+<span id="cb2-32"><a href="#cb2-32" aria-hidden="true" tabindex="-1"></a>                markersize<span class="op">=</span><span class="dv">4</span> <span class="cf">if</span> k <span class="op">==</span> <span class="op">-</span><span class="dv">1</span> <span class="cf">else</span> <span class="dv">1</span> <span class="op">+</span> <span class="dv">5</span> <span class="op">*</span> proba_map[ci],</span>
+<span id="cb2-33"><a href="#cb2-33" aria-hidden="true" tabindex="-1"></a>            )</span>
+<span id="cb2-34"><a href="#cb2-34" aria-hidden="true" tabindex="-1"></a>    n_clusters_ <span class="op">=</span> <span class="bu">len</span>(<span class="bu">set</span>(labels)) <span class="op">-</span> (<span class="dv">1</span> <span class="cf">if</span> <span class="op">-</span><span class="dv">1</span> <span class="kw">in</span> labels <span class="cf">else</span> <span class="dv">0</span>)</span>
+<span id="cb2-35"><a href="#cb2-35" aria-hidden="true" tabindex="-1"></a>    preamble <span class="op">=</span> <span class="st">&quot;True&quot;</span> <span class="cf">if</span> ground_truth <span class="cf">else</span> <span class="st">&quot;Estimated&quot;</span></span>
+<span id="cb2-36"><a href="#cb2-36" aria-hidden="true" tabindex="-1"></a>    title <span class="op">=</span> <span class="ss">f&quot;</span><span class="sc">{</span>preamble<span class="sc">}</span><span class="ss"> number of clusters: </span><span class="sc">{</span>n_clusters_<span class="sc">}</span><span class="ss">&quot;</span></span>
+<span id="cb2-37"><a href="#cb2-37" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> parameters <span class="kw">is</span> <span class="kw">not</span> <span class="va">None</span>:</span>
+<span id="cb2-38"><a href="#cb2-38" aria-hidden="true" tabindex="-1"></a>        parameters_str <span class="op">=</span> <span class="st">&quot;, &quot;</span>.join(<span class="ss">f&quot;</span><span class="sc">{</span>k<span class="sc">}</span><span class="ss">=</span><span class="sc">{</span>v<span class="sc">}</span><span class="ss">&quot;</span> <span class="cf">for</span> k, v <span class="kw">in</span> parameters.items())</span>
+<span id="cb2-39"><a href="#cb2-39" aria-hidden="true" tabindex="-1"></a>        title <span class="op">+=</span> <span class="ss">f&quot; | </span><span class="sc">{</span>parameters_str<span class="sc">}</span><span class="ss">&quot;</span></span>
+<span id="cb2-40"><a href="#cb2-40" aria-hidden="true" tabindex="-1"></a>    ax.set_title(title)</span>
+<span id="cb2-41"><a href="#cb2-41" aria-hidden="true" tabindex="-1"></a>    plt.tight_layout()</span></code></pre></div>
+<h2 id="generate-sample-data">Generate sample data</h2>
+<p>One of the greatest advantages of HDBSCAN over DBSCAN is its out-of-the-box robustness. It’s especially remarkable on heterogeneous mixtures of data. Like DBSCAN, it can model arbitrary shapes and distributions, however unlike DBSCAN it does not require specification of an arbitrary and sensitive <code>eps</code> hyperparameter.</p>
+<p>For example, below we generate a dataset from a mixture of three bi-dimensional and isotropic Gaussian distributions.</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>centers <span class="op">=</span> [[<span class="dv">1</span>, <span class="dv">1</span>], [<span class="op">-</span><span class="dv">1</span>, <span class="op">-</span><span class="dv">1</span>], [<span class="fl">1.5</span>, <span class="op">-</span><span class="fl">1.5</span>]]</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>X, labels_true <span class="op">=</span> make_blobs(</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>    n_samples<span class="op">=</span><span class="dv">750</span>, centers<span class="op">=</span>centers, cluster_std<span class="op">=</span>[<span class="fl">0.4</span>, <span class="fl">0.1</span>, <span class="fl">0.75</span>], random_state<span class="op">=</span><span class="dv">0</span></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>plot(X, labels<span class="op">=</span>labels_true, ground_truth<span class="op">=</span><span class="va">True</span>)</span></code></pre></div>
+<p><img src="media/8e7a03f75ab9ca31c9c96b48.png" alt="Demo of HDBSCAN clustering algorithm · 1" /></p>
+<h2 id="scale-invariance">Scale Invariance</h2>
+<p>It’s worth remembering that, while DBSCAN provides a default value for <code>eps</code> parameter, it hardly has a proper default value and must be tuned for the specific dataset at use.</p>
+<p>As a simple demonstration, consider the clustering for a <code>eps</code> value tuned for one dataset, and clustering obtained with the same value but applied to rescaled versions of the dataset.</p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>fig, axes <span class="op">=</span> plt.subplots(<span class="dv">3</span>, <span class="dv">1</span>, figsize<span class="op">=</span>(<span class="dv">10</span>, <span class="dv">12</span>))</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>dbs <span class="op">=</span> DBSCAN(eps<span class="op">=</span><span class="fl">0.3</span>)</span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> idx, scale <span class="kw">in</span> <span class="bu">enumerate</span>([<span class="dv">1</span>, <span class="fl">0.5</span>, <span class="dv">3</span>]):</span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>    dbs.fit(X <span class="op">*</span> scale)</span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>    plot(X <span class="op">*</span> scale, dbs.labels_, parameters<span class="op">=</span>{<span class="st">&quot;scale&quot;</span>: scale, <span class="st">&quot;eps&quot;</span>: <span class="fl">0.3</span>}, ax<span class="op">=</span>axes[idx])</span></code></pre></div>
+<p><img src="media/54fba69abf9fbc61a790861c.png" alt="Demo of HDBSCAN clustering algorithm · 2" /></p>
+<p>Indeed, in order to maintain the same results we would have to scale <code>eps</code> by the same factor.</p>
+<div class="sourceCode" id="cb5"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>fig, axis <span class="op">=</span> plt.subplots(<span class="dv">1</span>, <span class="dv">1</span>, figsize<span class="op">=</span>(<span class="dv">12</span>, <span class="dv">5</span>))</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>dbs <span class="op">=</span> DBSCAN(eps<span class="op">=</span><span class="fl">0.9</span>).fit(<span class="dv">3</span> <span class="op">*</span> X)</span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>plot(<span class="dv">3</span> <span class="op">*</span> X, dbs.labels_, parameters<span class="op">=</span>{<span class="st">&quot;scale&quot;</span>: <span class="dv">3</span>, <span class="st">&quot;eps&quot;</span>: <span class="fl">0.9</span>}, ax<span class="op">=</span>axis)</span></code></pre></div>
+<p><img src="media/1b8f5798e18a494318dac091.png" alt="Demo of HDBSCAN clustering algorithm · 3" /></p>
+<p>While standardizing data (e.g. using <a href="https://scikit-learn.org/stable/modules/generated/sklearn.preprocessing.StandardScaler.html#sklearn.preprocessing.StandardScaler" title="sklearn.preprocessing.StandardScaler"><code>sklearn.preprocessing.StandardScaler</code></a>) helps mitigate this problem, great care must be taken to select the appropriate value for <code>eps</code>.</p>
+<p>HDBSCAN is much more robust in this sense: HDBSCAN can be seen as clustering over all possible values of <code>eps</code> and extracting the best clusters from all possible clusters (see <a href="https://scikit-learn.org/stable/modules/clustering.html#hdbscan">User Guide</a>). One immediate advantage is that HDBSCAN is scale-invariant.</p>
+<div class="sourceCode" id="cb6"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>fig, axes <span class="op">=</span> plt.subplots(<span class="dv">3</span>, <span class="dv">1</span>, figsize<span class="op">=</span>(<span class="dv">10</span>, <span class="dv">12</span>))</span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>hdb <span class="op">=</span> HDBSCAN()</span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> idx, scale <span class="kw">in</span> <span class="bu">enumerate</span>([<span class="dv">1</span>, <span class="fl">0.5</span>, <span class="dv">3</span>]):</span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>    hdb.fit(X <span class="op">*</span> scale)</span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>    plot(</span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>        X <span class="op">*</span> scale,</span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a>        hdb.labels_,</span>
+<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a>        hdb.probabilities_,</span>
+<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a>        ax<span class="op">=</span>axes[idx],</span>
+<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a>        parameters<span class="op">=</span>{<span class="st">&quot;scale&quot;</span>: scale},</span>
+<span id="cb6-11"><a href="#cb6-11" aria-hidden="true" tabindex="-1"></a>    )</span></code></pre></div>
+<p><img src="media/62dd44385bc015c9f0929ba7.png" alt="Demo of HDBSCAN clustering algorithm · 4" /></p>
+<h2 id="multi-scale-clustering">Multi-Scale Clustering</h2>
+<p>HDBSCAN is much more than scale invariant though – it is capable of multi-scale clustering, which accounts for clusters with varying density. Traditional DBSCAN assumes that any potential clusters are homogeneous in density. HDBSCAN is free from such constraints. To demonstrate this we consider the following dataset</p>
+<div class="sourceCode" id="cb7"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>centers <span class="op">=</span> [[<span class="op">-</span><span class="fl">0.85</span>, <span class="op">-</span><span class="fl">0.85</span>], [<span class="op">-</span><span class="fl">0.85</span>, <span class="fl">0.85</span>], [<span class="dv">3</span>, <span class="dv">3</span>], [<span class="dv">3</span>, <span class="op">-</span><span class="dv">3</span>]]</span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>X, labels_true <span class="op">=</span> make_blobs(</span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>    n_samples<span class="op">=</span><span class="dv">750</span>, centers<span class="op">=</span>centers, cluster_std<span class="op">=</span>[<span class="fl">0.2</span>, <span class="fl">0.35</span>, <span class="fl">1.35</span>, <span class="fl">1.35</span>], random_state<span class="op">=</span><span class="dv">0</span></span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>plot(X, labels<span class="op">=</span>labels_true, ground_truth<span class="op">=</span><span class="va">True</span>)</span></code></pre></div>
+<p><img src="media/72fc3dcfc244d792d570ad30.png" alt="Demo of HDBSCAN clustering algorithm · 5" /></p>
+<p>This dataset is more difficult for DBSCAN due to the varying densities and spatial separation:</p>
+<ul>
+<li><p>If <code>eps</code> is too large then we risk falsely clustering the two dense clusters as one since their mutual reachability will extend clusters.</p></li>
+<li><p>If <code>eps</code> is too small, then we risk fragmenting the sparser clusters into many false clusters.</p></li>
+</ul>
+<p>Not to mention this requires manually tuning choices of <code>eps</code> until we find a tradeoff that we are comfortable with.</p>
+<div class="sourceCode" id="cb8"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>fig, axes <span class="op">=</span> plt.subplots(<span class="dv">2</span>, <span class="dv">1</span>, figsize<span class="op">=</span>(<span class="dv">10</span>, <span class="dv">8</span>))</span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>params <span class="op">=</span> {<span class="st">&quot;eps&quot;</span>: <span class="fl">0.7</span>}</span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>dbs <span class="op">=</span> DBSCAN(<span class="op">**</span>params).fit(X)</span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a>plot(X, dbs.labels_, parameters<span class="op">=</span>params, ax<span class="op">=</span>axes[<span class="dv">0</span>])</span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a>params <span class="op">=</span> {<span class="st">&quot;eps&quot;</span>: <span class="fl">0.3</span>}</span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a>dbs <span class="op">=</span> DBSCAN(<span class="op">**</span>params).fit(X)</span>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a>plot(X, dbs.labels_, parameters<span class="op">=</span>params, ax<span class="op">=</span>axes[<span class="dv">1</span>])</span></code></pre></div>
+<p><img src="media/3042572fa095c6d902d05969.png" alt="Demo of HDBSCAN clustering algorithm · 6" /></p>
+<p>To properly cluster the two dense clusters, we would need a smaller value of epsilon, however at <code>eps=0.3</code> we are already fragmenting the sparse clusters, which would only become more severe as we decrease epsilon. Indeed it seems that DBSCAN is incapable of simultaneously separating the two dense clusters while preventing the sparse clusters from fragmenting. Let’s compare with HDBSCAN.</p>
+<div class="sourceCode" id="cb9"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>hdb <span class="op">=</span> HDBSCAN().fit(X)</span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>plot(X, hdb.labels_, hdb.probabilities_)</span></code></pre></div>
+<p><img src="media/1d02f7ce7f0198b333cce291.png" alt="Demo of HDBSCAN clustering algorithm · 7" /></p>
+<p>HDBSCAN is able to adapt to the multi-scale structure of the dataset without requiring parameter tuning. While any sufficiently interesting dataset will require tuning, this case demonstrates that HDBSCAN can yield qualitatively better classes of clusterings without users’ intervention which are inaccessible via DBSCAN.</p>
+<h2 id="hyperparameter-robustness">Hyperparameter Robustness</h2>
+<p>Ultimately tuning will be an important step in any real world application, so let’s take a look at some of the most important hyperparameters for HDBSCAN. While HDBSCAN is free from the <code>eps</code> parameter of DBSCAN, it does still have some hyperparameters like <code>min_cluster_size</code> and <code>min_samples</code> which tune its results regarding density. We will however see that HDBSCAN is relatively robust to various real world examples thanks to those parameters whose clear meaning helps tuning them.</p>
+<h3 id="min_cluster_size"><code>min_cluster_size</code></h3>
+<p><code>min_cluster_size</code> is the minimum number of samples in a group for that group to be considered a cluster.</p>
+<p>Clusters smaller than the ones of this size will be left as noise. The default value is 5. This parameter is generally tuned to larger values as needed. Smaller values will likely to lead to results with fewer points labeled as noise. However values which too small will lead to false sub-clusters being picked up and preferred. Larger values tend to be more robust with respect to noisy datasets, e.g. high-variance clusters with significant overlap.</p>
+<div class="sourceCode" id="cb10"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>PARAM <span class="op">=</span> ({<span class="st">&quot;min_cluster_size&quot;</span>: <span class="dv">5</span>}, {<span class="st">&quot;min_cluster_size&quot;</span>: <span class="dv">3</span>}, {<span class="st">&quot;min_cluster_size&quot;</span>: <span class="dv">25</span>})</span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>fig, axes <span class="op">=</span> plt.subplots(<span class="dv">3</span>, <span class="dv">1</span>, figsize<span class="op">=</span>(<span class="dv">10</span>, <span class="dv">12</span>))</span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> i, param <span class="kw">in</span> <span class="bu">enumerate</span>(PARAM):</span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a>    hdb <span class="op">=</span> HDBSCAN(<span class="op">**</span>param).fit(X)</span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a>    labels <span class="op">=</span> hdb.labels_</span>
+<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a>    plot(X, labels, hdb.probabilities_, param, ax<span class="op">=</span>axes[i])</span></code></pre></div>
+<p><img src="media/2f83a1c10b70ba62e61e9094.png" alt="Demo of HDBSCAN clustering algorithm · 8" /></p>
+<h3 id="min_samples"><code>min_samples</code></h3>
+<p><code>min_samples</code> is the number of samples in a neighborhood for a point to be considered as a core point, including the point itself. <code>min_samples</code> defaults to <code>min_cluster_size</code>. Similarly to <code>min_cluster_size</code>, larger values for <code>min_samples</code> increase the model’s robustness to noise, but risks ignoring or discarding potentially valid but small clusters. <code>min_samples</code> better be tuned after finding a good value for <code>min_cluster_size</code>.</p>
+<div class="sourceCode" id="cb11"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>PARAM <span class="op">=</span> (</span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>    {<span class="st">&quot;min_cluster_size&quot;</span>: <span class="dv">20</span>, <span class="st">&quot;min_samples&quot;</span>: <span class="dv">5</span>},</span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>    {<span class="st">&quot;min_cluster_size&quot;</span>: <span class="dv">20</span>, <span class="st">&quot;min_samples&quot;</span>: <span class="dv">3</span>},</span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a>    {<span class="st">&quot;min_cluster_size&quot;</span>: <span class="dv">20</span>, <span class="st">&quot;min_samples&quot;</span>: <span class="dv">25</span>},</span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a>fig, axes <span class="op">=</span> plt.subplots(<span class="dv">3</span>, <span class="dv">1</span>, figsize<span class="op">=</span>(<span class="dv">10</span>, <span class="dv">12</span>))</span>
+<span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> i, param <span class="kw">in</span> <span class="bu">enumerate</span>(PARAM):</span>
+<span id="cb11-8"><a href="#cb11-8" aria-hidden="true" tabindex="-1"></a>    hdb <span class="op">=</span> HDBSCAN(<span class="op">**</span>param).fit(X)</span>
+<span id="cb11-9"><a href="#cb11-9" aria-hidden="true" tabindex="-1"></a>    labels <span class="op">=</span> hdb.labels_</span>
+<span id="cb11-10"><a href="#cb11-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-11"><a href="#cb11-11" aria-hidden="true" tabindex="-1"></a>    plot(X, labels, hdb.probabilities_, param, ax<span class="op">=</span>axes[i])</span></code></pre></div>
+<p><img src="media/78daa4a363c31da606c05f11.png" alt="Demo of HDBSCAN clustering algorithm · 9" /></p>
+<h3 id="dbscan_clustering"><code>dbscan_clustering</code></h3>
+<p>During <code>fit</code>, <code>HDBSCAN</code> builds a single-linkage tree which encodes the clustering of all points across all values of <a href="https://scikit-learn.org/stable/modules/generated/sklearn.cluster.DBSCAN.html#sklearn.cluster.DBSCAN" title="sklearn.cluster.DBSCAN"><code>DBSCAN</code></a>’s <code>eps</code> parameter. We can thus plot and evaluate these clusterings efficiently without fully recomputing intermediate values such as core-distances, mutual-reachability, and the minimum spanning tree. All we need to do is specify the <code>cut_distance</code> (equivalent to <code>eps</code>) we want to cluster with.</p>
+<div class="sourceCode" id="cb12"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a>PARAM <span class="op">=</span> (</span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>    {<span class="st">&quot;cut_distance&quot;</span>: <span class="fl">0.1</span>},</span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a>    {<span class="st">&quot;cut_distance&quot;</span>: <span class="fl">0.5</span>},</span>
+<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a>    {<span class="st">&quot;cut_distance&quot;</span>: <span class="fl">1.0</span>},</span>
+<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a>hdb <span class="op">=</span> HDBSCAN()</span>
+<span id="cb12-7"><a href="#cb12-7" aria-hidden="true" tabindex="-1"></a>hdb.fit(X)</span>
+<span id="cb12-8"><a href="#cb12-8" aria-hidden="true" tabindex="-1"></a>fig, axes <span class="op">=</span> plt.subplots(<span class="bu">len</span>(PARAM), <span class="dv">1</span>, figsize<span class="op">=</span>(<span class="dv">10</span>, <span class="dv">12</span>))</span>
+<span id="cb12-9"><a href="#cb12-9" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> i, param <span class="kw">in</span> <span class="bu">enumerate</span>(PARAM):</span>
+<span id="cb12-10"><a href="#cb12-10" aria-hidden="true" tabindex="-1"></a>    labels <span class="op">=</span> hdb.dbscan_clustering(<span class="op">**</span>param)</span>
+<span id="cb12-11"><a href="#cb12-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-12"><a href="#cb12-12" aria-hidden="true" tabindex="-1"></a>    plot(X, labels, hdb.probabilities_, param, ax<span class="op">=</span>axes[i])</span></code></pre></div>
+<p><img src="media/e376876c7315a0656190d8e8.png" alt="Demo of HDBSCAN clustering algorithm · 10" /></p>
+</main>
+<!-- lesson-nav -->
+<nav aria-label="Reading order" style="font:16px/1.6 system-ui;text-align:center;padding:16px 4px"><a href="k-means.html">← Previous · K-means in depth</a> · <a href="README.html">Contents</a> · <a href="dimred-intuitions.html">Next · Dimensionality reduction →</a></nav>
+<!-- /lesson-nav -->
+</body></html>

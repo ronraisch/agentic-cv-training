@@ -251,7 +251,7 @@ Here is one more visualization to convince you that using pixel differences to c
 
 <div class="fig figcenter fighighlight">
   <img src="media/5a71b057fe0c5ba552738b0e.jpg">
-  <div class="figcaption">CIFAR-10 images embedded in two dimensions with t-SNE. Images that are nearby on this image are considered to be close based on the L2 pixel distance. Notice the strong effect of background rather than semantic class differences. Click <a href="https://github.com/assets/pixels_embed_cifar10_big.jpg">here</a> for a bigger version of this visualization.</div>
+  <div class="figcaption">CIFAR-10 images embedded in two dimensions with t-SNE. Images that are nearby on this image are considered to be close based on the L2 pixel distance. Notice the strong effect of background rather than semantic class differences. Click <a href="media/c240cb7586531045658d126d.jpg">here</a> for a bigger version of this visualization.</div>
 </div>
 
 In particular, note that images that are nearby each other are much more a function of the general color distribution of the images, or the type of background rather than their semantic identity. For example, a dog can be seen very near a frog since both happen to be on white background. Ideally we would like images of all of the 10 classes to form their own clusters, so that images of the same class are nearby to each other regardless of irrelevant characteristics and variations (such as the background). However, to get this property we will have to go beyond raw pixels.

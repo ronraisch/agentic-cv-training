@@ -1,0 +1,499 @@
+<!doctype html><html lang="en" data-offline-render><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Image Basics</title><style>
+body{max-width:860px;margin:auto;padding:20px;font:18px/1.65 system-ui,sans-serif;color:#182c40}
+a{color:#065987}img,video{max-width:100%;height:auto}pre,math[display=block],table{overflow:auto;display:block}
+pre{background:#f1f6fa;padding:15px;font:15px/1.5 monospace}
+th,td{padding:6px 12px;border:1px solid #bbb}table{border-collapse:collapse}
+summary{cursor:pointer;color:#065987}blockquote{margin:12px 0;padding:8px 18px;background:#eff6fa}
+h1,h2,h3{line-height:1.25}html{overflow-wrap:anywhere}iframe{width:100%;border:0;height:680px}
+</style></head><body>
+<!-- lesson-nav -->
+<nav aria-label="Reading order" style="font:16px/1.6 system-ui;text-align:center;padding:16px 4px"><a href="matt-pocock-skills.html">← Previous · Matt Pocock’s skills for coding agents</a> · <a href="README.html">Contents</a> · <a href="1-image-filters.html">Next · Filtering images, gradients and convolution →</a></nav>
+<!-- /lesson-nav -->
+<main><blockquote>
+<p><a href="README.html">Reading index</a> · <a href="https://datacarpentry.github.io/image-processing/02-image-basics.html">Original</a> · <a href="https://github.com/datacarpentry/image-processing/blob/4eb7d3c33d95a993fd563fb07d64465969c963f4/episodes/02-image-basics.md">Pinned source</a><br> Copyright © The Carpentries and Data Carpentry contributors · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> · <a href="licenses/image-processing-LICENSE.md.txt">LICENSE.md</a><br> Markdown edition. Formatting and resource links converted for this collection.</p>
+</blockquote>
+<hr />
+<h1 id="image-basics">Image Basics</h1>
+<p>Example files: <a href="https://datacarpentry.github.io/image-processing/data/eight.tif">eight.tif</a> and <a href="https://datacarpentry.github.io/image-processing/data/tree.jpg">tree.jpg</a>.</p>
+<p><strong>Objectives</strong></p>
+<ul>
+<li>Define the terms bit, byte, kilobyte, megabyte, etc.</li>
+<li>Explain how a digital image is composed of pixels.</li>
+<li>Recommend using imageio (resp. scikit-image) for I/O (resp. image processing) tasks.</li>
+<li>Explain how images are stored in NumPy arrays.</li>
+<li>Explain the left-hand coordinate system used in digital images.</li>
+<li>Explain the RGB additive colour model used in digital images.</li>
+<li>Explain the order of the three colour values in scikit-image images.</li>
+<li>Explain the characteristics of the BMP, JPEG, and TIFF image formats.</li>
+<li>Explain the difference between lossy and lossless compression.</li>
+<li>Explain the advantages and disadvantages of compressed image formats.</li>
+<li>Explain what information could be contained in image metadata.</li>
+</ul>
+<p><strong>Questions</strong></p>
+<ul>
+<li>How are images represented in digital format?</li>
+</ul>
+<p>The images we see on hard copy, view with our electronic devices, or process with our programs are represented and stored in the computer as numeric abstractions, approximations of what we see with our eyes in the real world. Before we begin to learn how to process images with Python programs, we need to spend some time understanding how these abstractions work.</p>
+<p><strong>Callout</strong></p>
+<p>Feel free to make use of the <a href="https://datacarpentry.github.io/image-processing/files/cheatsheet.html">available cheat-sheet</a> as a guide for the rest of the course material. View it online, share it, or print the <a href="https://datacarpentry.github.io/image-processing/files/cheatsheet.pdf">PDF</a>!</p>
+<h2 id="pixels">Pixels</h2>
+<p>It is important to realise that images are stored as rectangular arrays of hundreds, thousands, or millions of discrete "picture elements," otherwise known as <em>pixels</em>. Each pixel can be thought of as a single square point of coloured light.</p>
+<p>For example, consider this image of a maize seedling, with a square area designated by a red box:</p>
+<p><img src="media/19e05d02d0544fb34000a217.jpg" alt="Original size image" /></p>
+<p>Now, if we zoomed in close enough to see the pixels in the red box, we would see something like this:</p>
+<p><img src="media/732ece7e83d516f59f63acb3.jpg" alt="Enlarged image area" /></p>
+<p>Note that each square in the enlarged image area - each pixel - is all one colour, but that each pixel can have a different colour from its neighbors. Viewed from a distance, these pixels seem to blend together to form the image we see.</p>
+<p>Real-world images are typically made up of a vast number of pixels, and each of these pixels is one of potentially millions of colours. While we will deal with pictures of such complexity in this lesson, let's start our exploration with just 15 pixels in a 5 x 3 matrix with 2 colours, and work our way up to that complexity.</p>
+<p><strong>Callout</strong></p>
+<h2 id="matrices-arrays-images-and-pixels">Matrices, arrays, images and pixels</h2>
+<p>A <strong>matrix</strong> is a mathematical concept - numbers evenly arranged in a rectangle. This can be a two-dimensional rectangle, like the shape of the screen you're looking at now. Or it could be a three-dimensional equivalent, a cuboid, or have even more dimensions, but always keeping the evenly spaced arrangement of numbers. In computing, an <strong>array</strong> refers to a structure in the computer's memory where data is stored in evenly spaced <strong>elements</strong>. This is strongly analogous to a matrix. A NumPy array is a <strong>type</strong> of variable (a simpler example of a type is an integer). For our purposes, the distinction between matrices and arrays is not important, we don't really care how the computer arranges our data in its memory. The important thing is that the computer stores values describing the pixels in images, as arrays. And the terms matrix and array will be used interchangeably.</p>
+<h2 id="loading-images">Loading images</h2>
+<p>As noted, images we want to analyze (process) with Python are loaded into arrays. There are multiple ways to load images. In this lesson, we use imageio, a Python library for reading (loading) and writing (saving) image data, and more specifically its version 3. But, really, we could use any image loader which would return a NumPy array.</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co">&quot;&quot;&quot;Python library for reading and writing images.&quot;&quot;&quot;</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> imageio.v3 <span class="im">as</span> iio</span></code></pre></div>
+<p>The <code>v3</code> module of imageio (<code>imageio.v3</code>) is imported as <code>iio</code> (see note in the next section). Version 3 of imageio has the benefit of supporting nD (multidimensional) image data natively (think of volumes, movies).</p>
+<p>Let us load our image data from disk using the <code>imread</code> function from the <code>imageio.v3</code> module.</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>eight <span class="op">=</span> iio.imread(uri<span class="op">=</span><span class="st">&quot;data/eight.tif&quot;</span>)</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="bu">type</span>(eight))</span></code></pre></div>
+<pre class="output"><code>&lt;class &#39;numpy.ndarray&#39;&gt;</code></pre>
+<p>Note that, using the same image loader or a different one, we could also read in remotely hosted data.</p>
+<p><strong>Callout</strong></p>
+<h2 id="why-not-use-skimageioimread">Why not use <code>skimage.io.imread()</code>?</h2>
+<p>The scikit-image library has its own function to read an image, so you might be asking why we don't use it here. Actually, <code>skimage.io.imread()</code> uses <code>iio.imread()</code> internally when loading an image into Python. It is certainly something you may use as you see fit in your own code. In this lesson, we use the imageio library to read or write images, while scikit-image is dedicated to performing operations on the images. Using imageio gives us more flexibility, especially when it comes to handling metadata.</p>
+<p><strong>Callout</strong></p>
+<h2 id="beyond-numpy-arrays">Beyond NumPy arrays</h2>
+<p>Beyond NumPy arrays, there exist other types of variables which are array-like. Notably, <a href="https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.html">pandas.DataFrame</a> and <a href="https://docs.xarray.dev/en/stable/generated/xarray.DataArray.html">xarray.DataArray</a> can hold labeled, tabular data. These are not natively supported in scikit-image, the scientific toolkit we use in this lesson for processing image data. However, data stored in these types can be converted to <code>numpy.ndarray</code> with certain assumptions (see <code>pandas.DataFrame.to_numpy()</code> and <code>xarray.DataArray.data</code>). Particularly, these conversions ignore the sampling coordinates (<code>DataFrame.index</code>, <code>DataFrame.columns</code>, or <code>DataArray.coords</code>), which may result in misrepresented data, for instance, when the original data points are irregularly spaced.</p>
+<h2 id="working-with-pixels">Working with pixels</h2>
+<p>First, let us add the necessary imports:</p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="co">&quot;&quot;&quot;Python libraries for learning and performing image processing.&quot;&quot;&quot;</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> ipympl</span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> matplotlib.pyplot <span class="im">as</span> plt</span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> skimage <span class="im">as</span> ski</span></code></pre></div>
+<p><strong>Callout</strong></p>
+<h2 id="import-statements-in-python">Import statements in Python</h2>
+<p>In Python, the <code>import</code> statement is used to load additional functionality into a program. This is necessary when we want our code to do something more specialised, which cannot easily be achieved with the limited set of basic tools and data structures available in the default Python environment.</p>
+<p>Additional functionality can be loaded as a single function or object, a module defining several of these, or a library containing many modules. You will encounter several different forms of <code>import</code> statement.</p>
+<div class="sourceCode" id="cb5"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> skimage                 <span class="co"># form 1, load whole skimage library</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> skimage.draw            <span class="co"># form 2, load skimage.draw module only</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> skimage.draw <span class="im">import</span> disk  <span class="co"># form 3, load only the disk function</span></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> skimage <span class="im">as</span> ski          <span class="co"># form 4, load all of skimage into an object called ski</span></span></code></pre></div>
+<details>
+<summary>Spoiler</summary>
+
+<h2 id="further-explanation">Further explanation</h2>
+<p>In the example above, form 1 loads the entire scikit-image library into the program as an object. Individual modules of the library are then available within that object, e.g., to access the <code>disk</code> function used in <a href="https://datacarpentry.github.io/image-processing/04-drawing.html">the drawing episode</a>, you would write <code>skimage.draw.disk()</code>.</p>
+<p>Form 2 loads only the <code>draw</code> module of <code>skimage</code> into the program. The syntax needed to use the module remains unchanged: to access the <code>disk</code> function, we would use the same function call as given for form 1.</p>
+<p>Form 3 can be used to import only a specific function/class from a library/module. Unlike the other forms, when this approach is used, the imported function or class can be called by its name only, without prefixing it with the name of the library/module from which it was loaded, i.e., <code>disk()</code> instead of <code>skimage.draw.disk()</code> using the example above. One hazard of this form is that importing like this will overwrite any object with the same name that was defined/imported earlier in the program, i.e., the example above would replace any existing object called <code>disk</code> with the <code>disk</code> function from <code>skimage.draw</code>.</p>
+<p>Finally, the <code>as</code> keyword can be used when importing, to define a name to be used as shorthand for the library/module being imported. This name is referred to as an alias. Typically, using an alias (such as <code>np</code> for the NumPy library) saves us a little typing. You may see <code>as</code> combined with any of the other first three forms of <code>import</code> statements.</p>
+<p>Which form is used often depends on the size and number of additional tools being loaded into the program.</p>
+</details>
+
+<p>Now that we have our libraries loaded, we will run a Jupyter Magic Command that will ensure our images display in our Jupyter document with pixel information that will help us more efficiently run commands later in the session.</p>
+<div class="sourceCode" id="cb6"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="op">%</span>matplotlib widget</span></code></pre></div>
+<p>With that taken care of, let us display the image we have loaded, using the <code>imshow</code> function from the <code>matplotlib.pyplot</code> module.</p>
+<div class="sourceCode" id="cb7"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>fig, ax <span class="op">=</span> plt.subplots()</span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>ax.imshow(eight)</span></code></pre></div>
+<p><img src="media/eae24e82ab4eb9a6612dcba2.png" alt="Image of 8" /></p>
+<p>You might be thinking, "That does look vaguely like an eight, and I see two colours but how can that be only 15 pixels". The display of the eight you see does use a lot more screen pixels to display our eight so large, but that does not mean there is information for all those screen pixels in the file. All those extra pixels are a consequence of our viewer creating additional pixels through interpolation. It could have just displayed it as a tiny image using only 15 screen pixels if the viewer was designed differently.</p>
+<p>While many image file formats contain descriptive metadata that can be essential, the bulk of a picture file is just arrays of numeric information that, when interpreted according to a certain rule set, become recognizable as an image to us. Our image of an eight is no exception, and <code>imageio.v3</code> stored that image data in an array of arrays making a 5 x 3 matrix of 15 pixels. We can demonstrate that by calling on the shape property of our image variable and see the matrix by printing our image variable to the screen.</p>
+<div class="sourceCode" id="cb8"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(eight.shape)</span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(eight)</span></code></pre></div>
+<pre class="output"><code>(5, 3)
+[[0. 0. 0.]
+ [0. 1. 0.]
+ [0. 0. 0.]
+ [0. 1. 0.]
+ [0. 0. 0.]]</code></pre>
+<p>Thus if we have tools that will allow us to manipulate these arrays of numbers, we can manipulate the image. The NumPy library can be particularly useful here, so let's try that out using NumPy array slicing. Notice that the default behavior of the <code>imshow</code> function appended row and column numbers that will be helpful to us as we try to address individual or groups of pixels. First let's load another copy of our eight, and then make it look like a zero.</p>
+<p>To make it look like a zero, we need to change the number underlying the centremost pixel to be 1. With the help of those row and column headers, at this small scale we can determine the centre pixel is in row labeled 2 and column labeled 1. Using array slicing, we can then address and assign a new value to that position.</p>
+<div class="sourceCode" id="cb10"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>zero <span class="op">=</span> iio.imread(uri<span class="op">=</span><span class="st">&quot;data/eight.tif&quot;</span>)</span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>zero[<span class="dv">2</span>, <span class="dv">1</span>]<span class="op">=</span> <span class="fl">1.0</span></span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a><span class="co"># The following line of code creates a new figure for imshow to use in displaying our output.</span></span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a>fig, ax <span class="op">=</span> plt.subplots()</span>
+<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a>ax.imshow(zero)</span>
+<span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(zero)</span></code></pre></div>
+<pre class="output"><code>[[0. 0. 0.]
+ [0. 1. 0.]
+ [0. 1. 0.]
+ [0. 1. 0.]
+ [0. 0. 0.]]</code></pre>
+<p><img src="media/bcaffbf42b4a1207fa7bac63.png" alt="Image of 0" /></p>
+<p><strong>Callout</strong></p>
+<h2 id="coordinate-system">Coordinate system</h2>
+<p>When we process images, we can access, examine, and / or change the colour of any pixel we wish. To do this, we need some convention on how to access pixels individually; a way to give each one a name, or an address of a sort.</p>
+<p>The most common manner to do this, and the one we will use in our programs, is to assign a modified Cartesian coordinate system to the image. The coordinate system we usually see in mathematics has a horizontal x-axis and a vertical y-axis, like this:</p>
+<p><img src="media/22c9c8973679b655464da67d.png" alt="Cartesian coordinate system" /></p>
+<p>The modified coordinate system used for our images will have only positive coordinates, the origin will be in the upper left corner instead of the centre, and y coordinate values will get larger as they go down instead of up, like this:</p>
+<p><img src="media/545d0b7b8e9fbd33ebef7b5a.png" alt="Image coordinate system" /></p>
+<p>This is called a <em>left-hand coordinate system</em>. If you hold your left hand in front of your face and point your thumb at the floor, your extended index finger will correspond to the x-axis while your thumb represents the y-axis.</p>
+<p><img src="media/c9fff160cf6dbe143d30e5b5.png" alt="Left-hand coordinate system" /></p>
+<p>Until you have worked with images for a while, the most common mistake that you will make with coordinates is to forget that y coordinates get larger as they go down instead of up as in a normal Cartesian coordinate system. Consequently, it may be helpful to think in terms of counting down rows (r) for the y-axis and across columns (c) for the x-axis. This can be especially helpful in cases where you need to transpose image viewer data provided in <em>x,y</em> format to <em>y,x</em> format. Thus, we will use <em>cx</em> and <em>ry</em> where appropriate to help bridge these two approaches.</p>
+<p><strong>Challenge</strong></p>
+<h2 id="changing-pixel-values-5-min">Changing Pixel Values (5 min)</h2>
+<p>Load another copy of eight named five, and then change the value of pixels so you have what looks like a 5 instead of an 8. Display the image and print out the matrix as well.</p>
+<details>
+<summary>Solution</summary>
+
+<h2 id="solution">Solution</h2>
+<p>There are many possible solutions, but one method would be . . .</p>
+<div class="sourceCode" id="cb12"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a>five <span class="op">=</span> iio.imread(uri<span class="op">=</span><span class="st">&quot;data/eight.tif&quot;</span>)</span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>five[<span class="dv">1</span>, <span class="dv">2</span>] <span class="op">=</span> <span class="fl">1.0</span></span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a>five[<span class="dv">3</span>, <span class="dv">0</span>] <span class="op">=</span> <span class="fl">1.0</span></span>
+<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a>fig, ax <span class="op">=</span> plt.subplots()</span>
+<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a>ax.imshow(five)</span>
+<span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(five)</span></code></pre></div>
+<pre class="output"><code>[[0. 0. 0.]
+ [0. 1. 1.]
+ [0. 0. 0.]
+ [1. 1. 0.]
+ [0. 0. 0.]]</code></pre>
+<p><img src="media/17833eddeea8d54d4887aaba.png" alt="Image of 5" /></p>
+</details>
+
+<h2 id="more-colours">More colours</h2>
+<p>Up to now, we only had a 2 colour matrix, but we can have more if we use other numbers or fractions. One common way is to use the numbers between 0 and 255 to allow for 256 different colours or 256 different levels of grey. Let's try that out.</p>
+<div class="sourceCode" id="cb14"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="co"># make a copy of eight</span></span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a>three_colours <span class="op">=</span> iio.imread(uri<span class="op">=</span><span class="st">&quot;data/eight.tif&quot;</span>)</span>
+<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a><span class="co"># multiply the whole matrix by 128</span></span>
+<span id="cb14-5"><a href="#cb14-5" aria-hidden="true" tabindex="-1"></a>three_colours <span class="op">=</span> three_colours <span class="op">*</span> <span class="dv">128</span></span>
+<span id="cb14-6"><a href="#cb14-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-7"><a href="#cb14-7" aria-hidden="true" tabindex="-1"></a><span class="co"># set the middle row (index 2) to the value of 255.,</span></span>
+<span id="cb14-8"><a href="#cb14-8" aria-hidden="true" tabindex="-1"></a><span class="co"># so you end up with the values 0., 128., and 255.</span></span>
+<span id="cb14-9"><a href="#cb14-9" aria-hidden="true" tabindex="-1"></a>three_colours[<span class="dv">2</span>, :] <span class="op">=</span> <span class="fl">255.</span></span>
+<span id="cb14-10"><a href="#cb14-10" aria-hidden="true" tabindex="-1"></a>fig, ax <span class="op">=</span> plt.subplots()</span>
+<span id="cb14-11"><a href="#cb14-11" aria-hidden="true" tabindex="-1"></a>ax.imshow(three_colours)</span>
+<span id="cb14-12"><a href="#cb14-12" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(three_colours)</span></code></pre></div>
+<p><img src="media/e029682d1ede48f5e04b5db7.png" alt="Image of three colours" /></p>
+<p>We now have 3 colours, but are they the three colours you expected? They all appear to be on a continuum of dark purple on the low end and yellow on the high end. This is a consequence of the default colour map (cmap) in this library. You can think of a colour map as an association or mapping of numbers to a specific colour. However, the goal here is not to have one number for every possible colour, but rather to have a continuum of colours that demonstrate relative intensity. In our specific case here for example, 255 or the highest intensity is mapped to yellow, and 0 or the lowest intensity is mapped to a dark purple. The best colour map for your data will vary and there are many options built in, but this default selection was not arbitrary. A lot of science went into making this the default due to its robustness when it comes to how the human mind interprets relative colour values, grey-scale printability, and colour-blind friendliness (You can read more about this default colour map in <a href="https://matplotlib.org/stable/tutorials/colors/colormaps.html">a Matplotlib tutorial</a> and <a href="https://bids.github.io/colormap/">an explanatory article by the authors</a>). Thus it is a good place to start, and you should change it only with purpose and forethought. For now, let's see how you can do that using an alternative map you have likely seen before where it will be even easier to see it as a mapped continuum of intensities: greyscale.</p>
+<div class="sourceCode" id="cb15"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a>fig, ax <span class="op">=</span> plt.subplots()</span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a>ax.imshow(three_colours, cmap<span class="op">=</span><span class="st">&quot;gray&quot;</span>)</span></code></pre></div>
+<p><img src="media/b072eb9e87f33c98ba5cf730.png" alt="Image in greyscale" /></p>
+<p>Above we have exactly the same underlying data matrix, but in greyscale. Zero maps to black, 255 maps to white, and 128 maps to medium grey. Here we only have a single channel in the data and utilize a grayscale color map to represent the luminance, or intensity of the data and correspondingly this channel is referred to as the luminance channel.</p>
+<h2 id="even-more-colours">Even more colours</h2>
+<p>This is all well and good at this scale, but what happens when we instead have a picture of a natural landscape that contains millions of colours. Having a one to one mapping of number to colour like this would be inefficient and make adjustments and building tools to do so very difficult. Rather than larger numbers, the solution is to have more numbers in more dimensions. Storing the numbers in a multi-dimensional matrix where each colour or property like transparency is associated with its own dimension allows for individual contributions to a pixel to be adjusted independently. This ability to manipulate properties of groups of pixels separately will be key to certain techniques explored in later chapters of this lesson. To get started let's see an example of how different dimensions of information combine to produce a set of pixels using a 4 x 4 matrix with 3 dimensions for the colours red, green, and blue. Rather than loading it from a file, we will generate this example using NumPy.</p>
+<div class="sourceCode" id="cb16"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="co"># set the random seed so we all get the same matrix</span></span>
+<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a>pseudorandomizer <span class="op">=</span> np.random.RandomState(<span class="dv">2021</span>)</span>
+<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a><span class="co"># create a 4 × 4 checkerboard of random colours</span></span>
+<span id="cb16-4"><a href="#cb16-4" aria-hidden="true" tabindex="-1"></a>checkerboard <span class="op">=</span> pseudorandomizer.randint(<span class="dv">0</span>, <span class="dv">255</span>, size<span class="op">=</span>(<span class="dv">4</span>, <span class="dv">4</span>, <span class="dv">3</span>))</span>
+<span id="cb16-5"><a href="#cb16-5" aria-hidden="true" tabindex="-1"></a><span class="co"># restore the default map as you show the image</span></span>
+<span id="cb16-6"><a href="#cb16-6" aria-hidden="true" tabindex="-1"></a>fig, ax <span class="op">=</span> plt.subplots()</span>
+<span id="cb16-7"><a href="#cb16-7" aria-hidden="true" tabindex="-1"></a>ax.imshow(checkerboard)</span>
+<span id="cb16-8"><a href="#cb16-8" aria-hidden="true" tabindex="-1"></a><span class="co"># display the arrays</span></span>
+<span id="cb16-9"><a href="#cb16-9" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(checkerboard)</span></code></pre></div>
+<pre class="output"><code>[[[116  85  57]
+  [128 109  94]
+  [214  44  62]
+  [219 157  21]]
+
+ [[ 93 152 140]
+  [246 198 102]
+  [ 70  33 101]
+  [  7   1 110]]
+
+ [[225 124 229]
+  [154 194 176]
+  [227  63  49]
+  [144 178  54]]
+
+ [[123 180  93]
+  [120   5  49]
+  [166 234 142]
+  [ 71  85  70]]]</code></pre>
+<p><img src="media/001641d47e739646537cb428.png" alt="Image of checkerboard" /></p>
+<p>Previously we had one number being mapped to one colour or intensity. Now we are combining the effect of 3 numbers to arrive at a single colour value. Let's see an example of that using the blue square at the end of the second row, which has the index [1, 3].</p>
+<div class="sourceCode" id="cb18"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="co"># extract all the colour information for the blue square</span></span>
+<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a>upper_right_square <span class="op">=</span> checkerboard[<span class="dv">1</span>, <span class="dv">3</span>, :]</span>
+<span id="cb18-3"><a href="#cb18-3" aria-hidden="true" tabindex="-1"></a>upper_right_square</span></code></pre></div>
+<p>This outputs: array([ 7, 1, 110]) The integers in order represent Red, Green, and Blue. Looking at the 3 values and knowing how they map, can help us understand why it is blue. If we divide each value by 255, which is the maximum, we can determine how much it is contributing relative to its maximum potential. Effectively, the red is at 7/255 or 2.8 percent of its potential, the green is at 1/255 or 0.4 percent, and blue is 110/255 or 43.1 percent of its potential. So when you mix those three intensities of colour, blue is winning by a wide margin, but the red and green still contribute to make it a slightly different shade of blue than 0,0,110 would be on its own.</p>
+<p>These colours mapped to dimensions of the matrix may be referred to as channels. It may be helpful to display each of these channels independently, to help us understand what is happening. We can do that by multiplying our image array representation with a 1d matrix that has a one for the channel we want to keep and zeros for the rest.</p>
+<div class="sourceCode" id="cb19"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a>red_channel <span class="op">=</span> checkerboard <span class="op">*</span> [<span class="dv">1</span>, <span class="dv">0</span>, <span class="dv">0</span>]</span>
+<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a>fig, ax <span class="op">=</span> plt.subplots()</span>
+<span id="cb19-3"><a href="#cb19-3" aria-hidden="true" tabindex="-1"></a>ax.imshow(red_channel)</span></code></pre></div>
+<p><img src="media/c051ac12469afafaddf5b3cf.png" alt="Image of red channel" /></p>
+<div class="sourceCode" id="cb20"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a>green_channel <span class="op">=</span> checkerboard <span class="op">*</span> [<span class="dv">0</span>, <span class="dv">1</span>, <span class="dv">0</span>]</span>
+<span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a>fig, ax <span class="op">=</span> plt.subplots()</span>
+<span id="cb20-3"><a href="#cb20-3" aria-hidden="true" tabindex="-1"></a>ax.imshow(green_channel)</span></code></pre></div>
+<p><img src="media/b59bfdd11073f34ee9f74431.png" alt="Image of green channel" /></p>
+<div class="sourceCode" id="cb21"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a>blue_channel <span class="op">=</span> checkerboard <span class="op">*</span> [<span class="dv">0</span>, <span class="dv">0</span>, <span class="dv">1</span>]</span>
+<span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a>fig, ax <span class="op">=</span> plt.subplots()</span>
+<span id="cb21-3"><a href="#cb21-3" aria-hidden="true" tabindex="-1"></a>ax.imshow(blue_channel)</span></code></pre></div>
+<p><img src="media/8d3e6d1a4cc5c584ae25743b.png" alt="Image of blue channel" /></p>
+<p>If we look at the upper [1, 3] square in all three figures, we can see each of those colour contributions in action. Notice that there are several squares in the blue figure that look even more intensely blue than square [1, 3]. When all three channels are combined though, the blue light of those squares is being diluted by the relative strength of red and green being mixed in with them.</p>
+<h2 id="24-bit-rgb-colour">24-bit RGB colour</h2>
+<p>This last colour model we used, known as the <em>RGB (Red, Green, Blue)</em> model, is the most common.</p>
+<p>As we saw, the RGB model is an <em>additive</em> colour model, which means that the primary colours are mixed together to form other colours. Most frequently, the amount of the primary colour added is represented as an integer in the closed range [0, 255] as seen in the example. Therefore, there are 256 discrete amounts of each primary colour that can be added to produce another colour. The number of discrete amounts of each colour, 256, corresponds to the number of bits used to hold the colour channel value, which is eight (2<sup>8</sup>=256). Since we have three channels with 8 bits for each (8+8+8=24), this is called 24-bit colour depth.</p>
+<p>Any particular colour in the RGB model can be expressed by a triplet of integers in [0, 255], representing the red, green, and blue channels, respectively. A larger number in a channel means that more of that primary colour is present.</p>
+<p><strong>Challenge</strong></p>
+<h2 id="thinking-about-rgb-colours-5-min">Thinking about RGB colours (5 min)</h2>
+<p>Suppose that we represent colours as triples (r, g, b), where each of r, g, and b is an integer in [0, 255]. What colours are represented by each of these triples? (Try to answer these questions without reading further.)</p>
+<ol type="1">
+<li>(255, 0, 0)</li>
+<li>(0, 255, 0)</li>
+<li>(0, 0, 255)</li>
+<li>(255, 255, 255)</li>
+<li>(0, 0, 0)</li>
+<li>(128, 128, 128)</li>
+</ol>
+<details>
+<summary>Solution</summary>
+
+<h2 id="solution-1">Solution</h2>
+<ol type="1">
+<li>(255, 0, 0) represents red, because the red channel is maximised, while the other two channels have the minimum values.</li>
+<li>(0, 255, 0) represents green.</li>
+<li>(0, 0, 255) represents blue.</li>
+<li>(255, 255, 255) is a little harder. When we mix the maximum value of all three colour channels, we see the colour white.</li>
+<li>(0, 0, 0) represents the absence of all colour, or black.</li>
+<li>(128, 128, 128) represents a medium shade of gray. Note that the 24-bit RGB colour model provides at least 254 shades of gray, rather than only fifty.</li>
+</ol>
+<p>Note that the RGB colour model may run contrary to your experience, especially if you have mixed primary colours of paint to create new colours. In the RGB model, the <em>lack of</em> any colour is black, while the <em>maximum amount</em> of each of the primary colours is white. With physical paint, we might start with a white base, and then add differing amounts of other paints to produce a darker shade.</p>
+</details>
+
+<p>After completing the previous challenge, we can look at some further examples of 24-bit RGB colours, in a visual way. The image in the next challenge shows some colour names, their 24-bit RGB triplet values, and the colour itself.</p>
+<p><strong>Challenge</strong></p>
+<h2 id="rgb-colour-table-optional-not-included-in-timing">RGB colour table (optional, not included in timing)</h2>
+<p><img src="media/c91e3106acbf680381651bb0.png" alt="RGB colour table" /></p>
+<p>We cannot really provide a complete table. To see why, answer this question: How many possible colours can be represented with the 24-bit RGB model?</p>
+<details>
+<summary>Solution</summary>
+
+<h2 id="solution-2">Solution</h2>
+<p>There are 24 total bits in an RGB colour of this type, and each bit can be on or off, and so there are 2<sup>24</sup> = 16,777,216 possible colours with our additive, 24-bit RGB colour model.</p>
+</details>
+
+<p>Although 24-bit colour depth is common, there are other options. For example, we might have 8-bit colour (3 bits for red and green, but only 2 for blue, providing 8 × 8 × 4 = 256 colours) or 16-bit colour (4 bits for red, green, and blue, plus 4 more for transparency, providing 16 × 16 × 16 = 4096 colours, with 16 transparency levels each). There are colour depths with more than eight bits per channel, but as the human eye can only discern approximately 10 million different colours, these are not often used.</p>
+<p>If you are using an older or inexpensive laptop screen or LCD monitor to view images, it may only support 18-bit colour, capable of displaying 64 × 64 × 64 = 262,144 colours. 24-bit colour images will be converted in some manner to 18-bit, and thus the colour quality you see will not match what is actually in the image.</p>
+<p>We can combine our coordinate system with the 24-bit RGB colour model to gain a conceptual understanding of the images we will be working with. An image is a rectangular array of pixels, each with its own coordinate. Each pixel in the image is a square point of coloured light, where the colour is specified by a 24-bit RGB triplet. Such an image is an example of <em>raster graphics</em>.</p>
+<h2 id="image-formats">Image formats</h2>
+<p>Although the images we will manipulate in our programs are conceptualised as rectangular arrays of RGB triplets, they are not necessarily created, stored, or transmitted in that format. There are several image formats we might encounter, and we should know the basics of at least of few of them. Some formats we might encounter, and their file extensions, are shown in this table:</p>
+<table>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Format</th>
+<th style="text-align: left;">Extension</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Device-Independent Bitmap (BMP)</td>
+<td style="text-align: left;">.bmp</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Joint Photographic Experts Group (JPEG)</td>
+<td style="text-align: left;">.jpg or .jpeg</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Tagged Image File Format (TIFF)</td>
+<td style="text-align: left;">.tif or .tiff</td>
+</tr>
+</tbody>
+</table>
+<h2 id="bmp">BMP</h2>
+<p>The file format that comes closest to our preceding conceptualisation of images is the Device-Independent Bitmap, or BMP, file format. BMP files store raster graphics images as long sequences of binary-encoded numbers that specify the colour of each pixel in the image. Since computer files are one-dimensional structures, the pixel colours are stored one row at a time. That is, the first row of pixels (those with y-coordinate 0) are stored first, followed by the second row (those with y-coordinate 1), and so on. Depending on how it was created, a BMP image might have 8-bit, 16-bit, or 24-bit colour depth.</p>
+<p>24-bit BMP images have a relatively simple file format, can be viewed and loaded across a wide variety of operating systems, and have high quality. However, BMP images are not <em>compressed</em>, resulting in very large file sizes for any useful image resolutions.</p>
+<p>The idea of image compression is important to us for two reasons: first, compressed images have smaller file sizes, and are therefore easier to store and transmit; and second, compressed images may not have as much detail as their uncompressed counterparts, and so our programs may not be able to detect some important aspect if we are working with compressed images. Since compression is important to us, we should take a brief detour and discuss the concept.</p>
+<h2 id="image-compression">Image compression</h2>
+<p>Before discussing additional formats, familiarity with image compression will be helpful. Let's delve into that subject with a challenge. For this challenge, you will need to know about bits / bytes and how those are used to express computer storage capacities. If you already know, you can skip to the challenge below.</p>
+<p><strong>Callout</strong></p>
+<h2 id="bits-and-bytes">Bits and bytes</h2>
+<p>Before we talk specifically about images, we first need to understand how numbers are stored in a modern digital computer. When we think of a number, we do so using a <em>decimal</em>, or <em>base-10</em> place-value number system. For example, a number like 659 is 6 × 10<sup>2</sup> + 5 × 10<sup>1</sup> + 9 × 10<sup>0</sup>. Each digit in the number is multiplied by a power of 10, based on where it occurs, and there are 10 digits that can occur in each position (0, 1, 2, 3, 4, 5, 6, 7, 8, 9).</p>
+<p>In principle, computers could be constructed to represent numbers in exactly the same way. But, the electronic circuits inside a computer are much easier to construct if we restrict the numeric base to only two, instead of 10. (It is easier for circuitry to tell the difference between two voltage levels than it is to differentiate among 10 levels.) So, values in a computer are stored using a <em>binary</em>, or <em>base-2</em> place-value number system.</p>
+<p>In this system, each symbol in a number is called a <em>bit</em> instead of a digit, and there are only two values for each bit (0 and 1). We might imagine a four-bit binary number, 1101. Using the same kind of place-value expansion as we did above for 659, we see that 1101 = 1 × 2<sup>3</sup> + 1 × 2<sup>2</sup> + 0 × 2<sup>1</sup> + 1 × 2<sup>0</sup>, which if we do the math is 8 + 4 + 0 + 1, or 13 in decimal.</p>
+<p>Internally, computers have a minimum number of bits that they work with at a given time: eight. A group of eight bits is called a <em>byte</em>. The amount of memory (RAM) and drive space our computers have is quantified by terms like Megabytes (MB), Gigabytes (GB), and Terabytes (TB). The following table provides more formal definitions for these terms.</p>
+<table>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Unit</th>
+<th>Abbreviation</th>
+<th style="text-align: left;">Size</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Kilobyte</td>
+<td>KB</td>
+<td style="text-align: left;">1024 bytes</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Megabyte</td>
+<td>MB</td>
+<td style="text-align: left;">1024 KB</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Gigabyte</td>
+<td>GB</td>
+<td style="text-align: left;">1024 MB</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Terabyte</td>
+<td>TB</td>
+<td style="text-align: left;">1024 GB</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Challenge</strong></p>
+<h2 id="bmp-image-size-optional-not-included-in-timing">BMP image size (optional, not included in timing)</h2>
+<p>Imagine that we have a fairly large, but very boring image: a 5,000 × 5,000 pixel image composed of nothing but white pixels. If we used an uncompressed image format such as BMP, with the 24-bit RGB colour model, how much storage would be required for the file?</p>
+<details>
+<summary>Solution</summary>
+
+<h2 id="solution-3">Solution</h2>
+<p>In such an image, there are 5,000 × 5,000 = 25,000,000 pixels, and 24 bits for each pixel, leading to 25,000,000 × 24 = 600,000,000 bits, or 75,000,000 bytes (71.5MB). That is quite a lot of space for a very uninteresting image!</p>
+</details>
+
+<p>Since image files can be very large, various <em>compression</em> schemes exist for saving (approximately) the same information while using less space. These compression techniques can be categorised as <em>lossless</em> or <em>lossy</em>.</p>
+<h3 id="lossless-compression">Lossless compression</h3>
+<p>In lossless image compression, we apply some algorithm (i.e., a computerised procedure) to the image, resulting in a file that is significantly smaller than the uncompressed BMP file equivalent would be. Then, when we wish to load and view or process the image, our program reads the compressed file, and reverses the compression process, resulting in an image that is <em>identical</em> to the original. Nothing is lost in the process -- hence the term "lossless."</p>
+<p>The general idea of lossless compression is to somehow detect long patterns of bytes in a file that are repeated over and over, and then assign a smaller bit pattern to represent the longer sample. Then, the compressed file is made up of the smaller patterns, rather than the larger ones, thus reducing the number of bytes required to save the file. The compressed file also contains a table of the substituted patterns and the originals, so when the file is decompressed it can be made identical to the original before compression.</p>
+<p>To provide you with a concrete example, consider the 71.5 MB white BMP image discussed above. When put through the zip compression utility on Microsoft Windows, the resulting .zip file is only 72 KB in size! That is, the .zip version of the image is three orders of magnitude smaller than the original, and it can be decompressed into a file that is byte-for-byte the same as the original. Since the original is so repetitious - simply the same colour triplet repeated 25,000,000 times - the compression algorithm can dramatically reduce the size of the file.</p>
+<p>If you work with .zip or .gz archives, you are dealing with lossless compression.</p>
+<h3 id="lossy-compression">Lossy compression</h3>
+<p>Lossy compression takes the original image and discards some of the detail in it, resulting in a smaller file format. The goal is to only throw away detail that someone viewing the image would not notice. Many lossy compression schemes have adjustable levels of compression, so that the image creator can choose the amount of detail that is lost. The more detail that is sacrificed, the smaller the image files will be - but of course, the detail and richness of the image will be lower as well.</p>
+<p>This is probably fine for images that are shown on Web pages or printed off on 4 × 6 photo paper, but may or may not be fine for scientific work. You will have to decide whether the loss of image quality and detail are important to your work, versus the space savings afforded by a lossy compression format.</p>
+<p>It is important to understand that once an image is saved in a lossy compression format, the lost detail is just that - lost. I.e., unlike lossless formats, given an image saved in a lossy format, there is no way to reconstruct the original image in a byte-by-byte manner.</p>
+<h2 id="jpeg">JPEG</h2>
+<p>JPEG images are perhaps the most commonly encountered digital images today. JPEG uses lossy compression, and the degree of compression can be tuned to your liking. It supports 24-bit colour depth, and since the format is so widely used, JPEG images can be viewed and manipulated easily on all computing platforms.</p>
+<p><strong>Challenge</strong></p>
+<h2 id="examining-actual-image-sizes-optional-not-included-in-timing">Examining actual image sizes (optional, not included in timing)</h2>
+<p>Let us see the effects of image compression on image size with actual images. The following script creates a square white image 5000 x 5000 pixels, and then saves it as a BMP and as a JPEG image.</p>
+<div class="sourceCode" id="cb22"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a>dim <span class="op">=</span> <span class="dv">5000</span></span>
+<span id="cb22-2"><a href="#cb22-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-3"><a href="#cb22-3" aria-hidden="true" tabindex="-1"></a>img <span class="op">=</span> np.zeros((dim, dim, <span class="dv">3</span>), dtype<span class="op">=</span><span class="st">&quot;uint8&quot;</span>)</span>
+<span id="cb22-4"><a href="#cb22-4" aria-hidden="true" tabindex="-1"></a>img.fill(<span class="dv">255</span>)</span>
+<span id="cb22-5"><a href="#cb22-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-6"><a href="#cb22-6" aria-hidden="true" tabindex="-1"></a>iio.imwrite(uri<span class="op">=</span><span class="st">&quot;data/ws.bmp&quot;</span>, image<span class="op">=</span>img)</span>
+<span id="cb22-7"><a href="#cb22-7" aria-hidden="true" tabindex="-1"></a>iio.imwrite(uri<span class="op">=</span><span class="st">&quot;data/ws.jpg&quot;</span>, image<span class="op">=</span>img)</span></code></pre></div>
+<p>Examine the file sizes of the two output files, <code>ws.bmp</code> and <code>ws.jpg</code>. Does the BMP image size match our previous prediction? How about the JPEG?</p>
+<details>
+<summary>Solution</summary>
+
+<h2 id="solution-4">Solution</h2>
+<p>The BMP file, <code>ws.bmp</code>, is 75,000,054 bytes, which matches our prediction very nicely. The JPEG file, <code>ws.jpg</code>, is 392,503 bytes, two orders of magnitude smaller than the bitmap version.</p>
+</details>
+
+<p><strong>Challenge</strong></p>
+<h2 id="comparing-lossless-versus-lossy-compression-optional-not-included-in-timing">Comparing lossless versus lossy compression (optional, not included in timing)</h2>
+<p>Let us see a hands-on example of lossless versus lossy compression. Open a terminal (or Windows PowerShell) and navigate to the <code>data/</code> directory. The two output images, <code>ws.bmp</code> and <code>ws.jpg</code>, should still be in the directory, along with another image, <code>tree.jpg</code>.</p>
+<p>We can apply lossless compression to any file by using the <code>zip</code> command. Recall that the <code>ws.bmp</code> file contains 75,000,054 bytes. Apply lossless compression to this image by executing the following command: <code>zip ws.zip ws.bmp</code> (<code>Compress-Archive ws.bmp ws.zip</code> with PowerShell). This command tells the computer to create a new compressed file, <code>ws.zip</code>, from the original bitmap image. Execute a similar command on the tree JPEG file: <code>zip tree.zip tree.jpg</code> (<code>Compress-Archive tree.jpg tree.zip</code> with PowerShell).</p>
+<p>Having created the compressed file, use the <code>ls -l</code> command (<code>dir</code> with PowerShell) to display the contents of the directory. How big are the compressed files? How do those compare to the size of <code>ws.bmp</code> and <code>tree.jpg</code>? What can you conclude from the relative sizes?</p>
+<details>
+<summary>Solution</summary>
+
+<h2 id="solution-5">Solution</h2>
+<p>Here is a partial directory listing, showing the sizes of the relevant files there:</p>
+<pre class="output"><code>-rw-rw-r--  1 diva diva   154344 Jun 18 08:32 tree.jpg
+-rw-rw-r--  1 diva diva   146049 Jun 18 08:53 tree.zip
+-rw-rw-r--  1 diva diva 75000054 Jun 18 08:51 ws.bmp
+-rw-rw-r--  1 diva diva    72986 Jun 18 08:53 ws.zip</code></pre>
+<p>We can see that the regularity of the bitmap image (remember, it is a 5,000 x 5,000 pixel image containing only white pixels) allows the lossless compression scheme to compress the file quite effectively. On the other hand, compressing <code>tree.jpg</code> does not create a much smaller file; this is because the JPEG image was already in a compressed format.</p>
+</details>
+
+<p>Here is an example showing how JPEG compression might impact image quality. Consider this image of several maize seedlings (scaled down here from 11,339 × 11,336 pixels in order to fit the display).</p>
+<p><img src="media/8408905d6bd67e5fa9c11035.jpg" alt="Original image" /></p>
+<p>Now, let us zoom in and look at a small section of the label in the original, first in the uncompressed format:</p>
+<p><img src="media/9369cb9a9d309ee36b5f89a8.jpg" alt="Enlarged, uncompressed" /></p>
+<p>Here is the same area of the image, but in JPEG format. We used a fairly aggressive compression parameter to make the JPEG, in order to illustrate the problems you might encounter with the format.</p>
+<p><img src="media/f43728745706bacab1738d6c.jpg" alt="Enlarged, compressed" /></p>
+<p>The JPEG image is of clearly inferior quality. It has less colour variation and noticeable pixelation. Quality differences become even more marked when one examines the colour histograms for each image. A histogram shows how often each colour value appears in an image. The histograms for the uncompressed (left) and compressed (right) images are shown below:</p>
+<p><img src="media/29fed6f69b8e245feb2a8b83.jpg" alt="Uncompressed histogram" /></p>
+<p>We learn how to make histograms such as these later on in the workshop. The differences in the colour histograms are even more apparent than in the images themselves; clearly the colours in the JPEG image are different from the uncompressed version.</p>
+<p>If the quality settings for your JPEG images are high (and the compression rate therefore relatively low), the images may be of sufficient quality for your work. It all depends on how much quality you need, and what restrictions you have on image storage space. Another consideration may be <em>where</em> the images are stored. For example, if your images are stored in the cloud and therefore must be downloaded to your system before you use them, you may wish to use a compressed image format to speed up file transfer time.</p>
+<h2 id="png">PNG</h2>
+<p>PNG images are well suited for storing diagrams. It uses a lossless compression and is hence often used in web applications for non-photographic images. The format is able to store RGB and plain luminance (single channel, without an associated color) data, among others. Image data is stored row-wise and then, per row, a simple filter, like taking the difference of adjacent pixels, can be applied to increase the compressability of the data. The filtered data is then compressed in the next step and written out to the disk.</p>
+<h2 id="tiff">TIFF</h2>
+<p>TIFF images are popular with publishers, graphics designers, and photographers. TIFF images can be uncompressed, or compressed using either lossless or lossy compression schemes, depending on the settings used, and so TIFF images seem to have the benefits of both the BMP and JPEG formats. The main disadvantage of TIFF images (other than the size of images in the uncompressed version of the format) is that they are not universally readable by image viewing and manipulation software.</p>
+<h2 id="metadata">Metadata</h2>
+<p>JPEG and TIFF images support the inclusion of <em>metadata</em> in images. Metadata is textual information that is contained within an image file. Metadata holds information about the image itself, such as when the image was captured, where it was captured, what type of camera was used and with what settings, etc. We normally don't see this metadata when we view an image, but we can view it independently if we wish to (see <a href="#accessing-metadata"><em>Accessing Metadata</em></a>, below). The important thing to be aware of at this stage is that you cannot rely on the metadata of an image being fully preserved when you use software to process that image. The image reader/writer library that we use throughout this lesson, <code>imageio.v3</code>, includes metadata when saving new images but may fail to keep certain metadata fields. In any case, remember: <strong>if metadata is important to you, take precautions to always preserve the original files</strong>.</p>
+<p><strong>Callout</strong></p>
+<h2 id="accessing-metadata">Accessing Metadata</h2>
+<p><code>imageio.v3</code> provides a way to display or explore the metadata associated with an image. Metadata is served independently from pixel data:</p>
+<div class="sourceCode" id="cb24"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a><span class="co"># read metadata</span></span>
+<span id="cb24-2"><a href="#cb24-2" aria-hidden="true" tabindex="-1"></a>metadata <span class="op">=</span> iio.immeta(uri<span class="op">=</span><span class="st">&quot;data/eight.tif&quot;</span>)</span>
+<span id="cb24-3"><a href="#cb24-3" aria-hidden="true" tabindex="-1"></a><span class="co"># display the format-specific metadata</span></span>
+<span id="cb24-4"><a href="#cb24-4" aria-hidden="true" tabindex="-1"></a>metadata</span></code></pre></div>
+<pre class="output"><code>{&#39;is_fluoview&#39;: False,
+ &#39;is_nih&#39;: False,
+ &#39;is_micromanager&#39;: False,
+ &#39;is_ome&#39;: False,
+ &#39;is_lsm&#39;: False,
+ &#39;is_reduced&#39;: False,
+ &#39;is_shaped&#39;: True,
+ &#39;is_stk&#39;: False,
+ &#39;is_tiled&#39;: False,
+ &#39;is_mdgel&#39;: False,
+ &#39;compression&#39;: &lt;COMPRESSION.NONE: 1&gt;,
+ &#39;predictor&#39;: 1,
+ &#39;is_mediacy&#39;: False,
+ &#39;description&#39;: &#39;{&quot;shape&quot;: [5, 3]}&#39;,
+ &#39;description1&#39;: &#39;&#39;,
+ &#39;is_imagej&#39;: False,
+ &#39;software&#39;: &#39;tifffile.py&#39;,
+ &#39;resolution_unit&#39;: 1,
+ &#39;resolution&#39;: (1.0, 1.0, &#39;NONE&#39;)}</code></pre>
+<p>Many popular image editing programs have built-in metadata viewing capabilities. A platform-independent open-source tool that allows users to read, write, and edit metadata is <a href="https://exiftool.org/">ExifTool</a>. It can handle a wide range of file types and metadata formats but requires some technical knowledge to be used effectively. Other software exists that can help you handle metadata, e.g., <a href="https://imagej.net/Fiji">Fiji</a> and <a href="https://imagemagick.org/index.php">ImageMagick</a>. You may want to explore these options if you need to work with the metadata of your images.</p>
+<h2 id="summary-of-image-formats-used-in-this-lesson">Summary of image formats used in this lesson</h2>
+<p>The following table summarises the characteristics of the BMP, JPEG, and TIFF image formats:</p>
+<table>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Format</th>
+<th style="text-align: left;">Compression</th>
+<th style="text-align: left;">Metadata</th>
+<th style="text-align: left;">Advantages</th>
+<th style="text-align: left;">Disadvantages</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">BMP</td>
+<td style="text-align: left;">None</td>
+<td style="text-align: left;">None</td>
+<td style="text-align: left;">Universally viewable, high quality</td>
+<td style="text-align: left;">Large file sizes</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">JPEG</td>
+<td style="text-align: left;">Lossy</td>
+<td style="text-align: left;">Yes</td>
+<td style="text-align: left;">Universally viewable, smaller file size</td>
+<td style="text-align: left;">Detail may be lost</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">PNG</td>
+<td style="text-align: left;">Lossless</td>
+<td style="text-align: left;"><a href="https://www.w3.org/TR/PNG/#11keywords">Yes</a></td>
+<td style="text-align: left;">Universally viewable, <a href="https://www.w3.org/TR/PNG/">open standard</a>, smaller file size</td>
+<td style="text-align: left;">Metadata less flexible than TIFF, RGB only</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">TIFF</td>
+<td style="text-align: left;">None, lossy, or lossless</td>
+<td style="text-align: left;">Yes</td>
+<td style="text-align: left;">High quality or smaller file size</td>
+<td style="text-align: left;">Not universally viewable</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Keypoints</strong></p>
+<ul>
+<li>Digital images are represented as rectangular arrays of square pixels.</li>
+<li>Digital images use a left-hand coordinate system, with the origin in the upper left corner, the x-axis running to the right, and the y-axis running down. Some learners may prefer to think in terms of counting down rows for the y-axis and across columns for the x-axis. Thus, we will make an effort to allow for both approaches in our lesson presentation.</li>
+<li>Most frequently, digital images use an additive RGB model, with eight bits for the red, green, and blue channels.</li>
+<li>scikit-image images are stored as multi-dimensional NumPy arrays.</li>
+<li>In scikit-image images, the red channel is specified first, then the green, then the blue, i.e., RGB.</li>
+<li>Lossless compression retains all the details in an image, but lossy compression results in loss of some of the original image detail.</li>
+<li>BMP images are uncompressed, meaning they have high quality but also that their file sizes are large.</li>
+<li>JPEG images use lossy compression, meaning that their file sizes are smaller, but image quality may suffer.</li>
+<li>TIFF images can be uncompressed or compressed with lossy or lossless compression.</li>
+<li>Depending on the camera or sensor, various useful pieces of information may be stored in an image file, in the image metadata.</li>
+</ul>
+</main>
+<!-- lesson-nav -->
+<nav aria-label="Reading order" style="font:16px/1.6 system-ui;text-align:center;padding:16px 4px"><a href="matt-pocock-skills.html">← Previous · Matt Pocock’s skills for coding agents</a> · <a href="README.html">Contents</a> · <a href="1-image-filters.html">Next · Filtering images, gradients and convolution →</a></nav>
+<!-- /lesson-nav -->
+</body></html>

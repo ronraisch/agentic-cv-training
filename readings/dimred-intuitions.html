@@ -1,0 +1,403 @@
+<!doctype html><html lang="en" data-offline-render><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Geometric Intuitions of PCA</title><style>
+body{max-width:860px;margin:auto;padding:20px;font:18px/1.65 system-ui,sans-serif;color:#182c40}
+a{color:#065987}img,video{max-width:100%;height:auto}pre,math[display=block],table{overflow:auto;display:block}
+pre{background:#f1f6fa;padding:15px;font:15px/1.5 monospace}
+th,td{padding:6px 12px;border:1px solid #bbb}table{border-collapse:collapse}
+summary{cursor:pointer;color:#065987}blockquote{margin:12px 0;padding:8px 18px;background:#eff6fa}
+h1,h2,h3{line-height:1.25}html{overflow-wrap:anywhere}iframe{width:100%;border:0;height:680px}
+</style></head><body>
+<!-- lesson-nav -->
+<nav aria-label="Reading order" style="font:16px/1.6 system-ui;text-align:center;padding:16px 4px"><a href="ml-hdbscan.html">← Previous · Demo of HDBSCAN clustering algorithm</a> · <a href="README.html">Contents</a> · <a href="principal-component-analysis.html">Next · Principal component analysis →</a></nav>
+<!-- /lesson-nav -->
+<main><blockquote>
+<p><a href="README.html">Reading index</a> · <a href="https://inria.github.io/scikit-learn-mooc/python_scripts/dimred_intuitions.html">Original</a> · <a href="https://github.com/INRIA/scikit-learn-mooc/blob/f09e4c5e8a624611787fca45d16ba408036d06d3/jupyterlite/files/notebooks/dimred_intuitions.ipynb">Pinned source</a><br> The scikit-learn MOOC developers · <a href="https://doi.org/10.5281/zenodo.7220306">DOI</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> · <a href="https://github.com/INRIA/scikit-learn-mooc/blob/3335e11/LICENSE">license</a><br> Markdown edition. Formatting and resource links converted for this collection.</p>
+</blockquote>
+<hr />
+<h1 id="geometric-intuitions-of-pca">Geometric Intuitions of PCA</h1>
+<p>Principal Component Analysis (PCA) is a dimensionality reduction technique. It is an unsupervised learning method, i.e. it works with features only but there is <strong>no target variable</strong>.</p>
+<p>The objective of this notebook is to build up our geometric intuition using a simple 2D feature space. For this purpose we load the penguins dataset and keep two features that are correlated: the length and depth of the culmen. As this is an unsupervised task, the idea is not to predict either feature, for example by fitting a regression line, but rather to measure how much independent information can be obtained from each of them.</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> pandas <span class="im">as</span> pd</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> matplotlib.pyplot <span class="im">as</span> plt</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>penguins <span class="op">=</span> pd.read_csv(<span class="st">&quot;../datasets/penguins_classification.csv&quot;</span>)</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>penguins <span class="op">=</span> penguins[penguins[<span class="st">&quot;Species&quot;</span>] <span class="op">==</span> <span class="st">&quot;Chinstrap&quot;</span>]</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>penguins <span class="op">=</span> penguins.drop(columns<span class="op">=</span><span class="st">&quot;Species&quot;</span>)</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>_ <span class="op">=</span> penguins.plot.scatter(x<span class="op">=</span><span class="st">&quot;Culmen Length (mm)&quot;</span>, y<span class="op">=</span><span class="st">&quot;Culmen Depth (mm)&quot;</span>)</span></code></pre></div>
+<p><img src="media/60554085a9284a4dd9c1514b.png" /></p>
+<h2 id="finding-the-principal-component">Finding the principal component</h2>
+<p>PCA is intended to find new features (called principal components, or "PC") that capture enough of the structure in our data.</p>
+<p>The first PC is the direction along which our data varies the most. Because our features are correlated, there is a clear dominant pattern in the data which PCA can identify. The second PC would align with the direction with second to most variance, and so on.</p>
+<p>We begin by extracting both components (<code>n_components</code> = <code>n_features</code>) to understand the full picture. <strong>This is not dimensional reduction yet</strong>. In this case the components are linear combinations of the (centered) original features, in other words, just a change of basis to a more convenient coordinate system.</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.decomposition <span class="im">import</span> PCA</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>pca <span class="op">=</span> PCA(n_components<span class="op">=</span><span class="dv">2</span>)</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>pca.fit(penguins)</span></code></pre></div>
+<pre class="text"><code>PCA(n_components=2)</code></pre>
+<table class="parameters-table">
+                  <tbody>
+
+<pre><code>    &lt;tr class=&quot;user-set&quot;&gt;
+        &lt;td&gt;&lt;i class=&quot;copy-paste-icon&quot; onclick=&quot;copyToClipboard(&#39;n_components&#39;,
+                      this.parentElement.nextElementSibling)&quot;&gt;&lt;/i&gt;&lt;/td&gt;
+        &lt;td class=&quot;param&quot;&gt;
+    &lt;a class=&quot;param-doc-link&quot; rel=&quot;noreferrer&quot; target=&quot;_blank&quot; href=&quot;https://scikit-learn.org/1.8/modules/generated/sklearn.decomposition.PCA.html#:~:text=n_components,-int%2C%20float%20or%20%27mle%27%2C%20default%3DNone&quot;&gt;
+        n_components
+        &lt;span class=&quot;param-doc-description&quot;&gt;n_components: int, float or &#39;mle&#39;, default=None&lt;br&gt;&lt;br&gt;Number of components to keep.&lt;br&gt;if n_components is not set all components are kept::&lt;br&gt;&lt;br&gt;    n_components == min(n_samples, n_features)&lt;br&gt;&lt;br&gt;If ``n_components == &#39;mle&#39;`` and ``svd_solver == &#39;full&#39;``, Minka&#39;s&lt;br&gt;MLE is used to guess the dimension. Use of ``n_components == &#39;mle&#39;``&lt;br&gt;will interpret ``svd_solver == &#39;auto&#39;`` as ``svd_solver == &#39;full&#39;``.&lt;br&gt;&lt;br&gt;If ``0 &amp;lt; n_components &amp;lt; 1`` and ``svd_solver == &#39;full&#39;``, select the&lt;br&gt;number of components such that the amount of variance that needs to be&lt;br&gt;explained is greater than the percentage specified by n_components.&lt;br&gt;&lt;br&gt;If ``svd_solver == &#39;arpack&#39;``, the number of components must be&lt;br&gt;strictly less than the minimum of n_features and n_samples.&lt;br&gt;&lt;br&gt;Hence, the None case results in::&lt;br&gt;&lt;br&gt;    n_components == min(n_samples, n_features) - 1&lt;/span&gt;
+    &lt;/a&gt;
+&lt;/td&gt;
+        &lt;td class=&quot;value&quot;&gt;2&lt;/td&gt;
+    &lt;/tr&gt;
+
+
+    &lt;tr class=&quot;default&quot;&gt;
+        &lt;td&gt;&lt;i class=&quot;copy-paste-icon&quot; onclick=&quot;copyToClipboard(&#39;copy&#39;,
+                      this.parentElement.nextElementSibling)&quot;&gt;&lt;/i&gt;&lt;/td&gt;
+        &lt;td class=&quot;param&quot;&gt;
+    &lt;a class=&quot;param-doc-link&quot; rel=&quot;noreferrer&quot; target=&quot;_blank&quot; href=&quot;https://scikit-learn.org/1.8/modules/generated/sklearn.decomposition.PCA.html#:~:text=copy,-bool%2C%20default%3DTrue&quot;&gt;
+        copy
+        &lt;span class=&quot;param-doc-description&quot;&gt;copy: bool, default=True&lt;br&gt;&lt;br&gt;If False, data passed to fit are overwritten and running&lt;br&gt;fit(X).transform(X) will not yield the expected results,&lt;br&gt;use fit_transform(X) instead.&lt;/span&gt;
+    &lt;/a&gt;
+&lt;/td&gt;
+        &lt;td class=&quot;value&quot;&gt;True&lt;/td&gt;
+    &lt;/tr&gt;
+
+
+    &lt;tr class=&quot;default&quot;&gt;
+        &lt;td&gt;&lt;i class=&quot;copy-paste-icon&quot; onclick=&quot;copyToClipboard(&#39;whiten&#39;,
+                      this.parentElement.nextElementSibling)&quot;&gt;&lt;/i&gt;&lt;/td&gt;
+        &lt;td class=&quot;param&quot;&gt;
+    &lt;a class=&quot;param-doc-link&quot; rel=&quot;noreferrer&quot; target=&quot;_blank&quot; href=&quot;https://scikit-learn.org/1.8/modules/generated/sklearn.decomposition.PCA.html#:~:text=whiten,-bool%2C%20default%3DFalse&quot;&gt;
+        whiten
+        &lt;span class=&quot;param-doc-description&quot;&gt;whiten: bool, default=False&lt;br&gt;&lt;br&gt;When True (False by default) the `components_` vectors are multiplied&lt;br&gt;by the square root of n_samples and then divided by the singular values&lt;br&gt;to ensure uncorrelated outputs with unit component-wise variances.&lt;br&gt;&lt;br&gt;Whitening will remove some information from the transformed signal&lt;br&gt;(the relative variance scales of the components) but can sometime&lt;br&gt;improve the predictive accuracy of the downstream estimators by&lt;br&gt;making their data respect some hard-wired assumptions.&lt;/span&gt;
+    &lt;/a&gt;
+&lt;/td&gt;
+        &lt;td class=&quot;value&quot;&gt;False&lt;/td&gt;
+    &lt;/tr&gt;
+
+
+    &lt;tr class=&quot;default&quot;&gt;
+        &lt;td&gt;&lt;i class=&quot;copy-paste-icon&quot; onclick=&quot;copyToClipboard(&#39;svd_solver&#39;,
+                      this.parentElement.nextElementSibling)&quot;&gt;&lt;/i&gt;&lt;/td&gt;
+        &lt;td class=&quot;param&quot;&gt;
+    &lt;a class=&quot;param-doc-link&quot; rel=&quot;noreferrer&quot; target=&quot;_blank&quot; href=&quot;https://scikit-learn.org/1.8/modules/generated/sklearn.decomposition.PCA.html#:~:text=svd_solver,-%7B%27auto%27%2C%20%27full%27%2C%20%27covariance_eigh%27%2C%20%27arpack%27%2C%20%27randomized%27%7D%2C%20%20%20%20%20%20%20%20%20%20%20%20default%3D%27auto%27&quot;&gt;
+        svd_solver
+        &lt;span class=&quot;param-doc-description&quot;&gt;svd_solver: {&#39;auto&#39;, &#39;full&#39;, &#39;covariance_eigh&#39;, &#39;arpack&#39;, &#39;randomized&#39;},            default=&#39;auto&#39;&lt;br&gt;&lt;br&gt;&quot;auto&quot; :&lt;br&gt;    The solver is selected by a default &#39;auto&#39; policy is based on `X.shape` and&lt;br&gt;    `n_components`: if the input data has fewer than 1000 features and&lt;br&gt;    more than 10 times as many samples, then the &quot;covariance_eigh&quot;&lt;br&gt;    solver is used. Otherwise, if the input data is larger than 500x500&lt;br&gt;    and the number of components to extract is lower than 80% of the&lt;br&gt;    smallest dimension of the data, then the more efficient&lt;br&gt;    &quot;randomized&quot; method is selected. Otherwise the exact &quot;full&quot; SVD is&lt;br&gt;    computed and optionally truncated afterwards.&lt;br&gt;&quot;full&quot; :&lt;br&gt;    Run exact full SVD calling the standard LAPACK solver via&lt;br&gt;    `scipy.linalg.svd` and select the components by postprocessing&lt;br&gt;&quot;covariance_eigh&quot; :&lt;br&gt;    Precompute the covariance matrix (on centered data), run a&lt;br&gt;    classical eigenvalue decomposition on the covariance matrix&lt;br&gt;    typically using LAPACK and select the components by postprocessing.&lt;br&gt;    This solver is very efficient for n_samples &amp;gt;&amp;gt; n_features and small&lt;br&gt;    n_features. It is, however, not tractable otherwise for large&lt;br&gt;    n_features (large memory footprint required to materialize the&lt;br&gt;    covariance matrix). Also note that compared to the &quot;full&quot; solver,&lt;br&gt;    this solver effectively doubles the condition number and is&lt;br&gt;    therefore less numerical stable (e.g. on input data with a large&lt;br&gt;    range of singular values).&lt;br&gt;&quot;arpack&quot; :&lt;br&gt;    Run SVD truncated to `n_components` calling ARPACK solver via&lt;br&gt;    `scipy.sparse.linalg.svds`. It requires strictly&lt;br&gt;    `0 &amp;lt; n_components &amp;lt; min(X.shape)`&lt;br&gt;&quot;randomized&quot; :&lt;br&gt;    Run randomized SVD by the method of Halko et al.&lt;br&gt;&lt;br&gt;.. versionadded:: 0.18.0&lt;br&gt;&lt;br&gt;.. versionchanged:: 1.5&lt;br&gt;    Added the &#39;covariance_eigh&#39; solver.&lt;/span&gt;
+    &lt;/a&gt;
+&lt;/td&gt;
+        &lt;td class=&quot;value&quot;&gt;&#39;auto&#39;&lt;/td&gt;
+    &lt;/tr&gt;
+
+
+    &lt;tr class=&quot;default&quot;&gt;
+        &lt;td&gt;&lt;i class=&quot;copy-paste-icon&quot; onclick=&quot;copyToClipboard(&#39;tol&#39;,
+                      this.parentElement.nextElementSibling)&quot;&gt;&lt;/i&gt;&lt;/td&gt;
+        &lt;td class=&quot;param&quot;&gt;
+    &lt;a class=&quot;param-doc-link&quot; rel=&quot;noreferrer&quot; target=&quot;_blank&quot; href=&quot;https://scikit-learn.org/1.8/modules/generated/sklearn.decomposition.PCA.html#:~:text=tol,-float%2C%20default%3D0.0&quot;&gt;
+        tol
+        &lt;span class=&quot;param-doc-description&quot;&gt;tol: float, default=0.0&lt;br&gt;&lt;br&gt;Tolerance for singular values computed by svd_solver == &#39;arpack&#39;.&lt;br&gt;Must be of range [0.0, infinity).&lt;br&gt;&lt;br&gt;.. versionadded:: 0.18.0&lt;/span&gt;
+    &lt;/a&gt;
+&lt;/td&gt;
+        &lt;td class=&quot;value&quot;&gt;0.0&lt;/td&gt;
+    &lt;/tr&gt;
+
+
+    &lt;tr class=&quot;default&quot;&gt;
+        &lt;td&gt;&lt;i class=&quot;copy-paste-icon&quot; onclick=&quot;copyToClipboard(&#39;iterated_power&#39;,
+                      this.parentElement.nextElementSibling)&quot;&gt;&lt;/i&gt;&lt;/td&gt;
+        &lt;td class=&quot;param&quot;&gt;
+    &lt;a class=&quot;param-doc-link&quot; rel=&quot;noreferrer&quot; target=&quot;_blank&quot; href=&quot;https://scikit-learn.org/1.8/modules/generated/sklearn.decomposition.PCA.html#:~:text=iterated_power,-int%20or%20%27auto%27%2C%20default%3D%27auto%27&quot;&gt;
+        iterated_power
+        &lt;span class=&quot;param-doc-description&quot;&gt;iterated_power: int or &#39;auto&#39;, default=&#39;auto&#39;&lt;br&gt;&lt;br&gt;Number of iterations for the power method computed by&lt;br&gt;svd_solver == &#39;randomized&#39;.&lt;br&gt;Must be of range [0, infinity).&lt;br&gt;&lt;br&gt;.. versionadded:: 0.18.0&lt;/span&gt;
+    &lt;/a&gt;
+&lt;/td&gt;
+        &lt;td class=&quot;value&quot;&gt;&#39;auto&#39;&lt;/td&gt;
+    &lt;/tr&gt;
+
+
+    &lt;tr class=&quot;default&quot;&gt;
+        &lt;td&gt;&lt;i class=&quot;copy-paste-icon&quot; onclick=&quot;copyToClipboard(&#39;n_oversamples&#39;,
+                      this.parentElement.nextElementSibling)&quot;&gt;&lt;/i&gt;&lt;/td&gt;
+        &lt;td class=&quot;param&quot;&gt;
+    &lt;a class=&quot;param-doc-link&quot; rel=&quot;noreferrer&quot; target=&quot;_blank&quot; href=&quot;https://scikit-learn.org/1.8/modules/generated/sklearn.decomposition.PCA.html#:~:text=n_oversamples,-int%2C%20default%3D10&quot;&gt;
+        n_oversamples
+        &lt;span class=&quot;param-doc-description&quot;&gt;n_oversamples: int, default=10&lt;br&gt;&lt;br&gt;This parameter is only relevant when `svd_solver=&quot;randomized&quot;`.&lt;br&gt;It corresponds to the additional number of random vectors to sample the&lt;br&gt;range of `X` so as to ensure proper conditioning. See&lt;br&gt;:func:`~sklearn.utils.extmath.randomized_svd` for more details.&lt;br&gt;&lt;br&gt;.. versionadded:: 1.1&lt;/span&gt;
+    &lt;/a&gt;
+&lt;/td&gt;
+        &lt;td class=&quot;value&quot;&gt;10&lt;/td&gt;
+    &lt;/tr&gt;
+
+
+    &lt;tr class=&quot;default&quot;&gt;
+        &lt;td&gt;&lt;i class=&quot;copy-paste-icon&quot; onclick=&quot;copyToClipboard(&#39;power_iteration_normalizer&#39;,
+                      this.parentElement.nextElementSibling)&quot;&gt;&lt;/i&gt;&lt;/td&gt;
+        &lt;td class=&quot;param&quot;&gt;
+    &lt;a class=&quot;param-doc-link&quot; rel=&quot;noreferrer&quot; target=&quot;_blank&quot; href=&quot;https://scikit-learn.org/1.8/modules/generated/sklearn.decomposition.PCA.html#:~:text=power_iteration_normalizer,-%7B%27auto%27%2C%20%27QR%27%2C%20%27LU%27%2C%20%27none%27%7D%2C%20default%3D%27auto%27&quot;&gt;
+        power_iteration_normalizer
+        &lt;span class=&quot;param-doc-description&quot;&gt;power_iteration_normalizer: {&#39;auto&#39;, &#39;QR&#39;, &#39;LU&#39;, &#39;none&#39;}, default=&#39;auto&#39;&lt;br&gt;&lt;br&gt;Power iteration normalizer for randomized SVD solver.&lt;br&gt;Not used by ARPACK. See :func:`~sklearn.utils.extmath.randomized_svd`&lt;br&gt;for more details.&lt;br&gt;&lt;br&gt;.. versionadded:: 1.1&lt;/span&gt;
+    &lt;/a&gt;
+&lt;/td&gt;
+        &lt;td class=&quot;value&quot;&gt;&#39;auto&#39;&lt;/td&gt;
+    &lt;/tr&gt;
+
+
+    &lt;tr class=&quot;default&quot;&gt;
+        &lt;td&gt;&lt;i class=&quot;copy-paste-icon&quot; onclick=&quot;copyToClipboard(&#39;random_state&#39;,
+                      this.parentElement.nextElementSibling)&quot;&gt;&lt;/i&gt;&lt;/td&gt;
+        &lt;td class=&quot;param&quot;&gt;
+    &lt;a class=&quot;param-doc-link&quot; rel=&quot;noreferrer&quot; target=&quot;_blank&quot; href=&quot;https://scikit-learn.org/1.8/modules/generated/sklearn.decomposition.PCA.html#:~:text=random_state,-int%2C%20RandomState%20instance%20or%20None%2C%20default%3DNone&quot;&gt;
+        random_state
+        &lt;span class=&quot;param-doc-description&quot;&gt;random_state: int, RandomState instance or None, default=None&lt;br&gt;&lt;br&gt;Used when the &#39;arpack&#39; or &#39;randomized&#39; solvers are used. Pass an int&lt;br&gt;for reproducible results across multiple function calls.&lt;br&gt;See :term:`Glossary &lt;random_state&gt;`.&lt;br&gt;&lt;br&gt;.. versionadded:: 0.18.0&lt;/random_state&gt;&lt;/span&gt;
+    &lt;/a&gt;
+&lt;/td&gt;
+        &lt;td class=&quot;value&quot;&gt;None&lt;/td&gt;
+    &lt;/tr&gt;
+
+              &lt;/tbody&gt;
+            &lt;/table&gt;</code></pre>
+<h3 id="understanding-pca-attributes">Understanding PCA attributes</h3>
+<p>After fitting, <code>PCA</code> provides a <code>components_</code> attribute, which is an array of shape <code>(n_components, n_features)</code>. Each row is a PC, each column corresponds to original features:</p>
+<div class="sourceCode" id="cb5"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>pca.components_</span></code></pre></div>
+<pre class="text"><code>array([[ 0.97301717,  0.23073271],
+       [-0.23073271,  0.97301717]])</code></pre>
+<p>These <code>components_</code> tell us how to create the new features (after centering):</p>
+<div class="sourceCode" id="cb7"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>feature_names <span class="op">=</span> penguins.columns.tolist()</span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> i, component <span class="kw">in</span> <span class="bu">enumerate</span>(pca.components_):</span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>    terms <span class="op">=</span> <span class="st">&quot; + &quot;</span>.join(</span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>        <span class="ss">f&quot;</span><span class="sc">{</span>w<span class="sc">:.1f}</span><span class="ss"> * (</span><span class="sc">{</span>f<span class="sc">}</span><span class="ss"> - </span><span class="sc">{</span>m<span class="sc">:.1f}</span><span class="ss">)&quot;</span></span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>        <span class="cf">for</span> w, f, m <span class="kw">in</span> <span class="bu">zip</span>(component, feature_names, pca.mean_)</span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f&quot;PC</span><span class="sc">{</span>i <span class="op">+</span> <span class="dv">1</span><span class="sc">}</span><span class="ss"> = </span><span class="sc">{</span>terms<span class="sc">}</span><span class="ss">&quot;</span>)</span></code></pre></div>
+<pre class="text"><code>PC1 = 1.0 * (Culmen Length (mm) - 48.8) + 0.2 * (Culmen Depth (mm) - 18.4)
+PC2 = -0.2 * (Culmen Length (mm) - 48.8) + 1.0 * (Culmen Depth (mm) - 18.4)</code></pre>
+<p>The components are perpendicular to each other. Indeed, components in the space of reduced dimensions work as new coordinate axes. We can plot them to better visualize the effect.</p>
+<div class="sourceCode" id="cb9"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>fig, ax <span class="op">=</span> plt.subplots(figsize<span class="op">=</span>(<span class="dv">8</span>, <span class="dv">6</span>))</span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a>penguins.plot.scatter(</span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a>    x<span class="op">=</span><span class="st">&quot;Culmen Length (mm)&quot;</span>, y<span class="op">=</span><span class="st">&quot;Culmen Depth (mm)&quot;</span>, label<span class="op">=</span><span class="st">&quot;Original data&quot;</span>, ax<span class="op">=</span>ax</span>
+<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a>center <span class="op">=</span> penguins[[<span class="st">&quot;Culmen Length (mm)&quot;</span>, <span class="st">&quot;Culmen Depth (mm)&quot;</span>]].mean().values</span>
+<span id="cb9-9"><a href="#cb9-9" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> component, color, label <span class="kw">in</span> <span class="bu">zip</span>(</span>
+<span id="cb9-10"><a href="#cb9-10" aria-hidden="true" tabindex="-1"></a>    pca.components_,</span>
+<span id="cb9-11"><a href="#cb9-11" aria-hidden="true" tabindex="-1"></a>    [<span class="st">&quot;red&quot;</span>, <span class="st">&quot;blue&quot;</span>],</span>
+<span id="cb9-12"><a href="#cb9-12" aria-hidden="true" tabindex="-1"></a>    [<span class="st">&quot;First PC&quot;</span>, <span class="st">&quot;Second PC&quot;</span>],</span>
+<span id="cb9-13"><a href="#cb9-13" aria-hidden="true" tabindex="-1"></a>):</span>
+<span id="cb9-14"><a href="#cb9-14" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Draw axes defining the PC space</span></span>
+<span id="cb9-15"><a href="#cb9-15" aria-hidden="true" tabindex="-1"></a>    endpoints <span class="op">=</span> np.array([center <span class="op">-</span> component, center <span class="op">+</span> component])</span>
+<span id="cb9-16"><a href="#cb9-16" aria-hidden="true" tabindex="-1"></a>    ax.plot(</span>
+<span id="cb9-17"><a href="#cb9-17" aria-hidden="true" tabindex="-1"></a>        endpoints[:, <span class="dv">0</span>],</span>
+<span id="cb9-18"><a href="#cb9-18" aria-hidden="true" tabindex="-1"></a>        endpoints[:, <span class="dv">1</span>],</span>
+<span id="cb9-19"><a href="#cb9-19" aria-hidden="true" tabindex="-1"></a>        color<span class="op">=</span>color,</span>
+<span id="cb9-20"><a href="#cb9-20" aria-hidden="true" tabindex="-1"></a>        linewidth<span class="op">=</span><span class="dv">2</span>,</span>
+<span id="cb9-21"><a href="#cb9-21" aria-hidden="true" tabindex="-1"></a>        label<span class="op">=</span>label,</span>
+<span id="cb9-22"><a href="#cb9-22" aria-hidden="true" tabindex="-1"></a>        alpha<span class="op">=</span><span class="fl">0.8</span>,</span>
+<span id="cb9-23"><a href="#cb9-23" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="cb9-24"><a href="#cb9-24" aria-hidden="true" tabindex="-1"></a>ax.legend()</span>
+<span id="cb9-25"><a href="#cb9-25" aria-hidden="true" tabindex="-1"></a>ax.axis(<span class="st">&quot;equal&quot;</span>)</span>
+<span id="cb9-26"><a href="#cb9-26" aria-hidden="true" tabindex="-1"></a>_ <span class="op">=</span> ax.set_title(<span class="st">&quot;Principal Components as New Feature Directions&quot;</span>)</span></code></pre></div>
+<p><img src="media/577db44eafa9eabfebc85d0c.png" /></p>
+<p>The red line shows the first PC. It follows the correlation pattern in our data. The blue line (second PC) is perpendicular and captures the remaining variance.</p>
+<p>Another important attribute of <code>PCA</code> is the <code>explained_variance_</code>. By plotting it we can confirm quantitatively what we know: the first PC "explains" most of the variance. In other words, our data is more spread over the direction of the first PC.</p>
+<div class="sourceCode" id="cb10"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>fig, ax <span class="op">=</span> plt.subplots()</span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>bars <span class="op">=</span> ax.barh(</span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>    <span class="bu">range</span>(<span class="dv">1</span>, <span class="bu">len</span>(pca.explained_variance_) <span class="op">+</span> <span class="dv">1</span>),</span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a>    pca.explained_variance_.<span class="bu">round</span>(decimals<span class="op">=</span><span class="dv">1</span>),</span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a>ax.bar_label(bars)</span>
+<span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a>ax.set_xlim([<span class="dv">0</span>, <span class="dv">14</span>])</span>
+<span id="cb10-8"><a href="#cb10-8" aria-hidden="true" tabindex="-1"></a>ax.set_yticks([<span class="dv">1</span>, <span class="dv">2</span>], labels<span class="op">=</span>[<span class="st">&quot;PC1&quot;</span>, <span class="st">&quot;PC2&quot;</span>])</span>
+<span id="cb10-9"><a href="#cb10-9" aria-hidden="true" tabindex="-1"></a>ax.set_xlabel(<span class="st">&quot;Explained variance&quot;</span>)</span>
+<span id="cb10-10"><a href="#cb10-10" aria-hidden="true" tabindex="-1"></a>ax.set_ylabel(<span class="st">&quot;PCA features&quot;</span>)</span>
+<span id="cb10-11"><a href="#cb10-11" aria-hidden="true" tabindex="-1"></a>_ <span class="op">=</span> ax.set_title(<span class="st">&quot;Variance Explained by Principal Components (PCA)&quot;</span>, y<span class="op">=</span><span class="fl">1.05</span>)</span></code></pre></div>
+<p><img src="media/7aa7a9d98a47438fe4352c28.png" /></p>
+<p>The <code>explained_variance_</code>, is the statistical variance (as computed by the method <code>var</code>) of the PC space, in other words, in the new space obtained by transforming the original <code>penguins.values</code> using the matrix defined by <code>pca.components_</code>.</p>
+<div class="sourceCode" id="cb11"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(pca.explained_variance_)</span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(</span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>    (penguins.values <span class="op">@</span> pca.components_.T).var(axis<span class="op">=</span><span class="dv">0</span>, ddof<span class="op">=</span><span class="dv">1</span>)</span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a>)  <span class="co"># ddof scales by n_samples-1</span></span></code></pre></div>
+<pre class="text"><code>[11.73819374  0.70155823]
+[11.73819374  0.70155823]</code></pre>
+<p>Remember that the variance is simply the square of the standard deviation:</p>
+<div class="sourceCode" id="cb13"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a>pca_std <span class="op">=</span> np.sqrt(pca.explained_variance_)</span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f&quot;Std along the first PC : </span><span class="sc">{</span>pca_std[<span class="dv">0</span>]<span class="sc">:.3f}</span><span class="ss"> mm&quot;</span>)</span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f&quot;Std along the second PC : </span><span class="sc">{</span>pca_std[<span class="dv">1</span>]<span class="sc">:.3f}</span><span class="ss"> mm&quot;</span>)</span></code></pre></div>
+<pre class="text"><code>Std along the first PC : 3.426 mm
+Std along the second PC : 0.838 mm</code></pre>
+<p>As both features share the same unit (mm), the standard deviation of each component is still interpretable in mm in this particular case. But in the general case PCA can mix heterogeneous units from different features, making such interpretation meaningless.</p>
+<p>If we are more interested in the proportion of the total variance carried by each component, and not so much on the original scale, we can make use of the <code>explained_variance_ratio_</code> attribute:</p>
+<div class="sourceCode" id="cb15"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="co"># total_explained_variance = pca.explained_variance_.sum()</span></span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> i, var_ratio <span class="kw">in</span> <span class="bu">enumerate</span>(pca.explained_variance_ratio_):</span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f&quot;PC</span><span class="sc">{</span>i <span class="op">+</span> <span class="dv">1</span><span class="sc">}</span><span class="ss"> carries </span><span class="sc">{</span><span class="dv">100</span> <span class="op">*</span> var_ratio<span class="sc">:.1f}</span><span class="ss">% of the total variance&quot;</span>)</span></code></pre></div>
+<pre class="text"><code>PC1 carries 94.4% of the total variance
+PC2 carries 5.6% of the total variance</code></pre>
+<p>Percentages can also be obtained directly from the <code>explained_variance_</code>:</p>
+<div class="sourceCode" id="cb17"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="dv">100</span> <span class="op">*</span> pca.explained_variance_ <span class="op">/</span> pca.explained_variance_.<span class="bu">sum</span>()</span></code></pre></div>
+<pre class="text"><code>array([94.36035193,  5.63964807])</code></pre>
+<p>Notice that how much data spreads over a given direction strongly depends on the scale of the original features, but we will discuss the need for scaling in the next notebook.</p>
+<h2 id="dimensionality-reduction-from-2d-to-1d">Dimensionality reduction from 2D to 1D</h2>
+<p>As we saw, PCA is a transformation to a PC space where axes align with the directions of maximum variance. What makes this interesting is when used as a dimensionality reduction technique. In this case we can represent our 2D data using just the first principal component, effectively reducing from 2 features to 1.</p>
+<p>This works well here because our original features were correlated. One degree of freedom suffices to capture most of the information, which is the overall size of the penguin.</p>
+<div class="sourceCode" id="cb19"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Transform to principal component space</span></span>
+<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a>pca_1d <span class="op">=</span> PCA(n_components<span class="op">=</span><span class="dv">1</span>)</span>
+<span id="cb19-3"><a href="#cb19-3" aria-hidden="true" tabindex="-1"></a>penguins_transformed <span class="op">=</span> pca_1d.fit_transform(penguins)</span>
+<span id="cb19-4"><a href="#cb19-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb19-5"><a href="#cb19-5" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f&quot;Original shape: </span><span class="sc">{</span>penguins<span class="sc">.</span>shape<span class="sc">}</span><span class="ss"> (samples, features)&quot;</span>)</span>
+<span id="cb19-6"><a href="#cb19-6" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f&quot;Transformed shape: </span><span class="sc">{</span>penguins_transformed<span class="sc">.</span>shape<span class="sc">}</span><span class="ss"> (samples, components)&quot;</span>)</span></code></pre></div>
+<pre class="text"><code>Original shape: (68, 2) (samples, features)
+Transformed shape: (68, 1) (samples, components)</code></pre>
+<div class="sourceCode" id="cb21"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a>fig, (ax1, ax2) <span class="op">=</span> plt.subplots(<span class="dv">1</span>, <span class="dv">2</span>, figsize<span class="op">=</span>(<span class="dv">14</span>, <span class="dv">5</span>))</span>
+<span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb21-3"><a href="#cb21-3" aria-hidden="true" tabindex="-1"></a>penguins.plot.scatter(</span>
+<span id="cb21-4"><a href="#cb21-4" aria-hidden="true" tabindex="-1"></a>    x<span class="op">=</span><span class="st">&quot;Culmen Length (mm)&quot;</span>,</span>
+<span id="cb21-5"><a href="#cb21-5" aria-hidden="true" tabindex="-1"></a>    y<span class="op">=</span><span class="st">&quot;Culmen Depth (mm)&quot;</span>,</span>
+<span id="cb21-6"><a href="#cb21-6" aria-hidden="true" tabindex="-1"></a>    label<span class="op">=</span><span class="st">&quot;Original data&quot;</span>,</span>
+<span id="cb21-7"><a href="#cb21-7" aria-hidden="true" tabindex="-1"></a>    alpha<span class="op">=</span><span class="fl">0.6</span>,</span>
+<span id="cb21-8"><a href="#cb21-8" aria-hidden="true" tabindex="-1"></a>    ax<span class="op">=</span>ax1,</span>
+<span id="cb21-9"><a href="#cb21-9" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb21-10"><a href="#cb21-10" aria-hidden="true" tabindex="-1"></a>ax1.set_title(<span class="st">&quot;Original 2D feature space&quot;</span>)</span>
+<span id="cb21-11"><a href="#cb21-11" aria-hidden="true" tabindex="-1"></a>ax1.axis(<span class="st">&quot;equal&quot;</span>)</span>
+<span id="cb21-12"><a href="#cb21-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb21-13"><a href="#cb21-13" aria-hidden="true" tabindex="-1"></a>ax2.scatter(</span>
+<span id="cb21-14"><a href="#cb21-14" aria-hidden="true" tabindex="-1"></a>    penguins_transformed.ravel(),</span>
+<span id="cb21-15"><a href="#cb21-15" aria-hidden="true" tabindex="-1"></a>    np.zeros(<span class="bu">len</span>(penguins_transformed)),</span>
+<span id="cb21-16"><a href="#cb21-16" aria-hidden="true" tabindex="-1"></a>    alpha<span class="op">=</span><span class="fl">0.6</span>,</span>
+<span id="cb21-17"><a href="#cb21-17" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb21-18"><a href="#cb21-18" aria-hidden="true" tabindex="-1"></a>ax2.set_xlabel(<span class="st">&quot;First Principal Component&quot;</span>)</span>
+<span id="cb21-19"><a href="#cb21-19" aria-hidden="true" tabindex="-1"></a>_ <span class="op">=</span> ax2.set_title(</span>
+<span id="cb21-20"><a href="#cb21-20" aria-hidden="true" tabindex="-1"></a>    <span class="ss">f&quot;Reduced 1D space (</span><span class="sc">{</span>pca_1d<span class="sc">.</span>explained_variance_ratio_[<span class="dv">0</span>]<span class="sc">:.0%}</span><span class="ss"> variance retained)&quot;</span></span>
+<span id="cb21-21"><a href="#cb21-21" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div>
+<p><img src="media/e1a3b26196cefaff1e393e44.png" /></p>
+<p>The transformation creates a new 1D representation where samples that were close in the original 2D space remain close in the new 1D space. The structure is preserved.</p>
+<h2 id="loss-of-information-during-reconstruction">Loss of information during reconstruction</h2>
+<p>When we use fewer components than original features, we lose some information. The <code>inverse_transform</code> method shows us what our data looks like when reconstructed from the reduced representation.</p>
+<div class="sourceCode" id="cb22"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a>penguins_reconstructed <span class="op">=</span> pca_1d.inverse_transform(penguins_transformed)</span>
+<span id="cb22-2"><a href="#cb22-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-3"><a href="#cb22-3" aria-hidden="true" tabindex="-1"></a>fig, ax <span class="op">=</span> plt.subplots(figsize<span class="op">=</span>(<span class="dv">7</span>, <span class="dv">5</span>))</span>
+<span id="cb22-4"><a href="#cb22-4" aria-hidden="true" tabindex="-1"></a>penguins.plot.scatter(</span>
+<span id="cb22-5"><a href="#cb22-5" aria-hidden="true" tabindex="-1"></a>    x<span class="op">=</span><span class="st">&quot;Culmen Length (mm)&quot;</span>,</span>
+<span id="cb22-6"><a href="#cb22-6" aria-hidden="true" tabindex="-1"></a>    y<span class="op">=</span><span class="st">&quot;Culmen Depth (mm)&quot;</span>,</span>
+<span id="cb22-7"><a href="#cb22-7" aria-hidden="true" tabindex="-1"></a>    label<span class="op">=</span><span class="st">&quot;Original data&quot;</span>,</span>
+<span id="cb22-8"><a href="#cb22-8" aria-hidden="true" tabindex="-1"></a>    alpha<span class="op">=</span><span class="fl">0.6</span>,</span>
+<span id="cb22-9"><a href="#cb22-9" aria-hidden="true" tabindex="-1"></a>    ax<span class="op">=</span>ax,</span>
+<span id="cb22-10"><a href="#cb22-10" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb22-11"><a href="#cb22-11" aria-hidden="true" tabindex="-1"></a>ax.scatter(</span>
+<span id="cb22-12"><a href="#cb22-12" aria-hidden="true" tabindex="-1"></a>    penguins_reconstructed[:, <span class="dv">0</span>],</span>
+<span id="cb22-13"><a href="#cb22-13" aria-hidden="true" tabindex="-1"></a>    penguins_reconstructed[:, <span class="dv">1</span>],</span>
+<span id="cb22-14"><a href="#cb22-14" aria-hidden="true" tabindex="-1"></a>    alpha<span class="op">=</span><span class="fl">0.6</span>,</span>
+<span id="cb22-15"><a href="#cb22-15" aria-hidden="true" tabindex="-1"></a>    s<span class="op">=</span><span class="dv">30</span>,</span>
+<span id="cb22-16"><a href="#cb22-16" aria-hidden="true" tabindex="-1"></a>    color<span class="op">=</span><span class="st">&quot;red&quot;</span>,</span>
+<span id="cb22-17"><a href="#cb22-17" aria-hidden="true" tabindex="-1"></a>    label<span class="op">=</span><span class="st">&quot;Reconstruction&quot;</span>,</span>
+<span id="cb22-18"><a href="#cb22-18" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb22-19"><a href="#cb22-19" aria-hidden="true" tabindex="-1"></a>ax.axis(<span class="st">&quot;equal&quot;</span>)</span>
+<span id="cb22-20"><a href="#cb22-20" aria-hidden="true" tabindex="-1"></a>ax.legend()</span>
+<span id="cb22-21"><a href="#cb22-21" aria-hidden="true" tabindex="-1"></a>_ <span class="op">=</span> ax.set_title(<span class="st">&quot;Original vs reconstructed feature space&quot;</span>)</span></code></pre></div>
+<p><img src="media/3873729c9b789a1e5fb3fe75.png" /></p>
+<p>The reconstructed points all lie on a line, that is, we have lost the variance perpendicular to it, but retained the main pattern. The <code>inverse_transform</code> is a rotation back to the original axes, that in this case maps the 1D representation back into 2D. The variance along the remaining component was already discarded during the forward projection, which is why the points collapse onto a line.</p>
+<p>One geometrically intuitive way to quantify the information lost during dimensionality reduction is the squared Euclidean distance between the original feature vector and its reconstruction, then averaged over all samples. This is different from a flat mean over all elements, as we first sum the squared differences across features (<code>axis=1</code>), preserving the geometric notion of distance in more than 1 dimension, and only then averaging over samples.</p>
+<div class="sourceCode" id="cb23"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a>reconstruction_error <span class="op">=</span> np.mean(</span>
+<span id="cb23-2"><a href="#cb23-2" aria-hidden="true" tabindex="-1"></a>    np.<span class="bu">sum</span>((penguins <span class="op">-</span> penguins_reconstructed) <span class="op">**</span> <span class="dv">2</span>, axis<span class="op">=</span><span class="dv">1</span>)</span>
+<span id="cb23-3"><a href="#cb23-3" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb23-4"><a href="#cb23-4" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f&quot;Mean squared reconstruction error: </span><span class="sc">{</span>reconstruction_error<span class="sc">:.4f}</span><span class="ss">&quot;</span>)</span></code></pre></div>
+<pre class="text"><code>Mean squared reconstruction error: 0.6912</code></pre>
+<h2 id="pca-vs-linear-regression">PCA vs Linear Regression</h2>
+<p>From this example it might be tempting to compare PCA with linear regression since both can produce lines through data. To illustrate the difference, let's pretend for a moment that "Culmen Depth (mm)" is a target for regression.</p>
+<div class="sourceCode" id="cb25"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.linear_model <span class="im">import</span> LinearRegression</span>
+<span id="cb25-2"><a href="#cb25-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb25-3"><a href="#cb25-3" aria-hidden="true" tabindex="-1"></a>lr <span class="op">=</span> LinearRegression()</span>
+<span id="cb25-4"><a href="#cb25-4" aria-hidden="true" tabindex="-1"></a>lr.fit(penguins[[<span class="st">&quot;Culmen Length (mm)&quot;</span>]], penguins[<span class="st">&quot;Culmen Depth (mm)&quot;</span>])</span>
+<span id="cb25-5"><a href="#cb25-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb25-6"><a href="#cb25-6" aria-hidden="true" tabindex="-1"></a>x1_range <span class="op">=</span> pd.DataFrame(</span>
+<span id="cb25-7"><a href="#cb25-7" aria-hidden="true" tabindex="-1"></a>    {</span>
+<span id="cb25-8"><a href="#cb25-8" aria-hidden="true" tabindex="-1"></a>        <span class="st">&quot;Culmen Length (mm)&quot;</span>: np.linspace(</span>
+<span id="cb25-9"><a href="#cb25-9" aria-hidden="true" tabindex="-1"></a>            penguins[<span class="st">&quot;Culmen Length (mm)&quot;</span>].<span class="bu">min</span>(),</span>
+<span id="cb25-10"><a href="#cb25-10" aria-hidden="true" tabindex="-1"></a>            penguins[<span class="st">&quot;Culmen Length (mm)&quot;</span>].<span class="bu">max</span>(),</span>
+<span id="cb25-11"><a href="#cb25-11" aria-hidden="true" tabindex="-1"></a>            <span class="dv">100</span>,</span>
+<span id="cb25-12"><a href="#cb25-12" aria-hidden="true" tabindex="-1"></a>        )</span>
+<span id="cb25-13"><a href="#cb25-13" aria-hidden="true" tabindex="-1"></a>    }</span>
+<span id="cb25-14"><a href="#cb25-14" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb25-15"><a href="#cb25-15" aria-hidden="true" tabindex="-1"></a>x2_pred <span class="op">=</span> lr.predict(x1_range)</span>
+<span id="cb25-16"><a href="#cb25-16" aria-hidden="true" tabindex="-1"></a>center <span class="op">=</span> pca_1d.mean_</span>
+<span id="cb25-17"><a href="#cb25-17" aria-hidden="true" tabindex="-1"></a>direction <span class="op">=</span> pca_1d.components_[<span class="dv">0</span>]</span>
+<span id="cb25-18"><a href="#cb25-18" aria-hidden="true" tabindex="-1"></a>t <span class="op">=</span> np.linspace(<span class="op">-</span><span class="dv">8</span>, <span class="dv">9</span>, <span class="dv">100</span>)</span>
+<span id="cb25-19"><a href="#cb25-19" aria-hidden="true" tabindex="-1"></a>pc_line <span class="op">=</span> center <span class="op">+</span> t[:, np.newaxis] <span class="op">*</span> direction</span>
+<span id="cb25-20"><a href="#cb25-20" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb25-21"><a href="#cb25-21" aria-hidden="true" tabindex="-1"></a>fig, ax <span class="op">=</span> plt.subplots(figsize<span class="op">=</span>(<span class="dv">8</span>, <span class="dv">6</span>))</span>
+<span id="cb25-22"><a href="#cb25-22" aria-hidden="true" tabindex="-1"></a>penguins.plot.scatter(</span>
+<span id="cb25-23"><a href="#cb25-23" aria-hidden="true" tabindex="-1"></a>    x<span class="op">=</span><span class="st">&quot;Culmen Length (mm)&quot;</span>,</span>
+<span id="cb25-24"><a href="#cb25-24" aria-hidden="true" tabindex="-1"></a>    y<span class="op">=</span><span class="st">&quot;Culmen Depth (mm)&quot;</span>,</span>
+<span id="cb25-25"><a href="#cb25-25" aria-hidden="true" tabindex="-1"></a>    label<span class="op">=</span><span class="st">&quot;Original data&quot;</span>,</span>
+<span id="cb25-26"><a href="#cb25-26" aria-hidden="true" tabindex="-1"></a>    alpha<span class="op">=</span><span class="fl">0.6</span>,</span>
+<span id="cb25-27"><a href="#cb25-27" aria-hidden="true" tabindex="-1"></a>    ax<span class="op">=</span>ax,</span>
+<span id="cb25-28"><a href="#cb25-28" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb25-29"><a href="#cb25-29" aria-hidden="true" tabindex="-1"></a>ax.plot(x1_range, x2_pred, <span class="st">&quot;b-&quot;</span>, label<span class="op">=</span><span class="st">&quot;Regression line&quot;</span>)</span>
+<span id="cb25-30"><a href="#cb25-30" aria-hidden="true" tabindex="-1"></a>ax.plot(pc_line[:, <span class="dv">0</span>], pc_line[:, <span class="dv">1</span>], <span class="st">&quot;r-&quot;</span>, label<span class="op">=</span><span class="st">&quot;First PC&quot;</span>)</span>
+<span id="cb25-31"><a href="#cb25-31" aria-hidden="true" tabindex="-1"></a>ax.legend()</span>
+<span id="cb25-32"><a href="#cb25-32" aria-hidden="true" tabindex="-1"></a>_ <span class="op">=</span> ax.set_title(<span class="st">&quot;Regression line vs First PC&quot;</span>)</span></code></pre></div>
+<p><img src="media/b469627656ab504816bf1bf9.png" /></p>
+<p>The slopes are slightly different. Indeed :</p>
+<ul>
+<li>Linear regression minimises the vertical distance (residuals in the y-direction only) between each point and the line. It treats the two features asymmetrically, with one as predictor and one as target.</li>
+<li>PCA minimises the perpendicular distance from each point to the line. It treats both features symmetrically, with no notion of predictor/target.</li>
+</ul>
+<div class="sourceCode" id="cb26"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb26-1"><a href="#cb26-1" aria-hidden="true" tabindex="-1"></a>X_plot <span class="op">=</span> penguins.sample(<span class="dv">10</span>, random_state<span class="op">=</span><span class="dv">42</span>)</span>
+<span id="cb26-2"><a href="#cb26-2" aria-hidden="true" tabindex="-1"></a>X_plot_pred <span class="op">=</span> lr.predict(X_plot[[<span class="st">&quot;Culmen Length (mm)&quot;</span>]])</span>
+<span id="cb26-3"><a href="#cb26-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb26-4"><a href="#cb26-4" aria-hidden="true" tabindex="-1"></a>fig, axes <span class="op">=</span> plt.subplots(<span class="dv">1</span>, <span class="dv">2</span>, figsize<span class="op">=</span>(<span class="dv">14</span>, <span class="dv">6</span>), sharey<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb26-5"><a href="#cb26-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb26-6"><a href="#cb26-6" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> ax <span class="kw">in</span> axes:</span>
+<span id="cb26-7"><a href="#cb26-7" aria-hidden="true" tabindex="-1"></a>    penguins.plot.scatter(</span>
+<span id="cb26-8"><a href="#cb26-8" aria-hidden="true" tabindex="-1"></a>        x<span class="op">=</span><span class="st">&quot;Culmen Length (mm)&quot;</span>,</span>
+<span id="cb26-9"><a href="#cb26-9" aria-hidden="true" tabindex="-1"></a>        y<span class="op">=</span><span class="st">&quot;Culmen Depth (mm)&quot;</span>,</span>
+<span id="cb26-10"><a href="#cb26-10" aria-hidden="true" tabindex="-1"></a>        alpha<span class="op">=</span><span class="fl">0.2</span>,</span>
+<span id="cb26-11"><a href="#cb26-11" aria-hidden="true" tabindex="-1"></a>        color<span class="op">=</span><span class="st">&quot;steelblue&quot;</span>,</span>
+<span id="cb26-12"><a href="#cb26-12" aria-hidden="true" tabindex="-1"></a>        ax<span class="op">=</span>ax,</span>
+<span id="cb26-13"><a href="#cb26-13" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="cb26-14"><a href="#cb26-14" aria-hidden="true" tabindex="-1"></a>    ax.scatter(</span>
+<span id="cb26-15"><a href="#cb26-15" aria-hidden="true" tabindex="-1"></a>        X_plot[<span class="st">&quot;Culmen Length (mm)&quot;</span>],</span>
+<span id="cb26-16"><a href="#cb26-16" aria-hidden="true" tabindex="-1"></a>        X_plot[<span class="st">&quot;Culmen Depth (mm)&quot;</span>],</span>
+<span id="cb26-17"><a href="#cb26-17" aria-hidden="true" tabindex="-1"></a>        color<span class="op">=</span><span class="st">&quot;steelblue&quot;</span>,</span>
+<span id="cb26-18"><a href="#cb26-18" aria-hidden="true" tabindex="-1"></a>        alpha<span class="op">=</span><span class="fl">0.8</span>,</span>
+<span id="cb26-19"><a href="#cb26-19" aria-hidden="true" tabindex="-1"></a>        zorder<span class="op">=</span><span class="dv">3</span>,</span>
+<span id="cb26-20"><a href="#cb26-20" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="cb26-21"><a href="#cb26-21" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb26-22"><a href="#cb26-22" aria-hidden="true" tabindex="-1"></a>axes[<span class="dv">0</span>].plot(x1_range, x2_pred, <span class="st">&quot;b-&quot;</span>, label<span class="op">=</span><span class="st">&quot;Regression line&quot;</span>)</span>
+<span id="cb26-23"><a href="#cb26-23" aria-hidden="true" tabindex="-1"></a>axes[<span class="dv">0</span>].vlines(</span>
+<span id="cb26-24"><a href="#cb26-24" aria-hidden="true" tabindex="-1"></a>    X_plot[<span class="st">&quot;Culmen Length (mm)&quot;</span>],</span>
+<span id="cb26-25"><a href="#cb26-25" aria-hidden="true" tabindex="-1"></a>    X_plot[<span class="st">&quot;Culmen Depth (mm)&quot;</span>],</span>
+<span id="cb26-26"><a href="#cb26-26" aria-hidden="true" tabindex="-1"></a>    X_plot_pred,</span>
+<span id="cb26-27"><a href="#cb26-27" aria-hidden="true" tabindex="-1"></a>    color<span class="op">=</span><span class="st">&quot;red&quot;</span>,</span>
+<span id="cb26-28"><a href="#cb26-28" aria-hidden="true" tabindex="-1"></a>    label<span class="op">=</span><span class="st">&quot;Residuals&quot;</span>,</span>
+<span id="cb26-29"><a href="#cb26-29" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb26-30"><a href="#cb26-30" aria-hidden="true" tabindex="-1"></a>axes[<span class="dv">0</span>].set_title(<span class="st">&quot;Linear regression minimizes</span><span class="ch">\n</span><span class="st">vertical distances&quot;</span>)</span>
+<span id="cb26-31"><a href="#cb26-31" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb26-32"><a href="#cb26-32" aria-hidden="true" tabindex="-1"></a>axes[<span class="dv">1</span>].plot(pc_line[:, <span class="dv">0</span>], pc_line[:, <span class="dv">1</span>], <span class="st">&quot;b-&quot;</span>, label<span class="op">=</span><span class="st">&quot;First PC&quot;</span>)</span>
+<span id="cb26-33"><a href="#cb26-33" aria-hidden="true" tabindex="-1"></a>points <span class="op">=</span> X_plot.values</span>
+<span id="cb26-34"><a href="#cb26-34" aria-hidden="true" tabindex="-1"></a>t_proj <span class="op">=</span> (points <span class="op">-</span> center) <span class="op">@</span> direction</span>
+<span id="cb26-35"><a href="#cb26-35" aria-hidden="true" tabindex="-1"></a>projections <span class="op">=</span> center <span class="op">+</span> t_proj[:, np.newaxis] <span class="op">*</span> direction</span>
+<span id="cb26-36"><a href="#cb26-36" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb26-37"><a href="#cb26-37" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> point, proj <span class="kw">in</span> <span class="bu">zip</span>(points, projections):</span>
+<span id="cb26-38"><a href="#cb26-38" aria-hidden="true" tabindex="-1"></a>    axes[<span class="dv">1</span>].plot([point[<span class="dv">0</span>], proj[<span class="dv">0</span>]], [point[<span class="dv">1</span>], proj[<span class="dv">1</span>]], color<span class="op">=</span><span class="st">&quot;red&quot;</span>)</span>
+<span id="cb26-39"><a href="#cb26-39" aria-hidden="true" tabindex="-1"></a>axes[<span class="dv">1</span>].plot([], [], color<span class="op">=</span><span class="st">&quot;red&quot;</span>, label<span class="op">=</span><span class="st">&quot;Reconstruction error&quot;</span>)</span>
+<span id="cb26-40"><a href="#cb26-40" aria-hidden="true" tabindex="-1"></a>axes[<span class="dv">1</span>].set_title(<span class="st">&quot;PCA minimizes</span><span class="ch">\n</span><span class="st">perpendicular distances&quot;</span>)</span>
+<span id="cb26-41"><a href="#cb26-41" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb26-42"><a href="#cb26-42" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> ax <span class="kw">in</span> axes:</span>
+<span id="cb26-43"><a href="#cb26-43" aria-hidden="true" tabindex="-1"></a>    ax.<span class="bu">set</span>(xlim<span class="op">=</span>(<span class="dv">42</span>, <span class="dv">54</span>), ylim<span class="op">=</span>(<span class="dv">14</span>, <span class="dv">22</span>), aspect<span class="op">=</span><span class="st">&quot;equal&quot;</span>)</span>
+<span id="cb26-44"><a href="#cb26-44" aria-hidden="true" tabindex="-1"></a>    ax.legend(loc<span class="op">=</span><span class="st">&quot;upper left&quot;</span>)</span>
+<span id="cb26-45"><a href="#cb26-45" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb26-46"><a href="#cb26-46" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code></pre></div>
+<p><img src="media/ac82ff0b12a26ad2e68fa840.png" /></p>
+<h2 id="key-takeaways">Key Takeaways</h2>
+<ul>
+<li>PCA is <strong>an unsupervised learning method</strong>. It works with features only, treating them symmetrically.</li>
+<li>PCA creates a new feature space defined by the principal components as weighted combinations of the original features.</li>
+<li>If the principal components space has lower dimension that the original feature space, PCA does dimensionality reduction.</li>
+<li>By keeping components with high variance, we preserve the main patterns in the data.</li>
+<li>Using fewer components than original dimensions means accepting some information loss for the benefit of simplicity.</li>
+</ul>
+<p>Next, we'll explore how PCA behaves with outliers and noise, helping you understand when PCA works well and when to be cautious.</p>
+</main>
+<!-- lesson-nav -->
+<nav aria-label="Reading order" style="font:16px/1.6 system-ui;text-align:center;padding:16px 4px"><a href="ml-hdbscan.html">← Previous · Demo of HDBSCAN clustering algorithm</a> · <a href="README.html">Contents</a> · <a href="principal-component-analysis.html">Next · Principal component analysis →</a></nav>
+<!-- /lesson-nav -->
+</body></html>

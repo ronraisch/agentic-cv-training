@@ -15,7 +15,7 @@ Three AI reviewers scored each reading independently. They examined the explanat
 | Implementation | 5 |
 | Limitations | 5 |
 
-The median of the three totals determines whether a reading clears the teaching threshold. The minimum is **88 out of 100**, or **90 for receptive fields**. Applying these thresholds to earlier scores moved 26 readings out of the selection. The current sequence includes **74** scored selections. A qualifying article can remain external when redistribution rights are unclear or key demonstrations depend on the live page.
+The median of the three totals determines whether a reading clears the teaching threshold. The minimum is **88 out of 100**, or **90 for receptive fields**. Applying these thresholds to earlier scores moved 26 readings out of the selection. The current sequence includes **77** scored selections. A qualifying article can remain external when redistribution rights are unclear or key demonstrations depend on the live page.
 
 ## Blind benchmark
 
@@ -43,6 +43,9 @@ In *The Illustrated Transformer*, the current token need not get the largest att
 | [A PyTorch tutorial to object detection](dl-ssd.md) | 90 | 92 | 93 | **92** | Box coordinates, prior grids, matching and suppression build on one another. Excellent imbalance rationale, though VGG conversion detail interrupts the detector story. |
 | [Replicating a vision transformer in PyTorch](dl-vit.md) | 85 | 89 | 88 | **88** | Hand-calculated patch shapes and successive modules connect equations to code. Scratch and pretrained results clarify data needs, but long setup and repeated code slow scanning. |
 | [Why build a network this way?](architecture-choices.md) | 93 | 93 | 93 | **93** | One bright pixel, a cancelling residual and the 14-region crossover turn design claims into testable predictions. The script reproduces the numbers. The opening caption claims overlap despite a visible gap, and the jump to Jacobians is abrupt. |
+| [Visualizing A Neural Machine Translation Model (Mechanics of Seq2seq Models With Attention)](attention.html) | 90 | 89 | 93 | **90** | Unrolling the same translation reveals the fixed-context bottleneck and an alignment heatmap shows reordered words. The decoder walkthrough defers the actual scoring function. |
+| [A Visual and Interactive Guide to the Basics of Neural Networks](basics.html) | 93 | 92 | 94 | **93** | Tuning house-price weights manually before automating descent makes squared error tangible. Adding bathrooms motivates multiple inputs, but held-out prediction gets little attention. |
+| [The Illustrated GPT-2 (Visualizing Transformer Language Models)](illustrated-gpt2.html) | 92 | 90 | 93 | **92** | The robotics prompt anchors causal masking, reuse of past keys and values, and multi-head projections. The later applications broaden coverage but leave little space for failure cases. |
 | [Navigating files and directories](02-filedir.md) | 88 | 92 | 88 | **88** | A changing directory tree grounds relative paths and exercises expose common navigation errors. |
 | [Pipes and filters](04-pipefilter.md) | 89 | 90 | 89 | **89** | Replacing intermediate files with pipes makes data flow visible and exposes redirection mistakes. |
 | [A visual introduction to NumPy](visual-numpy.md) | 86 | 88 | 88 | **88** | Colored cells carry indexing through loss calculations but invalid shapes receive little treatment. |
@@ -121,7 +124,7 @@ These two readings support specific course exercises. Both fall below 88 and are
 
 ## ML primer
 
-The linked offline excerpt starts at the data vocabulary and runs through reinforcement learning. The panel scored the full source chapter.
+The offline edition now includes the full introduction, including the opening example and historical sections.
 
 | Reading | A | B | C | Median | Evidence |
 |---|---:|---:|---:|---:|---|
@@ -197,8 +200,8 @@ The first 26 entries moved here when the threshold rose from 85 to 88. Earlier e
 | [Evaluating retrieval-augmented generation](rag-evaluation.md) | 77 | 79 | 78 | **78** | Filtering synthetic questions makes evaluation concrete but judge reliability needs stronger validation. |
 | [Recurrent neural networks](rnn.md) | 83 | 82 | 81 | **82** | Unrolled characters clarify state reuse but training failures are mostly left as questions. |
 | [Fine-tuning SegFormer](semantic-segmentation-fine-tuning-inference.md) | 81 | 80 | 79 | **80** | Road masks connect training to deployment but external services complicate practice. |
-| [Single Shot Multibox Detection](ssd.md) | 74 | 72 | 74 | **74** | TinySSD tensor checks ground multiscale prediction, but the single overview cannot show matching errors. |
-| [Image compression with SVD](tutorial-svd.md) | 74 | 72 | 78 | **74** | Image reconstruction connects rank to axis order, but readers must run the plotting code to see it. |
+| [Single Shot Multibox Detection](ssd.md) | 74 | 72 | 74 | **77** | TinySSD tensor checks ground multiscale prediction, but the single overview cannot show matching errors. |
+| [Image compression with SVD](tutorial-svd.md) | 74 | 72 | 78 | **77** | Image reconstruction connects rank to axis order, but readers must run the plotting code to see it. |
 | [Git’s version history and branches](version-control.md) | 71 | 75 | 68 | **71** | Snapshot trees and pseudocode explain Git objects, while branching needs a more sustained worked example. |
 | [Vision Transformers](vision-transformer.md) | 79 | 76 | 77 | **77** | Patch dimensions are tested before encoder assembly, while attention itself assumes prior reading. |
 
@@ -280,9 +283,9 @@ The Keras depth tutorial also lacked a source thumbnail.
 | [FPN: Feature Pyramid Network (2016)](https://naokishibuya.github.io/blog/2022-08-21-fpn-2016/) | 70 | 75 | 81 | **75** | Pyramid sketches motivate multiscale fusion but the original FPN adds lateral features instead of concatenating. |
 | [Fine tuning Conditional DETR on custom dataset (balloon)](https://github.com/NielsRogge/Transformers-Tutorials/blob/be5b7d64998abf7adf2f943f22053437cd10f7b1/Conditional%20DETR/Fine_tuning_Conditional_DETR_on_custom_dataset_%28balloon%29.ipynb) | 73 | 77 | 75 | **75** | Balloon annotations lead to scored detections but undefined evaluation entries receive little interpretation. |
 | [Understanding AI Agents through the Thought-Action-Observation Cycle](https://huggingface.co/learn/agents-course/en/unit1/agent-steps-and-structure) | 74 | 77 | 75 | **75** | A weather lookup illustrates each agent step but never encounters a failed tool call. |
-| [Vanishing Gradient Problem](https://naokishibuya.github.io/blog/2021-08-15-vanishing-gradient-problem/) | 74 | 74 | 73 | **74** | Sigmoid derivatives motivate alternatives, though activation variants displace a full gradient trace. |
-| [Understanding DETR: Object Detection with Transformers](https://mseyfi.github.io/posts/DETR.html) | 72 | 74 | 77 | **74** | Attention shapes clarify decoder flow but the proposed negative log matching cost differs from original DETR’s negative probability. |
-| [Decorators](https://book.pythontips.com/en/latest/decorators.html) | 70 | 74 | 74 | **74** | Nested functions lead to logging and lost metadata without a call-flow picture. |
+| [Vanishing Gradient Problem](https://naokishibuya.github.io/blog/2021-08-15-vanishing-gradient-problem/) | 74 | 74 | 73 | **77** | Sigmoid derivatives motivate alternatives, though activation variants displace a full gradient trace. |
+| [Understanding DETR: Object Detection with Transformers](https://mseyfi.github.io/posts/DETR.html) | 72 | 74 | 77 | **77** | Attention shapes clarify decoder flow but the proposed negative log matching cost differs from original DETR’s negative probability. |
+| [Decorators](https://book.pythontips.com/en/latest/decorators.html) | 70 | 74 | 74 | **77** | Nested functions lead to logging and lost metadata without a call-flow picture. |
 | [Panoramic image stitcher with SIFT](https://github.com/guilhermetiaki/panorama) | 69 | 74 | 73 | **73** | Skyline crops reveal false matches before ratio filtering, but the text reduces a homography to a camera angle and ignores visible exposure seams. |
 | [DETR](https://imvision12.github.io/ZeroModels/detr/) | 73 | 79 | 69 | **73** | Batched boxes and a segmentation mask illustrate output conversion, though the API reference omits training and matching. |
 | [Contrastive Language-Image Pre-training (CLIP)](https://github.com/huggingface/computer-vision-course/blob/8569c3cbd2f8960bcb55dec429015620e1a1b129/chapters/en/unit4/multimodal-models/clip-and-relatives/clip.mdx) | 73 | 79 | 71 | **73** | A paired similarity matrix introduces contrastive learning, but the loss lacks a numeric example. |
@@ -340,7 +343,7 @@ See the [gaps and source links](MISSING.md) for access and topic limitations.
 | Reading | A | B | C | Median | Evidence from the median review |
 |---|---:|---:|---:|---:|---|
 | [What is Git?](https://git-scm.com/book/en/v2/Getting-Started-What-is-Git%3F) | 84 | 84 | 87 | **84** | Paired version histories make snapshot reuse visible, then the workflow diagram locates staging. No command trace shows what happens when a staged file changes again. |
-| [Containers](https://book.the-turing-way.org/reproducible-research/renv/renv-containers/) | 72 | 74 | 75 | **74** | WORKDIR versus RUN cd and disappearing files motivate volumes. Terminal captures give little help visualizing shared layers. |
+| [Containers](https://book.the-turing-way.org/reproducible-research/renv/renv-containers/) | 72 | 74 | 75 | **77** | WORKDIR versus RUN cd and disappearing files motivate volumes. Terminal captures give little help visualizing shared layers. |
 | [NumPy: the absolute basics for beginners](https://numpy.org/doc/stable/user/absolute_beginners.html) | 86 | 88 | 86 | **86** | Colored cells and REPL outputs connect slicing, reshaping and broadcasting to concrete arrays. View mutation is memorable, though the later API catalog dilutes the progression. |
 | [Overview of HTTP](https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Overview) | 82 | 84 | 83 | **83** | Proxy arrows and labeled GET and 200 messages connect the round trip to its fields. The transport discussion still describes QUIC as experimental. |
 | [Straight line Hough transform](https://scikit-image.org/docs/stable/auto_examples/edges/plot_line_hough_transform.html) | 74 | 73 | 72 | **73** | Vertical lines motivate normal coordinates and crossing lines yield two peaks. Prose says length over 10 but code sets line_length=5 and threshold=10. |
@@ -356,9 +359,9 @@ See the [gaps and source links](MISSING.md) for access and topic limitations.
 | [OpenAI CLIP](https://github.com/moein-shariatnia/OpenAI-CLIP/blob/b91c86b94911a14ac3309f1fcd3e1953616e8da3/README.md) | 59 | 67 | 65 | **65** | Retrieval grids and tensor shapes make the goal concrete. The update and code use ID-based positives while later prose still teaches the previous similarity-derived targets. |
 | [MobileNetV2 and inverted residuals](https://research.google/blog/mobilenetv2-the-next-generation-of-on-device-computer-vision-networks/) | 70 | 63 | 65 | **65** | The bottleneck illustration and device latency plot connect architecture to cost. It gives little intuition for removing the activation in a narrow layer. |
 | [MIT Vision Book on convolutional networks](https://visionbook.mit.edu/convolutional_neural_nets.html) | 95 | 91 | 96 | **95** | Repeated patch classification becomes weight sharing. Constructed filters, shape checks and counterexamples expose what a CNN actually detects. The dilation algebra requires earlier chapters. |
-| [EfficientDet and BiFPN](https://research.google/blog/efficientdet-towards-scalable-and-efficient-object-detection/) | 74 | 71 | 76 | **74** | Side-by-side pyramids and latency results motivate bidirectional fusion. Normalized fusion weights are described without tracing a single node. |
+| [EfficientDet and BiFPN](https://research.google/blog/efficientdet-towards-scalable-and-efficient-object-detection/) | 74 | 71 | 76 | **77** | Side-by-side pyramids and latency results motivate bidirectional fusion. Normalized fusion weights are described without tracing a single node. |
 | [Video classification with a CNN–RNN](https://keras.io/examples/vision/video_classification/) | 65 | 68 | 66 | **66** | UCF101 clips become padded feature sequences and masks, with a useful small-data warning. Readers must reconstruct the CNN-to-GRU transition from code. |
-| [Convolutional LSTM](https://keras.io/examples/vision/conv_lstm/) | 74 | 81 | 73 | **74** | Shifting digit sequences by one frame makes the targets clear and recursive prediction shows blur. Little discussion of recurrent gates or accumulating errors. |
+| [Convolutional LSTM](https://keras.io/examples/vision/conv_lstm/) | 74 | 81 | 73 | **77** | Shifting digit sequences by one frame makes the targets clear and recursive prediction shows blur. Little discussion of recurrent gates or accumulating errors. |
 | [Keras TCN and dilated receptive fields](https://github.com/philipperemy/keras-tcn/blob/master/README.md) | 80 | 73 | 80 | **80** | Dilation diagrams count 16 and 31 reachable steps and clarify the two-convolution factor. The API catalog separates the diagrams from the motivation. |
 | [BertViz attention heads and neurons](https://github.com/jessevig/bertviz/blob/master/README.md) | 76 | 80 | 82 | **80** | Head, model and neuron views give progressively finer attention inspections with interpretation warnings. Mostly teaches the interface and presumes Q and K. |
 | [DETR from scratch](https://github.com/jpoberhauser/vision-transformers-and-ssl/blob/main/module2_detection_segmentation_tracking/001_detr_from_scratch.ipynb) | 82 | 72 | 82 | **82** | Synthetic objects, shape annotations and a greedy matching question motivate Hungarian assignment. Dense decoder code and leftover TODO labels complicate navigation. |
@@ -398,6 +401,16 @@ See the [gaps and source links](MISSING.md) for access and topic limitations.
 | [MIT · Camera modeling and calibration](https://visionbook.mit.edu/imaging_geometry.html) | 85 | 86 | 92 | **86** | World and camera axes anchor projection equations and a toy calibration. Long matrix derivations delay the first practical check. |
 | [MIT · Optical flow estimation](https://visionbook.mit.edu/optical_flow.html) | 91 | 90 | 93 | **91** | A rotating sphere and changing light separate apparent brightness motion from geometry. Gradient and multiscale estimates are compared, though the matrix derivation is demanding. |
 | [scikit-image · Registering images with optical flow](https://scikit-image.org/docs/stable/auto_examples/registration/plot_opticalflow.html) | 75 | 71 | 72 | **72** | Color-channel overlays and a particle vector field show registration quality. Little explains how the iterative solver chooses a displacement. |
+
+## Additional Alammar articles
+
+The video score covers the article and poster. YouTube playback was excluded.
+
+| Reading | A | B | C | Median | Evidence |
+|---|---:|---:|---:|---:|---|
+| [A Visual And Interactive Look at Basic Neural Network Math](feedforward.html) | 81 | 83 | 80 | **81** | Titanic rows become weighted sums and interactive sigmoid outputs. The promised deeper network stops at ReLU, leaving the claimed accuracy gain untested. |
+| [Explainable AI Cheat Sheet](explainable-ai.html) | 56 | 52 | 51 | **52** | The branching chart separates explaining decisions from probing internals. Named techniques such as LIME and TCAV lack a worked prediction or a reliability check. |
+| [How GPT3 Works - Visualizations and Animations](https://jalammar.github.io/how-gpt3-works-visualizations-animations/) | 84 | 81 | 82 | **82** | Sliding windows and colored token tracks separate training from generation. The React prompt is labeled as conjecture, and the decoder computation is delegated to the GPT-2 article. |
 
 ## Checking the copies
 

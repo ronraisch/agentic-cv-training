@@ -1,5 +1,5 @@
 <!-- reading-navigation -->
-[Contents](README.md)
+[Open full HTML edition](gentle-visual-intro-to-data-analysis-python-pandas.html) · [← Previous · A visual introduction to NumPy](visual-numpy.html) · [Contents](README.md) · [Next · Broadcasting arrays →](computation-on-arrays-broadcasting.md)
 <!-- /reading-navigation -->
 
 > [Reading index](README.md) · [Original](https://jalammar.github.io/gentle-visual-intro-to-data-analysis-python-pandas/) · [Pinned source](https://github.com/jalammar/jalammar.github.io/blob/e4dbd4bb1cd3f05375d842b6c12f69ff37b01475/_posts/2018-10-29-gentle-visual-intro-to-data-analysis-python-pandas.md)<br>
@@ -102,5 +102,5 @@ Want to learn more? Be sure to check out the <a href="https://pandas.pydata.org/
 Did you find this tutorial helpful? Any suggestions for improvement? Please let me know (<a href="https://twitter.com/JayAlammar">@JayAlammar</a>) know on Twitter. Thanks!
 
 <!-- reading-navigation -->
-[Contents](README.md)
+[Open full HTML edition](gentle-visual-intro-to-data-analysis-python-pandas.html) · [← Previous · A visual introduction to NumPy](visual-numpy.html) · [Contents](README.md) · [Next · Broadcasting arrays →](computation-on-arrays-broadcasting.md)
 <!-- /reading-navigation -->

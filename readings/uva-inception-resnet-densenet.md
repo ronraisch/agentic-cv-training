@@ -230,11 +230,7 @@ plt.close()
 ```
 
 
-
-```text
-<Figure size 576x576 with 1 Axes>
-```
-
+![](media/98e20df00ebe15cbb093505b.svg)
 
 ## PyTorch Lightning
 

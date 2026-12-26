@@ -1,5 +1,5 @@
 <!-- reading-navigation -->
-[← Previous · Computing receptive fields of convolutional neural networks](receptive-fields.md) · [Contents](README.md) · [Next · Why build a network this way? →](architecture-choices.md)
+[← Previous · Computing receptive fields of convolutional neural networks](receptive-fields.html) · [Contents](README.md) · [Next · Why build a network this way? →](architecture-choices.md)
 <!-- /reading-navigation -->
 
 > [Reading index](README.md) · [Original](https://github.com/cs231n/cs231n.github.io/blob/8ec57ccfc32379ae4b37c45de949af359673f92f/convolutional-networks.md) · [Pinned source](https://github.com/cs231n/cs231n.github.io/blob/8ec57ccfc32379ae4b37c45de949af359673f92f/convolutional-networks.md)<br>
@@ -190,7 +190,7 @@ A common setting of the hyperparameters is $F = 3, S = 1, P = 1$. However, there
 <div class="fig figcenter fighighlight">
   
 
-<https://github.com/assets/conv-demo/index.html>
+[Open the offline convolution demo](cs231n-convolutional-networks-demo.html)
 
 
   <div class="figcaption"></div>
@@ -401,5 +401,5 @@ Additional resources related to implementation:
 - [State of the art ResNets in Torch7](http://torch.ch/blog/2016/02/04/resnets.html)
 
 <!-- reading-navigation -->
-[← Previous · Computing receptive fields of convolutional neural networks](receptive-fields.md) · [Contents](README.md) · [Next · Why build a network this way? →](architecture-choices.md)
+[← Previous · Computing receptive fields of convolutional neural networks](receptive-fields.html) · [Contents](README.md) · [Next · Why build a network this way? →](architecture-choices.md)
 <!-- /reading-navigation -->

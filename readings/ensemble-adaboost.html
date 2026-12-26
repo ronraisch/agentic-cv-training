@@ -1,0 +1,760 @@
+<!doctype html><html lang="en" data-offline-render><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Adaptive Boosting (AdaBoost)</title><style>
+body{max-width:860px;margin:auto;padding:20px;font:18px/1.65 system-ui,sans-serif;color:#182c40}
+a{color:#065987}img,video{max-width:100%;height:auto}pre,math[display=block],table{overflow:auto;display:block}
+pre{background:#f1f6fa;padding:15px;font:15px/1.5 monospace}
+th,td{padding:6px 12px;border:1px solid #bbb}table{border-collapse:collapse}
+summary{cursor:pointer;color:#065987}blockquote{margin:12px 0;padding:8px 18px;background:#eff6fa}
+h1,h2,h3{line-height:1.25}html{overflow-wrap:anywhere}iframe{width:100%;border:0;height:680px}
+</style></head><body>
+<!-- lesson-nav -->
+<nav aria-label="Reading order" style="font:16px/1.6 system-ui;text-align:center;padding:16px 4px"><a href="random-forests.html">← Previous · Random forests</a> · <a href="README.html">Contents</a> · <a href="ensemble-gradient-boosting.html">Next · Gradient boosting →</a></nav>
+<!-- /lesson-nav -->
+<main><blockquote>
+<p><a href="README.html">Reading index</a> · <a href="https://inria.github.io/scikit-learn-mooc/python_scripts/ensemble_adaboost.html">Original</a> · <a href="https://github.com/INRIA/scikit-learn-mooc/blob/f09e4c5e8a624611787fca45d16ba408036d06d3/jupyterlite/files/notebooks/ensemble_adaboost.ipynb">Pinned source</a><br> The scikit-learn MOOC developers · <a href="https://doi.org/10.5281/zenodo.7220306">DOI</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> · <a href="https://github.com/INRIA/scikit-learn-mooc/blob/3335e11/LICENSE">license</a><br> Markdown edition. Formatting and resource links converted for this collection.</p>
+</blockquote>
+<hr />
+<h1 id="adaptive-boosting-adaboost">Adaptive Boosting (AdaBoost)</h1>
+<p>In this notebook, we present the Adaptive Boosting (AdaBoost) algorithm. The aim is to get intuitions regarding the internal machinery of AdaBoost and boosting in general.</p>
+<p>We will load the "penguin" dataset. We will predict penguin species from the culmen length and depth features.</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> pandas <span class="im">as</span> pd</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>penguins <span class="op">=</span> pd.read_csv(<span class="st">&quot;../datasets/penguins_classification.csv&quot;</span>)</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>culmen_columns <span class="op">=</span> [<span class="st">&quot;Culmen Length (mm)&quot;</span>, <span class="st">&quot;Culmen Depth (mm)&quot;</span>]</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>target_column <span class="op">=</span> <span class="st">&quot;Species&quot;</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>data, target <span class="op">=</span> penguins[culmen_columns], penguins[target_column]</span></code></pre></div>
+<div class="admonition note alert alert-info">
+<p class="first admonition-title" style="font-weight: bold;">Note</p>
+<p class="last">If you want a deeper overview regarding this dataset, you can refer to the
+Appendix - Datasets description section at the end of this MOOC.</p>
+</div>
+
+<p>We will purposefully train a shallow decision tree. Since it is shallow, it is unlikely to overfit and some of the training examples will even be misclassified.</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> seaborn <span class="im">as</span> sns</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.tree <span class="im">import</span> DecisionTreeClassifier</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>palette <span class="op">=</span> [<span class="st">&quot;tab:red&quot;</span>, <span class="st">&quot;tab:blue&quot;</span>, <span class="st">&quot;black&quot;</span>]</span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>tree <span class="op">=</span> DecisionTreeClassifier(max_depth<span class="op">=</span><span class="dv">2</span>, random_state<span class="op">=</span><span class="dv">0</span>)</span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>tree.fit(data, target)</span></code></pre></div>
+<pre class="text"><code>DecisionTreeClassifier(max_depth=2, random_state=0)</code></pre>
+<table class="parameters-table">
+                  <tbody>
+
+<pre><code>    &lt;tr class=&quot;default&quot;&gt;
+        &lt;td&gt;&lt;i class=&quot;copy-paste-icon&quot; onclick=&quot;copyToClipboard(&#39;criterion&#39;,
+                      this.parentElement.nextElementSibling)&quot;&gt;&lt;/i&gt;&lt;/td&gt;
+        &lt;td class=&quot;param&quot;&gt;
+    &lt;a class=&quot;param-doc-link&quot; rel=&quot;noreferrer&quot; target=&quot;_blank&quot; href=&quot;https://scikit-learn.org/1.8/modules/generated/sklearn.tree.DecisionTreeClassifier.html#:~:text=criterion,-%7B%22gini%22%2C%20%22entropy%22%2C%20%22log_loss%22%7D%2C%20default%3D%22gini%22&quot;&gt;
+        criterion
+        &lt;span class=&quot;param-doc-description&quot;&gt;criterion: {&quot;gini&quot;, &quot;entropy&quot;, &quot;log_loss&quot;}, default=&quot;gini&quot;&lt;br&gt;&lt;br&gt;The function to measure the quality of a split. Supported criteria are&lt;br&gt;&quot;gini&quot; for the Gini impurity and &quot;log_loss&quot; and &quot;entropy&quot; both for the&lt;br&gt;Shannon information gain, see :ref:`tree_mathematical_formulation`.&lt;/span&gt;
+    &lt;/a&gt;
+&lt;/td&gt;
+        &lt;td class=&quot;value&quot;&gt;&#39;gini&#39;&lt;/td&gt;
+    &lt;/tr&gt;
+
+
+    &lt;tr class=&quot;default&quot;&gt;
+        &lt;td&gt;&lt;i class=&quot;copy-paste-icon&quot; onclick=&quot;copyToClipboard(&#39;splitter&#39;,
+                      this.parentElement.nextElementSibling)&quot;&gt;&lt;/i&gt;&lt;/td&gt;
+        &lt;td class=&quot;param&quot;&gt;
+    &lt;a class=&quot;param-doc-link&quot; rel=&quot;noreferrer&quot; target=&quot;_blank&quot; href=&quot;https://scikit-learn.org/1.8/modules/generated/sklearn.tree.DecisionTreeClassifier.html#:~:text=splitter,-%7B%22best%22%2C%20%22random%22%7D%2C%20default%3D%22best%22&quot;&gt;
+        splitter
+        &lt;span class=&quot;param-doc-description&quot;&gt;splitter: {&quot;best&quot;, &quot;random&quot;}, default=&quot;best&quot;&lt;br&gt;&lt;br&gt;The strategy used to choose the split at each node. Supported&lt;br&gt;strategies are &quot;best&quot; to choose the best split and &quot;random&quot; to choose&lt;br&gt;the best random split.&lt;/span&gt;
+    &lt;/a&gt;
+&lt;/td&gt;
+        &lt;td class=&quot;value&quot;&gt;&#39;best&#39;&lt;/td&gt;
+    &lt;/tr&gt;
+
+
+    &lt;tr class=&quot;user-set&quot;&gt;
+        &lt;td&gt;&lt;i class=&quot;copy-paste-icon&quot; onclick=&quot;copyToClipboard(&#39;max_depth&#39;,
+                      this.parentElement.nextElementSibling)&quot;&gt;&lt;/i&gt;&lt;/td&gt;
+        &lt;td class=&quot;param&quot;&gt;
+    &lt;a class=&quot;param-doc-link&quot; rel=&quot;noreferrer&quot; target=&quot;_blank&quot; href=&quot;https://scikit-learn.org/1.8/modules/generated/sklearn.tree.DecisionTreeClassifier.html#:~:text=max_depth,-int%2C%20default%3DNone&quot;&gt;
+        max_depth
+        &lt;span class=&quot;param-doc-description&quot;&gt;max_depth: int, default=None&lt;br&gt;&lt;br&gt;The maximum depth of the tree. If None, then nodes are expanded until&lt;br&gt;all leaves are pure or until all leaves contain less than&lt;br&gt;min_samples_split samples.&lt;/span&gt;
+    &lt;/a&gt;
+&lt;/td&gt;
+        &lt;td class=&quot;value&quot;&gt;2&lt;/td&gt;
+    &lt;/tr&gt;
+
+
+    &lt;tr class=&quot;default&quot;&gt;
+        &lt;td&gt;&lt;i class=&quot;copy-paste-icon&quot; onclick=&quot;copyToClipboard(&#39;min_samples_split&#39;,
+                      this.parentElement.nextElementSibling)&quot;&gt;&lt;/i&gt;&lt;/td&gt;
+        &lt;td class=&quot;param&quot;&gt;
+    &lt;a class=&quot;param-doc-link&quot; rel=&quot;noreferrer&quot; target=&quot;_blank&quot; href=&quot;https://scikit-learn.org/1.8/modules/generated/sklearn.tree.DecisionTreeClassifier.html#:~:text=min_samples_split,-int%20or%20float%2C%20default%3D2&quot;&gt;
+        min_samples_split
+        &lt;span class=&quot;param-doc-description&quot;&gt;min_samples_split: int or float, default=2&lt;br&gt;&lt;br&gt;The minimum number of samples required to split an internal node:&lt;br&gt;&lt;br&gt;- If int, then consider `min_samples_split` as the minimum number.&lt;br&gt;- If float, then `min_samples_split` is a fraction and&lt;br&gt;  `ceil(min_samples_split * n_samples)` are the minimum&lt;br&gt;  number of samples for each split.&lt;br&gt;&lt;br&gt;.. versionchanged:: 0.18&lt;br&gt;   Added float values for fractions.&lt;/span&gt;
+    &lt;/a&gt;
+&lt;/td&gt;
+        &lt;td class=&quot;value&quot;&gt;2&lt;/td&gt;
+    &lt;/tr&gt;
+
+
+    &lt;tr class=&quot;default&quot;&gt;
+        &lt;td&gt;&lt;i class=&quot;copy-paste-icon&quot; onclick=&quot;copyToClipboard(&#39;min_samples_leaf&#39;,
+                      this.parentElement.nextElementSibling)&quot;&gt;&lt;/i&gt;&lt;/td&gt;
+        &lt;td class=&quot;param&quot;&gt;
+    &lt;a class=&quot;param-doc-link&quot; rel=&quot;noreferrer&quot; target=&quot;_blank&quot; href=&quot;https://scikit-learn.org/1.8/modules/generated/sklearn.tree.DecisionTreeClassifier.html#:~:text=min_samples_leaf,-int%20or%20float%2C%20default%3D1&quot;&gt;
+        min_samples_leaf
+        &lt;span class=&quot;param-doc-description&quot;&gt;min_samples_leaf: int or float, default=1&lt;br&gt;&lt;br&gt;The minimum number of samples required to be at a leaf node.&lt;br&gt;A split point at any depth will only be considered if it leaves at&lt;br&gt;least ``min_samples_leaf`` training samples in each of the left and&lt;br&gt;right branches.  This may have the effect of smoothing the model,&lt;br&gt;especially in regression.&lt;br&gt;&lt;br&gt;- If int, then consider `min_samples_leaf` as the minimum number.&lt;br&gt;- If float, then `min_samples_leaf` is a fraction and&lt;br&gt;  `ceil(min_samples_leaf * n_samples)` are the minimum&lt;br&gt;  number of samples for each node.&lt;br&gt;&lt;br&gt;.. versionchanged:: 0.18&lt;br&gt;   Added float values for fractions.&lt;/span&gt;
+    &lt;/a&gt;
+&lt;/td&gt;
+        &lt;td class=&quot;value&quot;&gt;1&lt;/td&gt;
+    &lt;/tr&gt;
+
+
+    &lt;tr class=&quot;default&quot;&gt;
+        &lt;td&gt;&lt;i class=&quot;copy-paste-icon&quot; onclick=&quot;copyToClipboard(&#39;min_weight_fraction_leaf&#39;,
+                      this.parentElement.nextElementSibling)&quot;&gt;&lt;/i&gt;&lt;/td&gt;
+        &lt;td class=&quot;param&quot;&gt;
+    &lt;a class=&quot;param-doc-link&quot; rel=&quot;noreferrer&quot; target=&quot;_blank&quot; href=&quot;https://scikit-learn.org/1.8/modules/generated/sklearn.tree.DecisionTreeClassifier.html#:~:text=min_weight_fraction_leaf,-float%2C%20default%3D0.0&quot;&gt;
+        min_weight_fraction_leaf
+        &lt;span class=&quot;param-doc-description&quot;&gt;min_weight_fraction_leaf: float, default=0.0&lt;br&gt;&lt;br&gt;The minimum weighted fraction of the sum total of weights (of all&lt;br&gt;the input samples) required to be at a leaf node. Samples have&lt;br&gt;equal weight when sample_weight is not provided.&lt;/span&gt;
+    &lt;/a&gt;
+&lt;/td&gt;
+        &lt;td class=&quot;value&quot;&gt;0.0&lt;/td&gt;
+    &lt;/tr&gt;
+
+
+    &lt;tr class=&quot;default&quot;&gt;
+        &lt;td&gt;&lt;i class=&quot;copy-paste-icon&quot; onclick=&quot;copyToClipboard(&#39;max_features&#39;,
+                      this.parentElement.nextElementSibling)&quot;&gt;&lt;/i&gt;&lt;/td&gt;
+        &lt;td class=&quot;param&quot;&gt;
+    &lt;a class=&quot;param-doc-link&quot; rel=&quot;noreferrer&quot; target=&quot;_blank&quot; href=&quot;https://scikit-learn.org/1.8/modules/generated/sklearn.tree.DecisionTreeClassifier.html#:~:text=max_features,-int%2C%20float%20or%20%7B%22sqrt%22%2C%20%22log2%22%7D%2C%20default%3DNone&quot;&gt;
+        max_features
+        &lt;span class=&quot;param-doc-description&quot;&gt;max_features: int, float or {&quot;sqrt&quot;, &quot;log2&quot;}, default=None&lt;br&gt;&lt;br&gt;The number of features to consider when looking for the best split:&lt;br&gt;&lt;br&gt;- If int, then consider `max_features` features at each split.&lt;br&gt;- If float, then `max_features` is a fraction and&lt;br&gt;  `max(1, int(max_features * n_features_in_))` features are considered at&lt;br&gt;  each split.&lt;br&gt;- If &quot;sqrt&quot;, then `max_features=sqrt(n_features)`.&lt;br&gt;- If &quot;log2&quot;, then `max_features=log2(n_features)`.&lt;br&gt;- If None, then `max_features=n_features`.&lt;br&gt;&lt;br&gt;.. note::&lt;br&gt;&lt;br&gt;    The search for a split does not stop until at least one&lt;br&gt;    valid partition of the node samples is found, even if it requires to&lt;br&gt;    effectively inspect more than ``max_features`` features.&lt;/span&gt;
+    &lt;/a&gt;
+&lt;/td&gt;
+        &lt;td class=&quot;value&quot;&gt;None&lt;/td&gt;
+    &lt;/tr&gt;
+
+
+    &lt;tr class=&quot;user-set&quot;&gt;
+        &lt;td&gt;&lt;i class=&quot;copy-paste-icon&quot; onclick=&quot;copyToClipboard(&#39;random_state&#39;,
+                      this.parentElement.nextElementSibling)&quot;&gt;&lt;/i&gt;&lt;/td&gt;
+        &lt;td class=&quot;param&quot;&gt;
+    &lt;a class=&quot;param-doc-link&quot; rel=&quot;noreferrer&quot; target=&quot;_blank&quot; href=&quot;https://scikit-learn.org/1.8/modules/generated/sklearn.tree.DecisionTreeClassifier.html#:~:text=random_state,-int%2C%20RandomState%20instance%20or%20None%2C%20default%3DNone&quot;&gt;
+        random_state
+        &lt;span class=&quot;param-doc-description&quot;&gt;random_state: int, RandomState instance or None, default=None&lt;br&gt;&lt;br&gt;Controls the randomness of the estimator. The features are always&lt;br&gt;randomly permuted at each split, even if ``splitter`` is set to&lt;br&gt;``&quot;best&quot;``. When ``max_features &amp;lt; n_features``, the algorithm will&lt;br&gt;select ``max_features`` at random at each split before finding the best&lt;br&gt;split among them. But the best found split may vary across different&lt;br&gt;runs, even if ``max_features=n_features``. That is the case, if the&lt;br&gt;improvement of the criterion is identical for several splits and one&lt;br&gt;split has to be selected at random. To obtain a deterministic behaviour&lt;br&gt;during fitting, ``random_state`` has to be fixed to an integer.&lt;br&gt;See :term:`Glossary &lt;random_state&gt;` for details.&lt;/random_state&gt;&lt;/span&gt;
+    &lt;/a&gt;
+&lt;/td&gt;
+        &lt;td class=&quot;value&quot;&gt;0&lt;/td&gt;
+    &lt;/tr&gt;
+
+
+    &lt;tr class=&quot;default&quot;&gt;
+        &lt;td&gt;&lt;i class=&quot;copy-paste-icon&quot; onclick=&quot;copyToClipboard(&#39;max_leaf_nodes&#39;,
+                      this.parentElement.nextElementSibling)&quot;&gt;&lt;/i&gt;&lt;/td&gt;
+        &lt;td class=&quot;param&quot;&gt;
+    &lt;a class=&quot;param-doc-link&quot; rel=&quot;noreferrer&quot; target=&quot;_blank&quot; href=&quot;https://scikit-learn.org/1.8/modules/generated/sklearn.tree.DecisionTreeClassifier.html#:~:text=max_leaf_nodes,-int%2C%20default%3DNone&quot;&gt;
+        max_leaf_nodes
+        &lt;span class=&quot;param-doc-description&quot;&gt;max_leaf_nodes: int, default=None&lt;br&gt;&lt;br&gt;Grow a tree with ``max_leaf_nodes`` in best-first fashion.&lt;br&gt;Best nodes are defined as relative reduction in impurity.&lt;br&gt;If None then unlimited number of leaf nodes.&lt;/span&gt;
+    &lt;/a&gt;
+&lt;/td&gt;
+        &lt;td class=&quot;value&quot;&gt;None&lt;/td&gt;
+    &lt;/tr&gt;
+
+
+    &lt;tr class=&quot;default&quot;&gt;
+        &lt;td&gt;&lt;i class=&quot;copy-paste-icon&quot; onclick=&quot;copyToClipboard(&#39;min_impurity_decrease&#39;,
+                      this.parentElement.nextElementSibling)&quot;&gt;&lt;/i&gt;&lt;/td&gt;
+        &lt;td class=&quot;param&quot;&gt;
+    &lt;a class=&quot;param-doc-link&quot; rel=&quot;noreferrer&quot; target=&quot;_blank&quot; href=&quot;https://scikit-learn.org/1.8/modules/generated/sklearn.tree.DecisionTreeClassifier.html#:~:text=min_impurity_decrease,-float%2C%20default%3D0.0&quot;&gt;
+        min_impurity_decrease
+        &lt;span class=&quot;param-doc-description&quot;&gt;min_impurity_decrease: float, default=0.0&lt;br&gt;&lt;br&gt;A node will be split if this split induces a decrease of the impurity&lt;br&gt;greater than or equal to this value.&lt;br&gt;&lt;br&gt;The weighted impurity decrease equation is the following::&lt;br&gt;&lt;br&gt;    N_t / N * (impurity - N_t_R / N_t * right_impurity&lt;br&gt;                        - N_t_L / N_t * left_impurity)&lt;br&gt;&lt;br&gt;where ``N`` is the total number of samples, ``N_t`` is the number of&lt;br&gt;samples at the current node, ``N_t_L`` is the number of samples in the&lt;br&gt;left child, and ``N_t_R`` is the number of samples in the right child.&lt;br&gt;&lt;br&gt;``N``, ``N_t``, ``N_t_R`` and ``N_t_L`` all refer to the weighted sum,&lt;br&gt;if ``sample_weight`` is passed.&lt;br&gt;&lt;br&gt;.. versionadded:: 0.19&lt;/span&gt;
+    &lt;/a&gt;
+&lt;/td&gt;
+        &lt;td class=&quot;value&quot;&gt;0.0&lt;/td&gt;
+    &lt;/tr&gt;
+
+
+    &lt;tr class=&quot;default&quot;&gt;
+        &lt;td&gt;&lt;i class=&quot;copy-paste-icon&quot; onclick=&quot;copyToClipboard(&#39;class_weight&#39;,
+                      this.parentElement.nextElementSibling)&quot;&gt;&lt;/i&gt;&lt;/td&gt;
+        &lt;td class=&quot;param&quot;&gt;
+    &lt;a class=&quot;param-doc-link&quot; rel=&quot;noreferrer&quot; target=&quot;_blank&quot; href=&quot;https://scikit-learn.org/1.8/modules/generated/sklearn.tree.DecisionTreeClassifier.html#:~:text=class_weight,-dict%2C%20list%20of%20dict%20or%20%22balanced%22%2C%20default%3DNone&quot;&gt;
+        class_weight
+        &lt;span class=&quot;param-doc-description&quot;&gt;class_weight: dict, list of dict or &quot;balanced&quot;, default=None&lt;br&gt;&lt;br&gt;Weights associated with classes in the form ``{class_label: weight}``.&lt;br&gt;If None, all classes are supposed to have weight one. For&lt;br&gt;multi-output problems, a list of dicts can be provided in the same&lt;br&gt;order as the columns of y.&lt;br&gt;&lt;br&gt;Note that for multioutput (including multilabel) weights should be&lt;br&gt;defined for each class of every column in its own dict. For example,&lt;br&gt;for four-class multilabel classification weights should be&lt;br&gt;[{0: 1, 1: 1}, {0: 1, 1: 5}, {0: 1, 1: 1}, {0: 1, 1: 1}] instead of&lt;br&gt;[{1:1}, {2:5}, {3:1}, {4:1}].&lt;br&gt;&lt;br&gt;The &quot;balanced&quot; mode uses the values of y to automatically adjust&lt;br&gt;weights inversely proportional to class frequencies in the input data&lt;br&gt;as ``n_samples / (n_classes * np.bincount(y))``&lt;br&gt;&lt;br&gt;For multi-output, the weights of each column of y will be multiplied.&lt;br&gt;&lt;br&gt;Note that these weights will be multiplied with sample_weight (passed&lt;br&gt;through the fit method) if sample_weight is specified.&lt;/span&gt;
+    &lt;/a&gt;
+&lt;/td&gt;
+        &lt;td class=&quot;value&quot;&gt;None&lt;/td&gt;
+    &lt;/tr&gt;
+
+
+    &lt;tr class=&quot;default&quot;&gt;
+        &lt;td&gt;&lt;i class=&quot;copy-paste-icon&quot; onclick=&quot;copyToClipboard(&#39;ccp_alpha&#39;,
+                      this.parentElement.nextElementSibling)&quot;&gt;&lt;/i&gt;&lt;/td&gt;
+        &lt;td class=&quot;param&quot;&gt;
+    &lt;a class=&quot;param-doc-link&quot; rel=&quot;noreferrer&quot; target=&quot;_blank&quot; href=&quot;https://scikit-learn.org/1.8/modules/generated/sklearn.tree.DecisionTreeClassifier.html#:~:text=ccp_alpha,-non-negative%20float%2C%20default%3D0.0&quot;&gt;
+        ccp_alpha
+        &lt;span class=&quot;param-doc-description&quot;&gt;ccp_alpha: non-negative float, default=0.0&lt;br&gt;&lt;br&gt;Complexity parameter used for Minimal Cost-Complexity Pruning. The&lt;br&gt;subtree with the largest cost complexity that is smaller than&lt;br&gt;``ccp_alpha`` will be chosen. By default, no pruning is performed. See&lt;br&gt;:ref:`minimal_cost_complexity_pruning` for details. See&lt;br&gt;:ref:`sphx_glr_auto_examples_tree_plot_cost_complexity_pruning.py`&lt;br&gt;for an example of such pruning.&lt;br&gt;&lt;br&gt;.. versionadded:: 0.22&lt;/span&gt;
+    &lt;/a&gt;
+&lt;/td&gt;
+        &lt;td class=&quot;value&quot;&gt;0.0&lt;/td&gt;
+    &lt;/tr&gt;
+
+
+    &lt;tr class=&quot;default&quot;&gt;
+        &lt;td&gt;&lt;i class=&quot;copy-paste-icon&quot; onclick=&quot;copyToClipboard(&#39;monotonic_cst&#39;,
+                      this.parentElement.nextElementSibling)&quot;&gt;&lt;/i&gt;&lt;/td&gt;
+        &lt;td class=&quot;param&quot;&gt;
+    &lt;a class=&quot;param-doc-link&quot; rel=&quot;noreferrer&quot; target=&quot;_blank&quot; href=&quot;https://scikit-learn.org/1.8/modules/generated/sklearn.tree.DecisionTreeClassifier.html#:~:text=monotonic_cst,-array-like%20of%20int%20of%20shape%20%28n_features%29%2C%20default%3DNone&quot;&gt;
+        monotonic_cst
+        &lt;span class=&quot;param-doc-description&quot;&gt;monotonic_cst: array-like of int of shape (n_features), default=None&lt;br&gt;&lt;br&gt;Indicates the monotonicity constraint to enforce on each feature.&lt;br&gt;  - 1: monotonic increase&lt;br&gt;  - 0: no constraint&lt;br&gt;  - -1: monotonic decrease&lt;br&gt;&lt;br&gt;If monotonic_cst is None, no constraints are applied.&lt;br&gt;&lt;br&gt;Monotonicity constraints are not supported for:&lt;br&gt;  - multiclass classifications (i.e. when `n_classes &amp;gt; 2`),&lt;br&gt;  - multioutput classifications (i.e. when `n_outputs_ &amp;gt; 1`),&lt;br&gt;  - classifications trained on data with missing values.&lt;br&gt;&lt;br&gt;The constraints hold over the probability of the positive class.&lt;br&gt;&lt;br&gt;Read more in the :ref:`User Guide &lt;monotonic_cst_gbdt&gt;`.&lt;br&gt;&lt;br&gt;.. versionadded:: 1.4&lt;/monotonic_cst_gbdt&gt;&lt;/span&gt;
+    &lt;/a&gt;
+&lt;/td&gt;
+        &lt;td class=&quot;value&quot;&gt;None&lt;/td&gt;
+    &lt;/tr&gt;
+
+              &lt;/tbody&gt;
+            &lt;/table&gt;</code></pre>
+<p>We can predict on the same dataset and check which samples are misclassified.</p>
+<div class="sourceCode" id="cb5"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>target_predicted <span class="op">=</span> tree.predict(data)</span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>misclassified_samples_idx <span class="op">=</span> np.flatnonzero(target <span class="op">!=</span> target_predicted)</span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>data_misclassified <span class="op">=</span> data.iloc[misclassified_samples_idx]</span></code></pre></div>
+<div class="sourceCode" id="cb6"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> matplotlib.pyplot <span class="im">as</span> plt</span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.inspection <span class="im">import</span> DecisionBoundaryDisplay</span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>DecisionBoundaryDisplay.from_estimator(</span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>    tree, data, response_method<span class="op">=</span><span class="st">&quot;predict&quot;</span>, cmap<span class="op">=</span><span class="st">&quot;RdBu&quot;</span>, alpha<span class="op">=</span><span class="fl">0.5</span></span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a><span class="co"># plot the original dataset</span></span>
+<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a>sns.scatterplot(</span>
+<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a>    data<span class="op">=</span>penguins,</span>
+<span id="cb6-11"><a href="#cb6-11" aria-hidden="true" tabindex="-1"></a>    x<span class="op">=</span>culmen_columns[<span class="dv">0</span>],</span>
+<span id="cb6-12"><a href="#cb6-12" aria-hidden="true" tabindex="-1"></a>    y<span class="op">=</span>culmen_columns[<span class="dv">1</span>],</span>
+<span id="cb6-13"><a href="#cb6-13" aria-hidden="true" tabindex="-1"></a>    hue<span class="op">=</span>target_column,</span>
+<span id="cb6-14"><a href="#cb6-14" aria-hidden="true" tabindex="-1"></a>    palette<span class="op">=</span>palette,</span>
+<span id="cb6-15"><a href="#cb6-15" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb6-16"><a href="#cb6-16" aria-hidden="true" tabindex="-1"></a><span class="co"># plot the misclassified samples</span></span>
+<span id="cb6-17"><a href="#cb6-17" aria-hidden="true" tabindex="-1"></a>sns.scatterplot(</span>
+<span id="cb6-18"><a href="#cb6-18" aria-hidden="true" tabindex="-1"></a>    data<span class="op">=</span>data_misclassified,</span>
+<span id="cb6-19"><a href="#cb6-19" aria-hidden="true" tabindex="-1"></a>    x<span class="op">=</span>culmen_columns[<span class="dv">0</span>],</span>
+<span id="cb6-20"><a href="#cb6-20" aria-hidden="true" tabindex="-1"></a>    y<span class="op">=</span>culmen_columns[<span class="dv">1</span>],</span>
+<span id="cb6-21"><a href="#cb6-21" aria-hidden="true" tabindex="-1"></a>    label<span class="op">=</span><span class="st">&quot;Misclassified samples&quot;</span>,</span>
+<span id="cb6-22"><a href="#cb6-22" aria-hidden="true" tabindex="-1"></a>    marker<span class="op">=</span><span class="st">&quot;+&quot;</span>,</span>
+<span id="cb6-23"><a href="#cb6-23" aria-hidden="true" tabindex="-1"></a>    s<span class="op">=</span><span class="dv">150</span>,</span>
+<span id="cb6-24"><a href="#cb6-24" aria-hidden="true" tabindex="-1"></a>    color<span class="op">=</span><span class="st">&quot;k&quot;</span>,</span>
+<span id="cb6-25"><a href="#cb6-25" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb6-26"><a href="#cb6-26" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-27"><a href="#cb6-27" aria-hidden="true" tabindex="-1"></a>plt.legend(bbox_to_anchor<span class="op">=</span>(<span class="fl">1.04</span>, <span class="fl">0.5</span>), loc<span class="op">=</span><span class="st">&quot;center left&quot;</span>)</span>
+<span id="cb6-28"><a href="#cb6-28" aria-hidden="true" tabindex="-1"></a>_ <span class="op">=</span> plt.title(</span>
+<span id="cb6-29"><a href="#cb6-29" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;Decision tree predictions </span><span class="ch">\n</span><span class="st">with misclassified samples highlighted&quot;</span></span>
+<span id="cb6-30"><a href="#cb6-30" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div>
+<p><img src="media/9f305d076544318b84bcb519.png" /></p>
+<p>We observe that several samples have been misclassified by the classifier.</p>
+<p>We mentioned that boosting relies on creating a new classifier which tries to correct these misclassifications. In scikit-learn, learners have a parameter <code>sample_weight</code> which forces it to pay more attention to samples with higher weights during the training.</p>
+<p>This parameter is set when calling <code>classifier.fit(X, y, sample_weight=weights)</code>. We will use this trick to create a new classifier by 'discarding' all correctly classified samples and only considering the misclassified samples. Thus, misclassified samples will be assigned a weight of 1 and well classified samples will be assigned a weight of 0.</p>
+<div class="sourceCode" id="cb7"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>sample_weight <span class="op">=</span> np.zeros_like(target, dtype<span class="op">=</span><span class="bu">int</span>)</span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>sample_weight[misclassified_samples_idx] <span class="op">=</span> <span class="dv">1</span></span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>tree <span class="op">=</span> DecisionTreeClassifier(max_depth<span class="op">=</span><span class="dv">2</span>, random_state<span class="op">=</span><span class="dv">0</span>)</span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>tree.fit(data, target, sample_weight<span class="op">=</span>sample_weight)</span></code></pre></div>
+<pre class="text"><code>DecisionTreeClassifier(max_depth=2, random_state=0)</code></pre>
+<table class="parameters-table">
+                  <tbody>
+
+<pre><code>    &lt;tr class=&quot;default&quot;&gt;
+        &lt;td&gt;&lt;i class=&quot;copy-paste-icon&quot; onclick=&quot;copyToClipboard(&#39;criterion&#39;,
+                      this.parentElement.nextElementSibling)&quot;&gt;&lt;/i&gt;&lt;/td&gt;
+        &lt;td class=&quot;param&quot;&gt;
+    &lt;a class=&quot;param-doc-link&quot; rel=&quot;noreferrer&quot; target=&quot;_blank&quot; href=&quot;https://scikit-learn.org/1.8/modules/generated/sklearn.tree.DecisionTreeClassifier.html#:~:text=criterion,-%7B%22gini%22%2C%20%22entropy%22%2C%20%22log_loss%22%7D%2C%20default%3D%22gini%22&quot;&gt;
+        criterion
+        &lt;span class=&quot;param-doc-description&quot;&gt;criterion: {&quot;gini&quot;, &quot;entropy&quot;, &quot;log_loss&quot;}, default=&quot;gini&quot;&lt;br&gt;&lt;br&gt;The function to measure the quality of a split. Supported criteria are&lt;br&gt;&quot;gini&quot; for the Gini impurity and &quot;log_loss&quot; and &quot;entropy&quot; both for the&lt;br&gt;Shannon information gain, see :ref:`tree_mathematical_formulation`.&lt;/span&gt;
+    &lt;/a&gt;
+&lt;/td&gt;
+        &lt;td class=&quot;value&quot;&gt;&#39;gini&#39;&lt;/td&gt;
+    &lt;/tr&gt;
+
+
+    &lt;tr class=&quot;default&quot;&gt;
+        &lt;td&gt;&lt;i class=&quot;copy-paste-icon&quot; onclick=&quot;copyToClipboard(&#39;splitter&#39;,
+                      this.parentElement.nextElementSibling)&quot;&gt;&lt;/i&gt;&lt;/td&gt;
+        &lt;td class=&quot;param&quot;&gt;
+    &lt;a class=&quot;param-doc-link&quot; rel=&quot;noreferrer&quot; target=&quot;_blank&quot; href=&quot;https://scikit-learn.org/1.8/modules/generated/sklearn.tree.DecisionTreeClassifier.html#:~:text=splitter,-%7B%22best%22%2C%20%22random%22%7D%2C%20default%3D%22best%22&quot;&gt;
+        splitter
+        &lt;span class=&quot;param-doc-description&quot;&gt;splitter: {&quot;best&quot;, &quot;random&quot;}, default=&quot;best&quot;&lt;br&gt;&lt;br&gt;The strategy used to choose the split at each node. Supported&lt;br&gt;strategies are &quot;best&quot; to choose the best split and &quot;random&quot; to choose&lt;br&gt;the best random split.&lt;/span&gt;
+    &lt;/a&gt;
+&lt;/td&gt;
+        &lt;td class=&quot;value&quot;&gt;&#39;best&#39;&lt;/td&gt;
+    &lt;/tr&gt;
+
+
+    &lt;tr class=&quot;user-set&quot;&gt;
+        &lt;td&gt;&lt;i class=&quot;copy-paste-icon&quot; onclick=&quot;copyToClipboard(&#39;max_depth&#39;,
+                      this.parentElement.nextElementSibling)&quot;&gt;&lt;/i&gt;&lt;/td&gt;
+        &lt;td class=&quot;param&quot;&gt;
+    &lt;a class=&quot;param-doc-link&quot; rel=&quot;noreferrer&quot; target=&quot;_blank&quot; href=&quot;https://scikit-learn.org/1.8/modules/generated/sklearn.tree.DecisionTreeClassifier.html#:~:text=max_depth,-int%2C%20default%3DNone&quot;&gt;
+        max_depth
+        &lt;span class=&quot;param-doc-description&quot;&gt;max_depth: int, default=None&lt;br&gt;&lt;br&gt;The maximum depth of the tree. If None, then nodes are expanded until&lt;br&gt;all leaves are pure or until all leaves contain less than&lt;br&gt;min_samples_split samples.&lt;/span&gt;
+    &lt;/a&gt;
+&lt;/td&gt;
+        &lt;td class=&quot;value&quot;&gt;2&lt;/td&gt;
+    &lt;/tr&gt;
+
+
+    &lt;tr class=&quot;default&quot;&gt;
+        &lt;td&gt;&lt;i class=&quot;copy-paste-icon&quot; onclick=&quot;copyToClipboard(&#39;min_samples_split&#39;,
+                      this.parentElement.nextElementSibling)&quot;&gt;&lt;/i&gt;&lt;/td&gt;
+        &lt;td class=&quot;param&quot;&gt;
+    &lt;a class=&quot;param-doc-link&quot; rel=&quot;noreferrer&quot; target=&quot;_blank&quot; href=&quot;https://scikit-learn.org/1.8/modules/generated/sklearn.tree.DecisionTreeClassifier.html#:~:text=min_samples_split,-int%20or%20float%2C%20default%3D2&quot;&gt;
+        min_samples_split
+        &lt;span class=&quot;param-doc-description&quot;&gt;min_samples_split: int or float, default=2&lt;br&gt;&lt;br&gt;The minimum number of samples required to split an internal node:&lt;br&gt;&lt;br&gt;- If int, then consider `min_samples_split` as the minimum number.&lt;br&gt;- If float, then `min_samples_split` is a fraction and&lt;br&gt;  `ceil(min_samples_split * n_samples)` are the minimum&lt;br&gt;  number of samples for each split.&lt;br&gt;&lt;br&gt;.. versionchanged:: 0.18&lt;br&gt;   Added float values for fractions.&lt;/span&gt;
+    &lt;/a&gt;
+&lt;/td&gt;
+        &lt;td class=&quot;value&quot;&gt;2&lt;/td&gt;
+    &lt;/tr&gt;
+
+
+    &lt;tr class=&quot;default&quot;&gt;
+        &lt;td&gt;&lt;i class=&quot;copy-paste-icon&quot; onclick=&quot;copyToClipboard(&#39;min_samples_leaf&#39;,
+                      this.parentElement.nextElementSibling)&quot;&gt;&lt;/i&gt;&lt;/td&gt;
+        &lt;td class=&quot;param&quot;&gt;
+    &lt;a class=&quot;param-doc-link&quot; rel=&quot;noreferrer&quot; target=&quot;_blank&quot; href=&quot;https://scikit-learn.org/1.8/modules/generated/sklearn.tree.DecisionTreeClassifier.html#:~:text=min_samples_leaf,-int%20or%20float%2C%20default%3D1&quot;&gt;
+        min_samples_leaf
+        &lt;span class=&quot;param-doc-description&quot;&gt;min_samples_leaf: int or float, default=1&lt;br&gt;&lt;br&gt;The minimum number of samples required to be at a leaf node.&lt;br&gt;A split point at any depth will only be considered if it leaves at&lt;br&gt;least ``min_samples_leaf`` training samples in each of the left and&lt;br&gt;right branches.  This may have the effect of smoothing the model,&lt;br&gt;especially in regression.&lt;br&gt;&lt;br&gt;- If int, then consider `min_samples_leaf` as the minimum number.&lt;br&gt;- If float, then `min_samples_leaf` is a fraction and&lt;br&gt;  `ceil(min_samples_leaf * n_samples)` are the minimum&lt;br&gt;  number of samples for each node.&lt;br&gt;&lt;br&gt;.. versionchanged:: 0.18&lt;br&gt;   Added float values for fractions.&lt;/span&gt;
+    &lt;/a&gt;
+&lt;/td&gt;
+        &lt;td class=&quot;value&quot;&gt;1&lt;/td&gt;
+    &lt;/tr&gt;
+
+
+    &lt;tr class=&quot;default&quot;&gt;
+        &lt;td&gt;&lt;i class=&quot;copy-paste-icon&quot; onclick=&quot;copyToClipboard(&#39;min_weight_fraction_leaf&#39;,
+                      this.parentElement.nextElementSibling)&quot;&gt;&lt;/i&gt;&lt;/td&gt;
+        &lt;td class=&quot;param&quot;&gt;
+    &lt;a class=&quot;param-doc-link&quot; rel=&quot;noreferrer&quot; target=&quot;_blank&quot; href=&quot;https://scikit-learn.org/1.8/modules/generated/sklearn.tree.DecisionTreeClassifier.html#:~:text=min_weight_fraction_leaf,-float%2C%20default%3D0.0&quot;&gt;
+        min_weight_fraction_leaf
+        &lt;span class=&quot;param-doc-description&quot;&gt;min_weight_fraction_leaf: float, default=0.0&lt;br&gt;&lt;br&gt;The minimum weighted fraction of the sum total of weights (of all&lt;br&gt;the input samples) required to be at a leaf node. Samples have&lt;br&gt;equal weight when sample_weight is not provided.&lt;/span&gt;
+    &lt;/a&gt;
+&lt;/td&gt;
+        &lt;td class=&quot;value&quot;&gt;0.0&lt;/td&gt;
+    &lt;/tr&gt;
+
+
+    &lt;tr class=&quot;default&quot;&gt;
+        &lt;td&gt;&lt;i class=&quot;copy-paste-icon&quot; onclick=&quot;copyToClipboard(&#39;max_features&#39;,
+                      this.parentElement.nextElementSibling)&quot;&gt;&lt;/i&gt;&lt;/td&gt;
+        &lt;td class=&quot;param&quot;&gt;
+    &lt;a class=&quot;param-doc-link&quot; rel=&quot;noreferrer&quot; target=&quot;_blank&quot; href=&quot;https://scikit-learn.org/1.8/modules/generated/sklearn.tree.DecisionTreeClassifier.html#:~:text=max_features,-int%2C%20float%20or%20%7B%22sqrt%22%2C%20%22log2%22%7D%2C%20default%3DNone&quot;&gt;
+        max_features
+        &lt;span class=&quot;param-doc-description&quot;&gt;max_features: int, float or {&quot;sqrt&quot;, &quot;log2&quot;}, default=None&lt;br&gt;&lt;br&gt;The number of features to consider when looking for the best split:&lt;br&gt;&lt;br&gt;- If int, then consider `max_features` features at each split.&lt;br&gt;- If float, then `max_features` is a fraction and&lt;br&gt;  `max(1, int(max_features * n_features_in_))` features are considered at&lt;br&gt;  each split.&lt;br&gt;- If &quot;sqrt&quot;, then `max_features=sqrt(n_features)`.&lt;br&gt;- If &quot;log2&quot;, then `max_features=log2(n_features)`.&lt;br&gt;- If None, then `max_features=n_features`.&lt;br&gt;&lt;br&gt;.. note::&lt;br&gt;&lt;br&gt;    The search for a split does not stop until at least one&lt;br&gt;    valid partition of the node samples is found, even if it requires to&lt;br&gt;    effectively inspect more than ``max_features`` features.&lt;/span&gt;
+    &lt;/a&gt;
+&lt;/td&gt;
+        &lt;td class=&quot;value&quot;&gt;None&lt;/td&gt;
+    &lt;/tr&gt;
+
+
+    &lt;tr class=&quot;user-set&quot;&gt;
+        &lt;td&gt;&lt;i class=&quot;copy-paste-icon&quot; onclick=&quot;copyToClipboard(&#39;random_state&#39;,
+                      this.parentElement.nextElementSibling)&quot;&gt;&lt;/i&gt;&lt;/td&gt;
+        &lt;td class=&quot;param&quot;&gt;
+    &lt;a class=&quot;param-doc-link&quot; rel=&quot;noreferrer&quot; target=&quot;_blank&quot; href=&quot;https://scikit-learn.org/1.8/modules/generated/sklearn.tree.DecisionTreeClassifier.html#:~:text=random_state,-int%2C%20RandomState%20instance%20or%20None%2C%20default%3DNone&quot;&gt;
+        random_state
+        &lt;span class=&quot;param-doc-description&quot;&gt;random_state: int, RandomState instance or None, default=None&lt;br&gt;&lt;br&gt;Controls the randomness of the estimator. The features are always&lt;br&gt;randomly permuted at each split, even if ``splitter`` is set to&lt;br&gt;``&quot;best&quot;``. When ``max_features &amp;lt; n_features``, the algorithm will&lt;br&gt;select ``max_features`` at random at each split before finding the best&lt;br&gt;split among them. But the best found split may vary across different&lt;br&gt;runs, even if ``max_features=n_features``. That is the case, if the&lt;br&gt;improvement of the criterion is identical for several splits and one&lt;br&gt;split has to be selected at random. To obtain a deterministic behaviour&lt;br&gt;during fitting, ``random_state`` has to be fixed to an integer.&lt;br&gt;See :term:`Glossary &lt;random_state&gt;` for details.&lt;/random_state&gt;&lt;/span&gt;
+    &lt;/a&gt;
+&lt;/td&gt;
+        &lt;td class=&quot;value&quot;&gt;0&lt;/td&gt;
+    &lt;/tr&gt;
+
+
+    &lt;tr class=&quot;default&quot;&gt;
+        &lt;td&gt;&lt;i class=&quot;copy-paste-icon&quot; onclick=&quot;copyToClipboard(&#39;max_leaf_nodes&#39;,
+                      this.parentElement.nextElementSibling)&quot;&gt;&lt;/i&gt;&lt;/td&gt;
+        &lt;td class=&quot;param&quot;&gt;
+    &lt;a class=&quot;param-doc-link&quot; rel=&quot;noreferrer&quot; target=&quot;_blank&quot; href=&quot;https://scikit-learn.org/1.8/modules/generated/sklearn.tree.DecisionTreeClassifier.html#:~:text=max_leaf_nodes,-int%2C%20default%3DNone&quot;&gt;
+        max_leaf_nodes
+        &lt;span class=&quot;param-doc-description&quot;&gt;max_leaf_nodes: int, default=None&lt;br&gt;&lt;br&gt;Grow a tree with ``max_leaf_nodes`` in best-first fashion.&lt;br&gt;Best nodes are defined as relative reduction in impurity.&lt;br&gt;If None then unlimited number of leaf nodes.&lt;/span&gt;
+    &lt;/a&gt;
+&lt;/td&gt;
+        &lt;td class=&quot;value&quot;&gt;None&lt;/td&gt;
+    &lt;/tr&gt;
+
+
+    &lt;tr class=&quot;default&quot;&gt;
+        &lt;td&gt;&lt;i class=&quot;copy-paste-icon&quot; onclick=&quot;copyToClipboard(&#39;min_impurity_decrease&#39;,
+                      this.parentElement.nextElementSibling)&quot;&gt;&lt;/i&gt;&lt;/td&gt;
+        &lt;td class=&quot;param&quot;&gt;
+    &lt;a class=&quot;param-doc-link&quot; rel=&quot;noreferrer&quot; target=&quot;_blank&quot; href=&quot;https://scikit-learn.org/1.8/modules/generated/sklearn.tree.DecisionTreeClassifier.html#:~:text=min_impurity_decrease,-float%2C%20default%3D0.0&quot;&gt;
+        min_impurity_decrease
+        &lt;span class=&quot;param-doc-description&quot;&gt;min_impurity_decrease: float, default=0.0&lt;br&gt;&lt;br&gt;A node will be split if this split induces a decrease of the impurity&lt;br&gt;greater than or equal to this value.&lt;br&gt;&lt;br&gt;The weighted impurity decrease equation is the following::&lt;br&gt;&lt;br&gt;    N_t / N * (impurity - N_t_R / N_t * right_impurity&lt;br&gt;                        - N_t_L / N_t * left_impurity)&lt;br&gt;&lt;br&gt;where ``N`` is the total number of samples, ``N_t`` is the number of&lt;br&gt;samples at the current node, ``N_t_L`` is the number of samples in the&lt;br&gt;left child, and ``N_t_R`` is the number of samples in the right child.&lt;br&gt;&lt;br&gt;``N``, ``N_t``, ``N_t_R`` and ``N_t_L`` all refer to the weighted sum,&lt;br&gt;if ``sample_weight`` is passed.&lt;br&gt;&lt;br&gt;.. versionadded:: 0.19&lt;/span&gt;
+    &lt;/a&gt;
+&lt;/td&gt;
+        &lt;td class=&quot;value&quot;&gt;0.0&lt;/td&gt;
+    &lt;/tr&gt;
+
+
+    &lt;tr class=&quot;default&quot;&gt;
+        &lt;td&gt;&lt;i class=&quot;copy-paste-icon&quot; onclick=&quot;copyToClipboard(&#39;class_weight&#39;,
+                      this.parentElement.nextElementSibling)&quot;&gt;&lt;/i&gt;&lt;/td&gt;
+        &lt;td class=&quot;param&quot;&gt;
+    &lt;a class=&quot;param-doc-link&quot; rel=&quot;noreferrer&quot; target=&quot;_blank&quot; href=&quot;https://scikit-learn.org/1.8/modules/generated/sklearn.tree.DecisionTreeClassifier.html#:~:text=class_weight,-dict%2C%20list%20of%20dict%20or%20%22balanced%22%2C%20default%3DNone&quot;&gt;
+        class_weight
+        &lt;span class=&quot;param-doc-description&quot;&gt;class_weight: dict, list of dict or &quot;balanced&quot;, default=None&lt;br&gt;&lt;br&gt;Weights associated with classes in the form ``{class_label: weight}``.&lt;br&gt;If None, all classes are supposed to have weight one. For&lt;br&gt;multi-output problems, a list of dicts can be provided in the same&lt;br&gt;order as the columns of y.&lt;br&gt;&lt;br&gt;Note that for multioutput (including multilabel) weights should be&lt;br&gt;defined for each class of every column in its own dict. For example,&lt;br&gt;for four-class multilabel classification weights should be&lt;br&gt;[{0: 1, 1: 1}, {0: 1, 1: 5}, {0: 1, 1: 1}, {0: 1, 1: 1}] instead of&lt;br&gt;[{1:1}, {2:5}, {3:1}, {4:1}].&lt;br&gt;&lt;br&gt;The &quot;balanced&quot; mode uses the values of y to automatically adjust&lt;br&gt;weights inversely proportional to class frequencies in the input data&lt;br&gt;as ``n_samples / (n_classes * np.bincount(y))``&lt;br&gt;&lt;br&gt;For multi-output, the weights of each column of y will be multiplied.&lt;br&gt;&lt;br&gt;Note that these weights will be multiplied with sample_weight (passed&lt;br&gt;through the fit method) if sample_weight is specified.&lt;/span&gt;
+    &lt;/a&gt;
+&lt;/td&gt;
+        &lt;td class=&quot;value&quot;&gt;None&lt;/td&gt;
+    &lt;/tr&gt;
+
+
+    &lt;tr class=&quot;default&quot;&gt;
+        &lt;td&gt;&lt;i class=&quot;copy-paste-icon&quot; onclick=&quot;copyToClipboard(&#39;ccp_alpha&#39;,
+                      this.parentElement.nextElementSibling)&quot;&gt;&lt;/i&gt;&lt;/td&gt;
+        &lt;td class=&quot;param&quot;&gt;
+    &lt;a class=&quot;param-doc-link&quot; rel=&quot;noreferrer&quot; target=&quot;_blank&quot; href=&quot;https://scikit-learn.org/1.8/modules/generated/sklearn.tree.DecisionTreeClassifier.html#:~:text=ccp_alpha,-non-negative%20float%2C%20default%3D0.0&quot;&gt;
+        ccp_alpha
+        &lt;span class=&quot;param-doc-description&quot;&gt;ccp_alpha: non-negative float, default=0.0&lt;br&gt;&lt;br&gt;Complexity parameter used for Minimal Cost-Complexity Pruning. The&lt;br&gt;subtree with the largest cost complexity that is smaller than&lt;br&gt;``ccp_alpha`` will be chosen. By default, no pruning is performed. See&lt;br&gt;:ref:`minimal_cost_complexity_pruning` for details. See&lt;br&gt;:ref:`sphx_glr_auto_examples_tree_plot_cost_complexity_pruning.py`&lt;br&gt;for an example of such pruning.&lt;br&gt;&lt;br&gt;.. versionadded:: 0.22&lt;/span&gt;
+    &lt;/a&gt;
+&lt;/td&gt;
+        &lt;td class=&quot;value&quot;&gt;0.0&lt;/td&gt;
+    &lt;/tr&gt;
+
+
+    &lt;tr class=&quot;default&quot;&gt;
+        &lt;td&gt;&lt;i class=&quot;copy-paste-icon&quot; onclick=&quot;copyToClipboard(&#39;monotonic_cst&#39;,
+                      this.parentElement.nextElementSibling)&quot;&gt;&lt;/i&gt;&lt;/td&gt;
+        &lt;td class=&quot;param&quot;&gt;
+    &lt;a class=&quot;param-doc-link&quot; rel=&quot;noreferrer&quot; target=&quot;_blank&quot; href=&quot;https://scikit-learn.org/1.8/modules/generated/sklearn.tree.DecisionTreeClassifier.html#:~:text=monotonic_cst,-array-like%20of%20int%20of%20shape%20%28n_features%29%2C%20default%3DNone&quot;&gt;
+        monotonic_cst
+        &lt;span class=&quot;param-doc-description&quot;&gt;monotonic_cst: array-like of int of shape (n_features), default=None&lt;br&gt;&lt;br&gt;Indicates the monotonicity constraint to enforce on each feature.&lt;br&gt;  - 1: monotonic increase&lt;br&gt;  - 0: no constraint&lt;br&gt;  - -1: monotonic decrease&lt;br&gt;&lt;br&gt;If monotonic_cst is None, no constraints are applied.&lt;br&gt;&lt;br&gt;Monotonicity constraints are not supported for:&lt;br&gt;  - multiclass classifications (i.e. when `n_classes &amp;gt; 2`),&lt;br&gt;  - multioutput classifications (i.e. when `n_outputs_ &amp;gt; 1`),&lt;br&gt;  - classifications trained on data with missing values.&lt;br&gt;&lt;br&gt;The constraints hold over the probability of the positive class.&lt;br&gt;&lt;br&gt;Read more in the :ref:`User Guide &lt;monotonic_cst_gbdt&gt;`.&lt;br&gt;&lt;br&gt;.. versionadded:: 1.4&lt;/monotonic_cst_gbdt&gt;&lt;/span&gt;
+    &lt;/a&gt;
+&lt;/td&gt;
+        &lt;td class=&quot;value&quot;&gt;None&lt;/td&gt;
+    &lt;/tr&gt;
+
+              &lt;/tbody&gt;
+            &lt;/table&gt;</code></pre>
+<div class="sourceCode" id="cb10"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>DecisionBoundaryDisplay.from_estimator(</span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>    tree, data, response_method<span class="op">=</span><span class="st">&quot;predict&quot;</span>, cmap<span class="op">=</span><span class="st">&quot;RdBu&quot;</span>, alpha<span class="op">=</span><span class="fl">0.5</span></span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a>sns.scatterplot(</span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a>    data<span class="op">=</span>penguins,</span>
+<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a>    x<span class="op">=</span>culmen_columns[<span class="dv">0</span>],</span>
+<span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a>    y<span class="op">=</span>culmen_columns[<span class="dv">1</span>],</span>
+<span id="cb10-8"><a href="#cb10-8" aria-hidden="true" tabindex="-1"></a>    hue<span class="op">=</span>target_column,</span>
+<span id="cb10-9"><a href="#cb10-9" aria-hidden="true" tabindex="-1"></a>    palette<span class="op">=</span>palette,</span>
+<span id="cb10-10"><a href="#cb10-10" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb10-11"><a href="#cb10-11" aria-hidden="true" tabindex="-1"></a>sns.scatterplot(</span>
+<span id="cb10-12"><a href="#cb10-12" aria-hidden="true" tabindex="-1"></a>    data<span class="op">=</span>data_misclassified,</span>
+<span id="cb10-13"><a href="#cb10-13" aria-hidden="true" tabindex="-1"></a>    x<span class="op">=</span>culmen_columns[<span class="dv">0</span>],</span>
+<span id="cb10-14"><a href="#cb10-14" aria-hidden="true" tabindex="-1"></a>    y<span class="op">=</span>culmen_columns[<span class="dv">1</span>],</span>
+<span id="cb10-15"><a href="#cb10-15" aria-hidden="true" tabindex="-1"></a>    label<span class="op">=</span><span class="st">&quot;Previously misclassified samples&quot;</span>,</span>
+<span id="cb10-16"><a href="#cb10-16" aria-hidden="true" tabindex="-1"></a>    marker<span class="op">=</span><span class="st">&quot;+&quot;</span>,</span>
+<span id="cb10-17"><a href="#cb10-17" aria-hidden="true" tabindex="-1"></a>    s<span class="op">=</span><span class="dv">150</span>,</span>
+<span id="cb10-18"><a href="#cb10-18" aria-hidden="true" tabindex="-1"></a>    color<span class="op">=</span><span class="st">&quot;k&quot;</span>,</span>
+<span id="cb10-19"><a href="#cb10-19" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb10-20"><a href="#cb10-20" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-21"><a href="#cb10-21" aria-hidden="true" tabindex="-1"></a>plt.legend(bbox_to_anchor<span class="op">=</span>(<span class="fl">1.04</span>, <span class="fl">0.5</span>), loc<span class="op">=</span><span class="st">&quot;center left&quot;</span>)</span>
+<span id="cb10-22"><a href="#cb10-22" aria-hidden="true" tabindex="-1"></a>_ <span class="op">=</span> plt.title(<span class="st">&quot;Decision tree by changing sample weights&quot;</span>)</span></code></pre></div>
+<p><img src="media/4e0f5379783e2425e9d47036.png" /></p>
+<p>We see that the decision function drastically changed. Qualitatively, we see that the previously misclassified samples are now correctly classified.</p>
+<div class="sourceCode" id="cb11"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>target_predicted <span class="op">=</span> tree.predict(data)</span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>newly_misclassified_samples_idx <span class="op">=</span> np.flatnonzero(target <span class="op">!=</span> target_predicted)</span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>remaining_misclassified_samples_idx <span class="op">=</span> np.intersect1d(</span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a>    misclassified_samples_idx, newly_misclassified_samples_idx</span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(</span>
+<span id="cb11-8"><a href="#cb11-8" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;Number of samples previously misclassified and &quot;</span></span>
+<span id="cb11-9"><a href="#cb11-9" aria-hidden="true" tabindex="-1"></a>    <span class="ss">f&quot;still misclassified: </span><span class="sc">{</span><span class="bu">len</span>(remaining_misclassified_samples_idx)<span class="sc">}</span><span class="ss">&quot;</span></span>
+<span id="cb11-10"><a href="#cb11-10" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div>
+<pre class="text"><code>Number of samples previously misclassified and still misclassified: 0</code></pre>
+<p>However, we are making mistakes on previously well classified samples. Thus, we get the intuition that we should weight the predictions of each classifier differently, most probably by using the number of mistakes each classifier is making.</p>
+<p>So we could use the classification error to combine both trees.</p>
+<div class="sourceCode" id="cb13"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a>ensemble_weight <span class="op">=</span> [</span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a>    (target.shape[<span class="dv">0</span>] <span class="op">-</span> <span class="bu">len</span>(misclassified_samples_idx)) <span class="op">/</span> target.shape[<span class="dv">0</span>],</span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a>    (target.shape[<span class="dv">0</span>] <span class="op">-</span> <span class="bu">len</span>(newly_misclassified_samples_idx)) <span class="op">/</span> target.shape[<span class="dv">0</span>],</span>
+<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a>]</span>
+<span id="cb13-5"><a href="#cb13-5" aria-hidden="true" tabindex="-1"></a>ensemble_weight</span></code></pre></div>
+<pre class="text"><code>[0.935672514619883, 0.6929824561403509]</code></pre>
+<p>The first classifier was 94% accurate and the second one 69% accurate. Therefore, when predicting a class, we should trust the first classifier slightly more than the second one. We could use these accuracy values to weight the predictions of each learner.</p>
+<p>To summarize, boosting learns several classifiers, each of which will focus more or less on specific samples of the dataset. Boosting is thus different from bagging: here we never resample our dataset, we just assign different weights to the original dataset.</p>
+<p>Boosting requires some strategy to combine the learners together:</p>
+<ul>
+<li>one needs to define a way to compute the weights to be assigned to samples;</li>
+<li>one needs to assign a weight to each learner when making predictions.</li>
+</ul>
+<p>Indeed, we defined a really simple scheme to assign sample weights and learner weights. However, there are statistical theories (like in AdaBoost) for how these sample and learner weights can be optimally calculated.</p>
+<p>We will use the AdaBoost classifier implemented in scikit-learn and look at the underlying decision tree classifiers trained.</p>
+<div class="sourceCode" id="cb15"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.ensemble <span class="im">import</span> AdaBoostClassifier</span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a>estimator <span class="op">=</span> DecisionTreeClassifier(max_depth<span class="op">=</span><span class="dv">3</span>, random_state<span class="op">=</span><span class="dv">0</span>)</span>
+<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a>adaboost <span class="op">=</span> AdaBoostClassifier(</span>
+<span id="cb15-5"><a href="#cb15-5" aria-hidden="true" tabindex="-1"></a>    estimator<span class="op">=</span>estimator, n_estimators<span class="op">=</span><span class="dv">3</span>, random_state<span class="op">=</span><span class="dv">0</span></span>
+<span id="cb15-6"><a href="#cb15-6" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb15-7"><a href="#cb15-7" aria-hidden="true" tabindex="-1"></a>adaboost.fit(data, target)</span></code></pre></div>
+<pre class="text"><code>AdaBoostClassifier(estimator=DecisionTreeClassifier(max_depth=3,
+                                                    random_state=0),
+                   n_estimators=3, random_state=0)</code></pre>
+<table class="parameters-table">
+                  <tbody>
+
+<pre><code>    &lt;tr class=&quot;user-set&quot;&gt;
+        &lt;td&gt;&lt;i class=&quot;copy-paste-icon&quot; onclick=&quot;copyToClipboard(&#39;estimator&#39;,
+                      this.parentElement.nextElementSibling)&quot;&gt;&lt;/i&gt;&lt;/td&gt;
+        &lt;td class=&quot;param&quot;&gt;
+    &lt;a class=&quot;param-doc-link&quot; rel=&quot;noreferrer&quot; target=&quot;_blank&quot; href=&quot;https://scikit-learn.org/1.8/modules/generated/sklearn.ensemble.AdaBoostClassifier.html#:~:text=estimator,-object%2C%20default%3DNone&quot;&gt;
+        estimator
+        &lt;span class=&quot;param-doc-description&quot;&gt;estimator: object, default=None&lt;br&gt;&lt;br&gt;The base estimator from which the boosted ensemble is built.&lt;br&gt;Support for sample weighting is required, as well as proper&lt;br&gt;``classes_`` and ``n_classes_`` attributes. If ``None``, then&lt;br&gt;the base estimator is :class:`~sklearn.tree.DecisionTreeClassifier`&lt;br&gt;initialized with `max_depth=1`.&lt;br&gt;&lt;br&gt;.. versionadded:: 1.2&lt;br&gt;   `base_estimator` was renamed to `estimator`.&lt;/span&gt;
+    &lt;/a&gt;
+&lt;/td&gt;
+        &lt;td class=&quot;value&quot;&gt;DecisionTreeC...andom_state=0)&lt;/td&gt;
+    &lt;/tr&gt;
+
+
+    &lt;tr class=&quot;user-set&quot;&gt;
+        &lt;td&gt;&lt;i class=&quot;copy-paste-icon&quot; onclick=&quot;copyToClipboard(&#39;n_estimators&#39;,
+                      this.parentElement.nextElementSibling)&quot;&gt;&lt;/i&gt;&lt;/td&gt;
+        &lt;td class=&quot;param&quot;&gt;
+    &lt;a class=&quot;param-doc-link&quot; rel=&quot;noreferrer&quot; target=&quot;_blank&quot; href=&quot;https://scikit-learn.org/1.8/modules/generated/sklearn.ensemble.AdaBoostClassifier.html#:~:text=n_estimators,-int%2C%20default%3D50&quot;&gt;
+        n_estimators
+        &lt;span class=&quot;param-doc-description&quot;&gt;n_estimators: int, default=50&lt;br&gt;&lt;br&gt;The maximum number of estimators at which boosting is terminated.&lt;br&gt;In case of perfect fit, the learning procedure is stopped early.&lt;br&gt;Values must be in the range `[1, inf)`.&lt;/span&gt;
+    &lt;/a&gt;
+&lt;/td&gt;
+        &lt;td class=&quot;value&quot;&gt;3&lt;/td&gt;
+    &lt;/tr&gt;
+
+
+    &lt;tr class=&quot;default&quot;&gt;
+        &lt;td&gt;&lt;i class=&quot;copy-paste-icon&quot; onclick=&quot;copyToClipboard(&#39;learning_rate&#39;,
+                      this.parentElement.nextElementSibling)&quot;&gt;&lt;/i&gt;&lt;/td&gt;
+        &lt;td class=&quot;param&quot;&gt;
+    &lt;a class=&quot;param-doc-link&quot; rel=&quot;noreferrer&quot; target=&quot;_blank&quot; href=&quot;https://scikit-learn.org/1.8/modules/generated/sklearn.ensemble.AdaBoostClassifier.html#:~:text=learning_rate,-float%2C%20default%3D1.0&quot;&gt;
+        learning_rate
+        &lt;span class=&quot;param-doc-description&quot;&gt;learning_rate: float, default=1.0&lt;br&gt;&lt;br&gt;Weight applied to each classifier at each boosting iteration. A higher&lt;br&gt;learning rate increases the contribution of each classifier. There is&lt;br&gt;a trade-off between the `learning_rate` and `n_estimators` parameters.&lt;br&gt;Values must be in the range `(0.0, inf)`.&lt;/span&gt;
+    &lt;/a&gt;
+&lt;/td&gt;
+        &lt;td class=&quot;value&quot;&gt;1.0&lt;/td&gt;
+    &lt;/tr&gt;
+
+
+    &lt;tr class=&quot;user-set&quot;&gt;
+        &lt;td&gt;&lt;i class=&quot;copy-paste-icon&quot; onclick=&quot;copyToClipboard(&#39;random_state&#39;,
+                      this.parentElement.nextElementSibling)&quot;&gt;&lt;/i&gt;&lt;/td&gt;
+        &lt;td class=&quot;param&quot;&gt;
+    &lt;a class=&quot;param-doc-link&quot; rel=&quot;noreferrer&quot; target=&quot;_blank&quot; href=&quot;https://scikit-learn.org/1.8/modules/generated/sklearn.ensemble.AdaBoostClassifier.html#:~:text=random_state,-int%2C%20RandomState%20instance%20or%20None%2C%20default%3DNone&quot;&gt;
+        random_state
+        &lt;span class=&quot;param-doc-description&quot;&gt;random_state: int, RandomState instance or None, default=None&lt;br&gt;&lt;br&gt;Controls the random seed given at each `estimator` at each&lt;br&gt;boosting iteration.&lt;br&gt;Thus, it is only used when `estimator` exposes a `random_state`.&lt;br&gt;Pass an int for reproducible output across multiple function calls.&lt;br&gt;See :term:`Glossary &lt;random_state&gt;`.&lt;/random_state&gt;&lt;/span&gt;
+    &lt;/a&gt;
+&lt;/td&gt;
+        &lt;td class=&quot;value&quot;&gt;0&lt;/td&gt;
+    &lt;/tr&gt;
+
+              &lt;/tbody&gt;
+            &lt;/table&gt;</code></pre>
+<pre class="text"><code>DecisionTreeClassifier(max_depth=3, random_state=0)</code></pre>
+<table class="parameters-table">
+                  <tbody>
+
+<pre><code>    &lt;tr class=&quot;default&quot;&gt;
+        &lt;td&gt;&lt;i class=&quot;copy-paste-icon&quot; onclick=&quot;copyToClipboard(&#39;criterion&#39;,
+                      this.parentElement.nextElementSibling)&quot;&gt;&lt;/i&gt;&lt;/td&gt;
+        &lt;td class=&quot;param&quot;&gt;
+    &lt;a class=&quot;param-doc-link&quot; rel=&quot;noreferrer&quot; target=&quot;_blank&quot; href=&quot;https://scikit-learn.org/1.8/modules/generated/sklearn.tree.DecisionTreeClassifier.html#:~:text=criterion,-%7B%22gini%22%2C%20%22entropy%22%2C%20%22log_loss%22%7D%2C%20default%3D%22gini%22&quot;&gt;
+        criterion
+        &lt;span class=&quot;param-doc-description&quot;&gt;criterion: {&quot;gini&quot;, &quot;entropy&quot;, &quot;log_loss&quot;}, default=&quot;gini&quot;&lt;br&gt;&lt;br&gt;The function to measure the quality of a split. Supported criteria are&lt;br&gt;&quot;gini&quot; for the Gini impurity and &quot;log_loss&quot; and &quot;entropy&quot; both for the&lt;br&gt;Shannon information gain, see :ref:`tree_mathematical_formulation`.&lt;/span&gt;
+    &lt;/a&gt;
+&lt;/td&gt;
+        &lt;td class=&quot;value&quot;&gt;&#39;gini&#39;&lt;/td&gt;
+    &lt;/tr&gt;
+
+
+    &lt;tr class=&quot;default&quot;&gt;
+        &lt;td&gt;&lt;i class=&quot;copy-paste-icon&quot; onclick=&quot;copyToClipboard(&#39;splitter&#39;,
+                      this.parentElement.nextElementSibling)&quot;&gt;&lt;/i&gt;&lt;/td&gt;
+        &lt;td class=&quot;param&quot;&gt;
+    &lt;a class=&quot;param-doc-link&quot; rel=&quot;noreferrer&quot; target=&quot;_blank&quot; href=&quot;https://scikit-learn.org/1.8/modules/generated/sklearn.tree.DecisionTreeClassifier.html#:~:text=splitter,-%7B%22best%22%2C%20%22random%22%7D%2C%20default%3D%22best%22&quot;&gt;
+        splitter
+        &lt;span class=&quot;param-doc-description&quot;&gt;splitter: {&quot;best&quot;, &quot;random&quot;}, default=&quot;best&quot;&lt;br&gt;&lt;br&gt;The strategy used to choose the split at each node. Supported&lt;br&gt;strategies are &quot;best&quot; to choose the best split and &quot;random&quot; to choose&lt;br&gt;the best random split.&lt;/span&gt;
+    &lt;/a&gt;
+&lt;/td&gt;
+        &lt;td class=&quot;value&quot;&gt;&#39;best&#39;&lt;/td&gt;
+    &lt;/tr&gt;
+
+
+    &lt;tr class=&quot;user-set&quot;&gt;
+        &lt;td&gt;&lt;i class=&quot;copy-paste-icon&quot; onclick=&quot;copyToClipboard(&#39;max_depth&#39;,
+                      this.parentElement.nextElementSibling)&quot;&gt;&lt;/i&gt;&lt;/td&gt;
+        &lt;td class=&quot;param&quot;&gt;
+    &lt;a class=&quot;param-doc-link&quot; rel=&quot;noreferrer&quot; target=&quot;_blank&quot; href=&quot;https://scikit-learn.org/1.8/modules/generated/sklearn.tree.DecisionTreeClassifier.html#:~:text=max_depth,-int%2C%20default%3DNone&quot;&gt;
+        max_depth
+        &lt;span class=&quot;param-doc-description&quot;&gt;max_depth: int, default=None&lt;br&gt;&lt;br&gt;The maximum depth of the tree. If None, then nodes are expanded until&lt;br&gt;all leaves are pure or until all leaves contain less than&lt;br&gt;min_samples_split samples.&lt;/span&gt;
+    &lt;/a&gt;
+&lt;/td&gt;
+        &lt;td class=&quot;value&quot;&gt;3&lt;/td&gt;
+    &lt;/tr&gt;
+
+
+    &lt;tr class=&quot;default&quot;&gt;
+        &lt;td&gt;&lt;i class=&quot;copy-paste-icon&quot; onclick=&quot;copyToClipboard(&#39;min_samples_split&#39;,
+                      this.parentElement.nextElementSibling)&quot;&gt;&lt;/i&gt;&lt;/td&gt;
+        &lt;td class=&quot;param&quot;&gt;
+    &lt;a class=&quot;param-doc-link&quot; rel=&quot;noreferrer&quot; target=&quot;_blank&quot; href=&quot;https://scikit-learn.org/1.8/modules/generated/sklearn.tree.DecisionTreeClassifier.html#:~:text=min_samples_split,-int%20or%20float%2C%20default%3D2&quot;&gt;
+        min_samples_split
+        &lt;span class=&quot;param-doc-description&quot;&gt;min_samples_split: int or float, default=2&lt;br&gt;&lt;br&gt;The minimum number of samples required to split an internal node:&lt;br&gt;&lt;br&gt;- If int, then consider `min_samples_split` as the minimum number.&lt;br&gt;- If float, then `min_samples_split` is a fraction and&lt;br&gt;  `ceil(min_samples_split * n_samples)` are the minimum&lt;br&gt;  number of samples for each split.&lt;br&gt;&lt;br&gt;.. versionchanged:: 0.18&lt;br&gt;   Added float values for fractions.&lt;/span&gt;
+    &lt;/a&gt;
+&lt;/td&gt;
+        &lt;td class=&quot;value&quot;&gt;2&lt;/td&gt;
+    &lt;/tr&gt;
+
+
+    &lt;tr class=&quot;default&quot;&gt;
+        &lt;td&gt;&lt;i class=&quot;copy-paste-icon&quot; onclick=&quot;copyToClipboard(&#39;min_samples_leaf&#39;,
+                      this.parentElement.nextElementSibling)&quot;&gt;&lt;/i&gt;&lt;/td&gt;
+        &lt;td class=&quot;param&quot;&gt;
+    &lt;a class=&quot;param-doc-link&quot; rel=&quot;noreferrer&quot; target=&quot;_blank&quot; href=&quot;https://scikit-learn.org/1.8/modules/generated/sklearn.tree.DecisionTreeClassifier.html#:~:text=min_samples_leaf,-int%20or%20float%2C%20default%3D1&quot;&gt;
+        min_samples_leaf
+        &lt;span class=&quot;param-doc-description&quot;&gt;min_samples_leaf: int or float, default=1&lt;br&gt;&lt;br&gt;The minimum number of samples required to be at a leaf node.&lt;br&gt;A split point at any depth will only be considered if it leaves at&lt;br&gt;least ``min_samples_leaf`` training samples in each of the left and&lt;br&gt;right branches.  This may have the effect of smoothing the model,&lt;br&gt;especially in regression.&lt;br&gt;&lt;br&gt;- If int, then consider `min_samples_leaf` as the minimum number.&lt;br&gt;- If float, then `min_samples_leaf` is a fraction and&lt;br&gt;  `ceil(min_samples_leaf * n_samples)` are the minimum&lt;br&gt;  number of samples for each node.&lt;br&gt;&lt;br&gt;.. versionchanged:: 0.18&lt;br&gt;   Added float values for fractions.&lt;/span&gt;
+    &lt;/a&gt;
+&lt;/td&gt;
+        &lt;td class=&quot;value&quot;&gt;1&lt;/td&gt;
+    &lt;/tr&gt;
+
+
+    &lt;tr class=&quot;default&quot;&gt;
+        &lt;td&gt;&lt;i class=&quot;copy-paste-icon&quot; onclick=&quot;copyToClipboard(&#39;min_weight_fraction_leaf&#39;,
+                      this.parentElement.nextElementSibling)&quot;&gt;&lt;/i&gt;&lt;/td&gt;
+        &lt;td class=&quot;param&quot;&gt;
+    &lt;a class=&quot;param-doc-link&quot; rel=&quot;noreferrer&quot; target=&quot;_blank&quot; href=&quot;https://scikit-learn.org/1.8/modules/generated/sklearn.tree.DecisionTreeClassifier.html#:~:text=min_weight_fraction_leaf,-float%2C%20default%3D0.0&quot;&gt;
+        min_weight_fraction_leaf
+        &lt;span class=&quot;param-doc-description&quot;&gt;min_weight_fraction_leaf: float, default=0.0&lt;br&gt;&lt;br&gt;The minimum weighted fraction of the sum total of weights (of all&lt;br&gt;the input samples) required to be at a leaf node. Samples have&lt;br&gt;equal weight when sample_weight is not provided.&lt;/span&gt;
+    &lt;/a&gt;
+&lt;/td&gt;
+        &lt;td class=&quot;value&quot;&gt;0.0&lt;/td&gt;
+    &lt;/tr&gt;
+
+
+    &lt;tr class=&quot;default&quot;&gt;
+        &lt;td&gt;&lt;i class=&quot;copy-paste-icon&quot; onclick=&quot;copyToClipboard(&#39;max_features&#39;,
+                      this.parentElement.nextElementSibling)&quot;&gt;&lt;/i&gt;&lt;/td&gt;
+        &lt;td class=&quot;param&quot;&gt;
+    &lt;a class=&quot;param-doc-link&quot; rel=&quot;noreferrer&quot; target=&quot;_blank&quot; href=&quot;https://scikit-learn.org/1.8/modules/generated/sklearn.tree.DecisionTreeClassifier.html#:~:text=max_features,-int%2C%20float%20or%20%7B%22sqrt%22%2C%20%22log2%22%7D%2C%20default%3DNone&quot;&gt;
+        max_features
+        &lt;span class=&quot;param-doc-description&quot;&gt;max_features: int, float or {&quot;sqrt&quot;, &quot;log2&quot;}, default=None&lt;br&gt;&lt;br&gt;The number of features to consider when looking for the best split:&lt;br&gt;&lt;br&gt;- If int, then consider `max_features` features at each split.&lt;br&gt;- If float, then `max_features` is a fraction and&lt;br&gt;  `max(1, int(max_features * n_features_in_))` features are considered at&lt;br&gt;  each split.&lt;br&gt;- If &quot;sqrt&quot;, then `max_features=sqrt(n_features)`.&lt;br&gt;- If &quot;log2&quot;, then `max_features=log2(n_features)`.&lt;br&gt;- If None, then `max_features=n_features`.&lt;br&gt;&lt;br&gt;.. note::&lt;br&gt;&lt;br&gt;    The search for a split does not stop until at least one&lt;br&gt;    valid partition of the node samples is found, even if it requires to&lt;br&gt;    effectively inspect more than ``max_features`` features.&lt;/span&gt;
+    &lt;/a&gt;
+&lt;/td&gt;
+        &lt;td class=&quot;value&quot;&gt;None&lt;/td&gt;
+    &lt;/tr&gt;
+
+
+    &lt;tr class=&quot;user-set&quot;&gt;
+        &lt;td&gt;&lt;i class=&quot;copy-paste-icon&quot; onclick=&quot;copyToClipboard(&#39;random_state&#39;,
+                      this.parentElement.nextElementSibling)&quot;&gt;&lt;/i&gt;&lt;/td&gt;
+        &lt;td class=&quot;param&quot;&gt;
+    &lt;a class=&quot;param-doc-link&quot; rel=&quot;noreferrer&quot; target=&quot;_blank&quot; href=&quot;https://scikit-learn.org/1.8/modules/generated/sklearn.tree.DecisionTreeClassifier.html#:~:text=random_state,-int%2C%20RandomState%20instance%20or%20None%2C%20default%3DNone&quot;&gt;
+        random_state
+        &lt;span class=&quot;param-doc-description&quot;&gt;random_state: int, RandomState instance or None, default=None&lt;br&gt;&lt;br&gt;Controls the randomness of the estimator. The features are always&lt;br&gt;randomly permuted at each split, even if ``splitter`` is set to&lt;br&gt;``&quot;best&quot;``. When ``max_features &amp;lt; n_features``, the algorithm will&lt;br&gt;select ``max_features`` at random at each split before finding the best&lt;br&gt;split among them. But the best found split may vary across different&lt;br&gt;runs, even if ``max_features=n_features``. That is the case, if the&lt;br&gt;improvement of the criterion is identical for several splits and one&lt;br&gt;split has to be selected at random. To obtain a deterministic behaviour&lt;br&gt;during fitting, ``random_state`` has to be fixed to an integer.&lt;br&gt;See :term:`Glossary &lt;random_state&gt;` for details.&lt;/random_state&gt;&lt;/span&gt;
+    &lt;/a&gt;
+&lt;/td&gt;
+        &lt;td class=&quot;value&quot;&gt;0&lt;/td&gt;
+    &lt;/tr&gt;
+
+
+    &lt;tr class=&quot;default&quot;&gt;
+        &lt;td&gt;&lt;i class=&quot;copy-paste-icon&quot; onclick=&quot;copyToClipboard(&#39;max_leaf_nodes&#39;,
+                      this.parentElement.nextElementSibling)&quot;&gt;&lt;/i&gt;&lt;/td&gt;
+        &lt;td class=&quot;param&quot;&gt;
+    &lt;a class=&quot;param-doc-link&quot; rel=&quot;noreferrer&quot; target=&quot;_blank&quot; href=&quot;https://scikit-learn.org/1.8/modules/generated/sklearn.tree.DecisionTreeClassifier.html#:~:text=max_leaf_nodes,-int%2C%20default%3DNone&quot;&gt;
+        max_leaf_nodes
+        &lt;span class=&quot;param-doc-description&quot;&gt;max_leaf_nodes: int, default=None&lt;br&gt;&lt;br&gt;Grow a tree with ``max_leaf_nodes`` in best-first fashion.&lt;br&gt;Best nodes are defined as relative reduction in impurity.&lt;br&gt;If None then unlimited number of leaf nodes.&lt;/span&gt;
+    &lt;/a&gt;
+&lt;/td&gt;
+        &lt;td class=&quot;value&quot;&gt;None&lt;/td&gt;
+    &lt;/tr&gt;
+
+
+    &lt;tr class=&quot;default&quot;&gt;
+        &lt;td&gt;&lt;i class=&quot;copy-paste-icon&quot; onclick=&quot;copyToClipboard(&#39;min_impurity_decrease&#39;,
+                      this.parentElement.nextElementSibling)&quot;&gt;&lt;/i&gt;&lt;/td&gt;
+        &lt;td class=&quot;param&quot;&gt;
+    &lt;a class=&quot;param-doc-link&quot; rel=&quot;noreferrer&quot; target=&quot;_blank&quot; href=&quot;https://scikit-learn.org/1.8/modules/generated/sklearn.tree.DecisionTreeClassifier.html#:~:text=min_impurity_decrease,-float%2C%20default%3D0.0&quot;&gt;
+        min_impurity_decrease
+        &lt;span class=&quot;param-doc-description&quot;&gt;min_impurity_decrease: float, default=0.0&lt;br&gt;&lt;br&gt;A node will be split if this split induces a decrease of the impurity&lt;br&gt;greater than or equal to this value.&lt;br&gt;&lt;br&gt;The weighted impurity decrease equation is the following::&lt;br&gt;&lt;br&gt;    N_t / N * (impurity - N_t_R / N_t * right_impurity&lt;br&gt;                        - N_t_L / N_t * left_impurity)&lt;br&gt;&lt;br&gt;where ``N`` is the total number of samples, ``N_t`` is the number of&lt;br&gt;samples at the current node, ``N_t_L`` is the number of samples in the&lt;br&gt;left child, and ``N_t_R`` is the number of samples in the right child.&lt;br&gt;&lt;br&gt;``N``, ``N_t``, ``N_t_R`` and ``N_t_L`` all refer to the weighted sum,&lt;br&gt;if ``sample_weight`` is passed.&lt;br&gt;&lt;br&gt;.. versionadded:: 0.19&lt;/span&gt;
+    &lt;/a&gt;
+&lt;/td&gt;
+        &lt;td class=&quot;value&quot;&gt;0.0&lt;/td&gt;
+    &lt;/tr&gt;
+
+
+    &lt;tr class=&quot;default&quot;&gt;
+        &lt;td&gt;&lt;i class=&quot;copy-paste-icon&quot; onclick=&quot;copyToClipboard(&#39;class_weight&#39;,
+                      this.parentElement.nextElementSibling)&quot;&gt;&lt;/i&gt;&lt;/td&gt;
+        &lt;td class=&quot;param&quot;&gt;
+    &lt;a class=&quot;param-doc-link&quot; rel=&quot;noreferrer&quot; target=&quot;_blank&quot; href=&quot;https://scikit-learn.org/1.8/modules/generated/sklearn.tree.DecisionTreeClassifier.html#:~:text=class_weight,-dict%2C%20list%20of%20dict%20or%20%22balanced%22%2C%20default%3DNone&quot;&gt;
+        class_weight
+        &lt;span class=&quot;param-doc-description&quot;&gt;class_weight: dict, list of dict or &quot;balanced&quot;, default=None&lt;br&gt;&lt;br&gt;Weights associated with classes in the form ``{class_label: weight}``.&lt;br&gt;If None, all classes are supposed to have weight one. For&lt;br&gt;multi-output problems, a list of dicts can be provided in the same&lt;br&gt;order as the columns of y.&lt;br&gt;&lt;br&gt;Note that for multioutput (including multilabel) weights should be&lt;br&gt;defined for each class of every column in its own dict. For example,&lt;br&gt;for four-class multilabel classification weights should be&lt;br&gt;[{0: 1, 1: 1}, {0: 1, 1: 5}, {0: 1, 1: 1}, {0: 1, 1: 1}] instead of&lt;br&gt;[{1:1}, {2:5}, {3:1}, {4:1}].&lt;br&gt;&lt;br&gt;The &quot;balanced&quot; mode uses the values of y to automatically adjust&lt;br&gt;weights inversely proportional to class frequencies in the input data&lt;br&gt;as ``n_samples / (n_classes * np.bincount(y))``&lt;br&gt;&lt;br&gt;For multi-output, the weights of each column of y will be multiplied.&lt;br&gt;&lt;br&gt;Note that these weights will be multiplied with sample_weight (passed&lt;br&gt;through the fit method) if sample_weight is specified.&lt;/span&gt;
+    &lt;/a&gt;
+&lt;/td&gt;
+        &lt;td class=&quot;value&quot;&gt;None&lt;/td&gt;
+    &lt;/tr&gt;
+
+
+    &lt;tr class=&quot;default&quot;&gt;
+        &lt;td&gt;&lt;i class=&quot;copy-paste-icon&quot; onclick=&quot;copyToClipboard(&#39;ccp_alpha&#39;,
+                      this.parentElement.nextElementSibling)&quot;&gt;&lt;/i&gt;&lt;/td&gt;
+        &lt;td class=&quot;param&quot;&gt;
+    &lt;a class=&quot;param-doc-link&quot; rel=&quot;noreferrer&quot; target=&quot;_blank&quot; href=&quot;https://scikit-learn.org/1.8/modules/generated/sklearn.tree.DecisionTreeClassifier.html#:~:text=ccp_alpha,-non-negative%20float%2C%20default%3D0.0&quot;&gt;
+        ccp_alpha
+        &lt;span class=&quot;param-doc-description&quot;&gt;ccp_alpha: non-negative float, default=0.0&lt;br&gt;&lt;br&gt;Complexity parameter used for Minimal Cost-Complexity Pruning. The&lt;br&gt;subtree with the largest cost complexity that is smaller than&lt;br&gt;``ccp_alpha`` will be chosen. By default, no pruning is performed. See&lt;br&gt;:ref:`minimal_cost_complexity_pruning` for details. See&lt;br&gt;:ref:`sphx_glr_auto_examples_tree_plot_cost_complexity_pruning.py`&lt;br&gt;for an example of such pruning.&lt;br&gt;&lt;br&gt;.. versionadded:: 0.22&lt;/span&gt;
+    &lt;/a&gt;
+&lt;/td&gt;
+        &lt;td class=&quot;value&quot;&gt;0.0&lt;/td&gt;
+    &lt;/tr&gt;
+
+
+    &lt;tr class=&quot;default&quot;&gt;
+        &lt;td&gt;&lt;i class=&quot;copy-paste-icon&quot; onclick=&quot;copyToClipboard(&#39;monotonic_cst&#39;,
+                      this.parentElement.nextElementSibling)&quot;&gt;&lt;/i&gt;&lt;/td&gt;
+        &lt;td class=&quot;param&quot;&gt;
+    &lt;a class=&quot;param-doc-link&quot; rel=&quot;noreferrer&quot; target=&quot;_blank&quot; href=&quot;https://scikit-learn.org/1.8/modules/generated/sklearn.tree.DecisionTreeClassifier.html#:~:text=monotonic_cst,-array-like%20of%20int%20of%20shape%20%28n_features%29%2C%20default%3DNone&quot;&gt;
+        monotonic_cst
+        &lt;span class=&quot;param-doc-description&quot;&gt;monotonic_cst: array-like of int of shape (n_features), default=None&lt;br&gt;&lt;br&gt;Indicates the monotonicity constraint to enforce on each feature.&lt;br&gt;  - 1: monotonic increase&lt;br&gt;  - 0: no constraint&lt;br&gt;  - -1: monotonic decrease&lt;br&gt;&lt;br&gt;If monotonic_cst is None, no constraints are applied.&lt;br&gt;&lt;br&gt;Monotonicity constraints are not supported for:&lt;br&gt;  - multiclass classifications (i.e. when `n_classes &amp;gt; 2`),&lt;br&gt;  - multioutput classifications (i.e. when `n_outputs_ &amp;gt; 1`),&lt;br&gt;  - classifications trained on data with missing values.&lt;br&gt;&lt;br&gt;The constraints hold over the probability of the positive class.&lt;br&gt;&lt;br&gt;Read more in the :ref:`User Guide &lt;monotonic_cst_gbdt&gt;`.&lt;br&gt;&lt;br&gt;.. versionadded:: 1.4&lt;/monotonic_cst_gbdt&gt;&lt;/span&gt;
+    &lt;/a&gt;
+&lt;/td&gt;
+        &lt;td class=&quot;value&quot;&gt;None&lt;/td&gt;
+    &lt;/tr&gt;
+
+              &lt;/tbody&gt;
+            &lt;/table&gt;</code></pre>
+<div class="sourceCode" id="cb20"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> boosting_round, tree <span class="kw">in</span> <span class="bu">enumerate</span>(adaboost.estimators_):</span>
+<span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a>    plt.figure()</span>
+<span id="cb20-3"><a href="#cb20-3" aria-hidden="true" tabindex="-1"></a>    <span class="co"># we convert `data` into a NumPy array to avoid a warning raised in scikit-learn</span></span>
+<span id="cb20-4"><a href="#cb20-4" aria-hidden="true" tabindex="-1"></a>    DecisionBoundaryDisplay.from_estimator(</span>
+<span id="cb20-5"><a href="#cb20-5" aria-hidden="true" tabindex="-1"></a>        tree,</span>
+<span id="cb20-6"><a href="#cb20-6" aria-hidden="true" tabindex="-1"></a>        data.to_numpy(),</span>
+<span id="cb20-7"><a href="#cb20-7" aria-hidden="true" tabindex="-1"></a>        response_method<span class="op">=</span><span class="st">&quot;predict&quot;</span>,</span>
+<span id="cb20-8"><a href="#cb20-8" aria-hidden="true" tabindex="-1"></a>        cmap<span class="op">=</span><span class="st">&quot;RdBu&quot;</span>,</span>
+<span id="cb20-9"><a href="#cb20-9" aria-hidden="true" tabindex="-1"></a>        alpha<span class="op">=</span><span class="fl">0.5</span>,</span>
+<span id="cb20-10"><a href="#cb20-10" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="cb20-11"><a href="#cb20-11" aria-hidden="true" tabindex="-1"></a>    sns.scatterplot(</span>
+<span id="cb20-12"><a href="#cb20-12" aria-hidden="true" tabindex="-1"></a>        x<span class="op">=</span>culmen_columns[<span class="dv">0</span>],</span>
+<span id="cb20-13"><a href="#cb20-13" aria-hidden="true" tabindex="-1"></a>        y<span class="op">=</span>culmen_columns[<span class="dv">1</span>],</span>
+<span id="cb20-14"><a href="#cb20-14" aria-hidden="true" tabindex="-1"></a>        hue<span class="op">=</span>target_column,</span>
+<span id="cb20-15"><a href="#cb20-15" aria-hidden="true" tabindex="-1"></a>        data<span class="op">=</span>penguins,</span>
+<span id="cb20-16"><a href="#cb20-16" aria-hidden="true" tabindex="-1"></a>        palette<span class="op">=</span>palette,</span>
+<span id="cb20-17"><a href="#cb20-17" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="cb20-18"><a href="#cb20-18" aria-hidden="true" tabindex="-1"></a>    plt.legend(bbox_to_anchor<span class="op">=</span>(<span class="fl">1.04</span>, <span class="fl">0.5</span>), loc<span class="op">=</span><span class="st">&quot;center left&quot;</span>)</span>
+<span id="cb20-19"><a href="#cb20-19" aria-hidden="true" tabindex="-1"></a>    _ <span class="op">=</span> plt.title(<span class="ss">f&quot;Decision tree trained at round </span><span class="sc">{</span>boosting_round<span class="sc">}</span><span class="ss">&quot;</span>)</span></code></pre></div>
+<pre class="text"><code>&lt;Figure size 640x480 with 0 Axes&gt;</code></pre>
+<p><img src="media/07b26752a3aa196ac3bca2c0.png" /></p>
+<pre class="text"><code>&lt;Figure size 640x480 with 0 Axes&gt;</code></pre>
+<p><img src="media/5780774a3fb5d2a0bedafd46.png" /></p>
+<pre class="text"><code>&lt;Figure size 640x480 with 0 Axes&gt;</code></pre>
+<p><img src="media/615dddf65f26cfa20c311a41.png" /></p>
+<div class="sourceCode" id="cb24"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f&quot;Weight of each classifier: </span><span class="sc">{</span>adaboost<span class="sc">.</span>estimator_weights_<span class="sc">}</span><span class="ss">&quot;</span>)</span></code></pre></div>
+<pre class="text"><code>Weight of each classifier: [3.58351894 3.46901998 3.03303773]</code></pre>
+<div class="sourceCode" id="cb26"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb26-1"><a href="#cb26-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f&quot;Error of each classifier: </span><span class="sc">{</span>adaboost<span class="sc">.</span>estimator_errors_<span class="sc">}</span><span class="ss">&quot;</span>)</span></code></pre></div>
+<pre class="text"><code>Error of each classifier: [0.05263158 0.05864198 0.08787269]</code></pre>
+<p>We see that AdaBoost learned three different classifiers, each of which focuses on different samples. Looking at the weights of each learner, we see that the ensemble gives the highest weight to the first classifier. This indeed makes sense when we look at the errors of each classifier. The first classifier also has the highest classification generalization performance.</p>
+<p>While AdaBoost is a nice algorithm to demonstrate the internal machinery of boosting algorithms, it is not the most efficient. This title is handed to the gradient-boosting decision tree (GBDT) algorithm, which we will discuss in the next unit.</p>
+</main>
+<!-- lesson-nav -->
+<nav aria-label="Reading order" style="font:16px/1.6 system-ui;text-align:center;padding:16px 4px"><a href="random-forests.html">← Previous · Random forests</a> · <a href="README.html">Contents</a> · <a href="ensemble-gradient-boosting.html">Next · Gradient boosting →</a></nav>
+<!-- /lesson-nav -->
+</body></html>

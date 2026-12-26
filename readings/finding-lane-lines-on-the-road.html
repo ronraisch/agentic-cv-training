@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lane Detection with Python OpenCV</title>
+<link rel="stylesheet" href="neural/bootstrap.min.css">
+<link rel="stylesheet" href="neural/bootstrap-theme.min.css">
+<link rel="stylesheet" href="neural/style.css">
+<style>.online, .credit{font:15px/1.55 system-ui;text-align:center;margin:12px auto 24px} iframe,video{max-width:100%} video{height:auto}</style></head>
+<body><!-- lesson-nav -->
+<nav aria-label="Reading order" style="font:16px/1.6 system-ui;text-align:center;padding:16px 4px"><a href="thresholding.html">← Previous · Image thresholding</a> · <a href="README.html">Contents</a> · <a href="homography.html">Next · Basic concepts of the homography explained with code →</a></nav>
+<!-- /lesson-nav -->
+<div id="main" role="main" class="container">
+<div class="credit">Naoki Shibuya · <a href="https://naokishibuya.github.io/blog/2017-02-04-finding-lane-lines-on-the-road/">Original article</a> · Local media and navigation · YouTube requires internet</div>
+<article class="post"><blockquote>
+<p><a href="README.md">Reading index</a> · <a
+href="https://naokishibuya.github.io/blog/2017-02-04-finding-lane-lines-on-the-road/">Original</a>
+· <a
+href="https://github.com/naokishibuya/naokishibuya.github.io/blob/b971cafa81a87cab6c6530800126b8cdf33141db/blog/2017-02-04-finding-lane-lines-on-the-road/index.qmd">Pinned
+source</a><br> Naoki Shibuya · <a
+href="https://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC 4.0</a>
+· code under MIT unless otherwise stated · <a
+href="licenses/naokishibuya.github.io-LICENSE.txt">LICENSE</a><br>
+Markdown edition. Formatting and resource links converted for this
+collection.</p>
+</blockquote>
+<hr />
+<h1 id="lane-detection-with-python-opencv">Lane Detection with Python
+OpenCV</h1>
+<p>Finding Lane Lines In The Road Images</p>
+<img src="media/5284da4ce546e83af23d9047.png" alt="Lane Detection with Python OpenCV: Finding Lane Lines In The Road Images"/>
+
+<p>I used Python and OpenCV to detect lane lines in the road images in
+this project. The source codes are available on <a
+href="https://github.com/naokishibuya/car-finding-lane-lines">my
+Github</a>.</p>
+<iframe width="560" height="315" src="https://www.youtube.com/embed/HTPEWC-fjCQ" allowfullscreen></iframe><div class="online"><a href="https://www.youtube.com/watch?v=HTPEWC-fjCQ">Finding Lane Lines on the Road (With Dark Shades)</a> · YouTube (online)</div>
+
+<p>We use the following techniques:</p>
+<ul>
+<li>Color Selection</li>
+<li>Canny Edge Detection</li>
+<li>Region of Interest Selection</li>
+<li>Hough Transform Line Detection</li>
+</ul>
+<p>Finally, I applied all the techniques to process video clips to find
+lane lines.</p>
+<h2 id="test-images-for-lane-detection">Test Images for Lane
+Detection</h2>
+<p>Below are the test images:</p>
+<p><img src="media/bc19786435a0ad62cb5c3229.png"
+alt="Lane Detection with Python OpenCV" /></p>
+<p>I use these images to test my pipeline (a series of image processing)
+to find lane lines on the road.</p>
+<p>The lines are in white or yellow. A white lane is a series of
+alternating dots and short lines, which we must detect as one line.</p>
+<h2 id="color-selection">Color Selection</h2>
+<h3 id="rgb-color-space">RGB Color Space</h3>
+<p>The images are in RGB color space. Let’s try selecting only yellow
+and white colors in the images using the RGB channels (ref: <a
+href="http://www.rapidtables.com/web/color/RGB_Color.html">RGB Color
+Code Chart</a>).</p>
+<p><img src="media/3ab63bd6a4d757dfa3d87b6a.png"
+alt="Lane Detection with Python OpenCV" /></p>
+<p>It looks pretty good except for the two, in which the yellow lines
+are unclear due to the dark shade from the tree on the left.</p>
+<h3 id="hsl-and-hsv-color-space">HSL and HSV Color Space</h3>
+<p>Using <code>cv2.cvtColor</code>, we can convert RGB images into
+different color spaces — for example, <a
+href="https://en.wikipedia.org/wiki/HSL_and_HSV">HSL and HSV color
+space</a>.</p>
+<img alt="Source: https://commons.wikimedia.org/wiki/File:Hsl-hsv_models.svg" src="media/08c9ecb7708b2b16cacff65a.png">
+
+<p>[<a
+href="https://commons.wikimedia.org/wiki/File:Hsl-hsv_models.svg](https://commons.wikimedia.org/wiki/File:Hsl-hsv_models.svg)">https://commons.wikimedia.org/wiki/File:Hsl-hsv_models.svg](https://commons.wikimedia.org/wiki/File:Hsl-hsv_models.svg)</a></p>
+<h3 id="hsv-color-space">HSV Color Space</h3>
+<p>How does it look when we convert RGB images into HSV color space?</p>
+<p><img src="media/e4833d66901820aaafcb234c.png" alt="HSV" /></p>
+<p>The yellow lines, including those under the shades, are apparent, but
+the white lines are less clear.</p>
+<h3 id="hsl-color-space">HSL Color Space</h3>
+<p>How does it look when we convert RGB images into HSL color space?</p>
+<p><img src="media/97ada79b8ae89be72e41d4b7.png" alt="HSL" /></p>
+<p>Both the white and yellow lines are recognizable. Also, the yellow
+lines under the shades are clear.</p>
+<p>Let’s build a filter to select those white and yellow lines. I want
+to select a particular range of each channel (Hue, Saturation, and
+Light).</p>
+<p><img src="media/67e7e7a1a0381c9466e28e31.png" /></p>
+<p>For the white color,</p>
+<ul>
+<li>I chose high <strong>Light</strong> value.</li>
+<li>I did not filter <strong>Hue</strong>, <strong>Saturation</strong>
+values.</li>
+</ul>
+<p>For the yellow color,</p>
+<ul>
+<li>I chose <strong>Hue</strong> around 30 to choose the yellow
+color.</li>
+<li>I chose relatively high <strong>Saturation</strong> to exclude
+yellow hills</li>
+</ul>
+<p>The combined mask filters the yellow and white lines very
+clearly.</p>
+<h2 id="canny-edge-detection">Canny Edge Detection</h2>
+<p>John F. Canny developed the Canny edge detector in 1986.</p>
+<p>We want to detect edges to find straight lines, especially lane
+lines. For this,</p>
+<ul>
+<li>Convert images into grayscale</li>
+<li>Smooth out rough lines</li>
+<li>Find edges</li>
+</ul>
+<p>Let’s take a look at each step in detail.</p>
+<p>Note: <a
+href="https://en.wikipedia.org/wiki/Canny_edge_detector">Canny Edge
+Detection Wikipedia</a> has an excellent detailed description.</p>
+<h3 id="gray-scaling">Gray Scaling</h3>
+<p>We should convert the images into gray-scaled ones to detect shapes
+(edges) in the images. That is because the Canny edge detection measures
+the magnitude of pixel intensity changes or gradients. We'll discuss
+more on this later.</p>
+<p>Here, I’m converting the white and yellow line images from above into
+grayscale for edge detection.</p>
+<p><img src="media/a262fd818979b2edd5644d15.png" /></p>
+<h3 id="gaussian-smoothing-gaussian-blur">Gaussian Smoothing (Gaussian
+Blur)</h3>
+<p>When there is an edge (i.e., a line), the pixel intensity changes
+rapidly (i.e., from 0 to 255), which we want to detect. But before doing
+so, we should make the edges smoother. As you can see, the above images
+have many rough edges, which cause many noisy edges to be detected.</p>
+<p>I applied <a
+href="https://en.wikipedia.org/wiki/Gaussian_blur">Gaussian Blur</a> to
+make the edges smoother.</p>
+<p><img src="media/fc4c4eada4610bbdcf6bf9ca.png" /></p>
+<h3 id="edge-detection">Edge Detection</h3>
+<p>I’m using a technique called Canny edge detection which uses the fact
+that edges have high gradients (how sharply the image changes — for
+example, dark to white).</p>
+<p><img src="media/588c63142a35bee1738de7ab.png" /></p>
+<h2 id="region-of-interest-selection">Region of Interest Selection</h2>
+<p>We don’t need to check the sky and the hills when finding lane
+lines.</p>
+<p>Roughly speaking, we are interested in the area surrounded by the red
+lines below:</p>
+<p><img src="media/7d9e66b92339f7c7410b3e94.png" /></p>
+<p>Excluding everything except for the region of interest:</p>
+<p><img src="media/5cccd319383ea3a93fc3861e.png" /></p>
+<p>Now we have lane lines, but we need to recognize those two lines: the
+left lane and the right lane.</p>
+<h2 id="hough-transform-line-detection">Hough Transform Line
+Detection</h2>
+<p>I’m using <a
+href="https://en.wikipedia.org/wiki/Hough_transform">Hough Line
+Transform</a> to detect lines in the edge images.</p>
+<p><img src="media/4e06ece737841f9d9cb46d44.png" /></p>
+<h3 id="averaging-and-extrapolating-lines">Averaging and Extrapolating
+Lines</h3>
+<p>There are multiple lines detected for a lane line. We should come up
+with an average line for that.</p>
+<p>Also, some lane lines are only partially recognized. We should
+extrapolate the line to cover the full lane line length.</p>
+<p>We want two lane lines: one for the left and the other for the right.
+The left lane should have a positive slope, and the right lane should
+have a negative slope. Therefore, we’ll collect positive and negative
+slope lines separately and take averages.</p>
+<p><img src="media/2317c68d120f0889e9889085.png"
+alt="Lane Detection with Python OpenCV" /></p>
+<h2 id="video-clips">Video Clips</h2>
+<p>Finally, I’m drawing the lane lines on the video clips. When doing
+this, I’m calculating the average lane lines across multiple video image
+frames to make it smoother (i.e., not bumpy / jumping around).</p>
+<iframe width="560" height="315" src="https://www.youtube.com/embed/lc1QNDvjReA" allowfullscreen></iframe><div class="online"><a href="https://www.youtube.com/watch?v=lc1QNDvjReA">Finding Lane Lines on the Road (White Lanes)</a> · YouTube (online)</div>
+
+<iframe width="560" height="315" src="https://www.youtube.com/embed/lvLLalGfy9M" allowfullscreen></iframe><div class="online"><a href="https://www.youtube.com/watch?v=lvLLalGfy9M">Finding Lane Lines on the Road (Yellow Lanes)</a> · YouTube (online)</div>
+
+<iframe width="560" height="315" src="https://www.youtube.com/embed/HTPEWC-fjCQ" allowfullscreen></iframe><div class="online"><a href="https://www.youtube.com/watch?v=HTPEWC-fjCQ">Finding Lane Lines on the Road (With Dark Shades)</a> · YouTube (online)</div>
+
+<h2 id="conclusion">Conclusion</h2>
+<p>The project was successful. The video images clearly show that it
+correctly detected the lane lines, and the processing was smooth.</p>
+<p>However, it only detects straight-lane lines. It is an advanced topic
+to handle curved lanes (or the curvature of lanes). We’ll need to use
+perspective transformation and poly-fitting lane lines rather than
+straight lines.</p>
+<p>The lanes near the car are mostly straight in the images. The
+curvature appears at a further distance unless it’s a steep curve. So,
+this basic lane-finding technique is still handy.</p>
+<p>Another thing is that it won’t work for steep (up or down) roads
+because we assume the region of interest mask from the center of the
+image.</p>
+<p>We first need to detect the horizontal line (between the sky and the
+earth) for steep roads to tell where the lines should extend.</p>
+<h2 id="references">References</h2>
+<ul>
+<li><a href="https://github.com/naokishibuya/car-finding-lane-lines">Car
+Finding Lane Lines Github</a></li>
+<li><a href="http://www.rapidtables.com/web/color/RGB_Color.html">RGB
+Color Code Chart</a></li>
+<li><a
+href="https://commons.wikimedia.org/wiki/File:Hsl-hsv_models.svg">HSL
+and HSV Color Code</a><br />
+Wikipedia</li>
+<li><a href="https://en.wikipedia.org/wiki/Hough_transform">Hough Line
+Transform</a><br />
+Wikipedia</li>
+<li><a href="https://en.wikipedia.org/wiki/Canny_edge_detector">Canny
+Edge Detection</a><br />
+Wikipedia</li>
+<li><a href="https://en.wikipedia.org/wiki/Gaussian_blur">Gaussian
+Blur</a><br />
+Wikipedia</li>
+<li><a href="https://www.udacity.com/drive">Udacity Self-Driving Car
+Engineer</a><br />
+Udacity</li>
+</ul>
+</article>
+</div>
+<!-- lesson-nav -->
+<nav aria-label="Reading order" style="font:16px/1.6 system-ui;text-align:center;padding:16px 4px"><a href="thresholding.html">← Previous · Image thresholding</a> · <a href="README.html">Contents</a> · <a href="homography.html">Next · Basic concepts of the homography explained with code →</a></nav>
+<!-- /lesson-nav --></body></html>

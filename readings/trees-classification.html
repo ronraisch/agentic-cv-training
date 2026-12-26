@@ -1,0 +1,544 @@
+<!doctype html><html lang="en" data-offline-render><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Build a classification decision tree</title><style>
+body{max-width:860px;margin:auto;padding:20px;font:18px/1.65 system-ui,sans-serif;color:#182c40}
+a{color:#065987}img,video{max-width:100%;height:auto}pre,math[display=block],table{overflow:auto;display:block}
+pre{background:#f1f6fa;padding:15px;font:15px/1.5 monospace}
+th,td{padding:6px 12px;border:1px solid #bbb}table{border-collapse:collapse}
+summary{cursor:pointer;color:#065987}blockquote{margin:12px 0;padding:8px 18px;background:#eff6fa}
+h1,h2,h3{line-height:1.25}html{overflow-wrap:anywhere}iframe{width:100%;border:0;height:680px}
+</style></head><body>
+<!-- lesson-nav -->
+<nav aria-label="Reading order" style="font:16px/1.6 system-ui;text-align:center;padding:16px 4px"><a href="offline-evaluation.html">← Previous · Offline evaluation</a> · <a href="README.html">Contents</a> · <a href="ensemble-bagging.html">Next · Bagging →</a></nav>
+<!-- /lesson-nav -->
+<main><blockquote>
+<p><a href="README.html">Reading index</a> · <a href="https://inria.github.io/scikit-learn-mooc/python_scripts/trees_classification.html">Original</a> · <a href="https://github.com/INRIA/scikit-learn-mooc/blob/f09e4c5e8a624611787fca45d16ba408036d06d3/jupyterlite/files/notebooks/trees_classification.ipynb">Pinned source</a><br> The scikit-learn MOOC developers · <a href="https://doi.org/10.5281/zenodo.7220306">DOI</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> · <a href="https://github.com/INRIA/scikit-learn-mooc/blob/3335e11/LICENSE">license</a><br> Markdown edition. Formatting and resource links converted for this collection.</p>
+</blockquote>
+<hr />
+<h1 id="build-a-classification-decision-tree">Build a classification decision tree</h1>
+<p>In this notebook we illustrate decision trees in a multiclass classification problem by using the penguins dataset with 2 features and 3 classes.</p>
+<p>For the sake of simplicity, we focus the discussion on the hyperparameter <code>max_depth</code>, which controls the maximal depth of the decision tree.</p>
+<div class="admonition note alert alert-info">
+<p class="first admonition-title" style="font-weight: bold;">Note</p>
+<p class="last">If you want a deeper overview regarding this dataset, you can refer to the
+Appendix - Datasets description section at the end of this MOOC.</p>
+</div>
+
+<div class="sourceCode" id="cb1"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> pandas <span class="im">as</span> pd</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>penguins <span class="op">=</span> pd.read_csv(<span class="st">&quot;../datasets/penguins_classification.csv&quot;</span>)</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>culmen_columns <span class="op">=</span> [<span class="st">&quot;Culmen Length (mm)&quot;</span>, <span class="st">&quot;Culmen Depth (mm)&quot;</span>]</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>target_column <span class="op">=</span> <span class="st">&quot;Species&quot;</span></span></code></pre></div>
+<p>First, we split the data into two subsets to investigate how trees predict values based on unseen data.</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.model_selection <span class="im">import</span> train_test_split</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>data, target <span class="op">=</span> penguins[culmen_columns], penguins[target_column]</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>data_train, data_test, target_train, target_test <span class="op">=</span> train_test_split(</span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>    data, target, random_state<span class="op">=</span><span class="dv">0</span></span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div>
+<p>In a previous notebook, we learnt that linear classifiers define a linear separation to split classes using a linear combination of the input features. In our 2-dimensional feature space, it means that a linear classifier finds the oblique lines that best separate the classes. This is still true for multiclass problems, except that more than one line is fitted. We can use <code>DecisionBoundaryDisplay</code> to plot the decision boundaries learnt by the classifier.</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.linear_model <span class="im">import</span> LogisticRegression</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>linear_model <span class="op">=</span> LogisticRegression()</span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>linear_model.fit(data_train, target_train)</span></code></pre></div>
+<pre class="text"><code>LogisticRegression()</code></pre>
+<table class="parameters-table">
+                  <tbody>
+
+<pre><code>    &lt;tr class=&quot;default&quot;&gt;
+        &lt;td&gt;&lt;i class=&quot;copy-paste-icon&quot; onclick=&quot;copyToClipboard(&#39;penalty&#39;,
+                      this.parentElement.nextElementSibling)&quot;&gt;&lt;/i&gt;&lt;/td&gt;
+        &lt;td class=&quot;param&quot;&gt;
+    &lt;a class=&quot;param-doc-link&quot; rel=&quot;noreferrer&quot; target=&quot;_blank&quot; href=&quot;https://scikit-learn.org/1.8/modules/generated/sklearn.linear_model.LogisticRegression.html#:~:text=penalty,-%7B%27l1%27%2C%20%27l2%27%2C%20%27elasticnet%27%2C%20None%7D%2C%20default%3D%27l2%27&quot;&gt;
+        penalty
+        &lt;span class=&quot;param-doc-description&quot;&gt;penalty: {&#39;l1&#39;, &#39;l2&#39;, &#39;elasticnet&#39;, None}, default=&#39;l2&#39;&lt;br&gt;&lt;br&gt;Specify the norm of the penalty:&lt;br&gt;&lt;br&gt;- `None`: no penalty is added;&lt;br&gt;- `&#39;l2&#39;`: add a L2 penalty term and it is the default choice;&lt;br&gt;- `&#39;l1&#39;`: add a L1 penalty term;&lt;br&gt;- `&#39;elasticnet&#39;`: both L1 and L2 penalty terms are added.&lt;br&gt;&lt;br&gt;.. warning::&lt;br&gt;   Some penalties may not work with some solvers. See the parameter&lt;br&gt;   `solver` below, to know the compatibility between the penalty and&lt;br&gt;   solver.&lt;br&gt;&lt;br&gt;.. versionadded:: 0.19&lt;br&gt;   l1 penalty with SAGA solver (allowing &#39;multinomial&#39; + L1)&lt;br&gt;&lt;br&gt;.. deprecated:: 1.8&lt;br&gt;   `penalty` was deprecated in version 1.8 and will be removed in 1.10.&lt;br&gt;   Use `l1_ratio` instead. `l1_ratio=0` for `penalty=&#39;l2&#39;`, `l1_ratio=1` for&lt;br&gt;   `penalty=&#39;l1&#39;` and `l1_ratio` set to any float between 0 and 1 for&lt;br&gt;   `&#39;penalty=&#39;elasticnet&#39;`.&lt;/span&gt;
+    &lt;/a&gt;
+&lt;/td&gt;
+        &lt;td class=&quot;value&quot;&gt;&#39;deprecated&#39;&lt;/td&gt;
+    &lt;/tr&gt;
+
+
+    &lt;tr class=&quot;default&quot;&gt;
+        &lt;td&gt;&lt;i class=&quot;copy-paste-icon&quot; onclick=&quot;copyToClipboard(&#39;C&#39;,
+                      this.parentElement.nextElementSibling)&quot;&gt;&lt;/i&gt;&lt;/td&gt;
+        &lt;td class=&quot;param&quot;&gt;
+    &lt;a class=&quot;param-doc-link&quot; rel=&quot;noreferrer&quot; target=&quot;_blank&quot; href=&quot;https://scikit-learn.org/1.8/modules/generated/sklearn.linear_model.LogisticRegression.html#:~:text=C,-float%2C%20default%3D1.0&quot;&gt;
+        C
+        &lt;span class=&quot;param-doc-description&quot;&gt;C: float, default=1.0&lt;br&gt;&lt;br&gt;Inverse of regularization strength; must be a positive float.&lt;br&gt;Like in support vector machines, smaller values specify stronger&lt;br&gt;regularization. `C=np.inf` results in unpenalized logistic regression.&lt;br&gt;For a visual example on the effect of tuning the `C` parameter&lt;br&gt;with an L1 penalty, see:&lt;br&gt;:ref:`sphx_glr_auto_examples_linear_model_plot_logistic_path.py`.&lt;/span&gt;
+    &lt;/a&gt;
+&lt;/td&gt;
+        &lt;td class=&quot;value&quot;&gt;1.0&lt;/td&gt;
+    &lt;/tr&gt;
+
+
+    &lt;tr class=&quot;default&quot;&gt;
+        &lt;td&gt;&lt;i class=&quot;copy-paste-icon&quot; onclick=&quot;copyToClipboard(&#39;l1_ratio&#39;,
+                      this.parentElement.nextElementSibling)&quot;&gt;&lt;/i&gt;&lt;/td&gt;
+        &lt;td class=&quot;param&quot;&gt;
+    &lt;a class=&quot;param-doc-link&quot; rel=&quot;noreferrer&quot; target=&quot;_blank&quot; href=&quot;https://scikit-learn.org/1.8/modules/generated/sklearn.linear_model.LogisticRegression.html#:~:text=l1_ratio,-float%2C%20default%3D0.0&quot;&gt;
+        l1_ratio
+        &lt;span class=&quot;param-doc-description&quot;&gt;l1_ratio: float, default=0.0&lt;br&gt;&lt;br&gt;The Elastic-Net mixing parameter, with `0 &amp;lt;= l1_ratio &amp;lt;= 1`. Setting&lt;br&gt;`l1_ratio=1` gives a pure L1-penalty, setting `l1_ratio=0` a pure L2-penalty.&lt;br&gt;Any value between 0 and 1 gives an Elastic-Net penalty of the form&lt;br&gt;`l1_ratio * L1 + (1 - l1_ratio) * L2`.&lt;br&gt;&lt;br&gt;.. warning::&lt;br&gt;   Certain values of `l1_ratio`, i.e. some penalties, may not work with some&lt;br&gt;   solvers. See the parameter `solver` below, to know the compatibility between&lt;br&gt;   the penalty and solver.&lt;br&gt;&lt;br&gt;.. versionchanged:: 1.8&lt;br&gt;    Default value changed from None to 0.0.&lt;br&gt;&lt;br&gt;.. deprecated:: 1.8&lt;br&gt;    `None` is deprecated and will be removed in version 1.10. Always use&lt;br&gt;    `l1_ratio` to specify the penalty type.&lt;/span&gt;
+    &lt;/a&gt;
+&lt;/td&gt;
+        &lt;td class=&quot;value&quot;&gt;0.0&lt;/td&gt;
+    &lt;/tr&gt;
+
+
+    &lt;tr class=&quot;default&quot;&gt;
+        &lt;td&gt;&lt;i class=&quot;copy-paste-icon&quot; onclick=&quot;copyToClipboard(&#39;dual&#39;,
+                      this.parentElement.nextElementSibling)&quot;&gt;&lt;/i&gt;&lt;/td&gt;
+        &lt;td class=&quot;param&quot;&gt;
+    &lt;a class=&quot;param-doc-link&quot; rel=&quot;noreferrer&quot; target=&quot;_blank&quot; href=&quot;https://scikit-learn.org/1.8/modules/generated/sklearn.linear_model.LogisticRegression.html#:~:text=dual,-bool%2C%20default%3DFalse&quot;&gt;
+        dual
+        &lt;span class=&quot;param-doc-description&quot;&gt;dual: bool, default=False&lt;br&gt;&lt;br&gt;Dual (constrained) or primal (regularized, see also&lt;br&gt;:ref:`this equation &lt;regularized-logistic-loss&gt;`) formulation. Dual formulation&lt;br&gt;is only implemented for l2 penalty with liblinear solver. Prefer `dual=False`&lt;br&gt;when n_samples &amp;gt; n_features.&lt;/regularized-logistic-loss&gt;&lt;/span&gt;
+    &lt;/a&gt;
+&lt;/td&gt;
+        &lt;td class=&quot;value&quot;&gt;False&lt;/td&gt;
+    &lt;/tr&gt;
+
+
+    &lt;tr class=&quot;default&quot;&gt;
+        &lt;td&gt;&lt;i class=&quot;copy-paste-icon&quot; onclick=&quot;copyToClipboard(&#39;tol&#39;,
+                      this.parentElement.nextElementSibling)&quot;&gt;&lt;/i&gt;&lt;/td&gt;
+        &lt;td class=&quot;param&quot;&gt;
+    &lt;a class=&quot;param-doc-link&quot; rel=&quot;noreferrer&quot; target=&quot;_blank&quot; href=&quot;https://scikit-learn.org/1.8/modules/generated/sklearn.linear_model.LogisticRegression.html#:~:text=tol,-float%2C%20default%3D1e-4&quot;&gt;
+        tol
+        &lt;span class=&quot;param-doc-description&quot;&gt;tol: float, default=1e-4&lt;br&gt;&lt;br&gt;Tolerance for stopping criteria.&lt;/span&gt;
+    &lt;/a&gt;
+&lt;/td&gt;
+        &lt;td class=&quot;value&quot;&gt;0.0001&lt;/td&gt;
+    &lt;/tr&gt;
+
+
+    &lt;tr class=&quot;default&quot;&gt;
+        &lt;td&gt;&lt;i class=&quot;copy-paste-icon&quot; onclick=&quot;copyToClipboard(&#39;fit_intercept&#39;,
+                      this.parentElement.nextElementSibling)&quot;&gt;&lt;/i&gt;&lt;/td&gt;
+        &lt;td class=&quot;param&quot;&gt;
+    &lt;a class=&quot;param-doc-link&quot; rel=&quot;noreferrer&quot; target=&quot;_blank&quot; href=&quot;https://scikit-learn.org/1.8/modules/generated/sklearn.linear_model.LogisticRegression.html#:~:text=fit_intercept,-bool%2C%20default%3DTrue&quot;&gt;
+        fit_intercept
+        &lt;span class=&quot;param-doc-description&quot;&gt;fit_intercept: bool, default=True&lt;br&gt;&lt;br&gt;Specifies if a constant (a.k.a. bias or intercept) should be&lt;br&gt;added to the decision function.&lt;/span&gt;
+    &lt;/a&gt;
+&lt;/td&gt;
+        &lt;td class=&quot;value&quot;&gt;True&lt;/td&gt;
+    &lt;/tr&gt;
+
+
+    &lt;tr class=&quot;default&quot;&gt;
+        &lt;td&gt;&lt;i class=&quot;copy-paste-icon&quot; onclick=&quot;copyToClipboard(&#39;intercept_scaling&#39;,
+                      this.parentElement.nextElementSibling)&quot;&gt;&lt;/i&gt;&lt;/td&gt;
+        &lt;td class=&quot;param&quot;&gt;
+    &lt;a class=&quot;param-doc-link&quot; rel=&quot;noreferrer&quot; target=&quot;_blank&quot; href=&quot;https://scikit-learn.org/1.8/modules/generated/sklearn.linear_model.LogisticRegression.html#:~:text=intercept_scaling,-float%2C%20default%3D1&quot;&gt;
+        intercept_scaling
+        &lt;span class=&quot;param-doc-description&quot;&gt;intercept_scaling: float, default=1&lt;br&gt;&lt;br&gt;Useful only when the solver `liblinear` is used&lt;br&gt;and `self.fit_intercept` is set to `True`. In this case, `x` becomes&lt;br&gt;`[x, self.intercept_scaling]`,&lt;br&gt;i.e. a &quot;synthetic&quot; feature with constant value equal to&lt;br&gt;`intercept_scaling` is appended to the instance vector.&lt;br&gt;The intercept becomes&lt;br&gt;``intercept_scaling * synthetic_feature_weight``.&lt;br&gt;&lt;br&gt;.. note::&lt;br&gt;    The synthetic feature weight is subject to L1 or L2&lt;br&gt;    regularization as all other features.&lt;br&gt;    To lessen the effect of regularization on synthetic feature weight&lt;br&gt;    (and therefore on the intercept) `intercept_scaling` has to be increased.&lt;/span&gt;
+    &lt;/a&gt;
+&lt;/td&gt;
+        &lt;td class=&quot;value&quot;&gt;1&lt;/td&gt;
+    &lt;/tr&gt;
+
+
+    &lt;tr class=&quot;default&quot;&gt;
+        &lt;td&gt;&lt;i class=&quot;copy-paste-icon&quot; onclick=&quot;copyToClipboard(&#39;class_weight&#39;,
+                      this.parentElement.nextElementSibling)&quot;&gt;&lt;/i&gt;&lt;/td&gt;
+        &lt;td class=&quot;param&quot;&gt;
+    &lt;a class=&quot;param-doc-link&quot; rel=&quot;noreferrer&quot; target=&quot;_blank&quot; href=&quot;https://scikit-learn.org/1.8/modules/generated/sklearn.linear_model.LogisticRegression.html#:~:text=class_weight,-dict%20or%20%27balanced%27%2C%20default%3DNone&quot;&gt;
+        class_weight
+        &lt;span class=&quot;param-doc-description&quot;&gt;class_weight: dict or &#39;balanced&#39;, default=None&lt;br&gt;&lt;br&gt;Weights associated with classes in the form ``{class_label: weight}``.&lt;br&gt;If not given, all classes are supposed to have weight one.&lt;br&gt;&lt;br&gt;The &quot;balanced&quot; mode uses the values of y to automatically adjust&lt;br&gt;weights inversely proportional to class frequencies in the input data&lt;br&gt;as ``n_samples / (n_classes * np.bincount(y))``.&lt;br&gt;&lt;br&gt;Note that these weights will be multiplied with sample_weight (passed&lt;br&gt;through the fit method) if sample_weight is specified.&lt;br&gt;&lt;br&gt;.. versionadded:: 0.17&lt;br&gt;   *class_weight=&#39;balanced&#39;*&lt;/span&gt;
+    &lt;/a&gt;
+&lt;/td&gt;
+        &lt;td class=&quot;value&quot;&gt;None&lt;/td&gt;
+    &lt;/tr&gt;
+
+
+    &lt;tr class=&quot;default&quot;&gt;
+        &lt;td&gt;&lt;i class=&quot;copy-paste-icon&quot; onclick=&quot;copyToClipboard(&#39;random_state&#39;,
+                      this.parentElement.nextElementSibling)&quot;&gt;&lt;/i&gt;&lt;/td&gt;
+        &lt;td class=&quot;param&quot;&gt;
+    &lt;a class=&quot;param-doc-link&quot; rel=&quot;noreferrer&quot; target=&quot;_blank&quot; href=&quot;https://scikit-learn.org/1.8/modules/generated/sklearn.linear_model.LogisticRegression.html#:~:text=random_state,-int%2C%20RandomState%20instance%2C%20default%3DNone&quot;&gt;
+        random_state
+        &lt;span class=&quot;param-doc-description&quot;&gt;random_state: int, RandomState instance, default=None&lt;br&gt;&lt;br&gt;Used when ``solver`` == &#39;sag&#39;, &#39;saga&#39; or &#39;liblinear&#39; to shuffle the&lt;br&gt;data. See :term:`Glossary &lt;random_state&gt;` for details.&lt;/random_state&gt;&lt;/span&gt;
+    &lt;/a&gt;
+&lt;/td&gt;
+        &lt;td class=&quot;value&quot;&gt;None&lt;/td&gt;
+    &lt;/tr&gt;
+
+
+    &lt;tr class=&quot;default&quot;&gt;
+        &lt;td&gt;&lt;i class=&quot;copy-paste-icon&quot; onclick=&quot;copyToClipboard(&#39;solver&#39;,
+                      this.parentElement.nextElementSibling)&quot;&gt;&lt;/i&gt;&lt;/td&gt;
+        &lt;td class=&quot;param&quot;&gt;
+    &lt;a class=&quot;param-doc-link&quot; rel=&quot;noreferrer&quot; target=&quot;_blank&quot; href=&quot;https://scikit-learn.org/1.8/modules/generated/sklearn.linear_model.LogisticRegression.html#:~:text=solver,-%7B%27lbfgs%27%2C%20%27liblinear%27%2C%20%27newton-cg%27%2C%20%27newton-cholesky%27%2C%20%27sag%27%2C%20%27saga%27%7D%2C%20%20%20%20%20%20%20%20%20%20%20%20%20default%3D%27lbfgs%27&quot;&gt;
+        solver
+        &lt;span class=&quot;param-doc-description&quot;&gt;solver: {&#39;lbfgs&#39;, &#39;liblinear&#39;, &#39;newton-cg&#39;, &#39;newton-cholesky&#39;, &#39;sag&#39;, &#39;saga&#39;},             default=&#39;lbfgs&#39;&lt;br&gt;&lt;br&gt;Algorithm to use in the optimization problem. Default is &#39;lbfgs&#39;.&lt;br&gt;To choose a solver, you might want to consider the following aspects:&lt;br&gt;&lt;br&gt;- &#39;lbfgs&#39; is a good default solver because it works reasonably well for a wide&lt;br&gt;  class of problems.&lt;br&gt;- For :term:`multiclass` problems (`n_classes &amp;gt;= 3`), all solvers except&lt;br&gt;  &#39;liblinear&#39; minimize the full multinomial loss, &#39;liblinear&#39; will raise an&lt;br&gt;  error.&lt;br&gt;- &#39;newton-cholesky&#39; is a good choice for&lt;br&gt;  `n_samples` &amp;gt;&amp;gt; `n_features * n_classes`, especially with one-hot encoded&lt;br&gt;  categorical features with rare categories. Be aware that the memory usage&lt;br&gt;  of this solver has a quadratic dependency on `n_features * n_classes`&lt;br&gt;  because it explicitly computes the full Hessian matrix.&lt;br&gt;- For small datasets, &#39;liblinear&#39; is a good choice, whereas &#39;sag&#39;&lt;br&gt;  and &#39;saga&#39; are faster for large ones;&lt;br&gt;- &#39;liblinear&#39; can only handle binary classification by default. To apply a&lt;br&gt;  one-versus-rest scheme for the multiclass setting one can wrap it with the&lt;br&gt;  :class:`~sklearn.multiclass.OneVsRestClassifier`.&lt;br&gt;&lt;br&gt;.. warning::&lt;br&gt;   The choice of the algorithm depends on the penalty chosen (`l1_ratio=0`&lt;br&gt;   for L2-penalty, `l1_ratio=1` for L1-penalty and `0 &amp;lt; l1_ratio &amp;lt; 1` for&lt;br&gt;   Elastic-Net) and on (multinomial) multiclass support:&lt;br&gt;&lt;br&gt;   ================= ======================== ======================&lt;br&gt;   solver            l1_ratio                 multinomial multiclass&lt;br&gt;   ================= ======================== ======================&lt;br&gt;   &#39;lbfgs&#39;           l1_ratio=0               yes&lt;br&gt;   &#39;liblinear&#39;       l1_ratio=1 or l1_ratio=0 no&lt;br&gt;   &#39;newton-cg&#39;       l1_ratio=0               yes&lt;br&gt;   &#39;newton-cholesky&#39; l1_ratio=0               yes&lt;br&gt;   &#39;sag&#39;             l1_ratio=0               yes&lt;br&gt;   &#39;saga&#39;            0&amp;lt;=l1_ratio&amp;lt;=1           yes&lt;br&gt;   ================= ======================== ======================&lt;br&gt;&lt;br&gt;.. note::&lt;br&gt;   &#39;sag&#39; and &#39;saga&#39; fast convergence is only guaranteed on features&lt;br&gt;   with approximately the same scale. You can preprocess the data with&lt;br&gt;   a scaler from :mod:`sklearn.preprocessing`.&lt;br&gt;&lt;br&gt;.. seealso::&lt;br&gt;   Refer to the :ref:`User Guide &lt;logistic_regression&gt;` for more&lt;br&gt;   information regarding :class:`LogisticRegression` and more specifically the&lt;br&gt;   :ref:`Table &lt;logistic_regression_solvers&gt;`&lt;br&gt;   summarizing solver/penalty supports.&lt;br&gt;&lt;br&gt;.. versionadded:: 0.17&lt;br&gt;   Stochastic Average Gradient (SAG) descent solver. Multinomial support in&lt;br&gt;   version 0.18.&lt;br&gt;.. versionadded:: 0.19&lt;br&gt;   SAGA solver.&lt;br&gt;.. versionchanged:: 0.22&lt;br&gt;   The default solver changed from &#39;liblinear&#39; to &#39;lbfgs&#39; in 0.22.&lt;br&gt;.. versionadded:: 1.2&lt;br&gt;   newton-cholesky solver. Multinomial support in version 1.6.&lt;/logistic_regression_solvers&gt;&lt;/logistic_regression&gt;&lt;/span&gt;
+    &lt;/a&gt;
+&lt;/td&gt;
+        &lt;td class=&quot;value&quot;&gt;&#39;lbfgs&#39;&lt;/td&gt;
+    &lt;/tr&gt;
+
+
+    &lt;tr class=&quot;default&quot;&gt;
+        &lt;td&gt;&lt;i class=&quot;copy-paste-icon&quot; onclick=&quot;copyToClipboard(&#39;max_iter&#39;,
+                      this.parentElement.nextElementSibling)&quot;&gt;&lt;/i&gt;&lt;/td&gt;
+        &lt;td class=&quot;param&quot;&gt;
+    &lt;a class=&quot;param-doc-link&quot; rel=&quot;noreferrer&quot; target=&quot;_blank&quot; href=&quot;https://scikit-learn.org/1.8/modules/generated/sklearn.linear_model.LogisticRegression.html#:~:text=max_iter,-int%2C%20default%3D100&quot;&gt;
+        max_iter
+        &lt;span class=&quot;param-doc-description&quot;&gt;max_iter: int, default=100&lt;br&gt;&lt;br&gt;Maximum number of iterations taken for the solvers to converge.&lt;/span&gt;
+    &lt;/a&gt;
+&lt;/td&gt;
+        &lt;td class=&quot;value&quot;&gt;100&lt;/td&gt;
+    &lt;/tr&gt;
+
+
+    &lt;tr class=&quot;default&quot;&gt;
+        &lt;td&gt;&lt;i class=&quot;copy-paste-icon&quot; onclick=&quot;copyToClipboard(&#39;verbose&#39;,
+                      this.parentElement.nextElementSibling)&quot;&gt;&lt;/i&gt;&lt;/td&gt;
+        &lt;td class=&quot;param&quot;&gt;
+    &lt;a class=&quot;param-doc-link&quot; rel=&quot;noreferrer&quot; target=&quot;_blank&quot; href=&quot;https://scikit-learn.org/1.8/modules/generated/sklearn.linear_model.LogisticRegression.html#:~:text=verbose,-int%2C%20default%3D0&quot;&gt;
+        verbose
+        &lt;span class=&quot;param-doc-description&quot;&gt;verbose: int, default=0&lt;br&gt;&lt;br&gt;For the liblinear and lbfgs solvers set verbose to any positive&lt;br&gt;number for verbosity.&lt;/span&gt;
+    &lt;/a&gt;
+&lt;/td&gt;
+        &lt;td class=&quot;value&quot;&gt;0&lt;/td&gt;
+    &lt;/tr&gt;
+
+
+    &lt;tr class=&quot;default&quot;&gt;
+        &lt;td&gt;&lt;i class=&quot;copy-paste-icon&quot; onclick=&quot;copyToClipboard(&#39;warm_start&#39;,
+                      this.parentElement.nextElementSibling)&quot;&gt;&lt;/i&gt;&lt;/td&gt;
+        &lt;td class=&quot;param&quot;&gt;
+    &lt;a class=&quot;param-doc-link&quot; rel=&quot;noreferrer&quot; target=&quot;_blank&quot; href=&quot;https://scikit-learn.org/1.8/modules/generated/sklearn.linear_model.LogisticRegression.html#:~:text=warm_start,-bool%2C%20default%3DFalse&quot;&gt;
+        warm_start
+        &lt;span class=&quot;param-doc-description&quot;&gt;warm_start: bool, default=False&lt;br&gt;&lt;br&gt;When set to True, reuse the solution of the previous call to fit as&lt;br&gt;initialization, otherwise, just erase the previous solution.&lt;br&gt;Useless for liblinear solver. See :term:`the Glossary &lt;warm_start&gt;`.&lt;br&gt;&lt;br&gt;.. versionadded:: 0.17&lt;br&gt;   *warm_start* to support *lbfgs*, *newton-cg*, *sag*, *saga* solvers.&lt;/warm_start&gt;&lt;/span&gt;
+    &lt;/a&gt;
+&lt;/td&gt;
+        &lt;td class=&quot;value&quot;&gt;False&lt;/td&gt;
+    &lt;/tr&gt;
+
+
+    &lt;tr class=&quot;default&quot;&gt;
+        &lt;td&gt;&lt;i class=&quot;copy-paste-icon&quot; onclick=&quot;copyToClipboard(&#39;n_jobs&#39;,
+                      this.parentElement.nextElementSibling)&quot;&gt;&lt;/i&gt;&lt;/td&gt;
+        &lt;td class=&quot;param&quot;&gt;
+    &lt;a class=&quot;param-doc-link&quot; rel=&quot;noreferrer&quot; target=&quot;_blank&quot; href=&quot;https://scikit-learn.org/1.8/modules/generated/sklearn.linear_model.LogisticRegression.html#:~:text=n_jobs,-int%2C%20default%3DNone&quot;&gt;
+        n_jobs
+        &lt;span class=&quot;param-doc-description&quot;&gt;n_jobs: int, default=None&lt;br&gt;&lt;br&gt;Does not have any effect.&lt;br&gt;&lt;br&gt;.. deprecated:: 1.8&lt;br&gt;   `n_jobs` is deprecated in version 1.8 and will be removed in 1.10.&lt;/span&gt;
+    &lt;/a&gt;
+&lt;/td&gt;
+        &lt;td class=&quot;value&quot;&gt;None&lt;/td&gt;
+    &lt;/tr&gt;
+
+              &lt;/tbody&gt;
+            &lt;/table&gt;</code></pre>
+<div class="sourceCode" id="cb6"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> matplotlib.pyplot <span class="im">as</span> plt</span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> matplotlib <span class="im">as</span> mpl</span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> seaborn <span class="im">as</span> sns</span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.inspection <span class="im">import</span> DecisionBoundaryDisplay</span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a>tab10_norm <span class="op">=</span> mpl.colors.Normalize(vmin<span class="op">=-</span><span class="fl">0.5</span>, vmax<span class="op">=</span><span class="fl">8.5</span>)</span>
+<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a><span class="co"># create a palette to be used in the scatterplot</span></span>
+<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a>palette <span class="op">=</span> [<span class="st">&quot;tab:blue&quot;</span>, <span class="st">&quot;tab:green&quot;</span>, <span class="st">&quot;tab:orange&quot;</span>]</span>
+<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-11"><a href="#cb6-11" aria-hidden="true" tabindex="-1"></a>dbd <span class="op">=</span> DecisionBoundaryDisplay.from_estimator(</span>
+<span id="cb6-12"><a href="#cb6-12" aria-hidden="true" tabindex="-1"></a>    linear_model,</span>
+<span id="cb6-13"><a href="#cb6-13" aria-hidden="true" tabindex="-1"></a>    data_train,</span>
+<span id="cb6-14"><a href="#cb6-14" aria-hidden="true" tabindex="-1"></a>    response_method<span class="op">=</span><span class="st">&quot;predict&quot;</span>,</span>
+<span id="cb6-15"><a href="#cb6-15" aria-hidden="true" tabindex="-1"></a>    cmap<span class="op">=</span><span class="st">&quot;tab10&quot;</span>,</span>
+<span id="cb6-16"><a href="#cb6-16" aria-hidden="true" tabindex="-1"></a>    norm<span class="op">=</span>tab10_norm,</span>
+<span id="cb6-17"><a href="#cb6-17" aria-hidden="true" tabindex="-1"></a>    alpha<span class="op">=</span><span class="fl">0.5</span>,</span>
+<span id="cb6-18"><a href="#cb6-18" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb6-19"><a href="#cb6-19" aria-hidden="true" tabindex="-1"></a>sns.scatterplot(</span>
+<span id="cb6-20"><a href="#cb6-20" aria-hidden="true" tabindex="-1"></a>    data<span class="op">=</span>penguins,</span>
+<span id="cb6-21"><a href="#cb6-21" aria-hidden="true" tabindex="-1"></a>    x<span class="op">=</span>culmen_columns[<span class="dv">0</span>],</span>
+<span id="cb6-22"><a href="#cb6-22" aria-hidden="true" tabindex="-1"></a>    y<span class="op">=</span>culmen_columns[<span class="dv">1</span>],</span>
+<span id="cb6-23"><a href="#cb6-23" aria-hidden="true" tabindex="-1"></a>    hue<span class="op">=</span>target_column,</span>
+<span id="cb6-24"><a href="#cb6-24" aria-hidden="true" tabindex="-1"></a>    palette<span class="op">=</span>palette,</span>
+<span id="cb6-25"><a href="#cb6-25" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb6-26"><a href="#cb6-26" aria-hidden="true" tabindex="-1"></a><span class="co"># put the legend outside the plot</span></span>
+<span id="cb6-27"><a href="#cb6-27" aria-hidden="true" tabindex="-1"></a>plt.legend(bbox_to_anchor<span class="op">=</span>(<span class="fl">1.05</span>, <span class="dv">1</span>), loc<span class="op">=</span><span class="st">&quot;upper left&quot;</span>)</span>
+<span id="cb6-28"><a href="#cb6-28" aria-hidden="true" tabindex="-1"></a>_ <span class="op">=</span> plt.title(<span class="st">&quot;Decision boundary using a logistic regression&quot;</span>)</span></code></pre></div>
+<p><img src="media/4fc31b72f156dc810fcec998.png" /></p>
+<p>We see that the lines are a combination of the input features since they are not perpendicular a specific axis. Indeed, this is due to the model parametrization that we saw in some previous notebooks, i.e. controlled by the model's weights and intercept.</p>
+<p>Besides, it seems that the linear model would be a good candidate for such problem as it gives good accuracy.</p>
+<div class="sourceCode" id="cb7"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>linear_model.fit(data_train, target_train)</span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>test_score <span class="op">=</span> linear_model.score(data_test, target_test)</span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f&quot;Accuracy of the LogisticRegression: </span><span class="sc">{</span>test_score<span class="sc">:.2f}</span><span class="ss">&quot;</span>)</span></code></pre></div>
+<pre class="text"><code>Accuracy of the LogisticRegression: 0.98</code></pre>
+<p>Unlike linear models, the decision rule for the decision tree is not controlled by a simple linear combination of weights and feature values.</p>
+<p>Instead, the decision rules of trees can be defined in terms of</p>
+<ul>
+<li>the feature index used at each split node of the tree,</li>
+<li>the threshold value used at each split node,</li>
+<li>the value to predict at each leaf node.</li>
+</ul>
+<p>Decision trees partition the feature space by considering a single feature at a time. The number of splits depends on both the hyperparameters and the number of data points in the training set: the more flexible the hyperparameters and the larger the training set, the more splits can be considered by the model.</p>
+<p>As the number of adjustable components taking part in the decision rule changes with the training size, we say that decision trees are non-parametric models.</p>
+<p>Let's now visualize the shape of the decision boundary of a decision tree when we set the <code>max_depth</code> hyperparameter to only allow for a single split to partition the feature space.</p>
+<div class="sourceCode" id="cb9"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.tree <span class="im">import</span> DecisionTreeClassifier</span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>tree <span class="op">=</span> DecisionTreeClassifier(max_depth<span class="op">=</span><span class="dv">1</span>)</span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>tree.fit(data_train, target_train)</span></code></pre></div>
+<pre class="text"><code>DecisionTreeClassifier(max_depth=1)</code></pre>
+<table class="parameters-table">
+                  <tbody>
+
+<pre><code>    &lt;tr class=&quot;default&quot;&gt;
+        &lt;td&gt;&lt;i class=&quot;copy-paste-icon&quot; onclick=&quot;copyToClipboard(&#39;criterion&#39;,
+                      this.parentElement.nextElementSibling)&quot;&gt;&lt;/i&gt;&lt;/td&gt;
+        &lt;td class=&quot;param&quot;&gt;
+    &lt;a class=&quot;param-doc-link&quot; rel=&quot;noreferrer&quot; target=&quot;_blank&quot; href=&quot;https://scikit-learn.org/1.8/modules/generated/sklearn.tree.DecisionTreeClassifier.html#:~:text=criterion,-%7B%22gini%22%2C%20%22entropy%22%2C%20%22log_loss%22%7D%2C%20default%3D%22gini%22&quot;&gt;
+        criterion
+        &lt;span class=&quot;param-doc-description&quot;&gt;criterion: {&quot;gini&quot;, &quot;entropy&quot;, &quot;log_loss&quot;}, default=&quot;gini&quot;&lt;br&gt;&lt;br&gt;The function to measure the quality of a split. Supported criteria are&lt;br&gt;&quot;gini&quot; for the Gini impurity and &quot;log_loss&quot; and &quot;entropy&quot; both for the&lt;br&gt;Shannon information gain, see :ref:`tree_mathematical_formulation`.&lt;/span&gt;
+    &lt;/a&gt;
+&lt;/td&gt;
+        &lt;td class=&quot;value&quot;&gt;&#39;gini&#39;&lt;/td&gt;
+    &lt;/tr&gt;
+
+
+    &lt;tr class=&quot;default&quot;&gt;
+        &lt;td&gt;&lt;i class=&quot;copy-paste-icon&quot; onclick=&quot;copyToClipboard(&#39;splitter&#39;,
+                      this.parentElement.nextElementSibling)&quot;&gt;&lt;/i&gt;&lt;/td&gt;
+        &lt;td class=&quot;param&quot;&gt;
+    &lt;a class=&quot;param-doc-link&quot; rel=&quot;noreferrer&quot; target=&quot;_blank&quot; href=&quot;https://scikit-learn.org/1.8/modules/generated/sklearn.tree.DecisionTreeClassifier.html#:~:text=splitter,-%7B%22best%22%2C%20%22random%22%7D%2C%20default%3D%22best%22&quot;&gt;
+        splitter
+        &lt;span class=&quot;param-doc-description&quot;&gt;splitter: {&quot;best&quot;, &quot;random&quot;}, default=&quot;best&quot;&lt;br&gt;&lt;br&gt;The strategy used to choose the split at each node. Supported&lt;br&gt;strategies are &quot;best&quot; to choose the best split and &quot;random&quot; to choose&lt;br&gt;the best random split.&lt;/span&gt;
+    &lt;/a&gt;
+&lt;/td&gt;
+        &lt;td class=&quot;value&quot;&gt;&#39;best&#39;&lt;/td&gt;
+    &lt;/tr&gt;
+
+
+    &lt;tr class=&quot;user-set&quot;&gt;
+        &lt;td&gt;&lt;i class=&quot;copy-paste-icon&quot; onclick=&quot;copyToClipboard(&#39;max_depth&#39;,
+                      this.parentElement.nextElementSibling)&quot;&gt;&lt;/i&gt;&lt;/td&gt;
+        &lt;td class=&quot;param&quot;&gt;
+    &lt;a class=&quot;param-doc-link&quot; rel=&quot;noreferrer&quot; target=&quot;_blank&quot; href=&quot;https://scikit-learn.org/1.8/modules/generated/sklearn.tree.DecisionTreeClassifier.html#:~:text=max_depth,-int%2C%20default%3DNone&quot;&gt;
+        max_depth
+        &lt;span class=&quot;param-doc-description&quot;&gt;max_depth: int, default=None&lt;br&gt;&lt;br&gt;The maximum depth of the tree. If None, then nodes are expanded until&lt;br&gt;all leaves are pure or until all leaves contain less than&lt;br&gt;min_samples_split samples.&lt;/span&gt;
+    &lt;/a&gt;
+&lt;/td&gt;
+        &lt;td class=&quot;value&quot;&gt;1&lt;/td&gt;
+    &lt;/tr&gt;
+
+
+    &lt;tr class=&quot;default&quot;&gt;
+        &lt;td&gt;&lt;i class=&quot;copy-paste-icon&quot; onclick=&quot;copyToClipboard(&#39;min_samples_split&#39;,
+                      this.parentElement.nextElementSibling)&quot;&gt;&lt;/i&gt;&lt;/td&gt;
+        &lt;td class=&quot;param&quot;&gt;
+    &lt;a class=&quot;param-doc-link&quot; rel=&quot;noreferrer&quot; target=&quot;_blank&quot; href=&quot;https://scikit-learn.org/1.8/modules/generated/sklearn.tree.DecisionTreeClassifier.html#:~:text=min_samples_split,-int%20or%20float%2C%20default%3D2&quot;&gt;
+        min_samples_split
+        &lt;span class=&quot;param-doc-description&quot;&gt;min_samples_split: int or float, default=2&lt;br&gt;&lt;br&gt;The minimum number of samples required to split an internal node:&lt;br&gt;&lt;br&gt;- If int, then consider `min_samples_split` as the minimum number.&lt;br&gt;- If float, then `min_samples_split` is a fraction and&lt;br&gt;  `ceil(min_samples_split * n_samples)` are the minimum&lt;br&gt;  number of samples for each split.&lt;br&gt;&lt;br&gt;.. versionchanged:: 0.18&lt;br&gt;   Added float values for fractions.&lt;/span&gt;
+    &lt;/a&gt;
+&lt;/td&gt;
+        &lt;td class=&quot;value&quot;&gt;2&lt;/td&gt;
+    &lt;/tr&gt;
+
+
+    &lt;tr class=&quot;default&quot;&gt;
+        &lt;td&gt;&lt;i class=&quot;copy-paste-icon&quot; onclick=&quot;copyToClipboard(&#39;min_samples_leaf&#39;,
+                      this.parentElement.nextElementSibling)&quot;&gt;&lt;/i&gt;&lt;/td&gt;
+        &lt;td class=&quot;param&quot;&gt;
+    &lt;a class=&quot;param-doc-link&quot; rel=&quot;noreferrer&quot; target=&quot;_blank&quot; href=&quot;https://scikit-learn.org/1.8/modules/generated/sklearn.tree.DecisionTreeClassifier.html#:~:text=min_samples_leaf,-int%20or%20float%2C%20default%3D1&quot;&gt;
+        min_samples_leaf
+        &lt;span class=&quot;param-doc-description&quot;&gt;min_samples_leaf: int or float, default=1&lt;br&gt;&lt;br&gt;The minimum number of samples required to be at a leaf node.&lt;br&gt;A split point at any depth will only be considered if it leaves at&lt;br&gt;least ``min_samples_leaf`` training samples in each of the left and&lt;br&gt;right branches.  This may have the effect of smoothing the model,&lt;br&gt;especially in regression.&lt;br&gt;&lt;br&gt;- If int, then consider `min_samples_leaf` as the minimum number.&lt;br&gt;- If float, then `min_samples_leaf` is a fraction and&lt;br&gt;  `ceil(min_samples_leaf * n_samples)` are the minimum&lt;br&gt;  number of samples for each node.&lt;br&gt;&lt;br&gt;.. versionchanged:: 0.18&lt;br&gt;   Added float values for fractions.&lt;/span&gt;
+    &lt;/a&gt;
+&lt;/td&gt;
+        &lt;td class=&quot;value&quot;&gt;1&lt;/td&gt;
+    &lt;/tr&gt;
+
+
+    &lt;tr class=&quot;default&quot;&gt;
+        &lt;td&gt;&lt;i class=&quot;copy-paste-icon&quot; onclick=&quot;copyToClipboard(&#39;min_weight_fraction_leaf&#39;,
+                      this.parentElement.nextElementSibling)&quot;&gt;&lt;/i&gt;&lt;/td&gt;
+        &lt;td class=&quot;param&quot;&gt;
+    &lt;a class=&quot;param-doc-link&quot; rel=&quot;noreferrer&quot; target=&quot;_blank&quot; href=&quot;https://scikit-learn.org/1.8/modules/generated/sklearn.tree.DecisionTreeClassifier.html#:~:text=min_weight_fraction_leaf,-float%2C%20default%3D0.0&quot;&gt;
+        min_weight_fraction_leaf
+        &lt;span class=&quot;param-doc-description&quot;&gt;min_weight_fraction_leaf: float, default=0.0&lt;br&gt;&lt;br&gt;The minimum weighted fraction of the sum total of weights (of all&lt;br&gt;the input samples) required to be at a leaf node. Samples have&lt;br&gt;equal weight when sample_weight is not provided.&lt;/span&gt;
+    &lt;/a&gt;
+&lt;/td&gt;
+        &lt;td class=&quot;value&quot;&gt;0.0&lt;/td&gt;
+    &lt;/tr&gt;
+
+
+    &lt;tr class=&quot;default&quot;&gt;
+        &lt;td&gt;&lt;i class=&quot;copy-paste-icon&quot; onclick=&quot;copyToClipboard(&#39;max_features&#39;,
+                      this.parentElement.nextElementSibling)&quot;&gt;&lt;/i&gt;&lt;/td&gt;
+        &lt;td class=&quot;param&quot;&gt;
+    &lt;a class=&quot;param-doc-link&quot; rel=&quot;noreferrer&quot; target=&quot;_blank&quot; href=&quot;https://scikit-learn.org/1.8/modules/generated/sklearn.tree.DecisionTreeClassifier.html#:~:text=max_features,-int%2C%20float%20or%20%7B%22sqrt%22%2C%20%22log2%22%7D%2C%20default%3DNone&quot;&gt;
+        max_features
+        &lt;span class=&quot;param-doc-description&quot;&gt;max_features: int, float or {&quot;sqrt&quot;, &quot;log2&quot;}, default=None&lt;br&gt;&lt;br&gt;The number of features to consider when looking for the best split:&lt;br&gt;&lt;br&gt;- If int, then consider `max_features` features at each split.&lt;br&gt;- If float, then `max_features` is a fraction and&lt;br&gt;  `max(1, int(max_features * n_features_in_))` features are considered at&lt;br&gt;  each split.&lt;br&gt;- If &quot;sqrt&quot;, then `max_features=sqrt(n_features)`.&lt;br&gt;- If &quot;log2&quot;, then `max_features=log2(n_features)`.&lt;br&gt;- If None, then `max_features=n_features`.&lt;br&gt;&lt;br&gt;.. note::&lt;br&gt;&lt;br&gt;    The search for a split does not stop until at least one&lt;br&gt;    valid partition of the node samples is found, even if it requires to&lt;br&gt;    effectively inspect more than ``max_features`` features.&lt;/span&gt;
+    &lt;/a&gt;
+&lt;/td&gt;
+        &lt;td class=&quot;value&quot;&gt;None&lt;/td&gt;
+    &lt;/tr&gt;
+
+
+    &lt;tr class=&quot;default&quot;&gt;
+        &lt;td&gt;&lt;i class=&quot;copy-paste-icon&quot; onclick=&quot;copyToClipboard(&#39;random_state&#39;,
+                      this.parentElement.nextElementSibling)&quot;&gt;&lt;/i&gt;&lt;/td&gt;
+        &lt;td class=&quot;param&quot;&gt;
+    &lt;a class=&quot;param-doc-link&quot; rel=&quot;noreferrer&quot; target=&quot;_blank&quot; href=&quot;https://scikit-learn.org/1.8/modules/generated/sklearn.tree.DecisionTreeClassifier.html#:~:text=random_state,-int%2C%20RandomState%20instance%20or%20None%2C%20default%3DNone&quot;&gt;
+        random_state
+        &lt;span class=&quot;param-doc-description&quot;&gt;random_state: int, RandomState instance or None, default=None&lt;br&gt;&lt;br&gt;Controls the randomness of the estimator. The features are always&lt;br&gt;randomly permuted at each split, even if ``splitter`` is set to&lt;br&gt;``&quot;best&quot;``. When ``max_features &amp;lt; n_features``, the algorithm will&lt;br&gt;select ``max_features`` at random at each split before finding the best&lt;br&gt;split among them. But the best found split may vary across different&lt;br&gt;runs, even if ``max_features=n_features``. That is the case, if the&lt;br&gt;improvement of the criterion is identical for several splits and one&lt;br&gt;split has to be selected at random. To obtain a deterministic behaviour&lt;br&gt;during fitting, ``random_state`` has to be fixed to an integer.&lt;br&gt;See :term:`Glossary &lt;random_state&gt;` for details.&lt;/random_state&gt;&lt;/span&gt;
+    &lt;/a&gt;
+&lt;/td&gt;
+        &lt;td class=&quot;value&quot;&gt;None&lt;/td&gt;
+    &lt;/tr&gt;
+
+
+    &lt;tr class=&quot;default&quot;&gt;
+        &lt;td&gt;&lt;i class=&quot;copy-paste-icon&quot; onclick=&quot;copyToClipboard(&#39;max_leaf_nodes&#39;,
+                      this.parentElement.nextElementSibling)&quot;&gt;&lt;/i&gt;&lt;/td&gt;
+        &lt;td class=&quot;param&quot;&gt;
+    &lt;a class=&quot;param-doc-link&quot; rel=&quot;noreferrer&quot; target=&quot;_blank&quot; href=&quot;https://scikit-learn.org/1.8/modules/generated/sklearn.tree.DecisionTreeClassifier.html#:~:text=max_leaf_nodes,-int%2C%20default%3DNone&quot;&gt;
+        max_leaf_nodes
+        &lt;span class=&quot;param-doc-description&quot;&gt;max_leaf_nodes: int, default=None&lt;br&gt;&lt;br&gt;Grow a tree with ``max_leaf_nodes`` in best-first fashion.&lt;br&gt;Best nodes are defined as relative reduction in impurity.&lt;br&gt;If None then unlimited number of leaf nodes.&lt;/span&gt;
+    &lt;/a&gt;
+&lt;/td&gt;
+        &lt;td class=&quot;value&quot;&gt;None&lt;/td&gt;
+    &lt;/tr&gt;
+
+
+    &lt;tr class=&quot;default&quot;&gt;
+        &lt;td&gt;&lt;i class=&quot;copy-paste-icon&quot; onclick=&quot;copyToClipboard(&#39;min_impurity_decrease&#39;,
+                      this.parentElement.nextElementSibling)&quot;&gt;&lt;/i&gt;&lt;/td&gt;
+        &lt;td class=&quot;param&quot;&gt;
+    &lt;a class=&quot;param-doc-link&quot; rel=&quot;noreferrer&quot; target=&quot;_blank&quot; href=&quot;https://scikit-learn.org/1.8/modules/generated/sklearn.tree.DecisionTreeClassifier.html#:~:text=min_impurity_decrease,-float%2C%20default%3D0.0&quot;&gt;
+        min_impurity_decrease
+        &lt;span class=&quot;param-doc-description&quot;&gt;min_impurity_decrease: float, default=0.0&lt;br&gt;&lt;br&gt;A node will be split if this split induces a decrease of the impurity&lt;br&gt;greater than or equal to this value.&lt;br&gt;&lt;br&gt;The weighted impurity decrease equation is the following::&lt;br&gt;&lt;br&gt;    N_t / N * (impurity - N_t_R / N_t * right_impurity&lt;br&gt;                        - N_t_L / N_t * left_impurity)&lt;br&gt;&lt;br&gt;where ``N`` is the total number of samples, ``N_t`` is the number of&lt;br&gt;samples at the current node, ``N_t_L`` is the number of samples in the&lt;br&gt;left child, and ``N_t_R`` is the number of samples in the right child.&lt;br&gt;&lt;br&gt;``N``, ``N_t``, ``N_t_R`` and ``N_t_L`` all refer to the weighted sum,&lt;br&gt;if ``sample_weight`` is passed.&lt;br&gt;&lt;br&gt;.. versionadded:: 0.19&lt;/span&gt;
+    &lt;/a&gt;
+&lt;/td&gt;
+        &lt;td class=&quot;value&quot;&gt;0.0&lt;/td&gt;
+    &lt;/tr&gt;
+
+
+    &lt;tr class=&quot;default&quot;&gt;
+        &lt;td&gt;&lt;i class=&quot;copy-paste-icon&quot; onclick=&quot;copyToClipboard(&#39;class_weight&#39;,
+                      this.parentElement.nextElementSibling)&quot;&gt;&lt;/i&gt;&lt;/td&gt;
+        &lt;td class=&quot;param&quot;&gt;
+    &lt;a class=&quot;param-doc-link&quot; rel=&quot;noreferrer&quot; target=&quot;_blank&quot; href=&quot;https://scikit-learn.org/1.8/modules/generated/sklearn.tree.DecisionTreeClassifier.html#:~:text=class_weight,-dict%2C%20list%20of%20dict%20or%20%22balanced%22%2C%20default%3DNone&quot;&gt;
+        class_weight
+        &lt;span class=&quot;param-doc-description&quot;&gt;class_weight: dict, list of dict or &quot;balanced&quot;, default=None&lt;br&gt;&lt;br&gt;Weights associated with classes in the form ``{class_label: weight}``.&lt;br&gt;If None, all classes are supposed to have weight one. For&lt;br&gt;multi-output problems, a list of dicts can be provided in the same&lt;br&gt;order as the columns of y.&lt;br&gt;&lt;br&gt;Note that for multioutput (including multilabel) weights should be&lt;br&gt;defined for each class of every column in its own dict. For example,&lt;br&gt;for four-class multilabel classification weights should be&lt;br&gt;[{0: 1, 1: 1}, {0: 1, 1: 5}, {0: 1, 1: 1}, {0: 1, 1: 1}] instead of&lt;br&gt;[{1:1}, {2:5}, {3:1}, {4:1}].&lt;br&gt;&lt;br&gt;The &quot;balanced&quot; mode uses the values of y to automatically adjust&lt;br&gt;weights inversely proportional to class frequencies in the input data&lt;br&gt;as ``n_samples / (n_classes * np.bincount(y))``&lt;br&gt;&lt;br&gt;For multi-output, the weights of each column of y will be multiplied.&lt;br&gt;&lt;br&gt;Note that these weights will be multiplied with sample_weight (passed&lt;br&gt;through the fit method) if sample_weight is specified.&lt;/span&gt;
+    &lt;/a&gt;
+&lt;/td&gt;
+        &lt;td class=&quot;value&quot;&gt;None&lt;/td&gt;
+    &lt;/tr&gt;
+
+
+    &lt;tr class=&quot;default&quot;&gt;
+        &lt;td&gt;&lt;i class=&quot;copy-paste-icon&quot; onclick=&quot;copyToClipboard(&#39;ccp_alpha&#39;,
+                      this.parentElement.nextElementSibling)&quot;&gt;&lt;/i&gt;&lt;/td&gt;
+        &lt;td class=&quot;param&quot;&gt;
+    &lt;a class=&quot;param-doc-link&quot; rel=&quot;noreferrer&quot; target=&quot;_blank&quot; href=&quot;https://scikit-learn.org/1.8/modules/generated/sklearn.tree.DecisionTreeClassifier.html#:~:text=ccp_alpha,-non-negative%20float%2C%20default%3D0.0&quot;&gt;
+        ccp_alpha
+        &lt;span class=&quot;param-doc-description&quot;&gt;ccp_alpha: non-negative float, default=0.0&lt;br&gt;&lt;br&gt;Complexity parameter used for Minimal Cost-Complexity Pruning. The&lt;br&gt;subtree with the largest cost complexity that is smaller than&lt;br&gt;``ccp_alpha`` will be chosen. By default, no pruning is performed. See&lt;br&gt;:ref:`minimal_cost_complexity_pruning` for details. See&lt;br&gt;:ref:`sphx_glr_auto_examples_tree_plot_cost_complexity_pruning.py`&lt;br&gt;for an example of such pruning.&lt;br&gt;&lt;br&gt;.. versionadded:: 0.22&lt;/span&gt;
+    &lt;/a&gt;
+&lt;/td&gt;
+        &lt;td class=&quot;value&quot;&gt;0.0&lt;/td&gt;
+    &lt;/tr&gt;
+
+
+    &lt;tr class=&quot;default&quot;&gt;
+        &lt;td&gt;&lt;i class=&quot;copy-paste-icon&quot; onclick=&quot;copyToClipboard(&#39;monotonic_cst&#39;,
+                      this.parentElement.nextElementSibling)&quot;&gt;&lt;/i&gt;&lt;/td&gt;
+        &lt;td class=&quot;param&quot;&gt;
+    &lt;a class=&quot;param-doc-link&quot; rel=&quot;noreferrer&quot; target=&quot;_blank&quot; href=&quot;https://scikit-learn.org/1.8/modules/generated/sklearn.tree.DecisionTreeClassifier.html#:~:text=monotonic_cst,-array-like%20of%20int%20of%20shape%20%28n_features%29%2C%20default%3DNone&quot;&gt;
+        monotonic_cst
+        &lt;span class=&quot;param-doc-description&quot;&gt;monotonic_cst: array-like of int of shape (n_features), default=None&lt;br&gt;&lt;br&gt;Indicates the monotonicity constraint to enforce on each feature.&lt;br&gt;  - 1: monotonic increase&lt;br&gt;  - 0: no constraint&lt;br&gt;  - -1: monotonic decrease&lt;br&gt;&lt;br&gt;If monotonic_cst is None, no constraints are applied.&lt;br&gt;&lt;br&gt;Monotonicity constraints are not supported for:&lt;br&gt;  - multiclass classifications (i.e. when `n_classes &amp;gt; 2`),&lt;br&gt;  - multioutput classifications (i.e. when `n_outputs_ &amp;gt; 1`),&lt;br&gt;  - classifications trained on data with missing values.&lt;br&gt;&lt;br&gt;The constraints hold over the probability of the positive class.&lt;br&gt;&lt;br&gt;Read more in the :ref:`User Guide &lt;monotonic_cst_gbdt&gt;`.&lt;br&gt;&lt;br&gt;.. versionadded:: 1.4&lt;/monotonic_cst_gbdt&gt;&lt;/span&gt;
+    &lt;/a&gt;
+&lt;/td&gt;
+        &lt;td class=&quot;value&quot;&gt;None&lt;/td&gt;
+    &lt;/tr&gt;
+
+              &lt;/tbody&gt;
+            &lt;/table&gt;</code></pre>
+<div class="sourceCode" id="cb12"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a>DecisionBoundaryDisplay.from_estimator(</span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>    tree,</span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a>    data_train,</span>
+<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a>    response_method<span class="op">=</span><span class="st">&quot;predict&quot;</span>,</span>
+<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a>    cmap<span class="op">=</span><span class="st">&quot;tab10&quot;</span>,</span>
+<span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a>    norm<span class="op">=</span>tab10_norm,</span>
+<span id="cb12-7"><a href="#cb12-7" aria-hidden="true" tabindex="-1"></a>    alpha<span class="op">=</span><span class="fl">0.5</span>,</span>
+<span id="cb12-8"><a href="#cb12-8" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb12-9"><a href="#cb12-9" aria-hidden="true" tabindex="-1"></a>sns.scatterplot(</span>
+<span id="cb12-10"><a href="#cb12-10" aria-hidden="true" tabindex="-1"></a>    data<span class="op">=</span>penguins,</span>
+<span id="cb12-11"><a href="#cb12-11" aria-hidden="true" tabindex="-1"></a>    x<span class="op">=</span>culmen_columns[<span class="dv">0</span>],</span>
+<span id="cb12-12"><a href="#cb12-12" aria-hidden="true" tabindex="-1"></a>    y<span class="op">=</span>culmen_columns[<span class="dv">1</span>],</span>
+<span id="cb12-13"><a href="#cb12-13" aria-hidden="true" tabindex="-1"></a>    hue<span class="op">=</span>target_column,</span>
+<span id="cb12-14"><a href="#cb12-14" aria-hidden="true" tabindex="-1"></a>    palette<span class="op">=</span>palette,</span>
+<span id="cb12-15"><a href="#cb12-15" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb12-16"><a href="#cb12-16" aria-hidden="true" tabindex="-1"></a>plt.legend(bbox_to_anchor<span class="op">=</span>(<span class="fl">1.05</span>, <span class="dv">1</span>), loc<span class="op">=</span><span class="st">&quot;upper left&quot;</span>)</span>
+<span id="cb12-17"><a href="#cb12-17" aria-hidden="true" tabindex="-1"></a>_ <span class="op">=</span> plt.title(<span class="st">&quot;Decision boundary using a decision tree&quot;</span>)</span></code></pre></div>
+<p><img src="media/4c0eefac4783485e85b693af.png" /></p>
+<p>The partitions found by the algorithm separates the data along the axis "Culmen Depth", discarding the feature "Culmen Length". Thus, it highlights that a decision tree does not use a combination of features when making a single split. We can look more in depth at the tree structure.</p>
+<div class="sourceCode" id="cb13"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.tree <span class="im">import</span> plot_tree</span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a>_, ax <span class="op">=</span> plt.subplots(figsize<span class="op">=</span>(<span class="dv">8</span>, <span class="dv">6</span>))</span>
+<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a>_ <span class="op">=</span> plot_tree(</span>
+<span id="cb13-5"><a href="#cb13-5" aria-hidden="true" tabindex="-1"></a>    tree,</span>
+<span id="cb13-6"><a href="#cb13-6" aria-hidden="true" tabindex="-1"></a>    feature_names<span class="op">=</span>culmen_columns,</span>
+<span id="cb13-7"><a href="#cb13-7" aria-hidden="true" tabindex="-1"></a>    class_names<span class="op">=</span>tree.classes_.tolist(),</span>
+<span id="cb13-8"><a href="#cb13-8" aria-hidden="true" tabindex="-1"></a>    impurity<span class="op">=</span><span class="va">False</span>,</span>
+<span id="cb13-9"><a href="#cb13-9" aria-hidden="true" tabindex="-1"></a>    ax<span class="op">=</span>ax,</span>
+<span id="cb13-10"><a href="#cb13-10" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div>
+<p><img src="media/8a01523b117bd8c902e55b9f.png" /></p>
+<div class="admonition tip alert alert-warning">
+<p class="first admonition-title" style="font-weight: bold;">Tip</p>
+<p class="last">We are using the function <tt class="docutils literal">fig, ax = <span class="pre">plt.subplots(figsize=(8,</span> 6))</tt> to create
+a figure and an axis with a specific size. Then, we can pass the axis to the
+<tt class="docutils literal">sklearn.tree.plot_tree</tt> function such that the drawing happens in this axis.</p>
+</div>
+
+<p>We see that the split was done on the culmen depth feature. The original dataset was subdivided into 2 sets based on the culmen depth (inferior or superior to 16.45 mm).</p>
+<p>This partition of the dataset minimizes the class diversity in each sub-partitions. This measure is also known as a <strong>criterion</strong>, and is a settable parameter.</p>
+<p>If we look more closely at the partition, we see that the sample superior to 16.45 belongs mainly to the "Adelie" class. Looking at the values, we indeed observe 103 "Adelie" individuals in this space. We also count 52 "Chinstrap" samples and 6 "Gentoo" samples. We can make similar interpretation for the partition defined by a threshold inferior to 16.45mm. In this case, the most represented class is the "Gentoo" species.</p>
+<p>Let's see how our tree would work as a predictor. Let's start with a case where the culmen depth is inferior to the threshold.</p>
+<div class="sourceCode" id="cb14"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a>test_penguin_1 <span class="op">=</span> pd.DataFrame(</span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a>    {<span class="st">&quot;Culmen Length (mm)&quot;</span>: [<span class="dv">0</span>], <span class="st">&quot;Culmen Depth (mm)&quot;</span>: [<span class="dv">15</span>]}</span>
+<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a>tree.predict(test_penguin_1)</span></code></pre></div>
+<pre class="text"><code>array([&#39;Gentoo&#39;], dtype=object)</code></pre>
+<p>The class predicted is the "Gentoo". We can now check what happens if we pass a culmen depth superior to the threshold.</p>
+<div class="sourceCode" id="cb16"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a>test_penguin_2 <span class="op">=</span> pd.DataFrame(</span>
+<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a>    {<span class="st">&quot;Culmen Length (mm)&quot;</span>: [<span class="dv">0</span>], <span class="st">&quot;Culmen Depth (mm)&quot;</span>: [<span class="dv">17</span>]}</span>
+<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb16-4"><a href="#cb16-4" aria-hidden="true" tabindex="-1"></a>tree.predict(test_penguin_2)</span></code></pre></div>
+<pre class="text"><code>array([&#39;Adelie&#39;], dtype=object)</code></pre>
+<p>In this case, the tree predicts the "Adelie" specie.</p>
+<p>Thus, we can conclude that a decision tree classifier predicts the most represented class within a partition.</p>
+<p>During the training, we have a count of samples in each partition, we can also compute the probability of belonging to a specific class within this partition.</p>
+<div class="sourceCode" id="cb18"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a>y_pred_proba <span class="op">=</span> tree.predict_proba(test_penguin_2)</span>
+<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a>y_proba_class_0 <span class="op">=</span> pd.Series(y_pred_proba[<span class="dv">0</span>], index<span class="op">=</span>tree.classes_)</span></code></pre></div>
+<div class="sourceCode" id="cb19"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a>y_proba_class_0.plot.bar()</span>
+<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a>plt.ylabel(<span class="st">&quot;Probability&quot;</span>)</span>
+<span id="cb19-3"><a href="#cb19-3" aria-hidden="true" tabindex="-1"></a>_ <span class="op">=</span> plt.title(<span class="st">&quot;Probability to belong to a penguin class&quot;</span>)</span></code></pre></div>
+<p><img src="media/ef3d0aafee83c1fa35c85b59.png" /></p>
+<p>We can also compute the different probabilities manually directly from the tree structure.</p>
+<div class="sourceCode" id="cb20"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a>adelie_proba <span class="op">=</span> <span class="dv">103</span> <span class="op">/</span> <span class="dv">161</span></span>
+<span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a>chinstrap_proba <span class="op">=</span> <span class="dv">52</span> <span class="op">/</span> <span class="dv">161</span></span>
+<span id="cb20-3"><a href="#cb20-3" aria-hidden="true" tabindex="-1"></a>gentoo_proba <span class="op">=</span> <span class="dv">6</span> <span class="op">/</span> <span class="dv">161</span></span>
+<span id="cb20-4"><a href="#cb20-4" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(</span>
+<span id="cb20-5"><a href="#cb20-5" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;Probabilities for the different classes:</span><span class="ch">\n</span><span class="st">&quot;</span></span>
+<span id="cb20-6"><a href="#cb20-6" aria-hidden="true" tabindex="-1"></a>    <span class="ss">f&quot;Adelie: </span><span class="sc">{</span>adelie_proba<span class="sc">:.3f}</span><span class="ch">\n</span><span class="ss">&quot;</span></span>
+<span id="cb20-7"><a href="#cb20-7" aria-hidden="true" tabindex="-1"></a>    <span class="ss">f&quot;Chinstrap: </span><span class="sc">{</span>chinstrap_proba<span class="sc">:.3f}</span><span class="ch">\n</span><span class="ss">&quot;</span></span>
+<span id="cb20-8"><a href="#cb20-8" aria-hidden="true" tabindex="-1"></a>    <span class="ss">f&quot;Gentoo: </span><span class="sc">{</span>gentoo_proba<span class="sc">:.3f}</span><span class="ch">\n</span><span class="ss">&quot;</span></span>
+<span id="cb20-9"><a href="#cb20-9" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div>
+<pre class="text"><code>Probabilities for the different classes:
+Adelie: 0.640
+Chinstrap: 0.323
+Gentoo: 0.037</code></pre>
+<p>It is also important to note that the culmen length has been disregarded for the moment. It means that regardless of its value, it is not used during the prediction.</p>
+<div class="sourceCode" id="cb22"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a>test_penguin_3 <span class="op">=</span> pd.DataFrame(</span>
+<span id="cb22-2"><a href="#cb22-2" aria-hidden="true" tabindex="-1"></a>    {<span class="st">&quot;Culmen Length (mm)&quot;</span>: [<span class="dv">10_000</span>], <span class="st">&quot;Culmen Depth (mm)&quot;</span>: [<span class="dv">17</span>]}</span>
+<span id="cb22-3"><a href="#cb22-3" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb22-4"><a href="#cb22-4" aria-hidden="true" tabindex="-1"></a>tree.predict_proba(test_penguin_3)</span></code></pre></div>
+<pre class="text"><code>array([[0.63975155, 0.32298137, 0.03726708]])</code></pre>
+<p>Going back to our classification problem, the split found with a maximum depth of 1 is not powerful enough to separate the three species and the model accuracy is low when compared to the linear model.</p>
+<div class="sourceCode" id="cb24"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a>tree.fit(data_train, target_train)</span>
+<span id="cb24-2"><a href="#cb24-2" aria-hidden="true" tabindex="-1"></a>test_score <span class="op">=</span> tree.score(data_test, target_test)</span>
+<span id="cb24-3"><a href="#cb24-3" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f&quot;Accuracy of the DecisionTreeClassifier: </span><span class="sc">{</span>test_score<span class="sc">:.2f}</span><span class="ss">&quot;</span>)</span></code></pre></div>
+<pre class="text"><code>Accuracy of the DecisionTreeClassifier: 0.78</code></pre>
+<p>Indeed, it is not a surprise. We saw earlier that a single feature is not able to separate all three species: it underfits. However, from the previous analysis we saw that by using both features we should be able to get fairly good results.</p>
+<p>In the next exercise, you will increase the tree depth to get an intuition on how such a parameter affects the space partitioning.</p>
+</main>
+<!-- lesson-nav -->
+<nav aria-label="Reading order" style="font:16px/1.6 system-ui;text-align:center;padding:16px 4px"><a href="offline-evaluation.html">← Previous · Offline evaluation</a> · <a href="README.html">Contents</a> · <a href="ensemble-bagging.html">Next · Bagging →</a></nav>
+<!-- /lesson-nav -->
+</body></html>

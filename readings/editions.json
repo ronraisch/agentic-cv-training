@@ -356,7 +356,7 @@
   "dl-vit.md": {
     "source": "https://github.com/mrdbourke/pytorch-deep-learning/blob/a16552001d963d078390d5bbdfc321e7e7c94bd1/08_pytorch_paper_replicating.ipynb",
     "source_sha256": "5b039f9665273f95036dc50c9831d707fdbac0b005c782fc49a2138c000bebe6",
-    "body": "8cc147c713937aa45d7ed89e025bf1f5835bec35ca0a9175916148ebc3696c07",
+    "body": "54ba7bcf359158ac9bdccc88d3b10b8a75725241a735ea3709609d160f089225",
     "assets": {
       "media/7f0226e9dc5b11ed1f2c1b8e.webp": {
         "url": "https://github.com/mrdbourke/pytorch-deep-learning/blob/a16552001d963d078390d5bbdfc321e7e7c94bd1/08_pytorch_paper_replicating.ipynb#out-26-0",

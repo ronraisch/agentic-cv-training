@@ -1,0 +1,194 @@
+<!doctype html><html lang="en" data-offline-render><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Fourier Transform</title><style>
+body{max-width:860px;margin:auto;padding:20px;font:18px/1.65 system-ui,sans-serif;color:#182c40}
+a{color:#065987}img,video{max-width:100%;height:auto}pre,math[display=block],table{overflow:auto;display:block}
+pre{background:#f1f6fa;padding:15px;font:15px/1.5 monospace}
+th,td{padding:6px 12px;border:1px solid #bbb}table{border-collapse:collapse}
+summary{cursor:pointer;color:#065987}blockquote{margin:12px 0;padding:8px 18px;background:#eff6fa}
+h1,h2,h3{line-height:1.25}html{overflow-wrap:anywhere}iframe{width:100%;border:0;height:680px}
+</style></head><body>
+<!-- lesson-nav -->
+<nav aria-label="Reading order" style="font:16px/1.6 system-ui;text-align:center;padding:16px 4px"><a href="README.html">Contents</a></nav>
+<!-- /lesson-nav -->
+<main><blockquote>
+<p><a href="README.html">Reading index</a> · <a href="https://github.com/opencv/opencv/blob/3b97711e5f3006badbf7a6bd03fc7fc9f192571b/doc/py_tutorials/py_imgproc/py_transforms/py_fourier_transform/py_fourier_transform.markdown">Original</a> · <a href="https://github.com/opencv/opencv/blob/3b97711e5f3006badbf7a6bd03fc7fc9f192571b/doc/py_tutorials/py_imgproc/py_transforms/py_fourier_transform/py_fourier_transform.markdown">Pinned source</a><br> OpenCV contributors · Apache-2.0 · <a href="licenses/opencv-LICENSE.txt">LICENSE</a> · <a href="licenses/opencv-COPYRIGHT.txt">COPYRIGHT</a><br> Markdown edition. Formatting and resource links converted for this collection.</p>
+</blockquote>
+<hr />
+<h1 id="fourier-transform">Fourier Transform</h1>
+<h2 id="goal">Goal</h2>
+<p>In this section, we will learn - To find the Fourier Transform of images using OpenCV - To utilize the FFT functions available in Numpy - Some applications of Fourier Transform - We will see following functions : <strong>cv.dft()</strong>, <strong>cv.idft()</strong> etc</p>
+<h2 id="theory">Theory</h2>
+<p>Fourier Transform is used to analyze the frequency characteristics of various filters. For images, <strong>2D Discrete Fourier Transform (DFT)</strong> is used to find the frequency domain. A fast algorithm called <strong>Fast Fourier Transform (FFT)</strong> is used for calculation of DFT. Details about these can be found in any image processing or signal processing textbooks. Please see Additional Resources_ section.</p>
+<p>For a sinusoidal signal, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>A</mi><mo>sin</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>2</mn><mi>π</mi><mi>f</mi><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">x(t) = A \sin(2 \pi ft)</annotation></semantics></math>, we can say <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>f</mi><annotation encoding="application/x-tex">f</annotation></semantics></math> is the frequency of signal, and if its frequency domain is taken, we can see a spike at <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>f</mi><annotation encoding="application/x-tex">f</annotation></semantics></math>. If signal is sampled to form a discrete signal, we get the same frequency domain, but is periodic in the range <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">[</mo><mi>−</mi><mi>π</mi><mo>,</mo><mi>π</mi><mo stretchy="true" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">[- \pi, \pi]</annotation></semantics></math> or <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">[</mo><mn>0</mn><mo>,</mo><mn>2</mn><mi>π</mi><mo stretchy="true" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">[0,2\pi]</annotation></semantics></math> (or <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">[</mo><mn>0</mn><mo>,</mo><mi>N</mi><mo stretchy="true" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">[0,N]</annotation></semantics></math> for N-point DFT). You can consider an image as a signal which is sampled in two directions. So taking fourier transform in both X and Y directions gives you the frequency representation of image.</p>
+<p>More intuitively, for the sinusoidal signal, if the amplitude varies so fast in short time, you can say it is a high frequency signal. If it varies slowly, it is a low frequency signal. You can extend the same idea to images. Where does the amplitude varies drastically in images ? At the edge points, or noises. So we can say, edges and noises are high frequency contents in an image. If there is no much changes in amplitude, it is a low frequency component. ( Some links are added to Additional Resources_ which explains frequency transform intuitively with examples).</p>
+<p>Now we will see how to find the Fourier Transform.</p>
+<h2 id="fourier-transform-in-numpy">Fourier Transform in Numpy</h2>
+<p>First we will see how to find Fourier Transform using Numpy. Numpy has an FFT package to do this. <strong>np.fft.fft2()</strong> provides us the frequency transform which will be a complex array. Its first argument is the input image, which is grayscale. Second argument is optional which decides the size of output array. If it is greater than size of input image, input image is padded with zeros before calculation of FFT. If it is less than input image, input image will be cropped. If no arguments passed, Output array size will be same as input.</p>
+<p>Now once you got the result, zero frequency component (DC component) will be at top left corner. If you want to bring it to center, you need to shift the result by <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mfrac><mi>N</mi><mn>2</mn></mfrac><annotation encoding="application/x-tex">\frac{N}{2}</annotation></semantics></math> in both the directions. This is simply done by the function, <strong>np.fft.fftshift()</strong>. (It is more easier to analyze). Once you found the frequency transform, you can find the magnitude spectrum.</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> cv2 <span class="im">as</span> cv</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> matplotlib <span class="im">import</span> pyplot <span class="im">as</span> plt</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>img <span class="op">=</span> cv.imread(<span class="st">&#39;messi5.jpg&#39;</span>, cv.IMREAD_GRAYSCALE)</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> img <span class="kw">is</span> <span class="kw">not</span> <span class="va">None</span>, <span class="st">&quot;file could not be read, check with os.path.exists()&quot;</span></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>f <span class="op">=</span> np.fft.fft2(img)</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>fshift <span class="op">=</span> np.fft.fftshift(f)</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>magnitude_spectrum <span class="op">=</span> <span class="dv">20</span><span class="op">*</span>np.log(np.<span class="bu">abs</span>(fshift))</span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>plt.subplot(<span class="dv">121</span>),plt.imshow(img, cmap <span class="op">=</span> <span class="st">&#39;gray&#39;</span>)</span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>plt.title(<span class="st">&#39;Input Image&#39;</span>), plt.xticks([]), plt.yticks([])</span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>plt.subplot(<span class="dv">122</span>),plt.imshow(magnitude_spectrum, cmap <span class="op">=</span> <span class="st">&#39;gray&#39;</span>)</span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>plt.title(<span class="st">&#39;Magnitude Spectrum&#39;</span>), plt.xticks([]), plt.yticks([])</span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code></pre></div>
+<p>Result look like below:</p>
+<p><img src="media/6d1901080861046555bbebcd.jpg" alt="image" /></p>
+<p>See, You can see more whiter region at the center showing low frequency content is more.</p>
+<p>So you found the frequency transform Now you can do some operations in frequency domain, like high pass filtering and reconstruct the image, ie find inverse DFT. For that you simply remove the low frequencies by masking with a rectangular window of size 60x60. Then apply the inverse shift using <strong>np.fft.ifftshift()</strong> so that DC component again come at the top-left corner. Then find inverse FFT using <strong>np.ifft2()</strong> function. The result, again, will be a complex number. You can take its absolute value.</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>rows, cols <span class="op">=</span> img.shape</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>crow, ccol <span class="op">=</span> rows<span class="op">//</span><span class="dv">2</span>, cols<span class="op">//</span><span class="dv">2</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>fshift[crow<span class="op">-</span><span class="dv">30</span>:crow<span class="op">+</span><span class="dv">31</span>, ccol<span class="op">-</span><span class="dv">30</span>:ccol<span class="op">+</span><span class="dv">31</span>] <span class="op">=</span> <span class="dv">0</span></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>f_ishift <span class="op">=</span> np.fft.ifftshift(fshift)</span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>img_back <span class="op">=</span> np.fft.ifft2(f_ishift)</span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>img_back <span class="op">=</span> np.real(img_back)</span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>plt.subplot(<span class="dv">131</span>),plt.imshow(img, cmap <span class="op">=</span> <span class="st">&#39;gray&#39;</span>)</span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>plt.title(<span class="st">&#39;Input Image&#39;</span>), plt.xticks([]), plt.yticks([])</span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a>plt.subplot(<span class="dv">132</span>),plt.imshow(img_back, cmap <span class="op">=</span> <span class="st">&#39;gray&#39;</span>)</span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a>plt.title(<span class="st">&#39;Image after HPF&#39;</span>), plt.xticks([]), plt.yticks([])</span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a>plt.subplot(<span class="dv">133</span>),plt.imshow(img_back)</span>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a>plt.title(<span class="st">&#39;Result in JET&#39;</span>), plt.xticks([]), plt.yticks([])</span>
+<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code></pre></div>
+<p>Result look like below:</p>
+<p><img src="media/44cfad46810d17910cde8bb2.jpg" alt="image" /></p>
+<p>The result shows High Pass Filtering is an edge detection operation. This is what we have seen in Image Gradients chapter. This also shows that most of the image data is present in the Low frequency region of the spectrum. Anyway we have seen how to find DFT, IDFT etc in Numpy. Now let's see how to do it in OpenCV.</p>
+<p>If you closely watch the result, especially the last image in JET color, you can see some artifacts (One instance I have marked in red arrow). It shows some ripple like structures there, and it is called <strong>ringing effects</strong>. It is caused by the rectangular window we used for masking. This mask is converted to sinc shape which causes this problem. So rectangular windows is not used for filtering. Better option is Gaussian Windows.</p>
+<h2 id="fourier-transform-in-opencv">Fourier Transform in OpenCV</h2>
+<p>OpenCV provides the functions <strong>cv.dft()</strong> and <strong>cv.idft()</strong> for this. It returns the same result as previous, but with two channels. First channel will have the real part of the result and second channel will have the imaginary part of the result. The input image should be converted to np.float32 first. We will see how to do it.</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> cv2 <span class="im">as</span> cv</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> matplotlib <span class="im">import</span> pyplot <span class="im">as</span> plt</span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>img <span class="op">=</span> cv.imread(<span class="st">&#39;messi5.jpg&#39;</span>, cv.IMREAD_GRAYSCALE)</span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> img <span class="kw">is</span> <span class="kw">not</span> <span class="va">None</span>, <span class="st">&quot;file could not be read, check with os.path.exists()&quot;</span></span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>dft <span class="op">=</span> cv.dft(np.float32(img),flags <span class="op">=</span> cv.DFT_COMPLEX_OUTPUT)</span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>dft_shift <span class="op">=</span> np.fft.fftshift(dft)</span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a>magnitude_spectrum <span class="op">=</span> <span class="dv">20</span><span class="op">*</span>np.log(cv.magnitude(dft_shift[:,:,<span class="dv">0</span>],dft_shift[:,:,<span class="dv">1</span>]))</span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a>plt.subplot(<span class="dv">121</span>),plt.imshow(img, cmap <span class="op">=</span> <span class="st">&#39;gray&#39;</span>)</span>
+<span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a>plt.title(<span class="st">&#39;Input Image&#39;</span>), plt.xticks([]), plt.yticks([])</span>
+<span id="cb3-15"><a href="#cb3-15" aria-hidden="true" tabindex="-1"></a>plt.subplot(<span class="dv">122</span>),plt.imshow(magnitude_spectrum, cmap <span class="op">=</span> <span class="st">&#39;gray&#39;</span>)</span>
+<span id="cb3-16"><a href="#cb3-16" aria-hidden="true" tabindex="-1"></a>plt.title(<span class="st">&#39;Magnitude Spectrum&#39;</span>), plt.xticks([]), plt.yticks([])</span>
+<span id="cb3-17"><a href="#cb3-17" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code></pre></div>
+<p><strong>Note</strong> You can also use <strong>cv.cartToPolar()</strong> which returns both magnitude and phase in a single shot</p>
+<p>So, now we have to do inverse DFT. In previous session, we created a HPF, this time we will see how to remove high frequency contents in the image, ie we apply LPF to image. It actually blurs the image. For this, we create a mask first with high value (1) at low frequencies, ie we pass the LF content, and 0 at HF region.</p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>rows, cols <span class="op">=</span> img.shape</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>crow, ccol <span class="op">=</span> rows<span class="op">//</span><span class="dv">2</span>, cols<span class="op">//</span><span class="dv">2</span></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a><span class="co"># create a mask first, center square is 1, remaining all zeros</span></span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>mask <span class="op">=</span> np.zeros((rows,cols,<span class="dv">2</span>),np.uint8)</span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>mask[crow<span class="op">-</span><span class="dv">30</span>:crow<span class="op">+</span><span class="dv">30</span>, ccol<span class="op">-</span><span class="dv">30</span>:ccol<span class="op">+</span><span class="dv">30</span>] <span class="op">=</span> <span class="dv">1</span></span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a><span class="co"># apply mask and inverse DFT</span></span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a>fshift <span class="op">=</span> dft_shift<span class="op">*</span>mask</span>
+<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a>f_ishift <span class="op">=</span> np.fft.ifftshift(fshift)</span>
+<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a>img_back <span class="op">=</span> cv.idft(f_ishift)</span>
+<span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a>img_back <span class="op">=</span> cv.magnitude(img_back[:,:,<span class="dv">0</span>],img_back[:,:,<span class="dv">1</span>])</span>
+<span id="cb4-13"><a href="#cb4-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-14"><a href="#cb4-14" aria-hidden="true" tabindex="-1"></a>plt.subplot(<span class="dv">121</span>),plt.imshow(img, cmap <span class="op">=</span> <span class="st">&#39;gray&#39;</span>)</span>
+<span id="cb4-15"><a href="#cb4-15" aria-hidden="true" tabindex="-1"></a>plt.title(<span class="st">&#39;Input Image&#39;</span>), plt.xticks([]), plt.yticks([])</span>
+<span id="cb4-16"><a href="#cb4-16" aria-hidden="true" tabindex="-1"></a>plt.subplot(<span class="dv">122</span>),plt.imshow(img_back, cmap <span class="op">=</span> <span class="st">&#39;gray&#39;</span>)</span>
+<span id="cb4-17"><a href="#cb4-17" aria-hidden="true" tabindex="-1"></a>plt.title(<span class="st">&#39;Magnitude Spectrum&#39;</span>), plt.xticks([]), plt.yticks([])</span>
+<span id="cb4-18"><a href="#cb4-18" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code></pre></div>
+<p>See the result:</p>
+<p><img src="media/638a6de5001e25634ef73cc7.jpg" alt="image" /></p>
+<p><strong>Note</strong> As usual, OpenCV functions <strong>cv.dft()</strong> and <strong>cv.idft()</strong> are faster than Numpy counterparts. But Numpy functions are more user-friendly. For more details about performance issues, see below section.</p>
+<h1 id="performance-optimization-of-dft">Performance Optimization of DFT</h1>
+<p>Performance of DFT calculation is better for some array size. It is fastest when array size is power of two. The arrays whose size is a product of 2’s, 3’s, and 5’s are also processed quite efficiently. So if you are worried about the performance of your code, you can modify the size of the array to any optimal size (by padding zeros) before finding DFT. For OpenCV, you have to manually pad zeros. But for Numpy, you specify the new size of FFT calculation, and it will automatically pad zeros for you.</p>
+<p>So how do we find this optimal size ? OpenCV provides a function, <strong>cv.getOptimalDFTSize()</strong> for this. It is applicable to both <strong>cv.dft()</strong> and <strong>np.fft.fft2()</strong>. Let's check their performance using IPython magic command %timeit.</p>
+<div class="sourceCode" id="cb5"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>In [<span class="dv">15</span>]: img <span class="op">=</span> cv.imread(<span class="st">&#39;messi5.jpg&#39;</span>, cv.IMREAD_GRAYSCALE)</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>In [<span class="dv">16</span>]: <span class="cf">assert</span> img <span class="kw">is</span> <span class="kw">not</span> <span class="va">None</span>, <span class="st">&quot;file could not be read, check with os.path.exists()&quot;</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>In [<span class="dv">17</span>]: rows,cols <span class="op">=</span> img.shape</span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>In [<span class="dv">18</span>]: <span class="bu">print</span>(<span class="st">&quot;</span><span class="sc">{}</span><span class="st"> </span><span class="sc">{}</span><span class="st">&quot;</span>.<span class="bu">format</span>(rows,cols))</span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a><span class="dv">342</span> <span class="dv">548</span></span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>In [<span class="dv">19</span>]: nrows <span class="op">=</span> cv.getOptimalDFTSize(rows)</span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>In [<span class="dv">20</span>]: ncols <span class="op">=</span> cv.getOptimalDFTSize(cols)</span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a>In [<span class="dv">21</span>]: <span class="bu">print</span>(<span class="st">&quot;</span><span class="sc">{}</span><span class="st"> </span><span class="sc">{}</span><span class="st">&quot;</span>.<span class="bu">format</span>(nrows,ncols))</span>
+<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a><span class="dv">360</span> <span class="dv">576</span></span></code></pre></div>
+<p>See, the size (342,548) is modified to (360, 576). Now let's pad it with zeros (for OpenCV) and find their DFT calculation performance. You can do it by creating a new big zero array and copy the data to it, or use <strong>cv.copyMakeBorder()</strong>.</p>
+<div class="sourceCode" id="cb6"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>nimg <span class="op">=</span> np.zeros((nrows,ncols))</span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>nimg[:rows,:cols] <span class="op">=</span> img</span></code></pre></div>
+<p>OR:</p>
+<div class="sourceCode" id="cb7"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>right <span class="op">=</span> ncols <span class="op">-</span> cols</span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>bottom <span class="op">=</span> nrows <span class="op">-</span> rows</span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>bordertype <span class="op">=</span> cv.BORDER_CONSTANT <span class="co">#just to avoid line breakup in PDF file</span></span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>nimg <span class="op">=</span> cv.copyMakeBorder(img,<span class="dv">0</span>,bottom,<span class="dv">0</span>,right,bordertype, value <span class="op">=</span> <span class="dv">0</span>)</span></code></pre></div>
+<p>Now we calculate the DFT performance comparison of Numpy function:</p>
+<div class="sourceCode" id="cb8"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>In [<span class="dv">22</span>]: <span class="op">%</span>timeit fft1 <span class="op">=</span> np.fft.fft2(img)</span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a><span class="dv">10</span> loops, best of <span class="dv">3</span>: <span class="fl">40.9</span> ms per loop</span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>In [<span class="dv">23</span>]: <span class="op">%</span>timeit fft2 <span class="op">=</span> np.fft.fft2(img,[nrows,ncols])</span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a><span class="dv">100</span> loops, best of <span class="dv">3</span>: <span class="fl">10.4</span> ms per loop</span></code></pre></div>
+<p>It shows a 4x speedup. Now we will try the same with OpenCV functions.</p>
+<div class="sourceCode" id="cb9"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>In [<span class="dv">24</span>]: <span class="op">%</span>timeit dft1<span class="op">=</span> cv.dft(np.float32(img),flags<span class="op">=</span>cv.DFT_COMPLEX_OUTPUT)</span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a><span class="dv">100</span> loops, best of <span class="dv">3</span>: <span class="fl">13.5</span> ms per loop</span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>In [<span class="dv">27</span>]: <span class="op">%</span>timeit dft2<span class="op">=</span> cv.dft(np.float32(nimg),flags<span class="op">=</span>cv.DFT_COMPLEX_OUTPUT)</span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a><span class="dv">100</span> loops, best of <span class="dv">3</span>: <span class="fl">3.11</span> ms per loop</span></code></pre></div>
+<p>It also shows a 4x speed-up. You can also see that OpenCV functions are around 3x faster than Numpy functions. This can be tested for inverse FFT also, and that is left as an exercise for you.</p>
+<h2 id="why-laplacian-is-a-high-pass-filter">Why Laplacian is a High Pass Filter?</h2>
+<p>A similar question was asked in a forum. The question is, why Laplacian is a high pass filter? Why Sobel is a HPF? etc. And the first answer given to it was in terms of Fourier Transform. Just take the fourier transform of Laplacian for some higher size of FFT. Analyze it:</p>
+<div class="sourceCode" id="cb10"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> cv2 <span class="im">as</span> cv</span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> matplotlib <span class="im">import</span> pyplot <span class="im">as</span> plt</span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a><span class="co"># simple averaging filter without scaling parameter</span></span>
+<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a>mean_filter <span class="op">=</span> np.ones((<span class="dv">3</span>,<span class="dv">3</span>))</span>
+<span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-8"><a href="#cb10-8" aria-hidden="true" tabindex="-1"></a><span class="co"># creating a gaussian filter</span></span>
+<span id="cb10-9"><a href="#cb10-9" aria-hidden="true" tabindex="-1"></a>x <span class="op">=</span> cv.getGaussianKernel(<span class="dv">5</span>,<span class="dv">10</span>)</span>
+<span id="cb10-10"><a href="#cb10-10" aria-hidden="true" tabindex="-1"></a>gaussian <span class="op">=</span> x<span class="op">*</span>x.T</span>
+<span id="cb10-11"><a href="#cb10-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-12"><a href="#cb10-12" aria-hidden="true" tabindex="-1"></a><span class="co"># different edge detecting filters</span></span>
+<span id="cb10-13"><a href="#cb10-13" aria-hidden="true" tabindex="-1"></a><span class="co"># scharr in x-direction</span></span>
+<span id="cb10-14"><a href="#cb10-14" aria-hidden="true" tabindex="-1"></a>scharr <span class="op">=</span> np.array([[<span class="op">-</span><span class="dv">3</span>, <span class="dv">0</span>, <span class="dv">3</span>],</span>
+<span id="cb10-15"><a href="#cb10-15" aria-hidden="true" tabindex="-1"></a>                   [<span class="op">-</span><span class="dv">10</span>,<span class="dv">0</span>,<span class="dv">10</span>],</span>
+<span id="cb10-16"><a href="#cb10-16" aria-hidden="true" tabindex="-1"></a>                   [<span class="op">-</span><span class="dv">3</span>, <span class="dv">0</span>, <span class="dv">3</span>]])</span>
+<span id="cb10-17"><a href="#cb10-17" aria-hidden="true" tabindex="-1"></a><span class="co"># sobel in x direction</span></span>
+<span id="cb10-18"><a href="#cb10-18" aria-hidden="true" tabindex="-1"></a>sobel_x<span class="op">=</span> np.array([[<span class="op">-</span><span class="dv">1</span>, <span class="dv">0</span>, <span class="dv">1</span>],</span>
+<span id="cb10-19"><a href="#cb10-19" aria-hidden="true" tabindex="-1"></a>                   [<span class="op">-</span><span class="dv">2</span>, <span class="dv">0</span>, <span class="dv">2</span>],</span>
+<span id="cb10-20"><a href="#cb10-20" aria-hidden="true" tabindex="-1"></a>                   [<span class="op">-</span><span class="dv">1</span>, <span class="dv">0</span>, <span class="dv">1</span>]])</span>
+<span id="cb10-21"><a href="#cb10-21" aria-hidden="true" tabindex="-1"></a><span class="co"># sobel in y direction</span></span>
+<span id="cb10-22"><a href="#cb10-22" aria-hidden="true" tabindex="-1"></a>sobel_y<span class="op">=</span> np.array([[<span class="op">-</span><span class="dv">1</span>,<span class="op">-</span><span class="dv">2</span>,<span class="op">-</span><span class="dv">1</span>],</span>
+<span id="cb10-23"><a href="#cb10-23" aria-hidden="true" tabindex="-1"></a>                   [<span class="dv">0</span>, <span class="dv">0</span>, <span class="dv">0</span>],</span>
+<span id="cb10-24"><a href="#cb10-24" aria-hidden="true" tabindex="-1"></a>                   [<span class="dv">1</span>, <span class="dv">2</span>, <span class="dv">1</span>]])</span>
+<span id="cb10-25"><a href="#cb10-25" aria-hidden="true" tabindex="-1"></a><span class="co"># laplacian</span></span>
+<span id="cb10-26"><a href="#cb10-26" aria-hidden="true" tabindex="-1"></a>laplacian<span class="op">=</span>np.array([[<span class="dv">0</span>, <span class="dv">1</span>, <span class="dv">0</span>],</span>
+<span id="cb10-27"><a href="#cb10-27" aria-hidden="true" tabindex="-1"></a>                    [<span class="dv">1</span>,<span class="op">-</span><span class="dv">4</span>, <span class="dv">1</span>],</span>
+<span id="cb10-28"><a href="#cb10-28" aria-hidden="true" tabindex="-1"></a>                    [<span class="dv">0</span>, <span class="dv">1</span>, <span class="dv">0</span>]])</span>
+<span id="cb10-29"><a href="#cb10-29" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-30"><a href="#cb10-30" aria-hidden="true" tabindex="-1"></a>filters <span class="op">=</span> [mean_filter, gaussian, laplacian, sobel_x, sobel_y, scharr]</span>
+<span id="cb10-31"><a href="#cb10-31" aria-hidden="true" tabindex="-1"></a>filter_name <span class="op">=</span> [<span class="st">&#39;mean_filter&#39;</span>, <span class="st">&#39;gaussian&#39;</span>,<span class="st">&#39;laplacian&#39;</span>, <span class="st">&#39;sobel_x&#39;</span>, <span class="op">\</span></span>
+<span id="cb10-32"><a href="#cb10-32" aria-hidden="true" tabindex="-1"></a>                <span class="st">&#39;sobel_y&#39;</span>, <span class="st">&#39;scharr_x&#39;</span>]</span>
+<span id="cb10-33"><a href="#cb10-33" aria-hidden="true" tabindex="-1"></a>fft_filters <span class="op">=</span> [np.fft.fft2(x) <span class="cf">for</span> x <span class="kw">in</span> filters]</span>
+<span id="cb10-34"><a href="#cb10-34" aria-hidden="true" tabindex="-1"></a>fft_shift <span class="op">=</span> [np.fft.fftshift(y) <span class="cf">for</span> y <span class="kw">in</span> fft_filters]</span>
+<span id="cb10-35"><a href="#cb10-35" aria-hidden="true" tabindex="-1"></a>mag_spectrum <span class="op">=</span> [np.log(np.<span class="bu">abs</span>(z)<span class="op">+</span><span class="dv">1</span>) <span class="cf">for</span> z <span class="kw">in</span> fft_shift]</span>
+<span id="cb10-36"><a href="#cb10-36" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-37"><a href="#cb10-37" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> i <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">6</span>):</span>
+<span id="cb10-38"><a href="#cb10-38" aria-hidden="true" tabindex="-1"></a>    plt.subplot(<span class="dv">2</span>,<span class="dv">3</span>,i<span class="op">+</span><span class="dv">1</span>),plt.imshow(mag_spectrum[i],cmap <span class="op">=</span> <span class="st">&#39;gray&#39;</span>)</span>
+<span id="cb10-39"><a href="#cb10-39" aria-hidden="true" tabindex="-1"></a>    plt.title(filter_name[i]), plt.xticks([]), plt.yticks([])</span>
+<span id="cb10-40"><a href="#cb10-40" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-41"><a href="#cb10-41" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code></pre></div>
+<p>See the result:</p>
+<p><img src="media/44465c774d3d54245ef920fe.jpg" alt="image" /></p>
+<p>From image, you can see what frequency region each kernel blocks, and what region it passes. From that information, we can say why each kernel is a HPF or a LPF</p>
+<h2 id="additional-resources">Additional Resources</h2>
+<ol type="1">
+<li><a href="http://homepages.inf.ed.ac.uk/rbf/HIPR2/fourier.htm">Fourier Transform</a> at HIPR</li>
+<li><a href="http://dsp.stackexchange.com/q/1637/818">What does frequency domain denote in case of images?</a></li>
+</ol>
+</main>
+<!-- lesson-nav -->
+<nav aria-label="Reading order" style="font:16px/1.6 system-ui;text-align:center;padding:16px 4px"><a href="README.html">Contents</a></nav>
+<!-- /lesson-nav -->
+</body></html>

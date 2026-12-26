@@ -1,0 +1,176 @@
+<!doctype html><html lang="en" data-offline-render><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Linear models for classification</title><style>
+body{max-width:860px;margin:auto;padding:20px;font:18px/1.65 system-ui,sans-serif;color:#182c40}
+a{color:#065987}img,video{max-width:100%;height:auto}pre,math[display=block],table{overflow:auto;display:block}
+pre{background:#f1f6fa;padding:15px;font:15px/1.5 monospace}
+th,td{padding:6px 12px;border:1px solid #bbb}table{border-collapse:collapse}
+summary{cursor:pointer;color:#065987}blockquote{margin:12px 0;padding:8px 18px;background:#eff6fa}
+h1,h2,h3{line-height:1.25}html{overflow-wrap:anywhere}iframe{width:100%;border:0;height:680px}
+</style></head><body>
+<!-- lesson-nav -->
+<nav aria-label="Reading order" style="font:16px/1.6 system-ui;text-align:center;padding:16px 4px"><a href="maximum-likelihood.html">← Previous · Maximum likelihood and regularization</a> · <a href="README.html">Contents</a> · <a href="types-of-bias.html">Next · Types of bias →</a></nav>
+<!-- /lesson-nav -->
+<main><blockquote>
+<p><a href="README.html">Reading index</a> · <a href="https://inria.github.io/scikit-learn-mooc/python_scripts/logistic_regression.html">Original</a> · <a href="https://github.com/INRIA/scikit-learn-mooc/blob/f09e4c5e8a624611787fca45d16ba408036d06d3/jupyterlite/files/notebooks/logistic_regression.ipynb">Pinned source</a><br> The scikit-learn MOOC developers · <a href="https://doi.org/10.5281/zenodo.7220306">DOI</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> · <a href="https://github.com/INRIA/scikit-learn-mooc/blob/3335e11/LICENSE">license</a><br> Markdown edition. Formatting and resource links converted for this collection.</p>
+</blockquote>
+<hr />
+<h1 id="linear-models-for-classification">Linear models for classification</h1>
+<p>In regression, we saw that the target to be predicted is a continuous variable. In classification, the target is discrete (e.g. categorical).</p>
+<p>In this notebook we go back to the penguin dataset. However, this time the task is to predict the penguin species using the culmen information. We also simplify our classification problem by selecting only 2 of the penguin species to solve a binary classification problem.</p>
+<div class="admonition note alert alert-info">
+<p class="first admonition-title" style="font-weight: bold;">Note</p>
+<p class="last">If you want a deeper overview regarding this dataset, you can refer to the
+Appendix - Datasets description section at the end of this MOOC.</p>
+</div>
+
+<div class="sourceCode" id="cb1"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> pandas <span class="im">as</span> pd</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>penguins <span class="op">=</span> pd.read_csv(<span class="st">&quot;../datasets/penguins_classification.csv&quot;</span>)</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="co"># only keep the Adelie and Chinstrap classes</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>penguins <span class="op">=</span> (</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>    penguins.set_index(<span class="st">&quot;Species&quot;</span>).loc[[<span class="st">&quot;Adelie&quot;</span>, <span class="st">&quot;Chinstrap&quot;</span>]].reset_index()</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>culmen_columns <span class="op">=</span> [<span class="st">&quot;Culmen Length (mm)&quot;</span>, <span class="st">&quot;Culmen Depth (mm)&quot;</span>]</span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>target_column <span class="op">=</span> <span class="st">&quot;Species&quot;</span></span></code></pre></div>
+<p>We can quickly start by visualizing the feature distribution by class:</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> matplotlib.pyplot <span class="im">as</span> plt</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> feature_name <span class="kw">in</span> culmen_columns:</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>    plt.figure()</span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>    <span class="co"># plot the histogram for each specie</span></span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>    penguins.groupby(<span class="st">&quot;Species&quot;</span>)[feature_name].plot.hist(alpha<span class="op">=</span><span class="fl">0.5</span>, legend<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>    plt.xlabel(feature_name)</span></code></pre></div>
+<p><img src="media/2e72f811e19f61ae5f3bf77d.png" /></p>
+<p><img src="media/7d5754968c3d9929e5614a34.png" /></p>
+<p>We can observe that we have quite a simple problem. When the culmen length increases, the probability that the penguin is a Chinstrap is closer to 1. However, the culmen depth is not helpful for predicting the penguin species.</p>
+<p>For model fitting, we separate the target from the data and we create a training and a testing set.</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.model_selection <span class="im">import</span> train_test_split</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>penguins_train, penguins_test <span class="op">=</span> train_test_split(penguins, random_state<span class="op">=</span><span class="dv">0</span>)</span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>data_train <span class="op">=</span> penguins_train[culmen_columns]</span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>data_test <span class="op">=</span> penguins_test[culmen_columns]</span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>target_train <span class="op">=</span> penguins_train[target_column]</span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>target_test <span class="op">=</span> penguins_test[target_column]</span></code></pre></div>
+<p>The linear regression that we previously saw predicts a continuous output. When the target is a binary outcome, one can use the logistic function to model the probability. This model is known as logistic regression.</p>
+<p>Scikit-learn provides the class <code>LogisticRegression</code> which implements this algorithm.</p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.pipeline <span class="im">import</span> make_pipeline</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.preprocessing <span class="im">import</span> StandardScaler</span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.linear_model <span class="im">import</span> LogisticRegression</span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>logistic_regression <span class="op">=</span> make_pipeline(StandardScaler(), LogisticRegression())</span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>logistic_regression.fit(data_train, target_train)</span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>accuracy <span class="op">=</span> logistic_regression.score(data_test, target_test)</span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f&quot;Accuracy on test set: </span><span class="sc">{</span>accuracy<span class="sc">:.3f}</span><span class="ss">&quot;</span>)</span></code></pre></div>
+<pre class="text"><code>Accuracy on test set: 1.000</code></pre>
+<p>Since we are dealing with a classification problem containing only 2 features, it is then possible to observe the decision function boundary. The boundary is the rule used by our predictive model to affect a class label given the feature values of the sample.</p>
+<div class="admonition note alert alert-info">
+<p class="first admonition-title" style="font-weight: bold;">Note</p>
+<p>Here, we use the class <tt class="docutils literal">DecisionBoundaryDisplay</tt>. This educational tool allows
+us to gain some insights by plotting the decision function boundary learned by
+the classifier in a 2 dimensional feature space.</p>
+<p class="last">Notice however that in more realistic machine learning contexts, one would
+typically fit on more than two features at once and therefore it would not be
+possible to display such a visualization of the decision boundary in
+general.</p>
+</div>
+
+<div class="sourceCode" id="cb6"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> seaborn <span class="im">as</span> sns</span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.inspection <span class="im">import</span> DecisionBoundaryDisplay</span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>DecisionBoundaryDisplay.from_estimator(</span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>    logistic_regression,</span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>    data_test,</span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a>    response_method<span class="op">=</span><span class="st">&quot;predict&quot;</span>,</span>
+<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a>    cmap<span class="op">=</span><span class="st">&quot;RdBu_r&quot;</span>,</span>
+<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a>    alpha<span class="op">=</span><span class="fl">0.5</span>,</span>
+<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb6-11"><a href="#cb6-11" aria-hidden="true" tabindex="-1"></a>sns.scatterplot(</span>
+<span id="cb6-12"><a href="#cb6-12" aria-hidden="true" tabindex="-1"></a>    data<span class="op">=</span>penguins_test,</span>
+<span id="cb6-13"><a href="#cb6-13" aria-hidden="true" tabindex="-1"></a>    x<span class="op">=</span>culmen_columns[<span class="dv">0</span>],</span>
+<span id="cb6-14"><a href="#cb6-14" aria-hidden="true" tabindex="-1"></a>    y<span class="op">=</span>culmen_columns[<span class="dv">1</span>],</span>
+<span id="cb6-15"><a href="#cb6-15" aria-hidden="true" tabindex="-1"></a>    hue<span class="op">=</span>target_column,</span>
+<span id="cb6-16"><a href="#cb6-16" aria-hidden="true" tabindex="-1"></a>    palette<span class="op">=</span>[<span class="st">&quot;tab:red&quot;</span>, <span class="st">&quot;tab:blue&quot;</span>],</span>
+<span id="cb6-17"><a href="#cb6-17" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb6-18"><a href="#cb6-18" aria-hidden="true" tabindex="-1"></a>_ <span class="op">=</span> plt.title(<span class="st">&quot;Decision boundary of the trained</span><span class="ch">\n</span><span class="st"> LogisticRegression&quot;</span>)</span></code></pre></div>
+<p><img src="media/4d913c484b426c5c1df1a777.png" /></p>
+<p>Thus, we see that our decision function is represented by a straight line separating the 2 classes.</p>
+<p>For the mathematically inclined reader, the equation of the decision boundary is:</p>
+<pre><code>coef0 * x0 + coef1 * x1 + intercept = 0</code></pre>
+<p>where <code>x0</code> is <code>"Culmen Length (mm)"</code> and <code>x1</code> is <code>"Culmen Depth (mm)"</code>.</p>
+<p>This equation is equivalent to (assuming that <code>coef1</code> is non-zero):</p>
+<pre><code>x1 = coef0 / coef1 * x0 - intercept / coef1</code></pre>
+<p>which is the equation of a straight line.</p>
+<p>Since the line is oblique, it means that both coefficients (also called weights) are non-null:</p>
+<div class="sourceCode" id="cb9"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>coefs <span class="op">=</span> logistic_regression[<span class="op">-</span><span class="dv">1</span>].coef_[<span class="dv">0</span>]</span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>weights <span class="op">=</span> pd.Series(coefs, index<span class="op">=</span>[<span class="ss">f&quot;Weight for &#39;</span><span class="sc">{</span>c<span class="sc">}</span><span class="ss">&#39;&quot;</span> <span class="cf">for</span> c <span class="kw">in</span> culmen_columns])</span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>weights</span></code></pre></div>
+<pre class="text"><code>Weight for &#39;Culmen Length (mm)&#39;    3.724791
+Weight for &#39;Culmen Depth (mm)&#39;    -1.096371
+dtype: float64</code></pre>
+<p>You can <a href="https://scikit-learn.org/stable/modules/compose.html#access-pipeline-steps">access pipeline steps</a> by name or position. In the code above <code>logistic_regression[-1]</code> means the last step of the pipeline. Then you can access the attributes of that step such as <code>coef_</code>. Notice also that the <code>coef_</code> attribute is an array of shape (1, <code>n_features</code>) and then we access it via its first entry. Alternatively one could use <code>coef_.ravel()</code>.</p>
+<p>We are now ready to visualize the weight values as a barplot:</p>
+<div class="sourceCode" id="cb11"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>weights.plot.barh()</span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>_ <span class="op">=</span> plt.title(<span class="st">&quot;Weights of the logistic regression&quot;</span>)</span></code></pre></div>
+<p><img src="media/b28cbc5ad95d5ed82ef463a3.png" /></p>
+<p>If one of the weights had been zero, the decision boundary would have been either horizontal or vertical.</p>
+<p>Furthermore the intercept is also non-zero, which means that the decision does not go through the point with (0, 0) coordinates.</p>
+<h2 id="estimated-predicted-probabilities">(Estimated) predicted probabilities</h2>
+<p>The <code>predict</code> method in classification models returns what we call a "hard class prediction", i.e. the most likely class a given data point would belong to. We can confirm the intuition given by the <code>DecisionBoundaryDisplay</code> by testing on a hypothetical <code>sample</code>:</p>
+<div class="sourceCode" id="cb12"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a>test_penguin <span class="op">=</span> pd.DataFrame(</span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>    {<span class="st">&quot;Culmen Length (mm)&quot;</span>: [<span class="dv">45</span>], <span class="st">&quot;Culmen Depth (mm)&quot;</span>: [<span class="dv">17</span>]}</span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a>logistic_regression.predict(test_penguin)</span></code></pre></div>
+<pre class="text"><code>array([&#39;Chinstrap&#39;], dtype=object)</code></pre>
+<p>In this case, our logistic regression classifier predicts the Chinstrap species. Note that this agrees with the decision boundary plot above: the coordinates of this test data point match a location close to the decision boundary, in the red region.</p>
+<p>As mentioned in the introductory slides 🎥 <strong>Intuitions on linear models</strong>, one can alternatively use the <code>predict_proba</code> method to compute continuous values ("soft predictions") that correspond to an estimation of the confidence of the target belonging to each class.</p>
+<p>For a binary classification scenario, the logistic regression makes both hard and soft predictions based on the <a href="https://en.wikipedia.org/wiki/Logistic_function">logistic function</a> (also called sigmoid function), which is S-shaped and maps any input into a value between 0 and 1.</p>
+<div class="sourceCode" id="cb14"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a>y_pred_proba <span class="op">=</span> logistic_regression.predict_proba(test_penguin)</span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a>y_pred_proba</span></code></pre></div>
+<pre class="text"><code>array([[0.1714923, 0.8285077]])</code></pre>
+<p>More in general, the output of <code>predict_proba</code> is an array of shape (<code>n_samples</code>, <code>n_classes</code>)</p>
+<div class="sourceCode" id="cb16"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a>y_pred_proba.shape</span></code></pre></div>
+<pre class="text"><code>(1, 2)</code></pre>
+<p>Also notice that the sum of (estimated) predicted probabilities across classes is 1.0 for each given sample. We can visualize them for our <code>test_penguin</code> as follows:</p>
+<div class="sourceCode" id="cb18"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a>y_proba_sample <span class="op">=</span> pd.Series(</span>
+<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a>    y_pred_proba.ravel(), index<span class="op">=</span>logistic_regression.classes_</span>
+<span id="cb18-3"><a href="#cb18-3" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb18-4"><a href="#cb18-4" aria-hidden="true" tabindex="-1"></a>y_proba_sample.plot.bar()</span>
+<span id="cb18-5"><a href="#cb18-5" aria-hidden="true" tabindex="-1"></a>plt.ylabel(<span class="st">&quot;Estimated probability&quot;</span>)</span>
+<span id="cb18-6"><a href="#cb18-6" aria-hidden="true" tabindex="-1"></a>_ <span class="op">=</span> plt.title(<span class="st">&quot;Probability of the sample belonging to a penguin class&quot;</span>)</span></code></pre></div>
+<p><img src="media/9c16410f0490a16f8b24ea78.png" /></p>
+<div class="admonition warning alert alert-danger">
+<p class="first admonition-title" style="font-weight: bold;">Warning</p>
+<p class="last">We insist that the output of <tt class="docutils literal">predict_proba</tt> are just estimations. Their
+reliability on being a good estimate of the true conditional class-assignment
+probabilities depends on the quality of the model. Even classifiers with a
+high accuracy on a test set may be overconfident for some individuals and
+underconfident for others.</p>
+</div>
+
+<p>Similarly to the hard decision boundary shown above, one can set the <code>response_method</code> to <code>"predict_proba"</code> in the <code>DecisionBoundaryDisplay</code> to rather show the confidence on individual classifications. In such case the boundaries encode the estimated probablities by color. In particular, when using <a href="https://matplotlib.org/stable/users/explain/colors/colormaps.html#diverging">matplotlib diverging colormaps</a> such as <code>"RdBu_r"</code>, the softer the color, the more unsure about which class to choose (the probability of 0.5 is mapped to white color).</p>
+<p>Equivalently, towards the tails of the curve the sigmoid function approaches its asymptotic values of 0 or 1, which are mapped to darker colors. Indeed, the closer the predicted probability is to 0 or 1, the more confident the classifier is in its predictions.</p>
+<div class="sourceCode" id="cb19"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a>DecisionBoundaryDisplay.from_estimator(</span>
+<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a>    logistic_regression,</span>
+<span id="cb19-3"><a href="#cb19-3" aria-hidden="true" tabindex="-1"></a>    data_test,</span>
+<span id="cb19-4"><a href="#cb19-4" aria-hidden="true" tabindex="-1"></a>    response_method<span class="op">=</span><span class="st">&quot;predict_proba&quot;</span>,</span>
+<span id="cb19-5"><a href="#cb19-5" aria-hidden="true" tabindex="-1"></a>    cmap<span class="op">=</span><span class="st">&quot;RdBu_r&quot;</span>,</span>
+<span id="cb19-6"><a href="#cb19-6" aria-hidden="true" tabindex="-1"></a>    alpha<span class="op">=</span><span class="fl">0.5</span>,</span>
+<span id="cb19-7"><a href="#cb19-7" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb19-8"><a href="#cb19-8" aria-hidden="true" tabindex="-1"></a>sns.scatterplot(</span>
+<span id="cb19-9"><a href="#cb19-9" aria-hidden="true" tabindex="-1"></a>    data<span class="op">=</span>penguins_test,</span>
+<span id="cb19-10"><a href="#cb19-10" aria-hidden="true" tabindex="-1"></a>    x<span class="op">=</span>culmen_columns[<span class="dv">0</span>],</span>
+<span id="cb19-11"><a href="#cb19-11" aria-hidden="true" tabindex="-1"></a>    y<span class="op">=</span>culmen_columns[<span class="dv">1</span>],</span>
+<span id="cb19-12"><a href="#cb19-12" aria-hidden="true" tabindex="-1"></a>    hue<span class="op">=</span>target_column,</span>
+<span id="cb19-13"><a href="#cb19-13" aria-hidden="true" tabindex="-1"></a>    palette<span class="op">=</span>[<span class="st">&quot;tab:red&quot;</span>, <span class="st">&quot;tab:blue&quot;</span>],</span>
+<span id="cb19-14"><a href="#cb19-14" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb19-15"><a href="#cb19-15" aria-hidden="true" tabindex="-1"></a>_ <span class="op">=</span> plt.title(<span class="st">&quot;Predicted probability of the trained</span><span class="ch">\n</span><span class="st"> LogisticRegression&quot;</span>)</span></code></pre></div>
+<p><img src="media/d29b335888d490834e09ce8b.png" /></p>
+<p>For multi-class classification the logistic regression uses the <a href="https://en.wikipedia.org/wiki/Softmax_function">softmax function</a> to make predictions. Giving more details on that scenario is beyond the scope of this MOOC.</p>
+<p>In any case, interested users are referred to the <a href="https://scikit-learn.org/stable/modules/linear_model.html#logistic-regression">scikit-learn user guide</a> for a more mathematical description of the <code>predict_proba</code> method of the <code>LogisticRegression</code> and the respective normalization functions.</p>
+</main>
+<!-- lesson-nav -->
+<nav aria-label="Reading order" style="font:16px/1.6 system-ui;text-align:center;padding:16px 4px"><a href="maximum-likelihood.html">← Previous · Maximum likelihood and regularization</a> · <a href="README.html">Contents</a> · <a href="types-of-bias.html">Next · Types of bias →</a></nav>
+<!-- /lesson-nav -->
+</body></html>

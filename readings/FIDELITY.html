@@ -1,0 +1,27 @@
+<!doctype html><html lang="en" data-offline-render><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Offline edition checks</title><style>
+body{max-width:860px;margin:auto;padding:20px;font:18px/1.65 system-ui,sans-serif;color:#182c40}
+a{color:#065987}img,video{max-width:100%;height:auto}pre,math[display=block],table{overflow:auto;display:block}
+pre{background:#f1f6fa;padding:15px;font:15px/1.5 monospace}
+th,td{padding:6px 12px;border:1px solid #bbb}table{border-collapse:collapse}
+summary{cursor:pointer;color:#065987}blockquote{margin:12px 0;padding:8px 18px;background:#eff6fa}
+h1,h2,h3{line-height:1.25}html{overflow-wrap:anywhere}iframe{width:100%;border:0;height:680px}
+</style></head><body>
+<!-- lesson-nav -->
+<nav aria-label="Reading order" style="font:16px/1.6 system-ui;text-align:center;padding:16px 4px"><a href="README.html">Contents</a></nav>
+<!-- /lesson-nav -->
+<main><h1 id="offline-edition-checks">Offline edition checks</h1>
+<p><a href="README.html">Browser index</a> · <a href="REVIEWS.html">All sources and scores</a></p>
+<h2 id="the-illustrated-transformer">The Illustrated Transformer</h2>
+<p><a href="https://jalammar.github.io/illustrated-transformer/">Jay Alammar’s original</a> · <a href="illustrated-transformer.html">Offline HTML</a> · <a href="https://jalammar.github.io/visualizing-neural-machine-translation-mechanics-of-seq2seq-models-with-attention/">Original attention prerequisite</a> · <a href="attention.html">Offline prerequisite</a></p>
+<p>The previous Markdown edition rendered 37 images but converted the YouTube player to a link. In a case-insensitive comparison of English words and numbers, 4,270 of 4,275 original tokens aligned. This was a formatting conversion, not a verified visual replica. Use the HTML edition.</p>
+<p><img src="transformer-comparison.png" alt="Original at left and offline article at right, showing the encoder and decoder" /></p>
+<p>The left panel shows the source HTML loaded with cached styles and images in Chromium, the right panel the locally saved article. At 1050 × 860 the first comparison produced identical screenshots. The final navigation shifted text rendering slightly. The panels above show the final comparison. That result applies to the pictured viewport. Across the article the normalized text, heading and figure sequence, image dimensions and image bytes matched, including both animated decoding GIFs and the equations in figures. Browser tests excluded advertising, site navigation, analytics and live YouTube playback. The local page adds navigation, credit and a video title.</p>
+<h2 id="other-source-formats">Other source formats</h2>
+<p>The <a href="source-catalog.html">source catalog</a> links each imported reading to its original. In Jay Alammar’s static articles we used the original article HTML and local styles. The attention prerequisite has 11 local video loops. The basics and feedforward lessons use local scripts and fonts. The second article has an unfinished section in the original. The explainability reading uses Jay’s own introduction and chart, with the <a href="https://ex.pegg.io/">Arpeggio resource</a> linked separately.</p>
+<p>The 132 earlier imports were checked against recorded source hashes, using the saved maximum-likelihood snapshot where the live page had changed. The non-Alammar audit checked media references, output formats and embeds. We restored 23 SVG figures in three UvA notebooks, Stanford’s zoomable illustration and two Stanford demos. The D2L introductory reading now includes the entire chapter. The four demos open separately from the articles. In the CTC lesson only the opening interaction is local. The other CTC illustrations remain static. Notebook widget state, third-party embeds, dynamic charts, site styling and some table formatting may differ. A hash match verifies the input or output file, not visual equality. Full page-by-page visual equivalence remains unverified.</p>
+<p>To refresh the browser versions of Markdown articles, run <code>python tools/build_browser_readings.py</code> with Pandoc installed, then <code>python tools/render_reading_navigation.py</code>. Original HTML editions are preserved. The reading order lives in <a href="README.html">README.md</a>.</p>
+</main>
+<!-- lesson-nav -->
+<nav aria-label="Reading order" style="font:16px/1.6 system-ui;text-align:center;padding:16px 4px"><a href="README.html">Contents</a></nav>
+<!-- /lesson-nav -->
+</body></html>

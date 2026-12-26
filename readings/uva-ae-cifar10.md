@@ -364,29 +364,13 @@ for i in range(2):
 ```
 
 
+![](media/ac6f31093bb1ba37baa6dae5.svg)
 
-```text
-<Figure size 288x144 with 1 Axes>
-```
+![](media/16af417a5b7767b241321ef1.svg)
 
+![](media/aeb02c2f02bb9b7a31017289.svg)
 
-
-```text
-<Figure size 288x144 with 1 Axes>
-```
-
-
-
-```text
-<Figure size 288x144 with 1 Axes>
-```
-
-
-
-```text
-<Figure size 288x144 with 1 Axes>
-```
-
+![](media/6362b4c917a13ade45d24b1e.svg)
 
 ### Training the model
 
@@ -628,11 +612,7 @@ plt.show()
 ```
 
 
-
-```text
-<Figure size 432x288 with 1 Axes>
-```
-
+![](media/472ec692b4afb5b51012b78d.svg)
 
 As we initially expected, the reconstruction loss goes down with increasing latent dimensionality. For our model and setup, the two properties seem to be exponentially (or double exponentially) correlated. To understand what these differences in reconstruction error mean, we can visualize example reconstructions of the four models. For simplicity, we visualize four training images of CIFAR10 we have seen already before. For larger models that may overfit, it is recommended to use images from the validation set. 
 
@@ -665,29 +645,13 @@ for latent_dim in model_dict:
 ```
 
 
+![](media/991ff728d8b69bfc61dc209e.svg)
 
-```text
-<Figure size 504x324 with 1 Axes>
-```
+![](media/76b2f11e94607b92919a5629.svg)
 
+![](media/db984a911bade55986226139.svg)
 
-
-```text
-<Figure size 504x324 with 1 Axes>
-```
-
-
-
-```text
-<Figure size 504x324 with 1 Axes>
-```
-
-
-
-```text
-<Figure size 504x324 with 1 Axes>
-```
-
+![](media/82863bd589c3b611dfea066e.svg)
 
 Clearly, the smallest latent dimensionality can only save information about the rough shape and color of the object, but the reconstructed image is extremely blurry and it is hard to recognize the original object in the reconstruction. With 128 features, we can recognize some shapes again although the picture remains blurry. The models with the highest two dimensionalities reconstruct the images quite well. The difference between 256 and 384 is marginal at first sight but can be noticed when comparing, for instance, the backgrounds of the first image (the 384 features model more of the pattern than 256).
 
@@ -704,11 +668,7 @@ visualize_reconstructions(model_dict[256]["model"], rand_imgs)
 ```
 
 
-
-```text
-<Figure size 504x324 with 1 Axes>
-```
-
+![](media/5fefe3cd0a33955b020f7343.svg)
 
 The reconstruction of the noise is quite poor, and seems to introduce some rough patterns. As the input does not follow the patterns of the CIFAR dataset, the model has issues reconstructing it accurately.
 
@@ -732,11 +692,7 @@ visualize_reconstructions(model_dict[256]["model"], plain_imgs)
 ```
 
 
-
-```text
-<Figure size 504x324 with 1 Axes>
-```
-
+![](media/f0f5ef6a8decb6a29fd2975f.svg)
 
 The plain, constant images are reconstructed relatively good although the single color channel contains some noticeable noise. The hard borders of the checkboard pattern are not as sharp as intended, as well as the color progression, both because such patterns never occur in the real-world pictures of CIFAR.
 
@@ -763,11 +719,7 @@ plt.show()
 ```
 
 
-
-```text
-<Figure size 576x360 with 1 Axes>
-```
-
+![](media/94bd5c7d9898dbc7483f254e.svg)
 
 As we can see, the generated images more look like art than realistic images. As the autoencoder was allowed to structure the latent space in whichever way it suits the reconstruction best, there is no incentive to map every possible latent vector to realistic images. Furthermore, the distribution in latent space is unknown to us and doesn't necessarily follow a multivariate normal distribution. Thus, we can conclude that vanilla autoencoders are indeed not generative.
 
@@ -843,53 +795,21 @@ for i in range(8):
 ```
 
 
+![](media/85651fe803e0765735b7c841.svg)
 
-```text
-<Figure size 864x216 with 1 Axes>
-```
+![](media/50d8b6b23eecb11779ccd1be.svg)
 
+![](media/e70659a1b7dcf071c7ec3ab9.svg)
 
+![](media/db807e178863525cf59c195a.svg)
 
-```text
-<Figure size 864x216 with 1 Axes>
-```
+![](media/2ee29e9289c3c29d23dd4e43.svg)
 
+![](media/1e2b80defac21bc1a20d68c6.svg)
 
+![](media/9a8f3d4afff1857504e72d16.svg)
 
-```text
-<Figure size 864x216 with 1 Axes>
-```
-
-
-
-```text
-<Figure size 864x216 with 1 Axes>
-```
-
-
-
-```text
-<Figure size 864x216 with 1 Axes>
-```
-
-
-
-```text
-<Figure size 864x216 with 1 Axes>
-```
-
-
-
-```text
-<Figure size 864x216 with 1 Axes>
-```
-
-
-
-```text
-<Figure size 864x216 with 1 Axes>
-```
-
+![](media/bcb3a9c08e6ac7aff7395785.svg)
 
 Based on our autoencoder, we see that we are able to retrieve many similar images to the test input. In particular, in row 4, we can spot that some test images might not be that different from the training set as we thought (same poster, just different scaling/color scaling). We also see that although we haven't given the model any labels, it can cluster different classes in different parts of the latent space (airplane + ship, animals, etc.). This is why autoencoders can also be used as a pre-training strategy for deep networks, especially when we have a large set of unlabeled images (often the case). However, it should be noted that the background still plays a big role in autoencoders while it doesn't for classification. Hence, we don't get "perfect" clusters and need to finetune such models for classification.
 

@@ -167,6 +167,18 @@ class Edition:
             s,
             flags=re.S,
         )
+        if self.project == "cs231n.github.io":
+            s = s.replace(
+                "<https://github.com/assets/conv-demo/index.html>",
+                "[Open the offline convolution demo](cs231n-convolutional-networks-demo.html)",
+            ).replace(
+                "https://github.com/assets/linear-classify-demo/index.html",
+                "cs231n-linear-classify-demo.html",
+            )
+            zoom = "https://github.com/assets/pixels_embed_cifar10_big.jpg"
+            if zoom in s:
+                full = self.read(self.base / "assets/pixels_embed_cifar10_big.jpg")
+                s = s.replace(zoom, self.image(full, ".jpg"))
         return s
 
     def notebook(self, raw):
@@ -206,6 +218,9 @@ class Edition:
                     if kind:
                         decoded = base64.b64decode("".join(data[kind]))
                         chunks.append("![](" + self.image(decoded, "." + kind.split("/")[1]) + ")")
+                    elif "image/svg+xml" in data:
+                        svg = "".join(data["image/svg+xml"]).encode()
+                        chunks.append("![](" + self.image(svg, ".svg") + ")")
                     elif self.project == "langchain-academy" and "text/markdown" in data:
                         chunks.append(self.markup("".join(data["text/markdown"])))
                     elif "text" in result or "text/plain" in data:
@@ -521,11 +536,6 @@ class Edition:
                     r"!\[([^\]]+\n[^\]]+)\]\((\.\./img/bert-input\.svg)\)",
                     lambda m: "![" + " ".join(m[1].split()) + "](" + m[2] + ")",
                     s,
-                )
-            if self.path.parent.name == "chapter_introduction":
-                excerpt = s[s.index("### Data\n") : s.index("## Roots\n")]
-                s = "# Datasets and kinds of machine learning\n\n" + excerpt.replace(
-                    "### Data\n", "## Data\n", 1
                 )
             s = re.sub(r"(?m)^```\{\.python[^}]*\}", "```python", s)
             s = re.sub(r"(?m)^:width:`[^\n]+`", "", s)

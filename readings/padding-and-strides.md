@@ -1,5 +1,5 @@
 <!-- reading-navigation -->
-[← Previous · Image convolutions](conv-layer.md) · [Contents](README.md) · [Next · Computing receptive fields of convolutional neural networks →](receptive-fields.md)
+[← Previous · Image convolutions](conv-layer.md) · [Contents](README.md) · [Next · Computing receptive fields of convolutional neural networks →](receptive-fields.html)
 <!-- /reading-navigation -->
 
 > [Reading index](README.md) · [Original](https://github.com/d2l-ai/d2l-en/blob/23d7a5aecceee57d1292c56e90cce307f183bb0a/chapter_convolutional-neural-networks/padding-and-strides.md) · [Pinned source](https://github.com/d2l-ai/d2l-en/blob/23d7a5aecceee57d1292c56e90cce307f183bb0a/chapter_convolutional-neural-networks/padding-and-strides.md)<br>
@@ -384,5 +384,5 @@ So far all padding that we discussed simply extended images with zeros. This has
 [Discussions](https://discuss.d2l.ai/t/17997)
 
 <!-- reading-navigation -->
-[← Previous · Image convolutions](conv-layer.md) · [Contents](README.md) · [Next · Computing receptive fields of convolutional neural networks →](receptive-fields.md)
+[← Previous · Image convolutions](conv-layer.md) · [Contents](README.md) · [Next · Computing receptive fields of convolutional neural networks →](receptive-fields.html)
 <!-- /reading-navigation -->

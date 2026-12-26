@@ -6,6 +6,10 @@ Each score is the median of three reviews out of 100. The reading order uses a c
 
 Open a topic for the course notes. The tables include newly filled gaps for comparison and link to candidate readings, which may cover only part of a topic. The lists below each table link to offline readings from the previous selection that scored below 88.
 
+## Jay Alammar follow-up
+
+[Neural networks](basics.html) **93** → [feedforward networks](feedforward.html) **81** · [Attention](attention.html) **90** → [Transformer](illustrated-transformer.html) **90** → [GPT-2](illustrated-gpt2.html) **92** · [Pandas](gentle-visual-intro-to-data-analysis-python-pandas.html) **80** · [Explainable AI](explainable-ai.html) **52** · [GPT-3](https://jalammar.github.io/how-gpt3-works-visualizations-animations/) **82** (external).
+
 ## Newly available offline
 
 [Pro Git · Recording changes](git-recording.md) **89** · [Introducing scikit-learn](introducing-sklearn.md) **92** · [Maximum likelihood and regularization](maximum-likelihood.md) **88** · [Importance of Feature Scaling](ml-scaling.md) **91** · [Demo of HDBSCAN clustering algorithm](ml-hdbscan.md) **88** · [A PyTorch tutorial to object detection](dl-ssd.md) **92** · [Replicating a vision transformer in PyTorch](dl-vit.md) **88** · [Why build a network this way?](architecture-choices.md) **93**

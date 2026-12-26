@@ -1,5 +1,5 @@
 <!-- reading-navigation -->
-[← Previous · The Illustrated Word2vec](illustrated-word2vec.md) · [Contents](README.md) · [Next · Replicating a vision transformer in PyTorch →](dl-vit.md)
+[Open full HTML edition](illustrated-transformer.html) · [← Previous · Sequence-to-sequence translation and attention](attention.html) · [Contents](README.md) · [Next · The Illustrated GPT-2 →](illustrated-gpt2.html)
 <!-- /reading-navigation -->
 
 > [Reading index](README.md) · [Original](https://jalammar.github.io/illustrated-transformer/) · [Pinned source](https://github.com/jalammar/jalammar.github.io/blob/e4dbd4bb1cd3f05375d842b6c12f69ff37b01475/_posts/2018-06-27-illustrated-transformer.md)<br>
@@ -523,5 +523,5 @@ Thanks to <a href="https://twitter.com/ilblackdragon">Illia Polosukhin</a>, <a h
 Please hit me up on <a href="https://twitter.com/JayAlammar">Twitter</a> for any corrections or feedback.
 
 <!-- reading-navigation -->
-[← Previous · The Illustrated Word2vec](illustrated-word2vec.md) · [Contents](README.md) · [Next · Replicating a vision transformer in PyTorch →](dl-vit.md)
+[Open full HTML edition](illustrated-transformer.html) · [← Previous · Sequence-to-sequence translation and attention](attention.html) · [Contents](README.md) · [Next · The Illustrated GPT-2 →](illustrated-gpt2.html)
 <!-- /reading-navigation -->

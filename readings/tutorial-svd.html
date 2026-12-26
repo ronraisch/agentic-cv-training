@@ -1,0 +1,206 @@
+<!doctype html><html lang="en" data-offline-render><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Linear algebra on n-dimensional arrays</title><style>
+body{max-width:860px;margin:auto;padding:20px;font:18px/1.65 system-ui,sans-serif;color:#182c40}
+a{color:#065987}img,video{max-width:100%;height:auto}pre,math[display=block],table{overflow:auto;display:block}
+pre{background:#f1f6fa;padding:15px;font:15px/1.5 monospace}
+th,td{padding:6px 12px;border:1px solid #bbb}table{border-collapse:collapse}
+summary{cursor:pointer;color:#065987}blockquote{margin:12px 0;padding:8px 18px;background:#eff6fa}
+h1,h2,h3{line-height:1.25}html{overflow-wrap:anywhere}iframe{width:100%;border:0;height:680px}
+</style></head><body>
+<!-- lesson-nav -->
+<nav aria-label="Reading order" style="font:16px/1.6 system-ui;text-align:center;padding:16px 4px"><a href="README.html">Contents</a></nav>
+<!-- /lesson-nav -->
+<main><blockquote>
+<p><a href="README.html">Reading index</a> · <a href="https://github.com/numpy/numpy-tutorials/blob/c1df81b77f71cc60e1ff7cd0c75f340238179e07/content/tutorial-svd.md">Original</a> · <a href="https://github.com/numpy/numpy-tutorials/blob/c1df81b77f71cc60e1ff7cd0c75f340238179e07/content/tutorial-svd.md">Pinned source</a><br> NumPy developers · BSD-3-Clause · <a href="licenses/numpy-tutorials-LICENSE.txt.txt">LICENSE.txt</a><br> Markdown edition. Formatting and resource links converted for this collection.</p>
+</blockquote>
+<hr />
+<h1 id="linear-algebra-on-n-dimensional-arrays">Linear algebra on n-dimensional arrays</h1>
+<p>+++</p>
+<h2 id="prerequisites">Prerequisites</h2>
+<p>Before reading this tutorial, you should know a bit of Python. If you would like to refresh your memory, take a look at the <a href="https://docs.python.org/3/tutorial/">Python tutorial</a>.</p>
+<p>If you want to be able to run the examples in this tutorial, you should also have <a href="https://matplotlib.org/">matplotlib</a> and <a href="https://scipy.org">SciPy</a> installed on your computer.</p>
+<h2 id="learner-profile">Learner profile</h2>
+<p>This tutorial is for people who have a basic understanding of linear algebra and arrays in NumPy and want to understand how n-dimensional (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>&gt;</mo><mo>=</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">n&gt;=2</annotation></semantics></math>) arrays are represented and can be manipulated. In particular, if you don't know how to apply common functions to n-dimensional arrays (without using for-loops), or if you want to understand axis and shape properties for n-dimensional arrays, this tutorial might be of help.</p>
+<h2 id="learning-objectives">Learning Objectives</h2>
+<p>After this tutorial, you should be able to:</p>
+<ul>
+<li>Understand the difference between one-, two- and n-dimensional arrays in NumPy;</li>
+<li>Understand how to apply some linear algebra operations to n-dimensional arrays without using for-loops;</li>
+<li>Understand axis and shape properties for n-dimensional arrays.</li>
+</ul>
+<h2 id="content">Content</h2>
+<p>In this tutorial, we will use a <a href="https://en.wikipedia.org/wiki/Matrix_decomposition">matrix decomposition</a> from linear algebra, the Singular Value Decomposition, to generate a compressed approximation of an image. We'll use the <code>face</code> image from the <a href="https://docs.scipy.org/doc/scipy/reference/datasets.html">scipy.datasets</a> module:</p>
+<pre class="{code-cell}"><code>from scipy.datasets import face
+
+img = face()</code></pre>
+<pre class="{note}"><code>If you prefer, you can use your own image as you work through this tutorial.
+In order to transform your image into a NumPy array that can be manipulated, you
+can use the `imread` function from the
+[matplotlib.pyplot](https://matplotlib.org/api/_as_gen/matplotlib.pyplot.html#module-matplotlib.pyplot) submodule.
+Alternatively, you can use the
+[imageio.imread](https://imageio.readthedocs.io/en/stable/_autosummary/imageio.v3.imread.html)
+function from the `imageio` library.
+Be aware that if you use your own image, you&#39;ll likely need to adapt the steps below.
+For more information on how images are treated when converted to NumPy arrays,
+see [A crash course on NumPy for images](https://scikit-image.org/docs/stable/user_guide/numpy_images.html) from the `scikit-image` documentation.</code></pre>
+<p>+++</p>
+<p>Now, <code>img</code> is a NumPy array, as we can see when using the <code>type</code> function:</p>
+<pre class="{code-cell}"><code>type(img)</code></pre>
+<p>We can see the image using the <a href="https://matplotlib.org/api/_as_gen/matplotlib.pyplot.imshow.html#matplotlib.pyplot.imshow">matplotlib.pyplot.imshow</a> function &amp; the special iPython command, <code>%matplotlib inline</code> to display plots inline:</p>
+<pre class="{code-cell}"><code>import matplotlib.pyplot as plt
+
+%matplotlib inline</code></pre>
+<pre class="{code-cell}"><code>fig, ax = plt.subplots()
+ax.imshow(img)</code></pre>
+<h3 id="shape-axis-and-array-properties">Shape, axis and array properties</h3>
+<p>Note that, in linear algebra, the dimension of a vector refers to the number of entries in an array. In NumPy, it instead defines the number of axes. For example, a 1D array is a vector such as <code>[1, 2, 3]</code>, a 2D array is a matrix, and so forth.</p>
+<p>First, let's check for the shape of the data in our array. Since this image is two-dimensional (the pixels in the image form a rectangle), we might expect a two-dimensional array to represent it (a matrix). However, using the <code>shape</code> property of this NumPy array gives us a different result:</p>
+<pre class="{code-cell}"><code>img.shape</code></pre>
+<p>The output is a <a href="https://docs.python.org/dev/tutorial/datastructures.html#tut-tuples">tuple</a> with three elements, which means that this is a three-dimensional array. Since this is a color image, and we have used the <code>imread</code> function to read it, the data is organized as a 768×1024 grid of pixels, where each pixel contains 3 values representing color channels (red, green and blue - RGB). You can see this by looking at the shape, where the leftmost number corresponds to the outermost axis (image height), the middle number to the next axis (image width) and the rightmost number to the innermost axis (the color channels).</p>
+<p>Furthermore, using the <code>ndim</code> property of this array, we can see that</p>
+<pre class="{code-cell}"><code>img.ndim</code></pre>
+<p>NumPy refers to each dimension as an <em>axis</em>. Because of how <code>imread</code> works, the <em>first index in the 3rd axis</em> is the red pixel data for our image. We can access this by using the syntax</p>
+<pre class="{code-cell}"><code>img[:, :, 0]</code></pre>
+<p>From the output above, we can see that every value in <code>img[:, :, 0]</code> is an integer value between 0 and 255, representing the level of red in each corresponding image pixel (keep in mind that this might be different if you use your own image instead of <a href="https://docs.scipy.org/doc/scipy/reference/generated/scipy.datasets.face.html">scipy.datasets.face</a>).</p>
+<p>As expected, this is a 768x1024 matrix:</p>
+<pre class="{code-cell}"><code>img[:, :, 0].shape</code></pre>
+<p>Since we are going to perform linear algebra operations on this data, it might be more interesting to have real numbers between 0 and 1 in each entry of the matrices to represent the RGB values. We can do that by setting</p>
+<pre class="{code-cell}"><code>img_array = img / 255</code></pre>
+<p>This operation, dividing an array by a scalar, works because of NumPy's <a href="https://numpy.org/devdocs/user/theory.broadcasting.html#array-broadcasting-in-numpy">broadcasting rules</a>.</p>
+<pre class="{tip}"><code>In real-world applications, it may be better to use, for example, the
+[img_as_float](https://scikit-image.org/docs/stable/api/skimage.html#skimage.img_as_float)
+utility function from `scikit-image`.</code></pre>
+<p>You can check that the above works by doing some tests; for example, inquiring about maximum and minimum values for this array:</p>
+<pre class="{code-cell}"><code>img_array.min(), img_array.max()</code></pre>
+<p>or checking the type of data in the array:</p>
+<pre class="{code-cell}"><code>img_array.dtype</code></pre>
+<p>Note that we can assign each color channel to a separate matrix using the slice syntax:</p>
+<pre class="{code-cell}"><code>red_array = img_array[:, :, 0]
+green_array = img_array[:, :, 1]
+blue_array = img_array[:, :, 2]</code></pre>
+<h3 id="operations-on-an-axis">Operations on an axis</h3>
+<p>It is possible to use methods from linear algebra to approximate an existing set of data. Here, we will use the <a href="https://en.wikipedia.org/wiki/Singular_value_decomposition">SVD (Singular Value Decomposition)</a> to try to rebuild an image that uses less singular value information than the original one, while still retaining some of its features.</p>
+<p>+++</p>
+<pre class="{note}"><code>We will use NumPy&#39;s linear algebra module,
+[numpy.linalg](https://numpy.org/devdocs/reference/routines.linalg.html#module-numpy.linalg),
+to perform the operations in this tutorial.
+Most of the linear algebra functions in this module can also be found in
+[scipy.linalg](https://docs.scipy.org/doc/scipy/reference/linalg.html#module-scipy.linalg),
+and users are encouraged to use the [scipy](https://docs.scipy.org/doc/scipy/reference/index.html#module-scipy)
+module for real-world applications.
+However, some functions in the
+[scipy.linalg](https://docs.scipy.org/doc/scipy/reference/linalg.html#module-scipy.linalg)
+module, such as the SVD function, only support 2D arrays.
+For more information on this, check the [scipy.linalg page](https://docs.scipy.org/doc/scipy/tutorial/linalg.html).</code></pre>
+<p>+++</p>
+<p>In order to extract information from a given matrix, we can use the SVD to obtain 3 arrays which can be multiplied to obtain the original matrix. From the theory of linear algebra, given a matrix <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>A</mi><annotation encoding="application/x-tex">A</annotation></semantics></math>, the following product can be computed:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>U</mi><mi>Σ</mi><msup><mi>V</mi><mi>T</mi></msup><mo>=</mo><mi>A</mi></mrow><annotation encoding="application/x-tex">U \Sigma V^T = A</annotation></semantics></math></p>
+<p>where <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>U</mi><annotation encoding="application/x-tex">U</annotation></semantics></math> and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>V</mi><mi>T</mi></msup><annotation encoding="application/x-tex">V^T</annotation></semantics></math> are square and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Σ</mi><annotation encoding="application/x-tex">\Sigma</annotation></semantics></math> is the same size as <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>A</mi><annotation encoding="application/x-tex">A</annotation></semantics></math>. <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Σ</mi><annotation encoding="application/x-tex">\Sigma</annotation></semantics></math> is a diagonal matrix and contains the <a href="https://en.wikipedia.org/wiki/Singular_value">singular values</a> of <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>A</mi><annotation encoding="application/x-tex">A</annotation></semantics></math>, organized from largest to smallest. These values are always non-negative and can be used as an indicator of the "importance" of some features represented by the matrix <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>A</mi><annotation encoding="application/x-tex">A</annotation></semantics></math>.</p>
+<p>Let's see how this works in practice with just one matrix first. Note that according to <a href="https://en.wikipedia.org/wiki/Grayscale#Colorimetric_(perceptual_luminance-preserving)_conversion_to_grayscale">colorimetry</a>, it is possible to obtain a fairly reasonable grayscale version of our color image if we apply the formula</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Y</mi><mo>=</mo><mn>0.2126</mn><mi>R</mi><mo>+</mo><mn>0.7152</mn><mi>G</mi><mo>+</mo><mn>0.0722</mn><mi>B</mi></mrow><annotation encoding="application/x-tex">Y = 0.2126 R + 0.7152 G + 0.0722 B</annotation></semantics></math></p>
+<p>where <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Y</mi><annotation encoding="application/x-tex">Y</annotation></semantics></math> is the array representing the grayscale image, and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>R</mi><annotation encoding="application/x-tex">R</annotation></semantics></math>, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>G</mi><annotation encoding="application/x-tex">G</annotation></semantics></math> and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>B</mi><annotation encoding="application/x-tex">B</annotation></semantics></math> are the red, green and blue channel arrays we had originally. Notice we can use the <code>@</code> operator (the matrix multiplication operator for NumPy arrays, see <a href="https://numpy.org/devdocs/reference/generated/numpy.matmul.html#numpy.matmul">numpy.matmul</a>) for this:</p>
+<pre class="{code-cell}"><code>img_gray = img_array @ [0.2126, 0.7152, 0.0722]</code></pre>
+<p>Now, <code>img_gray</code> has shape</p>
+<pre class="{code-cell}"><code>img_gray.shape</code></pre>
+<p>To see if this makes sense in our image, we should use a colormap from <code>matplotlib</code> corresponding to the color we wish to see in out image (otherwise, <code>matplotlib</code> will default to a colormap that does not correspond to the real data).</p>
+<p>In our case, we are approximating the grayscale portion of the image, so we will use the colormap <code>gray</code>:</p>
+<pre class="{code-cell}"><code>fig, ax = plt.subplots()
+ax.imshow(img_gray, cmap=&quot;gray&quot;)</code></pre>
+<p>Now, applying the <a href="https://numpy.org/devdocs/reference/generated/numpy.linalg.svd.html#numpy.linalg.svd">linalg.svd</a> function to this matrix, we obtain the following decomposition:</p>
+<pre class="{code-cell}"><code>import numpy as np
+U, s, Vt = np.linalg.svd(img_gray)</code></pre>
+<pre class="{note}"><code>If you are using your own image, this command might take a while to run,
+depending on the size of your image and your hardware.
+Don&#39;t worry, this is normal! The SVD can be a pretty intensive computation.</code></pre>
+<p>+++</p>
+<p>Let's check that this is what we expected:</p>
+<pre class="{code-cell}"><code>U.shape, s.shape, Vt.shape</code></pre>
+<p>Note that <code>s</code> has a particular shape: it has only one dimension. This means that some linear algebra functions that expect 2d arrays might not work. For example, from the theory, one might expect <code>s</code> and <code>Vt</code> to be compatible for multiplication. However, this is not true as <code>s</code> does not have a second axis:</p>
+<pre class="{code-cell}"><code>:tags: [raises-exception]
+s @ Vt</code></pre>
+<p>results in a <code>ValueError</code>. This happens because having a one-dimensional array for <code>s</code>, in this case, is much more economic in practice than building a diagonal matrix with the same data. To reconstruct the original matrix, we can rebuild the diagonal matrix <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Σ</mi><annotation encoding="application/x-tex">\Sigma</annotation></semantics></math> with the elements of <code>s</code> in its diagonal and with the appropriate dimensions for multiplying: in our case, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Σ</mi><annotation encoding="application/x-tex">\Sigma</annotation></semantics></math> should be 768x1024 since <code>U</code> is 768x768 and <code>Vt</code> is 1024x1024. In order to add the singular values to the diagonal of <code>Sigma</code>, we will use the <a href="https://numpy.org/devdocs/reference/generated/numpy.fill_diagonal.html">fill_diagonal</a> function from NumPy:</p>
+<pre class="{code-cell}"><code>Sigma = np.zeros((U.shape[1], Vt.shape[0]))
+np.fill_diagonal(Sigma, s)</code></pre>
+<p>Now, we want to check if the reconstructed <code>U @ Sigma @ Vt</code> is close to the original <code>img_gray</code> matrix.</p>
+<p>+++</p>
+<h2 id="approximation">Approximation</h2>
+<p>The <a href="https://numpy.org/devdocs/reference/routines.linalg.html#module-numpy.linalg">linalg</a> module includes a <code>norm</code> function, which computes the norm of a vector or matrix represented in a NumPy array. For example, from the SVD explanation above, we would expect the norm of the difference between <code>img_gray</code> and the reconstructed SVD product to be small. As expected, you should see something like</p>
+<pre class="{code-cell}"><code>np.linalg.norm(img_gray - U @ Sigma @ Vt)</code></pre>
+<p>(The actual result of this operation might be different depending on your architecture and linear algebra setup. Regardless, you should see a small number.)</p>
+<p>We could also have used the <a href="https://numpy.org/devdocs/reference/generated/numpy.allclose.html#numpy.allclose">numpy.allclose</a> function to make sure the reconstructed product is, in fact, <em>close</em> to our original matrix (the difference between the two arrays is small):</p>
+<pre class="{code-cell}"><code>np.allclose(img_gray, U @ Sigma @ Vt)</code></pre>
+<p>To see if an approximation is reasonable, we can check the values in <code>s</code>:</p>
+<pre class="{code-cell}"><code>fig, ax = plt.subplots()
+ax.plot(s)</code></pre>
+<p>In the graph, we can see that although we have 768 singular values in <code>s</code>, most of those (after the 150th entry or so) are pretty small. So it might make sense to use only the information related to the first (say, 50) <em>singular values</em> to build a more economical approximation to our image.</p>
+<p>The idea is to consider all but the first <code>k</code> singular values in <code>Sigma</code> (which are the same as in <code>s</code>) as zeros, keeping <code>U</code> and <code>Vt</code> intact, and computing the product of these matrices as the approximation.</p>
+<p>For example, if we choose</p>
+<pre class="{code-cell}"><code>k = 10</code></pre>
+<p>we can build the approximation by doing</p>
+<pre class="{code-cell}"><code>approx = U @ Sigma[:, :k] @ Vt[:k, :]</code></pre>
+<p>Note that we had to use only the first <code>k</code> rows of <code>Vt</code>, since all other rows would be multiplied by the zeros corresponding to the singular values we eliminated from this approximation.</p>
+<pre class="{code-cell}"><code>fig, ax = plt.subplots()
+ax.imshow(approx, cmap=&quot;gray&quot;)</code></pre>
+<p>Now, you can go ahead and repeat this experiment with other values of <code>k</code>, and each of your experiments should give you a slightly better (or worse) image depending on the value you choose.</p>
+<p>+++</p>
+<h3 id="applying-to-all-colors">Applying to all colors</h3>
+<p>Now we want to do the same kind of operation, but to all three colors. Our first instinct might be to repeat the same operation we did above to each color matrix individually. However, NumPy's <em>broadcasting</em> takes care of this for us.</p>
+<p>If our array has more than two dimensions, then the SVD can be applied to all axes at once. However, the linear algebra functions in NumPy expect to see an array of the form <code>(n, M, N)</code>, where the first axis <code>n</code> represents the number of <code>MxN</code> matrices in the stack.</p>
+<p>In our case,</p>
+<pre class="{code-cell}"><code>img_array.shape</code></pre>
+<p>so we need to permutate the axis on this array to get a shape like <code>(3, 768, 1024)</code>. Fortunately, the <a href="https://numpy.org/devdocs/reference/generated/numpy.transpose.html#numpy.transpose">numpy.transpose</a> function can do that for us:</p>
+<pre class="{code-cell}"><code># The values in the tuple indicate the original dim, and the order the new axis
+# so axis 2 -&gt; 0, 0 -&gt; 1, and 1 -&gt; 2
+img_array_transposed = np.transpose(img_array, (2, 0, 1))
+img_array_transposed.shape</code></pre>
+<p>Now we are ready to apply the SVD:</p>
+<pre class="{code-cell}"><code>U, s, Vt = np.linalg.svd(img_array_transposed)</code></pre>
+<p>Finally, to obtain the full approximated image, we need to reassemble these matrices into the approximation. Now, note that</p>
+<pre class="{code-cell}"><code>U.shape, s.shape, Vt.shape</code></pre>
+<p>To build the final approximation matrix, we must understand how multiplication across different axes works.</p>
+<p>+++</p>
+<h3 id="products-with-n-dimensional-arrays">Products with n-dimensional arrays</h3>
+<p>If you have worked before with only one- or two-dimensional arrays in NumPy, you might use <a href="https://numpy.org/devdocs/reference/generated/numpy.dot.html#numpy.dot">numpy.dot</a> and <a href="https://numpy.org/devdocs/reference/generated/numpy.matmul.html#numpy.matmul">numpy.matmul</a> (or the <code>@</code> operator) interchangeably. However, for n-dimensional arrays, they work in very different ways. For more details, check the documentation on <a href="https://numpy.org/devdocs/reference/generated/numpy.matmul.html#numpy.matmul">numpy.matmul</a>.</p>
+<p>Now, to build our approximation, we first need to make sure that our singular values are ready for multiplication, so we build our <code>Sigma</code> matrix similarly to what we did before. The <code>Sigma</code> array must have dimensions <code>(3, 768, 1024)</code>. In order to add the singular values to the diagonal of <code>Sigma</code>, we will again use the <a href="https://numpy.org/devdocs/reference/generated/numpy.fill_diagonal.html">fill_diagonal</a> function, using each of the 3 rows in <code>s</code> as the diagonal for each of the 3 matrices in <code>Sigma</code>:</p>
+<pre class="{code-cell}"><code>Sigma = np.zeros((3, 768, 1024))
+for j in range(3):
+    np.fill_diagonal(Sigma[j, :, :], s[j, :])</code></pre>
+<p>Now, if we wish to rebuild the full SVD (with no approximation), we can do</p>
+<pre class="{code-cell}"><code>reconstructed = U @ Sigma @ Vt</code></pre>
+<p>Note that</p>
+<pre class="{code-cell}"><code>reconstructed.shape</code></pre>
+<p>The reconstructed image should be indistinguishable from the original one, except for differences due to floating point errors from the reconstruction. Recall that our original image consisted of floating point values in the range <code>[0., 1.]</code>. The accumulation of floating point error from the reconstruction can result in values slightly outside this original range:</p>
+<pre class="{code-cell}"><code>reconstructed.min(), reconstructed.max()</code></pre>
+<p>Since <code>imshow</code> expects values in the range, we can use <code>clip</code> to excise the floating point error:</p>
+<pre class="{code-cell}"><code>reconstructed = np.clip(reconstructed, 0, 1)
+
+fig, ax = plt.subplots()
+ax.imshow(np.transpose(reconstructed, (1, 2, 0)))</code></pre>
+<pre class="{note}"><code>In fact, `imshow` peforms this clipping under-the-hood, so if you skip the first
+line in the previous code cell, you might see a warning message saying
+`&quot;Clipping input data to the valid range for imshow with RGB data ([0..1] for
+floats or [0..255] for integers).&quot;`</code></pre>
+<p>Now, to do the approximation, we must choose only the first <code>k</code> singular values for each color channel. This can be done using the following syntax:</p>
+<pre class="{code-cell}"><code>approx_img = U @ Sigma[..., :k] @ Vt[..., :k, :]</code></pre>
+<p>You can see that we have selected only the first <code>k</code> components of the last axis for <code>Sigma</code> (this means that we have used only the first <code>k</code> columns of each of the three matrices in the stack), and that we have selected only the first <code>k</code> components in the second-to-last axis of <code>Vt</code> (this means we have selected only the first <code>k</code> rows from every matrix in the stack <code>Vt</code> and all columns). If you are unfamiliar with the ellipsis syntax, it is a placeholder for other axes. For more details, see the documentation on <a href="https://numpy.org/devdocs/user/basics.indexing.html#basics-indexing">Indexing</a>.</p>
+<p>Now,</p>
+<pre class="{code-cell}"><code>approx_img.shape</code></pre>
+<p>which is not the right shape for showing the image. Finally, reordering the axes back to our original shape of <code>(768, 1024, 3)</code>, we can see our approximation:</p>
+<pre class="{code-cell}"><code>fig, ax = plt.subplots()
+ax.imshow(np.transpose(np.clip(approx_img, 0, 1), (1, 2, 0)))</code></pre>
+<p>Even though the image is not as sharp, using a small number of <code>k</code> singular values (compared to the original set of 768 values), we can recover many of the distinguishing features from this image.</p>
+<p>+++</p>
+<h3 id="final-words">Final words</h3>
+<p>Of course, this is not the best method to <em>approximate</em> an image. However, there is, in fact, a result in linear algebra that says that the approximation we built above is the best we can get to the original matrix in terms of the norm of the difference. For more information, see <em>G. H. Golub and C. F. Van Loan, Matrix Computations, Baltimore, MD, Johns Hopkins University Press, 1985</em>.</p>
+<h2 id="further-reading">Further reading</h2>
+<ul>
+<li><a href="https://docs.python.org/dev/tutorial/index.html">Python tutorial</a></li>
+<li><a href="https://numpy.org/devdocs/reference/index.html#reference">NumPy Reference</a></li>
+<li><a href="https://docs.scipy.org/doc/scipy/tutorial/index.html">SciPy Tutorial</a></li>
+<li><a href="https://scipy-lectures.org">SciPy Lecture Notes</a></li>
+<li><a href="http://mathesaurus.sf.net/">A matlab, R, IDL, NumPy/SciPy dictionary</a></li>
+</ul>
+</main>
+<!-- lesson-nav -->
+<nav aria-label="Reading order" style="font:16px/1.6 system-ui;text-align:center;padding:16px 4px"><a href="README.html">Contents</a></nav>
+<!-- /lesson-nav -->
+</body></html>

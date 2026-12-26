@@ -1,0 +1,365 @@
+<!doctype html><html lang="en" data-offline-render><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Introducing Scikit-Learn</title><style>
+body{max-width:860px;margin:auto;padding:20px;font:18px/1.65 system-ui,sans-serif;color:#182c40}
+a{color:#065987}img,video{max-width:100%;height:auto}pre,math[display=block],table{overflow:auto;display:block}
+pre{background:#f1f6fa;padding:15px;font:15px/1.5 monospace}
+th,td{padding:6px 12px;border:1px solid #bbb}table{border-collapse:collapse}
+summary{cursor:pointer;color:#065987}blockquote{margin:12px 0;padding:8px 18px;background:#eff6fa}
+h1,h2,h3{line-height:1.25}html{overflow-wrap:anywhere}iframe{width:100%;border:0;height:680px}
+</style></head><body>
+<!-- lesson-nav -->
+<nav aria-label="Reading order" style="font:16px/1.6 system-ui;text-align:center;padding:16px 4px"><a href="3d-measurements-stereo-vision.html">← Previous · Measuring distance with a stereo camera</a> · <a href="README.html">Contents</a> · <a href="01-tabular-data-exploration.html">Next · Exploring tabular data →</a></nav>
+<!-- /lesson-nav -->
+<main><blockquote>
+<p><a href="https://jakevdp.github.io/PythonDataScienceHandbook/05.02-introducing-scikit-learn.html">Original</a> · Jake VanderPlas · Python Data Science Handbook, first edition · <a href="licenses/introducing-sklearn.txt">CC BY-NC-ND 3.0 · Code under MIT</a><br> Offline Markdown edition with local figures and original outputs. The examples use historical library versions and external dataset loaders.</p>
+</blockquote>
+<hr />
+<h1 id="introducing-scikit-learn">Introducing Scikit-Learn</h1>
+<p>There are several Python libraries which provide solid implementations of a range of machine learning algorithms. One of the best known is <a href="http://scikit-learn.org">Scikit-Learn</a>, a package that provides efficient versions of a large number of common algorithms. Scikit-Learn is characterized by a clean, uniform, and streamlined API, as well as by very useful and complete online documentation. A benefit of this uniformity is that once you understand the basic use and syntax of Scikit-Learn for one type of model, switching to a new model or algorithm is very straightforward.</p>
+<p>This section provides an overview of the Scikit-Learn API; a solid understanding of these API elements will form the foundation for understanding the deeper practical discussion of machine learning algorithms and approaches in the following chapters.</p>
+<p>We will start by covering <em>data representation</em> in Scikit-Learn, followed by covering the <em>Estimator</em> API, and finally go through a more interesting example of using these tools for exploring a set of images of hand-written digits.</p>
+<h2 id="data-representation-in-scikit-learn">Data Representation in Scikit-Learn</h2>
+<p>Machine learning is about creating models from data: for that reason, we'll start by discussing how data can be represented in order to be understood by the computer. The best way to think about data within Scikit-Learn is in terms of tables of data.</p>
+<h3 id="data-as-table">Data as table</h3>
+<p>A basic table is a two-dimensional grid of data, in which the rows represent individual elements of the dataset, and the columns represent quantities related to each of these elements. For example, consider the <a href="https://en.wikipedia.org/wiki/Iris_flower_data_set">Iris dataset</a>, famously analyzed by Ronald Fisher in 1936. We can download this dataset in the form of a Pandas <code>DataFrame</code> using the <a href="http://seaborn.pydata.org/">seaborn</a> library:</p>
+<p>In [1]:</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> seaborn <span class="im">as</span> sns</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>iris <span class="op">=</span> sns.load_dataset(<span class="st">&#39;iris&#39;</span>)</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>iris.head()</span></code></pre></div>
+<p>Out[1]:</p>
+<table>
+<thead>
+<tr class="header">
+<th></th>
+<th>sepal_length</th>
+<th>sepal_width</th>
+<th>petal_length</th>
+<th>petal_width</th>
+<th>species</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>0</td>
+<td>5.1</td>
+<td>3.5</td>
+<td>1.4</td>
+<td>0.2</td>
+<td>setosa</td>
+</tr>
+<tr class="even">
+<td>1</td>
+<td>4.9</td>
+<td>3.0</td>
+<td>1.4</td>
+<td>0.2</td>
+<td>setosa</td>
+</tr>
+<tr class="odd">
+<td>2</td>
+<td>4.7</td>
+<td>3.2</td>
+<td>1.3</td>
+<td>0.2</td>
+<td>setosa</td>
+</tr>
+<tr class="even">
+<td>3</td>
+<td>4.6</td>
+<td>3.1</td>
+<td>1.5</td>
+<td>0.2</td>
+<td>setosa</td>
+</tr>
+<tr class="odd">
+<td>4</td>
+<td>5.0</td>
+<td>3.6</td>
+<td>1.4</td>
+<td>0.2</td>
+<td>setosa</td>
+</tr>
+</tbody>
+</table>
+<p>Here each row of the data refers to a single observed flower, and the number of rows is the total number of flowers in the dataset. In general, we will refer to the rows of the matrix as <em>samples</em>, and the number of rows as <code>n_samples</code>.</p>
+<p>Likewise, each column of the data refers to a particular quantitative piece of information that describes each sample. In general, we will refer to the columns of the matrix as <em>features</em>, and the number of columns as <code>n_features</code>.</p>
+<h4 id="features-matrix">Features matrix</h4>
+<p>This table layout makes clear that the information can be thought of as a two-dimensional numerical array or matrix, which we will call the <em>features matrix</em>. By convention, this features matrix is often stored in a variable named <code>X</code>. The features matrix is assumed to be two-dimensional, with shape <code>[n_samples, n_features]</code>, and is most often contained in a NumPy array or a Pandas <code>DataFrame</code>, though some Scikit-Learn models also accept SciPy sparse matrices.</p>
+<p>The samples (i.e., rows) always refer to the individual objects described by the dataset. For example, the sample might be a flower, a person, a document, an image, a sound file, a video, an astronomical object, or anything else you can describe with a set of quantitative measurements.</p>
+<p>The features (i.e., columns) always refer to the distinct observations that describe each sample in a quantitative manner. Features are generally real-valued, but may be Boolean or discrete-valued in some cases.</p>
+<h4 id="target-array">Target array</h4>
+<p>In addition to the feature matrix <code>X</code>, we also generally work with a <em>label</em> or <em>target</em> array, which by convention we will usually call <code>y</code>. The target array is usually one dimensional, with length <code>n_samples</code>, and is generally contained in a NumPy array or Pandas <code>Series</code>. The target array may have continuous numerical values, or discrete classes/labels. While some Scikit-Learn estimators do handle multiple target values in the form of a two-dimensional, <code>[n_samples, n_targets]</code> target array, we will primarily be working with the common case of a one-dimensional target array.</p>
+<p>Often one point of confusion is how the target array differs from the other features columns. The distinguishing feature of the target array is that it is usually the quantity we want to <em>predict from the data</em>: in statistical terms, it is the dependent variable. For example, in the preceding data we may wish to construct a model that can predict the species of flower based on the other measurements; in this case, the <code>species</code> column would be considered the target array.</p>
+<p>With this target array in mind, we can use Seaborn (see <a href="https://jakevdp.github.io/PythonDataScienceHandbook/04.14-visualization-with-seaborn.html">Visualization With Seaborn</a>) to conveniently visualize the data:</p>
+<p>In [2]:</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="op">%</span>matplotlib inline</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> seaborn <span class="im">as</span> sns<span class="op">;</span> sns.<span class="bu">set</span>()</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>sns.pairplot(iris, hue<span class="op">=</span><span class="st">&#39;species&#39;</span>, size<span class="op">=</span><span class="fl">1.5</span>)<span class="op">;</span></span></code></pre></div>
+<p><img src="media/b9430e29ccb7c7bc93b76f5f.png" alt="Introducing Scikit-Learn · 1" /></p>
+<p>For use in Scikit-Learn, we will extract the features matrix and target array from the <code>DataFrame</code>, which we can do using some of the Pandas <code>DataFrame</code> operations discussed in the <a href="https://jakevdp.github.io/PythonDataScienceHandbook/03.00-introduction-to-pandas.html">Chapter 3</a>:</p>
+<p>In [3]:</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>X_iris <span class="op">=</span> iris.drop(<span class="st">&#39;species&#39;</span>, axis<span class="op">=</span><span class="dv">1</span>)</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>X_iris.shape</span></code></pre></div>
+<p>Out[3]:</p>
+<pre class="text"><code>(150, 4)</code></pre>
+<p>In [4]:</p>
+<div class="sourceCode" id="cb5"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>y_iris <span class="op">=</span> iris[<span class="st">&#39;species&#39;</span>]</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>y_iris.shape</span></code></pre></div>
+<p>Out[4]:</p>
+<pre class="text"><code>(150,)</code></pre>
+<p>To summarize, the expected layout of features and target values is visualized in the following diagram:</p>
+<p><img src="media/658d88771135e987e8dc63c4.png" alt="Introducing Scikit-Learn · 2" /> <a href="https://jakevdp.github.io/PythonDataScienceHandbook/06.00-figure-code.html#Features-and-Labels-Grid">figure source in Appendix</a></p>
+<p>With this data properly formatted, we can move on to consider the <em>estimator</em> API of Scikit-Learn:</p>
+<h2 id="scikit-learns-estimator-api">Scikit-Learn's Estimator API</h2>
+<p>The Scikit-Learn API is designed with the following guiding principles in mind, as outlined in the <a href="http://arxiv.org/abs/1309.0238">Scikit-Learn API paper</a>:</p>
+<ul>
+<li><p><em>Consistency</em>: All objects share a common interface drawn from a limited set of methods, with consistent documentation.</p></li>
+<li><p><em>Inspection</em>: All specified parameter values are exposed as public attributes.</p></li>
+<li><p><em>Limited object hierarchy</em>: Only algorithms are represented by Python classes; datasets are represented in standard formats (NumPy arrays, Pandas <code>DataFrame</code>s, SciPy sparse matrices) and parameter names use standard Python strings.</p></li>
+<li><p><em>Composition</em>: Many machine learning tasks can be expressed as sequences of more fundamental algorithms, and Scikit-Learn makes use of this wherever possible.</p></li>
+<li><p><em>Sensible defaults</em>: When models require user-specified parameters, the library defines an appropriate default value.</p></li>
+</ul>
+<p>In practice, these principles make Scikit-Learn very easy to use, once the basic principles are understood. Every machine learning algorithm in Scikit-Learn is implemented via the Estimator API, which provides a consistent interface for a wide range of machine learning applications.</p>
+<h3 id="basics-of-the-api">Basics of the API</h3>
+<p>Most commonly, the steps in using the Scikit-Learn estimator API are as follows (we will step through a handful of detailed examples in the sections that follow).</p>
+<ol type="1">
+<li>Choose a class of model by importing the appropriate estimator class from Scikit-Learn.</li>
+<li>Choose model hyperparameters by instantiating this class with desired values.</li>
+<li>Arrange data into a features matrix and target vector following the discussion above.</li>
+<li>Fit the model to your data by calling the <code>fit()</code> method of the model instance.</li>
+<li>Apply the Model to new data:
+<ul>
+<li>For supervised learning, often we predict labels for unknown data using the <code>predict()</code> method.</li>
+<li>For unsupervised learning, we often transform or infer properties of the data using the <code>transform()</code> or <code>predict()</code> method.</li>
+</ul></li>
+</ol>
+<p>We will now step through several simple examples of applying supervised and unsupervised learning methods.</p>
+<h3 id="supervised-learning-example-simple-linear-regression">Supervised learning example: Simple linear regression</h3>
+<p>As an example of this process, let's consider a simple linear regression—that is, the common case of fitting a line to <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo>,</mo><mi>y</mi><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(x, y)</annotation></semantics></math> data. We will use the following simple data for our regression example:</p>
+<p>In [5]:</p>
+<div class="sourceCode" id="cb7"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> matplotlib.pyplot <span class="im">as</span> plt</span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>rng <span class="op">=</span> np.random.RandomState(<span class="dv">42</span>)</span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>x <span class="op">=</span> <span class="dv">10</span> <span class="op">*</span> rng.rand(<span class="dv">50</span>)</span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>y <span class="op">=</span> <span class="dv">2</span> <span class="op">*</span> x <span class="op">-</span> <span class="dv">1</span> <span class="op">+</span> rng.randn(<span class="dv">50</span>)</span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a>plt.scatter(x, y)<span class="op">;</span></span></code></pre></div>
+<p><img src="media/77d89a6bbcfae50984fa6c7b.png" alt="Introducing Scikit-Learn · 3" /></p>
+<p>With this data in place, we can use the recipe outlined earlier. Let's walk through the process:</p>
+<h4 id="1-choose-a-class-of-model">1. Choose a class of model</h4>
+<p>In Scikit-Learn, every class of model is represented by a Python class. So, for example, if we would like to compute a simple linear regression model, we can import the linear regression class:</p>
+<p>In [6]:</p>
+<div class="sourceCode" id="cb8"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.linear_model <span class="im">import</span> LinearRegression</span></code></pre></div>
+<p>Note that other more general linear regression models exist as well; you can read more about them in the <a href="http://Scikit-Learn.org/stable/modules/linear_model.html"><code>sklearn.linear_model</code> module documentation</a>.</p>
+<h4 id="2-choose-model-hyperparameters">2. Choose model hyperparameters</h4>
+<p>An important point is that <em>a class of model is not the same as an instance of a model</em>.</p>
+<p>Once we have decided on our model class, there are still some options open to us. Depending on the model class we are working with, we might need to answer one or more questions like the following:</p>
+<ul>
+<li>Would we like to fit for the offset (i.e., <em>y</em>-intercept)?</li>
+<li>Would we like the model to be normalized?</li>
+<li>Would we like to preprocess our features to add model flexibility?</li>
+<li>What degree of regularization would we like to use in our model?</li>
+<li>How many model components would we like to use?</li>
+</ul>
+<p>These are examples of the important choices that must be made <em>once the model class is selected</em>. These choices are often represented as <em>hyperparameters</em>, or parameters that must be set before the model is fit to data. In Scikit-Learn, hyperparameters are chosen by passing values at model instantiation. We will explore how you can quantitatively motivate the choice of hyperparameters in <a href="https://jakevdp.github.io/PythonDataScienceHandbook/05.03-hyperparameters-and-model-validation.html">Hyperparameters and Model Validation</a>.</p>
+<p>For our linear regression example, we can instantiate the <code>LinearRegression</code> class and specify that we would like to fit the intercept using the <code>fit_intercept</code> hyperparameter:</p>
+<p>In [7]:</p>
+<div class="sourceCode" id="cb9"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>model <span class="op">=</span> LinearRegression(fit_intercept<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>model</span></code></pre></div>
+<p>Out[7]:</p>
+<pre class="text"><code>LinearRegression(copy_X=True, fit_intercept=True, n_jobs=1, normalize=False)</code></pre>
+<p>Keep in mind that when the model is instantiated, the only action is the storing of these hyperparameter values. In particular, we have not yet applied the model to any data: the Scikit-Learn API makes very clear the distinction between <em>choice of model</em> and <em>application of model to data</em>.</p>
+<h4 id="3-arrange-data-into-a-features-matrix-and-target-vector">3. Arrange data into a features matrix and target vector</h4>
+<p>Previously we detailed the Scikit-Learn data representation, which requires a two-dimensional features matrix and a one-dimensional target array. Here our target variable <code>y</code> is already in the correct form (a length-<code>n_samples</code> array), but we need to massage the data <code>x</code> to make it a matrix of size <code>[n_samples, n_features]</code>. In this case, this amounts to a simple reshaping of the one-dimensional array:</p>
+<p>In [8]:</p>
+<div class="sourceCode" id="cb11"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>X <span class="op">=</span> x[:, np.newaxis]</span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>X.shape</span></code></pre></div>
+<p>Out[8]:</p>
+<pre class="text"><code>(50, 1)</code></pre>
+<h4 id="4-fit-the-model-to-your-data">4. Fit the model to your data</h4>
+<p>Now it is time to apply our model to data. This can be done with the <code>fit()</code> method of the model:</p>
+<p>In [9]:</p>
+<div class="sourceCode" id="cb13"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a>model.fit(X, y)</span></code></pre></div>
+<p>Out[9]:</p>
+<pre class="text"><code>LinearRegression(copy_X=True, fit_intercept=True, n_jobs=1, normalize=False)</code></pre>
+<p>This <code>fit()</code> command causes a number of model-dependent internal computations to take place, and the results of these computations are stored in model-specific attributes that the user can explore. In Scikit-Learn, by convention all model parameters that were learned during the <code>fit()</code> process have trailing underscores; for example in this linear model, we have the following:</p>
+<p>In [10]:</p>
+<div class="sourceCode" id="cb15"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a>model.coef_</span></code></pre></div>
+<p>Out[10]:</p>
+<pre class="text"><code>array([ 1.9776566])</code></pre>
+<p>In [11]:</p>
+<div class="sourceCode" id="cb17"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a>model.intercept_</span></code></pre></div>
+<p>Out[11]:</p>
+<pre class="text"><code>-0.90331072553111635</code></pre>
+<p>These two parameters represent the slope and intercept of the simple linear fit to the data. Comparing to the data definition, we see that they are very close to the input slope of 2 and intercept of -1.</p>
+<p>One question that frequently comes up regards the uncertainty in such internal model parameters. In general, Scikit-Learn does not provide tools to draw conclusions from internal model parameters themselves: interpreting model parameters is much more a <em>statistical modeling</em> question than a <em>machine learning</em> question. Machine learning rather focuses on what the model <em>predicts</em>. If you would like to dive into the meaning of fit parameters within the model, other tools are available, including the <a href="http://statsmodels.sourceforge.net/">Statsmodels Python package</a>.</p>
+<h4 id="5-predict-labels-for-unknown-data">5. Predict labels for unknown data</h4>
+<p>Once the model is trained, the main task of supervised machine learning is to evaluate it based on what it says about new data that was not part of the training set. In Scikit-Learn, this can be done using the <code>predict()</code> method. For the sake of this example, our "new data" will be a grid of <em>x</em> values, and we will ask what <em>y</em> values the model predicts:</p>
+<p>In [12]:</p>
+<div class="sourceCode" id="cb19"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a>xfit <span class="op">=</span> np.linspace(<span class="op">-</span><span class="dv">1</span>, <span class="dv">11</span>)</span></code></pre></div>
+<p>As before, we need to coerce these <em>x</em> values into a <code>[n_samples, n_features]</code> features matrix, after which we can feed it to the model:</p>
+<p>In [13]:</p>
+<div class="sourceCode" id="cb20"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a>Xfit <span class="op">=</span> xfit[:, np.newaxis]</span>
+<span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a>yfit <span class="op">=</span> model.predict(Xfit)</span></code></pre></div>
+<p>Finally, let's visualize the results by plotting first the raw data, and then this model fit:</p>
+<p>In [14]:</p>
+<div class="sourceCode" id="cb21"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a>plt.scatter(x, y)</span>
+<span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a>plt.plot(xfit, yfit)<span class="op">;</span></span></code></pre></div>
+<p><img src="media/9e19e8c6d6ca9e7687205aae.png" alt="Introducing Scikit-Learn · 4" /></p>
+<p>Typically the efficacy of the model is evaluated by comparing its results to some known baseline, as we will see in the next example</p>
+<h3 id="supervised-learning-example-iris-classification">Supervised learning example: Iris classification</h3>
+<p>Let's take a look at another example of this process, using the Iris dataset we discussed earlier. Our question will be this: given a model trained on a portion of the Iris data, how well can we predict the remaining labels?</p>
+<p>For this task, we will use an extremely simple generative model known as Gaussian naive Bayes, which proceeds by assuming each class is drawn from an axis-aligned Gaussian distribution (see <a href="https://jakevdp.github.io/PythonDataScienceHandbook/05.05-naive-bayes.html">In Depth: Naive Bayes Classification</a> for more details). Because it is so fast and has no hyperparameters to choose, Gaussian naive Bayes is often a good model to use as a baseline classification, before exploring whether improvements can be found through more sophisticated models.</p>
+<p>We would like to evaluate the model on data it has not seen before, and so we will split the data into a <em>training set</em> and a <em>testing set</em>. This could be done by hand, but it is more convenient to use the <code>train_test_split</code> utility function:</p>
+<p>In [15]:</p>
+<div class="sourceCode" id="cb22"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.cross_validation <span class="im">import</span> train_test_split</span>
+<span id="cb22-2"><a href="#cb22-2" aria-hidden="true" tabindex="-1"></a>Xtrain, Xtest, ytrain, ytest <span class="op">=</span> train_test_split(X_iris, y_iris,</span>
+<span id="cb22-3"><a href="#cb22-3" aria-hidden="true" tabindex="-1"></a>                                                random_state<span class="op">=</span><span class="dv">1</span>)</span></code></pre></div>
+<p>With the data arranged, we can follow our recipe to predict the labels:</p>
+<p>In [16]:</p>
+<div class="sourceCode" id="cb23"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.naive_bayes <span class="im">import</span> GaussianNB <span class="co"># 1. choose model class</span></span>
+<span id="cb23-2"><a href="#cb23-2" aria-hidden="true" tabindex="-1"></a>model <span class="op">=</span> GaussianNB()                       <span class="co"># 2. instantiate model</span></span>
+<span id="cb23-3"><a href="#cb23-3" aria-hidden="true" tabindex="-1"></a>model.fit(Xtrain, ytrain)                  <span class="co"># 3. fit model to data</span></span>
+<span id="cb23-4"><a href="#cb23-4" aria-hidden="true" tabindex="-1"></a>y_model <span class="op">=</span> model.predict(Xtest)             <span class="co"># 4. predict on new data</span></span></code></pre></div>
+<p>Finally, we can use the <code>accuracy_score</code> utility to see the fraction of predicted labels that match their true value:</p>
+<p>In [17]:</p>
+<div class="sourceCode" id="cb24"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.metrics <span class="im">import</span> accuracy_score</span>
+<span id="cb24-2"><a href="#cb24-2" aria-hidden="true" tabindex="-1"></a>accuracy_score(ytest, y_model)</span></code></pre></div>
+<p>Out[17]:</p>
+<pre class="text"><code>0.97368421052631582</code></pre>
+<p>With an accuracy topping 97%, we see that even this very naive classification algorithm is effective for this particular dataset!</p>
+<h3 id="unsupervised-learning-example-iris-dimensionality">Unsupervised learning example: Iris dimensionality</h3>
+<p>As an example of an unsupervised learning problem, let's take a look at reducing the dimensionality of the Iris data so as to more easily visualize it. Recall that the Iris data is four dimensional: there are four features recorded for each sample.</p>
+<p>The task of dimensionality reduction is to ask whether there is a suitable lower-dimensional representation that retains the essential features of the data. Often dimensionality reduction is used as an aid to visualizing data: after all, it is much easier to plot data in two dimensions than in four dimensions or higher!</p>
+<p>Here we will use principal component analysis (PCA; see <a href="https://jakevdp.github.io/PythonDataScienceHandbook/05.09-principal-component-analysis.html">In Depth: Principal Component Analysis</a>), which is a fast linear dimensionality reduction technique. We will ask the model to return two components—that is, a two-dimensional representation of the data.</p>
+<p>Following the sequence of steps outlined earlier, we have:</p>
+<p>In [18]:</p>
+<div class="sourceCode" id="cb26"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb26-1"><a href="#cb26-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.decomposition <span class="im">import</span> PCA  <span class="co"># 1. Choose the model class</span></span>
+<span id="cb26-2"><a href="#cb26-2" aria-hidden="true" tabindex="-1"></a>model <span class="op">=</span> PCA(n_components<span class="op">=</span><span class="dv">2</span>)            <span class="co"># 2. Instantiate the model with hyperparameters</span></span>
+<span id="cb26-3"><a href="#cb26-3" aria-hidden="true" tabindex="-1"></a>model.fit(X_iris)                      <span class="co"># 3. Fit to data. Notice y is not specified!</span></span>
+<span id="cb26-4"><a href="#cb26-4" aria-hidden="true" tabindex="-1"></a>X_2D <span class="op">=</span> model.transform(X_iris)         <span class="co"># 4. Transform the data to two dimensions</span></span></code></pre></div>
+<p>Now let's plot the results. A quick way to do this is to insert the results into the original Iris <code>DataFrame</code>, and use Seaborn's <code>lmplot</code> to show the results:</p>
+<p>In [19]:</p>
+<div class="sourceCode" id="cb27"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb27-1"><a href="#cb27-1" aria-hidden="true" tabindex="-1"></a>iris[<span class="st">&#39;PCA1&#39;</span>] <span class="op">=</span> X_2D[:, <span class="dv">0</span>]</span>
+<span id="cb27-2"><a href="#cb27-2" aria-hidden="true" tabindex="-1"></a>iris[<span class="st">&#39;PCA2&#39;</span>] <span class="op">=</span> X_2D[:, <span class="dv">1</span>]</span>
+<span id="cb27-3"><a href="#cb27-3" aria-hidden="true" tabindex="-1"></a>sns.lmplot(<span class="st">&quot;PCA1&quot;</span>, <span class="st">&quot;PCA2&quot;</span>, hue<span class="op">=</span><span class="st">&#39;species&#39;</span>, data<span class="op">=</span>iris, fit_reg<span class="op">=</span><span class="va">False</span>)<span class="op">;</span></span></code></pre></div>
+<p><img src="media/504fd9ee617153f612ff5b0a.png" alt="Introducing Scikit-Learn · 5" /></p>
+<p>We see that in the two-dimensional representation, the species are fairly well separated, even though the PCA algorithm had no knowledge of the species labels! This indicates to us that a relatively straightforward classification will probably be effective on the dataset, as we saw before.</p>
+<h3 id="unsupervised-learning-iris-clustering">Unsupervised learning: Iris clustering</h3>
+<p>Let's next look at applying clustering to the Iris data. A clustering algorithm attempts to find distinct groups of data without reference to any labels. Here we will use a powerful clustering method called a Gaussian mixture model (GMM), discussed in more detail in <a href="https://jakevdp.github.io/PythonDataScienceHandbook/05.12-gaussian-mixtures.html">In Depth: Gaussian Mixture Models</a>. A GMM attempts to model the data as a collection of Gaussian blobs.</p>
+<p>We can fit the Gaussian mixture model as follows:</p>
+<p>In [20]:</p>
+<div class="sourceCode" id="cb28"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb28-1"><a href="#cb28-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.mixture <span class="im">import</span> GMM      <span class="co"># 1. Choose the model class</span></span>
+<span id="cb28-2"><a href="#cb28-2" aria-hidden="true" tabindex="-1"></a>model <span class="op">=</span> GMM(n_components<span class="op">=</span><span class="dv">3</span>,</span>
+<span id="cb28-3"><a href="#cb28-3" aria-hidden="true" tabindex="-1"></a>            covariance_type<span class="op">=</span><span class="st">&#39;full&#39;</span>)  <span class="co"># 2. Instantiate the model with hyperparameters</span></span>
+<span id="cb28-4"><a href="#cb28-4" aria-hidden="true" tabindex="-1"></a>model.fit(X_iris)                    <span class="co"># 3. Fit to data. Notice y is not specified!</span></span>
+<span id="cb28-5"><a href="#cb28-5" aria-hidden="true" tabindex="-1"></a>y_gmm <span class="op">=</span> model.predict(X_iris)        <span class="co"># 4. Determine cluster labels</span></span></code></pre></div>
+<p>As before, we will add the cluster label to the Iris <code>DataFrame</code> and use Seaborn to plot the results:</p>
+<p>In [21]:</p>
+<div class="sourceCode" id="cb29"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb29-1"><a href="#cb29-1" aria-hidden="true" tabindex="-1"></a>iris[<span class="st">&#39;cluster&#39;</span>] <span class="op">=</span> y_gmm</span>
+<span id="cb29-2"><a href="#cb29-2" aria-hidden="true" tabindex="-1"></a>sns.lmplot(<span class="st">&quot;PCA1&quot;</span>, <span class="st">&quot;PCA2&quot;</span>, data<span class="op">=</span>iris, hue<span class="op">=</span><span class="st">&#39;species&#39;</span>,</span>
+<span id="cb29-3"><a href="#cb29-3" aria-hidden="true" tabindex="-1"></a>           col<span class="op">=</span><span class="st">&#39;cluster&#39;</span>, fit_reg<span class="op">=</span><span class="va">False</span>)<span class="op">;</span></span></code></pre></div>
+<p><img src="media/38b97d7b25aca2c26e9c33f5.png" alt="Introducing Scikit-Learn · 6" /></p>
+<p>By splitting the data by cluster number, we see exactly how well the GMM algorithm has recovered the underlying label: the <em>setosa</em> species is separated perfectly within cluster 0, while there remains a small amount of mixing between <em>versicolor</em> and <em>virginica</em>. This means that even without an expert to tell us the species labels of the individual flowers, the measurements of these flowers are distinct enough that we could <em>automatically</em> identify the presence of these different groups of species with a simple clustering algorithm! This sort of algorithm might further give experts in the field clues as to the relationship between the samples they are observing.</p>
+<h2 id="application-exploring-hand-written-digits">Application: Exploring Hand-written Digits</h2>
+<p>To demonstrate these principles on a more interesting problem, let's consider one piece of the optical character recognition problem: the identification of hand-written digits. In the wild, this problem involves both locating and identifying characters in an image. Here we'll take a shortcut and use Scikit-Learn's set of pre-formatted digits, which is built into the library.</p>
+<h3 id="loading-and-visualizing-the-digits-data">Loading and visualizing the digits data</h3>
+<p>We'll use Scikit-Learn's data access interface and take a look at this data:</p>
+<p>In [22]:</p>
+<div class="sourceCode" id="cb30"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb30-1"><a href="#cb30-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.datasets <span class="im">import</span> load_digits</span>
+<span id="cb30-2"><a href="#cb30-2" aria-hidden="true" tabindex="-1"></a>digits <span class="op">=</span> load_digits()</span>
+<span id="cb30-3"><a href="#cb30-3" aria-hidden="true" tabindex="-1"></a>digits.images.shape</span></code></pre></div>
+<p>Out[22]:</p>
+<pre class="text"><code>(1797, 8, 8)</code></pre>
+<p>The images data is a three-dimensional array: 1,797 samples each consisting of an 8 × 8 grid of pixels. Let's visualize the first hundred of these:</p>
+<p>In [23]:</p>
+<div class="sourceCode" id="cb32"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb32-1"><a href="#cb32-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> matplotlib.pyplot <span class="im">as</span> plt</span>
+<span id="cb32-2"><a href="#cb32-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb32-3"><a href="#cb32-3" aria-hidden="true" tabindex="-1"></a>fig, axes <span class="op">=</span> plt.subplots(<span class="dv">10</span>, <span class="dv">10</span>, figsize<span class="op">=</span>(<span class="dv">8</span>, <span class="dv">8</span>),</span>
+<span id="cb32-4"><a href="#cb32-4" aria-hidden="true" tabindex="-1"></a>                         subplot_kw<span class="op">=</span>{<span class="st">&#39;xticks&#39;</span>:[], <span class="st">&#39;yticks&#39;</span>:[]},</span>
+<span id="cb32-5"><a href="#cb32-5" aria-hidden="true" tabindex="-1"></a>                         gridspec_kw<span class="op">=</span><span class="bu">dict</span>(hspace<span class="op">=</span><span class="fl">0.1</span>, wspace<span class="op">=</span><span class="fl">0.1</span>))</span>
+<span id="cb32-6"><a href="#cb32-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb32-7"><a href="#cb32-7" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> i, ax <span class="kw">in</span> <span class="bu">enumerate</span>(axes.flat):</span>
+<span id="cb32-8"><a href="#cb32-8" aria-hidden="true" tabindex="-1"></a>    ax.imshow(digits.images[i], cmap<span class="op">=</span><span class="st">&#39;binary&#39;</span>, interpolation<span class="op">=</span><span class="st">&#39;nearest&#39;</span>)</span>
+<span id="cb32-9"><a href="#cb32-9" aria-hidden="true" tabindex="-1"></a>    ax.text(<span class="fl">0.05</span>, <span class="fl">0.05</span>, <span class="bu">str</span>(digits.target[i]),</span>
+<span id="cb32-10"><a href="#cb32-10" aria-hidden="true" tabindex="-1"></a>            transform<span class="op">=</span>ax.transAxes, color<span class="op">=</span><span class="st">&#39;green&#39;</span>)</span></code></pre></div>
+<p><img src="media/e05ff09b68acd725442ba704.png" alt="Introducing Scikit-Learn · 7" /></p>
+<p>In order to work with this data within Scikit-Learn, we need a two-dimensional, <code>[n_samples, n_features]</code> representation. We can accomplish this by treating each pixel in the image as a feature: that is, by flattening out the pixel arrays so that we have a length-64 array of pixel values representing each digit. Additionally, we need the target array, which gives the previously determined label for each digit. These two quantities are built into the digits dataset under the <code>data</code> and <code>target</code> attributes, respectively:</p>
+<p>In [24]:</p>
+<div class="sourceCode" id="cb33"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb33-1"><a href="#cb33-1" aria-hidden="true" tabindex="-1"></a>X <span class="op">=</span> digits.data</span>
+<span id="cb33-2"><a href="#cb33-2" aria-hidden="true" tabindex="-1"></a>X.shape</span></code></pre></div>
+<p>Out[24]:</p>
+<pre class="text"><code>(1797, 64)</code></pre>
+<p>In [25]:</p>
+<div class="sourceCode" id="cb35"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb35-1"><a href="#cb35-1" aria-hidden="true" tabindex="-1"></a>y <span class="op">=</span> digits.target</span>
+<span id="cb35-2"><a href="#cb35-2" aria-hidden="true" tabindex="-1"></a>y.shape</span></code></pre></div>
+<p>Out[25]:</p>
+<pre class="text"><code>(1797,)</code></pre>
+<p>We see here that there are 1,797 samples and 64 features.</p>
+<h3 id="unsupervised-learning-dimensionality-reduction">Unsupervised learning: Dimensionality reduction</h3>
+<p>We'd like to visualize our points within the 64-dimensional parameter space, but it's difficult to effectively visualize points in such a high-dimensional space. Instead we'll reduce the dimensions to 2, using an unsupervised method. Here, we'll make use of a manifold learning algorithm called <em>Isomap</em> (see <a href="https://jakevdp.github.io/PythonDataScienceHandbook/05.10-manifold-learning.html">In-Depth: Manifold Learning</a>), and transform the data to two dimensions:</p>
+<p>In [26]:</p>
+<div class="sourceCode" id="cb37"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb37-1"><a href="#cb37-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.manifold <span class="im">import</span> Isomap</span>
+<span id="cb37-2"><a href="#cb37-2" aria-hidden="true" tabindex="-1"></a>iso <span class="op">=</span> Isomap(n_components<span class="op">=</span><span class="dv">2</span>)</span>
+<span id="cb37-3"><a href="#cb37-3" aria-hidden="true" tabindex="-1"></a>iso.fit(digits.data)</span>
+<span id="cb37-4"><a href="#cb37-4" aria-hidden="true" tabindex="-1"></a>data_projected <span class="op">=</span> iso.transform(digits.data)</span>
+<span id="cb37-5"><a href="#cb37-5" aria-hidden="true" tabindex="-1"></a>data_projected.shape</span></code></pre></div>
+<p>Out[26]:</p>
+<pre class="text"><code>(1797, 2)</code></pre>
+<p>We see that the projected data is now two-dimensional. Let's plot this data to see if we can learn anything from its structure:</p>
+<p>In [27]:</p>
+<div class="sourceCode" id="cb39"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb39-1"><a href="#cb39-1" aria-hidden="true" tabindex="-1"></a>plt.scatter(data_projected[:, <span class="dv">0</span>], data_projected[:, <span class="dv">1</span>], c<span class="op">=</span>digits.target,</span>
+<span id="cb39-2"><a href="#cb39-2" aria-hidden="true" tabindex="-1"></a>            edgecolor<span class="op">=</span><span class="st">&#39;none&#39;</span>, alpha<span class="op">=</span><span class="fl">0.5</span>,</span>
+<span id="cb39-3"><a href="#cb39-3" aria-hidden="true" tabindex="-1"></a>            cmap<span class="op">=</span>plt.cm.get_cmap(<span class="st">&#39;spectral&#39;</span>, <span class="dv">10</span>))</span>
+<span id="cb39-4"><a href="#cb39-4" aria-hidden="true" tabindex="-1"></a>plt.colorbar(label<span class="op">=</span><span class="st">&#39;digit label&#39;</span>, ticks<span class="op">=</span><span class="bu">range</span>(<span class="dv">10</span>))</span>
+<span id="cb39-5"><a href="#cb39-5" aria-hidden="true" tabindex="-1"></a>plt.clim(<span class="op">-</span><span class="fl">0.5</span>, <span class="fl">9.5</span>)<span class="op">;</span></span></code></pre></div>
+<p><img src="media/bcf19f00ebfefb1a1ae44eb6.png" alt="Introducing Scikit-Learn · 8" /></p>
+<p>This plot gives us some good intuition into how well various numbers are separated in the larger 64-dimensional space. For example, zeros (in black) and ones (in purple) have very little overlap in parameter space. Intuitively, this makes sense: a zero is empty in the middle of the image, while a one will generally have ink in the middle. On the other hand, there seems to be a more or less continuous spectrum between ones and fours: we can understand this by realizing that some people draw ones with "hats" on them, which cause them to look similar to fours.</p>
+<p>Overall, however, the different groups appear to be fairly well separated in the parameter space: this tells us that even a very straightforward supervised classification algorithm should perform suitably on this data. Let's give it a try.</p>
+<h3 id="classification-on-digits">Classification on digits</h3>
+<p>Let's apply a classification algorithm to the digits. As with the Iris data previously, we will split the data into a training and testing set, and fit a Gaussian naive Bayes model:</p>
+<p>In [28]:</p>
+<div class="sourceCode" id="cb40"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb40-1"><a href="#cb40-1" aria-hidden="true" tabindex="-1"></a>Xtrain, Xtest, ytrain, ytest <span class="op">=</span> train_test_split(X, y, random_state<span class="op">=</span><span class="dv">0</span>)</span></code></pre></div>
+<p>In [29]:</p>
+<div class="sourceCode" id="cb41"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb41-1"><a href="#cb41-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.naive_bayes <span class="im">import</span> GaussianNB</span>
+<span id="cb41-2"><a href="#cb41-2" aria-hidden="true" tabindex="-1"></a>model <span class="op">=</span> GaussianNB()</span>
+<span id="cb41-3"><a href="#cb41-3" aria-hidden="true" tabindex="-1"></a>model.fit(Xtrain, ytrain)</span>
+<span id="cb41-4"><a href="#cb41-4" aria-hidden="true" tabindex="-1"></a>y_model <span class="op">=</span> model.predict(Xtest)</span></code></pre></div>
+<p>Now that we have predicted our model, we can gauge its accuracy by comparing the true values of the test set to the predictions:</p>
+<p>In [30]:</p>
+<div class="sourceCode" id="cb42"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb42-1"><a href="#cb42-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.metrics <span class="im">import</span> accuracy_score</span>
+<span id="cb42-2"><a href="#cb42-2" aria-hidden="true" tabindex="-1"></a>accuracy_score(ytest, y_model)</span></code></pre></div>
+<p>Out[30]:</p>
+<pre class="text"><code>0.83333333333333337</code></pre>
+<p>With even this extremely simple model, we find about 80% accuracy for classification of the digits! However, this single number doesn't tell us <em>where</em> we've gone wrong—one nice way to do this is to use the <em>confusion matrix</em>, which we can compute with Scikit-Learn and plot with Seaborn:</p>
+<p>In [31]:</p>
+<div class="sourceCode" id="cb44"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb44-1"><a href="#cb44-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.metrics <span class="im">import</span> confusion_matrix</span>
+<span id="cb44-2"><a href="#cb44-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb44-3"><a href="#cb44-3" aria-hidden="true" tabindex="-1"></a>mat <span class="op">=</span> confusion_matrix(ytest, y_model)</span>
+<span id="cb44-4"><a href="#cb44-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb44-5"><a href="#cb44-5" aria-hidden="true" tabindex="-1"></a>sns.heatmap(mat, square<span class="op">=</span><span class="va">True</span>, annot<span class="op">=</span><span class="va">True</span>, cbar<span class="op">=</span><span class="va">False</span>)</span>
+<span id="cb44-6"><a href="#cb44-6" aria-hidden="true" tabindex="-1"></a>plt.xlabel(<span class="st">&#39;predicted value&#39;</span>)</span>
+<span id="cb44-7"><a href="#cb44-7" aria-hidden="true" tabindex="-1"></a>plt.ylabel(<span class="st">&#39;true value&#39;</span>)<span class="op">;</span></span></code></pre></div>
+<p><img src="media/ecd7fa3ebc51e5a8a906ad13.png" alt="Introducing Scikit-Learn · 9" /></p>
+<p>This shows us where the mis-labeled points tend to be: for example, a large number of twos here are mis-classified as either ones or eights. Another way to gain intuition into the characteristics of the model is to plot the inputs again, with their predicted labels. We'll use green for correct labels, and red for incorrect labels:</p>
+<p>In [32]:</p>
+<div class="sourceCode" id="cb45"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb45-1"><a href="#cb45-1" aria-hidden="true" tabindex="-1"></a>fig, axes <span class="op">=</span> plt.subplots(<span class="dv">10</span>, <span class="dv">10</span>, figsize<span class="op">=</span>(<span class="dv">8</span>, <span class="dv">8</span>),</span>
+<span id="cb45-2"><a href="#cb45-2" aria-hidden="true" tabindex="-1"></a>                         subplot_kw<span class="op">=</span>{<span class="st">&#39;xticks&#39;</span>:[], <span class="st">&#39;yticks&#39;</span>:[]},</span>
+<span id="cb45-3"><a href="#cb45-3" aria-hidden="true" tabindex="-1"></a>                         gridspec_kw<span class="op">=</span><span class="bu">dict</span>(hspace<span class="op">=</span><span class="fl">0.1</span>, wspace<span class="op">=</span><span class="fl">0.1</span>))</span>
+<span id="cb45-4"><a href="#cb45-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb45-5"><a href="#cb45-5" aria-hidden="true" tabindex="-1"></a>test_images <span class="op">=</span> Xtest.reshape(<span class="op">-</span><span class="dv">1</span>, <span class="dv">8</span>, <span class="dv">8</span>)</span>
+<span id="cb45-6"><a href="#cb45-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb45-7"><a href="#cb45-7" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> i, ax <span class="kw">in</span> <span class="bu">enumerate</span>(axes.flat):</span>
+<span id="cb45-8"><a href="#cb45-8" aria-hidden="true" tabindex="-1"></a>    ax.imshow(test_images[i], cmap<span class="op">=</span><span class="st">&#39;binary&#39;</span>, interpolation<span class="op">=</span><span class="st">&#39;nearest&#39;</span>)</span>
+<span id="cb45-9"><a href="#cb45-9" aria-hidden="true" tabindex="-1"></a>    ax.text(<span class="fl">0.05</span>, <span class="fl">0.05</span>, <span class="bu">str</span>(y_model[i]),</span>
+<span id="cb45-10"><a href="#cb45-10" aria-hidden="true" tabindex="-1"></a>            transform<span class="op">=</span>ax.transAxes,</span>
+<span id="cb45-11"><a href="#cb45-11" aria-hidden="true" tabindex="-1"></a>            color<span class="op">=</span><span class="st">&#39;green&#39;</span> <span class="cf">if</span> (ytest[i] <span class="op">==</span> y_model[i]) <span class="cf">else</span> <span class="st">&#39;red&#39;</span>)</span></code></pre></div>
+<p><img src="media/261bbb6e939e74743c8d4005.png" alt="Introducing Scikit-Learn · 10" /></p>
+<p>Examining this subset of the data, we can gain insight regarding where the algorithm might be not performing optimally. To go beyond our 80% classification rate, we might move to a more sophisticated algorithm such as support vector machines (see <a href="https://jakevdp.github.io/PythonDataScienceHandbook/05.07-support-vector-machines.html">In-Depth: Support Vector Machines</a>), random forests (see <a href="https://jakevdp.github.io/PythonDataScienceHandbook/05.08-random-forests.html">In-Depth: Decision Trees and Random Forests</a>) or another classification approach.</p>
+<h2 id="summary">Summary</h2>
+<p>In this section we have covered the essential features of the Scikit-Learn data representation, and the estimator API. Regardless of the type of estimator, the same import/instantiate/fit/predict pattern holds. Armed with this information about the estimator API, you can explore the Scikit-Learn documentation and begin trying out various models on your data.</p>
+<p>In the next section, we will explore perhaps the most important topic in machine learning: how to select and validate your model.</p>
+</main>
+<!-- lesson-nav -->
+<nav aria-label="Reading order" style="font:16px/1.6 system-ui;text-align:center;padding:16px 4px"><a href="3d-measurements-stereo-vision.html">← Previous · Measuring distance with a stereo camera</a> · <a href="README.html">Contents</a> · <a href="01-tabular-data-exploration.html">Next · Exploring tabular data →</a></nav>
+<!-- /lesson-nav -->
+</body></html>

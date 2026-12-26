@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A Gentle Visual Intro to Data Analysis in Python Using Pandas</title>
+<link rel="stylesheet" href="neural/bootstrap.min.css">
+<link rel="stylesheet" href="neural/bootstrap-theme.min.css">
+<link rel="stylesheet" href="neural/style.css">
+<style>.online, .credit{font:15px/1.55 system-ui;text-align:center;margin:12px auto 24px} iframe,video{max-width:100%} video{height:auto}</style></head>
+<body><!-- lesson-nav -->
+<nav aria-label="Reading order" style="font:16px/1.6 system-ui;text-align:center;padding:16px 4px"><a href="visual-numpy.html">← Previous · A visual introduction to NumPy</a> · <a href="README.html">Contents</a> · <a href="computation-on-arrays-broadcasting.html">Next · Broadcasting arrays →</a></nav>
+<!-- /lesson-nav -->
+<div id="main" role="main" class="container">
+<div class="credit">Jay Alammar · <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a> · <a href="https://jalammar.github.io/gentle-visual-intro-to-data-analysis-python-pandas/">Original article</a> · Local media and navigation · YouTube requires internet</div>
+<article class="post">
+  <h1>A Gentle Visual Intro to Data Analysis in Python Using Pandas</h1>
+
+  <div class="entry prediction">
+    <p><span class="discussion">Discussions:
+<a href="https://news.ycombinator.com/item?id=18351685" class="hn-link">Hacker News (195 points, 51 comments)</a>, <a href="https://www.reddit.com/r/Python/comments/9scznd/a_gentle_visual_intro_to_data_analysis_in_python/" class="">Reddit r/Python (140 points, 18 comments)</a>
+</span></p>
+
+<p>If you’re planning to learn data analysis, machine learning, or data science tools in python, you’re most likely going to be using the wonderful <a href="https://pandas.pydata.org/">pandas</a> library. Pandas is an open source library for data manipulation and analysis in python.</p>
+
+<h2 id="loading-data">Loading Data</h2>
+<p>One of the easiest ways to think about that, is that you can load tables (and excel files) and then slice and dice them in multiple ways:</p>
+
+<p><img src="media/7c19b1829a452d4548519930.png" /></p>
+
+<!--more-->
+
+<p>Pandas allows us to load a spreadsheet and manipulate it programmatically in python. The central concept in pandas is the type of object called a <em>DataFrame</em> – basically a table of values which has a label for each row and column. Let’s load this basic CSV file containing data from a music streaming service:</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>df = pandas.read_csv('music.csv')
+</code></pre></div></div>
+
+<p>Now the variable <code class="language-plaintext highlighter-rouge">df</code> is a pandas DataFrame:</p>
+
+<p><img src="media/c28f93a3c47888ff032c1b01.png" /></p>
+
+<h2 id="selection">Selection</h2>
+<p>We can select any column using its label:</p>
+
+<p><img src="media/db7eecb8d38c344a5575f4d8.png" /></p>
+
+<p>We can select one or multiple rows using their numbers:</p>
+
+<p><img src="media/496a6bd85c04f4e90ff4cf43.png" /></p>
+
+<p>We can select any slice of the table using a both column label and row numbers using <code class="language-plaintext highlighter-rouge">loc</code> (but here it would be inclusive of both bounding row numbers):</p>
+
+<p><img src="media/58f44dc1cfe57bb8303d7b47.png" /></p>
+
+<h2 id="filtering">Filtering</h2>
+
+<p>Now it gets more interesting. We can easily filter rows using the values of a specific row. For example, here are our jazz musicians:</p>
+
+<p><img src="media/2649de08e80d0c02d7b8c26d.png" /></p>
+
+<p>Here are the artists who have more than 1,800,000 listeners:</p>
+
+<p><img src="media/53981e22bf0057cca93f79b5.png" /></p>
+
+<h2 id="dealing-with-missing-values">Dealing with Missing Values</h2>
+
+<p>Many datasets you’ll deal with in your data science journey will have missing values. Let’s say our data frame has a missing value:</p>
+
+<p><img src="media/7aaab2865df55245f8bcd186.png" /></p>
+
+<p>Pandas provides multiple ways to deal with this. The easiest is to just drop rows with missing values:</p>
+
+<p><img src="media/97103366ff27362410f218e6.png" /></p>
+
+<p>Another way would be to fill-in the missing value using <a href="https://pandas.pydata.org/pandas-docs/stable/generated/pandas.DataFrame.fillna.html"><code class="language-plaintext highlighter-rouge">fillna()</code></a> (with 0, for example).</p>
+
+<h2 id="grouping">Grouping</h2>
+
+<p>Things start to get really interesting when you start grouping rows with certain criteria and aggregating their data. For example, let’s group our dataset by genre and see how many listeners and plays each genre has:</p>
+
+<p><img src="media/64090e11038b5c29c61e079a.png" /></p>
+
+<p>Pandas grouped the the two “Jazz” rows into one, and since we used <code class="language-plaintext highlighter-rouge">sum()</code> for aggregation, it added together the listeners and plays for the two Jazz artists and shows the sums in the combined Jazz column.</p>
+
+<p>This is not only nifty, but is an extremely powerful data analysis method. Now that you know <code class="language-plaintext highlighter-rouge">groupby()</code>, you wield immense power to fold datasets and uncover insights from them. Aggregation is the first <a href="https://www.amazon.com/Seven-Pillars-Statistical-Wisdom/dp/0674088913">pillar of statistical wisdom</a>, and so is one of the foundational tools of statistics.</p>
+
+<p>In addition to <code class="language-plaintext highlighter-rouge">sum()</code>, pandas provides multiple aggregation functions including <code class="language-plaintext highlighter-rouge">mean()</code> to compute the average value, <code class="language-plaintext highlighter-rouge">min()</code>, <code class="language-plaintext highlighter-rouge">max()</code>, and multiple other functions. More on <code class="language-plaintext highlighter-rouge">groupyby()</code> in the <a href="https://pandas.pydata.org/pandas-docs/stable/groupby.html">Group By User Guide</a>.</p>
+
+<p>If you use <code class="language-plaintext highlighter-rouge">groupby()</code> to its full potential, and use nothing else in pandas, then you’d be putting pandas to great use. But the library can still offer you much, much more.</p>
+
+<h2 id="creating-new-columns-from-existing-columns">Creating New Columns from Existing Columns</h2>
+
+<p>Often in the data analysis process, we find ourselves needing to create new columns from existing ones. Pandas makes this a breeze.</p>
+
+<p><img src="media/8c133464baaa320ef569d4ad.png" /></p>
+
+<p>By telling Pandas to divide a column by another column, it realizes that we want to do is divide the individual values respectively (i.e. each row’s “Plays” value by that row’s “Listeners” value).</p>
+
+<h2 id="get-hands-on">Get Hands On!</h2>
+<p>You can get started playing with Pandas in your browser right now through this basic <a href="https://colab.research.google.com/github/jalammar/pandas-intro/blob/master/Pandas_Intro.ipynb">notebook hosted in Google Colab</a>. The notebook is also <a href="https://github.com/jalammar/pandas-intro/blob/master/Pandas_Intro.ipynb">available on Github</a> if you have your local environment set up.</p>
+
+<h2 id="learn-more-pandas">Learn More Pandas</h2>
+<p>Want to learn more? Be sure to check out the <a href="https://pandas.pydata.org/pandas-docs/stable/10min.html">10 Minutes to pandas</a> tutorial in the official Pandas docs. Thanks to <a href="https://twitter.com/datapythonista">Marc Garcia</a> for initiating the thoughts for these visualizations and continuing to improve the pandas documentation.</p>
+
+<h2 id="your-feedback-is-appreciated">Your feedback is appreciated!</h2>
+<p>Did you find this tutorial helpful? Any suggestions for improvement? Please let me know (<a href="https://twitter.com/JayAlammar">@JayAlammar</a>) know on Twitter. Thanks!</p>
+
+  </div>
+
+  <div class="date">
+    Written on October 29, 2018
+  </div>
+
+  
+</article>
+</div>
+<!-- lesson-nav -->
+<nav aria-label="Reading order" style="font:16px/1.6 system-ui;text-align:center;padding:16px 4px"><a href="visual-numpy.html">← Previous · A visual introduction to NumPy</a> · <a href="README.html">Contents</a> · <a href="computation-on-arrays-broadcasting.html">Next · Broadcasting arrays →</a></nav>
+<!-- /lesson-nav --></body></html>

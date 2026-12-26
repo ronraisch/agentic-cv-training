@@ -1,0 +1,587 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' file: 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' file: data:; base-uri 'none'; form-action 'none'">
+<title>Trace a receptive field</title>
+<style>
+*{box-sizing:border-box}
+body{margin:auto;max-width:980px;padding:18px 24px 40px;font:17px/1.6 system-ui,sans-serif;color:#182931}
+a{color:#0a6077;text-underline-offset:3px}h1,h2{line-height:1.18;letter-spacing:-.03em}
+h1{font-size:clamp(28px,5vw,44px);margin:22px 0 12px}h2{font-size:24px;margin-top:32px}
+p{max-width:74ch}figure{margin:0}footer{margin:30px 0;border-top:1px solid #cbdbe0;padding-top:16px;font-size:14px}
+.demo{overflow:auto;max-width:100%;border-radius:12px;border:1px solid #ccd6d8;padding:16px;background:#fff}
+.demo figure{margin:0 auto;line-height:1.35}button{cursor:pointer}
+@media(max-width:720px){body{padding:12px}.demo{padding:8px}}
+.figure-contents {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, "Fira Sans", "Droid Sans", "Helvetica Neue", Arial, sans-serif;
+  color: rgba(0, 0, 0, 0.6);
+  font-size: 13px;
+}
+[data-tip] {
+  position:relative;
+}
+[data-tip]:before {
+  content:'';
+  /* hides the tooltip when not hovered */
+  display:none;
+  content:'';
+  border-left: 5px solid transparent;
+  border-right: 5px solid transparent;
+  border-bottom: 5px solid #1a1a1a;
+  position:absolute;
+  top:20px;
+  right:20px;
+  z-index:8;
+  font-size:0;
+  line-height:0;
+  width:0;
+  height:0;
+}
+[data-tip]:after {
+      display:none;
+  content:attr(data-tip);
+  position:absolute;
+  top:25px;
+  right:0px;
+  padding:5px 8px;
+  background:#1a1a1a;
+  color:#fff;
+  z-index:9;
+  font-size: 0.75em;
+  height:18px;
+  line-height:18px;
+  -webkit-border-radius: 3px;
+  -moz-border-radius: 3px;
+  border-radius: 3px;
+  white-space:nowrap;
+  word-wrap:normal;
+}
+[data-tip]:hover:before,
+[data-tip]:hover:after {
+  display:block;
+}
+
+.demo figure{width:820px;position:relative}
+.feature{cursor:crosshair}
+table{border-collapse:collapse;width:100%;font:15px/1.7 system-ui}
+td,th{padding:3px 10px;text-align:right;border-bottom:1px solid #dce6e9}
+td:first-child,th:first-child{text-align:left}
+td button{background:transparent;color:#185366;font:inherit;border:none;text-decoration:underline}
+tr.selected{background:#feeedc}
+circle.selected{fill:#d35d15;fill-opacity:1;stroke:#873700;stroke-width:3}
+</style>
+</head>
+<body>
+<!-- lesson-nav -->
+<nav aria-label="Reading order" style="font:16px/1.6 system-ui;text-align:center;padding:16px 4px"><a href="receptive-fields.html">Return to article</a> · <a href="padding-and-strides.html">← Previous · Padding and stride</a> · <a href="README.html">Contents</a> · <a href="cs231n-convolutional-networks.html">Next · Convolutional networks →</a></nav>
+<!-- /lesson-nav -->
+<main>
+<h1>Trace a receptive field</h1>
+<p>Move over a cell in the bottom row to trace its inputs. On a touch screen, tap a cell. On a narrow screen, scroll sideways inside the figure to reach the controls.</p><script>
+var positionElByRowHeightFn = function(svg_id, el_id, row, globals, opt_under_row) {
+  var svg_el = document.getElementById(svg_id);
+  var height_adjustment = parseInt(svg_el.style.top);
+  var el = document.getElementById(el_id);
+
+  var yPos = ((row - 1) * (globals.box_height + globals.row_space));
+  if (opt_under_row) {
+    yPos += globals.box_height + 5;
+  }
+  yPos += height_adjustment;
+  el.style.top = yPos + "px";
+};
+
+var renderRowFn = function(el, row, width, offset, globals) {
+  var htmlStr = '';
+
+  for (var d = 0; d >= 0; d--) {
+    var xPos = offset * globals.box_width;
+    var yPos = (row - 1) * (globals.box_height + globals.row_space);
+    xPos += d * globals.perspective_shift;
+    yPos += d * globals.perspective_shift;
+
+    var cube_depth = globals.perspective_shift - globals.perspective_spacing;
+    for (var i = 0; i < width; i++) {
+      htmlStr += '<rect data-id="feature_' + row + '_' + (offset+i) + '" class="feature feature_' + row + '_' + (offset+i) + '" x="' + xPos + '" y="' + yPos + '" width="' + globals.box_width + '" height="' + globals.box_height + '" style="fill:rgb(255,255,255);stroke-width:' + globals.stroke_width + ';stroke:rgb(140,140,140)" />';
+      // Draw the bottom slanted face of the cube.
+      //htmlStr += '<path data-id="featurebottom_' + row + '_' + (offset+i) + '" class="feature featurebottom_' + row + '_' + (offset+i) + '" stroke="rgb(140,140,140)" d="M' + xPos + ' ' + (yPos + globals.box_height) + ' l' + cube_depth + ' ' + cube_depth + ' l' + globals.box_width + ' 0 l-' + cube_depth + ' -' + cube_depth + ' Z" fill-opacity="null" stroke-opacity="null" stroke-width="' + globals.stroke_width + '" fill="rgb(255,255,255)"/>'
+      // Draw the right side slanted face of the cube.
+      //htmlStr += '<path data-id="featureside_' + row + '_' + (offset+i) + '" class="feature featureside_' + row + '_' + (offset+i) + '" stroke="rgb(140,140,140)" d="M' + (xPos + globals.box_width) + ' ' + yPos + ' l' + cube_depth + ' ' + cube_depth + ' l0 ' + globals.box_height + ' l-' + cube_depth + ' -' + cube_depth + ' Z" fill-opacity="null" stroke-opacity="null" stroke-width="' + globals.stroke_width + '" fill="rgb(255,255,255)"/>'
+      xPos += globals.box_width;
+    }
+  }
+
+  el.innerHTML += htmlStr;
+};
+
+var renderRowFillFn = function(el, row, width, offset, globals) {
+  var xPos = (offset * globals.box_width) + globals.box_inner_padding;
+  var yPos = ((row - 1) * (globals.box_height + globals.row_space)) + globals.box_inner_padding;
+  var boxWidth = globals.box_width - globals.box_inner_padding * 2;
+  var boxHeight = globals.box_height - globals.box_inner_padding * 2;
+  var htmlStr = '';
+  for (var i = 0; i < width; i++) {
+    htmlStr += '<rect x="' + xPos + '" y="' + yPos + '" width="' + boxWidth + '" height="' + boxHeight + '" style="fill:rgb(138,159,236);" rx="5" ry="5" />';
+    xPos += globals.box_width;
+  }
+  el.innerHTML += htmlStr;
+};
+
+var renderFlowFn = function(el, row, width1, width2, offset1, offset2, globals, opt_row_height, opt_render_dotted_lines) {
+  if (opt_row_height === undefined) {
+    opt_row_height = 1;
+  }
+
+  var htmlStr = '';
+
+  var xPos1_1 = offset1 * globals.box_width;
+  var xPos1_2 = xPos1_1 + (globals.box_width * width1);
+  var xPos2_1 = offset2 * globals.box_width;
+  var xPos2_2 = xPos2_1 + (globals.box_width * width2);
+  var yPos1 = ((row - 1) * (globals.box_height + globals.row_space)) + globals.box_height;
+  var yPos2 = ((row + (opt_row_height - 1)) * (globals.box_height + globals.row_space));
+
+  var dashed_str = opt_render_dotted_lines ? ' stroke-dasharray="4"' : '';
+
+  htmlStr += '<path data-id="flow_' + (row + opt_row_height) + '_' + offset2 + '" class="flow flow_' + (row + opt_row_height) + '_' + offset2 + '" data-offset1="' + offset1 + '" data-width1="' + width1 + '" data-rowheight="' + opt_row_height + '" stroke="#8a9fec" d="M' + xPos1_1 + ' ' + yPos1 + ' C ' + xPos1_1 + ' ' + (yPos1 + 50) + ', ' + xPos2_1 + ' ' + (yPos2 - 50) + ', ' + xPos2_1 + ' ' + yPos2 + ' L' + xPos2_2 +' ' + yPos2 + ' C ' + xPos2_2 + ' ' + (yPos2 - 50) + ', ' + xPos1_2 + ' ' + (yPos1 + 50) + ', ' + xPos1_2 + ' ' + yPos1 + ' Z" opacity="0.5" fill-opacity="null" stroke-opacity="null" stroke-width="' + globals.stroke_width + '"' + dashed_str + '" fill="rgb(224,234,250)"/>';
+
+  el.innerHTML += htmlStr;
+};
+
+var renderAnnotationFn = function(el, row, width, offset, direction, margin, color, globals) {
+  var htmlStr = '';
+
+  var annotation_height = 10;
+
+  var xPos1 = offset * globals.box_width;
+  var xPos2 = xPos1 + (globals.box_width * width);
+  var yPos1 = ((row - 1) * (globals.box_height + globals.row_space)) + globals.box_height;
+  var yPos2 = ((row - 0) * (globals.box_height + globals.row_space)) - (globals.row_space / 2);
+  if (direction != 0) {
+    yPos1 += globals.box_height + globals.perspective_shift + 2;
+    yPos2 += globals.box_height + globals.perspective_shift + 2;
+
+    yPos2 = yPos2 - margin;
+    yPos1 = yPos2 - annotation_height;
+  } else {
+    yPos1 = yPos1 + margin;
+    yPos2 = yPos1 + annotation_height;
+  }
+
+  htmlStr += '<path stroke="' + color + '" d="M' + xPos1 + ' ' + yPos1 + ' L ' + xPos1 + ' ' + yPos2 + ' L ' + xPos1 + ' ' + (yPos1 + yPos2) / 2 + ' L ' + xPos2 + ' ' + (yPos1 + yPos2) / 2 + ' L ' + xPos2 + ' ' + yPos1 + ' L ' + xPos2 + ' ' + yPos2 + '" opacity="1.0" fill-opacity="0.0" stroke-opacity="null" stroke-width="' + globals.stroke_width + '" fill="' + color + '"/>';
+
+  el.innerHTML += htmlStr;
+};
+
+var renderFlowAnnotationFn = function(el, row, width1, width2, offset1, offset2, direction, color, globals) {
+  var htmlStr = '';
+
+  var xPos1_1 = offset1 * globals.box_width;
+  var xPos1_2 = xPos1_1 + (globals.box_width * width1);
+  var xPos2_1 = offset2 * globals.box_width;
+  var xPos2_2 = xPos2_1 + (globals.box_width * width2);
+  var yPos1 = ((row - 1) * (globals.box_height + globals.row_space)) + globals.box_height;
+  var yPos2 = ((row - 0) * (globals.box_height + globals.row_space)) - (globals.row_space / 2);
+  if (direction != 0) {
+    yPos1 += globals.box_height + globals.perspective_shift + 2;
+    yPos2 += globals.box_height + globals.perspective_shift + 2;
+  }
+
+  htmlStr += '<path stroke="' + color + '" d="M' + xPos1_1 + ' ' + yPos1 + ' C ' + xPos1_1 + ' ' + (yPos1 + 50) + ', ' + xPos2_1 + ' ' + (yPos2 - 50) + ', ' + xPos2_1 + ' ' + yPos2 + ' L' + xPos2_2 +' ' + yPos2 + ' C ' + xPos2_2 + ' ' + (yPos2 - 50) + ', ' + xPos1_2 + ' ' + (yPos1 + 50) + ', ' + xPos1_2 + ' ' + yPos1 + ' Z" opacity="1.0" fill-opacity="0.0" stroke-opacity="null" stroke-width="' + globals.stroke_width + '" fill="' + color + '"/>';
+
+  el.innerHTML += htmlStr;
+};
+
+var renderArrowFn = function(el, row, offset, globals) {
+  var htmlStr = '';
+
+  var xPos1 = (offset - 0.5) * globals.box_width;
+  var xPos2 = (offset) * globals.box_width;
+  var xPos3 = (offset + 0.5) * globals.box_width;
+  var yPos1 = ((row - 1) * (globals.box_height + globals.row_space)) - (globals.box_height * 1.5) - 10;
+  var yPos2 = ((row - 1) * (globals.box_height + globals.row_space)) - (globals.box_height / 2) - 10;
+  var yPos3 = ((row - 1) * (globals.box_height + globals.row_space)) - 10;
+
+  htmlStr += '<path stroke="rgb(89,89,89)" d="M' + (xPos2 - 1) + ' ' + yPos1 + ' L ' + (xPos2 - 1) + ' ' + yPos2 + ' L' + (xPos1 + 10) +' ' + yPos2 + ' L ' + xPos2 + ' ' + (yPos3 - 3) + ' L ' + (xPos3 - 10) + ' ' + yPos2 + ' L ' + (xPos2 + 1) + ' ' + yPos2 + ' L ' + (xPos2 + 1) + ' ' + yPos1 + ' Z" opacity="1.0" fill-opacity="1.0" stroke-opacity="null" stroke-width="' + globals.stroke_width + '" fill="rgb(89,89,89)"/>';
+
+  el.innerHTML += htmlStr;
+};
+
+var recursiveFlowUnhide = function(row, offset, parentNode) {
+  var featureEls = parentNode.querySelectorAll(".feature_" + row + "_" + offset);
+  for (var i = 0; i < featureEls.length; i++) {
+    featureEls[i].style.fill = "rgb(224,234,250)";
+  }
+  var featureBottomEls = parentNode.querySelectorAll(".featurebottom_" + row + "_" + offset);
+  for (var i = 0; i < featureBottomEls.length; i++) {
+    featureBottomEls[i].style.fill = "rgb(224,234,250)";
+  }
+  var featureSideEls = parentNode.querySelectorAll(".featureside_" + row + "_" + offset);
+  for (var i = 0; i < featureSideEls.length; i++) {
+    featureSideEls[i].style.fill = "rgb(224,234,250)";
+  }
+
+  var flowEls = parentNode.querySelectorAll(".flow_" + row + "_" + offset);
+  for (var j = 0; j < flowEls.length; j++) {
+    flowEls[j].style.display = "block";
+    for (var i = parseInt(flowEls[j].dataset.offset1); i < parseInt(flowEls[j].dataset.offset1) + parseInt(flowEls[j].dataset.width1); i++) {
+      recursiveFlowUnhide(row - flowEls[j].dataset.rowheight, i, parentNode);
+    }
+  }
+};
+
+var renderSingleFlowStack = function(event) {
+  var featureNodes = this.parentNode.querySelectorAll(".feature");
+  for (var i=0; i < featureNodes.length; i++) {
+    featureNodes[i].style.fill = "rgb(255, 255, 255)";
+  }
+  var flowNodes = this.parentNode.querySelectorAll(".flow");
+  for (var i=0; i < flowNodes.length; i++) {
+    flowNodes[i].style.display = "none";
+  }
+  var data = this.dataset.id.split("_");
+  recursiveFlowUnhide(data[1], data[2], this.parentNode);
+};
+
+
+</script><script>
+var globals = {
+  "box_width": 30,
+  "box_height": 30,
+  "box_inner_padding": 5,
+  "row_space": 100,
+  "perspective_shift": 18,
+  "perspective_spacing": 4,
+  "stroke_width": 1
+};
+var mobile_globals = {
+  "box_width": 15,
+  "box_height": 15,
+  "box_inner_padding": 5,
+  "row_space": 125,
+  "perspective_shift": 18,
+  "perspective_spacing": 4,
+  "stroke_width": 1
+};
+
+var viewport_width = Math.max(document.documentElement.clientWidth, window.innerWidth || 0);
+var mobile = viewport_width < 600;
+
+</script><script>mobile = false;</script>
+<h2>Which pixels can reach one output?</h2>
+<p>Change the stride of the first convolution from 2 to 1. Predict how many output cells will remain. Then compare the first and last cells in the bottom row.</p>
+<div class="demo"><figure class="figure-contents" style="position: relative;">
+
+
+
+      <svg id="fig1_svg" height="580" width="650" style="top: 0px;">
+        Sorry, your browser does not support inline SVG.
+      </svg>
+
+      <div id="fig1_f0" style="position: absolute; top: 10px; left: 40px;">f<sub>0</sub></div>
+      <div id="fig1_f1" style="position: absolute; top: 140px; left: 40px;">f<sub>1</sub></div>
+      <div id="fig1_f2" style="position: absolute; top: 270px; left: 40px;">f<sub>2</sub></div>
+      <div id="fig1_f3" style="position: absolute; top: 400px; left: 40px;">f<sub>3</sub></div>
+      <div id="fig1_f4" style="position: absolute; top: 530px; left: 40px;">f<sub>4</sub></div>
+
+      <div id="fig1_params_l1" style="position: absolute; top: 40px; right: 0px; text-align: right;">
+      <b>Convolution</b><br>
+      Kernel Size (k<sub>1</sub>): <span id="value_k1">1</span> <input id="slider_k1" aria-label="Layer 1 kernel size" type="range" style="width: 80px;" min="1" max="3" value="3"><br>
+      Padding (p<sub>1</sub>, q<sub>1</sub>): <span id="value_p1">0</span> <input id="slider_p1" aria-label="Layer 1 padding" type="range" style="width: 80px;" min="0" max="2" value="1"><br>
+      Stride (s<sub>1</sub>): <span id="value_s1">1</span> <input id="slider_s1" aria-label="Layer 1 stride" type="range" style="width: 80px;" min="1" max="2" value="2"><br>
+      <span id="value_error_1" style="display: none; color: red;">Invalid setup! Decrease kernel<br>size or increase padding.</span>
+      </div>
+
+      <div id="fig1_params_l2" style="position: absolute; top: 170px; right: 0px; text-align: right;" data-tip="ReLUs only map features one-to-one.">
+      <b>ReLU</b><br>
+      Kernel Size (k<sub>2</sub>): <span id="value_k2">1</span> <input id="slider_k2" aria-label="Layer 2 kernel size" type="range" style="width: 80px; display: none;" min="1" max="3" value="1" disabled=""><br>
+      Padding (p<sub>2</sub>, q<sub>2</sub>): <span id="value_p2">0</span> <input id="slider_p2" aria-label="Layer 2 padding" type="range" style="width: 80px; display: none;" min="0" max="3" value="0" disabled=""><br>
+      Stride (s<sub>2</sub>): <span id="value_s2">1</span> <input id="slider_s2" aria-label="Layer 2 stride" type="range" style="width: 80px; display: none;" min="1" max="3" value="1" disabled=""><br>
+      </div>
+
+      <div id="fig1_params_l3" style="position: absolute; top: 300px; right: 0px; text-align: right;">
+      <b>Convolution</b><br>
+      Kernel Size (k<sub>3</sub>): <span id="value_k3">1</span> <input id="slider_k3" aria-label="Layer 3 kernel size" type="range" style="width: 80px;" min="1" max="3" value="1"><br>
+      Padding (p<sub>3</sub>, q<sub>3</sub>): <span id="value_p3">0</span> <input id="slider_p3" aria-label="Layer 3 padding" type="range" style="width: 80px;" min="0" max="1" value="0"><br>
+      Stride (s<sub>3</sub>): <span id="value_s3">1</span> <input id="slider_s3" aria-label="Layer 3 stride" type="range" style="width: 80px;" min="1" max="2" value="1"><br>
+      <span id="value_error3" style="display: none; color: red;">Invalid setup! Decrease kernel<br>size or increase padding.</span>
+      </div>
+
+      <div id="fig1_params_l4" style="position: absolute; top: 430px; right: 0px; text-align: right;">
+      <b>Max Pooling</b><br>
+      Kernel Size (k<sub>4</sub>): <span id="value_k4">1</span> <input id="slider_k4" aria-label="Layer 4 kernel size" type="range" style="width: 80px;" min="1" max="3" value="3"><br>
+      Padding (p<sub>4</sub>, q<sub>4</sub>): <span id="value_p4">0</span> <input id="slider_p4" aria-label="Layer 4 padding" type="range" style="width: 80px;" min="0" max="1" value="1"><br>
+      Stride (s<sub>4</sub>): <span id="value_s4">1</span> <input id="slider_s4" aria-label="Layer 4 stride" type="range" style="width: 80px;" min="1" max="2" value="2"><br>
+      <span id="value_error4" style="display: none; color: red;">Invalid setup! Decrease kernel<br>size or increase padding.</span>
+      </div>
+
+
+
+    </figure><script>
+var fig1_globals = globals;
+if (mobile) {
+  fig1_globals = mobile_globals;
+}
+for (var i = 0; i < 5; i++) {
+  positionElByRowHeightFn("fig1_svg", "fig1_f"+i, i+1, fig1_globals);
+}
+for (var i = 1; i < 5; i++) {
+  positionElByRowHeightFn("fig1_svg", "fig1_params_l"+i, i, fig1_globals, true);
+}
+
+var svgEl = document.getElementById("fig1_svg");
+DEFAULT_WIDTH = 13;
+DEFAULT_INDENT = 4;
+var redoRendering = function(svgEl) {
+  svgEl.innerHTML = "";
+  renderRowFn(svgEl, 1, DEFAULT_WIDTH, DEFAULT_INDENT, fig1_globals);
+  // k=kernel size, p=padding size, s=stride, w=feature width, i=indent
+  var params = [
+    {"k": -1, "p": -1, "s": -1, "w": DEFAULT_WIDTH, "i": DEFAULT_INDENT}
+  ];
+  for (var i = 1; i <= 4; i++) {
+    var kernel_size = parseInt(document.getElementById("slider_k" + i).value);
+    document.getElementById("value_k" + i).innerText = kernel_size;
+    var padding = parseInt(document.getElementById("slider_p" + i).value);
+    document.getElementById("value_p" + i).innerText = padding;
+    var stride = parseInt(document.getElementById("slider_s" + i).value);
+    document.getElementById("value_s" + i).innerText = stride;
+    var input_fw = params[i-1]["w"];
+    var padded_input_fw = input_fw + (2 * padding);
+    var output_fw = Math.ceil((padded_input_fw-(kernel_size-1))/stride);
+    var output_indent = Math.max(0, params[i-1]["i"] - Math.ceil((output_fw - input_fw)/2));
+
+    params.push({"k": kernel_size, "p": padding, "s": stride, "w": output_fw, "i": output_indent});
+    if (document.getElementById("value_error" + i)) {
+      document.getElementById("value_error" + i).style.display = output_fw < 1 ? "block" : "none";
+    }
+    flowStack = [];
+    for (var j=0, k=0; kernel_size+k-1 < padded_input_fw; k += stride, j++) {
+      //renderFlowFn = function (el, row, width1, width2, offset1, offset2, fig1_globals)
+      renderFlowFn(svgEl, i, kernel_size, 1, params[i-1]["i"]-padding+k, output_indent+j, fig1_globals, undefined, i==2);
+    }
+    renderRowFn(svgEl, i+1, output_fw, output_indent, fig1_globals);
+  }
+  var featureNodes = document.getElementById("fig1_svg").querySelectorAll(".feature");
+  for (var i=0; i < featureNodes.length; i++) {
+    featureNodes[i].addEventListener("mouseenter", renderSingleFlowStack);
+  }
+};
+var nodes = document.getElementById("fig1_svg").parentNode.querySelectorAll("input");
+for (var i = 0; i < nodes.length; i++) {
+  nodes[i].addEventListener("input", redoRendering.bind(this, svgEl));
+}
+
+redoRendering(svgEl);
+
+</script></div>
+<h2>Two branches with different centres</h2>
+<p>Trace one output through both branches. Then move one cell to the right. Does the region in the top row move by the same amount along both paths?</p>
+<div class="demo"><figure class="figure-contents" style="position: relative;">
+
+
+
+      <svg id="fig4_svg" height="450" width="800" style="position: relative; top: 0px;">
+        Sorry, your browser does not support inline SVG.
+      </svg>
+
+      <div id="fig4_params_l1a" style="position: absolute; top: 53px; left: 0px; text-align: right;">
+      <div style="height: 20px;">Kernel Size (k<sub>1</sub>): <span>5</span></div>
+      <div style="height: 20px;">Left Pad (p<sub>1</sub>): <span>2</span></div>
+      <div style="height: 20px;">Right Pad (q<sub>1</sub>): <span>1</span></div>
+      <div style="height: 20px;">Stride (s<sub>1</sub>): <span>2</span></div>
+      </div>
+      <div id="fig4_params_l1b" style="position: absolute; top: 53px; right: 0px; text-align: right;">
+      <div style="height: 20px;">Kernel Size (k<sub>2</sub>): <span>3</span></div>
+      <div style="height: 20px;">Left Pad (p<sub>2</sub>): <span>0</span></div>
+      <div style="height: 20px;">Right Pad (q<sub>2</sub>): <span>0</span></div>
+      <div style="height: 20px;">Stride (s<sub>2</sub>): <span>1</span></div>
+      </div>
+      <div id="fig4_params_l2" style="position: absolute; top: 183px; right: 0px; text-align: right;">
+      <div style="height: 20px;">Kernel Size (k<sub>3</sub>): <span>3</span></div>
+      <div style="height: 20px;">Left Pad (p<sub>3</sub>): <span>0</span></div>
+      <div style="height: 20px;">Right Pad (q<sub>3</sub>): <span>0</span></div>
+      <div style="height: 20px;">Stride (s<sub>3</sub>): <span>1</span></div>
+      </div>
+      <div id="fig4_params_l3" style="position: absolute; top: 353px; right: 100px; text-align: right;">
+      <div style="height: 20px;">Add</div>
+      </div>
+
+
+
+    </figure><script>
+var fig4_globals = globals;
+if (mobile) {
+  fig4_globals = mobile_globals;
+  document.getElementById("fig4_svg").style.left = "50px";
+}
+
+positionElByRowHeightFn("fig4_svg", "fig4_params_l1a", 1, fig4_globals, true);
+positionElByRowHeightFn("fig4_svg", "fig4_params_l1b", 1, fig4_globals, true);
+positionElByRowHeightFn("fig4_svg", "fig4_params_l2", 2, fig4_globals, true);
+positionElByRowHeightFn("fig4_svg", "fig4_params_l3", 3, fig4_globals, true);
+
+var svgEl = document.getElementById("fig4_svg");
+
+renderRowFn(svgEl, 1, 8, 6, fig4_globals);
+
+renderFlowFn(svgEl, 1, 5, 1, 4, 4, fig4_globals);
+renderFlowFn(svgEl, 1, 5, 1, 6, 5, fig4_globals);
+renderFlowFn(svgEl, 1, 5, 1, 8, 6, fig4_globals);
+renderFlowFn(svgEl, 1, 5, 1, 10, 7, fig4_globals);
+
+renderFlowFn(svgEl, 1, 3, 1, 6, 9, fig4_globals);
+renderFlowFn(svgEl, 1, 3, 1, 7, 10, fig4_globals);
+renderFlowFn(svgEl, 1, 3, 1, 8, 11, fig4_globals);
+renderFlowFn(svgEl, 1, 3, 1, 9, 12, fig4_globals);
+renderFlowFn(svgEl, 1, 3, 1, 10, 13, fig4_globals);
+renderFlowFn(svgEl, 1, 3, 1, 11, 14, fig4_globals);
+
+renderRowFn(svgEl, 2, 4, 4, fig4_globals);
+renderRowFn(svgEl, 2, 6, 9, fig4_globals);
+
+renderFlowFn(svgEl, 2, 3, 1, 9, 10, fig4_globals);
+renderFlowFn(svgEl, 2, 3, 1, 10, 11, fig4_globals);
+renderFlowFn(svgEl, 2, 3, 1, 11, 12, fig4_globals);
+renderFlowFn(svgEl, 2, 3, 1, 12, 13, fig4_globals);
+
+renderRowFn(svgEl, 3, 4, 10, fig4_globals);
+
+renderFlowFn(svgEl, 3, 1, 1, 10, 7, fig4_globals);
+renderFlowFn(svgEl, 3, 1, 1, 11, 8, fig4_globals);
+renderFlowFn(svgEl, 3, 1, 1, 12, 9, fig4_globals);
+renderFlowFn(svgEl, 3, 1, 1, 13, 10, fig4_globals);
+renderFlowFn(svgEl, 2, 1, 1, 4, 7, fig4_globals, 2);
+renderFlowFn(svgEl, 2, 1, 1, 5, 8, fig4_globals, 2);
+renderFlowFn(svgEl, 2, 1, 1, 6, 9, fig4_globals, 2);
+renderFlowFn(svgEl, 2, 1, 1, 7, 10, fig4_globals, 2);
+
+renderRowFn(svgEl, 4, 4, 7, fig4_globals);
+
+var featureNodes = svgEl.querySelectorAll(".feature");
+for (var i=0; i < featureNodes.length; i++) {
+  featureNodes[i].addEventListener("mouseenter", renderSingleFlowStack);
+}
+
+renderSingleFlowStack.call(svgEl.querySelector("#fig4_svg > rect.feature.feature_4_8"));
+
+</script></div>
+<h2>Two branches with aligned centres</h2>
+<p>Repeat the comparison. The two paths now sample around the same centre. Notice how far the centre moves between adjacent outputs.</p>
+<div class="demo"><figure class="figure-contents" style="position: relative;">
+
+
+
+      <svg id="fig5_svg" height="450" width="800" style="position: relative; top: 0px;">
+        Sorry, your browser does not support inline SVG.
+      </svg>
+
+      <div id="fig5_params_l1a" style="position: absolute; top: 40px; left: 0px; text-align: right;">
+      <div style="height: 20px;">Kernel Size (k<sub>1</sub>): <span>1</span></div>
+      <div style="height: 20px;">Left Pad (p<sub>1</sub>): <span>0</span></div>
+      <div style="height: 20px;">Right Pad (q<sub>1</sub>): <span>0</span></div>
+      <div style="height: 20px;">Stride (s<sub>1</sub>): <span>4</span></div>
+      </div>
+      <div id="fig5_params_l1b" style="position: absolute; top: 40px; right: 0px; text-align: right;">
+      <div style="height: 20px;">Kernel Size (k<sub>2</sub>): <span>3</span></div>
+      <div style="height: 20px;">Left Pad (p<sub>2</sub>): <span>1</span></div>
+      <div style="height: 20px;">Right Pad (q<sub>2</sub>): <span>0</span></div>
+      <div style="height: 20px;">Stride (s<sub>2</sub>): <span>2</span></div>
+      </div>
+      <div id="fig5_params_l2" style="position: absolute; top: 170px; right: 0px; text-align: right;">
+      <div style="height: 20px;">Kernel Size (k<sub>3</sub>): <span>1</span></div>
+      <div style="height: 20px;">Left Pad (p<sub>3</sub>): <span>0</span></div>
+      <div style="height: 20px;">Right Pad (q<sub>3</sub>): <span>0</span></div>
+      <div style="height: 20px;">Stride (s<sub>3</sub>): <span>2</span></div>
+      </div>
+      <div id="fig5_params_l3" style="position: absolute; top: 340px; right: 100px; text-align: right;">
+      <div style="height: 20px;">Add</div>
+      </div>
+
+
+
+    </figure><script>
+var fig5_globals = globals;
+if (mobile) {
+  fig5_globals = mobile_globals;
+  document.getElementById("fig5_svg").style.left = "50px";
+}
+
+positionElByRowHeightFn("fig5_svg", "fig5_params_l1a", 1, fig5_globals, true);
+positionElByRowHeightFn("fig5_svg", "fig5_params_l1b", 1, fig5_globals, true);
+positionElByRowHeightFn("fig5_svg", "fig5_params_l2", 2, fig5_globals, true);
+positionElByRowHeightFn("fig5_svg", "fig5_params_l3", 3, fig5_globals, true);
+
+var svgEl = document.getElementById("fig5_svg");
+
+renderRowFn(svgEl, 1, 8, 3, fig5_globals);
+
+renderFlowFn(svgEl, 1, 1, 1, 3, 3, fig5_globals);
+renderFlowFn(svgEl, 1, 1, 1, 7, 4, fig5_globals);
+
+renderFlowFn(svgEl, 1, 3, 1, 2, 8, fig5_globals);
+renderFlowFn(svgEl, 1, 3, 1, 4, 9, fig5_globals);
+renderFlowFn(svgEl, 1, 3, 1, 6, 10, fig5_globals);
+renderFlowFn(svgEl, 1, 3, 1, 8, 11, fig5_globals);
+
+renderRowFn(svgEl, 2, 2, 3, fig5_globals);
+renderRowFn(svgEl, 2, 4, 8, fig5_globals);
+
+renderFlowFn(svgEl, 2, 1, 1, 8, 9, fig5_globals);
+renderFlowFn(svgEl, 2, 1, 1, 10, 10, fig5_globals);
+
+renderRowFn(svgEl, 3, 2, 9, fig5_globals);
+
+renderFlowFn(svgEl, 3, 1, 1, 9, 7, fig5_globals);
+renderFlowFn(svgEl, 3, 1, 1, 10, 8, fig5_globals);
+renderFlowFn(svgEl, 2, 1, 1, 3, 7, fig5_globals, 2);
+renderFlowFn(svgEl, 2, 1, 1, 4, 8, fig5_globals, 2);
+
+renderRowFn(svgEl, 4, 2, 7, fig5_globals);
+
+var featureNodes = svgEl.querySelectorAll(".feature");
+for (var i=0; i < featureNodes.length; i++) {
+  featureNodes[i].addEventListener("mouseenter", renderSingleFlowStack);
+}
+
+renderSingleFlowStack.call(svgEl.querySelector("#fig5_svg > rect.feature.feature_4_8"));
+
+</script></div><h2>How much accuracy did a wider field buy?</h2>
+<p>Compare MobileNet and VGG-16. Select a model in the table to see its position on the plot. Bubble area represents computation in billions of floating-point operations.</p>
+<div class="demo"><svg viewBox="0 0 800 300" role="img" aria-label="ImageNet top-1 accuracy versus receptive field size" id="plot" style="width:100%;min-width:580px"><path d="M65 260H780" stroke="#d0dada"/><text x="18" y="265">55%</text><path d="M65 214H780" stroke="#d0dada"/><text x="18" y="219">60%</text><path d="M65 168H780" stroke="#d0dada"/><text x="18" y="173">65%</text><path d="M65 122H780" stroke="#d0dada"/><text x="18" y="127">70%</text><path d="M65 76H780" stroke="#d0dada"/><text x="18" y="81">75%</text><path d="M65 30H780" stroke="#d0dada"/><text x="18" y="35">80%</text><text x="65" y="283" text-anchor="middle">0</text><text x="175" y="283" text-anchor="middle">500</text><text x="285" y="283" text-anchor="middle">1000</text><text x="395" y="283" text-anchor="middle">1500</text><text x="505" y="283" text-anchor="middle">2000</text><text x="615" y="283" text-anchor="middle">2500</text><text x="725" y="283" text-anchor="middle">3000</text><circle id="pt0" cx="107.90" cy="239.76" r="4.2" fill="#147487" fill-opacity=".65" stroke="#165878"><title>alexnet_v2 · 195 px · 57.2% · 1.38 GFLOPs</title></circle><circle id="pt1" cx="111.64" cy="108.20" r="19.9" fill="#147487" fill-opacity=".65" stroke="#165878"><title>vgg_16 · 212 px · 71.5% · 30.71 GFLOPs</title></circle><circle id="pt2" cx="218.78" cy="86.12" r="7.1" fill="#147487" fill-opacity=".65" stroke="#165878"><title>inception_v2 · 699 px · 73.9% · 3.88 GFLOPs</title></circle><circle id="pt3" cx="353.42" cy="48.40" r="8.6" fill="#147487" fill-opacity=".65" stroke="#165878"><title>inception_v3 · 1311 px · 78.0% · 5.69 GFLOPs</title></circle><circle id="pt4" cx="520.62" cy="28.16" r="12.6" fill="#147487" fill-opacity=".65" stroke="#165878"><title>inception_v4 · 2071 px · 80.2% · 12.27 GFLOPs</title></circle><circle id="pt5" cx="733.58" cy="26.32" r="13.0" fill="#147487" fill-opacity=".65" stroke="#165878"><title>inception_resnet_v2 · 3039 px · 80.4% · 12.96 GFLOPs</title></circle><circle id="pt6" cx="171.26" cy="74.16" r="9.5" fill="#147487" fill-opacity=".65" stroke="#165878"><title>resnet_v1_50 · 483 px · 75.2% · 6.97 GFLOPs</title></circle><circle id="pt7" cx="290.94" cy="63.12" r="13.7" fill="#147487" fill-opacity=".65" stroke="#165878"><title>resnet_v1_101 · 1027 px · 76.4% · 14.4 GFLOPs</title></circle><circle id="pt8" cx="396.54" cy="59.44" r="16.8" fill="#147487" fill-opacity=".65" stroke="#165878"><title>resnet_v1_152 · 1507 px · 76.8% · 21.82 GFLOPs</title></circle><circle id="pt9" cx="134.30" cy="113.72" r="3.8" fill="#147487" fill-opacity=".65" stroke="#165878"><title>mobilenet_v1 · 315 px · 70.9% · 1.14 GFLOPs</title></circle></svg><table><thead><tr><th>Model</th><th>Field (px)</th><th>ImageNet top-1</th><th>GFLOPs</th></tr></thead><tbody>
+<tr><td><button data-point="0">alexnet_v2</button></td><td>195</td><td>57.2%</td><td>1.38</td></tr>
+<tr><td><button data-point="1">vgg_16</button></td><td>212</td><td>71.5%</td><td>30.71</td></tr>
+<tr><td><button data-point="2">inception_v2</button></td><td>699</td><td>73.9%</td><td>3.88</td></tr>
+<tr><td><button data-point="3">inception_v3</button></td><td>1311</td><td>78.0%</td><td>5.69</td></tr>
+<tr><td><button data-point="4">inception_v4</button></td><td>2071</td><td>80.2%</td><td>12.27</td></tr>
+<tr><td><button data-point="5">inception_resnet_v2</button></td><td>3039</td><td>80.4%</td><td>12.96</td></tr>
+<tr><td><button data-point="6">resnet_v1_50</button></td><td>483</td><td>75.2%</td><td>6.97</td></tr>
+<tr><td><button data-point="7">resnet_v1_101</button></td><td>1027</td><td>76.4%</td><td>14.40</td></tr>
+<tr><td><button data-point="8">resnet_v1_152</button></td><td>1507</td><td>76.8%</td><td>21.82</td></tr>
+<tr><td><button data-point="9">mobilenet_v1</button></td><td>315</td><td>70.9%</td><td>1.14</td></tr></tbody></table></div>
+</main>
+<footer>André Araujo, Wade Norris and Jack Sim · Distill · <a href="https://distill.pub/2019/computing-receptive-fields/">Original article</a> · <a href="https://github.com/distillpub/post--receptive-field/tree/6392d90e0ae5eae8f82c8c7785eb3b12702b9833/public/assets/dynamic_visuals">Figure source</a> · <a href="licenses/post--ctc-LICENSE.txt">CC BY 4.0</a>
+<p>The three network figures use the original drawing and interaction scripts with local styles, tap support and new prompts. The scatter plot uses the article’s ten data points and local SVG in place of Google Charts.</p></footer>
+<!-- lesson-nav -->
+<nav aria-label="Reading order" style="font:16px/1.6 system-ui;text-align:center;padding:16px 4px"><a href="receptive-fields.html">Return to article</a> · <a href="padding-and-strides.html">← Previous · Padding and stride</a> · <a href="README.html">Contents</a> · <a href="cs231n-convolutional-networks.html">Next · Convolutional networks →</a></nav>
+<!-- /lesson-nav -->
+<script>
+document.querySelectorAll('.demo').forEach(panel => panel.addEventListener('click',event=>{
+ if(event.target.matches('.feature'))renderSingleFlowStack.call(event.target,event);
+}));
+document.querySelectorAll('[data-point]').forEach(button=>{
+ const point=document.querySelector('#pt'+button.dataset.point);
+ function highlight(){
+   document.querySelectorAll('.selected').forEach(item=>item.classList.remove('selected'));
+   point.classList.add('selected');
+   button.closest('tr').classList.add('selected');
+ }
+ button.addEventListener('click',highlight);
+ button.addEventListener('focus',highlight);
+ point.addEventListener('mouseenter',highlight);
+});
+</script>
+</body>
+</html>

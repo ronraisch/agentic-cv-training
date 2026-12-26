@@ -45,7 +45,14 @@ def check():
             assert (ROOT / path).is_file(), (name, path)
         assert "[TABLE]" not in text
     assert (ROOT / "architecture/experiment.py").is_file()
-    eligible = files | set(editions) | {lesson}
+    html_lessons = {
+        "attention.html",
+        "basics.html",
+        "illustrated-gpt2.html",
+        "feedforward.html",
+        "explainable-ai.html",
+    }
+    eligible = files | set(editions) | {lesson} | html_lessons
     assert eligible <= reviews.keys()
     for name, record in reviews.items():
         panel = record["reviews"]
@@ -66,7 +73,11 @@ def check():
             ), name
             selected[name] = score
     listing = (ROOT / "README.md").read_text()
-    links = re.findall(r"(?m)^- \[.*?\]\(([^)]+\.md)\) · (\d+)$", listing)
+    links = re.findall(r"(?m)^- \[.*?\]\(([^)]+\.(?:md|html))\) · (\d+)$", listing)
+    links = [
+        (Path(k).stem + ".md" if k.endswith(".html") and Path(k).stem + ".md" in selected else k, v)
+        for k, v in links
+    ]
     assert len(links) == len(selected) and dict((k, int(v)) for k, v in links) == selected
     for name in files:
         assert not checks[name]["online_images"], name

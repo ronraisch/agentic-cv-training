@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' file: 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' file: data:; base-uri 'none'; form-action 'none'">
+<title>How CTC collapses a prediction</title>
+<style>
+*{box-sizing:border-box}
+body{margin:auto;max-width:980px;padding:18px 24px 40px;font:17px/1.6 system-ui,sans-serif;color:#182931}
+a{color:#0a6077;text-underline-offset:3px}h1,h2{line-height:1.18;letter-spacing:-.03em}
+h1{font-size:clamp(28px,5vw,44px);margin:22px 0 12px}h2{font-size:24px;margin-top:32px}
+p{max-width:74ch}figure{margin:0}footer{margin:30px 0;border-top:1px solid #cbdbe0;padding-top:16px;font-size:14px}
+.demo{overflow:auto;max-width:100%;border-radius:12px;border:1px solid #ccd6d8;padding:16px;background:#fff}
+.demo figure{margin:0 auto;line-height:1.35}button{cursor:pointer}
+@media(max-width:720px){body{padding:12px}.demo{padding:8px}}
+
+#alignment {
+  font-size: 2vw;
+  width: 96%;
+  height: 7vw;
+  padding-top: .8vw;
+  padding-left: 1vw;
+  outline: none;
+  white-space: pre;
+  border: solid .15vw #e3e3e3;
+  border-radius: .5vw;
+  background-color: #f3f3f3;
+  line-height: 6vw;
+}
+
+.caption_text {
+    font-size: 1.4vw;
+}
+
+.return_text {
+    font-size: 1.1vw;
+}
+
+@media(min-width: 1280px) {
+ .caption_text {
+     font-size: 14px;
+  }
+ .return_text {
+     font-size: 12px;
+  }
+}
+
+@media(min-width: 768px) and (max-width: 1280px) {
+ .caption_text {
+     font-size: 1vw;
+  }
+ .return_text {
+     font-size: .8vw;
+  }
+}
+
+#alignment #red_bar_overflow {
+  width: .2vw;
+  height: 2.8vw;
+  border: none;
+  float: left;
+  margin-top:.5vw;
+  background-color: red;
+  opacity: 0.2 !important;
+}
+
+#alignment div {
+  border-bottom: solid .15vw black;
+  float: left;
+  width: 5.87%;
+  height: 7vw;
+  text-align: center;
+  margin-right: .3%;
+}
+
+.align_epsilon {
+  opacity: .4;
+  font-size: 3vw;
+  font-family: KaTeX_Math;
+  font-style: italic;
+}
+
+.align_text {
+  font-size: 3vw;
+  font-weight: 200;
+}
+
+@media(min-width: 768px) {
+    #alignment {
+      height: 4vw;
+      line-height: 4vw;
+    }
+    #alignment div {
+      height: 4vw;
+   }
+   .align_text {
+      font-size: 2vw;
+   }
+  .align_epsilon {
+      font-size: 2vw;
+   }
+}
+
+#return_botton {
+  border: solid .1vw #a3a3a3;
+  padding: 2% 2% 2% 2%;
+  margin-left: 2%;
+  margin-right: 2%;
+  border-radius: .4vw;
+  opacity:.6;
+}
+
+#collapse_output {
+  font-size: 28px;
+  font-weight: 200;
+}
+
+
+.demo figure{min-width:670px;border:0!important;padding:0!important}
+#alignment{box-sizing:content-box;cursor:text}
+#alignment:focus{outline:2px solid #00859a}
+#alignment,#alignment div{height:44px;line-height:44px}
+#alignment div{font-size:22px}#alignment{padding:6px 8px}
+.caption_text,.return_text{font-size:13px}
+#collapse_output{box-sizing:content-box;padding-left:10px!important}
+.align_epsilon{font-family:serif}
+</style>
+</head>
+<body>
+<!-- lesson-nav -->
+<nav aria-label="Reading order" style="font:16px/1.6 system-ui;text-align:center;padding:16px 4px"><a href="sequence-modeling-with-ctc.html">Return to article</a> · <a href="transposed-conv.html">← Previous · Transposed convolution</a> · <a href="README.html">Contents</a> · <a href="illustrated-stable-diffusion.html">Next · The Illustrated Stable Diffusion →</a></nav>
+<!-- /lesson-nav -->
+<main>
+<h1>How CTC collapses a prediction</h1>
+
+<p>Click the token row to pause the animation. Clear it with Backspace. Type <b>aa</b> and check the final row. Press Enter to insert a blank, then type <b>a</b> again. Which repeated letter survives?</p>
+<div class="demo"><figure style="width:100%;grid-column:page;display:grid;grid-auto-flow:row;border-top: 1px solid rgba(0, 0, 0, 0.2); padding-top: 30px;">
+
+  <div style="padding-bottom:3%">
+  How CTC collapsing works
+  </div>
+  <div style="display:grid;grid-template-columns:12% 76% 12%;margin-bottom:1%;">
+    <figcaption class="caption_text" style="padding-top:10%;">
+    For an input,<br/> like speech
+    </figcaption>
+    <img src="interactive/speech.svg" style="width:98%"/>
+  </div>
+  <div style="display:grid;grid-template-columns:12% 76% 12%">
+    <div>
+    <figcaption class="caption_text" style="padding-top:3%;">
+    Predict a <br/>sequence of <br/>tokens
+    </figcaption>
+    </div>
+    <div spellcheck="false" autocorrect="off" role="textbox" aria-label="CTC input tokens" contenteditable="plaintext-only" id="alignment"></div>
+    <div>
+    <figcaption class="return_text" style="line-height:180%;padding-top:.5vw">
+    Use <span id="return_botton">return</span> to<br/> input a blank (ϵ)
+    </figcaption>
+    </div>
+  </div>
+  <div style="display:grid;grid-template-columns:12% 76% 12%">
+    <div>
+      <figcaption class="caption_text" style="padding-top:35%;">Merge repeats,<br />drop ϵ</figcaption>
+      <figcaption class="caption_text" style="padding-top:47%;">Final output</figcaption>
+    </div>
+    <div>
+   <svg id="collapse_output" style="width:94.5%;padding-left:1.15vw" viewBox="0 0 670 170">
+    <g id="merge_g" transform="translate(0, 40)">
+      <rect fill="#f0f0f0" width="40" height="40" />
+      <rect fill="#f0f0f0" x="42" width="40" height="40" />
+      <rect fill="#f0f0f0" x="84" width="40" height="40" />
+      <rect fill="#f0f0f0" x="126" width="40" height="40" />
+      <rect fill="#f0f0f0" x="168" width="40" height="40" />
+      <rect fill="#f0f0f0" x="210" width="40" height="40" />
+      <rect fill="#f0f0f0" x="252" width="40" height="40" />
+      <rect fill="#f0f0f0" x="294" width="40" height="40" />
+      <rect fill="#f0f0f0" x="336" width="40" height="40" />
+      <rect fill="#f0f0f0" x="378" width="40" height="40" />
+      <rect fill="#f0f0f0" x="420" width="40" height="40" />
+      <rect fill="#f0f0f0" x="462" width="40" height="40" />
+      <rect fill="#f0f0f0" x="504" width="40" height="40" />
+      <rect fill="#f0f0f0" x="546" width="40" height="40" />
+      <rect fill="#f0f0f0" x="588" width="40" height="40" />
+      <rect fill="#f0f0f0" x="630" width="40" height="40" />
+    </g>
+    <g id="final_g" transform="translate(0, 120)">
+      <rect fill="#f0f0f0" width="40" height="40" />
+      <rect fill="#f0f0f0" x="42" width="40" height="40" />
+      <rect fill="#f0f0f0" x="84" width="40" height="40" />
+      <rect fill="#f0f0f0" x="126" width="40" height="40" />
+      <rect fill="#f0f0f0" x="168" width="40" height="40" />
+      <rect fill="#f0f0f0" x="210" width="40" height="40" />
+      <rect fill="#f0f0f0" x="252" width="40" height="40" />
+      <rect fill="#f0f0f0" x="294" width="40" height="40" />
+      <rect fill="#f0f0f0" x="336" width="40" height="40" />
+      <rect fill="#f0f0f0" x="378" width="40" height="40" />
+      <rect fill="#f0f0f0" x="420" width="40" height="40" />
+      <rect fill="#f0f0f0" x="462" width="40" height="40" />
+      <rect fill="#f0f0f0" x="504" width="40" height="40" />
+      <rect fill="#f0f0f0" x="546" width="40" height="40" />
+      <rect fill="#f0f0f0" x="588" width="40" height="40" />
+      <rect fill="#f0f0f0" x="630" width="40" height="40" />
+    </g>
+    <g id="paths"></g>
+  </svg>
+    </div>
+  </div>
+</figure></div>
+
+</main>
+<footer>Awni Hannun · Distill · <a href="https://distill.pub/2017/ctc/">Original article</a> · <a href="https://github.com/distillpub/post--ctc/tree/0b75180236978f4f76a78a5aa85d5cb502abf9f0/public">Figure source</a> · <a href="licenses/post--ctc-LICENSE.txt">CC BY 4.0</a>
+<p>Offline edition of the opening figure. The original script and speech graphic are unchanged. The surrounding instructions, styles and input attributes were adapted for local use. <a href="interactive/notices.txt">Software notices</a>.</p></footer>
+<!-- lesson-nav -->
+<nav aria-label="Reading order" style="font:16px/1.6 system-ui;text-align:center;padding:16px 4px"><a href="sequence-modeling-with-ctc.html">Return to article</a> · <a href="transposed-conv.html">← Previous · Transposed convolution</a> · <a href="README.html">Contents</a> · <a href="illustrated-stable-diffusion.html">Next · The Illustrated Stable Diffusion →</a></nav>
+<!-- /lesson-nav -->
+<script src="interactive/index.bundle.js"></script>
+</body>
+</html>

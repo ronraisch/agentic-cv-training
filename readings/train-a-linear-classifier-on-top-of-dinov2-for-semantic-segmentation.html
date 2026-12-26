@@ -1,0 +1,574 @@
+<!doctype html><html lang="en" data-offline-render><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Linear probing of DINOv2 for semantic segmentation</title><style>
+body{max-width:860px;margin:auto;padding:20px;font:18px/1.65 system-ui,sans-serif;color:#182c40}
+a{color:#065987}img,video{max-width:100%;height:auto}pre,math[display=block],table{overflow:auto;display:block}
+pre{background:#f1f6fa;padding:15px;font:15px/1.5 monospace}
+th,td{padding:6px 12px;border:1px solid #bbb}table{border-collapse:collapse}
+summary{cursor:pointer;color:#065987}blockquote{margin:12px 0;padding:8px 18px;background:#eff6fa}
+h1,h2,h3{line-height:1.25}html{overflow-wrap:anywhere}iframe{width:100%;border:0;height:680px}
+</style></head><body>
+<!-- lesson-nav -->
+<nav aria-label="Reading order" style="font:16px/1.6 system-ui;text-align:center;padding:16px 4px"><a href="README.html">Contents</a></nav>
+<!-- /lesson-nav -->
+<main><blockquote>
+<p><a href="README.html">Reading index</a> · <a href="https://github.com/NielsRogge/Transformers-Tutorials/blob/be5b7d64998abf7adf2f943f22053437cd10f7b1/DINOv2/Train_a_linear_classifier_on_top_of_DINOv2_for_semantic_segmentation.ipynb">Original</a> · <a href="https://github.com/NielsRogge/Transformers-Tutorials/blob/be5b7d64998abf7adf2f943f22053437cd10f7b1/DINOv2/Train_a_linear_classifier_on_top_of_DINOv2_for_semantic_segmentation.ipynb">Pinned source</a><br> Niels Rogge · MIT · <a href="licenses/Transformers-Tutorials-LICENSE.txt">LICENSE</a><br> Markdown edition. Formatting and resource links converted for this collection.</p>
+</blockquote>
+<hr />
+<p><a href="https://colab.research.google.com/github/NielsRogge/Transformers-Tutorials/blob/master/DINOv2/Train_a_linear_classifier_on_top_of_DINOv2_for_semantic_segmentation.ipynb" target="_parent"><img src="media/a590b05e22690c59d120ad56.svg" alt="Open In Colab"/></a></p>
+<h1 id="linear-probing-of-dinov2-for-semantic-segmentation">Linear probing of DINOv2 for semantic segmentation</h1>
+<p>In this notebook, we're going to train a linear classifier on top of a frozen <a href="https://huggingface.co/docs/transformers/main/model_doc/dinov2">DINOv2</a> backbone for semantic segmentation (the task of predicting a semantic category for every pixel in an image). DINOv2 is a vision transformer trained in a self-supervised fashion on a highly curated dataset of 142 million images. At the time of writing, it provides one of the best <strong>image features</strong> (i.e. embeddings) which one can use for downstream tasks such as image classification, image segmentation and depth estimation. This makes DINOv2 one of the best <strong>backbones</strong> (i.e. the first building block you typically use in your pipeline) for computer vision tasks nowadays.</p>
+<p>In their paper, the authors show that a decoder head as simple as a linear layer (<a href="https://pytorch.org/docs/stable/generated/torch.nn.Linear.html">nn.Linear</a> in PyTorch) on top of it already beats existing state-of-the-art methods. Of course, using heavier, more complex decoder heads leads to even better performance. For instance, if you add a <a href="https://huggingface.co/docs/transformers/main/model_doc/mask2former">Mask2Former</a> decoder head on top of DINOv2 as backbone for semantic segmentation, you get even better performance.</p>
+<p>The figure below illustrates the idea; we're just going to train a linear transformation on top of a frozen DINOv2 backbone, which will convert the features (patch embeddings) to the logits (the unnormalized scores which neural networks output, indicating the model's predictions). In case of semantic segmentation, the logits will be of shape (batch_size, num_classes, height, width), as one predicts a class per pixel.</p>
+<p><img src="media/b04f024a1f0b5b64e675fcea.png"
+alt="drawing" width="300"/></p>
+<ul>
+<li><p>DINOv2 docs: <a href="https://huggingface.co/docs/transformers/main/model_doc/dinov2">https://huggingface.co/docs/transformers/main/model_doc/dinov2</a>.</p></li>
+<li><p>DINOv2 blog post: <a href="https://dinov2.metademolab.com/">https://dinov2.metademolab.com/</a>.</p></li>
+</ul>
+<p>Special thank you to the people in <a href="https://github.com/facebookresearch/dinov2/issues/25">this Github thread</a> which inspired me to create this tutorial.</p>
+<h2 id="set-up-environment">Set-up environment</h2>
+<p>Let's start by installing our favorite libraries: 🤗 Transformers and 🤗 Datasets. We install Transformers from source since the model is brand new at the time of writing.</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="op">!</span>pip install <span class="op">-</span>q git<span class="op">+</span>https:<span class="op">//</span>github.com<span class="op">/</span>huggingface<span class="op">/</span>transformers.git datasets</span></code></pre></div>
+<pre class="text"><code>  Installing build dependencies ... [?25l[?25hdone
+  Getting requirements to build wheel ... [?25l[?25hdone
+  Preparing metadata (pyproject.toml) ... [?25l[?25hdone</code></pre>
+<p>We'll also use 🤗 Evaluate to calculate metrics.</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="op">!</span>pip install <span class="op">-</span>q evaluate</span></code></pre></div>
+<h2 id="load-dataset">Load dataset</h2>
+<p>Next, let's load an image segmentation dataset. In this case, we'll use the <a href="https://huggingface.co/datasets/EduardoPacheco/FoodSeg103">FoodSeg</a> dataset.</p>
+<p>Want to use your own custom dataset? <a href="https://github.com/huggingface/transformers/tree/main/examples/pytorch/semantic-segmentation#note-on-custom-data">Here</a>'s a guide regarding turning it into a 🤗 dataset (and you could potentially upload it to the hub as a public/private repo).</p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> datasets <span class="im">import</span> load_dataset</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>dataset <span class="op">=</span> load_dataset(<span class="st">&quot;EduardoPacheco/FoodSeg103&quot;</span>)</span></code></pre></div>
+<p>Let's take a look at the dataset in more detail. It has a train and validation split:</p>
+<div class="sourceCode" id="cb5"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>dataset</span></code></pre></div>
+<pre class="text"><code>DatasetDict({
+    train: Dataset({
+        features: [&#39;image&#39;, &#39;label&#39;],
+        num_rows: 4983
+    })
+    validation: Dataset({
+        features: [&#39;image&#39;, &#39;label&#39;],
+        num_rows: 2135
+    })
+})</code></pre>
+<p>Let's take a look at the first training example:</p>
+<div class="sourceCode" id="cb7"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>example <span class="op">=</span> dataset[<span class="st">&quot;train&quot;</span>][<span class="dv">0</span>]</span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>image <span class="op">=</span> example[<span class="st">&quot;image&quot;</span>]</span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>image</span></code></pre></div>
+<p><img src="media/a3a8f6f89bfaa2871e244300.png" /></p>
+<div class="sourceCode" id="cb8"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>segmentation_map <span class="op">=</span> example[<span class="st">&quot;label&quot;</span>]</span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>segmentation_map</span></code></pre></div>
+<p><img src="media/00c62ef7524e5579be1f058a.png" /></p>
+<p>In case of semantic segmentation, every pixel is labeled with a certain class. 0 is the "background" class.</p>
+<div class="sourceCode" id="cb9"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>segmentation_map <span class="op">=</span> np.array(segmentation_map)</span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>segmentation_map</span></code></pre></div>
+<pre class="text"><code>array([[90, 90, 90, ...,  0,  0,  0],
+       [90, 90, 90, ...,  0,  0,  0],
+       [90, 90, 90, ...,  0,  0,  0],
+       ...,
+       [ 0, 48, 48, ...,  0,  0,  0],
+       [ 0, 48, 48, ...,  0,  0,  0],
+       [ 0, 48, 48, ...,  0,  0,  0]], dtype=uint8)</code></pre>
+<p>Let's load the mappings between integers and their classes (I got that from the <a href="https://huggingface.co/datasets/EduardoPacheco/FoodSeg103#data-categories">dataset card</a> and asked an LLM to turn it into a dictionary).</p>
+<div class="sourceCode" id="cb11"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>id2label <span class="op">=</span> {</span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>    <span class="dv">0</span>: <span class="st">&quot;background&quot;</span>,</span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>    <span class="dv">1</span>: <span class="st">&quot;candy&quot;</span>,</span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a>    <span class="dv">2</span>: <span class="st">&quot;egg tart&quot;</span>,</span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a>    <span class="dv">3</span>: <span class="st">&quot;french fries&quot;</span>,</span>
+<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a>    <span class="dv">4</span>: <span class="st">&quot;chocolate&quot;</span>,</span>
+<span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a>    <span class="dv">5</span>: <span class="st">&quot;biscuit&quot;</span>,</span>
+<span id="cb11-8"><a href="#cb11-8" aria-hidden="true" tabindex="-1"></a>    <span class="dv">6</span>: <span class="st">&quot;popcorn&quot;</span>,</span>
+<span id="cb11-9"><a href="#cb11-9" aria-hidden="true" tabindex="-1"></a>    <span class="dv">7</span>: <span class="st">&quot;pudding&quot;</span>,</span>
+<span id="cb11-10"><a href="#cb11-10" aria-hidden="true" tabindex="-1"></a>    <span class="dv">8</span>: <span class="st">&quot;ice cream&quot;</span>,</span>
+<span id="cb11-11"><a href="#cb11-11" aria-hidden="true" tabindex="-1"></a>    <span class="dv">9</span>: <span class="st">&quot;cheese butter&quot;</span>,</span>
+<span id="cb11-12"><a href="#cb11-12" aria-hidden="true" tabindex="-1"></a>    <span class="dv">10</span>: <span class="st">&quot;cake&quot;</span>,</span>
+<span id="cb11-13"><a href="#cb11-13" aria-hidden="true" tabindex="-1"></a>    <span class="dv">11</span>: <span class="st">&quot;wine&quot;</span>,</span>
+<span id="cb11-14"><a href="#cb11-14" aria-hidden="true" tabindex="-1"></a>    <span class="dv">12</span>: <span class="st">&quot;milkshake&quot;</span>,</span>
+<span id="cb11-15"><a href="#cb11-15" aria-hidden="true" tabindex="-1"></a>    <span class="dv">13</span>: <span class="st">&quot;coffee&quot;</span>,</span>
+<span id="cb11-16"><a href="#cb11-16" aria-hidden="true" tabindex="-1"></a>    <span class="dv">14</span>: <span class="st">&quot;juice&quot;</span>,</span>
+<span id="cb11-17"><a href="#cb11-17" aria-hidden="true" tabindex="-1"></a>    <span class="dv">15</span>: <span class="st">&quot;milk&quot;</span>,</span>
+<span id="cb11-18"><a href="#cb11-18" aria-hidden="true" tabindex="-1"></a>    <span class="dv">16</span>: <span class="st">&quot;tea&quot;</span>,</span>
+<span id="cb11-19"><a href="#cb11-19" aria-hidden="true" tabindex="-1"></a>    <span class="dv">17</span>: <span class="st">&quot;almond&quot;</span>,</span>
+<span id="cb11-20"><a href="#cb11-20" aria-hidden="true" tabindex="-1"></a>    <span class="dv">18</span>: <span class="st">&quot;red beans&quot;</span>,</span>
+<span id="cb11-21"><a href="#cb11-21" aria-hidden="true" tabindex="-1"></a>    <span class="dv">19</span>: <span class="st">&quot;cashew&quot;</span>,</span>
+<span id="cb11-22"><a href="#cb11-22" aria-hidden="true" tabindex="-1"></a>    <span class="dv">20</span>: <span class="st">&quot;dried cranberries&quot;</span>,</span>
+<span id="cb11-23"><a href="#cb11-23" aria-hidden="true" tabindex="-1"></a>    <span class="dv">21</span>: <span class="st">&quot;soy&quot;</span>,</span>
+<span id="cb11-24"><a href="#cb11-24" aria-hidden="true" tabindex="-1"></a>    <span class="dv">22</span>: <span class="st">&quot;walnut&quot;</span>,</span>
+<span id="cb11-25"><a href="#cb11-25" aria-hidden="true" tabindex="-1"></a>    <span class="dv">23</span>: <span class="st">&quot;peanut&quot;</span>,</span>
+<span id="cb11-26"><a href="#cb11-26" aria-hidden="true" tabindex="-1"></a>    <span class="dv">24</span>: <span class="st">&quot;egg&quot;</span>,</span>
+<span id="cb11-27"><a href="#cb11-27" aria-hidden="true" tabindex="-1"></a>    <span class="dv">25</span>: <span class="st">&quot;apple&quot;</span>,</span>
+<span id="cb11-28"><a href="#cb11-28" aria-hidden="true" tabindex="-1"></a>    <span class="dv">26</span>: <span class="st">&quot;date&quot;</span>,</span>
+<span id="cb11-29"><a href="#cb11-29" aria-hidden="true" tabindex="-1"></a>    <span class="dv">27</span>: <span class="st">&quot;apricot&quot;</span>,</span>
+<span id="cb11-30"><a href="#cb11-30" aria-hidden="true" tabindex="-1"></a>    <span class="dv">28</span>: <span class="st">&quot;avocado&quot;</span>,</span>
+<span id="cb11-31"><a href="#cb11-31" aria-hidden="true" tabindex="-1"></a>    <span class="dv">29</span>: <span class="st">&quot;banana&quot;</span>,</span>
+<span id="cb11-32"><a href="#cb11-32" aria-hidden="true" tabindex="-1"></a>    <span class="dv">30</span>: <span class="st">&quot;strawberry&quot;</span>,</span>
+<span id="cb11-33"><a href="#cb11-33" aria-hidden="true" tabindex="-1"></a>    <span class="dv">31</span>: <span class="st">&quot;cherry&quot;</span>,</span>
+<span id="cb11-34"><a href="#cb11-34" aria-hidden="true" tabindex="-1"></a>    <span class="dv">32</span>: <span class="st">&quot;blueberry&quot;</span>,</span>
+<span id="cb11-35"><a href="#cb11-35" aria-hidden="true" tabindex="-1"></a>    <span class="dv">33</span>: <span class="st">&quot;raspberry&quot;</span>,</span>
+<span id="cb11-36"><a href="#cb11-36" aria-hidden="true" tabindex="-1"></a>    <span class="dv">34</span>: <span class="st">&quot;mango&quot;</span>,</span>
+<span id="cb11-37"><a href="#cb11-37" aria-hidden="true" tabindex="-1"></a>    <span class="dv">35</span>: <span class="st">&quot;olives&quot;</span>,</span>
+<span id="cb11-38"><a href="#cb11-38" aria-hidden="true" tabindex="-1"></a>    <span class="dv">36</span>: <span class="st">&quot;peach&quot;</span>,</span>
+<span id="cb11-39"><a href="#cb11-39" aria-hidden="true" tabindex="-1"></a>    <span class="dv">37</span>: <span class="st">&quot;lemon&quot;</span>,</span>
+<span id="cb11-40"><a href="#cb11-40" aria-hidden="true" tabindex="-1"></a>    <span class="dv">38</span>: <span class="st">&quot;pear&quot;</span>,</span>
+<span id="cb11-41"><a href="#cb11-41" aria-hidden="true" tabindex="-1"></a>    <span class="dv">39</span>: <span class="st">&quot;fig&quot;</span>,</span>
+<span id="cb11-42"><a href="#cb11-42" aria-hidden="true" tabindex="-1"></a>    <span class="dv">40</span>: <span class="st">&quot;pineapple&quot;</span>,</span>
+<span id="cb11-43"><a href="#cb11-43" aria-hidden="true" tabindex="-1"></a>    <span class="dv">41</span>: <span class="st">&quot;grape&quot;</span>,</span>
+<span id="cb11-44"><a href="#cb11-44" aria-hidden="true" tabindex="-1"></a>    <span class="dv">42</span>: <span class="st">&quot;kiwi&quot;</span>,</span>
+<span id="cb11-45"><a href="#cb11-45" aria-hidden="true" tabindex="-1"></a>    <span class="dv">43</span>: <span class="st">&quot;melon&quot;</span>,</span>
+<span id="cb11-46"><a href="#cb11-46" aria-hidden="true" tabindex="-1"></a>    <span class="dv">44</span>: <span class="st">&quot;orange&quot;</span>,</span>
+<span id="cb11-47"><a href="#cb11-47" aria-hidden="true" tabindex="-1"></a>    <span class="dv">45</span>: <span class="st">&quot;watermelon&quot;</span>,</span>
+<span id="cb11-48"><a href="#cb11-48" aria-hidden="true" tabindex="-1"></a>    <span class="dv">46</span>: <span class="st">&quot;steak&quot;</span>,</span>
+<span id="cb11-49"><a href="#cb11-49" aria-hidden="true" tabindex="-1"></a>    <span class="dv">47</span>: <span class="st">&quot;pork&quot;</span>,</span>
+<span id="cb11-50"><a href="#cb11-50" aria-hidden="true" tabindex="-1"></a>    <span class="dv">48</span>: <span class="st">&quot;chicken duck&quot;</span>,</span>
+<span id="cb11-51"><a href="#cb11-51" aria-hidden="true" tabindex="-1"></a>    <span class="dv">49</span>: <span class="st">&quot;sausage&quot;</span>,</span>
+<span id="cb11-52"><a href="#cb11-52" aria-hidden="true" tabindex="-1"></a>    <span class="dv">50</span>: <span class="st">&quot;fried meat&quot;</span>,</span>
+<span id="cb11-53"><a href="#cb11-53" aria-hidden="true" tabindex="-1"></a>    <span class="dv">51</span>: <span class="st">&quot;lamb&quot;</span>,</span>
+<span id="cb11-54"><a href="#cb11-54" aria-hidden="true" tabindex="-1"></a>    <span class="dv">52</span>: <span class="st">&quot;sauce&quot;</span>,</span>
+<span id="cb11-55"><a href="#cb11-55" aria-hidden="true" tabindex="-1"></a>    <span class="dv">53</span>: <span class="st">&quot;crab&quot;</span>,</span>
+<span id="cb11-56"><a href="#cb11-56" aria-hidden="true" tabindex="-1"></a>    <span class="dv">54</span>: <span class="st">&quot;fish&quot;</span>,</span>
+<span id="cb11-57"><a href="#cb11-57" aria-hidden="true" tabindex="-1"></a>    <span class="dv">55</span>: <span class="st">&quot;shellfish&quot;</span>,</span>
+<span id="cb11-58"><a href="#cb11-58" aria-hidden="true" tabindex="-1"></a>    <span class="dv">56</span>: <span class="st">&quot;shrimp&quot;</span>,</span>
+<span id="cb11-59"><a href="#cb11-59" aria-hidden="true" tabindex="-1"></a>    <span class="dv">57</span>: <span class="st">&quot;soup&quot;</span>,</span>
+<span id="cb11-60"><a href="#cb11-60" aria-hidden="true" tabindex="-1"></a>    <span class="dv">58</span>: <span class="st">&quot;bread&quot;</span>,</span>
+<span id="cb11-61"><a href="#cb11-61" aria-hidden="true" tabindex="-1"></a>    <span class="dv">59</span>: <span class="st">&quot;corn&quot;</span>,</span>
+<span id="cb11-62"><a href="#cb11-62" aria-hidden="true" tabindex="-1"></a>    <span class="dv">60</span>: <span class="st">&quot;hamburg&quot;</span>,</span>
+<span id="cb11-63"><a href="#cb11-63" aria-hidden="true" tabindex="-1"></a>    <span class="dv">61</span>: <span class="st">&quot;pizza&quot;</span>,</span>
+<span id="cb11-64"><a href="#cb11-64" aria-hidden="true" tabindex="-1"></a>    <span class="dv">62</span>: <span class="st">&quot;hanamaki baozi&quot;</span>,</span>
+<span id="cb11-65"><a href="#cb11-65" aria-hidden="true" tabindex="-1"></a>    <span class="dv">63</span>: <span class="st">&quot;wonton dumplings&quot;</span>,</span>
+<span id="cb11-66"><a href="#cb11-66" aria-hidden="true" tabindex="-1"></a>    <span class="dv">64</span>: <span class="st">&quot;pasta&quot;</span>,</span>
+<span id="cb11-67"><a href="#cb11-67" aria-hidden="true" tabindex="-1"></a>    <span class="dv">65</span>: <span class="st">&quot;noodles&quot;</span>,</span>
+<span id="cb11-68"><a href="#cb11-68" aria-hidden="true" tabindex="-1"></a>    <span class="dv">66</span>: <span class="st">&quot;rice&quot;</span>,</span>
+<span id="cb11-69"><a href="#cb11-69" aria-hidden="true" tabindex="-1"></a>    <span class="dv">67</span>: <span class="st">&quot;pie&quot;</span>,</span>
+<span id="cb11-70"><a href="#cb11-70" aria-hidden="true" tabindex="-1"></a>    <span class="dv">68</span>: <span class="st">&quot;tofu&quot;</span>,</span>
+<span id="cb11-71"><a href="#cb11-71" aria-hidden="true" tabindex="-1"></a>    <span class="dv">69</span>: <span class="st">&quot;eggplant&quot;</span>,</span>
+<span id="cb11-72"><a href="#cb11-72" aria-hidden="true" tabindex="-1"></a>    <span class="dv">70</span>: <span class="st">&quot;potato&quot;</span>,</span>
+<span id="cb11-73"><a href="#cb11-73" aria-hidden="true" tabindex="-1"></a>    <span class="dv">71</span>: <span class="st">&quot;garlic&quot;</span>,</span>
+<span id="cb11-74"><a href="#cb11-74" aria-hidden="true" tabindex="-1"></a>    <span class="dv">72</span>: <span class="st">&quot;cauliflower&quot;</span>,</span>
+<span id="cb11-75"><a href="#cb11-75" aria-hidden="true" tabindex="-1"></a>    <span class="dv">73</span>: <span class="st">&quot;tomato&quot;</span>,</span>
+<span id="cb11-76"><a href="#cb11-76" aria-hidden="true" tabindex="-1"></a>    <span class="dv">74</span>: <span class="st">&quot;kelp&quot;</span>,</span>
+<span id="cb11-77"><a href="#cb11-77" aria-hidden="true" tabindex="-1"></a>    <span class="dv">75</span>: <span class="st">&quot;seaweed&quot;</span>,</span>
+<span id="cb11-78"><a href="#cb11-78" aria-hidden="true" tabindex="-1"></a>    <span class="dv">76</span>: <span class="st">&quot;spring onion&quot;</span>,</span>
+<span id="cb11-79"><a href="#cb11-79" aria-hidden="true" tabindex="-1"></a>    <span class="dv">77</span>: <span class="st">&quot;rape&quot;</span>,</span>
+<span id="cb11-80"><a href="#cb11-80" aria-hidden="true" tabindex="-1"></a>    <span class="dv">78</span>: <span class="st">&quot;ginger&quot;</span>,</span>
+<span id="cb11-81"><a href="#cb11-81" aria-hidden="true" tabindex="-1"></a>    <span class="dv">79</span>: <span class="st">&quot;okra&quot;</span>,</span>
+<span id="cb11-82"><a href="#cb11-82" aria-hidden="true" tabindex="-1"></a>    <span class="dv">80</span>: <span class="st">&quot;lettuce&quot;</span>,</span>
+<span id="cb11-83"><a href="#cb11-83" aria-hidden="true" tabindex="-1"></a>    <span class="dv">81</span>: <span class="st">&quot;pumpkin&quot;</span>,</span>
+<span id="cb11-84"><a href="#cb11-84" aria-hidden="true" tabindex="-1"></a>    <span class="dv">82</span>: <span class="st">&quot;cucumber&quot;</span>,</span>
+<span id="cb11-85"><a href="#cb11-85" aria-hidden="true" tabindex="-1"></a>    <span class="dv">83</span>: <span class="st">&quot;white radish&quot;</span>,</span>
+<span id="cb11-86"><a href="#cb11-86" aria-hidden="true" tabindex="-1"></a>    <span class="dv">84</span>: <span class="st">&quot;carrot&quot;</span>,</span>
+<span id="cb11-87"><a href="#cb11-87" aria-hidden="true" tabindex="-1"></a>    <span class="dv">85</span>: <span class="st">&quot;asparagus&quot;</span>,</span>
+<span id="cb11-88"><a href="#cb11-88" aria-hidden="true" tabindex="-1"></a>    <span class="dv">86</span>: <span class="st">&quot;bamboo shoots&quot;</span>,</span>
+<span id="cb11-89"><a href="#cb11-89" aria-hidden="true" tabindex="-1"></a>    <span class="dv">87</span>: <span class="st">&quot;broccoli&quot;</span>,</span>
+<span id="cb11-90"><a href="#cb11-90" aria-hidden="true" tabindex="-1"></a>    <span class="dv">88</span>: <span class="st">&quot;celery stick&quot;</span>,</span>
+<span id="cb11-91"><a href="#cb11-91" aria-hidden="true" tabindex="-1"></a>    <span class="dv">89</span>: <span class="st">&quot;cilantro mint&quot;</span>,</span>
+<span id="cb11-92"><a href="#cb11-92" aria-hidden="true" tabindex="-1"></a>    <span class="dv">90</span>: <span class="st">&quot;snow peas&quot;</span>,</span>
+<span id="cb11-93"><a href="#cb11-93" aria-hidden="true" tabindex="-1"></a>    <span class="dv">91</span>: <span class="st">&quot;cabbage&quot;</span>,</span>
+<span id="cb11-94"><a href="#cb11-94" aria-hidden="true" tabindex="-1"></a>    <span class="dv">92</span>: <span class="st">&quot;bean sprouts&quot;</span>,</span>
+<span id="cb11-95"><a href="#cb11-95" aria-hidden="true" tabindex="-1"></a>    <span class="dv">93</span>: <span class="st">&quot;onion&quot;</span>,</span>
+<span id="cb11-96"><a href="#cb11-96" aria-hidden="true" tabindex="-1"></a>    <span class="dv">94</span>: <span class="st">&quot;pepper&quot;</span>,</span>
+<span id="cb11-97"><a href="#cb11-97" aria-hidden="true" tabindex="-1"></a>    <span class="dv">95</span>: <span class="st">&quot;green beans&quot;</span>,</span>
+<span id="cb11-98"><a href="#cb11-98" aria-hidden="true" tabindex="-1"></a>    <span class="dv">96</span>: <span class="st">&quot;French beans&quot;</span>,</span>
+<span id="cb11-99"><a href="#cb11-99" aria-hidden="true" tabindex="-1"></a>    <span class="dv">97</span>: <span class="st">&quot;king oyster mushroom&quot;</span>,</span>
+<span id="cb11-100"><a href="#cb11-100" aria-hidden="true" tabindex="-1"></a>    <span class="dv">98</span>: <span class="st">&quot;shiitake&quot;</span>,</span>
+<span id="cb11-101"><a href="#cb11-101" aria-hidden="true" tabindex="-1"></a>    <span class="dv">99</span>: <span class="st">&quot;enoki mushroom&quot;</span>,</span>
+<span id="cb11-102"><a href="#cb11-102" aria-hidden="true" tabindex="-1"></a>    <span class="dv">100</span>: <span class="st">&quot;oyster mushroom&quot;</span>,</span>
+<span id="cb11-103"><a href="#cb11-103" aria-hidden="true" tabindex="-1"></a>    <span class="dv">101</span>: <span class="st">&quot;white button mushroom&quot;</span>,</span>
+<span id="cb11-104"><a href="#cb11-104" aria-hidden="true" tabindex="-1"></a>    <span class="dv">102</span>: <span class="st">&quot;salad&quot;</span>,</span>
+<span id="cb11-105"><a href="#cb11-105" aria-hidden="true" tabindex="-1"></a>    <span class="dv">103</span>: <span class="st">&quot;other ingredients&quot;</span></span>
+<span id="cb11-106"><a href="#cb11-106" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div>
+<div class="sourceCode" id="cb12"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(id2label)</span></code></pre></div>
+<pre class="text"><code>{0: &#39;background&#39;, 1: &#39;candy&#39;, 2: &#39;egg tart&#39;, 3: &#39;french fries&#39;, 4: &#39;chocolate&#39;, 5: &#39;biscuit&#39;, 6: &#39;popcorn&#39;, 7: &#39;pudding&#39;, 8: &#39;ice cream&#39;, 9: &#39;cheese butter&#39;, 10: &#39;cake&#39;, 11: &#39;wine&#39;, 12: &#39;milkshake&#39;, 13: &#39;coffee&#39;, 14: &#39;juice&#39;, 15: &#39;milk&#39;, 16: &#39;tea&#39;, 17: &#39;almond&#39;, 18: &#39;red beans&#39;, 19: &#39;cashew&#39;, 20: &#39;dried cranberries&#39;, 21: &#39;soy&#39;, 22: &#39;walnut&#39;, 23: &#39;peanut&#39;, 24: &#39;egg&#39;, 25: &#39;apple&#39;, 26: &#39;date&#39;, 27: &#39;apricot&#39;, 28: &#39;avocado&#39;, 29: &#39;banana&#39;, 30: &#39;strawberry&#39;, 31: &#39;cherry&#39;, 32: &#39;blueberry&#39;, 33: &#39;raspberry&#39;, 34: &#39;mango&#39;, 35: &#39;olives&#39;, 36: &#39;peach&#39;, 37: &#39;lemon&#39;, 38: &#39;pear&#39;, 39: &#39;fig&#39;, 40: &#39;pineapple&#39;, 41: &#39;grape&#39;, 42: &#39;kiwi&#39;, 43: &#39;melon&#39;, 44: &#39;orange&#39;, 45: &#39;watermelon&#39;, 46: &#39;steak&#39;, 47: &#39;pork&#39;, 48: &#39;chicken duck&#39;, 49: &#39;sausage&#39;, 50: &#39;fried meat&#39;, 51: &#39;lamb&#39;, 52: &#39;sauce&#39;, 53: &#39;crab&#39;, 54: &#39;fish&#39;, 55: &#39;shellfish&#39;, 56: &#39;shrimp&#39;, 57: &#39;soup&#39;, 58: &#39;bread&#39;, 59: &#39;corn&#39;, 60: &#39;hamburg&#39;, 61: &#39;pizza&#39;, 62: &#39;hanamaki baozi&#39;, 63: &#39;wonton dumplings&#39;, 64: &#39;pasta&#39;, 65: &#39;noodles&#39;, 66: &#39;rice&#39;, 67: &#39;pie&#39;, 68: &#39;tofu&#39;, 69: &#39;eggplant&#39;, 70: &#39;potato&#39;, 71: &#39;garlic&#39;, 72: &#39;cauliflower&#39;, 73: &#39;tomato&#39;, 74: &#39;kelp&#39;, 75: &#39;seaweed&#39;, 76: &#39;spring onion&#39;, 77: &#39;rape&#39;, 78: &#39;ginger&#39;, 79: &#39;okra&#39;, 80: &#39;lettuce&#39;, 81: &#39;pumpkin&#39;, 82: &#39;cucumber&#39;, 83: &#39;white radish&#39;, 84: &#39;carrot&#39;, 85: &#39;asparagus&#39;, 86: &#39;bamboo shoots&#39;, 87: &#39;broccoli&#39;, 88: &#39;celery stick&#39;, 89: &#39;cilantro mint&#39;, 90: &#39;snow peas&#39;, 91: &#39;cabbage&#39;, 92: &#39;bean sprouts&#39;, 93: &#39;onion&#39;, 94: &#39;pepper&#39;, 95: &#39;green beans&#39;, 96: &#39;French beans&#39;, 97: &#39;king oyster mushroom&#39;, 98: &#39;shiitake&#39;, 99: &#39;enoki mushroom&#39;, 100: &#39;oyster mushroom&#39;, 101: &#39;white button mushroom&#39;, 102: &#39;salad&#39;, 103: &#39;other ingredients&#39;}</code></pre>
+<p>We can visualize the segmentation map on top of the image, like so:</p>
+<div class="sourceCode" id="cb14"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> matplotlib.pyplot <span class="im">as</span> plt</span>
+<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a><span class="co"># map every class to a random color</span></span>
+<span id="cb14-5"><a href="#cb14-5" aria-hidden="true" tabindex="-1"></a>id2color <span class="op">=</span> {k: <span class="bu">list</span>(np.random.choice(<span class="bu">range</span>(<span class="dv">256</span>), size<span class="op">=</span><span class="dv">3</span>)) <span class="cf">for</span> k,v <span class="kw">in</span> id2label.items()}</span>
+<span id="cb14-6"><a href="#cb14-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-7"><a href="#cb14-7" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> visualize_map(image, segmentation_map):</span>
+<span id="cb14-8"><a href="#cb14-8" aria-hidden="true" tabindex="-1"></a>    color_seg <span class="op">=</span> np.zeros((segmentation_map.shape[<span class="dv">0</span>], segmentation_map.shape[<span class="dv">1</span>], <span class="dv">3</span>), dtype<span class="op">=</span>np.uint8) <span class="co"># height, width, 3</span></span>
+<span id="cb14-9"><a href="#cb14-9" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> label, color <span class="kw">in</span> id2color.items():</span>
+<span id="cb14-10"><a href="#cb14-10" aria-hidden="true" tabindex="-1"></a>        color_seg[segmentation_map <span class="op">==</span> label, :] <span class="op">=</span> color</span>
+<span id="cb14-11"><a href="#cb14-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-12"><a href="#cb14-12" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Show image + mask</span></span>
+<span id="cb14-13"><a href="#cb14-13" aria-hidden="true" tabindex="-1"></a>    img <span class="op">=</span> np.array(image) <span class="op">*</span> <span class="fl">0.5</span> <span class="op">+</span> color_seg <span class="op">*</span> <span class="fl">0.5</span></span>
+<span id="cb14-14"><a href="#cb14-14" aria-hidden="true" tabindex="-1"></a>    img <span class="op">=</span> img.astype(np.uint8)</span>
+<span id="cb14-15"><a href="#cb14-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-16"><a href="#cb14-16" aria-hidden="true" tabindex="-1"></a>    plt.figure(figsize<span class="op">=</span>(<span class="dv">15</span>, <span class="dv">10</span>))</span>
+<span id="cb14-17"><a href="#cb14-17" aria-hidden="true" tabindex="-1"></a>    plt.imshow(img)</span>
+<span id="cb14-18"><a href="#cb14-18" aria-hidden="true" tabindex="-1"></a>    plt.show()</span>
+<span id="cb14-19"><a href="#cb14-19" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-20"><a href="#cb14-20" aria-hidden="true" tabindex="-1"></a>visualize_map(image, segmentation_map)</span></code></pre></div>
+<p><img src="media/a22b2b6b189c15564352bf47.png" /></p>
+<h2 id="create-pytorch-dataset">Create PyTorch dataset</h2>
+<p>We create a regular PyTorch dataset, which prepares the examples for the model. We augment the training images by random resizing and cropping them to a fixed resolution (448x448), and normalize the color channels. This way, all our training images will have the same fixed resolution. Here we use the <a href="https://albumentations.ai/">Albumentations</a> library for that purpose, but note that one can also use other libraries like Torchvision or Kornia.</p>
+<p>Note that the model will expect <code>pixel_values</code> of shape (batch_size, num_channels, height, width) as input. As Albumentations works on NumPy arrays (which uses a channels-last format), we make sure that the channels are first. The <code>labels</code> which the model also expects are of shape (batch_size, height, width) and indicate the ground truth label per pixel, for every example in the batch.</p>
+<div class="sourceCode" id="cb15"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> torch.utils.data <span class="im">import</span> Dataset</span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> torch</span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> SegmentationDataset(Dataset):</span>
+<span id="cb15-5"><a href="#cb15-5" aria-hidden="true" tabindex="-1"></a>  <span class="kw">def</span> <span class="fu">__init__</span>(<span class="va">self</span>, dataset, transform):</span>
+<span id="cb15-6"><a href="#cb15-6" aria-hidden="true" tabindex="-1"></a>    <span class="va">self</span>.dataset <span class="op">=</span> dataset</span>
+<span id="cb15-7"><a href="#cb15-7" aria-hidden="true" tabindex="-1"></a>    <span class="va">self</span>.transform <span class="op">=</span> transform</span>
+<span id="cb15-8"><a href="#cb15-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb15-9"><a href="#cb15-9" aria-hidden="true" tabindex="-1"></a>  <span class="kw">def</span> <span class="fu">__len__</span>(<span class="va">self</span>):</span>
+<span id="cb15-10"><a href="#cb15-10" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="bu">len</span>(<span class="va">self</span>.dataset)</span>
+<span id="cb15-11"><a href="#cb15-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb15-12"><a href="#cb15-12" aria-hidden="true" tabindex="-1"></a>  <span class="kw">def</span> <span class="fu">__getitem__</span>(<span class="va">self</span>, idx):</span>
+<span id="cb15-13"><a href="#cb15-13" aria-hidden="true" tabindex="-1"></a>    item <span class="op">=</span> <span class="va">self</span>.dataset[idx]</span>
+<span id="cb15-14"><a href="#cb15-14" aria-hidden="true" tabindex="-1"></a>    original_image <span class="op">=</span> np.array(item[<span class="st">&quot;image&quot;</span>])</span>
+<span id="cb15-15"><a href="#cb15-15" aria-hidden="true" tabindex="-1"></a>    original_segmentation_map <span class="op">=</span> np.array(item[<span class="st">&quot;label&quot;</span>])</span>
+<span id="cb15-16"><a href="#cb15-16" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb15-17"><a href="#cb15-17" aria-hidden="true" tabindex="-1"></a>    transformed <span class="op">=</span> <span class="va">self</span>.transform(image<span class="op">=</span>original_image, mask<span class="op">=</span>original_segmentation_map)</span>
+<span id="cb15-18"><a href="#cb15-18" aria-hidden="true" tabindex="-1"></a>    image, target <span class="op">=</span> torch.tensor(transformed[<span class="st">&#39;image&#39;</span>]), torch.LongTensor(transformed[<span class="st">&#39;mask&#39;</span>])</span>
+<span id="cb15-19"><a href="#cb15-19" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb15-20"><a href="#cb15-20" aria-hidden="true" tabindex="-1"></a>    <span class="co"># convert to C, H, W</span></span>
+<span id="cb15-21"><a href="#cb15-21" aria-hidden="true" tabindex="-1"></a>    image <span class="op">=</span> image.permute(<span class="dv">2</span>,<span class="dv">0</span>,<span class="dv">1</span>)</span>
+<span id="cb15-22"><a href="#cb15-22" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb15-23"><a href="#cb15-23" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> image, target, original_image, original_segmentation_map</span></code></pre></div>
+<p>Let's create the training and validation datasets (note that we only randomly crop for training images).</p>
+<div class="sourceCode" id="cb16"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> albumentations <span class="im">as</span> A</span>
+<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a>ADE_MEAN <span class="op">=</span> np.array([<span class="fl">123.675</span>, <span class="fl">116.280</span>, <span class="fl">103.530</span>]) <span class="op">/</span> <span class="dv">255</span></span>
+<span id="cb16-4"><a href="#cb16-4" aria-hidden="true" tabindex="-1"></a>ADE_STD <span class="op">=</span> np.array([<span class="fl">58.395</span>, <span class="fl">57.120</span>, <span class="fl">57.375</span>]) <span class="op">/</span> <span class="dv">255</span></span>
+<span id="cb16-5"><a href="#cb16-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-6"><a href="#cb16-6" aria-hidden="true" tabindex="-1"></a>train_transform <span class="op">=</span> A.Compose([</span>
+<span id="cb16-7"><a href="#cb16-7" aria-hidden="true" tabindex="-1"></a>    <span class="co"># hadded an issue with an image being too small to crop, PadIfNeeded didn&#39;t help...</span></span>
+<span id="cb16-8"><a href="#cb16-8" aria-hidden="true" tabindex="-1"></a>    <span class="co"># if anyone knows why this is happening I&#39;m happy to read why</span></span>
+<span id="cb16-9"><a href="#cb16-9" aria-hidden="true" tabindex="-1"></a>    <span class="co"># A.PadIfNeeded(min_height=448, min_width=448),</span></span>
+<span id="cb16-10"><a href="#cb16-10" aria-hidden="true" tabindex="-1"></a>    <span class="co"># A.RandomResizedCrop(height=448, width=448),</span></span>
+<span id="cb16-11"><a href="#cb16-11" aria-hidden="true" tabindex="-1"></a>    A.Resize(width<span class="op">=</span><span class="dv">448</span>, height<span class="op">=</span><span class="dv">448</span>),</span>
+<span id="cb16-12"><a href="#cb16-12" aria-hidden="true" tabindex="-1"></a>    A.HorizontalFlip(p<span class="op">=</span><span class="fl">0.5</span>),</span>
+<span id="cb16-13"><a href="#cb16-13" aria-hidden="true" tabindex="-1"></a>    A.Normalize(mean<span class="op">=</span>ADE_MEAN, std<span class="op">=</span>ADE_STD),</span>
+<span id="cb16-14"><a href="#cb16-14" aria-hidden="true" tabindex="-1"></a>])</span>
+<span id="cb16-15"><a href="#cb16-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-16"><a href="#cb16-16" aria-hidden="true" tabindex="-1"></a>val_transform <span class="op">=</span> A.Compose([</span>
+<span id="cb16-17"><a href="#cb16-17" aria-hidden="true" tabindex="-1"></a>    A.Resize(width<span class="op">=</span><span class="dv">448</span>, height<span class="op">=</span><span class="dv">448</span>),</span>
+<span id="cb16-18"><a href="#cb16-18" aria-hidden="true" tabindex="-1"></a>    A.Normalize(mean<span class="op">=</span>ADE_MEAN, std<span class="op">=</span>ADE_STD),</span>
+<span id="cb16-19"><a href="#cb16-19" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-20"><a href="#cb16-20" aria-hidden="true" tabindex="-1"></a>])</span>
+<span id="cb16-21"><a href="#cb16-21" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-22"><a href="#cb16-22" aria-hidden="true" tabindex="-1"></a>train_dataset <span class="op">=</span> SegmentationDataset(dataset[<span class="st">&quot;train&quot;</span>], transform<span class="op">=</span>train_transform)</span>
+<span id="cb16-23"><a href="#cb16-23" aria-hidden="true" tabindex="-1"></a>val_dataset <span class="op">=</span> SegmentationDataset(dataset[<span class="st">&quot;validation&quot;</span>], transform<span class="op">=</span>val_transform)</span></code></pre></div>
+<div class="sourceCode" id="cb17"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a>pixel_values, target, original_image, original_segmentation_map <span class="op">=</span> train_dataset[<span class="dv">3</span>]</span>
+<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(pixel_values.shape)</span>
+<span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(target.shape)</span></code></pre></div>
+<pre class="text"><code>torch.Size([3, 448, 448])
+torch.Size([448, 448])</code></pre>
+<div class="sourceCode" id="cb19"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> PIL <span class="im">import</span> Image</span>
+<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb19-3"><a href="#cb19-3" aria-hidden="true" tabindex="-1"></a>Image.fromarray(original_image)</span></code></pre></div>
+<p><img src="media/cd8166521efbb91cc7f13dc3.png" /></p>
+<div class="sourceCode" id="cb20"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a>[id2label[<span class="bu">id</span>] <span class="cf">for</span> <span class="bu">id</span> <span class="kw">in</span> np.unique(original_segmentation_map).tolist()]</span></code></pre></div>
+<pre class="text"><code>[&#39;background&#39;, &#39;chicken duck&#39;, &#39;carrot&#39;, &#39;asparagus&#39;, &#39;broccoli&#39;]</code></pre>
+<h2 id="create-pytorch-dataloaders">Create PyTorch dataloaders</h2>
+<p>Next, we create PyTorch dataloaders, which allow us to get batches of data (as neural networks are trained on batches using stochastic gradient descent or SGD). We just stack the various images and labels along a new batch dimension.</p>
+<div class="sourceCode" id="cb22"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> torch.utils.data <span class="im">import</span> DataLoader</span>
+<span id="cb22-2"><a href="#cb22-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-3"><a href="#cb22-3" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> collate_fn(inputs):</span>
+<span id="cb22-4"><a href="#cb22-4" aria-hidden="true" tabindex="-1"></a>    batch <span class="op">=</span> <span class="bu">dict</span>()</span>
+<span id="cb22-5"><a href="#cb22-5" aria-hidden="true" tabindex="-1"></a>    batch[<span class="st">&quot;pixel_values&quot;</span>] <span class="op">=</span> torch.stack([i[<span class="dv">0</span>] <span class="cf">for</span> i <span class="kw">in</span> inputs], dim<span class="op">=</span><span class="dv">0</span>)</span>
+<span id="cb22-6"><a href="#cb22-6" aria-hidden="true" tabindex="-1"></a>    batch[<span class="st">&quot;labels&quot;</span>] <span class="op">=</span> torch.stack([i[<span class="dv">1</span>] <span class="cf">for</span> i <span class="kw">in</span> inputs], dim<span class="op">=</span><span class="dv">0</span>)</span>
+<span id="cb22-7"><a href="#cb22-7" aria-hidden="true" tabindex="-1"></a>    batch[<span class="st">&quot;original_images&quot;</span>] <span class="op">=</span> [i[<span class="dv">2</span>] <span class="cf">for</span> i <span class="kw">in</span> inputs]</span>
+<span id="cb22-8"><a href="#cb22-8" aria-hidden="true" tabindex="-1"></a>    batch[<span class="st">&quot;original_segmentation_maps&quot;</span>] <span class="op">=</span> [i[<span class="dv">3</span>] <span class="cf">for</span> i <span class="kw">in</span> inputs]</span>
+<span id="cb22-9"><a href="#cb22-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-10"><a href="#cb22-10" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> batch</span>
+<span id="cb22-11"><a href="#cb22-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-12"><a href="#cb22-12" aria-hidden="true" tabindex="-1"></a>train_dataloader <span class="op">=</span> DataLoader(train_dataset, batch_size<span class="op">=</span><span class="dv">2</span>, shuffle<span class="op">=</span><span class="va">True</span>, collate_fn<span class="op">=</span>collate_fn)</span>
+<span id="cb22-13"><a href="#cb22-13" aria-hidden="true" tabindex="-1"></a>val_dataloader <span class="op">=</span> DataLoader(val_dataset, batch_size<span class="op">=</span><span class="dv">2</span>, shuffle<span class="op">=</span><span class="va">False</span>, collate_fn<span class="op">=</span>collate_fn)</span></code></pre></div>
+<p>Let's check a batch:</p>
+<div class="sourceCode" id="cb23"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a>batch <span class="op">=</span> <span class="bu">next</span>(<span class="bu">iter</span>(train_dataloader))</span>
+<span id="cb23-2"><a href="#cb23-2" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> k,v <span class="kw">in</span> batch.items():</span>
+<span id="cb23-3"><a href="#cb23-3" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> <span class="bu">isinstance</span>(v,torch.Tensor):</span>
+<span id="cb23-4"><a href="#cb23-4" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(k,v.shape)</span></code></pre></div>
+<pre class="text"><code>pixel_values torch.Size([2, 3, 448, 448])
+labels torch.Size([2, 448, 448])</code></pre>
+<p>Note that the pixel values are float32 tensors, whereas the labels are long tensors:</p>
+<div class="sourceCode" id="cb25"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a>batch[<span class="st">&quot;pixel_values&quot;</span>].dtype</span></code></pre></div>
+<pre class="text"><code>torch.float32</code></pre>
+<div class="sourceCode" id="cb27"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb27-1"><a href="#cb27-1" aria-hidden="true" tabindex="-1"></a>batch[<span class="st">&quot;labels&quot;</span>].dtype</span></code></pre></div>
+<pre class="text"><code>torch.int64</code></pre>
+<div class="sourceCode" id="cb29"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb29-1"><a href="#cb29-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> PIL <span class="im">import</span> Image</span>
+<span id="cb29-2"><a href="#cb29-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb29-3"><a href="#cb29-3" aria-hidden="true" tabindex="-1"></a>unnormalized_image <span class="op">=</span> (batch[<span class="st">&quot;pixel_values&quot;</span>][<span class="dv">0</span>].numpy() <span class="op">*</span> np.array(ADE_STD)[:, <span class="va">None</span>, <span class="va">None</span>]) <span class="op">+</span> np.array(ADE_MEAN)[:, <span class="va">None</span>, <span class="va">None</span>]</span>
+<span id="cb29-4"><a href="#cb29-4" aria-hidden="true" tabindex="-1"></a>unnormalized_image <span class="op">=</span> (unnormalized_image <span class="op">*</span> <span class="dv">255</span>).astype(np.uint8)</span>
+<span id="cb29-5"><a href="#cb29-5" aria-hidden="true" tabindex="-1"></a>unnormalized_image <span class="op">=</span> np.moveaxis(unnormalized_image, <span class="dv">0</span>, <span class="op">-</span><span class="dv">1</span>)</span>
+<span id="cb29-6"><a href="#cb29-6" aria-hidden="true" tabindex="-1"></a>unnormalized_image <span class="op">=</span> Image.fromarray(unnormalized_image)</span>
+<span id="cb29-7"><a href="#cb29-7" aria-hidden="true" tabindex="-1"></a>unnormalized_image</span></code></pre></div>
+<p><img src="media/45599ec91ae5f34f90cb72e5.png" /></p>
+<div class="sourceCode" id="cb30"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb30-1"><a href="#cb30-1" aria-hidden="true" tabindex="-1"></a>[id2label[<span class="bu">id</span>] <span class="cf">for</span> <span class="bu">id</span> <span class="kw">in</span> torch.unique(batch[<span class="st">&quot;labels&quot;</span>][<span class="dv">0</span>]).tolist()]</span></code></pre></div>
+<pre class="text"><code>[&#39;background&#39;, &#39;potato&#39;, &#39;spring onion&#39;, &#39;carrot&#39;, &#39;celery stick&#39;, &#39;pepper&#39;]</code></pre>
+<div class="sourceCode" id="cb32"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb32-1"><a href="#cb32-1" aria-hidden="true" tabindex="-1"></a>visualize_map(unnormalized_image, batch[<span class="st">&quot;labels&quot;</span>][<span class="dv">0</span>].numpy())</span></code></pre></div>
+<p><img src="media/17d7f2d3814f55f351d99e10.png" /></p>
+<h2 id="define-model">Define model</h2>
+<p>Next, we define the model, which consists of DINOv2 as backbone + a linear classifier on top. DINOv2 is a regular vision transformer, hence it outputs "patch embeddings", meaning an embedding vector for each image patch. Since we use an image resolution of 448 pixels, and we use a DINOv2 model that has a patch resolution of 14 as seen <a href="https://huggingface.co/facebook/dinov2-base/blob/main/config.json#L19">here</a>, we get (448/14)**2 = 1024 patches out. So the model outputs a tensor of shape (batch_size, number of patches, hidden_size) = (batch_size, 1024, 768) for a batch of images (the model has a hidden size - also called embedding dimension - of 768 as seen <a href="https://huggingface.co/facebook/dinov2-base/blob/main/config.json#L9">here</a>).</p>
+<p>Next, we reshape this tensor to become (batch_size, 32, 32, 768), after which we apply the linear layer (below implemented as a Conv2D layer - which is equivalent to a linear transformation when you employ a kernel size of 1x1). This conv2D layer converts the patch embeddings into a logits tensor of shape (batch_size, num_labels, height, width) - which is what we need for semantic segmentation. This tensor contains scores as predicted by the model for all of the classes, for each pixel, for every example in the batch.</p>
+<div class="sourceCode" id="cb33"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb33-1"><a href="#cb33-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> torch</span>
+<span id="cb33-2"><a href="#cb33-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> transformers <span class="im">import</span> Dinov2Model, Dinov2PreTrainedModel</span>
+<span id="cb33-3"><a href="#cb33-3" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> transformers.modeling_outputs <span class="im">import</span> SemanticSegmenterOutput</span>
+<span id="cb33-4"><a href="#cb33-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb33-5"><a href="#cb33-5" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> LinearClassifier(torch.nn.Module):</span>
+<span id="cb33-6"><a href="#cb33-6" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> <span class="fu">__init__</span>(<span class="va">self</span>, in_channels, tokenW<span class="op">=</span><span class="dv">32</span>, tokenH<span class="op">=</span><span class="dv">32</span>, num_labels<span class="op">=</span><span class="dv">1</span>):</span>
+<span id="cb33-7"><a href="#cb33-7" aria-hidden="true" tabindex="-1"></a>        <span class="bu">super</span>(LinearClassifier, <span class="va">self</span>).<span class="fu">__init__</span>()</span>
+<span id="cb33-8"><a href="#cb33-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb33-9"><a href="#cb33-9" aria-hidden="true" tabindex="-1"></a>        <span class="va">self</span>.in_channels <span class="op">=</span> in_channels</span>
+<span id="cb33-10"><a href="#cb33-10" aria-hidden="true" tabindex="-1"></a>        <span class="va">self</span>.width <span class="op">=</span> tokenW</span>
+<span id="cb33-11"><a href="#cb33-11" aria-hidden="true" tabindex="-1"></a>        <span class="va">self</span>.height <span class="op">=</span> tokenH</span>
+<span id="cb33-12"><a href="#cb33-12" aria-hidden="true" tabindex="-1"></a>        <span class="va">self</span>.classifier <span class="op">=</span> torch.nn.Conv2d(in_channels, num_labels, (<span class="dv">1</span>,<span class="dv">1</span>))</span>
+<span id="cb33-13"><a href="#cb33-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb33-14"><a href="#cb33-14" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> forward(<span class="va">self</span>, embeddings):</span>
+<span id="cb33-15"><a href="#cb33-15" aria-hidden="true" tabindex="-1"></a>        embeddings <span class="op">=</span> embeddings.reshape(<span class="op">-</span><span class="dv">1</span>, <span class="va">self</span>.height, <span class="va">self</span>.width, <span class="va">self</span>.in_channels)</span>
+<span id="cb33-16"><a href="#cb33-16" aria-hidden="true" tabindex="-1"></a>        embeddings <span class="op">=</span> embeddings.permute(<span class="dv">0</span>,<span class="dv">3</span>,<span class="dv">1</span>,<span class="dv">2</span>)</span>
+<span id="cb33-17"><a href="#cb33-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb33-18"><a href="#cb33-18" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="va">self</span>.classifier(embeddings)</span>
+<span id="cb33-19"><a href="#cb33-19" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb33-20"><a href="#cb33-20" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb33-21"><a href="#cb33-21" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> Dinov2ForSemanticSegmentation(Dinov2PreTrainedModel):</span>
+<span id="cb33-22"><a href="#cb33-22" aria-hidden="true" tabindex="-1"></a>  <span class="kw">def</span> <span class="fu">__init__</span>(<span class="va">self</span>, config):</span>
+<span id="cb33-23"><a href="#cb33-23" aria-hidden="true" tabindex="-1"></a>    <span class="bu">super</span>().<span class="fu">__init__</span>(config)</span>
+<span id="cb33-24"><a href="#cb33-24" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb33-25"><a href="#cb33-25" aria-hidden="true" tabindex="-1"></a>    <span class="va">self</span>.dinov2 <span class="op">=</span> Dinov2Model(config)</span>
+<span id="cb33-26"><a href="#cb33-26" aria-hidden="true" tabindex="-1"></a>    <span class="va">self</span>.classifier <span class="op">=</span> LinearClassifier(config.hidden_size, <span class="dv">32</span>, <span class="dv">32</span>, config.num_labels)</span>
+<span id="cb33-27"><a href="#cb33-27" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb33-28"><a href="#cb33-28" aria-hidden="true" tabindex="-1"></a>  <span class="kw">def</span> forward(<span class="va">self</span>, pixel_values, output_hidden_states<span class="op">=</span><span class="va">False</span>, output_attentions<span class="op">=</span><span class="va">False</span>, labels<span class="op">=</span><span class="va">None</span>):</span>
+<span id="cb33-29"><a href="#cb33-29" aria-hidden="true" tabindex="-1"></a>    <span class="co"># use frozen features</span></span>
+<span id="cb33-30"><a href="#cb33-30" aria-hidden="true" tabindex="-1"></a>    outputs <span class="op">=</span> <span class="va">self</span>.dinov2(pixel_values,</span>
+<span id="cb33-31"><a href="#cb33-31" aria-hidden="true" tabindex="-1"></a>                            output_hidden_states<span class="op">=</span>output_hidden_states,</span>
+<span id="cb33-32"><a href="#cb33-32" aria-hidden="true" tabindex="-1"></a>                            output_attentions<span class="op">=</span>output_attentions)</span>
+<span id="cb33-33"><a href="#cb33-33" aria-hidden="true" tabindex="-1"></a>    <span class="co"># get the patch embeddings - so we exclude the CLS token</span></span>
+<span id="cb33-34"><a href="#cb33-34" aria-hidden="true" tabindex="-1"></a>    patch_embeddings <span class="op">=</span> outputs.last_hidden_state[:,<span class="dv">1</span>:,:]</span>
+<span id="cb33-35"><a href="#cb33-35" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb33-36"><a href="#cb33-36" aria-hidden="true" tabindex="-1"></a>    <span class="co"># convert to logits and upsample to the size of the pixel values</span></span>
+<span id="cb33-37"><a href="#cb33-37" aria-hidden="true" tabindex="-1"></a>    logits <span class="op">=</span> <span class="va">self</span>.classifier(patch_embeddings)</span>
+<span id="cb33-38"><a href="#cb33-38" aria-hidden="true" tabindex="-1"></a>    logits <span class="op">=</span> torch.nn.functional.interpolate(logits, size<span class="op">=</span>pixel_values.shape[<span class="dv">2</span>:], mode<span class="op">=</span><span class="st">&quot;bilinear&quot;</span>, align_corners<span class="op">=</span><span class="va">False</span>)</span>
+<span id="cb33-39"><a href="#cb33-39" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb33-40"><a href="#cb33-40" aria-hidden="true" tabindex="-1"></a>    loss <span class="op">=</span> <span class="va">None</span></span>
+<span id="cb33-41"><a href="#cb33-41" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> labels <span class="kw">is</span> <span class="kw">not</span> <span class="va">None</span>:</span>
+<span id="cb33-42"><a href="#cb33-42" aria-hidden="true" tabindex="-1"></a>      <span class="co"># important: we&#39;re going to use 0 here as ignore index instead of the default -100</span></span>
+<span id="cb33-43"><a href="#cb33-43" aria-hidden="true" tabindex="-1"></a>      <span class="co"># as we don&#39;t want the model to learn to predict background</span></span>
+<span id="cb33-44"><a href="#cb33-44" aria-hidden="true" tabindex="-1"></a>      loss_fct <span class="op">=</span> torch.nn.CrossEntropyLoss(ignore_index<span class="op">=</span><span class="dv">0</span>)</span>
+<span id="cb33-45"><a href="#cb33-45" aria-hidden="true" tabindex="-1"></a>      loss <span class="op">=</span> loss_fct(logits.squeeze(), labels.squeeze())</span>
+<span id="cb33-46"><a href="#cb33-46" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb33-47"><a href="#cb33-47" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> SemanticSegmenterOutput(</span>
+<span id="cb33-48"><a href="#cb33-48" aria-hidden="true" tabindex="-1"></a>        loss<span class="op">=</span>loss,</span>
+<span id="cb33-49"><a href="#cb33-49" aria-hidden="true" tabindex="-1"></a>        logits<span class="op">=</span>logits,</span>
+<span id="cb33-50"><a href="#cb33-50" aria-hidden="true" tabindex="-1"></a>        hidden_states<span class="op">=</span>outputs.hidden_states,</span>
+<span id="cb33-51"><a href="#cb33-51" aria-hidden="true" tabindex="-1"></a>        attentions<span class="op">=</span>outputs.attentions,</span>
+<span id="cb33-52"><a href="#cb33-52" aria-hidden="true" tabindex="-1"></a>    )</span></code></pre></div>
+<p>We can instantiate the model as follows:</p>
+<div class="sourceCode" id="cb34"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb34-1"><a href="#cb34-1" aria-hidden="true" tabindex="-1"></a>model <span class="op">=</span> Dinov2ForSemanticSegmentation.from_pretrained(<span class="st">&quot;facebook/dinov2-base&quot;</span>, id2label<span class="op">=</span>id2label, num_labels<span class="op">=</span><span class="bu">len</span>(id2label))</span></code></pre></div>
+<pre class="text"><code>Some weights of Dinov2ForSemanticSegmentation were not initialized from the model checkpoint at facebook/dinov2-base and are newly initialized: [&#39;classifier.classifier.bias&#39;, &#39;classifier.classifier.weight&#39;]
+You should probably TRAIN this model on a down-stream task to be able to use it for predictions and inference.</code></pre>
+<p>Important: we don't want to train the DINOv2 backbone, only the linear classification head. Hence we don't want to track any gradients for the backbone parameters. This will greatly save us in terms of memory used:</p>
+<div class="sourceCode" id="cb36"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb36-1"><a href="#cb36-1" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> name, param <span class="kw">in</span> model.named_parameters():</span>
+<span id="cb36-2"><a href="#cb36-2" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> name.startswith(<span class="st">&quot;dinov2&quot;</span>):</span>
+<span id="cb36-3"><a href="#cb36-3" aria-hidden="true" tabindex="-1"></a>    param.requires_grad <span class="op">=</span> <span class="va">False</span></span></code></pre></div>
+<p>Let's perform a forward pass on a random batch, to verify the shape of the logits, verify we can calculate a loss:</p>
+<div class="sourceCode" id="cb37"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb37-1"><a href="#cb37-1" aria-hidden="true" tabindex="-1"></a>outputs <span class="op">=</span> model(pixel_values<span class="op">=</span>batch[<span class="st">&quot;pixel_values&quot;</span>], labels<span class="op">=</span>batch[<span class="st">&quot;labels&quot;</span>])</span>
+<span id="cb37-2"><a href="#cb37-2" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(outputs.logits.shape)</span>
+<span id="cb37-3"><a href="#cb37-3" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(outputs.loss)</span></code></pre></div>
+<pre class="text"><code>tensor(4.6247, grad_fn=&lt;NllLoss2DBackward0&gt;)</code></pre>
+<p>As can be seen, the logits are of shape (batch_size, num_labels, height, width). We can then just take the highest logit (score) for each pixel as the model's prediction.</p>
+<h2 id="train-the-model">Train the model</h2>
+<p>We'll train the model in regular PyTorch fashion. We also use the mIoU (mean Intersection-over-Union) metric to evaluate the performance during training.</p>
+<p>Note that I made this entire notebook just for demo purposes, I haven't done any hyperparameter tuning, so feel free to improve. You can also of course use other training frameworks (like the 🤗 Trainer, PyTorch Lightning, 🤗 Accelerate, ...).</p>
+<div class="sourceCode" id="cb39"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb39-1"><a href="#cb39-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> evaluate</span>
+<span id="cb39-2"><a href="#cb39-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb39-3"><a href="#cb39-3" aria-hidden="true" tabindex="-1"></a>metric <span class="op">=</span> evaluate.load(<span class="st">&quot;mean_iou&quot;</span>)</span></code></pre></div>
+<div class="sourceCode" id="cb40"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb40-1"><a href="#cb40-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> torch.optim <span class="im">import</span> AdamW</span>
+<span id="cb40-2"><a href="#cb40-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> tqdm.auto <span class="im">import</span> tqdm</span>
+<span id="cb40-3"><a href="#cb40-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb40-4"><a href="#cb40-4" aria-hidden="true" tabindex="-1"></a><span class="co"># training hyperparameters</span></span>
+<span id="cb40-5"><a href="#cb40-5" aria-hidden="true" tabindex="-1"></a><span class="co"># </span><span class="al">NOTE</span><span class="co">: I&#39;ve just put some random ones here, not optimized at all</span></span>
+<span id="cb40-6"><a href="#cb40-6" aria-hidden="true" tabindex="-1"></a><span class="co"># feel free to experiment, see also DINOv2 paper</span></span>
+<span id="cb40-7"><a href="#cb40-7" aria-hidden="true" tabindex="-1"></a>learning_rate <span class="op">=</span> <span class="fl">5e-5</span></span>
+<span id="cb40-8"><a href="#cb40-8" aria-hidden="true" tabindex="-1"></a>epochs <span class="op">=</span> <span class="dv">10</span></span>
+<span id="cb40-9"><a href="#cb40-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb40-10"><a href="#cb40-10" aria-hidden="true" tabindex="-1"></a>optimizer <span class="op">=</span> AdamW(model.parameters(), lr<span class="op">=</span>learning_rate)</span>
+<span id="cb40-11"><a href="#cb40-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb40-12"><a href="#cb40-12" aria-hidden="true" tabindex="-1"></a><span class="co"># put model on GPU (set runtime to GPU in Google Colab)</span></span>
+<span id="cb40-13"><a href="#cb40-13" aria-hidden="true" tabindex="-1"></a>device <span class="op">=</span> <span class="st">&quot;cuda&quot;</span> <span class="cf">if</span> torch.cuda.is_available() <span class="cf">else</span> <span class="st">&quot;cpu&quot;</span></span>
+<span id="cb40-14"><a href="#cb40-14" aria-hidden="true" tabindex="-1"></a>model.to(device)</span>
+<span id="cb40-15"><a href="#cb40-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb40-16"><a href="#cb40-16" aria-hidden="true" tabindex="-1"></a><span class="co"># put model in training mode</span></span>
+<span id="cb40-17"><a href="#cb40-17" aria-hidden="true" tabindex="-1"></a>model.train()</span>
+<span id="cb40-18"><a href="#cb40-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb40-19"><a href="#cb40-19" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> epoch <span class="kw">in</span> <span class="bu">range</span>(epochs):</span>
+<span id="cb40-20"><a href="#cb40-20" aria-hidden="true" tabindex="-1"></a>  <span class="bu">print</span>(<span class="st">&quot;Epoch:&quot;</span>, epoch)</span>
+<span id="cb40-21"><a href="#cb40-21" aria-hidden="true" tabindex="-1"></a>  <span class="cf">for</span> idx, batch <span class="kw">in</span> <span class="bu">enumerate</span>(tqdm(train_dataloader)):</span>
+<span id="cb40-22"><a href="#cb40-22" aria-hidden="true" tabindex="-1"></a>      pixel_values <span class="op">=</span> batch[<span class="st">&quot;pixel_values&quot;</span>].to(device)</span>
+<span id="cb40-23"><a href="#cb40-23" aria-hidden="true" tabindex="-1"></a>      labels <span class="op">=</span> batch[<span class="st">&quot;labels&quot;</span>].to(device)</span>
+<span id="cb40-24"><a href="#cb40-24" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb40-25"><a href="#cb40-25" aria-hidden="true" tabindex="-1"></a>      <span class="co"># forward pass</span></span>
+<span id="cb40-26"><a href="#cb40-26" aria-hidden="true" tabindex="-1"></a>      outputs <span class="op">=</span> model(pixel_values, labels<span class="op">=</span>labels)</span>
+<span id="cb40-27"><a href="#cb40-27" aria-hidden="true" tabindex="-1"></a>      loss <span class="op">=</span> outputs.loss</span>
+<span id="cb40-28"><a href="#cb40-28" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb40-29"><a href="#cb40-29" aria-hidden="true" tabindex="-1"></a>      loss.backward()</span>
+<span id="cb40-30"><a href="#cb40-30" aria-hidden="true" tabindex="-1"></a>      optimizer.step()</span>
+<span id="cb40-31"><a href="#cb40-31" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb40-32"><a href="#cb40-32" aria-hidden="true" tabindex="-1"></a>      <span class="co"># zero the parameter gradients</span></span>
+<span id="cb40-33"><a href="#cb40-33" aria-hidden="true" tabindex="-1"></a>      optimizer.zero_grad()</span>
+<span id="cb40-34"><a href="#cb40-34" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb40-35"><a href="#cb40-35" aria-hidden="true" tabindex="-1"></a>      <span class="co"># evaluate</span></span>
+<span id="cb40-36"><a href="#cb40-36" aria-hidden="true" tabindex="-1"></a>      <span class="cf">with</span> torch.no_grad():</span>
+<span id="cb40-37"><a href="#cb40-37" aria-hidden="true" tabindex="-1"></a>        predicted <span class="op">=</span> outputs.logits.argmax(dim<span class="op">=</span><span class="dv">1</span>)</span>
+<span id="cb40-38"><a href="#cb40-38" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb40-39"><a href="#cb40-39" aria-hidden="true" tabindex="-1"></a>        <span class="co"># note that the metric expects predictions + labels as numpy arrays</span></span>
+<span id="cb40-40"><a href="#cb40-40" aria-hidden="true" tabindex="-1"></a>        metric.add_batch(predictions<span class="op">=</span>predicted.detach().cpu().numpy(), references<span class="op">=</span>labels.detach().cpu().numpy())</span>
+<span id="cb40-41"><a href="#cb40-41" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb40-42"><a href="#cb40-42" aria-hidden="true" tabindex="-1"></a>      <span class="co"># let&#39;s print loss and metrics every 100 batches</span></span>
+<span id="cb40-43"><a href="#cb40-43" aria-hidden="true" tabindex="-1"></a>      <span class="cf">if</span> idx <span class="op">%</span> <span class="dv">100</span> <span class="op">==</span> <span class="dv">0</span>:</span>
+<span id="cb40-44"><a href="#cb40-44" aria-hidden="true" tabindex="-1"></a>        metrics <span class="op">=</span> metric.compute(num_labels<span class="op">=</span><span class="bu">len</span>(id2label),</span>
+<span id="cb40-45"><a href="#cb40-45" aria-hidden="true" tabindex="-1"></a>                                ignore_index<span class="op">=</span><span class="dv">0</span>,</span>
+<span id="cb40-46"><a href="#cb40-46" aria-hidden="true" tabindex="-1"></a>                                reduce_labels<span class="op">=</span><span class="va">False</span>,</span>
+<span id="cb40-47"><a href="#cb40-47" aria-hidden="true" tabindex="-1"></a>        )</span>
+<span id="cb40-48"><a href="#cb40-48" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb40-49"><a href="#cb40-49" aria-hidden="true" tabindex="-1"></a>        <span class="bu">print</span>(<span class="st">&quot;Loss:&quot;</span>, loss.item())</span>
+<span id="cb40-50"><a href="#cb40-50" aria-hidden="true" tabindex="-1"></a>        <span class="bu">print</span>(<span class="st">&quot;Mean_iou:&quot;</span>, metrics[<span class="st">&quot;mean_iou&quot;</span>])</span>
+<span id="cb40-51"><a href="#cb40-51" aria-hidden="true" tabindex="-1"></a>        <span class="bu">print</span>(<span class="st">&quot;Mean accuracy:&quot;</span>, metrics[<span class="st">&quot;mean_accuracy&quot;</span>])</span></code></pre></div>
+<pre class="text"><code>Epoch: 0</code></pre>
+<pre class="text"><code>  0%|          | 0/2492 [00:00&lt;?, ?it/s]</code></pre>
+<pre class="text"><code>/root/.cache/huggingface/modules/evaluate_modules/metrics/evaluate-metric--mean_iou/08bc20f4f895f3caf75fb9e3fada1404bded3c3265243d05327cbb3b9326ffe9/mean_iou.py:259: RuntimeWarning: invalid value encountered in true_divide
+  iou = total_area_intersect / total_area_union
+/root/.cache/huggingface/modules/evaluate_modules/metrics/evaluate-metric--mean_iou/08bc20f4f895f3caf75fb9e3fada1404bded3c3265243d05327cbb3b9326ffe9/mean_iou.py:260: RuntimeWarning: invalid value encountered in true_divide
+  acc = total_area_intersect / total_area_label</code></pre>
+<pre class="text"><code>Loss: 4.886131763458252
+Mean_iou: 0.00022188952131659912
+Mean accuracy: 0.00302525528388185
+Loss: 4.189119338989258
+Mean_iou: 0.009815084992992124
+Mean accuracy: 0.027417136178874223
+Loss: 4.164731502532959
+Mean_iou: 0.028411475117498402
+Mean accuracy: 0.06341654045527846
+Loss: 4.860877990722656
+Mean_iou: 0.05578836708006754
+Mean accuracy: 0.11044033146569923
+Loss: 2.841268301010132
+Mean_iou: 0.07721717491289505
+Mean accuracy: 0.13978769895680307
+Loss: 3.0770111083984375
+Mean_iou: 0.10098074095986688
+Mean accuracy: 0.17003885767121954
+Loss: 3.3035318851470947
+Mean_iou: 0.12630949205457379
+Mean accuracy: 0.21455216134335703
+Loss: 1.4820280075073242
+Mean_iou: 0.16332207645907196
+Mean accuracy: 0.25791194781819465
+Loss: 1.2521040439605713
+Mean_iou: 0.15960247138119893
+Mean accuracy: 0.24238266167563172
+Loss: 1.5797842741012573
+Mean_iou: 0.20142719733603773
+Mean accuracy: 0.3060380915951182</code></pre>
+<pre class="text"><code>---------------------------------------------------------------------------
+KeyboardInterrupt                         Traceback (most recent call last)
+&lt;ipython-input-102-c5ede5803258&gt; in &lt;cell line: 19&gt;()
+     38 
+     39         # note that the metric expects predictions + labels as numpy arrays
+---&gt; 40         metric.add_batch(predictions=predicted.detach().cpu().numpy(), references=labels.detach().cpu().numpy())
+     41 
+     42       # let&#39;s print loss and metrics every 100 batches
+
+/usr/local/lib/python3.10/dist-packages/evaluate/module.py in add_batch(self, predictions, references, **kwargs)
+    484                 if len(column) &gt; 0:
+    485                     self._enforce_nested_string_type(self.selected_feature_format[key], column[0])
+--&gt; 486             batch = self.selected_feature_format.encode_batch(batch)
+    487             self.writer.write_batch(batch)
+    488         except (pa.ArrowInvalid, TypeError):
+
+/usr/local/lib/python3.10/dist-packages/datasets/features/features.py in encode_batch(self, batch)
+   1883         for key, column in batch.items():
+   1884             column = cast_to_python_objects(column)
+-&gt; 1885             encoded_batch[key] = [encode_nested_example(self[key], obj) for obj in column]
+   1886         return encoded_batch
+   1887 
+
+/usr/local/lib/python3.10/dist-packages/datasets/features/features.py in &lt;listcomp&gt;(.0)
+   1883         for key, column in batch.items():
+   1884             column = cast_to_python_objects(column)
+-&gt; 1885             encoded_batch[key] = [encode_nested_example(self[key], obj) for obj in column]
+   1886         return encoded_batch
+   1887 
+
+/usr/local/lib/python3.10/dist-packages/datasets/features/features.py in encode_nested_example(schema, obj, level)
+   1277                     or encode_nested_example(schema.feature, first_elmt, level=level + 1) != first_elmt
+   1278                 ):
+-&gt; 1279                     return [encode_nested_example(schema.feature, o, level=level + 1) for o in obj]
+   1280             return list(obj)
+   1281     # Object with special encoding:
+
+/usr/local/lib/python3.10/dist-packages/datasets/features/features.py in &lt;listcomp&gt;(.0)
+   1277                     or encode_nested_example(schema.feature, first_elmt, level=level + 1) != first_elmt
+   1278                 ):
+-&gt; 1279                     return [encode_nested_example(schema.feature, o, level=level + 1) for o in obj]
+   1280             return list(obj)
+   1281     # Object with special encoding:
+
+/usr/local/lib/python3.10/dist-packages/datasets/features/features.py in encode_nested_example(schema, obj, level)
+   1277                     or encode_nested_example(schema.feature, first_elmt, level=level + 1) != first_elmt
+   1278                 ):
+-&gt; 1279                     return [encode_nested_example(schema.feature, o, level=level + 1) for o in obj]
+   1280             return list(obj)
+   1281     # Object with special encoding:
+
+/usr/local/lib/python3.10/dist-packages/datasets/features/features.py in &lt;listcomp&gt;(.0)
+   1277                     or encode_nested_example(schema.feature, first_elmt, level=level + 1) != first_elmt
+   1278                 ):
+-&gt; 1279                     return [encode_nested_example(schema.feature, o, level=level + 1) for o in obj]
+   1280             return list(obj)
+   1281     # Object with special encoding:
+
+/usr/local/lib/python3.10/dist-packages/datasets/features/features.py in encode_nested_example(schema, obj, level)
+   1282     # ClassLabel will convert from string to int, TranslationVariableLanguages does some checks
+   1283     elif isinstance(schema, (Audio, Image, ClassLabel, TranslationVariableLanguages, Value, _ArrayXD)):
+-&gt; 1284         return schema.encode_example(obj) if obj is not None else None
+   1285     # Other object should be directly convertible to a native Arrow type (like Translation and Translation)
+   1286     return obj
+
+/usr/local/lib/python3.10/dist-packages/datasets/features/features.py in encode_example(self, value)
+    508 
+    509     def encode_example(self, value):
+--&gt; 510         if pa.types.is_boolean(self.pa_type):
+    511             return bool(value)
+    512         elif pa.types.is_integer(self.pa_type):
+
+/usr/local/lib/python3.10/dist-packages/pyarrow/types.py in is_boolean(t)
+     55 
+     56 
+---&gt; 57 def is_boolean(t):
+     58     &quot;&quot;&quot;
+     59     Return True if value is an instance of a boolean type.
+
+KeyboardInterrupt: </code></pre>
+<h2 id="inference">Inference</h2>
+<p>Once we've trained a model, we can perform inference on new images as follows:</p>
+<div class="sourceCode" id="cb46"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb46-1"><a href="#cb46-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> PIL <span class="im">import</span> Image</span>
+<span id="cb46-2"><a href="#cb46-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb46-3"><a href="#cb46-3" aria-hidden="true" tabindex="-1"></a>test_image <span class="op">=</span> dataset[<span class="st">&quot;validation&quot;</span>][<span class="dv">0</span>][<span class="st">&quot;image&quot;</span>]</span>
+<span id="cb46-4"><a href="#cb46-4" aria-hidden="true" tabindex="-1"></a>test_image</span></code></pre></div>
+<p><img src="media/7b4ce82b37e801571f80040c.png" /></p>
+<div class="sourceCode" id="cb47"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb47-1"><a href="#cb47-1" aria-hidden="true" tabindex="-1"></a>pixel_values <span class="op">=</span> val_transform(image<span class="op">=</span>np.array(test_image))[<span class="st">&quot;image&quot;</span>]</span>
+<span id="cb47-2"><a href="#cb47-2" aria-hidden="true" tabindex="-1"></a>pixel_values <span class="op">=</span> torch.tensor(pixel_values)</span>
+<span id="cb47-3"><a href="#cb47-3" aria-hidden="true" tabindex="-1"></a>pixel_values <span class="op">=</span> pixel_values.permute(<span class="dv">2</span>,<span class="dv">0</span>,<span class="dv">1</span>).unsqueeze(<span class="dv">0</span>) <span class="co"># convert to (batch_size, num_channels, height, width)</span></span>
+<span id="cb47-4"><a href="#cb47-4" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(pixel_values.shape)</span></code></pre></div>
+<pre class="text"><code>torch.Size([1, 3, 448, 448])</code></pre>
+<div class="sourceCode" id="cb49"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb49-1"><a href="#cb49-1" aria-hidden="true" tabindex="-1"></a><span class="co"># forward pass</span></span>
+<span id="cb49-2"><a href="#cb49-2" aria-hidden="true" tabindex="-1"></a><span class="cf">with</span> torch.no_grad():</span>
+<span id="cb49-3"><a href="#cb49-3" aria-hidden="true" tabindex="-1"></a>  outputs <span class="op">=</span> model(pixel_values.to(device))</span></code></pre></div>
+<div class="sourceCode" id="cb50"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb50-1"><a href="#cb50-1" aria-hidden="true" tabindex="-1"></a>upsampled_logits <span class="op">=</span> torch.nn.functional.interpolate(outputs.logits,</span>
+<span id="cb50-2"><a href="#cb50-2" aria-hidden="true" tabindex="-1"></a>                                                   size<span class="op">=</span>test_image.size[::<span class="op">-</span><span class="dv">1</span>],</span>
+<span id="cb50-3"><a href="#cb50-3" aria-hidden="true" tabindex="-1"></a>                                                   mode<span class="op">=</span><span class="st">&quot;bilinear&quot;</span>, align_corners<span class="op">=</span><span class="va">False</span>)</span>
+<span id="cb50-4"><a href="#cb50-4" aria-hidden="true" tabindex="-1"></a>predicted_map <span class="op">=</span> upsampled_logits.argmax(dim<span class="op">=</span><span class="dv">1</span>)</span></code></pre></div>
+<div class="sourceCode" id="cb51"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb51-1"><a href="#cb51-1" aria-hidden="true" tabindex="-1"></a>visualize_map(test_image, predicted_map.squeeze().cpu())</span></code></pre></div>
+<p><img src="media/363064130a1412a500741e0d.png" /></p>
+<p>This is just an illustrative example (I barely trained the model) but you can clearly see that training is working :) the model is able to segment the rice and sausages properly already on an unseen image.</p>
+<div class="sourceCode" id="cb52"><pre class="sourceCode python"><code class="sourceCode python"></code></pre></div>
+</main>
+<!-- lesson-nav -->
+<nav aria-label="Reading order" style="font:16px/1.6 system-ui;text-align:center;padding:16px 4px"><a href="README.html">Contents</a></nav>
+<!-- /lesson-nav -->
+</body></html>

@@ -15687,5 +15687,323 @@
       }
     ],
     "source": "https://scikit-image.org/docs/stable/auto_examples/registration/plot_opticalflow.html"
+  },
+  "attention.html": {
+    "title": "Visualizing A Neural Machine Translation Model (Mechanics of Seq2seq Models With Attention)",
+    "source": "https://jalammar.github.io/visualizing-neural-machine-translation-mechanics-of-seq2seq-models-with-attention/",
+    "median": 90,
+    "reviews": [
+      {
+        "reviewer": "A",
+        "components": [
+          19,
+          20,
+          15,
+          12,
+          9,
+          9,
+          2,
+          4
+        ],
+        "score": 90,
+        "evidence": "Unrolling the same translation reveals the fixed-context bottleneck and an alignment heatmap shows reordered words. The decoder walkthrough defers the actual scoring function."
+      },
+      {
+        "reviewer": "B",
+        "components": [
+          19,
+          20,
+          15,
+          12,
+          9,
+          9,
+          1,
+          4
+        ],
+        "score": 89,
+        "evidence": "The last state bottleneck motivates weighting all states, and reordered translation explains off-diagonal alignment. The scoring function is deferred."
+      },
+      {
+        "reviewer": "C",
+        "components": [
+          20,
+          20,
+          15,
+          13,
+          9,
+          10,
+          2,
+          4
+        ],
+        "score": 93,
+        "evidence": "One French sentence moves from a fixed context bottleneck to stepwise attention and a learned alignment map. The scoring rule receives less explanation than the weighted sum."
+      }
+    ],
+    "selected": true
+  },
+  "basics.html": {
+    "title": "A Visual and Interactive Guide to the Basics of Neural Networks",
+    "source": "https://jalammar.github.io/visual-interactive-guide-basics-neural-networks/",
+    "median": 93,
+    "reviews": [
+      {
+        "reviewer": "A",
+        "components": [
+          20,
+          19,
+          15,
+          13,
+          9,
+          10,
+          4,
+          3
+        ],
+        "score": 93,
+        "evidence": "Tuning house-price weights manually before automating descent makes squared error tangible. Adding bathrooms motivates multiple inputs, but held-out prediction gets little attention."
+      },
+      {
+        "reviewer": "B",
+        "components": [
+          20,
+          19,
+          15,
+          12,
+          9,
+          10,
+          4,
+          3
+        ],
+        "score": 92,
+        "evidence": "Manually fitting house prices makes the error graphs and automated descent meaningful. The shift to classification leaves generalization largely unexplored."
+      },
+      {
+        "reviewer": "C",
+        "components": [
+          20,
+          20,
+          15,
+          13,
+          9,
+          10,
+          4,
+          3
+        ],
+        "score": 94,
+        "evidence": "House prices turn residuals into visible distances. Manual weight and bias controls precede automated gradient steps, but the exercise rewards training fit without checking unseen houses."
+      }
+    ],
+    "selected": true
+  },
+  "feedforward.html": {
+    "title": "A Visual And Interactive Look at Basic Neural Network Math",
+    "source": "https://jalammar.github.io/feedforward-neural-networks-visual-interactive/",
+    "median": 81,
+    "reviews": [
+      {
+        "reviewer": "A",
+        "components": [
+          18,
+          18,
+          11,
+          11,
+          9,
+          9,
+          3,
+          2
+        ],
+        "score": 81,
+        "evidence": "Titanic rows become weighted sums and interactive sigmoid outputs. The promised deeper network stops at ReLU, leaving the claimed accuracy gain untested."
+      },
+      {
+        "reviewer": "B",
+        "components": [
+          18,
+          18,
+          12,
+          11,
+          9,
+          9,
+          3,
+          3
+        ],
+        "score": 83,
+        "evidence": "Passenger rows connect weighted sums to the sigmoid curve. The promised deeper comparison stops at ReLU without demonstrating an accuracy gain."
+      },
+      {
+        "reviewer": "C",
+        "components": [
+          17,
+          18,
+          11,
+          11,
+          9,
+          9,
+          3,
+          2
+        ],
+        "score": 80,
+        "evidence": "Titanic rows make weighted sums and sigmoid outputs inspectable. The promised improvement from a hidden layer is never tested, and the lesson ends after introducing ReLU."
+      }
+    ],
+    "selected": false
+  },
+  "explainable-ai.html": {
+    "title": "Explainable AI Cheat Sheet",
+    "source": "https://jalammar.github.io/explainable-ai/",
+    "median": 52,
+    "reviews": [
+      {
+        "reviewer": "A",
+        "components": [
+          11,
+          15,
+          8,
+          8,
+          9,
+          3,
+          1,
+          1
+        ],
+        "score": 56,
+        "evidence": "A branching poster sorts model explanations from representation probes quickly. It names attention and saliency without a worked prediction or a test of explanation faithfulness."
+      },
+      {
+        "reviewer": "B",
+        "components": [
+          10,
+          14,
+          7,
+          8,
+          9,
+          3,
+          0,
+          1
+        ],
+        "score": 52,
+        "evidence": "The branching chart separates explaining decisions from probing internals. Named techniques such as LIME and TCAV lack a worked prediction or a reliability check."
+      },
+      {
+        "reviewer": "C",
+        "components": [
+          10,
+          14,
+          6,
+          7,
+          9,
+          3,
+          0,
+          2
+        ],
+        "score": 51,
+        "evidence": "The decision chart distinguishes representation analysis from explaining predictions. Acronyms such as TCAV have no worked example, and the chart does not test whether an explanation is faithful."
+      }
+    ],
+    "selected": false
+  },
+  "illustrated-gpt2.html": {
+    "title": "The Illustrated GPT-2 (Visualizing Transformer Language Models)",
+    "source": "https://jalammar.github.io/illustrated-gpt2/",
+    "median": 92,
+    "reviews": [
+      {
+        "reviewer": "A",
+        "components": [
+          19,
+          20,
+          14,
+          14,
+          9,
+          10,
+          3,
+          3
+        ],
+        "score": 92,
+        "evidence": "The robotics prompt anchors causal masking, reuse of past keys and values, and multi-head projections. The later applications broaden coverage but leave little space for failure cases."
+      },
+      {
+        "reviewer": "B",
+        "components": [
+          19,
+          20,
+          14,
+          13,
+          9,
+          10,
+          2,
+          3
+        ],
+        "score": 90,
+        "evidence": "A repeated robot phrase makes causal masking and progressive attention rows legible. The parameter-count mismatch is acknowledged but unresolved."
+      },
+      {
+        "reviewer": "C",
+        "components": [
+          19,
+          20,
+          14,
+          14,
+          9,
+          10,
+          2,
+          5
+        ],
+        "score": 93,
+        "evidence": "The changing score matrix makes future masking visible. Tokenization and training caveats repair simplifications, though readers must translate the rotated vectors into code themselves."
+      }
+    ],
+    "selected": true
+  },
+  "online-how-gpt3-works-visualizations-animations": {
+    "title": "How GPT3 Works - Visualizations and Animations",
+    "source": "https://jalammar.github.io/how-gpt3-works-visualizations-animations/",
+    "median": 82,
+    "reviews": [
+      {
+        "reviewer": "A",
+        "components": [
+          18,
+          19,
+          14,
+          11,
+          9,
+          9,
+          1,
+          3
+        ],
+        "score": 84,
+        "evidence": "Sliding a window over a robotics sentence links training examples to token-by-token decoding. The colored token path is memorable, but error updates and sparse attention are only sketched."
+      },
+      {
+        "reviewer": "B",
+        "components": [
+          18,
+          18,
+          13,
+          10,
+          9,
+          9,
+          1,
+          3
+        ],
+        "score": 81,
+        "evidence": "The sliding text window links training examples to next-token generation, and priming is distinguished from weight updates. Decoder internals remain schematic."
+      },
+      {
+        "reviewer": "C",
+        "components": [
+          18,
+          19,
+          13,
+          11,
+          8,
+          9,
+          1,
+          3
+        ],
+        "score": 82,
+        "evidence": "Sliding windows and colored token tracks separate training from generation. The React prompt is labeled as conjecture, and the decoder computation is delegated to the GPT-2 article."
+      }
+    ],
+    "selected": false
   }
 }

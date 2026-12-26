@@ -1,0 +1,2698 @@
+<!doctype html><html lang="en" data-offline-render><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Reading reviews</title><style>
+body{max-width:860px;margin:auto;padding:20px;font:18px/1.65 system-ui,sans-serif;color:#182c40}
+a{color:#065987}img,video{max-width:100%;height:auto}pre,math[display=block],table{overflow:auto;display:block}
+pre{background:#f1f6fa;padding:15px;font:15px/1.5 monospace}
+th,td{padding:6px 12px;border:1px solid #bbb}table{border-collapse:collapse}
+summary{cursor:pointer;color:#065987}blockquote{margin:12px 0;padding:8px 18px;background:#eff6fa}
+h1,h2,h3{line-height:1.25}html{overflow-wrap:anywhere}iframe{width:100%;border:0;height:680px}
+</style></head><body>
+<!-- lesson-nav -->
+<nav aria-label="Reading order" style="font:16px/1.6 system-ui;text-align:center;padding:16px 4px"><a href="README.html">Contents</a></nav>
+<!-- /lesson-nav -->
+<main><h1 id="reading-reviews">Reading reviews</h1>
+<p><a href="README.html">Reading index</a> · <a href="COVERAGE.html">Syllabus coverage</a> · <a href="../docs/decisions/illustrated-reading.md">How the four examples shaped the rubric</a></p>
+<p>Three AI reviewers scored each reading independently. They examined the explanations, examples and available visual material without running the authors’ code. The <a href="assessments.json">individual assessments</a> record each reviewer’s observations and eight component scores.</p>
+<table>
+<thead>
+<tr class="header">
+<th>Criterion</th>
+<th style="text-align: right;">Points</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Intuition</td>
+<td style="text-align: right;">20</td>
+</tr>
+<tr class="even">
+<td>Visual teaching</td>
+<td style="text-align: right;">20</td>
+</tr>
+<tr class="odd">
+<td>Narrative</td>
+<td style="text-align: right;">15</td>
+</tr>
+<tr class="even">
+<td>Technical rigor</td>
+<td style="text-align: right;">15</td>
+</tr>
+<tr class="odd">
+<td>Speed scrolling</td>
+<td style="text-align: right;">10</td>
+</tr>
+<tr class="even">
+<td>Worked examples</td>
+<td style="text-align: right;">10</td>
+</tr>
+<tr class="odd">
+<td>Implementation</td>
+<td style="text-align: right;">5</td>
+</tr>
+<tr class="even">
+<td>Limitations</td>
+<td style="text-align: right;">5</td>
+</tr>
+</tbody>
+</table>
+<p>The median of the three totals determines whether a reading clears the teaching threshold. The minimum is <strong>88 out of 100</strong>, or <strong>90 for receptive fields</strong>. Applying these thresholds to earlier scores moved 26 readings out of the selection. The current sequence includes <strong>77</strong> scored selections. A qualifying article can remain external when redistribution rights are unclear or key demonstrations depend on the live page.</p>
+<h2 id="blind-benchmark">Blind benchmark</h2>
+<p>Reviewers received <a href="illustrated-transformer.html">The Illustrated Transformer</a> as an ordinary candidate without its benchmark label or target score. The original panel gave it <strong>89, 92 and 90</strong>. A fresh panel scored it <strong>90, 90 and 88</strong>. Both medians were <strong>90</strong>. The latest panel scored the same unmarked source 94, 93 and 93 (median 93). The selected table retains the original assessment. This check measures consistency on one strong example and cannot estimate false positives.</p>
+<p>Seven Keras pages initially hid figures or code. The earlier reviewers reassessed the corrected versions, and the tables retain those corrected scores.</p>
+<h2 id="architecture-lesson-and-replacement-search">Architecture lesson and replacement search</h2>
+<p>The panel assessed 66 external candidates and one original lesson. Reviewers sampled headings, explanations, examples and available figures. Some assessments used extracted pages with partial visual coverage. All three ran the architecture experiment. In the first pass they reconstructed the path counts, skip connection and cost crossover. They spotted a caption that implied overlapping crops and an abrupt jump into linear algebra. The final version corrects the caption, makes the dimension argument optional and explains global pooling, channel mixing and output stride. The scores below are from the reviewed draft.</p>
+<h2 id="technical-caveats">Technical caveats</h2>
+<p>In <em>The Illustrated Transformer</em>, the current token need not get the largest attention weight. For a one-hot target, cross-entropy is the negative logarithm of the target probability. TinyTorch’s loop-fusion example estimates memory traffic savings separately from measured runtime. In the regression lesson, a signed residual can be negative, while absolute and squared losses are nonnegative.</p>
+<h2 id="selected-readings">Selected readings</h2>
+<table>
+<thead>
+<tr class="header">
+<th>Reading</th>
+<th style="text-align: right;">A</th>
+<th style="text-align: right;">B</th>
+<th style="text-align: right;">C</th>
+<th style="text-align: right;">Median</th>
+<th>Evidence from the median review</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><a href="git-recording.html">Pro Git · Recording changes</a></td>
+<td style="text-align: right;">89</td>
+<td style="text-align: right;">86</td>
+<td style="text-align: right;">90</td>
+<td style="text-align: right;"><strong>89</strong></td>
+<td>Editing CONTRIBUTING again after staging resolves why a file appears twice in status. The lifecycle diagram anchors a long series of terminal transcripts.</td>
+</tr>
+<tr class="even">
+<td><a href="introducing-sklearn.html">Introducing scikit-learn</a></td>
+<td style="text-align: right;">93</td>
+<td style="text-align: right;">89</td>
+<td style="text-align: right;">92</td>
+<td style="text-align: right;"><strong>92</strong></td>
+<td>Iris tables lead to a reusable fit/predict sequence and a digit confusion matrix with actual errors. The unsupervised estimators get much less explanation.</td>
+</tr>
+<tr class="odd">
+<td><a href="maximum-likelihood.html">Maximum likelihood and regularization</a></td>
+<td style="text-align: right;">88</td>
+<td style="text-align: right;">86</td>
+<td style="text-align: right;">91</td>
+<td style="text-align: right;"><strong>88</strong></td>
+<td>Nine heads in thirteen flips grounds likelihood, curvature and uncertainty, with simulations and regularity caveats. Fisher information and asymptotic proofs demand considerable background.</td>
+</tr>
+<tr class="even">
+<td><a href="ml-scaling.html">Importance of Feature Scaling</a></td>
+<td style="text-align: right;">90</td>
+<td style="text-align: right;">91</td>
+<td style="text-align: right;">92</td>
+<td style="text-align: right;"><strong>91</strong></td>
+<td>Wine feature ranges explain distorted neighborhoods, then PCA plots connect to held-out scores. Good noise caveat, though PCA and regularization need prior knowledge.</td>
+</tr>
+<tr class="odd">
+<td><a href="ml-hdbscan.html">Demo of HDBSCAN clustering algorithm</a></td>
+<td style="text-align: right;">88</td>
+<td style="text-align: right;">84</td>
+<td style="text-align: right;">88</td>
+<td style="text-align: right;"><strong>88</strong></td>
+<td>Rescaling the same blobs and then mixing densities isolates two failures of fixed epsilon. Parameter sweeps are useful, but the tree and cluster selection remain abstract.</td>
+</tr>
+<tr class="even">
+<td><a href="dl-ssd.html">A PyTorch tutorial to object detection</a></td>
+<td style="text-align: right;">90</td>
+<td style="text-align: right;">92</td>
+<td style="text-align: right;">93</td>
+<td style="text-align: right;"><strong>92</strong></td>
+<td>Box coordinates, prior grids, matching and suppression build on one another. Excellent imbalance rationale, though VGG conversion detail interrupts the detector story.</td>
+</tr>
+<tr class="odd">
+<td><a href="dl-vit.html">Replicating a vision transformer in PyTorch</a></td>
+<td style="text-align: right;">85</td>
+<td style="text-align: right;">89</td>
+<td style="text-align: right;">88</td>
+<td style="text-align: right;"><strong>88</strong></td>
+<td>Hand-calculated patch shapes and successive modules connect equations to code. Scratch and pretrained results clarify data needs, but long setup and repeated code slow scanning.</td>
+</tr>
+<tr class="even">
+<td><a href="architecture-choices.html">Why build a network this way?</a></td>
+<td style="text-align: right;">93</td>
+<td style="text-align: right;">93</td>
+<td style="text-align: right;">93</td>
+<td style="text-align: right;"><strong>93</strong></td>
+<td>One bright pixel, a cancelling residual and the 14-region crossover turn design claims into testable predictions. The script reproduces the numbers. The opening caption claims overlap despite a visible gap, and the jump to Jacobians is abrupt.</td>
+</tr>
+<tr class="odd">
+<td><a href="attention.html">Visualizing A Neural Machine Translation Model (Mechanics of Seq2seq Models With Attention)</a></td>
+<td style="text-align: right;">90</td>
+<td style="text-align: right;">89</td>
+<td style="text-align: right;">93</td>
+<td style="text-align: right;"><strong>90</strong></td>
+<td>Unrolling the same translation reveals the fixed-context bottleneck and an alignment heatmap shows reordered words. The decoder walkthrough defers the actual scoring function.</td>
+</tr>
+<tr class="even">
+<td><a href="basics.html">A Visual and Interactive Guide to the Basics of Neural Networks</a></td>
+<td style="text-align: right;">93</td>
+<td style="text-align: right;">92</td>
+<td style="text-align: right;">94</td>
+<td style="text-align: right;"><strong>93</strong></td>
+<td>Tuning house-price weights manually before automating descent makes squared error tangible. Adding bathrooms motivates multiple inputs, but held-out prediction gets little attention.</td>
+</tr>
+<tr class="odd">
+<td><a href="illustrated-gpt2.html">The Illustrated GPT-2 (Visualizing Transformer Language Models)</a></td>
+<td style="text-align: right;">92</td>
+<td style="text-align: right;">90</td>
+<td style="text-align: right;">93</td>
+<td style="text-align: right;"><strong>92</strong></td>
+<td>The robotics prompt anchors causal masking, reuse of past keys and values, and multi-head projections. The later applications broaden coverage but leave little space for failure cases.</td>
+</tr>
+<tr class="even">
+<td><a href="02-filedir.html">Navigating files and directories</a></td>
+<td style="text-align: right;">88</td>
+<td style="text-align: right;">92</td>
+<td style="text-align: right;">88</td>
+<td style="text-align: right;"><strong>88</strong></td>
+<td>A changing directory tree grounds relative paths and exercises expose common navigation errors.</td>
+</tr>
+<tr class="odd">
+<td><a href="04-pipefilter.html">Pipes and filters</a></td>
+<td style="text-align: right;">89</td>
+<td style="text-align: right;">90</td>
+<td style="text-align: right;">89</td>
+<td style="text-align: right;"><strong>89</strong></td>
+<td>Replacing intermediate files with pipes makes data flow visible and exposes redirection mistakes.</td>
+</tr>
+<tr class="even">
+<td><a href="visual-numpy.html">A visual introduction to NumPy</a></td>
+<td style="text-align: right;">86</td>
+<td style="text-align: right;">88</td>
+<td style="text-align: right;">88</td>
+<td style="text-align: right;"><strong>88</strong></td>
+<td>Colored cells carry indexing through loss calculations but invalid shapes receive little treatment.</td>
+</tr>
+<tr class="odd">
+<td><a href="computation-on-arrays-broadcasting.html">Broadcasting arrays</a></td>
+<td style="text-align: right;">94</td>
+<td style="text-align: right;">96</td>
+<td style="text-align: right;">93</td>
+<td style="text-align: right;"><strong>94</strong></td>
+<td>Ghost cells and a failed shape match explain broadcasting before the grid example.</td>
+</tr>
+<tr class="even">
+<td><a href="contingent.html">Contingent: A Fully Dynamic Build System</a></td>
+<td style="text-align: right;">92</td>
+<td style="text-align: right;">95</td>
+<td style="text-align: right;">97</td>
+<td style="text-align: right;"><strong>95</strong></td>
+<td>Document dependency graphs make stale outputs concrete but the complete scheduler is demanding.</td>
+</tr>
+<tr class="odd">
+<td><a href="crawler.html">A Web Crawler With asyncio Coroutines</a></td>
+<td style="text-align: right;">91</td>
+<td style="text-align: right;">91</td>
+<td style="text-align: right;">95</td>
+<td style="text-align: right;"><strong>91</strong></td>
+<td>Evolving a crawler exposes callback complexity but early coroutine syntax dates the implementation.</td>
+</tr>
+<tr class="even">
+<td><a href="cs50-web-2020-3.html">CS50 · HTTP and Django</a></td>
+<td style="text-align: right;">92</td>
+<td style="text-align: right;">92</td>
+<td style="text-align: right;">86</td>
+<td style="text-align: right;"><strong>92</strong></td>
+<td>Shared tasks expose the need for sessions after routes and forms build the same app.</td>
+</tr>
+<tr class="odd">
+<td><a href="cs50-sql-1.html">CS50 · Relating tables with SQL</a></td>
+<td style="text-align: right;">95</td>
+<td style="text-align: right;">95</td>
+<td style="text-align: right;">94</td>
+<td style="text-align: right;"><strong>95</strong></td>
+<td>Author relationships lead from diagrams to joins, though duplicate-row pitfalls deserve more emphasis.</td>
+</tr>
+<tr class="even">
+<td><a href="image-basics.html">Image Basics</a></td>
+<td style="text-align: right;">92</td>
+<td style="text-align: right;">91</td>
+<td style="text-align: right;">92</td>
+<td style="text-align: right;"><strong>92</strong></td>
+<td>Pixel zoom, a single NumPy edit and compression figures explain representation. The BMP storage-order explanation overlooks bottom-up bitmaps.</td>
+</tr>
+<tr class="odd">
+<td><a href="1-image-filters.html">Filtering images, gradients and convolution</a></td>
+<td style="text-align: right;">94</td>
+<td style="text-align: right;">96</td>
+<td style="text-align: right;">96</td>
+<td style="text-align: right;"><strong>96</strong></td>
+<td>Step signals lead to image filters and reveal the cost of smoothing edges.</td>
+</tr>
+<tr class="even">
+<td><a href="thresholding.html">Image thresholding</a></td>
+<td style="text-align: right;">87</td>
+<td style="text-align: right;">93</td>
+<td style="text-align: right;">96</td>
+<td style="text-align: right;"><strong>93</strong></td>
+<td>Uneven lighting motivates adaptive thresholds and histograms reveal noise effects.</td>
+</tr>
+<tr class="odd">
+<td><a href="finding-lane-lines-on-the-road.html">Lane Detection with Python OpenCV</a></td>
+<td style="text-align: right;">92</td>
+<td style="text-align: right;">92</td>
+<td style="text-align: right;">94</td>
+<td style="text-align: right;"><strong>92</strong></td>
+<td>Repeated road scenes justify masking choices and expose steep-road failure but inline code is sparse.</td>
+</tr>
+<tr class="even">
+<td><a href="homography.html">Basic concepts of the homography explained with code</a></td>
+<td style="text-align: right;">93</td>
+<td style="text-align: right;">92</td>
+<td style="text-align: right;">94</td>
+<td style="text-align: right;"><strong>93</strong></td>
+<td>Planar rays and chessboard warps support pose derivations, though dense multilingual listings slow the progression.</td>
+</tr>
+<tr class="odd">
+<td><a href="3d-measurements-stereo-vision.html">Measuring distance with a stereo camera</a></td>
+<td style="text-align: right;">94</td>
+<td style="text-align: right;">93</td>
+<td style="text-align: right;">93</td>
+<td style="text-align: right;"><strong>93</strong></td>
+<td>Stereo correspondences lead to measured dimensions and actual percentage errors, with little executable code.</td>
+</tr>
+<tr class="even">
+<td><a href="01-tabular-data-exploration.html">Exploring tabular data</a></td>
+<td style="text-align: right;">88</td>
+<td style="text-align: right;">89</td>
+<td style="text-align: right;">89</td>
+<td style="text-align: right;"><strong>89</strong></td>
+<td>Annotated income overlaps challenge simple rules but threshold performance stays qualitative.</td>
+</tr>
+<tr class="odd">
+<td><a href="linear-regression-examples.html">In Depth: Linear Regression</a></td>
+<td style="text-align: right;">97</td>
+<td style="text-align: right;">97</td>
+<td style="text-align: right;">97</td>
+<td style="text-align: right;"><strong>97</strong></td>
+<td>Oscillating basis fits motivate regularization before the applied prediction example.</td>
+</tr>
+<tr class="even">
+<td><a href="logistic-regression.html">Logistic regression</a></td>
+<td style="text-align: right;">89</td>
+<td style="text-align: right;">88</td>
+<td style="text-align: right;">91</td>
+<td style="text-align: right;"><strong>89</strong></td>
+<td>Penguin probability shading connects the sigmoid to a boundary, with limited discussion of calibration.</td>
+</tr>
+<tr class="odd">
+<td><a href="hyperparameters-and-model-validation.html">Hyperparameters and model validation</a></td>
+<td style="text-align: right;">96</td>
+<td style="text-align: right;">98</td>
+<td style="text-align: right;">97</td>
+<td style="text-align: right;"><strong>97</strong></td>
+<td>Misleading training scores motivate held-out tests and polynomial validation curves reveal overfitting.</td>
+</tr>
+<tr class="even">
+<td><a href="cross-validation-grouping.html">Cross-validation with groups</a></td>
+<td style="text-align: right;">90</td>
+<td style="text-align: right;">90</td>
+<td style="text-align: right;">88</td>
+<td style="text-align: right;"><strong>90</strong></td>
+<td>Writer identities explain unexpectedly optimistic shuffled splits, though the sequence needs clearer headings.</td>
+</tr>
+<tr class="odd">
+<td><a href="cs231n-classification.html">Image classification and nearest neighbors</a></td>
+<td style="text-align: right;">97</td>
+<td style="text-align: right;">96</td>
+<td style="text-align: right;">98</td>
+<td style="text-align: right;"><strong>97</strong></td>
+<td>Pixel differences lead naturally to neighbor selection, validation and examples of misleading visual similarity.</td>
+</tr>
+<tr class="even">
+<td><a href="naive-bayes.html">Naive Bayes</a></td>
+<td style="text-align: right;">85</td>
+<td style="text-align: right;">89</td>
+<td style="text-align: right;">90</td>
+<td style="text-align: right;"><strong>89</strong></td>
+<td>Gaussian contours ground Bayes predictions but the text model could use a hand calculation.</td>
+</tr>
+<tr class="odd">
+<td><a href="support-vector-machines.html">Support vector machines</a></td>
+<td style="text-align: right;">95</td>
+<td style="text-align: right;">96</td>
+<td style="text-align: right;">96</td>
+<td style="text-align: right;"><strong>96</strong></td>
+<td>Circle lifting makes kernels intuitive and face errors test the approach without deriving the dual.</td>
+</tr>
+<tr class="even">
+<td><a href="metrics-classification.html">Classification metrics</a></td>
+<td style="text-align: right;">93</td>
+<td style="text-align: right;">93</td>
+<td style="text-align: right;">93</td>
+<td style="text-align: right;"><strong>93</strong></td>
+<td>Donation counts motivate threshold curves and expose the accuracy trap despite verbose output.</td>
+</tr>
+<tr class="odd">
+<td><a href="detection-metrics.html">A Comparative Analysis of Object Detection Metrics with a Companion Open-Source Toolkit</a></td>
+<td style="text-align: right;">88</td>
+<td style="text-align: right;">87</td>
+<td style="text-align: right;">89</td>
+<td style="text-align: right;"><strong>88</strong></td>
+<td>Ranked boxes lead to precision curves, although interface instructions interrupt the calculation.</td>
+</tr>
+<tr class="even">
+<td><a href="offline-evaluation.html">Offline evaluation</a></td>
+<td style="text-align: right;">96</td>
+<td style="text-align: right;">99</td>
+<td style="text-align: right;">98</td>
+<td style="text-align: right;"><strong>98</strong></td>
+<td>Ranked retrieval examples expose order-blind scores and motivate reciprocal rank and discounted gain.</td>
+</tr>
+<tr class="odd">
+<td><a href="trees-classification.html">Decision trees for classification</a></td>
+<td style="text-align: right;">89</td>
+<td style="text-align: right;">86</td>
+<td style="text-align: right;">89</td>
+<td style="text-align: right;"><strong>89</strong></td>
+<td>Penguin splits link leaf counts to predicted probabilities, with little detail on choosing the split criterion.</td>
+</tr>
+<tr class="even">
+<td><a href="ensemble-bagging.html">Bagging</a></td>
+<td style="text-align: right;">90</td>
+<td style="text-align: right;">94</td>
+<td style="text-align: right;">91</td>
+<td style="text-align: right;"><strong>91</strong></td>
+<td>Resampled points and averaged curves show variance reduction more clearly than its mathematical conditions.</td>
+</tr>
+<tr class="odd">
+<td><a href="random-forests.html">Random forests</a></td>
+<td style="text-align: right;">90</td>
+<td style="text-align: right;">95</td>
+<td style="text-align: right;">95</td>
+<td style="text-align: right;"><strong>95</strong></td>
+<td>Boundary changes motivate averaging and digits test the result, with limited split mathematics.</td>
+</tr>
+<tr class="even">
+<td><a href="ensemble-adaboost.html">Adaptive Boosting (AdaBoost)</a></td>
+<td style="text-align: right;">86</td>
+<td style="text-align: right;">90</td>
+<td style="text-align: right;">93</td>
+<td style="text-align: right;"><strong>90</strong></td>
+<td>Reweighted penguins reveal why boundaries move but verbose estimator output disrupts comparison.</td>
+</tr>
+<tr class="odd">
+<td><a href="ensemble-gradient-boosting.html">Gradient boosting</a></td>
+<td style="text-align: right;">93</td>
+<td style="text-align: right;">92</td>
+<td style="text-align: right;">93</td>
+<td style="text-align: right;"><strong>93</strong></td>
+<td>Tracking one residual shows exactly what the next tree fits, with less detail beyond squared loss.</td>
+</tr>
+<tr class="even">
+<td><a href="clustering-kmeans.html">K-means in scikit-learn</a></td>
+<td style="text-align: right;">89</td>
+<td style="text-align: right;">89</td>
+<td style="text-align: right;">89</td>
+<td style="text-align: right;"><strong>89</strong></td>
+<td>Penguin feature pairs expose scale effects and silhouette limitations despite sparse headings.</td>
+</tr>
+<tr class="odd">
+<td><a href="k-means.html">K-means in depth</a></td>
+<td style="text-align: right;">96</td>
+<td style="text-align: right;">98</td>
+<td style="text-align: right;">98</td>
+<td style="text-align: right;"><strong>98</strong></td>
+<td>Curved clusters expose geometric failure before digit recognition and color compression.</td>
+</tr>
+<tr class="even">
+<td><a href="dimred-intuitions.html">Dimensionality reduction</a></td>
+<td style="text-align: right;">97</td>
+<td style="text-align: right;">96</td>
+<td style="text-align: right;">96</td>
+<td style="text-align: right;"><strong>96</strong></td>
+<td>Penguin projections connect centered arithmetic to variance, reconstruction and information loss.</td>
+</tr>
+<tr class="odd">
+<td><a href="principal-component-analysis.html">Principal component analysis</a></td>
+<td style="text-align: right;">95</td>
+<td style="text-align: right;">98</td>
+<td style="text-align: right;">96</td>
+<td style="text-align: right;"><strong>96</strong></td>
+<td>Axis plots lead naturally to digit denoising and eigenface reconstruction, with less on scaling.</td>
+</tr>
+<tr class="even">
+<td><a href="manifold-learning.html">Manifold learning</a></td>
+<td style="text-align: right;">98</td>
+<td style="text-align: right;">99</td>
+<td style="text-align: right;">99</td>
+<td style="text-align: right;"><strong>99</strong></td>
+<td>Bending HELLO reveals the failure of global distances and motivates local reconstruction.</td>
+</tr>
+<tr class="odd">
+<td><a href="how-umap-works.html">How UMAP Works</a></td>
+<td style="text-align: right;">92</td>
+<td style="text-align: right;">90</td>
+<td style="text-align: right;">93</td>
+<td style="text-align: right;"><strong>92</strong></td>
+<td>Repeated point clouds motivate adaptive neighborhoods, though implementation stays conceptual.</td>
+</tr>
+<tr class="even">
+<td><a href="cs231n-linear-classify.html">Linear classification</a></td>
+<td style="text-align: right;">97</td>
+<td style="text-align: right;">97</td>
+<td style="text-align: right;">97</td>
+<td style="text-align: right;"><strong>97</strong></td>
+<td>Cat scores connect templates to margin loss and reveal limits of one template per class.</td>
+</tr>
+<tr class="odd">
+<td><a href="cs231n-optimization-1.html">Optimization and gradient descent</a></td>
+<td style="text-align: right;">95</td>
+<td style="text-align: right;">96</td>
+<td style="text-align: right;">97</td>
+<td style="text-align: right;"><strong>96</strong></td>
+<td>Loss slices connect random search to gradients and reveal numerical tradeoffs.</td>
+</tr>
+<tr class="even">
+<td><a href="cs231n-optimization-2.html">Backpropagation and computational graphs</a></td>
+<td style="text-align: right;">95</td>
+<td style="text-align: right;">94</td>
+<td style="text-align: right;">97</td>
+<td style="text-align: right;"><strong>95</strong></td>
+<td>Colored forward values and backward gradients make branching explicit, though matrix derivatives get less practice.</td>
+</tr>
+<tr class="odd">
+<td><a href="cs231n-neural-networks-1.html">Neural networks and architectures</a></td>
+<td style="text-align: right;">90</td>
+<td style="text-align: right;">91</td>
+<td style="text-align: right;">91</td>
+<td style="text-align: right;"><strong>91</strong></td>
+<td>Activation plots and decision regions explain capacity and dying units, with limited training code.</td>
+</tr>
+<tr class="even">
+<td><a href="cs231n-neural-networks-3.html">Monitoring and improving training</a></td>
+<td style="text-align: right;">94</td>
+<td style="text-align: right;">92</td>
+<td style="text-align: right;">95</td>
+<td style="text-align: right;"><strong>94</strong></td>
+<td>Training curves connect specific pathologies to learning rates and regularization checks.</td>
+</tr>
+<tr class="odd">
+<td><a href="conv-layer.html">Image convolutions</a></td>
+<td style="text-align: right;">91</td>
+<td style="text-align: right;">91</td>
+<td style="text-align: right;">94</td>
+<td style="text-align: right;"><strong>91</strong></td>
+<td>Learning the edge kernel closes the numerical example despite framework clutter.</td>
+</tr>
+<tr class="even">
+<td><a href="padding-and-strides.html">Padding and stride</a></td>
+<td style="text-align: right;">91</td>
+<td style="text-align: right;">87</td>
+<td style="text-align: right;">89</td>
+<td style="text-align: right;"><strong>89</strong></td>
+<td>Grids connect stride jumps to output shapes but undersampling effects receive little attention.</td>
+</tr>
+<tr class="odd">
+<td><a href="cs231n-convolutional-networks.html">Convolutional networks</a></td>
+<td style="text-align: right;">93</td>
+<td style="text-align: right;">93</td>
+<td style="text-align: right;">96</td>
+<td style="text-align: right;"><strong>93</strong></td>
+<td>Shape calculations and pooling grids expose compute costs with limited executable practice.</td>
+</tr>
+<tr class="even">
+<td><a href="resnet.html">Residual networks</a></td>
+<td style="text-align: right;">91</td>
+<td style="text-align: right;">90</td>
+<td style="text-align: right;">91</td>
+<td style="text-align: right;"><strong>91</strong></td>
+<td>Nested function classes motivate shortcuts before the projection code, with little direct diagnosis of poor training.</td>
+</tr>
+<tr class="odd">
+<td><a href="uva-inception-resnet-densenet.html">Inception, ResNet and DenseNet</a></td>
+<td style="text-align: right;">92</td>
+<td style="text-align: right;">91</td>
+<td style="text-align: right;">92</td>
+<td style="text-align: right;"><strong>92</strong></td>
+<td>Block diagrams and training logs support a common benchmark, though long setup code delays the first comparison.</td>
+</tr>
+<tr class="even">
+<td><a href="image-classification-efficientnet-fine-tuning.html">Image classification via fine-tuning with EfficientNet</a></td>
+<td style="text-align: right;">87</td>
+<td style="text-align: right;">88</td>
+<td style="text-align: right;">89</td>
+<td style="text-align: right;"><strong>88</strong></td>
+<td>Augmented dog images and accuracy curves separate training phases despite bulky output.</td>
+</tr>
+<tr class="odd">
+<td><a href="illustrated-word2vec.html">The Illustrated Word2vec</a></td>
+<td style="text-align: right;">93</td>
+<td style="text-align: right;">93</td>
+<td style="text-align: right;">93</td>
+<td style="text-align: right;"><strong>93</strong></td>
+<td>Colored context windows make negative sampling concrete but the training objective stays informal.</td>
+</tr>
+<tr class="even">
+<td><a href="illustrated-transformer.html">The Illustrated Transformer</a></td>
+<td style="text-align: right;">89</td>
+<td style="text-align: right;">92</td>
+<td style="text-align: right;">90</td>
+<td style="text-align: right;"><strong>90</strong></td>
+<td>Pronoun resolution motivates weighted values beautifully, with little attention to masking bugs.</td>
+</tr>
+<tr class="odd">
+<td><a href="probing-vits.html">Investigating Vision Transformer representations</a></td>
+<td style="text-align: right;">89</td>
+<td style="text-align: right;">88</td>
+<td style="text-align: right;">90</td>
+<td style="text-align: right;"><strong>89</strong></td>
+<td>Toucan attention maps and head distances complement each other, though causal interpretation needs caution.</td>
+</tr>
+<tr class="even">
+<td><a href="rcnn.html">Region-based CNNs</a></td>
+<td style="text-align: right;">89</td>
+<td style="text-align: right;">89</td>
+<td style="text-align: right;">85</td>
+<td style="text-align: right;"><strong>89</strong></td>
+<td>Repeated detector diagrams isolate each efficiency gain, while implementation centers on ROI pooling.</td>
+</tr>
+<tr class="odd">
+<td><a href="yolo-version-1.html">YOLO: You Look Only Once (The 1st Version)</a></td>
+<td style="text-align: right;">91</td>
+<td style="text-align: right;">94</td>
+<td style="text-align: right;">88</td>
+<td style="text-align: right;"><strong>91</strong></td>
+<td>A gridded dog example links cell assignment and confidence to localization errors.</td>
+</tr>
+<tr class="even">
+<td><a href="object-detection-non-maximum-suppression.html">Object Detection: Non-Maximum Suppression (NMS)</a></td>
+<td style="text-align: right;">89</td>
+<td style="text-align: right;">94</td>
+<td style="text-align: right;">92</td>
+<td style="text-align: right;"><strong>92</strong></td>
+<td>Scored overlapping boxes make greedy suppression visible before multiclass and speed complications.</td>
+</tr>
+<tr class="odd">
+<td><a href="semisupervised-simclr.html">Semi-supervised image classification using contrastive pretraining with SimCLR</a></td>
+<td style="text-align: right;">86</td>
+<td style="text-align: right;">90</td>
+<td style="text-align: right;">92</td>
+<td style="text-align: right;"><strong>90</strong></td>
+<td>Comparative validation curves test the benefit of pretraining but custom training code is dense.</td>
+</tr>
+<tr class="even">
+<td><a href="uva-simclr.html">Self-supervised contrastive learning with SimCLR</a></td>
+<td style="text-align: right;">95</td>
+<td style="text-align: right;">95</td>
+<td style="text-align: right;">95</td>
+<td style="text-align: right;"><strong>95</strong></td>
+<td>Dog crops motivate invariance and a linear probe tests it under limited labels.</td>
+</tr>
+<tr class="odd">
+<td><a href="transposed-conv.html">Transposed convolution</a></td>
+<td style="text-align: right;">90</td>
+<td style="text-align: right;">88</td>
+<td style="text-align: right;">92</td>
+<td style="text-align: right;"><strong>90</strong></td>
+<td>Small grids show overlapping contributions before matrix transposition, but image artifacts get little coverage.</td>
+</tr>
+<tr class="even">
+<td><a href="sequence-modeling-with-ctc.html">Sequence Modeling with CTC — handwritten text and alignment</a></td>
+<td style="text-align: right;">98</td>
+<td style="text-align: right;">98</td>
+<td style="text-align: right;">98</td>
+<td style="text-align: right;"><strong>98</strong></td>
+<td>Repeated letters motivate blanks and path sums expose greedy decoding errors with code linked separately.</td>
+</tr>
+<tr class="odd">
+<td><a href="illustrated-stable-diffusion.html">The Illustrated Stable Diffusion</a></td>
+<td style="text-align: right;">87</td>
+<td style="text-align: right;">88</td>
+<td style="text-align: right;">90</td>
+<td style="text-align: right;"><strong>88</strong></td>
+<td>Staged denoising diagrams connect latent images to text conditioning but omit sampler calculations.</td>
+</tr>
+<tr class="even">
+<td><a href="multi-modal-rag-evaluation.html">Evaluating multimodal RAG</a></td>
+<td style="text-align: right;">89</td>
+<td style="text-align: right;">84</td>
+<td style="text-align: right;">88</td>
+<td style="text-align: right;"><strong>88</strong></td>
+<td>Sign-language images expose retrieval errors and motivate evaluating each modality separately.</td>
+</tr>
+<tr class="odd">
+<td><a href="lora-gpt2.html">Fine-tuning GPT-2 with LoRA</a></td>
+<td style="text-align: right;">88</td>
+<td style="text-align: right;">88</td>
+<td style="text-align: right;">87</td>
+<td style="text-align: right;"><strong>88</strong></td>
+<td>The adapter diagram and 6,144-parameter calculation explain measured memory savings, with limited quality evaluation.</td>
+</tr>
+<tr class="even">
+<td><a href="knowledge-distillation.html">Knowledge distillation</a></td>
+<td style="text-align: right;">89</td>
+<td style="text-align: right;">91</td>
+<td style="text-align: right;">89</td>
+<td style="text-align: right;"><strong>89</strong></td>
+<td>CIFAR comparisons extend soft targets to intermediate features and expose representation mismatch.</td>
+</tr>
+<tr class="odd">
+<td><a href="int8-grid.html">INT8 quantization, rounding and saturation</a></td>
+<td style="text-align: right;">94</td>
+<td style="text-align: right;">96</td>
+<td style="text-align: right;">97</td>
+<td style="text-align: right;"><strong>96</strong></td>
+<td>The affine grid connects zero points to code and distinguishes rounding from saturation.</td>
+</tr>
+<tr class="even">
+<td><a href="tinytorch-extensions.html">Extending TinyTorch — LoRA and compilation</a></td>
+<td style="text-align: right;">93</td>
+<td style="text-align: right;">90</td>
+<td style="text-align: right;">92</td>
+<td style="text-align: right;"><strong>92</strong></td>
+<td>Seven trainable LoRA values replace twelve and the traffic calculation distinguishes symbolic tracing from hypothetical loop fusion.</td>
+</tr>
+<tr class="odd">
+<td><a href="git-branching.html">Basic Branching and Merging</a></td>
+<td style="text-align: right;">96</td>
+<td style="text-align: right;">96</td>
+<td style="text-align: right;">96</td>
+<td style="text-align: right;"><strong>96</strong></td>
+<td>An urgent hotfix gives each commit diagram a purpose, though the conflict example covers only a small text edit.</td>
+</tr>
+<tr class="even">
+<td><a href="regression-loss.html">Linear regression: Loss</a></td>
+<td style="text-align: right;">88</td>
+<td style="text-align: right;">88</td>
+<td style="text-align: right;">86</td>
+<td style="text-align: right;"><strong>88</strong></td>
+<td>Residual arrows and the car example lead into outlier sensitivity, though calling a signed residual negative loss can confuse beginners.</td>
+</tr>
+<tr class="odd">
+<td><a href="receptive-fields.html">Computing Receptive Fields of Convolutional Neural Networks</a></td>
+<td style="text-align: right;">90</td>
+<td style="text-align: right;">92</td>
+<td style="text-align: right;">89</td>
+<td style="text-align: right;"><strong>90</strong></td>
+<td>Tracing input boundaries into branched graphs exposes alignment failures, but the later recurrences demand careful rereading.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="course-references">Course references</h2>
+<p>These two readings support specific course exercises. Both fall below 88 and are excluded from the selected total.</p>
+<table>
+<thead>
+<tr class="header">
+<th>Reading</th>
+<th style="text-align: right;">A</th>
+<th style="text-align: right;">B</th>
+<th style="text-align: right;">C</th>
+<th style="text-align: right;">Median</th>
+<th>Evidence from the median review</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><a href="writing-good-code.html">Writing good code</a></td>
+<td style="text-align: right;">84</td>
+<td style="text-align: right;">84</td>
+<td style="text-align: right;">85</td>
+<td style="text-align: right;"><strong>84</strong></td>
+<td>The six-pixel crop and threshold tests make regressions observable, though the long middle section has few visual anchors.</td>
+</tr>
+<tr class="even">
+<td><a href="types-of-bias.html">Fairness: Types of bias</a></td>
+<td style="text-align: right;">58</td>
+<td style="text-align: right;">62</td>
+<td style="text-align: right;">57</td>
+<td style="text-align: right;"><strong>58</strong></td>
+<td>Résumé screening scenarios distinguish forms of bias, though expandable examples hide the distinctions during a quick scan.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="ml-primer">ML primer</h2>
+<p>The offline edition now includes the full introduction, including the opening example and historical sections.</p>
+<table>
+<thead>
+<tr class="header">
+<th>Reading</th>
+<th style="text-align: right;">A</th>
+<th style="text-align: right;">B</th>
+<th style="text-align: right;">C</th>
+<th style="text-align: right;">Median</th>
+<th>Evidence</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><a href="ml-datasets-and-paradigms.html">Datasets and kinds of machine learning</a></td>
+<td style="text-align: right;">76</td>
+<td style="text-align: right;">76</td>
+<td style="text-align: right;">79</td>
+<td style="text-align: right;"><strong>76</strong></td>
+<td>Examples make features and labels concrete. The introduction has no runnable implementation.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="qualifying-external-readings">Qualifying external readings</h2>
+<p>Use the live pages for the Fourier and CNN demonstrations. The HNSW and LSTM articles remain external because permission to redistribute them has not been verified. The CNN guide was evaluated against the 90-point receptive-field threshold.</p>
+<table>
+<thead>
+<tr class="header">
+<th>Reading</th>
+<th style="text-align: right;">A</th>
+<th style="text-align: right;">B</th>
+<th style="text-align: right;">C</th>
+<th style="text-align: right;">Median</th>
+<th>Evidence from the median review</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><a href="https://betterexplained.com/articles/an-interactive-guide-to-the-fourier-transform/">An Interactive Guide to the Fourier Transform</a></td>
+<td style="text-align: right;">90</td>
+<td style="text-align: right;">91</td>
+<td style="text-align: right;">88</td>
+<td style="text-align: right;"><strong>90</strong></td>
+<td>The smoothie analogy becomes a concrete reconstruction of a spike by rotating vectors, but the formal derivation is brief.</td>
+</tr>
+<tr class="even">
+<td><a href="https://www.pinecone.io/learn/series/faiss/hnsw/">Hierarchical Navigable Small Worlds (HNSW)</a></td>
+<td style="text-align: right;">89</td>
+<td style="text-align: right;">90</td>
+<td style="text-align: right;">88</td>
+<td style="text-align: right;"><strong>89</strong></td>
+<td>Skip-list traversal leads into graph navigation and measured memory costs, though the later database tuning sections stretch the lesson.</td>
+</tr>
+<tr class="odd">
+<td><a href="https://colah.github.io/posts/2015-08-Understanding-LSTMs/">Understanding LSTM Networks</a></td>
+<td style="text-align: right;">89</td>
+<td style="text-align: right;">89</td>
+<td style="text-align: right;">89</td>
+<td style="text-align: right;"><strong>89</strong></td>
+<td>The repeating cell diagram isolates each gate as the sentence subject changes, though no numeric state update is worked through.</td>
+</tr>
+<tr class="even">
+<td><a href="https://srini-anirudh.github.io/blogs/across-the-cnnverse/">Across the CNNVerse: A Visual Guide to CNN Architectures</a></td>
+<td style="text-align: right;">92</td>
+<td style="text-align: right;">94</td>
+<td style="text-align: right;">90</td>
+<td style="text-align: right;"><strong>92</strong></td>
+<td>The editable nine-weight filter makes weight sharing tangible, though the architecture history takes considerable scrolling.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="earlier-selections-below-88">Earlier selections below 88</h2>
+<p>The first 26 entries moved here when the threshold rose from 85 to 88. Earlier exclusions follow. Local copies remain available for reference.</p>
+<table>
+<thead>
+<tr class="header">
+<th>Reading</th>
+<th style="text-align: right;">A</th>
+<th style="text-align: right;">B</th>
+<th style="text-align: right;">C</th>
+<th style="text-align: right;">Median</th>
+<th>Evidence from the median review</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><a href="04-changes.html">Tracking changes in Git</a></td>
+<td style="text-align: right;">87</td>
+<td style="text-align: right;">89</td>
+<td style="text-align: right;">86</td>
+<td style="text-align: right;"><strong>87</strong></td>
+<td>Repeated edits and status checks clarify staging, though the diagrams omit detailed diffs.</td>
+</tr>
+<tr class="even">
+<td><a href="cs50-web-2020-1.html">CS50 · Git</a></td>
+<td style="text-align: right;">86</td>
+<td style="text-align: right;">88</td>
+<td style="text-align: right;">86</td>
+<td style="text-align: right;"><strong>86</strong></td>
+<td>A branching diagram and terminal conflict trace make version divergence actionable.</td>
+</tr>
+<tr class="odd">
+<td><a href="02-numpy.html">Analyzing patient data</a></td>
+<td style="text-align: right;">84</td>
+<td style="text-align: right;">87</td>
+<td style="text-align: right;">85</td>
+<td style="text-align: right;"><strong>85</strong></td>
+<td>Patient-by-day diagrams clarify axis reductions and slicing, with few malformed data cases.</td>
+</tr>
+<tr class="even">
+<td><a href="10-defensive.html">Defensive programming</a></td>
+<td style="text-align: right;">86</td>
+<td style="text-align: right;">89</td>
+<td style="text-align: right;">86</td>
+<td style="text-align: right;"><strong>86</strong></td>
+<td>Interval diagrams and failing assertions drive tests that clarify ambiguous function behavior.</td>
+</tr>
+<tr class="odd">
+<td><a href="web-server.html">A Simple Web Server</a></td>
+<td style="text-align: right;">85</td>
+<td style="text-align: right;">87</td>
+<td style="text-align: right;">90</td>
+<td style="text-align: right;"><strong>87</strong></td>
+<td>Message layouts anchor progressive request handling but the code depends on obsolete Python interfaces.</td>
+</tr>
+<tr class="even">
+<td><a href="fourier-transform.html">Fourier transforms</a></td>
+<td style="text-align: right;">81</td>
+<td style="text-align: right;">87</td>
+<td style="text-align: right;">85</td>
+<td style="text-align: right;"><strong>85</strong></td>
+<td>Frequency masks produce visible ringing, though the spatial frequency explanation is brief.</td>
+</tr>
+<tr class="odd">
+<td><a href="houghlines.html">Hough line detection</a></td>
+<td style="text-align: right;">86</td>
+<td style="text-align: right;">87</td>
+<td style="text-align: right;">86</td>
+<td style="text-align: right;"><strong>86</strong></td>
+<td>Parameter-space intersections explain voting before Sudoku line detection, with little threshold sensitivity testing.</td>
+</tr>
+<tr class="even">
+<td><a href="calibration.html">Camera calibration</a></td>
+<td style="text-align: right;">86</td>
+<td style="text-align: right;">87</td>
+<td style="text-align: right;">85</td>
+<td style="text-align: right;"><strong>86</strong></td>
+<td>Checkerboard corners lead to corrected images and reprojection RMSE, without a poor calibration comparison.</td>
+</tr>
+<tr class="odd">
+<td><a href="optical-flow.html">Optical flow</a></td>
+<td style="text-align: right;">84</td>
+<td style="text-align: right;">85</td>
+<td style="text-align: right;">86</td>
+<td style="text-align: right;"><strong>85</strong></td>
+<td>Motion tracks ground brightness assumptions while the least-squares step moves quickly.</td>
+</tr>
+<tr class="even">
+<td><a href="02-numerical-pipeline-introduction.html">Building a numerical pipeline</a></td>
+<td style="text-align: right;">87</td>
+<td style="text-align: right;">89</td>
+<td style="text-align: right;">86</td>
+<td style="text-align: right;"><strong>87</strong></td>
+<td>Matched diagrams show how fitting differs from scoring, while neighbor distance remains mostly implicit.</td>
+</tr>
+<tr class="odd">
+<td><a href="object-detection-mean-average-precision.html">Object Detection: mean Average Precision (mAP)</a></td>
+<td style="text-align: right;">86</td>
+<td style="text-align: right;">83</td>
+<td style="text-align: right;">87</td>
+<td style="text-align: right;"><strong>86</strong></td>
+<td>Ranked detections connect overlap to precision steps, though COCO recall sampling needs more precision.</td>
+</tr>
+<tr class="even">
+<td><a href="channels.html">Input and output channels</a></td>
+<td style="text-align: right;">88</td>
+<td style="text-align: right;">84</td>
+<td style="text-align: right;">87</td>
+<td style="text-align: right;"><strong>87</strong></td>
+<td>Channel stacks and tiny tensors explain pointwise mixing, with few failure examples.</td>
+</tr>
+<tr class="odd">
+<td><a href="grad-cam.html">Grad-CAM class activation maps</a></td>
+<td style="text-align: right;">84</td>
+<td style="text-align: right;">86</td>
+<td style="text-align: right;">88</td>
+<td style="text-align: right;"><strong>86</strong></td>
+<td>The raw heatmap and class-specific overlays reveal spatial weighting but omit misleading cases.</td>
+</tr>
+<tr class="even">
+<td><a href="lstm.html">Long short-term memory</a></td>
+<td style="text-align: right;">86</td>
+<td style="text-align: right;">84</td>
+<td style="text-align: right;">85</td>
+<td style="text-align: right;"><strong>85</strong></td>
+<td>Diagrams build the gated state equations incrementally but lack a numerical memory trace.</td>
+</tr>
+<tr class="odd">
+<td><a href="temporal-convolutional-networks.html">Temporal Convolutional Networks</a></td>
+<td style="text-align: right;">85</td>
+<td style="text-align: right;">84</td>
+<td style="text-align: right;">86</td>
+<td style="text-align: right;"><strong>85</strong></td>
+<td>Causal links show how dilation extends history, though code is only linked externally.</td>
+</tr>
+<tr class="even">
+<td><a href="illustrated-bert.html">The Illustrated BERT</a></td>
+<td style="text-align: right;">83</td>
+<td style="text-align: right;">85</td>
+<td style="text-align: right;">87</td>
+<td style="text-align: right;"><strong>85</strong></td>
+<td>Changing the sense of stick motivates contextual embeddings but implementation is light.</td>
+</tr>
+<tr class="odd">
+<td><a href="anchor.html">Anchor boxes</a></td>
+<td style="text-align: right;">86</td>
+<td style="text-align: right;">83</td>
+<td style="text-align: right;">90</td>
+<td style="text-align: right;"><strong>86</strong></td>
+<td>The overlap matrix clarifies anchor assignment, while suppression lacks equally detailed visuals.</td>
+</tr>
+<tr class="even">
+<td><a href="retinanet-focal-loss.html">RetinaNet: One-stage Detector + Focal Loss (2017)</a></td>
+<td style="text-align: right;">84</td>
+<td style="text-align: right;">85</td>
+<td style="text-align: right;">89</td>
+<td style="text-align: right;"><strong>85</strong></td>
+<td>Loss curves isolate the effect of gamma on easy examples but implementation is absent.</td>
+</tr>
+<tr class="odd">
+<td><a href="yolov5-transfer-learning-dogs-cats.html">Fine-tuning YOLOv5 on dogs and cats</a></td>
+<td style="text-align: right;">85</td>
+<td style="text-align: right;">88</td>
+<td style="text-align: right;">82</td>
+<td style="text-align: right;"><strong>85</strong></td>
+<td>Duplicate image checks expose a real split problem, while detector mechanics receive less attention.</td>
+</tr>
+<tr class="even">
+<td><a href="train-a-linear-classifier-on-top-of-dinov2-for-semantic-segmentation.html">DINOv2 patch features and a linear segmentation head</a></td>
+<td style="text-align: right;">87</td>
+<td style="text-align: right;">84</td>
+<td style="text-align: right;">88</td>
+<td style="text-align: right;"><strong>87</strong></td>
+<td>Food overlays show patch logits becoming masks, but class-specific mistakes receive limited analysis.</td>
+</tr>
+<tr class="odd">
+<td><a href="tutorial-inference-with-mask2former.html">Inference with Mask2Former</a></td>
+<td style="text-align: right;">82</td>
+<td style="text-align: right;">85</td>
+<td style="text-align: right;">85</td>
+<td style="text-align: right;"><strong>85</strong></td>
+<td>Separate cat masks distinguish instance and panoptic outputs but segmentation errors are barely discussed.</td>
+</tr>
+<tr class="even">
+<td><a href="monocular-depth-estimation.html">Metric and Relative Monocular Depth Estimation: An Overview. Fine-Tuning Depth Anything V2 👐 📚</a></td>
+<td style="text-align: right;">88</td>
+<td style="text-align: right;">85</td>
+<td style="text-align: right;">83</td>
+<td style="text-align: right;"><strong>85</strong></td>
+<td>Street depth maps distinguish scale from ordering but training assumes a prepared environment.</td>
+</tr>
+<tr class="odd">
+<td><a href="uva-ae-cifar10.html">Deep autoencoders</a></td>
+<td style="text-align: right;">87</td>
+<td style="text-align: right;">87</td>
+<td style="text-align: right;">90</td>
+<td style="text-align: right;"><strong>87</strong></td>
+<td>Bottleneck experiments test compression and unfamiliar images but few reconstructions appear inline.</td>
+</tr>
+<tr class="even">
+<td><a href="vae-2013.html">VAE: Variational Auto-Encoder (2013)</a></td>
+<td style="text-align: right;">83</td>
+<td style="text-align: right;">86</td>
+<td style="text-align: right;">90</td>
+<td style="text-align: right;"><strong>86</strong></td>
+<td>Digit grids connect latent sampling to posterior approximation but the derivation is long.</td>
+</tr>
+<tr class="odd">
+<td><a href="clip-2103.html">CLIP and zero-shot classification</a></td>
+<td style="text-align: right;">82</td>
+<td style="text-align: right;">85</td>
+<td style="text-align: right;">85</td>
+<td style="text-align: right;"><strong>85</strong></td>
+<td>Matched pairs and symmetric loss lead to zero-shot labels but no complete training run follows.</td>
+</tr>
+<tr class="even">
+<td><a href="multimodal-retrieval-amazon-reviews.html">Searching product reviews with text and images</a></td>
+<td style="text-align: right;">86</td>
+<td style="text-align: right;">86</td>
+<td style="text-align: right;">84</td>
+<td style="text-align: right;"><strong>86</strong></td>
+<td>Highlighted stages and reordered products reveal reranking, but a single case gives weak performance evidence.</td>
+</tr>
+<tr class="odd">
+<td><a href="07-join.html">Combining tables with SQL joins</a></td>
+<td style="text-align: right;">80</td>
+<td style="text-align: right;">86</td>
+<td style="text-align: right;">81</td>
+<td style="text-align: right;"><strong>81</strong></td>
+<td>Radiation queries build from keys to joins, though intermediate row combinations deserve a diagram.</td>
+</tr>
+<tr class="even">
+<td><a href="08-func.html">Creating functions</a></td>
+<td style="text-align: right;">83</td>
+<td style="text-align: right;">85</td>
+<td style="text-align: right;">80</td>
+<td style="text-align: right;"><strong>83</strong></td>
+<td>Temperature conversion builds toward scope and return mistakes, though execution flow stays mostly textual.</td>
+</tr>
+<tr class="odd">
+<td><a href="advanced-rag.html">Advanced retrieval-augmented generation</a></td>
+<td style="text-align: right;">81</td>
+<td style="text-align: right;">79</td>
+<td style="text-align: right;">78</td>
+<td style="text-align: right;"><strong>79</strong></td>
+<td>Length plots motivate chunking but the full retrieval stack assumes extensive tooling.</td>
+</tr>
+<tr class="even">
+<td><a href="async-computation.html">Asynchronous computation</a></td>
+<td style="text-align: right;">83</td>
+<td style="text-align: right;">83</td>
+<td style="text-align: right;">78</td>
+<td style="text-align: right;"><strong>83</strong></td>
+<td>Queue timelines reveal why printing blocks work, though framework-specific synchronization can confuse beginners.</td>
+</tr>
+<tr class="odd">
+<td><a href="async.html">Concurrency and async / await</a></td>
+<td style="text-align: right;">81</td>
+<td style="text-align: right;">85</td>
+<td style="text-align: right;">81</td>
+<td style="text-align: right;"><strong>81</strong></td>
+<td>Burger queues distinguish waiting from parallel work but the analogy outweighs executable examples.</td>
+</tr>
+<tr class="even">
+<td><a href="attention-pooling.html">Attention pooling</a></td>
+<td style="text-align: right;">70</td>
+<td style="text-align: right;">69</td>
+<td style="text-align: right;">75</td>
+<td style="text-align: right;"><strong>70</strong></td>
+<td>Kernel regression gives attention a concrete meaning, but the weight plots require execution.</td>
+</tr>
+<tr class="odd">
+<td><a href="bert.html">Bidirectional encoder representations</a></td>
+<td style="text-align: right;">77</td>
+<td style="text-align: right;">78</td>
+<td style="text-align: right;">77</td>
+<td style="text-align: right;"><strong>77</strong></td>
+<td>Context-sensitive representations motivate masked prediction but the diagrams barely trace token processing.</td>
+</tr>
+<tr class="even">
+<td><a href="canny.html">Canny edge detection</a></td>
+<td style="text-align: right;">74</td>
+<td style="text-align: right;">81</td>
+<td style="text-align: right;">76</td>
+<td style="text-align: right;"><strong>76</strong></td>
+<td>The threshold curve explains connected weak edges but alternative thresholds remain an exercise.</td>
+</tr>
+<tr class="odd">
+<td><a href="cs231n-generative-models.html">Generative models</a></td>
+<td style="text-align: right;">82</td>
+<td style="text-align: right;">82</td>
+<td style="text-align: right;">80</td>
+<td style="text-align: right;"><strong>82</strong></td>
+<td>Latent digit grids support a careful variational bound derivation, with no runnable training example.</td>
+</tr>
+<tr class="even">
+<td><a href="environment-and-distribution-shift.html">Distribution shift</a></td>
+<td style="text-align: right;">83</td>
+<td style="text-align: right;">86</td>
+<td style="text-align: right;">83</td>
+<td style="text-align: right;"><strong>83</strong></td>
+<td>Contrasting cat domains motivate shift assumptions and reweighting, without runnable diagnostics.</td>
+</tr>
+<tr class="odd">
+<td><a href="epipolar-geometry.html">Epipolar geometry</a></td>
+<td style="text-align: right;">83</td>
+<td style="text-align: right;">82</td>
+<td style="text-align: right;">82</td>
+<td style="text-align: right;"><strong>82</strong></td>
+<td>Camera sketches become plotted epilines, but the fundamental matrix relation is compressed.</td>
+</tr>
+<tr class="even">
+<td><a href="fcn.html">Fully convolutional networks</a></td>
+<td style="text-align: right;">75</td>
+<td style="text-align: right;">73</td>
+<td style="text-align: right;">79</td>
+<td style="text-align: right;"><strong>75</strong></td>
+<td>The segmentation diagram motivates upsampling, though the bilinear kernel implementation lacks a full derivation.</td>
+</tr>
+<tr class="odd">
+<td><a href="features-harris.html">Harris corners</a></td>
+<td style="text-align: right;">78</td>
+<td style="text-align: right;">82</td>
+<td style="text-align: right;">81</td>
+<td style="text-align: right;"><strong>81</strong></td>
+<td>Eigenvalue regions distinguish edges and corners but the local Taylor approximation moves quickly.</td>
+</tr>
+<tr class="even">
+<td><a href="filtering.html">Image filtering</a></td>
+<td style="text-align: right;">78</td>
+<td style="text-align: right;">82</td>
+<td style="text-align: right;">83</td>
+<td style="text-align: right;"><strong>82</strong></td>
+<td>Impulse noise and texture demonstrate filter choices but correlation and convolution blur together.</td>
+</tr>
+<tr class="odd">
+<td><a href="fine-tuning-vlm-object-detection-grounding.html">Fine-tuning for object grounding</a></td>
+<td style="text-align: right;">86</td>
+<td style="text-align: right;">81</td>
+<td style="text-align: right;">78</td>
+<td style="text-align: right;"><strong>81</strong></td>
+<td>Box overlays connect text tokens to grounding but dense training setup assumes fluency.</td>
+</tr>
+<tr class="even">
+<td><a href="fine-tuning.html">Fine-tuning</a></td>
+<td style="text-align: right;">78</td>
+<td style="text-align: right;">78</td>
+<td style="text-align: right;">81</td>
+<td style="text-align: right;"><strong>78</strong></td>
+<td>Hot dog classification makes head replacement tangible but transfer failures get little evidence.</td>
+</tr>
+<tr class="odd">
+<td><a href="gentle-visual-intro-to-data-analysis-python-pandas.html">A visual introduction to pandas</a></td>
+<td style="text-align: right;">74</td>
+<td style="text-align: right;">81</td>
+<td style="text-align: right;">80</td>
+<td style="text-align: right;"><strong>80</strong></td>
+<td>The musician table makes filtering and grouping visible but hides index alignment hazards.</td>
+</tr>
+<tr class="even">
+<td><a href="geometric-transformations.html">Geometric transformations</a></td>
+<td style="text-align: right;">72</td>
+<td style="text-align: right;">73</td>
+<td style="text-align: right;">75</td>
+<td style="text-align: right;"><strong>73</strong></td>
+<td>Sudoku rectification illustrates point correspondences but omits degenerate cases.</td>
+</tr>
+<tr class="odd">
+<td><a href="illustrated-retrieval-transformer.html">The Illustrated Retrieval Transformer</a></td>
+<td style="text-align: right;">83</td>
+<td style="text-align: right;">83</td>
+<td style="text-align: right;">77</td>
+<td style="text-align: right;"><strong>83</strong></td>
+<td>The Dune query carries retrieval into chunked attention, with little exploration of misleading neighbors.</td>
+</tr>
+<tr class="even">
+<td><a href="image-augmentation.html">Image augmentation</a></td>
+<td style="text-align: right;">66</td>
+<td style="text-align: right;">64</td>
+<td style="text-align: right;">69</td>
+<td style="text-align: right;"><strong>66</strong></td>
+<td>Augmentation code progresses from flips to training, but transformed samples require execution.</td>
+</tr>
+<tr class="odd">
+<td><a href="meanshift.html">MeanShift and CamShift</a></td>
+<td style="text-align: right;">84</td>
+<td style="text-align: right;">82</td>
+<td style="text-align: right;">85</td>
+<td style="text-align: right;"><strong>84</strong></td>
+<td>Car frames expose fixed-window tracking errors but the adaptive moment calculation is brief.</td>
+</tr>
+<tr class="even">
+<td><a href="metrics-regression.html">Regression metrics</a></td>
+<td style="text-align: right;">88</td>
+<td style="text-align: right;">82</td>
+<td style="text-align: right;">80</td>
+<td style="text-align: right;"><strong>82</strong></td>
+<td>Residual plots and outliers motivate robust metrics but weak headings impede comparison.</td>
+</tr>
+<tr class="odd">
+<td><a href="morphological-ops.html">Morphological operations</a></td>
+<td style="text-align: right;">79</td>
+<td style="text-align: right;">82</td>
+<td style="text-align: right;">85</td>
+<td style="text-align: right;"><strong>82</strong></td>
+<td>Reusing the letter makes noise removal visible but kernel failure gets little attention.</td>
+</tr>
+<tr class="even">
+<td><a href="multimodal-rag-using-document-retrieval-and-smol-vlm.html">Document retrieval with a small vision-language model</a></td>
+<td style="text-align: right;">82</td>
+<td style="text-align: right;">76</td>
+<td style="text-align: right;">76</td>
+<td style="text-align: right;"><strong>76</strong></td>
+<td>Document retrieval feeds a visual answer pipeline but ranking failure analysis is limited.</td>
+</tr>
+<tr class="odd">
+<td><a href="rag-evaluation.html">Evaluating retrieval-augmented generation</a></td>
+<td style="text-align: right;">77</td>
+<td style="text-align: right;">79</td>
+<td style="text-align: right;">78</td>
+<td style="text-align: right;"><strong>78</strong></td>
+<td>Filtering synthetic questions makes evaluation concrete but judge reliability needs stronger validation.</td>
+</tr>
+<tr class="even">
+<td><a href="rnn.html">Recurrent neural networks</a></td>
+<td style="text-align: right;">83</td>
+<td style="text-align: right;">82</td>
+<td style="text-align: right;">81</td>
+<td style="text-align: right;"><strong>82</strong></td>
+<td>Unrolled characters clarify state reuse but training failures are mostly left as questions.</td>
+</tr>
+<tr class="odd">
+<td><a href="semantic-segmentation-fine-tuning-inference.html">Fine-tuning SegFormer</a></td>
+<td style="text-align: right;">81</td>
+<td style="text-align: right;">80</td>
+<td style="text-align: right;">79</td>
+<td style="text-align: right;"><strong>80</strong></td>
+<td>Road masks connect training to deployment but external services complicate practice.</td>
+</tr>
+<tr class="even">
+<td><a href="ssd.html">Single Shot Multibox Detection</a></td>
+<td style="text-align: right;">74</td>
+<td style="text-align: right;">72</td>
+<td style="text-align: right;">74</td>
+<td style="text-align: right;"><strong>77</strong></td>
+<td>TinySSD tensor checks ground multiscale prediction, but the single overview cannot show matching errors.</td>
+</tr>
+<tr class="odd">
+<td><a href="tutorial-svd.html">Image compression with SVD</a></td>
+<td style="text-align: right;">74</td>
+<td style="text-align: right;">72</td>
+<td style="text-align: right;">78</td>
+<td style="text-align: right;"><strong>77</strong></td>
+<td>Image reconstruction connects rank to axis order, but readers must run the plotting code to see it.</td>
+</tr>
+<tr class="even">
+<td><a href="version-control.html">Git’s version history and branches</a></td>
+<td style="text-align: right;">71</td>
+<td style="text-align: right;">75</td>
+<td style="text-align: right;">68</td>
+<td style="text-align: right;"><strong>71</strong></td>
+<td>Snapshot trees and pseudocode explain Git objects, while branching needs a more sustained worked example.</td>
+</tr>
+<tr class="odd">
+<td><a href="vision-transformer.html">Vision Transformers</a></td>
+<td style="text-align: right;">79</td>
+<td style="text-align: right;">76</td>
+<td style="text-align: right;">77</td>
+<td style="text-align: right;"><strong>77</strong></td>
+<td>Patch dimensions are tested before encoder assembly, while attention itself assumes prior reading.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="additional-candidates-below-the-threshold">Additional candidates below the threshold</h2>
+<p>The Medium links may show only previews. The review used full versions of <a href="https://deepseekpro.org/guide/full-explanation-of-mle-map-and-bayesian-inference/">the inference explanation</a>, <a href="https://www.deepseekpro.org/guide/detr-transformers-for-object-detection/">the DETR walkthrough</a> and <a href="https://towardsdatascience.com/ensemble-learning-stacking-blending-voting-b37737c4f483">the ensemble tutorial</a>. The homography review includes the publisher’s <a href="https://learnopencv.com/homography-examples-using-opencv-python-c/">updated examples</a>.</p>
+<table>
+<thead>
+<tr class="header">
+<th>Reading</th>
+<th style="text-align: right;">A</th>
+<th style="text-align: right;">B</th>
+<th style="text-align: right;">C</th>
+<th style="text-align: right;">Median</th>
+<th>Evidence from the median review</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><a href="https://learnopencv.com/homography-examples-using-opencv-python-c/">Homography examples using OpenCV (Python / C++)</a></td>
+<td style="text-align: right;">90</td>
+<td style="text-align: right;">84</td>
+<td style="text-align: right;">87</td>
+<td style="text-align: right;"><strong>87</strong></td>
+<td>Planar alignment and the billboard make corresponding points tangible, but the corrected code is separated from older snippets.</td>
+</tr>
+<tr class="even">
+<td><a href="https://medium.com/data-science/full-explanation-of-mle-map-and-bayesian-inference-1db9a7fb1d2b">Full Explanation of MLE, MAP and Bayesian Inference</a></td>
+<td style="text-align: right;">90</td>
+<td style="text-align: right;">84</td>
+<td style="text-align: right;">86</td>
+<td style="text-align: right;"><strong>86</strong></td>
+<td>One unfair coin connects all three estimates and a sampled posterior checks the algebra, though the derivations slow scanning.</td>
+</tr>
+<tr class="odd">
+<td><a href="https://scikit-learn.org/stable/auto_examples/classification/plot_lda_qda.html">Linear and Quadratic Discriminant Analysis with covariance ellipsoid</a></td>
+<td style="text-align: right;">76</td>
+<td style="text-align: right;">82</td>
+<td style="text-align: right;">82</td>
+<td style="text-align: right;"><strong>82</strong></td>
+<td>Covariance ellipses show when the boundaries diverge, though plotting helpers delay the central comparison.</td>
+</tr>
+<tr class="even">
+<td><a href="https://scikit-learn.org/stable/modules/calibration.html">Probability calibration</a></td>
+<td style="text-align: right;">83</td>
+<td style="text-align: right;">80</td>
+<td style="text-align: right;">78</td>
+<td style="text-align: right;"><strong>80</strong></td>
+<td>The reliability plot and prediction histograms explain overconfidence together, though readers must follow links to reproduce the comparison.</td>
+</tr>
+<tr class="odd">
+<td><a href="https://scikit-learn.org/stable/modules/clustering.html">Clustering</a></td>
+<td style="text-align: right;">80</td>
+<td style="text-align: right;">80</td>
+<td style="text-align: right;">80</td>
+<td style="text-align: right;"><strong>80</strong></td>
+<td>The same toy datasets expose failures across algorithms, though the long metrics catalogue interrupts a first guided reading.</td>
+</tr>
+<tr class="even">
+<td><a href="https://keras.io/examples/vision/image_classification_with_vision_transformer/">Image classification with Vision Transformer</a></td>
+<td style="text-align: right;">80</td>
+<td style="text-align: right;">80</td>
+<td style="text-align: right;">75</td>
+<td style="text-align: right;"><strong>80</strong></td>
+<td>The CIFAR patch grid connects image slicing to tokens, but the attention blocks arrive mainly as code.</td>
+</tr>
+<tr class="odd">
+<td><a href="https://theaisummer.com/receptive-field/">What is the receptive field in deep learning?</a></td>
+<td style="text-align: right;">80</td>
+<td style="text-align: right;">81</td>
+<td style="text-align: right;">80</td>
+<td style="text-align: right;"><strong>80</strong></td>
+<td>Dilation and pooling illustrations connect depth to context, but the tour of architectures leaves little implementation practice.</td>
+</tr>
+<tr class="even">
+<td><a href="https://medium.com/data-science/ensemble-learning-stacking-blending-voting-b37737c4f483">Ensemble Learning: Stacking, Blending &amp; Voting</a></td>
+<td style="text-align: right;">80</td>
+<td style="text-align: right;">82</td>
+<td style="text-align: right;">77</td>
+<td style="text-align: right;"><strong>80</strong></td>
+<td>Separate voting diagrams and test accuracies make aggregation concrete, but the soft vote gets little discussion of probability calibration.</td>
+</tr>
+<tr class="odd">
+<td><a href="https://medium.com/data-science/detr-transformers-for-object-detection-a8b3327b737a">DETR (Transformers for Object Detection)</a></td>
+<td style="text-align: right;">77</td>
+<td style="text-align: right;">77</td>
+<td style="text-align: right;">74</td>
+<td style="text-align: right;"><strong>77</strong></td>
+<td>The matching diagram and overlapping objects explain one-to-one detection, but no numerical cost matrix is solved.</td>
+</tr>
+<tr class="even">
+<td><a href="https://huggingface.co/docs/transformers/v4.38.1/en/tasks/zero_shot_object_detection">Zero-shot object detection</a></td>
+<td style="text-align: right;">77</td>
+<td style="text-align: right;">79</td>
+<td style="text-align: right;">77</td>
+<td style="text-align: right;"><strong>77</strong></td>
+<td>Annotated predictions connect text and image prompts to actual detections, but failure cases receive little attention.</td>
+</tr>
+<tr class="odd">
+<td><a href="https://developers.google.com/machine-learning/gan/gan_structure">Overview of GAN Structure</a></td>
+<td style="text-align: right;">70</td>
+<td style="text-align: right;">73</td>
+<td style="text-align: right;">73</td>
+<td style="text-align: right;"><strong>73</strong></td>
+<td>Successive diagrams build the adversarial loop one component at a time, though they omit a worked training step and failure cases.</td>
+</tr>
+<tr class="even">
+<td><a href="https://developers.google.com/machine-learning/intro-to-ml/what-is-ml">What is Machine Learning?</a></td>
+<td style="text-align: right;">72</td>
+<td style="text-align: right;">72</td>
+<td style="text-align: right;">69</td>
+<td style="text-align: right;"><strong>72</strong></td>
+<td>Weather clusters and short quizzes distinguish learning tasks, but readers never fit a model or investigate a failed prediction.</td>
+</tr>
+<tr class="odd">
+<td><a href="https://missing.csail.mit.edu/2026/shipping-code/">Packaging and Shipping Code</a></td>
+<td style="text-align: right;">67</td>
+<td style="text-align: right;">72</td>
+<td style="text-align: right;">65</td>
+<td style="text-align: right;"><strong>67</strong></td>
+<td>The library versus application dependency example motivates version constraints, but the long sequence of deployment topics lacks a diagram connecting them.</td>
+</tr>
+<tr class="even">
+<td><a href="https://docs.astral.sh/uv/guides/package/">Building and publishing a package</a></td>
+<td style="text-align: right;">62</td>
+<td style="text-align: right;">66</td>
+<td style="text-align: right;">59</td>
+<td style="text-align: right;"><strong>62</strong></td>
+<td>The isolated installation check catches local imports after publishing, though placeholders leave readers to assemble their own project.</td>
+</tr>
+<tr class="odd">
+<td><a href="https://docs.pytorch.org/tutorials/beginner/onnx/intro_onnx.html">Introduction to ONNX</a></td>
+<td style="text-align: right;">41</td>
+<td style="text-align: right;">44</td>
+<td style="text-align: right;">41</td>
+<td style="text-align: right;"><strong>41</strong></td>
+<td>The exporter overview explains graph capture, but the runnable check stops at dependency imports.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="previously-reviewed-candidates-below-the-threshold">Previously reviewed candidates below the threshold</h2>
+<p>The Keras depth tutorial also lacked a source thumbnail.</p>
+<table>
+<thead>
+<tr class="header">
+<th>Reading</th>
+<th style="text-align: right;">A</th>
+<th style="text-align: right;">B</th>
+<th style="text-align: right;">C</th>
+<th style="text-align: right;">Median</th>
+<th>Evidence from the median review</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><a href="https://keras.io/examples/vision/depth_estimation/">Monocular depth estimation</a></td>
+<td style="text-align: right;">80</td>
+<td style="text-align: right;">85</td>
+<td style="text-align: right;">88</td>
+<td style="text-align: right;"><strong>85</strong></td>
+<td>Depth maps and a point cloud ground the prediction target but scale ambiguity deserves more attention.</td>
+</tr>
+<tr class="even">
+<td><a href="https://github.com/openai/CLIP/blob/d05afc436d78f1c48dc0dbf8e5980a9d471f35f6/notebooks/Interacting_with_CLIP.ipynb">Interacting with CLIP</a></td>
+<td style="text-align: right;">84</td>
+<td style="text-align: right;">84</td>
+<td style="text-align: right;">91</td>
+<td style="text-align: right;"><strong>84</strong></td>
+<td>The similarity matrix links images to prompts but prompt sensitivity receives little analysis.</td>
+</tr>
+<tr class="odd">
+<td><a href="https://github.com/d2l-ai/d2l-en/blob/23d7a5aecceee57d1292c56e90cce307f183bb0a/chapter_linear-regression/linear-regression.md">Linear Regression</a></td>
+<td style="text-align: right;">84</td>
+<td style="text-align: right;">87</td>
+<td style="text-align: right;">84</td>
+<td style="text-align: right;"><strong>84</strong></td>
+<td>Least squares connects analytic and minibatch solutions, though figures do little to trace optimization.</td>
+</tr>
+<tr class="even">
+<td><a href="https://naokishibuya.github.io/blog/2022-10-30-detr-object-detection-with-transformers-2020/">DETR: Object Detection with Transformers (2020)</a></td>
+<td style="text-align: right;">82</td>
+<td style="text-align: right;">84</td>
+<td style="text-align: right;">85</td>
+<td style="text-align: right;"><strong>84</strong></td>
+<td>Query diagrams connect parallel decoding to set loss but lack a numerical matching exercise.</td>
+</tr>
+<tr class="odd">
+<td><a href="https://keras.io/examples/vision/image_classification_from_scratch/">Image classification from scratch</a></td>
+<td style="text-align: right;">82</td>
+<td style="text-align: right;">87</td>
+<td style="text-align: right;">84</td>
+<td style="text-align: right;"><strong>84</strong></td>
+<td>Corrupted files and augmented pet images make preprocessing concrete but the network design is less explained.</td>
+</tr>
+<tr class="even">
+<td><a href="https://naokishibuya.github.io/blog/2021-09-20-recurrent-neural-networks/">Recurrent Neural Networks</a></td>
+<td style="text-align: right;">84</td>
+<td style="text-align: right;">84</td>
+<td style="text-align: right;">78</td>
+<td style="text-align: right;"><strong>84</strong></td>
+<td>Unfolding recurrent blocks prepares readers for teacher forcing, but numeric state updates are missing.</td>
+</tr>
+<tr class="odd">
+<td><a href="https://github.com/langchain-ai/langchain-academy/blob/c91e13b761d58623e331d4019ede9d24157b342d/module-3/time-travel.ipynb">Time travel</a></td>
+<td style="text-align: right;">84</td>
+<td style="text-align: right;">82</td>
+<td style="text-align: right;">84</td>
+<td style="text-align: right;"><strong>84</strong></td>
+<td>Changing a multiplication by message ID distinguishes replay from forking, but verbose checkpoints obscure the change.</td>
+</tr>
+<tr class="even">
+<td><a href="https://peerj.com/articles/453/">Image registration and stitching with ORB and RANSAC</a></td>
+<td style="text-align: right;">84</td>
+<td style="text-align: right;">84</td>
+<td style="text-align: right;">87</td>
+<td style="text-align: right;"><strong>84</strong></td>
+<td>Petra matches reveal RANSAC rejection and seam artifacts but missing imports and unmasked background values undermine the merge code.</td>
+</tr>
+<tr class="odd">
+<td><a href="https://keras.io/examples/vision/simsiam/">Self-supervised contrastive learning with SimSiam</a></td>
+<td style="text-align: right;">86</td>
+<td style="text-align: right;">82</td>
+<td style="text-align: right;">84</td>
+<td style="text-align: right;"><strong>84</strong></td>
+<td>Paired CIFAR views and the loss curve anchor self-supervision, though the stop-gradient path lacks a diagram.</td>
+</tr>
+<tr class="even">
+<td><a href="https://naokishibuya.github.io/blog/2022-09-08-fcn-2014/">FCN: Fully Convolutional Networks (2014)</a></td>
+<td style="text-align: right;">81</td>
+<td style="text-align: right;">84</td>
+<td style="text-align: right;">85</td>
+<td style="text-align: right;"><strong>84</strong></td>
+<td>Cat heatmaps and mask comparisons expose coarse output and explain feature fusion without code.</td>
+</tr>
+<tr class="odd">
+<td><a href="https://keras.io/examples/vision/yolov8/">Efficient Object Detection with YOLOV8 and KerasCV</a></td>
+<td style="text-align: right;">82</td>
+<td style="text-align: right;">85</td>
+<td style="text-align: right;">84</td>
+<td style="text-align: right;"><strong>84</strong></td>
+<td>Box overlays make augmentation and variable object counts concrete but YOLO internals receive less attention.</td>
+</tr>
+<tr class="even">
+<td><a href="https://github.com/prakhar1989/docker-curriculum/blob/4e253f70b27a6cd0740411dd1c4197b0af9e8857/tutorial/src/index.md">Docker for beginners</a></td>
+<td style="text-align: right;">81</td>
+<td style="text-align: right;">83</td>
+<td style="text-align: right;">86</td>
+<td style="text-align: right;"><strong>83</strong></td>
+<td>A cat app introduces container deployment but lengthy cloud instructions date quickly.</td>
+</tr>
+<tr class="odd">
+<td><a href="https://keras.io/examples/vision/handwriting_recognition/">Handwriting recognition</a></td>
+<td style="text-align: right;">83</td>
+<td style="text-align: right;">83</td>
+<td style="text-align: right;">90</td>
+<td style="text-align: right;"><strong>83</strong></td>
+<td>Word crops and predictions anchor resizing and decoding but alignment mechanics are brief.</td>
+</tr>
+<tr class="even">
+<td><a href="https://github.com/scikit-image/skimage-tutorials/blob/26e2d4d27113a86b9dd99dc7e559ab25aa782436/lectures/solutions/3_morphological_operations.ipynb">3 morphological operations</a></td>
+<td style="text-align: right;">80</td>
+<td style="text-align: right;">83</td>
+<td style="text-align: right;">87</td>
+<td style="text-align: right;"><strong>83</strong></td>
+<td>Binary shapes build toward galaxy extraction but the sparse headings obscure transitions.</td>
+</tr>
+<tr class="odd">
+<td><a href="https://www.pyopensci.org/python-package-guide/tutorials/trusted-publishing.html">Setup Trusted Publishing for secure and automated publishing via GitHub Actions</a></td>
+<td style="text-align: right;">84</td>
+<td style="text-align: right;">83</td>
+<td style="text-align: right;">83</td>
+<td style="text-align: right;"><strong>83</strong></td>
+<td>Release screenshots connect workflow artifacts to publishing permissions with limited recovery examples.</td>
+</tr>
+<tr class="even">
+<td><a href="https://github.com/opencv/opencv/blob/3b97711e5f3006badbf7a6bd03fc7fc9f192571b/doc/py_tutorials/py_features/py_sift_intro/py_sift_intro.markdown">Introduction to SIFT (Scale-Invariant Feature Transform)</a></td>
+<td style="text-align: right;">83</td>
+<td style="text-align: right;">83</td>
+<td style="text-align: right;">84</td>
+<td style="text-align: right;"><strong>83</strong></td>
+<td>Scale grids clarify extrema but descriptor matching is deferred.</td>
+</tr>
+<tr class="odd">
+<td><a href="https://github.com/phlippe/uvadlc_notebooks/blob/c7d9e18f42fee53bc8925f08ec2358371b1e9200/docs/tutorial_notebooks/tutorial15/Vision_Transformer.ipynb">Vision Transformers</a></td>
+<td style="text-align: right;">85</td>
+<td style="text-align: right;">83</td>
+<td style="text-align: right;">83</td>
+<td style="text-align: right;"><strong>83</strong></td>
+<td>Patch code and normalization diagrams ground a CIFAR experiment but attention maps are scarce.</td>
+</tr>
+<tr class="even">
+<td><a href="https://naokishibuya.github.io/blog/2022-10-18-mask-r-cnn-faster-r-cnn-mask-branch-2017/">Mask R-CNN: Faster R-CNN + Mask Branch (2017)</a></td>
+<td style="text-align: right;">77</td>
+<td style="text-align: right;">83</td>
+<td style="text-align: right;">86</td>
+<td style="text-align: right;"><strong>83</strong></td>
+<td>An overlaid grid makes alignment errors tangible but interpolation lacks a numerical calculation.</td>
+</tr>
+<tr class="odd">
+<td><a href="https://docs.langchain.com/oss/python/langgraph/workflows-agents">Workflows and agents</a></td>
+<td style="text-align: right;">85</td>
+<td style="text-align: right;">81</td>
+<td style="text-align: right;">83</td>
+<td style="text-align: right;"><strong>83</strong></td>
+<td>Matching diagrams to routing code clarifies control flow but failure handling varies across patterns.</td>
+</tr>
+<tr class="even">
+<td><a href="https://github.com/milvus-io/bootcamp/blob/b2be8cc8308ec33c0cf957929b4f208d85b758a9/tutorials/quickstart/multimodal_retrieval_wikiart.ipynb">Multimodal Similarity Search on the WikiArt Dataset</a></td>
+<td style="text-align: right;">83</td>
+<td style="text-align: right;">92</td>
+<td style="text-align: right;">83</td>
+<td style="text-align: right;"><strong>83</strong></td>
+<td>Ranked paintings make normalized similarity inspectable but weak matches get little analysis.</td>
+</tr>
+<tr class="odd">
+<td><a href="https://naokishibuya.github.io/blog/2023-02-19-toolformer-2023/">Toolformer (2023-02)</a></td>
+<td style="text-align: right;">83</td>
+<td style="text-align: right;">82</td>
+<td style="text-align: right;">77</td>
+<td style="text-align: right;"><strong>82</strong></td>
+<td>Annotated API calls explain filtering and its limits but benchmarks replace a runnable example.</td>
+</tr>
+<tr class="even">
+<td><a href="https://www.pyopensci.org/python-package-guide/tutorials/create-python-package.html">Create a pure Python package</a></td>
+<td style="text-align: right;">82</td>
+<td style="text-align: right;">84</td>
+<td style="text-align: right;">76</td>
+<td style="text-align: right;"><strong>82</strong></td>
+<td>A local package installation ties metadata to imports, though troubleshooting remains narrow.</td>
+</tr>
+<tr class="odd">
+<td><a href="https://github.com/opencv/opencv/blob/3b97711e5f3006badbf7a6bd03fc7fc9f192571b/doc/py_tutorials/py_imgproc/py_pyramids/py_pyramids.markdown">Image Pyramids</a></td>
+<td style="text-align: right;">80</td>
+<td style="text-align: right;">84</td>
+<td style="text-align: right;">82</td>
+<td style="text-align: right;"><strong>82</strong></td>
+<td>The apple-orange seam motivates multiscale blending but the five-pixel description oversimplifies Gaussian reduction.</td>
+</tr>
+<tr class="even">
+<td><a href="https://github.com/ageron/handson-ml3/blob/ef1c9f5ab11083584635b9b3a7846f49c58a6084/07_ensemble_learning_and_random_forests.ipynb">Ensemble Learning and Random Forests</a></td>
+<td style="text-align: right;">84</td>
+<td style="text-align: right;">81</td>
+<td style="text-align: right;">81</td>
+<td style="text-align: right;"><strong>81</strong></td>
+<td>Voting simulations and decision plots support ensemble comparisons but code often precedes explanation.</td>
+</tr>
+<tr class="odd">
+<td><a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Overview">Overview of HTTP</a></td>
+<td style="text-align: right;">80</td>
+<td style="text-align: right;">81</td>
+<td style="text-align: right;">83</td>
+<td style="text-align: right;"><strong>81</strong></td>
+<td>Labeled exchanges clarify message fields but the QUIC discussion is dated.</td>
+</tr>
+<tr class="even">
+<td><a href="https://www.pyopensci.org/python-package-guide/package-structure-code/python-package-distribution-files-sdist-wheel.html">Learn about Building a Python Package</a></td>
+<td style="text-align: right;">80</td>
+<td style="text-align: right;">80</td>
+<td style="text-align: right;">82</td>
+<td style="text-align: right;"><strong>80</strong></td>
+<td>Project metadata maps to visible PyPI fields but build failures receive little attention.</td>
+</tr>
+<tr class="odd">
+<td><a href="https://fastapi.tiangolo.com/python-types/">Python Types Intro</a></td>
+<td style="text-align: right;">80</td>
+<td style="text-align: right;">83</td>
+<td style="text-align: right;">80</td>
+<td style="text-align: right;"><strong>80</strong></td>
+<td>Editor completions motivate annotations clearly before the lesson becomes a catalog of types.</td>
+</tr>
+<tr class="even">
+<td><a href="https://github.com/milvus-io/bootcamp/blob/b2be8cc8308ec33c0cf957929b4f208d85b758a9/tutorials/quickstart/multimodal_rag_with_milvus.ipynb">Multimodal RAG with Milvus 🖼️</a></td>
+<td style="text-align: right;">78</td>
+<td style="text-align: right;">79</td>
+<td style="text-align: right;">80</td>
+<td style="text-align: right;"><strong>79</strong></td>
+<td>Product grids connect embedding search to selection but few misses are examined.</td>
+</tr>
+<tr class="odd">
+<td><a href="https://github.com/docker/getting-started/blob/2fc666a7bcdcf7b80624926413bdc2013849e728/docs/tutorial/multi-container-apps/index.md">Multi-container apps</a></td>
+<td style="text-align: right;">79</td>
+<td style="text-align: right;">84</td>
+<td style="text-align: right;">78</td>
+<td style="text-align: right;"><strong>79</strong></td>
+<td>A DNS lookup tests MySQL discovery, though the two-box diagram omits network details.</td>
+</tr>
+<tr class="even">
+<td><a href="https://github.com/openvinotoolkit/openvino_notebooks/blob/bc29c38ca6443a097ca8c98ced4013710c880165/notebooks/yolov26-optimization/yoloe-26-open-vocabulary.ipynb">YOLOE-26 Open-Vocabulary Detection and Segmentation with OpenVINO™</a></td>
+<td style="text-align: right;">79</td>
+<td style="text-align: right;">81</td>
+<td style="text-align: right;">79</td>
+<td style="text-align: right;"><strong>79</strong></td>
+<td>Repeating a street scene shows prompt effects but model conversion crowds out error analysis.</td>
+</tr>
+<tr class="odd">
+<td><a href="https://keras.io/examples/vision/siamese_network/">Image similarity estimation using a Siamese Network with a triplet loss</a></td>
+<td style="text-align: right;">78</td>
+<td style="text-align: right;">79</td>
+<td style="text-align: right;">85</td>
+<td style="text-align: right;"><strong>79</strong></td>
+<td>Triplets clarify which examples should move together but hard negative selection gets little attention.</td>
+</tr>
+<tr class="even">
+<td><a href="https://github.com/NielsRogge/Transformers-Tutorials/blob/be5b7d64998abf7adf2f943f22053437cd10f7b1/RT-DETR/Fine_tune_RT_DETR_on_a_custom_dataset.ipynb">Fine tune RT DETR on a custom dataset</a></td>
+<td style="text-align: right;">83</td>
+<td style="text-align: right;">79</td>
+<td style="text-align: right;">78</td>
+<td style="text-align: right;"><strong>79</strong></td>
+<td>Protective equipment boxes motivate clipping and format conversion but installation conflicts hinder reproduction.</td>
+</tr>
+<tr class="odd">
+<td><a href="https://keras.io/examples/vision/visualizing_what_convnets_learn/">Visualizing what convnets learn</a></td>
+<td style="text-align: right;">75</td>
+<td style="text-align: right;">79</td>
+<td style="text-align: right;">83</td>
+<td style="text-align: right;"><strong>79</strong></td>
+<td>Filter grids reveal learned textures but intermediate ascent steps remain hidden.</td>
+</tr>
+<tr class="even">
+<td><a href="https://naokishibuya.github.io/blog/2022-07-31-ssd-single-shot-multibox-detector/">SSD: Single Shot MultiBox Detector</a></td>
+<td style="text-align: right;">79</td>
+<td style="text-align: right;">78</td>
+<td style="text-align: right;">88</td>
+<td style="text-align: right;"><strong>79</strong></td>
+<td>Default box diagrams explain output counts across scales, though training assignments get little detail.</td>
+</tr>
+<tr class="odd">
+<td><a href="https://github.com/githubharald/CTCWordBeamSearch/blob/6ae8c87265245b7d73f723f56560664ea182ddbb/README.md">CTC Word Beam Search Decoding Algorithm</a></td>
+<td style="text-align: right;">78</td>
+<td style="text-align: right;">79</td>
+<td style="text-align: right;">78</td>
+<td style="text-align: right;"><strong>78</strong></td>
+<td>A handwritten number exposes dictionary constraints but the implementation guide skips the full beam recurrence.</td>
+</tr>
+<tr class="even">
+<td><a href="https://cs50.harvard.edu/web/2020/notes/7/">CS50 · Testing, CI/CD and Docker</a></td>
+<td style="text-align: right;">71</td>
+<td style="text-align: right;">78</td>
+<td style="text-align: right;">78</td>
+<td style="text-align: right;"><strong>78</strong></td>
+<td>Flight tests connect server responses to CI but the jump to containers broadens scope abruptly.</td>
+</tr>
+<tr class="odd">
+<td><a href="https://cs50.harvard.edu/python/notes/6/">CS50 · File I/O</a></td>
+<td style="text-align: right;">77</td>
+<td style="text-align: right;">82</td>
+<td style="text-align: right;">78</td>
+<td style="text-align: right;"><strong>78</strong></td>
+<td>Quoted student fields motivate CSV parsing, while the cat illustrations barely explain file handling.</td>
+</tr>
+<tr class="even">
+<td><a href="https://cs50.harvard.edu/python/notes/5/">CS50 · Unit tests</a></td>
+<td style="text-align: right;">75</td>
+<td style="text-align: right;">78</td>
+<td style="text-align: right;">78</td>
+<td style="text-align: right;"><strong>78</strong></td>
+<td>A deliberately broken square function motivates separate pytest cases with minimal visual support.</td>
+</tr>
+<tr class="odd">
+<td><a href="https://cs50.harvard.edu/web/2020/notes/2/">CS50 · Python and decorators</a></td>
+<td style="text-align: right;">78</td>
+<td style="text-align: right;">79</td>
+<td style="text-align: right;">73</td>
+<td style="text-align: right;"><strong>78</strong></td>
+<td>Real tracebacks ground exception handling, though rapid topic changes limit continuity.</td>
+</tr>
+<tr class="even">
+<td><a href="https://github.com/huggingface/computer-vision-course/blob/8569c3cbd2f8960bcb55dec429015620e1a1b129/chapters/en/unit3/vision-transformers/detr.mdx">DEtection TRansformer (DETR)</a></td>
+<td style="text-align: right;">74</td>
+<td style="text-align: right;">77</td>
+<td style="text-align: right;">78</td>
+<td style="text-align: right;"><strong>77</strong></td>
+<td>Query variants explain convergence concerns but matching lacks a numerical walkthrough.</td>
+</tr>
+<tr class="odd">
+<td><a href="https://github.com/docker/getting-started/blob/2fc666a7bcdcf7b80624926413bdc2013849e728/docs/tutorial/our-application/index.md">Our application</a></td>
+<td style="text-align: right;">75</td>
+<td style="text-align: right;">81</td>
+<td style="text-align: right;">77</td>
+<td style="text-align: right;"><strong>77</strong></td>
+<td>The to-do app gives a visible build target but image layers remain abstract.</td>
+</tr>
+<tr class="even">
+<td><a href="https://www.pyopensci.org/python-package-guide/tests/test-types.html">Test Types for Python packages</a></td>
+<td style="text-align: right;">78</td>
+<td style="text-align: right;">63</td>
+<td style="text-align: right;">77</td>
+<td style="text-align: right;"><strong>77</strong></td>
+<td>Temperature conversion connects unit and integration tests but puzzle pieces obscure actual test boundaries.</td>
+</tr>
+<tr class="odd">
+<td><a href="https://github.com/pinecone-io/examples/blob/22ceec40536f29bbe192625493b6ad2474d0a423/learn/search/faiss-ebook/hnsw-faiss/hnsw_faiss.ipynb">HNSW in Faiss</a></td>
+<td style="text-align: right;">65</td>
+<td style="text-align: right;">79</td>
+<td style="text-align: right;">76</td>
+<td style="text-align: right;"><strong>76</strong></td>
+<td>Parameter sweeps reveal recall tradeoffs but the graph traversal itself lacks a visual walkthrough.</td>
+</tr>
+<tr class="even">
+<td><a href="https://naokishibuya.github.io/blog/2022-11-02-vit-vision-transformer-image-classifier-2020/">ViT: Vision Transformer (2020)</a></td>
+<td style="text-align: right;">74</td>
+<td style="text-align: right;">76</td>
+<td style="text-align: right;">83</td>
+<td style="text-align: right;"><strong>76</strong></td>
+<td>Patches lead into attention and dataset comparisons but the walkthrough lacks shape checks.</td>
+</tr>
+<tr class="odd">
+<td><a href="https://github.com/openvinotoolkit/openvino_notebooks/blob/bc29c38ca6443a097ca8c98ced4013710c880165/notebooks/glm-ocr/glm-ocr.ipynb">Document parsing with GLM-OCR and OpenVINO</a></td>
+<td style="text-align: right;">76</td>
+<td style="text-align: right;">77</td>
+<td style="text-align: right;">74</td>
+<td style="text-align: right;"><strong>76</strong></td>
+<td>Invoices and formulas exercise layout parsing, with little quantitative OCR error analysis.</td>
+</tr>
+<tr class="even">
+<td><a href="https://github.com/opencv/opencv/blob/3b97711e5f3006badbf7a6bd03fc7fc9f192571b/doc/py_tutorials/py_features/py_features_meaning/py_features_meaning.markdown">Understanding Features</a></td>
+<td style="text-align: right;">76</td>
+<td style="text-align: right;">79</td>
+<td style="text-align: right;">76</td>
+<td style="text-align: right;"><strong>76</strong></td>
+<td>Locating building patches makes corner distinctiveness obvious but no quantitative detector follows.</td>
+</tr>
+<tr class="odd">
+<td><a href="https://cs50.harvard.edu/web/2020/notes/8/">CS50 · Scalability and security</a></td>
+<td style="text-align: right;">76</td>
+<td style="text-align: right;">77</td>
+<td style="text-align: right;">76</td>
+<td style="text-align: right;"><strong>76</strong></td>
+<td>Server diagrams clarify load balancing but coverage broadens before one system is fully tested.</td>
+</tr>
+<tr class="even">
+<td><a href="https://naokishibuya.github.io/blog/2022-08-21-fpn-2016/">FPN: Feature Pyramid Network (2016)</a></td>
+<td style="text-align: right;">70</td>
+<td style="text-align: right;">75</td>
+<td style="text-align: right;">81</td>
+<td style="text-align: right;"><strong>75</strong></td>
+<td>Pyramid sketches motivate multiscale fusion but the original FPN adds lateral features instead of concatenating.</td>
+</tr>
+<tr class="odd">
+<td><a href="https://github.com/NielsRogge/Transformers-Tutorials/blob/be5b7d64998abf7adf2f943f22053437cd10f7b1/Conditional%20DETR/Fine_tuning_Conditional_DETR_on_custom_dataset_%28balloon%29.ipynb">Fine tuning Conditional DETR on custom dataset (balloon)</a></td>
+<td style="text-align: right;">73</td>
+<td style="text-align: right;">77</td>
+<td style="text-align: right;">75</td>
+<td style="text-align: right;"><strong>75</strong></td>
+<td>Balloon annotations lead to scored detections but undefined evaluation entries receive little interpretation.</td>
+</tr>
+<tr class="even">
+<td><a href="https://huggingface.co/learn/agents-course/en/unit1/agent-steps-and-structure">Understanding AI Agents through the Thought-Action-Observation Cycle</a></td>
+<td style="text-align: right;">74</td>
+<td style="text-align: right;">77</td>
+<td style="text-align: right;">75</td>
+<td style="text-align: right;"><strong>75</strong></td>
+<td>A weather lookup illustrates each agent step but never encounters a failed tool call.</td>
+</tr>
+<tr class="odd">
+<td><a href="https://naokishibuya.github.io/blog/2021-08-15-vanishing-gradient-problem/">Vanishing Gradient Problem</a></td>
+<td style="text-align: right;">74</td>
+<td style="text-align: right;">74</td>
+<td style="text-align: right;">73</td>
+<td style="text-align: right;"><strong>77</strong></td>
+<td>Sigmoid derivatives motivate alternatives, though activation variants displace a full gradient trace.</td>
+</tr>
+<tr class="even">
+<td><a href="https://mseyfi.github.io/posts/DETR.html">Understanding DETR: Object Detection with Transformers</a></td>
+<td style="text-align: right;">72</td>
+<td style="text-align: right;">74</td>
+<td style="text-align: right;">77</td>
+<td style="text-align: right;"><strong>77</strong></td>
+<td>Attention shapes clarify decoder flow but the proposed negative log matching cost differs from original DETR’s negative probability.</td>
+</tr>
+<tr class="odd">
+<td><a href="https://book.pythontips.com/en/latest/decorators.html">Decorators</a></td>
+<td style="text-align: right;">70</td>
+<td style="text-align: right;">74</td>
+<td style="text-align: right;">74</td>
+<td style="text-align: right;"><strong>77</strong></td>
+<td>Nested functions lead to logging and lost metadata without a call-flow picture.</td>
+</tr>
+<tr class="even">
+<td><a href="https://github.com/guilhermetiaki/panorama">Panoramic image stitcher with SIFT</a></td>
+<td style="text-align: right;">69</td>
+<td style="text-align: right;">74</td>
+<td style="text-align: right;">73</td>
+<td style="text-align: right;"><strong>73</strong></td>
+<td>Skyline crops reveal false matches before ratio filtering, but the text reduces a homography to a camera angle and ignores visible exposure seams.</td>
+</tr>
+<tr class="odd">
+<td><a href="https://imvision12.github.io/ZeroModels/detr/">DETR</a></td>
+<td style="text-align: right;">73</td>
+<td style="text-align: right;">79</td>
+<td style="text-align: right;">69</td>
+<td style="text-align: right;"><strong>73</strong></td>
+<td>Batched boxes and a segmentation mask illustrate output conversion, though the API reference omits training and matching.</td>
+</tr>
+<tr class="even">
+<td><a href="https://github.com/huggingface/computer-vision-course/blob/8569c3cbd2f8960bcb55dec429015620e1a1b129/chapters/en/unit4/multimodal-models/clip-and-relatives/clip.mdx">Contrastive Language-Image Pre-training (CLIP)</a></td>
+<td style="text-align: right;">73</td>
+<td style="text-align: right;">79</td>
+<td style="text-align: right;">71</td>
+<td style="text-align: right;"><strong>73</strong></td>
+<td>A paired similarity matrix introduces contrastive learning, but the loss lacks a numeric example.</td>
+</tr>
+<tr class="odd">
+<td><a href="https://keras.io/examples/vision/oxford_pets_image_segmentation/">Image segmentation with a U-Net-like architecture</a></td>
+<td style="text-align: right;">72</td>
+<td style="text-align: right;">72</td>
+<td style="text-align: right;">70</td>
+<td style="text-align: right;"><strong>72</strong></td>
+<td>Pet masks reveal prediction errors, but the fragmented output receives little diagnosis.</td>
+</tr>
+<tr class="even">
+<td><a href="https://github.com/openvinotoolkit/openvino_notebooks/blob/bc29c38ca6443a097ca8c98ced4013710c880165/notebooks/multimodal-rag/multimodal-rag-llamaindex.ipynb">Multimodal RAG for video analytics with LlamaIndex</a></td>
+<td style="text-align: right;">72</td>
+<td style="text-align: right;">65</td>
+<td style="text-align: right;">73</td>
+<td style="text-align: right;"><strong>72</strong></td>
+<td>Video indexing leads to a working query workflow, but frame selection errors lack analysis.</td>
+</tr>
+<tr class="odd">
+<td><a href="https://github.com/NielsRogge/Transformers-Tutorials/blob/be5b7d64998abf7adf2f943f22053437cd10f7b1/TrOCR/Fine_tune_TrOCR_on_IAM_Handwriting_Database_using_Seq2SeqTrainer.ipynb">Fine-tune TrOCR on the IAM Handwriting Database</a></td>
+<td style="text-align: right;">71</td>
+<td style="text-align: right;">70</td>
+<td style="text-align: right;">72</td>
+<td style="text-align: right;"><strong>71</strong></td>
+<td>Handwritten lines connect encoding to character errors, but random splitting leaves writer overlap unchecked.</td>
+</tr>
+<tr class="even">
+<td><a href="https://github.com/huggingface/computer-vision-course/blob/8569c3cbd2f8960bcb55dec429015620e1a1b129/chapters/en/unit2/cnns/yolo.mdx">YOLO</a></td>
+<td style="text-align: right;">69</td>
+<td style="text-align: right;">71</td>
+<td style="text-align: right;">83</td>
+<td style="text-align: right;"><strong>71</strong></td>
+<td>Proposal diagrams motivate one-pass detection but version coverage crowds out implementation.</td>
+</tr>
+<tr class="odd">
+<td><a href="https://github.com/huggingface/computer-vision-course/blob/8569c3cbd2f8960bcb55dec429015620e1a1b129/chapters/en/unit3/vision-transformers/oneformer.mdx">OneFormer: One Transformer to Rule Universal Image Segmentation</a></td>
+<td style="text-align: right;">71</td>
+<td style="text-align: right;">69</td>
+<td style="text-align: right;">73</td>
+<td style="text-align: right;"><strong>71</strong></td>
+<td>Task diagrams clarify shared segmentation components but the example scarcely probes competing tasks.</td>
+</tr>
+<tr class="even">
+<td><a href="https://github.com/openvinotoolkit/openvino_notebooks/blob/bc29c38ca6443a097ca8c98ced4013710c880165/notebooks/olmocr-pdf-vlm/olmocr-pdf-vlm.ipynb">PDF converting with olmOCR model and OpenVINO</a></td>
+<td style="text-align: right;">71</td>
+<td style="text-align: right;">70</td>
+<td style="text-align: right;">71</td>
+<td style="text-align: right;"><strong>71</strong></td>
+<td>The annotated paper grounds PDF conversion, but layout failures receive little analysis.</td>
+</tr>
+<tr class="odd">
+<td><a href="https://www.pyopensci.org/python-package-guide/tutorials/intro.html">Python packaging 101</a></td>
+<td style="text-align: right;">69</td>
+<td style="text-align: right;">71</td>
+<td style="text-align: right;">71</td>
+<td style="text-align: right;"><strong>71</strong></td>
+<td>A toolbox and release diagrams orient beginners but defer most installation practice.</td>
+</tr>
+<tr class="even">
+<td><a href="https://github.com/microsoft/ai-agents-for-beginners/blob/f0de570ad689264df1af32b379bc1c1fce498363/05-agentic-rag/README.md">Agentic RAG</a></td>
+<td style="text-align: right;">67</td>
+<td style="text-align: right;">69</td>
+<td style="text-align: right;">72</td>
+<td style="text-align: right;"><strong>69</strong></td>
+<td>Feedback diagrams show retrieval retries but product planning examples lack runnable traces.</td>
+</tr>
+<tr class="odd">
+<td><a href="https://github.com/NielsRogge/Transformers-Tutorials/blob/be5b7d64998abf7adf2f943f22053437cd10f7b1/TrOCR/Fine_tune_TrOCR_on_IAM_Handwriting_Database_using_native_PyTorch.ipynb">Fine tune TrOCR on IAM Handwriting Database using native PyTorch</a></td>
+<td style="text-align: right;">75</td>
+<td style="text-align: right;">67</td>
+<td style="text-align: right;">69</td>
+<td style="text-align: right;"><strong>69</strong></td>
+<td>Handwriting preprocessing leads to character error scoring, though an interrupted validation trace obscures the outcome.</td>
+</tr>
+<tr class="even">
+<td><a href="https://huggingface.co/learn/llm-course/en/chapter11/4">LoRA (Low-Rank Adaptation)</a></td>
+<td style="text-align: right;">65</td>
+<td style="text-align: right;">69</td>
+<td style="text-align: right;">70</td>
+<td style="text-align: right;"><strong>69</strong></td>
+<td>Adapter swapping is tangible but low rank lacks a small worked matrix.</td>
+</tr>
+<tr class="odd">
+<td><a href="https://github.com/pytorch/tutorials/blob/1e1809dbe63b5d49531bbf1dd8e58b2876d2bc23/intermediate_source/torch_compile_conv_bn_fuser.py">Building a Convolution/Batch Norm fuser with torch.compile</a></td>
+<td style="text-align: right;">69</td>
+<td style="text-align: right;">69</td>
+<td style="text-align: right;">71</td>
+<td style="text-align: right;"><strong>69</strong></td>
+<td>Nested modules motivate graph fusion but graph rewrites need a diagram.</td>
+</tr>
+<tr class="even">
+<td><a href="https://github.com/githubharald/SimpleHTR/blob/bc16124f286b6877d64ea4d435764b252d2a56fd/README.md">Handwritten Text Recognition with TensorFlow</a></td>
+<td style="text-align: right;">67</td>
+<td style="text-align: right;">68</td>
+<td style="text-align: right;">68</td>
+<td style="text-align: right;"><strong>68</strong></td>
+<td>The filled example reveals dictionary benefits but the vocabulary includes validation words.</td>
+</tr>
+<tr class="odd">
+<td><a href="https://docs.github.com/en/copilot/tutorials/write-tests">Writing tests with GitHub Copilot</a></td>
+<td style="text-align: right;">70</td>
+<td style="text-align: right;">68</td>
+<td style="text-align: right;">59</td>
+<td style="text-align: right;"><strong>68</strong></td>
+<td>Account withdrawals motivate exceptions and mocks but generated coverage is hard to visualize.</td>
+</tr>
+<tr class="even">
+<td><a href="https://github.com/opencv/opencv/blob/3b97711e5f3006badbf7a6bd03fc7fc9f192571b/doc/tutorials/features/akaze_tracking/akaze_tracking.markdown">AKAZE and ORB planar tracking</a></td>
+<td style="text-align: right;">67</td>
+<td style="text-align: right;">67</td>
+<td style="text-align: right;">68</td>
+<td style="text-align: right;"><strong>67</strong></td>
+<td>Inlier counts ground tracker comparison but the long C++ listing precedes key explanations.</td>
+</tr>
+<tr class="odd">
+<td><a href="https://github.com/huggingface/computer-vision-course/blob/8569c3cbd2f8960bcb55dec429015620e1a1b129/chapters/en/unit4/multimodal-models/clip-and-relatives/owl_vit.mdx">Multimodal Object Detection (OWL-ViT)</a></td>
+<td style="text-align: right;">66</td>
+<td style="text-align: right;">67</td>
+<td style="text-align: right;">65</td>
+<td style="text-align: right;"><strong>66</strong></td>
+<td>Text queries lead to cat boxes, with little analysis of prompt or threshold sensitivity.</td>
+</tr>
+<tr class="even">
+<td><a href="https://keras.io/guides/int8_quantization_in_keras/">Int8 quantization in Keras</a></td>
+<td style="text-align: right;">65</td>
+<td style="text-align: right;">67</td>
+<td style="text-align: right;">60</td>
+<td style="text-align: right;"><strong>65</strong></td>
+<td>Scaling and model sizes make compression concrete, with limited accuracy testing.</td>
+</tr>
+<tr class="odd">
+<td><a href="https://github.com/pytorch/tutorials/blob/1e1809dbe63b5d49531bbf1dd8e58b2876d2bc23/unstable_source/gpu_quantization_torchao_tutorial.py">GPU Quantization with TorchAO</a></td>
+<td style="text-align: right;">63</td>
+<td style="text-align: right;">61</td>
+<td style="text-align: right;">63</td>
+<td style="text-align: right;"><strong>63</strong></td>
+<td>End-to-end timing tests challenge layer speedups, though bottlenecks lack visual explanation.</td>
+</tr>
+<tr class="even">
+<td><a href="https://github.com/NielsRogge/Transformers-Tutorials/blob/be5b7d64998abf7adf2f943f22053437cd10f7b1/Deformable-DETR/Inference_with_Deformable_DETR_%28CPU%29.ipynb">Inference with Deformable DETR (CPU)</a></td>
+<td style="text-align: right;">62</td>
+<td style="text-align: right;">67</td>
+<td style="text-align: right;">62</td>
+<td style="text-align: right;"><strong>62</strong></td>
+<td>Annotated cats show postprocessing clearly but deformable attention is never opened up.</td>
+</tr>
+<tr class="odd">
+<td><a href="https://github.com/huggingface/computer-vision-course/blob/8569c3cbd2f8960bcb55dec429015620e1a1b129/notebooks/Unit%203%20-%20Vision%20Transformers/DETR.ipynb">DETR</a></td>
+<td style="text-align: right;">58</td>
+<td style="text-align: right;">64</td>
+<td style="text-align: right;">62</td>
+<td style="text-align: right;"><strong>62</strong></td>
+<td>Cat detections connect output tensor shapes to filtered boxes but leave query assignment unexplained.</td>
+</tr>
+<tr class="even">
+<td><a href="https://github.com/scikit-image/skimage-tutorials/blob/26e2d4d27113a86b9dd99dc7e559ab25aa782436/lectures/solutions/5_ransac.ipynb">5 ransac</a></td>
+<td style="text-align: right;">58</td>
+<td style="text-align: right;">61</td>
+<td style="text-align: right;">63</td>
+<td style="text-align: right;"><strong>61</strong></td>
+<td>A noisy solar rim motivates consensus fitting but no rendered inliers verify the result.</td>
+</tr>
+<tr class="odd">
+<td><a href="https://github.com/zedr/clean-code-python/blob/dfa0f7c24a4f75ddd5763291b498dd2a9cb73db2/README.md">Clean Code Python</a></td>
+<td style="text-align: right;">56</td>
+<td style="text-align: right;">60</td>
+<td style="text-align: right;">57</td>
+<td style="text-align: right;"><strong>57</strong></td>
+<td>Paired Python rewrites clarify naming but disconnected rules give limited help with tradeoffs.</td>
+</tr>
+<tr class="even">
+<td><a href="https://github.com/scikit-image/skimage-tutorials/blob/26e2d4d27113a86b9dd99dc7e559ab25aa782436/lectures/solutions/adv4_warping.ipynb">adv4 warping</a></td>
+<td style="text-align: right;">61</td>
+<td style="text-align: right;">52</td>
+<td style="text-align: right;">50</td>
+<td style="text-align: right;"><strong>52</strong></td>
+<td>Inverse coordinate code handles boundaries but the tile image lacks a rendered correction.</td>
+</tr>
+<tr class="odd">
+<td><a href="https://github.com/addyosmani/agent-skills/blob/702dac3bb2282d8c88c003acb15070e21331cd08/docs/adoption-guide.md">Adoption Guide: New Projects vs. Established Codebases</a></td>
+<td style="text-align: right;">48</td>
+<td style="text-align: right;">49</td>
+<td style="text-align: right;">45</td>
+<td style="text-align: right;"><strong>48</strong></td>
+<td>Distinct adoption paths clarify sequencing, but the zero-risk review claim is unsupported.</td>
+</tr>
+<tr class="even">
+<td><a href="https://github.com/mattpocock/skills/blob/688f28b1fffc493a91d0d92f4a41ec1a8a853194/README.md">Skills For Real Engineers</a></td>
+<td style="text-align: right;">45</td>
+<td style="text-align: right;">46</td>
+<td style="text-align: right;">34</td>
+<td style="text-align: right;"><strong>45</strong></td>
+<td>A test loop grounds the workflow advice, but the reference list lacks a sustained demonstration.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="external-candidates-reviewed-for-detr">External candidates reviewed for DETR</h2>
+<p>Redistribution rights remain unverified. The first article clears the teaching threshold.</p>
+<table>
+<thead>
+<tr class="header">
+<th>Reading</th>
+<th style="text-align: right;">A</th>
+<th style="text-align: right;">B</th>
+<th style="text-align: right;">C</th>
+<th style="text-align: right;">Median</th>
+<th>Evidence from the median review</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><a href="https://blogs.mayankpratapsingh.in/chapters/detection-transformer">Sreedath Panat and Mayank Pratap Singh — Detection Transformer</a></td>
+<td style="text-align: right;">89</td>
+<td style="text-align: right;">89</td>
+<td style="text-align: right;">91</td>
+<td style="text-align: right;"><strong>89</strong></td>
+<td>The four-job matrix makes assignment concrete and disjoint horse boxes motivate GIoU but the single-object shortcut overlooks class cost.</td>
+</tr>
+<tr class="even">
+<td><a href="https://amaarora.github.io/posts/2021-07-26-annotateddetr.html">Aman Arora — The Annotated DETR</a></td>
+<td style="text-align: right;">86</td>
+<td style="text-align: right;">85</td>
+<td style="text-align: right;">88</td>
+<td style="text-align: right;"><strong>86</strong></td>
+<td>Two differently sized images anchor the padding and attention code, but the walkthrough ends before matching and loss.</td>
+</tr>
+<tr class="odd">
+<td><a href="https://sh-31.github.io/blogs/detection-transformer/">Sherif Ahmed — DETR</a></td>
+<td style="text-align: right;">83</td>
+<td style="text-align: right;">84</td>
+<td style="text-align: right;">86</td>
+<td style="text-align: right;"><strong>84</strong></td>
+<td>Worker assignments and colored slots clarify matching but the training section substitutes smooth L1 for original DETR’s L1.</td>
+</tr>
+<tr class="even">
+<td><a href="https://dorzv.github.io/data-notes/posts/detr-end-to-end-object-detection-with-transformers/index.html">DETR — Data Notes</a></td>
+<td style="text-align: right;">83</td>
+<td style="text-align: right;">83</td>
+<td style="text-align: right;">85</td>
+<td style="text-align: right;"><strong>83</strong></td>
+<td>Query plots and bus boxes ground the matching and GIoU equations but a numerical assignment is missing.</td>
+</tr>
+<tr class="odd">
+<td><a href="https://ericwiener.github.io/ai-notes/Research-Papers/DETR">DETR — Eric Wiener</a></td>
+<td style="text-align: right;">67</td>
+<td style="text-align: right;">70</td>
+<td style="text-align: right;">74</td>
+<td style="text-align: right;"><strong>70</strong></td>
+<td>Code excerpts clarify query placement and distinguish probability from log loss but the expanded formula leaves L1 outside the foreground indicator.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="removed-agent-workflow-readings">Removed agent-workflow readings</h2>
+<p>These assessments are retained as historical records.</p>
+<table>
+<thead>
+<tr class="header">
+<th>Reading</th>
+<th style="text-align: right;">A</th>
+<th style="text-align: right;">B</th>
+<th style="text-align: right;">C</th>
+<th style="text-align: right;">Median</th>
+<th>Evidence</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><a href="https://docs.langchain.com/oss/python/langgraph/thinking-in-graph-api">A support agent that retries, escalates and resumes</a></td>
+<td style="text-align: right;">94</td>
+<td style="text-align: right;">88</td>
+<td style="text-align: right;">94</td>
+<td style="text-align: right;"><strong>94</strong></td>
+<td>The same support email connects state design to retries and approval, with some external actions simulated.</td>
+</tr>
+<tr class="even">
+<td><a href="https://docs.langchain.com/oss/python/langgraph/agentic-rag">Retrieval, grading and query rewriting</a></td>
+<td style="text-align: right;">85</td>
+<td style="text-align: right;">83</td>
+<td style="text-align: right;">87</td>
+<td style="text-align: right;"><strong>85</strong></td>
+<td>Rejected context leads to a visible rewrite loop, though repeated rejection lacks an explicit stopping rule.</td>
+</tr>
+<tr class="odd">
+<td><a href="https://github.com/langchain-ai/langchain-academy/blob/c91e13b761d58623e331d4019ede9d24157b342d/module-4/research-assistant.ipynb">Building a research assistant with parallel interviews</a></td>
+<td style="text-align: right;">86</td>
+<td style="text-align: right;">85</td>
+<td style="text-align: right;">83</td>
+<td style="text-align: right;"><strong>85</strong></td>
+<td>Analyst feedback and interview graphs explain parallel report assembly but generated reports bury evaluation.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="other-candidates-from-the-replacement-search">Other candidates from the replacement search</h2>
+<p>See the <a href="MISSING.html">gaps and source links</a> for access and topic limitations.</p>
+<table>
+<thead>
+<tr class="header">
+<th>Reading</th>
+<th style="text-align: right;">A</th>
+<th style="text-align: right;">B</th>
+<th style="text-align: right;">C</th>
+<th style="text-align: right;">Median</th>
+<th>Evidence from the median review</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><a href="https://git-scm.com/book/en/v2/Getting-Started-What-is-Git%3F">What is Git?</a></td>
+<td style="text-align: right;">84</td>
+<td style="text-align: right;">84</td>
+<td style="text-align: right;">87</td>
+<td style="text-align: right;"><strong>84</strong></td>
+<td>Paired version histories make snapshot reuse visible, then the workflow diagram locates staging. No command trace shows what happens when a staged file changes again.</td>
+</tr>
+<tr class="even">
+<td><a href="https://book.the-turing-way.org/reproducible-research/renv/renv-containers/">Containers</a></td>
+<td style="text-align: right;">72</td>
+<td style="text-align: right;">74</td>
+<td style="text-align: right;">75</td>
+<td style="text-align: right;"><strong>77</strong></td>
+<td>WORKDIR versus RUN cd and disappearing files motivate volumes. Terminal captures give little help visualizing shared layers.</td>
+</tr>
+<tr class="odd">
+<td><a href="https://numpy.org/doc/stable/user/absolute_beginners.html">NumPy: the absolute basics for beginners</a></td>
+<td style="text-align: right;">86</td>
+<td style="text-align: right;">88</td>
+<td style="text-align: right;">86</td>
+<td style="text-align: right;"><strong>86</strong></td>
+<td>Colored cells and REPL outputs connect slicing, reshaping and broadcasting to concrete arrays. View mutation is memorable, though the later API catalog dilutes the progression.</td>
+</tr>
+<tr class="even">
+<td><a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Overview">Overview of HTTP</a></td>
+<td style="text-align: right;">82</td>
+<td style="text-align: right;">84</td>
+<td style="text-align: right;">83</td>
+<td style="text-align: right;"><strong>83</strong></td>
+<td>Proxy arrows and labeled GET and 200 messages connect the round trip to its fields. The transport discussion still describes QUIC as experimental.</td>
+</tr>
+<tr class="odd">
+<td><a href="https://scikit-image.org/docs/stable/auto_examples/edges/plot_line_hough_transform.html">Straight line Hough transform</a></td>
+<td style="text-align: right;">74</td>
+<td style="text-align: right;">73</td>
+<td style="text-align: right;">72</td>
+<td style="text-align: right;"><strong>73</strong></td>
+<td>Vertical lines motivate normal coordinates and crossing lines yield two peaks. Prose says length over 10 but code sets line_length=5 and threshold=10.</td>
+</tr>
+<tr class="even">
+<td><a href="https://bioimagebook.github.io/chapters/2-processing/5-morph/morph.html">Morphological operations</a></td>
+<td style="text-align: right;">92</td>
+<td style="text-align: right;">92</td>
+<td style="text-align: right;">95</td>
+<td style="text-align: right;"><strong>92</strong></td>
+<td>An erased component explains why opening cannot undo erosion. Side-by-side maxima failures motivate smoothing and reconstruction, though the code relies on book helpers and image data.</td>
+</tr>
+<tr class="odd">
+<td><a href="https://jakevdp.github.io/PythonDataScienceHandbook/05.01-what-is-machine-learning.html">What Is Machine Learning?</a></td>
+<td style="text-align: right;">87</td>
+<td style="text-align: right;">87</td>
+<td style="text-align: right;">88</td>
+<td style="text-align: right;"><strong>87</strong></td>
+<td>The same points move from labels through a boundary to new predictions, and the colored spiral makes latent structure visible. Fitting and held-out evaluation are largely deferred.</td>
+</tr>
+<tr class="even">
+<td><a href="https://www.tensorflow.org/tutorials/generative/autoencoder">Intro to Autoencoders</a></td>
+<td style="text-align: right;">85</td>
+<td style="text-align: right;">86</td>
+<td style="text-align: right;">88</td>
+<td style="text-align: right;"><strong>86</strong></td>
+<td>Reconstruction links clothing, denoising and ECG detection. Shaded errors motivate thresholding, but the one-sigma rule lacks a validation exercise.</td>
+</tr>
+<tr class="odd">
+<td><a href="https://www.tensorflow.org/tutorials/generative/cvae">Convolutional Variational Autoencoder</a></td>
+<td style="text-align: right;">63</td>
+<td style="text-align: right;">66</td>
+<td style="text-align: right;">64</td>
+<td style="text-align: right;"><strong>64</strong></td>
+<td>The evolving digits and latent grid give sampling a visible result. The reparameterization prose wrongly attributes the posterior parameters to the decoder and the ELBO arrives abruptly.</td>
+</tr>
+<tr class="even">
+<td><a href="https://scikit-learn.org/stable/auto_examples/calibration/plot_calibration_curve.html">Probability Calibration curves</a></td>
+<td style="text-align: right;">84</td>
+<td style="text-align: right;">82</td>
+<td style="text-align: right;">87</td>
+<td style="text-align: right;"><strong>84</strong></td>
+<td>Opposite curve shapes for GaussianNB and LinearSVC connect confidence to calibration. Ranking and threshold effects are distinguished carefully, though no tiny bin count grounds the plots.</td>
+</tr>
+<tr class="odd">
+<td><a href="https://scikit-learn.org/stable/auto_examples/ensemble/plot_stack_predictors.html">Combine predictors using stacking</a></td>
+<td style="text-align: right;">81</td>
+<td style="text-align: right;">74</td>
+<td style="text-align: right;">78</td>
+<td style="text-align: right;"><strong>78</strong></td>
+<td>Fitted curves and a negative meta-weight explain complementary errors and training cost. The plots never trace how a held-out row becomes a meta-model input.</td>
+</tr>
+<tr class="even">
+<td><a href="https://github.com/mrdbourke/pytorch-deep-learning/blob/a16552001d963d078390d5bbdfc321e7e7c94bd1/09_pytorch_model_deployment.ipynb">PyTorch Model Deployment</a></td>
+<td style="text-align: right;">81</td>
+<td style="text-align: right;">85</td>
+<td style="text-align: right;">84</td>
+<td style="text-align: right;"><strong>84</strong></td>
+<td>FoodVision turns speed, size and accuracy into a model choice and a working app. Repeated setup and hosting instructions obscure the central experiment.</td>
+</tr>
+<tr class="odd">
+<td><a href="https://github.com/adambielski/siamese-triplet/blob/0c719f9e8f59fa386e8c59d10b2ddde9fac46276/README.md">Siamese and triplet learning with online pair/triplet mining</a></td>
+<td style="text-align: right;">78</td>
+<td style="text-align: right;">86</td>
+<td style="text-align: right;">76</td>
+<td style="text-align: right;"><strong>78</strong></td>
+<td>Embedding plots distinguish relative separation from tight clusters and explain why easy triplets stop helping. Collapse is flagged, but quantitative comparison remains a TODO.</td>
+</tr>
+<tr class="even">
+<td><a href="https://github.com/jacobgil/pytorch-grad-cam/blob/1be7f1c9622aae430c970921377eea569b159100/tutorials/CAM%20Metrics%20And%20Tuning%20Tutorial.ipynb">May the best explanation win</a></td>
+<td style="text-align: right;">85</td>
+<td style="text-align: right;">83</td>
+<td style="text-align: right;">89</td>
+<td style="text-align: right;"><strong>85</strong></td>
+<td>The cat-ear counterexample separates localization from faithfulness. Masked images and RandomCAM challenge metric choices, though interpreting the dense method grids assumes CAM familiarity.</td>
+</tr>
+<tr class="odd">
+<td><a href="https://github.com/moein-shariatnia/OpenAI-CLIP/blob/b91c86b94911a14ac3309f1fcd3e1953616e8da3/README.md">OpenAI CLIP</a></td>
+<td style="text-align: right;">59</td>
+<td style="text-align: right;">67</td>
+<td style="text-align: right;">65</td>
+<td style="text-align: right;"><strong>65</strong></td>
+<td>Retrieval grids and tensor shapes make the goal concrete. The update and code use ID-based positives while later prose still teaches the previous similarity-derived targets.</td>
+</tr>
+<tr class="even">
+<td><a href="https://research.google/blog/mobilenetv2-the-next-generation-of-on-device-computer-vision-networks/">MobileNetV2 and inverted residuals</a></td>
+<td style="text-align: right;">70</td>
+<td style="text-align: right;">63</td>
+<td style="text-align: right;">65</td>
+<td style="text-align: right;"><strong>65</strong></td>
+<td>The bottleneck illustration and device latency plot connect architecture to cost. It gives little intuition for removing the activation in a narrow layer.</td>
+</tr>
+<tr class="odd">
+<td><a href="https://visionbook.mit.edu/convolutional_neural_nets.html">MIT Vision Book on convolutional networks</a></td>
+<td style="text-align: right;">95</td>
+<td style="text-align: right;">91</td>
+<td style="text-align: right;">96</td>
+<td style="text-align: right;"><strong>95</strong></td>
+<td>Repeated patch classification becomes weight sharing. Constructed filters, shape checks and counterexamples expose what a CNN actually detects. The dilation algebra requires earlier chapters.</td>
+</tr>
+<tr class="even">
+<td><a href="https://research.google/blog/efficientdet-towards-scalable-and-efficient-object-detection/">EfficientDet and BiFPN</a></td>
+<td style="text-align: right;">74</td>
+<td style="text-align: right;">71</td>
+<td style="text-align: right;">76</td>
+<td style="text-align: right;"><strong>77</strong></td>
+<td>Side-by-side pyramids and latency results motivate bidirectional fusion. Normalized fusion weights are described without tracing a single node.</td>
+</tr>
+<tr class="odd">
+<td><a href="https://keras.io/examples/vision/video_classification/">Video classification with a CNN–RNN</a></td>
+<td style="text-align: right;">65</td>
+<td style="text-align: right;">68</td>
+<td style="text-align: right;">66</td>
+<td style="text-align: right;"><strong>66</strong></td>
+<td>UCF101 clips become padded feature sequences and masks, with a useful small-data warning. Readers must reconstruct the CNN-to-GRU transition from code.</td>
+</tr>
+<tr class="even">
+<td><a href="https://keras.io/examples/vision/conv_lstm/">Convolutional LSTM</a></td>
+<td style="text-align: right;">74</td>
+<td style="text-align: right;">81</td>
+<td style="text-align: right;">73</td>
+<td style="text-align: right;"><strong>77</strong></td>
+<td>Shifting digit sequences by one frame makes the targets clear and recursive prediction shows blur. Little discussion of recurrent gates or accumulating errors.</td>
+</tr>
+<tr class="odd">
+<td><a href="https://github.com/philipperemy/keras-tcn/blob/master/README.md">Keras TCN and dilated receptive fields</a></td>
+<td style="text-align: right;">80</td>
+<td style="text-align: right;">73</td>
+<td style="text-align: right;">80</td>
+<td style="text-align: right;"><strong>80</strong></td>
+<td>Dilation diagrams count 16 and 31 reachable steps and clarify the two-convolution factor. The API catalog separates the diagrams from the motivation.</td>
+</tr>
+<tr class="even">
+<td><a href="https://github.com/jessevig/bertviz/blob/master/README.md">BertViz attention heads and neurons</a></td>
+<td style="text-align: right;">76</td>
+<td style="text-align: right;">80</td>
+<td style="text-align: right;">82</td>
+<td style="text-align: right;"><strong>80</strong></td>
+<td>Head, model and neuron views give progressively finer attention inspections with interpretation warnings. Mostly teaches the interface and presumes Q and K.</td>
+</tr>
+<tr class="odd">
+<td><a href="https://github.com/jpoberhauser/vision-transformers-and-ssl/blob/main/module2_detection_segmentation_tracking/001_detr_from_scratch.ipynb">DETR from scratch</a></td>
+<td style="text-align: right;">82</td>
+<td style="text-align: right;">72</td>
+<td style="text-align: right;">82</td>
+<td style="text-align: right;"><strong>82</strong></td>
+<td>Synthetic objects, shape annotations and a greedy matching question motivate Hungarian assignment. Dense decoder code and leftover TODO labels complicate navigation.</td>
+</tr>
+<tr class="even">
+<td><a href="https://github.com/ultralytics/ultralytics/blob/main/docs/en/guides/finetuning-guide.md">Ultralytics fine-tuning guide</a></td>
+<td style="text-align: right;">71</td>
+<td style="text-align: right;">66</td>
+<td style="text-align: right;">75</td>
+<td style="text-align: right;"><strong>71</strong></td>
+<td>Class-name transfer, staged unfreezing and forgetting remedies are actionable. Tables and commands offer little picture of which features change.</td>
+</tr>
+<tr class="odd">
+<td><a href="https://storrs.io/dinov2-explained/">DINOv2 explained</a></td>
+<td style="text-align: right;">54</td>
+<td style="text-align: right;">46</td>
+<td style="text-align: right;">57</td>
+<td style="text-align: right;"><strong>54</strong></td>
+<td>Patch PCA and the teacher diagram are useful, but the walkthrough assigns the iBOT prediction loss to unmasked student positions, reversing the central masking lesson.</td>
+</tr>
+<tr class="even">
+<td><a href="https://mchromiak.github.io/articles/2021/May/03/DINO-Emerging-Properties-in-Self-Supervised-Vision-Transformers/">Emerging properties of self-supervised vision transformers</a></td>
+<td style="text-align: right;">86</td>
+<td style="text-align: right;">75</td>
+<td style="text-align: right;">78</td>
+<td style="text-align: right;"><strong>78</strong></td>
+<td>Constant predictions explain collapse and motivate centering and sharpening. The attention montage is helpful, but crop pairing and teacher updates lack a visual trace.</td>
+</tr>
+<tr class="odd">
+<td><a href="https://www.canva.dev/blog/engineering/going-deeper-with-depth-maps/">Canva’s depth map walkthrough</a></td>
+<td style="text-align: right;">88</td>
+<td style="text-align: right;">85</td>
+<td style="text-align: right;">88</td>
+<td style="text-align: right;"><strong>88</strong></td>
+<td>Stereo cues, a focus choice and dog portraits motivate a second saliency head on frozen depth features. The threshold and performance tradeoff lack quantitative validation.</td>
+</tr>
+<tr class="even">
+<td><a href="https://visionbook.mit.edu/3d_learning.html">MIT Vision Book on learning 3D</a></td>
+<td style="text-align: right;">89</td>
+<td style="text-align: right;">87</td>
+<td style="text-align: right;">91</td>
+<td style="text-align: right;"><strong>89</strong></td>
+<td>Room depth maps lead into reprojection as a training signal and visibility failures. The matrix chain demands camera geometry knowledge.</td>
+</tr>
+<tr class="odd">
+<td><a href="https://research.google/blog/f-vlm-open-vocabulary-object-detection-upon-frozen-vision-and-language-models/">F-VLM and frozen encoders</a></td>
+<td style="text-align: right;">79</td>
+<td style="text-align: right;">74</td>
+<td style="text-align: right;">81</td>
+<td style="text-align: right;"><strong>79</strong></td>
+<td>Loose versus tight crops reveal why frozen features need localization help. The detector and language scores are harder to follow without one numerical example.</td>
+</tr>
+<tr class="even">
+<td><a href="https://ai.meta.com/blog/self-supervised-learning-the-dark-matter-of-intelligence/">Self-supervised learning</a></td>
+<td style="text-align: right;">79</td>
+<td style="text-align: right;">81</td>
+<td style="text-align: right;">77</td>
+<td style="text-align: right;"><strong>79</strong></td>
+<td>Missing words versus uncertain video frames motivates representation learning. Energy surfaces help but the contrastive taxonomy grows abstract without an implementation.</td>
+</tr>
+<tr class="odd">
+<td><a href="https://spinningup.openai.com/en/latest/spinningup/rl_intro.html">Reinforcement learning</a></td>
+<td style="text-align: right;">75</td>
+<td style="text-align: right;">72</td>
+<td style="text-align: right;">81</td>
+<td style="text-align: right;"><strong>75</strong></td>
+<td>An agent loop, categorical and Gaussian policies lead to Bellman equations with checkpoints. A numeric trajectory would make the dense return notation easier to absorb.</td>
+</tr>
+<tr class="even">
+<td><a href="https://scikit-learn.org/stable/auto_examples/compose/plot_column_transformer_mixed_types.html">Column transformer with mixed types</a></td>
+<td style="text-align: right;">72</td>
+<td style="text-align: right;">71</td>
+<td style="text-align: right;">75</td>
+<td style="text-align: right;"><strong>72</strong></td>
+<td>Titanic columns branch into numeric and categorical pipelines, then reunite for a held-out test. Estimator displays are less clear than a single transformed passenger would be.</td>
+</tr>
+<tr class="odd">
+<td><a href="https://developers.google.com/machine-learning/crash-course/production-ml-systems/monitoring">Monitoring ML pipelines</a></td>
+<td style="text-align: right;">78</td>
+<td style="text-align: right;">76</td>
+<td style="text-align: right;">82</td>
+<td style="text-align: right;"><strong>78</strong></td>
+<td>The hospital-name shortcut and slice checks turn monitoring into concrete questions. The hashing diagram helps but there is no worked monitoring dashboard or alert trace.</td>
+</tr>
+<tr class="even">
+<td><a href="https://scikit-learn.org/stable/auto_examples/calibration/plot_calibration.html">Calibration with isotonic and sigmoid regression</a></td>
+<td style="text-align: right;">70</td>
+<td style="text-align: right;">73</td>
+<td style="text-align: right;">66</td>
+<td style="text-align: right;"><strong>70</strong></td>
+<td>Three blobs, sorted probability curves and numeric Brier scores compare isotonic and sigmoid fits. The reason for the stepped correction gets little explanation.</td>
+</tr>
+<tr class="odd">
+<td><a href="https://blog.roboflow.com/map-0-5-vs-map-0-5-0-95/">mAP at one IoU threshold versus ten</a></td>
+<td style="text-align: right;">82</td>
+<td style="text-align: right;">82</td>
+<td style="text-align: right;">88</td>
+<td style="text-align: right;"><strong>82</strong></td>
+<td>Ranked car detections and progressively overlapping boxes separate confidence from IoU. AP is summarized as area with little detail on interpolation and duplicate matching.</td>
+</tr>
+<tr class="even">
+<td><a href="https://scikit-learn.org/stable/auto_examples/classification/plot_lda.html">Linear discriminant analysis in high dimensions</a></td>
+<td style="text-align: right;">59</td>
+<td style="text-align: right;">65</td>
+<td style="text-align: right;">57</td>
+<td style="text-align: right;"><strong>59</strong></td>
+<td>A sample-to-feature sweep shows where ordinary LDA degrades. The covariance shrinkage mechanism and differences between the estimators are barely unpacked.</td>
+</tr>
+<tr class="odd">
+<td><a href="https://scikit-learn.org/stable/auto_examples/ensemble/plot_hgbt_regression.html">Histogram gradient boosting in practice</a></td>
+<td style="text-align: right;">85</td>
+<td style="text-align: right;">84</td>
+<td style="text-align: right;">84</td>
+<td style="text-align: right;"><strong>84</strong></td>
+<td>Load curves and quantile bands connect fitting choices to forecasting, with a time-validation warning. Boosting itself remains assumed.</td>
+</tr>
+<tr class="even">
+<td><a href="https://scikit-learn.org/stable/auto_examples/ensemble/plot_voting_decision_regions.html">Voting decision regions</a></td>
+<td style="text-align: right;">82</td>
+<td style="text-align: right;">81</td>
+<td style="text-align: right;">77</td>
+<td style="text-align: right;"><strong>81</strong></td>
+<td>Noisy XOR exposes different probability surfaces and a single prediction checks the weighted vote. Limited discussion of confident but miscalibrated inputs.</td>
+</tr>
+<tr class="odd">
+<td><a href="https://scikit-learn.org/stable/auto_examples/cluster/plot_coin_ward_segmentation.html">Ward clustering on coins</a></td>
+<td style="text-align: right;">62</td>
+<td style="text-align: right;">67</td>
+<td style="text-align: right;">58</td>
+<td style="text-align: right;"><strong>62</strong></td>
+<td>Coin outlines show spatial connectivity and the extra clusters required by background regions. Ward merge costs are left implicit.</td>
+</tr>
+<tr class="even">
+<td><a href="https://scikit-learn.org/stable/auto_examples/cluster/plot_coin_segmentation.html">Spectral clustering on coins</a></td>
+<td style="text-align: right;">64</td>
+<td style="text-align: right;">68</td>
+<td style="text-align: right;">64</td>
+<td style="text-align: right;"><strong>64</strong></td>
+<td>Three coin overlays compare label assignment methods. The conversion from pixel differences to an embedding and normalized cuts remains opaque.</td>
+</tr>
+<tr class="odd">
+<td><a href="https://docs.pytorch.org/tutorials/beginner/dcgan_faces_tutorial.html">PyTorch DCGAN tutorial</a></td>
+<td style="text-align: right;">84</td>
+<td style="text-align: right;">86</td>
+<td style="text-align: right;">87</td>
+<td style="text-align: right;"><strong>86</strong></td>
+<td>Generator and discriminator diagrams lead into alternating updates and face samples. Readers must sustain long training code before interpreting progress.</td>
+</tr>
+<tr class="even">
+<td><a href="https://lilianweng.github.io/posts/2018-08-12-vae/">From Autoencoder to Beta-VAE</a></td>
+<td style="text-align: right;">82</td>
+<td style="text-align: right;">80</td>
+<td style="text-align: right;">85</td>
+<td style="text-align: right;"><strong>82</strong></td>
+<td>Encoder schematics and latent distribution plots support the transition to variational inference. The later codebook and temporal variants add substantial notation without a runnable thread.</td>
+</tr>
+<tr class="odd">
+<td><a href="https://www.elastic.co/search-labs/blog/hnsw-graph">Elasticsearch HNSW graph performance</a></td>
+<td style="text-align: right;">84</td>
+<td style="text-align: right;">79</td>
+<td style="text-align: right;">83</td>
+<td style="text-align: right;"><strong>83</strong></td>
+<td>Layered graph traversal and neighbor diversity explain why more edges can cost memory and insertion time. A reproducible parameter sweep is missing.</td>
+</tr>
+<tr class="even">
+<td><a href="https://docs.python.org/3/tutorial/venv.html">Python virtual environments</a></td>
+<td style="text-align: right;">71</td>
+<td style="text-align: right;">72</td>
+<td style="text-align: right;">73</td>
+<td style="text-align: right;"><strong>72</strong></td>
+<td>Conflicting package versions motivate isolated interpreters, then a command sequence shows pinning. Little visual support for which executable is active.</td>
+</tr>
+<tr class="odd">
+<td><a href="https://packaging.python.org/en/latest/tutorials/packaging-projects/">PyPA · Packaging Python projects</a></td>
+<td style="text-align: right;">76</td>
+<td style="text-align: right;">74</td>
+<td style="text-align: right;">77</td>
+<td style="text-align: right;"><strong>76</strong></td>
+<td>A directory tree and TestPyPI round trip connect metadata to an installable package. Multiple build backends make the first path harder to follow.</td>
+</tr>
+<tr class="even">
+<td><a href="https://google.github.io/eng-practices/review/reviewer/looking-for.html">Google · What to look for in a code review</a></td>
+<td style="text-align: right;">56</td>
+<td style="text-align: right;">59</td>
+<td style="text-align: right;">68</td>
+<td style="text-align: right;"><strong>59</strong></td>
+<td>Review context and exceptions temper a strong checklist. No sample diff shows how to balance design against style.</td>
+</tr>
+<tr class="odd">
+<td><a href="https://book.the-turing-way.org/reproducible-research/ci/">The Turing Way · Continuous integration</a></td>
+<td style="text-align: right;">56</td>
+<td style="text-align: right;">52</td>
+<td style="text-align: right;">61</td>
+<td style="text-align: right;"><strong>56</strong></td>
+<td>A sketch and research consequences explain why frequent integration matters. The overview stops before a failing check or concrete pipeline.</td>
+</tr>
+<tr class="even">
+<td><a href="https://fastapi.tiangolo.com/deployment/concepts/">FastAPI · Deployment concepts</a></td>
+<td style="text-align: right;">81</td>
+<td style="text-align: right;">76</td>
+<td style="text-align: right;">77</td>
+<td style="text-align: right;"><strong>77</strong></td>
+<td>The 1 GB model replicated across workers makes process memory tangible. Multiple tool lists leave the deployment sequence largely conceptual.</td>
+</tr>
+<tr class="odd">
+<td><a href="https://jakevdp.github.io/PythonDataScienceHandbook/02.06-boolean-arrays-and-masks.html">Jake VanderPlas · Counting rainy days</a></td>
+<td style="text-align: right;">85</td>
+<td style="text-align: right;">83</td>
+<td style="text-align: right;">88</td>
+<td style="text-align: right;"><strong>85</strong></td>
+<td>Seattle rain motivates masks, reductions and seasonal comparisons. The bitwise versus logical operator trap is clear, though a cell-level mask picture would aid the histogram.</td>
+</tr>
+<tr class="even">
+<td><a href="https://cs50.harvard.edu/python/notes/5/">CS50P · Unit tests</a></td>
+<td style="text-align: right;">77</td>
+<td style="text-align: right;">76</td>
+<td style="text-align: right;">76</td>
+<td style="text-align: right;"><strong>76</strong></td>
+<td>A cumbersome calculator test evolves into smaller pytest cases including raised exceptions. Little visual structure connects branches to coverage.</td>
+</tr>
+<tr class="odd">
+<td><a href="https://missing.csail.mit.edu/2026/debugging-profiling/">MIT · Debugging and profiling</a></td>
+<td style="text-align: right;">78</td>
+<td style="text-align: right;">73</td>
+<td style="text-align: right;">79</td>
+<td style="text-align: right;"><strong>78</strong></td>
+<td>Heisenbugs motivate replay and the flame graph connects samples to bottlenecks. Numerous tool introductions interrupt the progression from diagnosis to measurement.</td>
+</tr>
+<tr class="even">
+<td><a href="https://visionbook.mit.edu/image_processing_fourier.html">MIT · Fourier analysis</a></td>
+<td style="text-align: right;">92</td>
+<td style="text-align: right;">88</td>
+<td style="text-align: right;">89</td>
+<td style="text-align: right;"><strong>89</strong></td>
+<td>Sine reconstructions and paired spectra give filtering a visual vocabulary. Boundary effects are explicit, but long complex-exponential derivations raise the entry cost.</td>
+</tr>
+<tr class="odd">
+<td><a href="https://scikit-image.org/docs/stable/auto_examples/features_detection/plot_template.html">scikit-image · Template matching</a></td>
+<td style="text-align: right;">73</td>
+<td style="text-align: right;">66</td>
+<td style="text-align: right;">70</td>
+<td style="text-align: right;"><strong>70</strong></td>
+<td>A coin, image and response map make the peak location clear. The code finds one match without testing scale changes or explaining normalization.</td>
+</tr>
+<tr class="even">
+<td><a href="https://visionbook.mit.edu/3d_scene_understanding_stereo.html">MIT · Stereo vision</a></td>
+<td style="text-align: right;">91</td>
+<td style="text-align: right;">91</td>
+<td style="text-align: right;">93</td>
+<td style="text-align: right;"><strong>91</strong></td>
+<td>Estimating boat distance leads naturally to triangulation, disparities and correspondence. The essential and fundamental matrices require sustained prior geometry knowledge.</td>
+</tr>
+<tr class="odd">
+<td><a href="https://scikit-image.org/docs/stable/auto_examples/transform/plot_matching.html">scikit-image · Robust matching using RANSAC</a></td>
+<td style="text-align: right;">80</td>
+<td style="text-align: right;">73</td>
+<td style="text-align: right;">75</td>
+<td style="text-align: right;"><strong>75</strong></td>
+<td>Known affine parameters let readers check the inlier plot and compare naive and robust fitting. Sample size and residual cutoff choices go unexplained.</td>
+</tr>
+<tr class="even">
+<td><a href="https://scikit-image.org/docs/stable/auto_examples/features_detection/plot_sift.html">SIFT detection and matching</a></td>
+<td style="text-align: right;">63</td>
+<td style="text-align: right;">62</td>
+<td style="text-align: right;">61</td>
+<td style="text-align: right;"><strong>62</strong></td>
+<td>Rotated and warped scenes test descriptor matching visually. The detector and descriptor mechanisms remain inside the library call.</td>
+</tr>
+<tr class="odd">
+<td><a href="https://visionbook.mit.edu/imaging_geometry.html">MIT · Camera modeling and calibration</a></td>
+<td style="text-align: right;">85</td>
+<td style="text-align: right;">86</td>
+<td style="text-align: right;">92</td>
+<td style="text-align: right;"><strong>86</strong></td>
+<td>World and camera axes anchor projection equations and a toy calibration. Long matrix derivations delay the first practical check.</td>
+</tr>
+<tr class="even">
+<td><a href="https://visionbook.mit.edu/optical_flow.html">MIT · Optical flow estimation</a></td>
+<td style="text-align: right;">91</td>
+<td style="text-align: right;">90</td>
+<td style="text-align: right;">93</td>
+<td style="text-align: right;"><strong>91</strong></td>
+<td>A rotating sphere and changing light separate apparent brightness motion from geometry. Gradient and multiscale estimates are compared, though the matrix derivation is demanding.</td>
+</tr>
+<tr class="odd">
+<td><a href="https://scikit-image.org/docs/stable/auto_examples/registration/plot_opticalflow.html">scikit-image · Registering images with optical flow</a></td>
+<td style="text-align: right;">75</td>
+<td style="text-align: right;">71</td>
+<td style="text-align: right;">72</td>
+<td style="text-align: right;"><strong>72</strong></td>
+<td>Color-channel overlays and a particle vector field show registration quality. Little explains how the iterative solver chooses a displacement.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="additional-alammar-articles">Additional Alammar articles</h2>
+<p>The video score covers the article and poster. YouTube playback was excluded.</p>
+<table>
+<thead>
+<tr class="header">
+<th>Reading</th>
+<th style="text-align: right;">A</th>
+<th style="text-align: right;">B</th>
+<th style="text-align: right;">C</th>
+<th style="text-align: right;">Median</th>
+<th>Evidence</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><a href="feedforward.html">A Visual And Interactive Look at Basic Neural Network Math</a></td>
+<td style="text-align: right;">81</td>
+<td style="text-align: right;">83</td>
+<td style="text-align: right;">80</td>
+<td style="text-align: right;"><strong>81</strong></td>
+<td>Titanic rows become weighted sums and interactive sigmoid outputs. The promised deeper network stops at ReLU, leaving the claimed accuracy gain untested.</td>
+</tr>
+<tr class="even">
+<td><a href="explainable-ai.html">Explainable AI Cheat Sheet</a></td>
+<td style="text-align: right;">56</td>
+<td style="text-align: right;">52</td>
+<td style="text-align: right;">51</td>
+<td style="text-align: right;"><strong>52</strong></td>
+<td>The branching chart separates explaining decisions from probing internals. Named techniques such as LIME and TCAV lack a worked prediction or a reliability check.</td>
+</tr>
+<tr class="odd">
+<td><a href="https://jalammar.github.io/how-gpt3-works-visualizations-animations/">How GPT3 Works - Visualizations and Animations</a></td>
+<td style="text-align: right;">84</td>
+<td style="text-align: right;">81</td>
+<td style="text-align: right;">82</td>
+<td style="text-align: right;"><strong>82</strong></td>
+<td>Sliding windows and colored token tracks separate training from generation. The React prompt is labeled as conjecture, and the decoder computation is delegated to the GPT-2 article.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="checking-the-copies">Checking the copies</h2>
+<p>Use Python 3.11 or later with lxml, Pillow, PyYAML, Pandoc and Git. The conversion used Pandoc 3.1.11.1. Place each repository from <a href="sources.json">sources.json</a> at its recorded revision in a cache folder under its top-level key. Include its assets and notices. In the cache’s linked directory, save the files in <a href="linked.json">linked.json</a> by their recorded names and all <a href="web.json">web pages</a> by snapshot name. Distill figure keys 0–7 refer to static captures of the article’s diagrams. Figure 8 is a local plot of its embedded chart data. Use the corresponding PNGs from the reading’s media directory, matching their filename prefixes to the hashes. Google’s examples are expanded and answer explanations are folded. Writing good code is regenerated directly from the local course chapter. Changes on the live sites can prevent a later exact match.</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="ex">python</span> tools/import_readings.py /path/to/cache <span class="at">--check</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="ex">python</span> tools/check_reading_scores.py</span></code></pre></div>
+<p>The importer checks upstream Git blobs and linked file hashes, rebuilds the Markdown body and compares it against the committed copies and <a href="checksums.json">verification manifest</a>. It checks the published scikit-learn cells against the corresponding notebooks, and CS50 code blocks against the HTML. One large PNG is re-encoded as lossless WebP with identical decoded RGBA pixels. Web demos and alternative language tabs may require the original site. These checks verify reproducibility. They cannot guarantee identical layout or math display in every viewer.</p>
+<p>The <a href="editions.json">additional editions</a> are separate from the original importer. Their manifest records source hashes and the final Markdown, notice and asset hashes. The score checker verifies the local edition after stripping generated navigation. For upstream comparison use the recorded source links and hashes. Dynamic HTML may change. The SSD and ViT editions use compressed images and local WebM versions of the animations with preview frames. The program examples in those tutorials rely on external packages, training data and services. The offline reading includes the explanations, code and figures. Only the local architecture experiment is designed to run from a bare Python installation.</p>
+</main>
+<!-- lesson-nav -->
+<nav aria-label="Reading order" style="font:16px/1.6 system-ui;text-align:center;padding:16px 4px"><a href="README.html">Contents</a></nav>
+<!-- /lesson-nav -->
+</body></html>

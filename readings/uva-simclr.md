@@ -249,11 +249,7 @@ Global seed set to 42
 ```
 
 
-
-```text
-<Figure size 720x360 with 1 Axes>
-```
-
+![](media/2002d512d9358f725aa3b1e0.svg)
 
 We see the wide variety of our data augmentation, including randomly cropping, grayscaling, gaussian blur, and color distortion. Thus, it remains a challenging task for the model to match two, independently augmented patches of the same image.
 
@@ -717,11 +713,7 @@ for k, score in zip(dataset_sizes, test_scores):
 ```
 
 
-
-```text
-<Figure size 432x288 with 1 Axes>
-```
-
+![](media/3ed9932e6684aa2af6db7d90.svg)
 
 
 ```text
