@@ -1,0 +1,281 @@
+<!doctype html><html lang="en" data-source-edition><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Importance of Feature Scaling</title><style>
+body{max-width:860px;margin:auto;padding:20px;font:18px/1.65 system-ui,sans-serif;color:#182c40}
+a{color:#065987}img,video{max-width:100%;height:auto}pre,math[display=block],table{overflow:auto;display:block}
+pre{background:#f1f6fa;padding:15px;font:15px/1.5 monospace}
+th,td{padding:6px 12px;border:1px solid #bbb}table{border-collapse:collapse}
+summary{cursor:pointer;color:#065987}blockquote{margin:12px 0;padding:8px 18px;background:#eff6fa}
+h1,h2,h3{line-height:1.25}html{overflow-wrap:anywhere}iframe{width:100%;border:0;height:680px}
+article{display:flow-root}pre{tab-size:4}pre code{font:inherit}.k,.kn,.kd,.keyword,.cf,.kw{font-weight:bold;color:#78419e}.sd,.s,.s1,.s2,.st{color:#a23621}.c,.c1,.co{color:#546561;font-style:italic}.na,.nf,.fu{color:#005d85}.output,.input,.prompt,.sphx-glr-script-out{margin:1em 0}.prompt{color:#57578d;font:15px monospace}.output pre,.sphx-glr-script-out pre{background:#f8f8f8;border-left:3px solid silver}.imageblock,.align-center,figure{text-align:center;margin:1em auto}.title,figcaption{font-style:italic}.admonitionblock,aside,details{padding:1em;background:#edf5f8;margin:1em auto}summary{font-weight:bold;cursor:pointer}math{max-width:100%;overflow:auto}math[display=block]{padding:.6em 0}.display,.demo{display:block;overflow:auto}.demo{padding:1em 0}.figure-contents{width:820px;text-align:left;margin:0 auto;line-height:1.35}.authors-affiliations,.byline .grid{display:grid;grid-template-columns:1fr 1fr;gap:.35em}.byline p{margin:0}d-appendix,d-article,d-title,d-byline,d-contents,d-citation-list,distill-appendix{display:block}.references li{margin-bottom:.75em}.quiz label{display:block;cursor:pointer;padding:.5em}.quiz label:has(input:checked){background:#d9efff} .quiz [data-answer]{margin:.5em 0} .quiz button{font:inherit;color:white;background:#065987;padding:.3em .7em;border:0;cursor:pointer}.quiz{margin:1em 0;border:1px solid #c7deee;padding:1em}.tab-pane{display:none}.tab-pane.active{display:block}.nav-tabs{list-style:none;display:flex;flex-wrap:wrap;padding:0;gap:.5em}.nav-tabs a{display:block;padding:.5em;background:#edf5f8}.nav-tabs .active{font-weight:bold;border-bottom:3px solid}video{display:block;margin:auto}</style></head><body>
+<!-- lesson-nav -->
+<nav aria-label="Reading order" style="font:16px/1.6 system-ui;text-align:center;padding:16px 4px"><a href="01-tabular-data-exploration.html">← Previous · Exploring tabular data</a> · <a href="README.html">Contents</a> · <a href="regression-course.html">Next · Linear regression · from loss to gradient descent and the quiz →</a></nav>
+<!-- /lesson-nav -->
+<main><blockquote>
+<p><a href="https://scikit-learn.org/stable/auto_examples/preprocessing/plot_scaling_importance.html">Original</a> · The scikit-learn developers · <a href="licenses/ml-scaling.txt">BSD 3-Clause</a><br> Offline HTML edition with local plots and original code outputs.</p>
+</blockquote><details><summary>Background reading</summary><a href="introducing-sklearn.html">Introducing Scikit-Learn</a> · <a href="principal-component-analysis.html">Principal component analysis</a></details><hr><article class="sphx-glr-example-title" id="source-article">
+<span id="sphx-glr-auto-examples-preprocessing-plot-scaling-importance-py"></span><h1>Importance of Feature Scaling</h1>
+<p>Feature scaling through standardization, also called Z-score normalization, is
+an important preprocessing step for many machine learning algorithms. It
+involves rescaling each feature such that it has a standard deviation of 1 and a
+mean of 0.</p>
+<p>Even if tree based models are (almost) not affected by scaling, many other
+algorithms require features to be normalized, often for different reasons: to
+ease the convergence (such as a non-penalized logistic regression), to create a
+completely different model fit compared to the fit with unscaled data (such as
+KNeighbors models). The latter is demonstrated on the first part of the present
+example.</p>
+<p>On the second part of the example we show how Principal Component Analysis (PCA)
+is impacted by normalization of features. To illustrate this, we compare the
+principal components found using <a class="reference internal" href="https://scikit-learn.org/stable/modules/generated/sklearn.decomposition.PCA.html#sklearn.decomposition.PCA" title="sklearn.decomposition.PCA"><code class="xref py py-class docutils literal notranslate"><span class="pre">PCA</span></code></a> on unscaled
+data with those obtained when using a
+<a class="reference internal" href="https://scikit-learn.org/stable/modules/generated/sklearn.preprocessing.StandardScaler.html#sklearn.preprocessing.StandardScaler" title="sklearn.preprocessing.StandardScaler"><code class="xref py py-class docutils literal notranslate"><span class="pre">StandardScaler</span></code></a> to scale data first.</p>
+<p>In the last part of the example we show the effect of the normalization on the
+accuracy of a model trained on PCA-reduced data.</p>
+<div class="highlight-Python notranslate"><div class="highlight"><pre><span class="c1"># Authors: The scikit-learn developers</span><span class="w">
+</span><span class="c1"># SPDX-License-Identifier: BSD-3-Clause</span><span class="w">
+</span></pre></div></div>
+<section id="load-and-prepare-data">
+<h2>Load and prepare data</h2>
+<p>The dataset used is the <a class="reference internal" href="https://scikit-learn.org/stable/datasets/toy_dataset.html#wine-dataset"><span class="std std-ref">Wine recognition dataset</span></a> available at UCI. This dataset has
+continuous features that are heterogeneous in scale due to differing
+properties that they measure (e.g. alcohol content and malic acid).</p>
+<div class="highlight-Python notranslate"><div class="highlight"><pre><span class="kn">from</span><span class="w"> </span><span class="nn">sklearn</span><span class="nn">.</span><span class="nn">datasets</span><span class="w"> </span><span class="kn">import</span> <a class="sphx-glr-backref-module-sklearn-datasets sphx-glr-backref-type-py-function reference internal" href="https://scikit-learn.org/stable/modules/generated/sklearn.datasets.load_wine.html#sklearn.datasets.load_wine" title="sklearn.datasets.load_wine"><span class="n">load_wine</span></a><span class="w">
+</span><span class="kn">from</span><span class="w"> </span><span class="nn">sklearn</span><span class="nn">.</span><span class="nn">model_selection</span><span class="w"> </span><span class="kn">import</span> <a class="sphx-glr-backref-module-sklearn-model_selection sphx-glr-backref-type-py-function reference internal" href="https://scikit-learn.org/stable/modules/generated/sklearn.model_selection.train_test_split.html#sklearn.model_selection.train_test_split" title="sklearn.model_selection.train_test_split"><span class="n">train_test_split</span></a><span class="w">
+</span><span class="kn">from</span><span class="w"> </span><span class="nn">sklearn</span><span class="nn">.</span><span class="nn">preprocessing</span><span class="w"> </span><span class="kn">import</span> <a class="sphx-glr-backref-module-sklearn-preprocessing sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="https://scikit-learn.org/stable/modules/generated/sklearn.preprocessing.StandardScaler.html#sklearn.preprocessing.StandardScaler" title="sklearn.preprocessing.StandardScaler"><span class="n">StandardScaler</span></a><span class="w">
+</span><span class="w">
+</span><span class="n">X</span><span class="p">,</span> <span class="n">y</span> <span class="o">=</span> <a class="sphx-glr-backref-module-sklearn-datasets sphx-glr-backref-type-py-function reference internal" href="https://scikit-learn.org/stable/modules/generated/sklearn.datasets.load_wine.html#sklearn.datasets.load_wine" title="sklearn.datasets.load_wine"><span class="n">load_wine</span></a><span class="p">(</span><span class="n">return_X_y</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">as_frame</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span><span class="w">
+</span><span class="n">scaler</span> <span class="o">=</span> <a class="sphx-glr-backref-module-sklearn-preprocessing sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="https://scikit-learn.org/stable/modules/generated/sklearn.preprocessing.StandardScaler.html#sklearn.preprocessing.StandardScaler" title="sklearn.preprocessing.StandardScaler"><span class="n">StandardScaler</span></a><span class="p">(</span><span class="p">)</span><span class="o">.</span><span class="n">set_output</span><span class="p">(</span><span class="n">transform</span><span class="o">=</span><span class="s2">"</span><span class="s2">pandas</span><span class="s2">"</span><span class="p">)</span><span class="w">
+</span><span class="w">
+</span><span class="n">X_train</span><span class="p">,</span> <span class="n">X_test</span><span class="p">,</span> <span class="n">y_train</span><span class="p">,</span> <span class="n">y_test</span> <span class="o">=</span> <a class="sphx-glr-backref-module-sklearn-model_selection sphx-glr-backref-type-py-function reference internal" href="https://scikit-learn.org/stable/modules/generated/sklearn.model_selection.train_test_split.html#sklearn.model_selection.train_test_split" title="sklearn.model_selection.train_test_split"><span class="n">train_test_split</span></a><span class="p">(</span><span class="w">
+</span>    <span class="n">X</span><span class="p">,</span> <span class="n">y</span><span class="p">,</span> <span class="n">test_size</span><span class="o">=</span><span class="mf">0.30</span><span class="p">,</span> <span class="n">random_state</span><span class="o">=</span><span class="mi">42</span><span class="w">
+</span><span class="p">)</span><span class="w">
+</span><span class="n">scaled_X_train</span> <span class="o">=</span> <span class="n">scaler</span><span class="o">.</span><span class="n">fit_transform</span><span class="p">(</span><span class="n">X_train</span><span class="p">)</span><span class="w">
+</span></pre></div></div>
+</section>
+<section id="effect-of-rescaling-on-a-k-neighbors-models">
+<span id="neighbors-scaling"></span><h2>Effect of rescaling on a k-neighbors models</h2>
+<p>For the sake of visualizing the decision boundary of a
+<a class="reference internal" href="https://scikit-learn.org/stable/modules/generated/sklearn.neighbors.KNeighborsClassifier.html#sklearn.neighbors.KNeighborsClassifier" title="sklearn.neighbors.KNeighborsClassifier"><code class="xref py py-class docutils literal notranslate"><span class="pre">KNeighborsClassifier</span></code></a>, in this section we select a
+subset of 2 features that have values with different orders of magnitude.</p>
+<p>Keep in mind that using a subset of the features to train the model may likely
+leave out feature with high predictive impact, resulting in a decision
+boundary that is much worse in comparison to a model trained on the full set
+of features.</p>
+<div class="highlight-Python notranslate"><div class="highlight"><pre><span class="kn">import</span><span class="w"> </span><span class="nn">matplotlib</span><span class="nn">.</span><span class="nn">pyplot</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">plt</span><span class="w">
+</span><span class="kn">from</span><span class="w"> </span><span class="nn">matplotlib</span><span class="nn">.</span><span class="nn">colors</span><span class="w"> </span><span class="kn">import</span> <a class="sphx-glr-backref-module-matplotlib-colors sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://matplotlib.org/stable/api/_as_gen/matplotlib.colors.ListedColormap.html#matplotlib.colors.ListedColormap" title="matplotlib.colors.ListedColormap"><span class="n">ListedColormap</span></a><span class="w">
+</span><span class="w">
+</span><span class="kn">from</span><span class="w"> </span><span class="nn">sklearn</span><span class="nn">.</span><span class="nn">inspection</span><span class="w"> </span><span class="kn">import</span> <span class="n">DecisionBoundaryDisplay</span><span class="w">
+</span><span class="kn">from</span><span class="w"> </span><span class="nn">sklearn</span><span class="nn">.</span><span class="nn">neighbors</span><span class="w"> </span><span class="kn">import</span> <a class="sphx-glr-backref-module-sklearn-neighbors sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="https://scikit-learn.org/stable/modules/generated/sklearn.neighbors.KNeighborsClassifier.html#sklearn.neighbors.KNeighborsClassifier" title="sklearn.neighbors.KNeighborsClassifier"><span class="n">KNeighborsClassifier</span></a><span class="w">
+</span><span class="w">
+</span><span class="n">X_plot</span> <span class="o">=</span> <span class="n">X</span><span class="p">[</span><span class="p">[</span><span class="s2">"</span><span class="s2">proline</span><span class="s2">"</span><span class="p">,</span> <span class="s2">"</span><span class="s2">hue</span><span class="s2">"</span><span class="p">]</span><span class="p">]</span><span class="w">
+</span><span class="n">X_plot_scaled</span> <span class="o">=</span> <span class="n">scaler</span><span class="o">.</span><span class="n">fit_transform</span><span class="p">(</span><span class="n">X_plot</span><span class="p">)</span><span class="w">
+</span><span class="n">clf</span> <span class="o">=</span> <a class="sphx-glr-backref-module-sklearn-neighbors sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="https://scikit-learn.org/stable/modules/generated/sklearn.neighbors.KNeighborsClassifier.html#sklearn.neighbors.KNeighborsClassifier" title="sklearn.neighbors.KNeighborsClassifier"><span class="n">KNeighborsClassifier</span></a><span class="p">(</span><span class="n">n_neighbors</span><span class="o">=</span><span class="mi">20</span><span class="p">)</span><span class="w">
+</span><span class="w">
+</span><span class="w">
+</span><span class="k">def</span><span class="w"> </span><span class="nf">fit_and_plot_model</span><span class="p">(</span><span class="n">X_plot</span><span class="p">,</span> <span class="n">y</span><span class="p">,</span> <span class="n">clf</span><span class="p">,</span> <span class="n">ax</span><span class="p">)</span><span class="p">:</span><span class="w">
+</span>    <span class="n">clf</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">X_plot</span><span class="p">,</span> <span class="n">y</span><span class="p">)</span><span class="w">
+</span>    <span class="n">disp</span> <span class="o">=</span> <a class="sphx-glr-backref-module-sklearn-inspection-DecisionBoundaryDisplay sphx-glr-backref-type-py-method reference internal" href="https://scikit-learn.org/stable/modules/generated/sklearn.inspection.DecisionBoundaryDisplay.html#sklearn.inspection.DecisionBoundaryDisplay.from_estimator" title="sklearn.inspection.DecisionBoundaryDisplay.from_estimator"><span class="n">DecisionBoundaryDisplay</span><span class="o">.</span><span class="n">from_estimator</span></a><span class="p">(</span><span class="w">
+</span>        <span class="n">clf</span><span class="p">,</span><span class="w">
+</span>        <span class="n">X_plot</span><span class="p">,</span><span class="w">
+</span>        <span class="n">response_method</span><span class="o">=</span><span class="s2">"</span><span class="s2">predict</span><span class="s2">"</span><span class="p">,</span><span class="w">
+</span>        <span class="n">alpha</span><span class="o">=</span><span class="mf">0.5</span><span class="p">,</span><span class="w">
+</span>        <span class="n">ax</span><span class="o">=</span><span class="n">ax</span><span class="p">,</span><span class="w">
+</span>    <span class="p">)</span><span class="w">
+</span>    <span class="n">cmap</span> <span class="o">=</span> <a class="sphx-glr-backref-module-matplotlib-colors sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://matplotlib.org/stable/api/_as_gen/matplotlib.colors.ListedColormap.html#matplotlib.colors.ListedColormap" title="matplotlib.colors.ListedColormap"><span class="n">ListedColormap</span></a><span class="p">(</span><span class="n">disp</span><span class="o">.</span><span class="n">target_colors_</span><span class="p">)</span><span class="w">
+</span>    <span class="n">disp</span><span class="o">.</span><span class="n">ax_</span><span class="o">.</span><span class="n">scatter</span><span class="p">(</span><span class="w">
+</span>        <span class="n">X_plot</span><span class="p">[</span><span class="s2">"</span><span class="s2">proline</span><span class="s2">"</span><span class="p">]</span><span class="p">,</span> <span class="n">X_plot</span><span class="p">[</span><span class="s2">"</span><span class="s2">hue</span><span class="s2">"</span><span class="p">]</span><span class="p">,</span> <span class="n">c</span><span class="o">=</span><span class="n">y</span><span class="p">,</span> <span class="n">cmap</span><span class="o">=</span><span class="n">cmap</span><span class="p">,</span> <span class="n">s</span><span class="o">=</span><span class="mi">20</span><span class="p">,</span> <span class="n">edgecolor</span><span class="o">=</span><span class="s2">"</span><span class="s2">k</span><span class="s2">"</span><span class="w">
+</span>    <span class="p">)</span><span class="w">
+</span>    <span class="n">disp</span><span class="o">.</span><span class="n">ax_</span><span class="o">.</span><span class="n">set_xlim</span><span class="p">(</span><span class="p">(</span><span class="n">X_plot</span><span class="p">[</span><span class="s2">"</span><span class="s2">proline</span><span class="s2">"</span><span class="p">]</span><span class="o">.</span><span class="n">min</span><span class="p">(</span><span class="p">)</span><span class="p">,</span> <span class="n">X_plot</span><span class="p">[</span><span class="s2">"</span><span class="s2">proline</span><span class="s2">"</span><span class="p">]</span><span class="o">.</span><span class="n">max</span><span class="p">(</span><span class="p">)</span><span class="p">)</span><span class="p">)</span><span class="w">
+</span>    <span class="n">disp</span><span class="o">.</span><span class="n">ax_</span><span class="o">.</span><span class="n">set_ylim</span><span class="p">(</span><span class="p">(</span><span class="n">X_plot</span><span class="p">[</span><span class="s2">"</span><span class="s2">hue</span><span class="s2">"</span><span class="p">]</span><span class="o">.</span><span class="n">min</span><span class="p">(</span><span class="p">)</span><span class="p">,</span> <span class="n">X_plot</span><span class="p">[</span><span class="s2">"</span><span class="s2">hue</span><span class="s2">"</span><span class="p">]</span><span class="o">.</span><span class="n">max</span><span class="p">(</span><span class="p">)</span><span class="p">)</span><span class="p">)</span><span class="w">
+</span>    <span class="k">return</span> <span class="n">disp</span><span class="o">.</span><span class="n">ax_</span><span class="w">
+</span><span class="w">
+</span><span class="w">
+</span><span class="n">fig</span><span class="p">,</span> <span class="p">(</span><span class="n">ax1</span><span class="p">,</span> <span class="n">ax2</span><span class="p">)</span> <span class="o">=</span> <a class="sphx-glr-backref-module-matplotlib-pyplot sphx-glr-backref-type-py-function reference external" href="https://matplotlib.org/stable/api/_as_gen/matplotlib.pyplot.subplots.html#matplotlib.pyplot.subplots" title="matplotlib.pyplot.subplots"><span class="n">plt</span><span class="o">.</span><span class="n">subplots</span></a><span class="p">(</span><span class="n">ncols</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">12</span><span class="p">,</span> <span class="mi">6</span><span class="p">)</span><span class="p">)</span><span class="w">
+</span><span class="w">
+</span><span class="n">fit_and_plot_model</span><span class="p">(</span><span class="n">X_plot</span><span class="p">,</span> <span class="n">y</span><span class="p">,</span> <span class="n">clf</span><span class="p">,</span> <span class="n">ax1</span><span class="p">)</span><span class="w">
+</span><span class="n">ax1</span><span class="o">.</span><span class="n">set_title</span><span class="p">(</span><span class="s2">"</span><span class="s2">KNN without scaling</span><span class="s2">"</span><span class="p">)</span><span class="w">
+</span><span class="w">
+</span><span class="n">fit_and_plot_model</span><span class="p">(</span><span class="n">X_plot_scaled</span><span class="p">,</span> <span class="n">y</span><span class="p">,</span> <span class="n">clf</span><span class="p">,</span> <span class="n">ax2</span><span class="p">)</span><span class="w">
+</span><span class="n">ax2</span><span class="o">.</span><span class="n">set_xlabel</span><span class="p">(</span><span class="s2">"</span><span class="s2">scaled proline</span><span class="s2">"</span><span class="p">)</span><span class="w">
+</span><span class="n">ax2</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="s2">"</span><span class="s2">scaled hue</span><span class="s2">"</span><span class="p">)</span><span class="w">
+</span><span class="n">_</span> <span class="o">=</span> <span class="n">ax2</span><span class="o">.</span><span class="n">set_title</span><span class="p">(</span><span class="s2">"</span><span class="s2">KNN with scaling</span><span class="s2">"</span><span class="p">)</span><span class="w">
+</span></pre></div></div>
+<img src="media/cf7f1cd6cef3e354d7a20e05.png" alt="KNN without scaling, KNN with scaling" class="sphx-glr-single-img"><p>Here the decision boundary shows that fitting scaled or non-scaled data lead
+to completely different models. The reason is that the variable “proline” has
+values which vary between 0 and 1,000; whereas the variable “hue” varies
+between 1 and 10. Because of this, distances between samples are mostly
+impacted by differences in values of “proline”, while values of the “hue” will
+be comparatively ignored. If one uses
+<a class="reference internal" href="https://scikit-learn.org/stable/modules/generated/sklearn.preprocessing.StandardScaler.html#sklearn.preprocessing.StandardScaler" title="sklearn.preprocessing.StandardScaler"><code class="xref py py-class docutils literal notranslate"><span class="pre">StandardScaler</span></code></a> to normalize this database,
+both scaled values lay approximately between -3 and 3 and the neighbors
+structure will be impacted more or less equivalently by both variables.</p>
+</section>
+<section id="effect-of-rescaling-on-a-pca-dimensional-reduction">
+<h2>Effect of rescaling on a PCA dimensional reduction</h2>
+<p>Dimensional reduction using <a class="reference internal" href="https://scikit-learn.org/stable/modules/generated/sklearn.decomposition.PCA.html#sklearn.decomposition.PCA" title="sklearn.decomposition.PCA"><code class="xref py py-class docutils literal notranslate"><span class="pre">PCA</span></code></a> consists of
+finding the features that maximize the variance. If one feature varies more
+than the others only because of their respective scales,
+<a class="reference internal" href="https://scikit-learn.org/stable/modules/generated/sklearn.decomposition.PCA.html#sklearn.decomposition.PCA" title="sklearn.decomposition.PCA"><code class="xref py py-class docutils literal notranslate"><span class="pre">PCA</span></code></a> would determine that such feature
+dominates the direction of the principal components.</p>
+<p>We can inspect the first principal components using all the original features:</p>
+<div class="highlight-Python notranslate"><div class="highlight"><pre><span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span><span class="w">
+</span><span class="w">
+</span><span class="kn">from</span><span class="w"> </span><span class="nn">sklearn</span><span class="nn">.</span><span class="nn">decomposition</span><span class="w"> </span><span class="kn">import</span> <a class="sphx-glr-backref-module-sklearn-decomposition sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="https://scikit-learn.org/stable/modules/generated/sklearn.decomposition.PCA.html#sklearn.decomposition.PCA" title="sklearn.decomposition.PCA"><span class="n">PCA</span></a><span class="w">
+</span><span class="w">
+</span><span class="n">pca</span> <span class="o">=</span> <a class="sphx-glr-backref-module-sklearn-decomposition sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="https://scikit-learn.org/stable/modules/generated/sklearn.decomposition.PCA.html#sklearn.decomposition.PCA" title="sklearn.decomposition.PCA"><span class="n">PCA</span></a><span class="p">(</span><span class="n">n_components</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">X_train</span><span class="p">)</span><span class="w">
+</span><span class="n">scaled_pca</span> <span class="o">=</span> <a class="sphx-glr-backref-module-sklearn-decomposition sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="https://scikit-learn.org/stable/modules/generated/sklearn.decomposition.PCA.html#sklearn.decomposition.PCA" title="sklearn.decomposition.PCA"><span class="n">PCA</span></a><span class="p">(</span><span class="n">n_components</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">scaled_X_train</span><span class="p">)</span><span class="w">
+</span><span class="n">X_train_transformed</span> <span class="o">=</span> <span class="n">pca</span><span class="o">.</span><span class="n">transform</span><span class="p">(</span><span class="n">X_train</span><span class="p">)</span><span class="w">
+</span><span class="n">X_train_std_transformed</span> <span class="o">=</span> <span class="n">scaled_pca</span><span class="o">.</span><span class="n">transform</span><span class="p">(</span><span class="n">scaled_X_train</span><span class="p">)</span><span class="w">
+</span><span class="w">
+</span><span class="n">first_pca_component</span> <span class="o">=</span> <a class="sphx-glr-backref-module-pandas sphx-glr-backref-type-py-class sphx-glr-backref-instance reference external" href="https://pandas.pydata.org/pandas-docs/stable/reference/api/pandas.DataFrame.html#pandas.DataFrame" title="pandas.DataFrame"><span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span></a><span class="p">(</span><span class="w">
+</span>    <span class="n">pca</span><span class="o">.</span><span class="n">components_</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="p">,</span> <span class="n">index</span><span class="o">=</span><span class="n">X</span><span class="o">.</span><span class="n">columns</span><span class="p">,</span> <span class="n">columns</span><span class="o">=</span><span class="p">[</span><span class="s2">"</span><span class="s2">without scaling</span><span class="s2">"</span><span class="p">]</span><span class="w">
+</span><span class="p">)</span><span class="w">
+</span><span class="n">first_pca_component</span><span class="p">[</span><span class="s2">"</span><span class="s2">with scaling</span><span class="s2">"</span><span class="p">]</span> <span class="o">=</span> <span class="n">scaled_pca</span><span class="o">.</span><span class="n">components_</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="w">
+</span><span class="n">first_pca_component</span><span class="o">.</span><span class="n">plot</span><span class="o">.</span><span class="n">bar</span><span class="p">(</span><span class="w">
+</span>    <span class="n">title</span><span class="o">=</span><span class="s2">"</span><span class="s2">Weights of the first principal component</span><span class="s2">"</span><span class="p">,</span> <span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">6</span><span class="p">,</span> <span class="mi">8</span><span class="p">)</span><span class="w">
+</span><span class="p">)</span><span class="w">
+</span><span class="w">
+</span><span class="n">_</span> <span class="o">=</span> <a class="sphx-glr-backref-module-matplotlib-pyplot sphx-glr-backref-type-py-function reference external" href="https://matplotlib.org/stable/api/_as_gen/matplotlib.pyplot.tight_layout.html#matplotlib.pyplot.tight_layout" title="matplotlib.pyplot.tight_layout"><span class="n">plt</span><span class="o">.</span><span class="n">tight_layout</span></a><span class="p">(</span><span class="p">)</span><span class="w">
+</span></pre></div></div>
+<img src="media/baa561284bc4c4454e245da4.png" alt="Weights of the first principal component" class="sphx-glr-single-img"><p>Indeed we find that the “proline” feature dominates the direction of the first
+principal component without scaling, being about two orders of magnitude above
+the other features. This is contrasted when observing the first principal
+component for the scaled version of the data, where the orders of magnitude
+are roughly the same across all the features.</p>
+<p>We can visualize the distribution of the principal components in both cases:</p>
+<div class="highlight-Python notranslate"><div class="highlight"><pre><span class="n">fig</span><span class="p">,</span> <span class="p">(</span><span class="n">ax1</span><span class="p">,</span> <span class="n">ax2</span><span class="p">)</span> <span class="o">=</span> <a class="sphx-glr-backref-module-matplotlib-pyplot sphx-glr-backref-type-py-function reference external" href="https://matplotlib.org/stable/api/_as_gen/matplotlib.pyplot.subplots.html#matplotlib.pyplot.subplots" title="matplotlib.pyplot.subplots"><span class="n">plt</span><span class="o">.</span><span class="n">subplots</span></a><span class="p">(</span><span class="n">nrows</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">ncols</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="mi">5</span><span class="p">)</span><span class="p">)</span><span class="w">
+</span><span class="w">
+</span><span class="n">target_classes</span> <span class="o">=</span> <span class="nb">range</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">3</span><span class="p">)</span><span class="w">
+</span><span class="n">colors</span> <span class="o">=</span> <span class="p">(</span><span class="s2">"</span><span class="s2">blue</span><span class="s2">"</span><span class="p">,</span> <span class="s2">"</span><span class="s2">red</span><span class="s2">"</span><span class="p">,</span> <span class="s2">"</span><span class="s2">green</span><span class="s2">"</span><span class="p">)</span><span class="w">
+</span><span class="n">markers</span> <span class="o">=</span> <span class="p">(</span><span class="s2">"</span><span class="s2">^</span><span class="s2">"</span><span class="p">,</span> <span class="s2">"</span><span class="s2">s</span><span class="s2">"</span><span class="p">,</span> <span class="s2">"</span><span class="s2">o</span><span class="s2">"</span><span class="p">)</span><span class="w">
+</span><span class="w">
+</span><span class="k">for</span> <span class="n">target_class</span><span class="p">,</span> <span class="n">color</span><span class="p">,</span> <span class="n">marker</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">target_classes</span><span class="p">,</span> <span class="n">colors</span><span class="p">,</span> <span class="n">markers</span><span class="p">)</span><span class="p">:</span><span class="w">
+</span>    <span class="n">ax1</span><span class="o">.</span><span class="n">scatter</span><span class="p">(</span><span class="w">
+</span>        <span class="n">x</span><span class="o">=</span><span class="n">X_train_transformed</span><span class="p">[</span><span class="n">y_train</span> <span class="o">==</span> <span class="n">target_class</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span><span class="p">,</span><span class="w">
+</span>        <span class="n">y</span><span class="o">=</span><span class="n">X_train_transformed</span><span class="p">[</span><span class="n">y_train</span> <span class="o">==</span> <span class="n">target_class</span><span class="p">,</span> <span class="mi">1</span><span class="p">]</span><span class="p">,</span><span class="w">
+</span>        <span class="n">color</span><span class="o">=</span><span class="n">color</span><span class="p">,</span><span class="w">
+</span>        <span class="n">label</span><span class="o">=</span><span class="sa">f</span><span class="s2">"</span><span class="s2">class </span><span class="si">{</span><span class="n">target_class</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span><span class="w">
+</span>        <span class="n">alpha</span><span class="o">=</span><span class="mf">0.5</span><span class="p">,</span><span class="w">
+</span>        <span class="n">marker</span><span class="o">=</span><span class="n">marker</span><span class="p">,</span><span class="w">
+</span>    <span class="p">)</span><span class="w">
+</span><span class="w">
+</span>    <span class="n">ax2</span><span class="o">.</span><span class="n">scatter</span><span class="p">(</span><span class="w">
+</span>        <span class="n">x</span><span class="o">=</span><span class="n">X_train_std_transformed</span><span class="p">[</span><span class="n">y_train</span> <span class="o">==</span> <span class="n">target_class</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span><span class="p">,</span><span class="w">
+</span>        <span class="n">y</span><span class="o">=</span><span class="n">X_train_std_transformed</span><span class="p">[</span><span class="n">y_train</span> <span class="o">==</span> <span class="n">target_class</span><span class="p">,</span> <span class="mi">1</span><span class="p">]</span><span class="p">,</span><span class="w">
+</span>        <span class="n">color</span><span class="o">=</span><span class="n">color</span><span class="p">,</span><span class="w">
+</span>        <span class="n">label</span><span class="o">=</span><span class="sa">f</span><span class="s2">"</span><span class="s2">class </span><span class="si">{</span><span class="n">target_class</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span><span class="w">
+</span>        <span class="n">alpha</span><span class="o">=</span><span class="mf">0.5</span><span class="p">,</span><span class="w">
+</span>        <span class="n">marker</span><span class="o">=</span><span class="n">marker</span><span class="p">,</span><span class="w">
+</span>    <span class="p">)</span><span class="w">
+</span><span class="w">
+</span><span class="n">ax1</span><span class="o">.</span><span class="n">set_title</span><span class="p">(</span><span class="s2">"</span><span class="s2">Unscaled training dataset after PCA</span><span class="s2">"</span><span class="p">)</span><span class="w">
+</span><span class="n">ax2</span><span class="o">.</span><span class="n">set_title</span><span class="p">(</span><span class="s2">"</span><span class="s2">Standardized training dataset after PCA</span><span class="s2">"</span><span class="p">)</span><span class="w">
+</span><span class="w">
+</span><span class="k">for</span> <span class="n">ax</span> <span class="ow">in</span> <span class="p">(</span><span class="n">ax1</span><span class="p">,</span> <span class="n">ax2</span><span class="p">)</span><span class="p">:</span><span class="w">
+</span>    <span class="n">ax</span><span class="o">.</span><span class="n">set_xlabel</span><span class="p">(</span><span class="s2">"</span><span class="s2">1st principal component</span><span class="s2">"</span><span class="p">)</span><span class="w">
+</span>    <span class="n">ax</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="s2">"</span><span class="s2">2nd principal component</span><span class="s2">"</span><span class="p">)</span><span class="w">
+</span>    <span class="n">ax</span><span class="o">.</span><span class="n">legend</span><span class="p">(</span><span class="n">loc</span><span class="o">=</span><span class="s2">"</span><span class="s2">upper right</span><span class="s2">"</span><span class="p">)</span><span class="w">
+</span>    <span class="n">ax</span><span class="o">.</span><span class="n">grid</span><span class="p">(</span><span class="p">)</span><span class="w">
+</span><span class="w">
+</span><span class="n">_</span> <span class="o">=</span> <a class="sphx-glr-backref-module-matplotlib-pyplot sphx-glr-backref-type-py-function reference external" href="https://matplotlib.org/stable/api/_as_gen/matplotlib.pyplot.tight_layout.html#matplotlib.pyplot.tight_layout" title="matplotlib.pyplot.tight_layout"><span class="n">plt</span><span class="o">.</span><span class="n">tight_layout</span></a><span class="p">(</span><span class="p">)</span><span class="w">
+</span></pre></div></div>
+<img src="media/bace98e3dcdfbe1c9dc260f9.png" alt="Unscaled training dataset after PCA, Standardized training dataset after PCA" class="sphx-glr-single-img"><p>From the plot above we observe that scaling the features before reducing the
+dimensionality results in components with the same order of magnitude. In this
+case it also improves the separability of the classes. Indeed, in the next
+section we confirm that a better separability has a good repercussion on the
+overall model’s performance.</p>
+</section>
+<section id="effect-of-rescaling-on-model-s-performance">
+<h2>Effect of rescaling on model’s performance</h2>
+<p>First we show how the optimal regularization of a
+<a class="reference internal" href="https://scikit-learn.org/stable/modules/generated/sklearn.linear_model.LogisticRegressionCV.html#sklearn.linear_model.LogisticRegressionCV" title="sklearn.linear_model.LogisticRegressionCV"><code class="xref py py-class docutils literal notranslate"><span class="pre">LogisticRegressionCV</span></code></a> depends on the scaling or
+non-scaling of the data:</p>
+<div class="highlight-Python notranslate"><div class="highlight"><pre><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span><span class="w">
+</span><span class="w">
+</span><span class="kn">from</span><span class="w"> </span><span class="nn">sklearn</span><span class="nn">.</span><span class="nn">linear_model</span><span class="w"> </span><span class="kn">import</span> <a class="sphx-glr-backref-module-sklearn-linear_model sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="https://scikit-learn.org/stable/modules/generated/sklearn.linear_model.LogisticRegressionCV.html#sklearn.linear_model.LogisticRegressionCV" title="sklearn.linear_model.LogisticRegressionCV"><span class="n">LogisticRegressionCV</span></a><span class="w">
+</span><span class="kn">from</span><span class="w"> </span><span class="nn">sklearn</span><span class="nn">.</span><span class="nn">pipeline</span><span class="w"> </span><span class="kn">import</span> <a class="sphx-glr-backref-module-sklearn-pipeline sphx-glr-backref-type-py-function reference internal" href="https://scikit-learn.org/stable/modules/generated/sklearn.pipeline.make_pipeline.html#sklearn.pipeline.make_pipeline" title="sklearn.pipeline.make_pipeline"><span class="n">make_pipeline</span></a><span class="w">
+</span><span class="w">
+</span><span class="n">alphas</span> <span class="o">=</span> <a class="sphx-glr-backref-module-numpy sphx-glr-backref-type-py-function reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.logspace.html#numpy.logspace" title="numpy.logspace"><span class="n">np</span><span class="o">.</span><span class="n">logspace</span></a><span class="p">(</span><span class="o">-</span><span class="mi">5</span><span class="p">,</span> <span class="mi">5</span><span class="p">,</span> <span class="mi">21</span><span class="p">)</span><span class="w">
+</span><span class="w">
+</span><span class="n">unscaled_clf</span> <span class="o">=</span> <a class="sphx-glr-backref-module-sklearn-pipeline sphx-glr-backref-type-py-function reference internal" href="https://scikit-learn.org/stable/modules/generated/sklearn.pipeline.make_pipeline.html#sklearn.pipeline.make_pipeline" title="sklearn.pipeline.make_pipeline"><span class="n">make_pipeline</span></a><span class="p">(</span><span class="w">
+</span>    <span class="n">pca</span><span class="p">,</span><span class="w">
+</span>    <a class="sphx-glr-backref-module-sklearn-linear_model sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="https://scikit-learn.org/stable/modules/generated/sklearn.linear_model.LogisticRegressionCV.html#sklearn.linear_model.LogisticRegressionCV" title="sklearn.linear_model.LogisticRegressionCV"><span class="n">LogisticRegressionCV</span></a><span class="p">(</span><span class="w">
+</span>        <span class="n">alphas</span><span class="o">=</span><span class="n">alphas</span><span class="p">,</span><span class="w">
+</span>        <span class="n">scoring</span><span class="o">=</span><span class="s2">"</span><span class="s2">neg_log_loss</span><span class="s2">"</span><span class="p">,</span>  <span class="c1"># TODO(1.11): remove because it is default now</span><span class="w">
+</span>    <span class="p">)</span><span class="p">,</span><span class="w">
+</span><span class="p">)</span><span class="w">
+</span><span class="n">unscaled_clf</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">X_train</span><span class="p">,</span> <span class="n">y_train</span><span class="p">)</span><span class="w">
+</span><span class="w">
+</span><span class="n">scaled_clf</span> <span class="o">=</span> <a class="sphx-glr-backref-module-sklearn-pipeline sphx-glr-backref-type-py-function reference internal" href="https://scikit-learn.org/stable/modules/generated/sklearn.pipeline.make_pipeline.html#sklearn.pipeline.make_pipeline" title="sklearn.pipeline.make_pipeline"><span class="n">make_pipeline</span></a><span class="p">(</span><span class="w">
+</span>    <span class="n">scaler</span><span class="p">,</span><span class="w">
+</span>    <span class="n">pca</span><span class="p">,</span><span class="w">
+</span>    <a class="sphx-glr-backref-module-sklearn-linear_model sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="https://scikit-learn.org/stable/modules/generated/sklearn.linear_model.LogisticRegressionCV.html#sklearn.linear_model.LogisticRegressionCV" title="sklearn.linear_model.LogisticRegressionCV"><span class="n">LogisticRegressionCV</span></a><span class="p">(</span><span class="w">
+</span>        <span class="n">alphas</span><span class="o">=</span><span class="n">alphas</span><span class="p">,</span><span class="w">
+</span>        <span class="n">scoring</span><span class="o">=</span><span class="s2">"</span><span class="s2">neg_log_loss</span><span class="s2">"</span><span class="p">,</span>  <span class="c1"># TODO(1.11): remove because it is default now,</span><span class="w">
+</span>    <span class="p">)</span><span class="p">,</span><span class="w">
+</span><span class="p">)</span><span class="w">
+</span><span class="n">scaled_clf</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">X_train</span><span class="p">,</span> <span class="n">y_train</span><span class="p">)</span><span class="w">
+</span><span class="w">
+</span><span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="s2">Optimal alpha for the unscaled PCA: </span><span class="si">{</span><span class="n">unscaled_clf</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">alpha_</span><span class="si">:</span><span class="s2">.3g</span><span class="si">}</span><span class="se">\n</span><span class="s2">"</span><span class="p">)</span><span class="w">
+</span><span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="s2">Optimal alpha for the standardized data with PCA: </span><span class="si">{</span><span class="n">scaled_clf</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">alpha_</span><span class="si">:</span><span class="s2">.3g</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span><span class="w">
+</span></pre></div></div>
+<div class="sphx-glr-script-out highlight-none notranslate"><div class="highlight"><pre><span></span>Optimal alpha for the unscaled PCA: 1e+05
+
+Optimal alpha for the standardized data with PCA: 0.316
+</pre></div>
+</div>
+<p>The need for regularization is higher (higher values of <code class="docutils literal notranslate"><span class="pre">alpha</span></code>) for the data that
+was not scaled before applying PCA. We now evaluate the effect of scaling on
+the accuracy and the mean log-loss of the optimal models:</p>
+<div class="highlight-Python notranslate"><div class="highlight"><pre><span class="kn">from</span><span class="w"> </span><span class="nn">sklearn</span><span class="nn">.</span><span class="nn">metrics</span><span class="w"> </span><span class="kn">import</span> <a class="sphx-glr-backref-module-sklearn-metrics sphx-glr-backref-type-py-function reference internal" href="https://scikit-learn.org/stable/modules/generated/sklearn.metrics.accuracy_score.html#sklearn.metrics.accuracy_score" title="sklearn.metrics.accuracy_score"><span class="n">accuracy_score</span></a><span class="p">,</span> <a class="sphx-glr-backref-module-sklearn-metrics sphx-glr-backref-type-py-function reference internal" href="https://scikit-learn.org/stable/modules/generated/sklearn.metrics.log_loss.html#sklearn.metrics.log_loss" title="sklearn.metrics.log_loss"><span class="n">log_loss</span></a><span class="w">
+</span><span class="w">
+</span><span class="n">y_pred</span> <span class="o">=</span> <span class="n">unscaled_clf</span><span class="o">.</span><span class="n">predict</span><span class="p">(</span><span class="n">X_test</span><span class="p">)</span><span class="w">
+</span><span class="n">y_pred_scaled</span> <span class="o">=</span> <span class="n">scaled_clf</span><span class="o">.</span><span class="n">predict</span><span class="p">(</span><span class="n">X_test</span><span class="p">)</span><span class="w">
+</span><span class="n">y_proba</span> <span class="o">=</span> <span class="n">unscaled_clf</span><span class="o">.</span><span class="n">predict_proba</span><span class="p">(</span><span class="n">X_test</span><span class="p">)</span><span class="w">
+</span><span class="n">y_proba_scaled</span> <span class="o">=</span> <span class="n">scaled_clf</span><span class="o">.</span><span class="n">predict_proba</span><span class="p">(</span><span class="n">X_test</span><span class="p">)</span><span class="w">
+</span><span class="w">
+</span><span class="nb">print</span><span class="p">(</span><span class="s2">"</span><span class="s2">Test accuracy for the unscaled PCA</span><span class="s2">"</span><span class="p">)</span><span class="w">
+</span><span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><a class="sphx-glr-backref-module-sklearn-metrics sphx-glr-backref-type-py-function reference internal" href="https://scikit-learn.org/stable/modules/generated/sklearn.metrics.accuracy_score.html#sklearn.metrics.accuracy_score" title="sklearn.metrics.accuracy_score"><span class="n">accuracy_score</span></a><span class="p">(</span><span class="n">y_test</span><span class="p">,</span><span class="w"> </span><span class="n">y_pred</span><span class="p">)</span><span class="si">:</span><span class="s2">.2%</span><span class="si">}</span><span class="se">\n</span><span class="s2">"</span><span class="p">)</span><span class="w">
+</span><span class="nb">print</span><span class="p">(</span><span class="s2">"</span><span class="s2">Test accuracy for the standardized data with PCA</span><span class="s2">"</span><span class="p">)</span><span class="w">
+</span><span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><a class="sphx-glr-backref-module-sklearn-metrics sphx-glr-backref-type-py-function reference internal" href="https://scikit-learn.org/stable/modules/generated/sklearn.metrics.accuracy_score.html#sklearn.metrics.accuracy_score" title="sklearn.metrics.accuracy_score"><span class="n">accuracy_score</span></a><span class="p">(</span><span class="n">y_test</span><span class="p">,</span><span class="w"> </span><span class="n">y_pred_scaled</span><span class="p">)</span><span class="si">:</span><span class="s2">.2%</span><span class="si">}</span><span class="se">\n</span><span class="s2">"</span><span class="p">)</span><span class="w">
+</span><span class="nb">print</span><span class="p">(</span><span class="s2">"</span><span class="s2">Log-loss for the unscaled PCA</span><span class="s2">"</span><span class="p">)</span><span class="w">
+</span><span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><a class="sphx-glr-backref-module-sklearn-metrics sphx-glr-backref-type-py-function reference internal" href="https://scikit-learn.org/stable/modules/generated/sklearn.metrics.log_loss.html#sklearn.metrics.log_loss" title="sklearn.metrics.log_loss"><span class="n">log_loss</span></a><span class="p">(</span><span class="n">y_test</span><span class="p">,</span><span class="w"> </span><span class="n">y_proba</span><span class="p">)</span><span class="si">:</span><span class="s2">.3</span><span class="si">}</span><span class="se">\n</span><span class="s2">"</span><span class="p">)</span><span class="w">
+</span><span class="nb">print</span><span class="p">(</span><span class="s2">"</span><span class="s2">Log-loss for the standardized data with PCA</span><span class="s2">"</span><span class="p">)</span><span class="w">
+</span><span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><a class="sphx-glr-backref-module-sklearn-metrics sphx-glr-backref-type-py-function reference internal" href="https://scikit-learn.org/stable/modules/generated/sklearn.metrics.log_loss.html#sklearn.metrics.log_loss" title="sklearn.metrics.log_loss"><span class="n">log_loss</span></a><span class="p">(</span><span class="n">y_test</span><span class="p">,</span><span class="w"> </span><span class="n">y_proba_scaled</span><span class="p">)</span><span class="si">:</span><span class="s2">.3</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span><span class="w">
+</span></pre></div></div>
+<div class="sphx-glr-script-out highlight-none notranslate"><div class="highlight"><pre><span></span>Test accuracy for the unscaled PCA
+35.19%
+
+Test accuracy for the standardized data with PCA
+96.30%
+
+Log-loss for the unscaled PCA
+1.18
+
+Log-loss for the standardized data with PCA
+0.0721
+</pre></div>
+</div>
+<p>A clear difference in prediction accuracies is observed when the data is
+scaled before <a class="reference internal" href="https://scikit-learn.org/stable/modules/generated/sklearn.decomposition.PCA.html#sklearn.decomposition.PCA" title="sklearn.decomposition.PCA"><code class="xref py py-class docutils literal notranslate"><span class="pre">PCA</span></code></a>, as it vastly outperforms
+the unscaled version. This corresponds to the intuition obtained from the plot
+in the previous section, where the components become linearly separable when
+scaling before using <a class="reference internal" href="https://scikit-learn.org/stable/modules/generated/sklearn.decomposition.PCA.html#sklearn.decomposition.PCA" title="sklearn.decomposition.PCA"><code class="xref py py-class docutils literal notranslate"><span class="pre">PCA</span></code></a>.</p>
+<p>Notice that in this case the models with scaled features perform better than
+the models with non-scaled features because all the variables are expected to
+be predictive and we rather avoid some of them being comparatively ignored.</p>
+<p>If the variables in lower scales were not predictive, one may experience a
+decrease of the performance after scaling the features: noisy features would
+contribute more to the prediction after scaling and therefore scaling would
+increase overfitting.</p>
+<p>Last but not least, we observe that one achieves a lower log-loss by means of
+the scaling step.</p>
+
+
+
+
+</section>
+</article></main>
+<!-- lesson-nav -->
+<nav aria-label="Reading order" style="font:16px/1.6 system-ui;text-align:center;padding:16px 4px"><a href="01-tabular-data-exploration.html">← Previous · Exploring tabular data</a> · <a href="README.html">Contents</a> · <a href="regression-course.html">Next · Linear regression · from loss to gradient descent and the quiz →</a></nav>
+<!-- /lesson-nav -->
+</body></html>

@@ -9,15 +9,21 @@
 Learn what you can do with an image before you train a model. You'll straighten a tilted
 license plate and stitch two aerial photos together, then explain what makes those steps fail.
 
+Start with [how an image is represented](../../readings/image-basics.html). Then use [one photograph and four different outputs](../../readings/vision-tasks.html) to distinguish the tasks. For each one, say what goes in and what a correct answer must contain.
+
 ## Topics and local reading
+
+Recommended first (optional) · 3Blue1Brown · [Fourier transforms](../../readings/intuition/fourier-transforms.html) and [Fourier series](../../readings/intuition/fourier-series.html). Follow one frequency as it winds around a circle. Then start MIT’s chapter and look for the same idea along two image axes.
+
+Start with the [illustrated readings for this stage](../../readings/README.md#computer-vision). The table below links each topic to the course notes and exercises.
 
 | Topic | Reading in this repository | Apply and explain |
 |---|---|---|
-| Images, convolution, correlation and filters | [Signals, filters, edges and Fourier analysis](../reading/cv-filtering.md) | Explain sampling, padding, Gaussian/separable filters, normalized correlation and edge detection. |
-| Hough and Fourier | [Hough voting, cameras, stereo and projective geometry](../reading/cv-geometry.md); [Signals, filters, edges and Fourier analysis](../reading/cv-filtering.md) | Draw line voting and explain accumulator bins. FFT filtering is optional. |
-| Cameras, perspective and stereo | [Hough voting, cameras, stereo and projective geometry](../reading/cv-geometry.md) | Use homogeneous coordinates, transforms, epipolar constraints and depth/disparity assumptions. |
-| Corners, descriptors and robust matching | [Features, RANSAC, warping, optical flow and tracking](../reading/cv-matching-motion.md) | Explain Harris/SIFT, ambiguous matches, RANSAC and geometric model failure. |
-| Warping, pyramids, flow and tracking | [Features, RANSAC, warping, optical flow and tracking](../reading/cv-matching-motion.md); [Signals, filters, edges and Fourier analysis](../reading/cv-filtering.md) | Inspect inverse warp, interpolation, aliasing, brightness constancy and temporal confidence. |
+| Images, convolution, correlation and filters | [Signals, filters, edges and Fourier analysis](../reading/cv-filtering.md) · [Filtering](../../readings/1-image-filters.md) · [Thresholding](../../readings/thresholding.md) · [Morphological filtering](../../readings/morphological-filtering.html) | Explain sampling, padding, Gaussian/separable filters, normalized correlation and edge detection. |
+| Hough and Fourier | [Hough voting, cameras, stereo and projective geometry](../reading/cv-geometry.md); [Signals, filters, edges and Fourier analysis](../reading/cv-filtering.md) · [Finding lane lines](../../readings/finding-lane-lines-on-the-road.md) · [MIT · Fourier analysis](../../readings/mit-fourier.md) · [Interactive Fourier guide](../../readings/interactive-fourier.html) · [Hough lines, intuitively](../../readings/hough-lines.md) | Draw line voting and explain accumulator bins. FFT filtering is optional. |
+| Cameras, perspective and stereo | [Hough voting, cameras, stereo and projective geometry](../reading/cv-geometry.md) · [Part 1 · Cameras and two-view geometry](../../readings/part1-basics-and-two-view-geometry.md) | Use homogeneous coordinates, transforms, epipolar constraints and depth/disparity assumptions. |
+| Corners, descriptors and robust matching | [Features, RANSAC, warping and optical flow](../reading/cv-matching-motion.md) · [Part 2 · Reconstruction, estimation and RANSAC](../../readings/part2-reconstruction-and-estimation.md) | Explain Harris/SIFT, ambiguous matches, RANSAC and geometric model failure. |
+| Warping and optical flow | [Features, RANSAC, warping and optical flow](../reading/cv-matching-motion.md); [Signals, filters, edges and Fourier analysis](../reading/cv-filtering.md) · [MIT · Optical flow estimation](../../readings/mit-flow.md) | Inspect inverse warp, interpolation, aliasing, brightness constancy and temporal confidence. |
 
 ## Practical work
 

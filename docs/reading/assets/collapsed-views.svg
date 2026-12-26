@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 280" role="img" font-family="DejaVu Sans, sans-serif"><title>Two aircraft crops and an empty runway all coincide after collapse. Separating the runway keeps the positive pair together.</title>
+<rect x="0" y="0" width="720" height="280" rx="12" fill="#f2f6fa" stroke="none" stroke-width="2"/>
+<rect x="18" y="15" width="333" height="248" rx="6" fill="#ffffff" stroke="none" stroke-width="2"/>
+<text x="184" y="48" fill="#142e45" font-size="21" font-weight="600" text-anchor="middle">Collapsed</text>
+<text x="90" y="96" fill="#142e45" font-size="18" font-weight="600" text-anchor="middle">Plane</text>
+<path d="M90 108 L184 175" stroke="#007765" stroke-width="4" stroke-dasharray="none" stroke-linecap="round"/>
+<circle cx="184" cy="175" r="9" fill="#142e45"/>
+<text x="185" y="96" fill="#142e45" font-size="18" font-weight="600" text-anchor="middle">Crop</text>
+<path d="M185 108 L184 175" stroke="#007765" stroke-width="4" stroke-dasharray="none" stroke-linecap="round"/>
+<circle cx="184" cy="175" r="9" fill="#142e45"/>
+<text x="280" y="96" fill="#142e45" font-size="18" font-weight="600" text-anchor="middle">Runway</text>
+<path d="M280 108 L184 175" stroke="#bc4029" stroke-width="4" stroke-dasharray="none" stroke-linecap="round"/>
+<circle cx="184" cy="175" r="9" fill="#142e45"/>
+<text x="184" y="232" fill="#526579" font-size="19" font-weight="600" text-anchor="middle">All at (1, 0)</text>
+<rect x="368" y="15" width="333" height="248" rx="6" fill="#ffffff" stroke="none" stroke-width="2"/>
+<text x="534" y="48" fill="#142e45" font-size="21" font-weight="600" text-anchor="middle">Separated</text>
+<text x="440" y="96" fill="#142e45" font-size="18" font-weight="600" text-anchor="middle">Plane</text>
+<path d="M440 108 L453 175" stroke="#007765" stroke-width="4" stroke-dasharray="none" stroke-linecap="round"/>
+<circle cx="453" cy="175" r="9" fill="#007765"/>
+<text x="535" y="96" fill="#142e45" font-size="18" font-weight="600" text-anchor="middle">Crop</text>
+<path d="M535 108 L453 175" stroke="#007765" stroke-width="4" stroke-dasharray="none" stroke-linecap="round"/>
+<circle cx="453" cy="175" r="9" fill="#007765"/>
+<text x="630" y="96" fill="#142e45" font-size="18" font-weight="600" text-anchor="middle">Runway</text>
+<path d="M630 108 L625 175" stroke="#bc4029" stroke-width="4" stroke-dasharray="none" stroke-linecap="round"/>
+<circle cx="625" cy="175" r="9" fill="#bc4029"/>
+<text x="534" y="232" fill="#526579" font-size="19" font-weight="600" text-anchor="middle">(1, 0)             (0, 1)</text>
+</svg>

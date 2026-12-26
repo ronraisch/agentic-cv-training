@@ -1,0 +1,248 @@
+<!doctype html><html lang="en" data-notebook-render><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Gradient-boosting decision tree</title><style>
+body{max-width:860px;margin:auto;padding:20px;font:18px/1.65 system-ui,sans-serif;color:#182c40}
+a{color:#065987}img,video{max-width:100%;height:auto}pre,math[display=block],table{overflow:auto;display:block}
+pre{background:#f1f6fa;padding:15px;font:15px/1.5 monospace}
+th,td{padding:6px 12px;border:1px solid #bbb}table{border-collapse:collapse}
+summary{cursor:pointer;color:#065987}blockquote{margin:12px 0;padding:8px 18px;background:#eff6fa}
+h1,h2,h3{line-height:1.25}html{overflow-wrap:anywhere}iframe{width:100%;border:0;height:680px}
+.headerlink,.anchor-link{display:none}.sk-top-container{overflow:auto}.sk-top-container table{display:table}.sk-top-container th,.sk-top-container td{padding:3px 6px}.highlight .k,.highlight .kn,.highlight .kd{color:#007200;font-weight:bold}.highlight .s,.highlight .s1,.highlight .s2{color:#9a1010}.highlight .c1{color:#43677a}</style></head><body>
+<!-- lesson-nav -->
+<nav aria-label="Reading order" style="font:16px/1.6 system-ui;text-align:center;padding:16px 4px"><a href="ensemble-adaboost.html">← Previous · Adaptive Boosting (AdaBoost)</a> · <a href="README.html">Contents</a> · <a href="clustering-kmeans.html">Next · K-means in scikit-learn →</a></nav>
+<!-- /lesson-nav -->
+<main><blockquote>
+<p><a href="README.html">Reading index</a> · <a href="https://inria.github.io/scikit-learn-mooc/python_scripts/ensemble_gradient_boosting.html">Original</a> · <a href="https://github.com/INRIA/scikit-learn-mooc/blob/f09e4c5e8a624611787fca45d16ba408036d06d3/jupyterlite/files/notebooks/ensemble_gradient_boosting.ipynb">Pinned source</a><br> The scikit-learn MOOC developers · <a href="https://doi.org/10.5281/zenodo.7220306">DOI</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> · <a href="https://github.com/INRIA/scikit-learn-mooc/blob/3335e11/LICENSE">license</a><br> Markdown edition. Formatting and resource links converted for this collection.</p>
+<p>Background reading · <a href="ensemble-adaboost.html">AdaBoost</a></p></blockquote>
+<hr />
+<h1 id="gradient-boosting-decision-tree">Gradient-boosting decision tree</h1>
+<p>In this notebook, we present the gradient boosting decision tree (GBDT) algorithm.</p>
+<p>Even if AdaBoost and GBDT are both boosting algorithms, they are different in nature: the former assigns weights to specific samples, whereas GBDT fits successive decision trees on the residual errors (hence the name "gradient") of their preceding tree. Therefore, each new tree in the ensemble tries to refine its predictions by specifically addressing the errors made by the previous learner, instead of predicting the target directly.</p>
+<p>In this section, we provide some intuitions on the way learners are combined to give the final prediction. For such purpose, we tackle a single-feature regression problem, which is more intuitive for demonstrating the underlying machinery.</p>
+<p>Later in this notebook we compare the performance of GBDT (boosting) with that of a Random Forest (bagging) for a particular dataset.</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> pandas <span class="im">as</span> pd</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> generate_data(n_samples<span class="op">=</span><span class="dv">50</span>):</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>    <span class="co">&quot;&quot;&quot;Generate synthetic dataset. Returns `data_train`, `data_test`,</span></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="co">    `target_train`.&quot;&quot;&quot;</span></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>    x_max, x_min <span class="op">=</span> <span class="fl">1.4</span>, <span class="op">-</span><span class="fl">1.4</span></span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>    rng <span class="op">=</span> np.random.default_rng(<span class="dv">0</span>)  <span class="co"># Create a random number generator</span></span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>    x <span class="op">=</span> rng.uniform(x_min, x_max, size<span class="op">=</span>(n_samples,))</span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>    noise <span class="op">=</span> rng.normal(size<span class="op">=</span>(n_samples,)) <span class="op">*</span> <span class="fl">0.3</span></span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>    y <span class="op">=</span> x<span class="op">**</span><span class="dv">3</span> <span class="op">-</span> <span class="fl">0.5</span> <span class="op">*</span> x<span class="op">**</span><span class="dv">2</span> <span class="op">+</span> noise</span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>    data_train <span class="op">=</span> pd.DataFrame(x, columns<span class="op">=</span>[<span class="st">&quot;Feature&quot;</span>])</span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a>    data_test <span class="op">=</span> pd.DataFrame(</span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a>        np.linspace(x_max, x_min, num<span class="op">=</span><span class="dv">300</span>), columns<span class="op">=</span>[<span class="st">&quot;Feature&quot;</span>]</span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a>    target_train <span class="op">=</span> pd.Series(y, name<span class="op">=</span><span class="st">&quot;Target&quot;</span>)</span>
+<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> data_train, data_test, target_train</span>
+<span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-23"><a href="#cb1-23" aria-hidden="true" tabindex="-1"></a>data_train, data_test, target_train <span class="op">=</span> generate_data()</span></code></pre></div>
+<div class="sourceCode" id="cb2"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> matplotlib.pyplot <span class="im">as</span> plt</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> seaborn <span class="im">as</span> sns</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>sns.scatterplot(</span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>    x<span class="op">=</span>data_train[<span class="st">&quot;Feature&quot;</span>], y<span class="op">=</span>target_train, color<span class="op">=</span><span class="st">&quot;black&quot;</span>, alpha<span class="op">=</span><span class="fl">0.5</span></span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>_ <span class="op">=</span> plt.title(<span class="st">&quot;Synthetic regression dataset&quot;</span>)</span></code></pre></div>
+<p><img src="media/15b68c911f00693924d822f5.png" /></p>
+<p>As we previously discussed, boosting is based on assembling a sequence of learners. We start by creating a decision tree regressor. We set the depth of the tree to underfit the data on purpose.</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.tree <span class="im">import</span> DecisionTreeRegressor</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>tree <span class="op">=</span> DecisionTreeRegressor(max_depth<span class="op">=</span><span class="dv">3</span>, random_state<span class="op">=</span><span class="dv">0</span>)</span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>tree.fit(data_train, target_train)</span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>target_train_predicted <span class="op">=</span> tree.predict(data_train)</span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>target_test_predicted <span class="op">=</span> tree.predict(data_test)</span></code></pre></div>
+<p>Using the term "test" here refers to data not used for training. It should not be confused with data coming from a train-test split, as it was generated in equally-spaced intervals for the visual evaluation of the predictions.</p>
+<p>To avoid writing the same code in multiple places we define a helper function to plot the data samples as well as the decision tree predictions and residuals.</p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> plot_decision_tree_with_residuals(y_train, y_train_pred, y_test_pred):</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>    <span class="co">&quot;&quot;&quot;Plot the synthetic data, predictions, and residuals for a decision tree.</span></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a><span class="co">    Handles are returned to allow custom legends for the plot.&quot;&quot;&quot;</span></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>    _fig_, ax <span class="op">=</span> plt.subplots()</span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>    <span class="co"># plot the data</span></span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>    sns.scatterplot(</span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>        x<span class="op">=</span>data_train[<span class="st">&quot;Feature&quot;</span>], y<span class="op">=</span>y_train, color<span class="op">=</span><span class="st">&quot;black&quot;</span>, alpha<span class="op">=</span><span class="fl">0.5</span>, ax<span class="op">=</span>ax</span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a>    <span class="co"># plot the predictions</span></span>
+<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a>    line_predictions <span class="op">=</span> ax.plot(data_test[<span class="st">&quot;Feature&quot;</span>], y_test_pred, <span class="st">&quot;--&quot;</span>)</span>
+<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a>    <span class="co"># plot the residuals</span></span>
+<span id="cb4-13"><a href="#cb4-13" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> value, true, predicted <span class="kw">in</span> <span class="bu">zip</span>(</span>
+<span id="cb4-14"><a href="#cb4-14" aria-hidden="true" tabindex="-1"></a>        data_train[<span class="st">&quot;Feature&quot;</span>], y_train, y_train_pred</span>
+<span id="cb4-15"><a href="#cb4-15" aria-hidden="true" tabindex="-1"></a>    ):</span>
+<span id="cb4-16"><a href="#cb4-16" aria-hidden="true" tabindex="-1"></a>        lines_residuals <span class="op">=</span> ax.plot(</span>
+<span id="cb4-17"><a href="#cb4-17" aria-hidden="true" tabindex="-1"></a>            [value, value], [true, predicted], color<span class="op">=</span><span class="st">&quot;red&quot;</span></span>
+<span id="cb4-18"><a href="#cb4-18" aria-hidden="true" tabindex="-1"></a>        )</span>
+<span id="cb4-19"><a href="#cb4-19" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-20"><a href="#cb4-20" aria-hidden="true" tabindex="-1"></a>    handles <span class="op">=</span> [line_predictions[<span class="dv">0</span>], lines_residuals[<span class="dv">0</span>]]</span>
+<span id="cb4-21"><a href="#cb4-21" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-22"><a href="#cb4-22" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> handles, ax</span></code></pre></div>
+<div class="sourceCode" id="cb5"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>handles, ax <span class="op">=</span> plot_decision_tree_with_residuals(</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>    target_train, target_train_predicted, target_test_predicted</span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>legend_labels <span class="op">=</span> [<span class="st">&quot;Initial decision tree&quot;</span>, <span class="st">&quot;Initial residuals&quot;</span>]</span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>ax.legend(handles, legend_labels, bbox_to_anchor<span class="op">=</span>(<span class="fl">1.05</span>, <span class="fl">0.8</span>), loc<span class="op">=</span><span class="st">&quot;upper left&quot;</span>)</span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>_ <span class="op">=</span> ax.set_title(<span class="st">&quot;Decision Tree together </span><span class="ch">\n</span><span class="st">with errors on the training set&quot;</span>)</span></code></pre></div>
+<p><img src="media/9a116965bb8133ee4bfe4d8d.png" /></p>
+<div class="admonition tip alert alert-warning">
+<p class="first admonition-title" style="font-weight: bold;">Tip</p>
+<p class="last">In the cell above, we manually edited the legend to get only a single label
+for all the residual lines.</p>
+</div>
+Since the tree underfits the data, its accuracy is far from perfect on the
+training data. We can observe this in the figure above by looking at the
+difference between the predictions and the ground-truth data. We represent
+these errors, called "residuals", using solid red lines.
+
+<p>Indeed, our initial tree is not expressive enough to handle the complexity of the data, as shown by the residuals. In a gradient-boosting algorithm, the idea is to create a second tree which, given the same <code>data</code>, tries to predict the residuals instead of the vector <code>target</code>, i.e. we have a second tree that is able to predict the errors made by the initial tree.</p>
+<p>Let's train such a tree.</p>
+<div class="sourceCode" id="cb6"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>residuals <span class="op">=</span> target_train <span class="op">-</span> target_train_predicted</span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>tree_residuals <span class="op">=</span> DecisionTreeRegressor(max_depth<span class="op">=</span><span class="dv">5</span>, random_state<span class="op">=</span><span class="dv">0</span>)</span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>tree_residuals.fit(data_train, residuals)</span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>target_train_predicted_residuals <span class="op">=</span> tree_residuals.predict(data_train)</span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a>target_test_predicted_residuals <span class="op">=</span> tree_residuals.predict(data_test)</span></code></pre></div>
+<div class="sourceCode" id="cb7"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>handles, ax <span class="op">=</span> plot_decision_tree_with_residuals(</span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>    residuals,</span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>    target_train_predicted_residuals,</span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>    target_test_predicted_residuals,</span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>legend_labels <span class="op">=</span> [</span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;Predicted residuals&quot;</span>,</span>
+<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;Residuals of the</span><span class="ch">\n</span><span class="st">predicted residuals&quot;</span>,</span>
+<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a>]</span>
+<span id="cb7-10"><a href="#cb7-10" aria-hidden="true" tabindex="-1"></a>ax.legend(handles, legend_labels, bbox_to_anchor<span class="op">=</span>(<span class="fl">1.05</span>, <span class="fl">0.8</span>), loc<span class="op">=</span><span class="st">&quot;upper left&quot;</span>)</span>
+<span id="cb7-11"><a href="#cb7-11" aria-hidden="true" tabindex="-1"></a>_ <span class="op">=</span> ax.set_title(<span class="st">&quot;Prediction of the initial residuals&quot;</span>)</span></code></pre></div>
+<p><img src="media/a4a3778869152286bcd5c54c.png" /></p>
+<p>We see that this new tree only manages to fit some of the residuals. We now focus on a specific sample from the training set (as we know that the sample can be well predicted using two successive trees). We will use this sample to explain how the predictions of both trees are combined. Let's first select this sample in <code>data_train</code>.</p>
+<div class="sourceCode" id="cb8"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>sample <span class="op">=</span> data_train.iloc[[<span class="op">-</span><span class="dv">7</span>]]</span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>x_sample <span class="op">=</span> sample[<span class="st">&quot;Feature&quot;</span>].iloc[<span class="dv">0</span>]</span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>target_true <span class="op">=</span> target_train.iloc[<span class="op">-</span><span class="dv">7</span>]</span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a>target_true_residual <span class="op">=</span> residuals.iloc[<span class="op">-</span><span class="dv">7</span>]</span></code></pre></div>
+<p>Let's plot the original data, the predictions of the initial decision tree and highlight our sample of interest, i.e. this is just a zoom of the plot displaying the initial shallow tree.</p>
+<div class="sourceCode" id="cb9"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>handles, ax <span class="op">=</span> plot_decision_tree_with_residuals(</span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>    target_train, target_train_predicted, target_test_predicted</span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>ax.scatter(</span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a>    sample, target_true, label<span class="op">=</span><span class="st">&quot;Sample of interest&quot;</span>, color<span class="op">=</span><span class="st">&quot;tab:orange&quot;</span>, s<span class="op">=</span><span class="dv">200</span></span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a>ax.set_xlim([<span class="op">-</span><span class="dv">1</span>, <span class="dv">0</span>])</span>
+<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a>ax.legend(bbox_to_anchor<span class="op">=</span>(<span class="fl">1.05</span>, <span class="fl">0.8</span>), loc<span class="op">=</span><span class="st">&quot;upper left&quot;</span>)</span>
+<span id="cb9-9"><a href="#cb9-9" aria-hidden="true" tabindex="-1"></a>_ <span class="op">=</span> ax.set_title(<span class="st">&quot;Zoom of sample of interest</span><span class="ch">\n</span><span class="st">in the initial decision tree&quot;</span>)</span></code></pre></div>
+<p><img src="media/f94468c036dbd9dda8fa8e11.png" /></p>
+<p>Similarly we plot a zoom of the plot with the prediction of the initial residuals</p>
+<div class="sourceCode" id="cb10"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>handles, ax <span class="op">=</span> plot_decision_tree_with_residuals(</span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>    residuals,</span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>    target_train_predicted_residuals,</span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a>    target_test_predicted_residuals,</span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a>plt.scatter(</span>
+<span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a>    sample,</span>
+<span id="cb10-8"><a href="#cb10-8" aria-hidden="true" tabindex="-1"></a>    target_true_residual,</span>
+<span id="cb10-9"><a href="#cb10-9" aria-hidden="true" tabindex="-1"></a>    label<span class="op">=</span><span class="st">&quot;Sample of interest&quot;</span>,</span>
+<span id="cb10-10"><a href="#cb10-10" aria-hidden="true" tabindex="-1"></a>    color<span class="op">=</span><span class="st">&quot;tab:orange&quot;</span>,</span>
+<span id="cb10-11"><a href="#cb10-11" aria-hidden="true" tabindex="-1"></a>    s<span class="op">=</span><span class="dv">200</span>,</span>
+<span id="cb10-12"><a href="#cb10-12" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb10-13"><a href="#cb10-13" aria-hidden="true" tabindex="-1"></a>legend_labels <span class="op">=</span> [</span>
+<span id="cb10-14"><a href="#cb10-14" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;Predicted residuals&quot;</span>,</span>
+<span id="cb10-15"><a href="#cb10-15" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;Residuals of the</span><span class="ch">\n</span><span class="st">predicted residuals&quot;</span>,</span>
+<span id="cb10-16"><a href="#cb10-16" aria-hidden="true" tabindex="-1"></a>]</span>
+<span id="cb10-17"><a href="#cb10-17" aria-hidden="true" tabindex="-1"></a>ax.set_xlim([<span class="op">-</span><span class="dv">1</span>, <span class="dv">0</span>])</span>
+<span id="cb10-18"><a href="#cb10-18" aria-hidden="true" tabindex="-1"></a>ax.legend(bbox_to_anchor<span class="op">=</span>(<span class="fl">1.05</span>, <span class="fl">0.8</span>), loc<span class="op">=</span><span class="st">&quot;upper left&quot;</span>)</span>
+<span id="cb10-19"><a href="#cb10-19" aria-hidden="true" tabindex="-1"></a>_ <span class="op">=</span> ax.set_title(<span class="st">&quot;Zoom of sample of interest</span><span class="ch">\n</span><span class="st">in the initial residuals&quot;</span>)</span></code></pre></div>
+<p><img src="media/1b9c4cf6aa9308423db58cf0.png" /></p>
+<p>For our sample of interest, our initial tree is making an error (small residual). When fitting the second tree, the residual in this case is perfectly fitted and predicted. We can quantitatively check this prediction using the fitted tree. First, let's check the prediction of the initial tree and compare it with the true value.</p>
+<div class="sourceCode" id="cb11"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f&quot;True value to predict for f(x=</span><span class="sc">{</span>x_sample<span class="sc">:.3f}</span><span class="ss">) = </span><span class="sc">{</span>target_true<span class="sc">:.3f}</span><span class="ss">&quot;</span>)</span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>y_pred_first_tree <span class="op">=</span> tree.predict(sample)[<span class="dv">0</span>]</span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(</span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a>    <span class="ss">f&quot;Prediction of the first decision tree for x=</span><span class="sc">{</span>x_sample<span class="sc">:.3f}</span><span class="ss">: &quot;</span></span>
+<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a>    <span class="ss">f&quot;y=</span><span class="sc">{</span>y_pred_first_tree<span class="sc">:.3f}</span><span class="ss">&quot;</span></span>
+<span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb11-8"><a href="#cb11-8" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f&quot;Error of the tree: </span><span class="sc">{</span>target_true <span class="op">-</span> y_pred_first_tree<span class="sc">:.3f}</span><span class="ss">&quot;</span>)</span></code></pre></div>
+<pre class="text"><code>True value to predict for f(x=-0.454) = -0.417
+Prediction of the first decision tree for x=-0.454: y=-0.016
+Error of the tree: -0.401</code></pre>
+<p>As we visually observed, we have a small error. Now, we can use the second tree to try to predict this residual.</p>
+<div class="sourceCode" id="cb13"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(</span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a>    <span class="ss">f&quot;Prediction of the residual for x=</span><span class="sc">{</span>x_sample<span class="sc">:.3f}</span><span class="ss">: &quot;</span></span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a>    <span class="ss">f&quot;</span><span class="sc">{</span>tree_residuals<span class="sc">.</span>predict(sample)[<span class="dv">0</span>]<span class="sc">:.3f}</span><span class="ss">&quot;</span></span>
+<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div>
+<pre class="text"><code>Prediction of the residual for x=-0.454: -0.401</code></pre>
+<p>We see that our second tree is capable of predicting the exact residual (error) of our first tree. Therefore, we can predict the value of <code>x</code> by summing the prediction of all the trees in the ensemble.</p>
+<div class="sourceCode" id="cb15"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a>y_pred_first_and_second_tree <span class="op">=</span> (</span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a>    y_pred_first_tree <span class="op">+</span> tree_residuals.predict(sample)[<span class="dv">0</span>]</span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(</span>
+<span id="cb15-5"><a href="#cb15-5" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;Prediction of the first and second decision trees combined for &quot;</span></span>
+<span id="cb15-6"><a href="#cb15-6" aria-hidden="true" tabindex="-1"></a>    <span class="ss">f&quot;x=</span><span class="sc">{</span>x_sample<span class="sc">:.3f}</span><span class="ss">: y=</span><span class="sc">{</span>y_pred_first_and_second_tree<span class="sc">:.3f}</span><span class="ss">&quot;</span></span>
+<span id="cb15-7"><a href="#cb15-7" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb15-8"><a href="#cb15-8" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f&quot;Error of the tree: </span><span class="sc">{</span>target_true <span class="op">-</span> y_pred_first_and_second_tree<span class="sc">:.3f}</span><span class="ss">&quot;</span>)</span></code></pre></div>
+<pre class="text"><code>Prediction of the first and second decision trees combined for x=-0.454: y=-0.417
+Error of the tree: 0.000</code></pre>
+<p>We chose a sample for which only two trees were enough to make the perfect prediction. However, we saw in the previous plot that two trees were not enough to correct the residuals of all samples. Therefore, one needs to add several trees to the ensemble to successfully correct the error (i.e. the second tree corrects the first tree's error, while the third tree corrects the second tree's error and so on).</p>
+<h2 id="first-comparison-of-gbdt-vs-random-forests">First comparison of GBDT vs. random forests</h2>
+<p>We now compare the generalization performance of random-forest and gradient boosting on the California housing dataset.</p>
+<div class="sourceCode" id="cb17"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.datasets <span class="im">import</span> fetch_california_housing</span>
+<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.model_selection <span class="im">import</span> cross_validate</span>
+<span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb17-4"><a href="#cb17-4" aria-hidden="true" tabindex="-1"></a>data, target <span class="op">=</span> fetch_california_housing(return_X_y<span class="op">=</span><span class="va">True</span>, as_frame<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb17-5"><a href="#cb17-5" aria-hidden="true" tabindex="-1"></a>target <span class="op">*=</span> <span class="dv">100</span>  <span class="co"># rescale the target in k$</span></span></code></pre></div>
+<div class="sourceCode" id="cb18"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.ensemble <span class="im">import</span> GradientBoostingRegressor</span>
+<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb18-3"><a href="#cb18-3" aria-hidden="true" tabindex="-1"></a>gradient_boosting <span class="op">=</span> GradientBoostingRegressor(n_estimators<span class="op">=</span><span class="dv">200</span>)</span>
+<span id="cb18-4"><a href="#cb18-4" aria-hidden="true" tabindex="-1"></a>cv_results_gbdt <span class="op">=</span> cross_validate(</span>
+<span id="cb18-5"><a href="#cb18-5" aria-hidden="true" tabindex="-1"></a>    gradient_boosting,</span>
+<span id="cb18-6"><a href="#cb18-6" aria-hidden="true" tabindex="-1"></a>    data,</span>
+<span id="cb18-7"><a href="#cb18-7" aria-hidden="true" tabindex="-1"></a>    target,</span>
+<span id="cb18-8"><a href="#cb18-8" aria-hidden="true" tabindex="-1"></a>    scoring<span class="op">=</span><span class="st">&quot;neg_mean_absolute_error&quot;</span>,</span>
+<span id="cb18-9"><a href="#cb18-9" aria-hidden="true" tabindex="-1"></a>    n_jobs<span class="op">=</span><span class="dv">2</span>,</span>
+<span id="cb18-10"><a href="#cb18-10" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div>
+<div class="sourceCode" id="cb19"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&quot;Gradient Boosting Decision Tree&quot;</span>)</span>
+<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(</span>
+<span id="cb19-3"><a href="#cb19-3" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;Mean absolute error via cross-validation: &quot;</span></span>
+<span id="cb19-4"><a href="#cb19-4" aria-hidden="true" tabindex="-1"></a>    <span class="ss">f&quot;</span><span class="sc">{</span><span class="op">-</span>cv_results_gbdt[<span class="st">&#39;test_score&#39;</span>]<span class="sc">.</span>mean()<span class="sc">:.3f}</span><span class="ss"> ± &quot;</span></span>
+<span id="cb19-5"><a href="#cb19-5" aria-hidden="true" tabindex="-1"></a>    <span class="ss">f&quot;</span><span class="sc">{</span>cv_results_gbdt[<span class="st">&#39;test_score&#39;</span>]<span class="sc">.</span>std()<span class="sc">:.3f}</span><span class="ss"> k$&quot;</span></span>
+<span id="cb19-6"><a href="#cb19-6" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb19-7"><a href="#cb19-7" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f&quot;Average fit time: </span><span class="sc">{</span>cv_results_gbdt[<span class="st">&#39;fit_time&#39;</span>]<span class="sc">.</span>mean()<span class="sc">:.3f}</span><span class="ss"> seconds&quot;</span>)</span>
+<span id="cb19-8"><a href="#cb19-8" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(</span>
+<span id="cb19-9"><a href="#cb19-9" aria-hidden="true" tabindex="-1"></a>    <span class="ss">f&quot;Average score time: </span><span class="sc">{</span>cv_results_gbdt[<span class="st">&#39;score_time&#39;</span>]<span class="sc">.</span>mean()<span class="sc">:.3f}</span><span class="ss"> seconds&quot;</span></span>
+<span id="cb19-10"><a href="#cb19-10" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div>
+<pre class="text"><code>Gradient Boosting Decision Tree
+Mean absolute error via cross-validation: 46.448 ± 2.912 k$
+Average fit time: 4.618 seconds
+Average score time: 0.005 seconds</code></pre>
+<div class="sourceCode" id="cb21"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.ensemble <span class="im">import</span> RandomForestRegressor</span>
+<span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb21-3"><a href="#cb21-3" aria-hidden="true" tabindex="-1"></a>random_forest <span class="op">=</span> RandomForestRegressor(n_estimators<span class="op">=</span><span class="dv">200</span>, n_jobs<span class="op">=</span><span class="dv">2</span>)</span>
+<span id="cb21-4"><a href="#cb21-4" aria-hidden="true" tabindex="-1"></a>cv_results_rf <span class="op">=</span> cross_validate(</span>
+<span id="cb21-5"><a href="#cb21-5" aria-hidden="true" tabindex="-1"></a>    random_forest,</span>
+<span id="cb21-6"><a href="#cb21-6" aria-hidden="true" tabindex="-1"></a>    data,</span>
+<span id="cb21-7"><a href="#cb21-7" aria-hidden="true" tabindex="-1"></a>    target,</span>
+<span id="cb21-8"><a href="#cb21-8" aria-hidden="true" tabindex="-1"></a>    scoring<span class="op">=</span><span class="st">&quot;neg_mean_absolute_error&quot;</span>,</span>
+<span id="cb21-9"><a href="#cb21-9" aria-hidden="true" tabindex="-1"></a>    n_jobs<span class="op">=</span><span class="dv">2</span>,</span>
+<span id="cb21-10"><a href="#cb21-10" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div>
+<div class="sourceCode" id="cb22"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&quot;Random Forest&quot;</span>)</span>
+<span id="cb22-2"><a href="#cb22-2" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(</span>
+<span id="cb22-3"><a href="#cb22-3" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;Mean absolute error via cross-validation: &quot;</span></span>
+<span id="cb22-4"><a href="#cb22-4" aria-hidden="true" tabindex="-1"></a>    <span class="ss">f&quot;</span><span class="sc">{</span><span class="op">-</span>cv_results_rf[<span class="st">&#39;test_score&#39;</span>]<span class="sc">.</span>mean()<span class="sc">:.3f}</span><span class="ss"> ± &quot;</span></span>
+<span id="cb22-5"><a href="#cb22-5" aria-hidden="true" tabindex="-1"></a>    <span class="ss">f&quot;</span><span class="sc">{</span>cv_results_rf[<span class="st">&#39;test_score&#39;</span>]<span class="sc">.</span>std()<span class="sc">:.3f}</span><span class="ss"> k$&quot;</span></span>
+<span id="cb22-6"><a href="#cb22-6" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb22-7"><a href="#cb22-7" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f&quot;Average fit time: </span><span class="sc">{</span>cv_results_rf[<span class="st">&#39;fit_time&#39;</span>]<span class="sc">.</span>mean()<span class="sc">:.3f}</span><span class="ss"> seconds&quot;</span>)</span>
+<span id="cb22-8"><a href="#cb22-8" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f&quot;Average score time: </span><span class="sc">{</span>cv_results_rf[<span class="st">&#39;score_time&#39;</span>]<span class="sc">.</span>mean()<span class="sc">:.3f}</span><span class="ss"> seconds&quot;</span>)</span></code></pre></div>
+<pre class="text"><code>Random Forest
+Mean absolute error via cross-validation: 46.548 ± 4.621 k$
+Average fit time: 7.894 seconds
+Average score time: 0.076 seconds</code></pre>
+<p>In terms of computing performance, the forest can be parallelized and then benefit from using multiple cores of the CPU. In terms of scoring performance, both algorithms lead to very close results.</p>
+<p>However, we see that gradient boosting is overall faster than random forest. One of the reasons is that random forests typically rely on deep trees (that overfit individually) whereas boosting models build shallow trees (that underfit individually) which are faster to fit and predict. In the following exercise we will explore more in depth how these two models compare.</p>
+</main>
+<!-- lesson-nav -->
+<nav aria-label="Reading order" style="font:16px/1.6 system-ui;text-align:center;padding:16px 4px"><a href="ensemble-adaboost.html">← Previous · Adaptive Boosting (AdaBoost)</a> · <a href="README.html">Contents</a> · <a href="clustering-kmeans.html">Next · K-means in scikit-learn →</a></nav>
+<!-- /lesson-nav -->
+</body></html>

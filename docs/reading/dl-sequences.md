@@ -1,10 +1,12 @@
 # RNNs, LSTMs, temporal models and video understanding
 
 <!-- trainee-navigation -->
-[← Previous — Feature maps: what the backbone keeps](dl-feature-maps.md) · [Next → — The Transformer: from translation to self-attention](dl-attention.md)
+[← Previous — Detection, segmentation, OCR and the retained paper families](dl-detection.md) · [Next → — The Transformer: from translation to self-attention](dl-attention.md)
 <!-- /trainee-navigation -->
 
 [Chapter index](chapter-index.md) · [Source coverage](sources.md)
+
+**Can two clips have identical frames and opposite labels?** A door moves from closed to open. Play the clip backward. Every frame detector returns exactly the same set of opening angles, yet an alarm for a closing gate should change its answer.
 
 Companion lab: [Ordinary-camera video](../../labs/research/05-video.md).
 
@@ -15,11 +17,13 @@ A video is a sequence of frames. A frame classifier can answer a question about 
 
 - [Time changes the task](#time-changes-the-task)
 
-- [Recurrent state](#recurrent-state)
+- [A state update preserves evidence of direction](#worked-dl-sequences)
+
+- [RNNs update a state and LSTMs learn how much to keep](#recurrent-state)
 
 - [Video representations](#video-representations)
 
-- [Sampling and realistic evaluation](#sampling-and-realistic-evaluation)
+- [Sampling can erase a short event before the model runs](#sampling-and-realistic-evaluation)
 
 - [Pseudo-labels and teacher models](#pseudo-labels-and-teacher-models)
 
@@ -43,11 +47,42 @@ A baseline that averages independent frame embeddings loses that order. It may r
 
 The useful starting point is therefore the temporal information the output requires: order, motion, duration or context.
 
-## Recurrent state
+<a name="worked-dl-sequences"></a>
 
-What is an RNN? Watch a door open one frame at a time. A recurrent neural network combines each frame with a short summary of earlier frames. It passes the updated summary to the next step. The same half-open door can mean opening or closing depending on that history.
+## A state update preserves evidence of direction
 
-What does an LSTM add? A memory cell with learned gates controls which information to keep, which to replace and which to expose. Sketch two frames and the state between them. That is enough for this topic.
+Use 0 for closed, 1 for halfway and 2 for open. Compare [0, 1, 2] with [2, 1, 0]. At each step keep half the old state and add half the new measurement. Expanding the recurrence gives h₃ = x₁/8 + x₂/4 + x₃/2 when h₀ = 0. Later frames count more. Compare the two passes.
+
+![Opening state · Closing state — frame 1 → 0, 1 / frame 2 → 0.5, 1 / frame 3 → 1.25, 0.5](assets/probe-sequences.svg)
+
+Both clips have mean opening angle 1. Their final states differ by 0.75. The filter remembers recency, which alone cannot prove motion.
+
+```python
+def trace(xs):
+    h = 0
+    for x in xs:
+        h = (h + x) / 2
+        yield h
+rows = list(zip(trace([0,1,2]), trace([2,1,0])))
+assert rows[-1] == (1.25, .5)
+print(rows)
+```
+
+Can a closing door tie our opening clip exactly? Try [2, 2, 1]. The states are 1, 1.5 and 1.25. The final state matches even though the door went the other way. If direction matters, compare endpoint differences and test clips from different starting angles. A learned recurrent cell can learn what to retain, but the evaluation still has to catch this shortcut.
+
+<a name="recurrent-state"></a>
+
+## RNNs update a state and LSTMs learn how much to keep
+
+What is an RNN? Watch a door open one frame at a time. A recurrent neural network combines each frame with a short summary of earlier frames. It passes the updated summary to the next step. A simple cell computes `h = tanh(a × old_h + b × x + c)`. It reuses the same learned weights at every step. The function tanh squeezes values into the range from −1 to 1. Training follows the chain of updates backward and adds each step’s contribution to the shared weights. In our simpler filter the influence of an old measurement halves every frame. After ten more frames only 1/1,024 of its original influence remains.
+
+What does a long short-term memory network (LSTM) add? A memory cell with learned gates controls which information to keep, which to replace and which to expose. Each gate produces a fraction between zero and one from the current input and previous hidden state. The candidate proposes a new value to write. The cell carries its memory forward separately from the hidden state it exposes.
+
+![Forget gate · how much survives? — old memory 0.8 × keep fraction 0.5 = 0.4 · Input gate · what enters? — candidate 0.6 × write fraction 0.5 = 0.3 · Cell update · add the two paths — retained 0.4 + written 0.3 = memory 0.7 · Output gate · what reaches the next reader? — 0.5 × tanh(0.7) ≈ 0.302](assets/gate-update.svg)
+
+Trace one coordinate. Retain 0.8 × 0.5 and write 0.6 × 0.5 to get 0.7. The hidden state is 0.5 × tanh(0.7) ≈ 0.302. Close just the output gate to zero. The hidden value drops to zero but the memory passed to the next step still holds 0.7.
+
+Cover the last frame. If the door is halfway open, the previous memory can still distinguish a door moving toward closed from one moving away. If both clips start halfway through the motion, the network may need more observations before it can decide.
 
 ## Video representations
 
@@ -82,7 +117,15 @@ A mean depends on which vectors are included, and reversing their order leaves i
 
 </details>
 
-## Sampling and realistic evaluation
+<a name="sampling-and-realistic-evaluation"></a>
+
+## Sampling can erase a short event before the model runs
+
+A barrier drops at 2.1 seconds and rises again at 2.4. A sampler taking frames at 2.0 and 2.5 sees it raised twice. Move the sampling clock by 0.25 seconds and the same model now gets a useful frame. Evaluate several offsets before attributing a missed event to the recurrent state.
+
+![At two frames per second a 0.25 second offset changes a miss to a hit for a barrier closed between 2.1 and 2.4 seconds.](assets/barrier-sampling.svg)
+
+Both clocks sample twice a second. Only the second clock samples inside the yellow interval. The missing observation never reaches the sequence model.
 
 Short clips can miss rare events; long clips increase context but mix irrelevant content. Sample using the deployment event duration, preserve actual timestamps and evaluate sensitivity to speed and gaps. Split by source video/session/camera as appropriate. Random frame splits reward memorizing backgrounds. Report latency from observed input to a decision, not just the model forward time. A clip-level score does not establish accurate event boundaries or stable online alerts.
 
@@ -131,5 +174,5 @@ Original teaching text covering the cited topics, not a verbatim mirror. These r
 </details>
 
 <!-- trainee-navigation -->
-[← Previous — Feature maps: what the backbone keeps](dl-feature-maps.md) · [Next → — The Transformer: from translation to self-attention](dl-attention.md)
+[← Previous — Detection, segmentation, OCR and the retained paper families](dl-detection.md) · [Next → — The Transformer: from translation to self-attention](dl-attention.md)
 <!-- /trainee-navigation -->

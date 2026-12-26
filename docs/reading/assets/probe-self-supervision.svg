@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 620 370" font-family="system-ui" font-size="20" fill="#153753">
+<title>The negative stays 0.6 away and the margin is 0.2. Past a positive distance of 0.4, the loss encourages closing the gap even if the plane is missing.</title>
+<text x="10" y="28" fill="#087267" font-weight="bold">Triplet loss</text>
+<text x="8" y="74">p = 0.1</text>
+<rect x="180" y="41" width="0.0" height="16" fill="#087267"/><text x="540" y="56" fill="#087267">0</text>
+<text x="8" y="134">p = 0.3</text>
+<rect x="180" y="101" width="0.0" height="16" fill="#087267"/><text x="540" y="116" fill="#087267">0</text>
+<text x="8" y="194">p = 0.4</text>
+<rect x="180" y="161" width="0.0" height="16" fill="#087267"/><text x="540" y="176" fill="#087267">0</text>
+<text x="8" y="254">p = 0.6</text>
+<rect x="180" y="221" width="126.0" height="16" fill="#087267"/><text x="540" y="236" fill="#087267">0.2</text>
+<text x="8" y="314">p = 0.9</text>
+<rect x="180" y="281" width="315.0" height="16" fill="#087267"/><text x="540" y="296" fill="#087267">0.5</text>
+<path d="M180 36V335" stroke="#77909e"/></svg>

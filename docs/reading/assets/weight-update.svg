@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 258" role="img" font-family="DejaVu Sans, sans-serif"><title>Starting at weight 3, subtract 0.1 times the gradient 4 to get 2.6. The new prediction is 5.2 and half squared error is 0.72.</title>
+<rect x="0" y="0" width="720" height="258" rx="12" fill="#f2f6fa" stroke="none" stroke-width="2"/>
+<text x="360" y="36" fill="#142e45" font-size="24" font-weight="600" text-anchor="middle">Gradient step    w′ = 3 − 0.1 × 4 = 2.6</text>
+<rect x="20" y="92" width="167" height="50" rx="9" fill="#ffffff" stroke="none" stroke-width="2"/>
+<text x="103.5" y="124.35" fill="#142e45" font-size="21" font-weight="600" text-anchor="middle">Before</text>
+<rect x="191" y="92" width="167" height="50" rx="9" fill="#ffdbcd" stroke="none" stroke-width="2"/>
+<text x="274.5" y="124.35" fill="#142e45" font-size="21" font-weight="600" text-anchor="middle">3</text>
+<rect x="362" y="92" width="167" height="50" rx="9" fill="#ffdbcd" stroke="none" stroke-width="2"/>
+<text x="445.5" y="124.35" fill="#142e45" font-size="21" font-weight="600" text-anchor="middle">6</text>
+<rect x="533" y="92" width="167" height="50" rx="9" fill="#ffdbcd" stroke="none" stroke-width="2"/>
+<text x="616.5" y="124.35" fill="#142e45" font-size="21" font-weight="600" text-anchor="middle">2</text>
+<rect x="20" y="153" width="167" height="50" rx="9" fill="#ffffff" stroke="none" stroke-width="2"/>
+<text x="103.5" y="185.35" fill="#142e45" font-size="21" font-weight="600" text-anchor="middle">After</text>
+<rect x="191" y="153" width="167" height="50" rx="9" fill="#c2efdf" stroke="none" stroke-width="2"/>
+<text x="274.5" y="185.35" fill="#142e45" font-size="21" font-weight="600" text-anchor="middle">2.6</text>
+<rect x="362" y="153" width="167" height="50" rx="9" fill="#c2efdf" stroke="none" stroke-width="2"/>
+<text x="445.5" y="185.35" fill="#142e45" font-size="21" font-weight="600" text-anchor="middle">5.2</text>
+<rect x="533" y="153" width="167" height="50" rx="9" fill="#c2efdf" stroke="none" stroke-width="2"/>
+<text x="616.5" y="185.35" fill="#142e45" font-size="21" font-weight="600" text-anchor="middle">0.72</text>
+<text x="101" y="77" fill="#142e45" font-size="19" font-weight="600" text-anchor="middle">x = 2</text>
+<text x="278" y="77" fill="#142e45" font-size="19" font-weight="600" text-anchor="middle">Weight</text>
+<text x="448" y="77" fill="#142e45" font-size="19" font-weight="600" text-anchor="middle">2 × weight</text>
+<text x="619" y="77" fill="#142e45" font-size="19" font-weight="600" text-anchor="middle">½ (ŷ − 4)²</text>
+<text x="360" y="239" fill="#526579" font-size="19" font-weight="600" text-anchor="middle">Rate 0 leaves w = 3 and loss = 2</text>
+</svg>

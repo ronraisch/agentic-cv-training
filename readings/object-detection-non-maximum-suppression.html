@@ -1,0 +1,152 @@
+<!doctype html><html lang="en" data-reviewed><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Object Detection: Non-Maximum Suppression (NMS)</title><style>body{max-width:860px;margin:auto;padding:20px;font:18px/1.6 system-ui,sans-serif;color:#182c40;overflow-wrap:anywhere}a,summary{color:#065987}img,video,svg{max-width:100%;height:auto}figure{margin:1.5em auto;text-align:center}figcaption{font-size:.91em}pre,table,math[display=block]{display:block;overflow:auto}pre{background:#f2f6fa;color:#132d46;font:15px/1.5 monospace;padding:14px}th,td{border:1px solid #bbb;padding:5px 10px}table{border-collapse:collapse}summary{cursor:pointer;font-weight:600}details,blockquote,.challenge,.callout,.admonition,.tabbed-block{padding:8px 15px;margin:12px 0;background:#eff6fa}h1,h2,h3{line-height:1.25}iframe{width:100%;aspect-ratio:16/9;height:auto;border:0}pre span{color:inherit!important}.kw,.cf{font-weight:bold}.co{font-style:italic}.headerlink,.anchor-link,.katex-html,.sr-only,.visually-hidden{display:none}.katex-mathml{position:static!important}.output{background:#f6f6f2}</style></head><body><!-- lesson-nav -->
+<nav aria-label="Reading order" style="font:16px/1.6 system-ui;text-align:center;padding:16px 4px"><a href="dl-ssd.html">← Previous · A PyTorch tutorial to object detection</a> · <a href="README.html">Contents</a> · <a href="semisupervised-simclr.html">Next · Semi-supervised image classification using contrastive pretraining with SimCLR →</a></nav>
+<!-- /lesson-nav --><main><blockquote>
+<p><a href="README.html">Reading index</a> · <a href="https://naokishibuya.github.io/blog/2022-06-01-object-detection-non-maximum-suppression/">Original</a> · <a href="https://github.com/naokishibuya/naokishibuya.github.io/blob/b971cafa81a87cab6c6530800126b8cdf33141db/blog/2022-06-01-object-detection-non-maximum-suppression/index.qmd">Pinned source</a><br> Naoki Shibuya · <a href="https://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC 4.0</a> · code under MIT unless otherwise stated · <a href="licenses/naokishibuya.github.io-LICENSE.txt">LICENSE</a><br> Offline HTML with local figures and navigation.</p>
+</blockquote><p>Background · <a href="object-detection-mean-average-precision.html">Mean average precision</a></p><p><a href="https://naokishibuya.github.io/blog/2022-06-01-object-detection-non-maximum-suppression/">Published article</a></p><article class="content" id="quarto-document-content">
+
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">Object Detection: Non-Maximum Suppression (NMS)</h1>
+<p class="subtitle lead">Understanding the Logic and Tricky Part of NMS</p>
+  <div class="quarto-categories">
+    <div class="quarto-category">Object Detection</div>
+  </div>
+  </div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+    <div>
+    <div class="quarto-title-meta-heading">Published</div>
+    <div class="quarto-title-meta-contents">
+      <p class="date">June 1, 2022</p>
+    </div>
+  </div>
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<p><img src="media/7beed52a0f6324121e162fb2.png" alt="Object Detection: Non-Maximum Suppression (NMS)"></p>
+<p>Object detection models like <a href="https://naokishibuya.github.io/blog/2022-05-08-yolov5-pytorch/" target="_blank">YOLOv5</a> and <a href="https://naokishibuya.github.io/blog/2022-07-31-ssd-single-shot-multibox-detector/" target="_blank">SSD</a> predict objects’ locations by generating bounding boxes (shown in blue rectangles below).</p>
+<p><img src="media/57a05c73d12b4ef3668aafc1.png" class="img-fluid" style="width:70.0%"></p>
+<p>However, object detection models produce more bounding boxes than the final output with different locations, sizes, and confidence levels. They do not just predict one bounding box per object. It is where Non-Maximum Suppression (NMS) comes to play, keeping the most probable bounding boxes and eliminating other less likely bounding boxes.</p>
+<p>This article explains how NMS works.</p>
+<section id="overlapping-bounding-boxes" class="level2">
+<h2 class="anchored"><span class="header-section-number">1</span> Overlapping Bounding Boxes</h2>
+<p>If we don’t do NMS, an object detection output may look like the one below, with many overlapping bounding boxes. There would be many more bounding boxes than in the image below, but that would make the image too chaotic, so I’m showing only some overlapping bounding boxes to get my point across.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="media/92f9c3d15dacf4bf3208c3fb.png" class="img-fluid figure-img" style="width:70.0%"></p>
+<figcaption>Non-Maximum Suppression</figcaption>
+</figure>
+</div>
+<p>Some object detection models like YOLO (since version 2) use anchors to generate predictions. Anchors are a predefined set of boxes (width and height) located at every grid cell. For example, YOLOv2 predicts more than a thousand bounding boxes. In other words, anchor boxes provide reasonable priors for object shapes (width-height ratios) calculated from the training dataset. The model only needs to predict an offset and scale to each anchor box, simplifying the network as we can make it fully convolutional.</p>
+<p>In this article, we are not going into more detail about anchors. We only need to know that an object detection model generates many bounding boxes, and we need to apply post-processing to eliminate redundant ones.</p>
+<p>Each predicted bounding box has a confidence score which indicates how likely (the model believes) an object exists in a bounding box. For example, the model may output a bounding box for a dog with a confidence score of 75%. The confidence score tells us which bounding boxes are more important (or less important). So, we can use it to rank bounding boxes. We’ll call it “<strong>score</strong>” in this article.</p>
+<p>Now, we are ready to discuss how NMS works. For simplicity, we’ll deal with only one class (“dog”). Doing so does not change the nature of NMS. We’ll touch upon the multi-class case later on.</p>
+</section>
+<section id="non-maximum-suppression" class="level2">
+<h2 class="anchored"><span class="header-section-number">2</span> Non-Maximum Suppression</h2>
+<p>As the name suggests, NMS means “suppress the ones that are not maximum (score)”. We are eliminating predicted bounding boxes overlapping with the highest score bounding box. For example, the image below has multiple predicted bounding boxes for a dog, and those bounding boxes overlap each other.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="media/01343706feb0b2806b280c47.png" class="img-fluid figure-img" style="width:30.0%"></p>
+<figcaption>Overlapping Bounding Boxes</figcaption>
+</figure>
+</div>
+<p>Since each bounding box has a score, we can sort them by descending order. Suppose the red bounding box has the highest score.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="media/9ba3b67f28a68a341ba527ef.png" class="img-fluid figure-img" style="width:30.0%"></p>
+<figcaption>Confidence Scores</figcaption>
+</figure>
+</div>
+<p>For each of the blue bounding boxes (with a lower score than the red one), we calculate the IoU (<a href="https://naokishibuya.github.io/blog/2022-05-24-object-detection-intersection-over-union/" target="_blank">Intersection over Union</a>) with the red one. An IoU value represents an overlap between two boxes, ranging from 0 (no overlap) to 1 (maximum overlap). The below image shows the IoU concept, where the black part is an overlap area (intersection) between two boxes. Then, we calculate the IoU between the blue and red boxes as the intersection over the union area of the two boxes.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="media/e2c7e2f13a8982960e371b37.png" class="img-fluid figure-img" style="width:40.0%"></p>
+<figcaption>IoU</figcaption>
+</figure>
+</div>
+<p>We set an IoU threshold (hyperparameter) to determine if two predicted bounding boxes are for the same object or not. Let’s say we use 0.5 as the IoU threshold. If the above blue and red boxes overlap with an IoU value of 0.5 or more, we say they are for the same object (“dog” in this case), and we should suppress (eliminate) the blue box because the red box has a higher score. As we repeat the steps, we eliminate all overlapping (lower score) bounding boxes and leave the highest score one. And that’s how NMS works for a single dog case.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="media/499451a4d632a8d1bd010678.png" class="img-fluid figure-img" style="width:30.0%"></p>
+<figcaption>Non-Maximum Suppression</figcaption>
+</figure>
+</div>
+<p>Even if there is more than one dog, the process works the same way. We sort all bounding boxes by score and repeat, eliminating the lower score bounding boxes as per the IoU threshold hyperparameter. First, we eliminate all overlapping bounding boxes for the highest score bounding box. Then, we’ll find the next highest score bounding box that does not overlap with the highest score bounding box to eliminate lower score ones. And the process repeats.</p>
+<p>The following summarizes the NMS steps for one class:</p>
+<ol type="1">
+<li>Prepare an empty list for selected bounding boxes. <code>outputs = []</code></li>
+<li>Sort all bounding boxes by score (descending) and call the list <code>bboxes</code>.</li>
+<li>Take out the highest score bounding box from <code>bboxes</code> and put it into <code>outputs</code>.</li>
+<li>Calculate IoU between the highest score bounding box with other bounding boxes in <code>bboxes</code>. We remove bounding boxes from <code>bboxes</code> if IoU is 0.5 or higher. (The IoU threshold is a hyperparameter).</li>
+<li>If <code>bboxes</code> is not empty, we repeat the process from step 3.</li>
+<li>Finally, we return <code>outputs</code> containing the non-overlapping bounding boxes (per the IoU threshold).</li>
+</ol>
+<p>Hopefully, NMS is not that scary or complicated to understand. In reality, we’d use a function provided by a library like PyTorch (<a href="https://pytorch.org/vision/stable/ops.html#torchvision.ops.nms" target="_blank">torchvision.ops.nms</a>), so it’s easy to perform NMS. YOLOv5 also uses that internally.</p>
+<p>Now, let’s extend the process to multiple classes.</p>
+<section id="dealing-with-multiple-classes" class="level3">
+<h3 class="anchored"><span class="header-section-number">2.1</span> Dealing with Multiple Classes</h3>
+<p>So far, we have talked about one “dog” class only. We must deal with multiple classes like “cat” and others in real object detection datasets. In this case, we perform NMS for each class as an object-detection model outputs scores for all classes the target dataset supports.</p>
+<p>If there are 80 classes, a model produces 80 probabilities per bounding box. For example, a model would predict a bounding box with confidence scores like 75% “dog”, 20% “cat”, and some probabilities for the other 78 classes. There would be many bounding boxes, each with 80 probabilities.</p>
+<p>We perform NMS independently for each class, ranking bounding boxes by score within one class. We do that for “dog”, “cat”, and others. It can work well even when a dog and a cat are very close to each other since we are dealing with different classes separately, overlapping bounding boxes for different classes can survive NMS.</p>
+<p>However, we may not want to repeat NMS for each class because it takes too much time.</p>
+</section>
+<section id="dealing-with-slowness" class="level3">
+<h3 class="anchored"><span class="header-section-number">2.2</span> Dealing with Slowness</h3>
+<p>NMS is a sequential process, and it cannot run in parallel. We are dealing with 80 or so classes, so running NMS for thousands of bounding boxes may take too much time. For example, to detect running vehicles via a stream of video images, we’d want to reduce latency as much as possible.</p>
+<p>Therefore, implementations such as YOLOv5 shift the (x, y) coordinates of bounding boxes for each class so that bounding boxes in one class never overlap with bounding boxes in another class. Such an arrangement allows one NMS process to handle all classes in an image in one NMS function call instead of 80 NMS function calls.</p>
+</section>
+<section id="eliminate-low-score-predictions-first" class="level3">
+<h3 class="anchored"><span class="header-section-number">2.3</span> Eliminate Low Score Predictions First</h3>
+<p>Since more bounding boxes require more time in NMS, we should probably eliminate low-score predictions as they will likely not survive NSM anyway.</p>
+<p><img src="media/92f9c3d15dacf4bf3208c3fb.png" class="img-fluid" style="width:70.0%"></p>
+<p>In other words, we set a confidence threshold to eliminate bounding boxes with less than a specific score value. It’s yet another hyperparameter. For example, we could set the confidence threshold to 0.05 and eliminate all bounding boxes with 0.05 or lower scores before starting NMS. If the confidence threshold is high enough, it can remove many bounding boxes and dramatically improve the speed.</p>
+<p><img src="media/5263be7fdc5acc895223f8a9.png" class="img-fluid" style="width:70.0%"></p>
+<p>However, it can sacrifice the accuracy (<a href="object-detection-mean-average-precision.html" target="_blank">mAP</a>) because a lower score does not necessarily mean the prediction is wrong. So, we should be careful when setting this hyperparameter, as it balances speed and accuracy.</p>
+<p>Another way of eliminating lower score bounding boxes is to limit the number of bounding boxes we give to NMS. It is another hyperparameter. For example, if the limit is 1000, we enter only the top 1000 bounding boxes into NMS. Since we have less number of bounding boxes handled by NMS, it could run a lot faster depending on the limit. In terms of accuracy, one image won’t usually have so many ground truth bounding boxes, so it may still produce a good mAP. However, as mentioned before, a low score does not necessarily mean the prediction is wrong. So, this approach still requires us to adjust the hyperparameter carefully.</p>
+</section>
+<section id="non-maximum-suppression-speed-versus-map" class="level3">
+<h3 class="anchored"><span class="header-section-number">2.4</span> Non-Maximum Suppression Speed versus mAP</h3>
+<p>Another way of looking at this balancing act is to adjust those hyperparameters depending on whether we focus on speed or accuracy.</p>
+<ul>
+<li>Confidence threshold</li>
+<li>IoU threshold</li>
+<li>Maximum number of bounding boxes</li>
+</ul>
+<p>If you look closely at <a href="https://github.com/ultralytics/yolov5" target="_blank">the speed test of YOLO v5 and the mAP report</a>, you can see that the parameters are adjusted differently for speed and mAP. For example, if you want to increase the speed, set the confidence threshold to a higher value (say, 0.25), and if you want to improve mAP, set the confidence threshold to a lower value (say, 0.001).</p>
+<p><strong>Reproduce mAP</strong> by:</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" tabindex="-1"></a>python test.py <span class="op">--</span>data coco.yaml <span class="op">--</span>img <span class="dv">640</span> <span class="op">--</span>conf <span class="fl">0.001</span> <span class="op">--</span>iou <span class="fl">0.65</span></span></code></pre></div>
+<p><strong>Reproduce speed</strong> by:</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" tabindex="-1"></a>python test.py <span class="op">--</span>data coco.yaml <span class="op">--</span>img <span class="dv">640</span> <span class="op">--</span>conf <span class="fl">0.25</span> <span class="op">--</span>iou <span class="fl">0.45</span></span></code></pre></div>
+<p><cite><a href="https://github.com/ultralytics/yolov5/blob/master/README.md" target="_blank">https://github.com/ultralytics/yolov5/blob/master/README.md</a></cite></p>
+<p>Looking at the above settings, the IoU threshold (<code>--iou</code>) is also set low in the speed test so that the NMS execution is faster, excluding bounding boxes with a small overlap.</p>
+</section>
+</section>
+<section id="references" class="level2">
+<h2 class="anchored"><span class="header-section-number">3</span> References</h2>
+<ul>
+<li><a href="https://naokishibuya.github.io/blog/2022-05-23-object-detection-vs-image-classification/" target="_blank">Object Detection vs Image Classification</a></li>
+<li><a href="https://naokishibuya.github.io/blog/2022-05-24-object-detection-intersection-over-union/" target="_blank">IoU (Intersection over Union)</a></li>
+<li><a href="object-detection-mean-average-precision.html" target="_blank">mAP (mean Average Precision)</a></li>
+<li><a href="object-detection-non-maximum-suppression.html" target="_blank">NMS (Non-maximum Suppression)</a></li>
+<li><a href="https://towardsdatascience.com/non-maximum-suppression-nms-93ce178e177c" target="_blank">Non-maximum Suppression (NMS)</a><br>
+<a href="https://medium.com/@SambasivaraoK" target="_blank">Sambasivarao. K</a></li>
+</ul>
+
+
+</section>
+
+</article> </main><!-- lesson-nav -->
+<nav aria-label="Reading order" style="font:16px/1.6 system-ui;text-align:center;padding:16px 4px"><a href="dl-ssd.html">← Previous · A PyTorch tutorial to object detection</a> · <a href="README.html">Contents</a> · <a href="semisupervised-simclr.html">Next · Semi-supervised image classification using contrastive pretraining with SimCLR →</a></nav>
+<!-- /lesson-nav --></body></html>

@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 620 370" font-family="system-ui" font-size="20" fill="#153753">
+<title>At gray the expected loss is 0.25. At either real intensity it is 0.5. Sampling can recover realistic alternatives while leaving the hidden original uncertain.</title>
+<text x="10" y="28" fill="#087267" font-weight="bold">Expected squared error</text>
+<text x="8" y="74">black</text>
+<rect x="180" y="41" width="315.0" height="16" fill="#087267"/><text x="540" y="56" fill="#087267">0.5</text>
+<text x="8" y="134">0.25</text>
+<rect x="180" y="101" width="196.875" height="16" fill="#087267"/><text x="540" y="116" fill="#087267">0.3125</text>
+<text x="8" y="194">gray</text>
+<rect x="180" y="161" width="157.5" height="16" fill="#087267"/><text x="540" y="176" fill="#087267">0.25</text>
+<text x="8" y="254">0.75</text>
+<rect x="180" y="221" width="196.875" height="16" fill="#087267"/><text x="540" y="236" fill="#087267">0.3125</text>
+<text x="8" y="314">white</text>
+<rect x="180" y="281" width="315.0" height="16" fill="#087267"/><text x="540" y="296" fill="#087267">0.5</text>
+<path d="M180 36V335" stroke="#77909e"/></svg>

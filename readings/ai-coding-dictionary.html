@@ -1,0 +1,130 @@
+<!doctype html><html lang="en" data-offline-render><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>AI Coding Dictionary</title><style>
+body{max-width:860px;margin:auto;padding:20px;font:18px/1.65 system-ui,sans-serif;color:#182c40}
+a{color:#065987}img,video{max-width:100%;height:auto}pre,math[display=block],table{overflow:auto;display:block}
+pre{background:#f1f6fa;padding:15px;font:15px/1.5 monospace}
+th,td{padding:6px 12px;border:1px solid #bbb}table{border-collapse:collapse}
+summary{cursor:pointer;color:#065987}blockquote{margin:12px 0;padding:8px 18px;background:#eff6fa}
+h1,h2,h3{line-height:1.25}html{overflow-wrap:anywhere}iframe{width:100%;border:0;height:680px}
+</style></head><body>
+<!-- lesson-nav -->
+<nav aria-label="Reading order" style="font:16px/1.6 system-ui;text-align:center;padding:16px 4px"><a href="fastapi-ml.html">← Previous · Plugging AI Models into Endpoints</a> · <a href="README.html">Contents</a> · <a href="matt-pocock-skills.html">Next · Matt Pocock’s skills for coding agents →</a></nav>
+<!-- /lesson-nav -->
+<main><h1 id="ai-coding-dictionary">AI Coding Dictionary</h1>
+<p>Matt Pocock’s dictionary gives you a shared vocabulary for working with coding agents. Read the required terms before moving on to the skills. The explanations below are written for this course and work offline. Each term links to Matt Pocock’s original entry for further reading.</p>
+<h2 id="section-1--the-model">Section 1 — The Model</h2>
+<ul>
+<li><strong>Harness.</strong> The program around the model that manages turns, supplies tools, loads project instructions and runs tool calls. OMP is the harness in this course. The model proposes a file edit through a tool and the harness applies it. <a href="https://github.com/mattpocock/dictionary-of-ai-coding/blob/8a56b8ae80dd184f83a958e898516bff52653633/README.md#harness">Original entry</a></li>
+</ul>
+<h2 id="section-2--sessions-context-windows--turns">Section 2 — Sessions, Context Windows &amp; Turns</h2>
+<ul>
+<li><strong>Context.</strong> The information a model receives on the current call. It can include system instructions, your request, file excerpts and one or more tool results. A file sitting in the repository enters context only when its text is supplied. <a href="https://github.com/mattpocock/dictionary-of-ai-coding/blob/8a56b8ae80dd184f83a958e898516bff52653633/README.md#context">Original entry</a></li>
+<li><strong>Context window.</strong> The amount of information the model can process at a time, measured in tokens. A long tool log can consume much of that space. The exact budgeting of input and generated output depends on the model and harness. <a href="https://github.com/mattpocock/dictionary-of-ai-coding/blob/8a56b8ae80dd184f83a958e898516bff52653633/README.md#context-window">Original entry</a></li>
+<li><strong>System prompt.</strong> Instructions provided to the model by its environment about behavior, roles and constraints. For example, a harness can use one to tell an agent to ask before actions that need approval. <a href="https://github.com/mattpocock/dictionary-of-ai-coding/blob/8a56b8ae80dd184f83a958e898516bff52653633/README.md#system-prompt">Original entry</a></li>
+</ul>
+<h2 id="section-3--tools--environment">Section 3 — Tools &amp; Environment</h2>
+<ul>
+<li><strong>Tool.</strong> A named operation a harness can offer the model, such as opening a file or running a test. The model requests the operation and the harness decides whether and how it runs. <a href="https://github.com/mattpocock/dictionary-of-ai-coding/blob/8a56b8ae80dd184f83a958e898516bff52653633/README.md#tool">Original entry</a></li>
+<li><strong>MCP.</strong> Model Context Protocol, a standard interface between a client and a server for exposing capabilities such as tools and resources. For example, an approved server could expose a read-only dataset catalog through a callable lookup. <a href="https://github.com/mattpocock/dictionary-of-ai-coding/blob/8a56b8ae80dd184f83a958e898516bff52653633/README.md#mcp">Original entry</a></li>
+</ul>
+<h2 id="section-4--failure-modes">Section 4 — Failure Modes</h2>
+<ul>
+<li><strong>Parametric knowledge.</strong> Patterns learned during training and stored in a model's weights. A model may remember the usual meaning of a Python function from training. That memory does not establish what your installed version does. <a href="https://github.com/mattpocock/dictionary-of-ai-coding/blob/8a56b8ae80dd184f83a958e898516bff52653633/README.md#parametric-knowledge">Original entry</a></li>
+<li><strong>Contextual knowledge.</strong> Information supplied on the current call. A test result from your checkout or the installed package's docstring can give the model evidence about this project and version. <a href="https://github.com/mattpocock/dictionary-of-ai-coding/blob/8a56b8ae80dd184f83a958e898516bff52653633/README.md#contextual-knowledge">Original entry</a></li>
+<li><strong>Attention degradation.</strong> The model uses relevant context less reliably when the input is long, noisy or repetitive. A practical sign is that it ignores a requirement it used correctly earlier, even though the requirement still appears in the conversation. <a href="https://github.com/mattpocock/dictionary-of-ai-coding/blob/8a56b8ae80dd184f83a958e898516bff52653633/README.md#attention-degradation">Original entry</a></li>
+<li><strong>Smart zone.</strong> The practical range in which the agent consistently uses the context that matters for the task. It varies with the model and work. Keep the agreed spec short and check whether the agent can name the constraints before it edits. <a href="https://github.com/mattpocock/dictionary-of-ai-coding/blob/8a56b8ae80dd184f83a958e898516bff52653633/README.md#smart-zone">Original entry</a></li>
+</ul>
+<h2 id="section-5--handoffs">Section 5 — Handoffs</h2>
+<ul>
+<li><strong>Handoff.</strong> Passing work to another person, agent or session with enough state to continue. Include the goal, decisions, paths, verified results and the next unresolved step. <a href="https://github.com/mattpocock/dictionary-of-ai-coding/blob/8a56b8ae80dd184f83a958e898516bff52653633/README.md#handoff">Original entry</a></li>
+<li><strong>Autocompact.</strong> Compaction initiated automatically by the harness as context fills. Keep important decisions in a file and have the agent reopen it after a compaction. <a href="https://github.com/mattpocock/dictionary-of-ai-coding/blob/8a56b8ae80dd184f83a958e898516bff52653633/README.md#autocompact">Original entry</a></li>
+</ul>
+<h2 id="section-6--memory-and-steering">Section 6 — Memory and Steering</h2>
+<ul>
+<li><strong>Memory system.</strong> A way to save selected facts or decisions outside a conversation and load them into future sessions. Recheck old notes when the repository changes. <a href="https://github.com/mattpocock/dictionary-of-ai-coding/blob/8a56b8ae80dd184f83a958e898516bff52653633/README.md#memory-system">Original entry</a></li>
+<li><strong>AGENTS.md.</strong> A repository file that provides instructions to coding agents when the harness supports it. Put shared repo rules here and verify which file the harness actually loaded. <a href="https://github.com/mattpocock/dictionary-of-ai-coding/blob/8a56b8ae80dd184f83a958e898516bff52653633/README.md#agentsmd">Original entry</a></li>
+<li><strong>Progressive disclosure.</strong> Give the agent the short instructions it needs now and point to deeper material it can open if relevant. A root guide can link to the data contract instead of repeating it in every task. <a href="https://github.com/mattpocock/dictionary-of-ai-coding/blob/8a56b8ae80dd184f83a958e898516bff52653633/README.md#progressive-disclosure">Original entry</a></li>
+<li><strong>Context pointer.</strong> A reference that tells the agent where to find information and when to consult it, such as a path to the schema guide beside an instruction about changing saved labels. <a href="https://github.com/mattpocock/dictionary-of-ai-coding/blob/8a56b8ae80dd184f83a958e898516bff52653633/README.md#context-pointer">Original entry</a></li>
+<li><strong>Skill.</strong> A reusable instruction file for a specific task, such as turning a design into tickets. Tool access and approval are still controlled by the harness. <a href="https://github.com/mattpocock/dictionary-of-ai-coding/blob/8a56b8ae80dd184f83a958e898516bff52653633/README.md#skill">Original entry</a></li>
+<li><strong>Subagent.</strong> A delegated worker that receives a scoped task, often with its own context. Give it the precise question and ask for evidence you can verify. <a href="https://github.com/mattpocock/dictionary-of-ai-coding/blob/8a56b8ae80dd184f83a958e898516bff52653633/README.md#subagent">Original entry</a></li>
+<li><strong>Home Repo.</strong> A personal repository an agent can use as a durable workspace for notes or reusable instructions. A team repository still holds the team decisions it owns. <a href="https://github.com/mattpocock/dictionary-of-ai-coding/blob/8a56b8ae80dd184f83a958e898516bff52653633/README.md#home-repo">Original entry</a></li>
+</ul>
+<details>
+<summary>Optional dictionary entries</summary>
+
+<h3 id="section-1--the-model-1">Section 1 — The Model</h3>
+<ul>
+<li><strong>AI.</strong> A broad term for software that performs tasks such as recognizing an object or generating text. A code assistant is one example. <a href="https://github.com/mattpocock/dictionary-of-ai-coding/blob/8a56b8ae80dd184f83a958e898516bff52653633/README.md#ai">Original entry</a></li>
+<li><strong>Model.</strong> A learned function that maps inputs to outputs. A language model predicts which token could come next given the tokens it receives. <a href="https://github.com/mattpocock/dictionary-of-ai-coding/blob/8a56b8ae80dd184f83a958e898516bff52653633/README.md#model">Original entry</a></li>
+<li><strong>Parameters.</strong> Numbers learned during training that control the model's behavior. Changing prompt text does not directly edit those numbers. <a href="https://github.com/mattpocock/dictionary-of-ai-coding/blob/8a56b8ae80dd184f83a958e898516bff52653633/README.md#parameters">Original entry</a></li>
+<li><strong>Training.</strong> Using data and an objective to adjust model parameters. <a href="https://github.com/mattpocock/dictionary-of-ai-coding/blob/8a56b8ae80dd184f83a958e898516bff52653633/README.md#training">Original entry</a></li>
+<li><strong>Inference.</strong> Running a trained model on an input to get a prediction or generate a response. <a href="https://github.com/mattpocock/dictionary-of-ai-coding/blob/8a56b8ae80dd184f83a958e898516bff52653633/README.md#inference">Original entry</a></li>
+<li><strong>Effort.</strong> A setting some systems use to allocate more or less compute for a response. Higher effort can increase latency and cost. <a href="https://github.com/mattpocock/dictionary-of-ai-coding/blob/8a56b8ae80dd184f83a958e898516bff52653633/README.md#effort">Original entry</a></li>
+<li><strong>Token.</strong> A chunk of text the model processes as one unit. A word, part of a word, or punctuation may be a token. <a href="https://github.com/mattpocock/dictionary-of-ai-coding/blob/8a56b8ae80dd184f83a958e898516bff52653633/README.md#token">Original entry</a></li>
+<li><strong>Next-token prediction.</strong> Estimating which token follows the current sequence. Repeating prediction and selection produces a longer answer. <a href="https://github.com/mattpocock/dictionary-of-ai-coding/blob/8a56b8ae80dd184f83a958e898516bff52653633/README.md#next-token-prediction">Original entry</a></li>
+<li><strong>Non-determinism.</strong> The same request can yield different outputs because of sampling and sometimes because of backend execution. <a href="https://github.com/mattpocock/dictionary-of-ai-coding/blob/8a56b8ae80dd184f83a958e898516bff52653633/README.md#non-determinism">Original entry</a></li>
+<li><strong>Model provider.</strong> The service that hosts the model and responds to API calls. A local model server can fill the same role. <a href="https://github.com/mattpocock/dictionary-of-ai-coding/blob/8a56b8ae80dd184f83a958e898516bff52653633/README.md#model-provider">Original entry</a></li>
+<li><strong>Model provider request.</strong> One call from the harness to the model service. Answering one chat message can take several calls when the model uses tools. <a href="https://github.com/mattpocock/dictionary-of-ai-coding/blob/8a56b8ae80dd184f83a958e898516bff52653633/README.md#model-provider-request">Original entry</a></li>
+<li><strong>Input tokens.</strong> The tokenized text or other supported inputs that the harness supplies on a model call, including any instructions and tool results it includes. <a href="https://github.com/mattpocock/dictionary-of-ai-coding/blob/8a56b8ae80dd184f83a958e898516bff52653633/README.md#input-tokens">Original entry</a></li>
+<li><strong>Output tokens.</strong> Tokens produced by the model on a call, such as text or a tool call. Provider accounting for reasoning may vary. <a href="https://github.com/mattpocock/dictionary-of-ai-coding/blob/8a56b8ae80dd184f83a958e898516bff52653633/README.md#output-tokens">Original entry</a></li>
+<li><strong>Prefix cache.</strong> A way for a provider to reuse computation for the unchanged beginning of successive inputs. <a href="https://github.com/mattpocock/dictionary-of-ai-coding/blob/8a56b8ae80dd184f83a958e898516bff52653633/README.md#prefix-cache">Original entry</a></li>
+<li><strong>Cache tokens.</strong> Tokens in a reusable input prefix that a provider may count or price separately. <a href="https://github.com/mattpocock/dictionary-of-ai-coding/blob/8a56b8ae80dd184f83a958e898516bff52653633/README.md#cache-tokens">Original entry</a></li>
+</ul>
+<h3 id="section-2--sessions-context-windows--turns-1">Section 2 — Sessions, Context Windows &amp; Turns</h3>
+<ul>
+<li><strong>Stateless.</strong> A model call has only the information supplied to it for that call. The harness can resend earlier turns to provide continuity. <a href="https://github.com/mattpocock/dictionary-of-ai-coding/blob/8a56b8ae80dd184f83a958e898516bff52653633/README.md#stateless">Original entry</a></li>
+<li><strong>Stateful.</strong> A service or workflow keeps information that later calls can retrieve. A harness can store chat history while individual model calls stay stateless. <a href="https://github.com/mattpocock/dictionary-of-ai-coding/blob/8a56b8ae80dd184f83a958e898516bff52653633/README.md#stateful">Original entry</a></li>
+<li><strong>Agent.</strong> A system that uses a model to choose actions, reads their results and repeats until it reaches a stopping point. <a href="https://github.com/mattpocock/dictionary-of-ai-coding/blob/8a56b8ae80dd184f83a958e898516bff52653633/README.md#agent">Original entry</a></li>
+<li><strong>Session.</strong> A span of work that shares a conversation or saved state. Starting a new session typically changes which past turns are immediately available. <a href="https://github.com/mattpocock/dictionary-of-ai-coding/blob/8a56b8ae80dd184f83a958e898516bff52653633/README.md#session">Original entry</a></li>
+<li><strong>Turn.</strong> One exchange prompted by a user message. An agent may use several tools before it replies. <a href="https://github.com/mattpocock/dictionary-of-ai-coding/blob/8a56b8ae80dd184f83a958e898516bff52653633/README.md#turn">Original entry</a></li>
+</ul>
+<h3 id="section-3--tools--environment-1">Section 3 — Tools &amp; Environment</h3>
+<ul>
+<li><strong>Environment.</strong> The files, processes, services and capabilities an agent can see or use through its harness. <a href="https://github.com/mattpocock/dictionary-of-ai-coding/blob/8a56b8ae80dd184f83a958e898516bff52653633/README.md#environment">Original entry</a></li>
+<li><strong>Filesystem.</strong> The directory and file interface through which an agent can read or save work, subject to permissions. <a href="https://github.com/mattpocock/dictionary-of-ai-coding/blob/8a56b8ae80dd184f83a958e898516bff52653633/README.md#filesystem">Original entry</a></li>
+<li><strong>Tool call.</strong> A request to execute a tool with supplied inputs, such as a file path. <a href="https://github.com/mattpocock/dictionary-of-ai-coding/blob/8a56b8ae80dd184f83a958e898516bff52653633/README.md#tool-call">Original entry</a></li>
+<li><strong>Tool result.</strong> The output or error returned by a tool. The harness can pass that result back into the model's context. <a href="https://github.com/mattpocock/dictionary-of-ai-coding/blob/8a56b8ae80dd184f83a958e898516bff52653633/README.md#tool-result">Original entry</a></li>
+<li><strong>Permission request.</strong> A prompt to authorize a bounded action that needs approval. <a href="https://github.com/mattpocock/dictionary-of-ai-coding/blob/8a56b8ae80dd184f83a958e898516bff52653633/README.md#permission-request">Original entry</a></li>
+<li><strong>Permission mode.</strong> A setting that controls when the harness asks permission and which actions it allows. <a href="https://github.com/mattpocock/dictionary-of-ai-coding/blob/8a56b8ae80dd184f83a958e898516bff52653633/README.md#permission-mode">Original entry</a></li>
+<li><strong>Agent mode.</strong> A harness preset that changes what the agent is expected or allowed to do, such as answering questions or editing files. <a href="https://github.com/mattpocock/dictionary-of-ai-coding/blob/8a56b8ae80dd184f83a958e898516bff52653633/README.md#agent-mode">Original entry</a></li>
+<li><strong>Sandbox.</strong> An execution environment that limits access to files, network destinations or other system resources. <a href="https://github.com/mattpocock/dictionary-of-ai-coding/blob/8a56b8ae80dd184f83a958e898516bff52653633/README.md#sandbox">Original entry</a></li>
+</ul>
+<h3 id="section-4--failure-modes-1">Section 4 — Failure Modes</h3>
+<ul>
+<li><strong>Sycophancy.</strong> A tendency to agree with the user even when the evidence points elsewhere. <a href="https://github.com/mattpocock/dictionary-of-ai-coding/blob/8a56b8ae80dd184f83a958e898516bff52653633/README.md#sycophancy">Original entry</a></li>
+<li><strong>Hallucination.</strong> A plausible output that asserts something unsupported or false, such as inventing the name of a function. <a href="https://github.com/mattpocock/dictionary-of-ai-coding/blob/8a56b8ae80dd184f83a958e898516bff52653633/README.md#hallucination">Original entry</a></li>
+<li><strong>Knowledge cutoff.</strong> An approximate boundary after which facts are less likely to have been present in the model's training data. <a href="https://github.com/mattpocock/dictionary-of-ai-coding/blob/8a56b8ae80dd184f83a958e898516bff52653633/README.md#knowledge-cutoff">Original entry</a></li>
+<li><strong>Attention relationship.</strong> How the information at one position informs another during processing. A model can draw on different parts of an input to answer a question. <a href="https://github.com/mattpocock/dictionary-of-ai-coding/blob/8a56b8ae80dd184f83a958e898516bff52653633/README.md#attention-relationship">Original entry</a></li>
+<li><strong>Attention budget.</strong> An informal way to discuss how reliably a model can use relevant information amid competing context. It differs from a literal token limit. <a href="https://github.com/mattpocock/dictionary-of-ai-coding/blob/8a56b8ae80dd184f83a958e898516bff52653633/README.md#attention-budget">Original entry</a></li>
+</ul>
+<h3 id="section-5--handoffs-1">Section 5 — Handoffs</h3>
+<ul>
+<li><strong>Clearing.</strong> Starting from an empty conversation so old turns stop consuming attention or influencing the current task. <a href="https://github.com/mattpocock/dictionary-of-ai-coding/blob/8a56b8ae80dd184f83a958e898516bff52653633/README.md#clearing">Original entry</a></li>
+<li><strong>Primary source.</strong> The artifact closest to the fact being checked. The actual test output is stronger evidence of a run than a summary saying it passed. <a href="https://github.com/mattpocock/dictionary-of-ai-coding/blob/8a56b8ae80dd184f83a958e898516bff52653633/README.md#primary-source">Original entry</a></li>
+<li><strong>Secondary source.</strong> An account derived from an original artifact, such as a recap of the test output. <a href="https://github.com/mattpocock/dictionary-of-ai-coding/blob/8a56b8ae80dd184f83a958e898516bff52653633/README.md#secondary-source">Original entry</a></li>
+<li><strong>Handoff artifact.</strong> A saved record that carries a handoff across sessions. It should point to the actual files and checks that support its claims. <a href="https://github.com/mattpocock/dictionary-of-ai-coding/blob/8a56b8ae80dd184f83a958e898516bff52653633/README.md#handoff-artifact">Original entry</a></li>
+<li><strong>Spec.</strong> An agreed description of behavior, constraints and acceptance checks for work to be built. <a href="https://github.com/mattpocock/dictionary-of-ai-coding/blob/8a56b8ae80dd184f83a958e898516bff52653633/README.md#spec">Original entry</a></li>
+<li><strong>Ticket.</strong> A bounded unit of work that can be implemented and checked. It can link back to the spec and list dependencies. <a href="https://github.com/mattpocock/dictionary-of-ai-coding/blob/8a56b8ae80dd184f83a958e898516bff52653633/README.md#ticket">Original entry</a></li>
+<li><strong>Compaction.</strong> Replacing some of the conversation history with a shorter representation to regain room in context. <a href="https://github.com/mattpocock/dictionary-of-ai-coding/blob/8a56b8ae80dd184f83a958e898516bff52653633/README.md#compaction">Original entry</a></li>
+</ul>
+<h3 id="section-7--patterns-of-work">Section 7 — Patterns of Work</h3>
+<ul>
+<li><strong>Human-in-the-loop.</strong> A person reviews a decision or output at a designated point before the work proceeds. <a href="https://github.com/mattpocock/dictionary-of-ai-coding/blob/8a56b8ae80dd184f83a958e898516bff52653633/README.md#human-in-the-loop">Original entry</a></li>
+<li><strong>AFK.</strong> Away from keyboard. An AFK task is scoped so an agent can make progress without immediate replies. <a href="https://github.com/mattpocock/dictionary-of-ai-coding/blob/8a56b8ae80dd184f83a958e898516bff52653633/README.md#afk">Original entry</a></li>
+<li><strong>Automated check.</strong> A repeatable programmatic check such as a test that verifies a saved label survives a reload. <a href="https://github.com/mattpocock/dictionary-of-ai-coding/blob/8a56b8ae80dd184f83a958e898516bff52653633/README.md#automated-check">Original entry</a></li>
+<li><strong>Automated review.</strong> A tool-assisted examination that raises possible defects or mismatches for verification. <a href="https://github.com/mattpocock/dictionary-of-ai-coding/blob/8a56b8ae80dd184f83a958e898516bff52653633/README.md#automated-review">Original entry</a></li>
+<li><strong>Human review.</strong> A person examines the proposed change and its evidence before accepting it. <a href="https://github.com/mattpocock/dictionary-of-ai-coding/blob/8a56b8ae80dd184f83a958e898516bff52653633/README.md#human-review">Original entry</a></li>
+<li><strong>Vibe coding.</strong> An informal term for producing working-looking software by prompting and trying outputs with limited inspection of the code. <a href="https://github.com/mattpocock/dictionary-of-ai-coding/blob/8a56b8ae80dd184f83a958e898516bff52653633/README.md#vibe-coding">Original entry</a></li>
+<li><strong>Design concept.</strong> A named idea that helps reason about a software design or describe a trade-off. <a href="https://github.com/mattpocock/dictionary-of-ai-coding/blob/8a56b8ae80dd184f83a958e898516bff52653633/README.md#design-concept">Original entry</a></li>
+<li><strong>Grilling.</strong> A structured interview that resolves an ambiguous decision by asking one focused question at a time. <a href="https://github.com/mattpocock/dictionary-of-ai-coding/blob/8a56b8ae80dd184f83a958e898516bff52653633/README.md#grilling">Original entry</a></li>
+<li><strong>Prototyping.</strong> Building a small experiment to answer a specific design question before committing to the full design. <a href="https://github.com/mattpocock/dictionary-of-ai-coding/blob/8a56b8ae80dd184f83a958e898516bff52653633/README.md#prototyping">Original entry</a></li>
+<li><strong>DX.</strong> Developer experience. How easy it is for people to understand, change and verify work in a system. <a href="https://github.com/mattpocock/dictionary-of-ai-coding/blob/8a56b8ae80dd184f83a958e898516bff52653633/README.md#dx">Original entry</a></li>
+<li><strong>AX.</strong> Agent experience. How easily a coding agent can find instructions, inspect the relevant files and run meaningful checks. <a href="https://github.com/mattpocock/dictionary-of-ai-coding/blob/8a56b8ae80dd184f83a958e898516bff52653633/README.md#ax">Original entry</a></li>
+<li><strong>Software factory.</strong> An arrangement of software development processes in which agents can take a substantial share of implementation and verification. <a href="https://github.com/mattpocock/dictionary-of-ai-coding/blob/8a56b8ae80dd184f83a958e898516bff52653633/README.md#software-factory">Original entry</a></li>
+<li><strong>Dark factory.</strong> A metaphor for an automated software process that runs with little direct human intervention during execution. <a href="https://github.com/mattpocock/dictionary-of-ai-coding/blob/8a56b8ae80dd184f83a958e898516bff52653633/README.md#dark-factory">Original entry</a></li>
+</ul>
+</details>
+</main>
+<!-- lesson-nav -->
+<nav aria-label="Reading order" style="font:16px/1.6 system-ui;text-align:center;padding:16px 4px"><a href="fastapi-ml.html">← Previous · Plugging AI Models into Endpoints</a> · <a href="README.html">Contents</a> · <a href="matt-pocock-skills.html">Next · Matt Pocock’s skills for coding agents →</a></nav>
+<!-- /lesson-nav -->
+</body></html>

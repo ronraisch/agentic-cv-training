@@ -1,0 +1,395 @@
+<!doctype html><html lang="en" data-offline-render><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Multimodal Retrieval with Amazon Reviews Dataset and LLVM Reranking</title><style>
+body{max-width:860px;margin:auto;padding:20px;font:18px/1.65 system-ui,sans-serif;color:#182c40}
+a{color:#065987}img,video{max-width:100%;height:auto}pre,math[display=block],table{overflow:auto;display:block}
+pre{background:#f1f6fa;padding:15px;font:15px/1.5 monospace}
+th,td{padding:6px 12px;border:1px solid #bbb}table{border-collapse:collapse}
+summary{cursor:pointer;color:#065987}blockquote{margin:12px 0;padding:8px 18px;background:#eff6fa}
+h1,h2,h3{line-height:1.25}html{overflow-wrap:anywhere}iframe{width:100%;border:0;height:680px}
+</style></head><body>
+<!-- lesson-nav -->
+<nav aria-label="Reading order" style="font:16px/1.6 system-ui;text-align:center;padding:16px 4px"><a href="README.html">Contents</a></nav>
+<!-- /lesson-nav -->
+<main><blockquote>
+<p><a href="README.html">Reading index</a> · <a href="https://github.com/milvus-io/bootcamp/blob/b2be8cc8308ec33c0cf957929b4f208d85b758a9/tutorials/quickstart/multimodal_retrieval_amazon_reviews.ipynb">Original</a> · <a href="https://github.com/milvus-io/bootcamp/blob/b2be8cc8308ec33c0cf957929b4f208d85b758a9/tutorials/quickstart/multimodal_retrieval_amazon_reviews.ipynb">Pinned source</a><br> Milvus contributors · Apache-2.0 · <a href="licenses/bootcamp-LICENSE.txt">LICENSE</a><br> Markdown edition. Formatting and resource links converted for this collection.</p>
+</blockquote>
+<hr />
+<h1 id="multimodal-retrieval-with-amazon-reviews-dataset-and-llvm-reranking">Multimodal Retrieval with Amazon Reviews Dataset and LLVM Reranking</h1>
+<p>In this notebook, we will build a multimodal retrieval tool for images and text. The user will specify the query as a source image and an instruction, and the closest match, according to our embedding models, will be returned from the vector database. We will improve the ranking of the retrieved results by prompting a Large Language-Vision Model (LLVM) to score them in terms of relevance to the query.</p>
+<p>We will use the following tools:</p>
+<ul>
+<li>HuggingFace model and dataset hubs</li>
+<li>PyTorch for inference</li>
+<li>Multimodal embedding model: <code>visual_bge</code></li>
+<li>Large language-vision model <code>phi_3_vision_mlx</code></li>
+<li>Vector database: Zilliz Cloud Serverless</li>
+</ul>
+<h2 id="1-indexing">1. Indexing</h2>
+<img src="media/bd9bd471eefa456d003df83e.png" width=1000px />
+
+<h3 id="a-download-and-unzip-data">(a) Download and unzip data</h3>
+<p>We are using a small subset of the <a href="https://huggingface.co/datasets/McAuley-Lab/Amazon-Reviews-2023">"Amazon Reviews 2023" dataset</a>. This dataset was originally created for performing research into training embedding models specialized for recommender systems. We will be solely using the images and ignoring other fields such as the customer reviews text.</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="op">!</span>wget https:<span class="op">//</span>github.com<span class="op">/</span>milvus<span class="op">-</span>io<span class="op">/</span>bootcamp<span class="op">/</span>releases<span class="op">/</span>download<span class="op">/</span>data<span class="op">/</span>amazon_reviews_2023_subset.tar.gz</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="op">!</span>tar <span class="op">-</span>xzf amazon_reviews_2023_subset.tar.gz</span></code></pre></div>
+<pre class="text"><code>--2024-12-12 12:08:06--  https://github.com/milvus-io/bootcamp/releases/download/data/amazon_reviews_2023_subset.tar.gz
+Resolving github.com (github.com)... 140.82.116.4
+Connecting to github.com (github.com)|140.82.116.4|:443... connected.
+HTTP request sent, awaiting response... 302 Found
+Location: https://objects.githubusercontent.com/github-production-release-asset-2e65be/201441751/18744249-982d-4438-bde7-22c2967d50cb?X-Amz-Algorithm=AWS4-HMAC-SHA256&amp;X-Amz-Credential=releaseassetproduction%2F20241212%2Fus-east-1%2Fs3%2Faws4_request&amp;X-Amz-Date=20241212T200807Z&amp;X-Amz-Expires=300&amp;X-Amz-Signature=f51cf666a7781edf9b7b3df9e551e237751d9bd565191a0becf6bc371a3dba88&amp;X-Amz-SignedHeaders=host&amp;response-content-disposition=attachment%3B%20filename%3Damazon_reviews_2023_subset.tar.gz&amp;response-content-type=application%2Foctet-stream [following]
+--2024-12-12 12:08:07--  https://objects.githubusercontent.com/github-production-release-asset-2e65be/201441751/18744249-982d-4438-bde7-22c2967d50cb?X-Amz-Algorithm=AWS4-HMAC-SHA256&amp;X-Amz-Credential=releaseassetproduction%2F20241212%2Fus-east-1%2Fs3%2Faws4_request&amp;X-Amz-Date=20241212T200807Z&amp;X-Amz-Expires=300&amp;X-Amz-Signature=f51cf666a7781edf9b7b3df9e551e237751d9bd565191a0becf6bc371a3dba88&amp;X-Amz-SignedHeaders=host&amp;response-content-disposition=attachment%3B%20filename%3Damazon_reviews_2023_subset.tar.gz&amp;response-content-type=application%2Foctet-stream
+Resolving objects.githubusercontent.com (objects.githubusercontent.com)... 185.199.110.133, 185.199.111.133, 185.199.109.133, ...
+Connecting to objects.githubusercontent.com (objects.githubusercontent.com)|185.199.110.133|:443... connected.
+HTTP request sent, awaiting response... 200 OK
+Length: 20598434 (20M) [application/octet-stream]
+Saving to: ‘amazon_reviews_2023_subset.tar.gz’
+
+amazon_reviews_2023 100%[===================&gt;]  19.64M   499KB/s    in 39s     
+
+2024-12-12 12:08:47 (512 KB/s) - ‘amazon_reviews_2023_subset.tar.gz’ saved [20598434/20598434]</code></pre>
+<h3 id="b-download-and-load-model">(b) Download and load model</h3>
+<p>We use a multimodal text-image embedding model called <a href="https://huggingface.co/BAAI/bge-visualized">Visualized BGE</a> (see <a href="https://arxiv.org/abs/2406.04292">Zhou et al., 2024</a> for more details). At a high-level, it works by converting the image into "visual tokens" and inputting these to the language model along with the text tokens. The model can embed text and image information into the same latent space thus enabling multimodal search.</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="op">!</span>wget https:<span class="op">//</span>huggingface.co<span class="op">/</span>BAAI<span class="op">/</span>bge<span class="op">-</span>visualized<span class="op">/</span>resolve<span class="op">/</span>main<span class="op">/</span>Visualized_base_en_v1<span class="fl">.5</span>.pth</span></code></pre></div>
+<pre class="text"><code>--2024-11-25 11:44:17--  https://huggingface.co/BAAI/bge-visualized/resolve/main/Visualized_base_en_v1.5.pth
+Resolving huggingface.co (huggingface.co)... </code></pre>
+<pre class="text"><code>python(41186) MallocStackLogging: can&#39;t turn off malloc stack logging because it was not enabled.</code></pre>
+<pre class="text"><code>2600:9000:234c:5e00:17:b174:6d00:93a1, 2600:9000:234c:0:17:b174:6d00:93a1, 2600:9000:234c:b000:17:b174:6d00:93a1, ...
+Connecting to huggingface.co (huggingface.co)|2600:9000:234c:5e00:17:b174:6d00:93a1|:443... connected.
+HTTP request sent, awaiting response... 302 Found
+Location: https://cdn-lfs-us-1.hf.co/repos/00/84/008494bcd5b0797c1b2f376d3b31f3064cd16fcf8e9289e3635456afee9d710a/07e58cf70ee6962530490ef1ac5b632e7e0153ba8c7ed49d55e0f41ec97bf6a6?response-content-disposition=inline%3B+filename*%3DUTF-8%27%27Visualized_base_en_v1.5.pth%3B+filename%3D%22Visualized_base_en_v1.5.pth%22%3B&amp;Expires=1732823057&amp;Policy=eyJTdGF0ZW1lbnQiOlt7IkNvbmRpdGlvbiI6eyJEYXRlTGVzc1RoYW4iOnsiQVdTOkVwb2NoVGltZSI6MTczMjgyMzA1N319LCJSZXNvdXJjZSI6Imh0dHBzOi8vY2RuLWxmcy11cy0xLmhmLmNvL3JlcG9zLzAwLzg0LzAwODQ5NGJjZDViMDc5N2MxYjJmMzc2ZDNiMzFmMzA2NGNkMTZmY2Y4ZTkyODllMzYzNTQ1NmFmZWU5ZDcxMGEvMDdlNThjZjcwZWU2OTYyNTMwNDkwZWYxYWM1YjYzMmU3ZTAxNTNiYThjN2VkNDlkNTVlMGY0MWVjOTdiZjZhNj9yZXNwb25zZS1jb250ZW50LWRpc3Bvc2l0aW9uPSoifV19&amp;Signature=PEGXgvZed6GYZZqww8eFuW38OhbEYReY3fSRdvGdZZnR23Rqv8rBjudH4MmOfPpJukLo4m47uNrePndyLr2BWZEjS-sc0judKl5gxLWXTG-66%7EOkmx5oyCoMj2t7diaf0RyMpZDTjiJdClmm6tBXiId1MJmi1--48KuMgrvXdyNIHefKEWjNzFXPisknK7crGn9VkVjGVOb6ul5TjqZEW5XYoSOIipe7xC1u%7EKJ2iw%7EyKadiqcZRfzRPf4qA9knYuuQj10xTjzOmXO6GEBxWUx0FbkUIys%7EOD%7EXkFK1OY7diXi-uP%7ElRlMrZzzlgIHS093WiZSQTyMpY7iOkQgIXYQ__&amp;Key-Pair-Id=K24J24Z295AEI9 [following]
+--2024-11-25 11:44:17--  https://cdn-lfs-us-1.hf.co/repos/00/84/008494bcd5b0797c1b2f376d3b31f3064cd16fcf8e9289e3635456afee9d710a/07e58cf70ee6962530490ef1ac5b632e7e0153ba8c7ed49d55e0f41ec97bf6a6?response-content-disposition=inline%3B+filename*%3DUTF-8%27%27Visualized_base_en_v1.5.pth%3B+filename%3D%22Visualized_base_en_v1.5.pth%22%3B&amp;Expires=1732823057&amp;Policy=eyJTdGF0ZW1lbnQiOlt7IkNvbmRpdGlvbiI6eyJEYXRlTGVzc1RoYW4iOnsiQVdTOkVwb2NoVGltZSI6MTczMjgyMzA1N319LCJSZXNvdXJjZSI6Imh0dHBzOi8vY2RuLWxmcy11cy0xLmhmLmNvL3JlcG9zLzAwLzg0LzAwODQ5NGJjZDViMDc5N2MxYjJmMzc2ZDNiMzFmMzA2NGNkMTZmY2Y4ZTkyODllMzYzNTQ1NmFmZWU5ZDcxMGEvMDdlNThjZjcwZWU2OTYyNTMwNDkwZWYxYWM1YjYzMmU3ZTAxNTNiYThjN2VkNDlkNTVlMGY0MWVjOTdiZjZhNj9yZXNwb25zZS1jb250ZW50LWRpc3Bvc2l0aW9uPSoifV19&amp;Signature=PEGXgvZed6GYZZqww8eFuW38OhbEYReY3fSRdvGdZZnR23Rqv8rBjudH4MmOfPpJukLo4m47uNrePndyLr2BWZEjS-sc0judKl5gxLWXTG-66%7EOkmx5oyCoMj2t7diaf0RyMpZDTjiJdClmm6tBXiId1MJmi1--48KuMgrvXdyNIHefKEWjNzFXPisknK7crGn9VkVjGVOb6ul5TjqZEW5XYoSOIipe7xC1u%7EKJ2iw%7EyKadiqcZRfzRPf4qA9knYuuQj10xTjzOmXO6GEBxWUx0FbkUIys%7EOD%7EXkFK1OY7diXi-uP%7ElRlMrZzzlgIHS093WiZSQTyMpY7iOkQgIXYQ__&amp;Key-Pair-Id=K24J24Z295AEI9
+Resolving cdn-lfs-us-1.hf.co (cdn-lfs-us-1.hf.co)... 18.173.121.63, 18.173.121.3, 18.173.121.55, ...
+Connecting to cdn-lfs-us-1.hf.co (cdn-lfs-us-1.hf.co)|18.173.121.63|:443... connected.
+HTTP request sent, awaiting response... 200 OK
+Length: 392860018 (375M) [binary/octet-stream]
+Saving to: ‘Visualized_base_en_v1.5.pth.2’
+
+Visualized_base_en_ 100%[===================&gt;] 374.66M  40.5MB/s    in 9.3s    
+
+2024-11-25 11:44:27 (40.2 MB/s) - ‘Visualized_base_en_v1.5.pth.2’ saved [392860018/392860018]</code></pre>
+<p>We wrap the model in an <code>Encoder</code> class that has convenient utility functions for embedding <code>(text, img)</code> pairs and individual <code>img</code>'s.</p>
+<div class="sourceCode" id="cb7"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> torch</span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> visual_bge.modeling <span class="im">import</span> Visualized_BGE</span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> Encoder:</span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> <span class="fu">__init__</span>(<span class="va">self</span>, model_name: <span class="bu">str</span>, model_path: <span class="bu">str</span>):</span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a>        <span class="va">self</span>.model <span class="op">=</span> Visualized_BGE(model_name_bge<span class="op">=</span>model_name, model_weight<span class="op">=</span>model_path)</span>
+<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a>        <span class="va">self</span>.model.<span class="bu">eval</span>()</span>
+<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-10"><a href="#cb7-10" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> encode_query(<span class="va">self</span>, image_path: <span class="bu">str</span>, text: <span class="bu">str</span>) <span class="op">-&gt;</span> <span class="bu">list</span>[<span class="bu">float</span>]:</span>
+<span id="cb7-11"><a href="#cb7-11" aria-hidden="true" tabindex="-1"></a>        <span class="cf">with</span> torch.no_grad():</span>
+<span id="cb7-12"><a href="#cb7-12" aria-hidden="true" tabindex="-1"></a>            query_emb <span class="op">=</span> <span class="va">self</span>.model.encode(image<span class="op">=</span>image_path, text<span class="op">=</span>text)</span>
+<span id="cb7-13"><a href="#cb7-13" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> query_emb.tolist()[<span class="dv">0</span>]</span>
+<span id="cb7-14"><a href="#cb7-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-15"><a href="#cb7-15" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> encode_image(<span class="va">self</span>, image_path: <span class="bu">str</span>) <span class="op">-&gt;</span> <span class="bu">list</span>[<span class="bu">float</span>]:</span>
+<span id="cb7-16"><a href="#cb7-16" aria-hidden="true" tabindex="-1"></a>        <span class="cf">with</span> torch.no_grad():</span>
+<span id="cb7-17"><a href="#cb7-17" aria-hidden="true" tabindex="-1"></a>            query_emb <span class="op">=</span> <span class="va">self</span>.model.encode(image<span class="op">=</span>image_path)</span>
+<span id="cb7-18"><a href="#cb7-18" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> query_emb.tolist()[<span class="dv">0</span>]</span>
+<span id="cb7-19"><a href="#cb7-19" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-20"><a href="#cb7-20" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-21"><a href="#cb7-21" aria-hidden="true" tabindex="-1"></a>model_name <span class="op">=</span> <span class="st">&quot;BAAI/bge-base-en-v1.5&quot;</span></span>
+<span id="cb7-22"><a href="#cb7-22" aria-hidden="true" tabindex="-1"></a>model_path <span class="op">=</span> <span class="st">&quot;./Visualized_base_en_v1.5.pth&quot;</span>  <span class="co"># Change to your own value if using a different model path</span></span>
+<span id="cb7-23"><a href="#cb7-23" aria-hidden="true" tabindex="-1"></a>encoder <span class="op">=</span> Encoder(model_name, model_path)</span></code></pre></div>
+<pre class="text"><code>/opt/miniconda3/envs/milvus/lib/python3.12/site-packages/timm/models/layers/__init__.py:48: FutureWarning: Importing from timm.models.layers is deprecated, please import via timm.layers
+  warnings.warn(f&quot;Importing from {__name__} is deprecated, please import via timm.layers&quot;, FutureWarning)
+/opt/miniconda3/envs/milvus/lib/python3.12/site-packages/huggingface_hub/file_download.py:1142: FutureWarning: `resume_download` is deprecated and will be removed in version 1.0.0. Downloads always resume when possible. If you want to force a new download, use `force_download=True`.
+  warnings.warn(
+/Users/stefanwebb/Code/FlagEmbedding/research/visual_bge/visual_bge/modeling.py:106: FutureWarning: You are using `torch.load` with `weights_only=False` (the current default value), which uses the default pickle module implicitly. It is possible to construct malicious pickle data which will execute arbitrary code during unpickling (See https://github.com/pytorch/pytorch/blob/main/SECURITY.md#untrusted-models for more details). In a future release, the default value for `weights_only` will be flipped to `True`. This limits the functions that could be executed during unpickling. Arbitrary objects will no longer be allowed to be loaded via this mode unless they are explicitly allowlisted by the user via `torch.serialization.add_safe_globals`. We recommend you start setting `weights_only=True` for any use case where you don&#39;t have full control of the loaded file. Please open an issue on GitHub for any issues related to this experimental feature.
+  self.load_state_dict(torch.load(model_weight, map_location=&#39;cpu&#39;))
+/opt/miniconda3/envs/milvus/lib/python3.12/site-packages/huggingface_hub/file_download.py:1142: FutureWarning: `resume_download` is deprecated and will be removed in version 1.0.0. Downloads always resume when possible. If you want to force a new download, use `force_download=True`.
+  warnings.warn(</code></pre>
+<h3 id="c-embed-images">(c) Embed images</h3>
+<p>For each image in the downloaded dataset, we pass it through the embedding model to obtain the output vector. Embedding may take some time. For example, a MacBook Pro M3 embeds around nine images per second. The throughput is likely to be much higher if running on a more powerful hardware such as Nvidia GPU.</p>
+<div class="sourceCode" id="cb9"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> os</span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> tqdm <span class="im">import</span> tqdm</span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> glob <span class="im">import</span> glob</span></code></pre></div>
+<div class="sourceCode" id="cb10"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>data_dir <span class="op">=</span> <span class="st">&quot;./images_folder&quot;</span></span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>image_list <span class="op">=</span> glob(os.path.join(data_dir, <span class="st">&quot;images&quot;</span>, <span class="st">&quot;*.jpg&quot;</span>))</span></code></pre></div>
+<div class="sourceCode" id="cb11"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Loop over images in dataset and produce embeddings</span></span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>image_dict <span class="op">=</span> {}</span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> image_path <span class="kw">in</span> tqdm(image_list, desc<span class="op">=</span><span class="st">&quot;Generating image embeddings: &quot;</span>):</span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a>    <span class="cf">try</span>:</span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a>        image_dict[image_path] <span class="op">=</span> encoder.encode_image(image_path)</span>
+<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a>    <span class="cf">except</span> <span class="pp">Exception</span> <span class="im">as</span> e:</span>
+<span id="cb11-8"><a href="#cb11-8" aria-hidden="true" tabindex="-1"></a>        <span class="bu">print</span>(<span class="ss">f&quot;Failed to generate embedding for </span><span class="sc">{</span>image_path<span class="sc">}</span><span class="ss">. Skipped.&quot;</span>)</span>
+<span id="cb11-9"><a href="#cb11-9" aria-hidden="true" tabindex="-1"></a>        <span class="cf">continue</span></span></code></pre></div>
+<pre class="text"><code>Generating image embeddings: 100%|██████████| 900/900 [01:45&lt;00:00,  8.54it/s]</code></pre>
+<h3 id="d-store-embeddings-in-vector-database">(d) Store embeddings in vector database</h3>
+<p>In order to perform efficient similarity search over embeddings, we need to store them in a <a href="https://zilliz.com/learn/introduction-to-unstructured-data">vector database</a>. In this demo, we use Milvus Lite, a lightweight version of a popular open-source vector database <a href="https://milvus.io/">Milvus</a>.</p>
+<p>By specifying uri to a file path, it persists all data to a local file:</p>
+<div class="sourceCode" id="cb13"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> pymilvus <span class="im">import</span> MilvusClient</span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a><span class="co"># Connect to Milvus client given URI</span></span>
+<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a>milvus_client <span class="op">=</span> MilvusClient(uri<span class="op">=</span><span class="st">&quot;multimodal_demo.db&quot;</span>)</span></code></pre></div>
+<p>Then, we create a "collection" in our database, which is akin to a table in relational databases.</p>
+<p>We need to specify the dimension of our embeddings, and will use a dynamic schema rather than specifying the fields and their data types beforehand.</p>
+<div class="sourceCode" id="cb14"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> pymilvus <span class="im">import</span> FieldSchema, DataType, CollectionSchema</span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a>dim <span class="op">=</span> <span class="dv">768</span></span>
+<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a>collection_name <span class="op">=</span> <span class="st">&quot;amazon_reviews_2023&quot;</span></span>
+<span id="cb14-5"><a href="#cb14-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-6"><a href="#cb14-6" aria-hidden="true" tabindex="-1"></a>schema <span class="op">=</span> CollectionSchema(</span>
+<span id="cb14-7"><a href="#cb14-7" aria-hidden="true" tabindex="-1"></a>    [</span>
+<span id="cb14-8"><a href="#cb14-8" aria-hidden="true" tabindex="-1"></a>        FieldSchema(name<span class="op">=</span><span class="st">&quot;id&quot;</span>, dtype<span class="op">=</span>DataType.INT64, is_primary<span class="op">=</span><span class="va">True</span>, auto_id<span class="op">=</span><span class="va">True</span>),</span>
+<span id="cb14-9"><a href="#cb14-9" aria-hidden="true" tabindex="-1"></a>        FieldSchema(name<span class="op">=</span><span class="st">&quot;image_path&quot;</span>, dtype<span class="op">=</span>DataType.VARCHAR, max_length<span class="op">=</span><span class="dv">256</span>),</span>
+<span id="cb14-10"><a href="#cb14-10" aria-hidden="true" tabindex="-1"></a>        FieldSchema(name<span class="op">=</span><span class="st">&quot;vector&quot;</span>, dtype<span class="op">=</span>DataType.FLOAT_VECTOR, dim<span class="op">=</span>dim),</span>
+<span id="cb14-11"><a href="#cb14-11" aria-hidden="true" tabindex="-1"></a>    ]</span>
+<span id="cb14-12"><a href="#cb14-12" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb14-13"><a href="#cb14-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-14"><a href="#cb14-14" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> milvus_client.has_collection(collection_name<span class="op">=</span>collection_name):</span>
+<span id="cb14-15"><a href="#cb14-15" aria-hidden="true" tabindex="-1"></a>    milvus_client.drop_collection(collection_name<span class="op">=</span>collection_name)</span>
+<span id="cb14-16"><a href="#cb14-16" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-17"><a href="#cb14-17" aria-hidden="true" tabindex="-1"></a>milvus_client.create_collection(</span>
+<span id="cb14-18"><a href="#cb14-18" aria-hidden="true" tabindex="-1"></a>    collection_name,</span>
+<span id="cb14-19"><a href="#cb14-19" aria-hidden="true" tabindex="-1"></a>    dim,</span>
+<span id="cb14-20"><a href="#cb14-20" aria-hidden="true" tabindex="-1"></a>    primary_field_name<span class="op">=</span><span class="st">&quot;id&quot;</span>,</span>
+<span id="cb14-21"><a href="#cb14-21" aria-hidden="true" tabindex="-1"></a>    vector_field_name<span class="op">=</span><span class="st">&quot;vector&quot;</span>,</span>
+<span id="cb14-22"><a href="#cb14-22" aria-hidden="true" tabindex="-1"></a>    metric_type<span class="op">=</span><span class="st">&quot;COSINE&quot;</span>,</span>
+<span id="cb14-23"><a href="#cb14-23" aria-hidden="true" tabindex="-1"></a>    auto_id<span class="op">=</span><span class="va">True</span>,</span>
+<span id="cb14-24"><a href="#cb14-24" aria-hidden="true" tabindex="-1"></a>    schema<span class="op">=</span>schema,</span>
+<span id="cb14-25"><a href="#cb14-25" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb14-26"><a href="#cb14-26" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-27"><a href="#cb14-27" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(milvus_client.list_collections())</span></code></pre></div>
+<pre class="text"><code>[&#39;amazon_reviews_2023&#39;]</code></pre>
+<p>Finally, we insert our data into the database. Each entity - like a row in a relational database - will be a pair of image path and embedding. Since we use auto id, we can omit the id field.</p>
+<div class="sourceCode" id="cb16"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="co"># </span><span class="al">NOTE</span><span class="co">: Don&#39;t run this cell more than once or duplicate entries will be inserted!</span></span>
+<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a>milvus_client.insert(</span>
+<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a>    collection_name<span class="op">=</span>collection_name,</span>
+<span id="cb16-4"><a href="#cb16-4" aria-hidden="true" tabindex="-1"></a>    data<span class="op">=</span>[{<span class="st">&quot;image_path&quot;</span>: k, <span class="st">&quot;vector&quot;</span>: v} <span class="cf">for</span> k, v <span class="kw">in</span> image_dict.items()],</span>
+<span id="cb16-5"><a href="#cb16-5" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div>
+<p>Now, all the data is ingested into Milvus vector database. We are ready for multi-modal search!</p>
+<h2 id="2-retrieval">2. Retrieval</h2>
+<img src="media/414eef4b6c601509255a396f.png" width=1000px />
+
+<p>After constructing the index of our dataset, a user comes along and would like to perform a search query. In this example, the query will be multimodal in that it contains both a text instruction and a source image.</p>
+<div class="sourceCode" id="cb17"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a>query_image <span class="op">=</span> os.path.join(data_dir, <span class="st">&quot;leopard.jpg&quot;</span>)</span>
+<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a>query_text <span class="op">=</span> <span class="st">&quot;phone case with this image theme&quot;</span></span></code></pre></div>
+<p>We embed the query <code>(text, img)</code> pair with the same model used to embed the targets, and perform a similarity search in our vector database returning the top 9 results.</p>
+<div class="sourceCode" id="cb18"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Generate query embedding given image and text instructions</span></span>
+<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a>query_vec <span class="op">=</span> encoder.encode_query(image_path<span class="op">=</span>query_image, text<span class="op">=</span>query_text)</span>
+<span id="cb18-3"><a href="#cb18-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb18-4"><a href="#cb18-4" aria-hidden="true" tabindex="-1"></a>search_results <span class="op">=</span> milvus_client.search(</span>
+<span id="cb18-5"><a href="#cb18-5" aria-hidden="true" tabindex="-1"></a>    collection_name<span class="op">=</span>collection_name,</span>
+<span id="cb18-6"><a href="#cb18-6" aria-hidden="true" tabindex="-1"></a>    data<span class="op">=</span>[query_vec],</span>
+<span id="cb18-7"><a href="#cb18-7" aria-hidden="true" tabindex="-1"></a>    output_fields<span class="op">=</span>[<span class="st">&quot;image_path&quot;</span>],</span>
+<span id="cb18-8"><a href="#cb18-8" aria-hidden="true" tabindex="-1"></a>    limit<span class="op">=</span><span class="dv">9</span>,  <span class="co"># Max number of search results to return</span></span>
+<span id="cb18-9"><a href="#cb18-9" aria-hidden="true" tabindex="-1"></a>    search_params<span class="op">=</span>{<span class="st">&quot;metric_type&quot;</span>: <span class="st">&quot;COSINE&quot;</span>, <span class="st">&quot;params&quot;</span>: {}},  <span class="co"># Search parameters</span></span>
+<span id="cb18-10"><a href="#cb18-10" aria-hidden="true" tabindex="-1"></a>)[<span class="dv">0</span>]</span>
+<span id="cb18-11"><a href="#cb18-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb18-12"><a href="#cb18-12" aria-hidden="true" tabindex="-1"></a>retrieved_images <span class="op">=</span> [hit.get(<span class="st">&quot;entity&quot;</span>).get(<span class="st">&quot;image_path&quot;</span>) <span class="cf">for</span> hit <span class="kw">in</span> search_results]</span>
+<span id="cb18-13"><a href="#cb18-13" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(retrieved_images)</span></code></pre></div>
+<pre class="text"><code>[&#39;./images_folder/images/518Gj1WQ-RL._AC_.jpg&#39;, &#39;./images_folder/images/41n00AOfWhL._AC_.jpg&#39;, &#39;./images_folder/images/51Wqge9HySL._AC_.jpg&#39;, &#39;./images_folder/images/51R2SZiywnL._AC_.jpg&#39;, &#39;./images_folder/images/516PebbMAcL._AC_.jpg&#39;, &#39;./images_folder/images/51RrgfYKUfL._AC_.jpg&#39;, &#39;./images_folder/images/515DzQVKKwL._AC_.jpg&#39;, &#39;./images_folder/images/51BsgVw6RhL._AC_.jpg&#39;, &#39;./images_folder/images/51INtcXu9FL._AC_.jpg&#39;]</code></pre>
+<p>To make the results easy to understand for us and efficient for the reranker step, we combine the query and retrieved images into a single one.</p>
+<div class="sourceCode" id="cb20"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> cv2</span>
+<span id="cb20-3"><a href="#cb20-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb20-4"><a href="#cb20-4" aria-hidden="true" tabindex="-1"></a>img_height <span class="op">=</span> <span class="dv">300</span></span>
+<span id="cb20-5"><a href="#cb20-5" aria-hidden="true" tabindex="-1"></a>img_width <span class="op">=</span> <span class="dv">300</span></span>
+<span id="cb20-6"><a href="#cb20-6" aria-hidden="true" tabindex="-1"></a>row_count <span class="op">=</span> <span class="dv">3</span></span>
+<span id="cb20-7"><a href="#cb20-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb20-8"><a href="#cb20-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb20-9"><a href="#cb20-9" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> create_panoramic_view(query_image_path: <span class="bu">str</span>, retrieved_images: <span class="bu">list</span>) <span class="op">-&gt;</span> np.ndarray:</span>
+<span id="cb20-10"><a href="#cb20-10" aria-hidden="true" tabindex="-1"></a>    <span class="co">&quot;&quot;&quot;</span></span>
+<span id="cb20-11"><a href="#cb20-11" aria-hidden="true" tabindex="-1"></a><span class="co">    creates a 5x5 panoramic view image from a list of images</span></span>
+<span id="cb20-12"><a href="#cb20-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb20-13"><a href="#cb20-13" aria-hidden="true" tabindex="-1"></a><span class="co">    args:</span></span>
+<span id="cb20-14"><a href="#cb20-14" aria-hidden="true" tabindex="-1"></a><span class="co">        images: list of images to be combined</span></span>
+<span id="cb20-15"><a href="#cb20-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb20-16"><a href="#cb20-16" aria-hidden="true" tabindex="-1"></a><span class="co">    returns:</span></span>
+<span id="cb20-17"><a href="#cb20-17" aria-hidden="true" tabindex="-1"></a><span class="co">        np.ndarray: the panoramic view image</span></span>
+<span id="cb20-18"><a href="#cb20-18" aria-hidden="true" tabindex="-1"></a><span class="co">    &quot;&quot;&quot;</span></span>
+<span id="cb20-19"><a href="#cb20-19" aria-hidden="true" tabindex="-1"></a>    panoramic_width <span class="op">=</span> img_width <span class="op">*</span> row_count</span>
+<span id="cb20-20"><a href="#cb20-20" aria-hidden="true" tabindex="-1"></a>    panoramic_height <span class="op">=</span> img_height <span class="op">*</span> row_count</span>
+<span id="cb20-21"><a href="#cb20-21" aria-hidden="true" tabindex="-1"></a>    panoramic_image <span class="op">=</span> np.full(</span>
+<span id="cb20-22"><a href="#cb20-22" aria-hidden="true" tabindex="-1"></a>        (panoramic_height, panoramic_width, <span class="dv">3</span>), <span class="dv">255</span>, dtype<span class="op">=</span>np.uint8</span>
+<span id="cb20-23"><a href="#cb20-23" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="cb20-24"><a href="#cb20-24" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb20-25"><a href="#cb20-25" aria-hidden="true" tabindex="-1"></a>    <span class="co"># create and resize the query image with a blue border</span></span>
+<span id="cb20-26"><a href="#cb20-26" aria-hidden="true" tabindex="-1"></a>    query_image_null <span class="op">=</span> np.full((panoramic_height, img_width, <span class="dv">3</span>), <span class="dv">255</span>, dtype<span class="op">=</span>np.uint8)</span>
+<span id="cb20-27"><a href="#cb20-27" aria-hidden="true" tabindex="-1"></a>    query_image <span class="op">=</span> Image.<span class="bu">open</span>(query_image_path).convert(<span class="st">&quot;RGB&quot;</span>)</span>
+<span id="cb20-28"><a href="#cb20-28" aria-hidden="true" tabindex="-1"></a>    query_array <span class="op">=</span> np.array(query_image)[:, :, ::<span class="op">-</span><span class="dv">1</span>]</span>
+<span id="cb20-29"><a href="#cb20-29" aria-hidden="true" tabindex="-1"></a>    resized_image <span class="op">=</span> cv2.resize(query_array, (img_width, img_height))</span>
+<span id="cb20-30"><a href="#cb20-30" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb20-31"><a href="#cb20-31" aria-hidden="true" tabindex="-1"></a>    border_size <span class="op">=</span> <span class="dv">10</span></span>
+<span id="cb20-32"><a href="#cb20-32" aria-hidden="true" tabindex="-1"></a>    blue <span class="op">=</span> (<span class="dv">255</span>, <span class="dv">0</span>, <span class="dv">0</span>)  <span class="co"># blue color in BGR</span></span>
+<span id="cb20-33"><a href="#cb20-33" aria-hidden="true" tabindex="-1"></a>    bordered_query_image <span class="op">=</span> cv2.copyMakeBorder(</span>
+<span id="cb20-34"><a href="#cb20-34" aria-hidden="true" tabindex="-1"></a>        resized_image,</span>
+<span id="cb20-35"><a href="#cb20-35" aria-hidden="true" tabindex="-1"></a>        border_size,</span>
+<span id="cb20-36"><a href="#cb20-36" aria-hidden="true" tabindex="-1"></a>        border_size,</span>
+<span id="cb20-37"><a href="#cb20-37" aria-hidden="true" tabindex="-1"></a>        border_size,</span>
+<span id="cb20-38"><a href="#cb20-38" aria-hidden="true" tabindex="-1"></a>        border_size,</span>
+<span id="cb20-39"><a href="#cb20-39" aria-hidden="true" tabindex="-1"></a>        cv2.BORDER_CONSTANT,</span>
+<span id="cb20-40"><a href="#cb20-40" aria-hidden="true" tabindex="-1"></a>        value<span class="op">=</span>blue,</span>
+<span id="cb20-41"><a href="#cb20-41" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="cb20-42"><a href="#cb20-42" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb20-43"><a href="#cb20-43" aria-hidden="true" tabindex="-1"></a>    query_image_null[img_height <span class="op">*</span> <span class="dv">2</span> : img_height <span class="op">*</span> <span class="dv">3</span>, <span class="dv">0</span>:img_width] <span class="op">=</span> cv2.resize(</span>
+<span id="cb20-44"><a href="#cb20-44" aria-hidden="true" tabindex="-1"></a>        bordered_query_image, (img_width, img_height)</span>
+<span id="cb20-45"><a href="#cb20-45" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="cb20-46"><a href="#cb20-46" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb20-47"><a href="#cb20-47" aria-hidden="true" tabindex="-1"></a>    <span class="co"># add text &quot;query&quot; below the query image</span></span>
+<span id="cb20-48"><a href="#cb20-48" aria-hidden="true" tabindex="-1"></a>    text <span class="op">=</span> <span class="st">&quot;query&quot;</span></span>
+<span id="cb20-49"><a href="#cb20-49" aria-hidden="true" tabindex="-1"></a>    font_scale <span class="op">=</span> <span class="dv">1</span></span>
+<span id="cb20-50"><a href="#cb20-50" aria-hidden="true" tabindex="-1"></a>    font_thickness <span class="op">=</span> <span class="dv">2</span></span>
+<span id="cb20-51"><a href="#cb20-51" aria-hidden="true" tabindex="-1"></a>    text_org <span class="op">=</span> (<span class="dv">10</span>, img_height <span class="op">*</span> <span class="dv">3</span> <span class="op">+</span> <span class="dv">30</span>)</span>
+<span id="cb20-52"><a href="#cb20-52" aria-hidden="true" tabindex="-1"></a>    cv2.putText(</span>
+<span id="cb20-53"><a href="#cb20-53" aria-hidden="true" tabindex="-1"></a>        query_image_null,</span>
+<span id="cb20-54"><a href="#cb20-54" aria-hidden="true" tabindex="-1"></a>        text,</span>
+<span id="cb20-55"><a href="#cb20-55" aria-hidden="true" tabindex="-1"></a>        text_org,</span>
+<span id="cb20-56"><a href="#cb20-56" aria-hidden="true" tabindex="-1"></a>        cv2.FONT_HERSHEY_SIMPLEX,</span>
+<span id="cb20-57"><a href="#cb20-57" aria-hidden="true" tabindex="-1"></a>        font_scale,</span>
+<span id="cb20-58"><a href="#cb20-58" aria-hidden="true" tabindex="-1"></a>        blue,</span>
+<span id="cb20-59"><a href="#cb20-59" aria-hidden="true" tabindex="-1"></a>        font_thickness,</span>
+<span id="cb20-60"><a href="#cb20-60" aria-hidden="true" tabindex="-1"></a>        cv2.LINE_AA,</span>
+<span id="cb20-61"><a href="#cb20-61" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="cb20-62"><a href="#cb20-62" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb20-63"><a href="#cb20-63" aria-hidden="true" tabindex="-1"></a>    <span class="co"># combine the rest of the images into the panoramic view</span></span>
+<span id="cb20-64"><a href="#cb20-64" aria-hidden="true" tabindex="-1"></a>    retrieved_imgs <span class="op">=</span> [</span>
+<span id="cb20-65"><a href="#cb20-65" aria-hidden="true" tabindex="-1"></a>        np.array(Image.<span class="bu">open</span>(img).convert(<span class="st">&quot;RGB&quot;</span>))[:, :, ::<span class="op">-</span><span class="dv">1</span>] <span class="cf">for</span> img <span class="kw">in</span> retrieved_images</span>
+<span id="cb20-66"><a href="#cb20-66" aria-hidden="true" tabindex="-1"></a>    ]</span>
+<span id="cb20-67"><a href="#cb20-67" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> i, image <span class="kw">in</span> <span class="bu">enumerate</span>(retrieved_imgs):</span>
+<span id="cb20-68"><a href="#cb20-68" aria-hidden="true" tabindex="-1"></a>        image <span class="op">=</span> cv2.resize(image, (img_width <span class="op">-</span> <span class="dv">4</span>, img_height <span class="op">-</span> <span class="dv">4</span>))</span>
+<span id="cb20-69"><a href="#cb20-69" aria-hidden="true" tabindex="-1"></a>        row <span class="op">=</span> i <span class="op">//</span> row_count</span>
+<span id="cb20-70"><a href="#cb20-70" aria-hidden="true" tabindex="-1"></a>        col <span class="op">=</span> i <span class="op">%</span> row_count</span>
+<span id="cb20-71"><a href="#cb20-71" aria-hidden="true" tabindex="-1"></a>        start_row <span class="op">=</span> row <span class="op">*</span> img_height</span>
+<span id="cb20-72"><a href="#cb20-72" aria-hidden="true" tabindex="-1"></a>        start_col <span class="op">=</span> col <span class="op">*</span> img_width</span>
+<span id="cb20-73"><a href="#cb20-73" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb20-74"><a href="#cb20-74" aria-hidden="true" tabindex="-1"></a>        border_size <span class="op">=</span> <span class="dv">2</span></span>
+<span id="cb20-75"><a href="#cb20-75" aria-hidden="true" tabindex="-1"></a>        bordered_image <span class="op">=</span> cv2.copyMakeBorder(</span>
+<span id="cb20-76"><a href="#cb20-76" aria-hidden="true" tabindex="-1"></a>            image,</span>
+<span id="cb20-77"><a href="#cb20-77" aria-hidden="true" tabindex="-1"></a>            border_size,</span>
+<span id="cb20-78"><a href="#cb20-78" aria-hidden="true" tabindex="-1"></a>            border_size,</span>
+<span id="cb20-79"><a href="#cb20-79" aria-hidden="true" tabindex="-1"></a>            border_size,</span>
+<span id="cb20-80"><a href="#cb20-80" aria-hidden="true" tabindex="-1"></a>            border_size,</span>
+<span id="cb20-81"><a href="#cb20-81" aria-hidden="true" tabindex="-1"></a>            cv2.BORDER_CONSTANT,</span>
+<span id="cb20-82"><a href="#cb20-82" aria-hidden="true" tabindex="-1"></a>            value<span class="op">=</span>(<span class="dv">0</span>, <span class="dv">0</span>, <span class="dv">0</span>),</span>
+<span id="cb20-83"><a href="#cb20-83" aria-hidden="true" tabindex="-1"></a>        )</span>
+<span id="cb20-84"><a href="#cb20-84" aria-hidden="true" tabindex="-1"></a>        panoramic_image[</span>
+<span id="cb20-85"><a href="#cb20-85" aria-hidden="true" tabindex="-1"></a>            start_row : start_row <span class="op">+</span> img_height, start_col : start_col <span class="op">+</span> img_width</span>
+<span id="cb20-86"><a href="#cb20-86" aria-hidden="true" tabindex="-1"></a>        ] <span class="op">=</span> bordered_image</span>
+<span id="cb20-87"><a href="#cb20-87" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb20-88"><a href="#cb20-88" aria-hidden="true" tabindex="-1"></a>        <span class="co"># add red index numbers to each image</span></span>
+<span id="cb20-89"><a href="#cb20-89" aria-hidden="true" tabindex="-1"></a>        text <span class="op">=</span> <span class="bu">str</span>(i <span class="op">+</span> <span class="dv">1</span>)</span>
+<span id="cb20-90"><a href="#cb20-90" aria-hidden="true" tabindex="-1"></a>        org <span class="op">=</span> (start_col <span class="op">+</span> <span class="dv">50</span>, start_row <span class="op">+</span> <span class="dv">30</span>)</span>
+<span id="cb20-91"><a href="#cb20-91" aria-hidden="true" tabindex="-1"></a>        (font_width, font_height), baseline <span class="op">=</span> cv2.getTextSize(</span>
+<span id="cb20-92"><a href="#cb20-92" aria-hidden="true" tabindex="-1"></a>            text, cv2.FONT_HERSHEY_SIMPLEX, <span class="dv">1</span>, <span class="dv">2</span></span>
+<span id="cb20-93"><a href="#cb20-93" aria-hidden="true" tabindex="-1"></a>        )</span>
+<span id="cb20-94"><a href="#cb20-94" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb20-95"><a href="#cb20-95" aria-hidden="true" tabindex="-1"></a>        top_left <span class="op">=</span> (org[<span class="dv">0</span>] <span class="op">-</span> <span class="dv">48</span>, start_row <span class="op">+</span> <span class="dv">2</span>)</span>
+<span id="cb20-96"><a href="#cb20-96" aria-hidden="true" tabindex="-1"></a>        bottom_right <span class="op">=</span> (org[<span class="dv">0</span>] <span class="op">-</span> <span class="dv">48</span> <span class="op">+</span> font_width <span class="op">+</span> <span class="dv">5</span>, org[<span class="dv">1</span>] <span class="op">+</span> baseline <span class="op">+</span> <span class="dv">5</span>)</span>
+<span id="cb20-97"><a href="#cb20-97" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb20-98"><a href="#cb20-98" aria-hidden="true" tabindex="-1"></a>        cv2.rectangle(</span>
+<span id="cb20-99"><a href="#cb20-99" aria-hidden="true" tabindex="-1"></a>            panoramic_image, top_left, bottom_right, (<span class="dv">255</span>, <span class="dv">255</span>, <span class="dv">255</span>), cv2.FILLED</span>
+<span id="cb20-100"><a href="#cb20-100" aria-hidden="true" tabindex="-1"></a>        )</span>
+<span id="cb20-101"><a href="#cb20-101" aria-hidden="true" tabindex="-1"></a>        cv2.putText(</span>
+<span id="cb20-102"><a href="#cb20-102" aria-hidden="true" tabindex="-1"></a>            panoramic_image,</span>
+<span id="cb20-103"><a href="#cb20-103" aria-hidden="true" tabindex="-1"></a>            text,</span>
+<span id="cb20-104"><a href="#cb20-104" aria-hidden="true" tabindex="-1"></a>            (start_col <span class="op">+</span> <span class="dv">10</span>, start_row <span class="op">+</span> <span class="dv">30</span>),</span>
+<span id="cb20-105"><a href="#cb20-105" aria-hidden="true" tabindex="-1"></a>            cv2.FONT_HERSHEY_SIMPLEX,</span>
+<span id="cb20-106"><a href="#cb20-106" aria-hidden="true" tabindex="-1"></a>            <span class="dv">1</span>,</span>
+<span id="cb20-107"><a href="#cb20-107" aria-hidden="true" tabindex="-1"></a>            (<span class="dv">0</span>, <span class="dv">0</span>, <span class="dv">255</span>),</span>
+<span id="cb20-108"><a href="#cb20-108" aria-hidden="true" tabindex="-1"></a>            <span class="dv">2</span>,</span>
+<span id="cb20-109"><a href="#cb20-109" aria-hidden="true" tabindex="-1"></a>            cv2.LINE_AA,</span>
+<span id="cb20-110"><a href="#cb20-110" aria-hidden="true" tabindex="-1"></a>        )</span>
+<span id="cb20-111"><a href="#cb20-111" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb20-112"><a href="#cb20-112" aria-hidden="true" tabindex="-1"></a>    <span class="co"># combine the query image with the panoramic view</span></span>
+<span id="cb20-113"><a href="#cb20-113" aria-hidden="true" tabindex="-1"></a>    panoramic_image <span class="op">=</span> np.hstack([query_image_null, panoramic_image])</span>
+<span id="cb20-114"><a href="#cb20-114" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> panoramic_image</span></code></pre></div>
+<div class="sourceCode" id="cb21"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> PIL <span class="im">import</span> Image</span>
+<span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> IPython.display <span class="im">import</span> display</span>
+<span id="cb21-3"><a href="#cb21-3" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> os</span>
+<span id="cb21-4"><a href="#cb21-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb21-5"><a href="#cb21-5" aria-hidden="true" tabindex="-1"></a>combined_image_path <span class="op">=</span> os.path.join(data_dir, <span class="st">&quot;combined_image.jpg&quot;</span>)</span>
+<span id="cb21-6"><a href="#cb21-6" aria-hidden="true" tabindex="-1"></a>panoramic_image <span class="op">=</span> create_panoramic_view(query_image, retrieved_images)</span>
+<span id="cb21-7"><a href="#cb21-7" aria-hidden="true" tabindex="-1"></a>cv2.imwrite(combined_image_path, panoramic_image)</span>
+<span id="cb21-8"><a href="#cb21-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb21-9"><a href="#cb21-9" aria-hidden="true" tabindex="-1"></a>combined_image <span class="op">=</span> Image.<span class="bu">open</span>(combined_image_path)</span>
+<span id="cb21-10"><a href="#cb21-10" aria-hidden="true" tabindex="-1"></a>display(combined_image.resize((<span class="dv">512</span>, <span class="dv">512</span>)))</span></code></pre></div>
+<p><img src="media/08a6b45bcc6b6f62f24d8d43.png" /></p>
+<p>We see the query image is in the lower left with a blue border, and the search results are numbered from 1 to 9 with 1 being the closest one in the vector space. Image 7 seems like a good match for the query.</p>
+<h2 id="3-reranking">3. Reranking</h2>
+<img src="media/1c552de81a708853b3fd4bac.png" width=1000px />
+
+<p>We can improve upon the raw retrieval results by reranking them with a separate model. We use a Large Language-Vision Model (LLVM) for this purpose, and perform the reranking with a prompt.</p>
+<p>We use a particular library, <code>phi_3_vision_mlx</code>, for the LLVM that is designed to run efficiently on Macs. If you have access to a Nvidia card or other such GPU hardware, the LLVM can be loaded directly with HuggingFace's <code>Transformers</code> library.</p>
+<p>Our LLVM is run locally. <strong>Another option is to use a service such as Amazon Bedrock to run, for example, Llama 3.2 11B in the cloud.</strong></p>
+<div class="sourceCode" id="cb22"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> phi_3_vision_mlx <span class="im">import</span> generate</span>
+<span id="cb22-2"><a href="#cb22-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-3"><a href="#cb22-3" aria-hidden="true" tabindex="-1"></a><span class="co"># The model will be downloaded the first time `generate` is called and cached locally</span></span></code></pre></div>
+<p>The reranker is more effective if we pass a description of the query image in addition to the image itself. We use the LLVM for generating this caption as well.</p>
+<div class="sourceCode" id="cb23"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a>prompt <span class="op">=</span> <span class="st">&quot;You are a helpful assistant that captions images with short, descriptive, informative text no longer than a sentence. Caption this image.&quot;</span></span>
+<span id="cb23-2"><a href="#cb23-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb23-3"><a href="#cb23-3" aria-hidden="true" tabindex="-1"></a>query_caption <span class="op">=</span> generate(prompt<span class="op">=</span>prompt, images<span class="op">=</span>query_image)</span>
+<span id="cb23-4"><a href="#cb23-4" aria-hidden="true" tabindex="-1"></a>query_caption <span class="op">=</span> query_caption.removesuffix(<span class="st">&quot;&lt;|end|&gt;&quot;</span>)</span></code></pre></div>
+<pre class="text"><code>*** Prompt ***
+&lt;|user|&gt;
+&lt;|image_1|&gt;
+You are a helpful assistant that captions images with short, descriptive, informative text no longer than a sentence. Caption this image.&lt;|end|&gt;
+&lt;|assistant|&gt;
+*** Images ***
+&lt;PIL.JpegImagePlugin.JpegImageFile image mode=RGB size=640x480 at 0x38C144620&gt;
+*** Output ***
+The image shows a close-up of a leopard&#39;s face with a focus on its spotted fur and green eyes.&lt;|end|&gt; 
+
+
+Prompt: 72.85 tokens-per-sec (1961 tokens / 26.9 sec)
+Generate: 7.03 tokens-per-sec (28 tokens / 3.8 sec)</code></pre>
+<div class="sourceCode" id="cb25"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a>query_caption</span></code></pre></div>
+<pre class="text"><code>&quot;The image shows a close-up of a leopard&#39;s face with a focus on its spotted fur and green eyes.&quot;</code></pre>
+<p>Now, we construct the reranking prompt including both the query instruction and a textual description of the query image.</p>
+<div class="sourceCode" id="cb27"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb27-1"><a href="#cb27-1" aria-hidden="true" tabindex="-1"></a>information <span class="op">=</span> (</span>
+<span id="cb27-2"><a href="#cb27-2" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;You are responsible for ranking results for a Composed Image Retrieval. &quot;</span></span>
+<span id="cb27-3"><a href="#cb27-3" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;The user retrieves an image with an &#39;instruction&#39; indicating their retrieval intent. &quot;</span></span>
+<span id="cb27-4"><a href="#cb27-4" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;For example, if the user queries a red car with the instruction &#39;change this car to blue,&#39; a similar type of car in blue would be ranked higher in the results. &quot;</span></span>
+<span id="cb27-5"><a href="#cb27-5" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;Now you would receive instruction and an image containing the query image and multiple result images. The query image has a blue border and relates to the text instruction, and the result images have a red index number in their top left. Do not misunderstand it!&quot;</span></span>
+<span id="cb27-6"><a href="#cb27-6" aria-hidden="true" tabindex="-1"></a>    <span class="ss">f&quot;User instruction: </span><span class="sc">{</span>query_text<span class="sc">}</span><span class="ss"> </span><span class="ch">\n\n</span><span class="ss">&quot;</span></span>
+<span id="cb27-7"><a href="#cb27-7" aria-hidden="true" tabindex="-1"></a>    <span class="ss">f&quot;Caption of query image: </span><span class="sc">{</span>query_caption<span class="sc">}</span><span class="ss"> </span><span class="ch">\n\n</span><span class="ss">&quot;</span></span>
+<span id="cb27-8"><a href="#cb27-8" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;Provide a new ranked list of indices from most suitable to least suitable, followed by an explanation for the top 1 most suitable item only.&quot;</span></span>
+<span id="cb27-9"><a href="#cb27-9" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;The format of the response has to be &#39;Ranked list: []&#39; with the indices in brackets as integers, followed by &#39;Reasons:&#39; plus the explanation why this most fit user&#39;s query intent.&quot;</span></span>
+<span id="cb27-10"><a href="#cb27-10" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div>
+<p>We call the LLVM with this prompt, also passing composite image of the query and retrieved images. For efficiency, we combine the images into a single one that is scaled down, although you could also pass the images separately.</p>
+<div class="sourceCode" id="cb28"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb28-1"><a href="#cb28-1" aria-hidden="true" tabindex="-1"></a>generate(prompt<span class="op">=</span>information, images<span class="op">=</span>combined_image_path)</span></code></pre></div>
+<pre class="text"><code>*** Prompt ***
+&lt;|user|&gt;
+&lt;|image_1|&gt;
+You are responsible for ranking results for a Composed Image Retrieval. The user retrieves an image with an &#39;instruction&#39; indicating their retrieval intent. For example, if the user queries a red car with the instruction &#39;change this car to blue,&#39; a similar type of car in blue would be ranked higher in the results. Now you would receive instruction and an image containing the query image and multiple result images. The query image has a blue border and relates to the text instruction, and the result images have a red index number in their top left. Do not misunderstand it!User instruction: phone case with this image theme 
+
+Caption of query image: The image shows a close-up of a leopard&#39;s face with a focus on its spotted fur and green eyes. 
+
+Provide a new ranked list of indices from most suitable to least suitable, followed by an explanation for the top 1 most suitable item only.The format of the response has to be &#39;Ranked list: []&#39; with the indices in brackets as integers, followed by &#39;Reasons:&#39; plus the explanation why this most fit user&#39;s query intent.&lt;|end|&gt;
+&lt;|assistant|&gt;
+*** Images ***
+&lt;PIL.JpegImagePlugin.JpegImageFile image mode=RGB size=1200x900 at 0x38C16D8E0&gt;
+*** Output ***
+Ranked list: [7, 8, 5, 3, 2, 4, 1, 6]
+
+Reasons: The most suitable item is the one with the leopard theme, which matches the user&#39;s query instruction for a phone case with a similar theme.&lt;|end|&gt; 
+
+
+Prompt: 149.19 tokens-per-sec (2172 tokens / 14.6 sec)
+Generate: 9.32 tokens-per-sec (65 tokens / 6.9 sec)</code></pre>
+<pre class="text"><code>&quot;Ranked list: [7, 8, 5, 3, 2, 4, 1, 6]\n\nReasons: The most suitable item is the one with the leopard theme, which matches the user&#39;s query instruction for a phone case with a similar theme.&lt;|end|&gt;&quot;</code></pre>
+<p>Visualizing the query and retrieved images again after the reranking:</p>
+<div class="sourceCode" id="cb31"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb31-1"><a href="#cb31-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Hardcoding results, but could use constrained sampling / post-processing to retrieve</span></span>
+<span id="cb31-2"><a href="#cb31-2" aria-hidden="true" tabindex="-1"></a>reranked_retrieved_images <span class="op">=</span> [retrieved_images[i <span class="op">-</span> <span class="dv">1</span>] <span class="cf">for</span> i <span class="kw">in</span> [<span class="dv">7</span>, <span class="dv">8</span>, <span class="dv">5</span>, <span class="dv">3</span>, <span class="dv">2</span>, <span class="dv">4</span>, <span class="dv">1</span>, <span class="dv">6</span>]]</span>
+<span id="cb31-3"><a href="#cb31-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb31-4"><a href="#cb31-4" aria-hidden="true" tabindex="-1"></a>reranked_combined_image_path <span class="op">=</span> os.path.join(data_dir, <span class="st">&quot;reranked_combined_image.jpg&quot;</span>)</span>
+<span id="cb31-5"><a href="#cb31-5" aria-hidden="true" tabindex="-1"></a>panoramic_image <span class="op">=</span> create_panoramic_view(query_image, reranked_retrieved_images)</span>
+<span id="cb31-6"><a href="#cb31-6" aria-hidden="true" tabindex="-1"></a>cv2.imwrite(reranked_combined_image_path, panoramic_image)</span>
+<span id="cb31-7"><a href="#cb31-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb31-8"><a href="#cb31-8" aria-hidden="true" tabindex="-1"></a>reranked_combined_image <span class="op">=</span> Image.<span class="bu">open</span>(reranked_combined_image_path)</span>
+<span id="cb31-9"><a href="#cb31-9" aria-hidden="true" tabindex="-1"></a>display(reranked_combined_image.resize((<span class="dv">512</span>, <span class="dv">512</span>)))</span></code></pre></div>
+<p><img src="media/86b25c0da7e792baae1d7fbf.png" /></p>
+<p>The reranker has successfully chosen (the previous) image 7 as the top match for the query and gives a sensible reason. A weird artifact is that the LLVM only ranked the top 8 images and dropped the last one.</p>
+<h2 id="summary">Summary</h2>
+<ul>
+<li>Demonstration of building a multimodal image search with Milvus Lite</li>
+<li>Open-source tools were used for the data and modelling components</li>
+<li>Same method scales to 100s of billions of images by parallelizing calculating embedding and changing the Milvus deployment.</li>
+<li>Rather than tackle the complexities of self-hosting, you can use <a href="https://zilliz.com/cloud">Zilliz Cloud</a> for which we take care of deployment.</li>
+</ul>
+<h3 id="go-to-httpsmilvusiobootcamp-for-more-content-on-awesome-vector-database-applications">Go to <a href="https://milvus.io/bootcamp">https://milvus.io/bootcamp</a> for more content on awesome vector database applications!</h3>
+</main>
+<!-- lesson-nav -->
+<nav aria-label="Reading order" style="font:16px/1.6 system-ui;text-align:center;padding:16px 4px"><a href="README.html">Contents</a></nav>
+<!-- /lesson-nav -->
+</body></html>

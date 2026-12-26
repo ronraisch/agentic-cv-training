@@ -58,6 +58,8 @@ a teammate can run on their own. See the [Deep Learning syllabus](../syllabi/dee
 
 ## Plan your time
 
+For each stage, start with the [illustrated readings](../../readings/README.md).
+
 Want to see the whole course before you start? The [training index](../TRAINING_INDEX.md)
 puts all four syllabi and the study and viewing estimates on one page. When you're figuring
 out what to do this week, use the [practical work and exercise index](EXERCISE_INDEX.md).

@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 316" role="img" font-family="DejaVu Sans, sans-serif"><title>Removing flooded before softmax redistributes its share. Zeroing it afterwards leaves a total of only 0.860.</title>
+<rect x="0" y="0" width="720" height="316" rx="12" fill="#f2f6fa" stroke="none" stroke-width="2"/>
+<text x="140" y="40" fill="#142e45" font-size="21" font-weight="600" text-anchor="middle">Bank reads</text>
+<text x="331" y="40" fill="#142e45" font-size="21" font-weight="600" text-anchor="middle">river</text>
+<text x="462" y="40" fill="#142e45" font-size="21" font-weight="600" text-anchor="middle">bank</text>
+<text x="608" y="40" fill="#142e45" font-size="21" font-weight="600" text-anchor="middle">flooded</text>
+<text x="26" y="89" fill="#142e45" font-size="21" font-weight="600" text-anchor="start">Exponential</text>
+<rect x="263" y="58" width="137" height="44" rx="9" fill="#ffffff" stroke="none" stroke-width="2"/>
+<text x="331.5" y="87.35" fill="#142e45" font-size="21" font-weight="600" text-anchor="middle">2.028</text>
+<rect x="404" y="58" width="137" height="44" rx="9" fill="#ffffff" stroke="none" stroke-width="2"/>
+<text x="472.5" y="87.35" fill="#142e45" font-size="21" font-weight="600" text-anchor="middle">1.000</text>
+<rect x="545" y="58" width="137" height="44" rx="9" fill="#ffffff" stroke="none" stroke-width="2"/>
+<text x="613.5" y="87.35" fill="#142e45" font-size="21" font-weight="600" text-anchor="middle">0.493</text>
+<text x="26" y="140" fill="#142e45" font-size="21" font-weight="600" text-anchor="start">All visible</text>
+<rect x="263" y="109" width="137" height="44" rx="9" fill="#c2efdf" stroke="none" stroke-width="2"/>
+<text x="331.5" y="138.35" fill="#142e45" font-size="21" font-weight="600" text-anchor="middle">0.576</text>
+<rect x="404" y="109" width="137" height="44" rx="9" fill="#ffffff" stroke="none" stroke-width="2"/>
+<text x="472.5" y="138.35" fill="#142e45" font-size="21" font-weight="600" text-anchor="middle">0.284</text>
+<rect x="545" y="109" width="137" height="44" rx="9" fill="#d8defd" stroke="none" stroke-width="2"/>
+<text x="613.5" y="138.35" fill="#142e45" font-size="21" font-weight="600" text-anchor="middle">0.140</text>
+<text x="26" y="191" fill="#142e45" font-size="21" font-weight="600" text-anchor="start">Mask first</text>
+<rect x="263" y="160" width="137" height="44" rx="9" fill="#ffc35d" stroke="none" stroke-width="2"/>
+<text x="331.5" y="189.35" fill="#142e45" font-size="21" font-weight="600" text-anchor="middle">0.670</text>
+<rect x="404" y="160" width="137" height="44" rx="9" fill="#ffffff" stroke="none" stroke-width="2"/>
+<text x="472.5" y="189.35" fill="#142e45" font-size="21" font-weight="600" text-anchor="middle">0.330</text>
+<rect x="545" y="160" width="137" height="44" rx="9" fill="#dae4eb" stroke="none" stroke-width="2"/>
+<text x="613.5" y="189.35" fill="#142e45" font-size="21" font-weight="600" text-anchor="middle">×</text>
+<text x="26" y="242" fill="#142e45" font-size="21" font-weight="600" text-anchor="start">Zero later</text>
+<rect x="263" y="211" width="137" height="44" rx="9" fill="#c2efdf" stroke="none" stroke-width="2"/>
+<text x="331.5" y="240.35" fill="#142e45" font-size="21" font-weight="600" text-anchor="middle">0.576</text>
+<rect x="404" y="211" width="137" height="44" rx="9" fill="#ffffff" stroke="none" stroke-width="2"/>
+<text x="472.5" y="240.35" fill="#142e45" font-size="21" font-weight="600" text-anchor="middle">0.284</text>
+<rect x="545" y="211" width="137" height="44" rx="9" fill="#ffdbcd" stroke="none" stroke-width="2"/>
+<text x="613.5" y="240.35" fill="#142e45" font-size="21" font-weight="600" text-anchor="middle">0</text>
+<text x="360" y="294" fill="#007765" font-size="23" font-weight="600" text-anchor="middle">river    2.028 / (2.028 + 1) ≈ 0.670</text>
+</svg>

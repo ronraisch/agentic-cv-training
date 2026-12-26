@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Which version made this prediction?</title>
+<style>*{box-sizing:border-box}
+body{font:18px/1.62 system-ui,sans-serif;color:#182d3b;margin:auto;padding:12px 18px;max-width:840px;background:#fff;overflow-wrap:anywhere}
+h1,h2,h3{line-height:1.18;letter-spacing:-.025em}h1{font-size:clamp(2rem,5.1vw,3.1rem);margin:0 0 .5em}h2{margin:1.7em 0 .6em}p,li{margin:.7em 0}
+a,summary{color:#005890}a{text-underline-offset:.15em}a:focus-visible,summary:focus-visible,button:focus-visible{outline:3px solid #b65119;outline-offset:4px}
+header,panel,figure,details{display:block;margin:1.4em 0}header{border-top:3px solid #155e66;padding-top:1em}header small,.eyebrow{font-size:.74rem;font-weight:750;letter-spacing:.11em;text-transform:uppercase;color:#155e66}
+header p{font-size:1.18em}figure{background:#f2f6f8;border:1px solid #deebef;border-radius:.8em;padding:1.15em}
+figcaption,.sources{font-size:.88em;color:#3c5367}figcaption{margin-top:.75em}.sources{margin:2.5em 0 .5em;padding-top:1em;border-top:1px solid #c9d9df}
+code{font: .91em/1.52 ui-monospace,monospace;background:#e9f2f5;padding:.06em .24em;border-radius:.25em}
+pre{overflow:auto;background:#122d3e;color:#f3faff;padding:1em 1.2em;border-radius:.55em;font-size:.94em;tab-size:4}pre code{background:transparent;padding:0}
+details{border-left:.22em solid #148280;padding:.75em 1em;background:#f0f9f6}summary{font-weight:650;cursor:pointer}details p:last-child{margin-bottom:.15em}
+.flow,.split{display:flex;align-items:stretch;gap:.6em}.flow>div,.split>div{flex:1;min-width:0;padding:.65em;background:white;border-radius:.48em;border:1px solid #d0dfe4}
+.flow>span{align-self:center;color:#146565}.flow>div strong,.split>div strong{display:block;color:#12545c}
+.flow,.split,table{font-size:.93em}table{width:100%;border-collapse:collapse}th,td{padding:.6em;text-align:left;vertical-align:top;border-bottom:1px solid #cadae2}th{font-weight:650}thead th{background:#eaf2f6}
+.warning{background:#fff4df;padding:.7em 1em;border-left:.22em solid #ca6c11}.warning code{background:#ffebc5}
+button{cursor:pointer;font:inherit;color:#0d4657;background:white;border:1px solid #27717b;border-radius:.45em;padding:.24em .7em;margin:.22em .18em .22em 0}
+button[aria-pressed=true]{background:#0c5664;color:white}output{display:block;margin-top:.75em;font-size:.97em}svg{display:block;width:100%;height:auto}
+@media(max-width:590px){body{font-size:16px;padding:10px 14px}.flow,.split{flex-direction:column;gap:.2em}.flow>span{transform:rotate(90deg)}figure{padding:.85em}table{font-size:.88em}th,td{padding:.45em .35em}}</style><style>.excerpt{border-left:4px solid #177478;padding:.2em 1em;background:#f3f8f7;margin:1.3em 0}.excerpt pre{max-width:100%;overflow:auto}.excerpt li{margin:.45em 0}figure canvas{image-rendering:pixelated;width:min(100%,175px);height:auto}pre{max-width:100%;overflow-x:auto}small{overflow-wrap:anywhere}</style></head><body>
+<!-- lesson-nav -->
+<nav aria-label="Reading order" style="font:16px/1.6 system-ui;text-align:center;padding:16px 4px"><a href="README.html">Contents</a></nav>
+<!-- /lesson-nav -->
+<main><header><small>Course exercise · Git and GitLab</small>
+<h1>Which version made this prediction?</h1>
+<p>Your teammate opens the same photo with the same model. You see three detections. They see two. Yesterday you changed the score threshold from 0.50 to 0.40. Did your change reach them?</p></header>
+<figure>
+<div class="split"><div><strong>main · threshold 0.50</strong>
+<svg viewBox="0 0 300 151" role="img" aria-label="Two of three scores exceed 0.50"><use href="#scene"/></svg></div>
+<div><strong>trial · threshold 0.40</strong>
+<svg viewBox="0 0 300 151" role="img" aria-label="The score of 0.44 now also passes">
+<defs><g id="scene">
+<rect x="10" y="12" width="280" height="130" rx="5" fill="#f5f6f0"/>
+<path stroke="#cad9d9" stroke-width="40" d="M10 77H290"/>
+<g fill="#324f6e"><rect x="37" y="56" width="35" height="20" rx="5"/><rect x="126" y="84" width="35" height="20" rx="5"/><rect x="220" y="60" width="35" height="20" rx="5"/></g>
+<path stroke="#087668" fill="none" stroke-width="3" d="M30 49h49v34H30z M119 77h49v34h-49z"/>
+<g fill="#184657" font-size="17" text-anchor="middle"><text x="54" y="42">0.91</text><text x="143" y="133">0.73</text><text x="237" y="45">0.44</text></g></g></defs>
+<use href="#scene"/><rect x="213" y="53" width="49" height="34" fill="none" stroke="#b45014" stroke-width="3"/></svg></div></div>
+<figcaption>The third car already had a score of 0.44. Only the decision about displaying it changed.</figcaption>
+</figure>
+<p><strong>Git</strong> tracks versions of your project. A <strong>repository</strong> (repo) holds its tracked files and history. <strong>GitLab</strong> hosts the shared repo, the discussion about the experiment and the review of your proposed change.</p>
+<h2>Try the idea without disturbing the baseline</h2>
+<p>Open an <strong>issue</strong>, also called a <strong>ticket</strong>, to describe the question. In this example, would a lower threshold recover missed cars without adding too many false alarms?</p>
+<p>A <strong>branch</strong> is a separate line of work. Start a branch named <code>trial</code> from the team’s <code>main</code>. A <strong>checkout</strong> selects which branch or revision you work on. The folder containing the files you can edit and run is your <strong>worktree</strong>. A second worktree lets you keep the baseline and trial open side by side in separate folders.</p>
+<h2>How far did the change travel?</h2>
+<figure>
+<div class="flow"><div><strong>Commit</strong>Save a version locally</div><span aria-hidden="true">→</span><div><strong>Push</strong>Share the branch on GitLab</div><span aria-hidden="true">→</span><div><strong>Merge</strong>Incorporate it into main</div><span aria-hidden="true">→</span><div><strong>Pull</strong>Update a teammate’s local main</div></div>
+<figcaption>Choose the last completed step. Both teammates started from the same version.</figcaption>
+<div id="step"><button aria-pressed="true">Commit</button><button aria-pressed="false">Push</button><button aria-pressed="false">Open MR</button><button aria-pressed="false">Merge</button><button aria-pressed="false">Pull main</button></div>
+<output id="result" aria-live="polite">Only your local trial has 0.40. Your teammate still sees two cars.</output>
+<script>
+const messages = [
+"Only your local trial has 0.40. Your teammate still sees two cars.",
+"GitLab now has trial at 0.40. Your teammate can check out that branch to see three cars. Their local main still gives two.",
+"Reviewers can compare trial with main. Opening a merge request leaves main at 0.50.",
+"Shared main now has 0.40. Your teammate’s local main is still at 0.50.",
+"Your teammate has pulled the merged change into their clean main. Rerunning on the same inputs gives three cars."
+];
+const buttons = document.querySelectorAll('#step button');
+buttons.forEach((button,i) => button.addEventListener('click',()=>{
+ buttons.forEach(b=>b.setAttribute('aria-pressed',String(b===button)));
+ document.querySelector('#result').textContent=messages[i];
+}));
+</script></figure>
+<p>Before merging, open a <strong>merge request (MR)</strong> in GitLab. GitHub calls the same review process a <strong>pull request (PR)</strong>. Link the issue, show what changed and include the results on a fixed set of images. A reviewer can now ask about false alarms before the team adopts the new threshold.</p>
+<details><summary>You pushed and your mentor pulled main. Why might the counts still differ?</summary>
+<p>The change may still be on <code>trial</code>. Compare branch names and commit IDs first. Then compare uncommitted edits, the checkpoint, configuration and exact image. Keep private data and model weights out of Git. Record their approved locations and versions with the result.</p></details>
+<h2>What would you put in the merge request?</h2>
+<p>Two branches can show different results even if they use exactly the same weights. A reviewer needs enough information to decide whether changing one number helped. Imagine this small evaluation on the same ten labeled cars in the same images.</p>
+<figure><table><thead><tr><th>Branch</th><th>Cars found</th><th>False alarms</th><th>Cars missed</th></tr></thead><tbody><tr><td>main · 0.50</td><td>7</td><td>1</td><td>3</td></tr><tr><td>trial · 0.40</td><td>9</td><td>4</td><td>1</td></tr></tbody></table><figcaption>Illustrative comparison. Lowering the threshold adds five boxes. Only two of them recover missed cars.</figcaption></figure>
+<details><summary>Would you merge this?</summary><p>If missing a car is expensive and a human checks every box, recovering two cars may be worth three extra false alarms. If every box triggers an automatic alert, the same result could be unacceptable. Link the issue and include both numbers, the evaluation split, the weights and the commit you tested. A reviewer can then challenge the decision or reproduce it.</p></details>
+<h3>“I pulled main. Why do I still see the old result?”</h3>
+<p>Check which worktree the running program uses. Your terminal might be in the updated checkout while your notebook still imports code from the other folder. A running process may also have loaded the previous version. Compare the commit, the actual configuration and the weights before drawing a conclusion. Git only records what you put under version control.</p>
+<p class="sources">Course example · References online<br><a href="https://docs.gitlab.com/user/project/issues/">GitLab issues</a> · <a href="https://docs.gitlab.com/user/project/merge_requests/">Merge requests</a> · <a href="https://git-scm.com/docs/git-worktree">Git worktrees</a></p>
+</main>
+<!-- lesson-nav -->
+<nav aria-label="Reading order" style="font:16px/1.6 system-ui;text-align:center;padding:16px 4px"><a href="README.html">Contents</a></nav>
+<!-- /lesson-nav -->
+</body></html>

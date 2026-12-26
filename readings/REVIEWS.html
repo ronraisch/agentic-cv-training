@@ -1,0 +1,943 @@
+<!doctype html><html lang="en" data-offline-render><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Reading reviews</title><style>
+body{max-width:860px;margin:auto;padding:20px;font:18px/1.65 system-ui,sans-serif;color:#182c40}
+a{color:#065987}img,video{max-width:100%;height:auto}pre,math[display=block],table{overflow:auto;display:block}
+pre{background:#f1f6fa;padding:15px;font:15px/1.5 monospace}
+th,td{padding:6px 12px;border:1px solid #bbb}table{border-collapse:collapse}
+summary{cursor:pointer;color:#065987}blockquote{margin:12px 0;padding:8px 18px;background:#eff6fa}
+h1,h2,h3{line-height:1.25}html{overflow-wrap:anywhere}iframe{width:100%;border:0;height:680px}
+</style></head><body>
+<!-- lesson-nav -->
+<nav aria-label="Reading order" style="font:16px/1.6 system-ui;text-align:center;padding:16px 4px"><a href="README.html">Contents</a></nav>
+<!-- /lesson-nav -->
+<main><h1 id="reading-reviews">Reading reviews</h1>
+<p><a href="README.html">Reading index</a> · <a href="COVERAGE.html">Syllabus coverage</a> · <a href="../docs/decisions/illustrated-reading.md">How the four examples shaped the rubric</a></p>
+<p>Three independent AI reviewers examined the headings and images first, then assessed the reading and its examples. Scores apply to the linked reading’s <strong>offline edition</strong> at the <a href="https://github.com/ronraisch/agentic-cv-training/tree/da356832d990eed796c5b9d61dd56402ab7de008/readings">reviewed revision</a>, including course adaptations. For the five gap candidates the panel reviewed the linked originals. The review measures teaching quality. It does not certify every technical claim or reproduce every experiment.</p>
+<p><a href="source-reviews.json">Scope, component scores and individual observations</a> · <a href="https://github.com/ronraisch/agentic-cv-training/blob/da356832d990eed796c5b9d61dd56402ab7de008/readings/REVIEWS.md">Earlier reviews</a> · <a href="https://github.com/ronraisch/agentic-cv-training/blob/da356832d990eed796c5b9d61dd56402ab7de008/readings/source-reviews.json">Earlier source panels</a></p>
+<p>Use the median of three totals. The cutoff is 88, raised to 90 for receptive fields and architecture choices. At least two reviewers must confirm topic fit. Median minimums are 16/20 each for intuition and visual teaching, 12/15 for rigor and 8/10 for following the sequence from headings and visuals alone. An incomplete panel receives no median.</p>
+<table>
+<thead>
+<tr class="header">
+<th>Criterion</th>
+<th style="text-align: right;">Points</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Intuition</td>
+<td style="text-align: right;">20</td>
+</tr>
+<tr class="even">
+<td>Visual teaching</td>
+<td style="text-align: right;">20</td>
+</tr>
+<tr class="odd">
+<td>Narrative</td>
+<td style="text-align: right;">15</td>
+</tr>
+<tr class="even">
+<td>Technical rigor</td>
+<td style="text-align: right;">15</td>
+</tr>
+<tr class="odd">
+<td>Speed scrolling</td>
+<td style="text-align: right;">10</td>
+</tr>
+<tr class="even">
+<td>Worked examples</td>
+<td style="text-align: right;">10</td>
+</tr>
+<tr class="odd">
+<td>Implementation</td>
+<td style="text-align: right;">5</td>
+</tr>
+<tr class="even">
+<td>Limitations</td>
+<td style="text-align: right;">5</td>
+</tr>
+</tbody>
+</table>
+<h2 id="technical-caveats">Technical caveats</h2>
+<p>In <em>The Illustrated Transformer</em>, the current token need not get the largest attention weight. For a one-hot target, cross-entropy is the negative logarithm of the target probability. TinyTorch’s loop-fusion example estimates memory traffic savings separately from measured runtime. In the regression lesson, a signed residual can be negative, while absolute and squared losses are nonnegative.</p>
+<h2 id="blind-calibration-3">Blind calibration (3)</h2>
+<table>
+<thead>
+<tr class="header">
+<th>Source</th>
+<th>A / B / C</th>
+<th style="text-align: right;">Median</th>
+<th>Gates missed</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><a href="https://github.com/naokishibuya/car-finding-lane-lines/blob/master/README.md">Finding Lane Lines on the Road</a></td>
+<td>99 / 99 / 99</td>
+<td style="text-align: right;">99</td>
+<td>Pass</td>
+</tr>
+<tr class="even">
+<td><a href="https://blog.jetbrains.com/pycharm/2024/09/how-to-use-fastapi-for-machine-learning/">JetBrains · How to Use FastAPI for Machine Learning</a></td>
+<td>79 / 81 / 78</td>
+<td style="text-align: right;">79</td>
+<td>total, visuals, visual sequence</td>
+</tr>
+<tr class="odd">
+<td><a href="https://scicomp.aalto.fi/triton/tut/gpu/#monitoring-efficient-use-of-gpus">Aalto · Monitoring efficient use of GPUs</a></td>
+<td>73 / 74 / 73</td>
+<td style="text-align: right;">73</td>
+<td>total, topic fit, visuals, visual sequence</td>
+</tr>
+</tbody>
+</table>
+<h2 id="qualified-assignments-88">Qualified assignments (88)</h2>
+<table>
+<thead>
+<tr class="header">
+<th>Source</th>
+<th>A / B / C</th>
+<th style="text-align: right;">Median</th>
+<th>Gates missed</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><a href="https://onlywei.github.io/explain-git-with-d3/">Visualizing Git Concepts with D3</a></td>
+<td>90 / 92 / 91</td>
+<td style="text-align: right;">91</td>
+<td>Pass</td>
+</tr>
+<tr class="even">
+<td><a href="https://jalammar.github.io/visual-numpy/">A visual introduction to NumPy</a></td>
+<td>93 / 91 / 92</td>
+<td style="text-align: right;">92</td>
+<td>Pass</td>
+</tr>
+<tr class="odd">
+<td><a href="https://jalammar.github.io/gentle-visual-intro-to-data-analysis-python-pandas/">A gentle visual introduction to pandas</a></td>
+<td>91 / 92 / 91</td>
+<td style="text-align: right;">91</td>
+<td>Pass</td>
+</tr>
+<tr class="even">
+<td><a href="https://github.com/jakevdp/PythonDataScienceHandbook/blob/d66231454ef753818dc9213c9b5942e067266966/notebooks_v1/02.05-Computation-on-arrays-broadcasting.ipynb">Broadcasting arrays</a></td>
+<td>98 / 99 / 96</td>
+<td style="text-align: right;">98</td>
+<td>Pass</td>
+</tr>
+<tr class="odd">
+<td><a href="https://github.com/ronraisch/agentic-cv-training/blob/f72832e320109c67bd1ff294fc13d75916575ddf/docs/reading/good-code.md">Writing good code</a></td>
+<td>96 / 89 / 94</td>
+<td style="text-align: right;">94</td>
+<td>Pass</td>
+</tr>
+<tr class="even">
+<td><a href="https://aosabook.org/en/500L/contingent-a-fully-dynamic-build-system.html">Contingent: A Fully Dynamic Build System</a></td>
+<td>94 / 96 / 94</td>
+<td style="text-align: right;">94</td>
+<td>Pass</td>
+</tr>
+<tr class="odd">
+<td><a href="https://aosabook.org/en/500L/a-web-crawler-with-asyncio-coroutines.html">A Web Crawler With asyncio Coroutines</a></td>
+<td>91 / 92 / 91</td>
+<td style="text-align: right;">91</td>
+<td>Pass</td>
+</tr>
+<tr class="even">
+<td><a href="https://web.stanford.edu/class/cs101/image-1-introduction.html">Introduction to Digital Images</a></td>
+<td>93 / 84 / 89</td>
+<td style="text-align: right;">89</td>
+<td>Pass</td>
+</tr>
+<tr class="odd">
+<td><a href="https://d2l.ai/chapter_computer-vision/bounding-box.html">Vision tasks · what goes in and what comes out</a></td>
+<td>97 / 100 / 96</td>
+<td style="text-align: right;">97</td>
+<td>Pass</td>
+</tr>
+<tr class="even">
+<td><a href="https://github.com/scikit-image/skimage-tutorials/blob/26e2d4d27113a86b9dd99dc7e559ab25aa782436/lectures/solutions/1_image_filters.ipynb">Filtering images, gradients and convolution</a></td>
+<td>99 / 93 / 96</td>
+<td style="text-align: right;">96</td>
+<td>Pass</td>
+</tr>
+<tr class="odd">
+<td><a href="https://visionbook.mit.edu/image_processing_fourier.html">MIT · Fourier analysis</a></td>
+<td>95 / 92 / 95</td>
+<td style="text-align: right;">95</td>
+<td>Pass</td>
+</tr>
+<tr class="even">
+<td><a href="https://betterexplained.com/articles/an-interactive-guide-to-the-fourier-transform/">An Interactive Guide to the Fourier Transform</a></td>
+<td>97 / 97 / 98</td>
+<td style="text-align: right;">97</td>
+<td>Pass</td>
+</tr>
+<tr class="odd">
+<td><a href="https://github.com/opencv/opencv/blob/3b97711e5f3006badbf7a6bd03fc7fc9f192571b/doc/py_tutorials/py_imgproc/py_thresholding/py_thresholding.markdown">Image thresholding</a></td>
+<td>100 / 99 / 100</td>
+<td style="text-align: right;">100</td>
+<td>Pass</td>
+</tr>
+<tr class="even">
+<td><a href="https://scikit-image.org/docs/stable/auto_examples/applications/plot_morphology.html">Morphological filtering</a></td>
+<td>94 / 94 / 97</td>
+<td style="text-align: right;">94</td>
+<td>Pass</td>
+</tr>
+<tr class="odd">
+<td><a href="https://github.com/ronraisch/agentic-cv-training/blob/offline-textbook/readings/hough-lines.md">Hough lines, intuitively</a></td>
+<td>100 / 100 / 98</td>
+<td style="text-align: right;">100</td>
+<td>Pass</td>
+</tr>
+<tr class="even">
+<td><a href="https://github.com/naokishibuya/car-finding-lane-lines/blob/master/README.md">Finding Lane Lines on the Road</a></td>
+<td>99 / 99 / 99</td>
+<td style="text-align: right;">99</td>
+<td>Pass</td>
+</tr>
+<tr class="odd">
+<td><a href="https://www.robots.ox.ac.uk/~az/tutorials/cvpr03_part1.pdf">Multiple View Geometry — Part 2: Reconstruction and Estimation</a></td>
+<td>90 / 88 / 90</td>
+<td style="text-align: right;">90</td>
+<td>Pass</td>
+</tr>
+<tr class="even">
+<td><a href="https://visionbook.mit.edu/optical_flow.html">MIT · Optical flow estimation</a></td>
+<td>98 / 92 / 95</td>
+<td style="text-align: right;">95</td>
+<td>Pass</td>
+</tr>
+<tr class="odd">
+<td><a href="https://developers.google.com/machine-learning/intro-to-ml/what-is-ml">What is machine learning? Examples, features and labels</a></td>
+<td>96 / 99 / 99</td>
+<td style="text-align: right;">99</td>
+<td>Pass</td>
+</tr>
+<tr class="even">
+<td><a href="https://jakevdp.github.io/PythonDataScienceHandbook/05.02-introducing-scikit-learn.html">Introducing scikit-learn</a></td>
+<td>93 / 94 / 94</td>
+<td style="text-align: right;">94</td>
+<td>Pass</td>
+</tr>
+<tr class="odd">
+<td><a href="https://inria.github.io/scikit-learn-mooc/python_scripts/01_tabular_data_exploration.html">Exploring tabular data</a></td>
+<td>97 / 95 / 97</td>
+<td style="text-align: right;">97</td>
+<td>Pass</td>
+</tr>
+<tr class="even">
+<td><a href="https://scikit-learn.org/stable/auto_examples/preprocessing/plot_scaling_importance.html">Importance of Feature Scaling</a></td>
+<td>99 / 100 / 100</td>
+<td style="text-align: right;">100</td>
+<td>Pass</td>
+</tr>
+<tr class="odd">
+<td><a href="https://developers.google.com/machine-learning/crash-course/linear-regression">Linear regression · from loss to gradient descent and the quiz</a></td>
+<td>97 / 95 / 99</td>
+<td style="text-align: right;">97</td>
+<td>Pass</td>
+</tr>
+<tr class="even">
+<td><a href="https://classic.d2l.ai/chapter_optimization/gd.html">Gradient descent · from one weight to many</a></td>
+<td>100 / 100 / 100</td>
+<td style="text-align: right;">100</td>
+<td>Pass</td>
+</tr>
+<tr class="odd">
+<td><a href="https://github.com/jakevdp/PythonDataScienceHandbook/blob/d66231454ef753818dc9213c9b5942e067266966/notebooks_v1/05.06-Linear-Regression.ipynb">In Depth: Linear Regression</a></td>
+<td>99 / 97 / 98</td>
+<td style="text-align: right;">98</td>
+<td>Pass</td>
+</tr>
+<tr class="even">
+<td><a href="https://d2l.ai/chapter_appendix-mathematics-for-deep-learning/maximum-likelihood.html">Maximum likelihood and regularization</a></td>
+<td>95 / 92 / 98</td>
+<td style="text-align: right;">95</td>
+<td>Pass</td>
+</tr>
+<tr class="odd">
+<td><a href="https://inria.github.io/scikit-learn-mooc/python_scripts/logistic_regression.html">Logistic regression</a></td>
+<td>93 / 90 / 93</td>
+<td style="text-align: right;">93</td>
+<td>Pass</td>
+</tr>
+<tr class="even">
+<td><a href="https://developers.google.com/machine-learning/crash-course/fairness">Fairness · from identifying bias to counterfactual fairness</a></td>
+<td>98 / 96 / 94</td>
+<td style="text-align: right;">96</td>
+<td>Pass</td>
+</tr>
+<tr class="odd">
+<td><a href="https://github.com/jakevdp/PythonDataScienceHandbook/blob/d66231454ef753818dc9213c9b5942e067266966/notebooks_v1/05.03-Hyperparameters-and-Model-Validation.ipynb">Hyperparameters and model validation</a></td>
+<td>100 / 97 / 99</td>
+<td style="text-align: right;">99</td>
+<td>Pass</td>
+</tr>
+<tr class="even">
+<td><a href="https://github.com/cs231n/cs231n.github.io/blob/8ec57ccfc32379ae4b37c45de949af359673f92f/classification.md">Image classification and nearest neighbors</a></td>
+<td>98 / 97 / 97</td>
+<td style="text-align: right;">97</td>
+<td>Pass</td>
+</tr>
+<tr class="odd">
+<td><a href="https://github.com/jakevdp/PythonDataScienceHandbook/blob/d66231454ef753818dc9213c9b5942e067266966/notebooks_v1/05.05-Naive-Bayes.ipynb">Naive Bayes</a></td>
+<td>93 / 91 / 93</td>
+<td style="text-align: right;">93</td>
+<td>Pass</td>
+</tr>
+<tr class="even">
+<td><a href="https://github.com/jakevdp/PythonDataScienceHandbook/blob/d66231454ef753818dc9213c9b5942e067266966/notebooks_v1/05.07-Support-Vector-Machines.ipynb">Support vector machines</a></td>
+<td>100 / 98 / 98</td>
+<td style="text-align: right;">98</td>
+<td>Pass</td>
+</tr>
+<tr class="odd">
+<td><a href="https://inria.github.io/scikit-learn-mooc/python_scripts/metrics_classification.html">Classification metrics</a></td>
+<td>100 / 97 / 100</td>
+<td style="text-align: right;">100</td>
+<td>Pass</td>
+</tr>
+<tr class="even">
+<td><a href="https://github.com/rafaelpadilla/review_object_detection_metrics/blob/789d3cb56b4a0694b9ff401921d1c19b4df15e4a/README.md">A Comparative Analysis of Object Detection Metrics with a Companion Open-Source Toolkit</a></td>
+<td>91 / 91 / 87</td>
+<td style="text-align: right;">91</td>
+<td>Pass</td>
+</tr>
+<tr class="odd">
+<td><a href="https://github.com/pinecone-io/examples/blob/22ceec40536f29bbe192625493b6ad2474d0a423/learn/experimental/algos-and-libraries/offline-evaluation/offline-evaluation.ipynb">Offline evaluation</a></td>
+<td>96 / 93 / 98</td>
+<td style="text-align: right;">96</td>
+<td>Pass</td>
+</tr>
+<tr class="even">
+<td><a href="https://inria.github.io/scikit-learn-mooc/python_scripts/trees_classification.html">Decision trees for classification</a></td>
+<td>93 / 93 / 96</td>
+<td style="text-align: right;">93</td>
+<td>Pass</td>
+</tr>
+<tr class="odd">
+<td><a href="https://inria.github.io/scikit-learn-mooc/python_scripts/ensemble_bagging.html">Bagging</a></td>
+<td>98 / 98 / 99</td>
+<td style="text-align: right;">98</td>
+<td>Pass</td>
+</tr>
+<tr class="even">
+<td><a href="https://github.com/jakevdp/PythonDataScienceHandbook/blob/d66231454ef753818dc9213c9b5942e067266966/notebooks_v1/05.08-Random-Forests.ipynb">Random forests</a></td>
+<td>97 / 95 / 95</td>
+<td style="text-align: right;">95</td>
+<td>Pass</td>
+</tr>
+<tr class="odd">
+<td><a href="https://inria.github.io/scikit-learn-mooc/python_scripts/ensemble_adaboost.html">Adaptive Boosting (AdaBoost)</a></td>
+<td>95 / 92 / 95</td>
+<td style="text-align: right;">95</td>
+<td>Pass</td>
+</tr>
+<tr class="even">
+<td><a href="https://inria.github.io/scikit-learn-mooc/python_scripts/ensemble_gradient_boosting.html">Gradient boosting</a></td>
+<td>95 / 95 / 94</td>
+<td style="text-align: right;">95</td>
+<td>Pass</td>
+</tr>
+<tr class="odd">
+<td><a href="https://inria.github.io/scikit-learn-mooc/python_scripts/clustering_kmeans.html">K-means in scikit-learn</a></td>
+<td>97 / 94 / 93</td>
+<td style="text-align: right;">94</td>
+<td>Pass</td>
+</tr>
+<tr class="even">
+<td><a href="https://github.com/jakevdp/PythonDataScienceHandbook/blob/d66231454ef753818dc9213c9b5942e067266966/notebooks_v1/05.11-K-Means.ipynb">K-means in depth</a></td>
+<td>99 / 97 / 96</td>
+<td style="text-align: right;">97</td>
+<td>Pass</td>
+</tr>
+<tr class="odd">
+<td><a href="https://scikit-learn.org/stable/auto_examples/cluster/plot_hdbscan.html">Demo of HDBSCAN clustering algorithm</a></td>
+<td>98 / 96 / 99</td>
+<td style="text-align: right;">98</td>
+<td>Pass</td>
+</tr>
+<tr class="even">
+<td><a href="https://inria.github.io/scikit-learn-mooc/python_scripts/dimred_intuitions.html">Dimensionality reduction</a></td>
+<td>100 / 99 / 100</td>
+<td style="text-align: right;">100</td>
+<td>Pass</td>
+</tr>
+<tr class="odd">
+<td><a href="https://github.com/jakevdp/PythonDataScienceHandbook/blob/d66231454ef753818dc9213c9b5942e067266966/notebooks_v1/05.09-Principal-Component-Analysis.ipynb">Principal component analysis</a></td>
+<td>96 / 95 / 95</td>
+<td style="text-align: right;">95</td>
+<td>Pass</td>
+</tr>
+<tr class="even">
+<td><a href="https://github.com/jakevdp/PythonDataScienceHandbook/blob/d66231454ef753818dc9213c9b5942e067266966/notebooks_v1/05.10-Manifold-Learning.ipynb">Manifold learning</a></td>
+<td>99 / 91 / 97</td>
+<td style="text-align: right;">97</td>
+<td>Pass</td>
+</tr>
+<tr class="odd">
+<td><a href="https://umap-learn.readthedocs.io/en/latest/how_umap_works.html">How UMAP Works</a></td>
+<td>93 / 87 / 91</td>
+<td style="text-align: right;">91</td>
+<td>Pass</td>
+</tr>
+<tr class="even">
+<td><a href="https://jalammar.github.io/visual-interactive-guide-basics-neural-networks/">A visual and interactive guide to neural networks</a></td>
+<td>97 / 98 / 97</td>
+<td style="text-align: right;">97</td>
+<td>Pass</td>
+</tr>
+<tr class="odd">
+<td><a href="https://jalammar.github.io/feedforward-neural-networks-visual-interactive/">Feedforward networks and activations</a></td>
+<td>92 / 94 / 92</td>
+<td style="text-align: right;">92</td>
+<td>Pass</td>
+</tr>
+<tr class="even">
+<td><a href="https://docs.pytorch.org/tutorials/beginner/deep_learning_60min_blitz.html">PyTorch · A 60 Minute Blitz</a></td>
+<td>92 / 91 / 92</td>
+<td style="text-align: right;">92</td>
+<td>Pass</td>
+</tr>
+<tr class="odd">
+<td><a href="https://github.com/cs231n/cs231n.github.io/blob/8ec57ccfc32379ae4b37c45de949af359673f92f/linear-classify.md">Linear classification</a></td>
+<td>98 / 94 / 96</td>
+<td style="text-align: right;">96</td>
+<td>Pass</td>
+</tr>
+<tr class="even">
+<td><a href="https://github.com/cs231n/cs231n.github.io/blob/8ec57ccfc32379ae4b37c45de949af359673f92f/optimization-1.md">Optimization and gradient descent</a></td>
+<td>99 / 93 / 98</td>
+<td style="text-align: right;">98</td>
+<td>Pass</td>
+</tr>
+<tr class="odd">
+<td><a href="https://github.com/cs231n/cs231n.github.io/blob/8ec57ccfc32379ae4b37c45de949af359673f92f/optimization-2.md">Backpropagation and computational graphs</a></td>
+<td>97 / 96 / 99</td>
+<td style="text-align: right;">97</td>
+<td>Pass</td>
+</tr>
+<tr class="even">
+<td><a href="https://github.com/cs231n/cs231n.github.io/blob/8ec57ccfc32379ae4b37c45de949af359673f92f/neural-networks-1.md">Neural networks and architectures</a></td>
+<td>94 / 93 / 96</td>
+<td style="text-align: right;">94</td>
+<td>Pass</td>
+</tr>
+<tr class="odd">
+<td><a href="https://cs231n.github.io/neural-networks-2/">Setting up the data, weights, regularization and loss</a></td>
+<td>94 / 93 / 94</td>
+<td style="text-align: right;">94</td>
+<td>Pass</td>
+</tr>
+<tr class="even">
+<td><a href="https://nn.labml.ai/normalization/batch_norm/index.html">Batch, layer and group normalization</a></td>
+<td>100 / 100 / 99</td>
+<td style="text-align: right;">100</td>
+<td>Pass</td>
+</tr>
+<tr class="odd">
+<td><a href="https://github.com/cs231n/cs231n.github.io/blob/8ec57ccfc32379ae4b37c45de949af359673f92f/neural-networks-3.md">Monitoring and improving training</a></td>
+<td>95 / 97 / 97</td>
+<td style="text-align: right;">97</td>
+<td>Pass</td>
+</tr>
+<tr class="even">
+<td><a href="https://github.com/d2l-ai/d2l-en/blob/23d7a5aecceee57d1292c56e90cce307f183bb0a/chapter_convolutional-neural-networks/conv-layer.md">Image convolutions</a></td>
+<td>93 / 94 / 96</td>
+<td style="text-align: right;">94</td>
+<td>Pass</td>
+</tr>
+<tr class="odd">
+<td><a href="https://github.com/d2l-ai/d2l-en/blob/23d7a5aecceee57d1292c56e90cce307f183bb0a/chapter_convolutional-neural-networks/padding-and-strides.md">Padding and stride</a></td>
+<td>95 / 92 / 94</td>
+<td style="text-align: right;">94</td>
+<td>Pass</td>
+</tr>
+<tr class="even">
+<td><a href="https://github.com/d2l-ai/d2l-en/blob/23d7a5aecceee57d1292c56e90cce307f183bb0a/chapter_convolutional-neural-networks/pooling.md">Pooling</a></td>
+<td>91 / 89 / 91</td>
+<td style="text-align: right;">91</td>
+<td>Pass</td>
+</tr>
+<tr class="odd">
+<td><a href="https://distill.pub/2019/computing-receptive-fields/">Computing receptive fields of convolutional neural networks</a></td>
+<td>99 / 100 / 100</td>
+<td style="text-align: right;">100</td>
+<td>Pass</td>
+</tr>
+<tr class="even">
+<td><a href="https://uvadlc-notebooks.readthedocs.io/en/latest/tutorial_notebooks/tutorial12/Autoregressive_Image_Modeling.html#Masked-autoregressive-convolutions">Masked convolutions and receptive fields</a></td>
+<td>95 / 95 / 99</td>
+<td style="text-align: right;">95</td>
+<td>Pass</td>
+</tr>
+<tr class="odd">
+<td><a href="https://github.com/cs231n/cs231n.github.io/blob/8ec57ccfc32379ae4b37c45de949af359673f92f/convolutional-networks.md">Convolutional networks</a></td>
+<td>97 / 94 / 96</td>
+<td style="text-align: right;">96</td>
+<td>Pass</td>
+</tr>
+<tr class="even">
+<td><a href="https://github.com/ronraisch/agentic-cv-training/blob/f72832e320109c67bd1ff294fc13d75916575ddf/readings/architecture-choices.md">Why build a network this way?</a></td>
+<td>100 / 98 / 98</td>
+<td style="text-align: right;">98</td>
+<td>Pass</td>
+</tr>
+<tr class="odd">
+<td><a href="https://visionbook.mit.edu/convolutional_neural_nets.html">MIT · Convolutional neural networks</a></td>
+<td>95 / 92 / 95</td>
+<td style="text-align: right;">95</td>
+<td>Pass</td>
+</tr>
+<tr class="even">
+<td><a href="https://github.com/d2l-ai/d2l-en/blob/23d7a5aecceee57d1292c56e90cce307f183bb0a/chapter_convolutional-modern/resnet.md">Residual networks</a></td>
+<td>98 / 93 / 97</td>
+<td style="text-align: right;">97</td>
+<td>Pass</td>
+</tr>
+<tr class="odd">
+<td><a href="https://github.com/phlippe/uvadlc_notebooks/blob/c7d9e18f42fee53bc8925f08ec2358371b1e9200/docs/tutorial_notebooks/tutorial5/Inception_ResNet_DenseNet.ipynb">Inception, ResNet and DenseNet</a></td>
+<td>94 / 94 / 96</td>
+<td style="text-align: right;">94</td>
+<td>Pass</td>
+</tr>
+<tr class="even">
+<td><a href="https://keras.io/examples/vision/image_classification_efficientnet_fine_tuning/">Image classification via fine-tuning with EfficientNet</a></td>
+<td>90 / 96 / 92</td>
+<td style="text-align: right;">92</td>
+<td>Pass</td>
+</tr>
+<tr class="odd">
+<td><a href="https://jalammar.github.io/visualizing-neural-machine-translation-mechanics-of-seq2seq-models-with-attention/">Sequence-to-sequence translation and attention</a></td>
+<td>93 / 92 / 95</td>
+<td style="text-align: right;">93</td>
+<td>Pass</td>
+</tr>
+<tr class="even">
+<td><a href="https://jalammar.github.io/illustrated-transformer/">The Illustrated Transformer</a></td>
+<td>97 / 94 / 98</td>
+<td style="text-align: right;">97</td>
+<td>Pass</td>
+</tr>
+<tr class="odd">
+<td><a href="https://github.com/mrdbourke/pytorch-deep-learning/blob/a16552001d963d078390d5bbdfc321e7e7c94bd1/08_pytorch_paper_replicating.ipynb">Replicating a vision transformer in PyTorch</a></td>
+<td>96 / 95 / 98</td>
+<td style="text-align: right;">96</td>
+<td>Pass</td>
+</tr>
+<tr class="even">
+<td><a href="https://keras.io/examples/vision/probing_vits/">Investigating Vision Transformer representations</a></td>
+<td>93 / 91 / 95</td>
+<td style="text-align: right;">93</td>
+<td>Pass</td>
+</tr>
+<tr class="odd">
+<td><a href="https://github.com/d2l-ai/d2l-en/blob/23d7a5aecceee57d1292c56e90cce307f183bb0a/chapter_computer-vision/rcnn.md">Region-based CNNs</a></td>
+<td>96 / 90 / 92</td>
+<td style="text-align: right;">92</td>
+<td>Pass</td>
+</tr>
+<tr class="even">
+<td><a href="https://naokishibuya.github.io/blog/2022-07-26-yolo-version-1/">YOLO: You Look Only Once (The 1st Version)</a></td>
+<td>97 / 91 / 97</td>
+<td style="text-align: right;">97</td>
+<td>Pass</td>
+</tr>
+<tr class="odd">
+<td><a href="https://github.com/sgrvinod/a-PyTorch-Tutorial-to-Object-Detection/blob/5d5b75968c3cf1ffd2718bf828a7560b7ee8e8b5/README.md">A PyTorch tutorial to object detection</a></td>
+<td>98 / 95 / 97</td>
+<td style="text-align: right;">97</td>
+<td>Pass</td>
+</tr>
+<tr class="even">
+<td><a href="https://naokishibuya.github.io/blog/2022-06-01-object-detection-non-maximum-suppression/">Object Detection: Non-Maximum Suppression (NMS)</a></td>
+<td>98 / 94 / 100</td>
+<td style="text-align: right;">98</td>
+<td>Pass</td>
+</tr>
+<tr class="odd">
+<td><a href="https://keras.io/examples/vision/semisupervised_simclr/">Semi-supervised image classification using contrastive pretraining with SimCLR</a></td>
+<td>93 / 88 / 97</td>
+<td style="text-align: right;">93</td>
+<td>Pass</td>
+</tr>
+<tr class="even">
+<td><a href="https://github.com/phlippe/uvadlc_notebooks/blob/c7d9e18f42fee53bc8925f08ec2358371b1e9200/docs/tutorial_notebooks/tutorial17/SimCLR.ipynb">Self-supervised contrastive learning with SimCLR</a></td>
+<td>95 / 98 / 100</td>
+<td style="text-align: right;">98</td>
+<td>Pass</td>
+</tr>
+<tr class="odd">
+<td><a href="https://github.com/d2l-ai/d2l-en/blob/23d7a5aecceee57d1292c56e90cce307f183bb0a/chapter_computer-vision/transposed-conv.md">Transposed convolution</a></td>
+<td>97 / 94 / 96</td>
+<td style="text-align: right;">96</td>
+<td>Pass</td>
+</tr>
+<tr class="even">
+<td><a href="https://distill.pub/2017/ctc/">Sequence Modeling with CTC — handwritten text and alignment</a></td>
+<td>99 / 95 / 100</td>
+<td style="text-align: right;">99</td>
+<td>Pass</td>
+</tr>
+<tr class="odd">
+<td><a href="https://jalammar.github.io/illustrated-stable-diffusion/">The Illustrated Stable Diffusion</a></td>
+<td>95 / 92 / 94</td>
+<td style="text-align: right;">94</td>
+<td>Pass</td>
+</tr>
+<tr class="even">
+<td><a href="https://visionbook.mit.edu/3d_learning.html">MIT · Learning 3D</a></td>
+<td>93 / 92 / 92</td>
+<td style="text-align: right;">92</td>
+<td>Pass</td>
+</tr>
+<tr class="odd">
+<td><a href="https://github.com/sushantlokhande14/hnsw-lab">HNSW Lab</a></td>
+<td>95 / 90 / 94</td>
+<td style="text-align: right;">94</td>
+<td>Pass</td>
+</tr>
+<tr class="even">
+<td><a href="https://docs.pytorch.org/tutorials/beginner/knowledge_distillation_tutorial.html">Knowledge distillation</a></td>
+<td>96 / 95 / 96</td>
+<td style="text-align: right;">96</td>
+<td>Pass</td>
+</tr>
+<tr class="odd">
+<td><a href="https://github.com/harvard-edge/cs249r_book/blob/2454307e28cac6e78189e0f48d5a18b1a91fe1d1/tinytorch/book/15_quantization.qmd">INT8 quantization, rounding and saturation</a></td>
+<td>99 / 99 / 98</td>
+<td style="text-align: right;">99</td>
+<td>Pass</td>
+</tr>
+<tr class="even">
+<td><a href="https://github.com/harvard-edge/cs249r_book/blob/2454307e28cac6e78189e0f48d5a18b1a91fe1d1/tinytorch/book/21_extensions.qmd">Extending TinyTorch — LoRA and compilation</a></td>
+<td>91 / 85 / 89</td>
+<td style="text-align: right;">89</td>
+<td>Pass</td>
+</tr>
+<tr class="odd">
+<td><a href="https://github.com/jacobgil/pytorch-grad-cam/blob/1be7f1c9622aae430c970921377eea569b159100/tutorials/CAM%20Metrics%20And%20Tuning%20Tutorial.ipynb">May the best explanation win</a></td>
+<td>99 / 99 / 100</td>
+<td style="text-align: right;">99</td>
+<td>Pass</td>
+</tr>
+<tr class="even">
+<td><a href="https://keras.io/examples/vision/grad_cam/">Grad-CAM class activation visualization</a></td>
+<td>91 / 93 / 93</td>
+<td style="text-align: right;">93</td>
+<td>Pass</td>
+</tr>
+</tbody>
+</table>
+<h2 id="instructor-assignments-below-the-cutoff-5">Instructor assignments below the cutoff (5)</h2>
+<table>
+<thead>
+<tr class="header">
+<th>Source</th>
+<th>A / B / C</th>
+<th style="text-align: right;">Median</th>
+<th>Gates missed</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><a href="https://blog.yanlincs.com/ai-system/ai-api-server/#plugging-ai-models-into-endpoints">Plugging AI Models into Endpoints</a></td>
+<td>86 / 85 / 89</td>
+<td style="text-align: right;">86</td>
+<td>total</td>
+</tr>
+<tr class="even">
+<td><a href="https://github.com/mattpocock/dictionary-of-ai-coding/tree/8a56b8ae80dd184f83a958e898516bff52653633">AI Coding Dictionary</a></td>
+<td>57 / 53 / 60</td>
+<td style="text-align: right;">57</td>
+<td>total, intuition, visuals, visual sequence</td>
+</tr>
+<tr class="odd">
+<td><a href="https://github.com/mattpocock/skills/tree/688f28b1fffc493a91d0d92f4a41ec1a8a853194">Matt Pocock’s skills for coding agents</a></td>
+<td>65 / 59 / 64</td>
+<td style="text-align: right;">64</td>
+<td>total, visuals, visual sequence</td>
+</tr>
+<tr class="even">
+<td><a href="https://www.robots.ox.ac.uk/~az/tutorials/cvpr03_part1.pdf">Multiple View Geometry — Part 1: Basics and Two View Geometry</a></td>
+<td>85 / 87 / 86</td>
+<td style="text-align: right;">86</td>
+<td>total</td>
+</tr>
+<tr class="odd">
+<td><a href="https://github.com/d2l-ai/d2l-en/blob/23d7a5aecceee57d1292c56e90cce307f183bb0a/chapter_convolutional-neural-networks/why-conv.md">From fully connected layers to convolutions</a></td>
+<td>85 / 83 / 87</td>
+<td style="text-align: right;">85</td>
+<td>total, visuals</td>
+</tr>
+</tbody>
+</table>
+<h2 id="removed-from-the-sequence-3">Removed from the sequence (3)</h2>
+<table>
+<thead>
+<tr class="header">
+<th>Source</th>
+<th>A / B / C</th>
+<th style="text-align: right;">Median</th>
+<th>Gates missed</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><a href="https://inria.github.io/scikit-learn-mooc/python_scripts/cross_validation_grouping.html">Cross-validation with groups</a></td>
+<td>90 / 93 / 91</td>
+<td style="text-align: right;">91</td>
+<td>visual sequence</td>
+</tr>
+<tr class="even">
+<td><a href="https://jalammar.github.io/explainable-ai/">Explainable AI cheat sheet and video</a></td>
+<td>59 / 61 / 69</td>
+<td style="text-align: right;">61</td>
+<td>total, intuition, visuals</td>
+</tr>
+<tr class="odd">
+<td><a href="https://github.com/run-llama/llama_index/blob/84453fa82764fb8053e4ab9e32d68be486f1230d/docs/examples/evaluation/multi_modal/multi_modal_rag_evaluation.ipynb">Evaluating multimodal RAG</a></td>
+<td>87 / 87 / 89</td>
+<td style="text-align: right;">87</td>
+<td>total, visuals</td>
+</tr>
+</tbody>
+</table>
+<h2 id="optional-background-13">Optional background (13)</h2>
+<table>
+<thead>
+<tr class="header">
+<th>Source</th>
+<th>A / B / C</th>
+<th style="text-align: right;">Median</th>
+<th>Gates missed</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><a href="https://www.3blue1brown.com/lessons/attention">attention</a></td>
+<td>96 / 93 / 99</td>
+<td style="text-align: right;">96</td>
+<td>Pass</td>
+</tr>
+<tr class="even">
+<td><a href="https://www.3blue1brown.com/lessons/backpropagation-calculus">backpropagation-calculus</a></td>
+<td>97 / 93 / 95</td>
+<td style="text-align: right;">95</td>
+<td>Pass</td>
+</tr>
+<tr class="odd">
+<td><a href="https://www.3blue1brown.com/lessons/fourier-series">fourier-series</a></td>
+<td>99 / 94 / 99</td>
+<td style="text-align: right;">99</td>
+<td>Pass</td>
+</tr>
+<tr class="even">
+<td><a href="https://www.3blue1brown.com/lessons/fourier-transforms">fourier-transforms</a></td>
+<td>99 / 95 / 98</td>
+<td style="text-align: right;">98</td>
+<td>Pass</td>
+</tr>
+<tr class="odd">
+<td><a href="https://www.3blue1brown.com/lessons/gpt">gpt</a></td>
+<td>94 / 91 / 95</td>
+<td style="text-align: right;">94</td>
+<td>Pass</td>
+</tr>
+<tr class="even">
+<td><a href="https://www.3blue1brown.com/lessons/gradient-descent">gradient-descent</a></td>
+<td>98 / 95 / 99</td>
+<td style="text-align: right;">98</td>
+<td>Pass</td>
+</tr>
+<tr class="odd">
+<td><a href="https://www.3blue1brown.com/lessons/mlp">mlp</a></td>
+<td>95 / 92 / 96</td>
+<td style="text-align: right;">95</td>
+<td>Pass</td>
+</tr>
+<tr class="even">
+<td><a href="https://www.3blue1brown.com/lessons/neural-network-analysis">neural-network-analysis</a></td>
+<td>94 / 89 / 97</td>
+<td style="text-align: right;">94</td>
+<td>Pass</td>
+</tr>
+<tr class="odd">
+<td><a href="https://www.3blue1brown.com/lessons/neural-networks">neural-networks</a></td>
+<td>96 / 91 / 97</td>
+<td style="text-align: right;">96</td>
+<td>Pass</td>
+</tr>
+<tr class="even">
+<td><a href="https://d2l.ai/chapter_mdl-probability-statistics/mdl-statistics.html">Statistics</a></td>
+<td>99 / 94 / 96</td>
+<td style="text-align: right;">96</td>
+<td>Pass</td>
+</tr>
+<tr class="odd">
+<td><a href="https://github.com/d2l-ai/d2l-en/blob/23d7a5aecceee57d1292c56e90cce307f183bb0a/chapter_computer-vision/bounding-box.md">Object detection and bounding boxes</a></td>
+<td>61 / 58 / 63</td>
+<td style="text-align: right;">61</td>
+<td>total, visuals, visual sequence</td>
+</tr>
+<tr class="even">
+<td><a href="https://github.com/d2l-ai/d2l-en/blob/23d7a5aecceee57d1292c56e90cce307f183bb0a/chapter_computer-vision/semantic-segmentation-and-dataset.md">Semantic segmentation and the dataset</a></td>
+<td>80 / 77 / 79</td>
+<td style="text-align: right;">79</td>
+<td>total, visuals, visual sequence</td>
+</tr>
+<tr class="odd">
+<td><a href="https://naokishibuya.github.io/blog/2022-05-08-yolov5-pytorch/">yolov5-pytorch</a></td>
+<td>91 / 83 / 90</td>
+<td style="text-align: right;">90</td>
+<td>Pass</td>
+</tr>
+</tbody>
+</table>
+<h2 id="supporting-exercises-and-coverage-examples-13">Supporting exercises and coverage examples (13)</h2>
+<table>
+<thead>
+<tr class="header">
+<th>Source</th>
+<th>A / B / C</th>
+<th style="text-align: right;">Median</th>
+<th>Gates missed</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><a href="https://inria.github.io/scikit-learn-mooc/python_scripts/02_numerical_pipeline_introduction.html">First model with scikit-learn</a></td>
+<td>95 / 92 / 94</td>
+<td style="text-align: right;">94</td>
+<td>Pass</td>
+</tr>
+<tr class="even">
+<td><a href="https://github.com/swcarpentry/python-novice-inflammation/blob/c3708dae3c6db02d0a6b59c8edd8548737413aa2/episodes/10-defensive.md">Defensive Programming</a></td>
+<td>89 / 84 / 87</td>
+<td style="text-align: right;">87</td>
+<td>total, visuals, visual sequence</td>
+</tr>
+<tr class="odd">
+<td><a href="https://cs231n.github.io/generative-models/">Generative Modeling</a></td>
+<td>90 / 90 / 92</td>
+<td style="text-align: right;">90</td>
+<td>Pass</td>
+</tr>
+<tr class="even">
+<td><a href="https://github.com/d2l-ai/d2l-en/blob/23d7a5aecceee57d1292c56e90cce307f183bb0a/chapter_linear-classification/environment-and-distribution-shift.md">Environment and Distribution Shift</a></td>
+<td>92 / 86 / 90</td>
+<td style="text-align: right;">90</td>
+<td>visuals</td>
+</tr>
+<tr class="odd">
+<td><a href="https://github.com/d2l-ai/d2l-en/blob/23d7a5aecceee57d1292c56e90cce307f183bb0a/chapter_recurrent-modern/lstm.md">Long Short-Term Memory (LSTM)</a></td>
+<td>96 / 89 / 96</td>
+<td style="text-align: right;">96</td>
+<td>Pass</td>
+</tr>
+<tr class="even">
+<td><a href="https://github.com/ronraisch/agentic-cv-training/blob/da356832d990eed796c5b9d61dd56402ab7de008/readings/research-api.html">How does an app ask a model for a result?</a></td>
+<td>100 / 100 / 96</td>
+<td style="text-align: right;">100</td>
+<td>Pass</td>
+</tr>
+<tr class="odd">
+<td><a href="https://github.com/ronraisch/agentic-cv-training/blob/da356832d990eed796c5b9d61dd56402ab7de008/readings/research-git.html">Which version made this prediction?</a></td>
+<td>100 / 100 / 97</td>
+<td style="text-align: right;">100</td>
+<td>Pass</td>
+</tr>
+<tr class="even">
+<td><a href="https://github.com/ronraisch/agentic-cv-training/blob/da356832d990eed796c5b9d61dd56402ab7de008/readings/research-shell.html">Where did my experiment go?</a></td>
+<td>98 / 97 / 92</td>
+<td style="text-align: right;">97</td>
+<td>Pass</td>
+</tr>
+<tr class="odd">
+<td><a href="https://naokishibuya.github.io/blog/2022-10-22-retinanet-focal-loss/">RetinaNet: One-stage Detector + Focal Loss (2017)</a></td>
+<td>93 / 91 / 96</td>
+<td style="text-align: right;">93</td>
+<td>Pass</td>
+</tr>
+<tr class="even">
+<td><a href="https://naokishibuya.github.io/blog/2021-09-13-temporal-convolutional-networks/">Temporal Convolutional Networks</a></td>
+<td>95 / 91 / 92</td>
+<td style="text-align: right;">92</td>
+<td>Pass</td>
+</tr>
+<tr class="odd">
+<td><a href="https://github.com/NielsRogge/Transformers-Tutorials/blob/be5b7d64998abf7adf2f943f22053437cd10f7b1/DINOv2/Train_a_linear_classifier_on_top_of_DINOv2_for_semantic_segmentation.ipynb">Linear probing of DINOv2 for semantic segmentation</a></td>
+<td>88 / 86 / 83</td>
+<td style="text-align: right;">86</td>
+<td>total</td>
+</tr>
+<tr class="even">
+<td><a href="https://github.com/NielsRogge/Transformers-Tutorials/blob/be5b7d64998abf7adf2f943f22053437cd10f7b1/Mask2Former/Inference_with_Mask2Former.ipynb">Inference with Mask2Former</a></td>
+<td>90 / 92 / 91</td>
+<td style="text-align: right;">91</td>
+<td>Pass</td>
+</tr>
+<tr class="odd">
+<td><a href="https://naokishibuya.github.io/blog/2022-05-10-yolov5-transfer-learning-dogs-cats/">YOLOv5 Transfer Learning</a></td>
+<td>90 / 91 / 93</td>
+<td style="text-align: right;">91</td>
+<td>Pass</td>
+</tr>
+</tbody>
+</table>
+<h2 id="gap-candidates-3">Gap candidates (3)</h2>
+<table>
+<thead>
+<tr class="header">
+<th>Source</th>
+<th>A / B / C</th>
+<th style="text-align: right;">Median</th>
+<th>Gates missed</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><a href="https://packaging.python.org/en/latest/tutorials/packaging-projects/">PyPA · Packaging Python projects</a></td>
+<td>79 / 79 / 78</td>
+<td style="text-align: right;">79</td>
+<td>total, visuals, visual sequence</td>
+</tr>
+<tr class="even">
+<td><a href="https://book.the-turing-way.org/reproducible-research/ci/">The Turing Way · Continuous integration</a></td>
+<td>63 / 67 / 66</td>
+<td style="text-align: right;">66</td>
+<td>total, topic fit, intuition, visuals, visual sequence</td>
+</tr>
+<tr class="odd">
+<td><a href="https://fastapi.tiangolo.com/deployment/concepts/">FastAPI · Deployment concepts</a></td>
+<td>87 / 85 / 84</td>
+<td style="text-align: right;">85</td>
+<td>total, topic fit</td>
+</tr>
+</tbody>
+</table>
+<h2 id="incomplete-reviews-1">Incomplete reviews (1)</h2>
+<table>
+<thead>
+<tr class="header">
+<th>Source</th>
+<th>A / B / C</th>
+<th style="text-align: right;">Median</th>
+<th>Gates missed</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><a href="https://medium.com/analytics-vidhya/introduction-to-facenet-a-unified-embedding-for-face-recognition-and-clustering-dbdac8e6f02">Face verification and choosing a match threshold</a></td>
+<td>— / — / —</td>
+<td style="text-align: right;">—</td>
+<td>Visual review incomplete</td>
+</tr>
+</tbody>
+</table>
+</main>
+<!-- lesson-nav -->
+<nav aria-label="Reading order" style="font:16px/1.6 system-ui;text-align:center;padding:16px 4px"><a href="README.html">Contents</a></nav>
+<!-- /lesson-nav -->
+</body></html>

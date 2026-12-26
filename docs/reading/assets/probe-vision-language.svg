@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 620 310" font-family="system-ui" font-size="20" fill="#153753">
+<title>The red-car score stays at 5. An equally scored empty-road prompt nearly halves its share. Even a large closed-list probability needs an absent-object test.</title>
+<text x="10" y="28" fill="#087267" font-weight="bold">Red-car share (%)</text>
+<text x="8" y="74">empty = -5</text>
+<rect x="180" y="41" width="315.0" height="16" fill="#087267"/><text x="540" y="56" fill="#087267">99.33</text>
+<text x="8" y="134">empty = 2</text>
+<rect x="180" y="101" width="300.1696596577413" height="16" fill="#087267"/><text x="540" y="116" fill="#087267">94.65</text>
+<text x="8" y="194">empty = 5</text>
+<rect x="180" y="161" width="158.03595818618942" height="16" fill="#087267"/><text x="540" y="176" fill="#087267">49.83</text>
+<text x="8" y="254">empty = 8</text>
+<rect x="180" y="221" width="15.035682790709767" height="16" fill="#087267"/><text x="540" y="236" fill="#087267">4.741</text>
+<path d="M180 36V275" stroke="#77909e"/></svg>

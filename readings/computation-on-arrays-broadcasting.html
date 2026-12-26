@@ -1,0 +1,200 @@
+<!doctype html><html lang="en" data-notebook-render><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Computation on Arrays: Broadcasting</title><style>
+body{max-width:860px;margin:auto;padding:20px;font:18px/1.65 system-ui,sans-serif;color:#182c40}
+a{color:#065987}img,video{max-width:100%;height:auto}pre,math[display=block],table{overflow:auto;display:block}
+pre{background:#f1f6fa;padding:15px;font:15px/1.5 monospace}
+th,td{padding:6px 12px;border:1px solid #bbb}table{border-collapse:collapse}
+summary{cursor:pointer;color:#065987}blockquote{margin:12px 0;padding:8px 18px;background:#eff6fa}
+h1,h2,h3{line-height:1.25}html{overflow-wrap:anywhere}iframe{width:100%;border:0;height:680px}
+.headerlink,.anchor-link{display:none}.sk-top-container{overflow:auto}.sk-top-container table{display:table}.sk-top-container th,.sk-top-container td{padding:3px 6px}.highlight .k,.highlight .kn,.highlight .kd{color:#007200;font-weight:bold}.highlight .s,.highlight .s1,.highlight .s2{color:#9a1010}.highlight .c1{color:#43677a}</style><link rel="stylesheet" href="visuals/math.css"></head><body>
+<!-- lesson-nav -->
+<nav aria-label="Reading order" style="font:16px/1.6 system-ui;text-align:center;padding:16px 4px"><a href="gentle-visual-intro-to-data-analysis-python-pandas.html">← Previous · A gentle visual introduction to pandas</a> · <a href="README.html">Contents</a> · <a href="writing-good-code.html">Next · Writing good code →</a></nav>
+<!-- /lesson-nav -->
+<main><blockquote>
+<p><a href="README.html">Reading index</a> · <a href="https://github.com/jakevdp/PythonDataScienceHandbook/blob/d66231454ef753818dc9213c9b5942e067266966/notebooks_v1/02.05-Computation-on-arrays-broadcasting.ipynb">Original</a> · <a href="https://github.com/jakevdp/PythonDataScienceHandbook/blob/d66231454ef753818dc9213c9b5942e067266966/notebooks_v1/02.05-Computation-on-arrays-broadcasting.ipynb">Pinned source</a><br> Jake VanderPlas · Python Data Science Handbook, first edition · <a href="https://creativecommons.org/licenses/by-nc-nd/3.0/">CC BY-NC-ND 3.0</a> · code under MIT · <a href="licenses/PythonDataScienceHandbook-LICENSE-TEXT.txt">LICENSE-TEXT</a> · <a href="licenses/PythonDataScienceHandbook-LICENSE-CODE.txt">LICENSE-CODE</a><br> Markdown edition. Formatting and resource links converted for this collection.</p>
+<p>Background reading · <a href="https://jakevdp.github.io/PythonDataScienceHandbook/02.03-computation-on-arrays-ufuncs.html">Universal functions (online)</a></p></blockquote>
+<hr />
+<!--BOOK_INFORMATION-->
+
+<img align="left" style="padding-right:10px;" src="media/d055132265433e7174ef2e3e.png">
+
+<p><em>This notebook contains an excerpt from the <a href="http://shop.oreilly.com/product/0636920034919.do">Python Data Science Handbook</a> by Jake VanderPlas; the content is available <a href="https://github.com/jakevdp/PythonDataScienceHandbook">on GitHub</a>.</em></p>
+<p><em>The text is released under the <a href="https://creativecommons.org/licenses/by-nc-nd/3.0/us/legalcode">CC-BY-NC-ND license</a>, and code is released under the <a href="https://opensource.org/licenses/MIT">MIT license</a>. If you find this content useful, please consider supporting the work by <a href="http://shop.oreilly.com/product/0636920034919.do">buying the book</a>!</em></p>
+<!--NAVIGATION-->
+
+<p>&lt; <a href="https://github.com/jakevdp/PythonDataScienceHandbook/blob/d66231454ef753818dc9213c9b5942e067266966/notebooks_v1/02.04-Computation-on-arrays-aggregates.ipynb">Aggregations: Min, Max, and Everything In Between</a> | <a href="https://github.com/jakevdp/PythonDataScienceHandbook/blob/d66231454ef753818dc9213c9b5942e067266966/notebooks_v1/Index.ipynb">Contents</a> | <a href="https://github.com/jakevdp/PythonDataScienceHandbook/blob/d66231454ef753818dc9213c9b5942e067266966/notebooks_v1/02.06-Boolean-Arrays-and-Masks.ipynb">Comparisons, Masks, and Boolean Logic</a> &gt;</p>
+<p><a href="https://colab.research.google.com/github/jakevdp/PythonDataScienceHandbook/blob/master/notebooks/02.05-Computation-on-arrays-broadcasting.ipynb"><img align="left" src="media/a590b05e22690c59d120ad56.svg" alt="Open in Colab" title="Open and Execute in Google Colaboratory"></a></p>
+<h1 id="computation-on-arrays-broadcasting">Computation on Arrays: Broadcasting</h1>
+<p>We saw in the previous section how NumPy's universal functions can be used to <em>vectorize</em> operations and thereby remove slow Python loops. Another means of vectorizing operations is to use NumPy's <em>broadcasting</em> functionality. Broadcasting is simply a set of rules for applying binary ufuncs (e.g., addition, subtraction, multiplication, etc.) on arrays of different sizes.</p>
+<h2 id="introducing-broadcasting">Introducing Broadcasting</h2>
+<p>Recall that for arrays of the same size, binary operations are performed on an element-by-element basis:</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span></code></pre></div>
+<div class="sourceCode" id="cb2"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>a <span class="op">=</span> np.array([<span class="dv">0</span>, <span class="dv">1</span>, <span class="dv">2</span>])</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>b <span class="op">=</span> np.array([<span class="dv">5</span>, <span class="dv">5</span>, <span class="dv">5</span>])</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>a <span class="op">+</span> b</span></code></pre></div>
+<pre class="text"><code>array([5, 6, 7])</code></pre>
+<p>Broadcasting allows these types of binary operations to be performed on arrays of different sizes–for example, we can just as easily add a scalar (think of it as a zero-dimensional array) to an array:</p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>a <span class="op">+</span> <span class="dv">5</span></span></code></pre></div>
+<pre class="text"><code>array([5, 6, 7])</code></pre>
+<p>We can think of this as an operation that stretches or duplicates the value <code>5</code> into the array <code>[5, 5, 5]</code>, and adds the results. The advantage of NumPy's broadcasting is that this duplication of values does not actually take place, but it is a useful mental model as we think about broadcasting.</p>
+<p>We can similarly extend this to arrays of higher dimension. Observe the result when we add a one-dimensional array to a two-dimensional array:</p>
+<div class="sourceCode" id="cb6"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>M <span class="op">=</span> np.ones((<span class="dv">3</span>, <span class="dv">3</span>))</span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>M</span></code></pre></div>
+<pre class="text"><code>array([[ 1.,  1.,  1.],
+       [ 1.,  1.,  1.],
+       [ 1.,  1.,  1.]])</code></pre>
+<div class="sourceCode" id="cb8"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>M <span class="op">+</span> a</span></code></pre></div>
+<pre class="text"><code>array([[ 1.,  2.,  3.],
+       [ 1.,  2.,  3.],
+       [ 1.,  2.,  3.]])</code></pre>
+<p>Here the one-dimensional array <code>a</code> is stretched, or broadcast across the second dimension in order to match the shape of <code>M</code>.</p>
+<p>While these examples are relatively easy to understand, more complicated cases can involve broadcasting of both arrays. Consider the following example:</p>
+<div class="sourceCode" id="cb10"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>a <span class="op">=</span> np.arange(<span class="dv">3</span>)</span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>b <span class="op">=</span> np.arange(<span class="dv">3</span>)[:, np.newaxis]</span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(a)</span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(b)</span></code></pre></div>
+<pre class="text"><code>[0 1 2]
+[[0]
+ [1]
+ [2]]</code></pre>
+<div class="sourceCode" id="cb12"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a>a <span class="op">+</span> b</span></code></pre></div>
+<pre class="text"><code>array([[0, 1, 2],
+       [1, 2, 3],
+       [2, 3, 4]])</code></pre>
+<p>Just as before we stretched or broadcasted one value to match the shape of the other, here we've stretched <em>both</em> <code>a</code> and <code>b</code> to match a common shape, and the result is a two-dimensional array! The geometry of these examples is visualized in the following figure (Code to produce this plot can be found in the <a href="https://github.com/jakevdp/PythonDataScienceHandbook/blob/d66231454ef753818dc9213c9b5942e067266966/notebooks_v1/06.00-Figure-Code.ipynb#Broadcasting">appendix</a>, and is adapted from source published in the <a href="http://astroml.org">astroML</a> documentation. Used by permission).</p>
+<p><img src="media/23f1957a486e529529ce2fc9.png" alt="Broadcasting Visual" /></p>
+<p>The light boxes represent the broadcasted values: again, this extra memory is not actually allocated in the course of the operation, but it can be useful conceptually to imagine that it is.</p>
+<h2 id="rules-of-broadcasting">Rules of Broadcasting</h2>
+<p>Broadcasting in NumPy follows a strict set of rules to determine the interaction between the two arrays:</p>
+<ul>
+<li>Rule 1: If the two arrays differ in their number of dimensions, the shape of the one with fewer dimensions is <em>padded</em> with ones on its leading (left) side.</li>
+<li>Rule 2: If the shape of the two arrays does not match in any dimension, the array with shape equal to 1 in that dimension is stretched to match the other shape.</li>
+<li>Rule 3: If in any dimension the sizes disagree and neither is equal to 1, an error is raised.</li>
+</ul>
+<p>To make these rules clear, let's consider a few examples in detail.</p>
+<h3 id="broadcasting-example-1">Broadcasting example 1</h3>
+<p>Let's look at adding a two-dimensional array to a one-dimensional array:</p>
+<div class="sourceCode" id="cb14"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a>M <span class="op">=</span> np.ones((<span class="dv">2</span>, <span class="dv">3</span>))</span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a>a <span class="op">=</span> np.arange(<span class="dv">3</span>)</span></code></pre></div>
+<p>Let's consider an operation on these two arrays. The shape of the arrays are</p>
+<ul>
+<li><code>M.shape = (2, 3)</code></li>
+<li><code>a.shape = (3,)</code></li>
+</ul>
+<p>We see by rule 1 that the array <code>a</code> has fewer dimensions, so we pad it on the left with ones:</p>
+<ul>
+<li><code>M.shape -&gt; (2, 3)</code></li>
+<li><code>a.shape -&gt; (1, 3)</code></li>
+</ul>
+<p>By rule 2, we now see that the first dimension disagrees, so we stretch this dimension to match:</p>
+<ul>
+<li><code>M.shape -&gt; (2, 3)</code></li>
+<li><code>a.shape -&gt; (2, 3)</code></li>
+</ul>
+<p>The shapes match, and we see that the final shape will be <code>(2, 3)</code>:</p>
+<div class="sourceCode" id="cb15"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a>M <span class="op">+</span> a</span></code></pre></div>
+<pre class="text"><code>array([[ 1.,  2.,  3.],
+       [ 1.,  2.,  3.]])</code></pre>
+<h3 id="broadcasting-example-2">Broadcasting example 2</h3>
+<p>Let's take a look at an example where both arrays need to be broadcast:</p>
+<div class="sourceCode" id="cb17"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a>a <span class="op">=</span> np.arange(<span class="dv">3</span>).reshape((<span class="dv">3</span>, <span class="dv">1</span>))</span>
+<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a>b <span class="op">=</span> np.arange(<span class="dv">3</span>)</span></code></pre></div>
+<p>Again, we'll start by writing out the shape of the arrays:</p>
+<ul>
+<li><code>a.shape = (3, 1)</code></li>
+<li><code>b.shape = (3,)</code></li>
+</ul>
+<p>Rule 1 says we must pad the shape of <code>b</code> with ones:</p>
+<ul>
+<li><code>a.shape -&gt; (3, 1)</code></li>
+<li><code>b.shape -&gt; (1, 3)</code></li>
+</ul>
+<p>And rule 2 tells us that we upgrade each of these ones to match the corresponding size of the other array:</p>
+<ul>
+<li><code>a.shape -&gt; (3, 3)</code></li>
+<li><code>b.shape -&gt; (3, 3)</code></li>
+</ul>
+<p>Because the result matches, these shapes are compatible. We can see this here:</p>
+<div class="sourceCode" id="cb18"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a>a <span class="op">+</span> b</span></code></pre></div>
+<pre class="text"><code>array([[0, 1, 2],
+       [1, 2, 3],
+       [2, 3, 4]])</code></pre>
+<h3 id="broadcasting-example-3">Broadcasting example 3</h3>
+<p>Now let's take a look at an example in which the two arrays are not compatible:</p>
+<div class="sourceCode" id="cb20"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a>M <span class="op">=</span> np.ones((<span class="dv">3</span>, <span class="dv">2</span>))</span>
+<span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a>a <span class="op">=</span> np.arange(<span class="dv">3</span>)</span></code></pre></div>
+<p>This is just a slightly different situation than in the first example: the matrix <code>M</code> is transposed. How does this affect the calculation? The shape of the arrays are</p>
+<ul>
+<li><code>M.shape = (3, 2)</code></li>
+<li><code>a.shape = (3,)</code></li>
+</ul>
+<p>Again, rule 1 tells us that we must pad the shape of <code>a</code> with ones:</p>
+<ul>
+<li><code>M.shape -&gt; (3, 2)</code></li>
+<li><code>a.shape -&gt; (1, 3)</code></li>
+</ul>
+<p>By rule 2, the first dimension of <code>a</code> is stretched to match that of <code>M</code>:</p>
+<ul>
+<li><code>M.shape -&gt; (3, 2)</code></li>
+<li><code>a.shape -&gt; (3, 3)</code></li>
+</ul>
+<p>Now we hit rule 3–the final shapes do not match, so these two arrays are incompatible, as we can observe by attempting this operation:</p>
+<div class="sourceCode" id="cb21"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a>M <span class="op">+</span> a</span></code></pre></div>
+<pre class="text"><code>---------------------------------------------------------------------------
+ValueError                                Traceback (most recent call last)
+&lt;ipython-input-13-9e16e9f98da6&gt; in &lt;module&gt;()
+----&gt; 1 M + a
+
+ValueError: operands could not be broadcast together with shapes (3,2) (3,) </code></pre>
+<p>Note the potential confusion here: you could imagine making <code>a</code> and <code>M</code> compatible by, say, padding <code>a</code>'s shape with ones on the right rather than the left. But this is not how the broadcasting rules work! That sort of flexibility might be useful in some cases, but it would lead to potential areas of ambiguity. If right-side padding is what you'd like, you can do this explicitly by reshaping the array (we'll use the <code>np.newaxis</code> keyword introduced in <a href="https://github.com/jakevdp/PythonDataScienceHandbook/blob/d66231454ef753818dc9213c9b5942e067266966/notebooks_v1/02.02-The-Basics-Of-NumPy-Arrays.ipynb">The Basics of NumPy Arrays</a>):</p>
+<div class="sourceCode" id="cb23"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a>a[:, np.newaxis].shape</span></code></pre></div>
+<pre class="text"><code>(3, 1)</code></pre>
+<div class="sourceCode" id="cb25"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a>M <span class="op">+</span> a[:, np.newaxis]</span></code></pre></div>
+<pre class="text"><code>array([[ 1.,  1.],
+       [ 2.,  2.],
+       [ 3.,  3.]])</code></pre>
+<p>Also note that while we've been focusing on the <code>+</code> operator here, these broadcasting rules apply to <em>any</em> binary <code>ufunc</code>. For example, here is the <code>logaddexp(a, b)</code> function, which computes <code>log(exp(a) + exp(b))</code> with more precision than the naive approach:</p>
+<div class="sourceCode" id="cb27"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb27-1"><a href="#cb27-1" aria-hidden="true" tabindex="-1"></a>np.logaddexp(M, a[:, np.newaxis])</span></code></pre></div>
+<pre class="text"><code>array([[ 1.31326169,  1.31326169],
+       [ 1.69314718,  1.69314718],
+       [ 2.31326169,  2.31326169]])</code></pre>
+<p>For more information on the many available universal functions, refer to <a href="https://github.com/jakevdp/PythonDataScienceHandbook/blob/d66231454ef753818dc9213c9b5942e067266966/notebooks_v1/02.03-Computation-on-arrays-ufuncs.ipynb">Computation on NumPy Arrays: Universal Functions</a>.</p>
+<h2 id="broadcasting-in-practice">Broadcasting in Practice</h2>
+<p>Broadcasting operations form the core of many examples we'll see throughout this book. We'll now take a look at a couple simple examples of where they can be useful.</p>
+<h3 id="centering-an-array">Centering an array</h3>
+<p>In the previous section, we saw that ufuncs allow a NumPy user to remove the need to explicitly write slow Python loops. Broadcasting extends this ability. One commonly seen example is when centering an array of data. Imagine you have an array of 10 observations, each of which consists of 3 values. Using the standard convention (see <a href="https://github.com/jakevdp/PythonDataScienceHandbook/blob/d66231454ef753818dc9213c9b5942e067266966/notebooks_v1/05.02-Introducing-Scikit-Learn.ipynb#Data-Representation-in-Scikit-Learn">Data Representation in Scikit-Learn</a>), we'll store this in a <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>10</mn><mo>×</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">10 \times 3</annotation></semantics></math> array:</p>
+<div class="sourceCode" id="cb29"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb29-1"><a href="#cb29-1" aria-hidden="true" tabindex="-1"></a>X <span class="op">=</span> np.random.random((<span class="dv">10</span>, <span class="dv">3</span>))</span></code></pre></div>
+<p>We can compute the mean of each feature using the <code>mean</code> aggregate across the first dimension:</p>
+<div class="sourceCode" id="cb30"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb30-1"><a href="#cb30-1" aria-hidden="true" tabindex="-1"></a>Xmean <span class="op">=</span> X.mean(<span class="dv">0</span>)</span>
+<span id="cb30-2"><a href="#cb30-2" aria-hidden="true" tabindex="-1"></a>Xmean</span></code></pre></div>
+<pre class="text"><code>array([ 0.53514715,  0.66567217,  0.44385899])</code></pre>
+<p>And now we can center the <code>X</code> array by subtracting the mean (this is a broadcasting operation):</p>
+<div class="sourceCode" id="cb32"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb32-1"><a href="#cb32-1" aria-hidden="true" tabindex="-1"></a>X_centered <span class="op">=</span> X <span class="op">-</span> Xmean</span></code></pre></div>
+<p>To double-check that we've done this correctly, we can check that the centered array has near zero mean:</p>
+<div class="sourceCode" id="cb33"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb33-1"><a href="#cb33-1" aria-hidden="true" tabindex="-1"></a>X_centered.mean(<span class="dv">0</span>)</span></code></pre></div>
+<pre class="text"><code>array([  2.22044605e-17,  -7.77156117e-17,  -1.66533454e-17])</code></pre>
+<p>To within machine precision, the mean is now zero.</p>
+<h3 id="plotting-a-two-dimensional-function">Plotting a two-dimensional function</h3>
+<p>One place that broadcasting is very useful is in displaying images based on two-dimensional functions. If we want to define a function <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>z</mi><mo>=</mo><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo>,</mo><mi>y</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">z = f(x, y)</annotation></semantics></math>, broadcasting can be used to compute the function across the grid:</p>
+<div class="sourceCode" id="cb35"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb35-1"><a href="#cb35-1" aria-hidden="true" tabindex="-1"></a><span class="co"># x and y have 50 steps from 0 to 5</span></span>
+<span id="cb35-2"><a href="#cb35-2" aria-hidden="true" tabindex="-1"></a>x <span class="op">=</span> np.linspace(<span class="dv">0</span>, <span class="dv">5</span>, <span class="dv">50</span>)</span>
+<span id="cb35-3"><a href="#cb35-3" aria-hidden="true" tabindex="-1"></a>y <span class="op">=</span> np.linspace(<span class="dv">0</span>, <span class="dv">5</span>, <span class="dv">50</span>)[:, np.newaxis]</span>
+<span id="cb35-4"><a href="#cb35-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb35-5"><a href="#cb35-5" aria-hidden="true" tabindex="-1"></a>z <span class="op">=</span> np.sin(x) <span class="op">**</span> <span class="dv">10</span> <span class="op">+</span> np.cos(<span class="dv">10</span> <span class="op">+</span> y <span class="op">*</span> x) <span class="op">*</span> np.cos(x)</span></code></pre></div>
+<p>We'll use Matplotlib to plot this two-dimensional array (these tools will be discussed in full in <a href="https://github.com/jakevdp/PythonDataScienceHandbook/blob/d66231454ef753818dc9213c9b5942e067266966/notebooks_v1/04.04-Density-and-Contour-Plots.ipynb">Density and Contour Plots</a>):</p>
+<div class="sourceCode" id="cb36"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb36-1"><a href="#cb36-1" aria-hidden="true" tabindex="-1"></a><span class="op">%</span>matplotlib inline</span>
+<span id="cb36-2"><a href="#cb36-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> matplotlib.pyplot <span class="im">as</span> plt</span></code></pre></div>
+<div class="sourceCode" id="cb37"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb37-1"><a href="#cb37-1" aria-hidden="true" tabindex="-1"></a>plt.imshow(z, origin<span class="op">=</span><span class="st">&#39;lower&#39;</span>, extent<span class="op">=</span>[<span class="dv">0</span>, <span class="dv">5</span>, <span class="dv">0</span>, <span class="dv">5</span>],</span>
+<span id="cb37-2"><a href="#cb37-2" aria-hidden="true" tabindex="-1"></a>           cmap<span class="op">=</span><span class="st">&#39;viridis&#39;</span>)</span>
+<span id="cb37-3"><a href="#cb37-3" aria-hidden="true" tabindex="-1"></a>plt.colorbar()<span class="op">;</span></span></code></pre></div>
+<p><img src="media/2ab4f4ba07ef31edb57207fc.png" /></p>
+<p>The result is a compelling visualization of the two-dimensional function.</p>
+<!--NAVIGATION-->
+
+<p>&lt; <a href="https://github.com/jakevdp/PythonDataScienceHandbook/blob/d66231454ef753818dc9213c9b5942e067266966/notebooks_v1/02.04-Computation-on-arrays-aggregates.ipynb">Aggregations: Min, Max, and Everything In Between</a> | <a href="https://github.com/jakevdp/PythonDataScienceHandbook/blob/d66231454ef753818dc9213c9b5942e067266966/notebooks_v1/Index.ipynb">Contents</a> | <a href="https://github.com/jakevdp/PythonDataScienceHandbook/blob/d66231454ef753818dc9213c9b5942e067266966/notebooks_v1/02.06-Boolean-Arrays-and-Masks.ipynb">Comparisons, Masks, and Boolean Logic</a> &gt;</p>
+<p><a href="https://colab.research.google.com/github/jakevdp/PythonDataScienceHandbook/blob/master/notebooks/02.05-Computation-on-arrays-broadcasting.ipynb"><img align="left" src="media/a590b05e22690c59d120ad56.svg" alt="Open in Colab" title="Open and Execute in Google Colaboratory"></a></p>
+</main>
+<!-- lesson-nav -->
+<nav aria-label="Reading order" style="font:16px/1.6 system-ui;text-align:center;padding:16px 4px"><a href="gentle-visual-intro-to-data-analysis-python-pandas.html">← Previous · A gentle visual introduction to pandas</a> · <a href="README.html">Contents</a> · <a href="writing-good-code.html">Next · Writing good code →</a></nav>
+<!-- /lesson-nav -->
+</body></html>

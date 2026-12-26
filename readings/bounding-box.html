@@ -1,0 +1,105 @@
+<!doctype html><html lang="en" data-audited-render><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Object Detection and Bounding Boxes</title><style>
+body{max-width:860px;margin:auto;padding:20px;font:18px/1.65 system-ui,sans-serif;color:#182c40}
+a{color:#065987}img,video{max-width:100%;height:auto}pre,math[display=block],table{overflow:auto;display:block}
+pre{background:#f1f6fa;padding:15px;font:15px/1.5 monospace}
+th,td{padding:6px 12px;border:1px solid #bbb}table{border-collapse:collapse}
+summary{cursor:pointer;color:#065987}blockquote{margin:12px 0;padding:8px 18px;background:#eff6fa}
+h1,h2,h3{line-height:1.25}html{overflow-wrap:anywhere}iframe{width:100%;border:0;height:680px}
+figcaption{font-size:.93em;color:#354c5d}figure{margin:1.5em auto}figure img{display:block;margin:0 auto .5em}.related{font-size:.9em}math[display=block]{text-align:center;padding-block:.35em}pre{white-space:pre}.framework{font-weight:bold;margin-bottom:-.6em}code{overflow-wrap:anywhere}</style><link rel="stylesheet" href="visuals/math.css"></head><body><!-- lesson-nav -->
+<nav aria-label="Reading order" style="font:16px/1.6 system-ui;text-align:center;padding:16px 4px"><a href="README.html">Contents</a></nav>
+<!-- /lesson-nav --><main><blockquote>
+<p><a href="README.html">Reading index</a> · <a href="https://github.com/d2l-ai/d2l-en/blob/23d7a5aecceee57d1292c56e90cce307f183bb0a/chapter_computer-vision/bounding-box.md">Original</a> · <a href="https://github.com/d2l-ai/d2l-en/blob/23d7a5aecceee57d1292c56e90cce307f183bb0a/chapter_computer-vision/bounding-box.md">Pinned source</a><br> Aston Zhang, Zachary C. Lipton, Mu Li and Alexander J. Smola · Dive into Deep Learning · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a> · sample code under modified MIT · <a href="licenses/d2l-en-LICENSE.txt">LICENSE</a> · <a href="licenses/d2l-en-LICENSE-SAMPLECODE.txt">LICENSE-SAMPLECODE</a> · <a href="licenses/d2l-en-LICENSE-SUMMARY.txt">LICENSE-SUMMARY</a><br> HTML edition. Formatting and resource links converted for this collection.</p>
+</blockquote><hr><h1 id="object-detection-and-bounding-boxes">Object Detection and Bounding Boxes</h1>
+<p><a name="sec_bbox"></a></p>
+<p>In earlier sections (e.g., <a href="https://github.com/d2l-ai/d2l-en/blob/23d7a5aecceee57d1292c56e90cce307f183bb0a/chapter_convolutional-modern/alexnet.md">alexnet ↗</a>–<a href="https://github.com/d2l-ai/d2l-en/blob/23d7a5aecceee57d1292c56e90cce307f183bb0a/chapter_convolutional-modern/googlenet.md">googlenet ↗</a>), we introduced various models for image classification. In image classification tasks, we assume that there is only <em>one</em> major object in the image and we only focus on how to recognize its category. However, there are often <em>multiple</em> objects in the image of interest. We not only want to know their categories, but also their specific positions in the image. In computer vision, we refer to such tasks as <em>object detection</em> (or <em>object recognition</em>).</p>
+<p>Object detection has been widely applied in many fields. For example, self-driving needs to plan traveling routes by detecting the positions of vehicles, pedestrians, roads, and obstacles in the captured video images. Besides, robots may use this technique to detect and localize objects of interest throughout its navigation of an environment. Moreover, security systems may need to detect abnormal objects, such as intruders or bombs.</p>
+<p>In the next few sections, we will introduce several deep learning methods for object detection. We will begin with an introduction to <em>positions</em> (or <em>locations</em>) of objects.</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co">#@tab mxnet</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="op">%</span>matplotlib inline</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> d2l <span class="im">import</span> mxnet <span class="im">as</span> d2l</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> mxnet <span class="im">import</span> image, npx, np</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>npx.set_np()</span></code></pre></div>
+<div class="sourceCode" id="cb2"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="co">#@tab pytorch</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="op">%</span>matplotlib inline</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> d2l <span class="im">import</span> torch <span class="im">as</span> d2l</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> torch</span></code></pre></div>
+<div class="sourceCode" id="cb3"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="co">#@tab tensorflow</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="op">%</span>matplotlib inline</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> d2l <span class="im">import</span> tensorflow <span class="im">as</span> d2l</span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> tensorflow <span class="im">as</span> tf</span></code></pre></div>
+<p>We will load the sample image to be used in this section. We can see that there is a dog on the left side of the image and a cat on the right. They are the two major objects in this image.</p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="co">#@tab mxnet</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>d2l.set_figsize()</span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>img <span class="op">=</span> image.imread(<span class="st">&#39;../img/catdog.jpg&#39;</span>).asnumpy()</span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>d2l.plt.imshow(img)<span class="op">;</span></span></code></pre></div>
+<div class="sourceCode" id="cb5"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="co">#@tab pytorch, tensorflow</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>d2l.set_figsize()</span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>img <span class="op">=</span> d2l.plt.imread(<span class="st">&#39;../img/catdog.jpg&#39;</span>)</span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>d2l.plt.imshow(img)<span class="op">;</span></span></code></pre></div>
+<h2 id="bounding-boxes">Bounding Boxes</h2>
+<p>In object detection, we usually use a <em>bounding box</em> to describe the spatial location of an object. The bounding box is rectangular, which is determined by the <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math> and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>y</mi><annotation encoding="application/x-tex">y</annotation></semantics></math> coordinates of the upper-left corner of the rectangle and the such coordinates of the lower-right corner. Another commonly used bounding box representation is the <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo>,</mo><mi>y</mi><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(x, y)</annotation></semantics></math>-axis coordinates of the bounding box center, and the width and height of the box.</p>
+<p><strong>Here we define functions to convert between</strong> these <strong>two representations</strong>: <code>box_corner_to_center</code> converts from the two-corner representation to the center-width-height presentation, and <code>box_center_to_corner</code> vice versa. The input argument <code>boxes</code> should be a two-dimensional tensor of shape (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math>, 4), where <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math> is the number of bounding boxes.</p>
+<div class="sourceCode" id="cb6"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="co">#@tab all</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="co">#@save</span></span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> box_corner_to_center(boxes):</span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>    <span class="co">&quot;&quot;&quot;Convert from (upper-left, lower-right) to (center, width, height).&quot;&quot;&quot;</span></span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>    x1, y1, x2, y2 <span class="op">=</span> boxes[:, <span class="dv">0</span>], boxes[:, <span class="dv">1</span>], boxes[:, <span class="dv">2</span>], boxes[:, <span class="dv">3</span>]</span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>    cx <span class="op">=</span> (x1 <span class="op">+</span> x2) <span class="op">/</span> <span class="dv">2</span></span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a>    cy <span class="op">=</span> (y1 <span class="op">+</span> y2) <span class="op">/</span> <span class="dv">2</span></span>
+<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a>    w <span class="op">=</span> x2 <span class="op">-</span> x1</span>
+<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a>    h <span class="op">=</span> y2 <span class="op">-</span> y1</span>
+<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a>    boxes <span class="op">=</span> d2l.stack((cx, cy, w, h), axis<span class="op">=-</span><span class="dv">1</span>)</span>
+<span id="cb6-11"><a href="#cb6-11" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> boxes</span>
+<span id="cb6-12"><a href="#cb6-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-13"><a href="#cb6-13" aria-hidden="true" tabindex="-1"></a><span class="co">#@save</span></span>
+<span id="cb6-14"><a href="#cb6-14" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> box_center_to_corner(boxes):</span>
+<span id="cb6-15"><a href="#cb6-15" aria-hidden="true" tabindex="-1"></a>    <span class="co">&quot;&quot;&quot;Convert from (center, width, height) to (upper-left, lower-right).&quot;&quot;&quot;</span></span>
+<span id="cb6-16"><a href="#cb6-16" aria-hidden="true" tabindex="-1"></a>    cx, cy, w, h <span class="op">=</span> boxes[:, <span class="dv">0</span>], boxes[:, <span class="dv">1</span>], boxes[:, <span class="dv">2</span>], boxes[:, <span class="dv">3</span>]</span>
+<span id="cb6-17"><a href="#cb6-17" aria-hidden="true" tabindex="-1"></a>    x1 <span class="op">=</span> cx <span class="op">-</span> <span class="fl">0.5</span> <span class="op">*</span> w</span>
+<span id="cb6-18"><a href="#cb6-18" aria-hidden="true" tabindex="-1"></a>    y1 <span class="op">=</span> cy <span class="op">-</span> <span class="fl">0.5</span> <span class="op">*</span> h</span>
+<span id="cb6-19"><a href="#cb6-19" aria-hidden="true" tabindex="-1"></a>    x2 <span class="op">=</span> cx <span class="op">+</span> <span class="fl">0.5</span> <span class="op">*</span> w</span>
+<span id="cb6-20"><a href="#cb6-20" aria-hidden="true" tabindex="-1"></a>    y2 <span class="op">=</span> cy <span class="op">+</span> <span class="fl">0.5</span> <span class="op">*</span> h</span>
+<span id="cb6-21"><a href="#cb6-21" aria-hidden="true" tabindex="-1"></a>    boxes <span class="op">=</span> d2l.stack((x1, y1, x2, y2), axis<span class="op">=-</span><span class="dv">1</span>)</span>
+<span id="cb6-22"><a href="#cb6-22" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> boxes</span></code></pre></div>
+<p>We will <strong>define the bounding boxes of the dog and the cat in the image</strong> based on the coordinate information. The origin of the coordinates in the image is the upper-left corner of the image, and to the right and down are the positive directions of the <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math> and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>y</mi><annotation encoding="application/x-tex">y</annotation></semantics></math> axes, respectively.</p>
+<div class="sourceCode" id="cb7"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="co">#@tab all</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="co"># Here `bbox` is the abbreviation for bounding box</span></span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>dog_bbox, cat_bbox <span class="op">=</span> [<span class="fl">60.0</span>, <span class="fl">45.0</span>, <span class="fl">378.0</span>, <span class="fl">516.0</span>], [<span class="fl">400.0</span>, <span class="fl">112.0</span>, <span class="fl">655.0</span>, <span class="fl">493.0</span>]</span></code></pre></div>
+<p>We can verify the correctness of the two bounding box conversion functions by converting twice.</p>
+<div class="sourceCode" id="cb8"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="co">#@tab all</span></span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>boxes <span class="op">=</span> d2l.tensor((dog_bbox, cat_bbox))</span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>box_center_to_corner(box_corner_to_center(boxes)) <span class="op">==</span> boxes</span></code></pre></div>
+<p>Let’s <strong>draw the bounding boxes in the image</strong> to check if they are accurate. Before drawing, we will define a helper function <code>bbox_to_rect</code>. It represents the bounding box in the bounding box format of the <code>matplotlib</code> package.</p>
+<div class="sourceCode" id="cb9"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="co">#@tab all</span></span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a><span class="co">#@save</span></span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> bbox_to_rect(bbox, color):</span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>    <span class="co">&quot;&quot;&quot;Convert bounding box to matplotlib format.&quot;&quot;&quot;</span></span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Convert the bounding box (upper-left x, upper-left y, lower-right x,</span></span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a>    <span class="co"># lower-right y) format to the matplotlib format: ((upper-left x,</span></span>
+<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a>    <span class="co"># upper-left y), width, height)</span></span>
+<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> d2l.plt.Rectangle(</span>
+<span id="cb9-9"><a href="#cb9-9" aria-hidden="true" tabindex="-1"></a>        xy<span class="op">=</span>(bbox[<span class="dv">0</span>], bbox[<span class="dv">1</span>]), width<span class="op">=</span>bbox[<span class="dv">2</span>]<span class="op">-</span>bbox[<span class="dv">0</span>], height<span class="op">=</span>bbox[<span class="dv">3</span>]<span class="op">-</span>bbox[<span class="dv">1</span>],</span>
+<span id="cb9-10"><a href="#cb9-10" aria-hidden="true" tabindex="-1"></a>        fill<span class="op">=</span><span class="va">False</span>, edgecolor<span class="op">=</span>color, linewidth<span class="op">=</span><span class="dv">2</span>)</span></code></pre></div>
+<p>After adding the bounding boxes on the image, we can see that the main outline of the two objects are basically inside the two boxes.</p>
+<div class="sourceCode" id="cb10"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="co">#@tab all</span></span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>fig <span class="op">=</span> d2l.plt.imshow(img)</span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>fig.axes.add_patch(bbox_to_rect(dog_bbox, <span class="st">&#39;blue&#39;</span>))</span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a>fig.axes.add_patch(bbox_to_rect(cat_bbox, <span class="st">&#39;red&#39;</span>))<span class="op">;</span></span></code></pre></div>
+<h2 id="summary">Summary</h2>
+<ul>
+<li>Object detection not only recognizes all the objects of interest in the image, but also their positions. The position is generally represented by a rectangular bounding box.</li>
+<li>We can convert between two commonly used bounding box representations.</li>
+</ul>
+<h2 id="exercises">Exercises</h2>
+<ol type="1">
+<li>Find another image and try to label a bounding box that contains the object. Compare labeling bounding boxes and categories: which usually takes longer?</li>
+<li>Why is the innermost dimension of the input argument <code>boxes</code> of <code>box_corner_to_center</code> and <code>box_center_to_corner</code> always 4?</li>
+</ol>
+<p><strong>mxnet</strong></p>
+<p><a href="https://discuss.d2l.ai/t/369">Discussions</a></p>
+<p><strong>pytorch</strong></p>
+<p><a href="https://discuss.d2l.ai/t/1527">Discussions</a></p>
+</main><!-- lesson-nav -->
+<nav aria-label="Reading order" style="font:16px/1.6 system-ui;text-align:center;padding:16px 4px"><a href="README.html">Contents</a></nav>
+<!-- /lesson-nav --></body></html>

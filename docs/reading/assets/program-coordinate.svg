@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 460 293" font-family="system-ui,sans-serif" font-size="19">
+<title>A four-row, six-column grid with a marker at row 1, column 4.</title>
+<text x="80" y="24" text-anchor="start" font-weight="500" fill="#153651">0</text>
+<rect x="56" y="36" width="56" height="40" rx="5" fill="#deebff"/>
+<text x="84.0" y="63.0" text-anchor="middle" font-weight="700" fill="#153651"></text>
+<rect x="56" y="81" width="56" height="40" rx="5" fill="#deebff"/>
+<text x="84.0" y="108.0" text-anchor="middle" font-weight="700" fill="#153651"></text>
+<rect x="56" y="126" width="56" height="40" rx="5" fill="#deebff"/>
+<text x="84.0" y="153.0" text-anchor="middle" font-weight="700" fill="#153651"></text>
+<rect x="56" y="171" width="56" height="40" rx="5" fill="#deebff"/>
+<text x="84.0" y="198.0" text-anchor="middle" font-weight="700" fill="#153651"></text>
+<text x="140" y="24" text-anchor="start" font-weight="500" fill="#153651">1</text>
+<rect x="116" y="36" width="56" height="40" rx="5" fill="#deebff"/>
+<text x="144.0" y="63.0" text-anchor="middle" font-weight="700" fill="#153651"></text>
+<rect x="116" y="81" width="56" height="40" rx="5" fill="#deebff"/>
+<text x="144.0" y="108.0" text-anchor="middle" font-weight="700" fill="#153651"></text>
+<rect x="116" y="126" width="56" height="40" rx="5" fill="#deebff"/>
+<text x="144.0" y="153.0" text-anchor="middle" font-weight="700" fill="#153651"></text>
+<rect x="116" y="171" width="56" height="40" rx="5" fill="#deebff"/>
+<text x="144.0" y="198.0" text-anchor="middle" font-weight="700" fill="#153651"></text>
+<text x="200" y="24" text-anchor="start" font-weight="500" fill="#153651">2</text>
+<rect x="176" y="36" width="56" height="40" rx="5" fill="#deebff"/>
+<text x="204.0" y="63.0" text-anchor="middle" font-weight="700" fill="#153651"></text>
+<rect x="176" y="81" width="56" height="40" rx="5" fill="#deebff"/>
+<text x="204.0" y="108.0" text-anchor="middle" font-weight="700" fill="#153651"></text>
+<rect x="176" y="126" width="56" height="40" rx="5" fill="#deebff"/>
+<text x="204.0" y="153.0" text-anchor="middle" font-weight="700" fill="#153651"></text>
+<rect x="176" y="171" width="56" height="40" rx="5" fill="#deebff"/>
+<text x="204.0" y="198.0" text-anchor="middle" font-weight="700" fill="#153651"></text>
+<text x="260" y="24" text-anchor="start" font-weight="500" fill="#153651">3</text>
+<rect x="236" y="36" width="56" height="40" rx="5" fill="#deebff"/>
+<text x="264.0" y="63.0" text-anchor="middle" font-weight="700" fill="#153651"></text>
+<rect x="236" y="81" width="56" height="40" rx="5" fill="#deebff"/>
+<text x="264.0" y="108.0" text-anchor="middle" font-weight="700" fill="#153651"></text>
+<rect x="236" y="126" width="56" height="40" rx="5" fill="#deebff"/>
+<text x="264.0" y="153.0" text-anchor="middle" font-weight="700" fill="#153651"></text>
+<rect x="236" y="171" width="56" height="40" rx="5" fill="#deebff"/>
+<text x="264.0" y="198.0" text-anchor="middle" font-weight="700" fill="#153651"></text>
+<text x="320" y="24" text-anchor="start" font-weight="500" fill="#153651">4</text>
+<rect x="296" y="36" width="56" height="40" rx="5" fill="#deebff"/>
+<text x="324.0" y="63.0" text-anchor="middle" font-weight="700" fill="#153651"></text>
+<rect x="296" y="81" width="56" height="40" rx="5" fill="#c3efdf"/>
+<text x="324.0" y="108.0" text-anchor="middle" font-weight="700" fill="#153651">●</text>
+<rect x="296" y="126" width="56" height="40" rx="5" fill="#deebff"/>
+<text x="324.0" y="153.0" text-anchor="middle" font-weight="700" fill="#153651"></text>
+<rect x="296" y="171" width="56" height="40" rx="5" fill="#deebff"/>
+<text x="324.0" y="198.0" text-anchor="middle" font-weight="700" fill="#153651"></text>
+<text x="380" y="24" text-anchor="start" font-weight="500" fill="#153651">5</text>
+<rect x="356" y="36" width="56" height="40" rx="5" fill="#deebff"/>
+<text x="384.0" y="63.0" text-anchor="middle" font-weight="700" fill="#153651"></text>
+<rect x="356" y="81" width="56" height="40" rx="5" fill="#deebff"/>
+<text x="384.0" y="108.0" text-anchor="middle" font-weight="700" fill="#153651"></text>
+<rect x="356" y="126" width="56" height="40" rx="5" fill="#deebff"/>
+<text x="384.0" y="153.0" text-anchor="middle" font-weight="700" fill="#153651"></text>
+<rect x="356" y="171" width="56" height="40" rx="5" fill="#deebff"/>
+<text x="384.0" y="198.0" text-anchor="middle" font-weight="700" fill="#153651"></text>
+<text x="20" y="64" text-anchor="start" font-weight="500" fill="#153651">0</text>
+<text x="20" y="109" text-anchor="start" font-weight="500" fill="#153651">1</text>
+<text x="20" y="154" text-anchor="start" font-weight="500" fill="#153651">2</text>
+<text x="20" y="199" text-anchor="start" font-weight="500" fill="#153651">3</text>
+<text x="56" y="247" text-anchor="start" font-weight="700" fill="#066655">[1, 4] lands in row 1</text>
+<text x="56" y="278" text-anchor="start" font-weight="700" fill="#984300">[4, 1] asks for a fifth row</text>
+</svg>

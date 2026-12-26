@@ -2,26 +2,30 @@
 
 [Chapter index](chapter-index.md) · [Source coverage](sources.md)
 
-Your model finds common trucks, but reviewed examples of cement trucks are scarce. You have to decide what to label, how to use the labels and what prediction the result should make. Those decisions change the learning setup even if you keep the same encoder. This chapter assumes the basic distinction between features, targets and fitted models. [ML foundations](ml-foundations.md)
+Only three more labels fit in today’s budget. The three most uncertain crops show the same truck. Would you still choose all three? Before spending the budget, decide which prediction these labels will teach. You will need the distinction between features and targets from [ML foundations](ml-foundations.md).
 
 <details>
 <summary>Jump to a concept</summary>
 
-- [Choose the target structure](#choose-the-target-structure)
+- [Can a crop have two correct answers?](#choose-the-target-structure)
 
-- [Limited supervision](#limited-supervision)
+- [The next label is valuable only relative to what you already know](#limited-supervision)
 
-- [One-class and anomaly detection](#one-class-and-anomaly-detection)
+- [An unfamiliar camera can look like an anomaly](#one-class-and-anomaly-detection)
 
-- [Metric learning, ranking and recommendation](#metric-learning-ranking-and-recommendation)
+- [Triplet loss can fall while the ranking stays fixed](#metric-learning-ranking-and-recommendation)
 
-- [Multiple inputs, outputs and losses](#multiple-inputs-outputs-and-losses)
+- [A second training target changes the shared update](#multiple-inputs-outputs-and-losses)
 
-- [Reading the broader learning setups](#reading-the-broader-learning-setups)
+- [Separate the training budget from the audit budget](#reading-the-broader-learning-setups)
 
 </details>
 
-## Choose the target structure
+<a name="choose-the-target-structure"></a>
+
+## Can a crop have two correct answers?
+
+A cement truck can be both *moving* and *partly hidden*. A classifier forced to pick exactly one loses information even with perfect supervision. Give each property its own yes/no output. If the task instead asks for one of stationary, moving or unknown under a fixed annotation rule, a single choice makes sense.
 
 Multiclass classification chooses among mutually exclusive labels. Multilabel classification permits multiple labels per example and needs both per-label and per-example evaluation. Multiple-output regression predicts several numerical targets. A sequence-labeling system emits a label per token or time step, while sequence-to-sequence learning produces an output sequence with a potentially different length. Input/output structure determines losses, masks and metrics; replacing a final layer alone may not define the correct task.
 
@@ -46,7 +50,9 @@ The two properties can co-occur. A multilabel target permits both to be present 
 
 </details>
 
-## Limited supervision
+<a name="limited-supervision"></a>
+
+## The next label is valuable only relative to what you already know
 
 ### Which ten labels would you buy?
 
@@ -64,19 +70,37 @@ One-shot/few-shot learning uses very few labeled supports for a new task or clas
 
 Imagine six uncertain crops. Four are adjacent frames of the same cement truck, one is a partly occluded crane truck and one is an unusual road sign. If you label the three most uncertain frames and all belong to the same truck, the model receives repeated information about one object. If you use the three labels on separate groups, you can investigate a broader set of errors. That is useful when the goal is coverage of failure modes. If the deployment question is how one specific truck behaves over a sequence, the repeated frames can instead be useful evidence.
 
-Sampling strategy changes the distribution of reviewed data. Cases selected for uncertainty are not a representative estimate of overall error. Keep a separate random or deployment-matched audit for evaluation. Use the selected labels for training, and record the selection policy so any improvement can be interpreted.
+![Three labels cover only A under uncertainty ranking and A, B and C with the source cap.](assets/ml-advanced-learning-experiment.svg)
+
+The letter identifies the object track. The scores are estimated probabilities of a truck. With one label per track we give up two near-ties to see a crane truck and a sign. This increases track coverage. Whether it improves the model still needs testing.
+
+To reproduce the choice, score uncertainty by proximity to 0.5 for this binary task. Sort by |p − 0.5|, smallest first. Keep a count for each track, skip a full track and stop after three selections. A damaged tracker that gives every frame a new ID would defeat the cap.
+
+A1, B1, C1 · three tracks
+
+```python
+rows = {"A1":.50, "A2":.51, "A3":.48,
+        "A4":.53, "B1":.59, "C1":.20}
+chosen = []
+for key in sorted(rows, key=lambda k: abs(rows[k]-.5)):
+    if any(key[0] == old[0] for old in chosen):
+        continue
+    chosen.append(key)
+    if len(chosen) == 3:
+        break
+assert chosen == ["A1", "B1", "C1"]
+print(chosen)
+```
+
+Here each first character stands for one track. The output is A1, B1 and C1. If all six frames came from the same track the loop would stop with one label. You would have to request new candidates or explicitly relax the cap.
+
+Did reviewing three tracks teach the model more? Save the starting model. Retrain once with three near-ties and once with the three capped choices, keeping everything else fixed. Compare both on the same independent tracks. Record the selection policy so you can repeat the comparison across batches.
 
 <a name="start-with-a-case"></a>
 
-## Choosing the next few examples to label
+## A confident miss can stay invisible to active learning
 
-You have time to label three more images. The three most uncertain predictions are almost identical crops from one video; other candidates cover several different failure groups. Choosing solely by uncertainty may spend the whole budget on nearly the same case.
-
-![You can label only three more images. Three near-duplicates; Three distinct groups; Same label budget](assets/ml-advanced-learning-toy.svg)
-
-Active learning treats the choice of observations as part of the learning process. Diversity, representativeness and the cost of annotation can matter alongside uncertainty. A small random audit remains useful because a model can be confidently wrong in a region it never asks anyone to label.
-
-The learning setups below make different assumptions about which labels and relationships are available.
+Imagine that every nighttime truck gets probability 0.02 while hundreds of daytime crops sit at 0.5. Even with a track cap, a batch of three near-ties can pass over every night failure. Keep a separate random audit. If you deliberately sample night cases more often, report their error separately or weight them back to their share of the stream.
 
 ### Self-check
 
@@ -99,23 +123,43 @@ Selecting for diversity reduces repeated review of nearly identical evidence. A 
 
 </details>
 
-## One-class and anomaly detection
+<a name="one-class-and-anomaly-detection"></a>
+
+## An unfamiliar camera can look like an anomaly
 
 One-class methods model accepted/normal observations and score departures. Density estimation, one-class SVMs, isolation approaches and reconstruction-based methods define normality differently. A high-dimensional Gaussian can have most of its probability mass far from its mean; density at a point is not an intuitive universal typicality score. Set thresholds against the operational false-alarm budget and a representative reference population. New legitimate conditions may look anomalous.
 
-## Metric learning, ranking and recommendation
+<a name="metric-learning-ranking-and-recommendation"></a>
+
+## Triplet loss can fall while the ranking stays fixed
+
+Suppose you want other views of the cement truck at the top of a search. For one query, the same truck is 0.7 units away in feature space and the sign is 0.8 away. The ranking is right but fragile. Demand a gap of 0.3. A triplet loss charges max(0, 0.7 − 0.8 + 0.3) = 0.2. Moving the positive to distance 0.5 eliminates the penalty. If the “sign” crop contains a second view of the truck too, this loss rewards separating a genuine match. Check the pair labels before changing the margin.
+
+![Moving the same-truck match closer by 0.2 meets the required separation from the sign.](assets/ml-advanced-learning-evidence.svg)
+
+The sign stays at distance 0.8. A rank-only evaluation already places the match first in both cases. The loss still changes because the gap has grown.
 
 Metric learning shapes a space so selected relationships correspond to distance or similarity. Pair/triplet construction defines the supervision and can leak identity or acquisition context. Learning to rank optimizes ordering, with pointwise relevance, pairwise comparisons or listwise objectives. Recommendation adds user/item interaction data, exposure effects and cold-start constraints. A missing interaction is not always a negative preference: a user may never have seen an item.
 
-Market-basket analysis finds co-occurring items. Support measures how often an itemset appears; confidence estimates a conditional frequency; lift compares that confidence to the consequent's base frequency. A high-confidence rule can merely predict a very common item. Co-occurrence is not causality, and repeated exploratory searches need independent validation. These ideas were present in the legacy primer even though they are not required current projects.
+<a name="multiple-inputs-outputs-and-losses"></a>
 
-## Multiple inputs, outputs and losses
+## A second training target changes the shared update
+
+Take one shared weight. The motion loss has slope +2 there and the occlusion loss has slope −6. With total loss L = L₁ + λ L₂, where the subscripts denote motion and occlusion respectively, the combined slope is 2 − 6λ. At λ = ⅓ the two requests cancel. At λ = 1 the update runs opposite to what the motion task alone would prefer. Monitor each task on held-out tracks whenever you change λ.
+
+```math
+\frac{\partial L}{\partial w}=2-6\lambda
+```
 
 Combining image, metadata and text can improve predictions but also introduces missingness, synchronization and leakage risks. A multi-task network shares some parameters and has task-specific outputs. Loss weights, sampling frequencies and gradient scales determine which task dominates. Apparent regularization from auxiliary supervision can disappear if the auxiliary target leaks the main answer. Evaluate each output and relevant subgroups, not only a weighted training objective.
 
-## Reading the broader learning setups
+<a name="reading-the-broader-learning-setups"></a>
 
-The older broad syllabus included these topics without making each one a separate project. They remain useful vocabulary for choices that arise in motion classification, rescoring and retrieval. For a role-specific extension, the useful depth is enough to explain the supervision available, the method’s main assumption and a case in which that assumption fails.
+## Separate the training budget from the audit budget
+
+Would three distinct tracks actually help more than three nearby frames? Train twice from the same checkpoint with the same label budget, changing only the selection rule. If both models find seven of ten trucks on separate, unseen tracks, neither gained recall on this test. Look at which trucks each missed before declaring a tie in every condition.
+
+Suppose each day you can label three frames. Five daytime frames score near 0.5 and every nighttime frame scores near zero, even the ones with trucks. Which night errors will the three most uncertain predictions reveal? None. Every slot goes to daylight. Spend a separate random audit on the stream, compare night and day errors, and use the finding to design the next training batch. Once you have used an audit to make that decision, reserve new evidence for the final evaluation.
 
 <details>
 <summary>Original source references and provenance</summary>

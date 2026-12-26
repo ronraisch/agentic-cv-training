@@ -1,0 +1,155 @@
+<!doctype html><html lang="en" data-offline-render><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Illustrated readings</title><style>
+body{max-width:860px;margin:auto;padding:20px;font:18px/1.65 system-ui,sans-serif;color:#182c40}
+a{color:#065987}img,video{max-width:100%;height:auto}pre,math[display=block],table{overflow:auto;display:block}
+pre{background:#f1f6fa;padding:15px;font:15px/1.5 monospace}
+th,td{padding:6px 12px;border:1px solid #bbb}table{border-collapse:collapse}
+summary{cursor:pointer;color:#065987}blockquote{margin:12px 0;padding:8px 18px;background:#eff6fa}
+h1,h2,h3{line-height:1.25}html{overflow-wrap:anywhere}iframe{width:100%;border:0;height:680px}
+</style></head><body>
+<!-- lesson-nav -->
+<nav aria-label="Reading order" style="font:16px/1.6 system-ui;text-align:center;padding:16px 4px"><a href="README.html">Contents</a></nav>
+<!-- /lesson-nav -->
+<main><h1 id="illustrated-readings">Illustrated readings</h1>
+<p><strong>Offline:</strong> Open <a href="README.html">README.html</a> in a browser from your local copy of the repository. GitHub displays HTML as source. The browser version keeps the interactive lessons, diagrams and navigation together. See the <a href="source-catalog.html">comparison sheets and original articles</a> and <a href="FIDELITY.html">verification limits</a>.</p>
+<p>Every reading in this list is part of the syllabus. The number is the median of three reviews out of 100. The selection threshold is 88, or 90 for receptive fields and the architecture lesson. Five instructor assignments fall below those criteria. See <a href="MISSING.html#instructor-assignments-below-the-selection-criteria">their scores and reasons for keeping them</a>. Source links open the original material online. Optional background appears inside individual readings.</p>
+<p><a href="#development">Development</a> · <a href="#computer-vision">Computer vision</a> · <a href="#machine-learning">Machine learning</a> · <a href="#deep-learning">Deep learning</a></p>
+<p>See <a href="COVERAGE.html">coverage and remaining gaps</a> for topics that still need the course notes. The <a href="MISSING.html">missing materials list</a> records candidates and scores for the remaining topics. The <a href="REVIEWS.html">review log</a> includes all three scores, the evidence and the candidates that didn’t qualify.</p>
+<h2 id="development">Development</h2>
+<p><a href="../docs/syllabi/development.md">Stage syllabus</a></p>
+<h3>Git for collaboration</h3>
+<p><a href="visual-git.html">Visualizing Git Concepts with D3</a> · 91 · <a href="https://onlywei.github.io/explain-git-with-d3/">Source</a></p>
+<h3>Python and arrays</h3>
+<p><a href="visual-numpy.html">A visual introduction to NumPy</a> · 92 · <a href="https://jalammar.github.io/visual-numpy/">Source</a></p>
+<p><a href="gentle-visual-intro-to-data-analysis-python-pandas.html">A gentle visual introduction to pandas</a> · 91 · <a href="https://jalammar.github.io/gentle-visual-intro-to-data-analysis-python-pandas/">Source</a></p>
+<p><a href="computation-on-arrays-broadcasting.html">Broadcasting arrays</a> · 98 · <a href="https://github.com/jakevdp/PythonDataScienceHandbook/blob/d66231454ef753818dc9213c9b5942e067266966/notebooks_v1/02.05-Computation-on-arrays-broadcasting.ipynb">Source</a></p>
+<h3>Code design, decorators and concurrency</h3>
+<p><a href="writing-good-code.html">Writing good code</a> · 94 · <a href="https://github.com/ronraisch/agentic-cv-training/blob/f72832e320109c67bd1ff294fc13d75916575ddf/docs/reading/good-code.md">Source</a></p>
+<p><a href="contingent.html">Contingent: A Fully Dynamic Build System</a> · 94 · <a href="https://aosabook.org/en/500L/contingent-a-fully-dynamic-build-system.html">Source</a></p>
+<p><a href="crawler.html">A Web Crawler With asyncio Coroutines</a> · 91 · <a href="https://aosabook.org/en/500L/a-web-crawler-with-asyncio-coroutines.html">Source</a></p>
+<h3>FastAPI and SQLite</h3>
+<p><a href="fastapi-ml.html">Plugging AI Models into Endpoints</a> · 86 · <a href="https://blog.yanlincs.com/ai-system/ai-api-server/#plugging-ai-models-into-endpoints">Source</a></p>
+<p>Try <a href="research-api.html#requests">the offline FastAPI exercise with Python requests</a> after the article.</p>
+<h3>Working with coding agents</h3>
+<p><a href="ai-coding-dictionary.html">AI Coding Dictionary</a> · 57 · <a href="https://github.com/mattpocock/dictionary-of-ai-coding/tree/8a56b8ae80dd184f83a958e898516bff52653633">Source</a></p>
+<p><a href="matt-pocock-skills.html">Matt Pocock’s skills for coding agents</a> · 64 · <a href="https://github.com/mattpocock/skills/tree/688f28b1fffc493a91d0d92f4a41ec1a8a853194">Source</a></p>
+<h2 id="computer-vision">Computer vision</h2>
+<p><a href="../docs/syllabi/cv.md">Stage syllabus</a></p>
+<h3>How a computer represents an image</h3>
+<p><a href="image-basics.html">Introduction to Digital Images</a> · 89 · <a href="https://web.stanford.edu/class/cs101/image-1-introduction.html">Source</a></p>
+<p><a href="vision-tasks.html">Vision tasks · what goes in and what comes out</a> · 97 · <a href="https://d2l.ai/chapter_computer-vision/bounding-box.html">Source</a></p>
+<p>The MIT readings open chapters of the <a href="visionbook/index.html">complete offline edition of Foundations of Computer Vision</a> by Antonio Torralba, Phillip Isola and William T. Freeman. <a href="visionbook/copyright.html">Copyright and license</a>.</p>
+<h3>Pixels and filters</h3>
+<p>Recommended first (optional) · 3Blue1Brown · <a href="intuition/fourier-transforms.html">Fourier transforms</a> and <a href="intuition/fourier-series.html">Fourier series</a>. Follow one frequency as it winds around a circle. Then start MIT’s chapter and look for the same idea along two image axes.</p>
+<p><a href="1-image-filters.html">Filtering images, gradients and convolution</a> · 96 · <a href="https://github.com/scikit-image/skimage-tutorials/blob/26e2d4d27113a86b9dd99dc7e559ab25aa782436/lectures/solutions/1_image_filters.ipynb">Source</a></p>
+<p><a href="visionbook/image_processing_fourier.html">MIT · Fourier analysis</a> · 95 · <a href="https://visionbook.mit.edu/image_processing_fourier.html">Source</a></p>
+<p><a href="interactive-fourier.html">An Interactive Guide to the Fourier Transform</a> · 97 · <a href="https://betterexplained.com/articles/an-interactive-guide-to-the-fourier-transform/">Source</a></p>
+<p><a href="thresholding.html">Image thresholding</a> · 100 · <a href="https://github.com/opencv/opencv/blob/3b97711e5f3006badbf7a6bd03fc7fc9f192571b/doc/py_tutorials/py_imgproc/py_thresholding/py_thresholding.markdown">Source</a></p>
+<p><a href="morphological-filtering.html">Morphological filtering</a> · 94 · <a href="https://scikit-image.org/docs/stable/auto_examples/applications/plot_morphology.html">Source</a></p>
+<h3>Edges and line detection</h3>
+<p><a href="hough-lines.html">Hough lines, intuitively</a> · 100 · <a href="https://github.com/ronraisch/agentic-cv-training/blob/offline-textbook/readings/hough-lines.md">Source</a></p>
+<p><a href="finding-lane-lines-on-the-road.html">Finding Lane Lines on the Road</a> · 99 · <a href="https://github.com/naokishibuya/car-finding-lane-lines/blob/master/README.md">Source</a></p>
+<h3>Cameras, warping and motion</h3>
+<p><a href="part1-basics-and-two-view-geometry.html">Multiple View Geometry — Part 1: Basics and Two View Geometry</a> · 86 · <a href="https://www.robots.ox.ac.uk/~az/tutorials/cvpr03_part1.pdf">Source</a></p>
+<p><a href="part2-reconstruction-and-estimation.html">Multiple View Geometry — Part 2: Reconstruction and Estimation</a> · 90 · <a href="https://www.robots.ox.ac.uk/~az/tutorials/cvpr03_part1.pdf">Source</a></p>
+<p><a href="visionbook/optical_flow.html">MIT · Optical flow estimation</a> · 95 · <a href="https://visionbook.mit.edu/optical_flow.html">Source</a></p>
+<h2 id="machine-learning">Machine learning</h2>
+<p><a href="../docs/syllabi/ml.md">Stage syllabus</a></p>
+<h3>Datasets, regression and validation</h3>
+<p><a href="ml-introduction.html">What is machine learning? Examples, features and labels</a> · 99 · <a href="https://developers.google.com/machine-learning/intro-to-ml/what-is-ml">Source</a></p>
+<p><a href="introducing-sklearn.html">Introducing scikit-learn</a> · 94 · <a href="https://jakevdp.github.io/PythonDataScienceHandbook/05.02-introducing-scikit-learn.html">Source</a></p>
+<p><a href="01-tabular-data-exploration.html">Exploring tabular data</a> · 97 · <a href="https://inria.github.io/scikit-learn-mooc/python_scripts/01_tabular_data_exploration.html">Source</a></p>
+<p><a href="ml-scaling.html">Importance of Feature Scaling</a> · 100 · <a href="https://scikit-learn.org/stable/auto_examples/preprocessing/plot_scaling_importance.html">Source</a></p>
+<p><a href="regression-course.html">Linear regression · from loss to gradient descent and the quiz</a> · 97 · <a href="https://developers.google.com/machine-learning/crash-course/linear-regression">Source</a></p>
+<p><a href="gradient-descent.html">Gradient descent · from one weight to many</a> · 100 · <a href="https://classic.d2l.ai/chapter_optimization/gd.html">Source</a></p>
+<p><a href="linear-regression-examples.html">In Depth: Linear Regression</a> · 98 · <a href="https://github.com/jakevdp/PythonDataScienceHandbook/blob/d66231454ef753818dc9213c9b5942e067266966/notebooks_v1/05.06-Linear-Regression.ipynb">Source</a></p>
+<p><a href="maximum-likelihood.html">Maximum likelihood and regularization</a> · 95 · <a href="https://d2l.ai/chapter_appendix-mathematics-for-deep-learning/maximum-likelihood.html">Source</a></p>
+<p><a href="logistic-regression.html">Logistic regression</a> · 93 · <a href="https://inria.github.io/scikit-learn-mooc/python_scripts/logistic_regression.html">Source</a></p>
+<p><a href="fairness-course.html">Fairness · from identifying bias to counterfactual fairness</a> · 96 · <a href="https://developers.google.com/machine-learning/crash-course/fairness">Source</a></p>
+<p><a href="hyperparameters-and-model-validation.html">Hyperparameters and model validation</a> · 99 · <a href="https://github.com/jakevdp/PythonDataScienceHandbook/blob/d66231454ef753818dc9213c9b5942e067266966/notebooks_v1/05.03-Hyperparameters-and-Model-Validation.ipynb">Source</a></p>
+<h3>Classification and evaluation</h3>
+<p><a href="cs231n-classification.html">Image classification and nearest neighbors</a> · 97 · <a href="https://github.com/cs231n/cs231n.github.io/blob/8ec57ccfc32379ae4b37c45de949af359673f92f/classification.md">Source</a></p>
+<p><a href="naive-bayes.html">Naive Bayes</a> · 93 · <a href="https://github.com/jakevdp/PythonDataScienceHandbook/blob/d66231454ef753818dc9213c9b5942e067266966/notebooks_v1/05.05-Naive-Bayes.ipynb">Source</a></p>
+<p><a href="support-vector-machines.html">Support vector machines</a> · 98 · <a href="https://github.com/jakevdp/PythonDataScienceHandbook/blob/d66231454ef753818dc9213c9b5942e067266966/notebooks_v1/05.07-Support-Vector-Machines.ipynb">Source</a></p>
+<p><a href="metrics-classification.html">Classification metrics</a> · 100 · <a href="https://inria.github.io/scikit-learn-mooc/python_scripts/metrics_classification.html">Source</a></p>
+<p><a href="detection-metrics.html">A Comparative Analysis of Object Detection Metrics with a Companion Open-Source Toolkit</a> · 91 · <a href="https://github.com/rafaelpadilla/review_object_detection_metrics/blob/789d3cb56b4a0694b9ff401921d1c19b4df15e4a/README.md">Source</a></p>
+<p><a href="offline-evaluation.html">Offline evaluation</a> · 96 · <a href="https://github.com/pinecone-io/examples/blob/22ceec40536f29bbe192625493b6ad2474d0a423/learn/experimental/algos-and-libraries/offline-evaluation/offline-evaluation.ipynb">Source</a></p>
+<h3>Trees and ensembles</h3>
+<p><a href="trees-classification.html">Decision trees for classification</a> · 93 · <a href="https://inria.github.io/scikit-learn-mooc/python_scripts/trees_classification.html">Source</a></p>
+<p><a href="ensemble-bagging.html">Bagging</a> · 98 · <a href="https://inria.github.io/scikit-learn-mooc/python_scripts/ensemble_bagging.html">Source</a></p>
+<p><a href="random-forests.html">Random forests</a> · 95 · <a href="https://github.com/jakevdp/PythonDataScienceHandbook/blob/d66231454ef753818dc9213c9b5942e067266966/notebooks_v1/05.08-Random-Forests.ipynb">Source</a></p>
+<p><a href="ensemble-adaboost.html">Adaptive Boosting (AdaBoost)</a> · 95 · <a href="https://inria.github.io/scikit-learn-mooc/python_scripts/ensemble_adaboost.html">Source</a></p>
+<p><a href="ensemble-gradient-boosting.html">Gradient boosting</a> · 95 · <a href="https://inria.github.io/scikit-learn-mooc/python_scripts/ensemble_gradient_boosting.html">Source</a></p>
+<h3>Clustering and dimensionality reduction</h3>
+<p><a href="clustering-kmeans.html">K-means in scikit-learn</a> · 94 · <a href="https://inria.github.io/scikit-learn-mooc/python_scripts/clustering_kmeans.html">Source</a></p>
+<p><a href="k-means.html">K-means in depth</a> · 97 · <a href="https://github.com/jakevdp/PythonDataScienceHandbook/blob/d66231454ef753818dc9213c9b5942e067266966/notebooks_v1/05.11-K-Means.ipynb">Source</a></p>
+<p><a href="ml-hdbscan.html">Demo of HDBSCAN clustering algorithm</a> · 98 · <a href="https://scikit-learn.org/stable/auto_examples/cluster/plot_hdbscan.html">Source</a></p>
+<p><a href="dimred-intuitions.html">Dimensionality reduction</a> · 100 · <a href="https://inria.github.io/scikit-learn-mooc/python_scripts/dimred_intuitions.html">Source</a></p>
+<p><a href="principal-component-analysis.html">Principal component analysis</a> · 95 · <a href="https://github.com/jakevdp/PythonDataScienceHandbook/blob/d66231454ef753818dc9213c9b5942e067266966/notebooks_v1/05.09-Principal-Component-Analysis.ipynb">Source</a></p>
+<p><a href="manifold-learning.html">Manifold learning</a> · 97 · <a href="https://github.com/jakevdp/PythonDataScienceHandbook/blob/d66231454ef753818dc9213c9b5942e067266966/notebooks_v1/05.10-Manifold-Learning.ipynb">Source</a></p>
+<p><a href="how-umap-works.html">How UMAP Works</a> · 91 · <a href="https://umap-learn.readthedocs.io/en/latest/how_umap_works.html">Source</a></p>
+<h2 id="deep-learning">Deep learning</h2>
+<p><a href="../docs/syllabi/deep.md">Stage syllabus</a></p>
+<h3>Training a neural network</h3>
+<p>Recommended first (optional) · 3Blue1Brown · Start with <a href="intuition/neural-networks.html">Neural networks</a>. Before optimization, try <a href="intuition/gradient-descent.html">Gradient descent</a>. Inspect <a href="intuition/neural-network-analysis.html">what a trained network learns</a>, then use <a href="intuition/backpropagation-calculus.html">Backpropagation calculus</a> before the CS231n derivation.</p>
+<p><a href="basics.html">A visual and interactive guide to neural networks</a> · 97 · <a href="https://jalammar.github.io/visual-interactive-guide-basics-neural-networks/">Source</a></p>
+<p><a href="feedforward.html">Feedforward networks and activations</a> · 92 · <a href="https://jalammar.github.io/feedforward-neural-networks-visual-interactive/">Source</a></p>
+<p><a href="pytorch-blitz.html">PyTorch · A 60 Minute Blitz</a> · 92 · <a href="https://docs.pytorch.org/tutorials/beginner/deep_learning_60min_blitz.html">Source</a></p>
+<p><a href="cs231n-linear-classify.html">Linear classification</a> · 96 · <a href="https://github.com/cs231n/cs231n.github.io/blob/8ec57ccfc32379ae4b37c45de949af359673f92f/linear-classify.md">Source</a></p>
+<p><a href="cs231n-optimization-1.html">Optimization and gradient descent</a> · 98 · <a href="https://github.com/cs231n/cs231n.github.io/blob/8ec57ccfc32379ae4b37c45de949af359673f92f/optimization-1.md">Source</a></p>
+<p><a href="cs231n-optimization-2.html">Backpropagation and computational graphs</a> · 97 · <a href="https://github.com/cs231n/cs231n.github.io/blob/8ec57ccfc32379ae4b37c45de949af359673f92f/optimization-2.md">Source</a></p>
+<p><a href="cs231n-neural-networks-1.html">Neural networks and architectures</a> · 94 · <a href="https://github.com/cs231n/cs231n.github.io/blob/8ec57ccfc32379ae4b37c45de949af359673f92f/neural-networks-1.md">Source</a></p>
+<p><a href="cs231n-neural-networks-2.html">Setting up the data, weights, regularization and loss</a> · 94 · <a href="https://cs231n.github.io/neural-networks-2/">Source</a></p>
+<p><a href="normalization.html">Batch, layer and group normalization</a> · 100 · <a href="https://nn.labml.ai/normalization/batch_norm/index.html">Source</a></p>
+<p><a href="cs231n-neural-networks-3.html">Monitoring and improving training</a> · 97 · <a href="https://github.com/cs231n/cs231n.github.io/blob/8ec57ccfc32379ae4b37c45de949af359673f92f/neural-networks-3.md">Source</a></p>
+<h3>CNNs, feature maps and transfer</h3>
+<p>Try <a href="../docs/reading/dl-cnns.md#pixel-paths">one 5×5 filter versus two 3×3 filters</a> alongside the Distill reading. Move one bright pixel from the corner to the centre and predict which output changes.</p>
+<p><a href="why-conv.html">From fully connected layers to convolutions</a> · 85 · <a href="https://github.com/d2l-ai/d2l-en/blob/23d7a5aecceee57d1292c56e90cce307f183bb0a/chapter_convolutional-neural-networks/why-conv.md">Source</a></p>
+<p><a href="conv-layer.html">Image convolutions</a> · 94 · <a href="https://github.com/d2l-ai/d2l-en/blob/23d7a5aecceee57d1292c56e90cce307f183bb0a/chapter_convolutional-neural-networks/conv-layer.md">Source</a></p>
+<p><a href="padding-and-strides.html">Padding and stride</a> · 94 · <a href="https://github.com/d2l-ai/d2l-en/blob/23d7a5aecceee57d1292c56e90cce307f183bb0a/chapter_convolutional-neural-networks/padding-and-strides.md">Source</a></p>
+<p><a href="pooling.html">Pooling</a> · 91 · <a href="https://github.com/d2l-ai/d2l-en/blob/23d7a5aecceee57d1292c56e90cce307f183bb0a/chapter_convolutional-neural-networks/pooling.md">Source</a></p>
+<p><a href="receptive-fields.html">Computing receptive fields of convolutional neural networks</a> · 100 · <a href="https://distill.pub/2019/computing-receptive-fields/">Source</a></p>
+<p><a href="visual-receptive-field.html">Masked convolutions and receptive fields</a> · 95 · <a href="https://uvadlc-notebooks.readthedocs.io/en/latest/tutorial_notebooks/tutorial12/Autoregressive_Image_Modeling.html#Masked-autoregressive-convolutions">Source</a></p>
+<p><a href="cs231n-convolutional-networks.html">Convolutional networks</a> · 96 · <a href="https://github.com/cs231n/cs231n.github.io/blob/8ec57ccfc32379ae4b37c45de949af359673f92f/convolutional-networks.md">Source</a></p>
+<p><a href="architecture-choices.html">Why build a network this way?</a> · 98 · <a href="https://github.com/ronraisch/agentic-cv-training/blob/f72832e320109c67bd1ff294fc13d75916575ddf/readings/architecture-choices.md">Source</a></p>
+<p><a href="visionbook/convolutional_neural_nets.html">MIT · Convolutional neural networks</a> · 95 · <a href="https://visionbook.mit.edu/convolutional_neural_nets.html">Source</a></p>
+<p><a href="resnet.html">Residual networks</a> · 97 · <a href="https://github.com/d2l-ai/d2l-en/blob/23d7a5aecceee57d1292c56e90cce307f183bb0a/chapter_convolutional-modern/resnet.md">Source</a></p>
+<p><a href="uva-inception-resnet-densenet.html">Inception, ResNet and DenseNet</a> · 94 · <a href="https://github.com/phlippe/uvadlc_notebooks/blob/c7d9e18f42fee53bc8925f08ec2358371b1e9200/docs/tutorial_notebooks/tutorial5/Inception_ResNet_DenseNet.ipynb">Source</a></p>
+<p><a href="image-classification-efficientnet-fine-tuning.html">Image classification via fine-tuning with EfficientNet</a> · 92 · <a href="https://keras.io/examples/vision/image_classification_efficientnet_fine_tuning/">Source</a></p>
+<h3>Interpreting predictions</h3>
+<p><a href="grad-cam.html">Grad-CAM class activation visualization</a> · 93 · <a href="https://keras.io/examples/vision/grad_cam/">Source</a></p>
+<p><a href="cam-metrics.html">May the best explanation win</a> · 99 · <a href="https://github.com/jacobgil/pytorch-grad-cam/blob/1be7f1c9622aae430c970921377eea569b159100/tutorials/CAM%20Metrics%20And%20Tuning%20Tutorial.ipynb">Source</a></p>
+<h3>Attention and vision transformers</h3>
+<p>Recommended first (optional) · 3Blue1Brown · Read <a href="intuition/gpt.html">Transformers</a>, <a href="intuition/attention.html">Attention</a> and <a href="intuition/mlp.html">MLPs</a>. When you return to vision, ask which operations mix information across patches and which act on a single patch.</p>
+<p><a href="attention.html">Sequence-to-sequence translation and attention</a> · 93 · <a href="https://jalammar.github.io/visualizing-neural-machine-translation-mechanics-of-seq2seq-models-with-attention/">Source</a></p>
+<p><a href="illustrated-transformer.html">The Illustrated Transformer</a> · 97 · <a href="https://jalammar.github.io/illustrated-transformer/">Source</a></p>
+<p><a href="dl-vit.html">Replicating a vision transformer in PyTorch</a> · 96 · <a href="https://github.com/mrdbourke/pytorch-deep-learning/blob/a16552001d963d078390d5bbdfc321e7e7c94bd1/08_pytorch_paper_replicating.ipynb">Source</a></p>
+<p><a href="probing-vits.html">Investigating Vision Transformer representations</a> · 93 · <a href="https://keras.io/examples/vision/probing_vits/">Source</a></p>
+<h3>Detection and localization</h3>
+<p><a href="rcnn.html">Region-based CNNs</a> · 92 · <a href="https://github.com/d2l-ai/d2l-en/blob/23d7a5aecceee57d1292c56e90cce307f183bb0a/chapter_computer-vision/rcnn.md">Source</a></p>
+<p><a href="yolo-version-1.html">YOLO: You Look Only Once (The 1st Version)</a> · 97 · <a href="https://naokishibuya.github.io/blog/2022-07-26-yolo-version-1/">Source</a></p>
+<p><a href="dl-ssd.html">A PyTorch tutorial to object detection</a> · 97 · <a href="https://github.com/sgrvinod/a-PyTorch-Tutorial-to-Object-Detection/blob/5d5b75968c3cf1ffd2718bf828a7560b7ee8e8b5/README.md">Source</a></p>
+<p><a href="object-detection-non-maximum-suppression.html">Object Detection: Non-Maximum Suppression (NMS)</a> · 98 · <a href="https://naokishibuya.github.io/blog/2022-06-01-object-detection-non-maximum-suppression/">Source</a></p>
+<h3>Self-supervision and segmentation</h3>
+<p><a href="semisupervised-simclr.html">Semi-supervised image classification using contrastive pretraining with SimCLR</a> · 93 · <a href="https://keras.io/examples/vision/semisupervised_simclr/">Source</a></p>
+<p><a href="uva-simclr.html">Self-supervised contrastive learning with SimCLR</a> · 98 · <a href="https://github.com/phlippe/uvadlc_notebooks/blob/c7d9e18f42fee53bc8925f08ec2358371b1e9200/docs/tutorial_notebooks/tutorial17/SimCLR.ipynb">Source</a></p>
+<p><a href="transposed-conv.html">Transposed convolution</a> · 96 · <a href="https://github.com/d2l-ai/d2l-en/blob/23d7a5aecceee57d1292c56e90cce307f183bb0a/chapter_computer-vision/transposed-conv.md">Source</a></p>
+<h3>OCR and image generation</h3>
+<p><a href="sequence-modeling-with-ctc.html">Sequence Modeling with CTC — handwritten text and alignment</a> · 99 · <a href="https://distill.pub/2017/ctc/">Source</a></p>
+<p><a href="illustrated-stable-diffusion.html">The Illustrated Stable Diffusion</a> · 94 · <a href="https://jalammar.github.io/illustrated-stable-diffusion/">Source</a></p>
+<p><a href="visionbook/3d_learning.html">MIT · Learning 3D</a> · 92 · <a href="https://visionbook.mit.edu/3d_learning.html">Source</a></p>
+<h3>Vision-language models and retrieval</h3>
+<p><a href="hnsw-lab.html">HNSW Lab</a> · 94 · <a href="https://github.com/sushantlokhande14/hnsw-lab">Source</a></p>
+<h3>Adaptation and inference</h3>
+<p><a href="knowledge-distillation.html">Knowledge distillation</a> · 96 · <a href="https://docs.pytorch.org/tutorials/beginner/knowledge_distillation_tutorial.html">Source</a></p>
+<p><a href="int8-grid.html">INT8 quantization, rounding and saturation</a> · 99 · <a href="https://github.com/harvard-edge/cs249r_book/blob/2454307e28cac6e78189e0f48d5a18b1a91fe1d1/tinytorch/book/15_quantization.qmd">Source</a></p>
+<p><a href="tinytorch-extensions.html">Extending TinyTorch — LoRA and compilation</a> · 89 · <a href="https://github.com/harvard-edge/cs249r_book/blob/2454307e28cac6e78189e0f48d5a18b1a91fe1d1/tinytorch/book/21_extensions.qmd">Source</a></p>
+<h2 id="reading-offline">Reading offline</h2>
+<p>The order above drives the Previous and Next links. After changing the list locally, run <code>python tools/render_reading_navigation.py</code>. GitHub Actions runs the same command when this index changes on <code>offline-textbook</code>.</p>
+<p>Keep the entire repository together. An offline Markdown viewer that supports math and HTML can display the local text, figures, formulas and expandable sections. The coding glossary and skill instructions are included locally. The CTC, receptive field and Stanford CNN lessons link to local interactive demos. YouTube embeds require a connection and include searchable titles. Animations in the diffusion, SSD and ViT readings open as local WebM files. The <a href="architecture/experiment.py">architecture experiment</a> runs offline with standard Python 3.10 or later. Source citations, hosted demos, and downloads outside the repository require a connection. The image basics lesson includes the two sample image files locally. Running code examples can require preinstalled dependencies and datasets. Open the supplied HTML files directly in Chrome. Regenerating them from Markdown can discard interactive content and figures.</p>
+<p>This collection is for noncommercial training. Each source keeps its own terms, including restrictions on adaptations and commercial use. See the header on each reading and the <a href="licenses/">license files</a>.</p>
+<p><a href="sources.json">Sources and revisions</a> · <a href="web.json">Web snapshots and hashes</a> · <a href="linked.json">Linked assets</a> · <a href="checksums.json">Verification records</a> · <a href="editions.json">Additional editions</a> · <a href="REVIEWS.html#checking-the-copies">Reproduction instructions</a></p>
+</main>
+<!-- lesson-nav -->
+<nav aria-label="Reading order" style="font:16px/1.6 system-ui;text-align:center;padding:16px 4px"><a href="README.html">Contents</a></nav>
+<!-- /lesson-nav -->
+</body></html>

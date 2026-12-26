@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 282" role="img" font-family="DejaVu Sans,sans-serif"><title>Two views of the same yard show an unchanged road marking and a roof edge moving from x = 44 to x = 50.</title>
+<rect x="0" y="0" width="720" height="282" rx="14" fill="#f1f6fa" stroke="none" stroke-width="2"/>
+<text x="183" y="35" fill="#142e45" font-size="21" font-weight="600" text-anchor="middle">First view</text>
+<rect x="24" y="52" width="321" height="207" rx="6" fill="#d2dfda" stroke="none" stroke-width="2"/>
+<rect x="24" y="184" width="321" height="60" rx="6" fill="#526579" stroke="none" stroke-width="2"/>
+<path d="M34 215 L338 215" stroke="#ffffff" stroke-width="3" stroke-dasharray="13 8" stroke-linecap="round"/>
+<rect x="112" y="72" width="160" height="75" rx="1" fill="#ffffff" stroke="none" stroke-width="2"/>
+<path d="M132 75 L132 144" stroke="#dae4eb" stroke-width="3" stroke-dasharray="none" stroke-linecap="round"/>
+<path d="M152 75 L152 144" stroke="#dae4eb" stroke-width="3" stroke-dasharray="none" stroke-linecap="round"/>
+<path d="M172 75 L172 144" stroke="#dae4eb" stroke-width="3" stroke-dasharray="none" stroke-linecap="round"/>
+<path d="M192 75 L192 144" stroke="#dae4eb" stroke-width="3" stroke-dasharray="none" stroke-linecap="round"/>
+<path d="M212 75 L212 144" stroke="#dae4eb" stroke-width="3" stroke-dasharray="none" stroke-linecap="round"/>
+<path d="M232 75 L232 144" stroke="#dae4eb" stroke-width="3" stroke-dasharray="none" stroke-linecap="round"/>
+<path d="M252 75 L252 144" stroke="#dae4eb" stroke-width="3" stroke-dasharray="none" stroke-linecap="round"/>
+<text x="192" y="118" fill="#142e45" font-size="21" font-weight="600" text-anchor="middle">x = 44</text>
+<path d="M112 55 L112 246" stroke="#bc4029" stroke-width="3" stroke-dasharray="5 4" stroke-linecap="round"/>
+<rect x="106" y="192" width="12" height="47" rx="0" fill="#ffc35d" stroke="none" stroke-width="2"/>
+<text x="533" y="35" fill="#142e45" font-size="21" font-weight="600" text-anchor="middle">Second view</text>
+<rect x="374" y="52" width="321" height="207" rx="6" fill="#d2dfda" stroke="none" stroke-width="2"/>
+<rect x="374" y="184" width="321" height="60" rx="6" fill="#526579" stroke="none" stroke-width="2"/>
+<path d="M384 215 L688 215" stroke="#ffffff" stroke-width="3" stroke-dasharray="13 8" stroke-linecap="round"/>
+<rect x="474" y="72" width="160" height="75" rx="1" fill="#ffffff" stroke="none" stroke-width="2"/>
+<path d="M494 75 L494 144" stroke="#dae4eb" stroke-width="3" stroke-dasharray="none" stroke-linecap="round"/>
+<path d="M514 75 L514 144" stroke="#dae4eb" stroke-width="3" stroke-dasharray="none" stroke-linecap="round"/>
+<path d="M534 75 L534 144" stroke="#dae4eb" stroke-width="3" stroke-dasharray="none" stroke-linecap="round"/>
+<path d="M554 75 L554 144" stroke="#dae4eb" stroke-width="3" stroke-dasharray="none" stroke-linecap="round"/>
+<path d="M574 75 L574 144" stroke="#dae4eb" stroke-width="3" stroke-dasharray="none" stroke-linecap="round"/>
+<path d="M594 75 L594 144" stroke="#dae4eb" stroke-width="3" stroke-dasharray="none" stroke-linecap="round"/>
+<path d="M614 75 L614 144" stroke="#dae4eb" stroke-width="3" stroke-dasharray="none" stroke-linecap="round"/>
+<text x="554" y="118" fill="#142e45" font-size="21" font-weight="600" text-anchor="middle">x = 50</text>
+<path d="M462 55 L462 246" stroke="#bc4029" stroke-width="3" stroke-dasharray="5 4" stroke-linecap="round"/>
+<rect x="456" y="192" width="12" height="47" rx="0" fill="#ffc35d" stroke="none" stroke-width="2"/>
+</svg>

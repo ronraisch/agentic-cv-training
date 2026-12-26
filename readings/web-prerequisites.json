@@ -1,0 +1,74 @@
+{
+  "statistics-d2l": {
+    "source": "https://d2l.ai/chapter_mdl-probability-statistics/mdl-statistics.html",
+    "source_sha256": "acd8e2a24f639c353f2fea4a75f1ce382199838b0b90b496dcf6ab1770c377cf",
+    "assets": {
+      "media/dab5fb4eff2d0252bc9c9c86.svg": {
+        "url": "https://d2l.ai/img/mdl-prob-sampling-distribution.svg",
+        "sha256": "dab5fb4eff2d0252bc9c9c869df6156b707566b86a3902a16b0d5251d4686af9"
+      },
+      "media/bfc95222dcd7b7d48e33a825.svg": {
+        "url": "https://d2l.ai/img/mdl-prob-stat-mse-triangle.svg",
+        "sha256": "bfc95222dcd7b7d48e33a82582d59303457ad0119550430d1db9aa6077f0fa67"
+      },
+      "media/328ca92c4c23c019309adc7b.svg": {
+        "url": "https://d2l.ai/img/mdl-prob-bias-variance-u-curve.svg",
+        "sha256": "328ca92c4c23c019309adc7baad1bdea7bcc57ace6ff952ac64c089b2a97da4b"
+      },
+      "media/8e42983650da21d2dcfb1290.svg": {
+        "url": "https://d2l.ai/img/outputs/chapter_mdl-probability-statistics/mdl-statistics-mdl-integral-calculus-monte-carlo-estimation-1-pytorch-1.svg",
+        "sha256": "8e42983650da21d2dcfb1290f8226d23affa1c4dfd6964c586333d1ce8903c54"
+      },
+      "media/54ccd86deaadba16a1f2531e.svg": {
+        "url": "https://d2l.ai/img/outputs/chapter_mdl-probability-statistics/mdl-statistics-mdl-integral-calculus-monte-carlo-estimation-1-tensorflow-1.svg",
+        "sha256": "54ccd86deaadba16a1f2531eae6d73a80342ce45e6abc307089b9f253927481f"
+      },
+      "media/c46fa05a3eff912ab06efed2.svg": {
+        "url": "https://d2l.ai/img/outputs/chapter_mdl-probability-statistics/mdl-statistics-mdl-integral-calculus-monte-carlo-estimation-1-jax-1.svg",
+        "sha256": "c46fa05a3eff912ab06efed25f7b5451720f32b9afc439327e59ae193b0df555"
+      },
+      "media/e3338e3319f6c89e001ecb76.svg": {
+        "url": "https://d2l.ai/img/outputs/chapter_mdl-probability-statistics/mdl-statistics-mdl-integral-calculus-monte-carlo-estimation-1-mxnet-1.svg",
+        "sha256": "e3338e3319f6c89e001ecb761cdbc907ac8b18ab8b1f5f21aeda037f04c18bf6"
+      },
+      "media/fd5f2fa6c8390e5c627e1eab.svg": {
+        "url": "https://d2l.ai/img/outputs/chapter_mdl-probability-statistics/mdl-statistics-mdl-statistics-the-permutation-test-2-pytorch-1.svg",
+        "sha256": "fd5f2fa6c8390e5c627e1eaba7158a2b3c6c5c68d386be0dde9c21825efa7be0"
+      },
+      "media/37e044ac8e3d67fa65f52f42.svg": {
+        "url": "https://d2l.ai/img/outputs/chapter_mdl-probability-statistics/mdl-statistics-mdl-statistics-the-permutation-test-2-tensorflow-1.svg",
+        "sha256": "37e044ac8e3d67fa65f52f4289f7336ab7bbb9bd45ca6748d7dc5de3b1d56684"
+      },
+      "media/b3467e9595b81eb2d829d051.svg": {
+        "url": "https://d2l.ai/img/outputs/chapter_mdl-probability-statistics/mdl-statistics-mdl-statistics-the-permutation-test-2-jax-1.svg",
+        "sha256": "b3467e9595b81eb2d829d051f791a4aca8c73beafd8a88b715922412d07ffc31"
+      },
+      "media/55bfdd3c305187f444475f0a.svg": {
+        "url": "https://d2l.ai/img/outputs/chapter_mdl-probability-statistics/mdl-statistics-mdl-statistics-the-permutation-test-2-mxnet-1.svg",
+        "sha256": "55bfdd3c305187f444475f0a70d8a76b3dcbcdfcb6b1c8019a019d83fce5f7c7"
+      },
+      "media/bc47e9a0355c0922cf11a052.svg": {
+        "url": "https://d2l.ai/img/mdl-prob-significance.svg",
+        "sha256": "bc47e9a0355c0922cf11a05278713e760840f36fed6de7ee6a0c93d11a437ccf"
+      },
+      "media/53c3de1c4508c5be251e4036.svg": {
+        "url": "https://d2l.ai/img/mdl-prob-type-i-ii-matrix.svg",
+        "sha256": "53c3de1c4508c5be251e4036186a3ab100429e73e3f8a7eadecf90a77d66035f"
+      },
+      "media/c5477bedc4a470894ce31192.svg": {
+        "url": "https://d2l.ai/img/mdl-prob-power.svg",
+        "sha256": "c5477bedc4a470894ce311928137f3073b28ed87d533bdd038bc48da19deba74"
+      },
+      "media/ff5d08d3e2f29a37fca8fcbf.svg": {
+        "url": "https://d2l.ai/img/mdl-prob-coverage.svg",
+        "sha256": "ff5d08d3e2f29a37fca8fcbf3d997b40c409b860b37f5e1b2d552144a653ebb3"
+      },
+      "media/44ad0992ffedf1812ab56556.svg": {
+        "url": "https://d2l.ai/img/mdl-prob-bootstrap.svg",
+        "sha256": "44ad0992ffedf1812ab5655633b4018ae69e4ebd218449e647e6ac7b2ab41d46"
+      }
+    },
+    "title": "24.5 Statistics",
+    "return_to": "maximum-likelihood.html"
+  }
+}

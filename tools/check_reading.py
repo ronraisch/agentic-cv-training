@@ -43,6 +43,7 @@ def check_curriculum():
     }
     retired = re.compile(
         r"\b(ndcg|hit.rate|risk.coverage|apriori|elbo|gmm|gmms|tensor parallelism|"
+        r"association rules?|market[ -]basket|shopping[ -]basket|"
         r"pipeline parallelism|circle hough|hough circles?)\b"
     )
     errors = []
@@ -84,6 +85,20 @@ def check():
                 if unquote(parsed.fragment) not in pages[dest].ids:
                     errors.append(f"{path.name}: missing anchor {target}")
     chapters = json.loads((READING / "chapters.json").read_text())
+    expected = [entry["slug"] for entry in chapters]
+    # Ignore any study tips above the generated tables. A chapter reused by
+    # another stage keeps its original place in the trainee's Next sequence.
+    content = (READING / "chapter-index.html").read_text()
+    index = Page()
+    index.feed(content.partition("<!-- chapters:start -->")[2].partition("<!-- chapters:end -->")[0])
+    route = list(dict.fromkeys(Path(t).stem for t in index.targets if Path(t).stem in expected))
+    if route != expected:
+        errors.append("Chapter catalog and syllabus order disagree.")
+    prerequisites = [
+        "dl-cnns", "dl-feature-maps", "dl-detection", "dl-attention", "dl-vit", "dl-detection-head",
+    ]
+    if [slug for slug in route if slug in prerequisites] != prerequisites:
+        errors.append("Teach convolution and conventional detectors before attention, ViT and DETR.")
     for chapter in chapters:
         target = chapter["slug"] + ".html"
         path = (READING / target).resolve()

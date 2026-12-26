@@ -1,0 +1,182 @@
+<!doctype html><html lang="en" data-offline-render><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Image-1 Introduction to Digital Images</title><style>
+body{max-width:860px;margin:auto;padding:20px;font:18px/1.65 system-ui,sans-serif;color:#182c40}
+a{color:#065987}img,video{max-width:100%;height:auto}pre,math[display=block],table{overflow:auto;display:block}
+pre{background:#f1f6fa;padding:15px;font:15px/1.5 monospace}
+th,td{padding:6px 12px;border:1px solid #bbb}table{border-collapse:collapse}
+summary{cursor:pointer;color:#065987}blockquote{margin:12px 0;padding:8px 18px;background:#eff6fa}
+h1,h2,h3{line-height:1.25}html{overflow-wrap:anywhere}iframe{width:100%;border:0;height:680px}
+</style></head><body>
+<!-- lesson-nav -->
+<nav aria-label="Reading order" style="font:16px/1.6 system-ui;text-align:center;padding:16px 4px"><a href="matt-pocock-skills.html">← Previous · Matt Pocock’s skills for coding agents</a> · <a href="README.html">Contents</a> · <a href="vision-tasks.html">Next · Vision tasks · what goes in and what comes out →</a></nav>
+<!-- /lesson-nav -->
+<main><blockquote>
+<p><a href="https://web.stanford.edu/class/cs101/image-1-introduction.html">Original</a> · Nick Parlante, Stanford CS101 · <a href="licenses/image-basics.txt">CC BY-SA 3.0 US</a><br> Offline edition with local images and RGB sliders. We corrected two number typos in the RGB examples. Here “any color” means a color within the display’s RGB range.</p>
+</blockquote>
+<hr />
+<h1 id="image-1-introduction-to-digital-images">Image-1 Introduction to Digital Images</h1>
+<p>In this section we'll look at how digital images work. (Hat tip to Mark Guzdial and Barbara Ericson for promoting the <a href="http://coweb.cc.gatech.edu/mediaComp-teach">media computation</a> idea of using images, sounds etc. to introduce computing.)</p>
+<h2 id="digital-images">Digital Images</h2>
+<ul>
+<li>Digital images are everywhere</li>
+<li>Look natural, smooth</li>
+<li>Behind the scenes: lots of little numbers</li>
+<li>Aside: more compelling internet use: text or images?</li>
+</ul>
+<p>You see images on computers all the time. Here we will look behind the curtain, seeing how images are put together. What looks like a whole image to us, in the computer is a structure made of many little numbers.</p>
+<p>Here is a digital image of some yellow flowers:<br> <img src="media/cs101/flowers.jpg" alt="yellow flowers" /></p>
+<h2 id="zoom-in---pixels">Zoom In - Pixels</h2>
+<ul>
+<li>Zoom in 10x on upper left flower</li>
+<li>The image is made of "pixels"</li>
+<li>Each pixel: small, square, one color</li>
+<li>Perceive the whole scene, not tiny pixels</li>
+<li>"megapixel" is 1 million pixels</li>
+<li>How many pixels in an image 800 pixel wide, 600 pixels high?<br>
+<ul>
+<li>just multiply<br></li>
+<li>800 x 600 = 480,000 pixels = 0.48 megapixels</li>
+</ul></li>
+<li>Typical digital image = 5-20 megapixels</li>
+</ul>
+<p><img src="media/cs101/flowers-pixels.png" alt="zoom in to see pixels" /></p>
+<p>Zooming in on the upper left flower, we can see that it is actually made of many square "pixels", each showing one color.</p>
+<h2 id="xy-grid-of-pixels">X/Y Grid of Pixels</h2>
+<p>We will not work with individual x/y coordinates too much. You just need to appreciate that there is this x/y coordinate system, so that every pixel in an image has some x/y coordinate that identifies its location within the image grid.</p>
+<ul>
+<li>Pixels are organized as a x/y grid</li>
+<li>x=0, y=0 "origin" <strong>upper left corner</strong> - aka (0, 0)</li>
+<li>X grows going to the right</li>
+<li>Y grows going down</li>
+<li>Just like typesetting a page of text</li>
+<li>x=0, y=0 "origin" at upper left - (0, 0)</li>
+<li>x=1, y=0 neighbor to the right of origin - (1, 0)</li>
+<li>x=0, y=1 neighbor below the origin - (0, 1)</li>
+</ul>
+<p><img src="media/cs101/image-diagram1.png" alt="grid of pixels with x,y coordinates" /></p>
+<p>Now let's talk about colors.</p>
+<h2 id="history-aside---newtons-color-prism">History Aside - Newton's Color Prism</h2>
+<ul>
+<li>One of Newton's famous experiments</li>
+<li>White light - broken up into pure colors, continuous</li>
+<li>Red, orange, yellow, green, blue, indigo, violet (ROY G BIV)</li>
+<li>Mix select colors to make other colors</li>
+<li>Like running the experiment backwards to make white</li>
+</ul>
+<p><img src="media/cs101/newton-prism.jpg" alt="newton prism experiment" /></p>
+<p>Sir Isaac Newton did the famous prism experiment in 1665, showing that white light is made up of a spectrum pure colored light. Here is a picture of the experiment on my floor. White sunlight is coming in from the left into the glass triangular prism which splits up the light. Coming out of the prism we have a continuous range of pure colors, and a few are picked out by name: red, orange, yellow, green, blue, indigo, violet (ROY G BIV).</p>
+<h2 id="rgb-color-scheme---red-green-blue">RGB Color Scheme - Red Green Blue</h2>
+<ul>
+<li>How to represent the color of a pixel?</li>
+<li>RGB - red/green/blue scheme</li>
+<li>Make any color by combining red/green/blue lights</li>
+<li>There are other schemes, but RGB is very common</li>
+<li>Note: mixing lights works differently from mixing paints</li>
+<li>Aside: technically color is a 3-dimensional space, not getting into details<br>
+<ul>
+<li>The Newton prism shows the "hue" dimension<br></li>
+<li>Other dimensions are brightness and saturation (pastel)</li>
+</ul></li>
+</ul>
+<p>How to represent the color of a pixel? The red/green/blue (RGB) scheme is one popular way of representing a color in the computer. In RGB, every color is defined as a particular combination of pure red, green, and blue light.</p>
+<h2 id="rgb-explorer">RGB Explorer</h2>
+<p>The best way to see how RGB works is to just play with. This <a href="media/cs101/image-rgb-explorer.html">RGB Explorer</a> page which shows how any color can be made by combining red, green, and blue light. Each light is encoded as a number from 0 (off) to 255 (brightest).</p>
+<h2 id="rgb---three-numbers">RGB - Three Numbers</h2>
+<ul>
+<li>Make any color by combining red/green/blue light</li>
+<li>Each red/green/blue light is represented by a number 0..255<br> 255 = maximum brightness<br> 0 = turned off</li>
+<li>Therefore any color can represented by three numbers 0..255</li>
+<li>Not just 0 and 255, intermediate values 12, 238, 39</li>
+<li>e.g. r:250 g:10 b:240 - purple, or just say "250 10 240"</li>
+<li>e.g. r:100 g:100 b:0 - dark yellow, or just say "100 100 0"</li>
+</ul>
+<p>So essentially, any color can be encoded as three numbers .. one each for red, green, and blue.</p>
+<table>
+<thead>
+<tr class="header">
+<th>Color</th>
+<th>Red number</th>
+<th>Green number</th>
+<th>Blue number</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>red</td>
+<td>255</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr class="even">
+<td>purple</td>
+<td>255</td>
+<td>0</td>
+<td>255</td>
+</tr>
+<tr class="odd">
+<td>yellow</td>
+<td>255</td>
+<td>255</td>
+<td>0</td>
+</tr>
+<tr class="even">
+<td>dark yellow</td>
+<td>100</td>
+<td>100</td>
+<td>0</td>
+</tr>
+<tr class="odd">
+<td>white</td>
+<td>255</td>
+<td>255</td>
+<td>255</td>
+</tr>
+<tr class="even">
+<td>black</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+</tr>
+</tbody>
+</table>
+<p>In RGB, a color is defined as a mixture of pure red, green, and blue lights of various strengths. Each of the red, green and blue light levels is encoded as a number in the range 0..255, with 0 meaning zero light and 255 meaning maximum light.</p>
+<p>So for example (red=255, green=100, blue=0) is a color where red is maximum, green is medium, and blue is not present at all, resulting in a shade of orange. In this way, specifying the brightness 0..255 for the red, blue, and green color components of the pixel, any color can be formed.</p>
+<p><strong>Pigment Note</strong> -- you may have mixed color paints, such as adding red and green paint together. That sort of "pigment" color mixing works totally differently from the "light" mixing we have here. Light mixing is, I think, easier to follow, and in any case, is the most common way that computers store and manipulate images.</p>
+<p>It's not required that you memorize, say, what blue=137 looks like. You just need to know the most common RGB patterns we use.</p>
+<h2 id="you-try-it-challenge">You Try It Challenge</h2>
+<p>1. In the <a href="media/cs101/image-rgb-explorer.html">RGB Explorer</a>, play with the sliders to make the light tan color of a cafe latte.</p>
+<p>2. Figure out how to make orange</p>
+<p>3. Figure out how to make brown. Brown is basically dark orange.</p>
+<h2 id="in-class-demo---super-bright-leds">In Class Demo - Super Bright LEDs</h2>
+<p>Demo! <a href="http://thingm.com/products/blinkm-maxm/">MaxM RGB Module</a></p>
+<p>Incandescent lights can pass through a filter to give colored light. In contrast, LEDs intrinsically emit light of a specific color.</p>
+<ul>
+<li>Show pure red green blue - LED light</li>
+<li>Show 2-color combinations</li>
+<li>Show white</li>
+</ul>
+<h2 id="image-diagram-with-rgb">Image Diagram with RGB</h2>
+<ul>
+<li>Now have the complete diagram of an image</li>
+<li>Pixels in a grid, each identified by an x,y coordinate</li>
+<li>Each pixel has 3 numbers to define its color</li>
+<li>Written as "red:6 green:250 blue:7"</li>
+<li>Or just "6 250 7"</li>
+</ul>
+<p><img src="media/cs101/image-diagram2.png" alt="grid of pixels with x,y coordinates and RGB numbers" /></p>
+<h2 id="2-cs-themes-lots-of-little-numbers--editing">2 CS Themes: Lots of Little Numbers + Editing</h2>
+<ul>
+<li>Start with whole image</li>
+<li>Theme 1: image is "atomized" into lots of little numbers in the computer</li>
+<li>Theme 2: How do you change an image on the computer?</li>
+<li>Change some of the numbers → changes the image</li>
+<li>e.g. go through and halve all the red values</li>
+<li>That's where we're going</li>
+</ul>
+<p>We started with a whole image, and reduced it to a big collection of small elements. This a common theme in computer science -- what looks like a complicated whole is "atomized" in the computer (made up of a very large collection of very simple elements).</p>
+<p>So we can start with a whole, textured digital image of something. Then break it down into small square pixels. Then each pixel breaks down to 3 numbers in the range 0-255. This is a typical computer pattern -- something large and complicated is broken down and represented as a lot of little numbers if you look behind the scenes.</p>
+<p>How to change the image? Changes to the image are done by looking at and changing the numbers that make up the image.</p>
+</main>
+<!-- lesson-nav -->
+<nav aria-label="Reading order" style="font:16px/1.6 system-ui;text-align:center;padding:16px 4px"><a href="matt-pocock-skills.html">← Previous · Matt Pocock’s skills for coding agents</a> · <a href="README.html">Contents</a> · <a href="vision-tasks.html">Next · Vision tasks · what goes in and what comes out →</a></nav>
+<!-- /lesson-nav -->
+</body></html>

@@ -6,6 +6,14 @@ the closed network. Runtime never installs dependencies, downloads datasets or r
 The mentor/platform/data owner supplies real approved paths and support contacts in
 [the environment map](../../templates/internal-environment.example.md).
 
+## Local FastAPI example
+
+For the [counting endpoint](../../readings/research-api.html), use the approved service image
+with FastAPI, Pydantic 2, HTTPX, requests and Uvicorn available to the same interpreter. The base course
+lock alone does not supply all five. Before the lesson, run the local client in that image and
+check for two successful responses and a validation error. Ask the service environment owner
+for the prepared image if a dependency is missing.
+
 ## Python runtime
 
 ResearchLab requires Python 3.11+; use the approved exact Python/OS/architecture and matching lock

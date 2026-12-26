@@ -1,0 +1,394 @@
+<!doctype html><html lang="en" data-reviewed><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>YOLO: You Look Only Once (The 1st Version)</title><style>body{max-width:860px;margin:auto;padding:20px;font:18px/1.6 system-ui,sans-serif;color:#182c40;overflow-wrap:anywhere}a,summary{color:#065987}img,video,svg{max-width:100%;height:auto}figure{margin:1.5em auto;text-align:center}figcaption{font-size:.91em}pre,table,math[display=block]{display:block;overflow:auto}pre{background:#f2f6fa;color:#132d46;font:15px/1.5 monospace;padding:14px}th,td{border:1px solid #bbb;padding:5px 10px}table{border-collapse:collapse}summary{cursor:pointer;font-weight:600}details,blockquote,.challenge,.callout,.admonition,.tabbed-block{padding:8px 15px;margin:12px 0;background:#eff6fa}h1,h2,h3{line-height:1.25}iframe{width:100%;aspect-ratio:16/9;height:auto;border:0}pre span{color:inherit!important}.kw,.cf{font-weight:bold}.co{font-style:italic}.headerlink,.anchor-link,.katex-html,.sr-only,.visually-hidden{display:none}.katex-mathml{position:static!important}.output{background:#f6f6f2}</style><link rel="stylesheet" href="visuals/math.css"></head><body><!-- lesson-nav -->
+<nav aria-label="Reading order" style="font:16px/1.6 system-ui;text-align:center;padding:16px 4px"><a href="rcnn.html">← Previous · Region-based CNNs</a> · <a href="README.html">Contents</a> · <a href="dl-ssd.html">Next · A PyTorch tutorial to object detection →</a></nav>
+<!-- /lesson-nav -->
+<p>Course adaptation · Python examples replace other programming languages.</p><main><blockquote>
+<p><a href="README.html">Reading index</a> · <a href="https://naokishibuya.github.io/blog/2022-07-26-yolo-version-1/">Original</a> · <a href="https://github.com/naokishibuya/naokishibuya.github.io/blob/b971cafa81a87cab6c6530800126b8cdf33141db/blog/2022-07-26-yolo-version-1/index.qmd">Pinned source</a><br> Naoki Shibuya · <a href="https://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC 4.0</a> · code under MIT unless otherwise stated · <a href="licenses/naokishibuya.github.io-LICENSE.txt">LICENSE</a><br> Offline HTML with local figures and navigation.</p>
+</blockquote><p><a href="https://naokishibuya.github.io/blog/2022-07-26-yolo-version-1/">Published article</a></p><article class="content" id="quarto-document-content">
+
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">YOLO: You Look Only Once (The 1st Version)</h1>
+<p class="subtitle lead">An object detection model that is very fast, pretty accurate, yet simple.</p>
+  <div class="quarto-categories">
+    <div class="quarto-category">Object Detection</div>
+  </div>
+  </div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+    <div>
+    <div class="quarto-title-meta-heading">Published</div>
+    <div class="quarto-title-meta-contents">
+      <p class="date">July 26, 2022</p>
+    </div>
+  </div>
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<p><img src="media/c93414b24feac20dea9f2fed.png" alt="YOLO: You Look Only Once (The 1st Version)"></p>
+<p>YOLO is an object detection model that is very fast, pretty accurate, yet simple. This article explains the architecture of YOLO (the 1st version).</p>
+<section id="background" class="level2">
+<h2 class="anchored"><span class="header-section-number">1</span> Background</h2>
+<p>In 2015, Joseph Redmon (University of Washington) developed YOLO. One of his co-authors, Ross Girshick (Microsoft Research), published a paper for Faster R-CNN around the same time. They probably shared common ideas in computer vision research as there are some similarities between YOLO and Faster R-CNN. For example, both models apply convolutional layers on input images to generate feature maps. However, Faster R-CNN uses a two-stage object detection pipeline, while YOLO has no separate region proposal step and is much faster than Faster R-CNN.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="media/d87561bf5335b9540c64079c.png" class="img-fluid figure-img"></p>
+<figcaption>Faster R-CNN pipeline</figcaption>
+</figure>
+</div>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="media/a380e6254c81804aa298b041.png" class="img-fluid figure-img"></p>
+<figcaption>YOLO pipeline</figcaption>
+</figure>
+</div>
+<p>YOLO has many versions (variants). Joseph Redmon developed the first three versions of YOLO: YOLOv1, v2, and v3. Then, he quit.</p>
+<blockquote class="twitter-tweet blockquote">
+<p lang="en" dir="ltr">
+I stopped doing CV research because I saw the impact my work was having. I loved the work but the military applications and privacy concerns eventually became impossible to ignore.<a href="https://t.co/DMa6evaQZr">https://t.co/DMa6evaQZr</a>
+</p>
+— Joseph Redmon (<span class="citation">@pjreddie</span>) <a href="https://twitter.com/pjreddie/status/1230524770350817280?ref_src=twsrc%5Etfw">February 20, 2020</a>
+</blockquote>
+
+<p>After YOLOv3, different groups of people developed their versions of YOLO:</p>
+<ul>
+<li><a href="https://arxiv.org/abs/2004.10934" target="_blank">YOLOv4</a> by Alexey Bochkovskiy, et al.</li>
+<li><a href="https://naokishibuya.github.io/blog/2022-05-08-yolov5-pytorch/" target="_blank">YOLOv5</a> by <a href="https://ultralytics.com/" target="_blank">Ultralytics</a></li>
+<li><a href="https://github.com/meituan/YOLOv6" target="_blank">YOLOv6</a> by Meituan</li>
+<li><a href="https://arxiv.org/pdf/2107.08430.pdf" target="_blank">YOLOX</a> by Zheng Ge et al.</li>
+<li><a href="https://arxiv.org/abs/2207.02696" target="_blank">YOLOv7</a> by Chien-Yao Wang et al. (The same people from YOLOv4)</li>
+</ul>
+<p>The YOLOv4 team, including Alexey Bochkovskiy, published the YOLOv7 paper in July 2022. So, people are still making improvements on YOLO to this date. What makes it so attractive?</p>
+<p>I believe it’s the simplicity of the architecture.</p>
+</section>
+<section id="yolo-architecture" class="level2">
+<h2 class="anchored"><span class="header-section-number">2</span> YOLO Architecture</h2>
+<section id="single-stage-object-detection" class="level3">
+<h3 class="anchored"><span class="header-section-number">2.1</span> Single-stage Object Detection</h3>
+<blockquote class="blockquote">
+We reframe object detection as a single regression problem, straight from image pixels to bounding box coordinates and class probabilities. Using our system, you only look once (YOLO) at an image to predict what objects are present and where they are. <cite>Source: <a href="https://arxiv.org/abs/1506.02640v5" target="_blank">paper</a></cite>
+</blockquote>
+<p>The YOLO pipeline is simple.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="media/7a6b0397d349c2791af41257.png" class="img-fluid figure-img"></p>
+<figcaption>Figure 1 of the <a href="https://arxiv.org/abs/1506.02640" target="_blank">paper</a></figcaption>
+</figure>
+</div>
+<ol type="1">
+<li>It resizes input images to 448 x 448.</li>
+<li>It runs a single convolutional network on the input images.</li>
+<li>It thresholds the resulting detections by the model’s confidence.</li>
+</ol>
+<p>The feed-forward process extracts convolutional features and regresses them into bounding box values and class probabilities. The training is also end-to-end via back-propagation.</p>
+</section>
+<section id="feature-extractor" class="level3">
+<h3 class="anchored"><span class="header-section-number">2.2</span> Feature Extractor</h3>
+<p>YOLO has 24 convolutional layers, processing input images of 448 x 448 (3 channels) to produce 7 x 7 (1024 channels) feature maps (the third last box in the below diagram).</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="media/3327349d11697c2309388fd6.png" class="img-fluid figure-img"></p>
+<figcaption>Figure 3 of the <a href="https://arxiv.org/abs/1506.02640" target="_blank">paper</a></figcaption>
+</figure>
+</div>
+<p>In other words, YOLO divides an input image into 7 x 7 grid cells, each having a 1024-dimensional vector.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="media/240e9d254ae2ff1fdcbdba56.png" class="img-fluid figure-img" style="width:50.0%"></p>
+<figcaption>Figure 2 (left) of the <a href="https://arxiv.org/abs/1506.02640" target="_blank">paper</a></figcaption>
+</figure>
+</div>
+<p>YOLO’s detector processes the feature maps to generate bounding boxes and class probabilities for each grid cell.</p>
+</section>
+<section id="object-detector" class="level3">
+<h3 class="anchored"><span class="header-section-number">2.3</span> Object Detector</h3>
+<p>YOLO flattens the feature maps and uses the detector (two fully-connected layers) to regress object positions (bounding boxes) and class probabilities.</p>
+<p><img src="media/29df62018e68f357dde39fb6.png" class="width-50 img-fluid"></p>
+<p>Unlike region-based detectors, YOLO’s detector sees the features from the entire image. It learns to use global features to encode contextual information on classes and object appearance. YOLO makes fewer mistakes about the background than region-based detectors, as it can access the whole context of an image.</p>
+<blockquote class="blockquote">
+Fast R-CNN, a top detection method [14], mistakes background patches in an image for objects because it can’t see the larger context. YOLO makes less than half the number of background errors compared to Fast R-CNN. <cite>Source: <a href="https://arxiv.org/abs/1506.02640" target="_blank">paper</a></cite>
+</blockquote>
+<p>The last fully-connected layer outputs a 1470-dimensional vector, which has the layout shown below:</p>
+<p><img src="media/ccf8cb7c34c6a6036dcc1261.png" class="img-fluid"></p>
+<p>At a glance, this may not make any obvious sense. But if you look closely, there are 49 sets of values. 49 is the number of grid cells (= 7 x 7). In other words, each cell contains 30 (= 1470 / 49) values. So, YOLO can treat the 1470-dimensional vector like a 7 x 7 x 30 tensor of predictions.</p>
+<p>Darknet groups the predicted values for each detection in a C struct. Here is the same record as a Python dataclass.</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode python"><code>from dataclasses import dataclass
+
+@dataclass
+class Detection:
+    bbox: tuple[float, float, float, float]
+    classes: int
+    prob: list[float]
+    mask: list[float] | None
+    objectness: float
+    sort_class: int</code></pre></div>
+<p>However, we don’t need to go that route to understand YOLO. In short, the detector converts the feature maps (7 x 7 x 1024) into predictions (7 x 7 x 30). The paper says the same thing without programming details:</p>
+<blockquote class="blockquote">
+The ﬁnal output of our network is the 7 × 7 × 30 tensor of predictions. <cite>Source: <a href="https://arxiv.org/abs/1506.02640" target="_blank">paper</a></cite>
+</blockquote>
+<p>And each grid cell contains predicted values as a 30-dimensional vector:</p>
+<ul>
+<li>Two confidence scores (2 values)</li>
+<li>Two bounding boxes (8 values)</li>
+<li>20 conditional class probabilities (20 values)</li>
+</ul>
+<p>For the sake of visualization, we assume the layout of the 7 x 7 x 30 tensor as follows:</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="media/e37b9fc16d4b1f0df0758652.png" class="img-fluid figure-img"></p>
+<figcaption>YOLO output</figcaption>
+</figure>
+</div>
+<p>Note: there are 20 classes because the Pascal VOC object detection dataset defines the 20 classes.</p>
+<p>So, if we understand what those values mean, we understand how YOLO works.</p>
+</section>
+<section id="bounding-boxes-and-confidence-scores" class="level3">
+<h3 class="anchored"><span class="header-section-number">2.4</span> Bounding Boxes and Confidence Scores</h3>
+<p>If the center of an object falls into a grid cell, that grid cell is responsible for detecting that object.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="media/24f23c851e57d1362fa9f519.png" class="img-fluid figure-img"></p>
+<figcaption>I added the red dot to the original image.</figcaption>
+</figure>
+</div>
+<p>The center location (x, y) is relative to a grid cell width and height. So, x and y range between 0 and 1.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="media/245dbcc1fa37c244201972f1.png" class="img-fluid figure-img" style="width:50.0%"></p>
+<figcaption>x and y are relative to grid cell size</figcaption>
+</figure>
+</div>
+<p>The bounding box size (w, h) is relative to the image size. So, w and h range between 0 and 1.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="media/fc37ebc2fec4a7ac195af6a4.png" class="img-fluid figure-img" style="width:50.0%"></p>
+<figcaption>w and h are relative to image size</figcaption>
+</figure>
+</div>
+<p>Given those four values, we can calculate the location and size of the bounding box within the image.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="media/5097a834c7f6505416b9f5fe.png" class="img-fluid figure-img"></p>
+<figcaption>I added the red dot and rectangle to the original image.</figcaption>
+</figure>
+</div>
+<p>YOLO predicts the confidence score for each bounding box. The confidence score represents how confident the model thinks about the object’s location and size predictions. It consists of two parts:</p>
+<ul>
+<li>The probability of an object having the center in the grid cell: Pr(Object)</li>
+<li>The overlap of the bounding box with the ground truth: <a href="https://naokishibuya.github.io/blog/2022-05-24-object-detection-intersection-over-union/" target="_blank">IoU</a>(bbox, gt)</li>
+</ul>
+<p>Both values are predictions. If <strong>Pr(Object)</strong> is closer to 1, the model is more confident that an object’s center exists within the grid cell. If <strong>IoU(bbox, gt)</strong> is closer to 1, the model is more confident that the bounding box well approximates the ground truth. Mathematically, the confidence score is defined as follows:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mtext mathvariant="normal">confidence_score</mtext><mo>=</mo><mtext mathvariant="normal">Pr</mtext><mrow><mo stretchy="true" form="prefix">(</mo><mtext mathvariant="normal">Object</mtext><mo stretchy="true" form="postfix">)</mo></mrow><mo>×</mo><mtext mathvariant="normal">IoU</mtext><mi>_</mi><msup><mtext mathvariant="normal">pred</mtext><mtext mathvariant="normal">truth</mtext></msup></mrow><annotation encoding="application/x-tex">\text{confidence\_score} = \text{Pr}(\text{Object}) \times \text{IoU}\_{\text{pred}}^{\text{truth}}</annotation></semantics></math></p>
+<p>Therefore, when the Pr(Object) and IoU(bbox, gt) are close to 1, the confidence score becomes close to 1. When Pr(Object) is closer to zero, the model is less confident that an object’s center exists within the grid cell. In other words, it doesn’t think any object has the center in the grid cell. In this case, IoU does not matter at all. So, it makes sense to multiply these two values and call it the confidence score. Both values must be closer to 1 to have high confidence.</p>
+<p>YOLO predicts two bounding boxes per grid cell, and each bounding box accompanies a confidence score. The below figure shows an example of two bounding boxes and confidence scores for a grid cell.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="media/dc831afe399b7da3c6ba5c8b.png" class="img-fluid figure-img"></p>
+<figcaption>YOLO two bounding boxes per grid cell</figcaption>
+</figure>
+</div>
+<p>One bounding box requires five values (x, y, w, h, c). So, two bounding boxes account for 10 out of 30 values.</p>
+<p><img src="media/244fa5028b899d03aae68e9c.png" class="img-fluid"></p>
+<p>Note: YOLO is configurable on how many bounding boxes per grid cell it predicts. We assume the same setting the paper uses for PASCAL VOC, two bounding boxes per grid cell (also 7 x 7 grid cells and 20 labeled classes).</p>
+<p>Drawing all 49 predicted bounding boxes may look like the below. Bolder lines indicate higher confidence scores.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="media/7f1c3c4b2cd3def44ac385ce.png" class="img-fluid figure-img" style="width:50.0%"></p>
+<figcaption>Figure 2 (top-middle) of the <a href="https://arxiv.org/abs/1506.02640" target="_blank">paper</a></figcaption>
+</figure>
+</div>
+<p>It looks messy, but YOLO only predicts 98 (= 49 x 2) bounding boxes per image, far less than 2000 region proposals by Fast R-CNN’s Selective Search.</p>
+</section>
+<section id="conditional-class-probabilities" class="level3">
+<h3 class="anchored"><span class="header-section-number">2.5</span> Conditional Class Probabilities</h3>
+<p>YOLO predicts 20 class probabilities per grid cell. It tells what kind of object is most likely to exist in a grid cell. The below image shows an example of class detections. Each grid cell color indicates the most probable class for that cell.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="media/c57269430066a8567b3a0587.png" class="img-fluid figure-img" style="width:50.0%"></p>
+<figcaption>Figure 2 (bottom-middle) of the <a href="https://arxiv.org/abs/1506.02640" target="_blank">paper</a></figcaption>
+</figure>
+</div>
+<p>A class probability in a grid cell only matters when an object’s center locates in the grid cell. In other words, the class probabilities are conditional on the grid cell’s objectness score Pr(Object).</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mtext mathvariant="normal">class_conditional_probability</mtext><mo>=</mo><mtext mathvariant="normal">Pr</mtext><mrow><mo stretchy="true" form="prefix">(</mo><mtext mathvariant="normal">Class</mtext><mi>_</mi><mi>i</mi><mo stretchy="false" form="prefix">|</mo><mtext mathvariant="normal">Object</mtext><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\text{class\_conditional\_probability} = \text{Pr}(\text{Class}\_i|\text{Object})</annotation></semantics></math></p>
+<p>So, if a grid cell has a low objectness score, the probability of that cell being responsible for any class will be low, which we can see in the following formula:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mtext mathvariant="normal">class_probability</mtext><mo>=</mo><mtext mathvariant="normal">Pr</mtext><mrow><mo stretchy="true" form="prefix">(</mo><mtext mathvariant="normal">Class</mtext><mi>_</mi><mi>i</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mtext mathvariant="normal">Pr</mtext><mrow><mo stretchy="true" form="prefix">(</mo><mtext mathvariant="normal">Class</mtext><mi>_</mi><mi>i</mi><mo stretchy="false" form="prefix">|</mo><mtext mathvariant="normal">Object</mtext><mo stretchy="true" form="postfix">)</mo></mrow><mo>×</mo><mtext mathvariant="normal">Pr</mtext><mrow><mo stretchy="true" form="prefix">(</mo><mtext mathvariant="normal">Object</mtext><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\text{class\_probability} = \text{Pr}(\text{Class}\_i) = \text{Pr}(\text{Class}\_i|\text{Object}) \times \text{Pr}(\text{Object})</annotation></semantics></math></p>
+<p>This value should be high (i.e., closer to 1) when the grid cell has a high objectness score and a high conditional class probability. For example, YOLO should output a high probability of the dog class for the grid cell that contains the center of a dog.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="media/191c40bc3e3f4c1670aa9c3e.png" class="img-fluid figure-img"></p>
+<figcaption>I added the red dot and rectangle.</figcaption>
+</figure>
+</div>
+<p>Furthermore, the model should predict a bounding box with high confidence, indicated by the expected IoU between the predicted bounding box and the ground truth. Altogether, we can calculate class-specific confidence scores for each box:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mtable><mtr><mtd columnalign="right" style="text-align: right"><mtext mathvariant="normal">class_confidence_score</mtext></mtd><mtd columnalign="left" style="text-align: left"><mo>=</mo><mtext mathvariant="normal">Pr</mtext><mrow><mo stretchy="true" form="prefix">(</mo><mtext mathvariant="normal">Class</mtext><mi>_</mi><mi>i</mi><mo stretchy="false" form="prefix">|</mo><mtext mathvariant="normal">Object</mtext><mo stretchy="true" form="postfix">)</mo></mrow><mo>×</mo><mtext mathvariant="normal">Pr</mtext><mrow><mo stretchy="true" form="prefix">(</mo><mtext mathvariant="normal">Object</mtext><mo stretchy="true" form="postfix">)</mo></mrow><mo>×</mo><mtext mathvariant="normal">IoU</mtext><mi>_</mi><msup><mtext mathvariant="normal">pred</mtext><mtext mathvariant="normal">truth</mtext></msup></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right"></mtd><mtd columnalign="left" style="text-align: left"><mo>=</mo><mtext mathvariant="normal">Pr</mtext><mrow><mo stretchy="true" form="prefix">(</mo><mtext mathvariant="normal">Class</mtext><mi>_</mi><mi>i</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>×</mo><mtext mathvariant="normal">IoU</mtext><mi>_</mi><msup><mtext mathvariant="normal">pred</mtext><mtext mathvariant="normal">truth</mtext></msup></mtd></mtr></mtable><annotation encoding="application/x-tex">\begin{align}  
+\text{class\_confidence\_score} &amp;= \text{Pr}( \text{Class}\_i | \text{Object} ) \times \text{Pr}(\text{Object}) \times \text{IoU}\_{ \text{pred} }^{ \text{truth} } \\
+&amp;= \text{Pr}( \text{Class}\_i ) \times \text{IoU}\_{ \text{pred} }^{ \text{truth} }  
+\end{align}</annotation></semantics></math></p>
+<p>The class-specific confidence level indicates how confident the model thinks a particular class object appears within the bounding box and how well it fits the object.</p>
+</section>
+<section id="confidence-score-thresholding-and-non-maximum-suppression" class="level3">
+<h3 class="anchored"><span class="header-section-number">2.6</span> Confidence Score Thresholding and Non-Maximum Suppression</h3>
+<p>YOLO removes class probabilities lower than a certain threshold, reducing the load on post-processing (non-maximum suppression, <a href="object-detection-non-maximum-suppression.html" target="_blank">NMS</a>) that eliminates lower score bounding boxes overlapping with more promising ones.</p>
+<p>By now, we should have a good understanding of all the ingredients in the YOLO pipeline. I hope the below diagram makes good sense to you.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="media/639643bb3012895f045ec05f.png" class="img-fluid figure-img"></p>
+<figcaption>Figure 2 of the <a href="https://arxiv.org/abs/1506.02640" target="_blank">paper</a></figcaption>
+</figure>
+</div>
+</section>
+</section>
+<section id="experiment-results" class="level2">
+<h2 class="anchored"><span class="header-section-number">3</span> Experiment Results</h2>
+<section id="yolo-vs.-real-time-detectors" class="level3">
+<h3 class="anchored"><span class="header-section-number">3.1</span> YOLO vs. Real-time Detectors</h3>
+<p>They compared YOLO with other real-time detectors on Pascal VOC 2007.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="media/1407dc1b5faf9f583f2644e0.png" class="img-fluid figure-img" style="width:65.0%"></p>
+<figcaption>Table 1 (top) of the <a href="https://arxiv.org/abs/1506.02640" target="_blank">paper</a></figcaption>
+</figure>
+</div>
+<p>YOLO is slower than 100Hz DPM, but the accuracy (<a href="object-detection-mean-average-precision.html" target="_blank">mAP</a>) is way better. Fast YOLO uses nine convolutional layers (instead of 24), is faster than 100Hz DPM, and is way more accurate.</p>
+<p>Since YOLO is so fast, they do not consider Faster R-CNN as a real-time detector.</p>
+</section>
+<section id="yolo-vs.-less-than-real-time-detectors" class="level3">
+<h3 class="anchored"><span class="header-section-number">3.2</span> YOLO vs. Less-than Real-time Detectors</h3>
+<p>They trained YOLO with the VGG-16 backbone, which is more accurate but slower than the plain YOLO.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="media/b04324042146c91260cf448e.png" class="img-fluid figure-img" style="width:65.0%"></p>
+<figcaption>Table 1 (bottom) of the <a href="https://arxiv.org/abs/1506.02640" target="_blank">paper</a></figcaption>
+</figure>
+</div>
+<p>YOLO VGG-16 scores well amongst this group of detectors while being faster than others. However, we should note that YOLO VGG-16’s mAP is worse than Faster R-CNN VGG-16. So, there is some room for improvement in YOLO.</p>
+</section>
+<section id="yolo-vs.-fast-r-cnn-for-error-analysis" class="level3">
+<h3 class="anchored"><span class="header-section-number">3.3</span> YOLO vs. Fast R-CNN for Error Analysis</h3>
+<p>They compared the type of errors by Fast R-CNN and YOLO.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="media/83fa43daa72e69f5ec1b39a2.png" class="img-fluid figure-img" style="width:65.0%"></p>
+<figcaption>Figure 4 of the <a href="https://arxiv.org/abs/1506.02640" target="_blank">paper</a></figcaption>
+</figure>
+</div>
+<p>Each prediction is either correct or classified based on the type of error:</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Category</th>
+<th>Class</th>
+<th style="text-align: center;">IoU Threshold</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Correct</td>
+<td>Correct class</td>
+<td style="text-align: center;">0.5 &lt; IoU</td>
+</tr>
+<tr class="even">
+<td>Localization</td>
+<td>Correct class</td>
+<td style="text-align: center;">0.1 &lt; IoU &lt; 0.5</td>
+</tr>
+<tr class="odd">
+<td>Similar</td>
+<td>Similar class</td>
+<td style="text-align: center;">0.1 &lt; IoU</td>
+</tr>
+<tr class="even">
+<td>Other</td>
+<td>Wrong class</td>
+<td style="text-align: center;">0.1 &lt; IoU</td>
+</tr>
+<tr class="odd">
+<td>Background</td>
+<td>Background</td>
+<td style="text-align: center;">IoU &lt; 0.1 for any object</td>
+</tr>
+</tbody>
+</table>
+<p>YOLO struggles to localize objects correctly. YOLO’s localization error (19.0%) is much more than Fast R-CNN (8.6%). YOLO produces fewer background errors (4.75%) than Fast R-CNN (13.6%).</p>
+</section>
+<section id="generalizability-person-detection-in-artwork" class="level3">
+<h3 class="anchored"><span class="header-section-number">3.4</span> Generalizability: Person Detection in Artwork</h3>
+<p>YOLO seems to be particularly good at detecting people. They compared the performances of YOLO and other models with person class from VOC2007, Picasso paintings, and the People-Art dataset.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="media/6b9c73f5f6e21ac9a7affbd6.png" class="img-fluid figure-img" style="width:65.0%"></p>
+<figcaption>Figure 5 (b) of the <a href="https://arxiv.org/abs/1506.02640" target="_blank">paper</a></figcaption>
+</figure>
+</div>
+<p>They also posted experimental results using images from the Internet.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="media/16b5fa72f58633cecfbd5274.png" class="img-fluid figure-img"></p>
+<figcaption>Figure 6 of the <a href="https://arxiv.org/abs/1506.02640" target="_blank">paper</a></figcaption>
+</figure>
+</div>
+</section>
+</section>
+<section id="limitations-of-yolo" class="level2">
+<h2 class="anchored"><span class="header-section-number">4</span> Limitations of YOLO</h2>
+<p>In the paper, Joseph Redmon explains the limitations of YOLO.</p>
+<ul>
+<li><strong>Strong Spatial Constraints</strong>:
+<ul>
+<li>Each grid cell only predicts two bounding boxes and can only have one class.</li>
+<li>YOLO struggles with small objects that appear in groups, like flocks of birds.</li>
+</ul></li>
+<li><strong>Relatively Coarse Features</strong>:
+<ul>
+<li>YOLO has many downsampling layers.</li>
+<li>It struggles to generalize to objects in new or unusual aspect ratios or configurations.</li>
+</ul></li>
+<li><strong>Small-Object Localization</strong>:
+<ul>
+<li>YOLO’s primary source of errors is incorrect localization.</li>
+<li>YOLO can not localize small objects very well.</li>
+</ul></li>
+</ul>
+<p>As for the last point, YOLO uses sum-squared error as the loss function for localization. A small error in a large box is not critical, but a small error in a small box has a much more significant effect on IoU.</p>
+</section>
+<section id="towards-yolov2" class="level2">
+<h2 class="anchored"><span class="header-section-number">5</span> Towards YOLOv2</h2>
+<p>YOLO was not as accurate in predicting bounding boxes as region-based detectors like Fast R-CNN and Faster R-CNN. The specialized region proposal step may increase the latency but results in higher mAP.</p>
+<p><a href="https://naokishibuya.github.io/blog/2022-08-10-yolo-v2-yolo9000/" target="_blank">YOLOv2</a> has several improvements to address YOLOv1’s shortcomings. They introduced the anchor mechanism found in Faster R-CNN. Anchors make it easier for the model to predict bounding boxes. They also made YOLOv2 faster than YOLOv1. Furthermore, they developed YOLO9000, which can predict over 9000 classes.</p>
+<p>As they said, YOLOv2 became “Better, Faster, Stronger”.</p>
+</section>
+<section id="references" class="level2">
+<h2 class="anchored"><span class="header-section-number">6</span> References</h2>
+<ul>
+<li><a href="https://naokishibuya.github.io/blog/2022-07-11-faster-r-cnn-rpn/" target="_blank">Faster R-CNN</a></li>
+<li><a href="https://naokishibuya.github.io/blog/2022-06-21-fast-r-cnn-213/" target="_blank">Fast R-CNN</a></li>
+<li><a href="https://naokishibuya.github.io/blog/2022-08-10-yolo-v2-yolo9000/" target="_blank">YOLO v2</a></li>
+<li><a href="https://naokishibuya.github.io/blog/2022-05-24-object-detection-intersection-over-union/" target="_blank">IoU (Intersection over Union)</a></li>
+<li><a href="object-detection-mean-average-precision.html" target="_blank">mAP (mean Average Precision)</a></li>
+<li><a href="object-detection-non-maximum-suppression.html" target="_blank">Non-Maximum Suppression</a></li>
+<li><a href="https://arxiv.org/abs/1506.02640" target="_blank">You Only Look Once (Paper)</a><br>
+Joseph Redmon, Santosh Divvala, Ross Girshick, Ali Farhadi</li>
+<li><a href="https://www.youtube.com/watch?v=NM6lrxy0bxs" target="_blank">You Only Look Once (CVPR 2016 Presentation)</a><br>
+Joseph Redmon</li>
+<li><a href="https://www.youtube.com/watch?v=Cgxsv1riJhI" target="_blank">How computers learn to recognize objects instantly (TED Presentation)</a><br>
+Joseph Redmon</li>
+<li><a href="https://github.com/pjreddie/darknet" target="_blank">Darknet (GitHub Repository)</a><br>
+Joseph Redmon, Alexey Bochkovskiy</li>
+</ul>
+
+
+</section>
+
+</article> </main><!-- lesson-nav -->
+<nav aria-label="Reading order" style="font:16px/1.6 system-ui;text-align:center;padding:16px 4px"><a href="rcnn.html">← Previous · Region-based CNNs</a> · <a href="README.html">Contents</a> · <a href="dl-ssd.html">Next · A PyTorch tutorial to object detection →</a></nav>
+<!-- /lesson-nav --></body></html>

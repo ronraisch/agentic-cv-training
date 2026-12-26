@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 280" role="img" font-family="DejaVu Sans, sans-serif"><title>Two frame-7 labels produce four pairs with two predictions. One more prediction adds two pairs.</title>
+<rect x="0" y="0" width="720" height="280" rx="12" fill="#f2f6fa" stroke="none" stroke-width="2"/>
+<text x="103" y="42" fill="#142e45" font-size="21" font-weight="600" text-anchor="middle">Frame 7</text>
+<text x="266" y="42" fill="#142e45" font-size="21" font-weight="600" text-anchor="middle">P</text>
+<text x="436" y="42" fill="#142e45" font-size="21" font-weight="600" text-anchor="middle">Q</text>
+<text x="603" y="42" fill="#142e45" font-size="21" font-weight="600" text-anchor="middle">New R</text>
+<rect x="19" y="65" width="168" height="63" rx="9" fill="#ffffff" stroke="none" stroke-width="2"/>
+<text x="103.0" y="103.85" fill="#142e45" font-size="21" font-weight="600" text-anchor="middle">Label A</text>
+<rect x="191" y="65" width="168" height="63" rx="9" fill="#c2efdf" stroke="none" stroke-width="2"/>
+<text x="275.0" y="103.85" fill="#142e45" font-size="21" font-weight="600" text-anchor="middle">A + P</text>
+<rect x="363" y="65" width="168" height="63" rx="9" fill="#c2efdf" stroke="none" stroke-width="2"/>
+<text x="447.0" y="103.85" fill="#142e45" font-size="21" font-weight="600" text-anchor="middle">A + Q</text>
+<rect x="535" y="65" width="168" height="63" rx="9" fill="#ffc35d" stroke="none" stroke-width="2"/>
+<text x="619.0" y="103.85" fill="#142e45" font-size="21" font-weight="600" text-anchor="middle">A + R</text>
+<rect x="19" y="132" width="168" height="63" rx="9" fill="#ffffff" stroke="none" stroke-width="2"/>
+<text x="103.0" y="170.85" fill="#142e45" font-size="21" font-weight="600" text-anchor="middle">Label B</text>
+<rect x="191" y="132" width="168" height="63" rx="9" fill="#c2efdf" stroke="none" stroke-width="2"/>
+<text x="275.0" y="170.85" fill="#142e45" font-size="21" font-weight="600" text-anchor="middle">B + P</text>
+<rect x="363" y="132" width="168" height="63" rx="9" fill="#c2efdf" stroke="none" stroke-width="2"/>
+<text x="447.0" y="170.85" fill="#142e45" font-size="21" font-weight="600" text-anchor="middle">B + Q</text>
+<rect x="535" y="132" width="168" height="63" rx="9" fill="#ffc35d" stroke="none" stroke-width="2"/>
+<text x="619.0" y="170.85" fill="#142e45" font-size="21" font-weight="600" text-anchor="middle">B + R</text>
+<text x="360" y="242" fill="#142e45" font-size="22" font-weight="600" text-anchor="middle">2 × 2 = 4 pairs     ·     2 × 3 = 6 pairs</text>
+</svg>

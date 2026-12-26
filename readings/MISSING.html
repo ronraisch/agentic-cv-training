@@ -1,0 +1,215 @@
+<!doctype html><html lang="en" data-offline-render><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Reading gaps and candidate scores</title><style>
+body{max-width:860px;margin:auto;padding:20px;font:18px/1.65 system-ui,sans-serif;color:#182c40}
+a{color:#065987}img,video{max-width:100%;height:auto}pre,math[display=block],table{overflow:auto;display:block}
+pre{background:#f1f6fa;padding:15px;font:15px/1.5 monospace}
+th,td{padding:6px 12px;border:1px solid #bbb}table{border-collapse:collapse}
+summary{cursor:pointer;color:#065987}blockquote{margin:12px 0;padding:8px 18px;background:#eff6fa}
+h1,h2,h3{line-height:1.25}html{overflow-wrap:anywhere}iframe{width:100%;border:0;height:680px}
+</style></head><body>
+<!-- lesson-nav -->
+<nav aria-label="Reading order" style="font:16px/1.6 system-ui;text-align:center;padding:16px 4px"><a href="README.html">Contents</a></nav>
+<!-- /lesson-nav -->
+<main><h1 id="reading-gaps-and-candidate-scores">Reading gaps and candidate scores</h1>
+<p><a href="README.html">Assigned readings</a> · <a href="COVERAGE.html">Syllabus coverage</a> · <a href="REVIEWS.html">Review history</a></p>
+<p>Three topics still need a complete walkthrough. The scores below are medians of three independent reviews. <a href="source-reviews.json">Individual scores and evidence</a> include the visual and topic checks.</p>
+<table>
+<thead>
+<tr class="header">
+<th>Remaining gap</th>
+<th>Candidate</th>
+<th style="text-align: right;">Median</th>
+<th>What is missing</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Building a distributable Python package</td>
+<td><a href="https://packaging.python.org/en/latest/tutorials/packaging-projects/">PyPA · Packaging Python projects</a></td>
+<td style="text-align: right;">79</td>
+<td>The steps work as a reference, but the visuals do not show how files become an installable package.</td>
+</tr>
+<tr class="even">
+<td>From a CI check to a deployed service</td>
+<td><a href="https://book.the-turing-way.org/reproducible-research/ci/">The Turing Way · Continuous integration</a></td>
+<td style="text-align: right;">66</td>
+<td>Stops at continuous integration.</td>
+</tr>
+<tr class="odd">
+<td>From a CI check to a deployed service</td>
+<td><a href="https://fastapi.tiangolo.com/deployment/concepts/">FastAPI · Deployment concepts</a></td>
+<td style="text-align: right;">85</td>
+<td>Covers deployment decisions without taking a passing build through release.</td>
+</tr>
+<tr class="even">
+<td>Choosing a face verification threshold</td>
+<td><a href="https://medium.com/analytics-vidhya/introduction-to-facenet-a-unified-embedding-for-face-recognition-and-clustering-dbdac8e6f02">FaceNet and triplet loss</a></td>
+<td style="text-align: right;">Unscored</td>
+<td>The text describes verification rates at a threshold. It does not walk through choosing one. Reviewers could not inspect the figures.</td>
+</tr>
+</tbody>
+</table>
+<p>The <a href="../docs/reading/development-foundations.md">environment guide</a> covers dependencies and mounts, <a href="../docs/reading/dl-deployment.md">deployment notes</a> cover runtime tradeoffs, and <a href="../docs/reading/dl-self-supervision.md">triplet training</a> covers negative mining.</p>
+<h2 id="gap-closed">Gap closed</h2>
+<p><a href="grad-cam.html">Grad-CAM</a> (<strong>93</strong>, <a href="https://keras.io/examples/vision/grad_cam/">original</a>) builds a heatmap. <a href="cam-metrics.html">May the best explanation win</a> (<strong>99</strong>, <a href="https://github.com/jacobgil/pytorch-grad-cam/blob/1be7f1c9622aae430c970921377eea569b159100/tutorials/CAM%20Metrics%20And%20Tuning%20Tutorial.ipynb">original notebook</a>) tests whether it identifies important pixels and shows how masking can distort a score. Both are now assigned.</p>
+<h2 id="removed-from-the-reading-order">Removed from the reading order</h2>
+<table>
+<thead>
+<tr class="header">
+<th>Source</th>
+<th style="text-align: right;">Median</th>
+<th>Coverage after removal</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><a href="https://inria.github.io/scikit-learn-mooc/python_scripts/cross_validation_grouping.html">Cross-validation with groups</a></td>
+<td style="text-align: right;">91</td>
+<td>The visual sequence scored 7/10 against a minimum of 8. <a href="../docs/reading/ml-bias-validation.md#what-the-split-knows-about-the-deployment">The three-camera split</a> shows the leakage and tests for shared cameras.</td>
+</tr>
+<tr class="even">
+<td><a href="https://jalammar.github.io/explainable-ai/">Explainable AI cheat sheet and video</a></td>
+<td style="text-align: right;">61</td>
+<td>The short video introduction relies on an online player. The two offline attribution readings above cover the hands-on objective.</td>
+</tr>
+<tr class="odd">
+<td><a href="https://github.com/run-llama/llama_index/blob/84453fa82764fb8053e4ab9e32d68be486f1230d/docs/examples/evaluation/multi_modal/multi_modal_rag_evaluation.ipynb">Evaluating multimodal RAG</a></td>
+<td style="text-align: right;">87</td>
+<td><a href="../docs/reading/dl-retrieval.md#locating-the-source-of-a-retrieval-error">Retrieval notes</a> cover evaluation and failure analysis. A dedicated multimodal example still needs a stronger visual explanation.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="instructor-assignments-below-the-selection-criteria">Instructor assignments below the selection criteria</h2>
+<p>These remain in the sequence by prior request. Their scores are shown separately from qualifying readings.</p>
+<table>
+<thead>
+<tr class="header">
+<th>Source</th>
+<th style="text-align: right;">Median</th>
+<th>Role and limitation</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><a href="https://blog.yanlincs.com/ai-system/ai-api-server/#plugging-ai-models-into-endpoints">Plugging AI Models into Endpoints</a></td>
+<td style="text-align: right;">86</td>
+<td>Connects the model endpoint to the offline requests exercise. The later sections rely more on prose.</td>
+</tr>
+<tr class="even">
+<td><a href="https://github.com/mattpocock/dictionary-of-ai-coding/tree/8a56b8ae80dd184f83a958e898516bff52653633">AI Coding Dictionary</a></td>
+<td style="text-align: right;">57</td>
+<td>Defines the team’s coding vocabulary. It lacks a worked example from start to finish.</td>
+</tr>
+<tr class="odd">
+<td><a href="https://github.com/mattpocock/skills/tree/688f28b1fffc493a91d0d92f4a41ec1a8a853194">Matt Pocock’s skills for coding agents</a></td>
+<td style="text-align: right;">64</td>
+<td>Documents the skills used in the lab. Few examples show the result of running a skill.</td>
+</tr>
+<tr class="even">
+<td><a href="https://www.robots.ox.ac.uk/~az/tutorials/cvpr03_part1.pdf">Multiple View Geometry — Part 1: Basics and Two View Geometry</a></td>
+<td style="text-align: right;">86</td>
+<td>Establishes camera geometry for Part 2. The slides leave much of the numerical work to the reader.</td>
+</tr>
+<tr class="odd">
+<td><a href="https://github.com/d2l-ai/d2l-en/blob/23d7a5aecceee57d1292c56e90cce307f183bb0a/chapter_convolutional-neural-networks/why-conv.md">From fully connected layers to convolutions</a></td>
+<td style="text-align: right;">85</td>
+<td>Derives local weight sharing from a dense layer. The key reduction relies mostly on equations.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="coverage-found-during-the-audit">Coverage found during the audit</h2>
+<p>Links here are evidence of coverage. Some point to archived examples, exercises or chapters in the full MIT book.</p>
+<table>
+<thead>
+<tr class="header">
+<th>Previously flagged topics</th>
+<th>Existing material</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Linux commands, OpenShift, virtual environments and containers</td>
+<td><a href="research-shell.html">Shell exercise</a>, <a href="../labs/research/00-installations.md">workspace setup</a>, <a href="../docs/reading/development-foundations.md">environments and mounts</a>, <a href="../docs/setup/OFFLINE_SETUP.md">offline setup</a></td>
+</tr>
+<tr class="even">
+<td>Implementation review, testing and defensive programming</td>
+<td><a href="writing-good-code.html">Review through the caller and saved output</a>, <a href="10-defensive.html">defensive programming</a></td>
+</tr>
+<tr class="odd">
+<td>Type hints and decorators</td>
+<td><a href="../docs/reading/python-tools.md">Python tools</a>, <a href="../docs/reading/legacy-python.md">typing examples</a></td>
+</tr>
+<tr class="even">
+<td>Array shapes, indexing and numerical analysis</td>
+<td><a href="visual-numpy.html">NumPy</a>, <a href="computation-on-arrays-broadcasting.html">broadcasting</a></td>
+</tr>
+<tr class="odd">
+<td>HTTP, FastAPI, requests and SQLite</td>
+<td><a href="fastapi-ml.html">Model endpoint and database</a>, <a href="research-api.html#requests">local client exercise</a></td>
+</tr>
+<tr class="even">
+<td>Normalized cross-correlation</td>
+<td><a href="visionbook/linear_image_filtering.html">MIT linear image filtering</a></td>
+</tr>
+<tr class="odd">
+<td>Keypoints, descriptors, matching and optical flow</td>
+<td><a href="../docs/reading/cv-matching-motion.md">Harris and SIFT</a>, <a href="part2-reconstruction-and-estimation.html">RANSAC</a>, <a href="visionbook/optical_flow.html">optical flow</a></td>
+</tr>
+<tr class="even">
+<td>Numerical pipelines and drift</td>
+<td><a href="02-numerical-pipeline-introduction.html">Pipeline example</a>, <a href="environment-and-distribution-shift.html">distribution shift</a></td>
+</tr>
+<tr class="odd">
+<td>Probability calibration, error metrics and detection metrics</td>
+<td><a href="../docs/reading/ml-metrics.md">Reliability diagrams, Brier score and matching</a>, <a href="detection-metrics.html">detection metrics</a></td>
+</tr>
+<tr class="even">
+<td>Discriminants and nonlinear regression</td>
+<td><a href="../docs/reading/ml-generative-neighbors.md">Gaussian classifiers and kernel regression</a></td>
+</tr>
+<tr class="odd">
+<td>Boosting, voting and stacking</td>
+<td><a href="../docs/reading/ml-trees-ensembles.md">Ensemble decisions and out-of-fold predictions</a></td>
+</tr>
+<tr class="even">
+<td>Hierarchical and spectral clustering</td>
+<td><a href="../docs/reading/ml-unsupervised.md">Clustering assumptions</a></td>
+</tr>
+<tr class="odd">
+<td>GANs, autoencoders and VAEs</td>
+<td><a href="../docs/reading/dl-generative.md">Generative models</a>, <a href="cs231n-generative-models.html">CS231n</a></td>
+</tr>
+<tr class="even">
+<td>Efficient blocks, channel mixing and stride</td>
+<td><a href="architecture-choices.html">Architecture tradeoffs</a>, <a href="../docs/reading/dl-feature-maps.md">small objects and feature maps</a></td>
+</tr>
+<tr class="odd">
+<td>LSTM gates, video and temporal convolution</td>
+<td><a href="../docs/reading/dl-sequences.md">Sequence models</a>, <a href="lstm.html">LSTM</a>, <a href="temporal-convolutional-networks.html">temporal convolutions</a></td>
+</tr>
+<tr class="even">
+<td>DETR matching, RetinaNet, FPN and focal loss</td>
+<td><a href="../docs/reading/dl-detection-head.md">Detection heads</a>, <a href="retinanet-focal-loss.html">RetinaNet</a>, <a href="architecture-choices.html">feature fusion</a></td>
+</tr>
+<tr class="odd">
+<td>YOLO fine-tuning and Mask2Former</td>
+<td><a href="yolov5-transfer-learning-dogs-cats.html">Transfer learning</a>, <a href="tutorial-inference-with-mask2former.html">Mask2Former inference</a></td>
+</tr>
+<tr class="even">
+<td>DINO, DINOv2 patch features, triplets and negative mining</td>
+<td><a href="../docs/reading/dl-self-supervision.md">Self-supervision</a>, <a href="train-a-linear-classifier-on-top-of-dinov2-for-semantic-segmentation.html">DINOv2 patch classifier</a></td>
+</tr>
+<tr class="odd">
+<td>Open-vocabulary localization, CLIP and text–image search</td>
+<td><a href="../docs/reading/dl-vision-language.md">Vision-language models</a>, <a href="../docs/reading/dl-retrieval.md">retrieval</a></td>
+</tr>
+<tr class="even">
+<td>Latency, model size and deployment</td>
+<td><a href="../docs/reading/dl-deployment.md">Timing, memory, quantization and replay</a></td>
+</tr>
+</tbody>
+</table>
+</main>
+<!-- lesson-nav -->
+<nav aria-label="Reading order" style="font:16px/1.6 system-ui;text-align:center;padding:16px 4px"><a href="README.html">Contents</a></nav>
+<!-- /lesson-nav -->
+</body></html>

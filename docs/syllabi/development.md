@@ -12,14 +12,16 @@ practice asking the coding assistant for help and checking its work.
 
 ## Topics and local reading
 
+Start with the [illustrated readings for this stage](../../readings/README.md#development). The table below links each topic to the course notes and exercises.
+
 | Topic | Reading in this repository | Apply and explain |
 |---|---|---|
-| Environment, Linux, Git and containers | [Linux, Git, containers and Python foundations](../reading/development-foundations.md) | Use your devbox to explain where code runs, which Python runs it and where files are saved. |
+| Workspace, Linux and GitLab | [Linux commands](../../readings/research-shell.html) · [Visual Git sandbox](../../readings/visual-git.html) · [GitLab example](../../readings/research-git.html) · [Linux, Git, containers and Python foundations](../reading/development-foundations.md) | Find a run, copy its output, check the GPU and share a change for review. |
 | Python, modularity and data contracts | [Linux, Git, containers and Python foundations](../reading/development-foundations.md); [NumPy, Pandas, data contracts and visual exploration](../reading/arrays-data.md) | Complete the manual shape-rendering capstone; trace parsing, geometry and rendering. |
 | Readable code and verification | [Writing good code](../reading/good-code.md) | Explain a function's contract, where a rule belongs, and which test would catch a regression. |
 | Advanced Python and concurrency | [Types, decorators, concurrency and interactive experiments](../reading/python-tools.md) | Use type hints and explain decorators, caching, queues and workload-dependent parallelism. |
-| Services, HTTP, SQL and integration | [HTTP, SQL, services and application boundaries](../reading/development-interfaces.md) | Add polygons, then build and deploy the first SAM2 service and minimal CI/CD by hand. |
-| Agent workflows and evidence | [HTTP, SQL, services and application boundaries](../reading/development-interfaces.md) | Practice the selected Matt Pocock skills and check the agent’s claims yourself. |
+| HTTP and FastAPI | [FastAPI with a model and SQLite](../../readings/fastapi-ml.html) · [Offline Python requests exercise](../../readings/research-api.html#requests) · [HTTP, services and application boundaries](../reading/development-interfaces.md) | Trace a request and explain where the result lives. Add polygons, then build and deploy the first SAM2 service and minimal CI/CD by hand. |
+| Agent workflows and evidence | [HTTP, services and application boundaries](../reading/development-interfaces.md) | Practice the selected Matt Pocock skills and check the agent’s claims yourself. |
 
 ## Practical work
 
@@ -42,7 +44,7 @@ See [course videos](../reading/development.md#videos-and-course-selection).
 
 Session 1: brief foundations check, then manual code review and an unseen input. Session 2: service/data boundaries, state and failure recovery; later agent/skill use after the manual boundary. The mentor may ask theory questions throughout.
 
-The mentor continues using the existing theory questions. Understanding is assessed, not reading completion.
+Show how an issue becomes a reviewed change in GitLab. Explain which version a teammate can run after a commit, a push and a merge. For Linux, focus on managing experiment files and watching GPU use.
 
 <!-- trainee-navigation -->
 [← Previous — Stage 0 · Set up your workspace](../../labs/research/00-installations.md) · [Next → — Development course videos and reading](../reading/development.md)

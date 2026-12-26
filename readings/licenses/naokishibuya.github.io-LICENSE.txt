@@ -1,0 +1,5 @@
+All original blog content (posts, images, and other media) is licensed under the
+Creative Commons Attribution-NonCommercial 4.0 International License (CC BY-NC 4.0).
+https://creativecommons.org/licenses/by-nc/4.0/
+
+All source code within code blocks is licensed under the MIT License unless otherwise stated.

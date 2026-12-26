@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="440" height="302" viewBox="0 0 440 302" font-family="system-ui,sans-serif" font-size="16" fill="#173354"><title>Four rows show boundaries moving from 1.5 to 2.75, 3.83 and 5.08.</title><rect width="440" height="302" rx="12" fill="#f2f6fb"/><text x="220" y="26" text-anchor="middle" fill="#174577" font-weight="650">The crops stay fixed. Only the centers move.</text>
+<text x="22" y="77" text-anchor="middle" fill="#174577" font-weight="650">0</text>
+<line x1="52" y1="72" x2="403" y2="72" stroke="#97a6bd" stroke-width="2"/>
+<line x1="110.5" y1="50" x2="110.5" y2="95" stroke="#ab4426" stroke-width="2"/>
+<circle cx="52" cy="72" r="6" fill="#174577"/>
+<text x="52" y="61" text-anchor="middle" fill="#174577" font-weight="450">0</text>
+<circle cx="130" cy="72" r="6" fill="#174577"/>
+<text x="130" y="61" text-anchor="middle" fill="#174577" font-weight="450">2</text>
+<circle cx="169" cy="72" r="6" fill="#174577"/>
+<text x="169" y="61" text-anchor="middle" fill="#174577" font-weight="450">3</text>
+<circle cx="364" cy="72" r="6" fill="#174577"/>
+<text x="364" y="61" text-anchor="middle" fill="#174577" font-weight="450">8</text>
+<circle cx="403" cy="72" r="6" fill="#174577"/>
+<text x="403" y="61" text-anchor="middle" fill="#174577" font-weight="450">9</text>
+<path d="M52 80l-7 13h14z" fill="#007568"/><path d="M169 80l-7 13h14z" fill="#007568"/><text x="22" y="141" text-anchor="middle" fill="#174577" font-weight="650">1</text>
+<line x1="52" y1="136" x2="403" y2="136" stroke="#97a6bd" stroke-width="2"/>
+<line x1="159.25" y1="114" x2="159.25" y2="159" stroke="#ab4426" stroke-width="2"/>
+<circle cx="52" cy="136" r="6" fill="#174577"/>
+<text x="52" y="125" text-anchor="middle" fill="#174577" font-weight="450">0</text>
+<circle cx="130" cy="136" r="6" fill="#174577"/>
+<text x="130" y="125" text-anchor="middle" fill="#174577" font-weight="450">2</text>
+<circle cx="169" cy="136" r="6" fill="#174577"/>
+<text x="169" y="125" text-anchor="middle" fill="#174577" font-weight="450">3</text>
+<circle cx="364" cy="136" r="6" fill="#174577"/>
+<text x="364" y="125" text-anchor="middle" fill="#174577" font-weight="450">8</text>
+<circle cx="403" cy="136" r="6" fill="#174577"/>
+<text x="403" y="125" text-anchor="middle" fill="#174577" font-weight="450">9</text>
+<path d="M52 144l-7 13h14z" fill="#007568"/><path d="M266.5 144l-7 13h14z" fill="#007568"/><text x="22" y="205" text-anchor="middle" fill="#174577" font-weight="650">2</text>
+<line x1="52" y1="200" x2="403" y2="200" stroke="#97a6bd" stroke-width="2"/>
+<line x1="201.5" y1="178" x2="201.5" y2="223" stroke="#ab4426" stroke-width="2"/>
+<circle cx="52" cy="200" r="6" fill="#174577"/>
+<text x="52" y="189" text-anchor="middle" fill="#174577" font-weight="450">0</text>
+<circle cx="130" cy="200" r="6" fill="#174577"/>
+<text x="130" y="189" text-anchor="middle" fill="#174577" font-weight="450">2</text>
+<circle cx="169" cy="200" r="6" fill="#174577"/>
+<text x="169" y="189" text-anchor="middle" fill="#174577" font-weight="450">3</text>
+<circle cx="364" cy="200" r="6" fill="#174577"/>
+<text x="364" y="189" text-anchor="middle" fill="#174577" font-weight="450">8</text>
+<circle cx="403" cy="200" r="6" fill="#174577"/>
+<text x="403" y="189" text-anchor="middle" fill="#174577" font-weight="450">9</text>
+<path d="M91 208l-7 13h14z" fill="#007568"/><path d="M312.0 208l-7 13h14z" fill="#007568"/><text x="22" y="269" text-anchor="middle" fill="#174577" font-weight="650">3</text>
+<line x1="52" y1="264" x2="403" y2="264" stroke="#97a6bd" stroke-width="2"/>
+<line x1="250.25" y1="242" x2="250.25" y2="287" stroke="#ab4426" stroke-width="2"/>
+<circle cx="52" cy="264" r="6" fill="#174577"/>
+<text x="52" y="253" text-anchor="middle" fill="#174577" font-weight="450">0</text>
+<circle cx="130" cy="264" r="6" fill="#174577"/>
+<text x="130" y="253" text-anchor="middle" fill="#174577" font-weight="450">2</text>
+<circle cx="169" cy="264" r="6" fill="#174577"/>
+<text x="169" y="253" text-anchor="middle" fill="#174577" font-weight="450">3</text>
+<circle cx="364" cy="264" r="6" fill="#174577"/>
+<text x="364" y="253" text-anchor="middle" fill="#174577" font-weight="450">8</text>
+<circle cx="403" cy="264" r="6" fill="#174577"/>
+<text x="403" y="253" text-anchor="middle" fill="#174577" font-weight="450">9</text>
+<path d="M117.0 272l-7 13h14z" fill="#007568"/><path d="M383.5 272l-7 13h14z" fill="#007568"/></svg>

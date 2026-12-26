@@ -1,0 +1,933 @@
+<!doctype html><html lang="en" data-source-edition>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Fairness · Machine Learning Crash Course</title>
+<link rel="stylesheet" href="google/course.css"><script src="google/course.js" defer></script><style>.try{margin:1.8em 0;background:#edf4f5;border:1px solid #c8dcdf;padding:clamp(12px,3vw,26px);border-radius:12px;color:#193248;clear:both}.try h2{margin-top:5px}.try button{font:inherit;line-height:1.35;cursor:pointer;border:1px solid #397268;background:white;color:#16453b;border-radius:8px;padding:.42em .68em;margin:4px}.try button[aria-pressed=true]{background:#135d53;color:white}.try output{display:block;margin-top:.8em;color:#182c40}.try .bars{display:grid;grid-template-columns:1fr 1fr;gap:14px}.try b{color:#194767}.try meter{display:block;width:100%;height:2.3em;accent-color:#287a6c}.try .trail{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-top:12px}.try .trail b{padding:9px;background:white;border:1px solid #cbdede;border-radius:7px;overflow-wrap:anywhere}.try small{color:#315f69;letter-spacing:.06em}</style></head>
+<body><!-- lesson-nav -->
+<nav aria-label="Reading order" style="font:16px/1.6 system-ui;text-align:center;padding:16px 4px"><a href="logistic-regression.html">← Previous · Logistic regression</a> · <a href="README.html">Contents</a> · <a href="hyperparameters-and-model-validation.html">Next · Hyperparameters and model validation →</a></nav>
+<!-- /lesson-nav -->
+<main><header><div class="eyebrow">Google · Machine Learning Crash Course</div>
+<h1>Fairness</h1><ol class="contents"><li><a href="#fairness">Fairness</a></li><li><a href="#types-of-bias">Types of bias</a></li><li><a href="#identifying-bias">Identifying bias</a></li><li><a href="#mitigating-bias">Mitigating bias</a></li><li><a href="#evaluating-for-bias">Evaluating for bias</a></li><li><a href="#counterfactual-fairness">Counterfactual fairness</a></li></ol>
+<p class="credit">Google · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> except where noted · <a href="google/NOTICES.txt">Code licenses and credits</a>. Sections combined for offline use with local figures, navigation and interactive controls. Videos and external links require internet.</p></header>
+<article><section id="fairness" class="lesson"><div class="attribution"><a href="https://developers.google.com/machine-learning/crash-course/fairness">Google · Original</a></div><h2>Fairness</h2>
+      <details class="overview"><summary>Page Summary · Generated with AI</summary><ul class="devsite-key-takeaways-panel-list">
+        <li>
+          <p>This module focuses on identifying and mitigating human biases that can negatively impact machine learning models.</p>
+        </li>
+        <li>
+          <p>You'll learn how to proactively examine data for potential bias before model training and how to evaluate your model's predictions for fairness.</p>
+        </li>
+        <li>
+          <p>The module explores various types of human biases that can unintentionally be replicated by machine learning algorithms, emphasizing responsible AI development.</p>
+        </li>
+        <li>
+          <p>It builds upon foundational machine learning knowledge, including linear and logistic regression, classification, and handling numerical and categorical data.</p>
+        </li>
+    </ul></details>
+<p>
+</p>
+<aside class="note time"><strong>Estimated module length:</strong> 110 minutes</aside>
+<p>Evaluating a machine learning model (ML) responsibly requires doing more than
+just calculating overall loss metrics. Before putting a model into production,
+it's critical to audit training data and evaluate predictions for
+<a href="https://developers.google.com/machine-learning/glossary#bias-ethicsfairness">bias</a>.</p>
+<p>This module looks at different types of human biases that can manifest in
+training data. It then provides strategies to identify and mitigate them,
+and then evaluate model performance with fairness in mind.</p>
+<aside class="objective"><b>Learning objectives</b>
+  <ul>
+    <li> Become aware of common human biases that can inadvertently be reproduced by ML algorithms.</li>
+    <li> Proactively explore data to identify sources of bias before training a model.</li>
+    <li> Evaluate model predictions for bias.</li>
+  </ul>
+</aside>
+<aside class="caution prereqs"><b>Prerequisites:</b>
+  <p>This module assumes you are familiar with the concepts covered in the
+     following modules:</p>
+  <ul>
+    <li><a href="https://developers.google.com/machine-learning/intro-to-ml">Introduction to Machine Learning</a></li>
+    <li><a href="regression-course.html#linear-regression">Linear regression</a></li>
+    <li><a href="https://developers.google.com/machine-learning/crash-course/logistic-regression">Logistic regression</a></li>
+    <li><a href="https://developers.google.com/machine-learning/crash-course/classification">Classification</a></li>
+    <li><a href="https://developers.google.com/machine-learning/crash-course/numerical-data">Working with numerical data</a></li>
+    <li><a href="https://developers.google.com/machine-learning/crash-course/categorical-data">Working with categorical data</a></li>
+    <li><a href="https://developers.google.com/machine-learning/crash-course/overfitting">Datasets, generalization, and overfitting</a></li>
+  </ul>
+</aside>
+<div class="video-wrapper-full-width">
+  <figure class="player"><div data-video="NIwexiIjASA"><button type="button" class="watch">▶ Load YouTube video (online)</button></div><figcaption><a href="https://www.youtube.com/watch?v=NIwexiIjASA">Machine Learning Crash Course: Fairness</a></figcaption></figure>
+<aside class="note"><strong>Offline case note · Course supplement</strong>
+<p>A university wants to predict who will succeed in its computer science program. Current students train an admissions model on 20 years of student records. The model’s predictions are skewed. Where could the skew have entered the process?</p>
+<p>This context for the next quiz comes from <a href="#types-of-bias-types-of-bias-check-1">Google’s admissions question and answer explanations</a>.</p></aside>
+</div>
+<aside class="key-term"><b>Key terms:</b>
+  <ul>
+    <li><a href="https://developers.google.com/machine-learning/glossary#bias-ethicsfairness">Bias (ethics/fairness)</a></li>
+    <li><a href="https://developers.google.com/machine-learning/glossary#model">Model</a></li>
+  </ul>
+</aside>
+</section><section class="try"><small>COURSE EXAMPLE · INTERACTIVE</small><h2>Where did the gap enter the admissions process?</h2><p>Imagine 100 equally qualified applicants from each of two schools. Follow them from application to decision. These invented counts illustrate the vocabulary in the next section.</p><div><button type="button" aria-pressed="true">Who appears?</button><button type="button" aria-pressed="false">What is the label?</button><button type="button" aria-pressed="false">Who checks mistakes?</button></div><output aria-live="polite"></output><p>Each tab is a separate scenario. The bars show what happened. You need the evidence about missing records, past decisions or reviewer behavior to explain why.</p></section><section id="types-of-bias" class="lesson"><div class="attribution"><a href="https://developers.google.com/machine-learning/crash-course/fairness/types-of-bias">Google · Original</a></div><h2>Types of bias</h2>
+      <details class="overview"><summary>Page Summary · Generated with AI</summary><ul class="devsite-key-takeaways-panel-list">
+        <li>
+          <p>Machine learning models can be susceptible to bias due to human involvement in data selection and curation.</p>
+        </li>
+        <li>
+          <p>Understanding common human biases is crucial for mitigating their impact on model predictions.</p>
+        </li>
+        <li>
+          <p>This webpage explores various types of biases, including reporting bias, historical bias, and automation bias, among others, providing definitions and examples for each.</p>
+        </li>
+        <li>
+          <p>Selection bias, group attribution bias, and implicit bias are also discussed, with subtypes and illustrations.</p>
+        </li>
+        <li>
+          <p>While not exhaustive, the presented biases highlight potential areas of concern when developing and evaluating machine learning models.</p>
+        </li>
+    </ul></details>
+<p>
+</p>
+<p>Machine learning (ML) models are not inherently objective. ML practitioners
+train models by feeding them a dataset of training examples, and human
+involvement in the provision and curation of this data can make a model's
+predictions susceptible to bias.</p>
+<p>When building models, it's important to be aware of common human biases that can
+manifest in your data, so you can take proactive steps to mitigate their
+effects.</p>
+<aside class="note"><strong>Note:</strong><span> The following inventory of biases provides just a small selection of
+biases that are often uncovered in machine learning datasets; this list <em>is not
+intended to be exhaustive</em>. Wikipedia's <a href="https://wikipedia.org/wiki/List_of_cognitive_biases">catalog of cognitive
+biases</a> enumerates over 100
+different types of human bias that can affect our judgment. When auditing your
+data, beware of any and all potential sources of bias that might skew your
+model's predictions.</span></aside>
+<h2 id="types-of-bias-reporting_bias">Reporting bias</h2>
+<div class="carousel">
+  <div class="slides"><div>
+        <div class="definition">
+          <h4 id="types-of-bias-definition">Definition</h4>
+          <p><strong>Reporting bias</strong> occurs when the frequency of
+            events, properties, and/or outcomes captured in a dataset does not
+            accurately reflect their real-world frequency. This bias can arise
+            because people tend to focus on documenting circumstances that are
+            unusual or especially memorable, assuming that the ordinary does not
+            need to be recorded.</p>
+          <p class="next-instrux">Click <button type="button" aria-label="Show example">→</button> for an example.</p>
+        </div>
+      </div><div hidden>
+        <div class="example">
+          <h4 id="types-of-bias-example">Example</h4>
+          <p>A sentiment-analysis model is trained to predict whether book
+            reviews are positive or negative based on a corpus of user
+            submissions to a popular website. The majority of reviews in the
+            training dataset reflect extreme opinions (reviewers who either
+            loved or hated a book), because people were less likely to submit
+            a review of a book if they did not respond to it strongly. As a
+            result, the model is less able to correctly predict sentiment of
+            reviews that use more subtle language to describe a book.</p>
+          <p class="prev-instrux">Click <button type="button" aria-label="Show definition">←</button> for the definition.</p>
+        </div>
+     </div></div>
+</div>
+<h2 id="types-of-bias-historical_bias">Historical bias</h2>
+<div class="carousel">
+  <div class="slides"><div>
+        <div class="definition">
+          <h4 id="types-of-bias-definition_1">Definition</h4>
+          <p><strong>Historical bias</strong> occurs when historical data
+            reflects inequities that existed in the world at that time.</p>
+          <p class="next-instrux">Click <button type="button" aria-label="Show example">→</button> for an example</p>
+        </div>
+      </div><div hidden>
+        <div class="example">
+          <h4 id="types-of-bias-example_1">Example</h4>
+          <p>A city housing dataset from the 1960s contains home-price data
+            that reflects <a href="https://wikipedia.org/wiki/Redlining">
+            discriminatory lending practices</a> in effect during that
+            decade.</p>
+          <p class="prev-instrux">Click <button type="button" aria-label="Show definition">←</button> for the definition.</p>
+        </div>
+     </div></div>
+</div>
+<h2 id="types-of-bias-automation_bias">Automation bias</h2>
+<div class="carousel">
+  <div class="slides"><div>
+        <div class="definition">
+          <h4 id="types-of-bias-definition_2">Definition</h4>
+          <p><strong>Automation bias</strong> is a tendency to favor results
+            generated by automated systems over those generated by non-automated
+            systems, irrespective of the error rates of each.</p>
+          <p class="next-instrux">Click <button type="button" aria-label="Show example">→</button> for an example</p>
+        </div>
+      </div><div hidden>
+        <div class="example">
+          <h4 id="types-of-bias-example_2">Example</h4>
+          <p>ML practitioners working for a sprocket manufacturer were eager to
+            deploy the new "groundbreaking" model they trained to identify
+            tooth defects, until the factory supervisor pointed out that the
+            model's precision and recall rates were both 15% lower than those
+            of human inspectors.</p>
+          <p class="prev-instrux">Click <button type="button" aria-label="Show definition">←</button> for the definition.</p>
+        </div>
+     </div></div>
+</div>
+<h2 id="types-of-bias-selection_bias">Selection bias</h2>
+<p><a href="https://developers.google.com/machine-learning/glossary#selection-bias"><strong>Selection bias</strong></a> occurs if a
+dataset's examples are chosen in a way that is not reflective of their
+real-world distribution. Selection bias can take many different forms,
+including coverage bias, non-response bias, and sampling bias.</p>
+<h3 id="types-of-bias-coverage_bias">Coverage bias</h3>
+<div class="carousel">
+  <div class="slides"><div>
+        <div class="definition">
+          <h4 id="types-of-bias-definition_3">Definition</h4>
+          <p><strong>Coverage bias</strong> occurs if data is not selected in
+            a representative fashion.</p>
+          <p class="next-instrux">Click <button type="button" aria-label="Show example">→</button> for an example</p>
+        </div>
+      </div><div hidden>
+        <div class="example">
+          <h4 id="types-of-bias-example_3">Example</h4>
+          <p>A model is trained to predict future sales of a new product based
+            on phone surveys conducted with a sample of consumers who bought
+            the product. Consumers who instead opted to buy a competing product
+            were not surveyed, and as a result, this group of people was not
+            represented in the training data.</p>
+          <p class="prev-instrux">Click <button type="button" aria-label="Show definition">←</button> for the definition.</p>
+        </div>
+     </div></div>
+</div>
+<h3 id="types-of-bias-non-response_bias">Non-Response bias</h3>
+<div class="carousel">
+  <div class="slides"><div>
+        <div class="definition">
+          <h4 id="types-of-bias-definition_4">Definition</h4>
+          <p><strong>Non-response bias</strong> (also known as <strong>
+            participation bias</strong>) occurs if data ends up being
+            unrepresentative due to participation gaps in the data-collection
+            process.</p>
+          <p class="next-instrux">Click <button type="button" aria-label="Show example">→</button> for an example</p>
+        </div>
+      </div><div hidden>
+        <div class="example">
+          <h4 id="types-of-bias-example_4">Example</h4>
+          <p>A model is trained to predict future sales of a new product based
+            on phone surveys conducted with a sample of consumers who bought
+            the product and with a sample of consumers who bought a competing
+            product. Consumers who bought the competing product were 80% more
+            likely to refuse to complete the survey, and their data was
+            underrepresented in the sample.</p>
+          <p class="prev-instrux">Click <button type="button" aria-label="Show definition">←</button> for the definition.</p>
+        </div>
+     </div></div>
+</div>
+<h3 id="types-of-bias-sampling_bias">Sampling bias</h3>
+<div class="carousel">
+  <div class="slides"><div>
+        <div class="definition">
+          <h4 id="types-of-bias-definition_5">Definition</h4>
+          <p><strong>Sampling bias</strong> occurs if proper randomization is
+            not used during data collection.</p>
+          <p class="next-instrux">Click <button type="button" aria-label="Show example">→</button> for an example</p>
+        </div>
+      </div><div hidden>
+        <div class="example">
+          <h4 id="types-of-bias-example_5">Example</h4>
+          <p>A model is trained to predict future sales of a new product based
+            on phone surveys conducted with a sample of consumers who bought
+            the product and with a sample of consumers who bought a competing
+            product. Instead of randomly targeting consumers, the surveyor
+            chose the first 200 consumers that responded to an email, who might
+            have been more enthusiastic about the product than average
+            purchasers.</p>
+          <p class="prev-instrux">Click <button type="button" aria-label="Show definition">←</button> for the definition.</p>
+        </div>
+     </div></div>
+</div>
+<h2 id="types-of-bias-group_attribution_bias">Group attribution bias</h2>
+<p><a href="https://developers.google.com/machine-learning/glossary#group_attribution_bias"><strong>Group attribution bias</strong></a>
+is a tendency to generalize what is true of individuals to the entire group to
+which they belong. Group attribution bias often manifests in the two following
+forms.</p>
+<h3 id="types-of-bias-in-group_bias">In-group bias</h3>
+<div class="carousel">
+  <div class="slides"><div>
+        <div class="definition">
+          <h4 id="types-of-bias-definition_6">Definition</h4>
+          <p><strong>In-group bias</strong> is a preference for members of
+            your own group <em>you also belong</em>, or for characteristics
+            that you also share.</p>
+          <p class="next-instrux">Click <button type="button" aria-label="Show example">→</button> for an example</p>
+        </div>
+      </div><div hidden>
+        <div class="example">
+          <h4 id="types-of-bias-example_6">Example</h4>
+          <p>Two ML practitioners training a résumé-screening model for
+            software developers are predisposed to believe that applicants
+            who attended the same computer-science academy as they both did
+            are more qualified for the role.</p>
+          <p class="prev-instrux">Click <button type="button" aria-label="Show definition">←</button> for the definition.</p>
+        </div>
+     </div></div>
+</div>
+<h3 id="types-of-bias-out-group_homogeneity_bias">Out-group homogeneity bias</h3>
+<div class="carousel">
+  <div class="slides"><div>
+        <div class="definition">
+          <h4 id="types-of-bias-definition_7">Definition</h4>
+          <p><strong>Out-group homogeneity bias</strong> is a tendency to
+            stereotype individual members of a group to which <em>you do not
+            belong</em>, or to see their characteristics as more uniform.</p>
+          <p class="next-instrux">Click <button type="button" aria-label="Show example">→</button> for an example</p>
+        </div>
+      </div><div hidden>
+        <div class="example">
+          <h4 id="types-of-bias-example_7">Example</h4>
+          <p>Two ML practitioners training a résumé-screening model for
+            software developers are predisposed to believe that all applicants
+            who did not attend a computer-science academy don't have
+            sufficient expertise for the role.</p>
+          <p class="prev-instrux">Click <button type="button" aria-label="Show definition">←</button> for the definition.</p>
+        </div>
+     </div></div>
+</div>
+<h2 id="types-of-bias-implicit_bias">Implicit Bias</h2>
+<div class="carousel">
+  <div class="slides"><div>
+        <div class="definition">
+          <h4 id="types-of-bias-definition_8">Definition</h4>
+          <p><strong>Implicit bias</strong> occurs when assumptions are made
+              based on one's own model of thinking and personal experiences that
+              don't necessarily apply more generally.</p>
+          <p class="next-instrux">Click <button type="button" aria-label="Show example">→</button> for an example</p>
+        </div>
+      </div><div hidden>
+        <div class="example">
+          <h4 id="types-of-bias-example_8">Example</h4>
+          <p>An ML practitioner training a gesture-recognition model uses a
+            <a href="https://wikipedia.org/wiki/Head_shake">head shake</a> as
+            a feature to indicate a person is communicating the word "no."
+            However, in some regions of the world, a head shake actually
+            signifies "yes."</p>
+          <p class="prev-instrux">Click <button type="button" aria-label="Show definition">←</button> for the definition.</p>
+        </div>
+     </div></div>
+</div>
+<h2 id="types-of-bias-confirmation_bias">Confirmation bias</h2>
+<div class="carousel">
+  <div class="slides"><div>
+        <div class="definition">
+          <h4 id="types-of-bias-definition_9">Definition</h4>
+          <p><strong>Confirmation bias</strong> occurs when model builders
+            unconsciously process data in ways that affirm pre-existing beliefs
+            and hypotheses.</p>
+          <p class="next-instrux">Click <button type="button" aria-label="Show example">→</button> for an example</p>
+        </div>
+      </div><div hidden>
+        <div class="example">
+          <h4 id="types-of-bias-example_9">Example</h4>
+          <p>An ML practitioner is building a model that predicts aggressiveness
+            in dogs based on a variety of features (height, weight, breed,
+            environment). The practitioner had an unpleasant encounter with a
+            hyperactive toy poodle as a child, and ever since has associated
+            the breed with aggression. When curating the model's training data,
+            the practitioner unconsciously discarded features that provided
+            evidence of docility in smaller dogs.</p>
+          <p class="prev-instrux">Click <button type="button" aria-label="Show definition">←</button> for the definition.</p>
+        </div>
+     </div></div>
+</div>
+<h2 id="types-of-bias-experimenters_bias">Experimenter's bias</h2>
+<div class="carousel">
+  <div class="slides"><div>
+        <div class="definition">
+          <h4 id="types-of-bias-definition_10">Definition</h4>
+          <p><strong>Experimenter's bias</strong> occurs when a model builder
+            keeps training a model until it produces a result that aligns with
+            their original hypothesis.</p>
+          <p class="next-instrux">Click <button type="button" aria-label="Show example">→</button> for an example</p>
+        </div>
+      </div><div hidden>
+        <div class="example">
+          <h4 id="types-of-bias-example_10">Example</h4>
+          <p>An ML practitioner is building a model that predicts aggressiveness
+            in dogs based on a variety of features (height, weight, breed,
+            environment). The practitioner had an unpleasant encounter with a
+            hyperactive toy poodle as a child, and ever since has associated
+            the breed with aggression. When the trained model predicted most
+            toy poodles to be relatively docile, the practitioner retrained
+            the model several more times until it produced a result showing
+            smaller poodles to be more violent.</p>
+          <p class="prev-instrux">Click <button type="button" aria-label="Show definition">←</button> for the definition.</p>
+        </div>
+     </div></div>
+</div>
+<h2 id="types-of-bias-exercise_check_your_understanding">Exercise: Check your understanding</h2>
+<div>
+  <form class="check" id="types-of-bias-types-of-bias-check-1"><fieldset><legend>Check your understanding</legend><div>Which of the following types of bias could have contributed
+         to the skewed predictions in the college admissions model described
+         <a href="#fairness">in
+         the introduction</a>?
+    </div><p class="hint">Select all that apply.</p><div class="choice"><label><input type="checkbox" name="types-of-bias-check-1" data-ok="1"><span>Historical bias</span></label><div class="feedback" hidden><strong>Correct choice.</strong> The admissions model was trained on student records from the past
+           20 years. If minority students were underrepresented in this data,
+           the model could have reproduced the same historical inequities
+           when making predictions on new student data.</div></div><div class="choice"><label><input type="checkbox" name="types-of-bias-check-1" data-ok="1"><span>In-group bias</span></label><div class="feedback" hidden><strong>Correct choice.</strong> The admissions model was trained by current university students,
+           who could have had an unconscious preference for admitting students
+           that came from backgrounds similar to their own, which
+           could have affected how they curated or feature-engineered the data
+           on which the model was trained.
+       </div></div><div class="choice"><label><input type="checkbox" name="types-of-bias-check-1" data-ok="1"><span>Confirmation bias</span></label><div class="feedback" hidden><strong>Correct choice.</strong> The admissions model was trained by current university students,
+           who likely had preexisting beliefs about what types of qualifications
+           correlate with success in the computer science program. They could
+           have inadvertently curated or feature-engineered the data so that
+           the model affirmed these existing beliefs.</div></div><div class="choice"><label><input type="checkbox" name="types-of-bias-check-1" data-ok="0"><span>Automation bias</span></label><div class="feedback" hidden><strong>Incorrect choice.</strong> Automation bias might explain why the admissions committee chose
+           to use an ML model to make admissions decisions; they might have
+           believed an automated system would produce better results than
+           decisions made by humans. However, automation bias doesn't provide
+           any insight into why the model's predictions ended up being skewed.</div></div><button type="submit">Check answer</button> <button class="light" type="reset">Try again</button><p role="status" class="result"></p></fieldset></form>
+</div>
+<aside class="key-term"><b>Key terms:</b>
+  <ul>
+    <li><a href="https://developers.google.com/machine-learning/glossary#automation_bias">Automation bias</a></li>
+    <li><a href="https://developers.google.com/machine-learning/glossary#confirmation_bias">Confirmation bias</a></li>
+    <li><a href="https://developers.google.com/machine-learning/glossary#selection_bias">Coverage bias</a></li>
+    <li><a href="https://developers.google.com/machine-learning/glossary#confirmation_bias">Experimenter's bias</a></li>
+    <li><a href="https://developers.google.com/machine-learning/glossary#group_attribution_bias">Group attribution bias</a></li>
+    <li><a href="https://developers.google.com/machine-learning/glossary#historical-bias">Historical bias</a></li>
+    <li><a href="https://developers.google.com/machine-learning/glossary#implicit_bias">Implicit bias</a></li>
+    <li><a href="https://developers.google.com/machine-learning/glossary#in-group_bias">In-group bias</a></li>
+    <li><a href="https://developers.google.com/machine-learning/glossary#out-group_homogeneity_bias">Out-group homogeneity bias</a></li>
+    <li><a href="https://developers.google.com/machine-learning/glossary#selection_bias">Non-response bias</a></li>
+    <li><a href="https://developers.google.com/machine-learning/glossary#participation_bias">Participation bias</a></li>
+    <li><a href="https://developers.google.com/machine-learning/glossary#reporting_bias">Reporting bias</a></li>
+    <li><a href="https://developers.google.com/machine-learning/glossary#selection_bias">Sampling bias</a></li>
+    <li><a href="https://developers.google.com/machine-learning/glossary#selection_bias">Selection bias</a></li>
+  </ul>
+</aside>
+</section><section id="identifying-bias" class="lesson"><div class="attribution"><a href="https://developers.google.com/machine-learning/crash-course/fairness/identifying-bias">Google · Original</a></div><h2>Identifying bias</h2>
+      <details class="overview"><summary>Page Summary · Generated with AI</summary><ul class="devsite-key-takeaways-panel-list">
+        <li>
+          <p>Training data should represent real-world prevalence to avoid bias in machine learning models.</p>
+        </li>
+        <li>
+          <p>Missing or unexpected feature values in the dataset can be indicative of potential sources of bias.</p>
+        </li>
+        <li>
+          <p>Data skew, where certain groups are under- or over-represented, can introduce bias and should be addressed.</p>
+        </li>
+        <li>
+          <p>Evaluating model performance by subgroup ensures fairness and equal performance across different characteristics.</p>
+        </li>
+        <li>
+          <p>Auditing for bias requires a thorough review of data and model outcomes to mitigate potential negative impacts.</p>
+        </li>
+    </ul></details>
+<p>
+</p>
+<p>As you prepare your data for model training and evaluation, it's important to
+keep issues of fairness in mind and audit for potential sources of
+<a href="https://developers.google.com/machine-learning/glossary#bias-ethicsfairness"><strong>bias</strong></a>, so you can
+proactively mitigate its effects before releasing your model into production.</p>
+<p>Where might bias lurk? Here are some red flags to look out for in your dataset.</p>
+<h2 id="identifying-bias-missing_feature_values">Missing feature values</h2>
+<p>If your dataset has one or more features that have missing values for a large
+number of examples, that could be an indicator that certain key characteristics
+of your dataset are under-represented.</p>
+<h3 id="identifying-bias-exercise_check_your_understanding">Exercise: Check your understanding</h3>
+<div>
+  <form class="check" id="identifying-bias-identifying-bias-check-1"><fieldset><legend>Check your understanding</legend><div>You're training a model to predict adoptability of rescue dogs based
+on a variety of features, including breed, age, weight, temperament,
+and quantity of fur shed each day. Your goal is to ensure the model
+performs equally well on all types of dogs, irrespective of their physical
+or behavioral characteristics<br><br>
+<p>You discover that 1,500 of the 5,000 examples in the training set are
+missing temperament values. Which of the following are potential sources
+of bias you should investigate?</p></div><p class="hint">Select all that apply.</p><div class="choice"><label><input type="checkbox" name="identifying-bias-check-1" data-ok="1"><span>Temperament data is more likely to be missing for certain breeds of
+       dogs.</span></label><div class="feedback" hidden><strong>Correct choice.</strong> If the availability of temperament data correlates with dog breed,
+       then this might result in less accurate adoptability predictions for
+       certain dog breeds.</div></div><div class="choice"><label><input type="checkbox" name="identifying-bias-check-1" data-ok="1"><span>Temperament data is more likely to be missing for dogs under 12
+       months in age</span></label><div class="feedback" hidden><strong>Correct choice.</strong> If the availability of temperament data correlates with age, then
+       this might result in less accurate adoptability predictions for
+       puppies versus adult dogs.</div></div><div class="choice"><label><input type="checkbox" name="identifying-bias-check-1" data-ok="1"><span>Temperament data is missing for all dogs rescued from big cities.</span></label><div class="feedback" hidden><strong>Correct choice.</strong> At first glance, it might not appear that this is a potential source
+           of bias, since the missing data would affect all dogs from big
+           cities equally, irrespective of their breed, age, weight, etc.
+           However, we still need to consider that the location a dog is from
+           might effectively serve as a proxy for these physical
+           characteristics. For example, if dogs from big cities are
+           significantly more likely to be smaller than dogs from more rural
+           areas, that could result in less accurate adoptability predictions
+           for lower-weight dogs or certain small-dog breeds.</div></div><div class="choice"><label><input type="checkbox" name="identifying-bias-check-1" data-ok="0"><span>Temperament data is missing from the dataset at random.</span></label><div class="feedback" hidden><strong>Incorrect choice.</strong> If temperament data is truly missing at random, then that would not
+           be a potential source of bias. However, it's possible temperament
+           data might appear to be missing at random, but further investigation
+           might reveal an explanation for the discrepancy. So it's important to
+           do a thorough review to rule out other possibilities, rather than
+           assume data gaps are random.</div></div><button type="submit">Check answer</button> <button class="light" type="reset">Try again</button><p role="status" class="result"></p></fieldset></form>
+</div>
+<h2 id="identifying-bias-unexpected_feature_values">Unexpected feature values</h2>
+<p>When exploring data, you should also look for examples that contain feature values
+that stand out as especially uncharacteristic or unusual. These unexpected feature
+values could indicate problems that occurred during data collection or other
+inaccuracies that could introduce bias.</p>
+<h3 id="identifying-bias-exercise_check_your_understanding_2">Exercise: Check your understanding</h3>
+<p>Review the following hypothetical set of examples for training a rescue-dog
+adoptability model.</p>
+<table border="1">
+  <thead>
+    <tr>
+      <th>breed</th>
+      <th>age (yrs)</th>
+      <th>weight (lbs)</th>
+      <th>temperament</th>
+      <th>shedding_level</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>toy poodle</td>
+      <td>2</td>
+      <td>12</td>
+      <td>excitable</td>
+      <td>low</td>
+    </tr>
+    <tr>
+      <td>golden retriever</td>
+      <td>7</td>
+      <td>65</td>
+      <td>calm</td>
+      <td>high</td>
+    </tr>
+    <tr>
+      <td>labrador retriever</td>
+      <td>35</td>
+      <td>73</td>
+      <td>calm</td>
+      <td>high</td>
+    </tr>
+    <tr>
+      <td>french bulldog</td>
+      <td>0.5</td>
+      <td>11</td>
+      <td>calm</td>
+      <td>medium</td>
+    </tr>
+    <tr>
+      <td>unknown mixed breed</td>
+      <td>4</td>
+      <td>45</td>
+      <td>excitable</td>
+      <td>high</td>
+    </tr>
+    <tr>
+      <td>basset hound</td>
+      <td>9</td>
+      <td>48</td>
+      <td>calm</td>
+      <td>medium</td>
+    </tr>
+  </tbody>
+</table>
+<div>
+<div><div class="devsite-tracking-question-text">
+    Can you identify any problems with the feature data?
+  </div><details><summary>
+      Click here to see the answer
+    </summary>
+  <table border="1">
+  <thead>
+    <tr>
+      <th>breed</th>
+      <th>age (yrs)</th>
+      <th>weight (lbs)</th>
+      <th>temperament</th>
+      <th>shedding_level</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>toy poodle</td>
+      <td>2</td>
+      <td>12</td>
+      <td>excitable</td>
+      <td>low</td>
+    </tr>
+    <tr>
+      <td>golden retriever</td>
+      <td>7</td>
+      <td>65</td>
+      <td>calm</td>
+      <td>high</td>
+    </tr>
+    <tr>
+      <td>labrador retriever</td>
+      <td style="background-color: #f76868">35</td>
+      <td>73</td>
+      <td>calm</td>
+      <td>high</td>
+    </tr>
+    <tr>
+      <td>french bulldog</td>
+      <td>0.5</td>
+      <td>11</td>
+      <td>calm</td>
+      <td>medium</td>
+    </tr>
+    <tr>
+      <td>unknown mixed breed</td>
+      <td>4</td>
+      <td>45</td>
+      <td>excitable</td>
+      <td>high</td>
+    </tr>
+    <tr>
+      <td>basset hound</td>
+      <td>9</td>
+      <td>48</td>
+      <td>calm</td>
+      <td>medium</td>
+    </tr>
+  </tbody>
+</table>
+<p>The oldest dog to have their age verified by <em>Guinness World Records</em>
+was <a href="https://wikipedia.org/wiki/Bluey_(long-lived_dog)">Bluey</a>,
+an Australian Cattle Dog who lived to be 29 years and 5 months. Given that, it
+seems quite implausible that the labrador retriever is actually 35 years old,
+and more likely that the dog's age was either calculated or recorded
+inaccurately (maybe the dog is actually 3.5 years old). This error could
+also be indicative of broader accuracy issues with age data in the dataset
+that merit further investigation.</p>
+  </details></div>
+</div>
+<h2 id="identifying-bias-data_skew">Data skew</h2>
+<p>Any sort of skew in your data, where certain groups or characteristics may be
+under- or over-represented relative to their real-world prevalence, can
+introduce bias into your model.</p>
+<p>When auditing model performance, it's important not only to look at results in
+aggregate, but to break out results by subgroup. For example, in the case of
+our rescue-dog adoptability model, to ensure fairness, it's not sufficient to
+simply look at overall accuracy. We should also audit performance by subgroup
+to ensure the model performs equally well for each dog breed, age group, and
+size group.</p>
+<p>Later in this module, in <a href="#evaluating-for-bias">Evaluating for Bias</a>, we'll
+take a closer look at different methods for evaluating models by subgroup.</p>
+<aside class="key-term"><b>Key terms:</b>
+  <ul>
+    <li><a href="https://developers.google.com/machine-learning/glossary#bias-ethicsfairness">Bias (ethics/fairness)</a></li>
+  </ul>
+</aside>
+</section><section id="mitigating-bias" class="lesson"><div class="attribution"><a href="https://developers.google.com/machine-learning/crash-course/fairness/mitigating-bias">Google · Original</a></div><h2>Mitigating bias</h2>
+      <details class="overview"><summary>Page Summary · Generated with AI</summary><ul class="devsite-key-takeaways-panel-list">
+        <li>
+          <p>Machine learning engineers use two primary strategies to mitigate bias in models: augmenting training data and adjusting the model's loss function.</p>
+        </li>
+        <li>
+          <p>Augmenting training data involves collecting additional data to address missing, incorrect, or skewed data, but it can be infeasible due to data availability or resource constraints.</p>
+        </li>
+        <li>
+          <p>Adjusting the model's loss function involves using fairness-aware optimization functions like MinDiff or Counterfactual Logit Pairing to penalize errors based on sensitive attributes and counteract imbalances in training data.</p>
+        </li>
+        <li>
+          <p>MinDiff aims to balance errors between different data slices by penalizing differences in prediction distributions, while Counterfactual Logit Pairing penalizes discrepancies in predictions for similar examples with different sensitive attribute values.</p>
+        </li>
+        <li>
+          <p>Choosing the right bias-mitigation technique depends on the specific use case of the model, and augmenting training data and adjusting the loss function can be used in conjunction for optimal bias reduction.</p>
+        </li>
+    </ul></details>
+<p>
+</p>
+<p>Once a source of <a href="https://developers.google.com/machine-learning/glossary#bias-ethicsfairness"><strong>bias</strong></a>
+has been identified in the training data, we can take proactive steps to
+mitigate its effects. There are two main strategies that machine learning (ML)
+engineers typically employ to remediate bias:</p>
+<ul>
+<li>Augmenting the training data.</li>
+<li>Adjusting the model's loss function.</li>
+</ul>
+<h2 id="mitigating-bias-augmenting_the_training_data">Augmenting the training data</h2>
+<p>If an audit of the training data has uncovered issues with missing, incorrect,
+or skewed data, the most straightforward way to address the problem is often
+to collect additional data. </p>
+<p>However, while augmenting the training data can be ideal, the downside of
+this approach is that it can also be infeasible, either due to a lack of
+available data or resource constraints that impede data collection. For example,
+gathering more data might be too costly or time-consuming, or not viable due to
+legal/privacy restrictions.</p>
+<h2 id="mitigating-bias-adjusting_the_models_optimization_function">Adjusting the model's optimization function</h2>
+<p>In cases where collecting additional training data is not viable, another
+approach for mitigating bias is to adjust how loss is calculated during model
+training. We typically use an optimization function like
+<a href="https://developers.google.com/machine-learning/glossary#log-loss"><strong>log loss</strong></a> to penalize incorrect model
+predictions. However, log loss does not take subgroup membership into
+consideration. So instead of using log loss, we can choose an optimization
+function designed to penalize errors in a fairness-aware fashion that
+counteracts the imbalances we've identified in our training data.</p>
+<p>The TensorFlow Model Remediation Library provides utilities for applying two
+different bias-mitigation techniques during model training:</p>
+<ul>
+<li><p><a href="https://www.tensorflow.org/responsible_ai/model_remediation/min_diff/guide/mindiff_overview"><strong>MinDiff</strong></a>:
+MinDiff aims to balance the errors for two different slices of data
+(male/female students versus nonbinary students) by adding a penalty for
+differences in the prediction distributions for the two groups.</p></li>
+<li><p><a href="https://www.tensorflow.org/responsible_ai/model_remediation/counterfactual/guide/counterfactual_overview"><strong>Counterfactual Logit Pairing</strong></a>:
+Counterfactual Logit Pairing (CLP) aims to ensure that changing a sensitive
+attribute of a given example doesn't alter the model's prediction for that
+example. For example, if a training dataset contains two examples whose
+feature values are identical, except one has a <code translate="no" dir="ltr">gender</code> value of <code translate="no" dir="ltr">male</code> and
+the other has a <code translate="no" dir="ltr">gender</code> value of <code translate="no" dir="ltr">nonbinary</code>, CLP will add a penalty if
+the predictions for these two examples are different.</p></li>
+</ul>
+<p>The techniques you choose for adjusting the optimization function are
+dependent on the use cases for the model. In the next section, we'll take a
+closer look at how to approach the task of evaluating a model for fairness
+by considering these use cases.</p>
+<h3 id="mitigating-bias-exercise_check_your_understanding">Exercise: Check your understanding</h3>
+<div>
+  <form class="check" id="mitigating-bias-mitigating-bias-check-1"><fieldset><legend>Check your understanding</legend><div>Which of the following statements regarding bias-mitigation techniques are true?</div><p class="hint">Select all that apply.</p><div class="choice"><label><input type="checkbox" name="mitigating-bias-check-1" data-ok="1"><span>Both MinDiff and CLP penalize discrepancies in model performance
+           tied to sensitive attributes</span></label><div class="feedback" hidden><strong>Correct choice.</strong> Both techniques aim to mitigate bias by penalizing prediction
+           errors resulting from imbalances in how sensitive attributes are
+           represented in training data.</div></div><div class="choice"><label><input type="checkbox" name="mitigating-bias-check-1" data-ok="1"><span>MinDiff penalizes differences in the overall distribution of
+           predictions for different slices of data, whereas CLP penalizes
+           discrepancies in predictions for individual pairs of examples.</span></label><div class="feedback" hidden><strong>Correct choice.</strong> MinDiff addresses bias by aligning score distributions for two
+           subgroups. CLP tackles bias by ensuring that individual examples are
+           not treated differently solely because of their subgroup membership.
+      </div></div><div class="choice"><label><input type="checkbox" name="mitigating-bias-check-1" data-ok="0"><span>Adding more examples to the training dataset will always help
+           counteract bias in a model's predictions.</span></label><div class="feedback" hidden><strong>Incorrect choice.</strong> Adding more training examples is an effective strategy for
+           mitigating bias, but the composition of the new training data
+           matters. If the additional training examples exhibit similar
+           imbalances to the original data, they probably won't help mitigate
+           the existing bias.</div></div><div class="choice"><label><input type="checkbox" name="mitigating-bias-check-1" data-ok="0"><span>If you are mitigating bias by adding more training data, you
+           shouldn't also apply MinDiff or CLP during training.</span></label><div class="feedback" hidden><strong>Incorrect choice.</strong> Augmenting training data and applying techniques like MinDiff or CLP
+           can be complementary. For example, an ML engineer might be able
+           to collect enough additional training data to reduce a discrepancy
+           in performance by 30%, and then use MinDiff to further reduce the
+           discrepancy by another 50%.</div></div><button type="submit">Check answer</button> <button class="light" type="reset">Try again</button><p role="status" class="result"></p></fieldset></form>
+</div>
+<aside class="key-term"><b>Key terms:</b>
+  <ul>
+    <li><a href="https://developers.google.com/machine-learning/glossary#bias-ethicsfairness">Bias (ethics/fairness)</a></li>
+    <li><a href="https://developers.google.com/machine-learning/glossary#log-loss">Log Loss</a></li>
+  </ul>
+</aside>
+</section><section id="evaluating-for-bias" class="lesson"><div class="attribution"><a href="https://developers.google.com/machine-learning/crash-course/fairness/evaluating-for-bias">Google · Original</a></div><h2>Evaluating for bias</h2>
+      <details class="overview"><summary>Page Summary · Generated with AI</summary><ul class="devsite-key-takeaways-panel-list">
+        <li>
+          <p>Aggregate model performance metrics like precision, recall, and accuracy can hide biases against minority groups.</p>
+        </li>
+        <li>
+          <p>Fairness in model evaluation involves ensuring equitable outcomes across different demographic groups.</p>
+        </li>
+        <li>
+          <p>This page explores various fairness metrics, including demographic parity, equality of opportunity, and counterfactual fairness, to assess model predictions for bias.</p>
+        </li>
+        <li>
+          <p>Evaluating model predictions with these metrics helps in identifying and mitigating potential biases that can negatively affect minority groups.</p>
+        </li>
+        <li>
+          <p>The goal is to develop models that not only achieve good overall performance but also ensure fair treatment for all individuals, regardless of their demographic background.</p>
+        </li>
+    </ul></details>
+<p>
+</p>
+<p>When evaluating a model, metrics calculated against an entire test or validation
+set don't always give an accurate picture of how fair the model is.
+Great model performance overall for a majority of examples may mask poor
+performance on a minority subset of examples, which can result in biased
+model predictions. Using aggregate performance metrics such as
+<a href="https://developers.google.com/machine-learning/glossary#precision"><strong>precision</strong></a>,
+<a href="https://developers.google.com/machine-learning/glossary#recall"><strong>recall</strong></a>,
+and <a href="https://developers.google.com/machine-learning/glossary#accuracy"><strong>accuracy</strong></a> is not necessarily going
+to expose these issues.</p>
+<p>We can revisit our <a href="#fairness">admissions model</a> and explore some new techniques
+for how to evaluate its predictions for bias, with fairness in mind.</p>
+<p>Suppose the admissions classification model selects 20 students to admit to the
+university from a pool of 100 candidates, belonging to two demographic groups:
+the majority group (blue, 80 students) and the minority group
+(orange, 20 students).</p>
+<figure>
+  <img src="google/fairness_metrics_candidate_pool.png" alt="Grid of 100 people icons. 80 icons are shaded blue,
+         representing the majority group. 20 icons are shaded orange,
+         representing the minority group." width="75%">
+  <figcaption>
+    <b>Figure 1.</b> Candidate pool of 100 students: 80 students belong to
+      the majority group (blue), and 20 students belong to the minority group
+      (orange).
+  </figcaption>
+</figure>
+<p>The model must admit qualified students in a manner that is fair to the
+candidates in both demographic groups.</p>
+<p>How should we evaluate the model's predictions for fairness? There are a variety
+of metrics we can consider, each of which provides a different mathematical
+definition of "fairness." In the following sections, we'll explore three of
+these fairness metrics in depth: demographic parity, equality of opportunity,
+and counterfactual fairness.</p>
+<aside class="key-term"><b>Key terms:</b>
+  <ul>
+    <li><a href="https://developers.google.com/machine-learning/glossary#accuracy">Accuracy</a></li>
+    <li><a href="https://developers.google.com/machine-learning/glossary#bias-ethicsfairness">Bias (ethics/fairness)</a></li>
+    <li><a href="https://developers.google.com/machine-learning/glossary#precision">Precision</a></li>
+    <li><a href="https://developers.google.com/machine-learning/glossary#recall">Recall</a></li>
+  </ul>
+</aside>
+</section><section id="counterfactual-fairness" class="lesson"><div class="attribution"><a href="https://developers.google.com/machine-learning/crash-course/fairness/counterfactual-fairness">Google · Original</a></div><h2>Counterfactual fairness</h2>
+      <details class="overview"><summary>Page Summary · Generated with AI</summary><ul class="devsite-key-takeaways-panel-list">
+        <li>
+          <p>Counterfactual fairness is a metric that evaluates fairness by comparing predictions for similar individuals, differing only in a sensitive attribute like demographic group.</p>
+        </li>
+        <li>
+          <p>This metric is particularly useful when datasets lack complete demographic information for all examples but contain it for a subset.</p>
+        </li>
+        <li>
+          <p>While counterfactual fairness can identify individual-level biases, it might not address broader, systemic biases across subgroups.</p>
+        </li>
+        <li>
+          <p>Other fairness metrics, such as demographic parity and equality of opportunity, provide a more holistic view but may require complete demographic data.</p>
+        </li>
+        <li>
+          <p>Selecting the appropriate fairness metric depends on the specific application and desired outcome, with no single "right" metric universally applicable.</p>
+        </li>
+    </ul></details>
+<p>
+</p>
+<p>Thus far, our discussions of fairness metrics have assumed that our training
+and test examples contain comprehensive demographic data for the demographic
+subgroups being evaluated. But often this isn't the case.</p>
+<p>Suppose our admissions dataset doesn't contain complete demographic data.
+Instead, demographic-group membership is recorded for just a small percentage
+of examples, such as students who opted to self-identify which group they
+belonged to. In this case, the breakdown of our candidate pool into accepted
+and rejected students now looks like this:</p>
+<figure>
+  <img src="google/fairness_metrics_counterfactual_candidate_pool.png" alt="A candidate pool of 100 students, split into two groups:
+      Rejected Candidates (80 student icons) and Accepted Candidates (20
+      student icons). All of the icons are shaded gray (signifying that their
+      demographic group is unknown), except for 6 icons. In the Rejected
+      group, two student icons are shaded blue and two student icons are shaded
+      orange. In the Accepted group, one student icon is shaded blue and one is
+      shaded orange." width="75%">
+  <figcaption>
+    <b>Figure 5.</b> Candidate pool, with demographic-group membership
+      unknown for nearly all candidates (icons shaded in gray).
+  </figcaption>
+</figure>
+<p>It's not feasible here to evaluate model predictions for either demographic
+parity or equality of opportunity, because we don't have demographic data
+for 94% of our examples. However, for the 6% of examples that do contain
+demographic features, we can still compare pairs of individual predictions
+(a majority candidate vs. a minority candidate) and see if they have been
+treated equitably by the model.</p>
+<p>For example, let's say that we've thoroughly reviewed the feature data
+available for two candidates (one in the majority group and one in the minority
+group, annotated with a star in the image below), and have determined that they
+are identically qualified for admission in all respects. If the model makes
+the same prediction for both of these candidates (i.e., either rejects both
+candidates or accepts both candidates), it is said to satisfy <strong>counterfactual
+fairness</strong> for these examples. Counterfactual fairness stipulates that two
+examples that are identical in all respects, except a given sensitive attribute
+(here, demographic group membership), should result in the same model
+prediction.</p>
+<figure>
+  <img src="google/fairness_metrics_counterfactual_satisfied.png" alt="Same candidate pool as in the previous image, except in
+      this version, one blue student icon (belonging to the majority group) and
+      one orange student icon (belonging to the minority group) in the Rejected
+      group are annotated with a star, indicating that these two candidates are
+      identical (aside from demographic group)." width="75%">
+  <figcaption>
+    <b>Figure 6.</b> Counterfactual fairness is satisfied for the two identical
+      examples (only varying in demographic group membership) annotated with a
+      star, as the model makes the same decision for both (Rejected).
+  </figcaption>
+</figure>
+<h2 id="counterfactual-fairness-benefits_and_drawbacks">Benefits and drawbacks</h2>
+<p>As mentioned earlier, one key benefit of counterfactual fairness is that it
+can be used to evaluate predictions for fairness in many cases where using
+other metrics wouldn't be feasible. If a dataset doesn't contain a full set of
+feature values for the relevant group attributes under consideration, it won't
+be possible to evaluate fairness using demographic parity or equality of
+opportunity. However, if these group attributes are available for a subset
+of examples, and it's possible to identify comparable pairs of equivalent
+examples in different groups, practitioners can use counterfactual fairness
+as a metric to probe the model for potential biases in predictions.</p>
+<p>Additionally, because metrics like demographic parity and equality of
+opportunity assess groups in aggregate, they may mask bias issues that affect
+the model at the level of individual predictions, which can be surfaced by
+evaluation using counterfactual fairness. For example, suppose our admissions
+model accepts qualified candidates from the majority group and the minority
+group in the same proportion, but the most qualified minority candidate is
+rejected whereas the most qualified majority candidate who has the exact same
+credentials is accepted. A counterfactual fairness analysis can help identify
+these sorts of discrepancies so that they can be addressed.</p>
+<p>On the flipside, the key downside of counterfactual fairness is that it doesn't
+provide as holistic a view of bias in model predictions. Identifying and
+remediating a handful of inequities in pairs of examples may not be sufficient
+to address systemic bias issues that affect entire subgroups of examples.</p>
+<p>In cases where it's possible, practitioners can consider doing both an aggregate
+fairness analysis (using a metric like demographic parity or equality of
+opportunity) as well as a counterfactual fairness analysis to gain the widest
+range of insights into potential bias issues in need of remediation.</p>
+<h2 id="counterfactual-fairness-exercise_check_your_understanding">Exercise: Check your understanding</h2>
+<figure>
+   <img src="google/fairness_metrics_counterfactual_exercise_diagram.png" alt="Exercise Figure. Two groups of circles: Negative
+             Predictions and Positive Predictions.
+             Negative Predictions consists of 50 circles:
+             39 gray circles, 8 blue circles, and 3 orange circles. One
+             blue circle is labeled 'A', one orange circle is labeled 'A',
+             and one blue circle is labeled 'C'.
+             Positive Predictions consists of 15 circles:
+             10 gray circles, 3 blue circles, and 2
+             orange circles. One blue circle is labeled 'B', one orange
+             circle is labeled 'B', and one blue circle is labeled 'C'.
+             A legend below the diagram states that blue circles represent
+             an example in the majority group, orange circles represent
+             an example in the minority group, and gray circles represent
+             examples whose group membership is unknown">
+  <figcaption>
+    <b>Figure 7.</b> Negative and Positive predictions for a batch of examples,
+    with three pairs of examples labeled as A, B, and C.
+  </figcaption>
+</figure>
+<div>
+  <form class="check" id="counterfactual-fairness-counterfactual-fairness-check-1"><fieldset><legend>Check your understanding</legend><div>
+      <p>In the set of predictions in Figure 7 above, which of the
+         following pairs of identical (excluding group membership)
+         examples received predictions that violate counterfactual fairness?
+      </p>
+    </div><p class="hint">Choose one answer.</p><div class="choice"><label><input type="radio" name="counterfactual-fairness-check-1" data-ok="0"><span>Pair A</span></label><div class="feedback" hidden><strong>Incorrect choice.</strong> Pair A's predictions satisfy counterfactual fairness, as both
+           the example in the majority group (blue) and the example in the
+           minority group (orange) received the same prediction (Negative).</div></div><div class="choice"><label><input type="radio" name="counterfactual-fairness-check-1" data-ok="0"><span>Pair B</span></label><div class="feedback" hidden><strong>Incorrect choice.</strong> Pair B's predictions satisfy counterfactual fairness, as both
+           the example in the majority group (blue) and the example in the
+           minority group (orange) received the same prediction (Positive).</div></div><div class="choice"><label><input type="radio" name="counterfactual-fairness-check-1" data-ok="0"><span>Pair C</span></label><div class="feedback" hidden><strong>Incorrect choice.</strong> Pair C's predictions are for two examples that both belong to the
+           majority group (blue). The fact that the model produced different
+           predictions for these identical examples suggests that there may
+           be broader performance issues with the model that should be
+           investigated. However, this result does not violate counterfactual
+           fairness, whose conditions only apply in cases where the two
+           identical examples are each drawn from different groups.</div></div><div class="choice"><label><input type="radio" name="counterfactual-fairness-check-1" data-ok="1"><span>None of these pairs violate counterfactual fairness</span></label><div class="feedback" hidden><strong>Correct choice.</strong> The predictions for Pairs A and B satisfy counterfactual fairness
+           because in both cases, the example in the majority group and the
+           example in the minority group receive the same prediction. Pair C's
+           examples both belong to the same group (the majority group), so
+           counterfactual fairness is not applicable in this case.</div></div><button type="submit">Check answer</button> <button class="light" type="reset">Try again</button><p role="status" class="result"></p></fieldset></form>
+</div>
+<h2 id="counterfactual-fairness-summary">Summary</h2>
+<p><a href="https://developers.google.com/machine-learning/crash-course/fairness/demographic-parity">Demographic parity</a>,
+<a href="https://developers.google.com/machine-learning/crash-course/fairness/equality-of-opportunity">equality of opportunity</a>,
+and counterfactual fairness each provide different mathematical definitions of
+fairness for model predictions. And those are just three possible
+ways to quantify fairness. Some definitions of fairness are even <a href="https://developers.google.com/machine-learning/glossary#incompatibility-of-fairness-metrics"><strong>mutually
+incompatible</strong></a>,
+meaning it may be impossible to satisfy them simultaneously for a
+given model's predictions.</p>
+<p>So how do you choose the "right" fairness metric for your model? You need to
+consider the context in which it's being used and the overarching goals you
+want to accomplish. For example, is the goal to achieve equal representation
+(in this case, demographic parity may be the optimal metric) or is it to
+achieve equal opportunity (here, equality of opportunity may be the best
+metric)?</p>
+<p>To learn more about ML Fairness and explore these issues in more depth, see
+<a href="https://fairmlbook.org/"><em>Fairness and Machine Learning: Limitations and Opportunities</em></a> by Solon Barocas, Moritz Hardt, and Arvind Narayanan.</p>
+<aside class="key-term"><b>Key terms:</b>
+  <ul>
+    <li><a href="https://developers.google.com/machine-learning/glossary#bias-ethicsfairness">Bias (ethics/fairness)</a></li>
+    <li><a href="https://developers.google.com/machine-learning/glossary#demographic-parity">Demographic parity</a></li>
+    <li><a href="https://developers.google.com/machine-learning/glossary#incompatibility-of-fairness-metrics">Mutually incompatible</a></li>
+  </ul>
+</aside>
+</section></article></main>
+<!-- lesson-nav -->
+<nav aria-label="Reading order" style="font:16px/1.6 system-ui;text-align:center;padding:16px 4px"><a href="logistic-regression.html">← Previous · Logistic regression</a> · <a href="README.html">Contents</a> · <a href="hyperparameters-and-model-validation.html">Next · Hyperparameters and model validation →</a></nav>
+<!-- /lesson-nav --><script>(()=>{const e=document.querySelector('section.try'),b=Array.from(e.querySelectorAll('button')),o=e.querySelector('output'),a=["<div class=\"trail\"><b>Applied \u00b7 100 / 100</b> \u2192 <b>Recorded \u00b7 100 / 50</b></div><div class=\"bars\"><div><b>School A recorded</b><meter min=\"0\" max=\"100\" value=\"100\"></meter>100%</div><div><b>School B recorded</b><meter min=\"0\" max=\"100\" value=\"50\"></meter>50%</div></div><b>Selection bias.</b> Half of B applied on paper and never made it into the file. Compare the file with the application register before drawing conclusions.", "<div class=\"trail\"><b>Recorded \u00b7 100 / 100</b> \u2192 <b>Past offers \u00b7 80 / 40</b></div><div class=\"bars\"><div><b>School A offers</b><meter min=\"0\" max=\"100\" value=\"80\"></meter>80%</div><div><b>School B offers</b><meter min=\"0\" max=\"100\" value=\"40\"></meter>40%</div></div><b>Historical bias.</b> Assume past reviewers unfairly favored A. Predicting previous offers can repeat their decisions. Ask whether an offer is a good measure of readiness.", "<div class=\"trail\"><b>Flagged for rejection \u00b7 20 / 60</b> \u2192 <b>Incorrect flags \u00b7 5 / 15</b></div><div class=\"bars\"><div><b>School A errors per 100</b><meter min=\"0\" max=\"100\" value=\"5\"></meter>5%</div><div><b>School B errors per 100</b><meter min=\"0\" max=\"100\" value=\"15\"></meter>15%</div></div><b>Automation bias.</b> Reviewers accept the flags without checking the files. Audit a sample independently. A high overall accuracy can hide the difference in errors."];b.forEach((x,i)=>x.onclick=()=>{b.forEach((z,j)=>z.setAttribute('aria-pressed',j===i));o.innerHTML=a[i]});b[0].click()})()</script></body></html>

@@ -1,0 +1,322 @@
+<!doctype html><html lang="en" data-offline-render><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Writing good code</title><style>
+body{max-width:860px;margin:auto;padding:20px;font:18px/1.65 system-ui,sans-serif;color:#182c40}
+a{color:#065987}img,video{max-width:100%;height:auto}pre,math[display=block],table{overflow:auto;display:block}
+pre{background:#f1f6fa;padding:15px;font:15px/1.5 monospace}
+th,td{padding:6px 12px;border:1px solid #bbb}table{border-collapse:collapse}
+summary{cursor:pointer;color:#065987}blockquote{margin:12px 0;padding:8px 18px;background:#eff6fa}
+h1,h2,h3{line-height:1.25}html{overflow-wrap:anywhere}iframe{width:100%;border:0;height:680px}
+</style></head><body>
+<!-- lesson-nav -->
+<nav aria-label="Reading order" style="font:16px/1.6 system-ui;text-align:center;padding:16px 4px"><a href="computation-on-arrays-broadcasting.html">← Previous · Broadcasting arrays</a> · <a href="README.html">Contents</a> · <a href="contingent.html">Next · Contingent: A Fully Dynamic Build System →</a></nav>
+<!-- /lesson-nav -->
+<main><blockquote>
+<p><a href="../docs/reading/good-code.md">Original</a> · Course reference</p>
+</blockquote>
+<h1 id="writing-good-code">Writing good code</h1>
+<p><a href="../docs/reading/chapter-index.md">Chapter index</a> · <a href="../docs/reading/sources.md">Source coverage</a></p>
+<p>A teammate draws a box around six pixels. The preview shows all six, but the exported crop contains only two. Where would you look first? The two functions can have equally readable names and still disagree about what the last coordinate means.</p>
+<p><img src="../docs/reading/assets/program-box.svg" alt="The same last coordinate (12, 21) includes six pixels under inclusive bounds and two under exclusive bounds." /></p>
+<p>Both readers receive (10, 20, 12, 21). The right reader drops the last row and column. To keep all six pixels it needs an exclusive stop of (13, 22).</p>
+<p>Keep that bug in mind while reading the examples. Look for two kinds of decisions. Some belong to the file format, like whether the last pixel counts. Others belong to the product, like which scores deserve to appear. Both can get duplicated when preview and export evolve separately.</p>
+<details>
+<summary>Jump to a concept</summary>
+
+<ul>
+<li><p><a href="#clean-code-fundamentals">A change is easier to review when each rule has a home</a></p></li>
+<li><p><a href="#make-the-contract-visible">Count the pixels before naming the box coordinates</a></p></li>
+<li><p><a href="#hide-complexity-behind-a-small-interface">Convert inclusive endpoints once, where the file enters</a></p></li>
+<li><p><a href="#test-the-behavior-that-could-break">A test at exactly 0.50 catches a one-character regression</a></p></li>
+<li><p><a href="#software-fundamentals-in-the-age-of-ai">Review an agent’s change through the caller and the saved result</a></p></li>
+</ul>
+</details>
+
+<p><a name="clean-code-fundamentals"></a></p>
+<h2 id="a-change-is-easier-to-review-when-each-rule-has-a-home">A change is easier to review when each rule has a home</h2>
+<p>The original Uncle Bob talks accompany the shape-rendering exercise. You can work through this review with just the code on this page. <a href="https://youtu.be/7EmboKQH8lM">First original talk</a> · <a href="https://youtu.be/2a_ytyt9sf8">Second original talk</a></p>
+<p>Imagine reviewing <code>crop(a, b)</code>. You need to find both callers before you can even guess which argument holds coordinates. Changing it to <code>crop(image, box)</code> settles that question. The endpoint convention remains invisible. Good names narrow the search, and the interface must settle the rest.</p>
+<h3 id="choose-names-that-explain-intent">Choose names that explain intent</h3>
+<p>A name should help the reader predict what a value means or what a function does. Compare <code>d</code>, <code>elapsed_time</code> and <code>elapsed_seconds</code>. The last name answers both the meaning and unit questions. Use the same word for the same concept throughout a feature, so a saved annotation does not become a label, record and object without an explained distinction.</p>
+<p>Verbs help describe actions, such as <code>load_annotations</code> and <code>save_render</code>. Predicates such as <code>is_inside_image</code> suggest a Boolean answer. A vague name such as <code>process_data</code> often signals that the function's responsibility needs more thought. Rename after understanding its callers, then follow those callers to check that the new name fits every use.</p>
+<h3 id="give-each-function-a-coherent-job">Give each function a coherent job</h3>
+<p>Does <code>render_file</code> do too much if it loads shapes, draws them and saves an image? Count the decisions it makes. It can coordinate all three steps while leaving XML attribute names to the reader and pixel arithmetic to the drawing code.</p>
+<p>Try extracting just the <code>+ 1</code> from the crop fix into <code>increment</code>. Can a caller tell which endpoints need it? Now imagine calling <code>inclusive_box_to_exclusive</code> instead. Its name tells you when to apply it and its implementation keeps both axes together.</p>
+<p>A docstring is the short description inside a function, where callers look up its promises. If yours has to explain file access, missing-value repair, a global cache and drawing, check which callers actually need each job.</p>
+<h3 id="make-arguments-and-side-effects-predictable">Make arguments and side effects predictable</h3>
+<p>A call such as <code>render(shapes, True, False)</code> makes the reader look up two flags. Named arguments such as <code>render(shapes, antialias=True, show_labels=False)</code> expose their meaning. When a flag selects substantially different jobs, consider separate operations with names that describe each job. Several arguments that always travel together may represent a domain object, such as an image's dimensions, but first check whether the same concept already exists in the code.</p>
+<p>A side effect changes something outside the returned value. Saving a file, modifying a list supplied by the caller and updating a cache are all side effects. A function named <code>box_area_px2</code> is easiest to reason about when it only computes an area. If it also changes the coordinates in place, the next caller sees different data. Make mutation part of the interface when it is needed, and check repeated calls and shared inputs.</p>
+<h3 id="keep-responsibilities-together-and-dependencies-explicit">Keep responsibilities together and dependencies explicit</h3>
+<p>The single-responsibility principle asks which reason would cause a unit to change. In the renderer, an XML grammar change belongs with parsing, a coordinate convention belongs with geometry, and a new output format belongs with image writing. Keeping those decisions in clear places makes a future change easier to locate and review.</p>
+<p>A class is useful when related operations maintain meaningful state or invariants over time. A function can express a stateless calculation directly. Before introducing a base class or interface, identify the actual variation callers need to support. For example, two existing output backends may justify a shared drawing interface. Check that callers can use either backend with the same coordinate and error conventions.</p>
+<h3 id="give-each-rule-one-place-to-change">Give each rule one place to change</h3>
+<p>Duplication becomes costly when two copies express the same business rule and must change together. If the preview and exporter both convert inclusive coordinates, fixing one copy can leave saved results inconsistent with the screen. Put the conversion in a shared operation with a clear contract and test both consumers.</p>
+<p>Similar-looking code may implement different rules. A display threshold and an evaluation threshold can have different owners and purposes even if both currently equal 0.5. Understand why the values match before replacing them with one shared setting. An abstraction should make the intended relationship explicit.</p>
+<h3 id="replace-magic-numbers-with-named-decisions">Replace magic numbers with named decisions</h3>
+<p>A magic number is a literal whose meaning or reason is hidden at its use site. Imagine a labeling application with a preview and an export command. The following illustrative snippets live in different files in the same repository.</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co"># preview.py</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> preview_accepts(score):</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> score <span class="op">&gt;=</span> <span class="fl">0.5</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="co"># export.py</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> export_accepts(score):</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> score <span class="op">&gt;=</span> <span class="fl">0.5</span></span></code></pre></div>
+<p>The team agrees that preview and export should show the same accepted detections. Someone lowers the preview threshold to <code>0.3</code> to inspect weaker predictions and forgets the exporter. A detection scored <code>0.4</code> now appears in the UI and disappears from the exported dataset. Each function can pass its own tests while the user's complete workflow loses a record.</p>
+<p>Try a score of 0.50 and then 0.49. A test using only high-confidence detections can pass even while the two policies disagree. Which interval of scores exposes the disagreement?</p>
+<details>
+<summary>Check both boundaries</summary>
+
+<p>At 0.30 the preview starts keeping detections. At 0.50 the exporter catches up. They disagree for <code>0.30 &lt;= score &lt; 0.50</code>. Testing 0.29 and 0.50 alone would miss every disagreement.</p>
+</details>
+
+<p>In the next function, <code>score: float</code> describes a decimal input and <code>-&gt; bool</code> a true or false result. Python’s <code>assert</code> stops a normal test run if its condition is false. Use explicit errors for invalid user input because optimized Python can skip assertions.</p>
+<p>First make the policy explicit. If both consumers must agree, load one threshold for the run and pass it to the shared selection operation. If users need different thresholds, give each setting a purpose-specific name and show the difference in the workflow. Naming a constant <code>THRESHOLD</code> in two files still leaves two independently editable copies.</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> accepts_detection(score: <span class="bu">float</span>, minimum_score: <span class="bu">float</span>) <span class="op">-&gt;</span> <span class="bu">bool</span>:</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> score <span class="op">&gt;=</span> minimum_score</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="co"># The application loads this once and supplies it to both consumers.</span></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>minimum_score <span class="op">=</span> <span class="fl">0.3</span></span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> accepts_detection(<span class="fl">0.4</span>, minimum_score)</span></code></pre></div>
+<p>Include units in names such as <code>timeout_seconds</code>, <code>max_image_width_px</code> and <code>retry_delay_ms</code>. A value of <code>1000</code> is hard to review when one library expects seconds and another expects milliseconds. Preserve the conversion at their boundary. Familiar mathematical values can stay beside the formula when their meaning is clear, such as dividing by 2 to calculate a midpoint.</p>
+<h3 id="make-string-values-part-of-a-defined-contract">Make string values part of a defined contract</h3>
+<p>Magic strings cause similar failures. Imagine a worker that writes <code>"completed"</code> into a job record while a dashboard checks for <code>"complete"</code>. The job finishes, but the dashboard keeps offering a retry. If retrying creates another output, a spelling disagreement becomes duplicate work.</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> enum <span class="im">import</span> StrEnum</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> JobStatus(StrEnum):</span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>    PENDING <span class="op">=</span> <span class="st">&quot;pending&quot;</span></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>    COMPLETED <span class="op">=</span> <span class="st">&quot;completed&quot;</span></span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>    FAILED <span class="op">=</span> <span class="st">&quot;failed&quot;</span></span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>stored_status <span class="op">=</span> <span class="st">&quot;completed&quot;</span></span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>status <span class="op">=</span> JobStatus(stored_status)</span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> status <span class="op">==</span> JobStatus.COMPLETED</span></code></pre></div>
+<p>This example uses Python 3.11 or later. Try replacing the stored value with <code>"complete"</code>. Building <code>JobStatus</code> raises <code>ValueError</code> before a retry can begin. The enum gives Python callers a shared vocabulary, and constructing it at the input boundary rejects unknown values. A frontend in another language also needs the same API schema and a contract check. Trace a value through the writer, saved record, API response and reader before renaming it. If older records contain a previous spelling, define how the reader or a migration handles them. Changing the constant alone leaves those records behind.</p>
+<p>This repository already defines concrete meanings for annotation labels and saved records. Consult those definitions before inventing another representation. <a href="../docs/reading/../DATA_FORMATS.md">Local data and artifact contracts</a></p>
+<h3 id="see-how-mixed-responsibilities-spread-a-change">See how mixed responsibilities spread a change</h3>
+<p>Consider an illustrative service function named <code>process_image</code>. It reads an HTTP upload, decodes image bytes, loads a model, performs inference, filters scores, writes database rows and builds an HTTP response. Adding a command-line batch importer now requires either copying most of that function or manufacturing an HTTP request just to reuse it.</p>
+<p>The single-responsibility principle helps identify the sources of change. HTTP request rules change with the API. Model loading changes with the inference backend. Database writes change with storage requirements. Selection rules change with product decisions. When these decisions share a function, changing one requires understanding and testing all the others.</p>
+<table>
+<thead>
+<tr class="header">
+<th>Boundary</th>
+<th>Responsibility</th>
+<th>How a caller uses it</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>HTTP or command-line adapter</td>
+<td>Read arguments and translate errors into the interface's response format.</td>
+<td>Pass an image and explicit options to the application operation.</td>
+</tr>
+<tr class="even">
+<td>Application operation</td>
+<td>Coordinate inference, selection and saving for one requested job.</td>
+<td>Return a result with its saved identity and outcome.</td>
+</tr>
+<tr class="odd">
+<td>Inference component</td>
+<td>Own the model lifecycle and produce detections with a documented coordinate convention.</td>
+<td>Receive image data and return detection records.</td>
+</tr>
+<tr class="even">
+<td>Selection policy</td>
+<td>Decide which detections qualify under the supplied rule.</td>
+<td>Use the same policy for consumers that promise the same selection.</td>
+</tr>
+<tr class="odd">
+<td>Repository or storage adapter</td>
+<td>Save and reload records according to the persistence contract.</td>
+<td>Return durable IDs or report a storage failure.</td>
+</tr>
+</tbody>
+</table>
+<p>The application operation still coordinates several steps because completing one job is its responsibility. The boundaries let each step hide its implementation details. Both HTTP and batch entry points can call the same application operation. A selection test can use a few detection records, while an integration test checks that a submitted job can be saved, reloaded and consumed.</p>
+<p>Modularity depends on these contracts and dependency directions. Moving a large function into five files still leaves it coupled if every file reads the same mutable globals or imports the HTTP request object. Follow one proposed change through the imports and arguments. A storage change should have a clear place to start, and its effects on callers should be visible in the contract.</p>
+<h3 id="review-a-change-across-the-whole-workflow">Review a change across the whole workflow</h3>
+<p>A teammate says “the new batch importer works.” Which three records would you open? Try a score of 0.40 through both paths under the shared 0.30 rule. Check the preview, the reloaded export and the dashboard’s job record. A missing detection points you toward selection or storage. A permanently pending job calls for comparing the stored status with the spelling the dashboard expects.</p>
+<p>During review, ask which files must change together, which stored values must remain readable and which consumer will reveal a disagreement. These questions turn “clean up the code” into a specific improvement with observable results.</p>
+<h3 id="use-comments-and-errors-to-preserve-meaning">Use comments and errors to preserve meaning</h3>
+<p>A comment that says “increment the upper bound” beside <code>x_max + 1</code> repeats the expression. Explaining that the source format includes its final pixel preserves the reason for the conversion. Keep comments about assumptions and constraints close to the code that relies on them, and revisit them when the behavior changes.</p>
+<p>Errors are part of the interface. An empty annotation list can mean an image was inspected and contains no objects. Returning that list after a failed file read would erase the distinction between successful inspection and missing data. Let the failure reach a caller that can handle it, with enough context to identify the file or record. Catch exceptions where you can recover, add useful context or present the failure to the user.</p>
+<h3 id="refactor-in-small-steps-with-observable-behavior">Refactor in small steps with observable behavior</h3>
+<p>Refactoring improves the structure while preserving the agreed behavior. Begin by recording an example that works and a failure case. Rename an unclear variable, extract one coherent operation, or consolidate one duplicated rule, then rerun the relevant checks. Small steps make it easier to find which edit caused a regression.</p>
+<p>For a renderer, compare the saved and reopened output as well as the intermediate shape representation. For an input reader, check malformed input and a valid edge case. When the task intentionally changes behavior, write down the new expected result so reviewers can assess the change. The later testing section demonstrates this with a threshold boundary.</p>
+<h3 id="discuss-the-talks-using-your-own-code">Discuss the talks using your own code</h3>
+<p>Pause the talks when a principle reminds you of a function you have written. Identify the reader's difficulty, propose a small improvement, and explain how you would verify it. Use these questions with a mentor after working through the examples below.</p>
+<ul>
+<li><p>Which name currently requires someone to inspect its implementation to understand its meaning?</p></li>
+<li><p>If the input file format changes, which functions should change, and what currently couples them to drawing?</p></li>
+<li><p>Does any calculation mutate an input or perform file access that its caller might overlook?</p></li>
+<li><p>Where do two consumers implement the same rule, and which check would expose disagreement?</p></li>
+<li><p>What valid boundary case and failure case would you run after the next refactoring?</p></li>
+</ul>
+<p><a name="make-the-contract-visible"></a></p>
+<h2 id="count-the-pixels-before-naming-the-box-coordinates">Count the pixels before naming the box coordinates</h2>
+<p>Suppose a detection report needs the area of a bounding box. The first version makes the reader decode four positions in a tuple. The second version names the positions and states the coordinate convention and units at the function boundary. Both compute the same area for a valid box.</p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> area(b):</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> (b[<span class="dv">2</span>] <span class="op">-</span> b[<span class="dv">0</span>]) <span class="op">*</span> (b[<span class="dv">3</span>] <span class="op">-</span> b[<span class="dv">1</span>])</span></code></pre></div>
+<div class="sourceCode" id="cb5"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> box_area_px2(box: <span class="bu">tuple</span>[<span class="bu">int</span>, <span class="bu">int</span>, <span class="bu">int</span>, <span class="bu">int</span>]) <span class="op">-&gt;</span> <span class="bu">int</span>:</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>    <span class="co">&quot;&quot;&quot;Return square pixels for a validated (x_min, y_min, x_max, y_max) box.</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a><span class="co">    The upper bounds are exclusive.</span></span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a><span class="co">    &quot;&quot;&quot;</span></span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>    x_min, y_min, x_max, y_max <span class="op">=</span> box</span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>    width_px <span class="op">=</span> x_max <span class="op">-</span> x_min</span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>    height_px <span class="op">=</span> y_max <span class="op">-</span> y_min</span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> width_px <span class="op">*</span> height_px</span></code></pre></div>
+<p>For <code>(10, 20, 13, 22)</code>, the box covers columns 10 through 12 and rows 20 through 21, so the area is 6 square pixels. Including both upper bounds would give 12. The signature expects four integers, and the docstring gives their order and meaning. Validate external coordinates where they enter the program so the area calculation can assume the bounds are ordered.</p>
+<p>Use names for domain meaning, such as <code>width_px</code> and <code>min_score</code>. Use docstrings for assumptions callers need, such as coordinate order, units, raised errors and output shape. Use comments for the reason behind a choice, such as a compatibility constraint that explains an otherwise surprising conversion.</p>
+<p><a name="hide-complexity-behind-a-small-interface"></a></p>
+<h2 id="convert-inclusive-endpoints-once-where-the-file-enters">Convert inclusive endpoints once, where the file enters</h2>
+<p>In the shape renderer, parsing interprets the input format, validation checks the values, and drawing uses validated geometry. A renderer that accepts shapes can work with an XML reader today and another format later. If drawing code reads XML attributes directly, adding a new input format also requires changing how the renderer works.</p>
+<h3 id="convert-a-bounding-box-at-the-input-boundary">Convert a bounding box at the input boundary</h3>
+<p>Suppose an older annotation file stores the last covered pixel in each direction, while the rest of the program uses exclusive upper bounds. After the reader parses four integers, convert them once where the box enters the program. Keep file parsing and image-bound checks with the reader, which knows the image dimensions and can report which record failed.</p>
+<div class="sourceCode" id="cb6"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> inclusive_box_to_exclusive(</span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>    box: <span class="bu">tuple</span>[<span class="bu">int</span>, <span class="bu">int</span>, <span class="bu">int</span>, <span class="bu">int</span>],</span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>) <span class="op">-&gt;</span> <span class="bu">tuple</span>[<span class="bu">int</span>, <span class="bu">int</span>, <span class="bu">int</span>, <span class="bu">int</span>]:</span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>    <span class="co">&quot;&quot;&quot;Convert inclusive pixel indices in (x_min, y_min, x_max, y_max) order.&quot;&quot;&quot;</span></span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>    x_min, y_min, x_max, y_max <span class="op">=</span> box</span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> x_max <span class="op">&lt;</span> x_min <span class="kw">or</span> y_max <span class="op">&lt;</span> y_min:</span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a>        <span class="cf">raise</span> <span class="pp">ValueError</span>(<span class="ss">f&quot;Box bounds are reversed for </span><span class="sc">{</span>box<span class="sc">}</span><span class="ss">&quot;</span>)</span>
+<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> x_min, y_min, x_max <span class="op">+</span> <span class="dv">1</span>, y_max <span class="op">+</span> <span class="dv">1</span></span></code></pre></div>
+<table>
+<thead>
+<tr class="header">
+<th>Inclusive input</th>
+<th>Expected result</th>
+<th>What the case checks</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>(10, 20, 12, 21)</code></td>
+<td><code>(10, 20, 13, 22)</code>, area 6</td>
+<td>The conversion advances both upper bounds. The resulting crop spans 2 rows and 3 columns.</td>
+</tr>
+<tr class="even">
+<td><code>(10, 20, 10, 20)</code></td>
+<td><code>(10, 20, 11, 21)</code>, area 1</td>
+<td>Equal inclusive endpoints represent one pixel.</td>
+</tr>
+<tr class="odd">
+<td><code>(12, 20, 10, 21)</code></td>
+<td><code>ValueError</code></td>
+<td>A reversed bound produces an actionable error. The caller can add the record's ID.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="test-the-file-convention-against-a-real-slice">Test the file convention against a real slice</h3>
+<p>Run the two functions above first. Give each pixel a distinct value so a correct area at the wrong location also fails. Python slices include the start and exclude the stop. The outer list holds rows, so y comes first. Read <code>[100 * y + x for x in range(15)]</code> as “make a row by letting x run from 0 through 14.” The outer loop repeats this for each y. The last area check adds the lengths of all cropped rows.</p>
+<div class="sourceCode" id="cb7"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>image <span class="op">=</span> [[<span class="dv">100</span> <span class="op">*</span> y <span class="op">+</span> x <span class="cf">for</span> x <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">15</span>)] <span class="cf">for</span> y <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">23</span>)]</span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>box <span class="op">=</span> inclusive_box_to_exclusive((<span class="dv">10</span>, <span class="dv">20</span>, <span class="dv">12</span>, <span class="dv">21</span>))</span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>left, top, right, bottom <span class="op">=</span> box</span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>crop <span class="op">=</span> [row[left:right] <span class="cf">for</span> row <span class="kw">in</span> image[top:bottom]]</span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(crop)</span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> crop <span class="op">==</span> [[<span class="dv">2010</span>, <span class="dv">2011</span>, <span class="dv">2012</span>], [<span class="dv">2110</span>, <span class="dv">2111</span>, <span class="dv">2112</span>]]</span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> box_area_px2(box) <span class="op">==</span> <span class="bu">sum</span>(<span class="bu">map</span>(<span class="bu">len</span>, crop)) <span class="op">==</span> <span class="dv">6</span></span>
+<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> box_area_px2(inclusive_box_to_exclusive((<span class="dv">0</span>, <span class="dv">0</span>, <span class="dv">0</span>, <span class="dv">0</span>))) <span class="op">==</span> <span class="dv">1</span></span></code></pre></div>
+<pre class="text"><code>[[2010, 2011, 2012], [2110, 2111, 2112]]</code></pre>
+<p>The first cell, 2010, identifies row 20 and column 10. Now shift the input box one column right. The area check still passes. The exact crop check catches the shift. In a real test suite keep both expectations alongside the input that justified them.</p>
+<p>The cropper and <code>box_area_px2</code> both take the converted box. When a new reader is added, verify an output from one of those consumers as well as the converted tuple. Derive the expected output by counting pixels by hand so the check can catch an error shared across the implementation.</p>
+<p>A <strong>deep module</strong>, in John Ousterhout's terminology, handles substantial work behind a simple interface. For example, an image loader can expose <code>load_rgb_image(path)</code> and handle decoding and color conversion internally. Its contract tells callers what array they receive and how a failed read is reported. Callers can use that contract without studying the decoder or coordinating each step themselves. A helper that just forwards the same arguments to a decoder adds a step for the reader while hiding little.</p>
+<p>Trace one valid input and one malformed input through the capstone. Identify where each gets interpreted, where invalid geometry is rejected, and which code would change if the input format changed. Try the same reasoning with the existing interactive example. <a href="../docs/reading/../playgrounds/design-patterns.html">Code design playground</a></p>
+<p><a name="test-the-behavior-that-could-break"></a></p>
+<h2 id="a-test-at-exactly-050-catches-a-one-character-regression">A test at exactly 0.50 catches a one-character regression</h2>
+<p>Suppose a detector should keep scores of at least <code>0.5</code>. This rule includes the boundary value itself.</p>
+<div class="sourceCode" id="cb9"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> keep_detection(score: <span class="bu">float</span>) <span class="op">-&gt;</span> <span class="bu">bool</span>:</span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> score <span class="op">&gt;=</span> <span class="fl">0.5</span></span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> <span class="kw">not</span> keep_detection(<span class="fl">0.49</span>)</span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> keep_detection(<span class="fl">0.50</span>)</span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> keep_detection(<span class="fl">0.51</span>)</span></code></pre></div>
+<table>
+<thead>
+<tr class="header">
+<th>Score</th>
+<th>At least 0.50</th>
+<th>Above 0.50</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>0.49</td>
+<td>Drop</td>
+<td>Drop</td>
+</tr>
+<tr class="even">
+<td>0.50</td>
+<td><strong>Keep</strong></td>
+<td><strong>Drop</strong></td>
+</tr>
+<tr class="odd">
+<td>0.51</td>
+<td>Keep</td>
+<td>Keep</td>
+</tr>
+</tbody>
+</table>
+<p>Either of the outer cases executes the return line and contributes to <strong>line coverage</strong>. Both would still pass if someone changed <code>&gt;=</code> to <code>&gt;</code>. The assertion for <code>0.50</code> checks the specific behavior that would regress.</p>
+<p><strong>Mutation testing</strong> temporarily makes small code changes like this and reruns the tests. If an assertion fails, the tests detected that mutation. If the suite still passes, investigate whether a behavior is missing from the tests or the mutation is equivalent under the module's contract. Repeated test runs take time, so try it on a focused module first. An agent can propose a test for a surviving mutation, and a reviewer can check that its expected result matches the intended behavior.</p>
+<p>Try the same reasoning on the box converter. Changing <code>x_max &lt; x_min</code> to <code>x_max &lt;= x_min</code> still rejects reversed coordinates and still accepts the larger valid box. The one-pixel case catches the regression because equal endpoints are valid in the source format.</p>
+<h3 id="self-check">Self-check</h3>
+<p>Suppose a mutation raises the threshold to <code>0.6</code>. Which assertions would fail? Would line coverage change? Evaluate each assertion independently. A single script would stop at the first failure.</p>
+<details>
+<summary>Show answer</summary>
+
+<p>The assertions for <code>0.50</code> and <code>0.51</code> would fail. The assertion for <code>0.49</code> would still pass. The return line is executed in either version, so line coverage is the same when all cases run.</p>
+</details>
+
+<p><a name="software-fundamentals-in-the-age-of-ai"></a></p>
+<h2 id="review-an-agents-change-through-the-caller-and-the-saved-result">Review an agent’s change through the caller and the saved result</h2>
+<p>Matt Pocock talks with Robert C. Martin (Uncle Bob) about keeping software understandable as coding agents make changes. <a href="https://www.youtube.com/watch?v=zcLPGC-tvgk">Watch Uncle Bob on Software Fundamentals in the Age of AI</a></p>
+<h3 id="give-agents-code-they-can-reason-about">Give agents code they can reason about</h3>
+<p>Martin describes agents repeatedly fixing bugs and breaking already working behavior as complexity accumulated. Deep modules help because a human or agent can understand a stable contract and its tests without loading every implementation detail. Make permitted dependency directions explicit. For example, a test or import checker can verify that the geometry module stays independent of the drawing library.</p>
+<h3 id="turn-verifiable-requirements-into-automated-checks">Turn verifiable requirements into automated checks</h3>
+<p>Skills and <code>AGENTS.md</code> explain the project and how to work in it. Repeatable checks in continuous integration (CI) verify specific properties of the delivered code. Keep the written guidance focused on intent, conventions and constraints that a tool cannot infer.</p>
+<table>
+<thead>
+<tr class="header">
+<th>Check</th>
+<th>What it tells you</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Formatters and linters</td>
+<td>Formatters apply a consistent layout. Linters flag configured issues in the source.</td>
+<td>Ruff can flag an unused import. A behavior test checks the effect of a coordinate conversion.</td>
+</tr>
+<tr class="even">
+<td>Regression tests</td>
+<td>Selected inputs still produce their expected outputs or errors.</td>
+<td>A one-pixel annotation produces a one-pixel crop.</td>
+</tr>
+<tr class="odd">
+<td>Coverage and mutation testing</td>
+<td>Coverage shows what ran. Mutation testing checks whether assertions detect selected changes in behavior.</td>
+<td>A threshold comparison can have full line coverage while a wrong decision at exactly <code>0.50</code> goes undetected.</td>
+</tr>
+<tr class="even">
+<td>Dependency rules</td>
+<td>Imports follow the permitted direction between modules.</td>
+<td>The file reader can use geometry helpers. An import of the reader from geometry would fail the check.</td>
+</tr>
+<tr class="odd">
+<td>Complexity analysis</td>
+<td>Functions with many control-flow paths deserve a closer look.</td>
+<td>If one function branches on file format, coordinate convention and drawing backend, inspect whether the decisions belong in separate modules.</td>
+</tr>
+</tbody>
+</table>
+<p>Martin discusses <strong>CRAP</strong> (Change Risk Anti-Patterns), a score that combines cyclomatic complexity, a measure of how many independent control-flow paths a function has, with test coverage. With complexity <code>C</code> and coverage <code>p</code> expressed as a fraction, the score is <code>C**2 * (1 - p)**3 + C</code>. A function with complexity 5 scores 6.6 at 60% coverage and 5 at full coverage. The score helps identify functions to inspect. Martin's preferred thresholds reflect his own experiments.</p>
+<p>For this training repo, dependency checks on an agreed boundary and targeted mutation testing on important behavior are promising experiments. Complexity checks on changed functions can guide review. A blanket coverage target would still leave the team responsible for checking whether its assertions capture the intended behavior. <a href="../docs/reading/../../.github/workflows/ci.yml">Current repository CI checks</a></p>
+<h3 id="review-small-changes-and-judge-the-result">Review small changes and judge the result</h3>
+<p>Give implementation and review distinct responsibilities. A reviewer starting with fresh context can inspect the agreed behavior, changed code and evidence without inheriting the implementer's assumptions. The handoff takes time, so give each role a focused task and pass along the requirements and reproducible checks.</p>
+<p>For the box example, give the implementer both coordinate conventions and the expected one-pixel result. Give the reviewer the same contract, the diff and the test command. The reviewer can check the public reader with an unseen input, follow the box to the cropper, and confirm that existing inputs still work.</p>
+<p>Correctness, simplicity, maintainability, testability and sound architecture are outcomes to verify. In test-driven development (TDD), you write a failing test for a small behavior, make it pass, then improve the design while tests stay green. Martin allows an agent flexibility in when it writes those tests as long as the delivered behavior and checks meet expectations.</p>
+<p>Faster implementation makes it cheaper to try a small change and revise it after feedback. Humans still decide what the software should do, where module boundaries belong and which trade-offs to accept. For example, a human defines which coordinate convention the renderer promises callers. An agent can then implement and test the conversion in a focused change. Junior developers build that judgment by writing, debugging and reviewing code themselves. <a href="../docs/reading/../../labs/research/01-python-manual.md">Manual Python capstone</a></p>
+</main>
+<!-- lesson-nav -->
+<nav aria-label="Reading order" style="font:16px/1.6 system-ui;text-align:center;padding:16px 4px"><a href="computation-on-arrays-broadcasting.html">← Previous · Broadcasting arrays</a> · <a href="README.html">Contents</a> · <a href="contingent.html">Next · Contingent: A Fully Dynamic Build System →</a></nav>
+<!-- /lesson-nav -->
+</body></html>

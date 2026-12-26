@@ -1,0 +1,228 @@
+<!doctype html><html lang="en" data-reviewed><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Grad-CAM class activation visualization</title><style>body{max-width:860px;margin:auto;padding:20px;font:18px/1.6 system-ui,sans-serif;color:#182c40;overflow-wrap:anywhere}a,summary{color:#065987}img,video,svg{max-width:100%;height:auto}figure{margin:1.5em auto;text-align:center}figcaption{font-size:.91em}pre,table,math[display=block]{display:block;overflow:auto}pre{background:#f2f6fa;color:#132d46;font:15px/1.5 monospace;padding:14px}th,td{border:1px solid #bbb;padding:5px 10px}table{border-collapse:collapse}summary{cursor:pointer;font-weight:600}details,blockquote,.challenge,.callout,.admonition,.tabbed-block{padding:8px 15px;margin:12px 0;background:#eff6fa}h1,h2,h3{line-height:1.25}iframe{width:100%;aspect-ratio:16/9;height:auto;border:0}pre span{color:inherit!important}.kw,.cf{font-weight:bold}.co{font-style:italic}.headerlink,.anchor-link,.katex-html,.sr-only,.visually-hidden{display:none}.katex-mathml{position:static!important}.output{background:#f6f6f2}</style></head><body><!-- lesson-nav -->
+<nav aria-label="Reading order" style="font:16px/1.6 system-ui;text-align:center;padding:16px 4px"><a href="image-classification-efficientnet-fine-tuning.html">← Previous · Image classification via fine-tuning with EfficientNet</a> · <a href="README.html">Contents</a> · <a href="cam-metrics.html">Next · May the best explanation win →</a></nav>
+<!-- /lesson-nav --><main><blockquote>
+<p><a href="README.html">Reading index</a> · <a href="https://keras.io/examples/vision/grad_cam/">Original</a> · <a href="https://github.com/keras-team/keras-io/blob/7efe982e0ff7b1463a04a31eed19fce3e87515ee/examples/vision/md/grad_cam.md">Pinned source</a><br> fchollet · Apache-2.0 · <a href="licenses/keras-examples-LICENSE.txt">LICENSE</a><br> Offline HTML with local figures and navigation.</p>
+</blockquote><p><a href="https://keras.io/examples/vision/grad_cam/">Published article</a></p><article class="k-content">
+    <div class="k-location-slug">
+      <span class="k-location-slug-pointer">►</span> 
+          <a href="https://keras.io/examples/">Code examples</a> /
+        
+          <a href="https://keras.io/examples/vision/">Computer Vision</a> /
+         Grad-CAM class activation visualization
+    </div>
+    <h1 id="gradcam-class-activation-visualization">Grad-CAM class activation visualization</h1>
+<p><strong>Author:</strong> <a href="https://twitter.com/fchollet">fchollet</a><br>
+<strong>Date created:</strong> 2020/04/26<br>
+<strong>Last modified:</strong> 2021/03/07<br>
+<strong>Description:</strong> How to obtain a class activation heatmap for an image classification model.</p>
+<div class="example_version_banner keras_3">ⓘ This example uses Keras 3</div>
+<p><img class="k-inline-icon" src="media/cfee1354feec8bc270d55809.ico"> <a href="https://colab.research.google.com/github/keras-team/keras-io/blob/master/examples/vision/ipynb/grad_cam.ipynb"><strong>View in Colab</strong></a>  <span class="k-dot">•</span><img class="k-inline-icon" src="media/2ee43237d196100210f1786e.ico"> <a href="https://github.com/keras-team/keras-io/blob/master/examples/vision/grad_cam.py"><strong>GitHub source</strong></a></p>
+<p>Adapted from Deep Learning with Python (2017).</p>
+<hr>
+<h2 id="setup">Setup</h2>
+<div class="codehilite"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
+
+<span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="p">[</span><span class="s2">"KERAS_BACKEND"</span><span class="p">]</span> <span class="o">=</span> <span class="s2">"tensorflow"</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">tensorflow</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">tf</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">keras</span>
+
+<span class="c1"># Display</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">IPython.display</span><span class="w"> </span><span class="kn">import</span> <span class="n">Image</span><span class="p">,</span> <span class="n">display</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">matplotlib</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">mpl</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">matplotlib.pyplot</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">plt</span>
+</code></pre></div>
+
+<hr>
+<h2 id="configurable-parameters">Configurable parameters</h2>
+<p>You can change these to another model.</p>
+<p>To get the values for <code>last_conv_layer_name</code> use <code>model.summary()</code>
+to see the names of all layers in the model.</p>
+<div class="codehilite"><pre><span></span><code><span class="n">model_builder</span> <span class="o">=</span> <span class="n">keras</span><span class="o">.</span><span class="n">applications</span><span class="o">.</span><span class="n">xception</span><span class="o">.</span><span class="n">Xception</span>
+<span class="n">img_size</span> <span class="o">=</span> <span class="p">(</span><span class="mi">299</span><span class="p">,</span> <span class="mi">299</span><span class="p">)</span>
+<span class="n">preprocess_input</span> <span class="o">=</span> <span class="n">keras</span><span class="o">.</span><span class="n">applications</span><span class="o">.</span><span class="n">xception</span><span class="o">.</span><span class="n">preprocess_input</span>
+<span class="n">decode_predictions</span> <span class="o">=</span> <span class="n">keras</span><span class="o">.</span><span class="n">applications</span><span class="o">.</span><span class="n">xception</span><span class="o">.</span><span class="n">decode_predictions</span>
+
+<span class="n">last_conv_layer_name</span> <span class="o">=</span> <span class="s2">"block14_sepconv2_act"</span>
+
+<span class="c1"># The local path to our target image</span>
+<span class="n">img_path</span> <span class="o">=</span> <span class="n">keras</span><span class="o">.</span><span class="n">utils</span><span class="o">.</span><span class="n">get_file</span><span class="p">(</span>
+    <span class="s2">"african_elephant.jpg"</span><span class="p">,</span> <span class="s2">"https://i.imgur.com/Bvro0YD.png"</span>
+<span class="p">)</span>
+
+<span class="n">display</span><span class="p">(</span><span class="n">Image</span><span class="p">(</span><span class="n">img_path</span><span class="p">))</span>
+</code></pre></div>
+
+<p><img alt="jpeg" src="media/51f9c798db2cbff325032496.jpg"></p>
+<hr>
+<h2 id="the-gradcam-algorithm">The Grad-CAM algorithm</h2>
+<div class="codehilite"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">get_img_array</span><span class="p">(</span><span class="n">img_path</span><span class="p">,</span> <span class="n">size</span><span class="p">):</span>
+    <span class="c1"># `img` is a PIL image of size 299x299</span>
+    <span class="n">img</span> <span class="o">=</span> <span class="n">keras</span><span class="o">.</span><span class="n">utils</span><span class="o">.</span><span class="n">load_img</span><span class="p">(</span><span class="n">img_path</span><span class="p">,</span> <span class="n">target_size</span><span class="o">=</span><span class="n">size</span><span class="p">)</span>
+    <span class="c1"># `array` is a float32 Numpy array of shape (299, 299, 3)</span>
+    <span class="n">array</span> <span class="o">=</span> <span class="n">keras</span><span class="o">.</span><span class="n">utils</span><span class="o">.</span><span class="n">img_to_array</span><span class="p">(</span><span class="n">img</span><span class="p">)</span>
+    <span class="c1"># We add a dimension to transform our array into a "batch"</span>
+    <span class="c1"># of size (1, 299, 299, 3)</span>
+    <span class="n">array</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">expand_dims</span><span class="p">(</span><span class="n">array</span><span class="p">,</span> <span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">array</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">make_gradcam_heatmap</span><span class="p">(</span><span class="n">img_array</span><span class="p">,</span> <span class="n">model</span><span class="p">,</span> <span class="n">last_conv_layer_name</span><span class="p">,</span> <span class="n">pred_index</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
+    <span class="c1"># First, we create a model that maps the input image to the activations</span>
+    <span class="c1"># of the last conv layer as well as the output predictions</span>
+    <span class="n">grad_model</span> <span class="o">=</span> <span class="n">keras</span><span class="o">.</span><span class="n">models</span><span class="o">.</span><span class="n">Model</span><span class="p">(</span>
+        <span class="n">model</span><span class="o">.</span><span class="n">inputs</span><span class="p">,</span> <span class="p">[</span><span class="n">model</span><span class="o">.</span><span class="n">get_layer</span><span class="p">(</span><span class="n">last_conv_layer_name</span><span class="p">)</span><span class="o">.</span><span class="n">output</span><span class="p">,</span> <span class="n">model</span><span class="o">.</span><span class="n">output</span><span class="p">]</span>
+    <span class="p">)</span>
+
+    <span class="c1"># Then, we compute the gradient of the top predicted class for our input image</span>
+    <span class="c1"># with respect to the activations of the last conv layer</span>
+    <span class="k">with</span> <span class="n">tf</span><span class="o">.</span><span class="n">GradientTape</span><span class="p">()</span> <span class="k">as</span> <span class="n">tape</span><span class="p">:</span>
+        <span class="n">last_conv_layer_output</span><span class="p">,</span> <span class="n">preds</span> <span class="o">=</span> <span class="n">grad_model</span><span class="p">(</span><span class="n">img_array</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">pred_index</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">pred_index</span> <span class="o">=</span> <span class="n">tf</span><span class="o">.</span><span class="n">argmax</span><span class="p">(</span><span class="n">preds</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>
+        <span class="n">class_channel</span> <span class="o">=</span> <span class="n">preds</span><span class="p">[:,</span> <span class="n">pred_index</span><span class="p">]</span>
+
+    <span class="c1"># This is the gradient of the output neuron (top predicted or chosen)</span>
+    <span class="c1"># with regard to the output feature map of the last conv layer</span>
+    <span class="n">grads</span> <span class="o">=</span> <span class="n">tape</span><span class="o">.</span><span class="n">gradient</span><span class="p">(</span><span class="n">class_channel</span><span class="p">,</span> <span class="n">last_conv_layer_output</span><span class="p">)</span>
+
+    <span class="c1"># This is a vector where each entry is the mean intensity of the gradient</span>
+    <span class="c1"># over a specific feature map channel</span>
+    <span class="n">pooled_grads</span> <span class="o">=</span> <span class="n">tf</span><span class="o">.</span><span class="n">reduce_mean</span><span class="p">(</span><span class="n">grads</span><span class="p">,</span> <span class="n">axis</span><span class="o">=</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">))</span>
+
+    <span class="c1"># We multiply each channel in the feature map array</span>
+    <span class="c1"># by "how important this channel is" with regard to the top predicted class</span>
+    <span class="c1"># then sum all the channels to obtain the heatmap class activation</span>
+    <span class="n">last_conv_layer_output</span> <span class="o">=</span> <span class="n">last_conv_layer_output</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+    <span class="n">heatmap</span> <span class="o">=</span> <span class="n">last_conv_layer_output</span> <span class="o">@</span> <span class="n">pooled_grads</span><span class="p">[</span><span class="o">...</span><span class="p">,</span> <span class="n">tf</span><span class="o">.</span><span class="n">newaxis</span><span class="p">]</span>
+    <span class="n">heatmap</span> <span class="o">=</span> <span class="n">tf</span><span class="o">.</span><span class="n">squeeze</span><span class="p">(</span><span class="n">heatmap</span><span class="p">)</span>
+
+    <span class="c1"># For visualization purpose, we will also normalize the heatmap between 0 &amp; 1</span>
+    <span class="n">heatmap</span> <span class="o">=</span> <span class="n">tf</span><span class="o">.</span><span class="n">maximum</span><span class="p">(</span><span class="n">heatmap</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span> <span class="o">/</span> <span class="n">tf</span><span class="o">.</span><span class="n">math</span><span class="o">.</span><span class="n">reduce_max</span><span class="p">(</span><span class="n">heatmap</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">heatmap</span><span class="o">.</span><span class="n">numpy</span><span class="p">()</span>
+</code></pre></div>
+
+<hr>
+<h2 id="lets-testdrive-it">Let's test-drive it</h2>
+<div class="codehilite"><pre><span></span><code><span class="c1"># Prepare image</span>
+<span class="n">img_array</span> <span class="o">=</span> <span class="n">preprocess_input</span><span class="p">(</span><span class="n">get_img_array</span><span class="p">(</span><span class="n">img_path</span><span class="p">,</span> <span class="n">size</span><span class="o">=</span><span class="n">img_size</span><span class="p">))</span>
+
+<span class="c1"># Make model</span>
+<span class="n">model</span> <span class="o">=</span> <span class="n">model_builder</span><span class="p">(</span><span class="n">weights</span><span class="o">=</span><span class="s2">"imagenet"</span><span class="p">)</span>
+
+<span class="c1"># Remove last layer's softmax</span>
+<span class="n">model</span><span class="o">.</span><span class="n">layers</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">activation</span> <span class="o">=</span> <span class="kc">None</span>
+
+<span class="c1"># Print what the top predicted class is</span>
+<span class="n">preds</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">predict</span><span class="p">(</span><span class="n">img_array</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Predicted:"</span><span class="p">,</span> <span class="n">decode_predictions</span><span class="p">(</span><span class="n">preds</span><span class="p">,</span> <span class="n">top</span><span class="o">=</span><span class="mi">1</span><span class="p">)[</span><span class="mi">0</span><span class="p">])</span>
+
+<span class="c1"># Generate class activation heatmap</span>
+<span class="n">heatmap</span> <span class="o">=</span> <span class="n">make_gradcam_heatmap</span><span class="p">(</span><span class="n">img_array</span><span class="p">,</span> <span class="n">model</span><span class="p">,</span> <span class="n">last_conv_layer_name</span><span class="p">)</span>
+
+<span class="c1"># Display heatmap</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">matshow</span><span class="p">(</span><span class="n">heatmap</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+</code></pre></div>
+
+<div class="k-default-codeblock">
+
+<div class="codehilite"><pre><span></span><code> 1/1 ━━━━━━━━━━━━━━━━━━━━ 3s 3s/step
+
+Predicted: [('n02504458', 'African_elephant', 9.860664)]
+</code></pre></div>
+
+
+</div>
+
+<p><img alt="png" src="media/dcef18b296a7b577e7b27238.png"></p>
+<hr>
+<h2 id="create-a-superimposed-visualization">Create a superimposed visualization</h2>
+<div class="codehilite"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">save_and_display_gradcam</span><span class="p">(</span><span class="n">img_path</span><span class="p">,</span> <span class="n">heatmap</span><span class="p">,</span> <span class="n">cam_path</span><span class="o">=</span><span class="s2">"cam.jpg"</span><span class="p">,</span> <span class="n">alpha</span><span class="o">=</span><span class="mf">0.4</span><span class="p">):</span>
+    <span class="c1"># Load the original image</span>
+    <span class="n">img</span> <span class="o">=</span> <span class="n">keras</span><span class="o">.</span><span class="n">utils</span><span class="o">.</span><span class="n">load_img</span><span class="p">(</span><span class="n">img_path</span><span class="p">)</span>
+    <span class="n">img</span> <span class="o">=</span> <span class="n">keras</span><span class="o">.</span><span class="n">utils</span><span class="o">.</span><span class="n">img_to_array</span><span class="p">(</span><span class="n">img</span><span class="p">)</span>
+
+    <span class="c1"># Rescale heatmap to a range 0-255</span>
+    <span class="n">heatmap</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">uint8</span><span class="p">(</span><span class="mi">255</span> <span class="o">*</span> <span class="n">heatmap</span><span class="p">)</span>
+
+    <span class="c1"># Use jet colormap to colorize heatmap</span>
+    <span class="n">jet</span> <span class="o">=</span> <span class="n">mpl</span><span class="o">.</span><span class="n">colormaps</span><span class="p">[</span><span class="s2">"jet"</span><span class="p">]</span>
+
+    <span class="c1"># Use RGB values of the colormap</span>
+    <span class="n">jet_colors</span> <span class="o">=</span> <span class="n">jet</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="mi">256</span><span class="p">))[:,</span> <span class="p">:</span><span class="mi">3</span><span class="p">]</span>
+    <span class="n">jet_heatmap</span> <span class="o">=</span> <span class="n">jet_colors</span><span class="p">[</span><span class="n">heatmap</span><span class="p">]</span>
+
+    <span class="c1"># Create an image with RGB colorized heatmap</span>
+    <span class="n">jet_heatmap</span> <span class="o">=</span> <span class="n">keras</span><span class="o">.</span><span class="n">utils</span><span class="o">.</span><span class="n">array_to_img</span><span class="p">(</span><span class="n">jet_heatmap</span><span class="p">)</span>
+    <span class="n">jet_heatmap</span> <span class="o">=</span> <span class="n">jet_heatmap</span><span class="o">.</span><span class="n">resize</span><span class="p">((</span><span class="n">img</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span> <span class="n">img</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">]))</span>
+    <span class="n">jet_heatmap</span> <span class="o">=</span> <span class="n">keras</span><span class="o">.</span><span class="n">utils</span><span class="o">.</span><span class="n">img_to_array</span><span class="p">(</span><span class="n">jet_heatmap</span><span class="p">)</span>
+
+    <span class="c1"># Superimpose the heatmap on original image</span>
+    <span class="n">superimposed_img</span> <span class="o">=</span> <span class="n">jet_heatmap</span> <span class="o">*</span> <span class="n">alpha</span> <span class="o">+</span> <span class="n">img</span>
+    <span class="n">superimposed_img</span> <span class="o">=</span> <span class="n">keras</span><span class="o">.</span><span class="n">utils</span><span class="o">.</span><span class="n">array_to_img</span><span class="p">(</span><span class="n">superimposed_img</span><span class="p">)</span>
+
+    <span class="c1"># Save the superimposed image</span>
+    <span class="n">superimposed_img</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">cam_path</span><span class="p">)</span>
+
+    <span class="c1"># Display Grad CAM</span>
+    <span class="n">display</span><span class="p">(</span><span class="n">Image</span><span class="p">(</span><span class="n">cam_path</span><span class="p">))</span>
+
+
+<span class="n">save_and_display_gradcam</span><span class="p">(</span><span class="n">img_path</span><span class="p">,</span> <span class="n">heatmap</span><span class="p">)</span>
+</code></pre></div>
+
+<p><img alt="jpeg" src="media/985911b53dbc819422c85ba1.jpg"></p>
+<hr>
+<h2 id="lets-try-another-image">Let's try another image</h2>
+<p>We will see how the grad cam explains the model's outputs for a multi-label image. Let's
+try an image with a cat and a dog together, and see how the grad cam behaves.</p>
+<div class="codehilite"><pre><span></span><code><span class="n">img_path</span> <span class="o">=</span> <span class="n">keras</span><span class="o">.</span><span class="n">utils</span><span class="o">.</span><span class="n">get_file</span><span class="p">(</span>
+    <span class="s2">"cat_and_dog.jpg"</span><span class="p">,</span>
+    <span class="s2">"https://storage.googleapis.com/petbacker/images/blog/2017/dog-and-cat-cover.jpg"</span><span class="p">,</span>
+<span class="p">)</span>
+
+<span class="n">display</span><span class="p">(</span><span class="n">Image</span><span class="p">(</span><span class="n">img_path</span><span class="p">))</span>
+
+<span class="c1"># Prepare image</span>
+<span class="n">img_array</span> <span class="o">=</span> <span class="n">preprocess_input</span><span class="p">(</span><span class="n">get_img_array</span><span class="p">(</span><span class="n">img_path</span><span class="p">,</span> <span class="n">size</span><span class="o">=</span><span class="n">img_size</span><span class="p">))</span>
+
+<span class="c1"># Print what the two top predicted classes are</span>
+<span class="n">preds</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">predict</span><span class="p">(</span><span class="n">img_array</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Predicted:"</span><span class="p">,</span> <span class="n">decode_predictions</span><span class="p">(</span><span class="n">preds</span><span class="p">,</span> <span class="n">top</span><span class="o">=</span><span class="mi">2</span><span class="p">)[</span><span class="mi">0</span><span class="p">])</span>
+</code></pre></div>
+
+<p><img alt="jpeg" src="media/9d9e5701950b4edbce73d8cd.jpg"></p>
+<div class="k-default-codeblock">
+
+<div class="codehilite"><pre><span></span><code> 1/1 ━━━━━━━━━━━━━━━━━━━━ 0s 11ms/step
+Predicted: [('n02112137', 'chow', 4.610808), ('n02124075', 'Egyptian_cat', 4.3835773)]
+</code></pre></div>
+
+
+</div>
+<p>We generate class activation heatmap for "chow," the class index is 260</p>
+<div class="codehilite"><pre><span></span><code><span class="n">heatmap</span> <span class="o">=</span> <span class="n">make_gradcam_heatmap</span><span class="p">(</span><span class="n">img_array</span><span class="p">,</span> <span class="n">model</span><span class="p">,</span> <span class="n">last_conv_layer_name</span><span class="p">,</span> <span class="n">pred_index</span><span class="o">=</span><span class="mi">260</span><span class="p">)</span>
+
+<span class="n">save_and_display_gradcam</span><span class="p">(</span><span class="n">img_path</span><span class="p">,</span> <span class="n">heatmap</span><span class="p">)</span>
+</code></pre></div>
+
+<p><img alt="jpeg" src="media/781fed1db72eb6f898e1bfc9.jpg"></p>
+<p>We generate class activation heatmap for "egyptian cat," the class index is 285</p>
+<div class="codehilite"><pre><span></span><code><span class="n">heatmap</span> <span class="o">=</span> <span class="n">make_gradcam_heatmap</span><span class="p">(</span><span class="n">img_array</span><span class="p">,</span> <span class="n">model</span><span class="p">,</span> <span class="n">last_conv_layer_name</span><span class="p">,</span> <span class="n">pred_index</span><span class="o">=</span><span class="mi">285</span><span class="p">)</span>
+
+<span class="n">save_and_display_gradcam</span><span class="p">(</span><span class="n">img_path</span><span class="p">,</span> <span class="n">heatmap</span><span class="p">)</span>
+</code></pre></div>
+
+<p><img alt="jpeg" src="media/c79d00d5d8cc00cc7ee296cf.jpg"></p>
+<hr>
+<h2 id="relevant-chapters-from-deep-learning-with-python">Relevant Chapters from Deep Learning with Python</h2>
+<ul>
+<li><a href="https://deeplearningwithpython.io/chapters/chapter10_interpreting-what-convnets-learn">Chapter 10: Interpreting what ConvNets learn</a></li>
+</ul>
+  </article>
+  
+  </main><!-- lesson-nav -->
+<nav aria-label="Reading order" style="font:16px/1.6 system-ui;text-align:center;padding:16px 4px"><a href="image-classification-efficientnet-fine-tuning.html">← Previous · Image classification via fine-tuning with EfficientNet</a> · <a href="README.html">Contents</a> · <a href="cam-metrics.html">Next · May the best explanation win →</a></nav>
+<!-- /lesson-nav --></body></html>

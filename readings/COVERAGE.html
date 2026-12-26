@@ -1,0 +1,217 @@
+<!doctype html><html lang="en" data-offline-render><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Coverage by syllabus topic</title><style>
+body{max-width:860px;margin:auto;padding:20px;font:18px/1.65 system-ui,sans-serif;color:#182c40}
+a{color:#065987}img,video{max-width:100%;height:auto}pre,math[display=block],table{overflow:auto;display:block}
+pre{background:#f1f6fa;padding:15px;font:15px/1.5 monospace}
+th,td{padding:6px 12px;border:1px solid #bbb}table{border-collapse:collapse}
+summary{cursor:pointer;color:#065987}blockquote{margin:12px 0;padding:8px 18px;background:#eff6fa}
+h1,h2,h3{line-height:1.25}html{overflow-wrap:anywhere}iframe{width:100%;border:0;height:680px}
+</style></head><body>
+<!-- lesson-nav -->
+<nav aria-label="Reading order" style="font:16px/1.6 system-ui;text-align:center;padding:16px 4px"><a href="README.html">Contents</a></nav>
+<!-- /lesson-nav -->
+<main><h1 id="coverage-by-syllabus-topic">Coverage by syllabus topic</h1>
+<p><a href="README.html">Reading index</a> · <a href="REVIEWS.html">Individual scores and evidence</a> · <a href="../docs/TRAINING_INDEX.md">Training index</a></p>
+<p>The middle column points to scored readings and required course material. See <a href="MISSING.html">remaining materials and candidate scores</a>. The last column lists topics that still depend on course notes, exercises or videos. A reading on one part of a topic does not qualify the rest of it.</p>
+<h2 id="development">Development</h2>
+<table>
+<thead>
+<tr class="header">
+<th>Syllabus topic</th>
+<th>Start with</th>
+<th>Still needs course material</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Environment, Linux, Git and containers</td>
+<td><a href="visual-git.html">Visualizing Git</a>, <a href="research-shell.html">Linux exercise</a>, <a href="research-git.html">GitLab exercise</a></td>
+<td><a href="../docs/reading/development-foundations.md">Containers, devbox and Python environments</a></td>
+</tr>
+<tr class="even">
+<td>Python, modularity and data contracts</td>
+<td><a href="visual-numpy.html">NumPy</a></td>
+<td><a href="../docs/syllabi/development.md">Packaging and the rendering project</a></td>
+</tr>
+<tr class="odd">
+<td>Readable code and verification</td>
+<td><a href="writing-good-code.html">Writing good code</a>, <a href="contingent.html">Build a dependency graph</a></td>
+<td><a href="../docs/reading/good-code.md">Team review practices</a></td>
+</tr>
+<tr class="even">
+<td>Advanced Python and concurrency</td>
+<td><a href="contingent.html">Function decorators</a>, <a href="crawler.html">async crawler</a></td>
+<td><a href="../docs/reading/python-tools.md">Typing and the timing decorator exercise</a></td>
+</tr>
+<tr class="odd">
+<td>Services, HTTP and integration</td>
+<td><a href="fastapi-ml.html">FastAPI and SQLite</a>, <a href="research-api.html#requests">requests exercise</a></td>
+<td><a href="../docs/reading/development-interfaces.md">CI/CD and service deployment</a></td>
+</tr>
+<tr class="even">
+<td>Working with coding agents</td>
+<td><a href="ai-coding-dictionary.html">Dictionary</a>, <a href="matt-pocock-skills.html">Matt Pocock skills</a></td>
+<td><a href="../docs/reference/SKILLS_STAGE1.md">Team practice</a></td>
+</tr>
+</tbody>
+</table>
+<h2 id="computer-vision">Computer vision</h2>
+<table>
+<thead>
+<tr class="header">
+<th>Syllabus topic</th>
+<th>Start with</th>
+<th>Still needs course material</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Images, correlation, convolution and filters</td>
+<td><a href="image-basics.html">Image basics</a>, <a href="vision-tasks.html">Vision tasks</a>, <a href="1-image-filters.html">image filtering</a>, <a href="thresholding.html">thresholding</a>, <a href="morphological-filtering.html">Morphological filtering</a></td>
+<td><a href="../docs/reading/cv-filtering.md">Normalized correlation</a></td>
+</tr>
+<tr class="even">
+<td>Hough and Fourier</td>
+<td><a href="finding-lane-lines-on-the-road.html">Lane detection</a>, <a href="interactive-fourier.html">interactive Fourier guide</a>, <a href="visionbook/image_processing_fourier.html">MIT · Fourier analysis</a>, <a href="hough-lines.html">Hough lines, intuitively</a></td>
+<td>FFT filtering stays optional</td>
+</tr>
+<tr class="odd">
+<td>Cameras, perspective and stereo</td>
+<td><a href="part1-basics-and-two-view-geometry.html">Cameras and two-view geometry</a>, <a href="part2-reconstruction-and-estimation.html">reconstruction and estimation</a></td>
+<td><a href="../docs/reading/cv-geometry.md">Practical epipolar checks</a></td>
+</tr>
+<tr class="even">
+<td>Corners, descriptors and robust matching</td>
+<td><a href="part2-reconstruction-and-estimation.html">Matching and RANSAC</a></td>
+<td><a href="../docs/reading/cv-matching-motion.md">Harris, SIFT, ambiguous matches and RANSAC</a></td>
+</tr>
+<tr class="odd">
+<td>Warping and optical flow</td>
+<td><a href="part1-basics-and-two-view-geometry.html">Planar warps</a>, <a href="visionbook/optical_flow.html">MIT · Optical flow estimation</a></td>
+<td><a href="../docs/reading/cv-matching-motion.md">Optical flow under parallax and occlusion</a></td>
+</tr>
+</tbody>
+</table>
+<h2 id="machine-learning">Machine learning</h2>
+<table>
+<thead>
+<tr class="header">
+<th>Syllabus topic</th>
+<th>Start with</th>
+<th>Still needs course material</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Paradigms, estimation and linear models</td>
+<td><a href="ml-introduction.html">ML tasks and datasets</a>, <a href="introducing-sklearn.html">scikit-learn</a>, <a href="ml-scaling.html">feature scaling</a>, <a href="maximum-likelihood.html">maximum likelihood</a>, <a href="linear-regression-examples.html">regression</a>, <a href="logistic-regression.html">logistic regression</a></td>
+<td><a href="../docs/reading/ml-foundations.md">MAP and priors</a></td>
+</tr>
+<tr class="even">
+<td>Bias, validation and shift</td>
+<td><a href="fairness-course.html">Fairness and bias</a>, <a href="hyperparameters-and-model-validation.html">Model selection</a>, <a href="../docs/reading/ml-bias-validation.md#what-the-split-knows-about-the-deployment">group splits</a></td>
+<td><a href="../docs/reading/ml-bias-validation.md">Data bias and drift audits</a></td>
+</tr>
+<tr class="odd">
+<td>Evaluation across tasks</td>
+<td><a href="regression-course.html">Regression, loss and training</a>, <a href="gradient-descent.html">Gradient descent</a>, <a href="metrics-classification.html">Classification</a>, <a href="detection-metrics.html">detection</a>, <a href="offline-evaluation.html">ranking and MRR</a></td>
+<td><a href="../docs/reading/ml-metrics.md">Regression metrics and calibration</a></td>
+</tr>
+<tr class="even">
+<td>Generative classifiers, neighbors and SVM</td>
+<td><a href="naive-bayes.html">Naive Bayes</a>, <a href="cs231n-classification.html">nearest neighbors</a>, <a href="support-vector-machines.html">SVM</a></td>
+<td><a href="../docs/reading/ml-generative-neighbors.md">Gaussian discriminants and kernel regression</a></td>
+</tr>
+<tr class="odd">
+<td>Trees and ensembles</td>
+<td><a href="random-forests.html">Forests</a>, <a href="ensemble-adaboost.html">AdaBoost</a>, <a href="ensemble-gradient-boosting.html">gradient boosting</a></td>
+<td><a href="../docs/reading/ml-trees-ensembles.md">Boosting libraries, voting and stacking</a></td>
+</tr>
+<tr class="even">
+<td>Unsupervised learning and visualization</td>
+<td><a href="principal-component-analysis.html">PCA</a>, <a href="k-means.html">K-means</a>, <a href="ml-hdbscan.html">HDBSCAN</a>, <a href="how-umap-works.html">UMAP</a></td>
+<td><a href="../docs/reading/ml-unsupervised.md">Hierarchical and spectral clustering</a></td>
+</tr>
+</tbody>
+</table>
+<h2 id="deep-learning">Deep learning</h2>
+<table>
+<thead>
+<tr class="header">
+<th>Syllabus topic</th>
+<th>Start with</th>
+<th>Still needs course material</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Classification, loss and training</td>
+<td><a href="cs231n-linear-classify.html">Linear classifiers</a>, <a href="cs231n-optimization-2.html">backpropagation</a></td>
+<td><a href="../docs/syllabi/deep.md">Training exercises</a></td>
+</tr>
+<tr class="even">
+<td>CNNs, training and architectures</td>
+<td><a href="architecture-choices.html">Architecture decisions</a>, <a href="receptive-fields.html">Receptive fields</a>, <a href="cs231n-convolutional-networks.html">Convolutions</a>, <a href="uva-inception-resnet-densenet.html">architecture families</a>, <a href="visionbook/convolutional_neural_nets.html">MIT · Convolutional neural networks</a>, <a href="visual-receptive-field.html">Masked convolutions and receptive fields</a></td>
+<td><a href="../docs/reading/dl-cnns.md">Efficient model families</a></td>
+</tr>
+<tr class="odd">
+<td>Feature maps and transfer</td>
+<td><a href="image-classification-efficientnet-fine-tuning.html">EfficientNet</a></td>
+<td><a href="../docs/reading/dl-feature-maps.md">Choosing a stride for small objects</a></td>
+</tr>
+<tr class="even">
+<td>Interpreting predictions</td>
+<td><a href="grad-cam.html">Grad-CAM</a>, <a href="cam-metrics.html">testing attribution maps</a></td>
+<td>Compare masking methods and diagnose changes in confidence.</td>
+</tr>
+<tr class="odd">
+<td>Sequences</td>
+<td><a href="lstm.html">Recurrent networks</a></td>
+<td><a href="../docs/reading/dl-sequences.md">Video-specific assumptions</a></td>
+</tr>
+<tr class="even">
+<td>Transformers and ViT</td>
+<td><a href="illustrated-transformer.html">Translation and attention</a>, <a href="dl-vit.html">Patch embeddings</a>, <a href="probing-vits.html">ViT representations</a></td>
+<td><a href="../docs/reading/dl-vit.md">ViT course exercises</a></td>
+</tr>
+<tr class="odd">
+<td>Task heads on visual embeddings</td>
+<td><a href="../docs/reading/dl-detection-head.md">Set prediction</a></td>
+<td><a href="../docs/reading/dl-detection-head.md">DETR set prediction and matching</a></td>
+</tr>
+<tr class="even">
+<td>Architecture and training intuition</td>
+<td><a href="architecture-choices.html">ResNet and detector tradeoffs</a></td>
+<td><a href="../docs/reading/dl-intuition.md">Query limits and bottlenecks</a></td>
+</tr>
+<tr class="odd">
+<td>Detection and segmentation survey</td>
+<td><a href="dl-ssd.html">SSD and anchors</a>, <a href="yolo-version-1.html">YOLO</a>, <a href="rcnn.html">region-based CNNs</a>, <a href="sequence-modeling-with-ctc.html">OCR alignment and decoding</a></td>
+<td><a href="../docs/reading/dl-detection.md">Face embeddings and other detector families</a></td>
+</tr>
+<tr class="even">
+<td>Self-supervision and embeddings</td>
+<td><a href="uva-simclr.html">SimCLR</a></td>
+<td><a href="../docs/reading/dl-self-supervision.md">Triplet loss and DINO pretraining</a></td>
+</tr>
+<tr class="odd">
+<td>Generative models and depth</td>
+<td><a href="illustrated-stable-diffusion.html">diffusion</a>, <a href="visionbook/3d_learning.html">MIT · Learning 3D</a></td>
+<td><a href="../docs/reading/dl-generative.md">GANs</a> and <a href="../docs/reading/dl-3d.md">optional camera pose</a></td>
+</tr>
+<tr class="even">
+<td>Vision-language and retrieval</td>
+<td><a href="../docs/reading/dl-retrieval.md">RAG evaluation</a>, <a href="hnsw-lab.html">HNSW Lab</a></td>
+<td><a href="../docs/reading/dl-vision-language.md">Open-vocabulary localization</a> and <a href="../docs/reading/dl-retrieval.md">ANN indexes</a></td>
+</tr>
+<tr class="odd">
+<td>Adaptation, optimization and handover</td>
+<td><a href="tinytorch-extensions.html">LoRA and compiler tracing</a>, <a href="int8-grid.html">INT8</a></td>
+<td><a href="../docs/reading/dl-deployment.md">Standalone inference and handover</a></td>
+</tr>
+</tbody>
+</table>
+</main>
+<!-- lesson-nav -->
+<nav aria-label="Reading order" style="font:16px/1.6 system-ui;text-align:center;padding:16px 4px"><a href="README.html">Contents</a></nav>
+<!-- /lesson-nav -->
+</body></html>

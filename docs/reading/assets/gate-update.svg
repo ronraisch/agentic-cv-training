@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 458" font-family="system-ui" font-size="21"><title>One illustrative long short-term memory (LSTM) coordinate. Lowering the output gate can hide memory without erasing it.</title>
+<rect x="4" y="12" width="590" height="98" fill="#ecf4f8"/><text x="23" y="47" font-weight="bold" fill="#00665c">Forget gate · how much survives?</text><text x="23" y="84" fill="#153753">old memory 0.8 × keep fraction 0.5 = 0.4</text>
+<rect x="4" y="124" width="590" height="98" fill="#ecf4f8"/><text x="23" y="159" font-weight="bold" fill="#00665c">Input gate · what enters?</text><text x="23" y="196" fill="#153753">candidate 0.6 × write fraction 0.5 = 0.3</text>
+<rect x="4" y="236" width="590" height="98" fill="#ecf4f8"/><text x="23" y="271" font-weight="bold" fill="#00665c">Cell update · add the two paths</text><text x="23" y="308" fill="#153753">retained 0.4 + written 0.3 = memory 0.7</text>
+<rect x="4" y="348" width="590" height="98" fill="#ecf4f8"/><text x="23" y="383" font-weight="bold" fill="#00665c">Output gate · what reaches the next reader?</text><text x="23" y="420" fill="#153753">0.5 × tanh(0.7) ≈ 0.302</text>
+</svg>

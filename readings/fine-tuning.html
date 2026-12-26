@@ -1,0 +1,223 @@
+<!doctype html><html lang="en" data-audited-render><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Fine-Tuning</title><style>
+body{max-width:860px;margin:auto;padding:20px;font:18px/1.65 system-ui,sans-serif;color:#182c40}
+a{color:#065987}img,video{max-width:100%;height:auto}pre,math[display=block],table{overflow:auto;display:block}
+pre{background:#f1f6fa;padding:15px;font:15px/1.5 monospace}
+th,td{padding:6px 12px;border:1px solid #bbb}table{border-collapse:collapse}
+summary{cursor:pointer;color:#065987}blockquote{margin:12px 0;padding:8px 18px;background:#eff6fa}
+h1,h2,h3{line-height:1.25}html{overflow-wrap:anywhere}iframe{width:100%;border:0;height:680px}
+figcaption{font-size:.93em;color:#354c5d}figure{margin:1.5em auto}figure img{display:block;margin:0 auto .5em}.related{font-size:.9em}math[display=block]{text-align:center;padding-block:.35em}pre{white-space:pre}.framework{font-weight:bold;margin-bottom:-.6em}code{overflow-wrap:anywhere}</style><link rel="stylesheet" href="visuals/math.css"></head><body>
+<!-- lesson-nav -->
+<nav aria-label="Reading order" style="font:16px/1.6 system-ui;text-align:center;padding:16px 4px"><a href="README.html">Contents</a></nav>
+<!-- /lesson-nav -->
+<main><blockquote>
+<p><a href="README.html">Reading index</a> · <a href="https://github.com/d2l-ai/d2l-en/blob/23d7a5aecceee57d1292c56e90cce307f183bb0a/chapter_computer-vision/fine-tuning.md">Original</a> · <a href="https://github.com/d2l-ai/d2l-en/blob/23d7a5aecceee57d1292c56e90cce307f183bb0a/chapter_computer-vision/fine-tuning.md">Pinned source</a><br> Aston Zhang, Zachary C. Lipton, Mu Li and Alexander J. Smola · Dive into Deep Learning · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a> · sample code under modified MIT · <a href="licenses/d2l-en-LICENSE.txt">LICENSE</a> · <a href="licenses/d2l-en-LICENSE-SAMPLECODE.txt">LICENSE-SAMPLECODE</a> · <a href="licenses/d2l-en-LICENSE-SUMMARY.txt">LICENSE-SUMMARY</a><br> Markdown edition. Formatting and resource links converted for this collection.</p>
+<p class="related">Background reading · <a href="resnet.html">Residual Networks (ResNet) and ResNeXt</a></p></blockquote>
+<hr />
+<h1 id="fine-tuning">Fine-Tuning</h1>
+<p><a name="sec_fine_tuning"></a></p>
+<p>In earlier chapters, we discussed how to train models on the Fashion-MNIST training dataset with only 60000 images. We also described ImageNet, the most widely used large-scale image dataset in academia, which has more than 10 million images and 1000 objects. However, the size of the dataset that we usually encounter is between those of the two datasets.</p>
+<p>Suppose that we want to recognize different types of chairs from images, and then recommend purchase links to users. One possible method is to first identify 100 common chairs, take 1000 images of different angles for each chair, and then train a classification model on the collected image dataset. Although this chair dataset may be larger than the Fashion-MNIST dataset, the number of examples is still less than one-tenth of that in ImageNet. This may lead to overfitting of complicated models that are suitable for ImageNet on this chair dataset. Besides, due to the limited amount of training examples, the accuracy of the trained model may not meet practical requirements.</p>
+<p>In order to address the above problems, an obvious solution is to collect more data. However, collecting and labeling data can take a lot of time and money. For example, in order to collect the ImageNet dataset, researchers have spent millions of dollars from research funding. Although the current data collection cost has been significantly reduced, this cost still cannot be ignored.</p>
+<p>Another solution is to apply <em>transfer learning</em> to transfer the knowledge learned from the <em>source dataset</em> to the <em>target dataset</em>. For example, although most of the images in the ImageNet dataset have nothing to do with chairs, the model trained on this dataset may extract more general image features, which can help identify edges, textures, shapes, and object composition. These similar features may also be effective for recognizing chairs.</p>
+<h2 id="steps">Steps</h2>
+<p>In this section, we will introduce a common technique in transfer learning: <em>fine-tuning</em>. As shown in <a href="#fig_finetune">Figure 1</a>, fine-tuning consists of the following four steps:</p>
+<ol type="1">
+<li>Pretrain a neural network model, i.e., the <em>source model</em>, on a source dataset (e.g., the ImageNet dataset).</li>
+<li>Create a new neural network model, i.e., the <em>target model</em>. This copies all model designs and their parameters on the source model except the output layer. We assume that these model parameters contain the knowledge learned from the source dataset and this knowledge will also be applicable to the target dataset. We also assume that the output layer of the source model is closely related to the labels of the source dataset; thus it is not used in the target model.</li>
+<li>Add an output layer to the target model, whose number of outputs is the number of categories in the target dataset. Then randomly initialize the model parameters of this layer.</li>
+<li>Train the target model on the target dataset, such as a chair dataset. The output layer will be trained from scratch, while the parameters of all the other layers are fine-tuned based on the parameters of the source model.</li>
+</ol>
+<figure><a name="fig_finetune"></a><strong>Figure 1</strong><img src="media/33c8d437f6de47073d99c36c.svg" alt="Fine tuning." /><figcaption>Fine tuning.</figcaption></figure>
+<p>When target datasets are much smaller than source datasets, fine-tuning helps to improve models' generalization ability.</p>
+<h2 id="hot-dog-recognition">Hot Dog Recognition</h2>
+<p>Let's demonstrate fine-tuning via a concrete case: hot dog recognition. We will fine-tune a ResNet model on a small dataset, which was pretrained on the ImageNet dataset. This small dataset consists of thousands of images with and without hot dogs. We will use the fine-tuned model to recognize hot dogs from images.</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co">#@tab mxnet</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="op">%</span>matplotlib inline</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> d2l <span class="im">import</span> mxnet <span class="im">as</span> d2l</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> mxnet <span class="im">import</span> gluon, init, np, npx</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> mxnet.gluon <span class="im">import</span> nn</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> os</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>npx.set_np()</span></code></pre></div>
+<div class="sourceCode" id="cb2"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="co">#@tab pytorch</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="op">%</span>matplotlib inline</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> d2l <span class="im">import</span> torch <span class="im">as</span> d2l</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> torch <span class="im">import</span> nn</span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> torch</span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> torchvision</span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> os</span></code></pre></div>
+<h3 id="reading-the-dataset">Reading the Dataset</h3>
+<p><strong>The hot dog dataset we use was taken from online images</strong>. This dataset consists of 1400 positive-class images containing hot dogs, and as many negative-class images containing other foods. 1000 images of both classes are used for training and the rest are for testing.</p>
+<p>After unzipping the downloaded dataset, we obtain two folders <code>hotdog/train</code> and <code>hotdog/test</code>. Both folders have <code>hotdog</code> and <code>not-hotdog</code> subfolders, either of which contains images of the corresponding class.</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="co">#@tab all</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="co">#@save</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>d2l.DATA_HUB[<span class="st">&#39;hotdog&#39;</span>] <span class="op">=</span> (d2l.DATA_URL <span class="op">+</span> <span class="st">&#39;hotdog.zip&#39;</span>, </span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>                         <span class="st">&#39;fba480ffa8aa7e0febbb511d181409f899b9baa5&#39;</span>)</span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>data_dir <span class="op">=</span> d2l.download_extract(<span class="st">&#39;hotdog&#39;</span>)</span></code></pre></div>
+<p>We create two instances to read all the image files in the training and testing datasets, respectively.</p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="co">#@tab mxnet</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>train_imgs <span class="op">=</span> gluon.data.vision.ImageFolderDataset(</span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>    os.path.join(data_dir, <span class="st">&#39;train&#39;</span>))</span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>test_imgs <span class="op">=</span> gluon.data.vision.ImageFolderDataset(</span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>    os.path.join(data_dir, <span class="st">&#39;test&#39;</span>))</span></code></pre></div>
+<div class="sourceCode" id="cb5"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="co">#@tab pytorch</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>train_imgs <span class="op">=</span> torchvision.datasets.ImageFolder(os.path.join(data_dir, <span class="st">&#39;train&#39;</span>))</span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>test_imgs <span class="op">=</span> torchvision.datasets.ImageFolder(os.path.join(data_dir, <span class="st">&#39;test&#39;</span>))</span></code></pre></div>
+<p>The first 8 positive examples and the last 8 negative images are shown below. As you can see, <strong>the images vary in size and aspect ratio</strong>.</p>
+<div class="sourceCode" id="cb6"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="co">#@tab all</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>hotdogs <span class="op">=</span> [train_imgs[i][<span class="dv">0</span>] <span class="cf">for</span> i <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">8</span>)]</span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>not_hotdogs <span class="op">=</span> [train_imgs[<span class="op">-</span>i <span class="op">-</span> <span class="dv">1</span>][<span class="dv">0</span>] <span class="cf">for</span> i <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">8</span>)]</span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>d2l.show_images(hotdogs <span class="op">+</span> not_hotdogs, <span class="dv">2</span>, <span class="dv">8</span>, scale<span class="op">=</span><span class="fl">1.4</span>)<span class="op">;</span></span></code></pre></div>
+<p>During training, we first crop a random area of random size and random aspect ratio from the image, and then scale this area to a <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>224</mn><mo>×</mo><mn>224</mn></mrow><annotation encoding="application/x-tex">224 \times 224</annotation></semantics></math> input image. During testing, we scale both the height and width of an image to 256 pixels, and then crop a central <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>224</mn><mo>×</mo><mn>224</mn></mrow><annotation encoding="application/x-tex">224 \times 224</annotation></semantics></math> area as input. In addition, for the three RGB (red, green, and blue) color channels we <em>standardize</em> their values channel by channel. Concretely, the mean value of a channel is subtracted from each value of that channel and then the result is divided by the standard deviation of that channel.</p>
+<p>[<del>Data augmentations</del>]</p>
+<div class="sourceCode" id="cb7"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="co">#@tab mxnet</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="co"># Specify the means and standard deviations of the three RGB channels to</span></span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a><span class="co"># standardize each channel</span></span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>normalize <span class="op">=</span> gluon.data.vision.transforms.Normalize(</span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>    [<span class="fl">0.485</span>, <span class="fl">0.456</span>, <span class="fl">0.406</span>], [<span class="fl">0.229</span>, <span class="fl">0.224</span>, <span class="fl">0.225</span>])</span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a>train_augs <span class="op">=</span> gluon.data.vision.transforms.Compose([</span>
+<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a>    gluon.data.vision.transforms.RandomResizedCrop(<span class="dv">224</span>),</span>
+<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a>    gluon.data.vision.transforms.RandomFlipLeftRight(),</span>
+<span id="cb7-10"><a href="#cb7-10" aria-hidden="true" tabindex="-1"></a>    gluon.data.vision.transforms.ToTensor(),</span>
+<span id="cb7-11"><a href="#cb7-11" aria-hidden="true" tabindex="-1"></a>    normalize])</span>
+<span id="cb7-12"><a href="#cb7-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-13"><a href="#cb7-13" aria-hidden="true" tabindex="-1"></a>test_augs <span class="op">=</span> gluon.data.vision.transforms.Compose([</span>
+<span id="cb7-14"><a href="#cb7-14" aria-hidden="true" tabindex="-1"></a>    gluon.data.vision.transforms.Resize(<span class="dv">256</span>),</span>
+<span id="cb7-15"><a href="#cb7-15" aria-hidden="true" tabindex="-1"></a>    gluon.data.vision.transforms.CenterCrop(<span class="dv">224</span>),</span>
+<span id="cb7-16"><a href="#cb7-16" aria-hidden="true" tabindex="-1"></a>    gluon.data.vision.transforms.ToTensor(),</span>
+<span id="cb7-17"><a href="#cb7-17" aria-hidden="true" tabindex="-1"></a>    normalize])</span></code></pre></div>
+<div class="sourceCode" id="cb8"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="co">#@tab pytorch</span></span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a><span class="co"># Specify the means and standard deviations of the three RGB channels to</span></span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a><span class="co"># standardize each channel</span></span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a>normalize <span class="op">=</span> torchvision.transforms.Normalize(</span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a>    [<span class="fl">0.485</span>, <span class="fl">0.456</span>, <span class="fl">0.406</span>], [<span class="fl">0.229</span>, <span class="fl">0.224</span>, <span class="fl">0.225</span>])</span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a>train_augs <span class="op">=</span> torchvision.transforms.Compose([</span>
+<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a>    torchvision.transforms.RandomResizedCrop(<span class="dv">224</span>),</span>
+<span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a>    torchvision.transforms.RandomHorizontalFlip(),</span>
+<span id="cb8-10"><a href="#cb8-10" aria-hidden="true" tabindex="-1"></a>    torchvision.transforms.ToTensor(),</span>
+<span id="cb8-11"><a href="#cb8-11" aria-hidden="true" tabindex="-1"></a>    normalize])</span>
+<span id="cb8-12"><a href="#cb8-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-13"><a href="#cb8-13" aria-hidden="true" tabindex="-1"></a>test_augs <span class="op">=</span> torchvision.transforms.Compose([</span>
+<span id="cb8-14"><a href="#cb8-14" aria-hidden="true" tabindex="-1"></a>    torchvision.transforms.Resize([<span class="dv">256</span>, <span class="dv">256</span>]),</span>
+<span id="cb8-15"><a href="#cb8-15" aria-hidden="true" tabindex="-1"></a>    torchvision.transforms.CenterCrop(<span class="dv">224</span>),</span>
+<span id="cb8-16"><a href="#cb8-16" aria-hidden="true" tabindex="-1"></a>    torchvision.transforms.ToTensor(),</span>
+<span id="cb8-17"><a href="#cb8-17" aria-hidden="true" tabindex="-1"></a>    normalize])</span></code></pre></div>
+<h3 id="defining-and-initializing-the-model"><strong>Defining and Initializing the Model</strong></h3>
+<p>We use ResNet-18, which was pretrained on the ImageNet dataset, as the source model. Here, we specify <code>pretrained=True</code> to automatically download the pretrained model parameters. If this model is used for the first time, Internet connection is required for download.</p>
+<div class="sourceCode" id="cb9"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="co">#@tab mxnet</span></span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>pretrained_net <span class="op">=</span> gluon.model_zoo.vision.resnet18_v2(pretrained<span class="op">=</span><span class="va">True</span>)</span></code></pre></div>
+<div class="sourceCode" id="cb10"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="co">#@tab pytorch</span></span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>pretrained_net <span class="op">=</span> torchvision.models.resnet18(pretrained<span class="op">=</span><span class="va">True</span>)</span></code></pre></div>
+<p><strong>mxnet</strong> The pretrained source model instance contains two member variables: <code>features</code> and <code>output</code>. The former contains all layers of the model except the output layer, and the latter is the output layer of the model. The main purpose of this division is to facilitate the fine-tuning of model parameters of all layers but the output layer. The member variable <code>output</code> of source model is shown below.</p>
+<p><strong>pytorch</strong> The pretrained source model instance contains a number of feature layers and an output layer <code>fc</code>. The main purpose of this division is to facilitate the fine-tuning of model parameters of all layers but the output layer. The member variable <code>fc</code> of source model is given below.</p>
+<div class="sourceCode" id="cb11"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="co">#@tab mxnet</span></span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>pretrained_net.output</span></code></pre></div>
+<div class="sourceCode" id="cb12"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="co">#@tab pytorch</span></span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>pretrained_net.fc</span></code></pre></div>
+<p>As a fully connected layer, it transforms ResNet's final global average pooling outputs into 1000 class outputs of the ImageNet dataset. We then construct a new neural network as the target model. It is defined in the same way as the pretrained source model except that its number of outputs in the final layer is set to the number of classes in the target dataset (rather than 1000).</p>
+<p>In the code below, the model parameters before the output layer of the target model instance <code>finetune_net</code> are initialized to model parameters of the corresponding layers from the source model. Since these model parameters were obtained via pretraining on ImageNet, they are effective. Therefore, we can only use a small learning rate to <em>fine-tune</em> such pretrained parameters. In contrast, model parameters in the output layer are randomly initialized and generally require a larger learning rate to be learned from scratch. Letting the base learning rate be <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>η</mi><annotation encoding="application/x-tex">\eta</annotation></semantics></math>, a learning rate of <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>10</mn><mi>η</mi></mrow><annotation encoding="application/x-tex">10\eta</annotation></semantics></math> will be used to iterate the model parameters in the output layer.</p>
+<div class="sourceCode" id="cb13"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="co">#@tab mxnet</span></span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a>finetune_net <span class="op">=</span> gluon.model_zoo.vision.resnet18_v2(classes<span class="op">=</span><span class="dv">2</span>)</span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a>finetune_net.features <span class="op">=</span> pretrained_net.features</span>
+<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a>finetune_net.output.initialize(init.Xavier())</span>
+<span id="cb13-5"><a href="#cb13-5" aria-hidden="true" tabindex="-1"></a><span class="co"># The model parameters in the output layer will be iterated using a learning</span></span>
+<span id="cb13-6"><a href="#cb13-6" aria-hidden="true" tabindex="-1"></a><span class="co"># rate ten times greater</span></span>
+<span id="cb13-7"><a href="#cb13-7" aria-hidden="true" tabindex="-1"></a>finetune_net.output.collect_params().<span class="bu">setattr</span>(<span class="st">&#39;lr_mult&#39;</span>, <span class="dv">10</span>)</span></code></pre></div>
+<div class="sourceCode" id="cb14"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="co">#@tab pytorch</span></span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a>finetune_net <span class="op">=</span> torchvision.models.resnet18(pretrained<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a>finetune_net.fc <span class="op">=</span> nn.Linear(finetune_net.fc.in_features, <span class="dv">2</span>)</span>
+<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a>nn.init.xavier_uniform_(finetune_net.fc.weight)<span class="op">;</span></span></code></pre></div>
+<h3 id="fine-tuning-the-model"><strong>Fine-Tuning the Model</strong></h3>
+<p>First, we define a training function <code>train_fine_tuning</code> that uses fine-tuning so it can be called multiple times.</p>
+<div class="sourceCode" id="cb15"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="co">#@tab mxnet</span></span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> train_fine_tuning(net, learning_rate, batch_size<span class="op">=</span><span class="dv">128</span>, num_epochs<span class="op">=</span><span class="dv">5</span>):</span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a>    train_iter <span class="op">=</span> gluon.data.DataLoader(</span>
+<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a>        train_imgs.transform_first(train_augs), batch_size, shuffle<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb15-5"><a href="#cb15-5" aria-hidden="true" tabindex="-1"></a>    test_iter <span class="op">=</span> gluon.data.DataLoader(</span>
+<span id="cb15-6"><a href="#cb15-6" aria-hidden="true" tabindex="-1"></a>        test_imgs.transform_first(test_augs), batch_size)</span>
+<span id="cb15-7"><a href="#cb15-7" aria-hidden="true" tabindex="-1"></a>    devices <span class="op">=</span> d2l.try_all_gpus()</span>
+<span id="cb15-8"><a href="#cb15-8" aria-hidden="true" tabindex="-1"></a>    net.collect_params().reset_ctx(devices)</span>
+<span id="cb15-9"><a href="#cb15-9" aria-hidden="true" tabindex="-1"></a>    net.hybridize()</span>
+<span id="cb15-10"><a href="#cb15-10" aria-hidden="true" tabindex="-1"></a>    loss <span class="op">=</span> gluon.loss.SoftmaxCrossEntropyLoss()</span>
+<span id="cb15-11"><a href="#cb15-11" aria-hidden="true" tabindex="-1"></a>    trainer <span class="op">=</span> gluon.Trainer(net.collect_params(), <span class="st">&#39;sgd&#39;</span>, {</span>
+<span id="cb15-12"><a href="#cb15-12" aria-hidden="true" tabindex="-1"></a>        <span class="st">&#39;learning_rate&#39;</span>: learning_rate, <span class="st">&#39;wd&#39;</span>: <span class="fl">0.001</span>})</span>
+<span id="cb15-13"><a href="#cb15-13" aria-hidden="true" tabindex="-1"></a>    d2l.train_ch13(net, train_iter, test_iter, loss, trainer, num_epochs,</span>
+<span id="cb15-14"><a href="#cb15-14" aria-hidden="true" tabindex="-1"></a>                   devices)</span></code></pre></div>
+<div class="sourceCode" id="cb16"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="co">#@tab pytorch</span></span>
+<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a><span class="co"># If `param_group=True`, the model parameters in the output layer will be</span></span>
+<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a><span class="co"># updated using a learning rate ten times greater</span></span>
+<span id="cb16-4"><a href="#cb16-4" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> train_fine_tuning(net, learning_rate, batch_size<span class="op">=</span><span class="dv">128</span>, num_epochs<span class="op">=</span><span class="dv">5</span>,</span>
+<span id="cb16-5"><a href="#cb16-5" aria-hidden="true" tabindex="-1"></a>                      param_group<span class="op">=</span><span class="va">True</span>):</span>
+<span id="cb16-6"><a href="#cb16-6" aria-hidden="true" tabindex="-1"></a>    train_iter <span class="op">=</span> torch.utils.data.DataLoader(torchvision.datasets.ImageFolder(</span>
+<span id="cb16-7"><a href="#cb16-7" aria-hidden="true" tabindex="-1"></a>        os.path.join(data_dir, <span class="st">&#39;train&#39;</span>), transform<span class="op">=</span>train_augs),</span>
+<span id="cb16-8"><a href="#cb16-8" aria-hidden="true" tabindex="-1"></a>        batch_size<span class="op">=</span>batch_size, shuffle<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb16-9"><a href="#cb16-9" aria-hidden="true" tabindex="-1"></a>    test_iter <span class="op">=</span> torch.utils.data.DataLoader(torchvision.datasets.ImageFolder(</span>
+<span id="cb16-10"><a href="#cb16-10" aria-hidden="true" tabindex="-1"></a>        os.path.join(data_dir, <span class="st">&#39;test&#39;</span>), transform<span class="op">=</span>test_augs),</span>
+<span id="cb16-11"><a href="#cb16-11" aria-hidden="true" tabindex="-1"></a>        batch_size<span class="op">=</span>batch_size)</span>
+<span id="cb16-12"><a href="#cb16-12" aria-hidden="true" tabindex="-1"></a>    devices <span class="op">=</span> d2l.try_all_gpus()</span>
+<span id="cb16-13"><a href="#cb16-13" aria-hidden="true" tabindex="-1"></a>    loss <span class="op">=</span> nn.CrossEntropyLoss(reduction<span class="op">=</span><span class="st">&quot;none&quot;</span>)</span>
+<span id="cb16-14"><a href="#cb16-14" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> param_group:</span>
+<span id="cb16-15"><a href="#cb16-15" aria-hidden="true" tabindex="-1"></a>        params_1x <span class="op">=</span> [param <span class="cf">for</span> name, param <span class="kw">in</span> net.named_parameters()</span>
+<span id="cb16-16"><a href="#cb16-16" aria-hidden="true" tabindex="-1"></a>             <span class="cf">if</span> name <span class="kw">not</span> <span class="kw">in</span> [<span class="st">&quot;fc.weight&quot;</span>, <span class="st">&quot;fc.bias&quot;</span>]]</span>
+<span id="cb16-17"><a href="#cb16-17" aria-hidden="true" tabindex="-1"></a>        trainer <span class="op">=</span> torch.optim.SGD([{<span class="st">&#39;params&#39;</span>: params_1x},</span>
+<span id="cb16-18"><a href="#cb16-18" aria-hidden="true" tabindex="-1"></a>                                   {<span class="st">&#39;params&#39;</span>: net.fc.parameters(),</span>
+<span id="cb16-19"><a href="#cb16-19" aria-hidden="true" tabindex="-1"></a>                                    <span class="st">&#39;lr&#39;</span>: learning_rate <span class="op">*</span> <span class="dv">10</span>}],</span>
+<span id="cb16-20"><a href="#cb16-20" aria-hidden="true" tabindex="-1"></a>                                lr<span class="op">=</span>learning_rate, weight_decay<span class="op">=</span><span class="fl">0.001</span>)</span>
+<span id="cb16-21"><a href="#cb16-21" aria-hidden="true" tabindex="-1"></a>    <span class="cf">else</span>:</span>
+<span id="cb16-22"><a href="#cb16-22" aria-hidden="true" tabindex="-1"></a>        trainer <span class="op">=</span> torch.optim.SGD(net.parameters(), lr<span class="op">=</span>learning_rate,</span>
+<span id="cb16-23"><a href="#cb16-23" aria-hidden="true" tabindex="-1"></a>                                  weight_decay<span class="op">=</span><span class="fl">0.001</span>)    </span>
+<span id="cb16-24"><a href="#cb16-24" aria-hidden="true" tabindex="-1"></a>    d2l.train_ch13(net, train_iter, test_iter, loss, trainer, num_epochs,</span>
+<span id="cb16-25"><a href="#cb16-25" aria-hidden="true" tabindex="-1"></a>                   devices)</span></code></pre></div>
+<p>We <strong>set the base learning rate to a small value</strong> in order to <em>fine-tune</em> the model parameters obtained via pretraining. Based on the previous settings, we will train the output layer parameters of the target model from scratch using a learning rate ten times greater.</p>
+<div class="sourceCode" id="cb17"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="co">#@tab mxnet</span></span>
+<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a>train_fine_tuning(finetune_net, <span class="fl">0.01</span>)</span></code></pre></div>
+<div class="sourceCode" id="cb18"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="co">#@tab pytorch</span></span>
+<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a>train_fine_tuning(finetune_net, <span class="fl">5e-5</span>)</span></code></pre></div>
+<p><strong>For comparison,</strong> we define an identical model, but <strong>initialize all of its model parameters to random values</strong>. Since the entire model needs to be trained from scratch, we can use a larger learning rate.</p>
+<div class="sourceCode" id="cb19"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="co">#@tab mxnet</span></span>
+<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a>scratch_net <span class="op">=</span> gluon.model_zoo.vision.resnet18_v2(classes<span class="op">=</span><span class="dv">2</span>)</span>
+<span id="cb19-3"><a href="#cb19-3" aria-hidden="true" tabindex="-1"></a>scratch_net.initialize(init<span class="op">=</span>init.Xavier())</span>
+<span id="cb19-4"><a href="#cb19-4" aria-hidden="true" tabindex="-1"></a>train_fine_tuning(scratch_net, <span class="fl">0.1</span>)</span></code></pre></div>
+<div class="sourceCode" id="cb20"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a><span class="co">#@tab pytorch</span></span>
+<span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a>scratch_net <span class="op">=</span> torchvision.models.resnet18()</span>
+<span id="cb20-3"><a href="#cb20-3" aria-hidden="true" tabindex="-1"></a>scratch_net.fc <span class="op">=</span> nn.Linear(scratch_net.fc.in_features, <span class="dv">2</span>)</span>
+<span id="cb20-4"><a href="#cb20-4" aria-hidden="true" tabindex="-1"></a>train_fine_tuning(scratch_net, <span class="fl">5e-4</span>, param_group<span class="op">=</span><span class="va">False</span>)</span></code></pre></div>
+<p>As we can see, the fine-tuned model tends to perform better for the same epoch because its initial parameter values are more effective.</p>
+<h2 id="summary">Summary</h2>
+<ul>
+<li>Transfer learning transfers knowledge learned from the source dataset to the target dataset. Fine-tuning is a common technique for transfer learning.</li>
+<li>The target model copies all model designs with their parameters from the source model except the output layer, and fine-tunes these parameters based on the target dataset. In contrast, the output layer of the target model needs to be trained from scratch.</li>
+<li>Generally, fine-tuning parameters uses a smaller learning rate, while training the output layer from scratch can use a larger learning rate.</li>
+</ul>
+<h2 id="exercises">Exercises</h2>
+<ol type="1">
+<li>Keep increasing the learning rate of <code>finetune_net</code>. How does the accuracy of the model change?</li>
+<li>Further adjust hyperparameters of <code>finetune_net</code> and <code>scratch_net</code> in the comparative experiment. Do they still differ in accuracy?</li>
+<li>Set the parameters before the output layer of <code>finetune_net</code> to those of the source model and do <em>not</em> update them during training. How does the accuracy of the model change? You can use the following code.</li>
+</ol>
+<div class="sourceCode" id="cb21"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a><span class="co">#@tab mxnet</span></span>
+<span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a>finetune_net.features.collect_params().<span class="bu">setattr</span>(<span class="st">&#39;grad_req&#39;</span>, <span class="st">&#39;null&#39;</span>)</span></code></pre></div>
+<div class="sourceCode" id="cb22"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a><span class="co">#@tab pytorch</span></span>
+<span id="cb22-2"><a href="#cb22-2" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> param <span class="kw">in</span> finetune_net.parameters():</span>
+<span id="cb22-3"><a href="#cb22-3" aria-hidden="true" tabindex="-1"></a>    param.requires_grad <span class="op">=</span> <span class="va">False</span></span></code></pre></div>
+<ol start="4" type="1">
+<li>In fact, there is a "hotdog" class in the <code>ImageNet</code> dataset. Its corresponding weight parameter in the output layer can be obtained via the following code. How can we leverage this weight parameter?</li>
+</ol>
+<div class="sourceCode" id="cb23"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a><span class="co">#@tab mxnet</span></span>
+<span id="cb23-2"><a href="#cb23-2" aria-hidden="true" tabindex="-1"></a>weight <span class="op">=</span> pretrained_net.output.weight</span>
+<span id="cb23-3"><a href="#cb23-3" aria-hidden="true" tabindex="-1"></a>hotdog_w <span class="op">=</span> np.split(weight.data(), <span class="dv">1000</span>, axis<span class="op">=</span><span class="dv">0</span>)[<span class="dv">713</span>]</span>
+<span id="cb23-4"><a href="#cb23-4" aria-hidden="true" tabindex="-1"></a>hotdog_w.shape</span></code></pre></div>
+<div class="sourceCode" id="cb24"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a><span class="co">#@tab pytorch</span></span>
+<span id="cb24-2"><a href="#cb24-2" aria-hidden="true" tabindex="-1"></a>weight <span class="op">=</span> pretrained_net.fc.weight</span>
+<span id="cb24-3"><a href="#cb24-3" aria-hidden="true" tabindex="-1"></a>hotdog_w <span class="op">=</span> torch.split(weight.data, <span class="dv">1</span>, dim<span class="op">=</span><span class="dv">0</span>)[<span class="dv">934</span>]</span>
+<span id="cb24-4"><a href="#cb24-4" aria-hidden="true" tabindex="-1"></a>hotdog_w.shape</span></code></pre></div>
+<p><strong>mxnet</strong> <a href="https://discuss.d2l.ai/t/368">Discussions</a></p>
+<p><strong>pytorch</strong> <a href="https://discuss.d2l.ai/t/1439">Discussions</a></p>
+</main>
+<!-- lesson-nav -->
+<nav aria-label="Reading order" style="font:16px/1.6 system-ui;text-align:center;padding:16px 4px"><a href="README.html">Contents</a></nav>
+<!-- /lesson-nav -->
+</body></html>
