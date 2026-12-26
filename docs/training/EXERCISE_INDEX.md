@@ -23,7 +23,7 @@ Use the corrections column for time spent acting on mentor feedback.
 | [LPR evaluation](../../labs/research/03-evaluation-ml.md#task-1-did-plate-rectification-help) | 6 | 1 | Independent comparison of the preprocessing change |
 | [Tracklet motion classifier](../../labs/research/03-evaluation-ml.md#task-2-classify-tracklet-motion) | 12 | 2 | Features, grouped splits, estimator and error analysis |
 | [Detection rescoring](../../labs/research/03-evaluation-ml.md#task-3-rescore-frozen-detections) | 9 | 1 | Frozen detector, learned rescorer and evaluation |
-| [YOLO11 oriented detection and experiments](../../labs/research/04-oriented-detection.md) | 12 | 2 | OBB prediction in the app, grouped evaluation and loss/PR comparison |
+| [Stripe notebook](../lessons/04-torch.md#notebook-exercise--can-you-tell-a-horizontal-stripe-from-a-vertical-one) and [YOLO11 oriented detection and experiments](../../labs/research/04-oriented-detection.md) | 12 | 2 | Notebook walkthrough, OBB prediction in the app, grouped evaluation and loss/PR comparison |
 | [Cloud segmentation research project](../../labs/research/04-clouds.md) | 7 | 1 | Revised proposal, one trained and evaluated baseline, and results presented to the team |
 | [Ordinary-camera video](../../labs/research/05-video.md) | 30 | 4 | Clip baseline, open-model probe and subsequent product requests |
 | [RabbitMQ + SAM3 + detector](../../labs/research/05b-rabbitmq-sam3-detector.md) | 22 | 2 | Queued pseudo-labeling, recovery, export and one YOLO/RT-DETR training run |

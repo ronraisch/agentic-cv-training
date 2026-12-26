@@ -15,7 +15,7 @@ This is the third in [a series of tutorials](https://github.com/sgrvinod/Deep-Tu
 
 Basic knowledge of PyTorch, convolutional neural networks is assumed.
 
-If you're new to PyTorch, first read [Deep Learning with PyTorch: A 60 Minute Blitz](https://pytorch.org/tutorials/beginner/deep_learning_60min_blitz.html) and [Learning PyTorch with Examples](https://pytorch.org/tutorials/beginner/pytorch_with_examples.html).
+If you're new to PyTorch, first read [Deep Learning with PyTorch: A 60 Minute Blitz](pytorch-blitz.html).
 
 Questions, suggestions, or corrections can be posted as issues.
 

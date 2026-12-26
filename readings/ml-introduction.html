@@ -1,0 +1,666 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>What is Machine Learning?</title><style>*{box-sizing:border-box}body{max-width:880px;margin:0 auto;padding:20px;color:#172c42;background:#fdfdfb;font:18px/1.62 system-ui,sans-serif;overflow-wrap:anywhere}h1,h2,h3{line-height:1.22;letter-spacing:-.025em;margin:1.4em 0 .56em}h1{font-size:clamp(2rem,6vw,3.1rem)}h2{font-size:1.7em}a{color:#105b88;text-underline-offset:3px}button,summary,label{cursor:pointer}button{font:inherit;border:1px solid #236451;color:#145744;border-radius:9px;background:white;padding:6px 13px;margin:4px}button[aria-pressed=true],button:hover{background:#155a50;color:white}fieldset,aside,details,.demo,blockquote{border:0;margin:24px 0;padding:18px;background:#eef5f4;border-radius:14px}summary,legend{font-weight:700}img,video,svg{max-width:100%;height:auto}figure{margin:1em auto}pre,table,math[display=block]{display:block;overflow:auto;max-width:100%}pre{padding:14px;background:#f1f3f6;font-size:15px}code{color:#234563}td,th{padding:8px;border:1px solid #ccc}table{border-collapse:collapse}iframe{width:100%;aspect-ratio:16/9;border:0}.credit,figcaption,.caption{font-size:.89em;color:#435c69}.eqno{float:right;font-size:.85em}fieldset button{display:block;text-align:left}.demo input{max-width:100%}.tag{font-size:.8em;letter-spacing:.11em;text-transform:uppercase;color:#145744;font-weight:700}fieldset output{display:block;padding:10px}</style><style>.try{margin:1.8em 0;background:#edf4f5;border:1px solid #c8dcdf;padding:clamp(12px,3vw,26px);border-radius:12px;color:#193248;clear:both}.try h2{margin-top:5px}.try button{font:inherit;line-height:1.35;cursor:pointer;border:1px solid #397268;background:white;color:#16453b;border-radius:8px;padding:.42em .68em;margin:4px}.try button[aria-pressed=true]{background:#135d53;color:white}.try output{display:block;margin-top:.8em;color:#182c40}.try .bars{display:grid;grid-template-columns:1fr 1fr;gap:14px}.try b{color:#194767}.try meter{display:block;width:100%;height:2.3em;accent-color:#287a6c}.try .trail{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-top:12px}.try .trail b{padding:9px;background:white;border:1px solid #cbdede;border-radius:7px;overflow-wrap:anywhere}.try small{color:#315f69;letter-spacing:.06em}</style></head><body><!-- lesson-nav -->
+<nav aria-label="Reading order" style="font:16px/1.6 system-ui;text-align:center;padding:16px 4px"><a href="3d-measurements-stereo-vision.html">← Previous · Measuring distance with a stereo camera</a> · <a href="README.html">Contents</a> · <a href="introducing-sklearn.html">Next · Introducing scikit-learn →</a></nav>
+<!-- /lesson-nav --><main><h1>What is Machine Learning?</h1><p class="credit">Google · Introduction to Machine Learning · <a href="https://developers.google.com/machine-learning/intro-to-ml/what-is-ml">Original overview</a> · <a href="https://developers.google.com/machine-learning/intro-to-ml/supervised">Supervised learning</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Code under Apache 2.0. Local layout, videos and quiz controls. The two course examples are labeled separately.</p>
+ <aside><span class="tag">Course example · A weather station</span><h2>What does one row represent?</h2>
+ <p>At noon, can you predict how much rain will fall over the next hour? A <strong>dataset</strong> is the collection of examples. Here one example is one station at one time. Read across a row before you look down a column.</p>
+ <table><thead><tr><th>Observation</th><th>Temperature</th><th>Humidity</th><th>Rain in the next hour</th></tr></thead>
+ <tbody><tr><td>Monday · noon</td><td>24 °C</td><td>48%</td><td>0 mm</td></tr><tr><td>Tuesday · noon</td><td>19 °C</td><td>96%</td><td>4 mm</td></tr><tr><td>Today · noon</td><td>21 °C</td><td>87%</td><td>?</td></tr></tbody></table>
+ <p>The two middle columns are input features. The last column is the target, also called a label. For the first two days the feature matrix <i>X</i> has shape 2 × 2 and the target vector <i>y</i> has two entries. Today you have inputs and no answer yet.</p></aside>
+ <section class="try"><small>COURSE EXAMPLE · INTERACTIVE</small><h2>Would a perfect weather forecast convince you?</h2><p>At noon, predict the next hour’s rain. On three held-out days the rain gauge later reads 0, 4 and 2 mm. Switch the source of your predictions. Which numbers could you actually have known at noon?</p><div><button type="button" aria-pressed="true">Weather station</button><button type="button" aria-pressed="false">Always dry</button><button type="button" aria-pressed="false">Perfect score</button></div><output aria-live="polite"></output><p>These are teaching values. Three days are too few to judge a whole season. Keep the time of the prediction in mind when Google introduces training and evaluation.</p></section><div class="devsite-article-body clearfix
+  ">
+
+  
+    
+      
+    
+    
+<p>
+</p>
+
+
+
+<p>Machine learning (ML) powers some of the most important technologies we use,
+from translation apps to autonomous vehicles. This course explains the core
+concepts behind ML.</p>
+
+<p>ML offers a new way to solve problems, answer complex questions, and create new
+content. ML can predict the weather, estimate travel times, recommend
+songs, auto-complete sentences, summarize articles, and generate
+never-seen-before images.</p>
+
+<p>In basic terms, ML is the process of
+<a href="https://developers.google.com/machine-learning/glossary#training">training</a> a piece of software, called a
+<a href="https://developers.google.com/machine-learning/glossary#model">model</a>, to make useful
+<a href="https://developers.google.com/machine-learning/glossary#prediction">predictions</a> or generate content
+(like text, images, audio, or video) from
+data.</p>
+
+<p>For example, suppose we wanted to create an app to predict rainfall. We could
+use either a traditional approach or an ML approach. Using a traditional
+approach, we'd create a physics-based representation of the Earth's atmosphere
+and surface, computing massive amounts of fluid dynamics equations. This is
+incredibly difficult.</p>
+
+<p>Using an ML approach, we would give an ML model enormous amounts of weather data
+until the ML model eventually <em>learned</em> the mathematical relationship between
+weather patterns that produce differing amounts of rain. We would then give the
+model the current weather data, and it would predict the amount of rain.</p>
+
+<div class="video-wrapper-full-width">
+  <figure><iframe title="What is ML?" src="https://www.youtube.com/embed/RdC7KZ6OFPA" allowfullscreen></iframe><figcaption><a href="https://www.youtube.com/watch?v=RdC7KZ6OFPA">What is ML?</a> · YouTube, internet required</figcaption></figure></div>
+
+
+
+<h3 class="hide-from-toc" id="check-your-understanding_1" data-text="Check Your Understanding" tabindex="-1">Check Your Understanding</h3>
+
+<div>
+<fieldset>
+  <legend>What is a "model" in machine learning?</legend>
+  <button correct type="button" aria-pressed="false">
+    <div>A model is a mathematical relationship derived from data that an ML
+     system uses to make predictions</div>
+    <template></template>
+  </button>
+  <button type="button" aria-pressed="false">
+    <div>A model is a piece of computer hardware</div>
+    <template></template>
+  </button>
+  <button type="button" aria-pressed="false">
+    <div>A model is a smaller representation of the thing you're studying.</div>
+    <template></template>
+  </button>
+<output aria-live="polite"></output></fieldset>
+</div>
+
+
+
+<h2 id="types_of_ml_systems" data-text="Types of ML Systems" tabindex="-1">Types of ML Systems</h2>
+
+<p>ML systems fall into one or more of the following categories based on how they
+learn to make predictions or generate content:</p>
+
+<ul>
+<li>Supervised learning</li>
+<li>Unsupervised learning</li>
+<li>Reinforcement learning</li>
+<li>Generative AI</li>
+</ul>
+
+<h2 id="supervised_learning" data-text="Supervised learning" tabindex="-1">Supervised learning</h2>
+
+<p><a href="https://developers.google.com/machine-learning/glossary#supervised-machine-learning">Supervised learning</a>
+models can make predictions after seeing lots of data with the correct answers
+and then discovering the connections between the elements in the data that
+produce the correct answers. This is like a student learning new material by
+studying old exams that contain both questions and answers. Once the student has
+trained on enough old exams, the student is well prepared to take a new exam.
+These ML systems are "supervised" in the sense that a human gives the ML system
+data with the known correct results.</p>
+
+<p>Two of the most common use cases for supervised learning are regression and
+classification.</p>
+
+<h3 id="regression" data-text="Regression" tabindex="-1">Regression</h3>
+
+<p>A <a href="https://developers.google.com/machine-learning/glossary#regression-model">regression model</a> predicts a
+numeric value. For example, a weather model that predicts the amount of rain, in
+inches or millimeters, is a regression model.</p>
+
+<p>See the table below for more examples of regression models:</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Scenario</th>
+      <th>Possible input data</th>
+      <th>Numeric prediction</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Future house price</td>
+      <td>Square footage, zip code, number of bedrooms and bathrooms, lot size,
+        mortgage interest rate, property tax rate, construction costs, and
+        number of homes for sale in the area.</td>
+      <td>The price of the home.</td>
+    </tr>
+    <tr>
+      <td>Future ride time</td>
+      <td>Historical traffic conditions (gathered from smartphones, traffic
+        sensors, ride-hailing and other navigation applications), distance from
+        destination, and weather conditions.</td>
+      <td>The time in minutes and seconds to arrive at a destination.</td>
+    </tr>
+  </tbody>
+</table>
+
+<h3 id="classification" data-text="Classification" tabindex="-1">Classification</h3>
+
+<p><a href="https://developers.google.com/machine-learning/glossary#classification-model">Classification models</a> predict
+the likelihood that something belongs to a category. Unlike regression models,
+whose output is a number, classification models output a value that states
+whether or not something belongs to a particular category. For example,
+classification models are used to predict if an email is spam or if a photo
+contains a cat.</p>
+
+<p>Classification models are divided into two groups: binary classification and
+multiclass classification. Binary classification models output a value from a
+class that contains only two values, for example, a model that outputs either
+<code translate="no" dir="ltr">rain</code> or <code translate="no" dir="ltr">no rain</code>. Multiclass classification models output a value from a
+class that contains more than two values, for example, a model that can output
+either <code translate="no" dir="ltr">rain</code>, <code translate="no" dir="ltr">hail</code>, <code translate="no" dir="ltr">snow</code>, or <code translate="no" dir="ltr">sleet</code>.</p>
+
+<div class="video-wrapper-full-width">
+  <figure><iframe title="Supervised Machine Learning" src="https://www.youtube.com/embed/NNue6rkDrws" allowfullscreen></iframe><figcaption><a href="https://www.youtube.com/watch?v=NNue6rkDrws">Supervised Machine Learning</a> · YouTube, internet required</figcaption></figure></div>
+
+
+
+<h3 class="hide-from-toc" id="check-your-understanding_3" data-text="Check Your Understanding" tabindex="-1">Check Your Understanding</h3>
+
+<div>
+<fieldset>
+  <legend>If you wanted to use an ML model to predict energy usage for commercial
+   buildings, what type of model would you use?</legend>
+  <button correct type="button" aria-pressed="false">
+    <div>Regression</div>
+    <template>Energy usage is measured in kilowatt-hours (kWh), which is a number,
+    so you'd want to use a regression model.</template>
+  </button>
+  <button type="button" aria-pressed="false">
+    <div>Classification</div>
+    <template>Classification models predict whether or not something belongs to a
+         category, while regression models predict a number. Because energy
+         usage is measured in kilowatt-hours (kWh), which is a number, you'd
+         want to use a regression model.</template>
+  </button>
+<output aria-live="polite"></output></fieldset>
+</div>
+
+
+
+<h2 id="unsupervised_learning" data-text="Unsupervised learning" tabindex="-1">Unsupervised learning</h2>
+
+<p>An <a href="https://developers.google.com/machine-learning/glossary#unsupervised-machine-learning">unsupervised learning</a>
+model aims to identify meaningful patterns in a dataset.
+For example, many unsupervised learning models rely on a technique called
+<a href="https://developers.google.com/machine-learning/glossary#clustering">clustering</a> to organize similar data
+into groups ("clusters").</p>
+
+<div class="row">
+  <div class="column" style="float: left; width: 50%; padding: 5px;">
+    <img class="screenshot" src="foundations/clustering-02.png" alt="An image showing colored dots in clusters." style="width:100%">
+    <p><b>Figure 1</b>. An ML model clustering similar data points.</p>
+  </div>
+ <div class="column" style="float: left; width: 50%; padding: 5px;">
+    <img class="screenshot" src="foundations/clustering-04.png" alt="An image showing colored dots in clusters that are enclosed in a shape and border each other." style="width:100%">
+   <p><b>Figure 2</b>. Groups of clusters with natural demarcations.</p>
+  </div>
+</div>
+
+<p>Clustering differs from classification because the categories aren't defined by
+you. For example, an unsupervised model might cluster a weather dataset based on
+temperature, revealing segmentations that define the seasons. You might then
+attempt to name those clusters based on your understanding of the dataset.</p>
+
+<div class="row">
+   <div class="column" style="float: left; width: 50%; padding: 5px;">
+    <img class="screenshot" src="foundations/clustering-01.png" alt="An image showing colored dots in clusters that are labeled as snow, rain, hail, and no rain." style="width:100%">
+     <p><b>Figure 3</b>. An ML model clustering similar weather patterns.</p>
+  </div>
+ <div class="column" style="float: left; width: 50%; padding: 5px;">
+    <img class="screenshot" src="foundations/clustering-03.png" alt="An image showing colored dots in clusters that are labeled as snow, rain, hail, and no rain that are enclosed in a shape and border each other." style="width:100%">
+   <p><b>Figure 4</b>. Clusters of weather patterns labeled as snow, sleet,
+     rain, and no rain.</p>
+ </div>
+</div>
+
+
+
+<h3 class="hide-from-toc" id="check-your-understanding_5" data-text="Check Your Understanding" tabindex="-1">Check Your Understanding</h3>
+
+<div>
+<fieldset>
+  <legend>What distinguishes a supervised approach from an unsupervised approach?</legend>
+  <button correct type="button" aria-pressed="false">
+    <div>A supervised approach is given data that contains the correct answer.</div>
+    <template>A supervised approach is given data that contains the correct answer.
+    The model's job is to find connections in the data that produce the correct
+    answer.
+
+    An unsupervised approach is given data without the correct answer. Its job
+    is to find groupings in the data.</template>
+  </button>
+  <button type="button" aria-pressed="false">
+    <div>A supervised approach typically uses clustering.</div>
+    <template>An unsupervised approach uses clustering.</template>
+  </button>
+  <button type="button" aria-pressed="false">
+    <div>An unsupervised approach knows how to label clusters of data.</div>
+    <template>An unsupervised approach doesn't know what the clusters of data mean.
+    Based on your understanding of the data, it's up to you to define them.</template>
+  </button>
+<output aria-live="polite"></output></fieldset>
+</div>
+
+
+
+<h2 id="reinforcement_learning" data-text="Reinforcement learning" tabindex="-1">Reinforcement learning</h2>
+
+<p><a href="https://developers.google.com/machine-learning/glossary#reinforcement-learning-rl">Reinforcement learning</a>
+models make predictions by getting <a href="https://developers.google.com/machine-learning/glossary#reward">rewards</a>
+or penalties based on actions performed within an environment. A reinforcement
+learning system generates a <a href="https://developers.google.com/machine-learning/glossary#policy">policy</a> that
+defines the best strategy for getting the most rewards.</p>
+
+<p>Reinforcement learning is used to train robots to perform tasks, like walking
+around a room, and software programs like
+<a href="https://deepmind.com/research/case-studies/alphago-the-story-so-far" translate="no" target="_blank">
+AlphaGo</a> to play the game of Go.</p>
+
+<h2 id="generative_ai" data-text="Generative AI" tabindex="-1">Generative AI</h2>
+
+<p><a href="https://developers.google.com/machine-learning/glossary#generative-ai">Generative AI</a> is a class of models
+that creates content from user input. For example, generative AI can create
+unique images, music compositions, and jokes; it can summarize articles,
+explain how to perform a task, or edit a photo.</p>
+
+<p>Generative AI can take a variety of inputs and create a variety of outputs, like
+text, images, audio, and video. It can also take and create combinations of
+these. For example, a model can take an image as input and create an image and
+text as output, or take an image and text as input and create a video as output.</p>
+
+<p>We can discuss generative models by their inputs and outputs, typically written
+as "type of input"-to-"type of output." For example, the following is a partial
+list of some inputs and outputs for generative models:</p>
+
+<ul>
+<li>Text-to-text</li>
+<li>Text-to-image</li>
+<li>Text-to-video</li>
+<li>Text-to-code</li>
+<li>Text-to-speech</li>
+<li>Image and text-to-image</li>
+</ul>
+
+<p>The following table contains examples of generative models, their input, and
+their possible output:</p>
+
+<table class="fixed">
+  <thead>
+    <tr>
+      <th width="15">Model</th>
+      <th width="30">Input</th>
+      <th width="55">Example output</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Text-to-text</td>
+      <td>Who invented the Le Mans race?</td>
+      <td>
+        The 24 Hours of Le Mans was founded by the Automobile Club de l'Ouest
+        (ACO), a motoring organization founded in 1906. The first race was held
+        on 26 and 27 May 1923 on the Sarthe Circuit, a 13.426-kilometre
+        (8.345-mile) road circuit located near the town of Le Mans in France.
+        The race was originally conceived as a way to promote the ACO and the
+        Sarthe region.<br>
+        <small>Source: <a href="https://bard.google.com">Bard</a></small>
+      </td>
+    </tr>
+    <tr>
+      <td>Text-to-image</td>
+      <td>An alien octopus floats through a portal while reading a newspaper. </td>
+      <td>
+        <img src="foundations/octopus.png" alt="Image of a cartoon octopus." width="30%"><br>
+        <small>Source: <a href="https://imagen.research.google/">Imagen</a></small>
+      </td>
+    </tr>
+    <tr>
+      <td>Text-to-video</td>
+      <td>
+        A photorealistic teddy bear is swimming in the ocean at San Francisco.
+        The teddy bear goes under water. The teddy bear keeps swimming under
+        the water with colorful fishes. A panda bear is swimming under water.
+      </td>
+      <td>
+        <img src="foundations/teddy_bear.gif" alt="Video of a teddy bear swimming underwater."><br>
+        <small>Source: <a href="https://phenaki.video/">Phenaki</a></small>
+      </td>
+    </tr>
+    <tr>
+      <td>Text-to-code</td>
+      <td>
+        Write a Python loop that loops over a list of numbers and prints the prime numbers.
+      </td>
+      <td>
+<div></div><devsite-code><pre class="devsite-click-to-copy" translate="no" dir="ltr" is-upgraded syntax="Python"><span class="devsite-syntax-k">for</span> <span class="devsite-syntax-n">number</span> <span class="devsite-syntax-ow">in</span> <span class="devsite-syntax-n">numbers</span><span class="devsite-syntax-p">:</span>
+  <span class="devsite-syntax-c1"># Check if the number is prime.</span>
+  <span class="devsite-syntax-n">is_prime</span> <span class="devsite-syntax-o">=</span> <span class="devsite-syntax-kc">True</span>
+  <span class="devsite-syntax-k">for</span> <span class="devsite-syntax-n">i</span> <span class="devsite-syntax-ow">in</span> <span class="devsite-syntax-nb">range</span><span class="devsite-syntax-p">(</span><span class="devsite-syntax-mi">2</span><span class="devsite-syntax-p">,</span> <span class="devsite-syntax-n">number</span><span class="devsite-syntax-p">):</span>
+    <span class="devsite-syntax-k">if</span> <span class="devsite-syntax-n">number</span> <span class="devsite-syntax-o">%</span> <span class="devsite-syntax-n">i</span> <span class="devsite-syntax-o">==</span> <span class="devsite-syntax-mi">0</span><span class="devsite-syntax-p">:</span>
+        <span class="devsite-syntax-n">is_prime</span> <span class="devsite-syntax-o">=</span> <span class="devsite-syntax-kc">False</span>
+        <span class="devsite-syntax-k">break</span>
+  <span class="devsite-syntax-c1"># If the number is prime, print it.</span>
+  <span class="devsite-syntax-k">if</span> <span class="devsite-syntax-n">is_prime</span><span class="devsite-syntax-p">:</span>
+    <span class="devsite-syntax-nb">print</span><span class="devsite-syntax-p">(</span><span class="devsite-syntax-n">number</span><span class="devsite-syntax-p">)</span></pre></devsite-code><br>
+<small>Source: <a href="https://bard.google.com">Bard</a></small>
+      </td>
+    </tr>
+    <tr>
+      <td>Image-to-text</td>
+      <td><img src="foundations/flamingo.png" alt="Image of a flamingo."></td>
+      <td>
+        This is a flamingo. They are found in the Caribbean.<br>
+        <small>
+        Source: <a href="https://www.deepmind.com/blog/tackling-multiple-tasks-with-a-single-visual-language-model">
+        Google DeepMind</a>
+        </small>
+      </td>
+    </tr>
+  </tbody>
+</table>
+
+<p>How does generative AI work? At a high-level, generative models learn
+patterns in data with the goal to produce new but similar data. Generative
+models are like the following:</p>
+
+<ul>
+<li>Comedians who learn to imitate others by observing people's behaviors and
+style of speaking</li>
+<li>Artists who learn to paint in a particular style by studying lots of
+paintings in that style</li>
+<li>Cover bands that learn to sound like a specific music group by listening to
+lots of music by that group</li>
+</ul>
+
+<p>To produce unique and creative outputs, generative models are initially trained
+using an unsupervised approach, where the model learns to mimic the data it's
+trained on. The model is sometimes trained further using supervised or
+reinforcement learning on specific data related to tasks the model might be
+asked to perform, for example, summarize an article or edit a photo.</p>
+
+<p>Generative AI is a quickly evolving technology with new use cases constantly
+being discovered. For example, generative models are helping businesses refine
+their ecommerce product images by automatically removing distracting backgrounds
+or improving the quality of low-resolution images.</p>
+
+<aside class="key-term"><b>Key Terms:</b>
+  <p></p><ul>
+  <li><a href="https://developers.google.com/machine-learning/glossary#classification-model">classification model</a></li>
+  <li><a href="https://developers.google.com/machine-learning/glossary#clustering">clustering</a></li>
+  <li><a href="https://developers.google.com/machine-learning/glossary#model">model</a></li>
+   <li><a href="https://developers.google.com/machine-learning/glossary#policy">policy</a></li>
+  <li><a href="https://developers.google.com/machine-learning/glossary#prediction">prediction</a></li>
+  <li><a href="https://developers.google.com/machine-learning/glossary#regression-model">regression model</a></li>
+  <li><a href="https://developers.google.com/machine-learning/glossary#reinforcement-learning-rl">reinforcement learning</a></li>
+  <li><a href="https://developers.google.com/machine-learning/glossary#reward">reward</a></li>
+  <li><a href="https://developers.google.com/machine-learning/glossary#supervised-machine-learning">supervised learning</a></li>
+  <li><a href="https://developers.google.com/machine-learning/glossary#training">training</a></li>
+  <li><a href="https://developers.google.com/machine-learning/glossary#unsupervised-machine-learning">unsupervised learning</a></li>
+  </ul>
+  
+</aside>
+  
+
+  
+</div>
+    
+ <aside><span class="tag">Course example · Self-supervised learning</span><h2>Who supplies the answer?</h2><p>Take a photo, hide a patch and ask for its missing pixels. You already have the correct answer in the untouched photo. This is <strong>self-supervision</strong>. The training task creates targets from the data itself. With supervision a person could label the photo “cat.” With clustering you could ask which photos look alike. A robot learning to aim its camera could instead get a reward when the animal stays in view.</p><p>These descriptions can overlap. For example, an image generator can learn with self-supervised targets.</p></aside>
+ <h1>Supervised Learning</h1><div class="devsite-article-body clearfix
+  ">
+
+  
+    
+      
+    
+    
+<p></p>
+
+<p></p>
+
+
+
+<p>Supervised learning's tasks are well-defined and can be applied to a multitude
+of scenarios—like identifying spam or predicting precipitation.</p>
+
+<h2 id="foundational_supervised_learning_concepts" data-text="Foundational supervised learning concepts" tabindex="-1">Foundational supervised learning concepts</h2>
+
+<p>Supervised machine learning is based on the following core concepts:</p>
+
+<ul>
+<li>Data</li>
+<li>Model</li>
+<li>Training</li>
+<li>Evaluating</li>
+<li>Inference</li>
+</ul>
+
+<h3 id="data" data-text="Data" tabindex="-1">Data</h3>
+
+<p>Data is the driving force of ML. Data comes in the form of words and numbers
+stored in tables, or as the values of pixels and waveforms captured in images
+and audio files. We store related data in datasets. For example, we might have a
+dataset of the following:</p>
+
+<ul>
+<li>Images of cats</li>
+<li>Housing prices</li>
+<li>Weather information</li>
+</ul>
+
+<p>Datasets are made up of individual
+<a href="https://developers.google.com/machine-learning/glossary#example">examples</a> that contain
+<a href="https://developers.google.com/machine-learning/glossary#feature">features</a> and a
+<a href="https://developers.google.com/machine-learning/glossary#label">label</a>. You could think of an example as
+analogous to a single row in a spreadsheet. Features are the values that a
+supervised model uses to predict the label. The label is the "answer," or the
+value we want the model to predict. In a weather model that predicts rainfall,
+the features could be <em>latitude</em>, <em>longitude</em>, <em>temperature</em>,
+<em>humidity</em>, <em>cloud coverage</em>, <em>wind direction</em>, and <em>atmospheric pressure</em>. The
+label would be <em>rainfall amount</em>.</p>
+
+<p>Examples that contain both features and a label are called
+<a href="https://developers.google.com/machine-learning/glossary#labeled-example">labeled examples</a>.</p>
+
+<p><strong>Two labeled examples</strong></p>
+
+<p><img src="foundations/labeled_example.png" alt="Placeholder image." class="screenshot"> </p>
+
+<p>In contrast, unlabeled examples contain features, but no label. After you create
+a model, the model predicts the label from the features.</p>
+
+<p><strong>Two unlabeled examples</strong></p>
+
+<p><img src="foundations/unlabeled_example.png" alt="Placeholder image." class="screenshot"> </p>
+
+<h3 id="dataset_characteristics" data-text="Dataset characteristics" tabindex="-1">Dataset characteristics</h3>
+
+<p>A dataset is characterized by its size and diversity. Size indicates the number
+of examples. Diversity indicates the range those examples cover. Good datasets
+are both large and highly diverse.</p>
+
+<p>Datasets can be large and diverse, or large but
+not diverse, or small but highly diverse. In other words, a
+large dataset doesn't guarantee sufficient diversity, and a dataset that is
+highly diverse doesn't guarantee sufficient examples.</p>
+
+<p>For instance, a dataset might contain 100 years worth of data, but only for the
+month of July. Using this dataset to predict rainfall in January would produce
+poor predictions. Conversely, a dataset might cover only a few years but contain
+every month. This dataset might produce poor predictions because it doesn't
+contain enough years to account for variability.</p>
+
+
+
+<h3 class="hide-from-toc" id="check-your-understanding_1" data-text="Check Your Understanding" tabindex="-1">Check Your Understanding</h3>
+
+<div>
+<fieldset>
+  <legend>What attributes of a dataset would be ideal to use for ML?</legend>
+  <button correct type="button" aria-pressed="false">
+    <div>Large size / High diversity</div>
+    <template>A large number of examples that cover a variety of use cases is
+      essential for a machine learning system to understand the underlying
+    patterns in the data. A model trained on this type of dataset is more likely
+    to make good predictions on new data.</template>
+  </button>
+  <button type="button" aria-pressed="false">
+    <div>Large size / Low diversity</div>
+    <template>Machine learning models are only as good as the examples used to train
+      them. A model will produce poorer predictions on novel data that it never
+    trained on.</template>
+  </button>
+  <button type="button" aria-pressed="false">
+    <div>Small size / High diversity</div>
+    <template>Most models can't find reliable patterns in a small dataset. The
+      predictions will lack the confidence a larger dataset provides.</template>
+  </button>
+  <button type="button" aria-pressed="false">
+    <div>Small size / Low diversity</div>
+    <template>If your dataset is small and without much variation, you may not
+      benefit from machine learning.</template>
+  </button>
+<output aria-live="polite"></output></fieldset>
+</div>
+
+
+
+<p>A dataset can also be characterized by the number of its features. For example,
+some weather datasets might contain hundreds of features, ranging from satellite
+imagery to cloud coverage values. Other datasets might contain only three or
+four features, like humidity, atmospheric pressure, and temperature. Datasets
+with more features can help a model discover additional patterns and make better
+predictions. However, datasets with more features don't <em>always</em> produce models
+that make better predictions because some features might have no causal
+relationship to the label.</p>
+
+<h3 id="model" data-text="Model" tabindex="-1">Model</h3>
+
+<p>In supervised learning, a model is the complex collection of numbers that define
+the mathematical relationship from specific input feature patterns to specific
+output label values. The model discovers these patterns through training.</p>
+
+<h3 id="training" data-text="Training" tabindex="-1">Training</h3>
+
+<p>Before a supervised model can make predictions, it must be trained. To train a
+model, we give the model a dataset with labeled examples. The model's goal is to
+work out the best solution for predicting the labels from the features. The
+model finds the best solution by comparing its predicted value to the label's
+actual value. Based on the difference between the predicted and actual
+values—defined as the <a href="https://developers.google.com/machine-learning/glossary#loss">loss</a>—the
+model gradually updates its solution. In other words, the model learns the
+mathematical relationship between the features and the label so that it can
+make the best predictions on unseen data.</p>
+
+<p>For example, if the model predicted <code translate="no" dir="ltr">1.15 inches</code> of rain, but the actual value
+was <code translate="no" dir="ltr">.75 inches</code>, the model modifies its solution so its prediction is closer to
+<code translate="no" dir="ltr">.75 inches</code>. After the model has looked at each example in the dataset—in
+some cases, multiple times—it arrives at a solution that makes the best
+predictions, on average, for each of the examples.</p>
+
+<p>The following demonstrates training a model:</p>
+
+<ol>
+<li><p>The model takes in a single labeled example and provides a prediction.</p>
+
+<p><img src="foundations/training-a-model-01.png" alt="An image of a model making a prediction." class="screenshot"> </p>
+
+<p><strong>Figure 1</strong>. An ML model making a prediction from a labeled example.
+</p><p> </p></li>
+<li><p>The model compares its predicted value with the actual value and updates its solution.</p>
+
+<p><img src="foundations/training-a-model-02.png" alt="An image of a model comparing its prediction with actual value." width="50%" class="screenshot"> </p>
+
+<p><strong>Figure 2</strong>. An ML model updating its predicted value.
+</p><p> </p></li>
+<li><p>The model repeats this process for each labeled example in the dataset.</p>
+
+<p><img src="foundations/training-a-model-03.png" alt="An image of a model repeating the process of its prediction versus the actual value." class="screenshot"> </p>
+
+<p><strong>Figure 3</strong>. An ML model updating its predictions for each labeled example
+in the training dataset.
+</p><p> </p></li>
+</ol>
+
+<p>In this way, the model gradually learns the correct relationship between the
+features and the label. This gradual understanding is also why large and diverse
+datasets produce a better model. The model has seen more data with a wider range
+of values and has refined its understanding of the relationship between the
+features and the label.</p>
+
+<p>During training, ML practitioners can make subtle adjustments to the
+configurations and features the model uses to make predictions. For example,
+certain features have more predictive power than others. Therefore, ML
+practitioners can select which features the model uses during training. For
+example, suppose a weather dataset contains<code translate="no" dir="ltr">time_of_day</code> as a feature. In this
+case, an ML practitioner can add or remove <code translate="no" dir="ltr">time_of_day</code> during training to see
+whether the model makes better predictions with or without it.</p>
+
+<h3 id="evaluating" data-text="Evaluating" tabindex="-1">Evaluating</h3>
+
+<p>We evaluate a trained model to determine how well it learned. When we evaluate a model,
+we use a labeled dataset, but we only give the model the dataset's features. We
+then compare the model's predictions to the label's true values.</p>
+
+<p><img src="foundations/evaluating-a-model.png" alt="An image showing a trained model having its predictions compared against actual values." width="75%" class="screenshot"> </p>
+
+<p><strong>Figure 4</strong>. Evaluating an ML model by comparing its predictions to the actual
+values.
+</p><p> </p>
+
+<p>Depending on the model's predictions, we might do more training and evaluating
+before deploying the model in a real-world application.</p>
+
+
+
+<h3 class="hide-from-toc" id="check-your-understanding_3" data-text="Check Your Understanding" tabindex="-1">Check Your Understanding</h3>
+
+<div>
+<fieldset>
+  <legend>Why does a model need to be trained before it can make predictions?</legend>
+  <button correct type="button" aria-pressed="false">
+    <div>A model needs to be trained to learn the mathematical relationship between the features and the label in a dataset.</div>
+    <template></template>
+  </button>
+  <button type="button" aria-pressed="false">
+    <div>A model doesn't need to be trained. Models are available on most computers.</div>
+    <template></template>
+  </button>
+  <button type="button" aria-pressed="false">
+    <div>A model needs to be trained so it won't require data to make a prediction.</div>
+    <template></template>
+  </button>
+<output aria-live="polite"></output></fieldset>
+</div>
+
+
+
+<h3 id="inference" data-text="Inference" tabindex="-1">Inference</h3>
+
+<p>Once we're satisfied with the results from evaluating the model, we can use the
+model to make predictions, called
+<a href="https://developers.google.com/machine-learning/glossary#inference">inferences</a>, on
+unlabeled examples. In the weather app example, we would give the model the
+current weather conditions—like temperature, atmospheric pressure, and
+relative humidity—and it would predict the amount of rainfall.</p>
+
+<aside class="key-term"><b>Key Terms:</b>
+  <p></p><ul>
+  <li><a href="https://developers.google.com/machine-learning/glossary#example">example</a></li>
+  <li><a href="https://developers.google.com/machine-learning/glossary#feature">feature</a></li>
+  <li><a href="https://developers.google.com/machine-learning/glossary#inference">inference</a></li>
+  <li><a href="https://developers.google.com/machine-learning/glossary#labeled-example">labeled example</a></li>
+  <li><a href="https://developers.google.com/machine-learning/glossary#label">label</a></li>
+  <li><a href="https://developers.google.com/machine-learning/glossary#loss">loss</a></li>
+  <li><a href="https://developers.google.com/machine-learning/glossary#prediction">prediction</a></li>
+  <li><a href="https://developers.google.com/machine-learning/glossary#training">training</a></li>
+  </ul>
+  
+</aside>
+  
+
+  
+</div>
+    </main><!-- lesson-nav -->
+<nav aria-label="Reading order" style="font:16px/1.6 system-ui;text-align:center;padding:16px 4px"><a href="3d-measurements-stereo-vision.html">← Previous · Measuring distance with a stereo camera</a> · <a href="README.html">Contents</a> · <a href="introducing-sklearn.html">Next · Introducing scikit-learn →</a></nav>
+<!-- /lesson-nav --><script>document.querySelectorAll('fieldset button').forEach(b=>b.onclick=()=>{let f=b.closest('fieldset');f.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));let o=f.querySelector('output');o.textContent=b.hasAttribute('correct')?'Correct. ':'Try again. ';let t=b.querySelector('template');if(t)o.append(t.content.cloneNode(true))})</script><script>(()=>{const e=document.querySelector('section.try'),b=Array.from(e.querySelectorAll('button')),o=e.querySelector('output'),a=["<div class=\"trail\"><b>Noon readings</b> \u2192 <b>Predictions \u00b7 0, 3, 3 mm</b> \u2192 <b>Absolute errors \u00b7 0, 1, 1 mm</b></div>Mean absolute error = (0 + 1 + 1) / 3 \u2248 <b>0.67 mm</b>. The model beats a simple baseline on these days.", "<div class=\"trail\"><b>Ignore sensors</b> \u2192 <b>Predictions \u00b7 0, 0, 0 mm</b> \u2192 <b>Absolute errors \u00b7 0, 4, 2 mm</b></div>Mean absolute error = 6 / 3 = <b>2 mm</b>. A baseline gives you something to beat.", "<div class=\"trail\"><b>1 pm gauge reading</b> \u2192 <b>Predictions \u00b7 0, 4, 2 mm</b> \u2192 <b>Absolute errors \u00b7 0, 0, 0 mm</b></div>Mean absolute error = <b>0 mm</b>. The future answer leaked into the inputs. This model cannot make a prediction at noon."];b.forEach((x,i)=>x.onclick=()=>{b.forEach((z,j)=>z.setAttribute('aria-pressed',j===i));o.innerHTML=a[i]});b[0].click()})()</script></body></html>

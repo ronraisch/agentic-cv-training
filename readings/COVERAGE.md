@@ -8,18 +8,18 @@ The middle column points to scored readings and required course material. See [r
 
 | Syllabus topic | Start with | Still needs course material |
 |---|---|---|
-| Environment, Linux, Git and containers | [Shell](02-filedir.md), [Git snapshots](git-recording.md), [branches](git-branching.md) | [Containers, devbox and Python environments](../docs/reading/development-foundations.md) |
+| Environment, Linux, Git and containers | [Linux for experiments](research-shell.html), [GitLab workflow](research-git.html) | [Containers, devbox and Python environments](../docs/reading/development-foundations.md) |
 | Python, modularity and data contracts | [NumPy](visual-numpy.md) | [Packaging and the rendering project](../docs/syllabi/development.md) |
 | Readable code and verification | [Writing good code](writing-good-code.md), [Build a dependency graph](contingent.md) | [Team review practices](../docs/reading/good-code.md) |
 | Advanced Python and concurrency | [Function decorators](contingent.md), [async crawler](crawler.md) | [Typing and the timing decorator exercise](../docs/reading/python-tools.md) |
-| Services, HTTP, SQL and integration | [Django](cs50-web-2020-3.md), [SQL relations](cs50-sql-1.md) | [CI/CD and service deployment](../docs/reading/development-interfaces.md) |
+| Services, HTTP, SQL and integration | [FastAPI](research-api.html), [SQL and database concepts](research-sql.html) | [CI/CD and service deployment](../docs/reading/development-interfaces.md) |
 | Working with coding agents | [Dictionary](ai-coding-dictionary.md), [Matt Pocock skills](matt-pocock-skills.md) | [Team practice](../docs/reference/SKILLS_STAGE1.md) |
 
 ## Computer vision
 
 | Syllabus topic | Start with | Still needs course material |
 |---|---|---|
-| Images, correlation, convolution and filters | [Image basics](image-basics.md), [image filtering](1-image-filters.md), [lane detection](finding-lane-lines-on-the-road.md) | [Normalized correlation and morphology](../docs/reading/cv-filtering.md) |
+| Images, correlation, convolution and filters | [Image basics](image-basics.md), [Vision tasks](vision-tasks.html), [image filtering](1-image-filters.md), [lane detection](finding-lane-lines-on-the-road.md) | [Normalized correlation and morphology](../docs/reading/cv-filtering.md) |
 | Hough and Fourier | [Candidates under review](MISSING.md) | FFT filtering stays optional |
 | Cameras, perspective and stereo | [Homography](homography.md), [stereo measurements](3d-measurements-stereo-vision.md) | [Practical epipolar checks](../docs/reading/cv-geometry.md) |
 | Corners, descriptors and robust matching | No qualifying full treatment | [Harris, SIFT, ambiguous matches and RANSAC](../docs/reading/cv-matching-motion.md) |
@@ -29,9 +29,9 @@ The middle column points to scored readings and required course material. See [r
 
 | Syllabus topic | Start with | Still needs course material |
 |---|---|---|
-| Paradigms, estimation and linear models | [Datasets](introducing-sklearn.md), [feature scaling](ml-scaling.md), [maximum likelihood](maximum-likelihood.md), [regression](linear-regression-examples.md), [logistic regression](logistic-regression.md) | [MAP and priors](../docs/reading/ml-foundations.md) |
-| Bias, validation and shift | [Types of bias](types-of-bias.md), [Model selection](hyperparameters-and-model-validation.md), [groups](cross-validation-grouping.md) | [Data bias and drift audits](../docs/reading/ml-bias-validation.md) |
-| Evaluation across tasks | [Regression loss](regression-loss.md), [Classification](metrics-classification.md), [detection](detection-metrics.md), [ranking and MRR](offline-evaluation.md) | [Regression metrics and calibration](../docs/reading/ml-metrics.md) |
+| Paradigms, estimation and linear models | [ML tasks and datasets](ml-introduction.html), [scikit-learn](introducing-sklearn.md), [feature scaling](ml-scaling.md), [maximum likelihood](maximum-likelihood.md), [regression](linear-regression-examples.md), [logistic regression](logistic-regression.md) | [MAP and priors](../docs/reading/ml-foundations.md) |
+| Bias, validation and shift | [Fairness and bias](fairness-course.html), [Model selection](hyperparameters-and-model-validation.md), [groups](cross-validation-grouping.md) | [Data bias and drift audits](../docs/reading/ml-bias-validation.md) |
+| Evaluation across tasks | [Regression, loss and training](regression-course.html), [Gradient descent](gradient-descent.html), [Classification](metrics-classification.md), [detection](detection-metrics.md), [ranking and MRR](offline-evaluation.md) | [Regression metrics and calibration](../docs/reading/ml-metrics.md) |
 | Generative classifiers, neighbors and SVM | [Naive Bayes](naive-bayes.md), [nearest neighbors](cs231n-classification.md), [SVM](support-vector-machines.md) | [Gaussian discriminants and kernel regression](../docs/reading/ml-generative-neighbors.md) |
 | Trees and ensembles | [Forests](random-forests.md), [AdaBoost](ensemble-adaboost.md), [gradient boosting](ensemble-gradient-boosting.md) | [Boosting libraries, voting and stacking](../docs/reading/ml-trees-ensembles.md) |
 | Unsupervised learning and visualization | [PCA](principal-component-analysis.md), [K-means](k-means.md), [HDBSCAN](ml-hdbscan.md), [UMAP](how-umap-works.md) | [Hierarchical and spectral clustering](../docs/reading/ml-unsupervised.md) |

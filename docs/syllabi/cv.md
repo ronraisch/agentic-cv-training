@@ -9,6 +9,8 @@
 Learn what you can do with an image before you train a model. You'll straighten a tilted
 license plate and stitch two aerial photos together, then explain what makes those steps fail.
 
+Start with [how an image is represented](../../readings/image-basics.html). Then use [one photograph and four different outputs](../../readings/vision-tasks.html) to distinguish the tasks. For each one, say what goes in and what a correct answer must contain.
+
 ## Topics and local reading
 
 Start with the [illustrated readings for this stage](../../readings/README.md#computer-vision). The table below links each topic to the course notes and exercises.

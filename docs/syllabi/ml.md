@@ -10,6 +10,8 @@ Learn how to tell whether a change actually helped. You'll compare results befor
 after the image change you made in Computer Vision, train small models and look at the
 examples they get wrong.
 
+Start with [examples, features and labels](../../readings/ml-introduction.html). Work through [Google’s regression exercises and quiz](../../readings/regression-course.html) before [gradient descent in one and several dimensions](../../readings/gradient-descent.html). Later, use [Google’s fairness cases](../../readings/fairness-course.html) to decide who might be missing from your evaluation.
+
 ## Topics and local reading
 
 Start with the [illustrated readings for this stage](../../readings/README.md#machine-learning). The table below links each topic to the course notes and exercises.

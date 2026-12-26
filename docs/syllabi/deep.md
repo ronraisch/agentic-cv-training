@@ -16,6 +16,10 @@ cells saw it, which boxes were trained to find it and which predictions survived
 duplicate removal. Later, when a Transformer uses a fixed number of output slots,
 ask which of those failure modes changed.
 
+Use [Stanford’s data and model setup](../../readings/cs231n-neural-networks-2.html) before [batch, layer and group normalization](../../readings/normalization.html). Draw the values that contribute to the mean for one activation. Then work through [monitoring training](../../readings/cs231n-neural-networks-3.html).
+
+Before the first detector experiment, use the [PyTorch Blitz](../../readings/pytorch-blitz.html) to make a [tiny image classifier notebook](../lessons/04-torch.md#notebook-exercise--can-you-tell-a-horizontal-stripe-from-a-vertical-one) and explain each cell to your mentor.
+
 ## Explain the architecture before training it
 
 Start with [Why build a network this way?](../../readings/architecture-choices.md) after learning convolution and backpropagation. Run the [local experiment](../../readings/architecture/experiment.py) and draw a ResNet block. Explain how a signal and a gradient travel through it. Then draw an Inception or MobileNetV2 block without the diagram. Predict what changes in compute, memory and information flow if you remove one operation.

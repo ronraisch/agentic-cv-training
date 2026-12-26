@@ -1,5 +1,5 @@
 <!-- reading-navigation -->
-[Open full HTML edition](introducing-sklearn.html) · [← Previous · Measuring distance with a stereo camera](3d-measurements-stereo-vision.md) · [Contents](README.md) · [Next · Exploring tabular data →](01-tabular-data-exploration.md)
+[Open full HTML edition](introducing-sklearn.html) · [← Previous · What is machine learning? Examples, features and labels](ml-introduction.html) · [Contents](README.md) · [Next · Exploring tabular data →](01-tabular-data-exploration.md)
 <!-- /reading-navigation -->
 
 > [Original](https://jakevdp.github.io/PythonDataScienceHandbook/05.02-introducing-scikit-learn.html) · Jake VanderPlas · Python Data Science Handbook, first edition · [CC BY-NC-ND 3.0 · Code under MIT](licenses/introducing-sklearn.txt)<br>
@@ -588,5 +588,5 @@ In this section we have covered the essential features of the Scikit-Learn data 
 In the next section, we will explore perhaps the most important topic in machine learning: how to select and validate your model.
 
 <!-- reading-navigation -->
-[Open full HTML edition](introducing-sklearn.html) · [← Previous · Measuring distance with a stereo camera](3d-measurements-stereo-vision.md) · [Contents](README.md) · [Next · Exploring tabular data →](01-tabular-data-exploration.md)
+[Open full HTML edition](introducing-sklearn.html) · [← Previous · What is machine learning? Examples, features and labels](ml-introduction.html) · [Contents](README.md) · [Next · Exploring tabular data →](01-tabular-data-exploration.md)
 <!-- /reading-navigation -->

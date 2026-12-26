@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>How does an app ask a model for a result?</title>
+<style>*{box-sizing:border-box}
+body{font:18px/1.62 system-ui,sans-serif;color:#182d3b;margin:auto;padding:12px 18px;max-width:840px;background:#fff;overflow-wrap:anywhere}
+h1,h2,h3{line-height:1.18;letter-spacing:-.025em}h1{font-size:clamp(2rem,5.1vw,3.1rem);margin:0 0 .5em}h2{margin:1.7em 0 .6em}p,li{margin:.7em 0}
+a,summary{color:#005890}a{text-underline-offset:.15em}a:focus-visible,summary:focus-visible,button:focus-visible{outline:3px solid #b65119;outline-offset:4px}
+header,panel,figure,details{display:block;margin:1.4em 0}header{border-top:3px solid #155e66;padding-top:1em}header small,.eyebrow{font-size:.74rem;font-weight:750;letter-spacing:.11em;text-transform:uppercase;color:#155e66}
+header p{font-size:1.18em}figure{background:#f2f6f8;border:1px solid #deebef;border-radius:.8em;padding:1.15em}
+figcaption,.sources{font-size:.88em;color:#3c5367}figcaption{margin-top:.75em}.sources{margin:2.5em 0 .5em;padding-top:1em;border-top:1px solid #c9d9df}
+code{font: .91em/1.52 ui-monospace,monospace;background:#e9f2f5;padding:.06em .24em;border-radius:.25em}
+pre{overflow:auto;background:#122d3e;color:#f3faff;padding:1em 1.2em;border-radius:.55em;font-size:.94em;tab-size:4}pre code{background:transparent;padding:0}
+details{border-left:.22em solid #148280;padding:.75em 1em;background:#f0f9f6}summary{font-weight:650;cursor:pointer}details p:last-child{margin-bottom:.15em}
+.flow,.split{display:flex;align-items:stretch;gap:.6em}.flow>div,.split>div{flex:1;min-width:0;padding:.65em;background:white;border-radius:.48em;border:1px solid #d0dfe4}
+.flow>span{align-self:center;color:#146565}.flow>div strong,.split>div strong{display:block;color:#12545c}
+.flow,.split,table{font-size:.93em}table{width:100%;border-collapse:collapse}th,td{padding:.6em;text-align:left;vertical-align:top;border-bottom:1px solid #cadae2}th{font-weight:650}thead th{background:#eaf2f6}
+.warning{background:#fff4df;padding:.7em 1em;border-left:.22em solid #ca6c11}.warning code{background:#ffebc5}
+button{cursor:pointer;font:inherit;color:#0d4657;background:white;border:1px solid #27717b;border-radius:.45em;padding:.24em .7em;margin:.22em .18em .22em 0}
+button[aria-pressed=true]{background:#0c5664;color:white}output{display:block;margin-top:.75em;font-size:.97em}svg{display:block;width:100%;height:auto}
+@media(max-width:590px){body{font-size:16px;padding:10px 14px}.flow,.split{flex-direction:column;gap:.2em}.flow>span{transform:rotate(90deg)}figure{padding:.85em}table{font-size:.88em}th,td{padding:.45em .35em}}</style></head><body>
+<!-- lesson-nav -->
+<nav aria-label="Reading order" style="font:16px/1.6 system-ui;text-align:center;padding:16px 4px"><a href="crawler.html">← Previous · A Web Crawler With asyncio Coroutines</a> · <a href="README.html">Contents</a> · <a href="research-sql.html">Next · What are SQL, SQLite and PostgreSQL for? →</a></nav>
+<!-- /lesson-nav -->
+<main><header><small>Development · HTTP and FastAPI</small>
+<h1>How does an app ask a model for a result?</h1>
+<p>Your detector produces three scores. A teammate wants to try different thresholds in the labeling app. How can the app ask your Python code for a count without knowing how the code works?</p></header>
+<p>An <strong>API</strong> is an agreement about how one program can use another. In this web API, the app is the <strong>client</strong>. It sends an HTTP request to the <strong>server</strong>, which runs your function and sends back a response.</p>
+<figure><div class="flow"><div><strong>Client</strong>Scores 0.91, 0.73, 0.44<br>Threshold 0.50</div><span aria-hidden="true">→</span>
+<div><strong>POST /count</strong>Keep scores at or above 0.50</div><span aria-hidden="true">→</span><div><strong>200 OK</strong><code>{"count": 2}</code></div></div>
+<figcaption>The method <code>POST</code> and path <code>/count</code> identify the operation. JSON carries the input and output data. A status code tells the client whether the operation succeeded.</figcaption></figure>
+<h2>Build one endpoint</h2>
+<p>Use the approved service environment with FastAPI, Pydantic 2, Uvicorn and HTTPX preinstalled. The base course environment alone does not include them all. If a package is missing, check the <a href="../docs/setup/OFFLINE_SETUP.md">offline setup guide</a> with your mentor.</p>
+<p>Save this as <code>app.py</code> in a scratch folder. Start by reading the last three lines. That’s the calculation you want to share.</p>
+<pre><code id="server">from typing import Annotated
+
+from fastapi import FastAPI
+from pydantic import BaseModel, Field
+
+app = FastAPI()
+Score = Annotated[float, Field(ge=0, le=1)]
+
+
+class Detections(BaseModel):
+    scores: list[Score]
+    threshold: Score
+
+
+@app.post("/count")
+def count(data: Detections):
+    kept = [s for s in data.scores if s &gt;= data.threshold]
+    return {"count": len(kept)}</code></pre>
+<p><code>Detections</code> describes the JSON body. Each <code>Score</code> must be between zero and one, including both endpoints. The <code>@app.post</code> line tells FastAPI which request should call <code>count</code>. FastAPI checks the input before calling your function and converts the returned dictionary into JSON.</p>
+<p>From this folder, start the local server in one terminal.</p>
+<pre><code>python -m uvicorn app:app --host 127.0.0.1 --port 8000</code></pre>
+<p>The first <code>app</code> names the Python module. The second is the FastAPI object. The address keeps the example on your own machine or inside your pod.</p>
+<h2>Change the input from a second terminal</h2>
+<p>Keep the server running. Save this as <code>client.py</code> and run <code>python client.py</code> in the same environment on the same machine. Predict all three responses first.</p>
+<pre><code id="client">import httpx
+
+with httpx.Client(base_url="http://127.0.0.1:8000",
+                  trust_env=False) as client:
+    for threshold in (0.50, 0.40, 1.40):
+        response = client.post("/count", json={
+            "scores": [0.91, 0.73, 0.44],
+            "threshold": threshold,
+        })
+        print(response.status_code, response.json())</code></pre>
+<details><summary>Which requests reach the counting function?</summary>
+<table><thead><tr><th>Threshold</th><th>Status</th><th>Response</th></tr></thead><tbody>
+<tr><td>0.50</td><td>200</td><td><code>{"count": 2}</code></td></tr>
+<tr><td>0.40</td><td>200</td><td><code>{"count": 3}</code></td></tr>
+<tr><td>1.40</td><td>422</td><td>Validation error identifying <code>threshold</code> as too large. The counting function never runs.</td></tr></tbody></table>
+<p>Try 0.44 exactly. The third score qualifies because the comparison includes equality. A response can be perfectly valid JSON and still answer the wrong question if the two teams disagree about that boundary.</p></details>
+<p>Stop the server with <kbd>Ctrl</kbd> + <kbd>C</kbd>. In the <a href="../labs/research/01b-sam2-service.md">SAM2 lab</a>, your API will take image prompts and return masks. Which coordinate system and output dimensions must both sides agree on?</p>
+<p class="sources">Course example · References online<br><a href="https://fastapi.tiangolo.com/tutorial/body/">FastAPI request bodies</a> · <a href="https://docs.pydantic.dev/latest/concepts/fields/">Pydantic fields</a> · <a href="https://www.uvicorn.org/settings/">Uvicorn settings</a> · <a href="https://www.python-httpx.org/quickstart/">HTTPX requests</a></p>
+</main>
+<!-- lesson-nav -->
+<nav aria-label="Reading order" style="font:16px/1.6 system-ui;text-align:center;padding:16px 4px"><a href="crawler.html">← Previous · A Web Crawler With asyncio Coroutines</a> · <a href="README.html">Contents</a> · <a href="research-sql.html">Next · What are SQL, SQLite and PostgreSQL for? →</a></nav>
+<!-- /lesson-nav -->
+</body></html>

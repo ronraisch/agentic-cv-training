@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Where did my annotation go?</title>
+<style>*{box-sizing:border-box}
+body{font:18px/1.62 system-ui,sans-serif;color:#182d3b;margin:auto;padding:12px 18px;max-width:840px;background:#fff;overflow-wrap:anywhere}
+h1,h2,h3{line-height:1.18;letter-spacing:-.025em}h1{font-size:clamp(2rem,5.1vw,3.1rem);margin:0 0 .5em}h2{margin:1.7em 0 .6em}p,li{margin:.7em 0}
+a,summary{color:#005890}a{text-underline-offset:.15em}a:focus-visible,summary:focus-visible,button:focus-visible{outline:3px solid #b65119;outline-offset:4px}
+header,panel,figure,details{display:block;margin:1.4em 0}header{border-top:3px solid #155e66;padding-top:1em}header small,.eyebrow{font-size:.74rem;font-weight:750;letter-spacing:.11em;text-transform:uppercase;color:#155e66}
+header p{font-size:1.18em}figure{background:#f2f6f8;border:1px solid #deebef;border-radius:.8em;padding:1.15em}
+figcaption,.sources{font-size:.88em;color:#3c5367}figcaption{margin-top:.75em}.sources{margin:2.5em 0 .5em;padding-top:1em;border-top:1px solid #c9d9df}
+code{font: .91em/1.52 ui-monospace,monospace;background:#e9f2f5;padding:.06em .24em;border-radius:.25em}
+pre{overflow:auto;background:#122d3e;color:#f3faff;padding:1em 1.2em;border-radius:.55em;font-size:.94em;tab-size:4}pre code{background:transparent;padding:0}
+details{border-left:.22em solid #148280;padding:.75em 1em;background:#f0f9f6}summary{font-weight:650;cursor:pointer}details p:last-child{margin-bottom:.15em}
+.flow,.split{display:flex;align-items:stretch;gap:.6em}.flow>div,.split>div{flex:1;min-width:0;padding:.65em;background:white;border-radius:.48em;border:1px solid #d0dfe4}
+.flow>span{align-self:center;color:#146565}.flow>div strong,.split>div strong{display:block;color:#12545c}
+.flow,.split,table{font-size:.93em}table{width:100%;border-collapse:collapse}th,td{padding:.6em;text-align:left;vertical-align:top;border-bottom:1px solid #cadae2}th{font-weight:650}thead th{background:#eaf2f6}
+.warning{background:#fff4df;padding:.7em 1em;border-left:.22em solid #ca6c11}.warning code{background:#ffebc5}
+button{cursor:pointer;font:inherit;color:#0d4657;background:white;border:1px solid #27717b;border-radius:.45em;padding:.24em .7em;margin:.22em .18em .22em 0}
+button[aria-pressed=true]{background:#0c5664;color:white}output{display:block;margin-top:.75em;font-size:.97em}svg{display:block;width:100%;height:auto}
+@media(max-width:590px){body{font-size:16px;padding:10px 14px}.flow,.split{flex-direction:column;gap:.2em}.flow>span{transform:rotate(90deg)}figure{padding:.85em}table{font-size:.88em}th,td{padding:.45em .35em}}</style><style>.try{margin:1.8em 0;background:#edf4f5;border:1px solid #c8dcdf;padding:clamp(12px,3vw,26px);border-radius:12px;color:#193248;clear:both}.try h2{margin-top:5px}.try button{font:inherit;line-height:1.35;cursor:pointer;border:1px solid #397268;background:white;color:#16453b;border-radius:8px;padding:.42em .68em;margin:4px}.try button[aria-pressed=true]{background:#135d53;color:white}.try output{display:block;margin-top:.8em;color:#182c40}.try .bars{display:grid;grid-template-columns:1fr 1fr;gap:14px}.try b{color:#194767}.try meter{display:block;width:100%;height:2.3em;accent-color:#287a6c}.try .trail{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-top:12px}.try .trail b{padding:9px;background:white;border:1px solid #cbdede;border-radius:7px;overflow-wrap:anywhere}.try small{color:#315f69;letter-spacing:.06em}</style></head><body>
+<!-- lesson-nav -->
+<nav aria-label="Reading order" style="font:16px/1.6 system-ui;text-align:center;padding:16px 4px"><a href="research-api.html">← Previous · What is an API? Build one with FastAPI</a> · <a href="README.html">Contents</a> · <a href="ai-coding-dictionary.html">Next · AI Coding Dictionary →</a></nav>
+<!-- /lesson-nav -->
+<main><header><small>Development · Data in research tools</small>
+<h1>Where did my annotation go?</h1>
+<p>You draw a box, close the app and return tomorrow. The box is still there. Somewhere the app recorded which image you labeled, the four coordinates and the class you chose.</p></header>
+<p>A <strong>database</strong> stores information so a program can find and update it later. A relational database organizes records in tables. Here one row represents one labeled object.</p>
+<figure>
+<table><thead><tr><th>Image</th><th>Class</th><th>Box corners (pixels)</th></tr></thead>
+<tbody><tr><td>A</td><td>car</td><td>(10, 20) to (45, 60)</td></tr>
+<tr><td>A</td><td>bike</td><td>(56, 24) to (73, 66)</td></tr>
+<tr><td>B</td><td>car</td><td>(32, 12) to (62, 44)</td></tr></tbody></table>
+<figcaption>Three annotations across two images. If you reopen image A, the app needs two boxes, including the bike.</figcaption>
+</figure>
+<p><strong>SQL</strong> stands for Structured Query Language. It lets software ask a database questions like “Which annotations belong to image A?” or “How many cars did we label across the dataset?” It can also record edits. You can use the labeling app without writing a query yourself.</p>
+<h2>SQLite and PostgreSQL solve different deployment problems</h2>
+<figure>
+<div class="split"><div><strong>SQLite · a local file</strong>
+<p>Your app uses an embedded database engine. In the course demo, the saved labels live in a file named <code>labels.sqlite</code> in the data bundle.</p>
+<p>One researcher can keep the labels with a small experiment.</p></div>
+<div><strong>PostgreSQL · a shared service</strong>
+<p>Also called <strong>Postgres</strong>. Applications connect to a running database server that manages shared records and access.</p>
+<p>Several annotators can work against the same source of labels.</p></div></div>
+<figcaption>Both understand SQL. SQLite runs inside the application. PostgreSQL runs as a separate service.</figcaption>
+</figure>
+<section class="try"><small>COURSE EXAMPLE · INTERACTIVE</small><h2>Reopen image A. Which boxes come back?</h2><p>The records above are in a file on your laptop. Imagine that the shared service has only received the car so far. Try each connection, then follow the same request all the way back to the screen.</p><div><button type="button" aria-pressed="true">Local file</button><button type="button" aria-pressed="false">Team service</button><button type="button" aria-pressed="false">Wrong file</button></div><output aria-live="polite"></output><p>If both databases had the same rows, both could give the same answer. The difference here is where the edits were saved.</p></section><details><summary>You copied the images but the boxes disappeared. What should you check?</summary>
+<p>Find out where the app reads annotations. A copy of the image files alone may omit the local database. An app using a server may be connected to a different project. Confirm which data the app opened before asking anyone to label it again.</p></details>
+<p>That is all you need here. The team does not require you to write queries or administer a database.</p>
+<p class="sources">Course example · References online<br><a href="https://www.sqlite.org/whentouse.html">SQLite and client/server databases</a> · <a href="https://www.postgresql.org/docs/current/tutorial-arch.html">PostgreSQL architecture</a> · <a href="../docs/reference/DATA_FORMATS.md">Course data formats</a></p>
+</main>
+<!-- lesson-nav -->
+<nav aria-label="Reading order" style="font:16px/1.6 system-ui;text-align:center;padding:16px 4px"><a href="research-api.html">← Previous · What is an API? Build one with FastAPI</a> · <a href="README.html">Contents</a> · <a href="ai-coding-dictionary.html">Next · AI Coding Dictionary →</a></nav>
+<!-- /lesson-nav -->
+<script>(()=>{const e=document.querySelector('section.try'),b=Array.from(e.querySelectorAll('button')),o=e.querySelector('output'),a=["<div class=\"trail\"><b>App opens A</b> \u2192 <b>SQLite \u00b7 labels.sqlite</b> \u2192 <b>A \u00b7 car + bike</b> \u2192 <b>Two boxes</b></div><p>Both matching rows are in the file. You can reopen them without a network connection.</p>", "<div class=\"trail\"><b>App opens A</b> \u2192 <b>Postgres \u00b7 team database</b> \u2192 <b>A \u00b7 car</b> \u2192 <b>One box</b></div><p>Changing the connection changed the records you can see. Saving locally did not send the bike to the server.</p>", "<div class=\"trail\"><b>App opens A</b> \u2192 <b>SQLite \u00b7 empty demo database</b> \u2192 <b>No matches</b> \u2192 <b>No boxes</b></div><p>The photo still opens. An empty result tells you what this database contains, not whether someone labeled the image elsewhere.</p>"];b.forEach((x,i)=>x.onclick=()=>{b.forEach((z,j)=>z.setAttribute('aria-pressed',j===i));o.innerHTML=a[i]});b[0].click()})()</script></body></html>

@@ -15,9 +15,9 @@ Frame 7 has one car. A worker counted it, saved the result and disappeared. The 
 
 - [The client sends (x, y). The array reads [row, column]](#requests-are-explicit-interfaces)
 
-- [A stable job ID as primary key prevents a second result on retry](#sql-and-persistent-data)
+- [Where are annotations saved?](#sql-and-persistent-data)
 
-- [A database commit and a queue acknowledgement can come apart](#services-queues-and-state)
+- [Saving the result and acknowledging the job are separate steps](#services-queues-and-state)
 
 - [Preserve the model version when comparing saved results](#research-interfaces)
 
@@ -28,6 +28,8 @@ Frame 7 has one car. A worker counted it, saved the result and disappeared. The 
 <a name="requests-are-explicit-interfaces"></a>
 
 ## The client sends (x, y). The array reads [row, column]
+
+Start with the [FastAPI counting example](../../readings/research-api.html). Trace one JSON request into Python and the result back to the caller. The same pattern works with a more interesting input.
 
 ### Trace one image from request to response
 
@@ -76,33 +78,21 @@ A stable key gives the server an identity it can look up when a request may alre
 
 <a name="sql-and-persistent-data"></a>
 
-## A stable job ID as primary key prevents a second result on retry
+## Where are annotations saved?
 
-Why enforce uniqueness in SQL? Two workers can both look up J before either has written it. A primary key on the job column lets the database reject a second row even in that race. A foreign key can also require the job to exist in a separate jobs table.
-
-Suppose that table contains J and K, but only J has a result. An inner `JOIN` pairs matching rows and hides K. A `LEFT JOIN` starting from jobs keeps K and fills the missing result with `NULL`. Which query would you use to find unfinished jobs?
-
-```text
-SELECT jobs.job
-FROM jobs LEFT JOIN result ON jobs.job = result.job
-WHERE result.job IS NULL
-```
-
-You get K. Testing `cars = 0` would instead find completed jobs reporting no cars. Count rows per job with `GROUP BY` before trusting totals from a join where both sides may repeat keys. Bind query inputs separately from SQL text as in the Python example below.
-
-An index can accelerate selected access patterns but costs storage and write work. Query plans reveal what is actually scanned. A transaction groups operations that must succeed or fail together; isolation defines interactions with concurrent changes. Saving a prediction and marking a task complete in separate unprotected operations can leave contradictory state after a crash. Files and a broker may not share a single database transaction, so design recovery using stable IDs and explicit states.
+A database lets the app retrieve saved records by image or job ID. The course labeling demo uses SQLite, a database in a local file. PostgreSQL, often called Postgres, is a database server that multiple applications can share. SQL is the language software uses to ask these systems for data. The [annotation example](../../readings/research-sql.html) shows what this looks like. You only need the concepts here.
 
 ### Trace one annotation through a retry
 
 Suppose the client changes the point from (4, 1) to (2, 1) after a timeout but reuses J. Both could produce a count of one. Can comparing counts catch the mistake? The server must check the original request associated with J, including the image revision, point and model. Reject a changed request under the same key.
 
-Now suppose the worker saves the result, then crashes before acknowledging the job. On redelivery the worker may run inference again. If the persistent result store enforces one result per job and the write is atomic, the committed result remains unambiguous. A plain read followed by an insert can race with another worker, which is why the database constraint and transaction matter.
+Now suppose the worker saves the result, then crashes before acknowledging the job. On redelivery the worker may run inference again. The app should still show just one result for J. Test by replaying J, reopening the image and checking that the saved annotation appears exactly once.
 
 Keep status and result separate when inspecting failures. An HTTP response accepting work establishes that the request reached the application. A saved result establishes that work reached the store. A consumer successfully loading the result establishes the next boundary.
 
 <a name="services-queues-and-state"></a>
 
-## A database commit and a queue acknowledgement can come apart
+## Saving the result and acknowledging the job are separate steps
 
 In this example, version the point convention and the returned mask dimensions together. A change in either one can invalidate the overlay. Separate pure model prediction from transport and persistence so the same computation can be checked locally and through the actual consumer. A queue buffers jobs; a worker converts jobs into durable outputs. Define retryable errors, terminal errors and how partial results are recognized. A completed job is supported by a saved/reloaded artifact and a consumer check, not simply an in-memory flag.
 
@@ -124,47 +114,7 @@ Assume manual acknowledgements, a durable message and a broker that can redelive
 | After commit, before ACK | J → 1 car | Yes |
 | After commit and accepted ACK | J → 1 car | No, for this delivery |
 
-### Close the database between attempts and read the row back
-
-A dictionary with `outputs.setdefault(job_id, prediction)` remembers one value until the process exits. To survive a restart, make the database enforce the same rule. Each call below opens the same temporary SQLite file, performs one transaction and closes the connection. SQL’s question marks bind the arguments separately from the query text.
-
-```python
-from contextlib import closing
-from pathlib import Path
-import sqlite3
-from tempfile import TemporaryDirectory
-
-def save(path, job, cars):
-    with closing(sqlite3.connect(path)) as db, db:
-        db.execute("CREATE TABLE IF NOT EXISTS result "
-                   "(job TEXT PRIMARY KEY NOT NULL, cars INTEGER NOT NULL)")
-        db.execute("INSERT INTO result VALUES (?, ?) "
-                   "ON CONFLICT(job) DO NOTHING", (job, cars))
-        saved = db.execute("SELECT cars FROM result WHERE job = ?",
-                           (job,)).fetchone()[0]
-        if saved != cars:
-            raise ValueError("conflicting result")
-
-with TemporaryDirectory() as folder:
-    path = Path(folder) / "jobs.db"
-    save(path, "J", 1)
-    save(path, "J", 1)
-    try:
-        save(path, "J", 2)
-    except ValueError as error:
-        print(error)
-    with closing(sqlite3.connect(path)) as reader:
-        print(reader.execute("SELECT * FROM result").fetchall())
-```
-
-```text
-conflicting result
-[('J', 1)]
-```
-
-In `with closing(...) as db, db`, the second `db` manages the transaction. On exit it commits a successful write or rolls back on an exception. Then `closing` closes the connection. `(job,)` supplies one parameter and `fetchone()[0]` reads the first field of the returned row. The second insert meets the unique key and leaves the row untouched. The third attempt also leaves it alone, but reading back the stored count exposes a disagreement. That check matters for nondeterministic inference. Log a conflict for investigation instead of repeatedly retrying it.
-
-This example assumes one count per job and a stable request already associated with J. It tests persistence across connections. A broker, file storage, concurrent workers and real process crashes need their own integration checks.
+In the table, a commit means the result has been saved durably. You can check this from the app by reopening the same job after the worker restarts.
 
 ### Self-check
 
@@ -197,7 +147,7 @@ A component contract includes data formats, units, label order, supported shapes
 
 ## Check that the client can reopen the result
 
-The SAM2 and RabbitMQ assignments give these interfaces a concrete setting: a request becomes model work, an output is persisted and another component consumes it. The archived HTTP/SQL outline did not specify separate exercises. In the active projects, following one result across these boundaries reveals what has actually completed and what could still be repeated after a failure.
+The SAM2 and RabbitMQ assignments give these interfaces a concrete setting: a request becomes model work, an output is persisted and another component consumes it. In the active projects, following one result across these boundaries reveals what has actually completed and what could still be repeated after a failure.
 
 <!-- trainee-navigation -->
 [← Previous — Types, decorators, concurrency and interactive experiments](python-tools.md) · [Next → — Guided setup in the internal network](../setup/GETTING_STARTED_INTERNAL.md)

@@ -11,16 +11,14 @@ h1,h2,h3{line-height:1.25}html{overflow-wrap:anywhere}iframe{width:100%;border:0
 <!-- /lesson-nav -->
 <main><h1 id="illustrated-readings">Illustrated readings</h1>
 <p><strong>Offline:</strong> Open <a href="README.html">README.html</a> in a browser from your local copy of the repository. GitHub displays HTML as source. The browser version keeps the interactive lessons, diagrams and navigation together. See the <a href="source-catalog.html">comparison sheets and original articles</a> and <a href="FIDELITY.html">verification limits</a>.</p>
-<p>Choose your stage and open the topic you’re studying. The course lesson on architecture decisions includes its own experiment. Imported articles link to their sources and keep the authors’ wording. The number beside it is the median of three independent reviewer scores out of 100. The cutoff is 88, or 90 for receptive fields. Required course references sit outside this ranking. The requested references include Writing good code (84), Types of bias (58), pandas (80), feedforward networks (81), the explainability chart (52) and both coding-agent references.</p>
+<p>Use the HTML edition for the full course, including the exercises. Scores are medians from three reviews. The cutoff is 88, or 90 for receptive fields and the architecture lesson. Required course references are marked separately. You’ll find optional background inside the readings that use it.</p>
 <p><a href="#development">Development</a> · <a href="#computer-vision">Computer vision</a> · <a href="#machine-learning">Machine learning</a> · <a href="#deep-learning">Deep learning</a></p>
 <p>See <a href="COVERAGE.html">coverage and remaining gaps</a> for topics that still need the course notes. The <a href="MISSING.html">missing materials list</a> records candidates and scores for the remaining topics. The <a href="REVIEWS.html">review log</a> includes all three scores, the evidence and the candidates that didn’t qualify.</p>
 <h2 id="development">Development</h2>
 <p><a href="../docs/syllabi/development.md">Stage syllabus</a></p>
-<h3>Shell and version control</h3>
-<p><a href="02-filedir.html">Navigating files and directories</a> · 88</p>
-<p><a href="04-pipefilter.html">Pipes and filters</a> · 89</p>
-<p><a href="git-recording.html">Pro Git · Recording changes</a> · 89</p>
-<p><a href="git-branching.html">Basic branching and merging</a> · 96</p>
+<h3>Working in the research environment</h3>
+<p><a href="research-shell.html">Linux in a research pod</a> · 94</p>
+<p><a href="research-git.html">Git and GitLab for researchers</a> · 88</p>
 <h3>Python and arrays</h3>
 <p><a href="visual-numpy.html">A visual introduction to NumPy</a> · 88</p>
 <p><a href="gentle-visual-intro-to-data-analysis-python-pandas.html">A gentle visual introduction to pandas</a> · Required</p>
@@ -29,9 +27,9 @@ h1,h2,h3{line-height:1.25}html{overflow-wrap:anywhere}iframe{width:100%;border:0
 <p><a href="writing-good-code.html">Writing good code</a> · Required</p>
 <p><a href="contingent.html">Contingent: A Fully Dynamic Build System</a> · 95</p>
 <p><a href="crawler.html">A Web Crawler With asyncio Coroutines</a> · 91</p>
-<h3>HTTP, services and SQL</h3>
-<p><a href="cs50-web-2020-3.html">CS50 · HTTP and Django</a> · 92</p>
-<p><a href="cs50-sql-1.html">CS50 · Relating tables with SQL</a> · 95</p>
+<h3>APIs and databases</h3>
+<p><a href="research-api.html">What is an API? Build one with FastAPI</a> · 93</p>
+<p><a href="research-sql.html">What are SQL, SQLite and PostgreSQL for?</a> · 91</p>
 <h3>Working with coding agents</h3>
 <p><a href="ai-coding-dictionary.html">AI Coding Dictionary</a> · Required</p>
 <p><a href="matt-pocock-skills.html">Matt Pocock’s skills for coding agents</a> · Required</p>
@@ -39,6 +37,7 @@ h1,h2,h3{line-height:1.25}html{overflow-wrap:anywhere}iframe{width:100%;border:0
 <p><a href="../docs/syllabi/cv.md">Stage syllabus</a></p>
 <h3>How a computer represents an image</h3>
 <p><a href="image-basics.html">Image basics · pixels, arrays and color</a> · 92</p>
+<p><a href="vision-tasks.html">Vision tasks · what goes in and what comes out</a> · 93</p>
 <h3>Pixels and filters</h3>
 <p><a href="1-image-filters.html">Filtering images, gradients and convolution</a> · 96</p>
 <p><a href="thresholding.html">Image thresholding</a> · 93</p>
@@ -50,14 +49,16 @@ h1,h2,h3{line-height:1.25}html{overflow-wrap:anywhere}iframe{width:100%;border:0
 <h2 id="machine-learning">Machine learning</h2>
 <p><a href="../docs/syllabi/ml.md">Stage syllabus</a></p>
 <h3>Datasets, regression and validation</h3>
+<p><a href="ml-introduction.html">What is machine learning? Examples, features and labels</a> · 92</p>
 <p><a href="introducing-sklearn.html">Introducing scikit-learn</a> · 92</p>
 <p><a href="01-tabular-data-exploration.html">Exploring tabular data</a> · 89</p>
 <p><a href="ml-scaling.html">Importance of Feature Scaling</a> · 91</p>
+<p><a href="regression-course.html">Linear regression · from loss to gradient descent and the quiz</a> · 95</p>
+<p><a href="gradient-descent.html">Gradient descent · from one weight to many</a> · 94</p>
 <p><a href="linear-regression-examples.html">In Depth: Linear Regression</a> · 97</p>
-<p><a href="regression-loss.html">Linear regression · Loss</a> · 88</p>
 <p><a href="maximum-likelihood.html">Maximum likelihood and regularization</a> · 88</p>
 <p><a href="logistic-regression.html">Logistic regression</a> · 89</p>
-<p><a href="types-of-bias.html">Types of bias</a> · Required</p>
+<p><a href="fairness-course.html">Fairness · from identifying bias to counterfactual fairness</a> · 92</p>
 <p><a href="hyperparameters-and-model-validation.html">Hyperparameters and model validation</a> · 97</p>
 <p><a href="cross-validation-grouping.html">Cross-validation with groups</a> · 90</p>
 <h3>Classification and evaluation</h3>
@@ -86,15 +87,20 @@ h1,h2,h3{line-height:1.25}html{overflow-wrap:anywhere}iframe{width:100%;border:0
 <h3>Training a neural network</h3>
 <p><a href="basics.html">A visual and interactive guide to neural networks</a> · 93</p>
 <p><a href="feedforward.html">Feedforward networks and activations</a> · Required</p>
+<p><a href="pytorch-blitz.html">PyTorch · A 60 Minute Blitz</a> · Required</p>
 <p><a href="cs231n-linear-classify.html">Linear classification</a> · 97</p>
 <p><a href="cs231n-optimization-1.html">Optimization and gradient descent</a> · 96</p>
 <p><a href="cs231n-optimization-2.html">Backpropagation and computational graphs</a> · 95</p>
 <p><a href="cs231n-neural-networks-1.html">Neural networks and architectures</a> · 91</p>
+<p><a href="cs231n-neural-networks-2.html">Setting up the data, weights, regularization and loss</a> · 90</p>
+<p><a href="normalization.html">Batch, layer and group normalization</a> · 98</p>
 <p><a href="cs231n-neural-networks-3.html">Monitoring and improving training</a> · 94</p>
 <h3>CNNs, feature maps and transfer</h3>
 <p>Try <a href="../docs/reading/dl-cnns.md#pixel-paths">one 5×5 filter versus two 3×3 filters</a> alongside the Distill reading. Move one bright pixel from the corner to the centre and predict which output changes.</p>
+<p><a href="why-conv.html">From fully connected layers to convolutions</a> · Required</p>
 <p><a href="conv-layer.html">Image convolutions</a> · 91</p>
 <p><a href="padding-and-strides.html">Padding and stride</a> · 89</p>
+<p><a href="pooling.html">Pooling</a> · Required</p>
 <p><a href="receptive-fields.html">Computing receptive fields of convolutional neural networks</a> · 90</p>
 <p><a href="cs231n-convolutional-networks.html">Convolutional networks</a> · 93</p>
 <p><a href="architecture-choices.html">Why build a network this way?</a> · 93</p>
@@ -110,7 +116,7 @@ h1,h2,h3{line-height:1.25}html{overflow-wrap:anywhere}iframe{width:100%;border:0
 <h3>Detection and localization</h3>
 <p><a href="rcnn.html">Region-based CNNs</a> · 89</p>
 <p><a href="yolo-version-1.html">YOLO: You Look Only Once (The 1st Version)</a> · 91</p>
-<p><a href="dl-ssd.html">A PyTorch tutorial to object detection</a> · 92</p>
+<p><a href="dl-ssd.html">A PyTorch tutorial to object detection</a> · 97</p>
 <p><a href="object-detection-non-maximum-suppression.html">Object Detection: Non-Maximum Suppression (NMS)</a> · 92</p>
 <h3>Self-supervision and segmentation</h3>
 <p><a href="semisupervised-simclr.html">Semi-supervised image classification using contrastive pretraining with SimCLR</a> · 90</p>
@@ -128,7 +134,7 @@ h1,h2,h3{line-height:1.25}html{overflow-wrap:anywhere}iframe{width:100%;border:0
 <h2 id="reading-offline">Reading offline</h2>
 <p>The order above drives the Previous and Next links. After changing the list locally, run <code>python tools/render_reading_navigation.py</code>. GitHub Actions runs the same command when this index changes on <code>offline-textbook</code>.</p>
 <p>Keep the entire repository together. An offline Markdown viewer that supports math and HTML can display the local text, figures, formulas and expandable sections. The coding glossary and skill instructions are included locally. The CTC, receptive field and Stanford CNN lessons link to local interactive demos. YouTube embeds require a connection and include searchable titles. Animations in the diffusion, SSD and ViT readings open as local WebM files. The <a href="architecture/experiment.py">architecture experiment</a> runs offline with standard Python 3.10 or later. Source citations, hosted demos, and downloads outside the repository require a connection. The image basics lesson includes the two sample image files locally. Running code examples can require preinstalled dependencies and datasets. Open the supplied HTML files directly in Chrome. Regenerating them from Markdown can discard interactive content and figures.</p>
-<p>This collection is for noncommercial training. Each source keeps its own terms, including restrictions on adaptations and commercial use. See the header on each reading and the <a href="licenses/">license files</a>. Third-party credits still apply, including <a href="https://xkcd.com/1597/">Git by Randall Munroe</a> under <a href="https://creativecommons.org/licenses/by-nc/2.5/">CC BY-NC 2.5</a>.</p>
+<p>This collection is for noncommercial training. Each source keeps its own terms, including restrictions on adaptations and commercial use. See the header on each reading and the <a href="licenses/">license files</a>.</p>
 <p><a href="sources.json">Sources and revisions</a> · <a href="web.json">Web snapshots and hashes</a> · <a href="linked.json">Linked assets</a> · <a href="checksums.json">Verification records</a> · <a href="editions.json">Additional editions</a> · <a href="REVIEWS.html#checking-the-copies">Reproduction instructions</a></p>
 </main>
 <!-- lesson-nav -->

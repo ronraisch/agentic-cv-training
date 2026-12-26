@@ -12,7 +12,7 @@ Open a topic for the course notes. The tables include newly filled gaps for comp
 
 ## Newly available offline
 
-[Pro Git · Recording changes](git-recording.md) **89** · [Introducing scikit-learn](introducing-sklearn.md) **92** · [Maximum likelihood and regularization](maximum-likelihood.md) **88** · [Importance of Feature Scaling](ml-scaling.md) **91** · [Demo of HDBSCAN clustering algorithm](ml-hdbscan.md) **88** · [A PyTorch tutorial to object detection](dl-ssd.md) **92** · [Replicating a vision transformer in PyTorch](dl-vit.md) **88** · [Why build a network this way?](architecture-choices.md) **93**
+[Introducing scikit-learn](introducing-sklearn.md) **92** · [Maximum likelihood and regularization](maximum-likelihood.md) **88** · [Importance of Feature Scaling](ml-scaling.md) **91** · [Demo of HDBSCAN clustering algorithm](ml-hdbscan.md) **88** · [A PyTorch tutorial to object detection](dl-ssd.md) **97** · [Replicating a vision transformer in PyTorch](dl-vit.md) **88** · [Why build a network this way?](architecture-choices.md) **93**
 
 [Latest candidate links and scores](#latest-candidate-links-and-scores) · [All three reviews](REVIEWS.md#other-candidates-from-the-replacement-search)
 
@@ -22,7 +22,6 @@ The earlier tables below preserve the search history. A replacement may teach on
 
 | Topic and course notes | Earlier candidates | Newly reviewed |
 |---|---|---|
-| [Branching and merging](../docs/reading/development-foundations.md) | — | [Basic branching and merging](git-branching.md) ([source](https://git-scm.com/book/en/v2/Git-Branching-Basic-Branching-and-Merging)) **96** |
 | [Containers, OpenShift devboxes and Python environments](../docs/reading/development-foundations.md) | [Docker for beginners](https://github.com/prakhar1989/docker-curriculum/blob/4e253f70b27a6cd0740411dd1c4197b0af9e8857/tutorial/src/index.md) **83** · [Multi-container apps](https://github.com/docker/getting-started/blob/2fc666a7bcdcf7b80624926413bdc2013849e728/docs/tutorial/multi-container-apps/index.md) **79** | — |
 | [Packaging and distribution](../docs/syllabi/development.md) | [Create a pure Python package](https://www.pyopensci.org/python-package-guide/tutorials/create-python-package.html) **82** · [Learn about Building a Python Package](https://www.pyopensci.org/python-package-guide/package-structure-code/python-package-distribution-files-sdist-wheel.html) **80** | [Packaging and shipping code](https://missing.csail.mit.edu/2026/shipping-code/) **67** · [Building and publishing a package with uv](https://docs.astral.sh/uv/guides/package/) **62** |
 | [Code review and the rendering project](../docs/reading/good-code.md) | — | [Writing good code](writing-good-code.md) **84** |
@@ -31,11 +30,8 @@ The earlier tables below preserve the search history. A replacement may teach on
 
 ### Earlier offline readings in development
 
-- [Tracking changes in Git](04-changes.md) · 87 → [Pro Git · Recording changes](git-recording.md) **89**
-- [CS50 · Git](cs50-web-2020-1.md) · 86 → [Pro Git · Recording changes](git-recording.md) **89**
 - [Analyzing patient data](02-numpy.md) · 85 → [NumPy: the absolute basics for beginners](https://numpy.org/doc/stable/user/absolute_beginners.html) **86** · [Jake VanderPlas · Counting rainy days](https://jakevdp.github.io/PythonDataScienceHandbook/02.06-boolean-arrays-and-masks.html) **85**
 - [Defensive programming](10-defensive.md) · 86 → [CS50P · Unit tests](https://cs50.harvard.edu/python/notes/5/) **76**
-- [A Simple Web Server](web-server.md) · 87 → [Overview of HTTP](https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Overview) **83**
 
 ## Computer vision
 
@@ -59,11 +55,11 @@ The earlier tables below preserve the search history. A replacement may teach on
 |---|---|---|
 | [Datasets and learning paradigms](../docs/reading/ml-foundations.md) · [Offline primer](ml-datasets-and-paradigms.md) | [Datasets and kinds of machine learning](https://classic.d2l.ai/chapter_introduction/index.html#data) **76** | [What is machine learning?](https://developers.google.com/machine-learning/intro-to-ml/what-is-ml) **72** |
 | [MLE and MAP](../docs/reading/ml-foundations.md) | — | [Full explanation of MLE, MAP and Bayesian inference](https://medium.com/data-science/full-explanation-of-mle-map-and-bayesian-inference-1db9a7fb1d2b) **86** |
-| [Dataset bias and drift audits](../docs/reading/ml-bias-validation.md) | [Distribution shift](https://github.com/d2l-ai/d2l-en/blob/23d7a5aecceee57d1292c56e90cce307f183bb0a/chapter_linear-classification/environment-and-distribution-shift.md) **83** | [Types of bias](types-of-bias.md) ([source](https://developers.google.com/machine-learning/crash-course/fairness/types-of-bias)) **58** |
-| [Regression loss, metrics and calibration](../docs/reading/ml-metrics.md) | [Regression metrics](https://inria.github.io/scikit-learn-mooc/python_scripts/metrics_regression.html) **82** | [Linear regression loss](regression-loss.md) ([source](https://developers.google.com/machine-learning/crash-course/linear-regression/loss)) **88** · [Probability calibration](https://scikit-learn.org/stable/modules/calibration.html) **80** |
 | [Gaussian discriminants and kernel regression](../docs/reading/ml-generative-neighbors.md) | — | [Linear and quadratic discriminant analysis with covariance ellipsoids](https://scikit-learn.org/stable/auto_examples/classification/plot_lda_qda.html) **82** |
 | [Boosting libraries, voting and stacking](../docs/reading/ml-trees-ensembles.md) | — | [Ensemble learning with stacking, blending and voting](https://medium.com/data-science/ensemble-learning-stacking-blending-voting-b37737c4f483) **80** |
 | [Density, hierarchical and spectral clustering](../docs/reading/ml-unsupervised.md) | — | [Clustering in scikit-learn](https://scikit-learn.org/stable/modules/clustering.html) **80** |
+| [Dataset bias and drift audits](../docs/reading/ml-bias-validation.md) | [Distribution shift](https://github.com/d2l-ai/d2l-en/blob/23d7a5aecceee57d1292c56e90cce307f183bb0a/chapter_linear-classification/environment-and-distribution-shift.md) **83** | [Types of bias](fairness-course.html) ([source](https://developers.google.com/machine-learning/crash-course/fairness/types-of-bias)) **92** |
+| [Regression loss, metrics and calibration](../docs/reading/ml-metrics.md) | [Regression metrics](https://inria.github.io/scikit-learn-mooc/python_scripts/metrics_regression.html) **82** | [Linear regression loss](regression-course.html) ([source](https://developers.google.com/machine-learning/crash-course/linear-regression/loss)) **95** · [Probability calibration](https://scikit-learn.org/stable/modules/calibration.html) **80** |
 
 ### Earlier offline readings in machine learning
 
@@ -93,7 +89,7 @@ Redistribution permission remains unverified for *Detection Transformer* and *Th
 - [Grad-CAM class activation maps](grad-cam.md) · 86 → [May the best explanation win](https://github.com/jacobgil/pytorch-grad-cam/blob/1be7f1c9622aae430c970921377eea569b159100/tutorials/CAM%20Metrics%20And%20Tuning%20Tutorial.ipynb) **85**
 - [Long short-term memory](lstm.md) · 85 → [Video classification with a CNN–RNN](https://keras.io/examples/vision/video_classification/) **66** · [Convolutional LSTM](https://keras.io/examples/vision/conv_lstm/) **74**
 - [Temporal Convolutional Networks](temporal-convolutional-networks.md) · 85 → [Keras TCN and dilated receptive fields](https://github.com/philipperemy/keras-tcn/blob/master/README.md) **80**
-- [Anchor boxes](anchor.md) · 86 → [A PyTorch tutorial to object detection](dl-ssd.md) **92**
+- [Anchor boxes](anchor.md) · 86 → [A PyTorch tutorial to object detection](dl-ssd.md) **97**
 - [RetinaNet: One-stage Detector + Focal Loss (2017)](retinanet-focal-loss.md) · 85 → [EfficientDet and BiFPN](https://research.google/blog/efficientdet-towards-scalable-and-efficient-object-detection/) **74**
 - [Fine-tuning YOLOv5 on dogs and cats](yolov5-transfer-learning-dogs-cats.md) · 85 → [Ultralytics fine-tuning guide](https://github.com/ultralytics/ultralytics/blob/main/docs/en/guides/finetuning-guide.md) **71**
 - [DINOv2 patch features and a linear segmentation head](train-a-linear-classifier-on-top-of-dinov2-for-semantic-segmentation.md) · 87 → [DINOv2 explained](https://storrs.io/dinov2-explained/) **54** · [Emerging properties of self-supervised vision transformers](https://mchromiak.github.io/articles/2021/May/03/DINO-Emerging-Properties-in-Self-Supervised-Vision-Transformers/) **78**
@@ -125,11 +121,9 @@ The [MIT Vision Book terms](https://visionbook.mit.edu/copyright.html) cover the
 | Type hints and decorators | [Mike Huls · Turning a function into a decorator](https://medium.com/data-science/turn-your-python-function-into-a-decorator-with-one-line-of-code-1ebd738f31c0) — | Full article unavailable |
 | CI/CD and deployment | [The Turing Way · Continuous integration](https://book.the-turing-way.org/reproducible-research/ci/) **56** | Below 88 |
 | CI/CD and deployment | [FastAPI · Deployment concepts](https://fastapi.tiangolo.com/deployment/concepts/) **77** | Below 88 |
-| Git workflow | [Pro Git · Recording changes](git-recording.md) **89** | Offline |
 | NumPy data analysis | [Jake VanderPlas · Counting rainy days](https://jakevdp.github.io/PythonDataScienceHandbook/02.06-boolean-arrays-and-masks.html) **85** | Below 88 |
 | Defensive programming | [CS50P · Unit tests](https://cs50.harvard.edu/python/notes/5/) **76** | Below 88 |
 | Defensive programming | [MIT · Debugging and profiling](https://missing.csail.mit.edu/2026/debugging-profiling/) **78** | Below 88 |
-| Implementing a web server | [MDN · Django web application framework](https://developer.mozilla.org/en-US/docs/Learn_web_development/Extensions/Server-side/Django) — | Index only |
 | Fourier analysis | [MIT · Fourier analysis](https://visionbook.mit.edu/image_processing_fourier.html) **89** | External only |
 | Normalized cross-correlation | [scikit-image · Template matching](https://scikit-image.org/docs/stable/auto_examples/features_detection/plot_template.html) **70** | Below 88 |
 | Epipolar geometry | [MIT · Stereo vision](https://visionbook.mit.edu/3d_scene_understanding_stereo.html) **91** | External only |
@@ -138,7 +132,6 @@ The [MIT Vision Book terms](https://visionbook.mit.edu/copyright.html) cover the
 | Camera calibration | [MIT · Camera modeling and calibration](https://visionbook.mit.edu/imaging_geometry.html) **86** | Below 88 |
 | Optical flow | [MIT · Optical flow estimation](https://visionbook.mit.edu/optical_flow.html) **91** | External only |
 | Optical flow | [scikit-image · Registering images with optical flow](https://scikit-image.org/docs/stable/auto_examples/registration/plot_opticalflow.html) **72** | Below 88 |
-| Git snapshots and staging | [What is Git?](https://git-scm.com/book/en/v2/Getting-Started-What-is-Git%3F) **84** | Below 88 |
 | Container images and environments | [Containers](https://book.the-turing-way.org/reproducible-research/renv/renv-containers/) **74** | Below 88 |
 | Array shape, indexing and manipulation | [NumPy: the absolute basics for beginners](https://numpy.org/doc/stable/user/absolute_beginners.html) **86** | Below 88 |
 | Erosion, dilation and morphology | [Morphological operations](https://bioimagebook.github.io/chapters/2-processing/5-morph/morph.html) **92** | External only |
@@ -194,7 +187,7 @@ The [MIT Vision Book terms](https://visionbook.mit.edu/copyright.html) cover the
 | Monocular depth | [Canva’s depth map walkthrough](https://www.canva.dev/blog/engineering/going-deeper-with-depth-maps/) **88** | External only |
 | Monocular depth | [MIT Vision Book on learning 3D](https://visionbook.mit.edu/3d_learning.html) **89** | External only |
 | Open-vocabulary localization | [F-VLM and frozen encoders](https://research.google/blog/f-vlm-open-vocabulary-object-detection-upon-frozen-vision-and-language-models/) **79** | Below 88 |
-| SSD, anchor boxes, fine-scale objects and detection tradeoffs | [A PyTorch tutorial to object detection](dl-ssd.md) **92** | Offline |
+| SSD, anchor boxes, fine-scale objects and detection tradeoffs | [A PyTorch tutorial to object detection](dl-ssd.md) **97** | Offline |
 | ViT patch embeddings and channels | [Replicating a vision transformer in PyTorch](dl-vit.md) **88** | Offline |
 | Inference latency, model size and deployment | [PyTorch Model Deployment](https://github.com/mrdbourke/pytorch-deep-learning/blob/a16552001d963d078390d5bbdfc321e7e7c94bd1/09_pytorch_model_deployment.ipynb) **84** | Below 88 |
 | Grad-CAM attribution metrics and tuning | [May the best explanation win](https://github.com/jacobgil/pytorch-grad-cam/blob/1be7f1c9622aae430c970921377eea569b159100/tutorials/CAM%20Metrics%20And%20Tuning%20Tutorial.ipynb) **85** | Below 88 |

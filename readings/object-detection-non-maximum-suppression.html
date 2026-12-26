@@ -35,7 +35,7 @@
 
 
 <p><img src="media/7beed52a0f6324121e162fb2.png" alt="Object Detection: Non-Maximum Suppression (NMS)"></p>
-<p>Object detection models like <a href="yolov5-pytorch.html" target="_blank">YOLOv5</a> and <a href="https://naokishibuya.github.io/blog/2022-07-31-ssd-single-shot-multibox-detector/" target="_blank">SSD</a> predict objects’ locations by generating bounding boxes (shown in blue rectangles below).</p>
+<p>Object detection models like <a href="https://naokishibuya.github.io/blog/2022-05-08-yolov5-pytorch/" target="_blank">YOLOv5</a> and <a href="https://naokishibuya.github.io/blog/2022-07-31-ssd-single-shot-multibox-detector/" target="_blank">SSD</a> predict objects’ locations by generating bounding boxes (shown in blue rectangles below).</p>
 <p><img src="media/57a05c73d12b4ef3668aafc1.png" class="img-fluid" style="width:70.0%"></p>
 <p>However, object detection models produce more bounding boxes than the final output with different locations, sizes, and confidence levels. They do not just predict one bounding box per object. It is where Non-Maximum Suppression (NMS) comes to play, keeping the most probable bounding boxes and eliminating other less likely bounding boxes.</p>
 <p>This article explains how NMS works.</p>

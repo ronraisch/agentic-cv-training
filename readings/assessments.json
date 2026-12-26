@@ -1,212 +1,4 @@
 {
-  "02-filedir.md": {
-    "title": "Navigating files and directories",
-    "selected": true,
-    "median": 88,
-    "reviews": [
-      {
-        "reviewer": "A",
-        "score": 88,
-        "components": [
-          17,
-          15,
-          14,
-          14,
-          9,
-          10,
-          5,
-          4
-        ],
-        "evidence": "Directory trees and path exercises expose common navigation errors, though command output dominates."
-      },
-      {
-        "reviewer": "B",
-        "score": 92,
-        "components": [
-          18,
-          17,
-          14,
-          14,
-          9,
-          10,
-          5,
-          5
-        ],
-        "evidence": "Directory trees clarify relative paths and failed commands show how to recover."
-      },
-      {
-        "reviewer": "C",
-        "score": 88,
-        "components": [
-          17,
-          16,
-          14,
-          13,
-          9,
-          10,
-          5,
-          4
-        ],
-        "evidence": "A changing directory tree grounds relative paths and exercises expose common navigation errors."
-      }
-    ]
-  },
-  "04-pipefilter.md": {
-    "title": "Pipes and filters",
-    "selected": true,
-    "median": 89,
-    "reviews": [
-      {
-        "reviewer": "A",
-        "score": 89,
-        "components": [
-          18,
-          14,
-          14,
-          14,
-          9,
-          10,
-          5,
-          5
-        ],
-        "evidence": "The word-count pipeline clarifies redirection and catches numeric sorting mistakes."
-      },
-      {
-        "reviewer": "B",
-        "score": 90,
-        "components": [
-          18,
-          14,
-          15,
-          14,
-          9,
-          10,
-          5,
-          5
-        ],
-        "evidence": "File counts build toward pipelines and redirected output exposes overwrite risks."
-      },
-      {
-        "reviewer": "C",
-        "score": 89,
-        "components": [
-          18,
-          15,
-          14,
-          13,
-          9,
-          10,
-          5,
-          5
-        ],
-        "evidence": "Replacing intermediate files with pipes makes data flow visible and exposes redirection mistakes."
-      }
-    ]
-  },
-  "04-changes.md": {
-    "title": "Tracking changes in Git",
-    "selected": false,
-    "median": 87,
-    "reviews": [
-      {
-        "reviewer": "A",
-        "score": 87,
-        "components": [
-          17,
-          14,
-          14,
-          14,
-          9,
-          10,
-          5,
-          4
-        ],
-        "evidence": "Repeated edits and status checks clarify staging, though the diagrams omit detailed diffs."
-      },
-      {
-        "reviewer": "B",
-        "score": 89,
-        "components": [
-          18,
-          14,
-          15,
-          14,
-          8,
-          10,
-          5,
-          5
-        ],
-        "evidence": "Successive diffs make staged and unstaged edits testable despite repetitive headings."
-      },
-      {
-        "reviewer": "C",
-        "score": 86,
-        "components": [
-          17,
-          14,
-          14,
-          13,
-          9,
-          10,
-          5,
-          4
-        ],
-        "evidence": "Successive edits make staged versus working changes testable through diffs."
-      }
-    ]
-  },
-  "cs50-web-2020-1.md": {
-    "title": "CS50 · Git",
-    "selected": false,
-    "median": 86,
-    "reviews": [
-      {
-        "reviewer": "A",
-        "score": 86,
-        "components": [
-          17,
-          16,
-          14,
-          12,
-          9,
-          9,
-          5,
-          4
-        ],
-        "evidence": "Conflicting edits explain branches and merging, though screenshots depend on an older interface."
-      },
-      {
-        "reviewer": "B",
-        "score": 88,
-        "components": [
-          18,
-          16,
-          14,
-          13,
-          9,
-          9,
-          5,
-          4
-        ],
-        "evidence": "Branch diagrams and merge conflicts make collaboration concrete though screenshots date quickly."
-      },
-      {
-        "reviewer": "C",
-        "score": 86,
-        "components": [
-          17,
-          16,
-          14,
-          12,
-          9,
-          9,
-          5,
-          4
-        ],
-        "evidence": "A branching diagram and terminal conflict trace make version divergence actionable."
-      }
-    ]
-  },
   "visual-numpy.md": {
     "title": "A visual introduction to NumPy",
     "selected": true,
@@ -516,162 +308,6 @@
           5
         ],
         "evidence": "Rebuilding a crawler around callbacks and generators exposes blocking, suspension and exception flow."
-      }
-    ]
-  },
-  "web-server.md": {
-    "title": "A Simple Web Server",
-    "selected": false,
-    "median": 87,
-    "reviews": [
-      {
-        "reviewer": "A",
-        "score": 85,
-        "components": [
-          17,
-          14,
-          15,
-          12,
-          9,
-          10,
-          4,
-          4
-        ],
-        "evidence": "Annotated HTTP messages ground incremental handlers, though historical Python APIs hinder direct reuse."
-      },
-      {
-        "reviewer": "B",
-        "score": 87,
-        "components": [
-          18,
-          15,
-          15,
-          12,
-          9,
-          10,
-          3,
-          5
-        ],
-        "evidence": "Message layouts anchor progressive request handling but the code depends on obsolete Python interfaces."
-      },
-      {
-        "reviewer": "C",
-        "score": 90,
-        "components": [
-          18,
-          16,
-          15,
-          13,
-          9,
-          10,
-          4,
-          5
-        ],
-        "evidence": "Request diagrams guide incremental handler design and error paths, though older APIs hinder reproduction."
-      }
-    ]
-  },
-  "cs50-web-2020-3.md": {
-    "title": "CS50 · HTTP and Django",
-    "selected": true,
-    "median": 92,
-    "reviews": [
-      {
-        "reviewer": "A",
-        "score": 92,
-        "components": [
-          18,
-          17,
-          15,
-          13,
-          9,
-          10,
-          5,
-          5
-        ],
-        "evidence": "Shared tasks expose the need for sessions after routes and forms build the same app."
-      },
-      {
-        "reviewer": "B",
-        "score": 92,
-        "components": [
-          18,
-          17,
-          15,
-          13,
-          9,
-          10,
-          5,
-          5
-        ],
-        "evidence": "Browser changes reveal how views and sessions fix shared task state despite long listings."
-      },
-      {
-        "reviewer": "C",
-        "score": 86,
-        "components": [
-          17,
-          15,
-          14,
-          12,
-          9,
-          10,
-          5,
-          4
-        ],
-        "evidence": "Visible browser changes lead from routes to forms and shared-state problems."
-      }
-    ]
-  },
-  "cs50-sql-1.md": {
-    "title": "CS50 · Relating tables with SQL",
-    "selected": true,
-    "median": 95,
-    "reviews": [
-      {
-        "reviewer": "A",
-        "score": 95,
-        "components": [
-          19,
-          19,
-          15,
-          14,
-          9,
-          10,
-          5,
-          4
-        ],
-        "evidence": "Author relationships lead from diagrams to joins, though duplicate-row pitfalls deserve more emphasis."
-      },
-      {
-        "reviewer": "B",
-        "score": 95,
-        "components": [
-          19,
-          19,
-          15,
-          14,
-          9,
-          10,
-          5,
-          4
-        ],
-        "evidence": "Book relationships carry keys through joins and subqueries though repeated question headings slow scanning."
-      },
-      {
-        "reviewer": "C",
-        "score": 94,
-        "components": [
-          19,
-          19,
-          15,
-          13,
-          9,
-          10,
-          5,
-          4
-        ],
-        "evidence": "Books and authors connect relationship diagrams to executable joins, though foreign keys are simplified."
       }
     ]
   },
@@ -4578,58 +4214,6 @@
       }
     ]
   },
-  "07-join.md": {
-    "title": "Combining tables with SQL joins",
-    "selected": false,
-    "median": 81,
-    "reviews": [
-      {
-        "reviewer": "A",
-        "score": 80,
-        "components": [
-          16,
-          12,
-          13,
-          13,
-          8,
-          9,
-          5,
-          4
-        ],
-        "evidence": "The survey schema grounds key-based joins, but row matching relies heavily on textual tables."
-      },
-      {
-        "reviewer": "B",
-        "score": 86,
-        "components": [
-          17,
-          14,
-          14,
-          14,
-          8,
-          10,
-          5,
-          4
-        ],
-        "evidence": "Survey joins link keys to concrete rows but lengthy outputs slow comparison."
-      },
-      {
-        "reviewer": "C",
-        "score": 81,
-        "components": [
-          16,
-          11,
-          14,
-          13,
-          8,
-          10,
-          5,
-          4
-        ],
-        "evidence": "Radiation queries build from keys to joins, though intermediate row combinations deserve a diagram."
-      }
-    ]
-  },
   "08-func.md": {
     "title": "Creating functions",
     "selected": false,
@@ -5875,58 +5459,6 @@
           5
         ],
         "evidence": "Rank truncation and shape errors drive RGB reconstruction but the reader must render the plots."
-      }
-    ]
-  },
-  "version-control.md": {
-    "title": "Git’s version history and branches",
-    "selected": false,
-    "median": 71,
-    "reviews": [
-      {
-        "reviewer": "A",
-        "score": 71,
-        "components": [
-          16,
-          7,
-          12,
-          14,
-          8,
-          7,
-          4,
-          3
-        ],
-        "evidence": "Snapshot trees and pseudocode explain Git objects, while branching needs a more sustained worked example."
-      },
-      {
-        "reviewer": "B",
-        "score": 75,
-        "components": [
-          17,
-          7,
-          13,
-          14,
-          8,
-          8,
-          4,
-          4
-        ],
-        "evidence": "Snapshot ancestry grounds Git commands but the cartoon leaves most visualization to text graphs."
-      },
-      {
-        "reviewer": "C",
-        "score": 68,
-        "components": [
-          16,
-          5,
-          12,
-          14,
-          7,
-          7,
-          4,
-          3
-        ],
-        "evidence": "Object inspection grounds the snapshot model but the cartoon does little to teach branching."
       }
     ]
   },
@@ -7955,58 +7487,6 @@
           5
         ],
         "evidence": "Breaking a calculator motivates separate pytest cases but failures are explained mainly in text."
-      }
-    ]
-  },
-  "cs50-web-2020-2.md": {
-    "title": "CS50 · Python and decorators",
-    "selected": false,
-    "median": 78,
-    "reviews": [
-      {
-        "reviewer": "A",
-        "score": 78,
-        "components": [
-          16,
-          11,
-          12,
-          12,
-          9,
-          9,
-          5,
-          4
-        ],
-        "evidence": "Real tracebacks ground exception handling, though rapid topic changes limit continuity."
-      },
-      {
-        "reviewer": "B",
-        "score": 79,
-        "components": [
-          16,
-          12,
-          11,
-          13,
-          9,
-          9,
-          5,
-          4
-        ],
-        "evidence": "Console failures ground type conversion but the rapid syntax survey lacks a unifying project."
-      },
-      {
-        "reviewer": "C",
-        "score": 73,
-        "components": [
-          15,
-          8,
-          11,
-          12,
-          9,
-          9,
-          5,
-          4
-        ],
-        "evidence": "Tracebacks make type errors concrete but the broad syntax survey fragments the story."
       }
     ]
   },
@@ -10771,58 +10251,6 @@
     ],
     "source": "https://scikit-learn.org/stable/modules/clustering.html"
   },
-  "regression-loss.md": {
-    "title": "Linear regression: Loss",
-    "selected": true,
-    "median": 88,
-    "reviews": [
-      {
-        "reviewer": "A",
-        "components": [
-          19,
-          18,
-          14,
-          12,
-          10,
-          10,
-          1,
-          4
-        ],
-        "score": 88,
-        "evidence": "Residual arrows and the car example lead into outlier sensitivity, though calling a signed residual negative loss can confuse beginners."
-      },
-      {
-        "reviewer": "B",
-        "components": [
-          19,
-          18,
-          14,
-          13,
-          9,
-          10,
-          1,
-          4
-        ],
-        "score": 88,
-        "evidence": "Residual arrows and a worked table make outlier penalties concrete, though students must implement the calculations themselves."
-      },
-      {
-        "reviewer": "C",
-        "components": [
-          19,
-          17,
-          14,
-          13,
-          9,
-          10,
-          0,
-          4
-        ],
-        "score": 86,
-        "evidence": "Residual lines and numerical losses show why outliers change the preferred fit, though there is no implementation exercise."
-      }
-    ]
-  },
   "lstmcolah": {
     "title": "Understanding LSTM Networks",
     "selected": false,
@@ -11141,58 +10569,6 @@
     ],
     "source": "https://docs.pytorch.org/tutorials/beginner/onnx/intro_onnx.html"
   },
-  "git-branching.md": {
-    "title": "Basic Branching and Merging",
-    "selected": true,
-    "median": 96,
-    "reviews": [
-      {
-        "reviewer": "A",
-        "components": [
-          19,
-          20,
-          15,
-          14,
-          9,
-          10,
-          5,
-          4
-        ],
-        "score": 96,
-        "evidence": "The urgent fix interrupts issue 53 and pointer diagrams follow each command, though the final conflict is a simple single-file case."
-      },
-      {
-        "reviewer": "B",
-        "components": [
-          19,
-          19,
-          15,
-          14,
-          9,
-          10,
-          5,
-          5
-        ],
-        "score": 96,
-        "evidence": "An urgent hotfix gives each commit diagram a purpose, though the conflict example covers only a small text edit."
-      },
-      {
-        "reviewer": "C",
-        "components": [
-          19,
-          19,
-          15,
-          14,
-          9,
-          10,
-          5,
-          5
-        ],
-        "score": 96,
-        "evidence": "The urgent hotfix and issue branch keep the commit graphs grounded, though the closing conflict example covers one file."
-      }
-    ]
-  },
   "packaginguv": {
     "title": "Building and publishing a package",
     "selected": false,
@@ -11298,58 +10674,6 @@
       }
     ],
     "source": "https://betterexplained.com/articles/an-interactive-guide-to-the-fourier-transform/"
-  },
-  "types-of-bias.md": {
-    "title": "Fairness: Types of bias",
-    "selected": false,
-    "median": 58,
-    "reviews": [
-      {
-        "reviewer": "A",
-        "components": [
-          16,
-          1,
-          10,
-          12,
-          8,
-          8,
-          0,
-          3
-        ],
-        "score": 58,
-        "evidence": "Résumé screening scenarios distinguish forms of bias, though expandable examples hide the distinctions during a quick scan."
-      },
-      {
-        "reviewer": "B",
-        "components": [
-          17,
-          3,
-          11,
-          11,
-          9,
-          8,
-          0,
-          3
-        ],
-        "score": 62,
-        "evidence": "The sprocket example and quiz help students recognize automation bias, though they leave measurement and remediation open."
-      },
-      {
-        "reviewer": "C",
-        "components": [
-          16,
-          1,
-          10,
-          11,
-          9,
-          7,
-          0,
-          3
-        ],
-        "score": 57,
-        "evidence": "The buyer survey makes selection bias recognizable, but the taxonomy gives little practice measuring its effects."
-      }
-    ]
   },
   "receptive-fields.md": {
     "title": "Computing Receptive Fields of Convolutional Neural Networks",
@@ -12465,8 +11789,55 @@
   "dl-ssd.md": {
     "title": "A PyTorch tutorial to object detection",
     "selected": true,
-    "median": 92,
+    "median": 97,
     "reviews": [
+      {
+        "reviewer": "A",
+        "components": [
+          20,
+          20,
+          15,
+          15,
+          10,
+          10,
+          5,
+          5
+        ],
+        "score": 100,
+        "evidence": "The same detection problem drives prior placement, matching, hard-negative mining and suppression before the training and inference walkthrough."
+      },
+      {
+        "reviewer": "B",
+        "components": [
+          19,
+          19,
+          14,
+          15,
+          9,
+          10,
+          5,
+          5
+        ],
+        "score": 96,
+        "evidence": "Prior grids and matched boxes lead directly into hard negative mining, suppression and named PyTorch functions for training and inference."
+      },
+      {
+        "reviewer": "C",
+        "components": [
+          19,
+          19,
+          14,
+          15,
+          10,
+          10,
+          5,
+          5
+        ],
+        "score": 97,
+        "evidence": "The 8,732-prior tally connects feature maps to matching, hard negatives and inference, with a lengthy architectural detour before the loss."
+      }
+    ],
+    "previous_reviews": [
       {
         "reviewer": "A",
         "components": [
@@ -12512,8 +11883,7 @@
         "score": 93,
         "evidence": "One feature-map tile anchors the prior-box explanation before matching, hard negatives and suppression. The convolution conversion detour assumes substantial CNN knowledge."
       }
-    ],
-    "source": "https://github.com/sgrvinod/a-PyTorch-Tutorial-to-Object-Detection/blob/5d5b75968c3cf1ffd2718bf828a7560b7ee8e8b5/README.md"
+    ]
   },
   "dl-vit.md": {
     "title": "Replicating a vision transformer in PyTorch",
@@ -14635,59 +14005,6 @@
     ],
     "source": "https://fastapi.tiangolo.com/deployment/concepts/"
   },
-  "git-recording.md": {
-    "title": "Pro Git · Recording changes",
-    "selected": true,
-    "median": 89,
-    "reviews": [
-      {
-        "reviewer": "A",
-        "components": [
-          18,
-          15,
-          14,
-          14,
-          8,
-          10,
-          5,
-          5
-        ],
-        "score": 89,
-        "evidence": "Editing CONTRIBUTING again after staging resolves why a file appears twice in status. The lifecycle diagram anchors a long series of terminal transcripts."
-      },
-      {
-        "reviewer": "B",
-        "components": [
-          18,
-          13,
-          14,
-          14,
-          8,
-          10,
-          5,
-          4
-        ],
-        "score": 86,
-        "evidence": "One file can be staged and modified at once, made visible through status and diff output. Long ignore-pattern details interrupt that story."
-      },
-      {
-        "reviewer": "C",
-        "components": [
-          18,
-          15,
-          14,
-          14,
-          9,
-          10,
-          5,
-          5
-        ],
-        "score": 90,
-        "evidence": "The status diagram and repeated edits explain how the same file can have staged and unstaged changes. Later removal and rename commands crowd the core lesson."
-      }
-    ],
-    "source": "https://git-scm.com/book/en/v2/Git-Basics-Recording-Changes-to-the-Repository"
-  },
   "search-dev11": {
     "title": "Jake VanderPlas · Counting rainy days",
     "selected": false,
@@ -15482,5 +14799,577 @@
       }
     ],
     "selected": false
+  },
+  "ml-introduction.html": {
+    "title": "What is machine learning? Examples, features and labels",
+    "selected": true,
+    "median": 92,
+    "reviews": [
+      {
+        "reviewer": "A",
+        "components": [
+          20,
+          18,
+          14,
+          14,
+          9,
+          10,
+          5,
+          5
+        ],
+        "score": 95,
+        "evidence": "A noon forecast beats the dry baseline by mean absolute error, then the apparently perfect gauge forecast reveals how future labels leak into features."
+      },
+      {
+        "reviewer": "B",
+        "components": [
+          19,
+          18,
+          14,
+          14,
+          9,
+          9,
+          4,
+          5
+        ],
+        "score": 92,
+        "evidence": "Comparing three days of rain against a dry baseline and a perfect forecast makes the error arithmetic and the timing of target leakage explicit."
+      },
+      {
+        "reviewer": "C",
+        "components": [
+          19,
+          17,
+          14,
+          14,
+          9,
+          10,
+          4,
+          5
+        ],
+        "score": 92,
+        "evidence": "The noon forecast compares errors against an always-dry baseline and exposes why using a later gauge reading gives a misleading perfect score."
+      }
+    ]
+  },
+  "gradient-descent.html": {
+    "title": "Gradient descent · from one weight to many",
+    "selected": true,
+    "median": 94,
+    "reviews": [
+      {
+        "reviewer": "A",
+        "components": [
+          19,
+          18,
+          14,
+          14,
+          9,
+          10,
+          5,
+          5
+        ],
+        "score": 94,
+        "evidence": "Changing the step on a quadratic separates crossing the minimum from diverging, then code traces and contour plots extend the argument to multiple variables."
+      },
+      {
+        "reviewer": "B",
+        "components": [
+          19,
+          18,
+          14,
+          15,
+          9,
+          10,
+          5,
+          5
+        ],
+        "score": 95,
+        "evidence": "The quadratic slider separates crossing zero from increasing loss, then trajectory plots and executable updates expose divergence and local minima."
+      },
+      {
+        "reviewer": "C",
+        "components": [
+          19,
+          18,
+          13,
+          15,
+          9,
+          10,
+          5,
+          5
+        ],
+        "score": 94,
+        "evidence": "The quadratic experiment separates overshooting from divergence before code and plots verify the update, with a substantial jump to Newton convergence proofs."
+      }
+    ]
+  },
+  "normalization.html": {
+    "title": "Batch, layer and group normalization",
+    "selected": true,
+    "median": 98,
+    "reviews": [
+      {
+        "reviewer": "A",
+        "components": [
+          20,
+          20,
+          15,
+          15,
+          10,
+          10,
+          5,
+          5
+        ],
+        "score": 100,
+        "evidence": "Holding one activation at 3 while brightening the other image links the highlighted reduction axes to a sign flip, saved statistics and a reproducible PyTorch check."
+      },
+      {
+        "reviewer": "B",
+        "components": [
+          20,
+          19,
+          14,
+          15,
+          9,
+          10,
+          5,
+          5
+        ],
+        "score": 97,
+        "evidence": "Changing only photo B flips the highlighted BatchNorm activation, and the same numbers are checked by hand, in PyTorch and against saved statistics."
+      },
+      {
+        "reviewer": "C",
+        "components": [
+          20,
+          19,
+          14,
+          15,
+          10,
+          10,
+          5,
+          5
+        ],
+        "score": 98,
+        "evidence": "Changing only the companion image isolates which values determine the highlighted activation, and the evaluation toggle connects the arithmetic to saved statistics."
+      }
+    ]
+  },
+  "cs231n-neural-networks-2.html": {
+    "title": "Setting up the data, weights, regularization and loss",
+    "selected": true,
+    "median": 90,
+    "reviews": [
+      {
+        "reviewer": "A",
+        "components": [
+          19,
+          18,
+          13,
+          15,
+          9,
+          9,
+          5,
+          5
+        ],
+        "score": 93,
+        "evidence": "The variance derivation and dropout code clarify training choices, with distinct mini-examples for whitening, penalties and loss rather than a single experiment."
+      },
+      {
+        "reviewer": "B",
+        "components": [
+          18,
+          17,
+          12,
+          14,
+          8,
+          9,
+          5,
+          5
+        ],
+        "score": 88,
+        "evidence": "The activation variance plot and paired dropout implementations clarify training decisions, though each topic introduces a fresh example."
+      },
+      {
+        "reviewer": "C",
+        "components": [
+          18,
+          17,
+          13,
+          14,
+          9,
+          9,
+          5,
+          5
+        ],
+        "score": 90,
+        "evidence": "The initialization diagram quantifies variance growth and the two dropout implementations explain scaling, though the sections use separate examples."
+      }
+    ]
+  },
+  "vision-tasks.html": {
+    "title": "Vision tasks · what goes in and what comes out",
+    "selected": true,
+    "median": 93,
+    "reviews": [
+      {
+        "reviewer": "A",
+        "components": [
+          20,
+          19,
+          15,
+          14,
+          10,
+          9,
+          4,
+          5
+        ],
+        "score": 96,
+        "evidence": "The shelter photograph turns labels into boxes, masks and points, then a second dog and the floor-area question expose exactly what each output loses."
+      },
+      {
+        "reviewer": "B",
+        "components": [
+          19,
+          18,
+          14,
+          14,
+          9,
+          9,
+          4,
+          5
+        ],
+        "score": 92,
+        "evidence": "Switching overlays on one shelter photo clarifies outputs, though the distinction between masks for two touching dogs is left to the table."
+      },
+      {
+        "reviewer": "C",
+        "components": [
+          19,
+          19,
+          14,
+          14,
+          10,
+          9,
+          4,
+          4
+        ],
+        "score": 93,
+        "evidence": "Switching outputs on one photograph clarifies what a box omits, while the second dog that distinguishes instance from semantic masks appears only in the table."
+      }
+    ]
+  },
+  "regression-course.html": {
+    "title": "Linear regression · from loss to gradient descent and the quiz",
+    "selected": true,
+    "median": 95,
+    "reviews": [
+      {
+        "reviewer": "A",
+        "components": [
+          20,
+          20,
+          15,
+          14,
+          10,
+          10,
+          5,
+          5
+        ],
+        "score": 99,
+        "evidence": "Car weight and mileage carry through a numerical loss calculation, parameter adjustment and a sequence of updates that connects the evolving line to its loss curve."
+      },
+      {
+        "reviewer": "B",
+        "components": [
+          19,
+          19,
+          14,
+          14,
+          9,
+          10,
+          5,
+          4
+        ],
+        "score": 94,
+        "evidence": "The car mileage example progresses from residual arrows through loss calculations to adjustable parameters and learning-rate experiments."
+      },
+      {
+        "reviewer": "C",
+        "components": [
+          19,
+          19,
+          14,
+          14,
+          9,
+          10,
+          5,
+          5
+        ],
+        "score": 95,
+        "evidence": "Car data links residuals to numerical parameter updates, and learners can vary parameters and inspect loss curves before checking their predictions."
+      }
+    ]
+  },
+  "fairness-course.html": {
+    "title": "Fairness · from identifying bias to counterfactual fairness",
+    "selected": true,
+    "median": 92,
+    "reviews": [
+      {
+        "reviewer": "A",
+        "components": [
+          19,
+          18,
+          14,
+          14,
+          9,
+          10,
+          5,
+          5
+        ],
+        "score": 94,
+        "evidence": "Three admissions scenarios pair disparities with evidence about missing applications, past offers and unchecked flags, teaching why a gap alone cannot establish its cause."
+      },
+      {
+        "reviewer": "B",
+        "components": [
+          18,
+          16,
+          13,
+          13,
+          8,
+          9,
+          5,
+          5
+        ],
+        "score": 87,
+        "evidence": "The admissions comparisons pair each gap with evidence and an audit action, though repeated definition headings still obscure the broader taxonomy."
+      },
+      {
+        "reviewer": "C",
+        "components": [
+          19,
+          17,
+          14,
+          14,
+          9,
+          10,
+          4,
+          5
+        ],
+        "score": 92,
+        "evidence": "The school comparison pairs rates with specific evidence about missing records, labels and unchecked flags, while the later mitigation examples use different cases."
+      }
+    ]
+  },
+  "research-git.html": {
+    "title": "Git and GitLab for researchers",
+    "selected": true,
+    "median": 88,
+    "reviews": [
+      {
+        "reviewer": "A",
+        "components": [
+          19,
+          18,
+          15,
+          14,
+          9,
+          9,
+          4,
+          5
+        ],
+        "score": 93,
+        "evidence": "A 0.44 detection makes a branch difference visible and the stage selector shows why pushing a change can leave a teammate on the old threshold."
+      },
+      {
+        "reviewer": "B",
+        "components": [
+          19,
+          17,
+          14,
+          13,
+          9,
+          9,
+          3,
+          4
+        ],
+        "score": 88,
+        "evidence": "The 0.44 detection and commit-to-pull controls explain why teammates disagree, though readers never reproduce the branch changes in Git."
+      },
+      {
+        "reviewer": "C",
+        "components": [
+          19,
+          17,
+          14,
+          13,
+          9,
+          9,
+          3,
+          4
+        ],
+        "score": 88,
+        "evidence": "A 0.44 detection makes each sharing step testable, though the learner gets no worked branch or commit comparison in a repository."
+      }
+    ]
+  },
+  "research-shell.html": {
+    "title": "Linux in a research pod",
+    "selected": true,
+    "median": 94,
+    "reviews": [
+      {
+        "reviewer": "A",
+        "components": [
+          19,
+          18,
+          15,
+          14,
+          9,
+          10,
+          5,
+          5
+        ],
+        "score": 95,
+        "evidence": "Three timestamps link the backup commands to GPU load and step counts, though the lesson never shows how to display the file times used in the diagnosis."
+      },
+      {
+        "reviewer": "B",
+        "components": [
+          19,
+          17,
+          14,
+          13,
+          9,
+          9,
+          5,
+          5
+        ],
+        "score": 91,
+        "evidence": "Three observations connect GPU activity and training steps to the backup path, though the final ls command alone cannot verify the preview timestamp."
+      },
+      {
+        "reviewer": "C",
+        "components": [
+          19,
+          18,
+          14,
+          14,
+          9,
+          10,
+          5,
+          5
+        ],
+        "score": 94,
+        "evidence": "Step counts, GPU meters and preview timestamps now converge on the same diagnosis, with commands to navigate from the stale backup to the active run."
+      }
+    ]
+  },
+  "research-api.html": {
+    "title": "What is an API? Build one with FastAPI",
+    "selected": true,
+    "median": 93,
+    "reviews": [
+      {
+        "reviewer": "A",
+        "components": [
+          19,
+          16,
+          15,
+          15,
+          9,
+          10,
+          5,
+          5
+        ],
+        "score": 94,
+        "evidence": "The runnable client and server turn one score list into two successful counts and a validation failure, with a final equality case testing the contract."
+      },
+      {
+        "reviewer": "B",
+        "components": [
+          19,
+          15,
+          15,
+          14,
+          9,
+          10,
+          5,
+          5
+        ],
+        "score": 92,
+        "evidence": "One threshold request carries through a runnable client and server, a 422 validation failure and the exact equality case."
+      },
+      {
+        "reviewer": "C",
+        "components": [
+          19,
+          15,
+          15,
+          15,
+          9,
+          10,
+          5,
+          5
+        ],
+        "score": 93,
+        "evidence": "The paired server and client test equality and rejected inputs, though the request diagram shows only a successful exchange."
+      }
+    ]
+  },
+  "research-sql.html": {
+    "title": "What are SQL, SQLite and PostgreSQL for?",
+    "selected": true,
+    "median": 91,
+    "reviews": [
+      {
+        "reviewer": "A",
+        "components": [
+          19,
+          17,
+          15,
+          14,
+          9,
+          9,
+          4,
+          5
+        ],
+        "score": 92,
+        "evidence": "Switching databases traces the same image to two, one or zero boxes and distinguishes missing rows from lost work, though the display gives counts without drawing the boxes."
+      },
+      {
+        "reviewer": "B",
+        "components": [
+          18,
+          15,
+          14,
+          13,
+          9,
+          9,
+          4,
+          5
+        ],
+        "score": 87,
+        "evidence": "Tracing the same image through three connections explains why two, one or zero boxes return, though only text describes the resulting overlays."
+      },
+      {
+        "reviewer": "C",
+        "components": [
+          19,
+          16,
+          15,
+          14,
+          9,
+          9,
+          4,
+          5
+        ],
+        "score": 91,
+        "evidence": "Switching databases traces the same image to two, one or zero annotations and explains the missing edits, though the boxes appear only as text."
+      }
+    ]
   }
 }

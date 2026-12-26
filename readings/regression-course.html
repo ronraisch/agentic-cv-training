@@ -1,0 +1,1162 @@
+<!doctype html><html lang="en" data-source-edition>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Linear regression · Machine Learning Crash Course</title>
+<link rel="stylesheet" href="google/course.css"><script defer src="google/linear-interactive.js"></script><script src="google/course.js" defer></script></head>
+<body><!-- lesson-nav -->
+<nav aria-label="Reading order" style="font:16px/1.6 system-ui;text-align:center;padding:16px 4px"><a href="ml-scaling.html">← Previous · Importance of Feature Scaling</a> · <a href="README.html">Contents</a> · <a href="gradient-descent.html">Next · Gradient descent · from one weight to many →</a></nav>
+<!-- /lesson-nav -->
+<main><header><div class="eyebrow">Google · Machine Learning Crash Course</div>
+<h1>Linear regression</h1><ol class="contents"><li><a href="#linear-regression">Linear regression</a></li><li><a href="#loss">Loss</a></li><li><a href="#parameters-exercise">Parameters exercise</a></li><li><a href="#gradient-descent">Gradient descent</a></li><li><a href="#hyperparameters">Hyperparameters</a></li><li><a href="#gradient-descent-exercise">Gradient descent exercise</a></li><li><a href="#test-your-knowledge">Test your knowledge</a></li></ol><p class="intro">If averages, sampling or uncertainty feel unfamiliar, <a href="statistics-d2l.html">Statistics</a> is optional and highly recommended.</p>
+<p class="credit">Google · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> except where noted · <a href="google/NOTICES.txt">Code licenses and credits</a>. Sections combined for offline use with local figures, navigation and interactive controls. Videos and external links require internet.</p></header>
+<article><section id="linear-regression" class="lesson"><div class="attribution"><a href="https://developers.google.com/machine-learning/crash-course/linear-regression">Google · Original</a></div><h2>Linear regression</h2>
+      <details class="overview"><summary>Page Summary · Generated with AI</summary><ul class="devsite-key-takeaways-panel-list">
+        <li>
+          <p>This module introduces linear regression, a statistical method used to predict a label value based on its features.</p>
+        </li>
+        <li>
+          <p>The linear regression model uses an equation (y' = b + w₁x₁ + ...) to represent the relationship between features and the label.</p>
+        </li>
+        <li>
+          <p>During training, the model adjusts its bias (b) and weights (w) to minimize the difference between predicted and actual values.</p>
+        </li>
+        <li>
+          <p>Linear regression can be applied to models with multiple features, each with its own weight, to improve prediction accuracy.</p>
+        </li>
+        <li>
+          <p>Gradient descent and hyperparameter tuning are key techniques used to optimize the performance of a linear regression model.</p>
+        </li>
+    </ul></details>
+<p>
+</p>
+<aside class="note time"><strong>Estimated module length:</strong> 80 minutes</aside>
+<p>This module introduces <strong>linear regression</strong> concepts.</p>
+<aside class="objective"><b>Learning objectives:</b>
+  <ul>
+    <li>Explain a loss function and how it works.</li>
+    <li>Define and describe how gradient descent finds the optimal model
+        parameters.</li>
+    <li>Describe how to tune hyperparameters to efficiently train a linear model.</li>
+  </ul>
+</aside>
+<aside class="caution prereqs"><b>Prerequisites:</b>
+  <p>This module assumes you are familiar with the concepts covered in the
+     following module:</p>
+  <ul>
+    <li><a href="https://developers.google.com/machine-learning/intro-to-ml">Introduction to Machine Learning</a></li>
+  </ul>
+</aside>
+<p><a href="https://developers.google.com/machine-learning/glossary#linear-regression"><strong>Linear regression</strong></a> is a
+statistical technique used to find the relationship between variables. In an ML
+context, linear regression finds the relationship between
+<a href="https://developers.google.com/machine-learning/glossary#feature"><strong>features</strong></a> and a
+<a href="https://developers.google.com/machine-learning/glossary#label"><strong>label</strong></a>.</p>
+<p>For example, suppose we want to predict a car's fuel efficiency in miles per
+gallon based on how heavy the car is, and we have the following dataset:</p>
+<table>
+  <thead>
+    <tr>
+      <th>Pounds in 1000s (feature)</th>
+      <th>Miles per gallon
+        (label)</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>3.5</td>
+      <td>18</td>
+    </tr>
+    <tr>
+      <td>3.69</td>
+      <td>15</td>
+    </tr>
+    <tr>
+      <td>3.44</td>
+      <td>18</td>
+    </tr>
+    <tr>
+      <td>3.43</td>
+      <td>16</td>
+    </tr>
+    <tr>
+      <td>4.34</td>
+      <td>15</td>
+    </tr>
+    <tr>
+      <td>4.42</td>
+      <td>14</td>
+    </tr>
+    <tr>
+      <td>2.37</td>
+      <td>24</td>
+    </tr>
+  </tbody>
+</table>
+<p>If we plotted these points, we'd get the following graph:</p>
+<p><img src="google/car-data-points.png" alt="Figure 1. Data points showing downward-sloping trend from left to right." class="screenshot"> </p>
+<p><strong>Figure 1</strong>. Car heaviness (in pounds) versus miles per gallon rating. As a
+car gets heavier, its miles per gallon rating generally decreases.</p>
+<p>We could create our own model by drawing a best fit line through the points:</p>
+<p><img src="google/car-data-points-with-model.png" alt="Figure 2. Data points with a best fit line drawn through them representing the model." class="screenshot"> </p>
+<p><strong>Figure 2</strong>. A best fit line drawn through the data from the previous figure.</p>
+<h2 id="linear-regression-linear_regression_equation">Linear regression equation</h2>
+<p>In algebraic terms, the model would be defined as <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>y</mi><mo>=</mo><mi>m</mi><mi>x</mi><mo>+</mo><mi>b</mi></mrow><annotation encoding="application/x-tex">y = mx + b</annotation></semantics></math>, where</p>
+<ul>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>y</mi><annotation encoding="application/x-tex">y</annotation></semantics></math> is miles per gallon—the value we want to predict.</li>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>m</mi><annotation encoding="application/x-tex">m</annotation></semantics></math> is the slope of the line.</li>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math> is pounds—our input value.</li>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>b</mi><annotation encoding="application/x-tex">b</annotation></semantics></math> is the y-intercept.</li>
+</ul>
+<p>In ML, we write the equation for a linear regression model as follows:</p>
+<div> <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>y</mi><mi>′</mi><mo>=</mo><mi>b</mi><mo>+</mo><msub><mi>w</mi><mn>1</mn></msub><msub><mi>x</mi><mn>1</mn></msub></mrow><annotation encoding="application/x-tex">y&#39; = b + w_1x_1</annotation></semantics></math> </div>
+<p>where:</p>
+<ul>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>y</mi><mi>′</mi></mrow><annotation encoding="application/x-tex">y&#39;</annotation></semantics></math> is the predicted label—the output.</li>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>b</mi><annotation encoding="application/x-tex">b</annotation></semantics></math> is the <a href="https://developers.google.com/machine-learning/glossary#bias-math-or-bias-term"><strong>bias</strong></a>
+of the model. Bias is the same concept as the y-intercept in the algebraic
+equation for a line. In ML, bias is sometimes referred to as <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>w</mi><mn>0</mn></msub><annotation encoding="application/x-tex">w_0</annotation></semantics></math>. Bias
+is a <a href="https://developers.google.com/machine-learning/glossary#parameter"><strong>parameter</strong></a> of the model and
+is calculated during training.</li>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>w</mi><mn>1</mn></msub><annotation encoding="application/x-tex">w_1</annotation></semantics></math> is the <a href="https://developers.google.com/machine-learning/glossary#weight"><strong>weight</strong></a> of the
+feature. Weight is the same concept as the slope <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>m</mi><annotation encoding="application/x-tex">m</annotation></semantics></math> in the algebraic
+equation for a line. Weight is a
+<a href="https://developers.google.com/machine-learning/glossary#parameter"><strong>parameter</strong></a> of the model and is
+calculated during training.</li>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>x</mi><mn>1</mn></msub><annotation encoding="application/x-tex">x_1</annotation></semantics></math> is a <a href="https://developers.google.com/machine-learning/glossary#feature"><strong>feature</strong></a>—the
+input.</li>
+</ul>
+<p>During training, the model calculates the weight and bias that produce the best
+model.</p>
+<p><img src="google/equation.png" alt="Figure 3. The equation y' = b + w1x1, with each component annotated with its purpose." width="70%" class="screenshot"> </p>
+<p><strong>Figure 3</strong>. Mathematical representation of a linear model.</p>
+<p>In our example, we'd calculate the weight and bias from the line we drew. The
+bias is 34 (where the line intersects the y-axis), and the weight is –4.6 (the
+slope of the line). The model would be defined as <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>y</mi><mi>′</mi><mo>=</mo><mn>34</mn><mo>+</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>−</mi><mn>4.6</mn><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>x</mi><mn>1</mn></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">y&#39; = 34 + (-4.6)(x_1)</annotation></semantics></math>, and
+we could use it to make predictions. For instance, using this model, a
+4,000-pound car would have a predicted fuel efficiency of 15.6 miles per
+gallon.</p>
+<p><img src="google/model-prediction.png" alt="Figure 4. Same graph as Figure 2, with the point (4, 15.6) highlighted." class="screenshot"> </p>
+<p><strong>Figure 4</strong>. Using the model, a 4,000-pound car has a predicted
+fuel efficiency of 15.6 miles per gallon.</p>
+<h3 id="linear-regression-models_with_multiple_features">Models with multiple features</h3>
+<p>Although the example in this section uses only one feature—the heaviness
+of the car—a more sophisticated model might rely on multiple features,
+each having a separate weight (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>w</mi><mn>1</mn></msub><annotation encoding="application/x-tex">w_1</annotation></semantics></math>, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>w</mi><mn>2</mn></msub><annotation encoding="application/x-tex">w_2</annotation></semantics></math>, etc.). For example, a model
+that relies on five features would be written as follows:</p>
+<p><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>y</mi><mi>′</mi><mo>=</mo><mi>b</mi><mo>+</mo><msub><mi>w</mi><mn>1</mn></msub><msub><mi>x</mi><mn>1</mn></msub><mo>+</mo><msub><mi>w</mi><mn>2</mn></msub><msub><mi>x</mi><mn>2</mn></msub><mo>+</mo><msub><mi>w</mi><mn>3</mn></msub><msub><mi>x</mi><mn>3</mn></msub><mo>+</mo><msub><mi>w</mi><mn>4</mn></msub><msub><mi>x</mi><mn>4</mn></msub><mo>+</mo><msub><mi>w</mi><mn>5</mn></msub><msub><mi>x</mi><mn>5</mn></msub></mrow><annotation encoding="application/x-tex">y&#39; = b + w_1x_1 + w_2x_2 + w_3x_3 + w_4x_4 + w_5x_5</annotation></semantics></math></p>
+<p>For example, a model that predicts gas mileage could additionally use features
+such as the following:</p>
+<ul>
+<li>Engine displacement</li>
+<li>Acceleration</li>
+<li>Number of cylinders</li>
+<li>Horsepower</li>
+</ul>
+<p>This model would be written as follows:</p>
+<p><img src="google/equation-multiple-features.png" alt="Figure 5. Linear regression equation with five features." class="screenshot"> </p>
+<p><strong>Figure 5</strong>. A model with five features to predict a car's miles per gallon
+rating.</p>
+<p>By graphing a couple of these additional features, we can see that they also
+have a linear relationship to the label, miles per gallon:</p>
+<p><img src="google/displacement.png" alt="Figure 6. Displacement in cubic centimeters graphed against miles per gallon showing a negative linear relationship." class="screenshot"> </p>
+<p><strong>Figure 6</strong>. A car's displacement in cubic centimeters and its miles per gallon
+rating. As a car's engine gets bigger, its miles per gallon rating generally
+decreases.</p>
+<p><img src="google/acceleration.png" alt="Figure 7. Acceleration from zero to sixty in seconds graphed against miles per gallon showing a positive linear relationship." class="screenshot"> </p>
+<p><strong>Figure 7</strong>. A car's acceleration and its miles per gallon rating. As a car's
+acceleration takes longer, the miles per gallon rating generally increases.</p>
+<h3 id="linear-regression-exercise_check_your_understanding">Exercise: Check your understanding</h3>
+<div>
+<form class="check" id="linear-regression-linear-regression-check-1"><fieldset><legend>Check your understanding</legend><div>
+    What parts of the linear regression equation are updated during training?
+  </div><p class="hint">Choose one answer.</p><div class="choice"><label><input type="radio" name="linear-regression-check-1" data-ok="1"><span>The bias and weights</span></label><div class="feedback" hidden><strong>Correct choice.</strong>
+      During training, the model updates the bias and
+      weights.
+    </div></div><div class="choice"><label><input type="radio" name="linear-regression-check-1" data-ok="0"><span>The prediction</span></label><div class="feedback" hidden><strong>Incorrect choice.</strong>
+      Predictions are not updated during training.
+    </div></div><div class="choice"><label><input type="radio" name="linear-regression-check-1" data-ok="0"><span>The feature values</span></label><div class="feedback" hidden><strong>Incorrect choice.</strong>
+      Feature values are part of the dataset, so they're not updated
+      during training.
+    </div></div><button type="submit">Check answer</button> <button class="light" type="reset">Try again</button><p role="status" class="result"></p></fieldset></form>
+</div>
+<aside class="key-term"><b>Key terms:</b>
+  <ul>
+    <li><a href="https://developers.google.com/machine-learning/glossary#bias-math-or-bias-term">Bias</a></li>
+    <li><a href="https://developers.google.com/machine-learning/glossary#feature">Feature</a></li>
+    <li><a href="https://developers.google.com/machine-learning/glossary#label">Label</a></li>
+    <li><a href="https://developers.google.com/machine-learning/glossary#linear-regression">Linear regression</a></li>
+    <li><a href="https://developers.google.com/machine-learning/glossary#parameter">Parameter</a></li>
+    <li><a href="https://developers.google.com/machine-learning/glossary#weight">Weight</a></li>
+  </ul>
+</aside>
+</section><section id="loss" class="lesson"><div class="attribution"><a href="https://developers.google.com/machine-learning/crash-course/linear-regression/loss">Google · Original</a></div><h2>Loss</h2>
+      <details class="overview"><summary>Page Summary · Generated with AI</summary><ul class="devsite-key-takeaways-panel-list">
+        <li>
+          <p>Loss is a numerical value indicating the difference between a model's predictions and the actual values.</p>
+        </li>
+        <li>
+          <p>The goal of model training is to minimize loss, bringing it as close to zero as possible.</p>
+        </li>
+        <li>
+          <p>Two common methods for calculating loss are Mean Absolute Error (MAE) and Mean Squared Error (MSE), which differ in their sensitivity to outliers.</p>
+        </li>
+        <li>
+          <p>Choosing between MAE and MSE depends on the dataset and how you want the model to handle outliers, with MSE penalizing them more heavily.</p>
+        </li>
+    </ul></details>
+<p>
+</p>
+<p></p>
+<p><a href="https://developers.google.com/machine-learning/glossary#loss"><strong>Loss</strong></a> is a numerical metric that describes
+how wrong a model's <a href="https://developers.google.com/machine-learning/glossary#prediction"><strong>predictions</strong></a>
+are. Loss measures the distance between the model's predictions and the actual
+labels. The goal of training a model is to minimize the loss, reducing it to its
+lowest possible value.</p>
+<p>In the following image, you can visualize loss as arrows drawn from the data
+points to the model. The arrows show how far the model's predictions are from
+the actual values.</p>
+<p><img src="google/loss-lines.png" alt="Figure 8. Loss lines connect the data points to the
+model." class="screenshot"> </p>
+<p><strong>Figure 8</strong>. Loss is measured from the actual value to the predicted value.</p>
+<h2 id="loss-distance_of_loss">Distance of loss</h2>
+<p>In statistics and machine learning, loss measures the difference between the
+predicted and actual values. Loss focuses on the <em>distance</em> between the values,
+not the direction. For example, if a model predicts 2, but the actual value is
+5, we don't care that the loss is negative (2 – 5= –3). Instead, we care that
+the <em>distance</em> between the values is 3. Thus, all methods for calculating loss
+remove the sign.</p>
+<p>The two most common methods to remove the sign are the following:</p>
+<ul>
+<li>Take the absolute value of the difference between the actual value and the
+prediction.</li>
+<li>Square the difference between the actual value and the prediction.</li>
+</ul>
+<h2 id="loss-types_of_loss">Types of loss</h2>
+<p>In linear regression, there are five main types of loss, which are outlined in
+the following table.</p>
+<table>
+  <thead>
+    <tr>
+      <th>Loss type</th>
+      <th>Definition</th>
+      <th>Equation</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        <b>
+          <a href="https://developers.google.com/machine-learning/glossary#l1-loss">L<sub>1</sub> loss</a>
+        </b>
+      </td>
+      <td>
+        The sum of the absolute values of the difference
+        between the predicted values and the actual values.
+      </td>
+      <td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>∑</mo><mrow><mo stretchy="true" form="prefix">|</mo><mi>a</mi><mi>c</mi><mi>t</mi><mi>u</mi><mi>a</mi><mi>l</mi><mspace width="0.222em"></mspace><mi>v</mi><mi>a</mi><mi>l</mi><mi>u</mi><mi>e</mi><mo>−</mo><mi>p</mi><mi>r</mi><mi>e</mi><mi>d</mi><mi>i</mi><mi>c</mi><mi>t</mi><mi>e</mi><mi>d</mi><mspace width="0.222em"></mspace><mi>v</mi><mi>a</mi><mi>l</mi><mi>u</mi><mi>e</mi><mo stretchy="true" form="postfix">|</mo></mrow></mrow><annotation encoding="application/x-tex">∑ | actual\ value - predicted\ value |</annotation></semantics></math></td>
+    </tr>
+    <tr>
+      <td>
+        <b>
+          <a href="https://developers.google.com/machine-learning/glossary#mean-absolute-error-mae">Mean absolute error (MAE)</a>
+        </b>
+      </td>
+      <td>
+        The average of L<sub>1</sub> losses across a set of <em>N</em> examples.
+      </td>
+      <td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mfrac><mn>1</mn><mi>N</mi></mfrac><mo>∑</mo><mrow><mo stretchy="true" form="prefix">|</mo><mi>a</mi><mi>c</mi><mi>t</mi><mi>u</mi><mi>a</mi><mi>l</mi><mspace width="0.222em"></mspace><mi>v</mi><mi>a</mi><mi>l</mi><mi>u</mi><mi>e</mi><mo>−</mo><mi>p</mi><mi>r</mi><mi>e</mi><mi>d</mi><mi>i</mi><mi>c</mi><mi>t</mi><mi>e</mi><mi>d</mi><mspace width="0.222em"></mspace><mi>v</mi><mi>a</mi><mi>l</mi><mi>u</mi><mi>e</mi><mo stretchy="true" form="postfix">|</mo></mrow></mrow><annotation encoding="application/x-tex">\frac{1}{N} ∑ | actual\ value - predicted\ value |</annotation></semantics></math></td>
+    </tr>
+    <tr>
+      <td><b><a href="https://developers.google.com/machine-learning/glossary#l2-loss">L<sub>2</sub> loss</a></b></td>
+      <td>
+        The sum of the squared difference
+        between the predicted values and the actual values.
+      </td>
+      <td> <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>∑</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><mi>a</mi><mi>c</mi><mi>t</mi><mi>u</mi><mi>a</mi><mi>l</mi><mspace width="0.222em"></mspace><mi>v</mi><mi>a</mi><mi>l</mi><mi>u</mi><mi>e</mi><mo>−</mo><mi>p</mi><mi>r</mi><mi>e</mi><mi>d</mi><mi>i</mi><mi>c</mi><mi>t</mi><mi>e</mi><mi>d</mi><mspace width="0.222em"></mspace><mi>v</mi><mi>a</mi><mi>l</mi><mi>u</mi><mi>e</mi><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">∑(actual\ value - predicted\ value)^2</annotation></semantics></math></td>
+    </tr>
+    <tr>
+      <td><b><a href="https://developers.google.com/machine-learning/glossary#mean-squared-error-mse">Mean squared error (MSE)</a></b></td>
+      <td>
+        The average of L<sub>2</sub> losses across a set of <em>N</em> examples.
+      </td>
+      <td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mfrac><mn>1</mn><mi>N</mi></mfrac><mo>∑</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><mi>a</mi><mi>c</mi><mi>t</mi><mi>u</mi><mi>a</mi><mi>l</mi><mspace width="0.222em"></mspace><mi>v</mi><mi>a</mi><mi>l</mi><mi>u</mi><mi>e</mi><mo>−</mo><mi>p</mi><mi>r</mi><mi>e</mi><mi>d</mi><mi>i</mi><mi>c</mi><mi>t</mi><mi>e</mi><mi>d</mi><mspace width="0.222em"></mspace><mi>v</mi><mi>a</mi><mi>l</mi><mi>u</mi><mi>e</mi><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">\frac{1}{N} ∑ (actual\ value - predicted\ value)^2</annotation></semantics></math> </td>
+    </tr>
+    <tr>
+      <td><b><a href="https://developers.google.com/machine-learning/glossary#root-mean-squared-error-rmse">Root mean squared error (RMSE)</a></b></td>
+      <td>
+        The square root of the mean squared error (MSE).
+      </td>
+      <td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msqrt><mrow><mfrac><mn>1</mn><mi>N</mi></mfrac><mo>∑</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><mi>a</mi><mi>c</mi><mi>t</mi><mi>u</mi><mi>a</mi><mi>l</mi><mspace width="0.222em"></mspace><mi>v</mi><mi>a</mi><mi>l</mi><mi>u</mi><mi>e</mi><mo>−</mo><mi>p</mi><mi>r</mi><mi>e</mi><mi>d</mi><mi>i</mi><mi>c</mi><mi>t</mi><mi>e</mi><mi>d</mi><mspace width="0.222em"></mspace><mi>v</mi><mi>a</mi><mi>l</mi><mi>u</mi><mi>e</mi><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup></mrow></msqrt><annotation encoding="application/x-tex">\sqrt{\frac{1}{N} ∑ (actual\ value - predicted\ value)^2}</annotation></semantics></math> </td>
+    </tr>
+  </tbody>
+</table>
+<p>The functional difference between L<sub>1</sub> loss and L<sub>2</sub> loss
+(or between MAE/RMSE and MSE) is squaring. When the difference between the
+prediction and label is large, squaring makes the loss even larger. When the
+difference is small (less than 1), squaring makes the loss even smaller.</p>
+<p>Loss metrics like MAE and RMSE may be preferable to L<sub>2</sub> loss or MSE in
+some use cases because they tend to be more human-interpretable, as they measure
+error using the same scale as the model's predicted value.</p>
+<aside class="note"><strong>Note:</strong><span> MAE and RMSE can differ quite widely. MAE represents the average
+prediction error, whereas RMSE represents the "spread" of the errors, and is
+more skewed by larger errors.</span></aside>
+<p>When processing multiple examples at once, we recommend averaging the losses
+across all the examples, whether using MAE, MSE, or RMSE.</p>
+<h2 id="loss-calculating_loss_example">Calculating loss example</h2>
+<p>In the previous section, we created the following
+<a href="#linear-regression-linear_regression_equation">model</a> to predict fuel efficiency based on
+car heaviness:</p>
+<ul>
+<li>Model: <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>y</mi><mi>′</mi><mo>=</mo><mn>34</mn><mo>+</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>−</mi><mn>4.6</mn><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>x</mi><mn>1</mn></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">y&#39; = 34 + (-4.6)(x_1)</annotation></semantics></math>
+<ul>
+<li>Weight: <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>–</mi><mn>4.6</mn></mrow><annotation encoding="application/x-tex">–4.6</annotation></semantics></math></li>
+<li>Bias: <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>34</mn><annotation encoding="application/x-tex">34</annotation></semantics></math></li>
+</ul></li>
+</ul>
+<p>If the model predicts that a 2,370-pound car gets 23.1 miles per gallon, but it
+actually gets 24 miles per gallon, we would calculate the L<sub>2</sub> loss
+as follows:</p>
+<aside class="note"><strong>Note:</strong><span> The formula uses 2.37 because the graphs are scaled to 1000s of pounds.</span></aside>
+<table>
+  <thead>
+    <tr>
+      <th>Value</th>
+      <th>Equation</th>
+      <th>Result</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Prediction</td>
+      <td><p><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>b</mi><mi>i</mi><mi>a</mi><mi>s</mi><mo>+</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>w</mi><mi>e</mi><mi>i</mi><mi>g</mi><mi>h</mi><mi>t</mi><mo>*</mo><mi>f</mi><mi>e</mi><mi>a</mi><mi>t</mi><mi>u</mi><mi>r</mi><mi>e</mi><mspace width="0.222em"></mspace><mi>v</mi><mi>a</mi><mi>l</mi><mi>u</mi><mi>e</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">{bias + (weight * feature\ value)}</annotation></semantics></math></p>
+          <p><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>34</mn><mo>+</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>−</mi><mn>4.6</mn><mo>*</mo><mn>2.37</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">{34 + (-4.6*2.37)}</annotation></semantics></math></p>
+      </td>
+      <td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>23.1</mn><annotation encoding="application/x-tex">{23.1}</annotation></semantics></math></td>
+    </tr>
+    <tr>
+      <td>Actual value</td>
+      <td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>l</mi><mi>a</mi><mi>b</mi><mi>e</mi><mi>l</mi></mrow><annotation encoding="application/x-tex">{ label }</annotation></semantics></math> </td>
+      <td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>24</mn><annotation encoding="application/x-tex">{ 24 }</annotation></semantics></math> </td>
+    </tr>
+    <tr>
+      <td>L<sub>2</sub> loss</td>
+      <td><p><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mrow><mo stretchy="true" form="prefix">(</mo><mi>a</mi><mi>c</mi><mi>t</mi><mi>u</mi><mi>a</mi><mi>l</mi><mspace width="0.222em"></mspace><mi>v</mi><mi>a</mi><mi>l</mi><mi>u</mi><mi>e</mi><mo>−</mo><mi>p</mi><mi>r</mi><mi>e</mi><mi>d</mi><mi>i</mi><mi>c</mi><mi>t</mi><mi>e</mi><mi>d</mi><mspace width="0.222em"></mspace><mi>v</mi><mi>a</mi><mi>l</mi><mi>u</mi><mi>e</mi><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup><annotation encoding="application/x-tex">{ (actual\ value - predicted\ value)^2 }</annotation></semantics></math></p>
+          <p><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>24</mn><mo>−</mo><mn>23.1</mn><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup><annotation encoding="application/x-tex">{ (24 - 23.1)^2 }</annotation></semantics></math></p>
+      </td>
+      <td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.81</mn><annotation encoding="application/x-tex">{0.81}</annotation></semantics></math></td>
+    </tr>
+  </tbody>
+</table>
+<p>In this example, the L<sub>2</sub> loss for that single data point is 0.81.</p>
+<h2 id="loss-choosing_a_loss">Choosing a loss</h2>
+<p>Deciding whether to use MAE or MSE can depend on the dataset and the way you
+want to handle certain predictions. Most feature values in a dataset typically
+fall within a distinct range. For example, cars are normally between 2000 and
+5000 pounds and get between 8 to 50 miles per gallon. An 8,000-pound car,
+or a car that gets 100 miles per gallon, is outside the typical range and would
+be considered an <a href="https://developers.google.com/machine-learning/glossary#outliers"><strong>outlier</strong></a>.</p>
+<p>An outlier can also refer to how far off a model's predictions are from the real
+values. For instance, 3,000 pounds is within the typical car-weight range, and
+40 miles per gallon is within the typical fuel-efficiency range. However, a
+3,000-pound car that gets 40 miles per gallon would be an outlier in terms of
+the model's prediction because the model would predict that a 3,000-pound car
+would get around 20 miles per gallon.</p>
+<p>When choosing the best loss function, consider how you want the model to treat
+outliers. For instance, MSE moves the model more toward the outliers, while MAE
+doesn't. L<sub>2</sub> loss incurs a much higher penalty for an outlier than
+L<sub>1</sub> loss. For example, the following images show a model trained
+using MAE and a model trained using MSE. The red line represents a fully
+trained model that will be used to make predictions. The outliers are closer to
+the model trained with MSE than to the model trained with MAE.</p>
+<p><img src="google/model-mse.png" alt="Figure 9. The model is tilted more toward the outliers." class="screenshot"> </p>
+<p><strong>Figure 9</strong>. MSE loss moves the model closer to the outliers.</p>
+<p><img src="google/model-mae.png" alt="Figure 10. The model is tilted further away from the outliers." class="screenshot"> </p>
+<p><strong>Figure 10</strong>. MAE loss keeps the model farther from the outliers.</p>
+<p>Note the relationship between the model and the data:</p>
+<ul>
+<li><p><strong>MSE</strong>. The model is closer to the outliers but further away from most of
+the other data points.</p></li>
+<li><p><strong>MAE</strong>. The model is further away from the outliers but closer to most of
+the other data points.</p></li>
+</ul>
+<details class="expandable">
+  <summary class="showalways" id="loss-click-the-icon-for-more-guidelines-on-choosing-a-loss-metric">Click the icon for more guidelines on choosing a loss
+  metric</summary>
+  <div class="expand-background">
+    <p><strong>Choose MSE:</strong></p>
+    <ul>
+      <li>If you want to heavily penalize large errors.</li>
+      <li>If you believe the outliers are important and indicative of true data
+          variance that the model should account for.</li>
+    </ul>
+    <aside class="note"><strong>Note:</strong> The mathematical properties of
+    MSE often make optimization smoother. Root Mean Squared Error (RMSE) is
+    often used to get the error back into the same units as the label.</aside>
+    <p><strong>Choose MAE:</strong></p>
+    <ul>
+      <li>If your dataset has significant outliers that you don't want to overly
+          influence the model. MAE is more robust.</li>
+      <li>If you prefer a loss function that is more directly interpretable as
+          the average error magnitude.</li>
+    </ul>
+    <p>In practice, your metric choice can also depend on the specific business
+       problem and what kind of errors are more costly.</p>
+  </div>
+</details>
+<h3 id="loss-check-your-understanding">Check Your Understanding</h3>
+<p>Consider the following two plots of a linear model fit to a dataset:</p>
+<table>
+  <tr>
+    <td>
+      <img src="google/mse-left.png" alt="A plot of 10 points.
+      A line runs through 6 of the points. 2 points are 1 unit
+      above the line; 2 other points are 1 unit below the line.">
+    </td>
+    <td>
+      <img src="google/mse-right.png" alt="A plot of 10 points. A line runs
+      through 8 of the points. 1 point is 2 units
+      above the line; 1 other point is 2 units below the line.">
+    </td>
+  </tr>
+</table>
+<div>
+  <form class="check" id="loss-loss-check-1"><fieldset><legend>Check your understanding</legend><div>
+      Which of the two linear models shown in the preceding plots
+      has the <b>higher</b> Mean Squared Error (MSE) when evaluated
+      on the plotted data points?
+    </div><p class="hint">Choose one answer.</p><div class="choice"><label><input type="radio" name="loss-check-1" data-ok="0"><span> The model on the left.</span></label><div class="feedback" hidden><strong>Incorrect choice.</strong>  The six examples on the line incur a total loss of 0. The four
+             examples not on the line are not very far off the line, so even
+             squaring their offset still yields a low value: <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>M</mi><mi>S</mi><mi>E</mi><mo>=</mo><mfrac><mrow><msup><mn>0</mn><mn>2</mn></msup><mo>+</mo><msup><mn>1</mn><mn>2</mn></msup><mo>+</mo><msup><mn>0</mn><mn>2</mn></msup><mo>+</mo><msup><mn>1</mn><mn>2</mn></msup><mo>+</mo><msup><mn>0</mn><mn>2</mn></msup><mo>+</mo><msup><mn>1</mn><mn>2</mn></msup><mo>+</mo><msup><mn>0</mn><mn>2</mn></msup><mo>+</mo><msup><mn>1</mn><mn>2</mn></msup><mo>+</mo><msup><mn>0</mn><mn>2</mn></msup><mo>+</mo><msup><mn>0</mn><mn>2</mn></msup></mrow><mn>10</mn></mfrac><mo>=</mo><mn>0.4</mn></mrow><annotation encoding="application/x-tex">MSE = \frac{0^2 + 1^2 + 0^2 + 1^2 + 0^2 + 1^2 + 0^2 + 1^2 + 0^2 +             0^2} {10} = 0.4</annotation></semantics></math>
+      </div></div><div class="choice"><label><input type="radio" name="loss-check-1" data-ok="1"><span> The model on the right. </span></label><div class="feedback" hidden><strong>Correct choice.</strong>  The eight examples on the line incur a total loss of 0. However,
+            although only two points lay off the line, both of those
+            points are <i>twice</i> as far off the line as the outlier points
+            in the left figure.  Squared loss amplifies those differences,
+            so an offset of two incurs a loss four times as great as an offset
+            of one: <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>M</mi><mi>S</mi><mi>E</mi><mo>=</mo><mfrac><mrow><msup><mn>0</mn><mn>2</mn></msup><mo>+</mo><msup><mn>0</mn><mn>2</mn></msup><mo>+</mo><msup><mn>0</mn><mn>2</mn></msup><mo>+</mo><msup><mn>2</mn><mn>2</mn></msup><mo>+</mo><msup><mn>0</mn><mn>2</mn></msup><mo>+</mo><msup><mn>0</mn><mn>2</mn></msup><mo>+</mo><msup><mn>0</mn><mn>2</mn></msup><mo>+</mo><msup><mn>2</mn><mn>2</mn></msup><mo>+</mo><msup><mn>0</mn><mn>2</mn></msup><mo>+</mo><msup><mn>0</mn><mn>2</mn></msup></mrow><mn>10</mn></mfrac><mo>=</mo><mn>0.8</mn></mrow><annotation encoding="application/x-tex">MSE = \frac{0^2 + 0^2 + 0^2 + 2^2 + 0^2 + 0^2 + 0^2 + 2^2 + 0^2 +             0^2} {10} = 0.8</annotation></semantics></math>
+            </div></div><button type="submit">Check answer</button> <button class="light" type="reset">Try again</button><p role="status" class="result"></p></fieldset></form>
+</div>
+<aside class="key-term"><b>Key terms:</b>
+  <ul>
+    <li><a href="https://developers.google.com/machine-learning/glossary#mean-absolute-error-mae">Mean absolute error (MAE)</a></li>
+    <li><a href="https://developers.google.com/machine-learning/glossary#mean-squared-error-mse">Mean squared error (MSE)</a></li>
+    <li><a href="https://developers.google.com/machine-learning/glossary#l1-loss">L<sub>1</sub></a></li>
+    <li><a href="https://developers.google.com/machine-learning/glossary#l2-loss">L<sub>2</sub></a></li>
+    <li><a href="https://developers.google.com/machine-learning/glossary#loss">Loss</a></li>
+    <li><a href="https://developers.google.com/machine-learning/glossary#outliers">Outlier</a></li>
+    <li><a href="https://developers.google.com/machine-learning/glossary#prediction">Prediction</a></li>
+  </ul>
+</aside>
+</section><section id="parameters-exercise" class="lesson"><div class="attribution"><a href="https://developers.google.com/machine-learning/crash-course/linear-regression/parameters-exercise">Google · Original</a></div><h2>Parameters exercise</h2>
+<p>
+</p>
+<p></p>
+<p>The graph below plots 20 examples from a fuel-efficiency dataset, with the
+feature (car heaviness in thousands of pounds) plotted on the x-axis and the
+label (miles per gallon) plotted on the y-axis.</p>
+<p><strong>Your task:</strong> Adjust the <strong>Weight</strong> and <strong>Bias</strong> sliders above the graph to
+find the linear model that minimizes MSE loss on the data.</p>
+<p><strong>Questions to consider:</strong></p>
+<ul>
+<li>What is the lowest MSE you can achieve?</li>
+<li>What weight and bias values produced this loss?</li>
+</ul>
+<p><lr-interactive config='{"datasets":[{"label":"Fuel Efficiency","points":[[1.99,15.06],[2.04,14.87],[2.23,18.41],[2.18,19.13],[2.33,15.49],[2.51,14.53],[2.46,18.8],[2.56,18.51],[2.7,17.05],[2.93,18.84],[2.96,16.04],[3.14,14.07],[3.17,14.54],[3.33,13.14],[3.3,17.28],[3.45,17.81],[3.56,18.05],[3.72,17.85],[3.81,17.88],[3.98,14.83]]}]}'></lr-interactive></p>
+<details class="expandable">
+  <summary class="showalways" id="parameters-exercise-click-the-plus-icon-to-see-the-solution">
+    Click the plus icon to see the solution
+  </summary>
+  <div>
+    <p>The optimal linear model for this data has an MSE of 3.37, with a
+       weight of –0.12 and a bias of 16.96, as shown in the following image.</p>
+    <img src="google/parameters-exercise-solution.png" alt="Plot of 20 points and the optimal linear regression line for
+              these points, using the weight and bias values above.">
+  </div>
+</details>
+</section><section id="gradient-descent" class="lesson"><div class="attribution"><a href="https://developers.google.com/machine-learning/crash-course/linear-regression/gradient-descent">Google · Original</a></div><h2>Gradient descent</h2>
+      <details class="overview"><summary>Page Summary · Generated with AI</summary><ul class="devsite-key-takeaways-panel-list">
+        <li>
+          <p>Gradient descent is an iterative optimization algorithm used to find the best weights and bias for a linear regression model by minimizing the loss function.</p>
+        </li>
+        <li>
+          <p>The process involves repeatedly calculating the loss, determining the direction to adjust weights and bias to reduce loss, and updating the parameters accordingly.</p>
+        </li>
+        <li>
+          <p>A model is considered to have converged when further iterations do not significantly reduce the loss, indicating it has found the weights and bias that produce the lowest possible loss.</p>
+        </li>
+        <li>
+          <p>Loss curves visually represent the model's progress during training, showing how the loss decreases over iterations and helping to identify convergence.</p>
+        </li>
+        <li>
+          <p>Linear models have convex loss functions, ensuring that gradient descent will always find the global minimum, resulting in the best possible model for the given data.</p>
+        </li>
+    </ul></details>
+<p>
+</p>
+<p></p>
+<div class="video-wrapper-full-width">
+  <figure class="player"><div data-video="QoK1nNAURw4"><button type="button" class="watch">▶ Load YouTube video (online)</button></div><figcaption><a href="https://www.youtube.com/watch?v=QoK1nNAURw4">Machine Learning Crash Course: Gradient Descent</a></figcaption></figure>
+</div>
+<p><a href="https://developers.google.com/machine-learning/glossary#gradient-descent"><strong>Gradient descent</strong></a> is a
+mathematical technique that iteratively finds the weights and bias that produce
+the model with the lowest loss. Gradient descent finds the best weight and bias
+by repeating the following process for a number of user-defined iterations.</p>
+<p>The model begins training with randomized weights and biases near zero,
+and then repeats the following steps:</p>
+<ol>
+<li><p>Calculate the loss with the current weight and bias.</p></li>
+<li><p>Determine the direction to move the weights and bias that reduce loss.</p></li>
+<li><p>Move the weight and bias values a small amount in the direction that reduces
+loss.</p></li>
+<li><p>Return to step one and repeat the process until the model can't reduce the
+loss any further.</p></li>
+</ol>
+<p>The diagram below outlines the iterative steps gradient descent performs to find
+the weights and bias that produce the model with the lowest loss.</p>
+<p><img src="google/gradient-descent.png" alt="Figure 11. Illustration of the gradient descent process." width="80%" class="screenshot"> </p>
+<p><strong>Figure 11</strong>. Gradient descent is an iterative process that finds the weights
+and bias that produce the model with the lowest loss.</p>
+<details class="expandable">
+    <summary class="showalways" id="gradient-descent-click-the-plus-icon-to-learn-more-about-the-math-behind-gradient-descent.">
+      Click the plus icon to learn more about the math behind gradient descent.
+    </summary>
+    <div class="expand-background">
+    <p>
+      At a concrete level, we can walk through the gradient descent steps
+      using the following small fuel-efficiency dataset with seven examples,
+      and <a href="https://developers.google.com/machine-learning/glossary#mean-squared-error-mse">
+      <strong>Mean Squared Error (MSE)</strong></a> as the loss metric:
+    </p>
+    <table>
+      <thead>
+        <tr>
+          <th>Pounds in 1000s (feature)</th>
+          <th>Miles per gallon (label)</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>3.5</td>
+          <td>18</td>
+        </tr>
+        <tr>
+          <td>3.69</td>
+          <td>15</td>
+        </tr>
+        <tr>
+          <td>3.44</td>
+          <td>18</td>
+        </tr>
+        <tr>
+          <td>3.43</td>
+          <td>16</td>
+        </tr>
+        <tr>
+          <td>4.34</td>
+          <td>15</td>
+        </tr>
+        <tr>
+          <td>4.42</td>
+          <td>14</td>
+        </tr>
+        <tr>
+          <td>2.37</td>
+          <td>24</td>
+        </tr>
+      </tbody>
+      </table>
+    <ol>
+        <li>
+          The model starts training by setting the weight and bias to zero:
+        </li>
+            <div>
+              <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>W</mi><mi>e</mi><mi>i</mi><mi>g</mi><mi>h</mi><mi>t</mi><mo>:</mo><mspace width="0.222em"></mspace><mn>0</mn></mrow><annotation encoding="application/x-tex">{Weight:\ 0}</annotation></semantics></math>
+              <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>B</mi><mi>i</mi><mi>a</mi><mi>s</mi><mo>:</mo><mspace width="0.222em"></mspace><mn>0</mn></mrow><annotation encoding="application/x-tex">{Bias:\ 0}</annotation></semantics></math>
+              <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>y</mi><mo>=</mo><mn>0</mn><mo>+</mo><mn>0</mn><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>x</mi><mn>1</mn></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">{y = 0 + 0(x_1)}</annotation></semantics></math>
+            </div>
+        <li>
+          Calculate MSE loss with the current model parameters:
+        </li>
+            <div>
+              <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>L</mi><mi>o</mi><mi>s</mi><mi>s</mi><mo>=</mo><mfrac><mrow><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>18</mn><mo>−</mo><mn>0</mn><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup><mo>+</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>15</mn><mo>−</mo><mn>0</mn><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup><mo>+</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>18</mn><mo>−</mo><mn>0</mn><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup><mo>+</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>16</mn><mo>−</mo><mn>0</mn><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup><mo>+</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>15</mn><mo>−</mo><mn>0</mn><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup><mo>+</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>14</mn><mo>−</mo><mn>0</mn><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup><mo>+</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>24</mn><mo>−</mo><mn>0</mn><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup></mrow><mn>7</mn></mfrac></mrow><annotation encoding="application/x-tex">{Loss = \frac{(18-0)^2 + (15-0)^2 + (18-0)^2 + (16-0)^2 + (15-0)^2 + (14-0)^2 + (24-0)^2}{7}}</annotation></semantics></math>
+              <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>L</mi><mi>o</mi><mi>s</mi><mi>s</mi><mo>=</mo><mn>303.71</mn></mrow><annotation encoding="application/x-tex">{Loss= 303.71}</annotation></semantics></math>
+            </div>
+        <li>
+        Calculate the slope of the tangent to the loss function at each weight
+        and the bias:
+        </li>
+            <div>
+                <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>W</mi><mi>e</mi><mi>i</mi><mi>g</mi><mi>h</mi><mi>t</mi><mspace width="0.222em"></mspace><mi>s</mi><mi>l</mi><mi>o</mi><mi>p</mi><mi>e</mi><mo>:</mo><mi>−</mi><mn>119.7</mn></mrow><annotation encoding="application/x-tex">{Weight\ slope: -119.7}</annotation></semantics></math>
+                <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>B</mi><mi>i</mi><mi>a</mi><mi>s</mi><mspace width="0.222em"></mspace><mi>s</mi><mi>l</mi><mi>o</mi><mi>p</mi><mi>e</mi><mo>:</mo><mi>−</mi><mn>34.3</mn></mrow><annotation encoding="application/x-tex">{Bias\ slope: -34.3}</annotation></semantics></math>
+            </div>
+            <div>
+              <details>
+                <summary class="showalways" id="gradient-descent-click-the-plus-icon-to-learn-about-calculating-slope.">
+                  Click the plus icon to learn about calculating slope.
+                </summary>
+                  <p>
+                    To get the slope for the lines tangent to the weight and
+                    bias, we take the derivative of the loss function with
+                    respect to the weight and the bias, and then solve the
+                    equations.
+                  </p>
+                  <p>
+                    We'll write the equation for making a prediction as:<br>
+                    <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>f</mi><mrow><mi>w</mi><mo>,</mo><mi>b</mi></mrow></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>w</mi><mo>*</mo><mi>x</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>+</mo><mi>b</mi></mrow><annotation encoding="application/x-tex">f_{w,b}(x) = (w*x)+b</annotation></semantics></math>.
+                  </p>
+                  <p>We'll write the actual value as: <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>y</mi><annotation encoding="application/x-tex">y</annotation></semantics></math>.</p>
+                  <p>
+                    We'll calculate MSE using:<br>
+                    <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mfrac><mn>1</mn><mi>M</mi></mfrac><msubsup><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>M</mi></msubsup><msup><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>f</mi><mrow><mi>w</mi><mo>,</mo><mi>b</mi></mrow></msub><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>x</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>i</mi><mo stretchy="true" form="postfix">)</mo></mrow></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>−</mo><msub><mi>y</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>i</mi><mo stretchy="true" form="postfix">)</mo></mrow></msub><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">\frac{1}{M} \sum_{i=1}^{M} (f_{w,b}(x_{(i)}) - y_{(i)})^2</annotation></semantics></math><br>
+                    where <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math> represents the <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>i</mi><mi>t</mi><mi>h</mi></mrow><annotation encoding="application/x-tex">ith</annotation></semantics></math> training example and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>M</mi><annotation encoding="application/x-tex">M</annotation></semantics></math> represents
+                    the number of examples.
+                  </p>
+                  <b>Weight derivative</b>
+                  <p>
+                    The derivative of the loss function with respect to the weight is written as:<br>
+                    <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mfrac><mi>∂</mi><mrow><mi>∂</mi><mi>w</mi></mrow></mfrac><mfrac><mn>1</mn><mi>M</mi></mfrac><msubsup><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>M</mi></msubsup><msup><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>f</mi><mrow><mi>w</mi><mo>,</mo><mi>b</mi></mrow></msub><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>x</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>i</mi><mo stretchy="true" form="postfix">)</mo></mrow></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>−</mo><msub><mi>y</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>i</mi><mo stretchy="true" form="postfix">)</mo></mrow></msub><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">\frac{\partial }{\partial w} \frac{1}{M} \sum_{i=1}^{M} (f_{w,b}(x_{(i)}) - y_{(i)})^2</annotation></semantics></math><br>
+                  </p>
+                  <p>
+                    and evaluates to:<br>
+                    <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mfrac><mn>1</mn><mi>M</mi></mfrac><msubsup><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>M</mi></msubsup><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>f</mi><mrow><mi>w</mi><mo>,</mo><mi>b</mi></mrow></msub><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>x</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>i</mi><mo stretchy="true" form="postfix">)</mo></mrow></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>−</mo><msub><mi>y</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>i</mi><mo stretchy="true" form="postfix">)</mo></mrow></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>*</mo><mn>2</mn><msub><mi>x</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>i</mi><mo stretchy="true" form="postfix">)</mo></mrow></msub></mrow><annotation encoding="application/x-tex">\frac{1}{M} \sum_{i=1}^{M} (f_{w,b}(x_{(i)}) - y_{(i)}) * 2x_{(i)}</annotation></semantics></math>
+                  </p>
+                  <p>
+                    First we sum each predicted value minus the actual value
+                    and then multiply it by two times the feature value.
+                    Then we divide the sum by the number of examples.
+                    The result is the slope of the line tangent to the value
+                    of the weight.
+                  </p>
+                  <p>
+                    If we solve this equation with a weight and bias equal to
+                    zero, we get -119.7 for the line's slope.
+                  </p>
+                  <b>Bias derivative</b>
+                  <p>
+                    The derivative of the loss function with respect to the
+                    bias is written as:<br>
+                    <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mfrac><mi>∂</mi><mrow><mi>∂</mi><mi>b</mi></mrow></mfrac><mfrac><mn>1</mn><mi>M</mi></mfrac><msubsup><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>M</mi></msubsup><msup><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>f</mi><mrow><mi>w</mi><mo>,</mo><mi>b</mi></mrow></msub><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>x</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>i</mi><mo stretchy="true" form="postfix">)</mo></mrow></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>−</mo><msub><mi>y</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>i</mi><mo stretchy="true" form="postfix">)</mo></mrow></msub><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">\frac{\partial }{\partial b} \frac{1}{M} \sum_{i=1}^{M} (f_{w,b}(x_{(i)}) - y_{(i)})^2</annotation></semantics></math><br>
+                  </p>
+                  <p>
+                    and evaluates to:<br>
+                    <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mfrac><mn>1</mn><mi>M</mi></mfrac><msubsup><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>M</mi></msubsup><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>f</mi><mrow><mi>w</mi><mo>,</mo><mi>b</mi></mrow></msub><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>x</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>i</mi><mo stretchy="true" form="postfix">)</mo></mrow></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>−</mo><msub><mi>y</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>i</mi><mo stretchy="true" form="postfix">)</mo></mrow></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>*</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">\frac{1}{M} \sum_{i=1}^{M} (f_{w,b}(x_{(i)}) - y_{(i)}) * 2</annotation></semantics></math>
+                  </p>
+                  <p>
+                    First we sum each predicted value minus the actual value
+                    and then multiply it by two. Then we divide the sum by the
+                    number of examples. The result is the slope of the line
+                    tangent to the value of the bias.
+                  </p>
+                  <p>
+                    If we solve this equation with a weight and bias equal to
+                    zero, we get -34.3 for the line's slope.
+                  </p>
+              </details>
+            </div>
+        <li>
+          Move a small amount in the direction of the negative slope to get
+          the next weight and bias. For now, we'll arbitrarily define the
+          "small amount" as 0.01:
+        </li>
+            <div>
+                <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi><mi>e</mi><mi>w</mi><mspace width="0.222em"></mspace><mi>w</mi><mi>e</mi><mi>i</mi><mi>g</mi><mi>h</mi><mi>t</mi><mo>=</mo><mi>o</mi><mi>l</mi><mi>d</mi><mspace width="0.222em"></mspace><mi>w</mi><mi>e</mi><mi>i</mi><mi>g</mi><mi>h</mi><mi>t</mi><mo>−</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>s</mi><mi>m</mi><mi>a</mi><mi>l</mi><mi>l</mi><mspace width="0.222em"></mspace><mi>a</mi><mi>m</mi><mi>o</mi><mi>u</mi><mi>n</mi><mi>t</mi><mo>*</mo><mi>w</mi><mi>e</mi><mi>i</mi><mi>g</mi><mi>h</mi><mi>t</mi><mspace width="0.222em"></mspace><mi>s</mi><mi>l</mi><mi>o</mi><mi>p</mi><mi>e</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">{New\ weight = old\ weight - (small\ amount * weight\ slope)}</annotation></semantics></math>
+                <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi><mi>e</mi><mi>w</mi><mspace width="0.222em"></mspace><mi>b</mi><mi>i</mi><mi>a</mi><mi>s</mi><mo>=</mo><mi>o</mi><mi>l</mi><mi>d</mi><mspace width="0.222em"></mspace><mi>b</mi><mi>i</mi><mi>a</mi><mi>s</mi><mo>−</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>s</mi><mi>m</mi><mi>a</mi><mi>l</mi><mi>l</mi><mspace width="0.222em"></mspace><mi>a</mi><mi>m</mi><mi>o</mi><mi>u</mi><mi>n</mi><mi>t</mi><mo>*</mo><mi>b</mi><mi>i</mi><mi>a</mi><mi>s</mi><mspace width="0.222em"></mspace><mi>s</mi><mi>l</mi><mi>o</mi><mi>p</mi><mi>e</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">{New\ bias = old\ bias - (small\ amount * bias\ slope)}</annotation></semantics></math>
+                <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi><mi>e</mi><mi>w</mi><mspace width="0.222em"></mspace><mi>w</mi><mi>e</mi><mi>i</mi><mi>g</mi><mi>h</mi><mi>t</mi><mo>=</mo><mn>0</mn><mo>−</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>0.01</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>*</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>−</mi><mn>119.7</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">{New\ weight = 0 - (0.01)*(-119.7)}</annotation></semantics></math>
+                <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi><mi>e</mi><mi>w</mi><mspace width="0.222em"></mspace><mi>b</mi><mi>i</mi><mi>a</mi><mi>s</mi><mo>=</mo><mn>0</mn><mo>−</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>0.01</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>*</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>−</mi><mn>34.3</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">{New\ bias = 0 - (0.01)*(-34.3)}</annotation></semantics></math>
+                <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi><mi>e</mi><mi>w</mi><mspace width="0.222em"></mspace><mi>w</mi><mi>e</mi><mi>i</mi><mi>g</mi><mi>h</mi><mi>t</mi><mo>=</mo><mn>1.2</mn></mrow><annotation encoding="application/x-tex">{New\ weight = 1.2}</annotation></semantics></math>
+                <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi><mi>e</mi><mi>w</mi><mspace width="0.222em"></mspace><mi>b</mi><mi>i</mi><mi>a</mi><mi>s</mi><mo>=</mo><mn>0.34</mn></mrow><annotation encoding="application/x-tex">{New\ bias = 0.34}</annotation></semantics></math>
+              </div>
+    </ol>
+    <p>
+     Use the new weight and bias to calculate the loss and repeat. Completing
+     the process for six iterations, we'd get the following weights, biases,
+     and losses:
+    </p>
+    <table>
+      <thead>
+        <tr>
+          <th>Iteration</th>
+          <th>Weight</th>
+          <th>Bias</th>
+          <th>Loss (MSE)</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>1</td>
+          <td>0</td>
+          <td>0</td>
+          <td>303.71</td>
+        </tr>
+        <tr>
+          <td>2</td>
+          <td>1.20</td>
+          <td>0.34</td>
+          <td>170.84</td>
+        </tr>
+        <tr>
+          <td>3</td>
+          <td>2.05</td>
+          <td>0.59</td>
+          <td>103.17</td>
+        </tr>
+        <tr>
+          <td>4</td>
+          <td>2.66</td>
+          <td>0.78</td>
+          <td>68.70</td>
+        </tr>
+        <tr>
+          <td>5</td>
+          <td>3.09</td>
+          <td>0.91</td>
+          <td>51.13</td>
+        </tr>
+        <tr>
+          <td>6</td>
+          <td>3.40</td>
+          <td>1.01</td>
+          <td>42.17</td>
+        </tr>
+      </tbody>
+    </table>
+    <p>
+     You can see that the loss gets lower with each updated weight and bias.
+     In this example, we stopped after six iterations. In practice, a model
+     trains until it
+     <a href="https://developers.google.com/machine-learning/glossary#convergence"><b>converges</b></a>.
+     When a model converges, additional iterations don't reduce loss more
+     because gradient descent has found the weights and bias that nearly
+     minimize the loss.
+    </p>
+    <p>
+      If the model continues to train past convergence, loss begins to
+      fluctuate in small amounts as the model continually updates the
+      parameters around their lowest values. This can make it hard to
+      verify that the model has actually converged. To confirm the model
+      has converged, you'll want to continue training until the loss has
+      stabilized.
+    </p>
+  </div>
+</details>
+<h2 id="gradient-descent-model_convergence_and_loss_curves">Model convergence and loss curves</h2>
+<p>When training a model, you'll often look at a <a href="https://developers.google.com/machine-learning/glossary#loss-curve"><strong>loss
+curve</strong></a> to determine if the model has
+<a href="https://developers.google.com/machine-learning/glossary#convergence"><strong>converged</strong></a>. The loss curve shows
+how the loss changes as the model trains. The following is what a typical loss
+curve looks like. Loss is on the y-axis and iterations are on the x-axis:</p>
+<p><img src="google/convergence.png" alt="Figure 12. Graph of loss curve showing a steep decline and then a gentle decline." class="screenshot"> </p>
+<p><strong>Figure 12</strong>. Loss curve showing the model converging around the
+1,000th-iteration mark.</p>
+<p>You can see that loss dramatically decreases during the first few iterations,
+then gradually decreases before flattening out around the 1,000th-iteration
+mark. After 1,000 iterations, we can be mostly certain that the model has
+converged.</p>
+<p>In the following figures, we draw the model at three points during the training
+process: the beginning, the middle, and the end. Visualizing the model's state
+at snapshots during the training process solidifies the link between updating
+the weights and bias, reducing loss, and model convergence.</p>
+<p>In the figures, we use the derived weights and bias at a particular iteration to
+represent the model. In the graph with the data points and the model snapshot,
+blue loss lines from the model to the data points show the amount of loss. The
+longer the lines, the more loss there is.</p>
+<p>In the following figure, we can see that around the second iteration the model
+would not be good at making predictions because of the high amount of loss.</p>
+<p><img src="google/large-loss.png" alt="Figure 13. Loss curve and corresponding graph of the model, which tilts away from the data points." class="screenshot"> </p>
+<p><strong>Figure 13</strong>. Loss curve and snapshot of the model at the beginning of the
+training process.</p>
+<p>At around the 400th-iteration, we can see that gradient descent has found the
+weight and bias that produce a better model.</p>
+<p><img src="google/med-loss.png" alt="Figure 14. Loss curve and corresponding graph of the model, which cuts through the data points but not at the optimal angle." class="screenshot"> </p>
+<p><strong>Figure 14</strong>. Loss curve and snapshot of model about midway through training.</p>
+<p>And at around the 1,000th-iteration, we can see that the model has converged,
+producing a model with the lowest possible loss.</p>
+<p><img src="google/low-loss.png" alt="Figure 15. Loss curve and corresponding graph of the model, which fits the data well." class="screenshot"> </p>
+<p><strong>Figure 15</strong>. Loss curve and snapshot of the model near the end of the training
+process.</p>
+<h3 id="gradient-descent-exercise_check_your_understanding">Exercise: Check your understanding</h3>
+<div>
+  <form class="check" id="gradient-descent-gradient-descent-check-1"><fieldset><legend>Check your understanding</legend><div>
+      What's the role of gradient descent in linear regression?
+    </div><p class="hint">Choose one answer.</p><div class="choice"><label><input type="radio" name="gradient-descent-check-1" data-ok="1"><span>
+        Gradient descent is an iterative process that finds the best
+        weights and bias that minimize the loss.
+      </span></label><div class="feedback" hidden><strong>Correct choice.</strong> </div></div><div class="choice"><label><input type="radio" name="gradient-descent-check-1" data-ok="0"><span>
+        Gradient descent helps to determine what type of loss to use when
+        training a model, for example, L<sub>1</sub> or L<sub>2</sub>.
+      </span></label><div class="feedback" hidden><strong>Incorrect choice.</strong>
+        Gradient descent is not involved in the selection of a loss
+        function for model training.
+      </div></div><div class="choice"><label><input type="radio" name="gradient-descent-check-1" data-ok="0"><span>
+        Gradient descent removes outliers from the dataset to help the model
+        make better predictions.
+      </span></label><div class="feedback" hidden><strong>Incorrect choice.</strong>
+        Gradient descent doesn't change the dataset.
+      </div></div><button type="submit">Check answer</button> <button class="light" type="reset">Try again</button><p role="status" class="result"></p></fieldset></form>
+</div>
+<h3 id="gradient-descent-convergence_and_convex_functions">Convergence and convex functions</h3>
+<p>The loss functions for linear models always produce a
+<a href="https://developers.google.com/machine-learning/glossary#convex-function"><strong>convex</strong></a> surface. As a result of
+this property, when a linear regression model converges, we know the model has
+found the weights and bias that produce the lowest loss.</p>
+<p>If we graph the loss surface for a model with one feature, we can see its
+convex shape. The following is the loss surface for a hypothetical miles per
+gallon dataset. Weight is on the x-axis, bias is on the y-axis, and loss is on
+the z-axis:</p>
+<p><img src="google/convexity.png" alt="Figure 16. 3-D graph of loss surface." width="70%" class="screenshot"> </p>
+<p><strong>Figure 16.</strong> Loss surface that shows its convex shape.</p>
+<p>In this example, a weight of -5.44 and bias of 35.94 produce the lowest loss
+at 5.54:</p>
+<p><img src="google/loss-weight-bias.png" alt="Figure 17. 3-D graph of loss surface, with (-5.44, 35.94, 5.54) at the bottom." width="70%" class="screenshot"> </p>
+<p><strong>Figure 17</strong>. Loss surface showing the weight and bias values that produce
+the lowest loss.</p>
+<p>A linear model converges when it's found the minimum loss. If we graphed the
+weights and bias points during gradient descent, the points would look like a
+ball rolling down a hill, finally stopping at the point where there's no more
+downward slope.</p>
+<aside class="note">
+<strong>Note:</strong> The model almost never finds the exact weight and bias
+values that minimize loss, but instead finds values very close to them.
+</aside>
+<p><img src="google/loss-surface-points.png" alt="Figure 18. Convex 3-D loss surface with gradient descent points moving to the lowest point." class="screenshot"> </p>
+<p><strong>Figure 18</strong>. Loss graph showing gradient descent points stopping at the lowest
+point on the graph.</p>
+<p>Notice that the black loss points create the exact shape of the loss curve: a
+steep decline before gradually sloping down until they've reached the lowest
+point on the loss surface.</p>
+<aside class="note">
+<strong>Note:</strong> This point represents the minimum loss for the model,
+which is typically greater than 0. A loss of 0 would mean that the model fits
+every data point exactly, which is usually a sign of overfitting (i.e., the
+model is too complex/powerful). Overfitting is discussed in more depth
+<a href="https://developers.google.com/machine-learning/crash-course/overfitting/overfitting">later in the
+course</a>.
+</aside>
+<p>Using the weight and bias values that produce the lowest loss—in this case
+a weight of -5.44 and a bias of 35.94—we can graph the model to see how
+well it fits the data:</p>
+<p><img src="google/graphed-model.png" alt="Figure 19. Graph of pounds in 1000s vs miles per gallon, with the model fitting the data." width="70%" class="screenshot"> </p>
+<p><strong>Figure 19.</strong> Model graphed using the weight and bias values that produce
+the lowest loss.</p>
+<p>This would be the best model for this dataset because no other weight and bias
+values produce a model with lower loss.</p>
+<aside class="key-term"><b>Key terms:</b>
+  <ul>
+    <li><a href="https://developers.google.com/machine-learning/glossary#convergence">Convergence</a></li>
+    <li><a href="https://developers.google.com/machine-learning/glossary#convex-function">Convex function</a></li>
+    <li><a href="https://developers.google.com/machine-learning/glossary#gradient-descent">Gradient descent</a></li>
+    <li><a href="https://developers.google.com/machine-learning/glossary#iteration">Iteration</a></li>
+    <li><a href="https://developers.google.com/machine-learning/glossary#loss-curve">Loss curve</a></li>
+  </ul>
+</aside>
+</section><section id="hyperparameters" class="lesson"><div class="attribution"><a href="https://developers.google.com/machine-learning/crash-course/linear-regression/hyperparameters">Google · Original</a></div><h2>Hyperparameters</h2>
+      <details class="overview"><summary>Page Summary · Generated with AI</summary><ul class="devsite-key-takeaways-panel-list">
+        <li>
+          <p>Hyperparameters, such as learning rate, batch size, and epochs, are external configurations that influence the training process of a machine learning model.</p>
+        </li>
+        <li>
+          <p>The learning rate determines the step size during model training, impacting the speed and stability of convergence.</p>
+        </li>
+        <li>
+          <p>Batch size dictates the number of training examples processed before updating model parameters, influencing training speed and noise.</p>
+        </li>
+        <li>
+          <p>Epochs represent the number of times the entire training dataset is used during training, affecting model performance and training time.</p>
+        </li>
+        <li>
+          <p>Choosing appropriate hyperparameters is crucial for optimizing model training and achieving desired results.</p>
+        </li>
+    </ul></details>
+<p>
+</p>
+<p></p>
+<p><a href="https://developers.google.com/machine-learning/glossary#hyperparameter"><strong>Hyperparameters</strong></a> are variables
+that control different aspects of training. Three common hyperparameters are:</p>
+<ul>
+<li><a href="https://developers.google.com/machine-learning/glossary#learning-rate"><strong>Learning rate</strong></a></li>
+<li><a href="https://developers.google.com/machine-learning/glossary#batch-size"><strong>Batch size</strong></a></li>
+<li><a href="https://developers.google.com/machine-learning/glossary#epoch"><strong>Epochs</strong></a></li>
+</ul>
+<p>In contrast, <a href="https://developers.google.com/machine-learning/glossary#parameter"><strong>parameters</strong></a> are the
+variables, like the weights and bias, that are part of the model itself. In
+other words, hyperparameters are values that you control; parameters are values
+that the model calculates during training.</p>
+<h2 id="hyperparameters-learning_rate">Learning rate</h2>
+<p><a href="https://developers.google.com/machine-learning/glossary#learning-rate"><strong>Learning rate</strong></a> is a
+floating point number you set that influences how quickly the
+model converges. If the learning rate is too low, the model can take a long time
+to converge. However, if the learning rate is too high, the model never
+converges, but instead bounces around the weights and bias that minimize the
+loss. The goal is to pick a learning rate that's not too high nor too low so
+that the model converges quickly.</p>
+<p>The learning rate determines the magnitude of the changes to make to the weights
+and bias during each step of the gradient descent process. The model multiplies
+the gradient by the learning rate to determine the model's parameters (weight
+and bias values) for the next iteration. In the third step of <a href="#gradient-descent">gradient
+descent</a>, the "small amount" to move in the direction
+of negative slope refers to the learning rate.</p>
+<p>The difference between the old model parameters and the new model parameters is
+proportional to the slope of the loss function. For example, if the slope is
+large, the model takes a large step. If small, it takes a small step. For
+example, if the gradient's magnitude is 2.5 and the learning rate is 0.01, then
+the model will change the parameter by 0.025.</p>
+<p>The ideal learning rate helps the model to converge within a reasonable number
+of iterations. In Figure 20, the loss curve shows the model significantly
+improving during the first 20 iterations before beginning to converge:</p>
+<p><img src="google/correct-lr.png" alt="Figure 20. Loss curve that shows a steep slope before flattening out." class="screenshot"> </p>
+<p><strong>Figure 20</strong>. Loss graph showing a model trained with a learning rate that
+converges quickly.</p>
+<p>In contrast, a learning rate that's too small can take too many iterations to
+converge. In Figure 21, the loss curve shows the model making only minor
+improvements after each iteration:</p>
+<p><img src="google/small-lr.png" alt="Figure 21. Loss curve that shows an almost 45-degree slope." class="screenshot"> </p>
+<p><strong>Figure 21</strong>. Loss graph showing a model trained with a small learning rate.</p>
+<p>A learning rate that's too large never converges because each iteration either
+causes the loss to bounce around or continually increase. In Figure 22, the loss
+curve shows the model decreasing and then increasing loss after each iteration,
+and in Figure 23 the loss increases at later iterations:</p>
+<p><img src="google/high-lr.png" alt="Figure 22. Loss curve that shows jagged up-and-down line." class="screenshot"> </p>
+<p><strong>Figure 22</strong>. Loss graph showing a model trained with a learning rate that's
+too big, where the loss curve fluctuates wildly, going up and down as the
+iterations increase.</p>
+<p><img src="google/increasing-loss.png" alt="Figure 23. Loss curve that shows the loss increasing at later iterations" class="screenshot"> </p>
+<p><strong>Figure 23</strong>. Loss graph showing a model trained with a learning rate that's
+too big, where the loss curve drastically increases in later iterations.</p>
+<h3 id="hyperparameters-exercise_check_your_understanding">Exercise: Check your understanding</h3>
+<div>
+  <form class="check" id="hyperparameters-hyperparameters-check-1"><fieldset><legend>Check your understanding</legend><div>
+      What is the ideal learning rate?
+    </div><p class="hint">Choose one answer.</p><div class="choice"><label><input type="radio" name="hyperparameters-check-1" data-ok="1"><span>
+        The ideal learning rate is problem-dependent.
+      </span></label><div class="feedback" hidden><strong>Correct choice.</strong>
+        Each model and dataset will have its own ideal learning rate.
+      </div></div><div class="choice"><label><input type="radio" name="hyperparameters-check-1" data-ok="0"><span>
+        0.01
+      </span></label><div class="feedback" hidden><strong>Incorrect choice.</strong> </div></div><div class="choice"><label><input type="radio" name="hyperparameters-check-1" data-ok="0"><span>
+        1.0
+      </span></label><div class="feedback" hidden><strong>Incorrect choice.</strong> </div></div><button type="submit">Check answer</button> <button class="light" type="reset">Try again</button><p role="status" class="result"></p></fieldset></form>
+</div>
+<h2 id="hyperparameters-batch_size">Batch size</h2>
+<p><a href="https://developers.google.com/machine-learning/glossary#batch-size"><strong>Batch size</strong></a> is a hyperparameter that
+refers to the number of <a href="https://developers.google.com/machine-learning/glossary#example"><strong>examples</strong></a>
+the model processes before updating its weights
+and bias. You might think that the model should calculate the loss for <em>every</em>
+example in the dataset before updating the weights and bias. However, when a
+dataset contains hundreds of thousands or even millions of examples, using the
+full batch isn't practical.</p>
+<p>Two common techniques to get the right gradient on <em>average</em> without needing to
+look at every example in the dataset before updating the weights and bias are
+<a href="https://developers.google.com/machine-learning/glossary#SGD"><strong>stochastic gradient descent</strong></a> and
+<a href="https://developers.google.com/machine-learning/glossary#mini-batch-stochastic-gradient-descent"><strong>mini-batch stochastic gradient
+descent</strong></a>:</p>
+<ul>
+<li><p><strong>Stochastic gradient descent (SGD)</strong>: Stochastic gradient descent uses only
+a single example (a batch size of one) per iteration. Given enough
+iterations, SGD works but is very noisy. "Noise" refers to variations during
+training that cause the loss to increase rather than decrease during an
+iteration. The term "stochastic" indicates that the one example comprising
+each batch is chosen at random.</p>
+<p>Notice in the following image how loss slightly fluctuates as the model
+updates its weights and bias using SGD, which can lead to noise in the loss
+graph:</p>
+<p><img src="google/noisy-gradient.png" alt="Figure 24. Steep loss curve that flattens out, but with a lot of tiny fluctuations." width="70%" class="screenshot"> </p>
+<p><strong>Figure 24</strong>. Model trained with stochastic gradient descent (SGD) showing
+noise in the loss curve.</p>
+<p>Note that using stochastic gradient descent can produce noise throughout the
+entire loss curve, not just near convergence.</p></li>
+<li><p><strong>Mini-batch stochastic gradient descent (mini-batch SGD)</strong>: Mini-batch
+stochastic gradient descent is a compromise between full-batch and SGD. For
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>N</mi><annotation encoding="application/x-tex">N</annotation></semantics></math> number of data points, the batch size can be any number greater than 1
+and less than <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>N</mi><annotation encoding="application/x-tex">N</annotation></semantics></math>. The model chooses the examples included in each batch
+at random, averages their gradients, and then updates the weights and bias
+once per iteration.</p>
+<p>Determining the number of examples for each batch depends on the dataset and
+the available compute resources. In general, small batch sizes behaves like
+SGD, and larger batch sizes behaves like full-batch gradient descent.</p>
+<p><img src="google/mini-batch-sgd.png" alt="Figure 25. Steep loss curve that begins to flatten out, with much smaller fluctuations near convergence." width="70%" class="screenshot"> </p>
+<p><strong>Figure 25</strong>. Model trained with mini-batch SGD.</p></li>
+</ul>
+<p>When training a model, you might think that noise is an undesirable
+characteristic that should be eliminated. However, a certain amount of noise can
+be a good thing. In later modules, you'll learn how noise can help a model
+<a href="https://developers.google.com/machine-learning/glossary#generalization"><strong>generalize</strong></a> better and find the
+optimal weights and bias in a <a href="https://developers.google.com/machine-learning/glossary#neural-network"><strong>neural
+network</strong></a>.</p>
+<h2 id="hyperparameters-epochs">Epochs</h2>
+<p>During training, an <a href="https://developers.google.com/machine-learning/glossary#epoch"><strong>epoch</strong></a> means that the
+model has processed every example in the training set <em>once</em>. For example, given
+a training set with 1,000 examples and a mini-batch size of 100 examples, it
+will take the model 10 <a href="https://developers.google.com/machine-learning/glossary#iteration"><strong>iterations</strong></a> to
+complete one epoch.</p>
+<p>Training typically requires many epochs. That is, the system needs to process
+every example in the training set multiple times.</p>
+<p>The number of epochs is a hyperparameter you set before the model begins
+training. In many cases, you'll need to experiment with how many epochs it takes
+for the model to converge. In general, more epochs produces a better model, but
+also takes more time to train.</p>
+<p><img src="google/batch-size.png" alt="Figure 26. A full batch is the entire dataset, a mini batch is a subset of the dataset, and an epoch is a full pass through ten mini batches." class="screenshot"> </p>
+<p><strong>Figure 26</strong>. Full batch versus mini batch.</p>
+<p>The following table describes how batch size and epochs relate to the number of
+times a model updates its parameters.</p>
+<table>
+  <thead>
+    <tr>
+      <th>Batch type</th>
+      <th>When weights and bias updates occur</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Full batch</td>
+      <td>
+        After the model looks at all the examples in the dataset. For instance,
+        if a dataset contains 1,000 examples and the model trains for 20 epochs,
+        the model updates the weights and bias 20 times, once per epoch.
+      </td>
+    </tr>
+    <tr>
+      <td>Stochastic gradient descent</td>
+      <td>
+        After the model looks at a single example from the dataset.
+        For instance, if a dataset contains 1,000 examples and trains for
+        20 epochs, the model updates the weights and bias 20,000 times.
+      </td>
+    </tr>
+    <tr>
+      <td>Mini-batch stochastic gradient descent</td>
+      <td>
+        After the model looks at the examples in each batch. For instance,
+        if a dataset contains 1,000 examples, and the batch size is 100, and
+        the model trains for 20 epochs, the model updates the weights and
+        bias 200 times.
+      </td>
+    </tr>
+  </tbody>
+</table>
+<h3 id="hyperparameters-exercise_check_your_understanding_2">Exercise: Check your understanding</h3>
+<div>
+  <form class="check" id="hyperparameters-hyperparameters-check-2"><fieldset><legend>Check your understanding</legend><div>
+     1. What's the best batch size when using mini-batch SGD?
+    </div><p class="hint">Choose one answer.</p><div class="choice"><label><input type="radio" name="hyperparameters-check-2" data-ok="1"><span>
+        It depends
+      </span></label><div class="feedback" hidden><strong>Correct choice.</strong>
+        The ideal batch size depends on the dataset and the available
+        compute resources
+      </div></div><div class="choice"><label><input type="radio" name="hyperparameters-check-2" data-ok="0"><span>
+        10 examples per batch
+      </span></label><div class="feedback" hidden><strong>Incorrect choice.</strong> </div></div><div class="choice"><label><input type="radio" name="hyperparameters-check-2" data-ok="0"><span>
+        100 examples per batch
+      </span></label><div class="feedback" hidden><strong>Incorrect choice.</strong> </div></div><button type="submit">Check answer</button> <button class="light" type="reset">Try again</button><p role="status" class="result"></p></fieldset></form>
+</div>
+<div>
+  <form class="check" id="hyperparameters-hyperparameters-check-3"><fieldset><legend>Check your understanding</legend><div>
+      2. Which of the following statements is true?
+    </div><p class="hint">Choose one answer.</p><div class="choice"><label><input type="radio" name="hyperparameters-check-3" data-ok="0"><span>
+        Larger batches are unsuitable for data with many outliers.
+      </span></label><div class="feedback" hidden><strong>Incorrect choice.</strong>
+        This statement is false. By averaging more gradients together, larger
+        batch sizes can help reduce the negative effects of having outliers
+        in the data.
+      </div></div><div class="choice"><label><input type="radio" name="hyperparameters-check-3" data-ok="1"><span>
+        Doubling the learning rate can slow down training.
+      </span></label><div class="feedback" hidden><strong>Correct choice.</strong>
+        This statement is true. Doubling the learning rate can result in a
+        learning rate that is too large, and therefore cause the weights
+        to "bounce around," increasing the amount of time needed to converge.
+        As always, the best hyperparameters depend on your dataset and
+        available compute resources.
+      </div></div><button type="submit">Check answer</button> <button class="light" type="reset">Try again</button><p role="status" class="result"></p></fieldset></form>
+</div>
+<aside class="key-term"><b>Key terms:</b>
+  <ul>
+    <li><a href="https://developers.google.com/machine-learning/glossary#batch-size">Batch size</a></li>
+    <li><a href="https://developers.google.com/machine-learning/glossary#epoch">Epoch</a></li>
+    <li><a href="https://developers.google.com/machine-learning/glossary#generalization">Generalize</a></li>
+    <li><a href="https://developers.google.com/machine-learning/glossary#hyperparameter">Hyperparameter</a></li>
+    <li><a href="https://developers.google.com/machine-learning/glossary#iteration">Iteration</a></li>
+    <li><a href="https://developers.google.com/machine-learning/glossary#learning-rate">Learning rate</a></li>
+    <li><a href="https://developers.google.com/machine-learning/glossary#mini-batch">Mini-batch</a></li>
+    <li><a href="https://developers.google.com/machine-learning/glossary#mini-batch-stochastic-gradient-descent">Mini-batch stochastic gradient descent</a></li>
+    <li><a href="https://developers.google.com/machine-learning/glossary#neural-network">Neural network</a></li>
+    <li><a href="https://developers.google.com/machine-learning/glossary#parameter">Parameter</a></li>
+    <li><a href="https://developers.google.com/machine-learning/glossary#stochastic-gradient-descent-sgd">Stochastic gradient descent</a></li>
+  </ul>
+</aside>
+</section><section id="gradient-descent-exercise" class="lesson"><div class="attribution"><a href="https://developers.google.com/machine-learning/crash-course/linear-regression/gradient-descent-exercise">Google · Original</a></div><h2>Gradient descent exercise</h2>
+<p>
+</p>
+<p></p>
+<p>In this exercise, you'll revisit the graph of fuel-efficiency data from
+the <a href="#parameters-exercise">Parameters exercise</a>. But this time, you'll
+use gradient descent to learn the optimal weight and bias values for a linear
+model that minimizes loss.</p>
+<p>Complete the three tasks below the graph.</p>
+<aside class="warning">This interactive visualization can produce flashing
+visuals when set to a high Learning Rate, which may affect photosensitive
+individuals.</aside>
+<p><lr-interactive config='{"datasets":[{"label":"Fuel Efficiency","points":[[2.08,15.71],[2.07,18.0],[2.23,14.85],[2.31,19.02],[2.41,20.37],[2.43,17.49],[2.54,19.16],[2.75,15.87],[2.82,16.93],[2.85,17.69],[2.95,16.97],[3.13,19.2],[3.17,15.88],[3.39,18.98],[3.35,16.49],[3.56,17.81],[3.51,15.25],[3.71,16.93],[3.83,14.12],[3.86,13.78]]}],"gradientDescent":true}'></lr-interactive></p>
+<p><strong>Task #1:</strong> Adjust the <strong>Learning Rate</strong> slider below the graph to set a
+learning rate of 0.03. Click the <strong>Start</strong> button to run gradient descent.</p>
+<p>How long does the model training take to converge (reach a stable minimum
+loss value)? What is the MSE value at model convergence? What weight and bias
+values produce this value?</p>
+<details class="expandable">
+  <summary class="showalways" id="gradient-descent-exercise-click-the-plus-icon-to-see-our-solution">
+    Click the plus icon to see our solution
+  </summary>
+  <div class="expand-background">
+    <p>When we set a learning rate of 0.03, the model converged in
+       approximately 30 seconds, achieving a MSE of 2.67 with weight and
+       bias values of –1.14 and 20.389, respectively. This indicates we've
+       picked a good learning rate value.</p>
+  </div>
+</details>
+<p><strong>Task #2:</strong> Click the <strong>Reset</strong> button below the graph to reset the Weight and
+Bias values in the graph. Adjust the <strong>Learning Rate</strong> slider to a value around
+1.10e<sup>–5</sup>. Click the <strong>Start</strong> button to run gradient descent.</p>
+<p>What do you notice about how long it takes the model training to converge
+this time?</p>
+<details class="expandable">
+  <summary class="showalways" id="gradient-descent-exercise-click-the-plus-icon-to-see-the-solution">
+    Click the plus icon to see the solution
+  </summary>
+  <div class="expand-background">
+    <p>After several minutes, model training still hasn't converged. Small
+       updates to Weight and Bias values continue to result in slightly lower
+       loss values. This suggests that picking a higher learning rate would
+       enable gradient descent to find the optimal weight and bias values more
+       quickly.</p>
+  </div>
+</details>
+<p><strong>Task #3:</strong> Click the <strong>Reset</strong> button below the graph to reset the Weight
+and Bias values in the graph. Adjust the <strong>Learning Rate</strong> slider up to 1.
+Click the <strong>Start</strong> button to run gradient descent.</p>
+<p>What happens to the loss values as gradient descent runs? How long will model
+training take to converge this time?</p>
+<details class="expandable">
+  <summary class="showalways" id="gradient-descent-exercise-click-the-plus-icon-to-see-the-solution_1">
+    Click the plus icon to see the solution
+  </summary>
+  <div class="expand-background">
+    <p>Loss values fluctuate wildly at high values (MSE over 300).
+       This indicates that the learning rate is too high, and model training
+       will never reach convergence.</p>
+  </div>
+</details>
+</section><section id="test-your-knowledge" class="lesson"><div class="attribution"><a href="https://developers.google.com/machine-learning/crash-course/linear-regression/test-your-knowledge">Google · Original</a></div><h2>Test your knowledge</h2>
+<aside class="note badge">
+<p><img src="google/badge.svg" alt="Linear regression badge">
+Take this quiz to test your knowledge of linear regression concepts and earn the Linear Regression badge!</p>
+<a href="#quiz">Open quiz</a>
+</aside>
+<section id="quiz"><h3>Linear Regression: Test Your Knowledge</h3>
+ <p class="note">The offline quiz uses Google’s questions and a local answer key. It does not issue badges. <a href="https://developers.google.com/machine-learning/crash-course/linear-regression/quiz">Take the quiz online for the Google badge</a>.</p>
+ <form id="final"><fieldset><legend>1. Which of these is an example of a parameter that is calculated during training for a linear regression model?</legend><label><input type="radio" name="q1" value="0" required><span>Weight</span></label><label><input type="radio" name="q1" value="1" required><span>Learning rate</span></label><label><input type="radio" name="q1" value="2" required><span>Prediction</span></label><label><input type="radio" name="q1" value="3" required><span>Label</span></label><p class="grade" hidden></p></fieldset><fieldset><legend>2. Suppose you are building a linear regression model to predict the sale price of a used car. The training dataset includes the following information: sale price (label), model year (feature), MSRP (feature), odometer mileage (feature), gas mileage (feature). How many weights will there be for this model? <input class="blank" type="text" aria-label="Answer to question 2" name="q2" autocomplete="off" required></legend><p class="grade" hidden></p></fieldset><fieldset><legend>3. Review the graph below. What is the mean squared error? <input class="blank" type="text" aria-label="Answer to question 3" name="q3" autocomplete="off" required></legend><img alt="A plot of a line on a Cartesian coordinate plane that runs through the coordinates (0, 2) and (10, 7). There are also 10 data points plotted on the graph with the coordinates (1, 2.5), (2, 3), (3, 3.5), (4, 6), (5, 4.5), (6, 5), (7, 5.5), (8, 4), (9, 6.5), and (10, 7). The line runs through all these points except (4, 6) and (8, 4)." src="google/test_your_knowledge_question_3_graph.png"><p class="grade" hidden></p></fieldset><fieldset><legend>4. Which of these controls the size of the steps of the gradient descent algorithm?</legend><label><input type="radio" name="q4" value="0" required><span>Learning rate</span></label><label><input type="radio" name="q4" value="1" required><span>Loss function</span></label><label><input type="radio" name="q4" value="2" required><span>Batch size</span></label><label><input type="radio" name="q4" value="3" required><span>Regularization rate</span></label><p class="grade" hidden></p></fieldset><fieldset><legend>5. Suppose you are training a linear regression model and after about 100 iterations you notice that the loss is high and trending downward, but not by a significant amount. What is likely to be the problem?</legend><label><input type="radio" name="q5" value="0" required><span>The learning rate is too large.</span></label><label><input type="radio" name="q5" value="1" required><span>The learning rate is too small.</span></label><label><input type="radio" name="q5" value="2" required><span>Your dataset has too many examples.</span></label><label><input type="radio" name="q5" value="3" required><span>Your dataset does not have enough examples.</span></label><p class="grade" hidden></p></fieldset><button type="submit">Submit answers</button> <button type="reset" class="light">Try again</button>
+ <p class="result" role="status"></p></form></section><h2 id="test-your-knowledge-whats_next">What's next</h2>
+<p>Congratulations on finishing this module!
+</p><p>We encourage you to explore the various <a href="https://developers.google.com/machine-learning/crash-course">MLCC modules</a>
+at your own pace and interest. If you'd like to follow a recommended order,
+we suggest that you move to the following module next:
+<strong><a href="https://developers.google.com/machine-learning/crash-course/logistic-regression">Logistic regression</a></strong>.</p>
+<hr>
+</section></article></main>
+<!-- lesson-nav -->
+<nav aria-label="Reading order" style="font:16px/1.6 system-ui;text-align:center;padding:16px 4px"><a href="ml-scaling.html">← Previous · Importance of Feature Scaling</a> · <a href="README.html">Contents</a> · <a href="gradient-descent.html">Next · Gradient descent · from one weight to many →</a></nav>
+<!-- /lesson-nav --></body></html>

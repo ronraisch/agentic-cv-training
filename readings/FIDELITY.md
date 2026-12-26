@@ -14,7 +14,7 @@ The left panel shows the source HTML loaded with cached styles and images in Chr
 
 ## All readings
 
-The [source catalog and comparison sheets](source-catalog.md) cover 155 items. This includes 129 retained imports, 23 supporting pages linked from the lessons, two coding references and the course’s Writing good code mirror. The original architecture exercise has no external article to compare. Prerequisites are available for reference and have no new teaching score.
+The [source catalog](source-catalog.md) records comparison sheets where available. Course guides and local exercises have no identical external original. The SSD and Blitz sheets predate the removal of redundant PyTorch references.
 
 The sheets compare the rendered article body with the offline page in Chromium. Open a sheet to see the source on the left and the current copy on the right. Three-column sheets also show the earlier version in the middle. Some compare full pages and others sample positions from the beginning through the end. The evidence is compressed for the repository. It cannot establish pixel equality at every scroll position.
 
@@ -24,9 +24,9 @@ For sources served as HTML, the comparison used cached article markup. Most comp
 
 - The NumPy SVD reading now includes the six example plots. PyTorch distillation includes the original training logs. Long logs scroll within the page.
 - Notebook repairs include missing tables, progress output, captions and escaped HTML. The D2L editions restore captions, lists, framework labels and cross-references.
-- The Distill receptive field diagrams and CTC editor work within the readings. Stanford's demos open locally. The CS50 Git exercise, course quizzes and framework tabs retain their interactive controls where provided.
-- The attention article precedes the Transformer. The feedforward lesson follows its introduction. Stanford neural networks part 2, PyTorch's Blitz and examples, the earlier YOLOv5 article, convolution basics, pooling, bounding boxes and segmentation are among the added background pages.
-- Five large CS50 animations use local compressed chunks. Chromium reassembled the original GIFs byte for byte with networking disabled. Keep the media directory with the pages and allow local JavaScript.
+- The Distill receptive field diagrams and CTC editor work within the readings. Stanford's demos open locally. Course quizzes and framework tabs retain their interactive controls where provided.
+- Attention precedes the Transformer. CS231n Part 2 introduces initialization, regularization and loss before the separate normalization reading.
+- Google exercises use local JavaScript and local feedback. Course completion does not sync with Google.
 
 ### Limits
 

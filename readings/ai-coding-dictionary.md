@@ -1,5 +1,5 @@
 <!-- reading-navigation -->
-[← Previous · CS50 · Relating tables with SQL](cs50-sql-1.md) · [Contents](README.md) · [Next · Matt Pocock’s skills for coding agents →](matt-pocock-skills.md)
+[← Previous · What are SQL, SQLite and PostgreSQL for?](research-sql.html) · [Contents](README.md) · [Next · Matt Pocock’s skills for coding agents →](matt-pocock-skills.md)
 <!-- /reading-navigation -->
 
 # AI Coding Dictionary
@@ -120,5 +120,5 @@ Matt Pocock’s dictionary gives you a shared vocabulary for working with coding
 </details>
 
 <!-- reading-navigation -->
-[← Previous · CS50 · Relating tables with SQL](cs50-sql-1.md) · [Contents](README.md) · [Next · Matt Pocock’s skills for coding agents →](matt-pocock-skills.md)
+[← Previous · What are SQL, SQLite and PostgreSQL for?](research-sql.html) · [Contents](README.md) · [Next · Matt Pocock’s skills for coding agents →](matt-pocock-skills.md)
 <!-- /reading-navigation -->

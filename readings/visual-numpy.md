@@ -1,5 +1,5 @@
 <!-- reading-navigation -->
-[Open full HTML edition](visual-numpy.html) · [← Previous · Basic branching and merging](git-branching.md) · [Contents](README.md) · [Next · A gentle visual introduction to pandas →](gentle-visual-intro-to-data-analysis-python-pandas.html)
+[Open full HTML edition](visual-numpy.html) · [← Previous · Git and GitLab for researchers](research-git.html) · [Contents](README.md) · [Next · A gentle visual introduction to pandas →](gentle-visual-intro-to-data-analysis-python-pandas.html)
 <!-- /reading-navigation -->
 
 > [Reading index](README.md) · [Original](https://jalammar.github.io/visual-numpy/) · [Pinned source](https://github.com/jalammar/jalammar.github.io/blob/e4dbd4bb1cd3f05375d842b6c12f69ff37b01475/_posts/2019-06-26-visual-numpy.md)<br>
@@ -433,5 +433,5 @@ This is now a numeric volume that a model can crunch and do useful things with. 
 (It turned out the [poet's words](https://en.wikisource.org/wiki/The_Poem_of_Antara) in our example were immortalized more so than those of the other poets which trigger his anxieties. Born a slave owned by his father, [Antarah's](https://en.wikipedia.org/wiki/Antarah_ibn_Shaddad) valor and command of language gained him his freedom and the mythical status of having his poem as one of [seven poems suspended in the kaaba](https://en.wikipedia.org/wiki/Mu%27allaqat) in pre-Islamic Arabia).
 
 <!-- reading-navigation -->
-[Open full HTML edition](visual-numpy.html) · [← Previous · Basic branching and merging](git-branching.md) · [Contents](README.md) · [Next · A gentle visual introduction to pandas →](gentle-visual-intro-to-data-analysis-python-pandas.html)
+[Open full HTML edition](visual-numpy.html) · [← Previous · Git and GitLab for researchers](research-git.html) · [Contents](README.md) · [Next · A gentle visual introduction to pandas →](gentle-visual-intro-to-data-analysis-python-pandas.html)
 <!-- /reading-navigation -->

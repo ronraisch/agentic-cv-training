@@ -16,7 +16,35 @@ def load(name):
     return json.loads((ROOT / name).read_text())
 
 
+def check_optional():
+    optional = {
+        "semantic-segmentation-and-dataset.html",
+        "bounding-box.html",
+        "statistics-d2l.html",
+        "yolov5-pytorch.html",
+    }
+    indexes = {"README", "COVERAGE", "REVIEWS", "MISSING", "source-catalog", "FIDELITY"}
+    syllabus = ROOT.parent / "docs/syllabi"
+    pages = [*ROOT.glob("*.html"), *ROOT.glob("*.md"), *syllabus.rglob("*.md")]
+    for page in pages:
+        body = page.read_text()
+        if page.stem not in indexes and page.parent == ROOT:
+            body = "".join(
+                re.findall(
+                    r"<!-- (?:lesson-nav|reading-navigation) -->.*?<!-- /(?:lesson-nav|reading-navigation) -->",
+                    body,
+                    re.S,
+                )
+            )
+        for url in re.findall(r"""(?:href=["']|\]\()([^"')\s]+)""", body):
+            if "://" not in url:
+                assert Path(url.split("#")[0].split("?")[0]).name not in optional, (page, url)
+    for name in optional:
+        assert (ROOT / name).is_file(), name
+
+
 def check():
+    check_optional()
     if not __debug__:
         raise SystemExit("Run without -O to enable assertions")
     reviews = load("assessments.json")
@@ -49,6 +77,17 @@ def check():
         "attention.html",
         "basics.html",
         "feedforward.html",
+        "cs231n-neural-networks-2.html",
+        "fairness-course.html",
+        "gradient-descent.html",
+        "ml-introduction.html",
+        "normalization.html",
+        "regression-course.html",
+        "research-api.html",
+        "research-git.html",
+        "research-shell.html",
+        "research-sql.html",
+        "vision-tasks.html",
         "explainable-ai.html",
     }
     eligible = files | set(editions) | {lesson} | html_lessons

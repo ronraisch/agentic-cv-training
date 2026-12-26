@@ -1,5 +1,5 @@
 <!-- reading-navigation -->
-[Open full HTML edition](conv-layer.html) · [← Previous · Monitoring and improving training](cs231n-neural-networks-3.md) · [Contents](README.md) · [Next · Padding and stride →](padding-and-strides.md)
+[Open full HTML edition](conv-layer.html) · [← Previous · From fully connected layers to convolutions](why-conv.html) · [Contents](README.md) · [Next · Padding and stride →](padding-and-strides.md)
 <!-- /reading-navigation -->
 
 > [Reading index](README.md) · [Original](https://github.com/d2l-ai/d2l-en/blob/23d7a5aecceee57d1292c56e90cce307f183bb0a/chapter_convolutional-neural-networks/conv-layer.md) · [Pinned source](https://github.com/d2l-ai/d2l-en/blob/23d7a5aecceee57d1292c56e90cce307f183bb0a/chapter_convolutional-neural-networks/conv-layer.md)<br>
@@ -611,5 +611,5 @@ In terms of convolutions themselves, they can be used for many purposes, for exa
 [Discussions](https://discuss.d2l.ai/t/17996)
 
 <!-- reading-navigation -->
-[Open full HTML edition](conv-layer.html) · [← Previous · Monitoring and improving training](cs231n-neural-networks-3.md) · [Contents](README.md) · [Next · Padding and stride →](padding-and-strides.md)
+[Open full HTML edition](conv-layer.html) · [← Previous · From fully connected layers to convolutions](why-conv.html) · [Contents](README.md) · [Next · Padding and stride →](padding-and-strides.md)
 <!-- /reading-navigation -->

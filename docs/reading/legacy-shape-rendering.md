@@ -33,7 +33,7 @@ Companion lab: [Manual Shape Rendering](../../labs/research/00-python-manual.md)
 
 </details>
 
-**Historical handout, preserved in full.** This records the older learner text; historical schedules and instructions to complete every reading or old assignment are superseded by the stage syllabus above. Reading links now point to local explanations. Video links retain their source destinations. The current required exercises are linked from the stage syllabus.
+**Historical handout with updated development guidance.** This records the older learner text; historical schedules and instructions to complete every reading or old assignment are superseded by the stage syllabus above. Reading links now point to local explanations. Video links retain their source destinations. The current required exercises are linked from the stage syllabus.
 
 ## Final Exercise
 
@@ -65,7 +65,7 @@ By the end, you will support accepting an XML file as input, that describes a sc
 
 Before starting to code, create a design for your system and go through a design review with your shampooer.
 
-You will use git for this project. Open a git repository and give access to your shampooer. For every step, open a new branch and when you are done submit a pull/merge request to the main branch (to be reviewed by the shampooer).
+Use your assigned GitLab project. Work on a branch, commit your changes, push the branch and open a merge request for mentor review. See the [GitLab walkthrough](../../readings/research-git.html).
 
 ## Important Notes!
 

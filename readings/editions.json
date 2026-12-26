@@ -83,7 +83,7 @@
   "dl-ssd.md": {
     "source": "https://github.com/sgrvinod/a-PyTorch-Tutorial-to-Object-Detection/blob/5d5b75968c3cf1ffd2718bf828a7560b7ee8e8b5/README.md",
     "source_sha256": "e8b9885f4c96630026837549d7da130201b9e3331970a6d585102d8aa375320c",
-    "body": "7e6c2f92ac25160fe96eb4d6fcc8d6d55018a58f55abe803a5a89f9092aa2694",
+    "body": "f2e43020cb3dad0c235481373c7e7e73229156470b0d6ecea2a6d935d1595831",
     "assets": {
       "media/e75d8ddbdb41b2262211970e.webp": {
         "url": "https://raw.githubusercontent.com/sgrvinod/a-PyTorch-Tutorial-to-Object-Detection/master/img/jaccard.jpg",
@@ -706,18 +706,5 @@
       }
     },
     "license": "d2c8d4d429b671e56475c6d132232fd4dd7777c258f878cdde6694283f9b39d7"
-  },
-  "git-recording.md": {
-    "source": "https://git-scm.com/book/en/v2/Git-Basics-Recording-Changes-to-the-Repository",
-    "source_sha256": "a669691c67a1e01f4e05332b09e2f8b5c5769c13dd73421c602e398d7b55e0b6",
-    "body": "ddf5bd09754323593afe2c7bb56fc68adf7f1a307660606e83d269fd2671d933",
-    "assets": {
-      "media/93428ef7b129b538587ef36d.png": {
-        "url": "https://git-scm.com/book/en/v2/images/lifecycle.png",
-        "sha256": "93428ef7b129b538587ef36d091edc4e8b5f4e3f7b917c3e1994bb513f16b3a5",
-        "local_sha256": "93428ef7b129b538587ef36d091edc4e8b5f4e3f7b917c3e1994bb513f16b3a5"
-      }
-    },
-    "license": "10332ca5127ffe7acd5526b0dad1f3b73f0191f725e656e2e86c35bc123aa3e3"
   }
 }

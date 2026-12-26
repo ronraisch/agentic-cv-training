@@ -330,41 +330,6 @@
       }
     ]
   },
-  "missing-semester": {
-    "repo": "missing-semester/missing-semester",
-    "commit": "1d695c94ccafdce3f06d6b9dfe3e6f106097693a",
-    "by": "The Missing Semester of Your CS Education · MIT course staff",
-    "terms": "[CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/)",
-    "licenses": [
-      "license.md"
-    ],
-    "articles": [
-      {
-        "file": "version-control.md",
-        "path": "_2026/version-control.md",
-        "url": "https://missing.csail.mit.edu/2026/version-control/"
-      }
-    ]
-  },
-  "shell-novice": {
-    "repo": "swcarpentry/shell-novice",
-    "commit": "d9a25b64b8e71ea4ddfb962eebb60659d2719625",
-    "by": "Software Carpentry · The Carpentries lesson contributors",
-    "terms": "[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) · code under MIT",
-    "licenses": [
-      "LICENSE.md"
-    ],
-    "articles": [
-      {
-        "file": "02-filedir.md",
-        "path": "episodes/02-filedir.md"
-      },
-      {
-        "file": "04-pipefilter.md",
-        "path": "episodes/04-pipefilter.md"
-      }
-    ]
-  },
   "python-novice-inflammation": {
     "repo": "swcarpentry/python-novice-inflammation",
     "commit": "c3708dae3c6db02d0a6b59c8edd8548737413aa2",
@@ -385,36 +350,6 @@
       {
         "file": "10-defensive.md",
         "path": "episodes/10-defensive.md"
-      }
-    ]
-  },
-  "git-novice": {
-    "repo": "swcarpentry/git-novice",
-    "commit": "13568b4aa711cc24ee1373075d0b8a00abf0b453",
-    "by": "Software Carpentry · The Carpentries lesson contributors",
-    "terms": "[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) · code under MIT",
-    "licenses": [
-      "LICENSE.md"
-    ],
-    "articles": [
-      {
-        "file": "04-changes.md",
-        "path": "episodes/04-changes.md"
-      }
-    ]
-  },
-  "sql-novice-survey": {
-    "repo": "swcarpentry/sql-novice-survey",
-    "commit": "8d39edcaf7c3be01c705ebab273042ece2602cea",
-    "by": "Software Carpentry · The Carpentries lesson contributors",
-    "terms": "[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) · code under MIT",
-    "licenses": [
-      "LICENSE.md"
-    ],
-    "articles": [
-      {
-        "file": "07-join.md",
-        "path": "episodes/07-join.md"
       }
     ]
   },
@@ -794,13 +729,6 @@
         "url": "https://github.com/aosabook/500lines/blob/fba689d101eb5600f5c8f4d7fd79912498e950e2/crawler/crawler.markdown",
         "title": "A Web Crawler With asyncio Coroutines",
         "by": "Copyright (c) A. Jesse Jiryu Davis and Guido van Rossum · [500 Lines or Less](https://aosabook.org/)"
-      },
-      {
-        "file": "web-server.md",
-        "path": "web-server/web-server.markdown",
-        "url": "https://github.com/aosabook/500lines/blob/fba689d101eb5600f5c8f4d7fd79912498e950e2/web-server/web-server.markdown",
-        "title": "A Simple Web Server",
-        "by": "Copyright (c) Greg Wilson · [500 Lines or Less](https://aosabook.org/)"
       }
     ]
   },

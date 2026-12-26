@@ -1,5 +1,5 @@
 <!-- reading-navigation -->
-[Open full HTML edition](image-basics.html) · [← Previous · Matt Pocock’s skills for coding agents](matt-pocock-skills.md) · [Contents](README.md) · [Next · Filtering images, gradients and convolution →](1-image-filters.md)
+[Open full HTML edition](image-basics.html) · [← Previous · Matt Pocock’s skills for coding agents](matt-pocock-skills.md) · [Contents](README.md) · [Next · Vision tasks · what goes in and what comes out →](vision-tasks.html)
 <!-- /reading-navigation -->
 
 > [Reading index](README.md) · [Original](https://datacarpentry.github.io/image-processing/02-image-basics.html) · [Pinned source](https://github.com/datacarpentry/image-processing/blob/4eb7d3c33d95a993fd563fb07d64465969c963f4/episodes/02-image-basics.md)<br>
@@ -1187,5 +1187,5 @@ image formats:
 - Depending on the camera or sensor, various useful pieces of information may be stored in an image file, in the image metadata.
 
 <!-- reading-navigation -->
-[Open full HTML edition](image-basics.html) · [← Previous · Matt Pocock’s skills for coding agents](matt-pocock-skills.md) · [Contents](README.md) · [Next · Filtering images, gradients and convolution →](1-image-filters.md)
+[Open full HTML edition](image-basics.html) · [← Previous · Matt Pocock’s skills for coding agents](matt-pocock-skills.md) · [Contents](README.md) · [Next · Vision tasks · what goes in and what comes out →](vision-tasks.html)
 <!-- /reading-navigation -->

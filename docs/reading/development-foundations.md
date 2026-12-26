@@ -13,9 +13,9 @@ Why does the same program open a file in one terminal and fail in another? You a
 
 - [A relative path uses the current working directory](#from-an-experiment-to-a-reproducible-program)
 
-- [Follow the file and the exit status across two terminals](#linux-and-process-boundaries)
+- [Find your input in the terminal](#linux-and-process-boundaries)
 
-- [Git records the staged snapshot. Which version ran?](#git-as-an-experiment-record)
+- [Can your teammate run the same version?](#git-as-an-experiment-record)
 
 - [Two Python names can change the same list](#python-execution-and-program-design)
 
@@ -64,22 +64,11 @@ Both calls exited successfully. The second process answered “does this file ex
 
 <a name="linux-and-process-boundaries"></a>
 
-## Follow the file and the exit status across two terminals
+## Find your input in the terminal
 
-Ask each terminal for its location with `pwd`. Then compare `python -c "import sys; print(sys.executable)"`. An editor may choose a different interpreter or launch the script inside a container. If the directory strings agree, check that each process can actually see the same data.
+Use `ls` to see the folders available here. If you see `renderer`, use `cd renderer` and then `ls data`. Is `shape.json` in that folder? An editor can launch Python in a different folder from your terminal. The program uses the folder where it starts.
 
-What does silence mean? Run these two lines in a Linux shell. The first command asks Python to stop with an error code without printing anything. The second prints the last command’s exit status.
-
-```text
-python -c "import sys; sys.exit(7)"
-echo $?
-```
-
-You should see 7. Insert a successful `pwd` between the commands and you’ll see 0 instead. Check status immediately. The shell keeps only the latest one in `$?`.
-
-Use `cd` to change directories and `ls -l` to check names and read, write and execute permissions. In `cat run.log | grep shape`, the pipe feeds the file contents from standard output into the search command’s standard input. Standard error travels separately, so a missing-file message can still reach you. Redirecting output with `>` overwrites the chosen file. Child processes inherit exported environment variables as strings. Parse and validate them before using them as settings.
-
-Each process has its own memory. Use `ps` to inspect processes in your terminal and Ctrl+C to interrupt a foreground job. A tmux or screen session can keep the job alive through a disconnect. After a machine failure, check the log and saved output before restarting.
+The [Linux guide for experiments](../../readings/research-shell.html) shows how to find files, keep a copy of a run and check GPU activity.
 
 ### Make the error show the resolved filename
 
@@ -108,21 +97,18 @@ A relative path resolves against the process working directory. The script's loc
 
 <a name="git-as-an-experiment-record"></a>
 
-## Git records the staged snapshot. Which version ran?
+## Can your teammate run the same version?
 
-You stage a fix with `git add render.py`, then edit the file again to print the resolved path. You run the program and commit the fix. Will your teammate see the extra diagnostic?
+You fixed the renderer on a branch and committed the change on your devbox. Your mentor opens the project in GitLab and can’t see it. What’s missing?
 
-| Snapshot | Input handling | Prints path? |
-| --- | --- | --- |
-| Previous commit | Hard-coded | No |
-| Staged for commit | Argument | No |
-| Working file you ran | Argument | Yes |
+<details>
+<summary>Trace the change to your mentor</summary>
 
-Before committing, `git diff --cached` shows the staged fix. Plain `git diff` shows the extra print. A normal `git commit` uses the middle row, leaving that print local.
+Push the branch to GitLab. Open a merge request against the agreed target branch and share the example that shows what changed. Your mentor can check out your branch to test your fix before it is merged.
 
-A commit records a tree of tracked files plus metadata and parent history. The working tree contains your current files; the staging area selects the next commit. A branch is a movable reference to a commit; HEAD identifies the current checkout. Inspect `git status` and `git diff` before staging, and inspect the staged diff before committing. A local commit is not yet a remote backup. Fetch updates your view of the remote; merging combines histories and may require resolving conflicting edits. Resolve a conflict by understanding the intended behavior on both sides, then rerun the relevant example.
+</details>
 
-Use small feature branches and reviewable merge requests for exercises. Keep datasets, checkpoints, generated environments and credentials out of source history. Record their locations and checksums separately. To reproduce a result, check out the commit and load the matching configuration and model artifact, rather than assuming the current branch is equivalent.
+To reproduce a result, share the commit ID, configuration and approved locations of the inputs and checkpoint. Keep private data, weights and credentials out of the repository. Try the [GitLab threshold experiment](../../readings/research-git.html) to see who gets the change at each step.
 
 <a name="python-execution-and-program-design"></a>
 
@@ -223,13 +209,9 @@ Original teaching text covering the cited topics, not a verbatim mirror. These r
 
 - [https://docs.python.org/3/tutorial/](https://docs.python.org/3/tutorial/)
 
-- [https://www.atlassian.com/git/tutorials/learn-git-with-bitbucket-cloud](https://www.atlassian.com/git/tutorials/learn-git-with-bitbucket-cloud)
-
 - [https://www.katacoda.com/courses/docker](https://www.katacoda.com/courses/docker)
 
 - [https://www.tutorialspoint.com/python/index.htm](https://www.tutorialspoint.com/python/index.htm)
-
-- [https://www.tutorialspoint.com/unix/index.htm](https://www.tutorialspoint.com/unix/index.htm)
 
 </details>
 

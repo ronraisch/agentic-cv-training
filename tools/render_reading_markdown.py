@@ -107,7 +107,7 @@ def local_link(url):
         not parts.scheme
         and not parts.netloc
         and parts.path.endswith('.html')
-        and not parts.path.startswith('../playgrounds/')
+        and not parts.path.startswith(('../playgrounds/', '../../readings/'))
     ):
         return urlunsplit(parts._replace(path=parts.path[:-5] + '.md'))
     return url

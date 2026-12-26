@@ -46,11 +46,11 @@ Recommended first-pass study: 10–14 active hours; viewing/reflection: 3–5 ac
 
 | Topic | Local reading | What to understand and apply |
 | --- | --- | --- |
-| Environment, Linux, Git and containers | [Linux, Git, containers and Python foundations](development-foundations.md) | Configure VS Code and your own pod; explain interpreter, image, process and storage boundaries. |
+| Workspace, Linux and GitLab | [Linux, Git, containers and Python foundations](development-foundations.md) | Configure VS Code and your own pod; explain interpreter, image, process and storage boundaries. |
 | Python, modularity and data contracts | [Linux, Git, containers and Python foundations](development-foundations.md)<br>[NumPy, Pandas, data contracts and visual exploration](arrays-data.md) | Complete the manual shape-rendering capstone; trace parsing, geometry and rendering. |
 | Readable code and verification | [Writing good code](good-code.md) | Explain a function's contract, where a rule belongs, and which test would catch a regression. |
 | Advanced Python and concurrency | [Types, decorators, concurrency and interactive experiments](python-tools.md) | Use type hints and explain decorators, caching, queues and workload-dependent parallelism. |
-| Services, HTTP, SQL and integration | [HTTP, SQL, services and application boundaries](development-interfaces.md) | Add polygons, then build and deploy the first SAM2 service and minimal CI/CD by hand. |
+| HTTP, FastAPI and data storage | [HTTP, SQL, services and application boundaries](development-interfaces.md) | Add polygons, then build and deploy the first SAM2 service and minimal CI/CD by hand. |
 | Agent workflows and evidence | [HTTP, SQL, services and application boundaries](development-interfaces.md) | After capstone review, configure OMP/local LLM and selected Matt Pocock skills; verify agent claims. |
 
 ### Back at the loading yard
@@ -63,6 +63,8 @@ Camera B also has a frame 41. Will joining on frame number alone still work?
 No. Use the recording ID together with the frame number, then check that each pair occurs once on each side. A missing result needs its own status.
 
 </details>
+
+Review the [Linux commands](../../readings/research-shell.html) and [GitLab example](../../readings/research-git.html) when you start working on the devbox. Before the service lab, run the [FastAPI example](../../readings/research-api.html) and read the [database overview](../../readings/research-sql.html). SQL syntax is outside the course.
 
 ## Practical work
 

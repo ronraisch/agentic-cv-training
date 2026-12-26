@@ -15,11 +15,11 @@ Three AI reviewers scored each reading independently. They examined the explanat
 | Implementation | 5 |
 | Limitations | 5 |
 
-The median of the three totals determines whether a reading clears the teaching threshold. The minimum is **88 out of 100**, or **90 for receptive fields**. Applying these thresholds to earlier scores moved 26 readings out of the selection. The current sequence includes **74** scored selections. A qualifying article can remain external when redistribution rights are unclear or key demonstrations depend on the live page.
+The median of the three totals determines whether a reading clears the teaching threshold. The minimum is **88 out of 100**, or **90 for receptive fields**. Applying these thresholds to earlier scores moved 26 readings out of the selection. The current sequence and scores are in the [reading order](README.md). A qualifying article can remain external when redistribution rights are unclear or key demonstrations depend on the live page.
 
 ## Blind benchmark
 
-Reviewers received [The Illustrated Transformer](illustrated-transformer.md) as an ordinary candidate without its benchmark label or target score. The original panel gave it **89, 92 and 90**. A fresh panel scored it **90, 90 and 88**. Both medians were **90**. The latest panel scored the same unmarked source 94, 93 and 93 (median 93). The selected table retains the original assessment. This check measures consistency on one strong example and cannot estimate false positives.
+Reviewers received [The Illustrated Transformer](illustrated-transformer.md) as an ordinary candidate without its benchmark label or target score. The original panel gave it **89, 92 and 90**. A fresh panel scored it **90, 90 and 88**. Both medians were **90**. A subsequent panel scored the same unmarked source 94, 93 and 93 (median 93). The selected table retains the original assessment. This check measures consistency on one strong example and cannot estimate false positives.
 
 Seven Keras pages initially hid figures or code. The earlier reviewers reassessed the corrected versions, and the tables retain those corrected scores.
 
@@ -31,28 +31,38 @@ The panel assessed 66 external candidates and one original lesson. Reviewers sam
 
 In *The Illustrated Transformer*, the current token need not get the largest attention weight. For a one-hot target, cross-entropy is the negative logarithm of the target probability. TinyTorch’s loop-fusion example estimates memory traffic savings separately from measured runtime. In the regression lesson, a signed residual can be negative, while absolute and squared losses are nonnegative.
 
+## Researcher curriculum review
+
+The new panel assessed practical application within each lesson’s objective, including how a worked example carries through to implementation. The unmarked Transformer benchmark scored 95, 93 and 94 (median 94). The SSD tutorial moved from 90, 92 and 93 (median 92) to 100, 96 and 97 (median 97). The assessment file preserves both SSD panels. The shell, SQL, ML introduction and fairness scores reflect a second review after revisions to the examples and interactive exercises.
+
 ## Selected readings
 
 | Reading | A | B | C | Median | Evidence from the median review |
 |---|---:|---:|---:|---:|---|
-| [Pro Git · Recording changes](git-recording.md) | 89 | 86 | 90 | **89** | Editing CONTRIBUTING again after staging resolves why a file appears twice in status. The lifecycle diagram anchors a long series of terminal transcripts. |
+| [What is machine learning? Examples, features and labels](ml-introduction.html) | 95 | 92 | 92 | **92** | A noon forecast beats the dry baseline by mean absolute error, then the apparently perfect gauge forecast reveals how future labels leak into features. |
+| [Gradient descent · from one weight to many](gradient-descent.html) | 94 | 95 | 94 | **94** | Changing the step on a quadratic separates crossing the minimum from diverging, then code traces and contour plots extend the argument to multiple variables. |
+| [Batch, layer and group normalization](normalization.html) | 100 | 97 | 98 | **98** | Holding one activation at 3 while brightening the other image links the highlighted reduction axes to a sign flip, saved statistics and a reproducible PyTorch check. |
+| [Setting up the data, weights, regularization and loss](cs231n-neural-networks-2.html) | 93 | 88 | 90 | **90** | The variance derivation and dropout code clarify training choices, with distinct mini-examples for whitening, penalties and loss rather than a single experiment. |
+| [Vision tasks · what goes in and what comes out](vision-tasks.html) | 96 | 92 | 93 | **93** | The shelter photograph turns labels into boxes, masks and points, then a second dog and the floor-area question expose exactly what each output loses. |
+| [Linear regression · from loss to gradient descent and the quiz](regression-course.html) | 99 | 94 | 95 | **95** | Car weight and mileage carry through a numerical loss calculation, parameter adjustment and a sequence of updates that connects the evolving line to its loss curve. |
+| [Fairness · from identifying bias to counterfactual fairness](fairness-course.html) | 94 | 87 | 92 | **92** | Three admissions scenarios pair disparities with evidence about missing applications, past offers and unchecked flags, teaching why a gap alone cannot establish its cause. |
+| [Git and GitLab for researchers](research-git.html) | 93 | 88 | 88 | **88** | A 0.44 detection makes a branch difference visible and the stage selector shows why pushing a change can leave a teammate on the old threshold. |
+| [Linux in a research pod](research-shell.html) | 95 | 91 | 94 | **94** | Three timestamps link the backup commands to GPU load and step counts, though the lesson never shows how to display the file times used in the diagnosis. |
+| [What is an API? Build one with FastAPI](research-api.html) | 94 | 92 | 93 | **93** | The runnable client and server turn one score list into two successful counts and a validation failure, with a final equality case testing the contract. |
+| [What are SQL, SQLite and PostgreSQL for?](research-sql.html) | 92 | 87 | 91 | **91** | Switching databases traces the same image to two, one or zero boxes and distinguishes missing rows from lost work, though the display gives counts without drawing the boxes. |
 | [Introducing scikit-learn](introducing-sklearn.md) | 93 | 89 | 92 | **92** | Iris tables lead to a reusable fit/predict sequence and a digit confusion matrix with actual errors. The unsupervised estimators get much less explanation. |
 | [Maximum likelihood and regularization](maximum-likelihood.md) | 88 | 86 | 91 | **88** | Nine heads in thirteen flips grounds likelihood, curvature and uncertainty, with simulations and regularity caveats. Fisher information and asymptotic proofs demand considerable background. |
 | [Importance of Feature Scaling](ml-scaling.md) | 90 | 91 | 92 | **91** | Wine feature ranges explain distorted neighborhoods, then PCA plots connect to held-out scores. Good noise caveat, though PCA and regularization need prior knowledge. |
 | [Demo of HDBSCAN clustering algorithm](ml-hdbscan.md) | 88 | 84 | 88 | **88** | Rescaling the same blobs and then mixing densities isolates two failures of fixed epsilon. Parameter sweeps are useful, but the tree and cluster selection remain abstract. |
-| [A PyTorch tutorial to object detection](dl-ssd.md) | 90 | 92 | 93 | **92** | Box coordinates, prior grids, matching and suppression build on one another. Excellent imbalance rationale, though VGG conversion detail interrupts the detector story. |
+| [A PyTorch tutorial to object detection](dl-ssd.md) | 100 | 96 | 97 | **97** | The same detection problem drives prior placement, matching, hard-negative mining and suppression before the training and inference walkthrough. |
 | [Replicating a vision transformer in PyTorch](dl-vit.md) | 85 | 89 | 88 | **88** | Hand-calculated patch shapes and successive modules connect equations to code. Scratch and pretrained results clarify data needs, but long setup and repeated code slow scanning. |
 | [Why build a network this way?](architecture-choices.md) | 93 | 93 | 93 | **93** | One bright pixel, a cancelling residual and the 14-region crossover turn design claims into testable predictions. The script reproduces the numbers. The opening caption claims overlap despite a visible gap, and the jump to Jacobians is abrupt. |
 | [Visualizing A Neural Machine Translation Model (Mechanics of Seq2seq Models With Attention)](attention.html) | 90 | 89 | 93 | **90** | Unrolling the same translation reveals the fixed-context bottleneck and an alignment heatmap shows reordered words. The decoder walkthrough defers the actual scoring function. |
 | [A Visual and Interactive Guide to the Basics of Neural Networks](basics.html) | 93 | 92 | 94 | **93** | Tuning house-price weights manually before automating descent makes squared error tangible. Adding bathrooms motivates multiple inputs, but held-out prediction gets little attention. |
-| [Navigating files and directories](02-filedir.md) | 88 | 92 | 88 | **88** | A changing directory tree grounds relative paths and exercises expose common navigation errors. |
-| [Pipes and filters](04-pipefilter.md) | 89 | 90 | 89 | **89** | Replacing intermediate files with pipes makes data flow visible and exposes redirection mistakes. |
 | [A visual introduction to NumPy](visual-numpy.md) | 86 | 88 | 88 | **88** | Colored cells carry indexing through loss calculations but invalid shapes receive little treatment. |
 | [Broadcasting arrays](computation-on-arrays-broadcasting.md) | 94 | 96 | 93 | **94** | Ghost cells and a failed shape match explain broadcasting before the grid example. |
 | [Contingent: A Fully Dynamic Build System](contingent.md) | 92 | 95 | 97 | **95** | Document dependency graphs make stale outputs concrete but the complete scheduler is demanding. |
 | [A Web Crawler With asyncio Coroutines](crawler.md) | 91 | 91 | 95 | **91** | Evolving a crawler exposes callback complexity but early coroutine syntax dates the implementation. |
-| [CS50 · HTTP and Django](cs50-web-2020-3.md) | 92 | 92 | 86 | **92** | Shared tasks expose the need for sessions after routes and forms build the same app. |
-| [CS50 · Relating tables with SQL](cs50-sql-1.md) | 95 | 95 | 94 | **95** | Author relationships lead from diagrams to joins, though duplicate-row pitfalls deserve more emphasis. |
 | [Image Basics](image-basics.md) | 92 | 91 | 92 | **92** | Pixel zoom, a single NumPy edit and compression figures explain representation. The BMP storage-order explanation overlooks bottom-up bitmaps. |
 | [Filtering images, gradients and convolution](1-image-filters.md) | 94 | 96 | 96 | **96** | Step signals lead to image filters and reveal the cost of smoothing edges. |
 | [Image thresholding](thresholding.md) | 87 | 93 | 96 | **93** | Uneven lighting motivates adaptive thresholds and histograms reveal noise effects. |
@@ -106,18 +116,15 @@ In *The Illustrated Transformer*, the current token need not get the largest att
 | [Knowledge distillation](knowledge-distillation.md) | 89 | 91 | 89 | **89** | CIFAR comparisons extend soft targets to intermediate features and expose representation mismatch. |
 | [INT8 quantization, rounding and saturation](int8-grid.md) | 94 | 96 | 97 | **96** | The affine grid connects zero points to code and distinguishes rounding from saturation. |
 | [Extending TinyTorch — LoRA and compilation](tinytorch-extensions.md) | 93 | 90 | 92 | **92** | Seven trainable LoRA values replace twelve and the traffic calculation distinguishes symbolic tracing from hypothetical loop fusion. |
-| [Basic Branching and Merging](git-branching.md) | 96 | 96 | 96 | **96** | An urgent hotfix gives each commit diagram a purpose, though the conflict example covers only a small text edit. |
-| [Linear regression: Loss](regression-loss.md) | 88 | 88 | 86 | **88** | Residual arrows and the car example lead into outlier sensitivity, though calling a signed residual negative loss can confuse beginners. |
 | [Computing Receptive Fields of Convolutional Neural Networks](receptive-fields.md) | 90 | 92 | 89 | **90** | Tracing input boundaries into branched graphs exposes alignment failures, but the later recurrences demand careful rereading. |
 
 ## Course references
 
-These two readings support specific course exercises. Both fall below 88 and are excluded from the selected total.
+Writing good code is a course reference and is excluded from the scored total.
 
 | Reading | A | B | C | Median | Evidence from the median review |
 |---|---:|---:|---:|---:|---|
 | [Writing good code](writing-good-code.md) | 84 | 84 | 85 | **84** | The six-pixel crop and threshold tests make regressions observable, though the long middle section has few visual anchors. |
-| [Fairness: Types of bias](types-of-bias.md) | 58 | 62 | 57 | **58** | Résumé screening scenarios distinguish forms of bias, though expandable examples hide the distinctions during a quick scan. |
 
 ## ML primer
 
@@ -144,11 +151,8 @@ The first 26 entries moved here when the threshold rose from 85 to 88. Earlier e
 
 | Reading | A | B | C | Median | Evidence from the median review |
 |---|---:|---:|---:|---:|---|
-| [Tracking changes in Git](04-changes.md) | 87 | 89 | 86 | **87** | Repeated edits and status checks clarify staging, though the diagrams omit detailed diffs. |
-| [CS50 · Git](cs50-web-2020-1.md) | 86 | 88 | 86 | **86** | A branching diagram and terminal conflict trace make version divergence actionable. |
 | [Analyzing patient data](02-numpy.md) | 84 | 87 | 85 | **85** | Patient-by-day diagrams clarify axis reductions and slicing, with few malformed data cases. |
 | [Defensive programming](10-defensive.md) | 86 | 89 | 86 | **86** | Interval diagrams and failing assertions drive tests that clarify ambiguous function behavior. |
-| [A Simple Web Server](web-server.md) | 85 | 87 | 90 | **87** | Message layouts anchor progressive request handling but the code depends on obsolete Python interfaces. |
 | [Fourier transforms](fourier-transform.md) | 81 | 87 | 85 | **85** | Frequency masks produce visible ringing, though the spatial frequency explanation is brief. |
 | [Hough line detection](houghlines.md) | 86 | 87 | 86 | **86** | Parameter-space intersections explain voting before Sudoku line detection, with little threshold sensitivity testing. |
 | [Camera calibration](calibration.md) | 86 | 87 | 85 | **86** | Checkerboard corners lead to corrected images and reprojection RMSE, without a poor calibration comparison. |
@@ -169,7 +173,6 @@ The first 26 entries moved here when the threshold rose from 85 to 88. Earlier e
 | [VAE: Variational Auto-Encoder (2013)](vae-2013.md) | 83 | 86 | 90 | **86** | Digit grids connect latent sampling to posterior approximation but the derivation is long. |
 | [CLIP and zero-shot classification](clip-2103.md) | 82 | 85 | 85 | **85** | Matched pairs and symmetric loss lead to zero-shot labels but no complete training run follows. |
 | [Searching product reviews with text and images](multimodal-retrieval-amazon-reviews.md) | 86 | 86 | 84 | **86** | Highlighted stages and reordered products reveal reranking, but a single case gives weak performance evidence. |
-| [Combining tables with SQL joins](07-join.md) | 80 | 86 | 81 | **81** | Radiation queries build from keys to joins, though intermediate row combinations deserve a diagram. |
 | [Creating functions](08-func.md) | 83 | 85 | 80 | **83** | Temperature conversion builds toward scope and return mistakes, though execution flow stays mostly textual. |
 | [Asynchronous computation](async-computation.md) | 83 | 83 | 78 | **83** | Queue timelines reveal why printing blocks work, though framework-specific synchronization can confuse beginners. |
 | [Concurrency and async / await](async.md) | 81 | 85 | 81 | **81** | Burger queues distinguish waiting from parallel work but the analogy outweighs executable examples. |
@@ -194,7 +197,6 @@ The first 26 entries moved here when the threshold rose from 85 to 88. Earlier e
 | [Fine-tuning SegFormer](semantic-segmentation-fine-tuning-inference.md) | 81 | 80 | 79 | **80** | Road masks connect training to deployment but external services complicate practice. |
 | [Single Shot Multibox Detection](ssd.md) | 74 | 72 | 74 | **77** | TinySSD tensor checks ground multiscale prediction, but the single overview cannot show matching errors. |
 | [Image compression with SVD](tutorial-svd.md) | 74 | 72 | 78 | **77** | Image reconstruction connects rank to axis order, but readers must run the plotting code to see it. |
-| [Git’s version history and branches](version-control.md) | 71 | 75 | 68 | **71** | Snapshot trees and pseudocode explain Git objects, while branching needs a more sustained worked example. |
 | [Vision Transformers](vision-transformer.md) | 79 | 76 | 77 | **77** | Patch dimensions are tested before encoder assembly, while attention itself assumes prior reading. |
 
 ## Additional candidates below the threshold

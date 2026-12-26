@@ -2,7 +2,7 @@
 
 **Offline:** Open [README.html](README.html) in a browser from your local copy of the repository. GitHub displays HTML as source. The browser version keeps the interactive lessons, diagrams and navigation together. See the [comparison sheets and original articles](source-catalog.md) and [verification limits](FIDELITY.md).
 
-Choose your stage and open the topic you’re studying. The course lesson on architecture decisions includes its own experiment. Imported articles link to their sources and keep the authors’ wording. The number beside it is the median of three independent reviewer scores out of 100. The cutoff is 88, or 90 for receptive fields. Required course references sit outside this ranking. The requested references include Writing good code (84), Types of bias (58), pandas (80), feedforward networks (81), the explainability chart (52) and both coding-agent references.
+Use the HTML edition for the full course, including the exercises. Scores are medians from three reviews. The cutoff is 88, or 90 for receptive fields and the architecture lesson. Required course references are marked separately. You’ll find optional background inside the readings that use it.
 
 [Development](#development) · [Computer vision](#computer-vision) · [Machine learning](#machine-learning) · [Deep learning](#deep-learning)
 
@@ -12,12 +12,10 @@ See [coverage and remaining gaps](COVERAGE.md) for topics that still need the co
 
 [Stage syllabus](../docs/syllabi/development.md)
 
-### Shell and version control
+### Working in the research environment
 
-- [Navigating files and directories](02-filedir.md) · 88
-- [Pipes and filters](04-pipefilter.md) · 89
-- [Pro Git · Recording changes](git-recording.md) · 89
-- [Basic branching and merging](git-branching.md) · 96
+- [Linux in a research pod](research-shell.html) · 94
+- [Git and GitLab for researchers](research-git.html) · 88
 
 ### Python and arrays
 
@@ -31,10 +29,10 @@ See [coverage and remaining gaps](COVERAGE.md) for topics that still need the co
 - [Contingent: A Fully Dynamic Build System](contingent.md) · 95
 - [A Web Crawler With asyncio Coroutines](crawler.md) · 91
 
-### HTTP, services and SQL
+### APIs and databases
 
-- [CS50 · HTTP and Django](cs50-web-2020-3.md) · 92
-- [CS50 · Relating tables with SQL](cs50-sql-1.md) · 95
+- [What is an API? Build one with FastAPI](research-api.html) · 93
+- [What are SQL, SQLite and PostgreSQL for?](research-sql.html) · 91
 
 ### Working with coding agents
 
@@ -48,6 +46,8 @@ See [coverage and remaining gaps](COVERAGE.md) for topics that still need the co
 ### How a computer represents an image
 
 - [Image basics · pixels, arrays and color](image-basics.md) · 92
+
+- [Vision tasks · what goes in and what comes out](vision-tasks.html) · 93
 
 ### Pixels and filters
 
@@ -69,14 +69,16 @@ See [coverage and remaining gaps](COVERAGE.md) for topics that still need the co
 
 ### Datasets, regression and validation
 
+- [What is machine learning? Examples, features and labels](ml-introduction.html) · 92
 - [Introducing scikit-learn](introducing-sklearn.md) · 92
 - [Exploring tabular data](01-tabular-data-exploration.md) · 89
 - [Importance of Feature Scaling](ml-scaling.md) · 91
+- [Linear regression · from loss to gradient descent and the quiz](regression-course.html) · 95
+- [Gradient descent · from one weight to many](gradient-descent.html) · 94
 - [In Depth: Linear Regression](linear-regression-examples.md) · 97
-- [Linear regression · Loss](regression-loss.md) · 88
 - [Maximum likelihood and regularization](maximum-likelihood.md) · 88
 - [Logistic regression](logistic-regression.md) · 89
-- [Types of bias](types-of-bias.md) · Required
+- [Fairness · from identifying bias to counterfactual fairness](fairness-course.html) · 92
 - [Hyperparameters and model validation](hyperparameters-and-model-validation.md) · 97
 - [Cross-validation with groups](cross-validation-grouping.md) · 90
 
@@ -115,18 +117,23 @@ See [coverage and remaining gaps](COVERAGE.md) for topics that still need the co
 
 - [A visual and interactive guide to neural networks](basics.html) · 93
 - [Feedforward networks and activations](feedforward.html) · Required
+- [PyTorch · A 60 Minute Blitz](pytorch-blitz.html) · Required
 - [Linear classification](cs231n-linear-classify.html) · 97
 - [Optimization and gradient descent](cs231n-optimization-1.md) · 96
 - [Backpropagation and computational graphs](cs231n-optimization-2.md) · 95
 - [Neural networks and architectures](cs231n-neural-networks-1.md) · 91
+- [Setting up the data, weights, regularization and loss](cs231n-neural-networks-2.html) · 90
+- [Batch, layer and group normalization](normalization.html) · 98
 - [Monitoring and improving training](cs231n-neural-networks-3.md) · 94
 
 ### CNNs, feature maps and transfer
 
 Try [one 5×5 filter versus two 3×3 filters](../docs/reading/dl-cnns.md#pixel-paths) alongside the Distill reading. Move one bright pixel from the corner to the centre and predict which output changes.
 
+- [From fully connected layers to convolutions](why-conv.html) · Required
 - [Image convolutions](conv-layer.md) · 91
 - [Padding and stride](padding-and-strides.md) · 89
+- [Pooling](pooling.html) · Required
 - [Computing receptive fields of convolutional neural networks](receptive-fields.html) · 90
 - [Convolutional networks](cs231n-convolutional-networks.html) · 93
 - [Why build a network this way?](architecture-choices.md) · 93
@@ -147,7 +154,7 @@ Try [one 5×5 filter versus two 3×3 filters](../docs/reading/dl-cnns.md#pixel-p
 
 - [Region-based CNNs](rcnn.md) · 89
 - [YOLO: You Look Only Once (The 1st Version)](yolo-version-1.md) · 91
-- [A PyTorch tutorial to object detection](dl-ssd.md) · 92
+- [A PyTorch tutorial to object detection](dl-ssd.md) · 97
 - [Object Detection: Non-Maximum Suppression (NMS)](object-detection-non-maximum-suppression.md) · 92
 
 ### Self-supervision and segmentation
@@ -177,6 +184,6 @@ The order above drives the Previous and Next links. After changing the list loca
 
 Keep the entire repository together. An offline Markdown viewer that supports math and HTML can display the local text, figures, formulas and expandable sections. The coding glossary and skill instructions are included locally. The CTC, receptive field and Stanford CNN lessons link to local interactive demos. YouTube embeds require a connection and include searchable titles. Animations in the diffusion, SSD and ViT readings open as local WebM files. The [architecture experiment](architecture/experiment.py) runs offline with standard Python 3.10 or later. Source citations, hosted demos, and downloads outside the repository require a connection. The image basics lesson includes the two sample image files locally. Running code examples can require preinstalled dependencies and datasets. Open the supplied HTML files directly in Chrome. Regenerating them from Markdown can discard interactive content and figures.
 
-This collection is for noncommercial training. Each source keeps its own terms, including restrictions on adaptations and commercial use. See the header on each reading and the [license files](licenses/). Third-party credits still apply, including [Git by Randall Munroe](https://xkcd.com/1597/) under [CC BY-NC 2.5](https://creativecommons.org/licenses/by-nc/2.5/).
+This collection is for noncommercial training. Each source keeps its own terms, including restrictions on adaptations and commercial use. See the header on each reading and the [license files](licenses/).
 
 [Sources and revisions](sources.json) · [Web snapshots and hashes](web.json) · [Linked assets](linked.json) · [Verification records](checksums.json) · [Additional editions](editions.json) · [Reproduction instructions](REVIEWS.md#checking-the-copies)

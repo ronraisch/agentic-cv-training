@@ -6,7 +6,18 @@
 
 [Deep Learning syllabus](../syllabi/deep.md) · [Oriented detection](../../labs/research/04-oriented-detection.md) · [Ordinary-camera video](../../labs/research/05-video.md) · [RabbitMQ/SAM3](../../labs/research/05b-rabbitmq-sam3-detector.md)
 
-The loss went down. Did the layer you meant to train actually change? Trace one adjustable number from the input to a saved prediction. This short companion is optional once you can demonstrate the same checks on your model.
+The loss went down. Did the layer you meant to train actually change? Trace one adjustable number from the input to a saved prediction. Start with the notebook. Use the worked checks below when you need to explain the result.
+
+## Notebook exercise · Can you tell a horizontal stripe from a vertical one?
+
+Before training the detector, create a notebook called `stripe_classifier.ipynb`. Use the [PyTorch Blitz](../../readings/pytorch-blitz.html) as a reference and your prepared PyTorch environment. This is a short CPU exercise. You can make the entire dataset in memory.
+
+1. Set a seed. Make 64 grayscale images of size 8 × 8 with random pixel intensities between 0 and 0.2. Add 0.8 to the two center columns of even-numbered examples and to the two center rows of odd-numbered ones. Label vertical stripes 0 and horizontal stripes 1. Plot both, with their labels.
+2. Make a fresh batch of 16 test images with the same recipe. Show the input shape `[64, 1, 8, 8]` and the integer target shape `[64]`. Explain what each axis means.
+3. Use `Flatten` and a linear layer with 64 inputs and two outputs. Show one pair of raw scores. Train for ten full-batch steps with cross-entropy and SGD at learning rate 0.1. Record the loss. Save a **clone** of one weight before the first step and show its gradient and value after that step.
+4. Switch to evaluation mode and disable gradient tracking. Show two predictions and the number correct out of 16. Swap the order of two test images. Does the prediction follow the image or its position? Explain why the original alternating order could hide a bad test.
+
+Restart the kernel and run all cells. Walk your mentor through every cell in your own words, from the pixels to the two scores, the gradient, the weight update and the final decision. Explain why perfect results here tell you little about photographs.
 
 ## A reshape can mix pixels and channels before training begins
 

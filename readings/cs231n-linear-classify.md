@@ -1,5 +1,5 @@
 <!-- reading-navigation -->
-[Open full HTML edition](cs231n-linear-classify.html) · [← Previous · Feedforward networks and activations](feedforward.html) · [Contents](README.md) · [Next · Optimization and gradient descent →](cs231n-optimization-1.md)
+[Open full HTML edition](cs231n-linear-classify.html) · [← Previous · PyTorch · A 60 Minute Blitz](pytorch-blitz.html) · [Contents](README.md) · [Next · Optimization and gradient descent →](cs231n-optimization-1.md)
 <!-- /reading-navigation -->
 
 > [Reading index](README.md) · [Original](https://github.com/cs231n/cs231n.github.io/blob/8ec57ccfc32379ae4b37c45de949af359673f92f/linear-classify.md) · [Pinned source](https://github.com/cs231n/cs231n.github.io/blob/8ec57ccfc32379ae4b37c45de949af359673f92f/linear-classify.md)<br>
@@ -445,5 +445,5 @@ These readings are optional and contain pointers of interest.
 - [Deep Learning using Linear Support Vector Machines](https://arxiv.org/abs/1306.0239) from Charlie Tang 2013 presents some results claiming that the L2SVM outperforms Softmax.
 
 <!-- reading-navigation -->
-[Open full HTML edition](cs231n-linear-classify.html) · [← Previous · Feedforward networks and activations](feedforward.html) · [Contents](README.md) · [Next · Optimization and gradient descent →](cs231n-optimization-1.md)
+[Open full HTML edition](cs231n-linear-classify.html) · [← Previous · PyTorch · A 60 Minute Blitz](pytorch-blitz.html) · [Contents](README.md) · [Next · Optimization and gradient descent →](cs231n-optimization-1.md)
 <!-- /reading-navigation -->
