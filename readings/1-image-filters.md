@@ -1,5 +1,5 @@
 <!-- reading-navigation -->
-[← Previous · Vision tasks · what goes in and what comes out](vision-tasks.html) · [Contents](README.md) · [Next · MIT · Fourier analysis →](mit-fourier.html)
+[← Previous · Vision tasks · what goes in and what comes out](vision-tasks.html) · [Contents](README.md) · [Next · MIT · Fourier analysis →](mit-fourier.md)
 <!-- /reading-navigation -->
 
 > [Reading index](README.md) · [Original](https://github.com/scikit-image/skimage-tutorials/blob/26e2d4d27113a86b9dd99dc7e559ab25aa782436/lectures/solutions/1_image_filters.ipynb) · [Pinned source](https://github.com/scikit-image/skimage-tutorials/blob/26e2d4d27113a86b9dd99dc7e559ab25aa782436/lectures/solutions/1_image_filters.ipynb)<br>
@@ -1082,5 +1082,5 @@ Take a look at this [neat feature](https://github.com/scikit-image/scikit-image/
 ![cycle spinning](media/54e523cca2f2d2e531b49d01.png)
 
 <!-- reading-navigation -->
-[← Previous · Vision tasks · what goes in and what comes out](vision-tasks.html) · [Contents](README.md) · [Next · MIT · Fourier analysis →](mit-fourier.html)
+[← Previous · Vision tasks · what goes in and what comes out](vision-tasks.html) · [Contents](README.md) · [Next · MIT · Fourier analysis →](mit-fourier.md)
 <!-- /reading-navigation -->

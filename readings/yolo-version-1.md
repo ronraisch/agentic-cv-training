@@ -6,12 +6,13 @@
 > Naoki Shibuya · [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/) · code under MIT unless otherwise stated · [LICENSE](licenses/naokishibuya.github.io-LICENSE.txt)<br>
 > Markdown edition. Formatting and resource links converted for this collection.
 
+> Course adaptation · Python examples replace other programming languages.
+
 ---
 
 # YOLO: You Look Only Once (The 1st Version)
 
 An object detection model that is very fast, pretty accurate, yet simple.
-
 
 
 <img src="media/c93414b24feac20dea9f2fed.png" alt="YOLO: You Look Only Once (The 1st Version)"/>
@@ -98,17 +99,19 @@ The last fully-connected layer outputs a 1470-dimensional vector, which has the 
 
 At a glance, this may not make any obvious sense. But if you look closely, there are 49 sets of values. 49 is the number of grid cells (= 7 x 7). In other words, each cell contains 30 (= 1470 / 49) values. So, YOLO can treat the 1470-dimensional vector like a 7 x 7 x 30 tensor of predictions.
 
-As a side note, the YOLO implementation ([Darknet](https://github.com/pjreddie/darknet)) copies the predicted values into an array of below C struct, a C programming language construct representing a collection of variables under a single name.
+Darknet groups the predicted values for each detection in a C struct. Here is the same record as a Python dataclass.
 
-```C++
-typedef struct detection{
-    box bbox;
-    int classes;
-    float *prob;
-    float *mask;
-    float objectness;
-    int sort_class;
-} detection;
+```python
+from dataclasses import dataclass
+
+@dataclass
+class Detection:
+    bbox: tuple[float, float, float, float]
+    classes: int
+    prob: list[float]
+    mask: list[float] | None
+    objectness: float
+    sort_class: int
 ```
 
 However, we don't need to go that route to understand YOLO. In short, the detector converts the feature maps (7 x 7 x 1024) into predictions (7 x 7 x 30). The paper says the same thing without programming details:

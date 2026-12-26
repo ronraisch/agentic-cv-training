@@ -280,7 +280,6 @@ Do NOT close or modify any parent issue.
 ```
 
 
-
 ```markdown
 <issue-template>
 
@@ -1602,11 +1601,9 @@ For a state or control-flow change:
 
 - Show the whole block when most of it is new, when omitted context would hide ownership or order, or when the user needs a copyable target shape:
 
-```ts
-function expandSkill(command: string): string {
-  const skillName = command.slice(1);
-  return `use the ${skillName} skill`;
-}
+```python
+def expand_skill(command: str) -> str:
+    return f"use the {command[1:]} skill"
 ```
 
 ###### Guidance
@@ -1700,26 +1697,27 @@ Good interfaces make testing natural:
 
 1. **Accept dependencies, don't create them.**
 
-   ```typescript
-   // Testable
-   function processOrder(order, paymentGateway) {}
+   ```python
+   # Testable
+   def process_order(order, payment_gateway):
+       ...
 
-   // Hard to test
-   function processOrder(order) {
-     const gateway = new StripeGateway();
-   }
+   # Hard to test
+   def process_order_with_fixed_gateway(order):
+       gateway = StripeGateway()
+       ...
    ```
 
 2. **Return results, don't produce side effects.**
 
-   ```typescript
-   // Testable
-   function calculateDiscount(cart): Discount {}
+   ```python
+   # Testable
+   def calculate_discount(cart):
+       return cart.total * cart.discount_rate
 
-   // Hard to test
-   function applyDiscount(cart): void {
-     cart.total -= discount;
-   }
+   # Hard to test
+   def apply_discount(cart):
+       cart.total -= calculate_discount(cart)
    ```
 
 3. **Small surface area.** Fewer methods = fewer tests needed. Fewer params = simpler test setup.

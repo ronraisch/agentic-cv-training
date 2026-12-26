@@ -6,6 +6,8 @@
 > Copyright (c) Brandon Rhodes and Daniel Rocco · [500 Lines or Less](https://aosabook.org/) · CC BY, code under MIT · [LICENSE.md](licenses/500lines-LICENSE.md.txt)<br>
 > Markdown edition. Formatting and resource links converted for this collection.
 
+> Course adaptation · Python examples replace other programming languages.
+
 ---
 
 # Contingent: A Fully Dynamic Build System
@@ -645,12 +647,11 @@ Coming from other languages and traditions,
 one might have expected to see
 user-defined classes and interfaces for everything in the system:
 
-```java
-    Graph g = new ConcreteGraph();
-    Node indexRstNode = new StringNode("index.rst");
-    Node indexHtmlNode = new StringNode("index.html");
-    Edge indexEdge = new DirectedEdge(indexRstNode, indexHtmlNode);
-    g.addEdge(indexEdge);
+```python
+graph = ConcreteGraph()
+source = StringNode("index.rst")
+target = StringNode("index.html")
+graph.add_edge(DirectedEdge(source, target))
 ```
 
 The Python language and community explicitly and intentionally emphasize

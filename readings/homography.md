@@ -6,19 +6,17 @@
 > OpenCV contributors · Apache-2.0 · [LICENSE](licenses/opencv-LICENSE.txt) · [COPYRIGHT](licenses/opencv-COPYRIGHT.txt)<br>
 > Markdown edition. Formatting and resource links converted for this collection.
 
+> Course adaptation · Python examples replace other programming languages.
+
 ---
 
 Basic concepts of the homography explained with code
 ====================================================
 
 
-
-
-
 |    |    |
 | -: | :- |
 | Compatibility | OpenCV >= 3.0 |
-
 
 
 Introduction
@@ -45,9 +43,6 @@ Basic theory
 Briefly, the planar homography relates the transformation between two planes (up to a scale factor):
 
 
-
-
-
 ```math
 s
   \begin{bmatrix}
@@ -71,9 +66,6 @@ s
   1
   \end{bmatrix}
 ```
-
-
-
 
 
 The homography matrix is a `3x3` matrix but with 8 DoF (degrees of freedom) as it is estimated up to a scale. It is generally normalized (see also [1](#lecture_16))
@@ -122,10 +114,13 @@ This can be tested easily using a chessboard object and `findChessboardCorners()
 The first thing consists to detect the chessboard corners, the chessboard size (`patternSize`), here `9x6`, is required:
 
 
-```cpp
+```python
+import cv2 as cv
+import numpy as np
 
-    vector<Point2f> corners;
-    bool found = findChessboardCorners(img, patternSize, corners);
+found, corners = cv.findChessboardCorners(img, patternSize)
+if not found:
+    raise ValueError("Chessboard not found")
 ```
 
 
@@ -134,89 +129,56 @@ The first thing consists to detect the chessboard corners, the chessboard size (
 The object points expressed in the object frame can be computed easily knowing the size of a chessboard square:
 
 
-```cpp
-
-        for( int i = 0; i < boardSize.height; i++ )
-            for( int j = 0; j < boardSize.width; j++ )
-                corners.push_back(Point3f(float(j*squareSize),
-                                          float(i*squareSize), 0));
+```python
+def calcChessboardCorners(boardSize, squareSize):
+    width, height = boardSize
+    return np.array([(x * squareSize, y * squareSize, 0)
+                     for y in range(height) for x in range(width)], dtype=np.float32)
 ```
 
 
 The coordinate `Z=0` must be removed for the homography estimation part:
 
 
-```cpp
-
-    vector<Point3f> objectPoints;
-    calcChessboardCorners(patternSize, squareSize, objectPoints);
-    vector<Point2f> objectPointsPlanar;
-    for (size_t i = 0; i < objectPoints.size(); i++)
-    {
-        objectPointsPlanar.push_back(Point2f(objectPoints[i].x, objectPoints[i].y));
-    }
+```python
+objectPoints = calcChessboardCorners(patternSize, squareSize)
+objectPointsPlanar = objectPoints[:, :2].copy()
 ```
 
 
 The image points expressed in the normalized camera can be computed from the corner points and by applying a reverse perspective transformation using the camera intrinsics and the distortion coefficients:
 
 
-```cpp
-
-    FileStorage fs( samples::findFile( intrinsicsPath ), FileStorage::READ);
-    Mat cameraMatrix, distCoeffs;
-    fs["camera_matrix"] >> cameraMatrix;
-    fs["distortion_coefficients"] >> distCoeffs;
+```python
+fs = cv.FileStorage(cv.samples.findFile(intrinsicsPath), cv.FILE_STORAGE_READ)
+cameraMatrix = fs.getNode("camera_matrix").mat()
+distCoeffs = fs.getNode("distortion_coefficients").mat()
+fs.release()
 ```
 
 
-
-```cpp
-
-    vector<Point2f> imagePoints;
-    undistortPoints(corners, imagePoints, cameraMatrix, distCoeffs);
+```python
+imagePoints = cv.undistortPoints(corners, cameraMatrix, distCoeffs)
 ```
 
 
 The homography can then be estimated with:
 
 
-```cpp
-
-    Mat H = findHomography(objectPointsPlanar, imagePoints);
-    cout << "H:\n" << H << endl;
+```python
+H, _ = cv.findHomography(objectPointsPlanar, imagePoints)
+print(H)
 ```
 
 
 A quick solution to retrieve the pose from the homography matrix is (see [5](#pose_ar)):
 
 
-```cpp
-
-    // Normalization to ensure that ||c1|| = 1
-    double norm = sqrt(H.at<double>(0,0)*H.at<double>(0,0) +
-                       H.at<double>(1,0)*H.at<double>(1,0) +
-                       H.at<double>(2,0)*H.at<double>(2,0));
-
-    H /= norm;
-    Mat c1  = H.col(0);
-    Mat c2  = H.col(1);
-    Mat c3 = c1.cross(c2);
-
-    Mat tvec = H.col(2);
-    Mat R(3, 3, CV_64F);
-
-    for (int i = 0; i < 3; i++)
-    {
-        R.at<double>(i,0) = c1.at<double>(i,0);
-        R.at<double>(i,1) = c2.at<double>(i,0);
-        R.at<double>(i,2) = c3.at<double>(i,0);
-    }
+```python
+H /= np.linalg.norm(H[:, 0])
+c1, c2, t = H.T
+R = np.column_stack((c1, c2, np.cross(c1, c2)))
 ```
-
-
-
-
 
 
 ```math
@@ -246,13 +208,6 @@ A quick solution to retrieve the pose from the homography matrix is (see [5](#po
 ```
 
 
-
-
-
-
-
-
-
 ```math
 \begin{aligned}
   \mathbf{H} &= \lambda \mathbf{K} \left[ \mathbf{r_1} \;  \mathbf{r_2} \;  \mathbf{t} \right ] \\
@@ -262,31 +217,19 @@ A quick solution to retrieve the pose from the homography matrix is (see [5](#po
 ```
 
 
-
-
-
 This is a quick solution (see also [2](#projective_transformations)) as this does not ensure that the resulting rotation matrix will be orthogonal and the scale is estimated roughly by normalize the first column to 1.
 
 A solution to have a proper rotation matrix (with the properties of a rotation matrix) consists to apply a polar decomposition, or orthogonalization of the rotation matrix
 (see [6](#polar_decomposition) or [7](#polar_decomposition_svd) or [8](#polar_decomposition_svd_2) or [9](#Kabsch_algorithm) for some information):
 
 
-```cpp
-
-    cout << "R (before polar decomposition):\n" << R << "\ndet(R): " << determinant(R) << endl;
-    Mat_<double> W, U, Vt;
-    SVDecomp(R, W, U, Vt);
-    R = U*Vt;
-    double det = determinant(R);
-    if (det < 0)
-    {
-        Vt.at<double>(2,0) *= -1;
-        Vt.at<double>(2,1) *= -1;
-        Vt.at<double>(2,2) *= -1;
-
-        R = U*Vt;
-    }
-    cout << "R (after polar decomposition):\n" << R << "\ndet(R): " << determinant(R) << endl;
+```python
+print(R, np.linalg.det(R))
+U, _, Vt = np.linalg.svd(R)
+if np.linalg.det(U @ Vt) < 0:
+    Vt[-1] *= -1
+R = U @ Vt
+print(R, np.linalg.det(R))
 ```
 
 
@@ -304,18 +247,6 @@ The following image shows the source image (left) and the chessboard view that w
 The first step consists to detect the chessboard corners in the source and desired images:
 
 
-
-```cpp
-
-    vector<Point2f> corners1, corners2;
-    bool found1 = findChessboardCorners(img1, patternSize, corners1);
-    bool found2 = findChessboardCorners(img2, patternSize, corners2);
-```
-
-
-
-
-
 ```python
 
     ret1, corners1 = cv.findChessboardCorners(img1, patternSize)
@@ -323,30 +254,7 @@ The first step consists to detect the chessboard corners in the source and desir
 ```
 
 
-
-
-
-```java
-
-        MatOfPoint2f corners1 = new MatOfPoint2f(), corners2 = new MatOfPoint2f();
-        boolean found1 = Objdetect.findChessboardCorners(img1, new Size(9, 6), corners1 );
-        boolean found2 = Objdetect.findChessboardCorners(img2, new Size(9, 6), corners2 );
-```
-
-
-
 The homography is estimated easily with:
-
-
-
-```cpp
-
-    Mat H = findHomography(corners1, corners2);
-    cout << "H:\n" << H << endl;
-```
-
-
-
 
 
 ```python
@@ -356,30 +264,7 @@ The homography is estimated easily with:
 ```
 
 
-
-
-
-```java
-
-        Mat H = new Mat();
-        H = Geometry.findHomography(corners1, corners2);
-        System.out.println(H.dump());
-```
-
-
-
 To warp the source chessboard view into the desired chessboard view, we use `cv::warpPerspective`
-
-
-
-```cpp
-
-    Mat img1_warp;
-    warpPerspective(img1, img1_warp, H, img1.size());
-```
-
-
-
 
 
 ```python
@@ -388,45 +273,11 @@ To warp the source chessboard view into the desired chessboard view, we use `cv:
 ```
 
 
-
-
-
-```java
-
-        Mat img1_warp = new Mat();
-        Imgproc.warpPerspective(img1, img1_warp, H, img1.size());
-```
-
-
-
 The result image is:
 
 ![](media/5c1dfa70ded764a33ea176bf.jpg)
 
 To compute the coordinates of the source corners transformed by the homography:
-
-
-
-```cpp
-
-    Mat img_draw_matches;
-    hconcat(img1, img2, img_draw_matches);
-    for (size_t i = 0; i < corners1.size(); i++)
-    {
-        Mat pt1 = Mat_<double>({3,1}, {corners1[i].x, corners1[i].y, 1});
-        Mat pt2 = H * pt1;
-        pt2 /= pt2.at<double>(2);
-
-        Point end( (int) (img1.cols + pt2.at<double>(0)), (int) pt2.at<double>(1) );
-        line(img_draw_matches, corners1[i], end, randomColor(rng), 2);
-    }
-
-    imshow("Draw matches", img_draw_matches);
-    waitKey();
-```
-
-
-
 
 
 ```python
@@ -445,37 +296,6 @@ To compute the coordinates of the source corners transformed by the homography:
 ```
 
 
-
-
-
-```java
-
-        Mat img_draw_matches = new Mat();
-        list2.add(img1);
-        list2.add(img2);
-        Core.hconcat(list2, img_draw_matches);
-        Point []corners1Arr = corners1.toArray();
-
-        for (int i = 0 ; i < corners1Arr.length; i++) {
-            Mat pt1 = new Mat(3, 1, CvType.CV_64FC1), pt2 = new Mat();
-            pt1.put(0, 0, corners1Arr[i].x, corners1Arr[i].y, 1 );
-
-            Core.gemm(H, pt1, 1, new Mat(), 0, pt2);
-            double[] data = pt2.get(2, 0);
-            Core.divide(pt2, new Scalar(data[0]), pt2);
-
-            double[] data1 =pt2.get(0, 0);
-            double[] data2 = pt2.get(1, 0);
-            Point end = new Point((int)(img1.cols()+ data1[0]), (int)data2[0]);
-            Imgproc.line(img_draw_matches, corners1Arr[i], end, RandomColor(), 2);
-        }
-
-        HighGui.imshow("Draw matches", img_draw_matches);
-        HighGui.waitKey(0);
-```
-
-
-
 To check the correctness of the calculation, the matching lines are displayed:
 
 ![](media/8a6be9a4f003e6c979d2129b.jpg)
@@ -487,9 +307,6 @@ Before going into the details that allow to compute the homography from the came
 
 The function `cv::solvePnP` allows to compute the camera pose from the correspondences 3D object points (points expressed in the object frame) and the projected 2D image points (object points viewed in the image).
 The intrinsic parameters and the distortion coefficients are required (see the camera calibration process).
-
-
-
 
 
 ```math
@@ -527,15 +344,9 @@ The intrinsic parameters and the distortion coefficients are required (see the c
 ```
 
 
-
-
-
 $\mathbf{K}$ is the intrinsic matrix and $^{c}\mathbf{M}_o$ is the camera pose. The output of `cv::solvePnP` is exactly this: `rvec` is the Rodrigues rotation vector and `tvec` the translation vector.
 
 $^{c}\mathbf{M}_o$ can be represented in a homogeneous form and allows to transform a point expressed in the object frame into the camera frame:
-
-
-
 
 
 ```math
@@ -581,18 +392,12 @@ $^{c}\mathbf{M}_o$ can be represented in a homogeneous form and allows to transf
 ```
 
 
-
-
-
 Transform a point expressed in one frame to another frame can be easily done with matrix multiplication:
 
 *   $^{c_1}\mathbf{M}_o$ is the camera pose for the camera 1
 *   $^{c_2}\mathbf{M}_o$ is the camera pose for the camera 2
 
 To transform a 3D point expressed in the camera 1 frame to the camera 2 frame:
-
-
-
 
 
 ```math
@@ -608,36 +413,27 @@ To transform a 3D point expressed in the camera 1 frame to the camera 2 frame:
 ```
 
 
-
-
-
 In this example, we will compute the camera displacement between two camera poses with respect to the chessboard object. The first step consists to compute the camera poses for the two images:
 
 
-```cpp
+```python
+objectPoints = calcChessboardCorners(patternSize, squareSize)
+fs = cv.FileStorage(cv.samples.findFile(intrinsicsPath), cv.FILE_STORAGE_READ)
+cameraMatrix = fs.getNode("camera_matrix").mat()
+distCoeffs = fs.getNode("distortion_coefficients").mat()
+fs.release()
 
-    vector<Point2f> corners1, corners2;
-    bool found1 = findChessboardCorners(img1, patternSize, corners1);
-    bool found2 = findChessboardCorners(img2, patternSize, corners2);
+def pose(image):
+    found, corners = cv.findChessboardCorners(image, patternSize)
+    if not found:
+        raise ValueError("Chessboard not found")
+    ok, rotation, translation = cv.solvePnP(objectPoints, corners, cameraMatrix, distCoeffs)
+    if not ok:
+        raise ValueError("Pose estimation failed")
+    return cv.Rodrigues(rotation)[0], translation
 
-    if (!found1 || !found2)
-    {
-        cout << "Error, cannot find the chessboard corners in both images." << endl;
-        return;
-    }
-
-    vector<Point3f> objectPoints;
-    calcChessboardCorners(patternSize, squareSize, objectPoints);
-
-    FileStorage fs( samples::findFile( intrinsicsPath ), FileStorage::READ);
-    Mat cameraMatrix, distCoeffs;
-    fs["camera_matrix"] >> cameraMatrix;
-    fs["distortion_coefficients"] >> distCoeffs;
-
-    Mat rvec1, tvec1;
-    solvePnP(objectPoints, corners1, cameraMatrix, distCoeffs, rvec1, tvec1);
-    Mat rvec2, tvec2;
-    solvePnP(objectPoints, corners2, cameraMatrix, distCoeffs, rvec2, tvec2);
+R1, tvec1 = pose(img1)
+R2, tvec2 = pose(img2)
 ```
 
 
@@ -646,15 +442,12 @@ In this example, we will compute the camera displacement between two camera pose
 The camera displacement can be computed from the camera poses using the formulas above:
 
 
-```cpp
+```python
+def computeC2MC1(R1, tvec1, R2, tvec2):
+    rotation = R2 @ R1.T
+    return rotation, tvec2 - rotation @ tvec1
 
-void computeC2MC1(const Mat &R1, const Mat &tvec1, const Mat &R2, const Mat &tvec2,
-                  Mat &R_1to2, Mat &tvec_1to2)
-{
-    //c2Mc1 = c2Mo * oMc1 = c2Mo * c1Mo.inv()
-    R_1to2 = R2 * R1.t();
-    tvec_1to2 = R2 * (-R1.t()*tvec1) + tvec2;
-}
+R_1to2, t_1to2 = computeC2MC1(R1, tvec1, R2, tvec2)
 ```
 
 
@@ -666,15 +459,9 @@ On this figure, `n` is the normal vector of the plane and `d` the distance betwe
 The [equation](https://en.wikipedia.org/wiki/Homography_(computer_vision)#3D_plane_to_plane_equation) to compute the homography from the camera displacement is:
 
 
-
-
-
 ```math
 ^{2}\mathbf{H}_{1} = \; {}^{2}\mathbf{R}_{1} - \;  \frac{^{2}\mathbf{t}_{1} \cdot \; {}^{1}\mathbf{n}^\top}{^1d}
 ```
-
-
-
 
 
 Where $^{2}\mathbf{H}_{1}$ is the homography matrix that maps the points in the first camera frame to the corresponding points in the second camera frame, $^{2}\mathbf{R}_{1} = \; {}^{c_2}\mathbf{R}_{o} \cdot \; {}^{c_1}\mathbf{R}_{o}^{\top}$
@@ -684,28 +471,21 @@ the translation vector between the two camera frames.
 Here the normal vector `n` is the plane normal expressed in the camera frame 1 and can be computed as the cross product of 2 vectors (using 3 non collinear points that lie on the plane) or in our case directly with:
 
 
-```cpp
-
-    Mat normal = Mat_<double>({3,1}, {0, 0, 1});
-    Mat normal1 = R1*normal;
+```python
+normal1 = R1 @ np.array([[0.], [0.], [1.]])
 ```
 
 
 The distance `d` can be computed as the dot product between the plane normal and a point on the plane or by computing the [plane equation](http://mathworld.wolfram.com/Plane.html) and using the D coefficient:
 
 
-```cpp
-
-    Mat origin(3, 1, CV_64F, Scalar(0));
-    Mat origin1 = R1*origin + tvec1;
-    double d_inv1 = 1.0 / normal1.dot(origin1);
+```python
+origin1 = tvec1
+d_inv1 = 1.0 / (normal1.T @ origin1).item()
 ```
 
 
 The projective homography matrix $\textbf{G}$ can be computed from the Euclidean homography $\textbf{H}$ using the intrinsic matrix $\textbf{K}$ (see (Malis2007)), here assuming the same camera between the two plane views:
-
-
-
 
 
 ```math
@@ -713,24 +493,13 @@ The projective homography matrix $\textbf{G}$ can be computed from the Euclidean
 ```
 
 
-
-
-
-
-```cpp
-
-Mat computeHomography(const Mat &R_1to2, const Mat &tvec_1to2, const double d_inv, const Mat &normal)
-{
-    Mat homography = R_1to2 + d_inv * tvec_1to2*normal.t();
-    return homography;
-}
+```python
+def computeHomography(rotation, translation, inverse_distance, normal):
+    return rotation + inverse_distance * translation @ normal.T
 ```
 
 
 In our case, the Z-axis of the chessboard goes inside the object whereas in the homography figure it goes outside. This is just a matter of sign:
-
-
-
 
 
 ```math
@@ -738,17 +507,11 @@ In our case, the Z-axis of the chessboard goes inside the object whereas in the 
 ```
 
 
-
-
-
-
-```cpp
-
-    Mat homography_euclidean = computeHomography(R_1to2, t_1to2, d_inv1, normal1);
-    Mat homography = cameraMatrix * homography_euclidean * cameraMatrix.inv();
-
-    homography /= homography.at<double>(2,2);
-    homography_euclidean /= homography_euclidean.at<double>(2,2);
+```python
+homography_euclidean = computeHomography(R_1to2, t_1to2, d_inv1, normal1)
+homography = cameraMatrix @ homography_euclidean @ np.linalg.inv(cameraMatrix)
+homography /= homography[2, 2]
+homography_euclidean /= homography_euclidean[2, 2]
 ```
 
 
@@ -787,37 +550,24 @@ OpenCV 3 contains the function `cv::decomposeHomographyMat` which allows to deco
 First we will decompose the homography matrix computed from the camera displacement:
 
 
-```cpp
-
-    Mat homography_euclidean = computeHomography(R_1to2, t_1to2, d_inv1, normal1);
-    Mat homography = cameraMatrix * homography_euclidean * cameraMatrix.inv();
-
-    homography /= homography.at<double>(2,2);
-    homography_euclidean /= homography_euclidean.at<double>(2,2);
+```python
+homography_euclidean = computeHomography(R_1to2, t_1to2, d_inv1, normal1)
+homography = cameraMatrix @ homography_euclidean @ np.linalg.inv(cameraMatrix)
+homography /= homography[2, 2]
+homography_euclidean /= homography_euclidean[2, 2]
 ```
 
 
 The results of `cv::decomposeHomographyMat` are:
 
 
-```cpp
-
-    vector<Mat> Rs_decomp, ts_decomp, normals_decomp;
-    int solutions = decomposeHomographyMat(homography, cameraMatrix, Rs_decomp, ts_decomp, normals_decomp);
-    cout << "Decompose homography matrix computed from the camera displacement:" << endl << endl;
-    for (int i = 0; i < solutions; i++)
-    {
-      double factor_d1 = 1.0 / d_inv1;
-      Mat rvec_decomp;
-      Rodrigues(Rs_decomp[i], rvec_decomp);
-      cout << "Solution " << i << ":" << endl;
-      cout << "rvec from homography decomposition: " << rvec_decomp.t() << endl;
-      cout << "rvec from camera displacement: " << rvec_1to2.t() << endl;
-      cout << "tvec from homography decomposition: " << ts_decomp[i].t() << " and scaled by d: " << factor_d1 * ts_decomp[i].t() << endl;
-      cout << "tvec from camera displacement: " << t_1to2.t() << endl;
-      cout << "plane normal from homography decomposition: " << normals_decomp[i].t() << endl;
-      cout << "plane normal at camera 1 pose: " << normal1.t() << endl << endl;
-    }
+```python
+count, rotations, translations, normals = cv.decomposeHomographyMat(homography, cameraMatrix)
+for i in range(count):
+    print("Solution", i)
+    print("Rotation vectors", cv.Rodrigues(rotations[i])[0].T, cv.Rodrigues(R_1to2)[0].T)
+    print("Translations", translations[i].T, translations[i].T / d_inv1, t_1to2.T)
+    print("Normals", normals[i].T, normal1.T)
 ```
 
 
@@ -915,9 +665,6 @@ The homography transformation applies only for planar structure. But in the case
 The homography can then be computed using the rotation transformation and the camera intrinsic parameters as (see for instance [10](#homography_course)):
 
 
-
-
-
 ```math
 s
   \begin{bmatrix}
@@ -934,9 +681,6 @@ s
 ```
 
 
-
-
-
 To illustrate, we used Blender, a free and open-source 3D computer graphics software, to generate two camera views with only a rotation transformation between each other.
 More information about how to retrieve the camera intrinsic parameters and the `3x4` extrinsic matrix with respect to the world can be found in [11](#answer_blender) (an additional transformation
 is needed to get the transformation between the camera and the object frames) with Blender.
@@ -948,45 +692,11 @@ The figure below shows the two generated views of the Suzanne model, with only a
 With the known associated camera poses and the intrinsic parameters, the relative rotation between the two views can be computed:
 
 
-
-```cpp
-
-    Mat R1 = c1Mo(Range(0,3), Range(0,3));
-    Mat R2 = c2Mo(Range(0,3), Range(0,3));
-```
-
-
-
-
-
 ```python
 
     R1 = c1Mo[0:3, 0:3]
     R2 = c2Mo[0:3, 0:3]
 ```
-
-
-
-
-
-```java
-
-        Range rowRange = new Range(0,3);
-        Range colRange = new Range(0,3);
-```
-
-
-
-
-
-```cpp
-
-    //c1Mo * oMc2
-    Mat R_2to1 = R1*R2.t();
-```
-
-
-
 
 
 ```python
@@ -996,33 +706,7 @@ With the known associated camera poses and the intrinsic parameters, the relativ
 ```
 
 
-
-
-
-```java
-
-        //c1Mo * oMc2
-        Mat R1 = new  Mat(c1Mo, rowRange, colRange);
-        Mat R2 = new Mat(c2Mo, rowRange, colRange);
-        Mat R_2to1 = new Mat();
-        Core.gemm(R1, R2.t(), 1, new Mat(), 0, R_2to1 );
-```
-
-
-
 Here, the second image will be stitched with respect to the first image. The homography can be calculated using the formula above:
-
-
-
-```cpp
-
-    Mat H = cameraMatrix * R_2to1 * cameraMatrix.inv();
-    H /= H.at<double>(2,2);
-    cout << "H:\n" << H << endl;
-```
-
-
-
 
 
 ```python
@@ -1032,35 +716,7 @@ Here, the second image will be stitched with respect to the first image. The hom
 ```
 
 
-
-
-
-```java
-
-        Mat tmp = new Mat(), H = new Mat();
-        Core.gemm(cameraMatrix, R_2to1, 1, new Mat(), 0, tmp);
-        Core.gemm(tmp, cameraMatrix.inv(), 1, new Mat(), 0, H);
-        Scalar s = new Scalar(H.get(2, 2)[0]);
-        Core.divide(H, s, H);
-        System.out.println(H.dump());
-```
-
-
-
 The stitching is made simply with:
-
-
-
-```cpp
-
-    Mat img_stitch;
-    warpPerspective(img2, img_stitch, H, Size(img2.cols*2, img2.rows));
-    Mat half = img_stitch(Rect(0, 0, img1.cols, img1.rows));
-    img1.copyTo(half);
-```
-
-
-
 
 
 ```python
@@ -1068,20 +724,6 @@ The stitching is made simply with:
     img_stitch = cv.warpPerspective(img2, H, (img2.shape[1]*2, img2.shape[0]))
     img_stitch[0:img1.shape[0], 0:img1.shape[1]] = img1
 ```
-
-
-
-
-
-```java
-
-        Mat img_stitch = new Mat();
-        Imgproc.warpPerspective(img2, img_stitch, H, new Size(img2.cols()*2, img2.rows()) );
-        Mat half = new Mat();
-        half =  new Mat(img_stitch, new Rect(0, 0, img1.cols(), img1.rows()));
-        img1.copyTo(half);
-```
-
 
 
 The resulting image is:

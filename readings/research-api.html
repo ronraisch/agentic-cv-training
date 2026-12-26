@@ -22,7 +22,7 @@ button[aria-pressed=true]{background:#0c5664;color:white}output{display:block;ma
 <!-- lesson-nav -->
 <nav aria-label="Reading order" style="font:16px/1.6 system-ui;text-align:center;padding:16px 4px"><a href="README.html">Contents</a></nav>
 <!-- /lesson-nav -->
-<main><header><small>Course exercise · HTTP and FastAPI</small>
+<main><a href="fastapi-ml.html">Return to Yan Lin’s FastAPI reading</a><header><small>Course exercise · HTTP and FastAPI</small>
 <h1>How does an app ask a model for a result?</h1>
 <p>Your detector produces three scores. A teammate wants to try different thresholds in the labeling app. How can the app ask your Python code for a count without knowing how the code works?</p></header>
 <p>An <strong>API</strong> is an agreement about how one program can use another. In this web API, the app is the <strong>client</strong>. It sends an HTTP request to the <strong>server</strong>, which runs your function and sends back a response.</p>
@@ -30,7 +30,7 @@ button[aria-pressed=true]{background:#0c5664;color:white}output{display:block;ma
 <div><strong>POST /count</strong>Keep scores at or above 0.50</div><span aria-hidden="true">→</span><div><strong>200 OK</strong><code>{"count": 2}</code></div></div>
 <figcaption>The method <code>POST</code> and path <code>/count</code> identify the operation. JSON carries the input and output data. A status code tells the client whether the operation succeeded.</figcaption></figure>
 <h2>Build one endpoint</h2>
-<p>Use the approved service environment with FastAPI, Pydantic 2, Uvicorn and HTTPX preinstalled. The base course environment alone does not include them all. If a package is missing, check the <a href="../docs/setup/OFFLINE_SETUP.md">offline setup guide</a> with your mentor.</p>
+<p>Use the approved service environment with FastAPI, Pydantic 2, Uvicorn, HTTPX and requests preinstalled. The base course environment alone does not include them all. If a package is missing, check the <a href="../docs/setup/OFFLINE_SETUP.md">offline setup guide</a> with your mentor.</p>
 <p>Save this as <code>app.py</code> in a scratch folder. Start by reading the last three lines. That’s the calculation you want to share.</p>
 <pre><code id="server">from typing import Annotated
 
@@ -73,7 +73,7 @@ with httpx.Client(base_url="http://127.0.0.1:8000",
 <tr><td>1.40</td><td>422</td><td>Validation error identifying <code>threshold</code> as too large. The counting function never runs.</td></tr></tbody></table>
 <p>Try 0.44 exactly. The third score qualifies because the comparison includes equality. A response can be perfectly valid JSON and still answer the wrong question if the two teams disagree about that boundary.</p></details>
 <p>Stop the server with <kbd>Ctrl</kbd> + <kbd>C</kbd>. In the <a href="../labs/research/01b-sam2-service.md">SAM2 lab</a>, your API will take image prompts and return masks. Which coordinate system and output dimensions must both sides agree on?</p>
-<details><summary>Already using Python’s requests package?</summary>
+<section id="requests"><h2>Send the same request from Python with requests</h2>
 <p>With the counting server running and <code>requests</code> installed, send the same JSON from a notebook. The client library changes. The endpoint and its rules stay the same.</p>
 <pre><code id="requests-client">import requests
 
@@ -84,7 +84,7 @@ response = requests.post(
 )
 response.raise_for_status()
 print(response.json())  # {'count': 2}</code></pre>
-<p>Change the threshold to 1.4. Inspect <code>response.status_code</code> and <code>response.json()</code> before calling <code>raise_for_status()</code>. Which field failed validation?</p></details>
+<p>Change the threshold to 1.4. Inspect <code>response.status_code</code> and <code>response.json()</code> before calling <code>raise_for_status()</code>. Which field failed validation?</p></section>
 <h2>Can the server read a handwritten digit?</h2>
 <p>Counting scores leaves the model on the client. Suppose the person using your app has only an image. Now the server has to run a model. Here is a real test image from scikit-learn’s bundled digits dataset. Each of its 64 pixels is an integer from 0 (black) to 16 (white).</p>
 <figure><div class="split"><div><strong>Image sent to the server</strong><canvas id="digit" width="8" height="8" aria-label="Handwritten digit eight"></canvas></div><div><strong>Flatten the image</strong><p>Read across each row, or down each column. Both give 64 numbers. Will the response be the same?</p><button id="row">By row</button><button id="col">By column</button><output id="result" aria-live="polite"></output></div></div><figcaption>Recorded predictions from the code below. The browser rearranges the pixels locally. The original label is 8.</figcaption></figure>

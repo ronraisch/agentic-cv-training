@@ -19,6 +19,8 @@ h1,h2,h3{line-height:1.25}html{overflow-wrap:anywhere}iframe{width:100%;border:0
 
 def generate(path):
     name = path.stem
+    if name.startswith("mit-"):
+        return
     src = strip_navigation(path.read_text())
     page = path.with_suffix(".html")
     if page.exists() and "data-offline-render" not in page.read_text()[:150]:
@@ -35,6 +37,10 @@ def generate(path):
         lambda m: 'href="' + m[1] + ".html" if m[1] in available else m[0],
         html,
     )
+    for ref in ROOT.glob("mit-*.md"):
+        chapter = re.search(r"\[Read the chapter offline\]\((visionbook/[^)]+)\)", ref.read_text())
+        if chapter:
+            html = html.replace(f'href="{ref.stem}.html"', f'href="{chapter[1]}"')
     demo = ROOT / (name + "-demo.html")
     if demo.exists():
         link = f'<p><a href="{demo.name}">Open the interactive figures offline</a></p>'

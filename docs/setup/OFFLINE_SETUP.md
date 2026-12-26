@@ -9,8 +9,8 @@ The mentor/platform/data owner supplies real approved paths and support contacts
 ## Local FastAPI example
 
 For the [counting endpoint](../../readings/research-api.html), use the approved service image
-with FastAPI, Pydantic 2, HTTPX and Uvicorn available to the same interpreter. The base course
-lock alone does not supply all four. Before the lesson, run the local client in that image and
+with FastAPI, Pydantic 2, HTTPX, requests and Uvicorn available to the same interpreter. The base course
+lock alone does not supply all five. Before the lesson, run the local client in that image and
 check for two successful responses and a validation error. Ask the service environment owner
 for the prepared image if a dependency is missing.
 

@@ -1,5 +1,5 @@
 <!-- reading-navigation -->
-[← Previous · A Web Crawler With asyncio Coroutines](crawler.md) · [Contents](README.md) · [Next · Matt Pocock’s skills for coding agents →](matt-pocock-skills.md)
+[← Previous · Plugging AI Models into Endpoints](fastapi-ml.html) · [Contents](README.md) · [Next · Matt Pocock’s skills for coding agents →](matt-pocock-skills.md)
 <!-- /reading-navigation -->
 
 # AI Coding Dictionary
@@ -120,5 +120,5 @@ Matt Pocock’s dictionary gives you a shared vocabulary for working with coding
 </details>
 
 <!-- reading-navigation -->
-[← Previous · A Web Crawler With asyncio Coroutines](crawler.md) · [Contents](README.md) · [Next · Matt Pocock’s skills for coding agents →](matt-pocock-skills.md)
+[← Previous · Plugging AI Models into Endpoints](fastapi-ml.html) · [Contents](README.md) · [Next · Matt Pocock’s skills for coding agents →](matt-pocock-skills.md)
 <!-- /reading-navigation -->

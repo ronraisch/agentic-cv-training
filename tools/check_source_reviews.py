@@ -46,7 +46,11 @@ def check():
         score, eligible = evaluate(record["reviews"])
         if record["median"] != score or record["passes_rubric"] != eligible:
             raise ValueError(f"Recompute the upstream review for {url}")
-        if file:
+        if url == "https://blog.yanlincs.com/ai-system/ai-api-server/#plugging-ai-models-into-endpoints":
+            # Explicit syllabus assignment. Keep the original, below-cutoff panel.
+            if by_url.get(url) != ("fastapi-ml.html", score) or editions["fastapi-ml.html"]["reviews"] != record["reviews"]:
+                raise ValueError("FastAPI must retain its reviewed section score")
+        elif file:
             if not eligible or by_url.get(url) != (file, score) or not (ROOT / file).is_file():
                 raise ValueError(f"Reading must match its reviewed source and score: {url}")
             if editions[file]["reviews"] != record["reviews"]:

@@ -15386,271 +15386,6 @@
       }
     ]
   },
-  "mit-fourier.html": {
-    "title": "MIT · Fourier analysis",
-    "selected": true,
-    "median": 89,
-    "reviews": [
-      {
-        "reviewer": "A",
-        "components": [
-          18,
-          20,
-          13,
-          15,
-          8,
-          10,
-          3,
-          5
-        ],
-        "score": 92,
-        "evidence": "Swapping phase and magnitude and testing periodic textures corrects the simple phase-dominance story. The long complex-exponential derivations assume mathematical fluency."
-      },
-      {
-        "reviewer": "B",
-        "components": [
-          18,
-          19,
-          13,
-          15,
-          7,
-          10,
-          2,
-          4
-        ],
-        "score": 88,
-        "evidence": "Wave synthesis, image phase and visual sensitivity give several checks on Fourier intuition. The infinite-domain detour makes for a long first read."
-      },
-      {
-        "reviewer": "C",
-        "components": [
-          17,
-          19,
-          13,
-          15,
-          7,
-          10,
-          3,
-          5
-        ],
-        "score": 89,
-        "evidence": "Sine reconstructions and paired spectra give filtering a visual vocabulary. Boundary effects are explicit, but long complex-exponential derivations raise the entry cost."
-      }
-    ],
-    "source": "https://visionbook.mit.edu/image_processing_fourier.html"
-  },
-  "mit-stereo.html": {
-    "title": "MIT · Stereo vision",
-    "selected": true,
-    "median": 91,
-    "reviews": [
-      {
-        "reviewer": "A",
-        "components": [
-          19,
-          19,
-          14,
-          14,
-          8,
-          10,
-          3,
-          4
-        ],
-        "score": 91,
-        "evidence": "Estimating boat distance leads naturally to triangulation, disparities and correspondence. The essential and fundamental matrices require sustained prior geometry knowledge."
-      },
-      {
-        "reviewer": "B",
-        "components": [
-          19,
-          19,
-          14,
-          14,
-          8,
-          10,
-          2,
-          5
-        ],
-        "score": 91,
-        "evidence": "Stereo pairs lead through correspondence failures and rectification into learned cost volumes. Camera geometry is assumed for several transitions."
-      },
-      {
-        "reviewer": "C",
-        "components": [
-          19,
-          19,
-          14,
-          15,
-          8,
-          10,
-          3,
-          5
-        ],
-        "score": 93,
-        "evidence": "Estimating a boat's distance introduces triangulation before paired image matches and error evaluation. Essential-matrix algebra presumes familiarity with projection geometry."
-      }
-    ],
-    "source": "https://visionbook.mit.edu/3d_scene_understanding_stereo.html"
-  },
-  "mit-flow.html": {
-    "title": "MIT · Optical flow estimation",
-    "selected": true,
-    "median": 91,
-    "reviews": [
-      {
-        "reviewer": "A",
-        "components": [
-          19,
-          19,
-          14,
-          14,
-          8,
-          9,
-          3,
-          5
-        ],
-        "score": 91,
-        "evidence": "A rotating sphere and changing light separate apparent brightness motion from geometry. Gradient and multiscale estimates are compared, though the matrix derivation is demanding."
-      },
-      {
-        "reviewer": "B",
-        "components": [
-          19,
-          19,
-          14,
-          14,
-          8,
-          9,
-          2,
-          5
-        ],
-        "score": 90,
-        "evidence": "Moving bars reveal the aperture problem before the local gradient system. Refinement and layered motion would benefit from runnable examples."
-      },
-      {
-        "reviewer": "C",
-        "components": [
-          19,
-          19,
-          14,
-          15,
-          8,
-          9,
-          4,
-          5
-        ],
-        "score": 93,
-        "evidence": "The moving light and rotating sphere separate brightness motion from physical motion. Multiscale comparisons expose failure modes, though the least-squares derivation moves quickly."
-      }
-    ],
-    "source": "https://visionbook.mit.edu/optical_flow.html"
-  },
-  "mit-cnn.html": {
-    "title": "MIT · Convolutional neural networks",
-    "selected": true,
-    "median": 95,
-    "reviews": [
-      {
-        "reviewer": "A",
-        "components": [
-          20,
-          20,
-          14,
-          14,
-          9,
-          10,
-          3,
-          5
-        ],
-        "score": 95,
-        "evidence": "Repeated patch classification becomes weight sharing. Constructed filters, shape checks and counterexamples expose what a CNN actually detects. The dilation algebra requires earlier chapters."
-      },
-      {
-        "reviewer": "B",
-        "components": [
-          19,
-          20,
-          14,
-          14,
-          8,
-          10,
-          2,
-          4
-        ],
-        "score": 91,
-        "evidence": "Repeated birds turn weight sharing into a visual experiment. Filter cascades and skip diagrams build toward U-Net and ResNet, but reproducing the constructions requires outside code."
-      },
-      {
-        "reviewer": "C",
-        "components": [
-          20,
-          20,
-          14,
-          15,
-          8,
-          10,
-          4,
-          5
-        ],
-        "score": 96,
-        "evidence": "The line classifier progresses from learned filters to a deliberately misleading pattern. Patch and dilation diagrams reward skimming, but the Fourier analysis assumes previous chapters."
-      }
-    ],
-    "source": "https://visionbook.mit.edu/convolutional_neural_nets.html"
-  },
-  "mit-depth.html": {
-    "title": "MIT · Learning 3D",
-    "selected": true,
-    "median": 89,
-    "reviews": [
-      {
-        "reviewer": "A",
-        "components": [
-          18,
-          19,
-          13,
-          14,
-          8,
-          9,
-          3,
-          5
-        ],
-        "score": 89,
-        "evidence": "Room depth maps lead into reprojection as a training signal and visibility failures. The matrix chain demands camera geometry knowledge."
-      },
-      {
-        "reviewer": "B",
-        "components": [
-          18,
-          18,
-          14,
-          14,
-          8,
-          9,
-          1,
-          5
-        ],
-        "score": 87,
-        "evidence": "Perceptual cues motivate supervision, then reprojection turns a second view into a training signal. Camera geometry is a steep prerequisite for the warp."
-      },
-      {
-        "reviewer": "C",
-        "components": [
-          19,
-          19,
-          14,
-          14,
-          9,
-          9,
-          2,
-          5
-        ],
-        "score": 91,
-        "evidence": "Texture cues, scale ambiguity and reprojection give a coherent reason to learn depth. The view synthesis equations assume camera geometry and offer limited implementation guidance."
-      }
-    ],
-    "source": "https://visionbook.mit.edu/3d_learning.html"
-  },
   "hough-lines.md": {
     "title": "Hough lines, intuitively",
     "selected": true,
@@ -16070,5 +15805,328 @@
         "evidence": "Repeating the scene with ZoeDepth makes inference reproducible, but rescaling each display hides the distinction between ordering and physical distances."
       }
     ]
+  },
+  "fastapi-ml.html": {
+    "title": "Plugging AI Models into Endpoints",
+    "median": 87,
+    "selected": false,
+    "reviews": [
+      {
+        "reviewer": "A",
+        "components": [
+          18,
+          15,
+          14,
+          13,
+          8,
+          8,
+          4,
+          5
+        ],
+        "score": 85,
+        "fit": true,
+        "skim": "An image passes from a client through an HTTP endpoint to a classifier that returns scored labels.",
+        "evidence": "The complete classification route explains why casserole returns soup labels, though startup and the actual client call rely on prior lessons."
+      },
+      {
+        "reviewer": "B",
+        "components": [
+          18,
+          17,
+          13,
+          14,
+          8,
+          8,
+          4,
+          5
+        ],
+        "score": 87,
+        "fit": true,
+        "skim": "An image travels over HTTP to a classifier inside the API and class probabilities come back.",
+        "evidence": "The complete classification route and unexpected soup prediction teach the server side well, although sending the image requires an earlier client lesson."
+      },
+      {
+        "reviewer": "C",
+        "components": [
+          19,
+          17,
+          14,
+          13,
+          8,
+          8,
+          4,
+          5
+        ],
+        "score": 88,
+        "fit": true,
+        "skim": "A client sends an image to a model endpoint and receives a classification.",
+        "evidence": "The image request and soup predictions make the endpoint concrete despite assuming the reader can already launch a server and send requests."
+      }
+    ]
+  },
+  "mit-cnn.md": {
+    "title": "MIT · Convolutional neural networks",
+    "selected": true,
+    "median": 95,
+    "reviews": [
+      {
+        "reviewer": "A",
+        "components": [
+          20,
+          20,
+          14,
+          14,
+          9,
+          10,
+          3,
+          5
+        ],
+        "score": 95,
+        "evidence": "Repeated patch classification becomes weight sharing. Constructed filters, shape checks and counterexamples expose what a CNN actually detects. The dilation algebra requires earlier chapters."
+      },
+      {
+        "reviewer": "B",
+        "components": [
+          19,
+          20,
+          14,
+          14,
+          8,
+          10,
+          2,
+          4
+        ],
+        "score": 91,
+        "evidence": "Repeated birds turn weight sharing into a visual experiment. Filter cascades and skip diagrams build toward U-Net and ResNet, but reproducing the constructions requires outside code."
+      },
+      {
+        "reviewer": "C",
+        "components": [
+          20,
+          20,
+          14,
+          15,
+          8,
+          10,
+          4,
+          5
+        ],
+        "score": 96,
+        "evidence": "The line classifier progresses from learned filters to a deliberately misleading pattern. Patch and dilation diagrams reward skimming, but the Fourier analysis assumes previous chapters."
+      }
+    ],
+    "source": "https://visionbook.mit.edu/convolutional_neural_nets.html"
+  },
+  "mit-fourier.md": {
+    "title": "MIT · Fourier analysis",
+    "selected": true,
+    "median": 89,
+    "reviews": [
+      {
+        "reviewer": "A",
+        "components": [
+          18,
+          20,
+          13,
+          15,
+          8,
+          10,
+          3,
+          5
+        ],
+        "score": 92,
+        "evidence": "Swapping phase and magnitude and testing periodic textures corrects the simple phase-dominance story. The long complex-exponential derivations assume mathematical fluency."
+      },
+      {
+        "reviewer": "B",
+        "components": [
+          18,
+          19,
+          13,
+          15,
+          7,
+          10,
+          2,
+          4
+        ],
+        "score": 88,
+        "evidence": "Wave synthesis, image phase and visual sensitivity give several checks on Fourier intuition. The infinite-domain detour makes for a long first read."
+      },
+      {
+        "reviewer": "C",
+        "components": [
+          17,
+          19,
+          13,
+          15,
+          7,
+          10,
+          3,
+          5
+        ],
+        "score": 89,
+        "evidence": "Sine reconstructions and paired spectra give filtering a visual vocabulary. Boundary effects are explicit, but long complex-exponential derivations raise the entry cost."
+      }
+    ],
+    "source": "https://visionbook.mit.edu/image_processing_fourier.html"
+  },
+  "mit-flow.md": {
+    "title": "MIT · Optical flow estimation",
+    "selected": true,
+    "median": 91,
+    "reviews": [
+      {
+        "reviewer": "A",
+        "components": [
+          19,
+          19,
+          14,
+          14,
+          8,
+          9,
+          3,
+          5
+        ],
+        "score": 91,
+        "evidence": "A rotating sphere and changing light separate apparent brightness motion from geometry. Gradient and multiscale estimates are compared, though the matrix derivation is demanding."
+      },
+      {
+        "reviewer": "B",
+        "components": [
+          19,
+          19,
+          14,
+          14,
+          8,
+          9,
+          2,
+          5
+        ],
+        "score": 90,
+        "evidence": "Moving bars reveal the aperture problem before the local gradient system. Refinement and layered motion would benefit from runnable examples."
+      },
+      {
+        "reviewer": "C",
+        "components": [
+          19,
+          19,
+          14,
+          15,
+          8,
+          9,
+          4,
+          5
+        ],
+        "score": 93,
+        "evidence": "The moving light and rotating sphere separate brightness motion from physical motion. Multiscale comparisons expose failure modes, though the least-squares derivation moves quickly."
+      }
+    ],
+    "source": "https://visionbook.mit.edu/optical_flow.html"
+  },
+  "mit-depth.md": {
+    "title": "MIT · Learning 3D",
+    "selected": true,
+    "median": 89,
+    "reviews": [
+      {
+        "reviewer": "A",
+        "components": [
+          18,
+          19,
+          13,
+          14,
+          8,
+          9,
+          3,
+          5
+        ],
+        "score": 89,
+        "evidence": "Room depth maps lead into reprojection as a training signal and visibility failures. The matrix chain demands camera geometry knowledge."
+      },
+      {
+        "reviewer": "B",
+        "components": [
+          18,
+          18,
+          14,
+          14,
+          8,
+          9,
+          1,
+          5
+        ],
+        "score": 87,
+        "evidence": "Perceptual cues motivate supervision, then reprojection turns a second view into a training signal. Camera geometry is a steep prerequisite for the warp."
+      },
+      {
+        "reviewer": "C",
+        "components": [
+          19,
+          19,
+          14,
+          14,
+          9,
+          9,
+          2,
+          5
+        ],
+        "score": 91,
+        "evidence": "Texture cues, scale ambiguity and reprojection give a coherent reason to learn depth. The view synthesis equations assume camera geometry and offer limited implementation guidance."
+      }
+    ],
+    "source": "https://visionbook.mit.edu/3d_learning.html"
+  },
+  "search-dev17": {
+    "title": "MIT · Stereo vision",
+    "selected": false,
+    "median": 91,
+    "reviews": [
+      {
+        "reviewer": "A",
+        "components": [
+          19,
+          19,
+          14,
+          14,
+          8,
+          10,
+          3,
+          4
+        ],
+        "score": 91,
+        "evidence": "Estimating boat distance leads naturally to triangulation, disparities and correspondence. The essential and fundamental matrices require sustained prior geometry knowledge."
+      },
+      {
+        "reviewer": "B",
+        "components": [
+          19,
+          19,
+          14,
+          14,
+          8,
+          10,
+          2,
+          5
+        ],
+        "score": 91,
+        "evidence": "Stereo pairs lead through correspondence failures and rectification into learned cost volumes. Camera geometry is assumed for several transitions."
+      },
+      {
+        "reviewer": "C",
+        "components": [
+          19,
+          19,
+          14,
+          15,
+          8,
+          10,
+          3,
+          5
+        ],
+        "score": 93,
+        "evidence": "Estimating a boat's distance introduces triangulation before paired image matches and error evaluation. Essential-matrix algebra presumes familiarity with projection geometry."
+      }
+    ],
+    "source": "https://visionbook.mit.edu/3d_scene_understanding_stereo.html"
   }
 }

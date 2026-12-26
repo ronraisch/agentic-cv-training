@@ -54,7 +54,7 @@ The Fourier comparison uses BetterExplained’s article body and cached images w
 
 [Full offline book](visionbook/index.html) · [MIT web edition](https://visionbook.mit.edu/) · [Copyright](visionbook/copyright.html)
 
-All 75 pages stay together. The five assignments open the relevant pages in a local frame. Figures are encoded for the browser as WebP at up to 2,000 pixels per side. The source pages retain the authors’ text, chapter order, captions and credit lines. MathJax, search data and the 3D model are local. External resources, including Colab, require a connection. The online chat widget was removed.
+All 75 pages stay together. The four MIT references use Markdown links. Browser navigation opens the local chapters directly. Figures are encoded for the browser as WebP at up to 2,000 pixels per side. The source pages retain the authors’ text, chapter order, captions and credit lines. MathJax, search data and the 3D model are local. External resources, including Colab, require a connection. The online chat widget was removed.
 
 [Hough lines](hough-lines.md) uses Ron’s supplied Markdown and three original images. The [local visualization](hough-lines-demo.html) uses Hanbyul Joo’s supplied [SNU demo](https://jhugestar.github.io/snu-vision-lecture/hough-transform/hough_viz.html) with system fonts. For the circle experiment, place points manually before changing the radius.
 
@@ -67,3 +67,9 @@ These nine introductions use the [3Blue1Brown lesson sources](https://github.com
 The local renderer uses the original lesson text, figures, questions, explanations and interactive examples. It replaces the site menus, inline previews and media controls with local links, expandable explanations and image or animation switches. All 46 short videos are silent looping GIFs. The full YouTube talks and outside references require internet access. Keep the intuition folder alongside the visionbook folder for local math rendering.
 
 The offline preview checks covered the nine introductions, 18 multiple-choice questions and five free responses. Choosing an option and checking it leaves the solution collapsed. The reader can open and close each explanation independently.
+
+## Python examples and API practice
+
+The course editions of Contingent, the Matt Pocock skills guide, YOLO v1, TinyTorch, the semantic segmentation cookbook, homography, meanshift and optical flow use Python equivalents. Where the original already supplied the matching Python example, duplicate implementations were removed. The native performance numbers in TinyTorch describe the original kernels. Earlier comparison sheets predate this change.
+
+[Yan Lin’s article](fastapi-ml.html) includes the original SQLite material. Its score covers the endpoint section. The [local exercise](research-api.html#requests) uses a loopback server and needs no model download.

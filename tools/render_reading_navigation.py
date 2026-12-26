@@ -86,6 +86,17 @@ def check_or_render(check, root=ROOT):
             raise ValueError(f"Invalid reading in readings/README.md: {name}")
     stale = []
 
+    # Markdown references are the source of the local chapter URLs.
+    chapters = {}
+    for reference in root.glob("mit-*.md"):
+        path = re.search(r"\[Read the chapter offline\]\((visionbook/[^)]+)\)", reference.read_text())
+        if path:
+            chapters[path[1]] = reference.stem
+
+    def browser_path(name):
+        stem = Path(name).stem
+        return next((dest for dest, chapter in chapters.items() if chapter == stem), stem + ".html")
+
     def neighbors(name, browser):
         ordered = [Path(n).stem for n in sequence]
         stem = Path(name).stem
@@ -96,21 +107,28 @@ def check_or_render(check, root=ROOT):
                 if 0 <= pos + offset < len(sequence):
                     dest = sequence[pos + offset]
                     caption = label + titles[dest] + (" →" if offset > 0 else "")
-                    item = (caption, Path(dest).stem + ".html" if browser else dest)
+                    item = (caption, browser_path(dest) if browser else dest)
                     if offset < 0:
                         links.insert(0, item)
                     else:
                         links.append(item)
         return links
 
-    for page in sorted(root.glob("*.html")):
+    for page in [*sorted(root.glob("*.html")), *(root / path for path in chapters)]:
+        chapter = chapters.get(page.relative_to(root).as_posix())
         text = page.read_text()
+        if chapter and "<!-- lesson-nav -->" not in text:
+            marker = "<!-- lesson-nav --><!-- /lesson-nav -->"
+            text = re.sub(r"<body[^>]*>", lambda m: m[0] + marker, text, count=1)
+            text = text.replace("</body>", marker + "</body>")
         if "<!-- lesson-nav -->" not in text:
             continue
-        stem = page.stem.removesuffix("-demo")
+        stem = chapter or page.stem.removesuffix("-demo")
         links = neighbors(stem + ".html", True)
         if page.stem.endswith("-demo"):
             links.insert(0, ("Return to article", stem + ".html"))
+        if chapter:
+            links = [(label, "../" + dest) for label, dest in links]
         anchors = " · ".join(
             f'<a href="{escape(dest)}">{escape(title)}</a>' for title, dest in links
         )
@@ -122,7 +140,10 @@ def check_or_render(check, root=ROOT):
         expected, count = re.subn(
             r"<!-- lesson-nav -->.*?<!-- /lesson-nav -->", lambda m: block, text, flags=re.S
         )
-        expected = expected.replace(block, block.replace("</nav>", "</nav>" + intro(page.stem, True)), 1)
+        note = intro(stem, True)
+        if chapter:
+            note = note.replace('href="intuition/', 'href="../intuition/')
+        expected = expected.replace(block, block.replace("</nav>", "</nav>" + note), 1)
         if page.name == "README.html":
             # The browser contents list follows the Markdown order even without Pandoc.
             groups = []
@@ -139,7 +160,7 @@ def check_or_render(check, root=ROOT):
                 elif item := ENTRY.fullmatch(line):
                     title, file, score, source = item.groups()
                     groups.append(
-                        f'<p><a href="{Path(file).stem}.html">{escape(title)}</a> · {score} · <a href="{escape(source)}">Source</a></p>'
+                        f'<p><a href="{browser_path(file)}">{escape(title)}</a> · {score} · <a href="{escape(source)}">Source</a></p>'
                     )
                 elif line.startswith(("Try [", "Recommended first", "The MIT readings")):
                     groups.append(

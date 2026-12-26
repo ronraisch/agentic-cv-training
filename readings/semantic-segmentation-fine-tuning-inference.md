@@ -6,6 +6,8 @@
 > Hugging Face Open-Source AI Cookbook contributors · individual authors credited in the notebook · Apache-2.0 · [LICENSE](licenses/cookbook-LICENSE.txt)<br>
 > Markdown edition. Formatting and resource links converted for this collection.
 
+> Course adaptation · Python examples replace other programming languages.
+
 ---
 
 # Fine-Tuning a Semantic Segmentation Model on a Custom Dataset and Usage via the Inference API
@@ -29,9 +31,6 @@ Once we've fine-tuned the model, we'll demonstrate how to deploy it using the [S
 To begin, we’ll install the essential libraries required for fine-tuning our semantic segmentation model.
 
 
-
-
-
 ```python
 !pip install -q datasets transformers evaluate wandb
 # Tested with datasets==3.0.0, transformers==4.44.2, evaluate==0.4.3, wandb==0.18.1
@@ -50,7 +49,6 @@ The dataset includes:
 Since this dataset is gated, you'll need to log in and accept the license to gain access. We also require authentication to upload the fine-tuned model to the Hub after training.
 
 
-
 ```python
 from huggingface_hub import notebook_login
 
@@ -58,11 +56,9 @@ notebook_login()
 ```
 
 
-
 ```python
 sidewalk_dataset_identifier = "segments/sidewalk-semantic"
 ```
-
 
 
 ```python
@@ -75,12 +71,9 @@ dataset = load_dataset(sidewalk_dataset_identifier)
 Review the internal structure to get familiar with it!
 
 
-
-
 ```python
 dataset
 ```
-
 
 
 ```text
@@ -96,7 +89,6 @@ DatasetDict({
 Since the dataset only includes a training split, we will manually divide it into `training and test sets`. We'll allocate 80% of the data for training and reserve the remaining 20% for evaluation and testing. ➗
 
 
-
 ```python
 dataset = dataset.shuffle(seed=42)
 dataset = dataset["train"].train_test_split(test_size=0.2)
@@ -108,12 +100,10 @@ test_ds = dataset["test"]
 Let's examine the types of objects present in an example. We can see that `pixels_values` holds the RGB image, while `label` contains the ground truth mask. The mask is a single-channel image where each pixel represents the category of the corresponding pixel in the RGB image.
 
 
-
 ```python
 image = train_ds[0]
 image
 ```
-
 
 
 ```text
@@ -127,11 +117,6 @@ image
 Now that we’ve loaded the dataset, let’s visualize a few examples along with their masks to understand its structure better.
 
 The dataset includes a JSON [file](https://huggingface.co/datasets/segments/sidewalk-semantic/blob/main/id2label.json) containing the `id2label` mapping. We’ll open this file to read the category labels associated with each ID.
-
-
-
-
-
 
 
 ```python
@@ -148,11 +133,9 @@ print("Id2label:", id2label)
 ```
 
 
-
 ```text
 id2label.json:   0%|          | 0.00/852 [00:00<?, ?B/s]
 ```
-
 
 
 ```text
@@ -161,7 +144,6 @@ Id2label: {0: 'unlabeled', 1: 'flat-road', 2: 'flat-sidewalk', 3: 'flat-crosswal
 
 
 Let's assign colors to each category 🎨. This will help us visualize the segmentation results more effectively and make it easier to interpret the different categories in our images.
-
 
 
 ```python
@@ -206,7 +188,6 @@ sidewalk_palette = [
 
 
 We can visualize some examples from the dataset, including the RGB image, the corresponding mask, and an overlay of the mask on the image. This will help us better understand the dataset and how the masks correspond to the images. 📸
-
 
 
 ```python
@@ -291,7 +272,6 @@ for i in range(5):
 To gain deeper insights into the dataset, let’s plot the occurrences of each class. This will allow us to understand the distribution of classes and identify any potential biases or imbalances in the dataset.
 
 
-
 ```python
 import matplotlib.pyplot as plt
 import numpy as np
@@ -304,7 +284,6 @@ for example in train_ds:
     for u, c in zip(unique, counts):
         class_counts[u] += c
 ```
-
 
 
 ```python
@@ -355,7 +334,6 @@ plt.show()
 We will start by initializing the image processor and then apply data augmentation 🪄 using [Albumentations](https://albumentations.ai/). This will help enhance our dataset and improve the performance of our semantic segmentation model.
 
 
-
 ```python
 import albumentations as A
 from transformers import SegformerImageProcessor
@@ -400,7 +378,6 @@ test_ds.set_transform(val_transforms)
 We will use a pretrained Segformer model from the checkpoint: [nvidia/mit-b0](https://huggingface.co/nvidia/mit-b0). This architecture is detailed in the paper [SegFormer: Simple and Efficient Design for Semantic Segmentation with Transformers](https://arxiv.org/abs/2105.15203) and has been trained on ImageNet-1k.
 
 
-
 ```python
 from transformers import SegformerForSemanticSegmentation
 
@@ -416,7 +393,6 @@ model = SegformerForSemanticSegmentation.from_pretrained(
 ## 7. Set Training Arguments and Connect to Weights & Biases 📉
 
 Next, we'll configure the training arguments and connect to [Weights & Biases (W&B)](https://wandb.ai/). W&B will assist us in tracking experiments, visualizing metrics, and managing the model training workflow, providing valuable insights throughout the process.
-
 
 
 ```python
@@ -444,7 +420,6 @@ training_args = TrainingArguments(
 ```
 
 
-
 ```python
 import wandb
 
@@ -470,12 +445,10 @@ RuntimeWarning: invalid value encountered in divide iou = total_area_intersect /
 You can skip this cell if you prefer to see these warnings and proceed to the next step.
 
 
-
 ```python
 import evaluate
 evaluate.logging.set_verbosity_error()
 ```
-
 
 
 ```python
@@ -526,7 +499,6 @@ def compute_metrics(eval_pred):
 Now it's time to train the model on our custom dataset. We’ll use the prepared training arguments and the connected Weights & Biases integration to monitor the training process and make adjustments as needed. Let’s start the training and watch the model improve its performance!
 
 
-
 ```python
 from transformers import Trainer
 
@@ -541,17 +513,14 @@ trainer = Trainer(
 ```
 
 
-
 ```python
 trainer.train()
 ```
 
 
-
 ```text
 <IPython.core.display.HTML object>
 ```
-
 
 
 ```text
@@ -562,7 +531,6 @@ TrainOutput(global_step=2000, training_loss=0.8801042995750904, metrics={'train_
 ## 10. Evaluate Model Performance on New Images 📸
 
 After training, we’ll assess the model’s performance on new images. We’ll use a test image and leverage a [pipeline](https://huggingface.co/docs/transformers/main_classes/pipelines) to evaluate how well the model performs on unseen data.
-
 
 
 ```python
@@ -583,7 +551,6 @@ results = image_segmentator(image)
 ```
 
 
-
 ```python
 plt.imshow(image)
 plt.axis('off')
@@ -594,7 +561,6 @@ plt.show()
 ![](media/6983d86d2743705e2ae171e0.png)
 
 The model has generated some masks, so we can visualize them to evaluate and understand its performance. This will help us see how well the model is segmenting the images and identify any areas for improvement.
-
 
 
 ```python
@@ -626,18 +592,15 @@ plt.show()
 ## 11. Evaluate Performance on the Test Set 📊
 
 
-
 ```python
 metrics = trainer.evaluate(test_ds)
 print(metrics)
 ```
 
 
-
 ```text
 <IPython.core.display.HTML object>
 ```
-
 
 
 ```text
@@ -662,7 +625,6 @@ Before using the Serverless Inference API, you need to set the model task by cre
 Once the model task is set up, we can download an image and use the [InferenceClient](https://huggingface.co/docs/huggingface_hub/v0.25.0/en/package_reference/inference_client) to test the model. This client will allow us to send the image to the model through the API and retrieve the results for evaluation.
 
 
-
 ```python
 url = "https://images.unsplash.com/photo-1594098742644-314fedf61fb6?q=80&w=2672&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D"
 image = Image.open(requests.get(url, stream=True).raw)
@@ -676,7 +638,6 @@ plt.show()
 ![](media/6983d86d2743705e2ae171e0.png)
 
 We will use the [image_segmentation](https://huggingface.co/docs/huggingface_hub/v0.25.0/en/package_reference/inference_client#huggingface_hub.InferenceClient.image_segmentation) method from the InferenceClient. This method takes the model and an image as inputs and returns the predicted masks. This will allow us to test how well the model performs on new images.
-
 
 
 ```python
@@ -721,19 +682,17 @@ plt.show()
 
 ![](media/6dcc4088476dadcd3af74a6c.png)
 
-It’s also possible to use the [Inference API with JavaScript](https://huggingface.co/tasks/image-segmentation). Here’s an example of how you can consume the API using JavaScript:
+Use the Python client for the [Inference API](https://huggingface.co/tasks/image-segmentation). This hosted example needs an internet connection and an available model endpoint.
 
+```python
+from huggingface_hub import InferenceClient
+
+client = InferenceClient(token=HF_TOKEN)
+segments = client.image_segmentation(
+    "https://picsum.photos/300/300",
+    model="sergiopaniego/segformer-b0-segments-sidewalk-finetuned",
+)
 ```
-import { HfInference } from "@huggingface/inference";
-
-const inference = new HfInference(HF_TOKEN);
-await inference.imageSegmentation({
-    data: await (await fetch("https://picsum.photos/300/300")).blob(),
-    model: "sergiopaniego/segformer-b0-segments-sidewalk-finetuned",
-});
-
-```
-
 
 
 **Extra Points**
@@ -743,12 +702,10 @@ You can also deploy the fine-tuned model using a Hugging Face Space. For example
 <img src="media/242766893e33287e7c83099f.png" alt="HF Spaces logo" width="20%">
 
 
-
 ```python
 from IPython.display import IFrame
 IFrame(src='https://sergiopaniego-segformer-b0-segments-sidewalk-finetuned.hf.space', width=1000, height=800)
 ```
-
 
 
 ```text

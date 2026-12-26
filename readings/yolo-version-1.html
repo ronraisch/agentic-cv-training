@@ -1,6 +1,7 @@
 <!doctype html><html lang="en" data-reviewed><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>YOLO: You Look Only Once (The 1st Version)</title><style>body{max-width:860px;margin:auto;padding:20px;font:18px/1.6 system-ui,sans-serif;color:#182c40;overflow-wrap:anywhere}a,summary{color:#065987}img,video,svg{max-width:100%;height:auto}figure{margin:1.5em auto;text-align:center}figcaption{font-size:.91em}pre,table,math[display=block]{display:block;overflow:auto}pre{background:#f2f6fa;color:#132d46;font:15px/1.5 monospace;padding:14px}th,td{border:1px solid #bbb;padding:5px 10px}table{border-collapse:collapse}summary{cursor:pointer;font-weight:600}details,blockquote,.challenge,.callout,.admonition,.tabbed-block{padding:8px 15px;margin:12px 0;background:#eff6fa}h1,h2,h3{line-height:1.25}iframe{width:100%;aspect-ratio:16/9;height:auto;border:0}pre span{color:inherit!important}.kw,.cf{font-weight:bold}.co{font-style:italic}.headerlink,.anchor-link,.katex-html,.sr-only,.visually-hidden{display:none}.katex-mathml{position:static!important}.output{background:#f6f6f2}</style></head><body><!-- lesson-nav -->
 <nav aria-label="Reading order" style="font:16px/1.6 system-ui;text-align:center;padding:16px 4px"><a href="rcnn.html">← Previous · Region-based CNNs</a> · <a href="README.html">Contents</a> · <a href="dl-ssd.html">Next · A PyTorch tutorial to object detection →</a></nav>
-<!-- /lesson-nav --><main><blockquote>
+<!-- /lesson-nav -->
+<p>Course adaptation · Python examples replace other programming languages.</p><main><blockquote>
 <p><a href="README.html">Reading index</a> · <a href="https://naokishibuya.github.io/blog/2022-07-26-yolo-version-1/">Original</a> · <a href="https://github.com/naokishibuya/naokishibuya.github.io/blob/b971cafa81a87cab6c6530800126b8cdf33141db/blog/2022-07-26-yolo-version-1/index.qmd">Pinned source</a><br> Naoki Shibuya · <a href="https://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC 4.0</a> · code under MIT unless otherwise stated · <a href="licenses/naokishibuya.github.io-LICENSE.txt">LICENSE</a><br> Offline HTML with local figures and navigation.</p>
 </blockquote><p><a href="https://naokishibuya.github.io/blog/2022-07-26-yolo-version-1/">Published article</a></p><article class="content" id="quarto-document-content">
 
@@ -120,15 +121,17 @@ Fast R-CNN, a top detection method [14], mistakes background patches in an image
 <p>The last fully-connected layer outputs a 1470-dimensional vector, which has the layout shown below:</p>
 <p><img src="media/ccf8cb7c34c6a6036dcc1261.png" class="img-fluid"></p>
 <p>At a glance, this may not make any obvious sense. But if you look closely, there are 49 sets of values. 49 is the number of grid cells (= 7 x 7). In other words, each cell contains 30 (= 1470 / 49) values. So, YOLO can treat the 1470-dimensional vector like a 7 x 7 x 30 tensor of predictions.</p>
-<p>As a side note, the YOLO implementation (<a href="https://github.com/pjreddie/darknet" target="_blank">Darknet</a>) copies the predicted values into an array of below C struct, a C programming language construct representing a collection of variables under a single name.</p>
-<div class="sourceCode" id="cb1"><pre class="sourceCode c++ code-with-copy"><code class="sourceCode cpp"><span id="cb1-1"><a href="#cb1-1" tabindex="-1"></a><span class="kw">typedef</span> <span class="kw">struct</span> detection<span class="op">{</span></span>
-<span id="cb1-2"><a href="#cb1-2" tabindex="-1"></a>    box bbox<span class="op">;</span></span>
-<span id="cb1-3"><a href="#cb1-3" tabindex="-1"></a>    <span class="dt">int</span> classes<span class="op">;</span></span>
-<span id="cb1-4"><a href="#cb1-4" tabindex="-1"></a>    <span class="dt">float</span> <span class="op">*</span>prob<span class="op">;</span></span>
-<span id="cb1-5"><a href="#cb1-5" tabindex="-1"></a>    <span class="dt">float</span> <span class="op">*</span>mask<span class="op">;</span></span>
-<span id="cb1-6"><a href="#cb1-6" tabindex="-1"></a>    <span class="dt">float</span> objectness<span class="op">;</span></span>
-<span id="cb1-7"><a href="#cb1-7" tabindex="-1"></a>    <span class="dt">int</span> sort_class<span class="op">;</span></span>
-<span id="cb1-8"><a href="#cb1-8" tabindex="-1"></a><span class="op">}</span> detection<span class="op">;</span></span></code></pre></div>
+<p>Darknet groups the predicted values for each detection in a C struct. Here is the same record as a Python dataclass.</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode python"><code>from dataclasses import dataclass
+
+@dataclass
+class Detection:
+    bbox: tuple[float, float, float, float]
+    classes: int
+    prob: list[float]
+    mask: list[float] | None
+    objectness: float
+    sort_class: int</code></pre></div>
 <p>However, we don’t need to go that route to understand YOLO. In short, the detector converts the feature maps (7 x 7 x 1024) into predictions (7 x 7 x 30). The paper says the same thing without programming details:</p>
 <blockquote class="blockquote">
 The ﬁnal output of our network is the 7 × 7 × 30 tensor of predictions. <cite>Source: <a href="https://arxiv.org/abs/1506.02640" target="_blank">paper</a></cite>

@@ -1,0 +1,582 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Implementing AI-enabled API Servers · Yan Lin</title><style>
+body{max-width:860px;margin:auto;padding:20px;font:18px/1.65 system-ui,sans-serif;color:#182c40}
+a{color:#065987}img,video{max-width:100%;height:auto}pre,math[display=block],table{overflow:auto;display:block}
+pre{background:#f1f6fa;padding:15px;font:15px/1.5 monospace}
+th,td{padding:6px 12px;border:1px solid #bbb}table{border-collapse:collapse}
+summary{cursor:pointer;color:#065987}blockquote{margin:12px 0;padding:8px 18px;background:#eff6fa}
+h1,h2,h3{line-height:1.25}html{overflow-wrap:anywhere}iframe{width:100%;border:0;height:680px}
+aside,article nav{background:#eff6fa;padding:1em}figcaption{text-align:center;font-size:16px}img{display:block;margin:auto}pre{white-space:pre}h2{margin-top:2em}</style></head><body><!-- lesson-nav -->
+<nav aria-label="Reading order" style="font:16px/1.6 system-ui;text-align:center;padding:16px 4px"><a href="crawler.html">← Previous · A Web Crawler With asyncio Coroutines</a> · <a href="README.html">Contents</a> · <a href="ai-coding-dictionary.html">Next · AI Coding Dictionary →</a></nav>
+<!-- /lesson-nav -->
+<aside><a href="https://blog.yanlincs.com/ai-system/ai-api-server/#plugging-ai-models-into-endpoints">Original by Yan Lin</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a> · Local formatting and images.<p>Start with <a href="#plugging-ai-models-into-endpoints">the classification endpoint</a>. Follow the image from the request to the prediction. Then read <a href="#dynamic-api-keys-with-a-database">the SQLite example</a> and <a href="#logging-each-request">request logging</a>. Which rows should survive a server restart?</p>
+<p>The article uses pretrained weights that need to be cached before going offline. Run the <a href="research-api.html">local FastAPI and requests exercise</a> without downloading any weights.</p></aside>
+<article>
+    <header class="post-header">
+        <h1>Implementing AI-enabled API Servers</h1>
+        <time datetime="2026-04-25">April 25, 2026</time>
+    </header>
+
+
+        <blockquote>
+<p>Download the lecture slides for this module using <a rel="noopener external" target="_blank" href="https://github.com/AI-Systems-Infrastructure/slides-a-4/releases/latest/download/main.pdf">this link</a>.</p>
+</blockquote>
+<p>In <a href="https://blog.yanlincs.com/ai-system/api-server/">Module A.3</a> we built a small API server with FastAPI.
+We can take requests, validate their bodies, and stream responses.
+The catch is that the server does not actually compute anything yet.
+Every endpoint we wrote returns a hardcoded reply, which is fine for learning the framework but not very interesting otherwise.</p>
+<p>In this module, we fill in the missing piece.
+We will plug an actual AI model into the endpoints, so that requests trigger real inference and responses contain real predictions.
+Along the way we will pick up a few patterns that production AI APIs rely on but we have so far ignored: loading the model only once when the server starts, using <code>async</code> so the server can handle multiple users at the same time, protecting endpoints with API keys, tracking usage in a database, and limiting how often each user can call us.</p>
+<p>By the end of this module, the server we built in the previous module turns into something that genuinely deserves to be called an AI API server, and the client we built in <a href="https://blog.yanlincs.com/ai-system/interact-api-python/">Module A.2</a> can talk to it just like it talks to OpenAI or any other AI provider.</p>
+
+        <nav class="toc">
+            <h2 class="toc-title">Table of Contents</h2>
+            <ul>
+
+                <li>
+                    <a href="#plugging-ai-models-into-endpoints">Plugging AI Models into Endpoints</a>
+
+                    <ul>
+
+                        <li><a href="#loading-a-pre-trained-pytorch-model">Loading a Pre-trained PyTorch Model</a></li>
+
+                        <li><a href="#off-the-shelf-models-from-hugging-face">Off-the-Shelf Models from Hugging Face</a></li>
+
+                        <li><a href="#wrapping-the-model-in-an-endpoint">Wrapping the Model in an Endpoint</a></li>
+
+                    </ul>
+
+                </li>
+
+                <li>
+                    <a href="#going-async">Going Async</a>
+
+                    <ul>
+
+                        <li><a href="#loading-the-model-once-at-startup">Loading the Model Once at Startup</a></li>
+
+                        <li><a href="#async-endpoints">Async Endpoints</a></li>
+
+                    </ul>
+
+                </li>
+
+                <li>
+                    <a href="#protecting-and-tracking-the-endpoints">Protecting and Tracking the Endpoints</a>
+
+                    <ul>
+
+                        <li><a href="#header-auth-with-api-keys">Header Auth with API Keys</a></li>
+
+                        <li><a href="#dynamic-api-keys-with-a-database">Dynamic API Keys with a Database</a></li>
+
+                        <li><a href="#logging-each-request">Logging Each Request</a></li>
+
+                        <li><a href="#rate-limiting">Rate Limiting</a></li>
+
+                    </ul>
+
+                </li>
+
+                <li>
+                    <a href="#exercise-bring-your-ai-api-server-to-life">Exercise: Bring Your AI API Server to Life</a>
+
+                </li>
+
+            </ul>
+        </nav>
+        <h2 id="plugging-ai-models-into-endpoints">Plugging AI Models into Endpoints</h2>
+<p>To keep the example concrete, we will build a small image classification API.
+The server takes an image in the request body, runs it through a vision model, and returns the top predicted labels.
+The same pattern works for any other AI model.
+What changes is the data type of the inputs and outputs and the model itself.</p>
+<p><img src="images/classification-server.webp" alt="Image classification API server"></p>
+<figcaption><p>The image classification API server we will build in this module.</p>
+</figcaption>
+<h3 id="loading-a-pre-trained-pytorch-model">Loading a Pre-trained PyTorch Model</h3>
+<p>The most common source of pre-trained vision models in the PyTorch ecosystem is <a rel="noopener external" target="_blank" href="https://docs.pytorch.org/vision/stable/index.html"><code>torchvision</code></a>, which ships with a long list of standard architectures along with weights trained on ImageNet.
+A lightweight one that runs comfortably on a laptop is <a rel="noopener external" target="_blank" href="https://docs.pytorch.org/vision/stable/models/generated/torchvision.models.resnet18.html">ResNet-18</a>.</p>
+<p>Install the dependencies:</p>
+<pre>pip install torch torchvision pillow</pre><p>Then load the model along with its preprocessing transforms:</p>
+<pre>import torch
+from torchvision.models import resnet18, ResNet18_Weights
+
+weights = ResNet18_Weights.DEFAULT
+model = resnet18(weights=weights)
+model.eval()  # switch to inference mode
+
+preprocess = weights.transforms()  # the same transforms used during training
+categories = weights.meta["categories"]  # list of 1000 ImageNet class names</pre><p><code>weights=ResNet18_Weights.DEFAULT</code> tells <code>torchvision</code> to download the pre-trained weights from the internet the first time we run this, then cache them locally for future runs.
+<code>model.eval()</code> puts the model in inference mode, which disables dropout and batch normalization updates.
+The <code>weights</code> object also conveniently bundles the preprocessing transform and the class labels, so we do not have to recreate them by hand.</p>
+<p>Running inference on a single image then becomes a few short lines:</p>
+<pre>from PIL import Image
+
+image = Image.open("cat.jpg").convert("RGB")
+batch = preprocess(image).unsqueeze(0)  # add batch dimension
+
+with torch.no_grad():
+    logits = model(batch)
+    probs = logits.softmax(dim=1)[0]  # convert to probabilities
+
+top5 = probs.topk(5)
+predictions = [
+    {"label": categories[idx], "confidence": round(score.item(), 4)}
+    for score, idx in zip(top5.values, top5.indices)
+]</pre><p><code>torch.no_grad()</code> skips gradient tracking, since we are not training.
+<code>topk(5)</code> picks the five highest probabilities.
+The result is a list of pairs, each with a label and a confidence score, ready to be returned as JSON.</p>
+<p>If you have a model that you trained yourself in another course, for example, the Deep Learning course, you can load it the same way.
+Instead of asking <code>torchvision</code> for pre-trained weights, you point PyTorch at the saved weights file:</p>
+<pre>import torch
+from your_module import YourModel  # the model class you defined during training
+
+model = YourModel()
+model.load_state_dict(torch.load("your_model_weights.pt", map_location="cpu"))
+model.eval()</pre><p>The rest of the inference code stays the same, except you may need to write your own preprocessing and label list to match how the model was trained.</p>
+<h3 id="off-the-shelf-models-from-hugging-face">Off-the-Shelf Models from Hugging Face</h3>
+<p><code>torchvision</code> is great for classic vision models, but most state-of-the-art models live on the <a rel="noopener external" target="_blank" href="https://huggingface.co/models">Hugging Face Hub</a> instead.
+The Hub hosts millions of models contributed by the community, including image classifiers, language models, speech models, and more.
+The <a rel="noopener external" target="_blank" href="https://huggingface.co/docs/transformers/"><code>transformers</code></a> library provides a uniform interface to download and run any of them with very little code.</p>
+<p>Install:</p>
+<pre>pip install transformers</pre><p>The simplest way to use a model from the Hub is the <a rel="noopener external" target="_blank" href="https://huggingface.co/docs/transformers/main_classes/pipelines"><code>pipeline</code></a> helper, which wraps download, preprocessing, inference, and postprocessing into a single callable:</p>
+<pre>from transformers import pipeline
+
+classifier = pipeline("image-classification", model="google/vit-base-patch16-224")
+
+image = Image.open("cat.jpg").convert("RGB")
+predictions = classifier(image, top_k=5)
+# [{"label": "tabby cat", "score": 0.78}, ...]</pre><p>The <code>pipeline</code> decides how to preprocess based on the model card on the Hub, runs the model, and returns the top-k labels with their confidence scores.
+Switching to a different model is just a matter of changing the string in <code>model=...</code>, as long as it is also an image classification model.
+<code>pipeline</code> supports many other tasks too, like <code>"text-generation"</code>, <code>"automatic-speech-recognition"</code>, and <code>"object-detection"</code>.</p>
+<p>For the rest of the module we will go with <code>torchvision</code>'s ResNet-18, since it is small enough to run on any laptop without a GPU, but the patterns translate to any other model with minimal changes.</p>
+<blockquote>
+<p>Below are some additional resources to help you get more comfortable with the Hugging Face ecosystem.</p>
+<ul>
+<li><a rel="noopener external" target="_blank" href="https://www.youtube.com/watch?v=QEaBAZQCtwE">Getting started with Hugging Face in 15 minutes (video)</a>, a short tour of transformers, pipelines, tokenizers, and models</li>
+<li><a rel="noopener external" target="_blank" href="https://huggingface.co/learn">Hugging Face Learn (courses)</a>, the central hub of free Hugging Face courses, including dedicated tracks on LLMs, computer vision, and audio</li>
+<li><a rel="noopener external" target="_blank" href="https://huggingface.co/docs/transformers/quicktour">The <code>transformers</code> quickstart (docs)</a>, the official walkthrough of loading and running models from the Hub</li>
+</ul>
+</blockquote>
+<h3 id="wrapping-the-model-in-an-endpoint">Wrapping the Model in an Endpoint</h3>
+<p>We can now drop the model into the <code>/inspect</code> endpoint we wrote in the previous module and turn it into a real classifier.
+The request still carries a Base64-encoded image like before, only this time we run the image through the model instead of just returning its dimensions:</p>
+<pre># main.py
+import base64
+from io import BytesIO
+
+import torch
+from PIL import Image
+from fastapi import FastAPI, HTTPException
+from pydantic import BaseModel
+from torchvision.models import resnet18, ResNet18_Weights
+
+weights = ResNet18_Weights.DEFAULT
+model = resnet18(weights=weights)
+model.eval()
+preprocess = weights.transforms()
+categories = weights.meta["categories"]
+
+app = FastAPI(title="My AI API Server", version="1.0.0")
+
+class ImageRequest(BaseModel):
+    image: str  # Base64-encoded image bytes
+
+@app.post("/v1/classify")
+def classify(req: ImageRequest):
+    try:
+        encoded = req.image.split(",", 1)[1] if req.image.startswith("data:") else req.image
+        image = Image.open(BytesIO(base64.b64decode(encoded))).convert("RGB")
+    except Exception as e:
+        raise HTTPException(status_code=400, detail=f"Invalid image: {e}")
+
+    batch = preprocess(image).unsqueeze(0)
+    with torch.no_grad():
+        probs = model(batch).softmax(dim=1)[0]
+    top5 = probs.topk(5)
+
+    return {
+        "model": "resnet18",
+        "predictions": [
+            {"label": categories[idx], "confidence": round(score.item(), 4)}
+            for score, idx in zip(top5.values, top5.indices)
+        ],
+    }</pre><p>We can send a real image to this endpoint from our <a href="https://blog.yanlincs.com/ai-system/interact-api-python/">Module A.2</a> program, and watch real predictions come back.
+For example, here is a Spanish-style seafood casserole I cooked the other day, and it was delicious:</p>
+<p><img src="images/classification-pipeline.webp" alt="Seafood casserole classified by the API endpoint"></p>
+<figcaption><p>The seafood casserole classified by our endpoint, with the result simplified to two labels.</p>
+</figcaption>
+<p>After Base64-encoding the image and sending it to <code>/v1/classify</code>, the server returns the following JSON response:</p>
+<pre>{
+    "model": "resnet18",
+    "predictions": [
+        {"label": "soup bowl", "confidence": 0.5749},
+        {"label": "consomme", "confidence": 0.2213},
+        {"label": "hot pot", "confidence": 0.1637},
+        {"label": "mortar", "confidence": 0.0107},
+        {"label": "potpie", "confidence": 0.0097}
+    ]
+}</pre><p>ResNet-18 was only trained on the 1000 ImageNet classes, none of which is "seafood casserole", so the closest matches are dishes that vaguely resemble soup.
+But the result still tells us that the whole pipeline is working end to end.</p>
+<h2 id="going-async">Going Async</h2>
+<p>The server above works, but it has two awkward properties.
+First, the model is loaded at the top of the file, which means every Uvicorn auto-reload during development triggers a fresh download check and a few hundred megabytes of disk reads.
+Second, every request to <code>/v1/classify</code> runs in a regular synchronous function, which means while one request is being processed, other requests waiting in line cannot make progress.</p>
+<p>FastAPI gives us two tools to fix this: the <a rel="noopener external" target="_blank" href="https://fastapi.tiangolo.com/advanced/events/"><code>lifespan</code></a> context manager for code that should run once at startup, and <code>async def</code> endpoints for code that should not block other requests.</p>
+<h3 id="loading-the-model-once-at-startup">Loading the Model Once at Startup</h3>
+<p><code>lifespan</code> is an async context manager attached to the FastAPI app.
+The code before <code>yield</code> runs once when the server starts, and the code after <code>yield</code> runs once when it shuts down.
+That makes it a good place to load and release the model:</p>
+<pre>from contextlib import asynccontextmanager
+from fastapi import FastAPI
+from torchvision.models import resnet18, ResNet18_Weights
+
+ml = {}  # holds the model and its peripherals
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    weights = ResNet18_Weights.DEFAULT
+    model = resnet18(weights=weights)
+    model.eval()
+    ml["model"] = model
+    ml["preprocess"] = weights.transforms()
+    ml["categories"] = weights.meta["categories"]
+    yield
+    ml.clear()  # release on shutdown
+
+app = FastAPI(title="My AI API Server", version="1.0.0", lifespan=lifespan)</pre><p>The model now loads exactly once, before the server accepts any traffic, and stays in memory for the lifetime of the process.
+Reloading <code>main.py</code> no longer reloads the weights repeatedly.</p>
+<h3 id="async-endpoints">Async Endpoints</h3>
+<p>A useful way to think about <code>async def</code> is to imagine our server as a single waiter at a busy restaurant.
+Without <code>async</code>, the waiter takes one order, walks to the kitchen, stands there until the food is ready, then walks it back to the table before taking the next order.
+Most of the waiter's time is spent just standing around.
+Marking an endpoint as <code>async def</code> is like teaching the waiter a new habit.
+After handing the order to the kitchen, the waiter immediately moves on to take other tables' orders, and only comes back to deliver the food once the kitchen says it is ready.
+The keyword <code>await</code> is the moment the waiter steps aside and is free to serve other tables.
+A single waiter can serve many tables in parallel this way, as long as the slow part is something happening outside the waiter, like the kitchen cooking, a network request, or a database query.</p>
+<p>For our classification endpoint, the slow part is the model inference itself, which the function actually has to compute.
+There is no kitchen to wait on, so marking the endpoint <code>async def</code> alone does not help.
+The waiter is now busy cooking, and cannot take other orders while doing it.
+The fix is to hire a separate cook.
+We hand the inference call to another thread using <code>asyncio.to_thread</code>, so the waiter can go back to taking orders while the cook prepares the food:</p>
+<pre>import asyncio
+
+@app.post("/v1/classify")
+async def classify(req: ImageRequest):
+    try:
+        encoded = req.image.split(",", 1)[1] if req.image.startswith("data:") else req.image
+        image = Image.open(BytesIO(base64.b64decode(encoded))).convert("RGB")
+    except Exception as e:
+        raise HTTPException(status_code=400, detail=f"Invalid image: {e}")
+
+    predictions = await asyncio.to_thread(run_inference, image)
+    return {"model": "resnet18", "predictions": predictions}
+
+def run_inference(image: Image.Image):
+    batch = ml["preprocess"](image).unsqueeze(0)
+    with torch.no_grad():
+        probs = ml["model"](batch).softmax(dim=1)[0]
+    top5 = probs.topk(5)
+    return [
+        {"label": ml["categories"][idx], "confidence": round(score.item(), 4)}
+        for score, idx in zip(top5.values, top5.indices)
+    ]</pre><p>The endpoint itself is now <code>async def</code>, but the heavy work runs in a separate thread via <code>asyncio.to_thread</code>.
+While that thread runs the inference, the server is still free to accept other requests and start processing the next image.</p>
+<p>The benefit becomes more obvious if we imagine the endpoint also calling another remote AI API, for example, to forward the image to a larger model in the cloud.
+Each call to that remote API takes several seconds, almost all of which is spent waiting on the network.
+With <code>async def</code> and <code>await</code>, a single server process can have hundreds of these waits going on at the same time without hiring hundreds of waiters.</p>
+<blockquote>
+<p>The <a rel="noopener external" target="_blank" href="https://fastapi.tiangolo.com/async/">official FastAPI docs on concurrency</a> have a much longer explanation of when <code>async def</code> helps and when it does not.
+In short, use <code>async def</code> for endpoints that mostly wait on something outside the function, like a network reply, a database response, or another API, and use <code>asyncio.to_thread</code> to push heavy computation inside the process onto a separate thread so the server stays responsive.
+If we just use plain synchronous <code>def</code> for an endpoint, FastAPI will run it in its own pool of threads, which is usually fine for low traffic but does not scale to many parallel requests as gracefully as a properly async endpoint does.</p>
+</blockquote>
+<h2 id="protecting-and-tracking-the-endpoints">Protecting and Tracking the Endpoints</h2>
+<p>So far our server happily serves anyone who knows its address.
+That is fine for local development, but the moment we put it on the internet, anyone can poke at it.
+For an AI server, that is more than a small problem.
+AI inference is expensive, and an unprotected endpoint can be used to overload our hardware or run up our cloud or electricity bill within minutes.</p>
+<p>This section adds the three protections most real AI APIs have: API key authentication, usage tracking for each user, and rate limiting.
+We will start with a hardcoded key, then move the keys into a small database so we can support multiple users, and finally use that same database to enforce rate limits.</p>
+<h3 id="header-auth-with-api-keys">Header Auth with API Keys</h3>
+<p>In <a href="https://blog.yanlincs.com/ai-system/api-fundamentals/#http-request">Module A.1</a> we saw that AI providers identify their users by an API key sent in the <code>Authorization</code> header, formatted as <code>Bearer &lt;key&gt;</code>.
+We can replicate that on our server using FastAPI's <a rel="noopener external" target="_blank" href="https://fastapi.tiangolo.com/reference/security/"><code>HTTPBearer</code></a> helper from the <code>fastapi.security</code> module:</p>
+<pre>from fastapi import Depends, HTTPException, status
+from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
+
+bearer_scheme = HTTPBearer()
+VALID_API_KEYS = {"sk-mysecretkey-001", "sk-mysecretkey-002"}
+
+def verify_api_key(creds: HTTPAuthorizationCredentials = Depends(bearer_scheme)) -&gt; str:
+    if creds.credentials not in VALID_API_KEYS:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Invalid API key",
+        )
+    return creds.credentials</pre><p><code>HTTPBearer</code> reads the <code>Authorization</code> header, splits off the <code>Bearer </code> prefix, and gives us the rest as <code>creds.credentials</code>.
+<code>verify_api_key</code> is a regular function we will use through FastAPI's <a rel="noopener external" target="_blank" href="https://fastapi.tiangolo.com/tutorial/dependencies/">dependency injection</a> system. Any endpoint that depends on it will only run if the key is valid, and will return <code>401 Unauthorized</code> otherwise.</p>
+<p>To protect the classification endpoint, we add <code>verify_api_key</code> as a dependency:</p>
+<pre>@app.post("/v1/classify")
+async def classify(req: ImageRequest, api_key: str = Depends(verify_api_key)):
+    # the rest of the endpoint stays the same
+    ...</pre><p>A request without a valid <code>Authorization: Bearer &lt;key&gt;</code> header now bounces with <code>401</code>, before the model is even touched.</p>
+<h3 id="dynamic-api-keys-with-a-database">Dynamic API Keys with a Database</h3>
+<p>Hardcoding keys works for one or two users, but quickly falls apart in practice.
+We cannot add or revoke keys without redeploying the server, and we have no idea which user is responsible for which request.
+Both problems go away once we move the keys into a database.</p>
+<p>For a small server, <a rel="noopener external" target="_blank" href="https://www.sqlite.org/">SQLite</a> is more than enough.
+SQLite stores the entire database in a single file and needs no separate database server, which makes it perfect for getting started.
+We will talk to it through <a rel="noopener external" target="_blank" href="https://www.sqlalchemy.org/">SQLAlchemy</a>, the standard Python library for working with relational databases.
+SQLAlchemy lets us describe tables as Python classes and run queries through Python expressions, which means we do not have to write raw SQL by hand and we get type checking for free.
+This is very similar to how <a href="https://blog.yanlincs.com/ai-system/api-server/#validating-the-body-with-pydantic">Pydantic</a> lets us describe request bodies as Python classes and validate incoming data automatically, except SQLAlchemy classes are mapped to database tables instead of JSON payloads.</p>
+<p>Install:</p>
+<pre>pip install sqlalchemy</pre><p>Define two tables: one for users, each with a unique API key, and one for the requests they make:</p>
+<pre># db.py
+from datetime import datetime
+from sqlalchemy import ForeignKey, create_engine
+from sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column, relationship
+
+class Base(DeclarativeBase):
+    pass
+
+class User(Base):
+    __tablename__ = "users"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    api_key: Mapped[str] = mapped_column(unique=True)
+    email: Mapped[str | None]
+    created_at: Mapped[datetime] = mapped_column(default=datetime.utcnow)
+
+    requests: Mapped[list["APIRequest"]] = relationship(back_populates="user")
+
+class APIRequest(Base):
+    __tablename__ = "api_requests"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"))
+    endpoint: Mapped[str]
+    timestamp: Mapped[datetime] = mapped_column(default=datetime.utcnow)
+    response_time_ms: Mapped[float]
+    status_code: Mapped[int]
+
+    user: Mapped[User] = relationship(back_populates="requests")
+
+engine = create_engine("sqlite:///ai_api.db")
+Base.metadata.create_all(engine)
+
+def get_session():
+    with Session(engine) as session:
+        yield session</pre><p>This follows the modern SQLAlchemy 2.0 declarative style, where each table column is a <code>Mapped[...]</code> annotation and <code>mapped_column</code> describes the column itself.
+Calling <code>Base.metadata.create_all(engine)</code> creates the tables on the first run if they do not exist yet, so we do not need a separate setup step.</p>
+<p>Each <code>User</code> row holds an API key plus some metadata.
+Each <code>APIRequest</code> row records one call to our server, linked back to the user who made it.
+The <code>relationship</code> calls let us navigate from a user to their requests via <code>user.requests</code>, or from a request to its user via <code>request.user</code>, as Python attributes, without writing a <code>JOIN</code>.</p>
+<p>Now we change <code>verify_api_key</code> to look the key up in the database instead of in a hardcoded set:</p>
+<pre>from fastapi import Depends, HTTPException, status
+from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
+from sqlalchemy import select
+from sqlalchemy.orm import Session
+
+from db import User, get_session
+
+bearer_scheme = HTTPBearer()
+
+def get_current_user(
+    creds: HTTPAuthorizationCredentials = Depends(bearer_scheme),
+    db: Session = Depends(get_session),
+) -&gt; User:
+    user = db.scalar(select(User).where(User.api_key == creds.credentials))
+    if user is None:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Invalid API key",
+        )
+    return user</pre><p><code>db.scalar(select(...))</code> is the SQLAlchemy 2.0 way of running a query that returns a single object, or <code>None</code> if there is no match.
+The endpoint now receives a real <code>User</code> object whenever the key is valid, which we will use in a moment to record usage:</p>
+<pre>@app.post("/v1/classify")
+async def classify(
+    req: ImageRequest,
+    user: User = Depends(get_current_user),
+    db: Session = Depends(get_session),
+):
+    ...</pre><p>Adding or revoking a key now means inserting or deleting a row in the database, no code changes needed.</p>
+<blockquote>
+<p>Below are some additional resources for learning SQLAlchemy more systematically.</p>
+<ul>
+<li><a rel="noopener external" target="_blank" href="https://realpython.com/python-sqlite-sqlalchemy/">Real Python's tutorial on SQLite and SQLAlchemy (blog post)</a>, a long, hands-on walkthrough of moving from raw files to a SQLAlchemy-backed app</li>
+<li><a rel="noopener external" target="_blank" href="https://www.youtube.com/watch?v=aAy-B6KPld8">SQLAlchemy: the best SQL database library in Python (video)</a> by ArjanCodes, covering the same modern declarative style we used here</li>
+<li><a rel="noopener external" target="_blank" href="https://docs.sqlalchemy.org/en/20/tutorial/">The official SQLAlchemy tutorial (docs)</a>, the canonical reference once you need anything beyond the basics</li>
+</ul>
+</blockquote>
+<blockquote>
+<p>SQLite is convenient for development and small deployments, but it does not handle many concurrent writers well, and it lives on a single machine.
+Production AI APIs typically use a more capable database.
+Two common choices are <a rel="noopener external" target="_blank" href="https://www.postgresql.org/">PostgreSQL</a>, a powerful general-purpose relational database, and <a rel="noopener external" target="_blank" href="https://redis.io/">Redis</a>, an in-memory key-value store often used for caching and rate limiting.
+Thanks to SQLAlchemy, switching from SQLite to PostgreSQL is usually a one-line change to the connection URL, and most of the code we wrote stays the same.</p>
+<ul>
+<li><a rel="noopener external" target="_blank" href="https://www.digitalocean.com/community/conceptual-articles/sqlite-vs-mysql-vs-postgresql-a-comparison-of-relational-database-management-systems">SQLite vs MySQL vs PostgreSQL (blog post)</a>, a side-by-side look at three popular relational databases</li>
+<li><a rel="noopener external" target="_blank" href="https://redis.io/about/">Introduction to Redis (docs)</a>, the official summary of what Redis is and what it is good for</li>
+</ul>
+</blockquote>
+<h3 id="logging-each-request">Logging Each Request</h3>
+<p>With users in the database, recording usage is just a matter of inserting an <code>APIRequest</code> row whenever a request finishes.
+We measure how long the inference took and what status code we are returning, both of which are useful for billing, monitoring, and debugging:</p>
+<pre>import time
+from db import APIRequest
+
+@app.post("/v1/classify")
+async def classify(
+    req: ImageRequest,
+    user: User = Depends(get_current_user),
+    db: Session = Depends(get_session),
+):
+    start = time.perf_counter()
+    status_code = 200
+    try:
+        encoded = req.image.split(",", 1)[1] if req.image.startswith("data:") else req.image
+        image = Image.open(BytesIO(base64.b64decode(encoded))).convert("RGB")
+        predictions = await asyncio.to_thread(run_inference, image)
+        return {"model": "resnet18", "predictions": predictions}
+    except HTTPException as e:
+        status_code = e.status_code
+        raise
+    except Exception as e:
+        status_code = 500
+        raise HTTPException(status_code=500, detail=str(e))
+    finally:
+        db.add(APIRequest(
+            user_id=user.id,
+            endpoint="/v1/classify",
+            response_time_ms=(time.perf_counter() - start) * 1000,
+            status_code=status_code,
+        ))
+        db.commit()</pre><p>The <code>finally</code> block runs whether the endpoint returned successfully or raised an error, so failed requests get logged too.
+This is exactly what we want when we are trying to debug bad behavior later.</p>
+<p>A separate endpoint can let users check their own usage:</p>
+<pre>from sqlalchemy import func
+
+@app.get("/v1/usage")
+def usage(user: User = Depends(get_current_user), db: Session = Depends(get_session)):
+    total = db.scalar(
+        select(func.count()).select_from(APIRequest).where(APIRequest.user_id == user.id)
+    )
+    return {"user_id": user.id, "total_requests": total}</pre><h3 id="rate-limiting">Rate Limiting</h3>
+<p>The last thing we need to add is rate limiting.
+Even with API keys in place, a misbehaving or malicious client can send thousands of requests per minute and overload our server.
+A rate limit caps the number of requests each user can make in a given time window.</p>
+<p>There are two algorithms commonly used for rate limiting.</p>
+<p>The <strong>fixed window</strong> approach divides time into fixed intervals, say, every minute on the minute.
+Each interval has a counter that resets to zero at the boundary.
+This is simple to implement, but it lets a client send a burst of <code>2 * limit</code> requests around the boundary by squeezing in <code>limit</code> requests just before the window flips and another <code>limit</code> immediately after.</p>
+<p>The <strong>sliding window</strong> approach instead looks at the last <code>N</code> seconds from the current moment.
+At every request we count how many requests the user has made in the past <code>N</code> seconds, and reject if that count exceeds the limit.
+This is smoother and avoids the burst at the boundary, at the cost of having to look up recent requests at each call.</p>
+<p>Since we already log every request to the database, the sliding window is almost free for us to implement:</p>
+<pre>from datetime import datetime, timedelta, timezone
+
+RATE_LIMIT = 5
+WINDOW_SECONDS = 60
+
+def check_rate_limit(user: User, db: Session):
+    cutoff = datetime.now(timezone.utc) - timedelta(seconds=WINDOW_SECONDS)
+    recent = db.scalar(
+        select(func.count()).select_from(APIRequest)
+        .where(APIRequest.user_id == user.id, APIRequest.timestamp &gt;= cutoff)
+    )
+    if recent &gt;= RATE_LIMIT:
+        raise HTTPException(
+            status_code=429,
+            detail=f"Rate limit exceeded: {RATE_LIMIT} requests per {WINDOW_SECONDS} seconds",
+        )</pre><p>Adding one line at the start of <code>classify</code> enforces the limit:</p>
+<pre>async def classify(req: ImageRequest, user: User = Depends(get_current_user), db: Session = Depends(get_session)):
+    check_rate_limit(user, db)
+    # ...rest of the endpoint</pre><p>Once a user crosses the threshold, every additional request within the next minute returns <code>429 Too Many Requests</code> until enough time has passed.
+The status code <code>429</code> is the standard one for rate limiting, and well-behaved clients, including ours from Module A.2, can pick it up and back off accordingly.</p>
+<p>In a real deployment we would also want to store the rate limit on the <code>User</code> row itself, so different users can have different limits, and probably move the counter into a faster store like Redis to avoid hitting the database on every request.
+But the principle stays the same.</p>
+<blockquote>
+<p>Fixed and sliding windows are only two of several rate limiting algorithms.
+Other common ones are the token bucket and the leaky bucket, each with its own trade-offs around burstiness, smoothness, and implementation cost.
+Below are some additional resources to learn about these algorithms more systematically.</p>
+<ul>
+<li><a rel="noopener external" target="_blank" href="https://www.imperva.com/learn/application-security/rate-limiting/">What is rate limiting? (blog post)</a>, a written overview of fixed-window, sliding-window, and leaky-bucket algorithms</li>
+<li><a rel="noopener external" target="_blank" href="https://www.youtube.com/watch?v=mhUQe4BKZXs">Rate limiting system design (video)</a>, covering token bucket, leaky bucket, and sliding logs side by side</li>
+<li><a rel="noopener external" target="_blank" href="https://www.youtube.com/watch?v=FU4WlwfS3G0">System design interview - rate limiting (video)</a>, discussing both single-machine and distributed rate limiting</li>
+</ul>
+</blockquote>
+<h2 id="exercise-bring-your-ai-api-server-to-life">Exercise: Bring Your AI API Server to Life</h2>
+<p>Take the API server you built in <a href="https://blog.yanlincs.com/ai-system/api-server/#exercise-your-first-api-server">Module A.3</a> and make it actually compute something with an AI model.
+Then point your <a href="https://blog.yanlincs.com/ai-system/interact-api-python/#exercise-a-command-line-chatbot">Module A.2 program</a> at it again, and confirm that real predictions come back.</p>
+<p>A reasonable starting point:</p>
+<ol>
+<li>Pick an AI model that runs comfortably on your hardware.
+Image classification with <code>torchvision</code>'s ResNet-18 is the easiest path if you have only a CPU.
+If you have a GPU and want to play with something larger, an off-the-shelf Hugging Face model is fine too.</li>
+<li>Load the model once at startup using a <code>lifespan</code> context manager.
+Verify in the server logs that the model is loaded only once, even when you edit and save <code>main.py</code> repeatedly.</li>
+<li>Replace the hardcoded response in your <code>/v1/classify</code> or equivalent endpoint with a real inference call.
+Run the model in a separate thread via <code>asyncio.to_thread</code> so the server can keep accepting other requests while one is being processed.</li>
+<li>Send a real image from your Module A.2 program and confirm that the server returns sensible predictions.</li>
+</ol>
+<p>Once that works, try the following extensions:</p>
+<ol>
+<li>Add API key authentication backed by a SQLite database.
+Create a couple of users by hand, log every request to the <code>api_requests</code> table, and add a <code>/v1/usage</code> endpoint that lets each user query their own request count.
+Then send a request without a key, with a wrong key, and with a valid key, and confirm each gets the response you expect.</li>
+<li>Add a sliding-window rate limit on top of the database-backed auth.
+Set the limit low, for example, 5 requests per minute, so it is easy to trigger.
+Send a flurry of requests from your Module A.2 program and watch the server start returning <code>429</code>.</li>
+<li>If you have access to a real LLM, running locally or via an API you trust, build a <code>/v1/chat/stream</code> endpoint that calls the LLM and forwards the stream as SSE events.
+This is where <code>async def</code> really helps, since the endpoint spends almost all of its time waiting on the upstream model.
+Update your Module A.2 streaming client to consume your endpoint and verify it feels just like talking to OpenAI or another provider.</li>
+</ol>
+
+
+</article>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<p><a href="research-api.html">Practice with the offline Python client and local model</a></p><!-- lesson-nav -->
+<nav aria-label="Reading order" style="font:16px/1.6 system-ui;text-align:center;padding:16px 4px"><a href="crawler.html">← Previous · A Web Crawler With asyncio Coroutines</a> · <a href="README.html">Contents</a> · <a href="ai-coding-dictionary.html">Next · AI Coding Dictionary →</a></nav>
+<!-- /lesson-nav --></body></html>

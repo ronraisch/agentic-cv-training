@@ -9,6 +9,7 @@ h1,h2,h3{line-height:1.25}html{overflow-wrap:anywhere}iframe{width:100%;border:0
 <!-- lesson-nav -->
 <nav aria-label="Reading order" style="font:16px/1.6 system-ui;text-align:center;padding:16px 4px"><a href="README.html">Contents</a></nav>
 <!-- /lesson-nav -->
+<p>Course adaptation · Python examples replace other programming languages.</p>
 <main><blockquote>
 <p><a href="README.html">Reading index</a> · <a href="https://github.com/huggingface/cookbook/blob/b23df069425fe24cd9a38f8a86c5cb9e163917a0/notebooks/en/semantic_segmentation_fine_tuning_inference.ipynb">Original</a> · <a href="https://github.com/huggingface/cookbook/blob/b23df069425fe24cd9a38f8a86c5cb9e163917a0/notebooks/en/semantic_segmentation_fine_tuning_inference.ipynb">Pinned source</a><br> Hugging Face Open-Source AI Cookbook contributors · individual authors credited in the notebook · Apache-2.0 · <a href="licenses/cookbook-LICENSE.txt">LICENSE</a><br> Markdown edition. Formatting and resource links converted for this collection.</p>
 </blockquote>
@@ -8354,15 +8355,14 @@ h1,h2,h3{line-height:1.25}html{overflow-wrap:anywhere}iframe{width:100%;border:0
 <span id="cb36-18"><a href="#cb36-18" aria-hidden="true" tabindex="-1"></a>plt.axis(<span class="st">&#39;off&#39;</span>)</span>
 <span id="cb36-19"><a href="#cb36-19" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code></pre></div>
 <p><img src="media/6dcc4088476dadcd3af74a6c.png" /></p>
-<p>It’s also possible to use the <a href="https://huggingface.co/tasks/image-segmentation">Inference API with JavaScript</a>. Here’s an example of how you can consume the API using JavaScript:</p>
-<pre><code>import { HfInference } from &quot;@huggingface/inference&quot;;
+<p>It’s also possible to use the <a href="https://huggingface.co/tasks/image-segmentation">Inference API with Python</a>. Here’s an example of how you can consume the API using Python:</p>
+<pre><code>from huggingface_hub import InferenceClient
 
-const inference = new HfInference(HF_TOKEN);
-await inference.imageSegmentation({
-    data: await (await fetch(&quot;https://picsum.photos/300/300&quot;)).blob(),
-    model: &quot;sergiopaniego/segformer-b0-segments-sidewalk-finetuned&quot;,
-});
-</code></pre>
+client = InferenceClient(token=HF_TOKEN)
+segments = client.image_segmentation(
+    &quot;https://picsum.photos/300/300&quot;,
+    model=&quot;sergiopaniego/segformer-b0-segments-sidewalk-finetuned&quot;,
+)</code></pre>
 <p><strong>Extra Points</strong></p>
 <p>You can also deploy the fine-tuned model using a Hugging Face Space. For example, I have created a custom Space to showcase this: <a href="https://huggingface.co/spaces/sergiopaniego/segformer-b0-segments-sidewalk-finetuned">Semantic Segmentation with SegFormer Fine-Tuned on Segments/Sidewalk</a>.</p>
 <img src="media/242766893e33287e7c83099f.png" alt="HF Spaces logo" width="20%">

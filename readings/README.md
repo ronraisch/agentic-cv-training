@@ -28,6 +28,12 @@ See [coverage and remaining gaps](COVERAGE.md) for topics that still need the co
 - [Contingent: A Fully Dynamic Build System](contingent.md) · 95 · [Source](https://aosabook.org/en/500L/contingent-a-fully-dynamic-build-system.html)
 - [A Web Crawler With asyncio Coroutines](crawler.md) · 91 · [Source](https://aosabook.org/en/500L/a-web-crawler-with-asyncio-coroutines.html)
 
+### FastAPI and SQLite
+
+- [Plugging AI Models into Endpoints](fastapi-ml.html) · 87 · [Source](https://blog.yanlincs.com/ai-system/ai-api-server/#plugging-ai-models-into-endpoints)
+
+Try [the offline FastAPI exercise with Python requests](research-api.html#requests) after the article.
+
 ### Working with coding agents
 
 - [AI Coding Dictionary](ai-coding-dictionary.md) · 67 · [Source](https://github.com/mattpocock/dictionary-of-ai-coding/tree/8a56b8ae80dd184f83a958e898516bff52653633)
@@ -50,7 +56,7 @@ The MIT readings open chapters of the [complete offline edition of Foundations o
 Recommended first (optional) · 3Blue1Brown · [Fourier transforms](intuition/fourier-transforms.html) and [Fourier series](intuition/fourier-series.html). Follow one frequency as it winds around a circle. Then start MIT’s chapter and look for the same idea along two image axes.
 
 - [Filtering images, gradients and convolution](1-image-filters.md) · 96 · [Source](https://github.com/scikit-image/skimage-tutorials/blob/26e2d4d27113a86b9dd99dc7e559ab25aa782436/lectures/solutions/1_image_filters.ipynb)
-- [MIT · Fourier analysis](mit-fourier.html) · 89 · [Source](https://visionbook.mit.edu/image_processing_fourier.html)
+- [MIT · Fourier analysis](mit-fourier.md) · 89 · [Source](https://visionbook.mit.edu/image_processing_fourier.html)
 - [An Interactive Guide to the Fourier Transform](interactive-fourier.html) · 90 · [Source](https://betterexplained.com/articles/an-interactive-guide-to-the-fourier-transform/)
 - [Image thresholding](thresholding.md) · 93 · [Source](https://github.com/opencv/opencv/blob/3b97711e5f3006badbf7a6bd03fc7fc9f192571b/doc/py_tutorials/py_imgproc/py_thresholding/py_thresholding.markdown)
 - [Morphological filtering](morphological-filtering.html) · 95 · [Source](https://scikit-image.org/docs/stable/auto_examples/applications/plot_morphology.html)
@@ -64,8 +70,7 @@ Recommended first (optional) · 3Blue1Brown · [Fourier transforms](intuition/fo
 
 - [Multiple View Geometry — Part 1: Basics and Two View Geometry](part1-basics-and-two-view-geometry.md) · 91 · [Source](https://www.robots.ox.ac.uk/~az/tutorials/cvpr03_part1.pdf)
 - [Multiple View Geometry — Part 2: Reconstruction and Estimation](part2-reconstruction-and-estimation.md) · 93 · [Source](https://www.robots.ox.ac.uk/~az/tutorials/cvpr03_part1.pdf)
-- [MIT · Stereo vision](mit-stereo.html) · 91 · [Source](https://visionbook.mit.edu/3d_scene_understanding_stereo.html)
-- [MIT · Optical flow estimation](mit-flow.html) · 91 · [Source](https://visionbook.mit.edu/optical_flow.html)
+- [MIT · Optical flow estimation](mit-flow.md) · 91 · [Source](https://visionbook.mit.edu/optical_flow.html)
 
 ## Machine learning
 
@@ -144,7 +149,7 @@ Try [one 5×5 filter versus two 3×3 filters](../docs/reading/dl-cnns.md#pixel-p
 - [Masked convolutions and receptive fields](visual-receptive-field.html) · 97 · [Source](https://uvadlc-notebooks.readthedocs.io/en/latest/tutorial_notebooks/tutorial12/Autoregressive_Image_Modeling.html#Masked-autoregressive-convolutions)
 - [Convolutional networks](cs231n-convolutional-networks.html) · 93 · [Source](https://github.com/cs231n/cs231n.github.io/blob/8ec57ccfc32379ae4b37c45de949af359673f92f/convolutional-networks.md)
 - [Why build a network this way?](architecture-choices.md) · 93 · [Source](https://github.com/ronraisch/agentic-cv-training/blob/f72832e320109c67bd1ff294fc13d75916575ddf/readings/architecture-choices.md)
-- [MIT · Convolutional neural networks](mit-cnn.html) · 95 · [Source](https://visionbook.mit.edu/convolutional_neural_nets.html)
+- [MIT · Convolutional neural networks](mit-cnn.md) · 95 · [Source](https://visionbook.mit.edu/convolutional_neural_nets.html)
 - [Residual networks](resnet.md) · 91 · [Source](https://github.com/d2l-ai/d2l-en/blob/23d7a5aecceee57d1292c56e90cce307f183bb0a/chapter_convolutional-modern/resnet.md)
 - [Inception, ResNet and DenseNet](uva-inception-resnet-densenet.md) · 92 · [Source](https://github.com/phlippe/uvadlc_notebooks/blob/c7d9e18f42fee53bc8925f08ec2358371b1e9200/docs/tutorial_notebooks/tutorial5/Inception_ResNet_DenseNet.ipynb)
 - [Image classification via fine-tuning with EfficientNet](image-classification-efficientnet-fine-tuning.md) · 88 · [Source](https://keras.io/examples/vision/image_classification_efficientnet_fine_tuning/)
@@ -177,7 +182,7 @@ Recommended first (optional) · 3Blue1Brown · Read [Transformers](intuition/gpt
 
 - [Sequence Modeling with CTC — handwritten text and alignment](sequence-modeling-with-ctc.html) · 98 · [Source](https://distill.pub/2017/ctc/)
 - [The Illustrated Stable Diffusion](illustrated-stable-diffusion.html) · 88 · [Source](https://jalammar.github.io/illustrated-stable-diffusion/)
-- [MIT · Learning 3D](mit-depth.html) · 89 · [Source](https://visionbook.mit.edu/3d_learning.html)
+- [MIT · Learning 3D](mit-depth.md) · 89 · [Source](https://visionbook.mit.edu/3d_learning.html)
 
 ### Vision-language models and retrieval
 

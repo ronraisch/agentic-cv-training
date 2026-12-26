@@ -10,341 +10,134 @@ h1,h2,h3{line-height:1.25}html{overflow-wrap:anywhere}iframe{width:100%;border:0
 <nav aria-label="Reading order" style="font:16px/1.6 system-ui;text-align:center;padding:16px 4px"><a href="README.html">Contents</a></nav>
 <!-- /lesson-nav -->
 <main><h1 id="reading-gaps-and-candidate-scores">Reading gaps and candidate scores</h1>
-<p><a href="README.html">Reading order</a> · <a href="COVERAGE.html">Syllabus coverage</a> · <a href="REVIEWS.html">Full review log</a></p>
-<p>The <a href="README.html">reading order</a> lists assigned material. This page tracks gaps in offline coverage. Each score is the median of three reviews. The cutoff is <strong>88</strong>, or <strong>90</strong> for receptive fields and the architecture lesson. A passing score alone does not establish permission to redistribute a complete article.</p>
-<h2 id="passing-candidates-still-outside-the-syllabus">Passing candidates still outside the syllabus</h2>
-<p>The sources below still lack confirmed permission for the full offline edition. The <a href="REVIEWS.html">review log</a> includes earlier candidates for topics now covered by other readings.</p>
+<p><a href="README.html">Assigned readings</a> · <a href="COVERAGE.html">Syllabus coverage</a> · <a href="REVIEWS.html">Review history</a></p>
+<p>Four topics from the previous list still lack a full explanation. A topic counts as covered when an existing chapter teaches it, even if that chapter is outside the assigned sequence. The audit below records where to find the material. It does not add readings to the syllabus.</p>
 <table>
 <thead>
 <tr class="header">
-<th>Candidate</th>
-<th style="text-align: right;">Median</th>
-<th>Coverage or blocker</th>
+<th>Remaining gap</th>
+<th>Candidate and three-reviewer median</th>
+<th>Review status</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
-<td><a href="https://colah.github.io/posts/2015-08-Understanding-LSTMs/">Understanding LSTM networks</a></td>
-<td style="text-align: right;">89</td>
-<td>Sequence models</td>
-</tr>
-<tr class="even">
-<td><a href="https://blogs.mayankpratapsingh.in/chapters/detection-transformer">Detection Transformer</a></td>
-<td style="text-align: right;">89</td>
-<td>DETR and matching</td>
-</tr>
-<tr class="odd">
-<td><a href="https://github.com/tldrafael/understanding-and-coding-detr/blob/main/detr.ipynb">Understanding and coding DETR</a></td>
-<td style="text-align: right;">88</td>
-<td>Example photo redistribution unverified</td>
-</tr>
-</tbody>
-</table>
-<h2 id="introductory-development-readings">Introductory development readings</h2>
-<ul>
-<li><strong>Basic Linux commands.</strong> <a href="https://swcarpentry.github.io/shell-novice/03-create.html">Working with Files and Directories</a> scored <strong>86</strong>. <a href="https://developer.mozilla.org/en-US/docs/Learn_web_development/Getting_started/Environment_setup/Command_line">MDN’s command line crash course</a> scored <strong>76</strong>. <a href="https://scicomp.aalto.fi/triton/tut/gpu/#monitoring-efficient-use-of-gpus">GPU monitoring</a> scored <strong>65</strong> and does not teach filesystem commands. <a href="research-shell.html">Offline exercise</a></li>
-<li><strong>FastAPI for ML.</strong> <a href="https://blog.yanlincs.com/ai-system/ai-api-server/#plugging-ai-models-into-endpoints">Yan Lin’s classification endpoint</a> scored <strong>87</strong>. It assumes prior client and server setup. <a href="https://blog.jetbrains.com/pycharm/2024/09/how-to-use-fastapi-for-machine-learning/">JetBrains</a> scored <strong>81</strong> and <a href="https://github.com/SkafteNicki/dtu_mlops/blob/main/s7_deployment/apis.md#creating-apis">DTU’s Creating APIs</a> scored <strong>74</strong>. <a href="research-api.html">Offline exercise with Python requests</a></li>
-</ul>
-<h2 id="remaining-topics-and-candidates">Remaining topics and candidates</h2>
-<p>The <a href="COVERAGE.html">coverage table</a> links to course notes and assigned readings. These candidates address remaining topics or parts of them. A dash means the article could not be reviewed. Earlier attempts and all three scores remain in the <a href="REVIEWS.html">review log</a>.</p>
-<h3 id="development-and-computer-vision">Development and computer vision</h3>
-<table>
-<thead>
-<tr class="header">
-<th>Topic</th>
-<th>Candidate and median</th>
-<th>Status</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td>OpenShift workspace and virtual environments</td>
-<td><a href="https://docs.redhat.com/en/documentation/red_hat_openshift_dev_spaces/3.28/pdf/user_guide/Red_Hat_OpenShift_Dev_Spaces-3.28-User_guide-en-US.pdf#page=10">Red Hat OpenShift Dev Spaces user guide</a> —</td>
-<td>Full article unavailable</td>
-</tr>
-<tr class="even">
-<td>OpenShift workspace and virtual environments</td>
-<td><a href="https://docs.python.org/3/tutorial/venv.html">Python virtual environments</a> <strong>72</strong></td>
-<td>Below 88</td>
-</tr>
-<tr class="odd">
-<td>Packaging and distribution</td>
+<td>Building a distributable Python package</td>
 <td><a href="https://packaging.python.org/en/latest/tutorials/packaging-projects/">PyPA · Packaging Python projects</a> <strong>76</strong></td>
 <td>Below 88</td>
 </tr>
 <tr class="even">
-<td>Reviewing implementation and tests</td>
-<td><a href="https://google.github.io/eng-practices/review/reviewer/looking-for.html">Google · What to look for in a code review</a> <strong>59</strong></td>
-<td>Below 88</td>
-</tr>
-<tr class="odd">
-<td>Type hints and decorators</td>
-<td><a href="https://realpython.com/python-type-checking/">Real Python · Type checking</a> —</td>
-<td>Full article unavailable</td>
-</tr>
-<tr class="even">
-<td>Type hints and decorators</td>
-<td><a href="https://realpython.com/primer-on-python-decorators/">Primer on Python decorators</a> —</td>
-<td>Full article unavailable</td>
-</tr>
-<tr class="odd">
-<td>Type hints and decorators</td>
-<td><a href="https://medium.com/data-science/turn-your-python-function-into-a-decorator-with-one-line-of-code-1ebd738f31c0">Mike Huls · Turning a function into a decorator</a> —</td>
-<td>Full article unavailable</td>
-</tr>
-<tr class="even">
-<td>CI/CD and deployment</td>
+<td>From a CI check to a deployed service</td>
 <td><a href="https://book.the-turing-way.org/reproducible-research/ci/">The Turing Way · Continuous integration</a> <strong>56</strong></td>
 <td>Below 88</td>
 </tr>
 <tr class="odd">
-<td>CI/CD and deployment</td>
+<td>From a CI check to a deployed service</td>
 <td><a href="https://fastapi.tiangolo.com/deployment/concepts/">FastAPI · Deployment concepts</a> <strong>77</strong></td>
 <td>Below 88</td>
 </tr>
 <tr class="even">
-<td>NumPy data analysis</td>
-<td><a href="https://jakevdp.github.io/PythonDataScienceHandbook/02.06-boolean-arrays-and-masks.html">Jake VanderPlas · Counting rainy days</a> <strong>85</strong></td>
-<td>Below 88</td>
-</tr>
-<tr class="odd">
-<td>Defensive programming</td>
-<td><a href="https://cs50.harvard.edu/python/notes/5/">CS50P · Unit tests</a> <strong>76</strong></td>
-<td>Below 88</td>
-</tr>
-<tr class="even">
-<td>Defensive programming</td>
-<td><a href="https://missing.csail.mit.edu/2026/debugging-profiling/">MIT · Debugging and profiling</a> <strong>78</strong></td>
-<td>Below 88</td>
-</tr>
-<tr class="odd">
-<td>Normalized cross-correlation</td>
-<td><a href="https://scikit-image.org/docs/stable/auto_examples/features_detection/plot_template.html">scikit-image · Template matching</a> <strong>70</strong></td>
-<td>Below 88</td>
-</tr>
-<tr class="even">
-<td>Keypoints and robust matching</td>
-<td><a href="https://scikit-image.org/docs/stable/auto_examples/transform/plot_matching.html">scikit-image · Robust matching using RANSAC</a> <strong>75</strong></td>
-<td>Below 88</td>
-</tr>
-<tr class="odd">
-<td>Keypoints and robust matching</td>
-<td><a href="https://scikit-image.org/docs/stable/auto_examples/features_detection/plot_sift.html">SIFT detection and matching</a> <strong>62</strong></td>
-<td>Below 88</td>
-</tr>
-<tr class="even">
-<td>Optical flow</td>
-<td><a href="https://scikit-image.org/docs/stable/auto_examples/registration/plot_opticalflow.html">scikit-image · Registering images with optical flow</a> <strong>72</strong></td>
-<td>Below 88</td>
-</tr>
-<tr class="odd">
-<td>Container images and environments</td>
-<td><a href="https://book.the-turing-way.org/reproducible-research/renv/renv-containers/">Containers</a> <strong>74</strong></td>
-<td>Below 88</td>
-</tr>
-<tr class="even">
-<td>Array shape, indexing and manipulation</td>
-<td><a href="https://numpy.org/doc/stable/user/absolute_beginners.html">NumPy: the absolute basics for beginners</a> <strong>86</strong></td>
-<td>Below 88</td>
-</tr>
-<tr class="odd">
-<td>HTTP, servers and requests</td>
-<td><a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Overview">Overview of HTTP</a> <strong>83</strong></td>
-<td>Below 88</td>
-</tr>
-</tbody>
-</table>
-<h3 id="machine-learning-and-representation-learning">Machine learning and representation learning</h3>
-<table>
-<thead>
-<tr class="header">
-<th>Topic</th>
-<th>Candidate and median</th>
-<th>Status</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td>Numerical pipelines</td>
-<td><a href="https://scikit-learn.org/stable/auto_examples/compose/plot_column_transformer_mixed_types.html">Column transformer with mixed types</a> <strong>72</strong></td>
-<td>Below 88</td>
-</tr>
-<tr class="even">
-<td>Dataset drift</td>
-<td><a href="https://developers.google.com/machine-learning/crash-course/production-ml-systems/monitoring">Monitoring ML pipelines</a> <strong>78</strong></td>
-<td>Below 88</td>
-</tr>
-<tr class="odd">
-<td>Calibration and error metrics</td>
-<td><a href="https://scikit-learn.org/stable/auto_examples/calibration/plot_calibration.html">Calibration with isotonic and sigmoid regression</a> <strong>70</strong></td>
-<td>Below 88</td>
-</tr>
-<tr class="even">
-<td>Detection metrics</td>
-<td><a href="https://blog.roboflow.com/map-0-5-vs-map-0-5-0-95/">mAP at one IoU threshold versus ten</a> <strong>82</strong></td>
-<td>Below 88</td>
-</tr>
-<tr class="odd">
-<td>Discriminants and nonlinear regression</td>
-<td><a href="https://scikit-learn.org/stable/auto_examples/classification/plot_lda.html">Linear discriminant analysis in high dimensions</a> <strong>59</strong></td>
-<td>Below 88</td>
-</tr>
-<tr class="even">
-<td>Discriminants and nonlinear regression</td>
-<td><a href="https://opencaml.github.io/descriptions/kernelRegression.html">Kernel regression</a> —</td>
-<td>Index only</td>
-</tr>
-<tr class="odd">
-<td>Boosting and voting</td>
-<td><a href="https://scikit-learn.org/stable/auto_examples/ensemble/plot_hgbt_regression.html">Histogram gradient boosting in practice</a> <strong>84</strong></td>
-<td>Below 88</td>
-</tr>
-<tr class="even">
-<td>Boosting and voting</td>
-<td><a href="https://scikit-learn.org/stable/auto_examples/ensemble/plot_voting_decision_regions.html">Voting decision regions</a> <strong>81</strong></td>
-<td>Below 88</td>
-</tr>
-<tr class="odd">
-<td>Hierarchical and spectral clustering</td>
-<td><a href="https://scikit-learn.org/stable/auto_examples/cluster/plot_coin_ward_segmentation.html">Ward clustering on coins</a> <strong>62</strong></td>
-<td>Below 88</td>
-</tr>
-<tr class="even">
-<td>Hierarchical and spectral clustering</td>
-<td><a href="https://scikit-learn.org/stable/auto_examples/cluster/plot_coin_segmentation.html">Spectral clustering on coins</a> <strong>64</strong></td>
-<td>Below 88</td>
-</tr>
-<tr class="odd">
-<td>GANs</td>
-<td><a href="https://docs.pytorch.org/tutorials/beginner/dcgan_faces_tutorial.html">PyTorch DCGAN tutorial</a> <strong>86</strong></td>
-<td>Below 88</td>
-</tr>
-<tr class="even">
-<td>Autoencoders and VAEs</td>
-<td><a href="https://lilianweng.github.io/posts/2018-08-12-vae/">From Autoencoder to Beta-VAE</a> <strong>82</strong></td>
-<td>Below 88</td>
-</tr>
-<tr class="odd">
-<td>Autoencoders</td>
-<td><a href="https://www.tensorflow.org/tutorials/generative/autoencoder">Intro to Autoencoders</a> <strong>86</strong></td>
-<td>Below 88</td>
-</tr>
-<tr class="even">
-<td>VAEs</td>
-<td><a href="https://www.tensorflow.org/tutorials/generative/cvae">Convolutional Variational Autoencoder</a> <strong>64</strong></td>
-<td>Below 88</td>
-</tr>
-<tr class="odd">
-<td>Probability calibration</td>
-<td><a href="https://scikit-learn.org/stable/auto_examples/calibration/plot_calibration_curve.html">Probability Calibration curves</a> <strong>84</strong></td>
-<td>Below 88</td>
-</tr>
-<tr class="even">
-<td>Ensemble stacking</td>
-<td><a href="https://scikit-learn.org/stable/auto_examples/ensemble/plot_stack_predictors.html">Combine predictors using stacking</a> <strong>78</strong></td>
-<td>Below 88</td>
-</tr>
-</tbody>
-</table>
-<h3 id="deep-learning">Deep learning</h3>
-<table>
-<thead>
-<tr class="header">
-<th>Topic</th>
-<th>Candidate and median</th>
-<th>Status</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td>Efficient blocks and channel mixing</td>
-<td><a href="https://research.google/blog/mobilenetv2-the-next-generation-of-on-device-computer-vision-networks/">MobileNetV2 and inverted residuals</a> <strong>65</strong></td>
-<td>Below 88</td>
-</tr>
-<tr class="even">
-<td>Stride and small-object detection</td>
-<td><a href="https://research.google/blog/efficientdet-towards-scalable-and-efficient-object-detection/">EfficientDet and BiFPN</a> <strong>74</strong></td>
-<td>Below 88</td>
-</tr>
-<tr class="odd">
-<td>LSTMs and video sequences</td>
-<td><a href="https://keras.io/examples/vision/video_classification/">Video classification with a CNN–RNN</a> <strong>66</strong></td>
-<td>Below 88</td>
-</tr>
-<tr class="even">
-<td>LSTMs and video sequences</td>
-<td><a href="https://keras.io/examples/vision/conv_lstm/">Convolutional LSTM</a> <strong>74</strong></td>
-<td>Below 88</td>
-</tr>
-<tr class="odd">
-<td>Temporal convolutions</td>
-<td><a href="https://github.com/philipperemy/keras-tcn/blob/master/README.md">Keras TCN and dilated receptive fields</a> <strong>80</strong></td>
-<td>Below 88</td>
-</tr>
-<tr class="even">
-<td>DETR and matching</td>
-<td><a href="https://github.com/jpoberhauser/vision-transformers-and-ssl/blob/main/module2_detection_segmentation_tracking/001_detr_from_scratch.ipynb">DETR from scratch</a> <strong>82</strong></td>
-<td>Matching explanation needs correction</td>
-</tr>
-<tr class="odd">
-<td>RetinaNet, FPN and focal loss</td>
-<td><a href="https://jonathan-hui.medium.com/what-do-we-learn-from-single-shot-object-detectors-ssd-yolo-fpn-focal-loss-3888677c5f4d">Jonathan Hui on single-shot detectors</a> —</td>
-<td>Full article unavailable</td>
-</tr>
-<tr class="even">
-<td>YOLO fine-tuning</td>
-<td><a href="https://github.com/ultralytics/ultralytics/blob/main/docs/en/guides/finetuning-guide.md">Ultralytics fine-tuning guide</a> <strong>71</strong></td>
-<td>Below 88</td>
-</tr>
-<tr class="odd">
-<td>Face embeddings</td>
+<td>Face verification and choosing a match threshold</td>
 <td><a href="https://medium.com/analytics-vidhya/introduction-to-facenet-a-unified-embedding-for-face-recognition-and-clustering-dbdac8e6f02">FaceNet and triplet loss</a> —</td>
 <td>Full article unavailable</td>
 </tr>
-<tr class="even">
-<td>DINO and DINOv2 patch features</td>
-<td><a href="https://storrs.io/dinov2-explained/">DINOv2 explained</a> <strong>54</strong></td>
-<td>Incorrect masked-patch explanation</td>
-</tr>
 <tr class="odd">
-<td>DINO and DINOv2 patch features</td>
-<td><a href="https://mchromiak.github.io/articles/2021/May/03/DINO-Emerging-Properties-in-Self-Supervised-Vision-Transformers/">Emerging properties of self-supervised vision transformers</a> <strong>78</strong></td>
-<td>Below 88</td>
-</tr>
-<tr class="even">
-<td>Mask2Former</td>
-<td><a href="https://medium.com/data-science-collective/from-pixels-to-masks-understanding-mask2former-step-by-step-a1e2bc1ecca1">From pixels to masks</a> —</td>
-<td>Full article unavailable</td>
-</tr>
-<tr class="odd">
-<td>Open-vocabulary localization</td>
-<td><a href="https://research.google/blog/f-vlm-open-vocabulary-object-detection-upon-frozen-vision-and-language-models/">F-VLM and frozen encoders</a> <strong>79</strong></td>
-<td>Below 88</td>
-</tr>
-<tr class="even">
-<td>Inference latency, model size and deployment</td>
-<td><a href="https://github.com/mrdbourke/pytorch-deep-learning/blob/a16552001d963d078390d5bbdfc321e7e7c94bd1/09_pytorch_model_deployment.ipynb">PyTorch Model Deployment</a> <strong>84</strong></td>
-<td>Below 88</td>
-</tr>
-<tr class="odd">
-<td>Grad-CAM attribution metrics and tuning</td>
+<td>Measuring attribution quality beyond inspecting a heatmap</td>
 <td><a href="https://github.com/jacobgil/pytorch-grad-cam/blob/1be7f1c9622aae430c970921377eea569b159100/tutorials/CAM%20Metrics%20And%20Tuning%20Tutorial.ipynb">May the best explanation win</a> <strong>85</strong></td>
 <td>Below 88</td>
 </tr>
+</tbody>
+</table>
+<p>The <a href="../docs/reading/development-foundations.md">environment guide</a> explains dependencies and mounts. <a href="../docs/reading/dl-deployment.md">Deployment notes</a> cover runtime tradeoffs. Neither walks through publishing a package or moving from CI to a deployed service. <a href="../docs/reading/dl-self-supervision.md">Triplet training</a> covers negative mining, and <a href="grad-cam.html">Grad-CAM</a> builds a heatmap. The remaining questions concern verification thresholds and quantitative explanations.</p>
+<h2 id="coverage-found-during-the-audit">Coverage found during the audit</h2>
+<p>Links here are evidence of coverage. Some point to archived examples, exercises or chapters in the full MIT book.</p>
+<table>
+<thead>
+<tr class="header">
+<th>Previously flagged topics</th>
+<th>Existing material</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Linux commands, OpenShift, virtual environments and containers</td>
+<td><a href="research-shell.html">Shell exercise</a>, <a href="../labs/research/00-installations.md">workspace setup</a>, <a href="../docs/reading/development-foundations.md">environments and mounts</a>, <a href="../docs/setup/OFFLINE_SETUP.md">offline setup</a></td>
+</tr>
 <tr class="even">
-<td>Triplet loss, face embeddings and negative mining</td>
-<td><a href="https://github.com/adambielski/siamese-triplet/blob/0c719f9e8f59fa386e8c59d10b2ddde9fac46276/README.md">Siamese and triplet learning with online pair/triplet mining</a> <strong>78</strong></td>
-<td>Below 88</td>
+<td>Implementation review, testing and defensive programming</td>
+<td><a href="writing-good-code.html">Review through the caller and saved output</a>, <a href="10-defensive.html">defensive programming</a></td>
 </tr>
 <tr class="odd">
-<td>CLIP, text and image search</td>
-<td><a href="https://github.com/moein-shariatnia/OpenAI-CLIP/blob/b91c86b94911a14ac3309f1fcd3e1953616e8da3/README.md">OpenAI CLIP</a> <strong>65</strong></td>
-<td>Below 88</td>
+<td>Type hints and decorators</td>
+<td><a href="../docs/reading/python-tools.md">Python tools</a>, <a href="../docs/reading/legacy-python.md">typing examples</a></td>
 </tr>
 <tr class="even">
-<td>LSTM gates</td>
-<td><a href="https://distill.pub/2019/memorization-in-rnns/">Visualizing memorization in RNNs</a> <strong>83</strong></td>
-<td>Below 88</td>
+<td>Array shapes, indexing and numerical analysis</td>
+<td><a href="visual-numpy.html">NumPy</a>, <a href="computation-on-arrays-broadcasting.html">broadcasting</a></td>
+</tr>
+<tr class="odd">
+<td>HTTP, FastAPI, requests and SQLite</td>
+<td><a href="fastapi-ml.html">Model endpoint and database</a>, <a href="research-api.html#requests">local client exercise</a></td>
+</tr>
+<tr class="even">
+<td>Normalized cross-correlation</td>
+<td><a href="visionbook/linear_image_filtering.html">MIT linear image filtering</a></td>
+</tr>
+<tr class="odd">
+<td>Keypoints, descriptors, matching and optical flow</td>
+<td><a href="../docs/reading/cv-matching-motion.md">Harris and SIFT</a>, <a href="part2-reconstruction-and-estimation.html">RANSAC</a>, <a href="visionbook/optical_flow.html">optical flow</a></td>
+</tr>
+<tr class="even">
+<td>Numerical pipelines and drift</td>
+<td><a href="02-numerical-pipeline-introduction.html">Pipeline example</a>, <a href="environment-and-distribution-shift.html">distribution shift</a></td>
+</tr>
+<tr class="odd">
+<td>Probability calibration, error metrics and detection metrics</td>
+<td><a href="../docs/reading/ml-metrics.md">Reliability diagrams, Brier score and matching</a>, <a href="detection-metrics.html">detection metrics</a></td>
+</tr>
+<tr class="even">
+<td>Discriminants and nonlinear regression</td>
+<td><a href="../docs/reading/ml-generative-neighbors.md">Gaussian classifiers and kernel regression</a></td>
+</tr>
+<tr class="odd">
+<td>Boosting, voting and stacking</td>
+<td><a href="../docs/reading/ml-trees-ensembles.md">Ensemble decisions and out-of-fold predictions</a></td>
+</tr>
+<tr class="even">
+<td>Hierarchical and spectral clustering</td>
+<td><a href="../docs/reading/ml-unsupervised.md">Clustering assumptions</a></td>
+</tr>
+<tr class="odd">
+<td>GANs, autoencoders and VAEs</td>
+<td><a href="../docs/reading/dl-generative.md">Generative models</a>, <a href="cs231n-generative-models.html">CS231n</a></td>
+</tr>
+<tr class="even">
+<td>Efficient blocks, channel mixing and stride</td>
+<td><a href="architecture-choices.html">Architecture tradeoffs</a>, <a href="../docs/reading/dl-feature-maps.md">small objects and feature maps</a></td>
+</tr>
+<tr class="odd">
+<td>LSTM gates, video and temporal convolution</td>
+<td><a href="../docs/reading/dl-sequences.md">Sequence models</a>, <a href="lstm.html">LSTM</a>, <a href="temporal-convolutional-networks.html">temporal convolutions</a></td>
+</tr>
+<tr class="even">
+<td>DETR matching, RetinaNet, FPN and focal loss</td>
+<td><a href="../docs/reading/dl-detection-head.md">Detection heads</a>, <a href="retinanet-focal-loss.html">RetinaNet</a>, <a href="architecture-choices.html">feature fusion</a></td>
+</tr>
+<tr class="odd">
+<td>YOLO fine-tuning and Mask2Former</td>
+<td><a href="yolov5-transfer-learning-dogs-cats.html">Transfer learning</a>, <a href="tutorial-inference-with-mask2former.html">Mask2Former inference</a></td>
+</tr>
+<tr class="even">
+<td>DINO, DINOv2 patch features, triplets and negative mining</td>
+<td><a href="../docs/reading/dl-self-supervision.md">Self-supervision</a>, <a href="train-a-linear-classifier-on-top-of-dinov2-for-semantic-segmentation.html">DINOv2 patch classifier</a></td>
+</tr>
+<tr class="odd">
+<td>Open-vocabulary localization, CLIP and text–image search</td>
+<td><a href="../docs/reading/dl-vision-language.md">Vision-language models</a>, <a href="../docs/reading/dl-retrieval.md">retrieval</a></td>
+</tr>
+<tr class="even">
+<td>Latency, model size and deployment</td>
+<td><a href="../docs/reading/dl-deployment.md">Timing, memory, quantization and replay</a></td>
 </tr>
 </tbody>
 </table>

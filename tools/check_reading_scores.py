@@ -78,11 +78,10 @@ def check():
         assert "[TABLE]" not in text
     assert (ROOT / "architecture/experiment.py").is_file()
     html_lessons = {
-        "mit-fourier.html",
-        "mit-stereo.html",
-        "mit-flow.html",
-        "mit-cnn.html",
-        "mit-depth.html",
+        "mit-fourier.md",
+        "mit-flow.md",
+        "mit-cnn.md",
+        "mit-depth.md",
         "hough-lines.md",
         "morphological-filtering.html",
         "visual-receptive-field.html",
@@ -125,6 +124,7 @@ def check():
     listing = (ROOT / "README.md").read_text()
     # Existing references explicitly assigned outside candidate selection.
     assigned = {
+        "fastapi-ml.html",
         "gentle-visual-intro-to-data-analysis-python-pandas.md",
         "writing-good-code.md",
         "ai-coding-dictionary.md",

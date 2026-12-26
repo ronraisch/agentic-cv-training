@@ -1,5 +1,5 @@
 <!-- reading-navigation -->
-[Open full HTML edition](illustrated-stable-diffusion.html) · [← Previous · Sequence Modeling with CTC — handwritten text and alignment](sequence-modeling-with-ctc.html) · [Contents](README.md) · [Next · MIT · Learning 3D →](mit-depth.html)
+[Open full HTML edition](illustrated-stable-diffusion.html) · [← Previous · Sequence Modeling with CTC — handwritten text and alignment](sequence-modeling-with-ctc.html) · [Contents](README.md) · [Next · MIT · Learning 3D →](mit-depth.md)
 <!-- /reading-navigation -->
 
 > [Reading index](README.md) · [Original](https://jalammar.github.io/illustrated-stable-diffusion/) · [Pinned source](https://github.com/jalammar/jalammar.github.io/blob/e4dbd4bb1cd3f05375d842b6c12f69ff37b01475/_posts/2022-10-04-illustrated-stable-diffusion.md)<br>
@@ -474,5 +474,5 @@ If you found this work helpful for your research, please cite it as following:
 </div>
 
 <!-- reading-navigation -->
-[Open full HTML edition](illustrated-stable-diffusion.html) · [← Previous · Sequence Modeling with CTC — handwritten text and alignment](sequence-modeling-with-ctc.html) · [Contents](README.md) · [Next · MIT · Learning 3D →](mit-depth.html)
+[Open full HTML edition](illustrated-stable-diffusion.html) · [← Previous · Sequence Modeling with CTC — handwritten text and alignment](sequence-modeling-with-ctc.html) · [Contents](README.md) · [Next · MIT · Learning 3D →](mit-depth.md)
 <!-- /reading-navigation -->

@@ -1,19 +1,17 @@
 <!-- reading-navigation -->
-[Open full HTML edition](optical-flow.html) · [Contents](README.md)
+[Contents](README.md)
 <!-- /reading-navigation -->
 
 > [Reading index](README.md) · [Original](https://github.com/opencv/opencv/blob/3b97711e5f3006badbf7a6bd03fc7fc9f192571b/doc/tutorials/others/optical_flow.markdown) · [Pinned source](https://github.com/opencv/opencv/blob/3b97711e5f3006badbf7a6bd03fc7fc9f192571b/doc/tutorials/others/optical_flow.markdown)<br>
 > OpenCV contributors · Apache-2.0 · [LICENSE](licenses/opencv-LICENSE.txt) · [COPYRIGHT](licenses/opencv-COPYRIGHT.txt)<br>
 > Markdown edition. Formatting and resource links converted for this collection.
 
+> Course adaptation · Python examples replace other programming languages.
+
 ---
 
 Optical Flow
 ============
-
-
-
-
 
 
 Goal
@@ -53,16 +51,13 @@ were working with images only, so no need of time). It moves by distance $(dx,dy
 taken after $dt$ time. So since those pixels are the same and intensity does not change, we can say,
 
 
-
 ```math
 I(x,y,t) = I(x+dx, y+dy, t+dt)
 ```
 
 
-
 Then take taylor series approximation of right-hand side, remove common terms and divide by $dt$ to
 get the following equation:
-
 
 
 ```math
@@ -70,9 +65,7 @@ f_x u + f_y v + f_t = 0 \;
 ```
 
 
-
 where:
-
 
 
 ```math
@@ -80,11 +73,9 @@ f_x = \frac{\partial f}{\partial x} \; ; \; f_y = \frac{\partial f}{\partial y}
 ```
 
 
-
 ```math
 u = \frac{dx}{dt} \; ; \; v = \frac{dy}{dt}
 ```
-
 
 
 Above equation is called Optical Flow equation. In it, we can find $f_x$ and $f_y$, they are image
@@ -102,7 +93,6 @@ method. Below is the final solution which is two equation-two unknown problem an
 solution.
 
 
-
 ```math
 \begin{bmatrix} u \\ v \end{bmatrix} =
 \begin{bmatrix}
@@ -114,7 +104,6 @@ solution.
     - \sum_{i}{f_{y_i} f_{t_i}}
 \end{bmatrix}
 ```
-
 
 
 ( Check similarity of inverse matrix with Harris corner detector. It denotes that corners are better
@@ -137,120 +126,6 @@ then we iteratively track those points using Lucas-Kanade optical flow. For the 
 returns next points along with some status numbers which has a value of 1 if next point is found,
 else zero. We iteratively pass these next points as previous points in next step. See the code
 below:
-
-
--   **Downloadable code**: Click
-    [here](https://github.com/opencv/opencv/tree/5.x/samples/cpp/tutorial_code/video/optical_flow/optical_flow.cpp)
-
--   **Code at glance:**
-
-```cpp
-#include <iostream>
-#include <opencv2/core.hpp>
-#include <opencv2/highgui.hpp>
-#include <opencv2/imgproc.hpp>
-#include <opencv2/features.hpp>
-#include <opencv2/videoio.hpp>
-#include <opencv2/video.hpp>
-
-using namespace cv;
-using namespace std;
-
-int main(int argc, char **argv)
-{
-    const string about =
-        "This sample demonstrates Lucas-Kanade Optical Flow calculation.\n"
-        "The example file can be downloaded from:\n"
-        "  https://www.bogotobogo.com/python/OpenCV_Python/images/mean_shift_tracking/slow_traffic_small.mp4";
-    const string keys =
-        "{ h help |      | print this help message }"
-        "{ @image | vtest.avi | path to image file }";
-    CommandLineParser parser(argc, argv, keys);
-    parser.about(about);
-    if (parser.has("help"))
-    {
-        parser.printMessage();
-        return 0;
-    }
-    string filename = samples::findFile(parser.get<string>("@image"));
-    if (!parser.check())
-    {
-        parser.printErrors();
-        return 0;
-    }
-
-    VideoCapture capture(filename);
-    if (!capture.isOpened()){
-        //error in opening the video input
-        cerr << "Unable to open file!" << endl;
-        return 0;
-    }
-
-    // Create some random colors
-    vector<Scalar> colors;
-    RNG rng;
-    for(int i = 0; i < 100; i++)
-    {
-        int r = rng.uniform(0, 256);
-        int g = rng.uniform(0, 256);
-        int b = rng.uniform(0, 256);
-        colors.emplace_back(r,g,b);
-    }
-
-    Mat old_frame, old_gray;
-    vector<Point2f> p0, p1;
-
-    // Take first frame and find corners in it
-    capture >> old_frame;
-    cvtColor(old_frame, old_gray, COLOR_BGR2GRAY);
-    goodFeaturesToTrack(old_gray, p0, 100, 0.3, 7, Mat(), 7, false, 0.04);
-
-    // Create a mask image for drawing purposes
-    Mat mask = Mat::zeros(old_frame.size(), old_frame.type());
-
-    while(true){
-        Mat frame, frame_gray;
-
-        capture >> frame;
-        if (frame.empty())
-            break;
-        cvtColor(frame, frame_gray, COLOR_BGR2GRAY);
-
-        // calculate optical flow
-        vector<uchar> status;
-        vector<float> err;
-        TermCriteria criteria = TermCriteria((TermCriteria::COUNT) + (TermCriteria::EPS), 10, 0.03);
-        calcOpticalFlowPyrLK(old_gray, frame_gray, p0, p1, status, err, Size(15,15), 2, criteria);
-
-        vector<Point2f> good_new;
-        for(uint i = 0; i < p0.size(); i++)
-        {
-            // Select good points
-            if(status[i] == 1) {
-                good_new.push_back(p1[i]);
-                // draw the tracks
-                line(mask,p1[i], p0[i], colors[i], 2);
-                circle(frame, p1[i], 5, colors[i], -1);
-            }
-        }
-        Mat img;
-        add(frame, mask, img);
-
-        imshow("Frame", img);
-
-        int keyboard = waitKey(30);
-        if (keyboard == 'q' || keyboard == 27)
-            break;
-
-        // Now update the previous frame and previous points
-        old_gray = frame_gray.clone();
-        p0 = good_new;
-    }
-}
-```
-
-
-
 
 -   **Downloadable code**: Click
     [here](https://github.com/opencv/opencv/tree/5.x/samples/python/tutorial_code/video/optical_flow/optical_flow.py)
@@ -328,117 +203,6 @@ while(1):
 cv.destroyAllWindows()
 ```
 
-
-
-
-
--   **Downloadable code**: Click
-    [here](https://github.com/opencv/opencv/tree/5.x/samples/java/tutorial_code/video/optical_flow/OpticalFlowDemo.java)
-
--   **Code at glance:**
-
-```java
-import java.util.ArrayList;
-import java.util.Random;
-import org.opencv.core.*;
-import org.opencv.features.Features;
-import org.opencv.highgui.HighGui;
-import org.opencv.imgproc.Imgproc;
-import org.opencv.video.Video;
-import org.opencv.videoio.VideoCapture;
-
-class OptFlow {
-    public void run(String[] args) {
-        String filename = args[0];
-        VideoCapture capture = new VideoCapture(filename);
-        if (!capture.isOpened()) {
-            System.out.println("Unable to open this file");
-            System.exit(-1);
-        }
-
-
-        // Create some random colors
-        Scalar[] colors = new Scalar[100];
-        Random rng = new Random();
-        for (int i = 0 ; i < 100 ; i++) {
-            int r = rng.nextInt(256);
-            int g = rng.nextInt(256);
-            int b = rng.nextInt(256);
-            colors[i] = new Scalar(r, g, b);
-        }
-
-        Mat old_frame = new Mat() , old_gray = new Mat();
-
-        // Since the function Features.goodFeaturesToTrack requires MatofPoint
-        // therefore first p0MatofPoint is passed to the function and then converted to MatOfPoint2f
-        MatOfPoint p0MatofPoint = new MatOfPoint();
-        capture.read(old_frame);
-        Imgproc.cvtColor(old_frame, old_gray, Imgproc.COLOR_BGR2GRAY);
-        Features.goodFeaturesToTrack(old_gray, p0MatofPoint,100,0.3,7, new Mat(),7,false,0.04);
-
-        MatOfPoint2f p0 = new MatOfPoint2f(p0MatofPoint.toArray()) , p1 = new MatOfPoint2f();
-
-        // Create a mask image for drawing purposes
-        Mat mask = Mat.zeros(old_frame.size(), old_frame.type());
-
-        while (true) {
-            Mat frame = new Mat(), frame_gray = new Mat();
-            capture.read(frame);
-            if (frame.empty()) {
-                break;
-            }
-
-            Imgproc.cvtColor(frame, frame_gray, Imgproc.COLOR_BGR2GRAY);
-
-            // calculate optical flow
-            MatOfByte status = new MatOfByte();
-            MatOfFloat err = new MatOfFloat();
-            TermCriteria criteria = new TermCriteria(TermCriteria.COUNT + TermCriteria.EPS,10,0.03);
-            Video.calcOpticalFlowPyrLK(old_gray, frame_gray, p0, p1, status, err, new Size(15,15),2, criteria);
-
-            byte StatusArr[] = status.toArray();
-            Point p0Arr[] = p0.toArray();
-            Point p1Arr[] = p1.toArray();
-            ArrayList<Point> good_new = new ArrayList<>();
-
-            for (int i = 0; i<StatusArr.length ; i++ ) {
-                if (StatusArr[i] == 1) {
-                    good_new.add(p1Arr[i]);
-                    Imgproc.line(mask, p1Arr[i], p0Arr[i], colors[i],2);
-                    Imgproc.circle(frame, p1Arr[i],5, colors[i],-1);
-                }
-            }
-
-            Mat img = new Mat();
-            Core.add(frame, mask, img);
-
-            HighGui.imshow("Frame", img);
-
-            int keyboard = HighGui.waitKey(30);
-            if (keyboard == 'q' || keyboard == 27) {
-                break;
-            }
-
-            // Now update the previous frame and previous points
-            old_gray = frame_gray.clone();
-            Point[] good_new_arr = new Point[good_new.size()];
-            good_new_arr = good_new.toArray(good_new_arr);
-            p0 = new MatOfPoint2f(good_new_arr);
-        }
-        System.exit(0);
-    }
-}
-
-public class OpticalFlowDemo {
-    public static void main(String[] args) {
-        System.loadLibrary(Core.NATIVE_LIBRARY_NAME);
-        new OptFlow().run(args);
-    }
-}
-```
-
-
-
 (This code doesn't check how correct are the next keypoints. So even if any feature point disappears
 in image, there is a chance that optical flow finds the next point which may look close to it. So
 actually for a robust tracking, corner points should be detected in particular intervals. OpenCV
@@ -463,77 +227,6 @@ Below sample shows how to find the dense optical flow using above algorithm. We 
 array with optical flow vectors, $(u,v)$. We find their magnitude and direction. We color code the
 result for better visualization. Direction corresponds to Hue value of the image. Magnitude
 corresponds to Value plane. See the code below:
-
-
--   **Downloadable code**: Click
-    [here](https://github.com/opencv/opencv/tree/5.x/samples/cpp/tutorial_code/video/optical_flow/optical_flow_dense.cpp)
-
--   **Code at glance:**
-
-```cpp
-#include <iostream>
-#include <opencv2/core.hpp>
-#include <opencv2/highgui.hpp>
-#include <opencv2/imgproc.hpp>
-#include <opencv2/videoio.hpp>
-#include <opencv2/video.hpp>
-
-using namespace cv;
-using namespace std;
-
-int main()
-{
-    VideoCapture capture(samples::findFile("vtest.avi"));
-    if (!capture.isOpened()){
-        //error in opening the video input
-        cerr << "Unable to open file!" << endl;
-        return 0;
-    }
-
-    Mat frame1, prvs;
-    capture >> frame1;
-    cvtColor(frame1, prvs, COLOR_BGR2GRAY);
-
-    while(true){
-        Mat frame2, next;
-        capture >> frame2;
-        if (frame2.empty())
-            break;
-        cvtColor(frame2, next, COLOR_BGR2GRAY);
-
-        Mat flow(prvs.size(), CV_32FC2);
-        calcOpticalFlowFarneback(prvs, next, flow, 0.5, 3, 15, 3, 5, 1.2, 0);
-
-        // visualization
-        Mat flow_parts[2];
-        split(flow, flow_parts);
-        Mat magnitude, angle, magn_norm;
-        cartToPolar(flow_parts[0], flow_parts[1], magnitude, angle, true);
-        normalize(magnitude, magn_norm, 0.0f, 1.0f, NORM_MINMAX);
-        angle *= ((1.f / 360.f) * (180.f / 255.f));
-
-        //build hsv image
-        Mat _hsv[3], hsv, hsv8, bgr;
-        _hsv[0] = angle;
-        _hsv[1] = Mat::ones(angle.size(), CV_32F);
-        _hsv[2] = magn_norm;
-        merge(_hsv, 3, hsv);
-        hsv.convertTo(hsv8, CV_8U, 255.0);
-        cvtColor(hsv8, bgr, COLOR_HSV2BGR);
-
-        imshow("frame2", bgr);
-
-        int keyboard = waitKey(30);
-        if (keyboard == 'q' || keyboard == 27)
-            break;
-
-        prvs = next;
-    }
-}
-```
-
-
-
 
 -   **Downloadable code**: Click
     [here](https://github.com/opencv/opencv/tree/5.x/samples/python/tutorial_code/video/optical_flow/optical_flow_dense.py)
@@ -572,93 +265,6 @@ while(1):
 cv.destroyAllWindows()
 ```
 
-
-
-
-
--   **Downloadable code**: Click
-    [here](https://github.com/opencv/opencv/tree/5.x/samples/java/tutorial_code/video/optical_flow/OpticalFlowDenseDemo.java)
-
--   **Code at glance:**
-
-```java
-import java.util.ArrayList;
-import org.opencv.core.*;
-import org.opencv.highgui.HighGui;
-import org.opencv.imgproc.Imgproc;
-import org.opencv.video.Video;
-import org.opencv.videoio.VideoCapture;
-
-
-class OptFlowDense {
-    public void run(String[] args) {
-        String filename = args[0];
-        VideoCapture capture = new VideoCapture(filename);
-        if (!capture.isOpened()) {
-            //error in opening the video input
-            System.out.println("Unable to open file!");
-            System.exit(-1);
-        }
-
-        Mat frame1 = new Mat() , prvs = new Mat();
-        capture.read(frame1);
-        Imgproc.cvtColor(frame1, prvs, Imgproc.COLOR_BGR2GRAY);
-
-        while (true) {
-            Mat frame2 = new Mat(), next = new Mat();
-            capture.read(frame2);
-            if (frame2.empty()) {
-                break;
-            }
-            Imgproc.cvtColor(frame2, next, Imgproc.COLOR_BGR2GRAY);
-
-            Mat flow = new Mat(prvs.size(), CvType.CV_32FC2);
-            Video.calcOpticalFlowFarneback(prvs, next, flow,0.5,3,15,3,5,1.2,0);
-
-            // visualization
-            ArrayList<Mat> flow_parts = new ArrayList<>(2);
-            Core.split(flow, flow_parts);
-            Mat magnitude = new Mat(), angle = new Mat(), magn_norm = new Mat();
-            Core.cartToPolar(flow_parts.get(0), flow_parts.get(1), magnitude, angle,true);
-            Core.normalize(magnitude, magn_norm,0.0,1.0, Core.NORM_MINMAX);
-            float factor = (float) ((1.0/360.0)*(180.0/255.0));
-            Mat new_angle = new Mat();
-            Core.multiply(angle, new Scalar(factor), new_angle);
-
-            //build hsv image
-            ArrayList<Mat> _hsv = new ArrayList<>() ;
-            Mat hsv = new Mat(), hsv8 = new Mat(), bgr = new Mat();
-
-            _hsv.add(new_angle);
-            _hsv.add(Mat.ones(angle.size(), CvType.CV_32F));
-            _hsv.add(magn_norm);
-            Core.merge(_hsv, hsv);
-            hsv.convertTo(hsv8, CvType.CV_8U, 255.0);
-            Imgproc.cvtColor(hsv8, bgr, Imgproc.COLOR_HSV2BGR);
-
-            HighGui.imshow("frame2", bgr);
-
-            int keyboard = HighGui.waitKey(30);
-            if (keyboard == 'q' || keyboard == 27) {
-                break;
-            }
-            prvs = next;
-        }
-        System.exit(0);
-    }
-}
-
-public class OpticalFlowDenseDemo {
-    public static void main(String[] args) {
-        System.loadLibrary(Core.NATIVE_LIBRARY_NAME);
-        new OptFlowDense().run(args);
-    }
-}
-```
-
-
-
-
 See the result below:
 
 ![image](media/1acaa110775fa06ad5f9b32a.jpg)
@@ -670,18 +276,6 @@ the instance holds about 28 bytes per pixel between calls. This applies to the C
 UMat flow.
 
 
-
-```cpp
-Ptr<FarnebackOpticalFlow> fb = FarnebackOpticalFlow::create(3, 0.5, false, 15, 3, 5, 1.2);
-fb->setFlags(OPTFLOW_FARNEBACK_REUSE_EXPANSION);
-// in the loop, instead of calcOpticalFlowFarneback():
-fb->calc(prvs, next, flow);
-```
-
-
-
-
-
 ```python
 fb = cv.FarnebackOpticalFlow.create(3, 0.5, False, 15, 3, 5, 1.2)
 fb.setFlags(cv.OPTFLOW_FARNEBACK_REUSE_EXPANSION)
@@ -689,17 +283,6 @@ fb.setFlags(cv.OPTFLOW_FARNEBACK_REUSE_EXPANSION)
 flow = fb.calc(prvs, next, None)
 ```
 
-
-
-
-
-```java
-FarnebackOpticalFlow fb = FarnebackOpticalFlow.create(3, 0.5, false, 15, 3, 5, 1.2);
-fb.setFlags(Video.OPTFLOW_FARNEBACK_REUSE_EXPANSION);
-// in the loop, instead of Video.calcOpticalFlowFarneback():
-fb.calc(prvs, next, flow);
-```
-
 <!-- reading-navigation -->
-[Open full HTML edition](optical-flow.html) · [Contents](README.md)
+[Contents](README.md)
 <!-- /reading-navigation -->
