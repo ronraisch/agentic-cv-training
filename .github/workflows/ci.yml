@@ -3,6 +3,15 @@ on: [push, pull_request]
 permissions:
   contents: read
 jobs:
+  offline-images:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - run: sudo apt-get update && sudo apt-get install -y pandoc
+      - run: uv run --no-project --with playwright==1.55.0 playwright install --only-shell chromium
+      - run: uv run --no-project --with playwright==1.55.0 python tools/check_reading_images.py
   onboarding-files:
     runs-on: ubuntu-latest
     steps:
