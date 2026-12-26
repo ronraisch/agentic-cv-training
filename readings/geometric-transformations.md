@@ -56,9 +56,9 @@ be $(t_x,t_y)$, you can create the transformation matrix $\textbf{M}$ as follows
 
 
 
-$$
+```math
 M = \begin{bmatrix} 1 & 0 & t_x \\ 0 & 1 & t_y  \end{bmatrix}
-$$
+```
 
 
 
@@ -97,9 +97,9 @@ Rotation of an image for an angle $\theta$ is achieved by the transformation mat
 
 
 
-$$
+```math
 M = \begin{bmatrix} cos\theta & -sin\theta \\ sin\theta & cos\theta   \end{bmatrix}
-$$
+```
 
 
 
@@ -108,9 +108,9 @@ location you prefer. The modified transformation matrix is given by
 
 
 
-$$
+```math
 \begin{bmatrix} \alpha &  \beta & (1- \alpha )  \cdot center.x -  \beta \cdot center.y \\ - \beta &  \alpha &  \beta \cdot center.x + (1- \alpha )  \cdot center.y \end{bmatrix}
-$$
+```
 
 
 
@@ -118,9 +118,9 @@ where:
 
 
 
-$$
+```math
 \begin{array}{l} \alpha =  scale \cdot \cos \theta , \\ \beta =  scale \cdot \sin \theta \end{array}
-$$
+```
 
 
 

@@ -46,10 +46,10 @@ The new panel assessed practical application within each lesson’s objective, i
 | [Vision tasks · what goes in and what comes out](vision-tasks.html) | 96 | 92 | 93 | **93** | The shelter photograph turns labels into boxes, masks and points, then a second dog and the floor-area question expose exactly what each output loses. |
 | [Linear regression · from loss to gradient descent and the quiz](regression-course.html) | 99 | 94 | 95 | **95** | Car weight and mileage carry through a numerical loss calculation, parameter adjustment and a sequence of updates that connects the evolving line to its loss curve. |
 | [Fairness · from identifying bias to counterfactual fairness](fairness-course.html) | 94 | 87 | 92 | **92** | Three admissions scenarios pair disparities with evidence about missing applications, past offers and unchecked flags, teaching why a gap alone cannot establish its cause. |
-| [Git and GitLab for researchers](research-git.html) | 93 | 88 | 88 | **88** | A 0.44 detection makes a branch difference visible and the stage selector shows why pushing a change can leave a teammate on the old threshold. |
-| [Linux in a research pod](research-shell.html) | 95 | 91 | 94 | **94** | Three timestamps link the backup commands to GPU load and step counts, though the lesson never shows how to display the file times used in the diagnosis. |
-| [What is an API? Build one with FastAPI](research-api.html) | 94 | 92 | 93 | **93** | The runnable client and server turn one score list into two successful counts and a validation failure, with a final equality case testing the contract. |
-| [What are SQL, SQLite and PostgreSQL for?](research-sql.html) | 92 | 87 | 91 | **91** | Switching databases traces the same image to two, one or zero boxes and distinguishes missing rows from lost work, though the display gives counts without drawing the boxes. |
+| [Git and GitLab for researchers](research-git.html) | 90 | 92 | 93 | **92** | Following the third car through push, review, merge and pull clarifies branch state, though learners get little practice checking their own checkout. |
+| [Linux in a research pod](research-shell.html) | 91 | 91 | 94 | **91** | The changing preview timestamp and GPU readings teach why a quiet sample alone cannot diagnose a failed run. |
+| [What is an API? Build one with FastAPI](research-api.html) | 95 | 94 | 95 | **95** | Transposing a digit while preserving its input length makes a successful HTTP response with a wrong prediction memorable. |
+| [What are SQL, SQLite and PostgreSQL for?](research-sql.html) | 90 | 92 | 90 | **90** | Switching the annotation source explains disappearing boxes, though reusing image A with a different second label complicates the counting example. |
 | [Introducing scikit-learn](introducing-sklearn.md) | 93 | 89 | 92 | **92** | Iris tables lead to a reusable fit/predict sequence and a digit confusion matrix with actual errors. The unsupervised estimators get much less explanation. |
 | [Maximum likelihood and regularization](maximum-likelihood.md) | 88 | 86 | 91 | **88** | Nine heads in thirteen flips grounds likelihood, curvature and uncertainty, with simulations and regularity caveats. Fisher information and asymptotic proofs demand considerable background. |
 | [Importance of Feature Scaling](ml-scaling.md) | 90 | 91 | 92 | **91** | Wine feature ranges explain distorted neighborhoods, then PCA plots connect to held-out scores. Good noise caveat, though PCA and regularization need prior knowledge. |
@@ -66,7 +66,7 @@ The new panel assessed practical application within each lesson’s objective, i
 | [Image Basics](image-basics.md) | 92 | 91 | 92 | **92** | Pixel zoom, a single NumPy edit and compression figures explain representation. The BMP storage-order explanation overlooks bottom-up bitmaps. |
 | [Filtering images, gradients and convolution](1-image-filters.md) | 94 | 96 | 96 | **96** | Step signals lead to image filters and reveal the cost of smoothing edges. |
 | [Image thresholding](thresholding.md) | 87 | 93 | 96 | **93** | Uneven lighting motivates adaptive thresholds and histograms reveal noise effects. |
-| [Lane Detection with Python OpenCV](finding-lane-lines-on-the-road.md) | 92 | 92 | 94 | **92** | Repeated road scenes justify masking choices and expose steep-road failure but inline code is sparse. |
+| [Finding Lane Lines on the Road](finding-lane-lines-on-the-road.md) | 95 | 93 | 94 | **94** | Successive masks on the same roads reveal why color selection matters, and the conclusion ties steep-road failures to the fixed region of interest. |
 | [Basic concepts of the homography explained with code](homography.md) | 93 | 92 | 94 | **93** | Planar rays and chessboard warps support pose derivations, though dense multilingual listings slow the progression. |
 | [Measuring distance with a stereo camera](3d-measurements-stereo-vision.md) | 94 | 93 | 93 | **93** | Stereo correspondences lead to measured dimensions and actual percentage errors, with little executable code. |
 | [Exploring tabular data](01-tabular-data-exploration.md) | 88 | 89 | 89 | **89** | Annotated income overlaps challenge simple rules but threshold performance stays qualitative. |
@@ -120,10 +120,15 @@ The new panel assessed practical application within each lesson’s objective, i
 
 ## Course references
 
-Writing good code is a course reference and is excluded from the scored total.
+These assigned references remain in the reading order with their measured scores. The selection cutoff still applies to new candidates. The panel that reviewed the expanded guides and the original lane-lines README scored the Transformer control 96, 94 and 95.
 
 | Reading | A | B | C | Median | Evidence from the median review |
 |---|---:|---:|---:|---:|---|
+| [AI Coding Dictionary](ai-coding-dictionary.md) | 67 | 61 | 68 | **67** | Concrete examples distinguish the harness from its tools, but the lists leave readers to visualize how context moves across a handoff. |
+| [Matt Pocock’s skills for coding agents](matt-pocock-skills.md) | 63 | 58 | 59 | **59** | The idea-to-shipping route explains skill selection, but the long sequence of upstream instructions lacks a visual map or sustained research example. |
+| [PyTorch · A 60 Minute Blitz](pytorch-blitz.html) | 87 | 87 | 88 | **87** | The autograd diagram connects to executable gradient examples, though the long CIFAR download log interrupts the classifier walkthrough. |
+| [From fully connected layers to convolutions](why-conv.html) | 86 | 83 | 88 | **86** | The crowd and masked matches motivate weight sharing well, but the subsequent tensor index changes lack a corresponding diagram. |
+| [Pooling](pooling.html) | 86 | 83 | 90 | **86** | The shaded first window and four explicit maxima make pooling checkable, while stride changes depend more heavily on code. |
 | [Writing good code](writing-good-code.md) | 84 | 84 | 85 | **84** | The six-pixel crop and threshold tests make regressions observable, though the long middle section has few visual anchors. |
 
 ## ML primer

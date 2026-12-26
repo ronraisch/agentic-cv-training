@@ -102,9 +102,9 @@ Why half? Start from the signed score F, the sum of the votes so far. Multiply i
 
 Use each box’s current cost as its weight after dividing by the total. With current error fraction ε, the new total before normalization is ε exp(α) + (1 − ε) exp(−α). Call the two positive terms a and b. Their product stays fixed as α changes. Since a + b = 2√(ab) + (√a − √b)², their sum is smallest when they are equal. At that point each accounts for half the total. Take the logarithm of both sides to solve for the vote below. The same α is the stump’s vote at prediction time. This is binary AdaBoost with exponential loss.
 
-$$
+```math
 \alpha=\frac12\ln\frac{1-\varepsilon}{\varepsilon}
-$$
+```
 
 Here ε = 1/6, so α ≈ 0.805. Split half the mass evenly among the five correct boxes and the other half goes to the lone error. Now the old stump costs 0.5 while the 0.65 stump costs just 0.1. The second vote is ½ ln 9 ≈ 1.099. The 0.4 box now weighs 0.5, and the 0.6 box keeps 0.5 × 0.5 / 0.9 ≈ 0.278.
 

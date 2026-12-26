@@ -2,7 +2,7 @@
 
 **Offline:** Open [README.html](README.html) in a browser from your local copy of the repository. GitHub displays HTML as source. The browser version keeps the interactive lessons, diagrams and navigation together. See the [comparison sheets and original articles](source-catalog.md) and [verification limits](FIDELITY.md).
 
-Use the HTML edition for the full course, including the exercises. Scores are medians from three reviews. The cutoff is 88, or 90 for receptive fields and the architecture lesson. Required course references are marked separately. You’ll find optional background inside the readings that use it.
+Every reading in this list is part of the syllabus. The number is the median of three reviews out of 100. The selection threshold is 88, or 90 for receptive fields and the architecture lesson. Previously assigned course references below the threshold retain their actual scores. Source links open the original material online. Optional background appears inside individual readings.
 
 [Development](#development) · [Computer vision](#computer-vision) · [Machine learning](#machine-learning) · [Deep learning](#deep-learning)
 
@@ -14,30 +14,30 @@ See [coverage and remaining gaps](COVERAGE.md) for topics that still need the co
 
 ### Working in the research environment
 
-- [Linux in a research pod](research-shell.html) · 94
-- [Git and GitLab for researchers](research-git.html) · 88
+- [Linux in a research pod](research-shell.html) · 91 · [Source](https://scicomp.aalto.fi/triton/tut/gpu/#monitoring-efficient-use-of-gpus)
+- [Git and GitLab for researchers](research-git.html) · 92 · [Source](https://docs.gitlab.com/user/project/merge_requests/creating_merge_requests/#from-an-issue)
 
 ### Python and arrays
 
-- [A visual introduction to NumPy](visual-numpy.html) · 88
-- [A gentle visual introduction to pandas](gentle-visual-intro-to-data-analysis-python-pandas.html) · Required
-- [Broadcasting arrays](computation-on-arrays-broadcasting.md) · 94
+- [A visual introduction to NumPy](visual-numpy.html) · 88 · [Source](https://jalammar.github.io/visual-numpy/)
+- [A gentle visual introduction to pandas](gentle-visual-intro-to-data-analysis-python-pandas.html) · 80 · [Source](https://jalammar.github.io/gentle-visual-intro-to-data-analysis-python-pandas/)
+- [Broadcasting arrays](computation-on-arrays-broadcasting.md) · 94 · [Source](https://github.com/jakevdp/PythonDataScienceHandbook/blob/d66231454ef753818dc9213c9b5942e067266966/notebooks_v1/02.05-Computation-on-arrays-broadcasting.ipynb)
 
 ### Code design, decorators and concurrency
 
-- [Writing good code](writing-good-code.md) · Required
-- [Contingent: A Fully Dynamic Build System](contingent.md) · 95
-- [A Web Crawler With asyncio Coroutines](crawler.md) · 91
+- [Writing good code](writing-good-code.md) · 84 · [Source](https://github.com/ronraisch/agentic-cv-training/blob/f72832e320109c67bd1ff294fc13d75916575ddf/docs/reading/good-code.md)
+- [Contingent: A Fully Dynamic Build System](contingent.md) · 95 · [Source](https://aosabook.org/en/500L/contingent-a-fully-dynamic-build-system.html)
+- [A Web Crawler With asyncio Coroutines](crawler.md) · 91 · [Source](https://aosabook.org/en/500L/a-web-crawler-with-asyncio-coroutines.html)
 
 ### APIs and databases
 
-- [What is an API? Build one with FastAPI](research-api.html) · 93
-- [What are SQL, SQLite and PostgreSQL for?](research-sql.html) · 91
+- [What is an API? Build one with FastAPI](research-api.html) · 95 · [Source](https://github.com/SkafteNicki/dtu_mlops/blob/main/s7_deployment/apis.md#creating-apis)
+- [What are SQL, SQLite and PostgreSQL for?](research-sql.html) · 90 · [Source](https://www.postgresql.org/docs/current/tutorial-concepts.html)
 
 ### Working with coding agents
 
-- [AI Coding Dictionary](ai-coding-dictionary.md) · Required
-- [Matt Pocock’s skills for coding agents](matt-pocock-skills.md) · Required
+- [AI Coding Dictionary](ai-coding-dictionary.md) · 67 · [Source](https://github.com/mattpocock/dictionary-of-ai-coding/tree/8a56b8ae80dd184f83a958e898516bff52653633)
+- [Matt Pocock’s skills for coding agents](matt-pocock-skills.md) · 59 · [Source](https://github.com/mattpocock/skills/tree/688f28b1fffc493a91d0d92f4a41ec1a8a853194)
 
 ## Computer vision
 
@@ -45,23 +45,23 @@ See [coverage and remaining gaps](COVERAGE.md) for topics that still need the co
 
 ### How a computer represents an image
 
-- [Image basics · pixels, arrays and color](image-basics.md) · 92
+- [Image basics · pixels, arrays and color](image-basics.md) · 92 · [Source](https://datacarpentry.github.io/image-processing/02-image-basics.html)
 
-- [Vision tasks · what goes in and what comes out](vision-tasks.html) · 93
+- [Vision tasks · what goes in and what comes out](vision-tasks.html) · 93 · [Source](https://d2l.ai/chapter_computer-vision/bounding-box.html)
 
 ### Pixels and filters
 
-- [Filtering images, gradients and convolution](1-image-filters.md) · 96
-- [Image thresholding](thresholding.md) · 93
+- [Filtering images, gradients and convolution](1-image-filters.md) · 96 · [Source](https://github.com/scikit-image/skimage-tutorials/blob/26e2d4d27113a86b9dd99dc7e559ab25aa782436/lectures/solutions/1_image_filters.ipynb)
+- [Image thresholding](thresholding.md) · 93 · [Source](https://github.com/opencv/opencv/blob/3b97711e5f3006badbf7a6bd03fc7fc9f192571b/doc/py_tutorials/py_imgproc/py_thresholding/py_thresholding.markdown)
 
 ### Edges and line detection
 
-- [Lane Detection with Python OpenCV](finding-lane-lines-on-the-road.html) · 92
+- [Finding Lane Lines on the Road](finding-lane-lines-on-the-road.md) · 94 · [Source](https://github.com/naokishibuya/car-finding-lane-lines/blob/master/README.md)
 
 ### Cameras, warping and motion
 
-- [Basic concepts of the homography explained with code](homography.md) · 93
-- [Measuring distance with a stereo camera](3d-measurements-stereo-vision.md) · 93
+- [Basic concepts of the homography explained with code](homography.md) · 93 · [Source](https://github.com/opencv/opencv/blob/3b97711e5f3006badbf7a6bd03fc7fc9f192571b/doc/tutorials/features/homography/homography.markdown)
+- [Measuring distance with a stereo camera](3d-measurements-stereo-vision.md) · 93 · [Source](https://huggingface.co/learn/computer-vision-course/en/unit8/3d_measurements_stereo_vision)
 
 ## Machine learning
 
@@ -69,45 +69,45 @@ See [coverage and remaining gaps](COVERAGE.md) for topics that still need the co
 
 ### Datasets, regression and validation
 
-- [What is machine learning? Examples, features and labels](ml-introduction.html) · 92
-- [Introducing scikit-learn](introducing-sklearn.md) · 92
-- [Exploring tabular data](01-tabular-data-exploration.md) · 89
-- [Importance of Feature Scaling](ml-scaling.md) · 91
-- [Linear regression · from loss to gradient descent and the quiz](regression-course.html) · 95
-- [Gradient descent · from one weight to many](gradient-descent.html) · 94
-- [In Depth: Linear Regression](linear-regression-examples.md) · 97
-- [Maximum likelihood and regularization](maximum-likelihood.md) · 88
-- [Logistic regression](logistic-regression.md) · 89
-- [Fairness · from identifying bias to counterfactual fairness](fairness-course.html) · 92
-- [Hyperparameters and model validation](hyperparameters-and-model-validation.md) · 97
-- [Cross-validation with groups](cross-validation-grouping.md) · 90
+- [What is machine learning? Examples, features and labels](ml-introduction.html) · 92 · [Source](https://developers.google.com/machine-learning/intro-to-ml/what-is-ml)
+- [Introducing scikit-learn](introducing-sklearn.md) · 92 · [Source](https://jakevdp.github.io/PythonDataScienceHandbook/05.02-introducing-scikit-learn.html)
+- [Exploring tabular data](01-tabular-data-exploration.md) · 89 · [Source](https://inria.github.io/scikit-learn-mooc/python_scripts/01_tabular_data_exploration.html)
+- [Importance of Feature Scaling](ml-scaling.md) · 91 · [Source](https://scikit-learn.org/stable/auto_examples/preprocessing/plot_scaling_importance.html)
+- [Linear regression · from loss to gradient descent and the quiz](regression-course.html) · 95 · [Source](https://developers.google.com/machine-learning/crash-course/linear-regression)
+- [Gradient descent · from one weight to many](gradient-descent.html) · 94 · [Source](https://classic.d2l.ai/chapter_optimization/gd.html)
+- [In Depth: Linear Regression](linear-regression-examples.md) · 97 · [Source](https://github.com/jakevdp/PythonDataScienceHandbook/blob/d66231454ef753818dc9213c9b5942e067266966/notebooks_v1/05.06-Linear-Regression.ipynb)
+- [Maximum likelihood and regularization](maximum-likelihood.md) · 88 · [Source](https://d2l.ai/chapter_appendix-mathematics-for-deep-learning/maximum-likelihood.html)
+- [Logistic regression](logistic-regression.md) · 89 · [Source](https://inria.github.io/scikit-learn-mooc/python_scripts/logistic_regression.html)
+- [Fairness · from identifying bias to counterfactual fairness](fairness-course.html) · 92 · [Source](https://developers.google.com/machine-learning/crash-course/fairness)
+- [Hyperparameters and model validation](hyperparameters-and-model-validation.md) · 97 · [Source](https://github.com/jakevdp/PythonDataScienceHandbook/blob/d66231454ef753818dc9213c9b5942e067266966/notebooks_v1/05.03-Hyperparameters-and-Model-Validation.ipynb)
+- [Cross-validation with groups](cross-validation-grouping.md) · 90 · [Source](https://inria.github.io/scikit-learn-mooc/python_scripts/cross_validation_grouping.html)
 
 ### Classification and evaluation
 
-- [Image classification and nearest neighbors](cs231n-classification.md) · 97
-- [Naive Bayes](naive-bayes.md) · 89
-- [Support vector machines](support-vector-machines.md) · 96
-- [Classification metrics](metrics-classification.md) · 93
-- [A Comparative Analysis of Object Detection Metrics with a Companion Open-Source Toolkit](detection-metrics.md) · 88
-- [Offline evaluation](offline-evaluation.md) · 98
+- [Image classification and nearest neighbors](cs231n-classification.md) · 97 · [Source](https://github.com/cs231n/cs231n.github.io/blob/8ec57ccfc32379ae4b37c45de949af359673f92f/classification.md)
+- [Naive Bayes](naive-bayes.md) · 89 · [Source](https://github.com/jakevdp/PythonDataScienceHandbook/blob/d66231454ef753818dc9213c9b5942e067266966/notebooks_v1/05.05-Naive-Bayes.ipynb)
+- [Support vector machines](support-vector-machines.md) · 96 · [Source](https://github.com/jakevdp/PythonDataScienceHandbook/blob/d66231454ef753818dc9213c9b5942e067266966/notebooks_v1/05.07-Support-Vector-Machines.ipynb)
+- [Classification metrics](metrics-classification.md) · 93 · [Source](https://inria.github.io/scikit-learn-mooc/python_scripts/metrics_classification.html)
+- [A Comparative Analysis of Object Detection Metrics with a Companion Open-Source Toolkit](detection-metrics.md) · 88 · [Source](https://github.com/rafaelpadilla/review_object_detection_metrics/blob/789d3cb56b4a0694b9ff401921d1c19b4df15e4a/README.md)
+- [Offline evaluation](offline-evaluation.md) · 98 · [Source](https://github.com/pinecone-io/examples/blob/22ceec40536f29bbe192625493b6ad2474d0a423/learn/experimental/algos-and-libraries/offline-evaluation/offline-evaluation.ipynb)
 
 ### Trees and ensembles
 
-- [Decision trees for classification](trees-classification.md) · 89
-- [Bagging](ensemble-bagging.md) · 91
-- [Random forests](random-forests.md) · 95
-- [Adaptive Boosting (AdaBoost)](ensemble-adaboost.md) · 90
-- [Gradient boosting](ensemble-gradient-boosting.md) · 93
+- [Decision trees for classification](trees-classification.md) · 89 · [Source](https://inria.github.io/scikit-learn-mooc/python_scripts/trees_classification.html)
+- [Bagging](ensemble-bagging.md) · 91 · [Source](https://inria.github.io/scikit-learn-mooc/python_scripts/ensemble_bagging.html)
+- [Random forests](random-forests.md) · 95 · [Source](https://github.com/jakevdp/PythonDataScienceHandbook/blob/d66231454ef753818dc9213c9b5942e067266966/notebooks_v1/05.08-Random-Forests.ipynb)
+- [Adaptive Boosting (AdaBoost)](ensemble-adaboost.md) · 90 · [Source](https://inria.github.io/scikit-learn-mooc/python_scripts/ensemble_adaboost.html)
+- [Gradient boosting](ensemble-gradient-boosting.md) · 93 · [Source](https://inria.github.io/scikit-learn-mooc/python_scripts/ensemble_gradient_boosting.html)
 
 ### Clustering and dimensionality reduction
 
-- [K-means in scikit-learn](clustering-kmeans.md) · 89
-- [K-means in depth](k-means.md) · 98
-- [Demo of HDBSCAN clustering algorithm](ml-hdbscan.md) · 88
-- [Dimensionality reduction](dimred-intuitions.md) · 96
-- [Principal component analysis](principal-component-analysis.md) · 96
-- [Manifold learning](manifold-learning.md) · 99
-- [How UMAP Works](how-umap-works.md) · 92
+- [K-means in scikit-learn](clustering-kmeans.md) · 89 · [Source](https://inria.github.io/scikit-learn-mooc/python_scripts/clustering_kmeans.html)
+- [K-means in depth](k-means.md) · 98 · [Source](https://github.com/jakevdp/PythonDataScienceHandbook/blob/d66231454ef753818dc9213c9b5942e067266966/notebooks_v1/05.11-K-Means.ipynb)
+- [Demo of HDBSCAN clustering algorithm](ml-hdbscan.md) · 88 · [Source](https://scikit-learn.org/stable/auto_examples/cluster/plot_hdbscan.html)
+- [Dimensionality reduction](dimred-intuitions.md) · 96 · [Source](https://inria.github.io/scikit-learn-mooc/python_scripts/dimred_intuitions.html)
+- [Principal component analysis](principal-component-analysis.md) · 96 · [Source](https://github.com/jakevdp/PythonDataScienceHandbook/blob/d66231454ef753818dc9213c9b5942e067266966/notebooks_v1/05.09-Principal-Component-Analysis.ipynb)
+- [Manifold learning](manifold-learning.md) · 99 · [Source](https://github.com/jakevdp/PythonDataScienceHandbook/blob/d66231454ef753818dc9213c9b5942e067266966/notebooks_v1/05.10-Manifold-Learning.ipynb)
+- [How UMAP Works](how-umap-works.md) · 92 · [Source](https://umap-learn.readthedocs.io/en/latest/how_umap_works.html)
 
 ## Deep learning
 
@@ -115,68 +115,68 @@ See [coverage and remaining gaps](COVERAGE.md) for topics that still need the co
 
 ### Training a neural network
 
-- [A visual and interactive guide to neural networks](basics.html) · 93
-- [Feedforward networks and activations](feedforward.html) · Required
-- [PyTorch · A 60 Minute Blitz](pytorch-blitz.html) · Required
-- [Linear classification](cs231n-linear-classify.html) · 97
-- [Optimization and gradient descent](cs231n-optimization-1.md) · 96
-- [Backpropagation and computational graphs](cs231n-optimization-2.md) · 95
-- [Neural networks and architectures](cs231n-neural-networks-1.md) · 91
-- [Setting up the data, weights, regularization and loss](cs231n-neural-networks-2.html) · 90
-- [Batch, layer and group normalization](normalization.html) · 98
-- [Monitoring and improving training](cs231n-neural-networks-3.md) · 94
+- [A visual and interactive guide to neural networks](basics.html) · 93 · [Source](https://jalammar.github.io/visual-interactive-guide-basics-neural-networks/)
+- [Feedforward networks and activations](feedforward.html) · 81 · [Source](https://jalammar.github.io/feedforward-neural-networks-visual-interactive/)
+- [PyTorch · A 60 Minute Blitz](pytorch-blitz.html) · 87 · [Source](https://docs.pytorch.org/tutorials/beginner/deep_learning_60min_blitz.html)
+- [Linear classification](cs231n-linear-classify.html) · 97 · [Source](https://github.com/cs231n/cs231n.github.io/blob/8ec57ccfc32379ae4b37c45de949af359673f92f/linear-classify.md)
+- [Optimization and gradient descent](cs231n-optimization-1.md) · 96 · [Source](https://github.com/cs231n/cs231n.github.io/blob/8ec57ccfc32379ae4b37c45de949af359673f92f/optimization-1.md)
+- [Backpropagation and computational graphs](cs231n-optimization-2.md) · 95 · [Source](https://github.com/cs231n/cs231n.github.io/blob/8ec57ccfc32379ae4b37c45de949af359673f92f/optimization-2.md)
+- [Neural networks and architectures](cs231n-neural-networks-1.md) · 91 · [Source](https://github.com/cs231n/cs231n.github.io/blob/8ec57ccfc32379ae4b37c45de949af359673f92f/neural-networks-1.md)
+- [Setting up the data, weights, regularization and loss](cs231n-neural-networks-2.html) · 90 · [Source](https://cs231n.github.io/neural-networks-2/)
+- [Batch, layer and group normalization](normalization.html) · 98 · [Source](https://nn.labml.ai/normalization/batch_norm/index.html)
+- [Monitoring and improving training](cs231n-neural-networks-3.md) · 94 · [Source](https://github.com/cs231n/cs231n.github.io/blob/8ec57ccfc32379ae4b37c45de949af359673f92f/neural-networks-3.md)
 
 ### CNNs, feature maps and transfer
 
 Try [one 5×5 filter versus two 3×3 filters](../docs/reading/dl-cnns.md#pixel-paths) alongside the Distill reading. Move one bright pixel from the corner to the centre and predict which output changes.
 
-- [From fully connected layers to convolutions](why-conv.html) · Required
-- [Image convolutions](conv-layer.md) · 91
-- [Padding and stride](padding-and-strides.md) · 89
-- [Pooling](pooling.html) · Required
-- [Computing receptive fields of convolutional neural networks](receptive-fields.html) · 90
-- [Convolutional networks](cs231n-convolutional-networks.html) · 93
-- [Why build a network this way?](architecture-choices.md) · 93
-- [Residual networks](resnet.md) · 91
-- [Inception, ResNet and DenseNet](uva-inception-resnet-densenet.md) · 92
-- [Image classification via fine-tuning with EfficientNet](image-classification-efficientnet-fine-tuning.md) · 88
+- [From fully connected layers to convolutions](why-conv.html) · 86 · [Source](https://github.com/d2l-ai/d2l-en/blob/23d7a5aecceee57d1292c56e90cce307f183bb0a/chapter_convolutional-neural-networks/why-conv.md)
+- [Image convolutions](conv-layer.md) · 91 · [Source](https://github.com/d2l-ai/d2l-en/blob/23d7a5aecceee57d1292c56e90cce307f183bb0a/chapter_convolutional-neural-networks/conv-layer.md)
+- [Padding and stride](padding-and-strides.md) · 89 · [Source](https://github.com/d2l-ai/d2l-en/blob/23d7a5aecceee57d1292c56e90cce307f183bb0a/chapter_convolutional-neural-networks/padding-and-strides.md)
+- [Pooling](pooling.html) · 86 · [Source](https://github.com/d2l-ai/d2l-en/blob/23d7a5aecceee57d1292c56e90cce307f183bb0a/chapter_convolutional-neural-networks/pooling.md)
+- [Computing receptive fields of convolutional neural networks](receptive-fields.html) · 90 · [Source](https://distill.pub/2019/computing-receptive-fields/)
+- [Convolutional networks](cs231n-convolutional-networks.html) · 93 · [Source](https://github.com/cs231n/cs231n.github.io/blob/8ec57ccfc32379ae4b37c45de949af359673f92f/convolutional-networks.md)
+- [Why build a network this way?](architecture-choices.md) · 93 · [Source](https://github.com/ronraisch/agentic-cv-training/blob/f72832e320109c67bd1ff294fc13d75916575ddf/readings/architecture-choices.md)
+- [Residual networks](resnet.md) · 91 · [Source](https://github.com/d2l-ai/d2l-en/blob/23d7a5aecceee57d1292c56e90cce307f183bb0a/chapter_convolutional-modern/resnet.md)
+- [Inception, ResNet and DenseNet](uva-inception-resnet-densenet.md) · 92 · [Source](https://github.com/phlippe/uvadlc_notebooks/blob/c7d9e18f42fee53bc8925f08ec2358371b1e9200/docs/tutorial_notebooks/tutorial5/Inception_ResNet_DenseNet.ipynb)
+- [Image classification via fine-tuning with EfficientNet](image-classification-efficientnet-fine-tuning.md) · 88 · [Source](https://keras.io/examples/vision/image_classification_efficientnet_fine_tuning/)
 
-- [Explainable AI cheat sheet and video](explainable-ai.html) · Required
+- [Explainable AI cheat sheet and video](explainable-ai.html) · 52 · [Source](https://jalammar.github.io/explainable-ai/)
 
 ### Attention and vision transformers
 
-- [Sequence-to-sequence translation and attention](attention.html) · 90
-- [The Illustrated Transformer](illustrated-transformer.html) · 90
-- [Replicating a vision transformer in PyTorch](dl-vit.md) · 88
-- [Investigating Vision Transformer representations](probing-vits.md) · 89
+- [Sequence-to-sequence translation and attention](attention.html) · 90 · [Source](https://jalammar.github.io/visualizing-neural-machine-translation-mechanics-of-seq2seq-models-with-attention/)
+- [The Illustrated Transformer](illustrated-transformer.html) · 90 · [Source](https://jalammar.github.io/illustrated-transformer/)
+- [Replicating a vision transformer in PyTorch](dl-vit.md) · 88 · [Source](https://github.com/mrdbourke/pytorch-deep-learning/blob/a16552001d963d078390d5bbdfc321e7e7c94bd1/08_pytorch_paper_replicating.ipynb)
+- [Investigating Vision Transformer representations](probing-vits.md) · 89 · [Source](https://keras.io/examples/vision/probing_vits/)
 
 ### Detection and localization
 
-- [Region-based CNNs](rcnn.md) · 89
-- [YOLO: You Look Only Once (The 1st Version)](yolo-version-1.md) · 91
-- [A PyTorch tutorial to object detection](dl-ssd.md) · 97
-- [Object Detection: Non-Maximum Suppression (NMS)](object-detection-non-maximum-suppression.md) · 92
+- [Region-based CNNs](rcnn.md) · 89 · [Source](https://github.com/d2l-ai/d2l-en/blob/23d7a5aecceee57d1292c56e90cce307f183bb0a/chapter_computer-vision/rcnn.md)
+- [YOLO: You Look Only Once (The 1st Version)](yolo-version-1.md) · 91 · [Source](https://naokishibuya.github.io/blog/2022-07-26-yolo-version-1/)
+- [A PyTorch tutorial to object detection](dl-ssd.md) · 97 · [Source](https://github.com/sgrvinod/a-PyTorch-Tutorial-to-Object-Detection/blob/5d5b75968c3cf1ffd2718bf828a7560b7ee8e8b5/README.md)
+- [Object Detection: Non-Maximum Suppression (NMS)](object-detection-non-maximum-suppression.md) · 92 · [Source](https://naokishibuya.github.io/blog/2022-06-01-object-detection-non-maximum-suppression/)
 
 ### Self-supervision and segmentation
 
-- [Semi-supervised image classification using contrastive pretraining with SimCLR](semisupervised-simclr.md) · 90
-- [Self-supervised contrastive learning with SimCLR](uva-simclr.md) · 95
-- [Transposed convolution](transposed-conv.md) · 90
+- [Semi-supervised image classification using contrastive pretraining with SimCLR](semisupervised-simclr.md) · 90 · [Source](https://keras.io/examples/vision/semisupervised_simclr/)
+- [Self-supervised contrastive learning with SimCLR](uva-simclr.md) · 95 · [Source](https://github.com/phlippe/uvadlc_notebooks/blob/c7d9e18f42fee53bc8925f08ec2358371b1e9200/docs/tutorial_notebooks/tutorial17/SimCLR.ipynb)
+- [Transposed convolution](transposed-conv.md) · 90 · [Source](https://github.com/d2l-ai/d2l-en/blob/23d7a5aecceee57d1292c56e90cce307f183bb0a/chapter_computer-vision/transposed-conv.md)
 
 ### OCR and image generation
 
-- [Sequence Modeling with CTC — handwritten text and alignment](sequence-modeling-with-ctc.html) · 98
-- [The Illustrated Stable Diffusion](illustrated-stable-diffusion.html) · 88
+- [Sequence Modeling with CTC — handwritten text and alignment](sequence-modeling-with-ctc.html) · 98 · [Source](https://distill.pub/2017/ctc/)
+- [The Illustrated Stable Diffusion](illustrated-stable-diffusion.html) · 88 · [Source](https://jalammar.github.io/illustrated-stable-diffusion/)
 
 ### Vision-language models and retrieval
 
-- [Evaluating multimodal RAG](multi-modal-rag-evaluation.md) · 88
+- [Evaluating multimodal RAG](multi-modal-rag-evaluation.md) · 88 · [Source](https://github.com/run-llama/llama_index/blob/84453fa82764fb8053e4ab9e32d68be486f1230d/docs/examples/evaluation/multi_modal/multi_modal_rag_evaluation.ipynb)
 
 ### Adaptation and inference
 
-- [Knowledge distillation](knowledge-distillation.md) · 89
-- [INT8 quantization, rounding and saturation](int8-grid.md) · 96
-- [Extending TinyTorch — LoRA and compilation](tinytorch-extensions.md) · 92
+- [Knowledge distillation](knowledge-distillation.md) · 89 · [Source](https://docs.pytorch.org/tutorials/beginner/knowledge_distillation_tutorial.html)
+- [INT8 quantization, rounding and saturation](int8-grid.md) · 96 · [Source](https://github.com/harvard-edge/cs249r_book/blob/2454307e28cac6e78189e0f48d5a18b1a91fe1d1/tinytorch/book/15_quantization.qmd)
+- [Extending TinyTorch — LoRA and compilation](tinytorch-extensions.md) · 92 · [Source](https://github.com/harvard-edge/cs249r_book/blob/2454307e28cac6e78189e0f48d5a18b1a91fe1d1/tinytorch/book/21_extensions.qmd)
 
 ## Reading offline
 

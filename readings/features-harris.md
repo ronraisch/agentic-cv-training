@@ -30,9 +30,9 @@ difference in intensity for a displacement of $(u,v)$ in all directions. This is
 
 
 
-$$
+```math
 E(u,v) = \sum_{x,y} \underbrace{w(x,y)}_\text{window function} \, [\underbrace{I(x+u,y+v)}_\text{shifted intensity}-\underbrace{I(x,y)}_\text{intensity}]^2
-$$
+```
 
 
 
@@ -45,9 +45,9 @@ refer to any standard text books you like for full derivation), we get the final
 
 
 
-$$
+```math
 E(u,v) \approx \begin{bmatrix} u & v \end{bmatrix} M \begin{bmatrix} u \\ v \end{bmatrix}
-$$
+```
 
 
 
@@ -55,10 +55,10 @@ where
 
 
 
-$$
+```math
 M = \sum_{x,y} w(x,y) \begin{bmatrix}I_x I_x & I_x I_y \\
                                      I_x I_y & I_y I_y \end{bmatrix}
-$$
+```
 
 
 
@@ -70,9 +70,9 @@ determines if a window can contain a corner or not.
 
 
 
-$$
+```math
 R = \det(M) - k(\operatorname{trace}(M))^2
-$$
+```
 
 
 

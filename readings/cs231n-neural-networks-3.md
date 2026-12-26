@@ -44,9 +44,9 @@ In theory, performing a gradient check is as simple as comparing the analytic gr
 
 
 
-$$
+```math
 \frac{df(x)}{dx} = \frac{f(x + h) - f(x)}{h} \;  \text{(bad, do not use)}
-$$
+```
 
 
 
@@ -54,9 +54,9 @@ where $h$ is a very small number, in practice approximately 1e-5 or so. In pract
 
 
 
-$$
+```math
 \frac{df(x)}{dx} = \frac{f(x + h) - f(x - h)}{2h} \;  \text{(use instead)}
-$$
+```
 
 
 
@@ -66,9 +66,9 @@ This requires you to evaluate the loss function twice to check every single dime
 
 
 
-$$
+```math
 \frac{\mid f'_a - f'_n \mid}{\max(\mid f'_a \mid, \mid f'_n \mid)}
-$$
+```
 
 
 
@@ -280,9 +280,9 @@ A second, popular group of methods for optimization in context of deep learning 
 
 
 
-$$
+```math
 x \leftarrow x - [H f(x)]^{-1} \nabla f(x)
-$$
+```
 
 
 

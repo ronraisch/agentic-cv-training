@@ -93,14 +93,14 @@ the two-dimensional cross-correlation operation:
 
 
 
-$$
+```math
 \begin{gathered}
 0\times0+1\times1+3\times2+4\times3=19,\\
 1\times0+2\times1+4\times2+5\times3=25,\\
 3\times0+4\times1+6\times2+7\times3=37,\\
 4\times0+5\times1+7\times2+8\times3=43.
 \end{gathered}
-$$
+```
 
 
 
@@ -113,7 +113,9 @@ the output size is given by the input size $n_\textrm{h} \times n_\textrm{w}$
 minus the size of the convolution kernel $k_\textrm{h} \times k_\textrm{w}$
 via
 
-$$(n_\textrm{h}-k_\textrm{h}+1) \times (n_\textrm{w}-k_\textrm{w}+1).$$
+```math
+(n_\textrm{h}-k_\textrm{h}+1) \times (n_\textrm{w}-k_\textrm{w}+1).
+```
 
 This is the case since we need enough space
 to "shift" the convolution kernel across the image.

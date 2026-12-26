@@ -1,219 +1,378 @@
-<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Lane Detection with Python OpenCV</title>
-<link rel="stylesheet" href="neural/bootstrap.min.css">
-<link rel="stylesheet" href="neural/bootstrap-theme.min.css">
-<link rel="stylesheet" href="neural/style.css">
-<style>.online, .credit{font:15px/1.55 system-ui;text-align:center;margin:12px auto 24px} iframe,video{max-width:100%} video{height:auto}</style></head>
-<body><!-- lesson-nav -->
+<!doctype html><html lang="en" data-offline-render><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Finding Lane Lines on the Road</title><style>
+body{max-width:860px;margin:auto;padding:20px;font:18px/1.65 system-ui,sans-serif;color:#182c40}
+a{color:#065987}img,video{max-width:100%;height:auto}pre,math[display=block],table{overflow:auto;display:block}
+pre{background:#f1f6fa;padding:15px;font:15px/1.5 monospace}
+th,td{padding:6px 12px;border:1px solid #bbb}table{border-collapse:collapse}
+summary{cursor:pointer;color:#065987}blockquote{margin:12px 0;padding:8px 18px;background:#eff6fa}
+h1,h2,h3{line-height:1.25}html{overflow-wrap:anywhere}iframe{width:100%;border:0;height:680px}
+</style></head><body>
+<!-- lesson-nav -->
 <nav aria-label="Reading order" style="font:16px/1.6 system-ui;text-align:center;padding:16px 4px"><a href="thresholding.html">← Previous · Image thresholding</a> · <a href="README.html">Contents</a> · <a href="homography.html">Next · Basic concepts of the homography explained with code →</a></nav>
 <!-- /lesson-nav -->
-<div id="main" role="main" class="container">
-<div class="credit">Naoki Shibuya · <a href="https://naokishibuya.github.io/blog/2017-02-04-finding-lane-lines-on-the-road/">Original article</a> · Local media and navigation · YouTube requires internet</div>
-<article class="post"><blockquote>
-<p><a href="README.md">Reading index</a> · <a
-href="https://naokishibuya.github.io/blog/2017-02-04-finding-lane-lines-on-the-road/">Original</a>
-· <a
-href="https://github.com/naokishibuya/naokishibuya.github.io/blob/b971cafa81a87cab6c6530800126b8cdf33141db/blog/2017-02-04-finding-lane-lines-on-the-road/index.qmd">Pinned
-source</a><br> Naoki Shibuya · <a
-href="https://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC 4.0</a>
-· code under MIT unless otherwise stated · <a
-href="licenses/naokishibuya.github.io-LICENSE.txt">LICENSE</a><br>
-Markdown edition. Formatting and resource links converted for this
-collection.</p>
+<main><blockquote>
+<p><a href="README.html">Reading index</a> · <a href="https://github.com/naokishibuya/car-finding-lane-lines/blob/master/README.md">Original</a> · <a href="https://github.com/naokishibuya/car-finding-lane-lines/blob/01f274ac49ae8c1396d0006a9749605f99063c63/README.md">Pinned source</a><br> Naoki Shibuya · MIT · <a href="licenses/car-finding-lane-lines-LICENSE.txt">LICENSE</a><br> Markdown edition. Formatting and resource links converted for this collection.</p>
 </blockquote>
 <hr />
-<h1 id="lane-detection-with-python-opencv">Lane Detection with Python
-OpenCV</h1>
-<p>Finding Lane Lines In The Road Images</p>
-<img src="media/5284da4ce546e83af23d9047.png" alt="Lane Detection with Python OpenCV: Finding Lane Lines In The Road Images"/>
-
-<p>I used Python and OpenCV to detect lane lines in the road images in
-this project. The source codes are available on <a
-href="https://github.com/naokishibuya/car-finding-lane-lines">my
-Github</a>.</p>
-<iframe width="560" height="315" src="https://www.youtube.com/embed/HTPEWC-fjCQ" allowfullscreen></iframe><div class="online"><a href="https://www.youtube.com/watch?v=HTPEWC-fjCQ">Finding Lane Lines on the Road (With Dark Shades)</a> · YouTube (online)</div>
-
-<p>We use the following techniques:</p>
+<h1 id="finding-lane-lines-on-the-road">Finding Lane Lines on the Road</h1>
+<hr />
+<p><a href="https://youtu.be/HTPEWC-fjCQ"><img src="media/e480024fe65627355a857c1e.png" alt="png" /></a> <a href="https://youtu.be/HTPEWC-fjCQ">Video Link</a></p>
+<p><a href="https://medium.com/@naokishibuya/finding-lane-lines-on-the-road-30cf016a1165#.en7kaxeq4">Digest on Medium</a></p>
+<p>In this project, I used Python and OpenCV to find lane lines in the road images.</p>
+<p>The following techniques are used:</p>
 <ul>
 <li>Color Selection</li>
 <li>Canny Edge Detection</li>
 <li>Region of Interest Selection</li>
 <li>Hough Transform Line Detection</li>
 </ul>
-<p>Finally, I applied all the techniques to process video clips to find
-lane lines.</p>
-<h2 id="test-images-for-lane-detection">Test Images for Lane
-Detection</h2>
-<p>Below are the test images:</p>
-<p><img src="media/bc19786435a0ad62cb5c3229.png"
-alt="Lane Detection with Python OpenCV" /></p>
-<p>I use these images to test my pipeline (a series of image processing)
-to find lane lines on the road.</p>
-<p>The lines are in white or yellow. A white lane is a series of
-alternating dots and short lines, which we must detect as one line.</p>
+<p>Finally, I applied all the techniques to process video clips to find lane lines in them.</p>
+<h2 id="how-to-reproduce-the-results">How to Reproduce the results</h2>
+<p>To set up the conda environment, execute the following:</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>conda env create <span class="op">-</span>f environment.yaml</span></code></pre></div>
+<p>Then, activate the environment:</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>conda activate car<span class="op">-</span>finding<span class="op">-</span>lane<span class="op">-</span>lines</span></code></pre></div>
+<p>Start the jupyter notebook:</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="ex">jupyter</span> notebook Finding_Lane_Lines_on_the_Road.ipynb</span></code></pre></div>
+<p>Execute all the cells in the jupyter notebook. The output videos are generated in the <code>output_videos</code> folder.</p>
+<hr />
+<p>The following explains what the codes in the notebook do.</p>
+<h2 id="test-images">Test Images</h2>
+<p>Let's load and examine the test images.</p>
+<p><img src="media/90726ec691d05c6425757e46.png" alt="png" /></p>
+<p>Lines are in white or yellow. A white lane is a series of alternating dots and short lines, which we need to detect as one line.</p>
 <h2 id="color-selection">Color Selection</h2>
 <h3 id="rgb-color-space">RGB Color Space</h3>
-<p>The images are in RGB color space. Let’s try selecting only yellow
-and white colors in the images using the RGB channels (ref: <a
-href="http://www.rapidtables.com/web/color/RGB_Color.html">RGB Color
-Code Chart</a>).</p>
-<p><img src="media/3ab63bd6a4d757dfa3d87b6a.png"
-alt="Lane Detection with Python OpenCV" /></p>
-<p>It looks pretty good except for the two, in which the yellow lines
-are unclear due to the dark shade from the tree on the left.</p>
+<p>The images are loaded in RGB color space. Let's try selecting only yellow and white colors in the images using the RGB channels.</p>
+<p>Reference: <a href="http://www.rapidtables.com/web/color/RGB_Color.htm">RGB Color Code Chart</a></p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="co"># image is expected be in RGB color space</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> select_rgb_white_yellow(image): </span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>    <span class="co"># white color mask</span></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>    lower <span class="op">=</span> np.uint8([<span class="dv">200</span>, <span class="dv">200</span>, <span class="dv">200</span>])</span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>    upper <span class="op">=</span> np.uint8([<span class="dv">255</span>, <span class="dv">255</span>, <span class="dv">255</span>])</span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>    white_mask <span class="op">=</span> cv2.inRange(image, lower, upper)</span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>    <span class="co"># yellow color mask</span></span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a>    lower <span class="op">=</span> np.uint8([<span class="dv">190</span>, <span class="dv">190</span>,   <span class="dv">0</span>])</span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a>    upper <span class="op">=</span> np.uint8([<span class="dv">255</span>, <span class="dv">255</span>, <span class="dv">255</span>])</span>
+<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a>    yellow_mask <span class="op">=</span> cv2.inRange(image, lower, upper)</span>
+<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a>    <span class="co"># combine the mask</span></span>
+<span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a>    mask <span class="op">=</span> cv2.bitwise_or(white_mask, yellow_mask)</span>
+<span id="cb4-13"><a href="#cb4-13" aria-hidden="true" tabindex="-1"></a>    masked <span class="op">=</span> cv2.bitwise_and(image, image, mask <span class="op">=</span> mask)</span>
+<span id="cb4-14"><a href="#cb4-14" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> masked</span></code></pre></div>
+<p><img src="media/69818f3af37d26af6ec7235d.png" alt="png" /></p>
+<p>It looks pretty good except the two in which the yellow lines are not clear due to the dark shade from the tree on the left.</p>
 <h3 id="hsl-and-hsv-color-space">HSL and HSV Color Space</h3>
-<p>Using <code>cv2.cvtColor</code>, we can convert RGB images into
-different color spaces — for example, <a
-href="https://en.wikipedia.org/wiki/HSL_and_HSV">HSL and HSV color
-space</a>.</p>
-<img alt="Source: https://commons.wikimedia.org/wiki/File:Hsl-hsv_models.svg" src="media/08c9ecb7708b2b16cacff65a.png">
+<p>Using <code>cv2.cvtColor</code>, we can convert RGB image into different color space. For example, <a href="https://en.wikipedia.org/wiki/HSL_and_HSV">HSL and HSV color space</a>.</p>
+<img src='media/89cd23c5ddfd4a15f9baf07b.png' width='50%'>
 
-<p>[<a
-href="https://commons.wikimedia.org/wiki/File:Hsl-hsv_models.svg](https://commons.wikimedia.org/wiki/File:Hsl-hsv_models.svg)">https://commons.wikimedia.org/wiki/File:Hsl-hsv_models.svg](https://commons.wikimedia.org/wiki/File:Hsl-hsv_models.svg)</a></p>
+<p>Image Source: [<a href="https://commons.wikimedia.org/wiki/File:Hsl-hsv_models.svg](https://commons.wikimedia.org/wiki/File:Hsl-hsv_models.svg)">https://commons.wikimedia.org/wiki/File:Hsl-hsv_models.svg](https://commons.wikimedia.org/wiki/File:Hsl-hsv_models.svg)</a></p>
 <h3 id="hsv-color-space">HSV Color Space</h3>
-<p>How does it look when we convert RGB images into HSV color space?</p>
-<p><img src="media/e4833d66901820aaafcb234c.png" alt="HSV" /></p>
-<p>The yellow lines, including those under the shades, are apparent, but
-the white lines are less clear.</p>
+<p>How does it look when RGB images are converted into HSV color space?</p>
+<div class="sourceCode" id="cb5"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> convert_hsv(image):</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> cv2.cvtColor(image, cv2.COLOR_RGB2HSV)</span></code></pre></div>
+<p><img src="media/2221491750675ebd09c44d7d.png" alt="png" /></p>
+<p>The yellow lines are very clear including the ones under the shades but the white lines are less clear.</p>
 <h3 id="hsl-color-space">HSL Color Space</h3>
-<p>How does it look when we convert RGB images into HSL color space?</p>
-<p><img src="media/97ada79b8ae89be72e41d4b7.png" alt="HSL" /></p>
-<p>Both the white and yellow lines are recognizable. Also, the yellow
-lines under the shades are clear.</p>
-<p>Let’s build a filter to select those white and yellow lines. I want
-to select a particular range of each channel (Hue, Saturation, and
-Light).</p>
-<p><img src="media/67e7e7a1a0381c9466e28e31.png" /></p>
+<p>How does it look like when images are converted from RGB to HSL color space?</p>
+<div class="sourceCode" id="cb6"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> convert_hls(image):</span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> cv2.cvtColor(image, cv2.COLOR_RGB2HLS)</span></code></pre></div>
+<p><img src="media/11c44d70b874c478fb641c69.png" alt="png" /></p>
+<p>Both the white and yellow lines are clearly recognizable. Also, the yellow lines under the shades are clearly shown.</p>
+<p>Let's build a filter to select those white and yellow lines. I want to select particular range of each channels (Hue, Saturation and Light).</p>
+<ul>
+<li>Use <code>cv2.inRange</code> to filter the white color and the yellow color seperately.<br />
+The function returns 255 when the filter conditon is satisfied. Otherwise, it returns 0.</li>
+<li>Use <code>cv2.bitwise_or</code> to combine these two binary masks.<br />
+The combined mask returns 255 when either white or yellow color is detected.</li>
+<li>Use <code>cv2.bitwise_and</code> to apply the combined mask onto the original RGB image</li>
+</ul>
+<div class="sourceCode" id="cb7"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> select_white_yellow(image):</span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>    converted <span class="op">=</span> convert_hls(image)</span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>    <span class="co"># white color mask</span></span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>    lower <span class="op">=</span> np.uint8([  <span class="dv">0</span>, <span class="dv">200</span>,   <span class="dv">0</span>])</span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>    upper <span class="op">=</span> np.uint8([<span class="dv">255</span>, <span class="dv">255</span>, <span class="dv">255</span>])</span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>    white_mask <span class="op">=</span> cv2.inRange(converted, lower, upper)</span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a>    <span class="co"># yellow color mask</span></span>
+<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a>    lower <span class="op">=</span> np.uint8([ <span class="dv">10</span>,   <span class="dv">0</span>, <span class="dv">100</span>])</span>
+<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a>    upper <span class="op">=</span> np.uint8([ <span class="dv">40</span>, <span class="dv">255</span>, <span class="dv">255</span>])</span>
+<span id="cb7-10"><a href="#cb7-10" aria-hidden="true" tabindex="-1"></a>    yellow_mask <span class="op">=</span> cv2.inRange(converted, lower, upper)</span>
+<span id="cb7-11"><a href="#cb7-11" aria-hidden="true" tabindex="-1"></a>    <span class="co"># combine the mask</span></span>
+<span id="cb7-12"><a href="#cb7-12" aria-hidden="true" tabindex="-1"></a>    mask <span class="op">=</span> cv2.bitwise_or(white_mask, yellow_mask)</span>
+<span id="cb7-13"><a href="#cb7-13" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> cv2.bitwise_and(image, image, mask <span class="op">=</span> mask)</span>
+<span id="cb7-14"><a href="#cb7-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-15"><a href="#cb7-15" aria-hidden="true" tabindex="-1"></a>white_yellow_images <span class="op">=</span> <span class="bu">list</span>(<span class="bu">map</span>(select_white_yellow, test_images))</span></code></pre></div>
+<p><img src="media/c59b1d4604ad4ea5edd7c42c.png" alt="png" /></p>
 <p>For the white color,</p>
 <ul>
 <li>I chose high <strong>Light</strong> value.</li>
-<li>I did not filter <strong>Hue</strong>, <strong>Saturation</strong>
-values.</li>
+<li>I did not filter <strong>Hue</strong>, <strong>Saturation</strong> values.</li>
 </ul>
 <p>For the yellow color,</p>
 <ul>
-<li>I chose <strong>Hue</strong> around 30 to choose the yellow
-color.</li>
-<li>I chose relatively high <strong>Saturation</strong> to exclude
-yellow hills</li>
+<li>I chose <strong>Hue</strong> around 30 to choose yellow color.</li>
+<li>I chose relatively high <strong>Saturation</strong> to exclude yellow hills</li>
 </ul>
-<p>The combined mask filters the yellow and white lines very
-clearly.</p>
+<p>The combined mask filters the yellow and white lines very clearly.</p>
 <h2 id="canny-edge-detection">Canny Edge Detection</h2>
-<p>John F. Canny developed the Canny edge detector in 1986.</p>
-<p>We want to detect edges to find straight lines, especially lane
-lines. For this,</p>
+<p>The Canny edge detector was developed by John F. Canny in 1986.</p>
+<p>We want to detect edges in order to find straight lines especially lane lines. For this,</p>
 <ul>
-<li>Convert images into grayscale</li>
-<li>Smooth out rough lines</li>
-<li>Find edges</li>
+<li>use <code>cv2.cvtColor</code> to convert images into gray scale</li>
+<li>use <code>cv2.GaussianBlur</code> to smooth out rough edges</li>
+<li>use <code>cv2.Canny</code> to find edges</li>
 </ul>
-<p>Let’s take a look at each step in detail.</p>
-<p>Note: <a
-href="https://en.wikipedia.org/wiki/Canny_edge_detector">Canny Edge
-Detection Wikipedia</a> has an excellent detailed description.</p>
+<p>Let's take a look at each step in details.</p>
+<p>Note: <a href="https://en.wikipedia.org/wiki/Canny_edge_detector">Canny Edge Detection Wikipedia</a> has a good description in good details.</p>
 <h3 id="gray-scaling">Gray Scaling</h3>
-<p>We should convert the images into gray-scaled ones to detect shapes
-(edges) in the images. That is because the Canny edge detection measures
-the magnitude of pixel intensity changes or gradients. We'll discuss
-more on this later.</p>
-<p>Here, I’m converting the white and yellow line images from above into
-grayscale for edge detection.</p>
-<p><img src="media/a262fd818979b2edd5644d15.png" /></p>
-<h3 id="gaussian-smoothing-gaussian-blur">Gaussian Smoothing (Gaussian
-Blur)</h3>
-<p>When there is an edge (i.e., a line), the pixel intensity changes
-rapidly (i.e., from 0 to 255), which we want to detect. But before doing
-so, we should make the edges smoother. As you can see, the above images
-have many rough edges, which cause many noisy edges to be detected.</p>
-<p>I applied <a
-href="https://en.wikipedia.org/wiki/Gaussian_blur">Gaussian Blur</a> to
-make the edges smoother.</p>
-<p><img src="media/fc4c4eada4610bbdcf6bf9ca.png" /></p>
-<h3 id="edge-detection">Edge Detection</h3>
-<p>I’m using a technique called Canny edge detection which uses the fact
-that edges have high gradients (how sharply the image changes — for
-example, dark to white).</p>
-<p><img src="media/588c63142a35bee1738de7ab.png" /></p>
-<h2 id="region-of-interest-selection">Region of Interest Selection</h2>
-<p>We don’t need to check the sky and the hills when finding lane
-lines.</p>
-<p>Roughly speaking, we are interested in the area surrounded by the red
-lines below:</p>
-<p><img src="media/7d9e66b92339f7c7410b3e94.png" /></p>
-<p>Excluding everything except for the region of interest:</p>
-<p><img src="media/5cccd319383ea3a93fc3861e.png" /></p>
-<p>Now we have lane lines, but we need to recognize those two lines: the
-left lane and the right lane.</p>
-<h2 id="hough-transform-line-detection">Hough Transform Line
-Detection</h2>
-<p>I’m using <a
-href="https://en.wikipedia.org/wiki/Hough_transform">Hough Line
-Transform</a> to detect lines in the edge images.</p>
-<p><img src="media/4e06ece737841f9d9cb46d44.png" /></p>
-<h3 id="averaging-and-extrapolating-lines">Averaging and Extrapolating
-Lines</h3>
-<p>There are multiple lines detected for a lane line. We should come up
-with an average line for that.</p>
-<p>Also, some lane lines are only partially recognized. We should
-extrapolate the line to cover the full lane line length.</p>
-<p>We want two lane lines: one for the left and the other for the right.
-The left lane should have a positive slope, and the right lane should
-have a negative slope. Therefore, we’ll collect positive and negative
-slope lines separately and take averages.</p>
-<p><img src="media/2317c68d120f0889e9889085.png"
-alt="Lane Detection with Python OpenCV" /></p>
-<h2 id="video-clips">Video Clips</h2>
-<p>Finally, I’m drawing the lane lines on the video clips. When doing
-this, I’m calculating the average lane lines across multiple video image
-frames to make it smoother (i.e., not bumpy / jumping around).</p>
-<iframe width="560" height="315" src="https://www.youtube.com/embed/lc1QNDvjReA" allowfullscreen></iframe><div class="online"><a href="https://www.youtube.com/watch?v=lc1QNDvjReA">Finding Lane Lines on the Road (White Lanes)</a> · YouTube (online)</div>
-
-<iframe width="560" height="315" src="https://www.youtube.com/embed/lvLLalGfy9M" allowfullscreen></iframe><div class="online"><a href="https://www.youtube.com/watch?v=lvLLalGfy9M">Finding Lane Lines on the Road (Yellow Lanes)</a> · YouTube (online)</div>
-
-<iframe width="560" height="315" src="https://www.youtube.com/embed/HTPEWC-fjCQ" allowfullscreen></iframe><div class="online"><a href="https://www.youtube.com/watch?v=HTPEWC-fjCQ">Finding Lane Lines on the Road (With Dark Shades)</a> · YouTube (online)</div>
-
-<h2 id="conclusion">Conclusion</h2>
-<p>The project was successful. The video images clearly show that it
-correctly detected the lane lines, and the processing was smooth.</p>
-<p>However, it only detects straight-lane lines. It is an advanced topic
-to handle curved lanes (or the curvature of lanes). We’ll need to use
-perspective transformation and poly-fitting lane lines rather than
-straight lines.</p>
-<p>The lanes near the car are mostly straight in the images. The
-curvature appears at a further distance unless it’s a steep curve. So,
-this basic lane-finding technique is still handy.</p>
-<p>Another thing is that it won’t work for steep (up or down) roads
-because we assume the region of interest mask from the center of the
-image.</p>
-<p>We first need to detect the horizontal line (between the sky and the
-earth) for steep roads to tell where the lines should extend.</p>
-<h2 id="references">References</h2>
+<p>The images should be converted into gray scaled ones in order to detect shapes (edges) in the images. This is because the Canny edge detection measures the magnitude of pixel intensity changes or gradients (more on this later).</p>
+<p>Here, I'm converting the white and yellow line images from the above into gray scale for edge detection.</p>
+<div class="sourceCode" id="cb8"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> convert_gray_scale(image):</span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> cv2.cvtColor(image, cv2.COLOR_RGB2GRAY)</span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a>gray_images <span class="op">=</span> <span class="bu">list</span>(<span class="bu">map</span>(convert_gray_scale, white_yellow_images))</span></code></pre></div>
+<p><img src="media/5c6332e9d192d715e84cd33f.png" alt="png" /></p>
+<h3 id="gaussian-smoothing-gaussian-blur">Gaussian Smoothing (Gaussian Blur)</h3>
+<p>When there is an edge (i.e. a line), the pixel intensity changes rapidly (i.e. from 0 to 255) which we want to detect. But before doing so, we should make the edges smoother. As you can see, the above images have many rough edges which causes many noisy edges to be detected.</p>
+<p>I use <code>cv2.GaussianBlur</code> to smooth out edges.</p>
 <ul>
-<li><a href="https://github.com/naokishibuya/car-finding-lane-lines">Car
-Finding Lane Lines Github</a></li>
-<li><a href="http://www.rapidtables.com/web/color/RGB_Color.html">RGB
-Color Code Chart</a></li>
-<li><a
-href="https://commons.wikimedia.org/wiki/File:Hsl-hsv_models.svg">HSL
-and HSV Color Code</a><br />
-Wikipedia</li>
-<li><a href="https://en.wikipedia.org/wiki/Hough_transform">Hough Line
-Transform</a><br />
-Wikipedia</li>
-<li><a href="https://en.wikipedia.org/wiki/Canny_edge_detector">Canny
-Edge Detection</a><br />
-Wikipedia</li>
-<li><a href="https://en.wikipedia.org/wiki/Gaussian_blur">Gaussian
-Blur</a><br />
-Wikipedia</li>
-<li><a href="https://www.udacity.com/drive">Udacity Self-Driving Car
-Engineer</a><br />
-Udacity</li>
+<li><a href="http://docs.opencv.org/doc/tutorials/imgproc/gausian_median_blur_bilateral_filter/gausian_median_blur_bilateral_filter.html#gaussian-filter">Gaussian Filter OpenCV Theory</a></li>
+<li><a href="http://docs.opencv.org/modules/imgproc/doc/filtering.html?highlight=gaussianblur#gaussianblur">cv2.GaussianBlur OpenCV API Reference</a></li>
 </ul>
-</article>
-</div>
+<div class="sourceCode" id="cb9"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> apply_smoothing(image, kernel_size<span class="op">=</span><span class="dv">15</span>):</span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>    <span class="co">&quot;&quot;&quot;</span></span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a><span class="co">    kernel_size must be postivie and odd</span></span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a><span class="co">    &quot;&quot;&quot;</span></span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> cv2.GaussianBlur(image, (kernel_size, kernel_size), <span class="dv">0</span>)</span></code></pre></div>
+<p>The GaussianBlur takes a <code>kernel_size</code> parameter which you'll need to play with to find one that works best. I tried 3, 5, 9, 11, 15, 17 (they must be positive and odd) and check the edge detection (see the next section) result. The bigger the <code>kernel_size</code> value is, the more blurry the image becomes.</p>
+<p>The bigger <code>kearnel_size</code> value requires more time to process. It is not noticeable with the test images but we should keep that in mind (later we'll be processing video clips). So, we should prefer smaller values if the effect is similar.</p>
+<div class="sourceCode" id="cb10"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>blurred_images <span class="op">=</span> <span class="bu">list</span>(<span class="bu">map</span>(<span class="kw">lambda</span> image: apply_smoothing(image), gray_images))</span></code></pre></div>
+<p><img src="media/f15e0df9c3d8e3d400e50641.png" alt="png" /></p>
+<h3 id="edge-detection">Edge Detection</h3>
+<p><code>cv2.Canny</code> takes two threshold values which requires some explanation.</p>
+<p>Wikipedia says:</p>
+<blockquote>
+<p>it is essential to filter out the edge pixel with the weak gradient value and preserve the edge with the high gradient value. Thus two threshold values are set to clarify the different types of edge pixels, one is called high threshold value and the other is called the low threshold value. If the edge pixel’s gradient value is higher than the high threshold value, they are marked as strong edge pixels. If the edge pixel’s gradient value is smaller than the high threshold value and larger than the low threshold value, they are marked as weak edge pixels. If the pixel value is smaller than the low threshold value, they will be suppressed.</p>
+</blockquote>
+<p>According to the OpenCV documentation, the double thresholds are used as follows:</p>
+<ul>
+<li>If a pixel gradient is higher than the upper threshold, the pixel is accepted as an edge</li>
+<li>If a pixel gradient value is below the lower threshold, then it is rejected.</li>
+<li>If the pixel gradient is between the two thresholds, then it will be accepted only if it is connected to a pixel that is above the upper threshold.</li>
+<li>Canny recommended a upper:lower ratio between 2:1 and 3:1.</li>
+</ul>
+<p>These two threshold values are empirically determined. Basically, you will need to define them by trials and errors.</p>
+<p>I first set the <code>low_threshold</code> to zero and then adjust the <code>high_threshold</code>. If <code>high_threshold</code> is too high, you find no edges. If <code>high_threshold</code> is too low, you find too many edges. Once you find a good <code>high_threshold</code>, adjust the <code>low_threshold</code> to discard the weak edges (noises) connected to the strong edges.</p>
+<ul>
+<li><a href="http://docs.opencv.org/2.4/doc/tutorials/imgproc/imgtrans/canny_detector/canny_detector.html">Canny Edge Detection OpenCV Theory</a></li>
+<li><a href="http://docs.opencv.org/doc/tutorials/imgproc/imgtrans/canny_detector/canny_detector.html">cv2.Canny OpenCV API Reference</a></li>
+</ul>
+<div class="sourceCode" id="cb11"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> detect_edges(image, low_threshold<span class="op">=</span><span class="dv">50</span>, high_threshold<span class="op">=</span><span class="dv">150</span>):</span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> cv2.Canny(image, low_threshold, high_threshold)</span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a>edge_images <span class="op">=</span> <span class="bu">list</span>(<span class="bu">map</span>(<span class="kw">lambda</span> image: detect_edges(image), blurred_images))</span></code></pre></div>
+<p><img src="media/18839e240aaf83c46311bbc1.png" alt="png" /></p>
+<h2 id="region-of-interest-selection">Region of Interest Selection</h2>
+<p>When finding lane lines, we don't need to check the sky and the hills.</p>
+<p>Roughly speaking, we are interested in the area surrounded by the red lines below:</p>
+<img src='media/7c762379a4a862264b6a7205.png' width='50%'/>
+
+<p>So, we exclude outside the region of interest by apply a mask.</p>
+<ul>
+<li><a href="http://docs.opencv.org/modules/core/doc/drawing_functions.html#fillpoly">cv2.fillPoly OpenCV API Reference</a></li>
+</ul>
+<div class="sourceCode" id="cb12"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> filter_region(image, vertices):</span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>    <span class="co">&quot;&quot;&quot;</span></span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a><span class="co">    Create the mask using the vertices and apply it to the input image</span></span>
+<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a><span class="co">    &quot;&quot;&quot;</span></span>
+<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a>    mask <span class="op">=</span> np.zeros_like(image)</span>
+<span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="bu">len</span>(mask.shape)<span class="op">==</span><span class="dv">2</span>:</span>
+<span id="cb12-7"><a href="#cb12-7" aria-hidden="true" tabindex="-1"></a>        cv2.fillPoly(mask, vertices, <span class="dv">255</span>)</span>
+<span id="cb12-8"><a href="#cb12-8" aria-hidden="true" tabindex="-1"></a>    <span class="cf">else</span>:</span>
+<span id="cb12-9"><a href="#cb12-9" aria-hidden="true" tabindex="-1"></a>        cv2.fillPoly(mask, vertices, (<span class="dv">255</span>,)<span class="op">*</span>mask.shape[<span class="dv">2</span>]) <span class="co"># in case, the input image has a channel dimension        </span></span>
+<span id="cb12-10"><a href="#cb12-10" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> cv2.bitwise_and(image, mask)</span>
+<span id="cb12-11"><a href="#cb12-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-12"><a href="#cb12-12" aria-hidden="true" tabindex="-1"></a>    </span>
+<span id="cb12-13"><a href="#cb12-13" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> select_region(image):</span>
+<span id="cb12-14"><a href="#cb12-14" aria-hidden="true" tabindex="-1"></a>    <span class="co">&quot;&quot;&quot;</span></span>
+<span id="cb12-15"><a href="#cb12-15" aria-hidden="true" tabindex="-1"></a><span class="co">    It keeps the region surrounded by the `vertices` (i.e. polygon).  Other area is set to 0 (black).</span></span>
+<span id="cb12-16"><a href="#cb12-16" aria-hidden="true" tabindex="-1"></a><span class="co">    &quot;&quot;&quot;</span></span>
+<span id="cb12-17"><a href="#cb12-17" aria-hidden="true" tabindex="-1"></a>    <span class="co"># first, define the polygon by vertices</span></span>
+<span id="cb12-18"><a href="#cb12-18" aria-hidden="true" tabindex="-1"></a>    rows, cols <span class="op">=</span> image.shape[:<span class="dv">2</span>]</span>
+<span id="cb12-19"><a href="#cb12-19" aria-hidden="true" tabindex="-1"></a>    bottom_left  <span class="op">=</span> [cols<span class="op">*</span><span class="fl">0.1</span>, rows<span class="op">*</span><span class="fl">0.95</span>]</span>
+<span id="cb12-20"><a href="#cb12-20" aria-hidden="true" tabindex="-1"></a>    top_left     <span class="op">=</span> [cols<span class="op">*</span><span class="fl">0.4</span>, rows<span class="op">*</span><span class="fl">0.6</span>]</span>
+<span id="cb12-21"><a href="#cb12-21" aria-hidden="true" tabindex="-1"></a>    bottom_right <span class="op">=</span> [cols<span class="op">*</span><span class="fl">0.9</span>, rows<span class="op">*</span><span class="fl">0.95</span>]</span>
+<span id="cb12-22"><a href="#cb12-22" aria-hidden="true" tabindex="-1"></a>    top_right    <span class="op">=</span> [cols<span class="op">*</span><span class="fl">0.6</span>, rows<span class="op">*</span><span class="fl">0.6</span>] </span>
+<span id="cb12-23"><a href="#cb12-23" aria-hidden="true" tabindex="-1"></a>    <span class="co"># the vertices are an array of polygons (i.e array of arrays) and the data type must be integer</span></span>
+<span id="cb12-24"><a href="#cb12-24" aria-hidden="true" tabindex="-1"></a>    vertices <span class="op">=</span> np.array([[bottom_left, top_left, top_right, bottom_right]], dtype<span class="op">=</span>np.int32)</span>
+<span id="cb12-25"><a href="#cb12-25" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> filter_region(image, vertices)</span>
+<span id="cb12-26"><a href="#cb12-26" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-27"><a href="#cb12-27" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-28"><a href="#cb12-28" aria-hidden="true" tabindex="-1"></a><span class="co"># images showing the region of interest only</span></span>
+<span id="cb12-29"><a href="#cb12-29" aria-hidden="true" tabindex="-1"></a>roi_images <span class="op">=</span> <span class="bu">list</span>(<span class="bu">map</span>(select_region, edge_images))</span></code></pre></div>
+<p><img src="media/25fc44ab51ec8f1a7d0c69ee.png" alt="png" /></p>
+<p>Now we have lane lines but we need to recognize them as lines. Especially, two lines: the left lane and the right lane.</p>
+<h2 id="hough-transform-line-detection">Hough Transform Line Detection</h2>
+<p>I'm using <code>cv2.HoughLinesP</code> to detect lines in the edge images.</p>
+<p>There are several parameters you'll need to tweak and tune:</p>
+<ul>
+<li>rho: Distance resolution of the accumulator in pixels.</li>
+<li>theta: Angle resolution of the accumulator in radians.</li>
+<li>threshold: Accumulator threshold parameter. Only those lines are returned that get enough votes (&gt; <code>threshold</code>).</li>
+<li>minLineLength: Minimum line length. Line segments shorter than that are rejected.</li>
+<li>maxLineGap: Maximum allowed gap between points on the same line to link them.</li>
+</ul>
+<p>More details can be found:</p>
+<ul>
+<li><a href="http://docs.opencv.org/doc/tutorials/imgproc/imgtrans/hough_lines/hough_lines.html">Hough Line Transform OpenCV Theory</a></li>
+<li><a href="http://docs.opencv.org/modules/imgproc/doc/feature_detection.html?highlight=houghlinesp#houghlinesp">cv.HoughLinesP OpenCV API Reference</a></li>
+</ul>
+<div class="sourceCode" id="cb13"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> hough_lines(image):</span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a>    <span class="co">&quot;&quot;&quot;</span></span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a><span class="co">    `image` should be the output of a Canny transform.</span></span>
+<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a><span class="co">    </span></span>
+<span id="cb13-5"><a href="#cb13-5" aria-hidden="true" tabindex="-1"></a><span class="co">    Returns hough lines (not the image with lines)</span></span>
+<span id="cb13-6"><a href="#cb13-6" aria-hidden="true" tabindex="-1"></a><span class="co">    &quot;&quot;&quot;</span></span>
+<span id="cb13-7"><a href="#cb13-7" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> cv2.HoughLinesP(image, rho<span class="op">=</span><span class="dv">1</span>, theta<span class="op">=</span>np.pi<span class="op">/</span><span class="dv">180</span>, threshold<span class="op">=</span><span class="dv">20</span>, minLineLength<span class="op">=</span><span class="dv">20</span>, maxLineGap<span class="op">=</span><span class="dv">300</span>)</span>
+<span id="cb13-8"><a href="#cb13-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-9"><a href="#cb13-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-10"><a href="#cb13-10" aria-hidden="true" tabindex="-1"></a>list_of_lines <span class="op">=</span> <span class="bu">list</span>(<span class="bu">map</span>(hough_lines, roi_images))</span></code></pre></div>
+<p><code>list_of_lines</code> contains a list of lines detected. With the above parameters, approximately 5-15 lines are detected for each image.</p>
+<p>Let's draw the lines onto the original images.</p>
+<p><img src="media/5f2ef949d84ecafa1371277f.png" alt="png" /></p>
+<h3 id="averaging-and-extrapolating-lines">Averaging and Extrapolating Lines</h3>
+<p>There are multiple lines detected for a lane line. We should come up with an averaged line for that.</p>
+<p>Also, some lane lines are only partially recognized. We should extrapolate the line to cover full lane line length.</p>
+<p>We want two lane lines: one for the left and the other for the right. The left lane should have a positive slope, and the right lane should have a negative slope. Therefore, we'll collect positive slope lines and negative slope lines separately and take averages.</p>
+<p>Note: in the image, <code>y</code> coordinate is reversed. The higher <code>y</code> value is actually lower in the image. Therefore, the slope is negative for the left lane, and the slope is positive for the right lane.</p>
+<div class="sourceCode" id="cb14"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> average_slope_intercept(lines):</span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a>    left_lines    <span class="op">=</span> [] <span class="co"># (slope, intercept)</span></span>
+<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a>    left_weights  <span class="op">=</span> [] <span class="co"># (length,)</span></span>
+<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a>    right_lines   <span class="op">=</span> [] <span class="co"># (slope, intercept)</span></span>
+<span id="cb14-5"><a href="#cb14-5" aria-hidden="true" tabindex="-1"></a>    right_weights <span class="op">=</span> [] <span class="co"># (length,)</span></span>
+<span id="cb14-6"><a href="#cb14-6" aria-hidden="true" tabindex="-1"></a>    </span>
+<span id="cb14-7"><a href="#cb14-7" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> line <span class="kw">in</span> lines:</span>
+<span id="cb14-8"><a href="#cb14-8" aria-hidden="true" tabindex="-1"></a>        <span class="cf">for</span> x1, y1, x2, y2 <span class="kw">in</span> line:</span>
+<span id="cb14-9"><a href="#cb14-9" aria-hidden="true" tabindex="-1"></a>            <span class="cf">if</span> x2<span class="op">==</span>x1:</span>
+<span id="cb14-10"><a href="#cb14-10" aria-hidden="true" tabindex="-1"></a>                <span class="cf">continue</span> <span class="co"># ignore a vertical line</span></span>
+<span id="cb14-11"><a href="#cb14-11" aria-hidden="true" tabindex="-1"></a>            slope <span class="op">=</span> (y2<span class="op">-</span>y1)<span class="op">/</span>(x2<span class="op">-</span>x1)</span>
+<span id="cb14-12"><a href="#cb14-12" aria-hidden="true" tabindex="-1"></a>            intercept <span class="op">=</span> y1 <span class="op">-</span> slope<span class="op">*</span>x1</span>
+<span id="cb14-13"><a href="#cb14-13" aria-hidden="true" tabindex="-1"></a>            length <span class="op">=</span> np.sqrt((y2<span class="op">-</span>y1)<span class="op">**</span><span class="dv">2</span><span class="op">+</span>(x2<span class="op">-</span>x1)<span class="op">**</span><span class="dv">2</span>)</span>
+<span id="cb14-14"><a href="#cb14-14" aria-hidden="true" tabindex="-1"></a>            <span class="cf">if</span> slope <span class="op">&lt;</span> <span class="dv">0</span>: <span class="co"># y is reversed in image</span></span>
+<span id="cb14-15"><a href="#cb14-15" aria-hidden="true" tabindex="-1"></a>                left_lines.append((slope, intercept))</span>
+<span id="cb14-16"><a href="#cb14-16" aria-hidden="true" tabindex="-1"></a>                left_weights.append((length))</span>
+<span id="cb14-17"><a href="#cb14-17" aria-hidden="true" tabindex="-1"></a>            <span class="cf">else</span>:</span>
+<span id="cb14-18"><a href="#cb14-18" aria-hidden="true" tabindex="-1"></a>                right_lines.append((slope, intercept))</span>
+<span id="cb14-19"><a href="#cb14-19" aria-hidden="true" tabindex="-1"></a>                right_weights.append((length))</span>
+<span id="cb14-20"><a href="#cb14-20" aria-hidden="true" tabindex="-1"></a>    </span>
+<span id="cb14-21"><a href="#cb14-21" aria-hidden="true" tabindex="-1"></a>    <span class="co"># add more weight to longer lines    </span></span>
+<span id="cb14-22"><a href="#cb14-22" aria-hidden="true" tabindex="-1"></a>    left_lane  <span class="op">=</span> np.dot(left_weights,  left_lines) <span class="op">/</span>np.<span class="bu">sum</span>(left_weights)  <span class="cf">if</span> <span class="bu">len</span>(left_weights) <span class="op">&gt;</span><span class="dv">0</span> <span class="cf">else</span> <span class="va">None</span></span>
+<span id="cb14-23"><a href="#cb14-23" aria-hidden="true" tabindex="-1"></a>    right_lane <span class="op">=</span> np.dot(right_weights, right_lines)<span class="op">/</span>np.<span class="bu">sum</span>(right_weights) <span class="cf">if</span> <span class="bu">len</span>(right_weights)<span class="op">&gt;</span><span class="dv">0</span> <span class="cf">else</span> <span class="va">None</span></span>
+<span id="cb14-24"><a href="#cb14-24" aria-hidden="true" tabindex="-1"></a>    </span>
+<span id="cb14-25"><a href="#cb14-25" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> left_lane, right_lane <span class="co"># (slope, intercept), (slope, intercept)</span></span></code></pre></div>
+<p>Using the above <code>average_lines</code> function, we can calculate average slope and intercept for the left and right lanes of each image.</p>
+<p>Let's draw the lanes. I need to convert the slope and intercept into pixel points.</p>
+<div class="sourceCode" id="cb15"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> make_line_points(y1, y2, line):</span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a>    <span class="co">&quot;&quot;&quot;</span></span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a><span class="co">    Convert a line represented in slope and intercept into pixel points</span></span>
+<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a><span class="co">    &quot;&quot;&quot;</span></span>
+<span id="cb15-5"><a href="#cb15-5" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> line <span class="kw">is</span> <span class="va">None</span>:</span>
+<span id="cb15-6"><a href="#cb15-6" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="va">None</span></span>
+<span id="cb15-7"><a href="#cb15-7" aria-hidden="true" tabindex="-1"></a>    </span>
+<span id="cb15-8"><a href="#cb15-8" aria-hidden="true" tabindex="-1"></a>    slope, intercept <span class="op">=</span> line</span>
+<span id="cb15-9"><a href="#cb15-9" aria-hidden="true" tabindex="-1"></a>    </span>
+<span id="cb15-10"><a href="#cb15-10" aria-hidden="true" tabindex="-1"></a>    <span class="co"># make sure everything is integer as cv2.line requires it</span></span>
+<span id="cb15-11"><a href="#cb15-11" aria-hidden="true" tabindex="-1"></a>    x1 <span class="op">=</span> <span class="bu">int</span>((y1 <span class="op">-</span> intercept)<span class="op">/</span>slope)</span>
+<span id="cb15-12"><a href="#cb15-12" aria-hidden="true" tabindex="-1"></a>    x2 <span class="op">=</span> <span class="bu">int</span>((y2 <span class="op">-</span> intercept)<span class="op">/</span>slope)</span>
+<span id="cb15-13"><a href="#cb15-13" aria-hidden="true" tabindex="-1"></a>    y1 <span class="op">=</span> <span class="bu">int</span>(y1)</span>
+<span id="cb15-14"><a href="#cb15-14" aria-hidden="true" tabindex="-1"></a>    y2 <span class="op">=</span> <span class="bu">int</span>(y2)</span>
+<span id="cb15-15"><a href="#cb15-15" aria-hidden="true" tabindex="-1"></a>    </span>
+<span id="cb15-16"><a href="#cb15-16" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> ((x1, y1), (x2, y2))</span></code></pre></div>
+<p>Our <code>draw_lines</code> except a list of lines as the second parameter. Each line is a list of 4 values (x1, y1, x2, y2). The data type needs to be integer for <code>cv2.line</code> to work without throwing an error.</p>
+<div class="sourceCode" id="cb16"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> lane_lines(image, lines):</span>
+<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a>    left_lane, right_lane <span class="op">=</span> average_slope_intercept(lines)</span>
+<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a>    </span>
+<span id="cb16-4"><a href="#cb16-4" aria-hidden="true" tabindex="-1"></a>    y1 <span class="op">=</span> image.shape[<span class="dv">0</span>] <span class="co"># bottom of the image</span></span>
+<span id="cb16-5"><a href="#cb16-5" aria-hidden="true" tabindex="-1"></a>    y2 <span class="op">=</span> y1<span class="op">*</span><span class="fl">0.6</span>         <span class="co"># slightly lower than the middle</span></span>
+<span id="cb16-6"><a href="#cb16-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-7"><a href="#cb16-7" aria-hidden="true" tabindex="-1"></a>    left_line  <span class="op">=</span> make_line_points(y1, y2, left_lane)</span>
+<span id="cb16-8"><a href="#cb16-8" aria-hidden="true" tabindex="-1"></a>    right_line <span class="op">=</span> make_line_points(y1, y2, right_lane)</span>
+<span id="cb16-9"><a href="#cb16-9" aria-hidden="true" tabindex="-1"></a>    </span>
+<span id="cb16-10"><a href="#cb16-10" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> left_line, right_line</span>
+<span id="cb16-11"><a href="#cb16-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-12"><a href="#cb16-12" aria-hidden="true" tabindex="-1"></a>    </span>
+<span id="cb16-13"><a href="#cb16-13" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> draw_lane_lines(image, lines, color<span class="op">=</span>[<span class="dv">255</span>, <span class="dv">0</span>, <span class="dv">0</span>], thickness<span class="op">=</span><span class="dv">20</span>):</span>
+<span id="cb16-14"><a href="#cb16-14" aria-hidden="true" tabindex="-1"></a>    <span class="co"># make a separate image to draw lines and combine with the orignal later</span></span>
+<span id="cb16-15"><a href="#cb16-15" aria-hidden="true" tabindex="-1"></a>    line_image <span class="op">=</span> np.zeros_like(image)</span>
+<span id="cb16-16"><a href="#cb16-16" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> line <span class="kw">in</span> lines:</span>
+<span id="cb16-17"><a href="#cb16-17" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> line <span class="kw">is</span> <span class="kw">not</span> <span class="va">None</span>:</span>
+<span id="cb16-18"><a href="#cb16-18" aria-hidden="true" tabindex="-1"></a>            cv2.line(line_image, <span class="op">*</span>line,  color, thickness)</span>
+<span id="cb16-19"><a href="#cb16-19" aria-hidden="true" tabindex="-1"></a>    <span class="co"># image1 * α + image2 * β + λ</span></span>
+<span id="cb16-20"><a href="#cb16-20" aria-hidden="true" tabindex="-1"></a>    <span class="co"># image1 and image2 must be the same shape.</span></span>
+<span id="cb16-21"><a href="#cb16-21" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> cv2.addWeighted(image, <span class="fl">1.0</span>, line_image, <span class="fl">0.95</span>, <span class="fl">0.0</span>)</span>
+<span id="cb16-22"><a href="#cb16-22" aria-hidden="true" tabindex="-1"></a>             </span>
+<span id="cb16-23"><a href="#cb16-23" aria-hidden="true" tabindex="-1"></a>    </span>
+<span id="cb16-24"><a href="#cb16-24" aria-hidden="true" tabindex="-1"></a>lane_images <span class="op">=</span> []</span>
+<span id="cb16-25"><a href="#cb16-25" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> image, lines <span class="kw">in</span> <span class="bu">zip</span>(test_images, list_of_lines):</span>
+<span id="cb16-26"><a href="#cb16-26" aria-hidden="true" tabindex="-1"></a>    lane_images.append(draw_lane_lines(image, lane_lines(image, lines)))</span></code></pre></div>
+<p><img src="media/007a6c3356d4d32b328164b3.png" alt="png" /></p>
+<h2 id="video-clips">Video Clips</h2>
+<p>I'm drawing lanes on video clips.</p>
+<div class="sourceCode" id="cb17"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> collections <span class="im">import</span> deque</span>
+<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a>QUEUE_LENGTH<span class="op">=</span><span class="dv">50</span></span>
+<span id="cb17-4"><a href="#cb17-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb17-5"><a href="#cb17-5" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> LaneDetector:</span>
+<span id="cb17-6"><a href="#cb17-6" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> <span class="fu">__init__</span>(<span class="va">self</span>):</span>
+<span id="cb17-7"><a href="#cb17-7" aria-hidden="true" tabindex="-1"></a>        <span class="va">self</span>.left_lines  <span class="op">=</span> deque(maxlen<span class="op">=</span>QUEUE_LENGTH)</span>
+<span id="cb17-8"><a href="#cb17-8" aria-hidden="true" tabindex="-1"></a>        <span class="va">self</span>.right_lines <span class="op">=</span> deque(maxlen<span class="op">=</span>QUEUE_LENGTH)</span>
+<span id="cb17-9"><a href="#cb17-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb17-10"><a href="#cb17-10" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> process(<span class="va">self</span>, image):</span>
+<span id="cb17-11"><a href="#cb17-11" aria-hidden="true" tabindex="-1"></a>        white_yellow <span class="op">=</span> select_white_yellow(image)</span>
+<span id="cb17-12"><a href="#cb17-12" aria-hidden="true" tabindex="-1"></a>        gray         <span class="op">=</span> convert_gray_scale(white_yellow)</span>
+<span id="cb17-13"><a href="#cb17-13" aria-hidden="true" tabindex="-1"></a>        smooth_gray  <span class="op">=</span> apply_smoothing(gray)</span>
+<span id="cb17-14"><a href="#cb17-14" aria-hidden="true" tabindex="-1"></a>        edges        <span class="op">=</span> detect_edges(smooth_gray)</span>
+<span id="cb17-15"><a href="#cb17-15" aria-hidden="true" tabindex="-1"></a>        regions      <span class="op">=</span> select_region(edges)</span>
+<span id="cb17-16"><a href="#cb17-16" aria-hidden="true" tabindex="-1"></a>        lines        <span class="op">=</span> hough_lines(regions)</span>
+<span id="cb17-17"><a href="#cb17-17" aria-hidden="true" tabindex="-1"></a>        left_line, right_line <span class="op">=</span> lane_lines(image, lines)</span>
+<span id="cb17-18"><a href="#cb17-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb17-19"><a href="#cb17-19" aria-hidden="true" tabindex="-1"></a>        <span class="kw">def</span> mean_line(line, lines):</span>
+<span id="cb17-20"><a href="#cb17-20" aria-hidden="true" tabindex="-1"></a>            <span class="cf">if</span> line <span class="kw">is</span> <span class="kw">not</span> <span class="va">None</span>:</span>
+<span id="cb17-21"><a href="#cb17-21" aria-hidden="true" tabindex="-1"></a>                lines.append(line)</span>
+<span id="cb17-22"><a href="#cb17-22" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb17-23"><a href="#cb17-23" aria-hidden="true" tabindex="-1"></a>            <span class="cf">if</span> <span class="bu">len</span>(lines)<span class="op">&gt;</span><span class="dv">0</span>:</span>
+<span id="cb17-24"><a href="#cb17-24" aria-hidden="true" tabindex="-1"></a>                line <span class="op">=</span> np.mean(lines, axis<span class="op">=</span><span class="dv">0</span>, dtype<span class="op">=</span>np.int32)</span>
+<span id="cb17-25"><a href="#cb17-25" aria-hidden="true" tabindex="-1"></a>                line <span class="op">=</span> <span class="bu">tuple</span>(<span class="bu">map</span>(<span class="bu">tuple</span>, line)) <span class="co"># make sure it&#39;s tuples not numpy array for cv2.line to work</span></span>
+<span id="cb17-26"><a href="#cb17-26" aria-hidden="true" tabindex="-1"></a>            <span class="cf">return</span> line</span>
+<span id="cb17-27"><a href="#cb17-27" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb17-28"><a href="#cb17-28" aria-hidden="true" tabindex="-1"></a>        left_line  <span class="op">=</span> mean_line(left_line,  <span class="va">self</span>.left_lines)</span>
+<span id="cb17-29"><a href="#cb17-29" aria-hidden="true" tabindex="-1"></a>        right_line <span class="op">=</span> mean_line(right_line, <span class="va">self</span>.right_lines)</span>
+<span id="cb17-30"><a href="#cb17-30" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb17-31"><a href="#cb17-31" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> draw_lane_lines(image, (left_line, right_line))</span></code></pre></div>
+<p>Let's try the one with the solid white lane on the right first.</p>
+<div class="sourceCode" id="cb18"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> process_video(video_input, video_output):</span>
+<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a>    detector <span class="op">=</span> LaneDetector()</span>
+<span id="cb18-3"><a href="#cb18-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb18-4"><a href="#cb18-4" aria-hidden="true" tabindex="-1"></a>    clip <span class="op">=</span> VideoFileClip(os.path.join(<span class="st">&#39;test_videos&#39;</span>, video_input))</span>
+<span id="cb18-5"><a href="#cb18-5" aria-hidden="true" tabindex="-1"></a>    processed <span class="op">=</span> clip.fl_image(detector.process)</span>
+<span id="cb18-6"><a href="#cb18-6" aria-hidden="true" tabindex="-1"></a>    processed.write_videofile(os.path.join(<span class="st">&#39;output_videos&#39;</span>, video_output), audio<span class="op">=</span><span class="va">False</span>)</span></code></pre></div>
+<p>The video inputs are in test_videos folder. The video outputs are generated in output_videos folder.</p>
+<div class="sourceCode" id="cb19"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="op">%</span>time process_video(<span class="st">&#39;solidWhiteRight.mp4&#39;</span>, <span class="st">&#39;white.mp4&#39;</span>)    </span>
+<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb19-3"><a href="#cb19-3" aria-hidden="true" tabindex="-1"></a><span class="op">%</span>time process_video(<span class="st">&#39;solidYellowLeft.mp4&#39;</span>, <span class="st">&#39;yellow.mp4&#39;</span>)</span>
+<span id="cb19-4"><a href="#cb19-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb19-5"><a href="#cb19-5" aria-hidden="true" tabindex="-1"></a><span class="op">%</span>time process_video(<span class="st">&#39;challenge.mp4&#39;</span>, <span class="st">&#39;extra.mp4&#39;</span>)</span></code></pre></div>
+<ul>
+<li><a href="https://youtu.be/lc1QNDvjReA">White Lanes Video</a></li>
+<li><a href="https://youtu.be/lvLLalGfy9M">Yellow Lanes Video</a></li>
+<li><a href="https://youtu.be/HTPEWC-fjCQ">Dark Shades Video</a></li>
+</ul>
+<h2 id="conclusion">Conclusion</h2>
+<p>The project was successful in that the video images clearly show the lane lines are detected properly and lines are very smoothly handled.</p>
+<p>It only detects the straight lane lines. It is an advanced topic to handle curved lanes (or the curvature of lanes). We'll need to use perspective transformation and also poly fitting lane lines rather than fitting to straight lines.</p>
+<p>Having said that, the lanes near the car are mostly straight in the images. The curvature appears at further distance unless it's a steep curve. So, this basic lane finding technique is still very useful.</p>
+<p>Another thing is that it won't work for steep (up or down) roads because the region of interest mask is assumed from the center of the image.</p>
+<p>For steep roads, we first need to detect the horizontal line (between the sky and the earth) so that we can tell up to where the lines should extend.</p>
+</main>
 <!-- lesson-nav -->
 <nav aria-label="Reading order" style="font:16px/1.6 system-ui;text-align:center;padding:16px 4px"><a href="thresholding.html">← Previous · Image thresholding</a> · <a href="README.html">Contents</a> · <a href="homography.html">Next · Basic concepts of the homography explained with code →</a></nav>
-<!-- /lesson-nav --></body></html>
+<!-- /lesson-nav -->
+</body></html>

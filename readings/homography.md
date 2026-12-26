@@ -1,5 +1,5 @@
 <!-- reading-navigation -->
-[Open full HTML edition](homography.html) · [← Previous · Lane Detection with Python OpenCV](finding-lane-lines-on-the-road.html) · [Contents](README.md) · [Next · Measuring distance with a stereo camera →](3d-measurements-stereo-vision.md)
+[Open full HTML edition](homography.html) · [← Previous · Finding Lane Lines on the Road](finding-lane-lines-on-the-road.md) · [Contents](README.md) · [Next · Measuring distance with a stereo camera →](3d-measurements-stereo-vision.md)
 <!-- /reading-navigation -->
 
 > [Reading index](README.md) · [Original](https://github.com/opencv/opencv/blob/3b97711e5f3006badbf7a6bd03fc7fc9f192571b/doc/tutorials/features/homography/homography.markdown) · [Pinned source](https://github.com/opencv/opencv/blob/3b97711e5f3006badbf7a6bd03fc7fc9f192571b/doc/tutorials/features/homography/homography.markdown)<br>
@@ -48,7 +48,7 @@ Briefly, the planar homography relates the transformation between two planes (up
 
 
 
-$$
+```math
 s
   \begin{bmatrix}
   x^{'} \\
@@ -70,7 +70,7 @@ s
   y \\
   1
   \end{bmatrix}
-$$
+```
 
 
 
@@ -219,7 +219,7 @@ A quick solution to retrieve the pose from the homography matrix is (see [5](#po
 
 
 
-$$
+```math
 \begin{aligned}
   \mathbf{X} &= \left( X, Y, 0, 1 \right ) \\
   \mathbf{x} &= \mathbf{P}\mathbf{X} \\
@@ -243,7 +243,7 @@ $$
   1
   \end{pmatrix}
   \end{aligned}
-$$
+```
 
 
 
@@ -253,13 +253,13 @@ $$
 
 
 
-$$
+```math
 \begin{aligned}
   \mathbf{H} &= \lambda \mathbf{K} \left[ \mathbf{r_1} \;  \mathbf{r_2} \;  \mathbf{t} \right ] \\
   \mathbf{K}^{-1} \mathbf{H} &= \lambda \left[ \mathbf{r_1} \;  \mathbf{r_2} \;  \mathbf{t} \right ] \\
   \mathbf{P} &= \mathbf{K} \left[ \mathbf{r_1} \;  \mathbf{r_2} \;  \left( \mathbf{r_1} \times \mathbf{r_2} \right ) \;  \mathbf{t} \right ]
   \end{aligned}
-$$
+```
 
 
 
@@ -492,7 +492,7 @@ The intrinsic parameters and the distortion coefficients are required (see the c
 
 
 
-$$
+```math
 \begin{aligned}
   s
   \begin{bmatrix}
@@ -516,7 +516,7 @@ $$
   Z_o \\
   1
   \end{bmatrix} \\
-  &= \mathbf{K} \;  ^{c}\mathbf{M}_o
+  &= \mathbf{K} \; {}^{c}\mathbf{M}_o
   \begin{bmatrix}
   X_o \\
   Y_o \\
@@ -524,7 +524,7 @@ $$
   1
   \end{bmatrix}
   \end{aligned}
-$$
+```
 
 
 
@@ -538,7 +538,7 @@ $^{c}\mathbf{M}_o$ can be represented in a homogeneous form and allows to transf
 
 
 
-$$
+```math
 \begin{aligned}
   \begin{bmatrix}
   X_c \\
@@ -546,7 +546,7 @@ $$
   Z_c \\
   1
   \end{bmatrix} &=
-  \;  ^{c}\mathbf{M}_o
+  \; {}^{c}\mathbf{M}_o
   \begin{bmatrix}
   X_o \\
   Y_o \\
@@ -578,7 +578,7 @@ $$
   1
   \end{bmatrix}
   \end{aligned}
-$$
+```
 
 
 
@@ -595,17 +595,17 @@ To transform a 3D point expressed in the camera 1 frame to the camera 2 frame:
 
 
 
-$$
-^{c_2}\mathbf{M}_{c_1} = \;  ^{c_2}\mathbf{M}_{o} \cdot \;  ^{o}\mathbf{M}_{c_1} = \;  ^{c_2}\mathbf{M}_{o} \cdot \;  \left( ^{c_1}\mathbf{M}_{o} \right )^{-1} =
+```math
+^{c_2}\mathbf{M}_{c_1} = \; {}^{c_2}\mathbf{M}_{o} \cdot \; {}^{o}\mathbf{M}_{c_1} = \; {}^{c_2}\mathbf{M}_{o} \cdot \;  \left( ^{c_1}\mathbf{M}_{o} \right )^{-1} =
   \begin{bmatrix}
   ^{c_2}\mathbf{R}_{o} & ^{c_2}\mathbf{t}_{o} \\
   0_{3 \times 1} & 1
   \end{bmatrix} \cdot
   \begin{bmatrix}
-  ^{c_1}\mathbf{R}_{o}^T & - \;  ^{c_1}\mathbf{R}_{o}^T \cdot \;  ^{c_1}\mathbf{t}_{o} \\
+  ^{c_1}\mathbf{R}_{o}^T & - \; {}^{c_1}\mathbf{R}_{o}^T \cdot \; {}^{c_1}\mathbf{t}_{o} \\
   0_{1 \times 3} & 1
   \end{bmatrix}
-$$
+```
 
 
 
@@ -669,16 +669,16 @@ The [equation](https://en.wikipedia.org/wiki/Homography_(computer_vision)#3D_pla
 
 
 
-$$
-^{2}\mathbf{H}_{1} = \;  ^{2}\mathbf{R}_{1} - \;  \frac{^{2}\mathbf{t}_{1} \cdot \;  ^{1}\mathbf{n}^\top}{^1d}
-$$
+```math
+^{2}\mathbf{H}_{1} = \; {}^{2}\mathbf{R}_{1} - \;  \frac{^{2}\mathbf{t}_{1} \cdot \; {}^{1}\mathbf{n}^\top}{^1d}
+```
 
 
 
 
 
-Where $^{2}\mathbf{H}_{1}$ is the homography matrix that maps the points in the first camera frame to the corresponding points in the second camera frame, $^{2}\mathbf{R}_{1} = \;  ^{c_2}\mathbf{R}_{o} \cdot \;  ^{c_1}\mathbf{R}_{o}^{\top}$
-is the rotation matrix that represents the rotation between the two camera frames and $^{2}\mathbf{t}_{1} = \;  ^{c_2}\mathbf{R}_{o} \cdot \left( - \;  ^{c_1}\mathbf{R}_{o}^{\top} \cdot \;  ^{c_1}\mathbf{t}_{o} \right ) + \;  ^{c_2}\mathbf{t}_{o}$
+Where $^{2}\mathbf{H}_{1}$ is the homography matrix that maps the points in the first camera frame to the corresponding points in the second camera frame, $^{2}\mathbf{R}_{1} = \; {}^{c_2}\mathbf{R}_{o} \cdot \; {}^{c_1}\mathbf{R}_{o}^{\top}$
+is the rotation matrix that represents the rotation between the two camera frames and $^{2}\mathbf{t}_{1} = \; {}^{c_2}\mathbf{R}_{o} \cdot \left( - \; {}^{c_1}\mathbf{R}_{o}^{\top} \cdot \; {}^{c_1}\mathbf{t}_{o} \right ) + \; {}^{c_2}\mathbf{t}_{o}$
 the translation vector between the two camera frames.
 
 Here the normal vector `n` is the plane normal expressed in the camera frame 1 and can be computed as the cross product of 2 vectors (using 3 non collinear points that lie on the plane) or in our case directly with:
@@ -708,9 +708,9 @@ The projective homography matrix $\textbf{G}$ can be computed from the Euclidean
 
 
 
-$$
+```math
 \textbf{G} = \gamma \textbf{K} \textbf{H} \textbf{K}^{-1}
-$$
+```
 
 
 
@@ -733,9 +733,9 @@ In our case, the Z-axis of the chessboard goes inside the object whereas in the 
 
 
 
-$$
-^{2}\mathbf{H}_{1} = \;  ^{2}\mathbf{R}_{1} + \;  \frac{^{2}\mathbf{t}_{1} \cdot \;  ^{1}\mathbf{n}^\top}{^1d}
-$$
+```math
+^{2}\mathbf{H}_{1} = \; {}^{2}\mathbf{R}_{1} + \;  \frac{^{2}\mathbf{t}_{1} \cdot \; {}^{1}\mathbf{n}^\top}{^1d}
+```
 
 
 
@@ -863,7 +863,7 @@ At least two of the solutions may further be invalidated if point correspondence
 ```
 
 As the result of the decomposition is a camera displacement, if we have the initial camera pose $^{c_1}\mathbf{M}_{o}$, we can compute the current camera pose
-$^{c_2}\mathbf{M}_{o} = \;  ^{c_2}\mathbf{M}_{c_1} \cdot \;  ^{c_1}\mathbf{M}_{o}$ and test if the 3D object points that belong to the plane are projected in front of the camera or not.
+$^{c_2}\mathbf{M}_{o} = \; {}^{c_2}\mathbf{M}_{c_1} \cdot \; {}^{c_1}\mathbf{M}_{o}$ and test if the 3D object points that belong to the plane are projected in front of the camera or not.
 Another solution could be to retain the solution with the closest normal if we know the plane normal expressed at the camera 1 pose.
 
 The same thing but with the homography matrix estimated with `cv::findHomography`
@@ -918,7 +918,7 @@ The homography can then be computed using the rotation transformation and the ca
 
 
 
-$$
+```math
 s
   \begin{bmatrix}
   x^{'} \\
@@ -931,7 +931,7 @@ s
   y \\
   1
   \end{bmatrix}
-$$
+```
 
 
 
@@ -1104,5 +1104,5 @@ Additional references
 *   <a name="answer_blender"></a>11. [3x4 camera matrix from blender camera](https://blender.stackexchange.com/a/38210)
 
 <!-- reading-navigation -->
-[Open full HTML edition](homography.html) · [← Previous · Lane Detection with Python OpenCV](finding-lane-lines-on-the-road.html) · [Contents](README.md) · [Next · Measuring distance with a stereo camera →](3d-measurements-stereo-vision.md)
+[Open full HTML edition](homography.html) · [← Previous · Finding Lane Lines on the Road](finding-lane-lines-on-the-road.md) · [Contents](README.md) · [Next · Measuring distance with a stereo camera →](3d-measurements-stereo-vision.md)
 <!-- /reading-navigation -->

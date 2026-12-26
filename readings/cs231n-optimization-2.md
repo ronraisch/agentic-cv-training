@@ -41,9 +41,9 @@ Lets start simple so that we can develop the notation and conventions for more c
 
 
 
-$$
+```math
 f(x,y) = x y \;  \rightarrow \;  \frac{\partial f}{\partial x} = y \;  \frac{\partial f}{\partial y} = x
-$$
+```
 
 
 
@@ -51,9 +51,9 @@ $$
 
 
 
-$$
+```math
 \frac{df(x)}{dx} = \lim_{h\ \to 0} \frac{f(x + h) - f(x)}{h}
-$$
+```
 
 
 
@@ -67,9 +67,9 @@ We can also derive the derivatives for the addition operation:
 
 
 
-$$
+```math
 f(x,y) = x + y \;  \rightarrow \;  \frac{\partial f}{\partial x} = 1 \;  \frac{\partial f}{\partial y} = 1
-$$
+```
 
 
 
@@ -77,9 +77,9 @@ that is, the derivative on both $x,y$ is one regardless of what the values of $x
 
 
 
-$$
+```math
 f(x,y) = \max(x, y) \;  \rightarrow \;  \frac{\partial f}{\partial x} = \mathbb{1}(x >= y) \;  \frac{\partial f}{\partial y} = \mathbb{1}(y >= x)
-$$
+```
 
 
 
@@ -144,9 +144,9 @@ The gates we introduced above are relatively arbitrary. Any kind of differentiab
 
 
 
-$$
+```math
 f(w,x) = \frac{1}{1+e^{-(w_0x_0 + w_1x_1 + w_2)}}
-$$
+```
 
 
 
@@ -154,7 +154,7 @@ as we will see later in the class, this expression describes a 2-dimensional neu
 
 
 
-$$
+```math
 \begin{gathered}
 f(x) = \frac{1}{x} 
 \;  \rightarrow \;  
@@ -172,7 +172,7 @@ f_a(x) = ax
 \;  \rightarrow \;  
 \frac{df}{dx} = a
 \end{gathered}
-$$
+```
 
 
 
@@ -190,13 +190,13 @@ In the example above, we see a long chain of function applications that operates
 
 
 
-$$
+```math
 \begin{gathered}
 \sigma(x) = \frac{1}{1+e^{-x}} \\
 \rightarrow \;  \frac{d\sigma(x)}{dx} = \frac{e^{-x}}{(1+e^{-x})^2} = \left( \frac{1 + e^{-x} - 1}{1 + e^{-x}} \right) \left( \frac{1}{1+e^{-x}} \right) 
 = \left( 1 - \sigma(x) \right) \sigma(x)
 \end{gathered}
-$$
+```
 
 
 
@@ -229,9 +229,9 @@ Lets see this with another example. Suppose that we have a function of the form:
 
 
 
-$$
+```math
 f(x,y) = \frac{x + \sigma(y)}{\sigma(x) + (x+y)^2}
-$$
+```
 
 
 

@@ -61,9 +61,9 @@ Each dot is a fit on a different training sample. Dots at the same count are nud
 
 Here is why the terms add. Call the training-dependent prediction F, its average m, and the fresh count Y with mean μ. At this fixed input, write the error as **(F − m) + (m − μ) + (μ − Y)**. Square and average. The first and last pieces each average to zero, and their product averages to zero if the fresh observation is independent of training. We are left with prediction variance, squared bias and observation variance. Reusing a near-duplicate test frame puts that independence in doubt.
 
-$$
+```math
 \mathbb{E}[(F-Y)^2]=\mathrm{Var}(F)+(m-\mu)^2+\mathrm{Var}(Y)
-$$
+```
 
 ### Read a learning curve with a specific hypothesis
 

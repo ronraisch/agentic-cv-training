@@ -39,9 +39,9 @@ Bayes's theorem tells us how to express this in terms of quantities we can compu
 
 
 
-$$
+```math
 P(L \mid \text{features}) = \frac{P(\text{features} \mid L)P(L)}{P(\text{features})}
-$$
+```
 
 
 
@@ -49,9 +49,9 @@ If we are trying to decide between two labelsâ€”let's call them $L_1$ and $L_2$â
 
 
 
-$$
+```math
 \frac{P(L_1 \mid \text{features})}{P(L_2 \mid \text{features})} = \frac{P(\text{features} \mid L_1)}{P(\text{features} \mid L_2)}\frac{P(L_1)}{P(L_2)}
-$$
+```
 
 
 

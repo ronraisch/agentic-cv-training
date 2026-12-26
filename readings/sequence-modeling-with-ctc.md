@@ -48,9 +48,9 @@ Not all ways of computing the loss function and performing inference are tractab
 
 **Inference:** Naturally, after we've trained the model, we want to use it to infer a likely $Y$ given an $X.$ This means solving 
 
-$$
+```math
 Y^* \enspace =\enspace {\mathop{\text{argmax}}\limits_{Y}} \enspace p(Y \mid X).
-$$
+```
 
  Ideally $Y^*$ can be found efficiently. With CTC we'll settle for an approximate solution that's not too expensive to find.
 
@@ -94,9 +94,9 @@ The CTC alignments give us a natural way to go from probabilities at each time-s
 
 To be precise, the CTC objective for a single $(X, Y)$ pair is:
 
-$$
+```math
 p(Y \mid X) \;\; = \sum_{A \in \mathcal{A}_{X,Y}} \prod_{t=1}^T \; p_t(a_t \mid X)
-$$
+```
 
 The CTC conditional **probability**
 
@@ -120,9 +120,9 @@ Dynamic programming merges alignments, so it's much faster.
 
 Since we can have an $\epsilon$ before or after any token in $Y$, it's easier to describe the algorithm using a sequence which includes them. We'll work with the sequence 
 
-$$
+```math
 Z \enspace =\enspace [\epsilon, ~y_1, ~\epsilon, ~y_2,~ \ldots, ~\epsilon, ~y_U, ~\epsilon]
-$$
+```
 
  which is $Y$ with an $\epsilon$ at the beginning, end, and between every character.
 
@@ -136,9 +136,9 @@ In this case, we can't jump over $z_{s-1}$, the previous token in $Z.$ The first
 
 To ensure we don't skip $z_{s-1}$, we can either be there at the previous time-step or have already passed through at some earlier time-step. As a result there are two positions we can transition from.
 
-$$
+```math
 \alpha_{s, t} \; = (\alpha_{s-1, t-1} + \alpha_{s, t-1}) \quad\quad \cdot p_t(z_{s} \mid X)
-$$
+```
 
 The CTC probability of the two valid subsequences after $t-1$ input steps.
 
@@ -150,9 +150,9 @@ The probability of the current character at input step $t.$
 
 In the second case, we're allowed to skip the previous token in $Z.$ We have this case whenever $z_{s-1}$ is an $\epsilon$ between unique characters. As a result there are three positions we could have come from at the previous step.
 
-$$
+```math
 \alpha_{s, t} \; = (\alpha_{s-2, t-1} + \alpha_{s-1, t-1} + \alpha_{s, t-1}) \quad\quad \cdot p_t(z_{s} \mid X)
-$$
+```
 
 The CTC probability of the three valid subsequences after $t-1$ input steps.
 
@@ -176,9 +176,9 @@ Now that we can efficiently compute the loss function, the next step is to compu
 
 For a training set $\mathcal{D}$, the model's parameters are tuned to minimize the negative log-likelihood 
 
-$$
+```math
 \sum_{(X, Y) \in \mathcal{D}} -\log\; p(Y \mid X)
-$$
+```
 
  instead of maximizing the likelihood directly.
 
@@ -186,15 +186,15 @@ $$
 
 After we've trained the model, we'd like to use it to find a likely output for a given input. More precisely, we need to solve:
 
-$$
+```math
 Y^* \enspace = \enspace {\mathop{\text{argmax}}\limits_{Y}} \enspace p(Y \mid X)
-$$
+```
 
 One heuristic is to take the most likely output at each time-step. This gives us the alignment with the highest probability:
 
-$$
+```math
 A^* \enspace = \enspace {\mathop{\text{argmax}}\limits_{A}} \enspace \prod_{t=1}^{T} \; p_t(a_t \mid X)
-$$
+```
 
 We can then collapse repeats and remove $\epsilon$ tokens to get $Y.$
 
@@ -208,13 +208,13 @@ A regular beam search computes a new set of hypotheses at each input step. The n
 
 ![](media/cc7f5da512bdab1e1a053f1a.svg)
 
-A standard beam search algorithm with an alphabet of $\{\epsilon, a, b\}$ and a beam size of three.
+A standard beam search algorithm with an alphabet of $`\{\epsilon, a, b\}`$ and a beam size of three.
 
 We can modify the vanilla beam search to handle multiple alignments mapping to the same output. In this case instead of keeping a list of alignments in the beam, we store the output prefixes after collapsing repeats and removing $\epsilon$ characters. At each step of the search we accumulate scores for a given prefix based on all the alignments which map to it.
 
 ![](media/5b33a57860e7c15f40e8aab8.svg)
 
-The CTC beam search algorithm with an output alphabet $\{\epsilon, a, b\}$ and a beam size of three.
+The CTC beam search algorithm with an output alphabet $`\{\epsilon, a, b\}`$ and a beam size of three.
 
 A proposed extension can map to two output prefixes if the character is a repeat. This is shown at $T=3$ in the figure above where ‘a’ is proposed as an extension to the prefix [a]. Both [a] and [a, a] are valid outputs for this proposed extension.
 
@@ -228,9 +228,9 @@ The implementation of this algorithm doesn't require much code, but it is dense 
 
 In some problems, such as speech recognition, incorporating a language model over the outputs significantly improves accuracy. We can include the language model as a factor in the inference problem.
 
-$$
+```math
 Y^* \enspace = \enspace {\mathop{\text{argmax}}\limits_{Y}} p(Y \mid X) \quad \cdot p(Y)^\alpha \quad \cdot L(Y)^\beta
-$$
+```
 
 The CTC conditional probability.
 
@@ -286,21 +286,21 @@ At a first glance, a Hidden Markov Model (HMM) seems quite different from CTC. B
 
 Let's use the same notation as before, $X$ is the input sequence and $Y$ is the output sequence with lengths $T$ and $U$ respectively. We're interested in learning $p(Y \mid X).$ One way to simplify the problem is to apply Bayes' Rule: 
 
-$$
+```math
 p(Y \mid X) \; \propto \; p(X \mid Y) \; p(Y).
-$$
+```
 
  The $p(Y)$ term can be any language model, so let's focus on $p(X \mid Y).$ Like before we'll let $\mathcal{A}$ be a set of allowed alignments between $X$ and $Y.$ Members of $\mathcal{A}$ have length $T.$ Let’s otherwise leave $\mathcal{A}$ unspecified for now. We'll come back to it later. We can marginalize over alignments to get 
 
-$$
+```math
 p(X \mid Y)\; = \; \sum_{A \in \mathcal{A}} \; p(X, A \mid Y).
-$$
+```
 
  To simplify notation, let's remove the conditioning on $Y$, it will be present in every $p(\cdot).$ With two assumptions we can write down the standard HMM.
 
-$$
+```math
 p(X) \quad = \sum_{A \in \mathcal{A}} \; \prod_{t=1}^T p(x_t \mid a_t) \quad \cdot p(a_t \mid a_{t-1})
-$$
+```
 
 The probability of the input
 
@@ -318,29 +318,29 @@ The graphical model for an HMM.
 
 Now we can take just a few steps to transform the HMM into CTC and see how the two models relate. First, let's assume that the transition probabilities $p(a_t \mid a_{t-1})$ are uniform. This gives 
 
-$$
+```math
 p(X) \enspace \propto \enspace \sum_{A \in \mathcal{A}} \enspace \prod_{t=1}^T \; p(x_t \mid a_t).
-$$
+```
 
  There are only two differences from this equation and the CTC loss function. The first is that we are learning a model of $X$ given $Y$ as opposed to $Y$ given $X.$ The second is how the set $\mathcal{A}$ is produced. Let’s deal with each in turn.
 
 The HMM can be used with discriminative models which estimate $p(a \mid x).$ To do this, we apply Bayes’ rule and rewrite the model as 
 
-$$
+```math
 p(X) \enspace \propto \enspace \sum_{A \in \mathcal{A}} \enspace \prod_{t=1}^T \; \frac{p(a_t \mid x_t)\; p(x_t)}{p(a_t)}
-$$
+```
 
-$$
+```math
 \quad\quad\quad\propto \enspace \sum_{A \in \mathcal{A}} \enspace \prod_{t=1}^T \; \frac{p(a_t \mid x_t)}{p(a_t)}.
-$$
+```
 
 If we assume a uniform prior over the states $a$ and condition on all of $X$ instead of a single element at a time, we arrive at 
 
-$$
+```math
 p(X) \enspace \propto \enspace \sum_{A \in \mathcal{A}} \enspace \prod_{t=1}^T \; p(a_t \mid X).
-$$
+```
 
-The above equation is essentially the CTC loss function, assuming the set $\mathcal{A}$ is the same. In fact, the HMM framework does not specify what $\mathcal{A}$ should consist of. This part of the model can be designed on a per-problem basis. In many cases the model doesn't condition on $Y$ and the set $\mathcal{A}$ consists of all possible length $T$ sequences from the output alphabet. In this case, the HMM can be drawn as an *ergodic* state transition diagram in which every state connects to every other state. The figure below shows this model with the alphabet or set of unique hidden states as $\{a, b, c\}.$
+The above equation is essentially the CTC loss function, assuming the set $\mathcal{A}$ is the same. In fact, the HMM framework does not specify what $\mathcal{A}$ should consist of. This part of the model can be designed on a per-problem basis. In many cases the model doesn't condition on $Y$ and the set $\mathcal{A}$ consists of all possible length $T$ sequences from the output alphabet. In this case, the HMM can be drawn as an *ergodic* state transition diagram in which every state connects to every other state. The figure below shows this model with the alphabet or set of unique hidden states as $`\{a, b, c\}.`$
 
 In our case the transitions allowed by the model are strongly related to $Y.$ We want the HMM to reflect this. One possible model could be a simple linear state transition diagram. The figure below shows this with the same alphabet as before and $Y =$ [a, b]. Another commonly used model is the *Bakis* or left-right HMM. In this model any transition which proceeds from the left to the right is allowed.
 
@@ -368,9 +368,9 @@ Perhaps most importantly, CTC is discriminative. It models $p(Y \mid X)$ directl
 
 The encoder-decoder is perhaps the most commonly used framework for sequence modeling with neural networks. These models have an encoder and a decoder. The encoder maps the input sequence $X$ into a hidden representation. The decoder consumes the hidden representation and produces a distribution over the outputs. We can write this as 
 
-$$
+```math
 \begin{aligned} H\enspace &= \enspace\textsf{encode}(X) \\[.5em] p(Y \mid X)\enspace &= \enspace \textsf{decode}(H). \end{aligned}
-$$
+```
 
  The $\textsf{encode}(\cdot)$ and $\textsf{decode}(\cdot)$ functions are typically RNNs. The decoder can optionally be equipped with an attention mechanism. The hidden state sequence $H$ has the same number of time-steps as the input, $T.$ Sometimes the encoder subsamples the input. If the encoder subsamples the input by a factor $s$ then $H$ will have $T/s$ time-steps.
 
@@ -440,17 +440,17 @@ Thanks to Sanjeev Satheesh, Chris Lengerich, Dan Jurafsky and the anonymous revi
 
 [^2]: We could force the model to choose a single alignment by replacing the sum with a max in the objective function, 
     
-    $$
+    ```math
     p(Y \mid X) \enspace = \enspace \max_{A \in \mathcal{A}_{X,Y}} \enspace \prod_{t=1}^T \; p(a_t \mid X).
-    $$
+    ```
 
 [^3]: If $Y$ has $r$ consecutive repeats, then the length of $Y$ must be less than the length of $X$ by $2r - 1.$
 
 [^4]: When computing the sum of two probabilities in log space use the identity 
     
-    $$
+    ```math
     \log(e^a + e^b) = \max\{a, b\} + \log(1 + e^{-|a-b|})
-    $$
+    ```
     
      Most programming languages have a stable function to compute $\log(1 + x)$ when $x$ is close to zero.
 

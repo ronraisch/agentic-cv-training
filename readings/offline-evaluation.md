@@ -48,7 +48,9 @@ In classification tasks, these terms result from a comparison between an *actual
 
 * *Actual Condition*: the true conditions of every item in the population, these are composed of positives ($p$) and negatives ($n$). For example, relevant items (cats in boxes) would be *positive*, and everything else would be *negative*.
 
-$$totalPopulation = p + n$$
+```math
+totalPopulation = p + n
+```
 
 * *Predicted Condition*: the retrieval algorithm predicts whether something is *positive* ($\hat{p}$) or *negative* ($\hat{n}$). When we return $8$ candidates for the *cat in box* image, our retrieval algorithm has returned $8$ *predicted positives*, and everything else is a *predicted negative*.
 
@@ -73,7 +75,9 @@ $Recall@K$ is the most common offline metric and shows how many actual relevant 
 Note that the *K* represents the number of results to return.
 
 Below is the generalised formula for Recall@K: 
-$$Recall@K = \frac{truePositive@K}{truePositive@K + falseNegative@K}$$
+```math
+Recall@K = \frac{truePositive@K}{truePositive@K + falseNegative@K}
+```
 
 Let's go back to our example with $N = 8$, $K = 1...N$, and $4$ actual relevant results - see them below in cyan.
  
@@ -83,7 +87,9 @@ When $k = 2$, the *true positive* is $1$ (when $k = 2$) while the *false negativ
 
 Therefore, $Recall@2$ will be calculated as:
 
-$$Recall@2 = \frac{1}{1 + 3} = \frac{1}{4} = 0.25$$
+```math
+Recall@2 = \frac{1}{1 + 3} = \frac{1}{4} = 0.25
+```
 
 <center><div> <img src="media/679d7477101df9969e42ad65.png" alt="Drawing" style="width: 450px;"/></div> </center>
 
@@ -150,7 +156,9 @@ The *Mean Reciprocal Rank (MRR)* is an order-aware metric, helpful when we want 
 
 The general formula for *MRR*:
 
-$$MRR = \frac{1}{Q} \sum_{q = 1}^{Q} \frac{1}{rank_q}$$
+```math
+MRR = \frac{1}{Q} \sum_{q = 1}^{Q} \frac{1}{rank_q}
+```
 
 where $Q$ is the total number of queries, $q$ is a specific query, and $rank_q$ is the rank of the first relevant result for query $q$.
 
@@ -162,7 +170,9 @@ The other queries can be *"white cat"* and *"dark cat"*. The search results are 
 
 To understand MRR, we will build the formula step-by-step. We start by computing the reciprocal of the rank of the first actual relevant result.
 
-$$\frac{1}{rank_q}$$
+```math
+\frac{1}{rank_q}
+```
 
 The first rank for query $\#1$ ($q=1$) corresponds to $rank_1 = 2$, the first image showing a cat in the box. The first rank for query $\#2$ ($q=2$) corresponds to $rank_2 = 1$, the first image showing a white cat. The first rank for query $\#3$ ($q=3$) corresponds to $rank_3 = 5$, the first image showing a dark cat.
 
@@ -175,7 +185,9 @@ Their reciprocal rank will be as follows:
 
 As a final step, we can aggregate the above-calculated reciprocal ranks to derive the *MRR*. This is a simple average calculation:
 
-$$MRR = \frac{1}{3} (0.5 + 1 + 0.2) ≅ 0.57$$
+```math
+MRR = \frac{1}{3} (0.5 + 1 + 0.2) ≅ 0.57
+```
 
 Let's now derive a code to calculate the same using *Python*.
 
@@ -229,7 +241,9 @@ MAP is another very popular order-aware metric. But before we can understand MAP
 
 The general formula for *Precision@K*:
 
-$$Precision@K = \frac{truePositive@K}{truePositive@K + falsePositive@K}$$
+```math
+Precision@K = \frac{truePositive@K}{truePositive@K + falsePositive@K}
+```
 
 Let's consider our example with one query (*"cat in the box"*) and $K = 2$. The *true positive* is $1$ (when $K = 2$) and the *false positive* is $1$ (when $K = 1$). 
 
@@ -237,7 +251,9 @@ Note that the denominator $(truePositive@K + falsePositive@K)$ is the total numb
 
 Therefore, $Precision@2$ is calculated as:
 
-$$Precision@2 = \frac{1}{1 + 1} = \frac{1}{2} = 0.50$$
+```math
+Precision@2 = \frac{1}{1 + 1} = \frac{1}{2} = 0.50
+```
 
 <center><div> <img src="media/bf480b5e31e0ee2f4f27e0fa.png" alt="Drawing" style="width: 450px;"/></div> </center>
 
@@ -256,11 +272,15 @@ We are now ready to go through the *Mean Average Precision@K (mAP@K)*. As per *M
 
 The general formula is the below,
 
-$$mAP@K = \frac{1}{Q} \sum_{q = 1}^{Q} AP@K_q$$
+```math
+mAP@K = \frac{1}{Q} \sum_{q = 1}^{Q} AP@K_q
+```
 
 where $Q$ is the number of queries, and $AP@K_q$ is the average precision@k across $k = [1, ... K]$ for the query $q$ and is calculated using the *Precision@k* metric discussed above (note that we are using lowercase $k$ as we are calculating for several $k$ values up to the maximum $K$ value).
 
-$$AP@K_q = \frac{\sum_{k = 1}^{K} (Precision@k * rel_k)}{\# \; of \; relevant \; results}$$
+```math
+AP@K_q = \frac{\sum_{k = 1}^{K} (Precision@k * rel_k)}{\# \; of \; relevant \; results}
+```
 
 $rel_k$ is an *indicator* or *characteristic function*, equal to $1$ when the $k^{th}$ result is an actual relevant value, and $0$ otherwise.
 
@@ -278,15 +298,23 @@ Given that $Precision@k$ is multiplied by $rel_k$, the formula can be simplified
 
 We then need to calculate $\sum_{k = 1}^{n} (Precision@k * rel_k)$ for each query, and divide it by the *# of relevant results* to get the $AP@K_q$ score. The # of relevant results will be $4$ for query $\#1$, $4$ for query $\#2$, and $2$ for query $\#3$.
 
-$$AP@8_1 = \frac{0.5 * 1 + 0.5 * 1 + 0.6 * 1 + 0.57 * 1}{4} = \frac{2.17}{4} = 0.54$$
+```math
+AP@8_1 = \frac{0.5 * 1 + 0.5 * 1 + 0.6 * 1 + 0.57 * 1}{4} = \frac{2.17}{4} = 0.54
+```
 
-$$AP@8_2 = \frac{1 * 1 + 0.5 * 1 + 0.6 * 1 + 0.57 * 1}{4} = \frac{2.67}{4} = 0.67$$
+```math
+AP@8_2 = \frac{1 * 1 + 0.5 * 1 + 0.6 * 1 + 0.57 * 1}{4} = \frac{2.67}{4} = 0.67
+```
 
-$$AP@8_3 = \frac{0.2 * 1 + 0.25 * 1}{2} = \frac{0.45}{2} = 0.22$$
+```math
+AP@8_3 = \frac{0.2 * 1 + 0.25 * 1}{2} = \frac{0.45}{2} = 0.22
+```
 
 Finally, we calculate the **M**ean of the three **AP** scores:
 
-$$MAP@8 = \frac{AP@8_1 + AP@8_2 + AP@8_3}{Q} = \frac{0.54 + 0.67 + 0.22}{3} = \frac{1.4}{3} = 0.48$$
+```math
+MAP@8 = \frac{AP@8_1 + AP@8_2 + AP@8_3}{Q} = \frac{0.54 + 0.67 + 0.22}{3} = \frac{1.4}{3} = 0.48
+```
 
 Let's now generate the code to calculate *MAP* using Python. 
 
@@ -358,11 +386,15 @@ Let's now consider another example with $1$ query (this time, the user will sear
 
 We can then calculate the cumulative gain *up to* position $K$, or $CG@K$, by summing up the relevance scores up to $K$.
 
-$$CG@k = \sum_{k = 1}^{K} rel_k$$
+```math
+CG@k = \sum_{k = 1}^{K} rel_k
+```
 
 When $K = 2$, the $CG@2$ is:
 
-$$CG@2 = relevance_{k = 1} + relevance_{k = 2} = 0 + 4 = 4$$
+```math
+CG@2 = relevance_{k = 1} + relevance_{k = 2} = 0 + 4 = 4
+```
 
 With the same logic, we can calculate $CG@K$ for each $k = 1...K$:
 
@@ -381,13 +413,17 @@ It's worth noting how this metric does not consider the position of the results.
 
 To account for this, the $DCG@K$ metric can be used. It adds a penalty (this being $log_2(k + 1)$) on the score depending on the position $k$. The higher the position, the higher the penalty. This was explained by [*Wang et al. (2013)*](https://arxiv.org/abs/1304.6480).
 
-$$DCG@K = \sum_{k = 1}^{K} \frac{rel_k}{log_2(1 + k)}$$
+```math
+DCG@K = \sum_{k = 1}^{K} \frac{rel_k}{log_2(1 + k)}
+```
 
 Note that $log_2(2) = 1$, so when $k = 1$ the penalty is not applied.
 
 When $K = 2$, then $DCG@2$ is calculated as follows:
 
-$$DCG@2 = \frac{0}{log_2(1+1)} + \frac{4}{log_2(1+2)} = \frac{4}{1.58} = 2.52$$
+```math
+DCG@2 = \frac{0}{log_2(1+1)} + \frac{4}{log_2(1+2)} = \frac{4}{1.58} = 2.52
+```
 
 We can replicate this in Python:
 
@@ -424,7 +460,9 @@ DCG@8 = 7.85
 
 An alternative formulation of the DCG@K, commonly used in industry, is the below:
 
-$$DCG@k = \sum_{k = 1}^{K} \frac{2^{rel_k} - 1}{log_2(1 + k)}$$
+```math
+DCG@k = \sum_{k = 1}^{K} \frac{2^{rel_k} - 1}{log_2(1 + k)}
+```
 
 When the relevance values of documents are binary, *i.e.,* $rel_k ∈ (0,1)$, both versions of the DCG@K formulae give the same result.
 
@@ -432,7 +470,9 @@ The $NDCG@K$ metric has been introduced to allow comparability between queries' 
 
 As the name suggests, $NDCG@K$ normalizes the scores resulting from $DCG@K$ using an *ideal* order of the relevant results ($IDCG@K$). 
 
-$$NDCG@K = \frac{DCG@K}{IDCG@K}$$
+```math
+NDCG@K = \frac{DCG@K}{IDCG@K}
+```
 
 If we consider our example, ideally, we would have wanted our results to be sorted by relevance, as follows:
 
@@ -444,7 +484,9 @@ In a perfect ranking algorithm, $DCG@K = IDCG@K$, therefore $NDCG@K = 1$.
 
 When $K = 2$,
 
-$$IDCG@2 = \frac{4}{log_2(1+1)} + \frac{4}{log_2(1+2)} = 4 + 2.52 = 6.52$$
+```math
+IDCG@2 = \frac{4}{log_2(1+1)} + \frac{4}{log_2(1+2)} = 4 + 2.52 = 6.52
+```
 
 In Python we calculate this using:
 
@@ -481,7 +523,9 @@ IDCG@8 = 10.78
 
 Now, we can derive the $NDCG@2$,
 
-$$NDCG@2 = \frac{DCG@2}{IDCG@2} = \frac{2.52}{6.52} = 0.39$$
+```math
+NDCG@2 = \frac{DCG@2}{IDCG@2} = \frac{2.52}{6.52} = 0.39
+```
 
 As before, we can calculate $NDCG@K$ for $k = 1,...,K$ using Python:
 

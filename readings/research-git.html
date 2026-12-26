@@ -18,7 +18,7 @@ details{border-left:.22em solid #148280;padding:.75em 1em;background:#f0f9f6}sum
 .warning{background:#fff4df;padding:.7em 1em;border-left:.22em solid #ca6c11}.warning code{background:#ffebc5}
 button{cursor:pointer;font:inherit;color:#0d4657;background:white;border:1px solid #27717b;border-radius:.45em;padding:.24em .7em;margin:.22em .18em .22em 0}
 button[aria-pressed=true]{background:#0c5664;color:white}output{display:block;margin-top:.75em;font-size:.97em}svg{display:block;width:100%;height:auto}
-@media(max-width:590px){body{font-size:16px;padding:10px 14px}.flow,.split{flex-direction:column;gap:.2em}.flow>span{transform:rotate(90deg)}figure{padding:.85em}table{font-size:.88em}th,td{padding:.45em .35em}}</style></head><body>
+@media(max-width:590px){body{font-size:16px;padding:10px 14px}.flow,.split{flex-direction:column;gap:.2em}.flow>span{transform:rotate(90deg)}figure{padding:.85em}table{font-size:.88em}th,td{padding:.45em .35em}}</style><style>.excerpt{border-left:4px solid #177478;padding:.2em 1em;background:#f3f8f7;margin:1.3em 0}.excerpt pre{max-width:100%;overflow:auto}.excerpt li{margin:.45em 0}figure canvas{image-rendering:pixelated;width:min(100%,175px);height:auto}pre{max-width:100%;overflow-x:auto}small{overflow-wrap:anywhere}</style></head><body>
 <!-- lesson-nav -->
 <nav aria-label="Reading order" style="font:16px/1.6 system-ui;text-align:center;padding:16px 4px"><a href="research-shell.html">← Previous · Linux in a research pod</a> · <a href="README.html">Contents</a> · <a href="visual-numpy.html">Next · A visual introduction to NumPy →</a></nav>
 <!-- /lesson-nav -->
@@ -66,6 +66,23 @@ buttons.forEach((button,i) => button.addEventListener('click',()=>{
 <p>Before merging, open a <strong>merge request (MR)</strong> in GitLab. GitHub calls the same review process a <strong>pull request (PR)</strong>. Link the issue, show what changed and include the results on a fixed set of images. A reviewer can now ask about false alarms before the team adopts the new threshold.</p>
 <details><summary>You pushed and your mentor pulled main. Why might the counts still differ?</summary>
 <p>The change may still be on <code>trial</code>. Compare branch names and commit IDs first. Then compare uncommitted edits, the checkpoint, configuration and exact image. Keep private data and model weights out of Git. Record their approved locations and versions with the result.</p></details>
+<h2>What would you put in the merge request?</h2>
+<p>Two branches can show different results even if they use exactly the same weights. A reviewer needs enough information to decide whether changing one number helped. Imagine this small evaluation on the same ten labeled cars in the same images.</p>
+<figure><table><thead><tr><th>Branch</th><th>Cars found</th><th>False alarms</th><th>Cars missed</th></tr></thead><tbody><tr><td>main · 0.50</td><td>7</td><td>1</td><td>3</td></tr><tr><td>trial · 0.40</td><td>9</td><td>4</td><td>1</td></tr></tbody></table><figcaption>Illustrative comparison. Lowering the threshold adds five boxes. Only two of them recover missed cars.</figcaption></figure>
+<details><summary>Would you merge this?</summary><p>If missing a car is expensive and a human checks every box, recovering two cars may be worth three extra false alarms. If every box triggers an automatic alert, the same result could be unacceptable. Link the issue and include both numbers, the evaluation split, the weights and the commit you tested. A reviewer can then challenge the decision or reproduce it.</p></details>
+<h3>Connect the question to the change</h3><p>Here’s the GitLab route when starting a fresh change. If you already made <code>trial</code>, use that existing branch as the source of the MR. Creating a second branch from main would leave your experiment behind.</p><section class="excerpt"><small>Source excerpt · <a href="https://docs.gitlab.com/user/project/merge_requests/creating_merge_requests/#from-an-issue">GitLab · Create merge requests</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a> · new branch section, navigation icons omitted</small>
+<h2 id="from-an-issue">From an issue</h2>
+<p>If your development workflow requires an issue for every merge
+request, you can create a branch directly from the issue to speed the process up.
+The new branch, and later its merge request, are marked as related to this issue.
+After merging the merge request, the issue is closed automatically, unless
+<a href="https://docs.gitlab.com/user/project/issues/managing_issues/#disable-automatic-issue-closing">automatic issue closing is disabled</a>.</p>
+<h3 id="new-branch-from-an-issue">New branch from an issue</h3>
+<p>To create a branch and a merge request at the same time:</p>
+<ol><li>In the top bar, select <strong>Search or go to</strong> and find your project.</li><li>In the left sidebar, select <strong>Plan</strong> &gt; <strong>Work items</strong>, then filter by <strong>Type</strong> = <strong>Issue</strong> and select your issue.</li><li>Go to the bottom of the issue description.</li><li>Select <strong>Create merge request</strong> &gt; <strong>Create merge request and branch</strong>.</li><li>On the dialog, review the suggested branch name. It’s based on your project’s
+<a href="https://docs.gitlab.com/user/project/repository/branches/">branch name template</a>.</li><li>Optional. If the branch name is already taken, or you need a different branch name, rename it.</li><li>Select a source branch or tag.</li><li>Select <strong>Create merge request</strong>.</li></ol>
+</section><h3>“I pulled main. Why do I still see the old result?”</h3>
+<p>Check which worktree the running program uses. Your terminal might be in the updated checkout while your notebook still imports code from the other folder. A running process may also have loaded the previous version. Compare the commit, the actual configuration and the weights before drawing a conclusion. Git only records what you put under version control.</p>
 <p class="sources">Course example · References online<br><a href="https://docs.gitlab.com/user/project/issues/">GitLab issues</a> · <a href="https://docs.gitlab.com/user/project/merge_requests/">Merge requests</a> · <a href="https://git-scm.com/docs/git-worktree">Git worktrees</a></p>
 </main>
 <!-- lesson-nav -->

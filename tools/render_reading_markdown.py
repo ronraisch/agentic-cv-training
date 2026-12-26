@@ -9,6 +9,7 @@ from pathlib import Path
 from urllib.parse import urlsplit, urlunsplit
 
 from check_course_links import heading_slug
+from format_reading import protect_inline
 
 ROOT = Path(__file__).resolve().parents[1]
 READING = ROOT / 'docs' / 'reading'
@@ -157,8 +158,8 @@ def render(node):
     if tag == 'math':
         formula = math(node).strip()
         if node.attrs.get('display') == 'block':
-            return '\n\n$$\n' + formula + '\n$$\n\n'
-        return '$' + formula + '$'
+            return '\n\n```math\n' + formula + '\n```\n\n'
+        return protect_inline('$' + formula + '$')
     content = ''.join(render(c) for c in node.children)
     if tag in {'script', 'style', 'nav'}:
         return ''

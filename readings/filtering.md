@@ -30,9 +30,9 @@ will try an averaging filter on an image. A 5x5 averaging filter kernel will loo
 
 
 
-$$
+```math
 K =  \frac{1}{25} \begin{bmatrix} 1 & 1 & 1 & 1 & 1  \\ 1 & 1 & 1 & 1 & 1 \\ 1 & 1 & 1 & 1 & 1 \\ 1 & 1 & 1 & 1 & 1 \\ 1 & 1 & 1 & 1 & 1 \end{bmatrix}
-$$
+```
 
 
 
@@ -79,9 +79,9 @@ specify the width and height of the kernel. A 3x3 normalized box filter would lo
 
 
 
-$$
+```math
 K =  \frac{1}{9} \begin{bmatrix} 1 & 1 & 1  \\ 1 & 1 & 1 \\ 1 & 1 & 1 \end{bmatrix}
-$$
+```
 
 
 

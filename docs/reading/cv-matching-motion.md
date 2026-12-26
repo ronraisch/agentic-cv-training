@@ -99,9 +99,9 @@ assert abs(kept.mean() - 20) < 1e-8
 
 If each draw independently has inlier probability w, all s points are good with probability wˢ. One trial misses with probability 1 − wˢ. After N independent trials the miss probability is (1 − wˢ)ᴺ. To reach success probability p, require this to be at most 1 − p. Taking logs and dividing by a negative number reverses the inequality.
 
-$$
+```math
 N\geq\frac{\log(1-p)}{\log(1-w^s)}
-$$
+```
 
 At w = 0.7 and p = 0.99, round up to 4 attempts for translation and 17 for a four-point homography. This estimate assumes 0 < w,p < 1 and usable samples. Drawing four distinct pairs from exactly seven good and three bad gives only (7/10)(6/9)(5/8)(4/7) = 1/6 probability, even before rejecting collinear points. With fresh independent four-point subsets each trial, 17 attempts now succeed only about 95.5% of the time. You need 26 for 99% under that sampling rule.
 

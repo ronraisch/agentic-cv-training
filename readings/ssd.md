@@ -891,13 +891,13 @@ display(img, output.cpu(), threshold=0.9)
 
 1. Can you improve the single-shot multibox detection by improving the loss function? For example, replace $\ell_1$ norm loss with smooth $\ell_1$ norm loss for the predicted offsets. This loss function uses a square function around zero for smoothness, which is controlled by the hyperparameter $\sigma$:
 
-$$
+```math
 f(x) =
     \begin{cases}
     (\sigma x)^2/2,& \textrm{if }|x| < 1/\sigma^2\\
     |x|-0.5/\sigma^2,& \textrm{otherwise}
     \end{cases}
-$$
+```
 
 When $\sigma$ is very large, this loss is similar to the $\ell_1$ norm loss. When its value is smaller, the loss function is smoother.
 
@@ -941,7 +941,9 @@ denoting by $p_j$ the predicted probability for the ground-truth class $j$, the 
 [`Lin.Goyal.Girshick.ea.2017`]: given hyperparameters $\gamma > 0$
 and $\alpha > 0$, this loss is defined as:
 
-$$ - \alpha (1-p_j)^{\gamma} \log p_j.$$
+```math
+ - \alpha (1-p_j)^{\gamma} \log p_j.
+```
 
 As we can see, increasing $\gamma$
 can effectively reduce the relative loss

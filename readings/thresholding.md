@@ -1,5 +1,5 @@
 <!-- reading-navigation -->
-[Open full HTML edition](thresholding.html) · [← Previous · Filtering images, gradients and convolution](1-image-filters.md) · [Contents](README.md) · [Next · Lane Detection with Python OpenCV →](finding-lane-lines-on-the-road.html)
+[Open full HTML edition](thresholding.html) · [← Previous · Filtering images, gradients and convolution](1-image-filters.md) · [Contents](README.md) · [Next · Finding Lane Lines on the Road →](finding-lane-lines-on-the-road.md)
 <!-- /reading-navigation -->
 
 > [Reading index](README.md) · [Original](https://github.com/opencv/opencv/blob/3b97711e5f3006badbf7a6bd03fc7fc9f192571b/doc/py_tutorials/py_imgproc/py_thresholding/py_thresholding.markdown) · [Pinned source](https://github.com/opencv/opencv/blob/3b97711e5f3006badbf7a6bd03fc7fc9f192571b/doc/py_tutorials/py_imgproc/py_thresholding/py_thresholding.markdown)<br>
@@ -195,9 +195,9 @@ minimizes the **weighted within-class variance** given by the relation:
 
 
 
-$$
+```math
 \sigma_w^2(t) = q_1(t)\sigma_1^2(t)+q_2(t)\sigma_2^2(t)
-$$
+```
 
 
 
@@ -205,21 +205,21 @@ where
 
 
 
-$$
+```math
 q_1(t) = \sum_{i=1}^{t} P(i) \quad \& \quad q_2(t) = \sum_{i=t+1}^{I} P(i)
-$$
+```
 
 
 
-$$
+```math
 \mu_1(t) = \sum_{i=1}^{t} \frac{iP(i)}{q_1(t)} \quad \& \quad \mu_2(t) = \sum_{i=t+1}^{I} \frac{iP(i)}{q_2(t)}
-$$
+```
 
 
 
-$$
+```math
 \sigma_1^2(t) = \sum_{i=1}^{t} [i-\mu_1(t)]^2 \frac{P(i)}{q_1(t)} \quad \& \quad \sigma_2^2(t) = \sum_{i=t+1}^{I} [i-\mu_2(t)]^2 \frac{P(i)}{q_2(t)}
-$$
+```
 
 
 
@@ -275,5 +275,5 @@ Exercises
 1.  There are some optimizations available for Otsu's binarization. You can search and implement it.
 
 <!-- reading-navigation -->
-[Open full HTML edition](thresholding.html) · [← Previous · Filtering images, gradients and convolution](1-image-filters.md) · [Contents](README.md) · [Next · Lane Detection with Python OpenCV →](finding-lane-lines-on-the-road.html)
+[Open full HTML edition](thresholding.html) · [← Previous · Filtering images, gradients and convolution](1-image-filters.md) · [Contents](README.md) · [Next · Finding Lane Lines on the Road →](finding-lane-lines-on-the-road.md)
 <!-- /reading-navigation -->

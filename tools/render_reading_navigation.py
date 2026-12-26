@@ -9,7 +9,9 @@ ROOT = Path(__file__).resolve().parents[1] / "readings"
 START = "<!-- reading-navigation -->"
 END = "<!-- /reading-navigation -->"
 BLOCK = re.compile(rf"(?:\n\n)?^{START}\n[^\n]*\n{END}\n(?:\n)?", re.M)
-ENTRY = re.compile(r"^- \[([^\]]+)\]\(([\w.-]+\.(?:md|html))\) · (?:\d+|Required|Primer)$", re.M)
+ENTRY = re.compile(
+    r"^- \[([^\]]+)\]\(([\w.-]+\.(?:md|html))\) · (\d+) · \[Source\]\((https://[^)\s]+)\)$", re.M
+)
 
 
 def strip_navigation(text):
@@ -38,8 +40,12 @@ def check_or_render(check, root=ROOT):
             if check:
                 raise SystemExit("Refresh Writing good code from the course chapter")
             page.write_text(expected)
-    entries = ENTRY.findall((root / "README.md").read_text())
-    titles = {name: title for title, name in entries}
+    listing = (root / "README.md").read_text()
+    entries = ENTRY.findall(listing)
+    for line in listing.splitlines():
+        if line.startswith("- [") and not ENTRY.fullmatch(line):
+            raise ValueError(f"Reading needs a score and source: {line}")
+    titles = {name: title for title, name, _, _ in entries}
     if len({Path(n).stem for n in titles}) != len(entries):
         raise ValueError("A reading appears twice in readings/README.md")
     sequence = list(titles)
@@ -98,10 +104,9 @@ def check_or_render(check, root=ROOT):
                 elif line.startswith("### "):
                     groups.append(f"<h3>{escape(line[4:])}</h3>")
                 elif item := ENTRY.fullmatch(line):
-                    title, file = item.groups()
-                    score = line.rsplit(" · ", 1)[1]
+                    title, file, score, source = item.groups()
                     groups.append(
-                        f'<p><a href="{Path(file).stem}.html">{escape(title)}</a> · {score}</p>'
+                        f'<p><a href="{Path(file).stem}.html">{escape(title)}</a> · {score} · <a href="{escape(source)}">Source</a></p>'
                     )
                 elif line.startswith("Try ["):
                     groups.append(

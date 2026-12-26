@@ -49,13 +49,13 @@ Suppose lowering the threshold sends the missed violation and four other events 
 
 TP and TN are correct positive and negative predictions; FP and FN are the two errors. Let *N* be the number of evaluated examples.
 
-$$
+```math
 \mathrm{Accuracy}=\frac{TP+TN}{N},\qquad\mathrm{Precision}=\frac{TP}{TP+FP},\qquad\mathrm{Recall}=\frac{TP}{TP+FN}
-$$
+```
 
-$$
+```math
 \mathrm{Specificity}=\frac{TN}{TN+FP},\qquad\mathrm{FPR}=\frac{FP}{FP+TN}
-$$
+```
 
 Recall is also called sensitivity. FPR is the false positive rate. False alarm rate is ambiguous in practice: it can mean FPR or a count per image/hour/area. State which is meant. Undefined ratios need an explicit convention rather than an unnoticed default.
 
@@ -168,9 +168,9 @@ Swap ranks two and three. The final queue still has three hits in five, but aver
 
 Intersection over union measures the overlap between predicted region *A* and labeled region *B*.
 
-$$
+```math
 \mathrm{IoU}(A,B)=\frac{|A\cap B|}{|A\cup B|}
-$$
+```
 
 Match detections to ground truth using a declared class and overlap rule, generally one-to-one, then accumulate TP/FP as confidence decreases. A second prediction of an already matched object is normally a duplicate FP. Detection has no obvious count of all background TN boxes, so generic binary FPR is not automatically meaningful. AP at IoU 0.5 and AP averaged over several IoUs answer different localization questions. Horizontal boxes, oriented boxes and masks require the appropriate overlap geometry.
 

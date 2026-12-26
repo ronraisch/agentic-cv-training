@@ -145,13 +145,13 @@ the forget gate is $\mathbf{F}_t \in \mathbb{R}^{n \times h}$,
 and the output gate is $\mathbf{O}_t \in \mathbb{R}^{n \times h}$. 
 They are calculated as follows:
 
-$$
+```math
 \begin{aligned}
 \mathbf{I}_t &= \sigma(\mathbf{X}_t \mathbf{W}_{\textrm{xi}} + \mathbf{H}_{t-1} \mathbf{W}_{\textrm{hi}} + \mathbf{b}_\textrm{i}),\\
 \mathbf{F}_t &= \sigma(\mathbf{X}_t \mathbf{W}_{\textrm{xf}} + \mathbf{H}_{t-1} \mathbf{W}_{\textrm{hf}} + \mathbf{b}_\textrm{f}),\\
 \mathbf{O}_t &= \sigma(\mathbf{X}_t \mathbf{W}_{\textrm{xo}} + \mathbf{H}_{t-1} \mathbf{W}_{\textrm{ho}} + \mathbf{b}_\textrm{o}),
 \end{aligned}
-$$
+```
 
 where $\mathbf{W}_{\textrm{xi}}, \mathbf{W}_{\textrm{xf}}, \mathbf{W}_{\textrm{xo}} \in \mathbb{R}^{d \times h}$ and $\mathbf{W}_{\textrm{hi}}, \mathbf{W}_{\textrm{hf}}, \mathbf{W}_{\textrm{ho}} \in \mathbb{R}^{h \times h}$ are weight parameters 
 and $\mathbf{b}_\textrm{i}, \mathbf{b}_\textrm{f}, \mathbf{b}_\textrm{o} \in \mathbb{R}^{1 \times h}$ are bias parameters.
@@ -173,7 +173,9 @@ Its computation is similar to that of the three gates described above,
 but uses a $\tanh$ function with a value range for $(-1, 1)$ as the activation function. 
 This leads to the following equation at time step $t$:
 
-$$\tilde{\mathbf{C}}_t = \textrm{tanh}(\mathbf{X}_t \mathbf{W}_{\textrm{xc}} + \mathbf{H}_{t-1} \mathbf{W}_{\textrm{hc}} + \mathbf{b}_\textrm{c}),$$
+```math
+\tilde{\mathbf{C}}_t = \textrm{tanh}(\mathbf{X}_t \mathbf{W}_{\textrm{xc}} + \mathbf{H}_{t-1} \mathbf{W}_{\textrm{hc}} + \mathbf{b}_\textrm{c}),
+```
 
 where $\mathbf{W}_{\textrm{xc}} \in \mathbb{R}^{d \times h}$ and $\mathbf{W}_{\textrm{hc}} \in \mathbb{R}^{h \times h}$ are weight parameters and $\mathbf{b}_\textrm{c} \in \mathbb{R}^{1 \times h}$ is a bias parameter.
 
@@ -192,7 +194,9 @@ how much of the old cell internal state $\mathbf{C}_{t-1} \in \mathbb{R}^{n \tim
 Using the Hadamard (elementwise) product operator $\odot$
 we arrive at the following update equation:
 
-$$\mathbf{C}_t = \mathbf{F}_t \odot \mathbf{C}_{t-1} + \mathbf{I}_t \odot \tilde{\mathbf{C}}_t.$$
+```math
+\mathbf{C}_t = \mathbf{F}_t \odot \mathbf{C}_{t-1} + \mathbf{I}_t \odot \tilde{\mathbf{C}}_t.
+```
 
 If the forget gate is always 1 and the input gate is always 0, 
 the memory cell internal state $\mathbf{C}_{t-1}$
@@ -225,7 +229,9 @@ this time with the output gate.
 This ensures that the values of $\mathbf{H}_t$ 
 are always in the interval $(-1, 1)$:
 
-$$\mathbf{H}_t = \mathbf{O}_t \odot \tanh(\mathbf{C}_t).$$
+```math
+\mathbf{H}_t = \mathbf{O}_t \odot \tanh(\mathbf{C}_t).
+```
 
 
 Whenever the output gate is close to 1, 

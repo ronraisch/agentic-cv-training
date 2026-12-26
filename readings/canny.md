@@ -40,12 +40,12 @@ images, we can find edge gradient and direction for each pixel as follows:
 
 
 
-$$
+```math
 \begin{gathered}
 Edge\_Gradient \; (G) = \sqrt{G_x^2 + G_y^2} \\
 Angle \; (\theta) = \tan^{-1} \bigg(\frac{G_y}{G_x}\bigg)
 \end{gathered}
-$$
+```
 
 
 
@@ -97,7 +97,7 @@ argument is our input image. Second and third arguments are our minVal and maxVa
 Fourth argument is aperture_size. It is the size of Sobel kernel used for find image gradients. By
 default it is 3. Last argument is L2gradient which specifies the equation for finding gradient
 magnitude. If it is True, it uses the equation mentioned above which is more accurate, otherwise it
-uses this function: $Edge\_Gradient \; (G) = |G_x| + |G_y|$. By default, it is False.
+uses this function: $`Edge\_Gradient \; (G) = |G_x| + |G_y|`$. By default, it is False.
 
 ```python
 import numpy as np

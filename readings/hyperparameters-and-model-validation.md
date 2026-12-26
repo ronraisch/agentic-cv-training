@@ -297,15 +297,15 @@ Let's look at an example of using cross-validation to compute the validation cur
 Here we will use a *polynomial regression* model: this is a generalized linear model in which the degree of the polynomial is a tunable parameter.
 For example, a degree-1 polynomial fits a straight line to the data; for model parameters $a$ and $b$:
 
-$$
+```math
 y = ax + b
-$$
+```
 
 A degree-3 polynomial fits a cubic curve to the data; for model parameters $a, b, c, d$:
 
-$$
+```math
 y = ax^3 + bx^2 + cx + d
-$$
+```
 
 We can generalize this to any number of polynomial features.
 In Scikit-Learn, we can implement this with a simple linear regression combined with the polynomial preprocessor.

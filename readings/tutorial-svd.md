@@ -167,14 +167,18 @@ For more information on this, check the [scipy.linalg page](https://docs.scipy.o
 
 In order to extract information from a given matrix, we can use the SVD to obtain 3 arrays which can be multiplied to obtain the original matrix. From the theory of linear algebra, given a matrix $A$, the following product can be computed:
 
-$$U \Sigma V^T = A$$
+```math
+U \Sigma V^T = A
+```
 
 where $U$ and $V^T$ are square and $\Sigma$ is the same size as $A$. $\Sigma$ is a diagonal matrix and contains the [singular values](https://en.wikipedia.org/wiki/Singular_value) of $A$, organized from largest to smallest. These values are always non-negative and can be used as an indicator of the "importance" of some features represented by the matrix $A$.
 
 Let's see how this works in practice with just one matrix first. Note that according to [colorimetry](https://en.wikipedia.org/wiki/Grayscale#Colorimetric_(perceptual_luminance-preserving)_conversion_to_grayscale),
 it is possible to obtain a fairly reasonable grayscale version of our color image if we apply the formula
 
-$$Y = 0.2126 R + 0.7152 G + 0.0722 B$$
+```math
+Y = 0.2126 R + 0.7152 G + 0.0722 B
+```
 
 where $Y$ is the array representing the grayscale image, and $R$, $G$ and $B$ are the red, green and blue channel arrays we had originally. Notice we can use the `@` operator (the matrix multiplication operator for NumPy arrays, see [numpy.matmul](https://numpy.org/devdocs/reference/generated/numpy.matmul.html#numpy.matmul)) for this:
 

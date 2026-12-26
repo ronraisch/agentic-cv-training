@@ -3,6 +3,7 @@
 import re
 import subprocess
 from concurrent.futures import ThreadPoolExecutor
+from format_reading import pandoc_math
 from render_reading_navigation import ROOT, strip_navigation
 
 NAV = "<!-- lesson-nav -->\n<!-- /lesson-nav -->"
@@ -24,7 +25,7 @@ def generate(path):
         return
     html = subprocess.check_output(
         ["pandoc", "-f", "gfm+tex_math_dollars", "--mathml", "-t", "html", "--wrap=none"],
-        input=src,
+        input=pandoc_math(src),
         text=True,
     )
     title = re.search("<h1[^>]*>(.*?)</h1>", html, re.S)

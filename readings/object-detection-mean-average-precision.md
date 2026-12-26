@@ -66,9 +66,9 @@ Once again, __correct__ means a prediction overlaps with the ground truth by the
 
 For example, if a model predicts a dog's location and it's correct, we add 1 to the TP count. If a model predicts a dog's location but is incorrect, we add 1 to the FP count. In the above, we count TP=2 and FP=2. Therefore, the prediction is defined as follows:
 
-$$
+```math
 \text{precision} = \frac{\text{TP}}{\text{TP} + \text{FP}}
-$$
+```
 
 However, there is a problem if we only use a precision score to train a model. The model may predict bounding boxes with a high confidence score for fewer locations as we ignore predictions with low confidence scores. Let's assume the model produces two highly confident predictions, and both are correct. In such a case, we have TP=2 and FP=0, and the precision becomes 100%.
 
@@ -86,9 +86,9 @@ The locations a model has missed are where the model thought there was no dog. I
 
 In the above image, there are two dogs that the model didn't detect, so FN=2 even though the model detected two other dogs that account for TP=2. Using TP and FN, the recall is defined as follows:
 
-$$
+```math
 \text{recall} = \frac{\text{TP}}{\text{TP}＋\text{FN}}
-$$
+```
 
 However, there is a problem if we only use a recall score to train a model. The model may predict a lot of bounding boxes with a high confidence score as the recall doesn't care about FP (False Positive). If the model can reduce FN (False Negative) count, it can achieve a high recall score. The below image shows where a model predicted many bounding boxes, and the recall score becomes 100%.
 
@@ -131,9 +131,9 @@ The above data has only one data point (precision score) per recall interval (fo
 
 We calculate AUC-AP (Average Precision) as follows:
 
-$$
+```math
 \text{AP} = 0.2 \times (1.0 + 0.9 + 0.7 + 0.6 + 0.5) = 0.74
-$$
+```
 
 In other words, we are calculating the average of precisions from recall intervals, which is why we also call it Average Precision. In real scenarios, there would be multiple precisions within each recall interval. So, the graph would be more complicated.
 
@@ -228,19 +228,19 @@ Note: COCO calls mAP simply "AP", and they believe people should be able to tell
 
 COCO uses 100 recall intervals to calculate mAP. As such, each recall interval is 0.01. Also, they use multiple IoU thresholds. For example, the two examples below show mAP with IoU Threshold=0.50 and 0.75, respectively.
 
-$$
+```math
 \text{AP}^{\text{IoU}=.50} \quad \text{or} \quad \text{AP@}.50
-$$
+```
 
-$$
+```math
 \text{AP}^{\text{IoU}=.75} \quad \text{or} \quad \text{AP@}.75
-$$
+```
 
 COCO defines the main mAP as follows:
 
-$$
+```math
 \text{AP@}[.50:.05:.95]
-$$
+```
 
 It means an average of the mAP results with the IoU Thresholds from 0.50 to 0.95 increased by 0.05. In other words, we calculate the following mAP values and take an average to yield the mAP score.
 

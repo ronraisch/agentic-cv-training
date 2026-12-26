@@ -582,11 +582,6 @@
         "url": "https://naokishibuya.github.io/blog/2022-10-22-retinanet-focal-loss/"
       },
       {
-        "file": "finding-lane-lines-on-the-road.md",
-        "path": "blog/2017-02-04-finding-lane-lines-on-the-road/index.qmd",
-        "url": "https://naokishibuya.github.io/blog/2017-02-04-finding-lane-lines-on-the-road/"
-      },
-      {
         "file": "object-detection-mean-average-precision.md",
         "path": "blog/2022-05-27-object-detection-mean-average-precision/index.qmd",
         "url": "https://naokishibuya.github.io/blog/2022-05-27-object-detection-mean-average-precision/"
@@ -779,6 +774,22 @@
         "file": "ml-datasets-and-paradigms.md",
         "path": "chapter_introduction/index.md",
         "url": "https://classic.d2l.ai/chapter_introduction/index.html#data"
+      }
+    ]
+  },
+  "car-finding-lane-lines": {
+    "repo": "naokishibuya/car-finding-lane-lines",
+    "commit": "01f274ac49ae8c1396d0006a9749605f99063c63",
+    "by": "Naoki Shibuya",
+    "terms": "MIT",
+    "licenses": [
+      "LICENSE"
+    ],
+    "articles": [
+      {
+        "file": "finding-lane-lines-on-the-road.md",
+        "path": "README.md",
+        "url": "https://github.com/naokishibuya/car-finding-lane-lines/blob/master/README.md"
       }
     ]
   }

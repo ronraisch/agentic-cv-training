@@ -6,7 +6,7 @@ import re
 from pathlib import Path
 from statistics import median
 
-from render_reading_navigation import check_or_render, strip_navigation
+from render_reading_navigation import ENTRY, check_or_render, strip_navigation
 
 ROOT = Path(__file__).resolve().parents[1] / "readings"
 LIMITS = [20, 20, 15, 15, 10, 10, 5, 5]
@@ -111,7 +111,21 @@ def check():
             ), name
             selected[name] = score
     listing = (ROOT / "README.md").read_text()
-    links = re.findall(r"(?m)^- \[.*?\]\(([^)]+\.(?:md|html))\) · (\d+)$", listing)
+    # Existing references explicitly assigned outside candidate selection.
+    assigned = {
+        "gentle-visual-intro-to-data-analysis-python-pandas.md",
+        "writing-good-code.md",
+        "ai-coding-dictionary.md",
+        "matt-pocock-skills.md",
+        "feedforward.html",
+        "pytorch-blitz.html",
+        "why-conv.html",
+        "pooling.html",
+        "explainable-ai.html",
+    }
+    for name in assigned:
+        selected[name] = reviews[name]["median"]
+    links = [(k, v) for _, k, v, _ in ENTRY.findall(listing)]
     links = [
         (Path(k).stem + ".md" if k.endswith(".html") and Path(k).stem + ".md" in selected else k, v)
         for k, v in links
@@ -134,7 +148,7 @@ def check():
                 assert (ROOT / dest.split("#")[0]).exists(), (page, dest)
     check_or_render(True)
     print(
-        f"{len(reviews)} candidates, {len(reviews) * 3} scores, {len(selected)} selected, {len(files) + len(editions)} verified copies and one local lesson."
+        f"{len(reviews)} candidates, {len(reviews) * 3} scores, {len(selected)} in sequence, {len(files) + len(editions)} verified copies and one local lesson."
     )
 
 

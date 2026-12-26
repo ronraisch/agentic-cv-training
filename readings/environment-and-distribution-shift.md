@@ -320,12 +320,14 @@ Let's first reflect on what exactly
 is happening during model training:
 we iterate over features and associated labels
 of training data
-$\{(\mathbf{x}_1, y_1), \ldots, (\mathbf{x}_n, y_n)\}$
+$`\{(\mathbf{x}_1, y_1), \ldots, (\mathbf{x}_n, y_n)\}`$
 and update the parameters of a model $f$ after every minibatch.
 For simplicity we do not consider regularization,
 so we largely minimize the loss on the training:
 
-$$\mathop{\mathrm{minimize}}_f \frac{1}{n} \sum_{i=1}^n l(f(\mathbf{x}_i), y_i),$$
+```math
+\mathop{\mathrm{minimize}}_f \frac{1}{n} \sum_{i=1}^n l(f(\mathbf{x}_i), y_i),
+```
 <a name="eq_empirical-risk-min"></a>
 
 where $l$ is the loss function
@@ -337,7 +339,9 @@ which is the
 expectation of the loss over the entire population of data drawn from their true distribution
 $p(\mathbf{x},y)$:
 
-$$E_{p(\mathbf{x}, y)} [l(f(\mathbf{x}), y)] = \int\int l(f(\mathbf{x}), y) p(\mathbf{x}, y) \;d\mathbf{x}dy.$$
+```math
+E_{p(\mathbf{x}, y)} [l(f(\mathbf{x}), y)] = \int\int l(f(\mathbf{x}), y) p(\mathbf{x}, y) \;d\mathbf{x}dy.
+```
 <a name="eq_true-risk"></a>
 
 However, in practice we typically cannot obtain the entire population of data.
@@ -364,26 +368,30 @@ that the conditional distribution does not change: $p(y \mid \mathbf{x}) = q(y \
 If the source distribution $q(\mathbf{x})$ is "wrong",
 we can correct for that by using the following simple identity in the risk:
 
-$$
+```math
 \begin{aligned}
 \int\int l(f(\mathbf{x}), y) p(y \mid \mathbf{x})p(\mathbf{x}) \;d\mathbf{x}dy =
 \int\int l(f(\mathbf{x}), y) q(y \mid \mathbf{x})q(\mathbf{x})\frac{p(\mathbf{x})}{q(\mathbf{x})} \;d\mathbf{x}dy.
 \end{aligned}
-$$
+```
 
 In other words, we need to reweigh each data example
 by the ratio of the
 probability
 that it would have been drawn from the correct distribution to that from the wrong one:
 
-$$\beta_i \stackrel{\textrm{def}}{=} \frac{p(\mathbf{x}_i)}{q(\mathbf{x}_i)}.$$
+```math
+\beta_i \stackrel{\textrm{def}}{=} \frac{p(\mathbf{x}_i)}{q(\mathbf{x}_i)}.
+```
 
 Plugging in the weight $\beta_i$ for
 each data example $(\mathbf{x}_i, y_i)$
 we can train our model using
 *weighted empirical risk minimization*:
 
-$$\mathop{\mathrm{minimize}}_f \frac{1}{n} \sum_{i=1}^n \beta_i l(f(\mathbf{x}_i), y_i).$$
+```math
+\mathop{\mathrm{minimize}}_f \frac{1}{n} \sum_{i=1}^n \beta_i l(f(\mathbf{x}_i), y_i).
+```
 <a name="eq_weighted-empirical-risk-min"></a>
 
 
@@ -427,15 +435,17 @@ Now denote by $z$ labels that are $1$
 for data drawn from $p$ and $-1$ for data drawn from $q$.
 Then the probability in a mixed dataset is given by
 
-$$P(z=1 \mid \mathbf{x}) = \frac{p(\mathbf{x})}{p(\mathbf{x})+q(\mathbf{x})} \textrm{ and hence } \frac{P(z=1 \mid \mathbf{x})}{P(z=-1 \mid \mathbf{x})} = \frac{p(\mathbf{x})}{q(\mathbf{x})}.$$
+```math
+P(z=1 \mid \mathbf{x}) = \frac{p(\mathbf{x})}{p(\mathbf{x})+q(\mathbf{x})} \textrm{ and hence } \frac{P(z=1 \mid \mathbf{x})}{P(z=-1 \mid \mathbf{x})} = \frac{p(\mathbf{x})}{q(\mathbf{x})}.
+```
 
 Thus, if we use a logistic regression approach,
 where $P(z=1 \mid \mathbf{x})=\frac{1}{1+\exp(-h(\mathbf{x}))}$ ($h$ is a parametrized function),
 it follows that
 
-$$
+```math
 \beta_i = \frac{1/(1 + \exp(-h(\mathbf{x}_i)))}{\exp(-h(\mathbf{x}_i))/(1 + \exp(-h(\mathbf{x}_i)))} = \exp(h(\mathbf{x}_i)).
-$$
+```
 
 As a result, we need to solve two problems:
 the first, to distinguish between
@@ -445,7 +455,7 @@ in [eq_weighted-empirical-risk-min](#eq_weighted-empirical-risk-min)
 where we weigh terms by $\beta_i$.
 
 Now we are ready to describe a correction algorithm.
-Suppose that we have a training set $\{(\mathbf{x}_1, y_1), \ldots, (\mathbf{x}_n, y_n)\}$ and an unlabeled test set $\{\mathbf{u}_1, \ldots, \mathbf{u}_m\}$.
+Suppose that we have a training set $`\{(\mathbf{x}_1, y_1), \ldots, (\mathbf{x}_n, y_n)\}`$ and an unlabeled test set $`\{\mathbf{u}_1, \ldots, \mathbf{u}_m\}`$.
 For covariate shift,
 we assume that $\mathbf{x}_i$ for all $1 \leq i \leq n$ are drawn from some source distribution
 and $\mathbf{u}_i$ for all $1 \leq i \leq m$
@@ -453,10 +463,10 @@ are drawn from the target distribution.
 Here is a prototypical algorithm
 for correcting covariate shift:
 
-1. Create a binary-classification training set: $\{(\mathbf{x}_1, -1), \ldots, (\mathbf{x}_n, -1), (\mathbf{u}_1, 1), \ldots, (\mathbf{u}_m, 1)\}$.
+1. Create a binary-classification training set: $`\{(\mathbf{x}_1, -1), \ldots, (\mathbf{x}_n, -1), (\mathbf{u}_1, 1), \ldots, (\mathbf{u}_m, 1)\}`$.
 1. Train a binary classifier using logistic regression to get the function $h$.
 1. Weigh training data using $\beta_i = \exp(h(\mathbf{x}_i))$ or better $\beta_i = \min(\exp(h(\mathbf{x}_i)), c)$ for some constant $c$.
-1. Use weights $\beta_i$ for training on $\{(\mathbf{x}_1, y_1), \ldots, (\mathbf{x}_n, y_n)\}$ in [eq_weighted-empirical-risk-min](#eq_weighted-empirical-risk-min).
+1. Use weights $\beta_i$ for training on $`\{(\mathbf{x}_1, y_1), \ldots, (\mathbf{x}_n, y_n)\}`$ in [eq_weighted-empirical-risk-min](#eq_weighted-empirical-risk-min).
 
 Note that the above algorithm relies on a crucial assumption.
 For this scheme to work, we need that each data example
@@ -486,19 +496,21 @@ the following identity in the risk
 as defined in
 [eq_true-risk](#eq_true-risk):
 
-$$
+```math
 \begin{aligned}
 \int\int l(f(\mathbf{x}), y) p(\mathbf{x} \mid y)p(y) \;d\mathbf{x}dy =
 \int\int l(f(\mathbf{x}), y) q(\mathbf{x} \mid y)q(y)\frac{p(y)}{q(y)} \;d\mathbf{x}dy.
 \end{aligned}
-$$
+```
 
 
 
 Here, our importance weights will correspond to the
 label likelihood ratios:
 
-$$\beta_i \stackrel{\textrm{def}}{=} \frac{p(y_i)}{q(y_i)}.$$
+```math
+\beta_i \stackrel{\textrm{def}}{=} \frac{p(y_i)}{q(y_i)}.
+```
 
 One nice thing about label shift is that
 if we have a reasonably good model
@@ -539,7 +551,9 @@ and if the label shift assumption holds in the first place
 (the strongest assumption here)---we can estimate the test set label distribution
 by solving a simple linear system
 
-$$\mathbf{C} p(\mathbf{y}) = \mu(\hat{\mathbf{y}}),$$
+```math
+\mathbf{C} p(\mathbf{y}) = \mu(\hat{\mathbf{y}}),
+```
 
 because as an estimate $\sum_{j=1}^k c_{ij} p(y_j) = \mu(\hat{y}_i)$ holds for all $1 \leq i \leq k$,
 where $p(y_j)$ is the $j^\textrm{th}$ element of the $k$-dimensional label distribution vector $p(\mathbf{y})$.
@@ -584,7 +598,7 @@ Armed with knowledge about how to deal with changes in distributions, we can now
 
 ### Batch Learning
 
-In *batch learning*, we have access to training features and labels $\{(\mathbf{x}_1, y_1), \ldots, (\mathbf{x}_n, y_n)\}$, which we use to train a model $f(\mathbf{x})$. Later on, we deploy this model to score new data $(\mathbf{x}, y)$ drawn from the same distribution. This is the default assumption for any of the problems that we discuss here. For instance, we might train a cat detector based on lots of pictures of cats and dogs. Once we have trained it, we ship it as part of a smart catdoor computer vision system that lets only cats in. This is then installed in a customer's home and is never updated again (barring extreme circumstances).
+In *batch learning*, we have access to training features and labels $`\{(\mathbf{x}_1, y_1), \ldots, (\mathbf{x}_n, y_n)\}`$, which we use to train a model $f(\mathbf{x})$. Later on, we deploy this model to score new data $(\mathbf{x}, y)$ drawn from the same distribution. This is the default assumption for any of the problems that we discuss here. For instance, we might train a cat detector based on lots of pictures of cats and dogs. Once we have trained it, we ship it as part of a smart catdoor computer vision system that lets only cats in. This is then installed in a customer's home and is never updated again (barring extreme circumstances).
 
 
 ### Online Learning
@@ -592,7 +606,9 @@ In *batch learning*, we have access to training features and labels $\{(\mathbf{
 Now imagine that the data $(\mathbf{x}_i, y_i)$ arrives one sample at a time. More specifically, assume that we first observe $\mathbf{x}_i$, then we need to come up with an estimate $f(\mathbf{x}_i)$. Only once we have done this do we observe $y_i$ and so receive a reward or incur a loss, given our decision.
 Many real problems fall into this category. For example, we need to predict tomorrow's stock price, which allows us to trade based on that estimate and at the end of the day we find out whether our estimate made us a profit. In other words, in *online learning*, we have the following cycle where we are continuously improving our model given new observations:
 
-$$\begin{aligned}&\textrm{model } f_t \longrightarrow \textrm{data }  \mathbf{x}_t \longrightarrow \textrm{estimate } f_t(\mathbf{x}_t) \longrightarrow\\ \textrm{obs}&\textrm{ervation } y_t \longrightarrow \textrm{loss } l(y_t, f_t(\mathbf{x}_t)) \longrightarrow \textrm{model } f_{t+1}\end{aligned}$$
+```math
+\begin{aligned}&\textrm{model } f_t \longrightarrow \textrm{data }  \mathbf{x}_t \longrightarrow \textrm{estimate } f_t(\mathbf{x}_t) \longrightarrow\\ \textrm{obs}&\textrm{ervation } y_t \longrightarrow \textrm{loss } l(y_t, f_t(\mathbf{x}_t)) \longrightarrow \textrm{model } f_{t+1}\end{aligned}
+```
 
 ### Bandits
 

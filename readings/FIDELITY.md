@@ -35,3 +35,11 @@ The [coding dictionary](ai-coding-dictionary.md) is a local course glossary. Per
 YouTube, Arpeggio, hosted inference demos, optional further reading and some textbook cross-references require internet access. Code samples can need datasets, installed packages or compute. A rendered comparison does not test the results of running each author's code. The catalog lists remaining external background by reading.
 
 Browser navigation follows [README.md](README.md). Use `python tools/render_reading_navigation.py` after changing the sequence. The Markdown converter preserves custom HTML editions. The [browser index](README.html) opens those editions directly.
+
+### GitHub math and Markdown sources
+
+The Otsu equations in [Image thresholding](thresholding.md) exposed a bug that a successful MathML preview missed. Markdown could consume a backslash before an ampersand, leaving the math renderer with an alignment character outside an alignment environment. Use fenced blocks with the language `math` for display equations. For inline TeX containing escaped Markdown punctuation, use GitHub’s dollar-and-backtick delimiters. Give a left superscript its own empty group after a spacing command. The importer protects the delimiters and the browser generator converts them back to TeX for MathML. Run `python tools/check_reading_math.py` before publishing. This check guards the markup. It does not run GitHub’s live renderer.
+
+For an upstream README, keep Markdown as the source and generate the browser view from it. [Finding Lane Lines on the Road](finding-lane-lines-on-the-road.md) uses the project README instead of the separate shorter blog post. The [comparison](comparisons/finding-lane-lines-on-the-road.webp) uses the same browser styling on both sides. The source and offline Markdown bodies matched after reversing image paths and removing the local credit and navigation. All 14 images matched byte for byte and all 19 code blocks matched in the browser.
+
+The FastAPI, SQL, Linux and GitLab guides combine attributed source excerpts with course examples. Their scores apply to these combined guides. The linked sources contain additional material outside the training scope.

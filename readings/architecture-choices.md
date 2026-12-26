@@ -51,9 +51,9 @@ For this example F(x) = −0.2x. Change 10 to 11. The skip delivers one more uni
 
 For a loss L and a vector of features, the chain rule gives
 
-$$
+```math
 y=x+F(x),\qquad \nabla_x L=(I+J_F(x))^T\nabla_y L.
-$$
+```
 
 For one number, the derivative of x is 1, so the multiplier is 1 plus the slope of the correction. For many numbers, I plays the role of 1. Each row of the Jacobian J records how one branch output responds to each input. The identity term passes a copy of the downstream gradient directly. Across ten scalar blocks with branch slope 0.1, a plain chain multiplies slopes to give 0.1¹⁰. Adding identity paths gives 1.1¹⁰, about 2.59. Try slope −1. The two routes cancel completely. Skips make signal preservation easier, with no guarantee that gradients stay well behaved.
 
@@ -126,9 +126,9 @@ An early layer knows exactly where the slanted edge is. A deeper layer can use t
 
 **BiFPN.** Send fused features back towards the coarse grids too. Repeated bidirectional passes let scales exchange evidence. EfficientDet also removes single-input fusion nodes, adds same-level shortcuts and learns how strongly to weight inputs. For two aligned values 2 and 10, its fast normalized fusion with nonnegative weights 1 and 3 gives
 
-$$
+```math
 \frac{1\cdot 2+3\cdot 10}{1+3+0.0001}\approx 8.
-$$
+```
 
 Reverse the weights and the answer moves to about 4. These are learned edge weights shared across positions in this example. Each extra pass costs memory traffic and computation. If no path retained the outline, changing the weights cannot recreate the missing evidence.
 

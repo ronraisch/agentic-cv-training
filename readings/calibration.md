@@ -42,12 +42,12 @@ Radial distortion can be represented as follows:
 
 
 
-$$
+```math
 \begin{gathered}
 x_{distorted} = x( 1 + k_1 r^2 + k_2 r^4 + k_3 r^6) \\
 y_{distorted} = y( 1 + k_1 r^2 + k_2 r^4 + k_3 r^6)
 \end{gathered}
-$$
+```
 
 
 
@@ -61,12 +61,12 @@ expected. The amount of tangential distortion can be represented as below:
 
 
 
-$$
+```math
 \begin{gathered}
 x_{distorted} = x + [ 2p_1xy + p_2(r^2+2x^2)] \\
 y_{distorted} = y + [ p_1(r^2+ 2y^2)+ 2p_2xy]
 \end{gathered}
-$$
+```
 
 
 
@@ -78,9 +78,9 @@ In short, we need to find five parameters, known as distortion coefficients give
 
 
 
-$$
+```math
 Distortion \; coefficients=(k_1 \hspace{10pt} k_2 \hspace{10pt} p_1 \hspace{10pt} p_2 \hspace{10pt} k_3)
-$$
+```
 
 
 
@@ -95,9 +95,9 @@ matrix:
 
 
 
-$$
+```math
 camera \; matrix = \left [ \begin{matrix}   f_x & 0 & c_x \\  0 & f_y & c_y \\   0 & 0 & 1 \end{matrix} \right ]
-$$
+```
 
 
 

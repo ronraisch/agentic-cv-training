@@ -37,39 +37,39 @@ So, let’s define sequence modeling tasks.
 
 Given an input sequence:
 
-$$
+```math
 x_0,\ x_1,\ \dots,\ x_{T-1},\ x_T
-$$
+```
 
 , we wish to predict corresponding outputs at each time:
 
-$$
+```math
 y_0,\ y_1,\ \dots,\ y_{T-1},\ y_T
-$$
+```
 
 So, a sequence modeling network in the paper is a function $f$ that maps a vector of $T+1$ elements to another vector of $T+1$ elements:
 
-$$
+```math
 \hat{y}_0,\ \hat{y}_1,\ \dots,\ \hat{y}_{T-1},\ \hat{y}_T = f(x_0,\ x_1,\ \dots,\ x_{T-1},\ x_T)
-$$
+```
 
 There is a constraint (the causal constraint): when predicting an output for time $t \le T$, we can only use inputs from the same time point and earlier time points like:
 
-$$
+```math
 x_0,\ x_1,\ \dots,\ x_{t-1},\ x_t
-$$
+```
 
 And we must not use inputs from the later time points than $t$:
 
-$$
+```math
 x_{t+1},\ x_{t+2},\ \dots,\ x_{T-1},\ x_T
-$$
+```
 
 The objective of the above sequence modeling setting is to find a network $f$ that minimizes a loss between the label outputs and predictions:
 
-$$
+```math
 L(y_0,\ y_1,\ \dots,\ y_{T-1},\ y_T, f(x_0,\ x_1,\ \dots,\ x_{T-1},\ x_T))
-$$
+```
 
 This setup is more restricted than general sequence-to-sequence models, such as machine translation which can use the whole sequence to perform predictions.
 
@@ -99,9 +99,9 @@ If we look back at consecutive time steps, we can only look back up to the numbe
 
 To overcome the problem, they adapted dilated convolutions which take inputs from every $d$ steps away from $t$:
 
-$$
+```math
 x_{t-(k-1)d},\ \dots,\ x_{t-2d},\ x_{t-d},\ x_t
-$$
+```
 
 where $k$ is the kernel size.
 
@@ -115,9 +115,9 @@ Dilated convolution lets the network look back up to $(k-1)d$ time steps, enabli
 
 The authors of the TCN paper increased $d$ exponentially with the depth of the network:
 
-$$
+```math
 d = O(2^i)
-$$
+```
 
 where $i$ means the level $i$ of the network ($i$ starts with 0).
 

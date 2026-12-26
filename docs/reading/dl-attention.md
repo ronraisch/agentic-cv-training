@@ -116,9 +116,9 @@ Read across for one destination. Only the middle row breaks the tie between the 
 
 For N tokens of width D, multiply X by three matrices of shapes D × dₖ, D × dₖ and D × dᵥ. The resulting Q and K have N rows of width dₖ. Transposing K makes its keys columns, so entry (i, j) of QKᵀ compares query i with key j. Add zero for an allowed pair and negative infinity for a forbidden pair in M. Normalize across j.
 
-$$
+```math
 \operatorname{Attention}(Q,K,V)=\operatorname{softmax}\left(\frac{QK^\top}{\sqrt{d_k}}+M\right)V
-$$
+```
 
 The N × N weights multiply N × dᵥ values to give N × dᵥ messages. The two matrix products take work proportional to N²(dₖ + dᵥ) per head. Storing the full weight grid takes N² entries. Tiled implementations can avoid holding that entire grid at once.
 

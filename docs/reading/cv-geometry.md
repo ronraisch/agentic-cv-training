@@ -35,9 +35,9 @@ Try this on the [plate rectification lab](../../labs/research/02-classical-cv.md
 
 Count pixels right and down from the top left. Start at (1, 2). Infinitely many lines pass through that pixel. Pick a direction perpendicular to a candidate line. This is its normal. Measure the angle θ from the positive x axis toward the positive y axis. Its unit vector is (cos θ, sin θ). Project a point onto it and you get the signed distance ρ from the origin to the line.
 
-$$
+```math
 \rho=x\cos\theta+y\sin\theta
-$$
+```
 
 At 0° the distance equals x. The three pixels below vote for three different vertical lines. At 90° each distance equals y, so all three vote for the same horizontal line. There’s no special case for infinite slope.
 

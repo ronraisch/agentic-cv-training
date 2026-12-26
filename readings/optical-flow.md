@@ -54,9 +54,9 @@ taken after $dt$ time. So since those pixels are the same and intensity does not
 
 
 
-$$
+```math
 I(x,y,t) = I(x+dx, y+dy, t+dt)
-$$
+```
 
 
 
@@ -65,9 +65,9 @@ get the following equation:
 
 
 
-$$
+```math
 f_x u + f_y v + f_t = 0 \;
-$$
+```
 
 
 
@@ -75,15 +75,15 @@ where:
 
 
 
-$$
+```math
 f_x = \frac{\partial f}{\partial x} \; ; \; f_y = \frac{\partial f}{\partial y}
-$$
+```
 
 
 
-$$
+```math
 u = \frac{dx}{dt} \; ; \; v = \frac{dy}{dt}
-$$
+```
 
 
 
@@ -103,7 +103,7 @@ solution.
 
 
 
-$$
+```math
 \begin{bmatrix} u \\ v \end{bmatrix} =
 \begin{bmatrix}
     \sum_{i}{f_{x_i}}^2  &  \sum_{i}{f_{x_i} f_{y_i} } \\
@@ -113,7 +113,7 @@ $$
     - \sum_{i}{f_{x_i} f_{t_i}} \\
     - \sum_{i}{f_{y_i} f_{t_i}}
 \end{bmatrix}
-$$
+```
 
 
 

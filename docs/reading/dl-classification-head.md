@@ -33,9 +33,9 @@ For the moment hold the backbone fixed. Suppose two crops produce exactly the sa
 
 Suppose an encoder produces one 768-dimensional vector per crop. A linear head learns one row of 768 weights and a bias for each of the three classes. Each row produces one score, or logit. For a crop embedding *x*, a weight matrix *W* and bias vector *b*, the whole head is
 
-$$
+```math
 z=Wx+b
-$$
+```
 
 The scores can be negative and their sum need not be one. With mutually exclusive labels, cross-entropy trains the three logits together. At inference, softmax gives a distribution across the classes and the largest logit chooses the class.
 

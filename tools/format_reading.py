@@ -75,6 +75,8 @@ def normalize_doxygen(text):
 
 
 def format_reading(name, text):
+    if name == "homography.md":
+        text = re.sub(r"\\; +(?=\^)", lambda _: r"\; {}", text)
     chunks = re.split(r"(?ms)(^```+[^\n]*\n.*?^```+[ \t]*$)", text)
     for index in range(0, len(chunks), 2):
         part = chunks[index]
@@ -103,4 +105,53 @@ def format_reading(name, text):
         if name == "cs231n-generative-models.md":
             part = re.sub(r"(?m)^(> \$.*\$) {2,}$", r"\1<br>", part)
         chunks[index] = part
-    return "".join(chunks)
+    return github_math("".join(chunks))
+
+
+# GitHub applies Markdown escapes before parsing dollar-delimited display math.
+# A math fence keeps TeX (especially \&, \\, \{ and underscores) literal.
+FENCED = re.compile(r"(?ms)(^[ \t]*(?:```+|~~~+)[^\n]*\n.*?^[ \t]*(?:```+|~~~+)[ \t]*$)")
+DISPLAY = re.compile(r"(?ms)^([ \t]*)\$\$(.*?)\$\$\\?[ \t]*$")
+MATH_BLOCK = re.compile(r"(?ms)^([ \t]*)```math[ \t]*\n(.*?)^\1```[ \t]*$")
+
+
+INLINE = re.compile(r"(?<![\\$`])\$(?![\s$`])([^$`\n]+?)\$(?![\d$`])")
+ESCAPE = re.compile(r"\\[&_{}*|\[\]\\]")
+
+
+def protect_inline(text):
+    def wrap(match):
+        return "$`" + match[1] + "`$" if ESCAPE.search(match[1]) else match[0]
+
+    return INLINE.sub(wrap, text)
+
+
+def github_math(text):
+    def fence(match):
+        indent, body = match.groups()
+        body = body.strip("\n").rstrip()
+        # Without this indentation a list ends inside the math fence.
+        body = "\n".join(
+            line if line.startswith(indent) else indent + line
+            for line in body.splitlines()
+        )
+        if not body.strip():
+            raise ValueError("Empty display math")
+        return f"{indent}```math\n{body}\n{indent}```"
+
+    parts = FENCED.split(text)
+    for i in range(0, len(parts), 2):
+        part = DISPLAY.sub(fence, parts[i])
+        # Embedded display delimiters in the D2L anchor exercise are inline math.
+        part = re.sub(r"\*\*\$\$([^$\n]+)\$\$\*\*", r"**$\1$**", part)
+        # Leave existing fenced blocks, including the new display math, alone.
+        segments = FENCED.split(part)
+        segments[::2] = [protect_inline(x) for x in segments[::2]]
+        parts[i] = "".join(segments)
+    return "".join(parts)
+
+
+def pandoc_math(text):
+    """Translate GitHub math fences only for the offline MathML renderer."""
+    text = re.sub(r"\$`([^`\n]+)`\$", r"$\1$", text)
+    return MATH_BLOCK.sub(lambda m: m[1] + "$$\n" + m[2] + m[1] + "$$", text)

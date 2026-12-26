@@ -262,11 +262,13 @@ In modern generative AI deployments, Low-Rank Adaptation (LoRA) is the standard 
 
 
 
-*LoRA Rank Decomposition: The pretrained base weight $W_0$ is frozen ($requires\_grad=False$), eliminating optimizer momentum and variance states. Training is restricted to low-rank matrices $A$ and $B$, slashing Adam memory overhead by over 98 percent.*
+*LoRA Rank Decomposition: The pretrained base weight $W_0$ is frozen ($`requires\_grad=False`$), eliminating optimizer momentum and variance states. Training is restricted to low-rank matrices $A$ and $B$, slashing Adam memory overhead by over 98 percent.*
 
 
 **Architectural Strategy:** Low-Rank Adaptation (LoRA) freezes the pretrained weight matrix $W_0 \in \mathbb{R}^{d \times k}$ by setting `requires_grad=False`. It decomposes the weight update $\Delta W$ into the product of two small, low-rank matrices $A \in \mathbb{R}^{d \times r}$ and $B \in \mathbb{R}^{r \times k}$, where the rank $r \ll \min(d, k)$:
-$$h = x W_0 + x \Delta W = x W_0 + x A B$$
+```math
+h = x W_0 + x \Delta W = x W_0 + x A B
+```
 For a $4 \times 3$ weight and $r = 1$, $A$ is $4 \times 1$ and $B$ is $1 \times 3$, so the update trains $7$ numbers where the full weight has $12$.
 Because $W_0$ is frozen, the autograd engine allocates gradients and Adam optimizer states solely for $A$ and $B$, drastically reducing optimizer-state memory while restricting each update to rank $r$.
 
@@ -425,9 +427,13 @@ Automated mixed-precision engines, such as PyTorch AMP and NVIDIA Apex, rely on 
 **The Systems Bottleneck:** Training deep models in 16-bit floating-point (FP16) halves memory consumption and doubles compute throughput. However, IEEE 754 half-precision float16 allocates only 5 bits for the exponent, providing an exponent range of $[-14, 15]$. Its smallest positive normalized number is $2^{-14} \approx 6.1 \times 10^{-5}$, and its absolute minimum subnormal representation is $2^{-24} \approx 5.96 \times 10^{-8}$. Backpropagation gradients in deep neural networks often fall below $10^{-5}$. In raw FP16, these small gradient values silently underflow to exact zero, extinguishing parameter updates and causing training to diverge.
 
 **Architectural Strategy:** Loss scaling multiplies the scalar loss by a large constant factor $S$ (e.g., $S = 65,536 = 2^{16}$) immediately before calling `.backward()`. By the linearity of differentiation:
-$$\nabla_\theta (S \cdot \mathcal{L}) = S \cdot \nabla_\theta \mathcal{L}$$
+```math
+\nabla_\theta (S \cdot \mathcal{L}) = S \cdot \nabla_\theta \mathcal{L}
+```
 Scaling raises small gradient values by a factor of $2^{16}$, so gradients down to about $5 \times 10^{-13}$ no longer round to zero during backward tape traversal. Before the optimizer applies its parameter update, the gradients are unscaled by dividing by $S$:
-$$\nabla_\theta \mathcal{L} = \frac{1}{S} \nabla_\theta (S \cdot \mathcal{L})$$
+```math
+\nabla_\theta \mathcal{L} = \frac{1}{S} \nabla_\theta (S \cdot \mathcal{L})
+```
 
 **The Implementation:** `LossScaler` manages the scaling lifecycle and directly unscales gradients across registered optimizer parameters:
 
@@ -479,7 +485,9 @@ TinyTorch computes in float32, where gradients of this size do not underflow, so
 Modern machine learning compilers, including PyTorch Inductor and Google XLA, trace eager execution graphs into static Intermediate Representations to eliminate redundant memory round-trips. By collapsing multi-step elementwise sequences into fused execution kernels, the compiler keeps intermediate values pinned in hardware registers rather than spilling them across the memory bus.
 
 **The Systems Bottleneck:** In dynamic, define-by-run execution, every mathematical operator is an isolated function call that reads its operands from DRAM, computes results in registers, and writes the output tensor back to DRAM. Consider an elementwise chain such as:
-$$y = (x + \text{bias}) \cdot \text{scale}$$
+```math
+y = (x + \text{bias}) \cdot \text{scale}
+```
 In eager execution, two separate kernel invocations occur:
 
 1. $t = x + \text{bias}$ (reads $x$ and $\text{bias}$, writes intermediate tensor $t$ to DRAM)
@@ -678,7 +686,7 @@ void tinytorch_cpp_gemm(
 ```
 
 
-**A Worked Trace:** Consider $A = \begin{pmatrix} 1 & 2 \\ 3 & 4 \end{pmatrix}$ and $B = \begin{pmatrix} 5 & 6 \\ 7 & 8 \end{pmatrix}$. With $M = K = N = 2$, [tbl-extensions-gemm-trace](#tbl-extensions-gemm-trace) traces the inner loop step by step. Each row scalar `a_ik` multiplies an entire contiguous row of `B`, accumulating into `c_row`.
+**A Worked Trace:** Consider $`A = \begin{pmatrix} 1 & 2 \\ 3 & 4 \end{pmatrix}`$ and $`B = \begin{pmatrix} 5 & 6 \\ 7 & 8 \end{pmatrix}`$. With $M = K = N = 2$, [tbl-extensions-gemm-trace](#tbl-extensions-gemm-trace) traces the inner loop step by step. Each row scalar `a_ik` multiplies an entire contiguous row of `B`, accumulating into `c_row`.
 
 | `i` | `k` | `a_ik` | `b_row` | `c_row` after the step |
 | :---: | :---: | :---: | :---: | :---: |
@@ -714,7 +722,9 @@ Compiling the loop gains a factor of 50 over Python, and auto-vectorization adds
 ### Extension 6: Operator Fusion in Silicon (`simd_fused_bias_gelu`)
 
 **The Systems Bottleneck:** In transformer feedforward networks, adding a bias vector and applying the Gaussian Error Linear Unit (GELU) activation is executed as two consecutive steps:
-$$y = \text{GELU}(x + \text{bias})$$
+```math
+y = \text{GELU}(x + \text{bias})
+```
 In NumPy, `x + bias` writes the full intermediate tensor to DRAM and GELU reads it back. For memory-bound elementwise operations, DRAM memory bus bandwidth limits execution throughput.
 
 **Architectural Strategy:** The C++ kernel `simd_fused_bias_gelu` fuses the bias addition, polynomial approximation, and hyperbolic tangent into a single pass over memory. Each element is loaded from $X$, added to the corresponding bias column, transformed through the polynomial approximation, and written directly to the output array. The intermediate sum $x + \text{bias}$ resides exclusively in processor registers. The listing calls scalar `std::tanh`; on macOS the build adds `-fveclib=Accelerate`, which lets the compiler substitute a vector tanh. That flag is the difference between the 22.1 ms and 3.06 ms rows, so the $8.6\times$ gain may not carry over to a build without a vector tanh, such as a default Linux build.
@@ -877,12 +887,16 @@ Count the work an operation does for each byte it moves across the bus:
 
 - **Matrix multiply ($n \times n$ by $n \times n$ in float32):**
   $2n^3$ operations on $3n^2$ values of 4 bytes each:
-  $$\text{Arithmetic Intensity} = \frac{2n^3}{12n^2} = \frac{n}{6} \text{ FLOP/byte}$$
+  ```math
+  \text{Arithmetic Intensity} = \frac{2n^3}{12n^2} = \frac{n}{6} \text{ FLOP/byte}
+  ```
   For $n = 256$, arithmetic intensity is $\approx 43$ FLOP/byte. For $n = 4096$, it reaches $\approx 683$ FLOP/byte. The larger the product, the more arithmetic covers transfer latency.
 
 - **Bias-plus-GELU (any size):**
   Approximately a dozen arithmetic operations per element on 8 bytes transferred (4 bytes read, 4 bytes written):
-  $$\text{Arithmetic Intensity} \approx \frac{12}{8} = 1.5 \text{ FLOP/byte}$$
+  ```math
+  \text{Arithmetic Intensity} \approx \frac{12}{8} = 1.5 \text{ FLOP/byte}
+  ```
   The ratio remains constant regardless of array size. A lone GELU call almost never pays for its own device transfer round-trip.
 
 
@@ -1114,7 +1128,7 @@ Before measuring execution time, numerical correctness must be certified. An inc
    )
    ```
 
-2. **Synthetic Micro-benchmarks:** Use @sec-benchmarking's `precise_timer` (for latency) and @sec-profiling's `Profiler.measure_memory` (for traced peak allocation) to isolate the operator across power-of-two shapes ($N \in \{128, 256, 512, 1024, 2048\}$):
+2. **Synthetic Micro-benchmarks:** Use @sec-benchmarking's `precise_timer` (for latency) and @sec-profiling's `Profiler.measure_memory` (for traced peak allocation) to isolate the operator across power-of-two shapes ($`N \in \{128, 256, 512, 1024, 2048\}`$):
    ```python
    from tinytorch.perf.benchmarking import precise_timer
    from tinytorch.perf.profiling import Profiler
@@ -1219,11 +1233,17 @@ Each project below addresses a real systems bottleneck and demonstrates how to r
 
 * **Systems Limitation:** Standard attention (@sec-attention) evaluates $O = \text{softmax}(Q K^T / \sqrt{d_k}) V$ by materializing the full intermediate $S \times S$ attention score matrix in high-bandwidth memory (DRAM). For a sequence length of $S = 4096$ with 32 heads, storing the attention score and weight matrices requires about 4 GB per sequence in float32. The operation is severely memory-bandwidth bound: the processor spends most of its execution cycles reading and writing the $S \times S$ matrix across the memory bus rather than performing floating-point math.
 * **The Project:** Implement a custom `FlashAttentionFunction` subclassing `Function`. Tile the $Q, K, V$ matrices into blocks ($B_r \times d$ and $B_c \times d$) sized to fit entirely inside fast on-chip memory (CPU L1/L2 cache or GPU shared memory). Instead of materializing the $S \times S$ matrix, use the **online softmax** algorithm (maintaining running maximum scalars $m_i$ and running sum scalars $l_i$ per row block) to incrementally update the output accumulator $O_i$ as column blocks of $K$ and $V$ stream through:
-  $$m_i^{\text{new}} = \max(m_i, \max(S_i)), \quad l_i^{\text{new}} = e^{m_i - m_i^{\text{new}}} l_i + \sum e^{S_i - m_i^{\text{new}}}$$
-  $$O_i^{\text{new}} = \text{diag}(e^{m_i - m_i^{\text{new}}}) O_i + e^{S_i - m_i^{\text{new}}} V_j$$
+  ```math
+  m_i^{\text{new}} = \max(m_i, \max(S_i)), \quad l_i^{\text{new}} = e^{m_i - m_i^{\text{new}}} l_i + \sum e^{S_i - m_i^{\text{new}}}
+  ```
+  ```math
+  O_i^{\text{new}} = \text{diag}(e^{m_i - m_i^{\text{new}}}) O_i + e^{S_i - m_i^{\text{new}}} V_j
+  ```
   Once all column blocks have been processed, normalize the output accumulator by dividing each row by its final running sum:
-  $$O_i^{\text{final}} = \text{diag}(l_i^{\text{final}})^{-1} O_i$$
-  In the backward pass, recompute the attention weights on-the-fly from the cached $Q, K, V$ blocks, completely eliminating the $O(S^2)$ memory footprint. Benchmark the tiled attention function against stock `attention.py` across sequence lengths $S \in \{512, 1024, 2048, 4096\}$ using `precise_timer` and `Profiler.measure_memory`.
+  ```math
+  O_i^{\text{final}} = \text{diag}(l_i^{\text{final}})^{-1} O_i
+  ```
+  In the backward pass, recompute the attention weights on-the-fly from the cached $Q, K, V$ blocks, completely eliminating the $O(S^2)$ memory footprint. Benchmark the tiled attention function against stock `attention.py` across sequence lengths $`S \in \{512, 1024, 2048, 4096\}`$ using `precise_timer` and `Profiler.measure_memory`.
 
 <a name="fig-flashattention-sram-tiling"></a>
 

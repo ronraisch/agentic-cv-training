@@ -21,9 +21,9 @@ A probabilistic model assigns a probability to every data set it could have gene
 
 Let $\boldsymbol{\theta}$ denote the parameters of a model and $X$ the observed data set. The **likelihood** is the probability of the observed data (or, for continuous data, its density) viewed as a function of the parameters, $P(X\mid\boldsymbol{\theta})$. The **maximum likelihood estimate** (MLE) is the parameter setting that maximizes this function,
 
-$$
+```math
 \hat{\boldsymbol{\theta}} = \mathop{\mathrm{argmax}}_{\boldsymbol{\theta}}    P(X \mid \boldsymbol{\theta}). \quad (24.6.1)
-$$
+```
 
 Among all candidate parameters, the MLE is the one under which what we actually observed was most probable. Notice that this rule treats $\boldsymbol{\theta}$ as an unknown constant rather than a random variable: it assigns probabilities to data sets, never to parameter values. That distinction will matter when we introduce priors in [Section 24.6.4](#sec-mdl-map).
 
@@ -33,25 +33,25 @@ A biased coin is the simplest model on which we can work the principle all the w
 
 <a id="eq-mdl-coin-like"></a>
 
-$$
+```math
 P(X \mid \theta) = \theta^{n_H}(1-\theta)^{n_T}. \quad (24.6.2)
-$$
+```
 
 Viewed as a function of $\theta$, this expression is the likelihood. For our thirteen-flip sequence HHHTHTTHHHHHT, with $n_H=9$ heads and $n_T=4$ tails, it is $\theta^9(1-\theta)^4$. A fair coin assigns this sequence probability $2^{-13}\approx 1.2\times10^{-4}$, whereas a coin with $\theta=9/13$ assigns it $3.3\times10^{-4}$, about $2.7$ times as much.
 
 To locate the maximum, we take the logarithm first. Because the logarithm is strictly increasing, it leaves the location of the maximum unchanged while turning the product into a sum that is effortless to differentiate. Setting the derivative to zero gives
 
-$$
+```math
 \frac{d}{d\theta}\Big[9\log\theta + 4\log(1-\theta)\Big]   = \frac{9}{\theta} - \frac{4}{1-\theta} = 0   \quad\Longrightarrow\quad 9(1-\theta) = 4\theta   \quad\Longrightarrow\quad \hat\theta = \frac{9}{13}.
-$$
+```
 
 The endpoints $\theta=0$ and $\theta=1$ assign probability zero to any sequence containing both heads and tails, so the maximum must lie in the interior $(0,1)$, and this stationary point is indeed the global maximizer. Repeating the same calculation for the general likelihood [Equation 24.6.2](#eq-mdl-coin-like) yields
 
-$$
+```math
 \frac{n_H}{\theta} - \frac{n_T}{1-\theta} = 0 \quad\Longrightarrow\quad \hat\theta = \frac{n_H}{n_H+n_T}.
-$$
+```
 
-The MLE of a coin’s bias is simply the observed frequency of heads, just as intuition demands. Look closely at the derivative, however: encoding each flip as $x\in\{0,1\}$ (with $x=1$ for heads and $x=0$ for tails), the derivative is a sum of one term per flip, $x/\theta-(1-x)/(1-\theta)$. Each term is the gradient of a single observation’s log-probability, and it will take center stage when we measure the accuracy of $\hat\theta$.
+The MLE of a coin’s bias is simply the observed frequency of heads, just as intuition demands. Look closely at the derivative, however: encoding each flip as $`x\in\{0,1\}`$ (with $x=1$ for heads and $x=0$ for tails), the derivative is a sum of one term per flip, $x/\theta-(1-x)/(1-\theta)$. Each term is the gradient of a single observation’s log-probability, and it will take center stage when we measure the accuracy of $\hat\theta$.
 
 Now suppose the same frequency had come from ten times as many flips, $90$ heads in $130$. The point estimate cannot change, since it depends only on the ratio. What changes is how sharply the data single it out. Below, we plot both likelihoods, dividing each by its maximum so that the two curves share a single vertical axis.
 
@@ -88,23 +88,23 @@ Both curves peak at $9/13\approx 0.69$, but the second is about three times narr
 
 The coin gave us a closed-form answer. A model with millions of parameters has none, so we must optimize numerically, and in floating-point arithmetic the raw likelihood is unusable. With $n$ independent data points, it is a product of $n$ probabilities,
 
-$$
+```math
 P(X\mid\boldsymbol{\theta}) = \prod_{i=1}^n p(x_i\mid\boldsymbol{\theta}),
-$$
+```
 
 each lying in $[0,1]$. A billion factors near $1/2$ multiply to roughly $(1/2)^{10^9}$, which underflows to zero in every floating-point format long before we can compute a gradient.
 
 Taking the logarithm turns that product into a sum that stays comfortably in range:
 
-$$
+```math
 \log\!\big((1/2)^{10^9}\big) = 10^9 \cdot \log(1/2) \approx -6.93\times10^{8}.
-$$
+```
 
 Maximizing the likelihood is therefore equivalent to maximizing the *log-likelihood* $\log P(X\mid\boldsymbol{\theta})$. Because optimization routines are written to minimize losses rather than maximize objectives, we flip the sign and define the **negative log-likelihood** (NLL):
 
-$$
+```math
 \ell(\boldsymbol{\theta}) = -\log P(X\mid\boldsymbol{\theta})   = -\sum_{i=1}^n \log p(x_i\mid\boldsymbol{\theta}). \quad (24.6.3)
-$$
+```
 
 The NLL is a sum of one term per observation, measuring the surprise of the model at each data point. For the coin it reads $\ell(\theta) = -\big(n_H\log\theta + n_T\log(1-\theta)\big)$, and nothing stops us from minimizing it by gradient descent as if no closed form existed. Below, we run gradient descent on nearly nine million flips and compare the result with $n_H/(n_H+n_T)$.
 
@@ -192,9 +192,9 @@ Gradient descent lands on $0.9713$, matching the observed frequency to all print
 
 Taking the logarithm also gives the gradient a clean additive form,
 
-$$
+```math
 \nabla_{\boldsymbol{\theta}}\, \ell(\boldsymbol{\theta})   = -\sum_{i=1}^n \frac{\nabla_{\boldsymbol{\theta}}\, p(x_i\mid\boldsymbol{\theta})}{p(x_i\mid\boldsymbol{\theta})},
-$$
+```
 
 with one independent term per example, whereas applying the product rule directly to the likelihood would produce $n$ products of $n-1$ factors. As a result, a random minibatch of examples yields an unbiased estimate of $\nabla\ell$, which is what makes stochastic gradient descent possible.
 
@@ -210,17 +210,17 @@ A classifier’s training loss is an average NLL, and its training curve often l
 
 We now regroup the sum over data points into a sum over *distinct outcomes*, pooling all observations with $x_i = x$. On the coin, the nine heads pool into nine copies of $\log p_{\boldsymbol{\theta}}(\textrm{H})$, so heads enters the average with weight $9/13$ and tails with weight $4/13$. In general,
 
-$$
+```math
 \begin{aligned} \frac{1}{n}\,\ell(\boldsymbol{\theta})   &= -\frac{1}{n}\sum_{i=1}^n \log p_{\boldsymbol{\theta}}(x_i)   = -\sum_{x} \frac{n_x}{n}\,\log p_{\boldsymbol{\theta}}(x) \\   &= -\sum_{x} \hat p_{\textrm{data}}(x)\,\log p_{\boldsymbol{\theta}}(x)   = \textrm{CE}\!\left(\hat p_{\textrm{data}},\, p_{\boldsymbol{\theta}}\right). \end{aligned}
-$$
+```
 
 The right-hand side is the *cross-entropy* from the empirical distribution to the model, $\textrm{CE}(p,q)=-\sum_x p(x)\log q(x)$. Because scaling by the positive constant $1/n$ does not move the minimizer, maximum likelihood for discrete outcomes is equivalent to minimizing cross-entropy. One line of regrouping explains why a classification loss carries that name.
 
-How low can this cross-entropy go? It splits cleanly into a piece fixed by the data and a piece controlled by the model. Recall from [Section 24.4.2](https://d2l.ai/chapter_mdl-probability-statistics/mdl-exponential-family.html#sec-mdl-max-entropy-derivation) that the entropy of a distribution $p$ on a finite set is $H(p) = -\sum_x p(x)\log p(x)$, its average surprise. The Kullback–Leibler (KL) divergence $D_{\textrm{KL}}(p\,\|\,q) = \sum_x p(x)\log\frac{p(x)}{q(x)}$ measures the average extra surprise of using $q$ when $p$ holds ([Section 25.1](https://d2l.ai/chapter_mdl-information-theory/mdl-information-theory.html) develops both in full). Throughout, we use natural logarithms, so all three quantities are measured in *nats*. Adding and subtracting $\sum_x p(x)\log p(x)$ gives
+How low can this cross-entropy go? It splits cleanly into a piece fixed by the data and a piece controlled by the model. Recall from [Section 24.4.2](https://d2l.ai/chapter_mdl-probability-statistics/mdl-exponential-family.html#sec-mdl-max-entropy-derivation) that the entropy of a distribution $p$ on a finite set is $H(p) = -\sum_x p(x)\log p(x)$, its average surprise. The Kullback–Leibler (KL) divergence $`D_{\textrm{KL}}(p\,\|\,q) = \sum_x p(x)\log\frac{p(x)}{q(x)}`$ measures the average extra surprise of using $q$ when $p$ holds ([Section 25.1](https://d2l.ai/chapter_mdl-information-theory/mdl-information-theory.html) develops both in full). Throughout, we use natural logarithms, so all three quantities are measured in *nats*. Adding and subtracting $\sum_x p(x)\log p(x)$ gives
 
-$$
+```math
 \textrm{CE}(p, q) = -\sum_x p(x)\log q(x)   = -\sum_x p(x)\log p(x) + \sum_x p(x)\log\frac{p(x)}{q(x)}   = H(p) + D_{\textrm{KL}}(p\,\|\,q).
-$$
+```
 
 Notice that the entropy depends on $p$ alone; only the KL divergence depends on the model $q$. By Gibbs’ inequality ([Section 24.4.2](https://d2l.ai/chapter_mdl-probability-statistics/mdl-exponential-family.html#sec-mdl-max-entropy-derivation)), the KL divergence is never negative and vanishes only when $q=p$.
 
@@ -244,23 +244,23 @@ For continuous data, defining the likelihood takes one extra step. The probabili
 
 For i.i.d. observations $x_1,\ldots,x_n$ with density $p(x\mid\boldsymbol{\theta})$, the probability that every $X_i$ falls in an interval of width $\epsilon$ around $x_i$ is, to first order in $\epsilon$,
 
-$$
+```math
 P\big(X_i \in [x_i, x_i+\epsilon]\ \forall i \mid \boldsymbol{\theta}\big)   \approx \epsilon^n \prod_{i=1}^n p(x_i\mid\boldsymbol{\theta}).
-$$
+```
 
 Taking the negative logarithm gives
 
-$$
+```math
 -\log P\big(X_i \in [x_i, x_i+\epsilon]\ \forall i\mid\boldsymbol{\theta}\big)   \approx -n\log\epsilon - \sum_{i} \log p(x_i\mid\boldsymbol{\theta}).
-$$
+```
 
 The tolerance $\epsilon$ enters only through the additive constant $-n\log\epsilon$, which does not depend on $\boldsymbol{\theta}$. Requiring four digits of precision or four hundred shifts that constant without moving the minimizer, so we drop it and minimize $-\sum_i \log p(x_i\mid\boldsymbol{\theta})$, just as in the discrete case. Keep in mind that a density value is not itself a probability: only the product $\epsilon\, p(x_i\mid\boldsymbol{\theta})$ approximates a probability, so $p$ carries the inverse units of $x$ and can exceed $1$.
 
 The population form of the cross-entropy identity carries over directly to continuous data. The average negative log-density on the sample remains our objective, and its expectation under the true data-generating density $p_\star$ is
 
-$$
+```math
 \begin{aligned} \mathbb{E}_{x\sim p_\star}\big[-\log p(x\mid\boldsymbol{\theta})\big]   &= h(p_\star) + D_{\textrm{KL}}(p_\star\,\|\,p_{\boldsymbol{\theta}}), \\ h(p_\star) &= -\int p_\star(x)\log p_\star(x)\,dx, \end{aligned}
-$$
+```
 
 by the same add-and-subtract argument with integrals replacing sums. Because the *differential entropy* $h(p_\star)$ does not depend on $\boldsymbol{\theta}$, maximum likelihood at the population level still minimizes a KL divergence. The finite-sample identity of the discrete case has no continuous counterpart, since the empirical distribution of $n$ distinct real numbers is not a density.
 
@@ -270,9 +270,9 @@ The standard regression loss emerges from the same principle as soon as we speci
 
 <a id="eq-mdl-gaussian-nll"></a>
 
-$$
+```math
 -\log \prod_{i=1}^n \mathcal{N}(y_i;\,\hat y_i,\,\sigma^2)   = \frac{1}{2\sigma^2}\sum_{i=1}^n (y_i-\hat y_i)^2 + \frac{n}{2}\log(2\pi\sigma^2). \quad (24.6.4)
-$$
+```
 
 Because the variance $\sigma^2$ is fixed, the second term is constant in $\boldsymbol{\theta}$ and the leading factor $1/(2\sigma^2)$ is a positive constant. Minimizing this NLL is therefore equivalent to minimizing $\sum_i (y_i-\hat y_i)^2$: squared-error regression is maximum likelihood under the assumption of Gaussian residuals. The same recipe connects many familiar losses, including the four listed below, to the NLL of a conditional distribution $p(y\mid\mathbf x)$. Each row follows by taking the negative logarithm of the distribution and dropping constants that do not depend on $\boldsymbol{\theta}$.
 
@@ -285,7 +285,7 @@ Because the variance $\sigma^2$ is fixed, the second term is constant in $\bolds
 
 For all of these losses, choosing a loss function is choosing a noise model. Not every useful loss arises this way, however: the hinge loss of support vector machines has no normalizing constant independent of the model’s output, so it is not the NLL of any conditional distribution, even up to an additive constant (Exercise [3](#ex_mdl-maximum-likelihood-losses-not-likelihoods)).
 
-The choice of noise model matters the moment an outlier enters the data. Suppose we fit a single constant $c$ to five sensor readings $\{1,2,3,4,100\}$, where the last reading comes from a faulty sensor. Under Gaussian noise we minimize $\tfrac12\sum_i(y_i-c)^2$, whose derivative $-\sum_i(y_i-c)$ vanishes at the sample mean, $c=22$. Under Laplace noise we minimize $\sum_i\lvert y_i-c\rvert$, a sum of V-shaped curves whose slope at $c$ equals the number of readings below $c$ minus the number above. That slope is negative to the left of the median and positive to the right, so the minimum sits at the median, $c=3$. Had the fifth reading been $5$, both noise models would have returned $3$. As [Figure 24.6.2](#fig-mdl-mle-gauss-laplace) illustrates, the faulty reading drags the Gaussian fit all the way to $22$ while leaving the Laplace fit untouched.
+The choice of noise model matters the moment an outlier enters the data. Suppose we fit a single constant $c$ to five sensor readings $`\{1,2,3,4,100\}`$, where the last reading comes from a faulty sensor. Under Gaussian noise we minimize $\tfrac12\sum_i(y_i-c)^2$, whose derivative $-\sum_i(y_i-c)$ vanishes at the sample mean, $c=22$. Under Laplace noise we minimize $\sum_i\lvert y_i-c\rvert$, a sum of V-shaped curves whose slope at $c$ equals the number of readings below $c$ minus the number above. That slope is negative to the left of the median and positive to the right, so the minimum sits at the median, $c=3$. Had the fifth reading been $5$, both noise models would have returned $3$. As [Figure 24.6.2](#fig-mdl-mle-gauss-laplace) illustrates, the faulty reading drags the Gaussian fit all the way to $22$ while leaving the Laplace fit untouched.
 
 <a id="fig-mdl-mle-gauss-laplace"></a>
 
@@ -303,37 +303,37 @@ We can now return to our opening question: how sure should we be about $9/13$? F
 
 The **score** of a single observation is the gradient of its log-probability with respect to the parameters,
 
-$$
+```math
 s(x;\boldsymbol{\theta}) = \nabla_{\boldsymbol{\theta}} \log p(x\mid\boldsymbol{\theta}).
-$$
+```
 
 This generalizes the coin’s per-flip gradient to any probabilistic model, and the equation $\sum_i s(x_i;\hat{\boldsymbol{\theta}}) = \mathbf 0$ is the first-order optimality condition that locates the MLE.
 
 A remarkable property of the score is that, at the true parameter, its expected value is zero. To see why, differentiate the normalization condition $\int p(x\mid\boldsymbol{\theta})\,dx = 1$ under the integral sign:
 
-$$
+```math
 \begin{aligned} \mathbf 0   &= \nabla_{\boldsymbol{\theta}} \int p(x\mid\boldsymbol{\theta})\,dx   = \int \nabla_{\boldsymbol{\theta}}\, p(x\mid\boldsymbol{\theta})\,dx \\   &= \int s(x;\boldsymbol{\theta})\, p(x\mid\boldsymbol{\theta})\,dx   = \mathbb{E}_{\boldsymbol{\theta}}\!\big[\,s(x;\boldsymbol{\theta})\,\big], \end{aligned}
-$$
+```
 
 where the third equality uses the log-derivative identity $\nabla_{\boldsymbol{\theta}}\, p = p\,\nabla_{\boldsymbol{\theta}} \log p = p\,s$. In words, averaged over data drawn from the model, the gradient of the log-likelihood vanishes at the parameter that generated the data. Because the score has mean zero, its covariance matrix equals its second moment. That covariance is the **Fisher information** ([Fisher 1925](https://d2l.ai/references.html#ref-Fisher.1925)),
 
 <a id="eq-mdl-fisher"></a>
 
-$$
+```math
 \begin{aligned} I(\boldsymbol{\theta}) &= \textrm{Var}_{\boldsymbol{\theta}}\!\big[\,s(x;\boldsymbol{\theta})\,\big]   = \mathbb{E}_{\boldsymbol{\theta}}\!\big[\,s(x;\boldsymbol{\theta})\,s(x;\boldsymbol{\theta})^\top\,\big] \\   &= -\,\mathbb{E}_{\boldsymbol{\theta}}\!\big[\nabla^2_{\boldsymbol{\theta}} \log p(x\mid\boldsymbol{\theta})\big]. \end{aligned} \quad (24.6.5)
-$$
+```
 
 The middle equality reflects the mean-zero property. The last equality is the *information identity*: the variance of the score equals the expected curvature of the NLL. It follows by differentiating $\mathbb{E}_{\boldsymbol{\theta}}[s]=\mathbf 0$ once more, again moving the derivative inside the integral. The product rule splits the derivative into two terms,
 
-$$
+```math
 \begin{aligned} \mathbf 0   &= \nabla_{\boldsymbol{\theta}} \int s(x;\boldsymbol{\theta})\,p(x\mid\boldsymbol{\theta})\,dx \\   &= \int \nabla^2_{\boldsymbol{\theta}} \log p(x\mid\boldsymbol{\theta})\; p(x\mid\boldsymbol{\theta})\,dx   + \int s(x;\boldsymbol{\theta})\,\big(\nabla_{\boldsymbol{\theta}}\, p(x\mid\boldsymbol{\theta})\big)^\top dx. \end{aligned}
-$$
+```
 
 Substituting $\nabla_{\boldsymbol{\theta}}\, p = p\,s$ in the second integral turns it into $\mathbb{E}_{\boldsymbol{\theta}}[\,s\,s^\top]$, leaving
 
-$$
+```math
 \mathbb{E}_{\boldsymbol{\theta}}\!\big[\nabla^2_{\boldsymbol{\theta}} \log p(x\mid\boldsymbol{\theta})\big]   + \mathbb{E}_{\boldsymbol{\theta}}\!\big[\,s\,s^\top\,\big] = \mathbf 0,
-$$
+```
 
 which rearranges directly to the last equality of [Equation 24.6.5](#eq-mdl-fisher). Intuitively, a sharply curved NLL pins the parameter down tightly, whereas a flat one leaves it loosely determined. The Fisher information measures the curvature of a single observation’s NLL, averaged over data drawn from the model.
 
@@ -347,19 +347,19 @@ Both derivations moved a derivative inside an integral without comment. The resu
 
 Exercises [6](#ex_mdl-maximum-likelihood-relu-symmetries) and [7](#ex_mdl-maximum-likelihood-moving-support) show concretely what breaks when the Fisher information is singular or when the support moves with the parameter.
 
-Let us compute $I(\theta)$ on three models of increasing richness. First, for the coin, a single flip $x\in\{0,1\}$ has log-likelihood $\log p(x\mid\theta) = x\log\theta + (1-x)\log(1-\theta)$, so its score and second derivative are
+Let us compute $I(\theta)$ on three models of increasing richness. First, for the coin, a single flip $`x\in\{0,1\}`$ has log-likelihood $\log p(x\mid\theta) = x\log\theta + (1-x)\log(1-\theta)$, so its score and second derivative are
 
-$$
+```math
 s(x;\theta) = \frac{x}{\theta} - \frac{1-x}{1-\theta}, \qquad \frac{d}{d\theta}\, s(x;\theta) = -\frac{x}{\theta^2} - \frac{1-x}{(1-\theta)^2}.
-$$
+```
 
 Taking $-\mathbb{E}[\,\cdot\,]$ with $\mathbb{E}[x]=\theta$ gives the per-flip Fisher information and its inverse divided by $n$,
 
 <a id="eq-mdl-coin-fisher"></a>
 
-$$
+```math
 I(\theta) = \frac{1}{\theta} + \frac{1}{1-\theta} = \frac{1}{\theta(1-\theta)}, \qquad \frac{I(\theta)^{-1}}{n} = \frac{\theta(1-\theta)}{n}. \quad (24.6.6)
-$$
+```
 
 Notice that the per-flip information is smallest at $\theta = 1/2$: a fair coin is the hardest to pin down, because each flip carries the least information about the bias.
 
@@ -373,15 +373,15 @@ Figure 24.6.3: Negative log-likelihood of a Gaussian’s parameters $(\mu,\sigm
 
 For both the coin and the Gaussian, the MLE is a sample average, so we could have worked out its spread without Fisher information. A model whose MLE is not an average shows what the theory adds. The *Cauchy location model* has density
 
-$$
+```math
 p(x\mid\theta) = \frac{1}{\pi\big(1+(x-\theta)^2\big)},
-$$
+```
 
 a symmetric bell centered at $\theta$ whose tails are so heavy that, as [Section 24.1](https://d2l.ai/chapter_mdl-probability-statistics/mdl-random-variables.html) showed, its mean does not exist. Writing $u = x-\theta$, the score is $s = 2u/(1+u^2)$ and its derivative is $\partial_\theta s = -2(1-u^2)/(1+u^2)^2$. We can find the Fisher information at sight by a trigonometric substitution: let $u=\tan\varphi$. Since $d\varphi = du/(1+u^2)$, the angle $\varphi$ of a standard Cauchy variable is uniform on $(-\pi/2,\pi/2)$, and
 
-$$
+```math
 s = \frac{2\tan\varphi}{1+\tan^2\varphi} = \sin 2\varphi, \qquad\textrm{so}\qquad I = \mathbb{E}\big[\sin^2 2\varphi\big] = \frac12 .
-$$
+```
 
 Each Cauchy observation therefore carries half a unit of information about its center, the same as a Gaussian observation with $\sigma^2=2$. Notice also that the score never exceeds $1$ in magnitude and decays to zero for far-away points, which is why extreme outliers barely budge the MLE.
 
@@ -490,17 +490,17 @@ The three sample estimates land within two or three standard errors of their the
 
 The Fisher information gives us the error bar for $9/13$ that we asked for at the start of the section. In the next subsection we will show that, for large $n$, the MLE has variance approximately $1/\big(nI(\theta)\big)$. Taking that result on trust for a moment, we can apply it right away. For the coin, $1/(nI)=\theta(1-\theta)/n$ by [Equation 24.6.6](#eq-mdl-coin-fisher), and plugging in $\hat\theta$ for the unknown $\theta$ yields the estimated standard error
 
-$$
+```math
 \widehat{\textrm{se}} = \sqrt{\frac{\hat\theta(1-\hat\theta)}{n}}   = \sqrt{\frac{(9/13)(4/13)}{13}} = 0.128.
-$$
+```
 
 Thus $\hat\theta = 0.69 \pm 0.13$. The approximate $95\%$ confidence interval $\hat\theta\pm1.96\,\widehat{\textrm{se}}=[0.44,\,0.94]$ comfortably contains $1/2$, so thirteen flips cannot distinguish this coin from a fair one. Pinning $\theta$ down to $\pm0.05$ at $95\%$ confidence would require roughly $1.96^2\,\hat\theta(1-\hat\theta)/0.05^2 = 1.96^2\cdot 0.213/0.05^2\approx 330$ flips.
 
 Crucially, the exact same number comes straight out of the loss itself. The second derivative of the coin’s NLL evaluated at $\hat\theta$ is
 
-$$
+```math
 \ell''(\hat\theta) = \frac{n_H}{\hat\theta^2} + \frac{n_T}{(1-\hat\theta)^2}   = \frac{9}{(9/13)^2} + \frac{4}{(4/13)^2} = 61.0,
-$$
+```
 
 and $1/\sqrt{61.0} = 0.128$. For the coin, this agreement is exact: since $n_H=n\hat\theta$ and $n_T=n(1-\hat\theta)$, the observed curvature equals $n/\big(\hat\theta(1-\hat\theta)\big) = nI(\hat\theta)$. For any model that satisfies our regularity conditions, the same relationship holds approximately at large $n$. After fitting a model, we can compute the curvature of the NLL at its minimum (its Hessian) and take one over its square root as the error bar. For a vector of parameters, the individual error bars are the square roots of the diagonal entries of the inverse Hessian. A deep neural network violates these regularity conditions, and [Section 24.6.3.5](#sec-mdl-mle-limits) explains what survives of this recipe there. Curvature also explains the likelihood plot at the opening of the section: ten times the data multiplies the curvature by ten and narrows the peak by $\sqrt{10}\approx 3.2$.
 
@@ -510,9 +510,9 @@ Why is the variance of the MLE approximately $1/(nI)$? To answer that, we first 
 
 The cross-entropy identity of [Section 24.6.2.1](#sec-mdl-nll-crossentropy) explains why the MLE approaches the true parameter. Suppose the data are drawn from the model with true parameter $\boldsymbol{\theta}^\star$. Because the average NLL is an average of i.i.d. terms, the law of large numbers implies that it converges to the population NLL,
 
-$$
+```math
 \mathbb{E}_{\boldsymbol{\theta}^\star}\big[-\log p(x\mid\boldsymbol{\theta})\big]   = H(p_{\boldsymbol{\theta}^\star})   + D_{\textrm{KL}}\big(p_{\boldsymbol{\theta}^\star}\,\|\,p_{\boldsymbol{\theta}}\big),
-$$
+```
 
 with differential entropy $h$ replacing $H$ for continuous densities ([Section 24.6.2.2](#sec-mdl-mle-densities)). By Gibbs’ inequality ([Section 24.4.2](https://d2l.ai/chapter_mdl-probability-statistics/mdl-exponential-family.html#sec-mdl-max-entropy-derivation)), this objective attains its minimum where the KL divergence vanishes, namely at $\boldsymbol{\theta}=\boldsymbol{\theta}^\star$. That minimizer is unique if the model is **identifiable**, meaning distinct parameter vectors always define distinct distributions. Neural networks are not identifiable: permuting the hidden units of a layer along with their incoming and outgoing weights changes the parameter vector without changing the function computed. For such models, consistency is a statement about the fitted distribution, or about the equivalence class of parameters producing it, rather than about a single parameter vector.
 
@@ -522,15 +522,15 @@ Consistency tells us where $\hat{\boldsymbol{\theta}}$ lands. To get an error ba
 
 **I.** By definition, the MLE solves $S_n(\hat\theta)=0$. Expanding $S_n(\hat\theta)$ to first order around $\theta^\star$ gives
 
-$$
+```math
 0 = S_n(\hat\theta) \approx S_n(\theta^\star) + S_n'(\theta^\star)\,(\hat\theta-\theta^\star).
-$$
+```
 
 **II.** Solving for the estimation error and multiplying by $\sqrt n$ writes it as a ratio of two averages,
 
-$$
+```math
 \sqrt n\,(\hat\theta-\theta^\star) \approx \frac{S_n(\theta^\star)/\sqrt n}{-S_n'(\theta^\star)/n}.
-$$
+```
 
 **III.** The numerator is a sum of $n$ i.i.d. scores, each with mean zero and variance $I(\theta^\star)$, divided by $\sqrt n$; by the central limit theorem it converges in distribution to $\mathcal N\big(0, I(\theta^\star)\big)$. The denominator is the average of $n$ i.i.d. terms $-\partial_\theta s(x_i;\theta^\star)$ whose expectation is $I(\theta^\star)$ by the information identity; by the law of large numbers it converges to $I(\theta^\star)$. Dividing a Gaussian of variance $I$ by the constant $I$ produces a Gaussian of variance $I/I^2=1/I$.
 
@@ -540,17 +540,17 @@ Notice how cleanly the two forms of Fisher information meet here: the numerator 
 
 <a id="eq-mdl-asymptotic-normality"></a>
 
-$$
+```math
 \sqrt{n}\,\big(\hat{\boldsymbol{\theta}} - \boldsymbol{\theta}^\star\big)   \;\xrightarrow{d}\; \mathcal{N}\!\big(\mathbf{0},\; I(\boldsymbol{\theta}^\star)^{-1}\big) \quad (24.6.7)
-$$
+```
 
 ([Wasserman 2013](https://d2l.ai/references.html#ref-Wasserman.2013)). We will not prove this beyond the three steps above, but it is the central result of the section: the error bar, the efficiency of the MLE, and the limits of the theory all rest on it. In plain terms, the estimation error of the MLE is approximately Gaussian, shrinks at the rate $1/\sqrt n$, and has covariance given by the inverse Fisher information. At finite $n$ we use the approximation $\textrm{Cov}(\hat{\boldsymbol{\theta}})\approx I(\boldsymbol{\theta}^\star)^{-1}/n$, which is the error bar we applied to the coin. In particular, halving the error bar requires four times as much data. When the model is misspecified, the variance and curvature forms of $I$ no longer coincide, and the covariance becomes the “sandwich” formula of [Section 24.6.3.5](#sec-mdl-mle-limits).
 
 To test asymptotic normality in a nontrivial setting, we need a model whose MLE is not a sample mean, and the Cauchy location model fits the bill. Its likelihood equation $\sum_i 2u_i/(1+u_i^2)=0$ has no closed-form solution, so we solve it numerically with **Fisher scoring**, which is Newton’s method with the expected curvature $nI=n/2$ substituted for the observed curvature:
 
-$$
+```math
 \theta \leftarrow \theta + \frac{S_n(\theta)}{nI} = \theta + \frac{2}{n}\,S_n(\theta).
-$$
+```
 
 Replacing the observed curvature by $nI$ is more than a convenience: the expected curvature is always positive, whereas the observed curvature of a Cauchy NLL can turn negative away from the minimum, causing a plain Newton step to head uphill. We initialize each run at the sample median, which is already close to the solution, and fit $4{,}000$ data sets of $n=100$ observations at $\theta^\star=0$ using ten scoring steps each. If the asymptotic approximation is already accurate at $n=100$, the histogram of $\sqrt n\,\hat\theta$ should match $\mathcal N(0, 1/I)=\mathcal N(0,2)$.
 
@@ -612,17 +612,17 @@ Is a variance of $1/(nI)$ good, or could a cleverer estimator beat it? As it tur
 
 <a id="eq-mdl-cramer-rao"></a>
 
-$$
+```math
 \textrm{Var}\big(\tilde\theta\big) \;\ge\; \frac{1}{n\,I(\theta)} \quad (24.6.8)
-$$
+```
 
 ([Cramér 1946](https://d2l.ai/references.html#ref-Cramer.1946); [Radhakrishna Rao 1945](https://d2l.ai/references.html#ref-Radhakrishna-Rao.1945)). In other words, no unbiased estimator can be more precise than the curvature of the likelihood permits. The proof takes just three lines, and its single idea is to correlate the estimator with the score.
 
 **Proof.** Let $S_n=\partial_\theta\log P(X\mid\theta)$ be the score of the entire data set, a sum of $n$ independent per-example scores; it has mean zero and variance $nI(\theta)$. Unbiasedness states that $\int\tilde\theta(X)\,P(X\mid\theta)\,dX=\theta$. Differentiating both sides under the integral sign and substituting $\partial_\theta P = P\,S_n$ yields
 
-$$
+```math
 1 = \int \tilde\theta(X)\,S_n\,P(X\mid\theta)\,dX   = \mathbb{E}\big[\tilde\theta\,S_n\big]   = \textrm{Cov}\big(\tilde\theta,\,S_n\big),
-$$
+```
 
 where the last equality uses $\mathbb{E}[S_n]=0$. Applying the Cauchy–Schwarz inequality for covariances gives $1\le\textrm{Var}(\tilde\theta)\textrm{Var}(S_n)=\textrm{Var}(\tilde\theta)\,nI(\theta)$. $\blacksquare$
 
@@ -687,17 +687,17 @@ Thirteen flips gave us a sensible estimate; three flips can break maximum likeli
 
 A probability distribution over the parameters captures such prior knowledge. Maximum likelihood had no room for it, because it placed probabilities only on data sets. Introducing a **prior** $p(\boldsymbol{\theta})$, Bayes’ rule combines the prior with the likelihood to produce a distribution over the parameters given the observed data:
 
-$$
+```math
 p(\boldsymbol{\theta}\mid X)   = \frac{P(X\mid\boldsymbol{\theta})\,p(\boldsymbol{\theta})}{P(X)}, \qquad P(X) = \int P(X\mid\boldsymbol{\theta})\,p(\boldsymbol{\theta})\,d\boldsymbol{\theta}. \quad (24.6.9)
-$$
+```
 
 The left-hand side is the **posterior**, representing our updated belief after seeing the data. The denominator is the **evidence**, the marginal probability of the data averaged over all parameter values; crucially, it does not depend on $\boldsymbol{\theta}$. The **maximum a posteriori** (MAP) estimate is the mode (peak) of the posterior. Because the evidence is constant in $\boldsymbol{\theta}$, maximizing the posterior and taking negative logarithms gives
 
 <a id="eq-mdl-map"></a>
 
-$$
+```math
 \begin{aligned} \hat{\boldsymbol{\theta}}_{\textrm{MAP}}   &= \mathop{\mathrm{argmax}}_{\boldsymbol{\theta}}\, P(X\mid\boldsymbol{\theta})\,p(\boldsymbol{\theta}) \\   &= \mathop{\mathrm{argmin}}_{\boldsymbol{\theta}}\,     \Big[\underbrace{-\textstyle\sum_i \log p(x_i\mid\boldsymbol{\theta})}_{\textrm{data fit (NLL)}}        \;\underbrace{-\log p(\boldsymbol{\theta})}_{\textrm{penalty}}\Big]. \end{aligned} \quad (24.6.10)
-$$
+```
 
 MAP estimation therefore minimizes the familiar NLL plus an additive penalty, the negative log-prior. A prior that assigns low probability to extreme parameter values penalizes them, playing the exact role of a regularizer. For HHH, a prior equivalent to adding one imaginary head and one imaginary tail (the $\mathrm{Beta}(2,2)$ prior below) yields $\hat\theta_{\textrm{MAP}}=(3+1)/(3+2)=4/5$. A subsequent tail then costs $-\log(1/5)=1.6$ nats, a finite surprise rather than an infinite one.
 
@@ -705,15 +705,15 @@ MAP estimation therefore minimizes the familiar NLL plus an additive penalty, th
 
 Weight decay, the standard regularizer in deep learning, is the MAP penalty of a Gaussian prior. This holds for weight decay in its $L_2$-penalty form; the decoupled variant used with Adam ([Section 9.5.3](https://d2l.ai/chapter_optimization/adam.html#sec-adamw)) is no longer exactly a MAP penalty. [Section 2.7](https://d2l.ai/chapter_linear-regression/weight-decay.html) derived the correspondence for linear regression; here we state it in the notation of this section for any model with Gaussian target noise. Assume each parameter is a priori small and independent, $\theta_j \sim \mathcal{N}(0,\tau^2)$, where $\tau$ reflects the typical magnitude we expect. The prior density is proportional to $\exp\!\big(-\lVert\boldsymbol{\theta}\rVert_2^2/(2\tau^2)\big)$, so its negative logarithm equals $\lVert\boldsymbol{\theta}\rVert_2^2/(2\tau^2)$ up to a constant. Combining this with the Gaussian NLL [Equation 24.6.4](#eq-mdl-gaussian-nll), the MAP objective [Equation 24.6.10](#eq-mdl-map) becomes
 
-$$
+```math
 \hat{\boldsymbol{\theta}}_{\textrm{MAP}}   = \mathop{\mathrm{argmin}}_{\boldsymbol{\theta}}\;     \frac{1}{2\sigma^2}\sum_{i}(y_i-\hat y_i)^2       + \frac{1}{2\tau^2}\lVert\boldsymbol{\theta}\rVert_2^2 .
-$$
+```
 
 Multiplying through by the positive constant $\sigma^2/n$ leaves the minimizer unchanged and recovers the weight-decay objective of [Section 2.7](https://d2l.ai/chapter_linear-regression/weight-decay.html),
 
-$$
+```math
 \frac{1}{n}\sum_{i=1}^n \frac12\big(y_i-\hat y_i\big)^2 + \frac{\lambda}{2}\lVert\boldsymbol{\theta}\rVert_2^2, \qquad \lambda = \frac{\sigma^2}{n\tau^2}.
-$$
+```
 
 Leaving the bias $b$ unpenalized, as this book usually does, corresponds to a flat prior on $b$. Notice that the penalty weight $\lambda$ in the averaged loss shrinks as $1/n$: the prior matters most when data are scarce and fades away as the sample grows. [Section 23.7.3.2](https://d2l.ai/chapter_mdl-optimization/mdl-lagrangian-duality.html#sec-mdl-weight-decay-duality) interprets the same penalty equivalently as a constraint on the norm of the weights.
 
@@ -731,15 +731,15 @@ The same diagram makes both limiting cases immediate. As the prior flattens ($\t
 
 For the coin, the parameter $\theta$ lives on $[0,1]$, making the Beta family the natural prior. A $\mathrm{Beta}(a,b)$ prior with $a,b>0$ has density proportional to $\theta^{a-1}(1-\theta)^{b-1}$. Multiplying by the coin likelihood [Equation 24.6.2](#eq-mdl-coin-like) simply adds the observed counts to the exponents, so the posterior remains in the Beta family, the conjugate update of [Section 24.4](https://d2l.ai/chapter_mdl-probability-statistics/mdl-exponential-family.html):
 
-$$
+```math
 p(\theta\mid X) \;\propto\; \theta^{\,n_H + a - 1}\,(1-\theta)^{\,n_T + b - 1}.
-$$
+```
 
 This posterior has the exact functional form of a coin likelihood with $n_H+a-1$ heads and $n_T+b-1$ tails. Whenever both exponents are positive, maximizing it is identical to finding the coin’s MLE: “head exponent over total exponent”:
 
-$$
+```math
 \hat\theta_{\textrm{MAP}} \;=\; \frac{n_H + a - 1}{n + a + b - 2}, \qquad n = n_H + n_T. \quad (24.6.11)
-$$
+```
 
 For the posterior mode, then, the prior acts as $a-1$ imaginary heads and $b-1$ imaginary tails appended to the sample before taking the empirical frequency. This matches the convention in [Section 24.4](https://d2l.ai/chapter_mdl-probability-statistics/mdl-exponential-family.html): $a$ and $b$ are the *pseudo-counts* of the posterior mean, whereas $a-1$ and $b-1$ are those of the posterior mode. A $\mathrm{Beta}(2,2)$ prior adds one imaginary flip of each outcome to the mode, shifting our $9/13\approx 0.692$ to $(9+1)/(13+2) = 2/3$ and HHH to $4/5$. A strong $\mathrm{Beta}(30,30)$ prior anchors the MAP estimate near $1/2$ until the observed flips outweigh its $58$ imaginary ones.
 
@@ -761,7 +761,7 @@ Maximum likelihood selects the parameters under which the observed data are most
 
 ## 24.6.6 Exercises
 
-1.  **The cross-entropy floor.**<a id="ex_mdl-maximum-likelihood-cross-entropy-floor"></a> For discrete outcomes the average NLL equals $H(\hat p_{\textrm{data}})+D_{\textrm{KL}}(\hat p_{\textrm{data}}\,\|\,p_{\boldsymbol{\theta}})$ by [Section 24.6.2.1](#sec-mdl-nll-crossentropy), so it cannot fall below the empirical entropy.
+1.  **The cross-entropy floor.**<a id="ex_mdl-maximum-likelihood-cross-entropy-floor"></a> For discrete outcomes the average NLL equals $`H(\hat p_{\textrm{data}})+D_{\textrm{KL}}(\hat p_{\textrm{data}}\,\|\,p_{\boldsymbol{\theta}})`$ by [Section 24.6.2.1](#sec-mdl-nll-crossentropy), so it cannot fall below the empirical entropy.
     1.  Evaluate this floor in nats for the coin sequence with $9$ heads and $4$ tails, and the KL gap of the fair-coin model $\theta=1/2$.
     2.  A classifier models $p(y\mid\mathbf x)$ and can represent any distribution over labels separately for each distinct input. Show that its smallest achievable average NLL on a training set is the empirical conditional entropy $\sum_{\mathbf x}\hat p_{\textrm{data}}(\mathbf x)\,H\big(\hat p_{\textrm{data}}(\cdot\mid\mathbf x)\big)$. Evaluate it for a binary task in which each of $100$ distinct inputs occurs $10$ times and carries the wrong label in exactly one of its occurrences.
     3.  Now every training input occurs once, as in a typical image data set. What is the floor of (b)? Why does a training loss near zero then say nothing about how noisy the labels are? Which quantity that we can measure has the population conditional entropy $H(Y\mid X)$ as its floor?
@@ -770,15 +770,15 @@ Maximum likelihood selects the parameters under which the observed data are most
 
     2.  A network outputs a mean $\hat y(\mathbf x)$ and a variance $\hat\sigma^2(\mathbf x)>0$ for each input. Up to an additive constant, its NLL on the training set is
 
-        $$
+        ```math
         \sum_{i=1}^n\Big[\frac{(y_i-\hat y(\mathbf x_i))^2}{2\hat\sigma^2(\mathbf x_i)}+\frac12\log\hat\sigma^2(\mathbf x_i)\Big].
-        $$
+        ```
 
         Show that this objective is unbounded below if the network can fit one training point exactly while shrinking its variance. Which property of the Gaussian mixture likelihood in [Section 24.7](https://d2l.ai/chapter_mdl-probability-statistics/mdl-latent-em-elbo.html) has the same cause?
 
     3.  Compute the gradient of example $i$’s term with respect to $\hat y(\mathbf x_i)$. Suppose that the predicted variance tracks the squared residual, $\hat\sigma^2(\mathbf x_i)\approx r_i^2$ with $r_i=y_i-\hat y(\mathbf x_i)$. How does the size of the gradient then depend on $|r_i|$, and how does that compare with squared error? What does this weighting do to the fit of the mean in regions where the fit is currently poor ([Seitzer et al. 2022](https://d2l.ai/references.html#ref-Seitzer.Tavakoli.Antic.ea.2022))?
 3.  **Losses that are not likelihoods.**<a id="ex_mdl-maximum-likelihood-losses-not-likelihoods"></a> Let $\phi(y,o)$ be a loss of a label $y$ and a model output $o$, and let $Z(o)=\sum_y e^{-\phi(y,o)}$. If $Z(o)$ does not depend on $o$, then $e^{-\phi(y,o)}/Z$ is a conditional distribution of $y$ given $o$ whose NLL is $\phi$ plus a constant, so minimizing $\phi$ is maximum likelihood.
-    1.  For labels $y\in\{-1,+1\}$, show that the logistic loss $\phi(y,o)=\log(1+e^{-yo})$ has $Z(o)=1$, and identify the probability that the model assigns to $y=+1$.
+    1.  For labels $`y\in\{-1,+1\}`$, show that the logistic loss $\phi(y,o)=\log(1+e^{-yo})$ has $Z(o)=1$, and identify the probability that the model assigns to $y=+1$.
     2.  Compute $Z(o)$ for the hinge loss $\phi(y,o)=\max(0,1-yo)$ of support vector machines, separately for $|o|\le1$ and for $|o|>1$. Conclude that the hinge loss is not the NLL, up to a constant, of any conditional distribution of $y$ given $o$. Which term must be added to the hinge loss to obtain the NLL of $e^{-\phi(y,o)}/Z(o)$, and how does that term behave as $|o|$ grows?
     3.  For a real target $y$ and a prediction $\hat y$, take any loss of the residual, $\phi(y,\hat y)=\rho(y-\hat y)$ with $\int e^{-\rho(r)}\,dr<\infty$, such as the Huber loss. Show that $Z(\hat y)=\int e^{-\rho(y-\hat y)}\,dy$ does not depend on $\hat y$. Why is the condition of this problem automatic for such regression losses but restrictive for classification losses?
 4.  \[code\] **Boundaries: separable data and rare outcomes.**<a id="ex_mdl-maximum-likelihood-small-samples-boundary"></a> Maximum likelihood misbehaves when the best parameter sits on the edge of its range.
@@ -803,9 +803,9 @@ Maximum likelihood selects the parameters under which the observed data are most
 8.  \[extended\] **Misspecification and the sandwich.**<a id="ex_mdl-maximum-likelihood-sandwich"></a> ●● This problem carries out the heuristic derivation of asymptotic normality when the two forms of the Fisher information differ. When no member of the model family is the data-generating law, the MLE converges to the pseudo-true parameter $\boldsymbol{\theta}^\dagger$ that minimizes the population KL divergence ([Section 24.6.3.5](#sec-mdl-mle-limits)), and its spread is no longer $I^{-1}/n$ ([White 1982](https://d2l.ai/references.html#ref-White.1982)). Write $\mathbf A=-\mathbb{E}\big[\nabla^2_{\boldsymbol{\theta}}\log p(x\mid\boldsymbol{\theta}^\dagger)\big]$ and $\mathbf B=\mathbb{E}\big[s(x;\boldsymbol{\theta}^\dagger)\,s(x;\boldsymbol{\theta}^\dagger)^\top\big]$, with expectations under the data-generating law.
     1.  Expand the first-order condition $\sum_i s(x_i;\hat{\boldsymbol{\theta}})=\mathbf 0$ to first order around $\boldsymbol{\theta}^\dagger$, and apply the central limit theorem to $\tfrac{1}{\sqrt n}\sum_i s(x_i;\boldsymbol{\theta}^\dagger)$ to argue that
 
-        $$
+        ```math
         \sqrt n\,\big(\hat{\boldsymbol{\theta}}-\boldsymbol{\theta}^\dagger\big)\xrightarrow{d}\mathcal N\big(\mathbf 0,\ \mathbf A^{-1}\mathbf B\mathbf A^{-1}\big). \quad (24.6.12)
-        $$
+        ```
 
         Why does $\mathbb{E}\big[s(x;\boldsymbol{\theta}^\dagger)\big]=\mathbf 0$ hold although the model is wrong? Show that the covariance reduces to the one in [Equation 24.6.7](#eq-mdl-asymptotic-normality) when the model is correct.
 

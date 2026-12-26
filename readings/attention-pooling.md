@@ -15,16 +15,19 @@
 Now that we have introduced the primary components of the attention mechanism, let's use them in a rather classical setting, namely regression and classification via kernel density estimation [`Nadaraya.1964,Watson.1964`]. This detour simply provides additional background: it is entirely optional and can be skipped if needed. 
 At their core, Nadaraya--Watson estimators rely on some similarity kernel $\alpha(\mathbf{q}, \mathbf{k})$ relating queries $\mathbf{q}$ to keys $\mathbf{k}$. Some common kernels are
 
-$$\begin{aligned}
+```math
+\begin{aligned}
 \alpha(\mathbf{q}, \mathbf{k}) & = \exp\left(-\frac{1}{2} \|\mathbf{q} - \mathbf{k}\|^2 \right) && \textrm{Gaussian;} \\
 \alpha(\mathbf{q}, \mathbf{k}) & = 1 \textrm{ if } \|\mathbf{q} - \mathbf{k}\| \leq 1 && \textrm{Boxcar;} \\
 \alpha(\mathbf{q}, \mathbf{k}) & = \mathop{\mathrm{max}}\left(0, 1 - \|\mathbf{q} - \mathbf{k}\|\right) && \textrm{Epanechikov.}
 \end{aligned}
-$$
+```
 
 There are many more choices that we could pick. See a [Wikipedia article](https://en.wikipedia.org/wiki/Kernel_(statistics)) for a more extensive review and how the choice of kernels is related to kernel density estimation, sometimes also called *Parzen Windows* [`parzen1957consistent`]. All of the kernels are heuristic and can be tuned. For instance, we can adjust the width, not only on a global basis but even on a per-coordinate basis. Regardless, all of them lead to the following equation for regression and classification alike:
 
-$$f(\mathbf{q}) = \sum_i \mathbf{v}_i \frac{\alpha(\mathbf{q}, \mathbf{k}_i)}{\sum_j \alpha(\mathbf{q}, \mathbf{k}_j)}.$$
+```math
+f(\mathbf{q}) = \sum_i \mathbf{v}_i \frac{\alpha(\mathbf{q}, \mathbf{k}_i)}{\sum_j \alpha(\mathbf{q}, \mathbf{k}_j)}.
+```
 
 In the case of a (scalar) regression with observations $(\mathbf{x}_i, y_i)$ for features and labels respectively, $\mathbf{v}_i = y_i$ are scalars, $\mathbf{k}_i = \mathbf{x}_i$ are vectors, and the query $\mathbf{q}$ denotes the new location where $f$ should be evaluated. In the case of (multiclass) classification, we use one-hot-encoding of $y_i$ to obtain $\mathbf{v}_i$. One of the convenient properties of this estimator is that it requires no training. Even more so, if we suitably narrow the kernel with increasing amounts of data, the approach is consistent [`mack1982weak`], i.e., it will converge to some statistically optimal solution. Let's start by inspecting some kernels.
 
@@ -121,7 +124,9 @@ Different kernels correspond to different notions of range and smoothness. For i
 
 To see Nadaraya--Watson estimation in action, let's define some training data. In the following we use the dependency
 
-$$y_i = 2\sin(x_i) + x_i + \epsilon,$$
+```math
+y_i = 2\sin(x_i) + x_i + \epsilon,
+```
 
 where $\epsilon$ is drawn from a normal distribution with zero mean and unit variance. We draw 40 training examples.
 
@@ -213,7 +218,7 @@ The visualization clearly shows why the estimates for Gaussian, Boxcar, and Epan
 ## [**Adapting Attention Pooling**]
 
 We could replace the Gaussian kernel with one of a different width. That is, we could use 
-$\alpha(\mathbf{q}, \mathbf{k}) = \exp\left(-\frac{1}{2 \sigma^2} \|\mathbf{q} - \mathbf{k}\|^2 \right)$ where $\sigma^2$ determines the width of the kernel. Let's see whether this affects the outcomes.
+$`\alpha(\mathbf{q}, \mathbf{k}) = \exp\left(-\frac{1}{2 \sigma^2} \|\mathbf{q} - \mathbf{k}\|^2 \right)`$ where $\sigma^2$ determines the width of the kernel. Let's see whether this affects the outcomes.
 
 ```python
 %%tab all
@@ -251,7 +256,7 @@ The attention weight is assigned according to the similarity (or distance) betwe
 1. Implement stochastic gradient descent to learn a good value for kernel widths in Nadaraya--Watson regression. 
     1. What happens if you just use the above estimates to minimize $(f(\mathbf{x_i}) - y_i)^2$ directly? Hint: $y_i$ is part of the terms used to compute $f$.
     1. Remove $(\mathbf{x}_i, y_i)$ from the estimate for $f(\mathbf{x}_i)$ and optimize over the kernel widths. Do you still observe overfitting?
-1. Assume that all $\mathbf{x}$ lie on the unit sphere, i.e., all satisfy $\|\mathbf{x}\| = 1$. Can you simplify the $\|\mathbf{x} - \mathbf{x}_i\|^2$ term in the exponential? Hint: we will later see that this is very closely related to dot product attention. 
+1. Assume that all $\mathbf{x}$ lie on the unit sphere, i.e., all satisfy $`\|\mathbf{x}\| = 1`$. Can you simplify the $`\|\mathbf{x} - \mathbf{x}_i\|^2`$ term in the exponential? Hint: we will later see that this is very closely related to dot product attention. 
 1. Recall that [`mack1982weak`] proved that Nadaraya--Watson estimation is consistent. How quickly should you reduce the scale for the attention mechanism as you get more data? Provide some intuition for your answer. Does it depend on the dimensionality of the data? How?
 
 **mxnet**

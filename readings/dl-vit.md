@@ -561,11 +561,11 @@ And $\mathbf{y}$ is the overall output of the architecture.
 
 #### 3.2.3 Equation 1 overview
 
-$$
+```math
 \begin{aligned}
 \mathbf{z}_{0} &=\left[\mathbf{x}_{\text {class }} ; \mathbf{x}_{p}^{1} \mathbf{E} ; \mathbf{x}_{p}^{2} \mathbf{E} ; \cdots ; \mathbf{x}_{p}^{N} \mathbf{E}\right]+\mathbf{E}_{\text {pos }}, & & \mathbf{E} \in \mathbb{R}^{\left(P^{2} \cdot C\right) \times D}, \mathbf{E}_{\text {pos }} \in \mathbb{R}^{(N+1) \times D}
 \end{aligned}
-$$
+```
 
 This equation deals with the class token, patch embedding and position embedding ($\mathbf{E}$ is for embedding) of the input image.
 
@@ -579,11 +579,11 @@ Where each of the elements in the vector is learnable (their `requires_grad=True
 
 #### 3.2.4 Equation 2 overview
 
-$$
+```math
 \begin{aligned}
 \mathbf{z}_{\ell}^{\prime} &=\operatorname{MSA}\left(\operatorname{LN}\left(\mathbf{z}_{\ell-1}\right)\right)+\mathbf{z}_{\ell-1}, & & \ell=1 \ldots L
 \end{aligned}
-$$
+```
 
 This says that for every layer from $1$ through to $L$ (the total number of layers), there's a Multi-Head Attention layer (MSA) wrapping a LayerNorm layer (LN).
 
@@ -601,11 +601,11 @@ Notice the skip connection on the end (adding the input of the layers to the out
 
 #### 3.2.5 Equation 3 overview
 
-$$
+```math
 \begin{aligned}
 \mathbf{z}_{\ell} &=\operatorname{MLP}\left(\operatorname{LN}\left(\mathbf{z}_{\ell}^{\prime}\right)\right)+\mathbf{z}_{\ell}^{\prime}, & & \ell=1 \ldots L \\
 \end{aligned}
-$$
+```
 
 This says that for every layer from $1$ through to $L$ (the total number of layers), there's also a Multilayer Perceptron layer (MLP) wrapping a LayerNorm layer (LN).
 
@@ -623,11 +623,11 @@ Notice the skip connection on the end (adding the input of the layers to the out
 
 #### 3.2.6 Equation 4 overview
 
-$$
+```math
 \begin{aligned}
 \mathbf{y} &=\operatorname{LN}\left(\mathbf{z}_{L}^{0}\right) & &
 \end{aligned}
-$$
+```
 
 This says for the last layer $L$, the output $y$ is the 0 index token of $z$ wrapped in a LayerNorm layer (LN).
 
@@ -1549,7 +1549,9 @@ patch_embedded_image_with_class_embedding, patch_embedded_image_with_class_embed
 
 Equation 1 states that the position embeddings ($\mathbf{E}_{\text {pos }}$) should have the shape $(N + 1) \times D$:
 
-$$\mathbf{E}_{\text {pos }} \in \mathbb{R}^{(N+1) \times D}$$
+```math
+\mathbf{E}_{\text {pos }} \in \mathbb{R}^{(N+1) \times D}
+```
 
 Where:
 * $N=H W / P^{2}$ is the resulting number of patches, which also serves as the effective input sequence length for the Transformer (number of patches).
@@ -1632,11 +1634,11 @@ Notice how the values of each of the elements in the embedding tensor increases 
 
 Alright, we've come a long way in terms of turning our input images into an embedding and replicating equation 1 from section 3.1 of the ViT paper:
 
-$$
+```math
 \begin{aligned}
 \mathbf{z}_{0} &=\left[\mathbf{x}_{\text {class }} ; \mathbf{x}_{p}^{1} \mathbf{E} ; \mathbf{x}_{p}^{2} \mathbf{E} ; \cdots ; \mathbf{x}_{p}^{N} \mathbf{E}\right]+\mathbf{E}_{\text {pos }}, & & \mathbf{E} \in \mathbb{R}^{\left(P^{2} \cdot C\right) \times D}, \mathbf{E}_{\text {pos }} \in \mathbb{R}^{(N+1) \times D}
 \end{aligned}
-$$
+```
 
 Let's now put everything together in a single code cell and go from input image ($\mathbf{x}$) to output embedding ($\mathbf{z}_0$).
 
@@ -1745,11 +1747,11 @@ The first being equation 2 and the second being equation 3.
 
 Recall equation 2 states:
 
-$$
+```math
 \begin{aligned}
 \mathbf{z}_{\ell}^{\prime} &=\operatorname{MSA}\left(\operatorname{LN}\left(\mathbf{z}_{\ell-1}\right)\right)+\mathbf{z}_{\ell-1}, & & \ell=1 \ldots L
 \end{aligned}
-$$
+```
 
 This indicates a Multi-Head Attention (MSA) layer wrapped in a LayerNorm (LN) layer with a residual connection (the input to the layer gets added to the output of the layer).
 
@@ -1922,11 +1924,11 @@ We're on a roll here!
 
 Let's keep it going and replicate equation 3:
 
-$$
+```math
 \begin{aligned}
 \mathbf{z}_{\ell} &=\operatorname{MLP}\left(\operatorname{LN}\left(\mathbf{z}_{\ell}^{\prime}\right)\right)+\mathbf{z}_{\ell}^{\prime}, & & \ell=1 \ldots L
 \end{aligned}
-$$
+```
 
 Here MLP stands for "multilayer perceptron" and LN stands for "layer normalization" (as discussed above).
 
@@ -2260,11 +2262,11 @@ From the patch and positional embedding to the Transformer Encoder(s) to the MLP
 
 But wait, we haven't created equation 4 yet...
 
-$$
+```math
 \begin{aligned}
 \mathbf{y} &=\operatorname{LN}\left(\mathbf{z}_{L}^{0}\right) & &
 \end{aligned}
-$$
+```
 
 Don't worry, we can put equation 4 into our overall ViT architecture class.
 

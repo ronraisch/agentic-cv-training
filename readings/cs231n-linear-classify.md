@@ -38,15 +38,15 @@ In the last section we introduced the problem of Image Classification, which is 
 
 ### Parameterized mapping from images to label scores
 
-The first component of this approach is to define the score function that maps the pixel values of an image to confidence scores for each class. We will develop the approach with a concrete example. As before, let's assume a training dataset of images $x_i \in R^D$, each associated with a label $y_i$. Here $i = 1 \dots N$ and $y_i \in \{ 1 \dots K \}$. That is, we have **N** examples (each with a dimensionality **D**) and **K** distinct categories. For example, in CIFAR-10 we have a training set of **N** = 50,000 images, each with **D** = 32 x 32 x 3 = 3072 pixels, and **K** = 10, since there are 10 distinct classes (dog, cat, car, etc). We will now define the score function $f: R^D \mapsto R^K$ that maps the raw image pixels to class scores.
+The first component of this approach is to define the score function that maps the pixel values of an image to confidence scores for each class. We will develop the approach with a concrete example. As before, let's assume a training dataset of images $x_i \in R^D$, each associated with a label $y_i$. Here $i = 1 \dots N$ and $`y_i \in \{ 1 \dots K \}`$. That is, we have **N** examples (each with a dimensionality **D**) and **K** distinct categories. For example, in CIFAR-10 we have a training set of **N** = 50,000 images, each with **D** = 32 x 32 x 3 = 3072 pixels, and **K** = 10, since there are 10 distinct classes (dog, cat, car, etc). We will now define the score function $f: R^D \mapsto R^K$ that maps the raw image pixels to class scores.
 
 **Linear classifier.** In this module we will start out with arguably the simplest possible function, a linear mapping:
 
 
 
-$$
+```math
 f(x_i, W, b) =  W x_i + b
-$$
+```
 
 
 
@@ -101,9 +101,9 @@ Additionally, note that the horse template seems to contain a two-headed horse, 
 
 
 
-$$
+```math
 f(x_i, W, b) =  W x_i + b
-$$
+```
 
 
 
@@ -111,9 +111,9 @@ As we proceed through the material it is a little cumbersome to keep track of tw
 
 
 
-$$
+```math
 f(x_i, W) =  W x_i
-$$
+```
 
 
 
@@ -145,9 +145,9 @@ Let's now get more precise. Recall that for the i-th example we are given the pi
 
 
 
-$$
+```math
 L_i = \sum_{j\neq y_i} \max(0, s_j - s_{y_i} + \Delta)
-$$
+```
 
 
 
@@ -155,9 +155,9 @@ $$
 
 
 
-$$
+```math
 L_i = \max(0, -7 - 13 + 10) + \max(0, 11 - 13 + 10)
-$$
+```
 
 
 
@@ -167,9 +167,9 @@ Note that in this particular module we are working with linear score functions (
 
 
 
-$$
+```math
 L_i = \sum_{j\neq y_i} \max(0, w_j^T x_i - w_{y_i}^T x_i + \Delta)
-$$
+```
 
 
 
@@ -196,9 +196,9 @@ In other words, we wish to encode some preference for a certain set of weights *
 
 
 
-$$
+```math
 R(W) = \sum_k\sum_l W_{k,l}^2
-$$
+```
 
 
 
@@ -206,11 +206,11 @@ In the expression above, we are summing up all the squared elements of $W$. Noti
 
 
 
-$$
+```math
 \begin{gathered}
 L =  \underbrace{ \frac{1}{N} \sum_i L_i }_\text{data loss} + \underbrace{ \lambda R(W) }_\text{regularization loss}
 \end{gathered}
-$$
+```
 
 
 
@@ -218,9 +218,9 @@ Or expanding this out in its full form:
 
 
 
-$$
+```math
 L = \frac{1}{N} \sum_i \sum_{j\neq y_i} \left[ \max(0, f(x_i; W)_j - f(x_i; W)_{y_i} + \Delta) \right] + \lambda \sum_k\sum_l W_{k,l}^2
-$$
+```
 
 
 
@@ -295,13 +295,13 @@ The takeaway from this section is that the SVM loss takes one particular approac
 
 
 
-$$
+```math
 L_i = C \max(0, 1 - y_i w^Tx_i) + R(W)
-$$
+```
 
 
 
-where $C$ is a hyperparameter, and $y_i \in \{ -1,1 \}$. You can convince yourself that the formulation we presented in this section contains the binary SVM as a special case when there are only two classes. That is, if we only had two classes then the loss reduces to the binary SVM shown above. Also, $C$ in this formulation and $\lambda$ in our formulation control the same tradeoff and are related through reciprocal relation $C \propto \frac{1}{\lambda}$.
+where $C$ is a hyperparameter, and $`y_i \in \{ -1,1 \}`$. You can convince yourself that the formulation we presented in this section contains the binary SVM as a special case when there are only two classes. That is, if we only had two classes then the loss reduces to the binary SVM shown above. Also, $C$ in this formulation and $\lambda$ in our formulation control the same tradeoff and are related through reciprocal relation $C \propto \frac{1}{\lambda}$.
 
 **Aside: Optimization in primal**. If you're coming to this class with previous knowledge of SVMs, you may have also heard of kernels, duals, the SMO algorithm, etc. In this class (as is the case with Neural Networks in general) we will always work with the optimization objectives in their unconstrained primal form. Many of these objectives are technically not differentiable (e.g. the max(x,y) function isn't because it has a *kink* when x=y), but in practice this is not a problem and it is common to use a subgradient.
 
@@ -315,9 +315,9 @@ It turns out that the SVM is one of two commonly seen classifiers. The other pop
 
 
 
-$$
+```math
 L_i = -\log\left(\frac{e^{f_{y_i}}}{ \sum_j e^{f_j} }\right) \;  \text{or equivalently} \;  L_i = -f_{y_i} + \log\sum_j e^{f_j}
-$$
+```
 
 
 
@@ -327,21 +327,21 @@ where we are using the notation $f_j$ to mean the j-th element of the vector of 
 
 
 
-$$
+```math
 H(p,q) = - \sum_x p(x) \log q(x)
-$$
+```
 
 
 
-The Softmax classifier is hence minimizing the cross-entropy between the estimated class probabilities ( $q = e^{f_{y_i}}  / \sum_j e^{f_j}$ as seen above) and the "true" distribution, which in this interpretation is the distribution where all probability mass is on the correct class (i.e. $p = [0, \ldots 1, \ldots, 0]$ contains a single 1 at the $y_i$ -th position.). Moreover, since the cross-entropy can be written in terms of entropy and the Kullback-Leibler divergence as $H(p,q) = H(p) + D_{KL}(p\|\|q)$, and the entropy of the delta function $p$ is zero, this is also equivalent to minimizing the KL divergence between the two distributions (a measure of distance). In other words, the cross-entropy objective *wants* the predicted distribution to have all of its mass on the correct answer.
+The Softmax classifier is hence minimizing the cross-entropy between the estimated class probabilities ( $q = e^{f_{y_i}}  / \sum_j e^{f_j}$ as seen above) and the "true" distribution, which in this interpretation is the distribution where all probability mass is on the correct class (i.e. $p = [0, \ldots 1, \ldots, 0]$ contains a single 1 at the $y_i$ -th position.). Moreover, since the cross-entropy can be written in terms of entropy and the Kullback-Leibler divergence as $`H(p,q) = H(p) + D_{KL}(p\|\|q)`$, and the entropy of the delta function $p$ is zero, this is also equivalent to minimizing the KL divergence between the two distributions (a measure of distance). In other words, the cross-entropy objective *wants* the predicted distribution to have all of its mass on the correct answer.
 
 **Probabilistic interpretation**. Looking at the expression, we see that
 
 
 
-$$
+```math
 P(y_i \mid x_i; W) = \frac{e^{f_{y_i}}}{\sum_j e^{f_j} }
-$$
+```
 
 
 
@@ -353,11 +353,11 @@ can be interpreted as the (normalized) probability assigned to the correct label
 
 
 
-$$
+```math
 \frac{e^{f_{y_i}}}{\sum_j e^{f_j}}
 = \frac{Ce^{f_{y_i}}}{C\sum_j e^{f_j}}
 = \frac{e^{f_{y_i} + \log C}}{\sum_j e^{f_j + \log C}}
-$$
+```
 
 
 
@@ -390,9 +390,9 @@ A picture might help clarify the distinction between the Softmax and SVM classif
 
 
 
-$$
+```math
 [1, -2, 0] \rightarrow [e^1, e^{-2}, e^0] = [2.71, 0.14, 1] \rightarrow [0.7, 0.04, 0.26]
-$$
+```
 
 
 
@@ -400,9 +400,9 @@ Where the steps taken are to exponentiate and normalize to sum to one. Now, if t
 
 
 
-$$
+```math
 [0.5, -1, 0] \rightarrow [e^{0.5}, e^{-1}, e^0] = [1.65, 0.37, 1] \rightarrow [0.55, 0.12, 0.33]
-$$
+```
 
 
 

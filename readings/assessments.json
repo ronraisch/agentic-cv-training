@@ -679,10 +679,57 @@
     ]
   },
   "finding-lane-lines-on-the-road.md": {
-    "title": "Lane Detection with Python OpenCV",
+    "title": "Finding Lane Lines on the Road",
     "selected": true,
-    "median": 92,
+    "median": 94,
     "reviews": [
+      {
+        "reviewer": "A",
+        "components": [
+          19,
+          19,
+          14,
+          13,
+          10,
+          10,
+          5,
+          5
+        ],
+        "score": 95,
+        "evidence": "The same roads reappear after masking and edge detection, making the later caveat about steep grades concrete."
+      },
+      {
+        "reviewer": "B",
+        "components": [
+          18,
+          19,
+          14,
+          13,
+          9,
+          10,
+          5,
+          5
+        ],
+        "score": 93,
+        "evidence": "The same six road images reveal what survives each filter, and the closing discussion explains why slopes and curves challenge the fixed mask and line fit."
+      },
+      {
+        "reviewer": "C",
+        "components": [
+          19,
+          19,
+          14,
+          13,
+          9,
+          10,
+          5,
+          5
+        ],
+        "score": 94,
+        "evidence": "Successive masks on the same roads reveal why color selection matters, and the conclusion ties steep-road failures to the fixed region of interest."
+      }
+    ],
+    "previous_reviews": [
       {
         "reviewer": "A",
         "score": 92,
@@ -15167,8 +15214,55 @@
   "research-git.html": {
     "title": "Git and GitLab for researchers",
     "selected": true,
-    "median": 88,
+    "median": 92,
     "reviews": [
+      {
+        "reviewer": "A",
+        "components": [
+          19,
+          17,
+          14,
+          13,
+          9,
+          9,
+          4,
+          5
+        ],
+        "score": 90,
+        "evidence": "Following a threshold through push, merge and pull explains stale results, though learners get little practice inspecting an actual checkout."
+      },
+      {
+        "reviewer": "B",
+        "components": [
+          19,
+          17,
+          15,
+          14,
+          9,
+          9,
+          4,
+          5
+        ],
+        "score": 92,
+        "evidence": "Following the third car through push, review, merge and pull clarifies branch state, though learners get little practice checking their own checkout."
+      },
+      {
+        "reviewer": "C",
+        "components": [
+          19,
+          18,
+          14,
+          13,
+          10,
+          9,
+          5,
+          5
+        ],
+        "score": 93,
+        "evidence": "Following a threshold change through a teammate’s checkout clarifies branch state, though readers get little practice checking the commit themselves."
+      }
+    ],
+    "previous_reviews": [
       {
         "reviewer": "A",
         "components": [
@@ -15219,8 +15313,55 @@
   "research-shell.html": {
     "title": "Linux in a research pod",
     "selected": true,
-    "median": 94,
+    "median": 91,
     "reviews": [
+      {
+        "reviewer": "A",
+        "components": [
+          18,
+          18,
+          13,
+          14,
+          9,
+          9,
+          5,
+          5
+        ],
+        "score": 91,
+        "evidence": "The changing preview timestamp and GPU readings teach why a quiet sample alone cannot diagnose a failed run."
+      },
+      {
+        "reviewer": "B",
+        "components": [
+          18,
+          17,
+          14,
+          14,
+          9,
+          9,
+          5,
+          5
+        ],
+        "score": 91,
+        "evidence": "The timed preview exercise combines file paths, step counts and GPU activity to show how a busy run can appear stale."
+      },
+      {
+        "reviewer": "C",
+        "components": [
+          19,
+          18,
+          14,
+          14,
+          9,
+          10,
+          5,
+          5
+        ],
+        "score": 94,
+        "evidence": "Time-stamped previews and GPU samples teach readers to check progress before relaunching a job, alongside a reproducible directory exercise."
+      }
+    ],
+    "previous_reviews": [
       {
         "reviewer": "A",
         "components": [
@@ -15271,8 +15412,55 @@
   "research-api.html": {
     "title": "What is an API? Build one with FastAPI",
     "selected": true,
-    "median": 93,
+    "median": 95,
     "reviews": [
+      {
+        "reviewer": "A",
+        "components": [
+          19,
+          18,
+          15,
+          14,
+          9,
+          10,
+          5,
+          5
+        ],
+        "score": 95,
+        "evidence": "Transposing a digit while preserving its input length makes a successful HTTP response with a wrong prediction memorable."
+      },
+      {
+        "reviewer": "B",
+        "components": [
+          19,
+          17,
+          14,
+          15,
+          9,
+          10,
+          5,
+          5
+        ],
+        "score": 94,
+        "evidence": "Changing pixel order turns an 8 into a predicted 9 despite HTTP 200, a memorable counterpart to the threshold validation error."
+      },
+      {
+        "reviewer": "C",
+        "components": [
+          19,
+          18,
+          14,
+          15,
+          9,
+          10,
+          5,
+          5
+        ],
+        "score": 95,
+        "evidence": "The runnable digit requests show how transposed pixels pass validation while a missing pixel triggers a different failure."
+      }
+    ],
+    "previous_reviews": [
       {
         "reviewer": "A",
         "components": [
@@ -15323,8 +15511,55 @@
   "research-sql.html": {
     "title": "What are SQL, SQLite and PostgreSQL for?",
     "selected": true,
-    "median": 91,
+    "median": 90,
     "reviews": [
+      {
+        "reviewer": "A",
+        "components": [
+          18,
+          16,
+          14,
+          14,
+          9,
+          9,
+          5,
+          5
+        ],
+        "score": 90,
+        "evidence": "Switching the annotation source explains disappearing boxes, though reusing image A with a different second label complicates the counting example."
+      },
+      {
+        "reviewer": "B",
+        "components": [
+          19,
+          17,
+          14,
+          14,
+          9,
+          9,
+          5,
+          5
+        ],
+        "score": 92,
+        "evidence": "Switching connections makes disappearing boxes easy to diagnose, and the three-car example exposes sampling bias from counting annotations as images."
+      },
+      {
+        "reviewer": "C",
+        "components": [
+          18,
+          16,
+          14,
+          14,
+          9,
+          9,
+          5,
+          5
+        ],
+        "score": 90,
+        "evidence": "Switching label sources explains missing boxes well, though reusing image A with different annotations in the counting example invites confusion."
+      }
+    ],
+    "previous_reviews": [
       {
         "reviewer": "A",
         "components": [
@@ -15371,5 +15606,265 @@
         "evidence": "Switching databases traces the same image to two, one or zero annotations and explains the missing edits, though the boxes appear only as text."
       }
     ]
+  },
+  "ai-coding-dictionary.md": {
+    "selected": false,
+    "title": "AI Coding Dictionary",
+    "reviews": [
+      {
+        "reviewer": "A",
+        "components": [
+          16,
+          4,
+          11,
+          13,
+          9,
+          6,
+          4,
+          4
+        ],
+        "score": 67,
+        "evidence": "Concrete examples distinguish the harness from its tools, but the lists leave readers to visualize how context moves across a handoff."
+      },
+      {
+        "reviewer": "B",
+        "components": [
+          14,
+          3,
+          10,
+          13,
+          8,
+          5,
+          4,
+          4
+        ],
+        "score": 61,
+        "evidence": "The installed-version example grounds parametric knowledge, but isolated definitions leave readers to infer how the harness, model and tools interact."
+      },
+      {
+        "reviewer": "C",
+        "components": [
+          16,
+          4,
+          11,
+          14,
+          8,
+          7,
+          4,
+          4
+        ],
+        "score": 68,
+        "evidence": "The schema pointer illustrates progressive disclosure, but separate text entries leave readers to connect the harness, tools and context across a turn."
+      }
+    ],
+    "median": 67
+  },
+  "matt-pocock-skills.md": {
+    "selected": false,
+    "title": "Matt Pocock’s skills for coding agents",
+    "reviews": [
+      {
+        "reviewer": "A",
+        "components": [
+          13,
+          5,
+          10,
+          13,
+          7,
+          7,
+          4,
+          4
+        ],
+        "score": 63,
+        "evidence": "The opening workflow and spec template help selection, but lengthy agent instructions bury the route a beginner should follow."
+      },
+      {
+        "reviewer": "B",
+        "components": [
+          12,
+          4,
+          9,
+          13,
+          6,
+          6,
+          4,
+          4
+        ],
+        "score": 58,
+        "evidence": "The prototype handoff instructions explain a useful workflow, but the long sequence of agent directives lacks a compact map or a worked vision project."
+      },
+      {
+        "reviewer": "C",
+        "components": [
+          14,
+          3,
+          9,
+          13,
+          6,
+          6,
+          4,
+          4
+        ],
+        "score": 59,
+        "evidence": "The idea-to-shipping route explains skill selection, but the long sequence of upstream instructions lacks a visual map or sustained research example."
+      }
+    ],
+    "median": 59
+  },
+  "pytorch-blitz.html": {
+    "selected": false,
+    "title": "PyTorch · A 60 Minute Blitz",
+    "reviews": [
+      {
+        "reviewer": "A",
+        "components": [
+          18,
+          16,
+          12,
+          14,
+          8,
+          10,
+          5,
+          4
+        ],
+        "score": 87,
+        "evidence": "The autograd diagram connects to executable gradient examples, though the long CIFAR download log interrupts the classifier walkthrough."
+      },
+      {
+        "reviewer": "B",
+        "components": [
+          18,
+          15,
+          13,
+          14,
+          8,
+          10,
+          5,
+          4
+        ],
+        "score": 87,
+        "evidence": "The backward graph and CIFAR examples connect gradients to training, though lengthy printed outputs make it hard to scan between steps."
+      },
+      {
+        "reviewer": "C",
+        "components": [
+          18,
+          16,
+          13,
+          14,
+          8,
+          10,
+          5,
+          4
+        ],
+        "score": 88,
+        "evidence": "The network diagram and CIFAR predictions connect layers to outputs, though lengthy tensor dumps interrupt the path through the examples."
+      }
+    ],
+    "median": 87
+  },
+  "why-conv.html": {
+    "selected": false,
+    "title": "From fully connected layers to convolutions",
+    "reviews": [
+      {
+        "reviewer": "A",
+        "components": [
+          19,
+          15,
+          14,
+          14,
+          8,
+          8,
+          4,
+          4
+        ],
+        "score": 86,
+        "evidence": "The crowd and masked matches motivate weight sharing well, but the subsequent tensor index changes lack a corresponding diagram."
+      },
+      {
+        "reviewer": "B",
+        "components": [
+          18,
+          15,
+          14,
+          12,
+          9,
+          8,
+          3,
+          4
+        ],
+        "score": 83,
+        "evidence": "Waldo and the billion-parameter calculation motivate locality well, but treating translation invariance and equivariance as synonyms obscures what shifts in a feature map."
+      },
+      {
+        "reviewer": "C",
+        "components": [
+          19,
+          16,
+          14,
+          14,
+          9,
+          8,
+          4,
+          4
+        ],
+        "score": 88,
+        "evidence": "The Waldo scene motivates shared local filters, but the jump to indexed weight tensors would benefit from a tiny numerical example."
+      }
+    ],
+    "median": 86
+  },
+  "pooling.html": {
+    "selected": false,
+    "title": "Pooling",
+    "reviews": [
+      {
+        "reviewer": "A",
+        "components": [
+          18,
+          15,
+          13,
+          14,
+          8,
+          9,
+          5,
+          4
+        ],
+        "score": 86,
+        "evidence": "The shaded first window and four explicit maxima make pooling checkable, while stride changes depend more heavily on code."
+      },
+      {
+        "reviewer": "B",
+        "components": [
+          17,
+          14,
+          13,
+          12,
+          8,
+          10,
+          5,
+          4
+        ],
+        "score": 83,
+        "evidence": "The shaded pooling window and explicit maxima support hand calculation, but the stated right shift uses an indexing rule that moves content left."
+      },
+      {
+        "reviewer": "C",
+        "components": [
+          18,
+          16,
+          13,
+          15,
+          9,
+          10,
+          5,
+          4
+        ],
+        "score": 90,
+        "evidence": "The shaded pooling window and four explicit maxima make the first output checkable, while stride changes rely more heavily on code listings."
+      }
+    ],
+    "median": 86
   }
 }

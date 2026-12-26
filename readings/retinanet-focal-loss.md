@@ -62,7 +62,7 @@ The focal loss function dynamically scales cross-entropy loss, where the scaling
 
 The paper explains the formulation of the focal loss using a binary classification case:
 
-$$
+```math
 \begin{equation}
 \text{CE}(p, y) =
  \begin{cases}
@@ -70,7 +70,7 @@ $$
  − \log(1 − p) \quad \ \text{if} \ y = -1
  \end{cases}  
 \end{equation}
-$$
+```
 
 - y is the ground truth class (label), and it's either y = 1 or y = -1
 - p is an estimated probability for label y = 1 with the range of [0, 1].
@@ -79,7 +79,7 @@ $$
 
 We can introduce a weighting factor α for class 1 and (1 - α) for class -1.
 
-$$
+```math
 \begin{equation}
 \text{Balanced CE}(p, y) =
  \begin{cases}
@@ -87,7 +87,7 @@ $$
  −(1- \alpha) \log(1 − p) \quad \ \text{if} \ y = -1
  \end{cases}
 \end{equation}
-$$
+```
 
 The range of α is [0, 1]. When α is more than 0.5, class 1 has more weight than class -1. Hence, the loss value for class -1 becomes less overall. For example, we can think of class -1 as an easy-to-classify class like the background and use α to reduce the loss values on it. They used the balanced cross-entropy as an experimental baseline for Focal Loss.
 
@@ -95,7 +95,7 @@ The range of α is [0, 1]. When α is more than 0.5, class 1 has more weight tha
 
 For simplicity, we define $p_t$ as the estimated probability of ground truth:
 
-$$
+```math
 \begin{equation}
 p_t =
  \begin{cases}
@@ -103,19 +103,19 @@ p_t =
  − \log(1 − p) \quad \ \text{if} \ y = -1
  \end{cases}
 \end{equation}
-$$
+```
 
-So, $p\_t$ gives the probability of class 1 when the ground truth is 1 and the probability of class -1 when the ground truth is -1.
+So, $`p\_t`$ gives the probability of class 1 when the ground truth is 1 and the probability of class -1 when the ground truth is -1.
 
 Then, we can rewrite the cross-entropy as follows:
 
-$$
+```math
 \text{CE}(p, y) = \text{CE}(p_t) = − \log(p_t)
-$$
+```
 
 Also, we can rewrite the balanced cross-entropy as follows:
 
-$$
+```math
 \begin{equation}
 \alpha_t =
  \begin{cases}
@@ -123,21 +123,21 @@ $$
  1 - \alpha \quad \ \text{if} \ y = -1
  \end{cases}
 \end{equation}
-$$
+```
 
 Therefore, 
 
-$$
+```math
 \text{Balanced CE}(p, y) = \text{Balanced CE}(p_t) = −\alpha_t \, \log(p_t)
-$$
+```
 
 ### Focal Loss
 
 The idea of Focal Loss is to dynamically put less weight on easy-to-classify classes. So, they incorporate the estimated probability to modulate the weighing factor.
 
-$$
+```math
 \alpha_t = (1 - p_t)^\gamma
-$$
+```
 
 When the estimated probability is high ($p_t \gt 0.5$), the model is more confident about the prediction (i.e., easier-to-classify examples like the background), and the weighting factor becomes smaller.
 
@@ -145,9 +145,9 @@ The focusing parameter γ≥0 is a hyper-parameter and allows us to adjust the r
 
 Now, we can define Focal Loss as follows:
 
-$$
+```math
 \text{FL}(p_t) = −(1 − p_t)^\gamma \log(p_t)
-$$
+```
 
 The below figure visualizes the focal loss for several values of γ in \[0, 5\].
 

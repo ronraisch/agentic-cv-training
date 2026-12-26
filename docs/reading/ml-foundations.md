@@ -206,9 +206,9 @@ Read exp(t) as e raised to t, where e ≈ 2.718. The natural logarithm ln asks w
 
 Write rᵢ for the observed price minus the prediction on sale i. With standard deviation σ, each Gaussian density contributes a factor proportional to exp(−rᵢ²/(2σ²)). Independence lets us multiply those factors. Taking ln turns the product into a sum. Negating that sum makes the most likely line the one with the smallest loss. All terms constant in the weights go into C.
 
-$$
+```math
 -\ln L(w)=C+\frac{1}{2\sigma^2}\sum_i r_i^2
-$$
+```
 
 For the trial line above the squared residuals sum to 8,000. At σ = 40 this adds 2.5 to C, while the perfect line adds zero. A value twice as far from the line adds four times as much. If sales have different known noise levels, each term gets its own denominator. Noisy observations then have less influence.
 
@@ -230,9 +230,9 @@ For spam filtering, a useful output is the chance that a message belongs to the 
 
 A two-unit change from 0 to 2 moves the probability from 0.50 to about 0.88. The same change from 2 to 4 only reaches about 0.98. Equal score increments have different probability effects.
 
-$$
+```math
 p=\frac{1}{1+e^{-z}}\qquad \ell=-y\ln p-(1-y)\ln(1-p)
-$$
+```
 
 Here z is the linear score, p the predicted spam probability and y the recorded label. A spam message has y = 1, so only −ln p remains. A legitimate message leaves −ln(1 − p). If the model gives spam probability 0.9, those losses are about 0.105 and 2.303 respectively. The two terms let one expression select the probability of the observed answer.
 

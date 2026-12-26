@@ -44,9 +44,9 @@ import numpy as np
 
 We will start with the most familiar linear regression, a straight-line fit to data.
 A straight-line fit is a model of the form
-$$
+```math
 y = ax + b
-$$
+```
 where $a$ is commonly known as the *slope*, and $b$ is commonly known as the *intercept*.
 
 Consider the following data, which is scattered about a line with a slope of 2 and an intercept of -5:
@@ -101,9 +101,9 @@ Model intercept: -4.99857708555
 We see that the results are very close to the inputs, as we might hope.
 
 The ``LinearRegression`` estimator is much more capable than this, however—in addition to simple straight-line fits, it can also handle multidimensional linear models of the form
-$$
+```math
 y = a_0 + a_1 x_1 + a_2 x_2 + \cdots
-$$
+```
 where there are multiple $x$ values.
 Geometrically, this is akin to fitting a plane to points in three dimensions, or fitting a hyper-plane to points in higher dimensions.
 
@@ -138,16 +138,16 @@ It still appears that this approach would be limited to strictly linear relation
 One trick you can use to adapt linear regression to nonlinear relationships between variables is to transform the data according to *basis functions*.
 We have seen one version of this before, in the ``PolynomialRegression`` pipeline used in [Hyperparameters and Model Validation](https://github.com/jakevdp/PythonDataScienceHandbook/blob/d66231454ef753818dc9213c9b5942e067266966/notebooks_v1/05.03-Hyperparameters-and-Model-Validation.ipynb) and [Feature Engineering](https://github.com/jakevdp/PythonDataScienceHandbook/blob/d66231454ef753818dc9213c9b5942e067266966/notebooks_v1/05.04-Feature-Engineering.ipynb).
 The idea is to take our multidimensional linear model:
-$$
+```math
 y = a_0 + a_1 x_1 + a_2 x_2 + a_3 x_3 + \cdots
-$$
+```
 and build the $x_1, x_2, x_3,$ and so on, from our single-dimensional input $x$.
 That is, we let $x_n = f_n(x)$, where $f_n()$ is some function that transforms our data.
 
 For example, if $f_n(x) = x^n$, our model becomes a polynomial regression:
-$$
+```math
 y = a_0 + a_1 x + a_2 x^2 + a_3 x^3 + \cdots
-$$
+```
 Notice that this is *still a linear model*—the linearity refers to the fact that the coefficients $a_n$ never multiply or divide each other.
 What we have effectively done is taken our one-dimensional $x$ values and projected them into a higher dimension, so that a linear fit can fit more complicated relationships between $x$ and $y$.
 
@@ -318,9 +318,9 @@ Such a penalty is known as *regularization*, and comes in several forms.
 
 Perhaps the most common form of regularization is known as *ridge regression* or $L_2$ *regularization*, sometimes also called *Tikhonov regularization*.
 This proceeds by penalizing the sum of squares (2-norms) of the model coefficients; in this case, the penalty on the model fit would be 
-$$
+```math
 P = \alpha\sum_{n=1}^N \theta_n^2
-$$
+```
 where $\alpha$ is a free parameter that controls the strength of the penalty.
 This type of penalized model is built into Scikit-Learn with the ``Ridge`` estimator:
 
@@ -341,9 +341,9 @@ One advantage of ridge regression in particular is that it can be computed very 
 ### Lasso regression ($L_1$ regularization)
 
 Another very common type of regularization is known as lasso, and involves penalizing the sum of absolute values (1-norms) of regression coefficients:
-$$
+```math
 P = \alpha\sum_{n=1}^N |\theta_n|
-$$
+```
 Though this is conceptually very similar to ridge regression, the results can differ surprisingly: for example, due to geometric reasons lasso regression tends to favor *sparse models* where possible: that is, it preferentially sets model coefficients to exactly zero.
 
 We can see this behavior in duplicating the ridge regression figure, but using L1-normalized coefficients:

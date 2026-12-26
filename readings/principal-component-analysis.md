@@ -248,9 +248,9 @@ For example, each image in the training set is defined by a collection of 64 pix
 
 
 
-$$
+```math
 x = [x_1, x_2, x_3 \cdots x_{64}]
-$$
+```
 
 
 
@@ -259,9 +259,9 @@ That is, to construct the image, we multiply each element of the vector by the p
 
 
 
-$$
+```math
 \text{image}(x) = x_1 \cdot\text{(pixel 1)} + x_2 \cdot\text{(pixel 2)} + x_3 \cdot\text{(pixel 3)} \cdots x_{64} \cdot\text{(pixel 64)}
-$$
+```
 
 
 
@@ -279,9 +279,9 @@ But the pixel-wise representation is not the only choice of basis. We can also u
 
 
 
-$$
+```math
 image(x) = \text{mean} + x_1 \cdot\text{(basis 1)} + x_2 \cdot\text{(basis 2)} + x_3 \cdot\text{(basis 3)} \cdots
-$$
+```
 
 
 

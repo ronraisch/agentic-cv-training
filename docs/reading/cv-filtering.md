@@ -82,9 +82,9 @@ The three equal weights are each 1/3, so the result is (0 + 9 + 0) / 3 = 3.
 
 A kernel is a small table of weights that slides across the input. Let f be the row, n the output position and g the weights at offsets k from −1 to 1. The sum below adds the three products. Correlation multiplies each weight by the sample at n + k. Convolution reverses the offset.
 
-$$
+```math
 (f*g)[n]=\sum_k g[k] f[n-k]
-$$
+```
 
 Our mean is symmetric so the flip is invisible. On [0, 0, 9], weights [−1, 0, 1] give +9 by correlation and −9 by convolution. Put all the weight at k = 1 instead and convolution copies the previous sample, shifting the row right. These rules are linear because each weight distributes over a sum. That lets us predict a filtered image by adding up the responses to individual bright pixels.
 

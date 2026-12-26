@@ -398,9 +398,9 @@ ax.hlines([-0.5, 0.5], 0, 100, linewidth=0.5, color='gray');
 
 **Exercise:** The Gaussian filter with variance $\sigma^2$ is given by:
 
-$$
+```math
 k_i = \frac{1}{\sqrt{2\pi}\sigma}\exp{\left(-\frac{(x_i - x_0)^2}{2\sigma^2}\right)}
-$$
+```
 
 1. Create this filter (for example, with width 9, center 4, sigma 1). (Plot it)
 2. Convolve it with the difference filter (with appropriate mode). (Plot the result)
@@ -778,9 +778,9 @@ imshow_all(smooth_mean, smooth_gaussian, titles=titles)
 
 Incidentally, for reference, let's have a look at what the Gaussian filter actually looks like. Technically, the value of the kernel at a pixel that is $r$ rows and $c$ cols from the center is:
 
-$$
+```math
 k_{r, c} = \frac{1}{2\pi \sigma^2} \exp{\left(-\frac{r^2 + c^2}{2\sigma^2}\right)}
-$$
+```
 
 Practically speaking, this value is pretty close to zero for values more than $4\sigma$ away from the center, so practical Gaussian filters are truncated at about $4\sigma$:
 

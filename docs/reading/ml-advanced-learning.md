@@ -147,9 +147,9 @@ Metric learning shapes a space so selected relationships correspond to distance 
 
 Take one shared weight. The motion loss has slope +2 there and the occlusion loss has slope −6. With total loss L = L₁ + λ L₂, where the subscripts denote motion and occlusion respectively, the combined slope is 2 − 6λ. At λ = ⅓ the two requests cancel. At λ = 1 the update runs opposite to what the motion task alone would prefer. Monitor each task on held-out tracks whenever you change λ.
 
-$$
+```math
 \frac{\partial L}{\partial w}=2-6\lambda
-$$
+```
 
 Combining image, metadata and text can improve predictions but also introduces missingness, synchronization and leakage risks. A multi-task network shares some parameters and has task-specific outputs. Loss weights, sampling frequencies and gradient scales determine which task dominates. Apparent regularization from auxiliary supervision can disappear if the auxiliary target leaks the main answer. Evaluate each output and relevant subgroups, not only a weighted training objective.
 

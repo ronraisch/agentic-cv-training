@@ -78,9 +78,9 @@ Suppose now that we are given the CIFAR-10 training set of 50,000 images (5,000 
 
 You may have noticed that we left unspecified the details of exactly how we compare two images, which in this case are just two blocks of 32 x 32 x 3. One of the simplest possibilities is to compare the images pixel by pixel and add up all the differences. In other words, given two images and representing them as vectors $ I_1, I_2 $ , a reasonable choice for comparing them might be the **L1 distance**:
 
-$$
+```math
 d_1 (I_1, I_2) = \sum_{p} \left| I^p_1 - I^p_2 \right|
-$$
+```
 
 Where the sum is taken over all pixels. Here is the procedure visualized:
 
@@ -146,9 +146,9 @@ If you ran this code, you would see that this classifier only achieves **38.6%**
 **The choice of distance.**
 There are many other ways of computing distances between vectors. Another common choice could be to instead use the **L2 distance**, which has the geometric interpretation of computing the euclidean distance between two vectors. The distance takes the form:
 
-$$
+```math
 d_2 (I_1, I_2) = \sqrt{\sum_{p} \left( I^p_1 - I^p_2 \right)^2}
-$$
+```
 
 In other words we would be computing the pixelwise difference as before, but this time we square all of them, add them up and finally take the square root. In numpy, using the code from above we would need to only replace a single line of code. The line that computes the distances:
 

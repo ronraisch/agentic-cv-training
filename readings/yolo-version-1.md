@@ -157,9 +157,9 @@ YOLO predicts the confidence score for each bounding box. The confidence score r
 
 Both values are predictions. If __Pr(Object)__ is closer to 1, the model is more confident that an object's center exists within the grid cell. If __IoU(bbox, gt)__ is closer to 1, the model is more confident that the bounding box well approximates the ground truth. Mathematically, the confidence score is defined as follows:
 
-$$
+```math
 \text{confidence\_score} = \text{Pr}(\text{Object}) \times \text{IoU}\_{\text{pred}}^{\text{truth}}
-$$
+```
 
 Therefore, when the Pr(Object) and IoU(bbox, gt) are close to 1, the confidence score becomes close to 1. When Pr(Object) is closer to zero, the model is less confident that an object's center exists within the grid cell. In other words, it doesn't think any object has the center in the grid cell. In this case, IoU does not matter at all. So, it makes sense to multiply these two values and call it the confidence score. Both values must be closer to 1 to have high confidence.
 
@@ -191,15 +191,15 @@ YOLO predicts 20 class probabilities per grid cell. It tells what kind of object
 
 A class probability in a grid cell only matters when an object's center locates in the grid cell. In other words, the class probabilities are conditional on the grid cell's objectness score Pr(Object).
 
-$$
+```math
 \text{class\_conditional\_probability} = \text{Pr}(\text{Class}\_i|\text{Object})
-$$
+```
 
 So, if a grid cell has a low objectness score, the probability of that cell being responsible for any class will be low, which we can see in the following formula:
 
-$$
+```math
 \text{class\_probability} = \text{Pr}(\text{Class}\_i) = \text{Pr}(\text{Class}\_i|\text{Object}) \times \text{Pr}(\text{Object})
-$$
+```
 
 This value should be high (i.e., closer to 1) when the grid cell has a high objectness score and a high conditional class probability. For example, YOLO should output a high probability of the dog class for the grid cell that contains the center of a dog. 
 
@@ -207,12 +207,12 @@ This value should be high (i.e., closer to 1) when the grid cell has a high obje
 
 Furthermore, the model should predict a bounding box with high confidence, indicated by the expected IoU between the predicted bounding box and the ground truth. Altogether, we can calculate class-specific confidence scores for each box:
 
-$$
+```math
 \begin{align}  
 \text{class\_confidence\_score} &= \text{Pr}( \text{Class}\_i | \text{Object} ) \times \text{Pr}(\text{Object}) \times \text{IoU}\_{ \text{pred} }^{ \text{truth} } \\
 &= \text{Pr}( \text{Class}\_i ) \times \text{IoU}\_{ \text{pred} }^{ \text{truth} }  
 \end{align}
-$$
+```
 
 The class-specific confidence level indicates how confident the model thinks a particular class object appears within the bounding box and how well it fits the object.
 

@@ -86,11 +86,17 @@ But how do we equalize all these variations? How can we abstract as much as poss
 Simply put, we need to perform some sort of normalization on all the depth maps we want to train on and evaluate metrics with. Here is an idea: we want to create a loss function that doesn't consider the scale of the environment or the various shifts. The remaining task is to translate this idea into mathematical terms.
 
 >Concretely, the depth value is first transformed into the disparity space by $d = \frac{1}{t}$ and then normalized to $0 \sim 1$ on each depth map. To enable multi-dataset joint training, we adopt the affine-invariant loss to ignore the unknown scale and shift of each sample:
-$$\mathcal{L}_1 = \frac{1}{HW} \sum_{i=1}^{HW} \rho(d_i^*, d_i),$$
+```math
+\mathcal{L}_1 = \frac{1}{HW} \sum_{i=1}^{HW} \rho(d_i^*, d_i),
+```
 where $d_i^*$ and $d_i$ are the prediction and ground truth, respectively. And $\rho$ is the affine-invariant mean absolute error loss: $\rho(d_i^*, d_i) = \left| \hat{d}_i^* - \hat{d}_i \right|$, where $\hat{d}_i^*$ and $\hat{d}_i$ are the scaled and shifted versions of the prediction $d_i^*$ and ground truth $d_i$:
-$$\hat{d}_i = \frac{d_i - t(d)}{s(d)},$$
+```math
+\hat{d}_i = \frac{d_i - t(d)}{s(d)},
+```
 where $t(d)$ and $s(d)$ are used to align the prediction and ground truth to have zero translation and unit scale:
-$$t(d) = \mathrm{median}(d), \quad s(d) = \frac{1}{HW} \sum_{i=1}^{HW} \left| d_i - t(d) \right|.$$
+```math
+t(d) = \mathrm{median}(d), \quad s(d) = \frac{1}{HW} \sum_{i=1}^{HW} \left| d_i - t(d) \right|.
+```
 
 In fact, there are many other methods and functions that help eliminate scale and shifts. There are also different additions to loss functions, such as gradient loss, which focuses not on the pixel values themselves but on how quickly they change (hence the name — gradient). You can read more about this in the [MiDaS](https://arxiv.org/abs/1907.01341) paper, i'll include a list of useful literature at the end. Let's briefly discuss metrics before moving on to the most exciting part — fine-tuning on absolute depth using a custom dataset.
 

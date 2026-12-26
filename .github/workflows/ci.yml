@@ -7,6 +7,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - run: python3 tools/check_reading_math.py
       - name: Check that the onboarding entry points exist
         shell: bash
         run: |
