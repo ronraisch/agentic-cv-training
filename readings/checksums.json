@@ -402,7 +402,6 @@
     "illustrated-stable-diffusion.md": "c2f1ccd779fc292a7de8e85420d71ca971a86b14799354d6c759dfd796326fbd",
     "illustrated-transformer.md": "0266226bc86e1f306b732af80cc6d686072be7bc92bbefaee1cf3be399252ced",
     "image-augmentation.md": "d71cfb0adb197e353ae3ffcd67ac9f6343f39a40046ea6129f2edfe0ee1719d8",
-    "image-basics.md": "a465c3f612d9eb9aa558439832e58e9ad983a2970b448a5bdc80e08d8251377d",
     "image-classification-efficientnet-fine-tuning.md": "41d13c56e9c87afc8e0408c6f160c3cee3dbcb9ff4171db24430ae6105fc8583",
     "int8-grid.md": "bb2f9ff4bc0b84142dd9807bc7ef598db3ce97a68515019c23af46b784b55452",
     "k-means.md": "b20b569f40f16facf939f155c8d47490be6388d2cc8f4d87b5d3fc6072ffc156",
@@ -2240,31 +2239,6 @@
     "online_images": [],
     "source_sha256": "43a9ee3dafcaef44e3295ec81341529a2a1716d87fdcc0a548ecee91cc291357"
   },
-  "image-basics.md": {
-    "media": [
-      "media/001641d47e739646537cb428.png",
-      "media/17833eddeea8d54d4887aaba.png",
-      "media/19e05d02d0544fb34000a217.jpg",
-      "media/22c9c8973679b655464da67d.png",
-      "media/29fed6f69b8e245feb2a8b83.jpg",
-      "media/545d0b7b8e9fbd33ebef7b5a.png",
-      "media/732ece7e83d516f59f63acb3.jpg",
-      "media/8408905d6bd67e5fa9c11035.jpg",
-      "media/8d3e6d1a4cc5c584ae25743b.png",
-      "media/9369cb9a9d309ee36b5f89a8.jpg",
-      "media/b072eb9e87f33c98ba5cf730.png",
-      "media/b59bfdd11073f34ee9f74431.png",
-      "media/bcaffbf42b4a1207fa7bac63.png",
-      "media/c051ac12469afafaddf5b3cf.png",
-      "media/c91e3106acbf680381651bb0.png",
-      "media/c9fff160cf6dbe143d30e5b5.png",
-      "media/e029682d1ede48f5e04b5db7.png",
-      "media/eae24e82ab4eb9a6612dcba2.png",
-      "media/f43728745706bacab1738d6c.jpg"
-    ],
-    "online_images": [],
-    "source_sha256": "df2ffefc51047cdcdb1224d16e5359ccc208c04f65f82c9e81d5c9a4171351d4"
-  },
   "image-classification-efficientnet-fine-tuning.md": {
     "media": [
       "media/024c93f8ed97c57dc66b334a.png",
@@ -2277,33 +2251,6 @@
     ],
     "online_images": [],
     "source_sha256": "d409f3daf36761c4d32468d789d50f020c7b18fcdb6e8f4386d8a64a4cb3867a"
-  },
-  "image-processing": {
-    "upstream_files": {
-      "LICENSE.md": "18e8f47d59cbfeceb31226ab9617fe195faa88b206fa7fe75e0bd0ac7422cf3c",
-      "episodes/02-image-basics.md": "df2ffefc51047cdcdb1224d16e5359ccc208c04f65f82c9e81d5c9a4171351d4",
-      "episodes/data/eight.tif": "20920cf0b77d680e08b472a3fa6cec29d9d276c520d74893b5a21917684bf4f5",
-      "episodes/data/tree.jpg": "1b895a8643b965d891b39c31de6cb6ad20c6d113f7058a6d6da870492bae2319",
-      "episodes/fig/cartesian-coordinates.png": "22c9c8973679b655464da67d8cf9c4c8eab291b5a7285ff0893cd4fc69d82665",
-      "episodes/fig/checkerboard-blue-channel.png": "8d3e6d1a4cc5c584ae25743b4c15d76c1edd02b0b676490cba6f28370e65516c",
-      "episodes/fig/checkerboard-green-channel.png": "b59bfdd11073f34ee9f74431002c45191e8dfaa1abc361399d40a1f1c86c554a",
-      "episodes/fig/checkerboard-red-channel.png": "c051ac12469afafaddf5b3cf9b7a32502df04e7721a521e0402f2cc6831b991c",
-      "episodes/fig/checkerboard.png": "001641d47e739646537cb4287e334c9e653c6b211f736c59a6784909011d07db",
-      "episodes/fig/colour-table.png": "c91e3106acbf680381651bb04edf2f0e218937be5d888c778a9b749ee9939e56",
-      "episodes/fig/eight.png": "eae24e82ab4eb9a6612dcba234880428157c8f5083a11f2f3c741763ecaabb65",
-      "episodes/fig/five.png": "17833eddeea8d54d4887aaba39676994d7a36df99db7fb9262fee64cd3a5f555",
-      "episodes/fig/grayscale.png": "b072eb9e87f33c98ba5cf7300d31fb6138d0f0e1137019b5a58b811a21824ff3",
-      "episodes/fig/image-coordinates.png": "545d0b7b8e9fbd33ebef7b5aa88ba8480c80434e2354d941faeb018c4fa50e11",
-      "episodes/fig/left-hand-coordinates.png": "c9fff160cf6dbe143d30e5b5f9bdcad17f97b993486f5f5c14e8d1d207d19d8d",
-      "episodes/fig/maize-seedling-enlarged.jpg": "732ece7e83d516f59f63acb3826beb49b7583f0912cc14133747919879c68500",
-      "episodes/fig/maize-seedling-original.jpg": "19e05d02d0544fb34000a21794452845500a2050e5316bdfdc77be63b0248bcb",
-      "episodes/fig/quality-histogram.jpg": "29fed6f69b8e245feb2a8b83ad2a2a7575c0b4cdb4de99d4ed3463f404a7fe76",
-      "episodes/fig/quality-jpg.jpg": "f43728745706bacab1738d6c68d3bee74a66b13e8753fa3a9269fdcb11080bee",
-      "episodes/fig/quality-original.jpg": "8408905d6bd67e5fa9c11035538b811570ad923e545752b61dbfa798e6b3f0c5",
-      "episodes/fig/quality-tif.jpg": "9369cb9a9d309ee36b5f89a833f13104405acb3ca270ed73e44b2bb5c155efa9",
-      "episodes/fig/three-colours.png": "e029682d1ede48f5e04b5db719617e1f9095dc4140101ae688e65e8baa6fab17",
-      "episodes/fig/zero.png": "bcaffbf42b4a1207fa7bac63891fa627d772f1593c05de20faed28d928e2e569"
-    }
   },
   "int8-grid.md": {
     "media": [

@@ -9936,54 +9936,54 @@
     ]
   },
   "image-basics.md": {
-    "title": "Image Basics",
+    "title": "Introduction to Digital Images",
     "selected": true,
-    "median": 92,
+    "median": 89,
     "reviews": [
       {
         "reviewer": "A",
-        "score": 92,
+        "score": 90,
         "components": [
-          19,
           20,
+          19,
           14,
           12,
-          7,
           10,
-          5,
-          5
+          9,
+          4,
+          2
         ],
-        "evidence": "Pixel zoom, a single NumPy edit and compression figures explain representation. The BMP storage-order explanation overlooks bottom-up bitmaps."
+        "evidence": "The flower zoom, coordinate grid and RGB diagram build from a familiar scene to numbers. The original gives conflicting blue values for dark yellow."
       },
       {
         "reviewer": "B",
-        "score": 91,
+        "score": 89,
         "components": [
+          20,
           19,
-          19,
-          13,
-          12,
-          8,
+          14,
+          11,
           10,
-          5,
-          5
+          9,
+          4,
+          2
         ],
-        "evidence": "The 5×3 digit and RGB panels reinforce the explanation. The format summary says PNG is RGB only despite the grayscale discussion."
+        "evidence": "The grid separates position from value. Slider challenges connect numbers to color, though RGB gamut is overstated."
       },
       {
         "reviewer": "C",
-        "score": 92,
+        "score": 89,
         "components": [
-          19,
-          19,
-          14,
+          20,
+          20,
+          13,
           12,
-          8,
           10,
-          5,
-          5
+          9,
+          3,
+          2
         ],
-        "evidence": "The digit, coordinate diagrams and compression exercises work together. Setup and format detail slow a first pass."
+        "evidence": "The RGB overlay and sliders give immediate feedback. The dark yellow example conflicts with the table."
       }
     ]
   },

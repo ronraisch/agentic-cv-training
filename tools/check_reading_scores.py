@@ -70,6 +70,11 @@ def check():
             assert (
                 hashlib.sha256((ROOT / path).read_bytes()).hexdigest() == image["local_sha256"]
             ), path
+    # A standalone <br> can leave the following Markdown image as literal text.
+    browser = (ROOT / "image-basics.html").read_text()
+    images = re.findall(r'<img [^>]*src="([^"]+)"', browser)
+    expected = [p for p in editions["image-basics.md"]["assets"] if p.endswith((".jpg", ".png"))]
+    assert len(images) == 5 and sorted(images) == sorted(expected), images
     for name in [*editions, lesson]:
         text = (ROOT / name).read_text()
         for target in re.findall(r'!\[[^\n]*?\]\(([^)]+)\)|<img[^>]*?src="([^"]+)"', text):

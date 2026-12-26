@@ -91,7 +91,7 @@ The new panel assessed practical application within each lesson’s objective, i
 | [Broadcasting arrays](computation-on-arrays-broadcasting.md) | 94 | 96 | 93 | **94** | Ghost cells and a failed shape match explain broadcasting before the grid example. |
 | [Contingent: A Fully Dynamic Build System](contingent.md) | 92 | 95 | 97 | **95** | Document dependency graphs make stale outputs concrete but the complete scheduler is demanding. |
 | [A Web Crawler With asyncio Coroutines](crawler.md) | 91 | 91 | 95 | **91** | Evolving a crawler exposes callback complexity but early coroutine syntax dates the implementation. |
-| [Image Basics](image-basics.md) | 92 | 91 | 92 | **92** | Pixel zoom, a single NumPy edit and compression figures explain representation. The BMP storage-order explanation overlooks bottom-up bitmaps. |
+| [Introduction to Digital Images](image-basics.md) | 90 | 89 | 89 | **89** | The flower zoom, coordinate grid and RGB diagram build from a familiar scene to numbers. The original gives conflicting blue values for dark yellow. |
 | [Filtering images, gradients and convolution](1-image-filters.md) | 94 | 96 | 96 | **96** | Step signals lead to image filters and reveal the cost of smoothing edges. |
 | [An Interactive Guide to the Fourier Transform](interactive-fourier.html) | 90 | 91 | 88 | **90** | The smoothie analogy becomes a concrete reconstruction of a spike by rotating vectors, but the formal derivation is brief. |
 | [Image thresholding](thresholding.md) | 87 | 93 | 96 | **93** | Uneven lighting motivates adaptive thresholds and histograms reveal noise effects. |

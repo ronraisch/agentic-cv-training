@@ -45,7 +45,7 @@ Try [the offline FastAPI exercise with Python requests](research-api.html#reques
 
 ### How a computer represents an image
 
-- [Image basics · pixels, arrays and color](image-basics.md) · 92 · [Source](https://datacarpentry.github.io/image-processing/02-image-basics.html)
+- [Introduction to Digital Images](image-basics.md) · 89 · [Source](https://web.stanford.edu/class/cs101/image-1-introduction.html)
 
 - [Vision tasks · what goes in and what comes out](vision-tasks.html) · 93 · [Source](https://d2l.ai/chapter_computer-vision/bounding-box.html)
 

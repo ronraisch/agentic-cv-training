@@ -1,5 +1,5 @@
 <!-- reading-navigation -->
-[← Previous · AI Coding Dictionary](ai-coding-dictionary.md) · [Contents](README.md) · [Next · Image basics · pixels, arrays and color →](image-basics.md)
+[← Previous · AI Coding Dictionary](ai-coding-dictionary.md) · [Contents](README.md) · [Next · Introduction to Digital Images →](image-basics.md)
 <!-- /reading-navigation -->
 
 # Matt Pocock’s skills for coding agents
@@ -1891,5 +1891,5 @@ When the shape of that interface is itself in question (how deep the module is, 
 </details>
 
 <!-- reading-navigation -->
-[← Previous · AI Coding Dictionary](ai-coding-dictionary.md) · [Contents](README.md) · [Next · Image basics · pixels, arrays and color →](image-basics.md)
+[← Previous · AI Coding Dictionary](ai-coding-dictionary.md) · [Contents](README.md) · [Next · Introduction to Digital Images →](image-basics.md)
 <!-- /reading-navigation -->

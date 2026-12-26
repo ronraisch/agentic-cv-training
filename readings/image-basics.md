@@ -1,1191 +1,163 @@
 <!-- reading-navigation -->
-[Open full HTML edition](image-basics.html) · [← Previous · Matt Pocock’s skills for coding agents](matt-pocock-skills.md) · [Contents](README.md) · [Next · Vision tasks · what goes in and what comes out →](vision-tasks.html)
+[← Previous · Matt Pocock’s skills for coding agents](matt-pocock-skills.md) · [Contents](README.md) · [Next · Vision tasks · what goes in and what comes out →](vision-tasks.html)
 <!-- /reading-navigation -->
 
-> [Reading index](README.md) · [Original](https://datacarpentry.github.io/image-processing/02-image-basics.html) · [Pinned source](https://github.com/datacarpentry/image-processing/blob/4eb7d3c33d95a993fd563fb07d64465969c963f4/episodes/02-image-basics.md)<br>
-> Copyright © The Carpentries and Data Carpentry contributors · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) · [LICENSE.md](licenses/image-processing-LICENSE.md.txt)<br>
-> Markdown edition. Formatting and resource links converted for this collection.
+> [Original](https://web.stanford.edu/class/cs101/image-1-introduction.html) · Nick Parlante, Stanford CS101 · [CC BY-SA 3.0 US](licenses/image-basics.txt)<br>
+> Offline edition with local images and RGB sliders. We corrected two number typos in the RGB examples. Here “any color” means a color within the display’s RGB range.
 
 ---
 
-# Image Basics
+# Image-1 Introduction to Digital Images
 
-Example files: [eight.tif](https://datacarpentry.github.io/image-processing/data/eight.tif) and [tree.jpg](https://datacarpentry.github.io/image-processing/data/tree.jpg).
+In this section we'll look at how digital images work. (Hat tip to Mark Guzdial and Barbara Ericson for promoting the [media computation](http://coweb.cc.gatech.edu/mediaComp-teach) idea of using images, sounds etc. to introduce computing.)
 
+## Digital Images
 
+- Digital images are everywhere
+- Look natural, smooth
+- Behind the scenes: lots of little numbers
+- Aside: more compelling internet use: text or images?
 
-**Objectives**
+You see images on computers all the time. Here we will look behind the curtain, seeing how images are put together. What looks like a whole image to us, in the computer is a structure made of many little numbers.
 
+Here is a digital image of some yellow flowers:<br>
+![yellow flowers](media/cs101/flowers.jpg)
 
-- Define the terms bit, byte, kilobyte, megabyte, etc.
-- Explain how a digital image is composed of pixels.
-- Recommend using imageio (resp. scikit-image) for I/O (resp. image processing) tasks.
-- Explain how images are stored in NumPy arrays.
-- Explain the left-hand coordinate system used in digital images.
-- Explain the RGB additive colour model used in digital images.
-- Explain the order of the three colour values in scikit-image images.
-- Explain the characteristics of the BMP, JPEG, and TIFF image formats.
-- Explain the difference between lossy and lossless compression.
-- Explain the advantages and disadvantages of compressed image formats.
-- Explain what information could be contained in image metadata.
+## Zoom In - Pixels
 
+- Zoom in 10x on upper left flower
+- The image is made of "pixels"
+- Each pixel: small, square, one color
+- Perceive the whole scene, not tiny pixels
+- "megapixel" is 1 million pixels
+- How many pixels in an image 800 pixel wide, 600 pixels high?<br>
+  - just multiply<br>
+  - 800 x 600 = 480,000 pixels = 0.48 megapixels
+- Typical digital image = 5-20 megapixels
 
+![zoom in to see pixels](media/cs101/flowers-pixels.png)
 
-**Questions**
+Zooming in on the upper left flower, we can see that it is actually made of many square "pixels", each showing one color.
 
+## X/Y Grid of Pixels
 
-- How are images represented in digital format?
+We will not work with individual x/y coordinates too much. You just need to appreciate that there is this x/y coordinate system, so that every pixel in an image has some x/y coordinate that identifies its location within the image grid.
 
+- Pixels are organized as a x/y grid
+- x=0, y=0 "origin" **upper left corner** - aka (0, 0)
+- X grows going to the right
+- Y grows going down
+- Just like typesetting a page of text
+- x=0, y=0 "origin" at upper left - (0, 0)
+- x=1, y=0 neighbor to the right of origin - (1, 0)
+- x=0, y=1 neighbor below the origin - (0, 1)
 
-The images we see on hard copy, view with our electronic devices,
-or process with our programs are represented and stored in the computer
-as numeric abstractions, approximations of what we see with our eyes in the real world.
-Before we begin to learn how to process images with Python programs,
-we need to spend some time understanding how these abstractions work.
+![grid of pixels with x,y coordinates](media/cs101/image-diagram1.png)
 
+Now let's talk about colors.
 
-**Callout**
+## History Aside - Newton's Color Prism
 
+- One of Newton's famous experiments
+- White light - broken up into pure colors, continuous
+- Red, orange, yellow, green, blue, indigo, violet (ROY G BIV)
+- Mix select colors to make other colors
+- Like running the experiment backwards to make white
 
-Feel free to make use of the [available cheat-sheet](https://datacarpentry.github.io/image-processing/files/cheatsheet.html) as a guide for the rest of the course material. View it online, share it, or print the [PDF](https://datacarpentry.github.io/image-processing/files/cheatsheet.pdf)!
+![newton prism experiment](media/cs101/newton-prism.jpg)
 
+Sir Isaac Newton did the famous prism experiment in 1665, showing that white light is made up of a spectrum pure colored light. Here is a picture of the experiment on my floor. White sunlight is coming in from the left into the glass triangular prism which splits up the light. Coming out of the prism we have a continuous range of pure colors, and a few are picked out by name: red, orange, yellow, green, blue, indigo, violet (ROY G BIV).
 
-## Pixels
+## RGB Color Scheme - Red Green Blue
 
-It is important to realise that images are stored as rectangular arrays
-of hundreds, thousands, or millions of discrete "picture elements,"
-otherwise known as *pixels*.
-Each pixel can be thought of as a single square point of coloured light.
+- How to represent the color of a pixel?
+- RGB - red/green/blue scheme
+- Make any color by combining red/green/blue lights
+- There are other schemes, but RGB is very common
+- Note: mixing lights works differently from mixing paints
+- Aside: technically color is a 3-dimensional space, not getting into details<br>
+  - The Newton prism shows the "hue" dimension<br>
+  - Other dimensions are brightness and saturation (pastel)
 
-For example, consider this image of a maize seedling,
-with a square area designated by a red box:
+How to represent the color of a pixel? The red/green/blue (RGB) scheme is one popular way of representing a color in the computer. In RGB, every color is defined as a particular combination of pure red, green, and blue light.
 
-![Original size image](media/19e05d02d0544fb34000a217.jpg)
+## RGB Explorer
 
-Now, if we zoomed in close enough to see the pixels in the red box,
-we would see something like this:
+The best way to see how RGB works is to just play with. This [RGB Explorer](media/cs101/image-rgb-explorer.html) page which shows how any color can be made by combining red, green, and blue light. Each light is encoded as a number from 0 (off) to 255 (brightest).
 
-![Enlarged image area](media/732ece7e83d516f59f63acb3.jpg)
+## RGB - Three Numbers
 
-Note that each square in the enlarged image area - each pixel -
-is all one colour,
-but that each pixel can have a different colour from its neighbors.
-Viewed from a distance,
-these pixels seem to blend together to form the image we see.
+- Make any color by combining red/green/blue light
+- Each red/green/blue light is represented by a number 0..255<br>
+  255 = maximum brightness<br>
+  0 = turned off
+- Therefore any color can represented by three numbers 0..255
+- Not just 0 and 255, intermediate values 12, 238, 39
+- e.g. r:250 g:10 b:240 - purple, or just say "250 10 240"
+- e.g. r:100 g:100 b:0 - dark yellow, or just say "100 100 0"
 
-Real-world images are typically made up of a vast number of pixels,
-and each of these pixels is one of potentially millions of colours.
-While we will deal with pictures of such complexity in this lesson,
-let's start our exploration with just 15 pixels in a 5 x 3 matrix with 2 colours,
-and work our way up to that complexity.
+So essentially, any color can be encoded as three numbers .. one each for red, green, and blue.
 
+| Color       | Red number | Green number | Blue number |
+|-------------|------------|--------------|-------------|
+| red         | 255        | 0            | 0           |
+| purple      | 255        | 0            | 255         |
+| yellow      | 255        | 255          | 0           |
+| dark yellow | 100        | 100          | 0           |
+| white       | 255        | 255          | 255         |
+| black       | 0          | 0            | 0           |
 
-**Callout**
+In RGB, a color is defined as a mixture of pure red, green, and blue lights of various strengths. Each of the red, green and blue light levels is encoded as a number in the range 0..255, with 0 meaning zero light and 255 meaning maximum light.
 
+So for example (red=255, green=100, blue=0) is a color where red is maximum, green is medium, and blue is not present at all, resulting in a shade of orange. In this way, specifying the brightness 0..255 for the red, blue, and green color components of the pixel, any color can be formed.
 
-## Matrices, arrays, images and pixels
+**Pigment Note** -- you may have mixed color paints, such as adding red and green paint together. That sort of "pigment" color mixing works totally differently from the "light" mixing we have here. Light mixing is, I think, easier to follow, and in any case, is the most common way that computers store and manipulate images.
 
-A **matrix** is a mathematical concept - numbers evenly arranged in a rectangle. This can be a two-dimensional rectangle,
-like the shape of the screen you're looking at now. Or it could be a three-dimensional equivalent, a cuboid, or have
-even more dimensions, but always keeping the evenly spaced arrangement of numbers. In computing, an **array** refers
-to a structure in the computer's memory where data is stored in evenly spaced **elements**. This is strongly analogous
-to a matrix. A NumPy array is a **type** of variable (a simpler example of a type is an integer). For our purposes,
-the distinction between matrices and arrays is not important, we don't really care how the computer arranges our data
-in its memory. The important thing is that the computer stores values describing the pixels in images, as arrays. And
-the terms matrix and array will be used interchangeably.
+It's not required that you memorize, say, what blue=137 looks like. You just need to know the most common RGB patterns we use.
 
+## You Try It Challenge
 
-## Loading images
+1\. In the [RGB Explorer](media/cs101/image-rgb-explorer.html), play with the sliders to make the light tan color of a cafe latte.
 
-As noted, images we want to analyze (process) with Python are loaded into arrays.
-There are multiple ways to load images. In this lesson, we use imageio, a Python
-library for reading (loading) and writing (saving) image data, and more specifically
-its version 3. But, really, we could use any image loader which would return a
-NumPy array.
+2\. Figure out how to make orange
 
-```python
-"""Python library for reading and writing images."""
+3\. Figure out how to make brown. Brown is basically dark orange.
 
-import imageio.v3 as iio
-```
+## In Class Demo - Super Bright LEDs
 
-The `v3` module of imageio (`imageio.v3`) is imported as `iio` (see note in
-the next section).
-Version 3 of imageio has the benefit of supporting nD (multidimensional) image data
-natively (think of volumes, movies).
+Demo! [MaxM RGB Module](http://thingm.com/products/blinkm-maxm/)
 
-Let us load our image data from disk using
-the `imread` function from the `imageio.v3` module.
+Incandescent lights can pass through a filter to give colored light. In contrast, LEDs intrinsically emit light of a specific color.
 
-```python
-eight = iio.imread(uri="data/eight.tif")
-print(type(eight))
-```
+- Show pure red green blue - LED light
+- Show 2-color combinations
+- Show white
 
-```output
-<class 'numpy.ndarray'>
-```
+## Image Diagram with RGB
 
-Note that, using the same image loader or a different one, we could also read in
-remotely hosted data.
+- Now have the complete diagram of an image
+- Pixels in a grid, each identified by an x,y coordinate
+- Each pixel has 3 numbers to define its color
+- Written as "red:6 green:250 blue:7"
+- Or just "6 250 7"
 
+![grid of pixels with x,y coordinates and RGB numbers](media/cs101/image-diagram2.png)
 
-**Callout**
+## 2 CS Themes: Lots of Little Numbers + Editing
 
+- Start with whole image
+- Theme 1: image is "atomized" into lots of little numbers in the computer
+- Theme 2: How do you change an image on the computer?
+- Change some of the numbers → changes the image
+- e.g. go through and halve all the red values
+- That's where we're going
 
-## Why not use `skimage.io.imread()`?
+We started with a whole image, and reduced it to a big collection of small elements. This a common theme in computer science -- what looks like a complicated whole is "atomized" in the computer (made up of a very large collection of very simple elements).
 
-The scikit-image library has its own function to read an image,
-so you might be asking why we don't use it here.
-Actually, `skimage.io.imread()` uses `iio.imread()` internally when loading an image into Python.
-It is certainly something you may use as you see fit in your own code.
-In this lesson, we use the imageio library to read or write images,
-while scikit-image is dedicated to performing operations on the images.
-Using imageio gives us more flexibility, especially when it comes to
-handling metadata.
+So we can start with a whole, textured digital image of something. Then break it down into small square pixels. Then each pixel breaks down to 3 numbers in the range 0-255. This is a typical computer pattern -- something large and complicated is broken down and represented as a lot of little numbers if you look behind the scenes.
 
-
-
-**Callout**
-
-
-## Beyond NumPy arrays
-
-Beyond NumPy arrays, there exist other types of variables which are array-like. Notably,
-[pandas.DataFrame](https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.html)
-and [xarray.DataArray](https://docs.xarray.dev/en/stable/generated/xarray.DataArray.html)
-can hold labeled, tabular data.
-These are not natively supported in scikit-image, the scientific toolkit we use
-in this lesson for processing image data. However, data stored in these types can
-be converted to `numpy.ndarray` with certain assumptions
-(see `pandas.DataFrame.to_numpy()` and `xarray.DataArray.data`). Particularly,
-these conversions ignore the sampling coordinates (`DataFrame.index`,
-`DataFrame.columns`, or `DataArray.coords`), which may result in misrepresented data,
-for instance, when the original data points are irregularly spaced.
-
-
-## Working with pixels
-
-First, let us add the necessary imports:
-
-```python
-"""Python libraries for learning and performing image processing."""
-
-import ipympl
-import matplotlib.pyplot as plt
-import numpy as np
-import skimage as ski
-```
-
-
-**Callout**
-
-
-## Import statements in Python
-
-In Python, the `import` statement is used to
-load additional functionality into a program.
-This is necessary when we want our code to do something more specialised,
-which cannot easily be achieved with the limited set of basic tools and
-data structures available in the default Python environment.
-
-Additional functionality can be loaded as a single function or object,
-a module defining several of these, or a library containing many modules.
-You will encounter several different forms of `import` statement.
-
-```python
-import skimage                 # form 1, load whole skimage library
-import skimage.draw            # form 2, load skimage.draw module only
-from skimage.draw import disk  # form 3, load only the disk function
-import skimage as ski          # form 4, load all of skimage into an object called ski
-```
-
-
-<details>
-<summary>Spoiler</summary>
-
-
-## Further explanation
-
-In the example above, form 1 loads the entire scikit-image library into the
-program as an object.
-Individual modules of the library are then available within that object,
-e.g., to access the `disk` function used in [the drawing episode](https://datacarpentry.github.io/image-processing/04-drawing.html),
-you would write `skimage.draw.disk()`.
-
-Form 2 loads only the `draw` module of `skimage` into the program.
-The syntax needed to use the module remains unchanged:
-to access the `disk` function,
-we would use the same function call as given for form 1.
-
-Form 3 can be used to import only a specific function/class from a library/module.
-Unlike the other forms, when this approach is used,
-the imported function or class can be called by its name only,
-without prefixing it with the name of the library/module from which it was loaded,
-i.e., `disk()` instead of `skimage.draw.disk()` using the example above.
-One hazard of this form is that importing like this will overwrite any
-object with the same name that was defined/imported earlier in the program,
-i.e., the example above would replace any existing object called `disk`
-with the `disk` function from `skimage.draw`.
-
-Finally, the `as` keyword can be used when importing,
-to define a name to be used as shorthand for the library/module being imported.
-This name is referred to as an alias. Typically, using an alias (such as
-`np` for the NumPy library) saves us a little typing.
-You may see `as` combined with any of the other first three forms of `import` statements.
-
-Which form is used often depends on
-the size and number of additional tools being loaded into the program.
-
-
-</details>
-
-
-
-Now that we have our libraries loaded,
-we will run a Jupyter Magic Command that will ensure our images display
-in our Jupyter document with pixel information that will help us
-more efficiently run commands later in the session.
-
-```python
-%matplotlib widget
-```
-
-With that taken care of, let us display the image we have loaded, using
-the `imshow` function from the `matplotlib.pyplot` module.
-
-```python
-fig, ax = plt.subplots()
-ax.imshow(eight)
-```
-
-![Image of 8](media/eae24e82ab4eb9a6612dcba2.png)
-
-You might be thinking,
-"That does look vaguely like an eight,
-and I see two colours but how can that be only 15 pixels".
-The display of the eight you see does use a lot more screen pixels to
-display our eight so large, but that does not mean there is information
-for all those screen pixels in the file.
-All those extra pixels are a consequence of our viewer creating
-additional pixels through interpolation.
-It could have just displayed it as a tiny image using only 15 screen pixels if
-the viewer was designed differently.
-
-While many image file formats contain descriptive metadata that can be essential,
-the bulk of a picture file is just arrays of numeric information that,
-when interpreted according to a certain rule set,
-become recognizable as an image to us.
-Our image of an eight is no exception,
-and `imageio.v3` stored that image data in an array of arrays making
-a 5 x 3 matrix of 15 pixels.
-We can demonstrate that by calling on the shape property of our image variable
-and see the matrix by printing our image variable to the screen.
-
-```python
-print(eight.shape)
-print(eight)
-```
-
-```output
-(5, 3)
-[[0. 0. 0.]
- [0. 1. 0.]
- [0. 0. 0.]
- [0. 1. 0.]
- [0. 0. 0.]]
-```
-
-Thus if we have tools that will allow us to manipulate these arrays of numbers,
-we can manipulate the image.
-The NumPy library can be particularly useful here,
-so let's try that out using NumPy array slicing.
-Notice that the default behavior of the `imshow` function appended row and
-column numbers that will be helpful to us as we try to address individual or
-groups of pixels.
-First let's load another copy of our eight, and then make it look like a zero.
-
-To make it look like a zero,
-we need to change the number underlying the centremost pixel to be 1.
-With the help of those row and column headers,
-at this small scale we can determine the centre pixel is in row labeled 2 and
-column labeled 1.
-Using array slicing, we can then address and assign a new value to that position.
-
-```python
-zero = iio.imread(uri="data/eight.tif")
-zero[2, 1]= 1.0
-
-# The following line of code creates a new figure for imshow to use in displaying our output.
-fig, ax = plt.subplots()
-ax.imshow(zero)
-print(zero)
-```
-
-```output
-[[0. 0. 0.]
- [0. 1. 0.]
- [0. 1. 0.]
- [0. 1. 0.]
- [0. 0. 0.]]
-```
-
-![Image of 0](media/bcaffbf42b4a1207fa7bac63.png)
-
-
-**Callout**
-
-
-## Coordinate system
-
-When we process images, we can access, examine, and / or change
-the colour of any pixel we wish.
-To do this, we need some convention on how to access pixels
-individually; a way to give each one a name, or an address of a sort.
-
-The most common manner to do this, and the one we will use in our programs,
-is to assign a modified Cartesian coordinate system to the image.
-The coordinate system we usually see in mathematics has
-a horizontal x-axis and a vertical y-axis, like this:
-
-![Cartesian coordinate system](media/22c9c8973679b655464da67d.png)
-
-The modified coordinate system used for our images will have only positive
-coordinates, the origin will be in the upper left corner instead of the
-centre, and y coordinate values will get larger as they go down instead of up,
-like this:
-
-![Image coordinate system](media/545d0b7b8e9fbd33ebef7b5a.png)
-
-This is called a *left-hand coordinate system*.
-If you hold your left hand in front of your face and point your thumb at the floor,
-your extended index finger will correspond to the x-axis
-while your thumb represents the y-axis.
-
-![Left-hand coordinate system](media/c9fff160cf6dbe143d30e5b5.png)
-
-Until you have worked with images for a while,
-the most common mistake that you will make with coordinates is to forget
-that y coordinates get larger as they go down instead of up
-as in a normal Cartesian coordinate system. Consequently, it may be helpful to think
-in terms of counting down rows (r) for the y-axis and across columns (c) for the x-axis. This
-can be especially helpful in cases where you need to transpose image viewer data
-provided in *x,y* format to *y,x* format.  Thus, we will use *cx* and *ry* where appropriate
-to help bridge these two approaches.
-
-
-
-**Challenge**
-
-
-## Changing Pixel Values (5 min)
-
-Load another copy of eight named five,
-and then change the value of pixels so you have what looks like a 5 instead of an 8.
-Display the image and print out the matrix as well.
-
-
-<details>
-<summary>Solution</summary>
-
-
-## Solution
-
-There are many possible solutions, but one method would be . . .
-
-```python
-five = iio.imread(uri="data/eight.tif")
-five[1, 2] = 1.0
-five[3, 0] = 1.0
-fig, ax = plt.subplots()
-ax.imshow(five)
-print(five)
-```
-
-```output
-[[0. 0. 0.]
- [0. 1. 1.]
- [0. 0. 0.]
- [1. 1. 0.]
- [0. 0. 0.]]
-```
-
-![Image of 5](media/17833eddeea8d54d4887aaba.png)
-
-
-</details>
-
-
-
-## More colours
-
-Up to now, we only had a 2 colour matrix,
-but we can have more if we use other numbers or fractions.
-One common way is to use the numbers between 0 and 255 to allow for
-256 different colours or 256 different levels of grey.
-Let's try that out.
-
-```python
-# make a copy of eight
-three_colours = iio.imread(uri="data/eight.tif")
-
-# multiply the whole matrix by 128
-three_colours = three_colours * 128
-
-# set the middle row (index 2) to the value of 255.,
-# so you end up with the values 0., 128., and 255.
-three_colours[2, :] = 255.
-fig, ax = plt.subplots()
-ax.imshow(three_colours)
-print(three_colours)
-```
-
-![Image of three colours](media/e029682d1ede48f5e04b5db7.png)
-
-We now have 3 colours, but are they the three colours you expected?
-They all appear to be on a continuum of dark purple on the low end and
-yellow on the high end.
-This is a consequence of the default colour map (cmap) in this library.
-You can think of a colour map as an association or mapping of numbers
-to a specific colour.
-However, the goal here is not to have one number for every possible colour,
-but rather to have a continuum of colours that demonstrate relative intensity.
-In our specific case here for example,
-255 or the highest intensity is mapped to yellow,
-and 0 or the lowest intensity is mapped to a dark purple.
-The best colour map for your data will vary and there are many options built in,
-but this default selection was not arbitrary.
-A lot of science went into making this the default due to its robustness
-when it comes to how the human mind interprets relative colour values,
-grey-scale printability,
-and colour-blind friendliness
-(You can read more about this default colour map in
-[a Matplotlib tutorial](https://matplotlib.org/stable/tutorials/colors/colormaps.html)
-and [an explanatory article by the authors](https://bids.github.io/colormap/)).
-Thus it is a good place to start,
-and you should change it only with purpose and forethought.
-For now, let's see how you can do that using an alternative map
-you have likely seen before where it will be even easier to see it as
-a mapped continuum of intensities: greyscale.
-
-```python
-fig, ax = plt.subplots()
-ax.imshow(three_colours, cmap="gray")
-```
-
-![Image in greyscale](media/b072eb9e87f33c98ba5cf730.png)
-
-Above we have exactly the same underlying data matrix, but in greyscale.
-Zero maps to black, 255 maps to white, and 128 maps to medium grey.
-Here we only have a single channel in the data and utilize a grayscale color map
-to represent the luminance, or intensity of the data and correspondingly
-this channel is referred to as the luminance channel.
-
-## Even more colours
-
-This is all well and good at this scale,
-but what happens when we instead have a picture of a natural landscape that
-contains millions of colours.
-Having a one to one mapping of number to colour like this would be inefficient
-and make adjustments and building tools to do so very difficult.
-Rather than larger numbers, the solution is to have more numbers in more dimensions.
-Storing the numbers in a multi-dimensional matrix where each colour or
-property like transparency is associated with its own dimension allows
-for individual contributions to a pixel to be adjusted independently.
-This ability to manipulate properties of groups of pixels separately will be
-key to certain techniques explored in later chapters of this lesson.
-To get started let's see an example of how different dimensions of information
-combine to produce a set of pixels using a 4 x 4 matrix with 3 dimensions
-for the colours red, green, and blue.
-Rather than loading it from a file, we will generate this example using NumPy.
-
-```python
-# set the random seed so we all get the same matrix
-pseudorandomizer = np.random.RandomState(2021)
-# create a 4 × 4 checkerboard of random colours
-checkerboard = pseudorandomizer.randint(0, 255, size=(4, 4, 3))
-# restore the default map as you show the image
-fig, ax = plt.subplots()
-ax.imshow(checkerboard)
-# display the arrays
-print(checkerboard)
-```
-
-```output
-[[[116  85  57]
-  [128 109  94]
-  [214  44  62]
-  [219 157  21]]
-
- [[ 93 152 140]
-  [246 198 102]
-  [ 70  33 101]
-  [  7   1 110]]
-
- [[225 124 229]
-  [154 194 176]
-  [227  63  49]
-  [144 178  54]]
-
- [[123 180  93]
-  [120   5  49]
-  [166 234 142]
-  [ 71  85  70]]]
-```
-
-![Image of checkerboard](media/001641d47e739646537cb428.png)
-
-Previously we had one number being mapped to one colour or intensity.
-Now we are combining the effect of 3 numbers to arrive at a single colour value.
-Let's see an example of that using the blue square at the end of the second row,
-which has the index [1, 3].
-
-```python
-# extract all the colour information for the blue square
-upper_right_square = checkerboard[1, 3, :]
-upper_right_square
-```
-
-This outputs: array([  7,   1, 110])
-The integers in order represent Red, Green, and Blue.
-Looking at the 3 values and knowing how they map,
-can help us understand why it is blue.
-If we divide each value by 255, which is the maximum,
-we can determine how much it is contributing relative to its maximum potential.
-Effectively, the red is at 7/255 or 2.8 percent of its potential,
-the green is at 1/255 or 0.4 percent,
-and blue is 110/255 or 43.1 percent of its potential.
-So when you mix those three intensities of colour,
-blue is winning by a wide margin,
-but the red and green still contribute to make it a slightly different
-shade of blue than 0,0,110 would be on its own.
-
-These colours mapped to dimensions of the matrix may be referred to as channels.
-It may be helpful to display each of these channels independently,
-to help us understand what is happening.
-We can do that by multiplying our image array representation with
-a 1d matrix that has a one for the channel we want to keep and zeros for the rest.
-
-```python
-red_channel = checkerboard * [1, 0, 0]
-fig, ax = plt.subplots()
-ax.imshow(red_channel)
-```
-
-![Image of red channel](media/c051ac12469afafaddf5b3cf.png)
-
-```python
-green_channel = checkerboard * [0, 1, 0]
-fig, ax = plt.subplots()
-ax.imshow(green_channel)
-```
-
-![Image of green channel](media/b59bfdd11073f34ee9f74431.png)
-
-```python
-blue_channel = checkerboard * [0, 0, 1]
-fig, ax = plt.subplots()
-ax.imshow(blue_channel)
-```
-
-![Image of blue channel](media/8d3e6d1a4cc5c584ae25743b.png)
-
-If we look at the upper [1, 3] square in all three figures,
-we can see each of those colour contributions in action.
-Notice that there are several squares in the blue figure that look
-even more intensely blue than square [1, 3].
-When all three channels are combined though,
-the blue light of those squares is being diluted by the relative strength
-of red and green being mixed in with them.
-
-## 24-bit RGB colour
-
-This last colour model we used,
-known as the *RGB (Red, Green, Blue)* model, is the most common.
-
-As we saw, the RGB model is an *additive* colour model, which means that the primary
-colours are mixed together to form other colours.
-Most frequently, the amount of the primary colour added is represented as
-an integer in the closed range [0, 255] as seen in the example.
-Therefore, there are 256 discrete amounts of each primary colour that can be
-added to produce another colour.
-The number of discrete amounts of each colour, 256, corresponds to the number of
-bits used to hold the colour channel value, which is eight (2<sup>8</sup>\=256).
-Since we have three channels with 8 bits for each (8+8+8=24),
-this is called 24-bit colour depth.
-
-Any particular colour in the RGB model can be expressed by a triplet of
-integers in [0, 255], representing the red, green, and blue channels,
-respectively.
-A larger number in a channel means that more of that primary colour is present.
-
-
-**Challenge**
-
-
-## Thinking about RGB colours (5 min)
-
-Suppose that we represent colours as triples (r, g, b), where each of r, g,
-and b is an integer in [0, 255].
-What colours are represented by each of these triples?
-(Try to answer these questions without reading further.)
-
-1. (255, 0, 0)
-2. (0, 255, 0)
-3. (0, 0, 255)
-4. (255, 255, 255)
-5. (0, 0, 0)
-6. (128, 128, 128)
-
-
-<details>
-<summary>Solution</summary>
-
-
-## Solution
-
-1. (255, 0, 0) represents red, because the red channel is maximised, while
-  the other two channels have the minimum values.
-2. (0, 255, 0) represents green.
-3. (0, 0, 255) represents blue.
-4. (255, 255, 255) is a little harder. When we mix the maximum value of all
-  three colour channels, we see the colour white.
-5. (0, 0, 0) represents the absence of all colour, or black.
-6. (128, 128, 128) represents a medium shade of gray.
-  Note that the 24-bit RGB colour model provides at least 254 shades of gray,
-  rather than only fifty.
-
-Note that the RGB colour model may run contrary to your experience,
-especially if you have mixed primary colours of paint to create new colours.
-In the RGB model, the *lack of* any colour is black,
-while the *maximum amount* of each of the primary colours is white.
-With physical paint, we might start with a white base,
-and then add differing amounts of other paints to produce a darker shade.
-
-
-</details>
-
-
-
-After completing the previous challenge,
-we can look at some further examples of 24-bit RGB colours, in a visual way.
-The image in the next challenge shows some colour names,
-their 24-bit RGB triplet values, and the colour itself.
-
-
-**Challenge**
-
-
-## RGB colour table (optional, not included in timing)
-
-![RGB colour table](media/c91e3106acbf680381651bb0.png)
-
-We cannot really provide a complete table.
-To see why, answer this question:
-How many possible colours can be represented with the 24-bit RGB model?
-
-
-<details>
-<summary>Solution</summary>
-
-
-## Solution
-
-There are 24 total bits in an RGB colour of this type,
-and each bit can be on or off,
-and so there are 2<sup>24</sup> = 16,777,216
-possible colours with our additive, 24-bit RGB colour model.
-
-
-</details>
-
-
-
-Although 24-bit colour depth is common, there are other options.
-For example, we might have 8-bit colour
-(3 bits for red and green, but only 2 for blue, providing 8 × 8 × 4 = 256 colours)
-or 16-bit colour
-(4 bits for red, green, and blue, plus 4 more for transparency,
-providing 16 × 16 × 16 = 4096 colours, with 16 transparency levels each).
-There are colour depths with more than eight bits per channel,
-but as the human eye can only discern approximately 10 million different colours,
-these are not often used.
-
-If you are using an older or inexpensive laptop screen or LCD monitor to view images,
-it may only support 18-bit colour, capable of displaying
-64 × 64 × 64 = 262,144 colours.
-24-bit colour images will be converted in some manner to 18-bit,
-and thus the colour quality you see will not match what is actually in the image.
-
-We can combine our coordinate system with the 24-bit RGB colour model to gain a
-conceptual understanding of the images we will be working with.
-An image is a rectangular array of pixels,
-each with its own coordinate.
-Each pixel in the image is a square point of coloured light,
-where the colour is specified by a 24-bit RGB triplet.
-Such an image is an example of *raster graphics*.
-
-## Image formats
-
-Although the images we will manipulate in our programs are conceptualised as
-rectangular arrays of RGB triplets,
-they are not necessarily created, stored, or transmitted in that format.
-There are several image formats we might encounter,
-and we should know the basics of at least of few of them.
-Some formats we might encounter, and their file extensions, are shown in this table:
-
-| Format                                  | Extension     |
-| :-------------------------------------- | :------------ |
-| Device-Independent Bitmap (BMP)         | .bmp          |
-| Joint Photographic Experts Group (JPEG) | .jpg or .jpeg |
-| Tagged Image File Format (TIFF)         | .tif or .tiff |
-
-## BMP
-
-The file format that comes closest to our preceding conceptualisation of images
-is the Device-Independent Bitmap, or BMP, file format.
-BMP files store raster graphics images as long sequences of binary-encoded numbers
-that specify the colour of each pixel in the image.
-Since computer files are one-dimensional structures,
-the pixel colours are stored one row at a time.
-That is, the first row of pixels (those with y-coordinate 0) are stored first,
-followed by the second row (those with y-coordinate 1), and so on.
-Depending on how it was created,
-a BMP image might have 8-bit, 16-bit, or 24-bit colour depth.
-
-24-bit BMP images have a relatively simple file format,
-can be viewed and loaded across a wide variety of operating systems,
-and have high quality.
-However, BMP images are not *compressed*,
-resulting in very large file sizes for any useful image resolutions.
-
-The idea of image compression is important to us for two reasons:
-first, compressed images have smaller file sizes,
-and are therefore easier to store and transmit;
-and second,
-compressed images may not have as much detail as their uncompressed counterparts,
-and so our programs may not be able to detect some important aspect
-if we are working with compressed images.
-Since compression is important to us,
-we should take a brief detour and discuss the concept.
-
-## Image compression
-
-Before discussing additional formats,
-familiarity with image compression will be helpful.
-Let's delve into that subject with a challenge.
-For this challenge,
-you will need to know about bits / bytes and
-how those are used to express computer storage capacities.
-If you already know, you can skip to the challenge below.
-
-
-**Callout**
-
-
-## Bits and bytes
-
-Before we talk specifically about images,
-we first need to understand how numbers are stored in a modern digital computer.
-When we think of a number,
-we do so using a *decimal*, or *base-10* place-value number system.
-For example, a number like 659 is
-6 × 10<sup>2</sup> + 5 × 10<sup>1</sup> + 9 × 10<sup>0</sup>.
-Each digit in the number is multiplied by a power of 10,
-based on where it occurs,
-and there are 10 digits that can occur in each position
-(0, 1, 2, 3, 4, 5, 6, 7, 8, 9).
-
-In principle,
-computers could be constructed to represent numbers in exactly the same way.
-But, the electronic circuits inside a computer are much easier to construct
-if we restrict the numeric base to only two, instead of 10.
-(It is easier for circuitry to tell the difference between
-two voltage levels than it is to differentiate among 10 levels.)
-So, values in a computer are stored using a *binary*,
-or *base-2* place-value number system.
-
-In this system, each symbol in a number is called a *bit* instead of a digit,
-and there are only two values for each bit (0 and 1).
-We might imagine a four-bit binary number, 1101.
-Using the same kind of place-value expansion as we did above for 659,
-we see that
-1101 = 1 × 2<sup>3</sup> + 1 × 2<sup>2</sup> + 0 × 2<sup>1</sup> + 1 × 2<sup>0</sup>,
-which if we do the math is 8 + 4 + 0 + 1, or 13 in decimal.
-
-Internally,
-computers have a minimum number of bits that they work with at a given time: eight.
-A group of eight bits is called a *byte*.
-The amount of memory (RAM) and drive space our computers have is quantified
-by terms like Megabytes (MB), Gigabytes (GB), and Terabytes (TB).
-The following table provides more formal definitions for these terms.
-
-| Unit                                    | Abbreviation  | Size       |
-| :-------------------------------------- | ------------- | :--------- |
-| Kilobyte                                | KB            | 1024 bytes |
-| Megabyte                                | MB            | 1024 KB    |
-| Gigabyte                                | GB            | 1024 MB    |
-| Terabyte                                | TB            | 1024 GB    |
-
-
-
-**Challenge**
-
-
-## BMP image size (optional, not included in timing)
-
-Imagine that we have a fairly large, but very boring image:
-a 5,000 × 5,000 pixel image composed of nothing but white pixels.
-If we used an uncompressed image format such as BMP,
-with the 24-bit RGB colour model,
-how much storage would be required for the file?
-
-
-<details>
-<summary>Solution</summary>
-
-
-## Solution
-
-In such an image, there are 5,000 × 5,000 = 25,000,000 pixels,
-and 24 bits for each pixel,
-leading to 25,000,000 × 24 = 600,000,000 bits,
-or 75,000,000 bytes (71.5MB).
-That is quite a lot of space for a very uninteresting image!
-
-
-</details>
-
-
-
-Since image files can be very large,
-various *compression* schemes exist for saving
-(approximately) the same information while using less space.
-These compression techniques can be categorised as *lossless* or *lossy*.
-
-### Lossless compression
-
-In lossless image compression,
-we apply some algorithm (i.e., a computerised procedure) to the image,
-resulting in a file that is significantly smaller than
-the uncompressed BMP file equivalent would be.
-Then, when we wish to load and view or process the image,
-our program reads the compressed file, and reverses the compression process,
-resulting in an image that is *identical* to the original.
-Nothing is lost in the process -- hence the term "lossless."
-
-The general idea of lossless compression is to somehow detect
-long patterns of bytes in a file that are repeated over and over,
-and then assign a smaller bit pattern to represent the longer sample.
-Then, the compressed file is made up of the smaller patterns,
-rather than the larger ones,
-thus reducing the number of bytes required to save the file.
-The compressed file also contains
-a table of the substituted patterns and the originals,
-so when the file is decompressed it can be
-made identical to the original before compression.
-
-To provide you with a concrete example,
-consider the 71.5 MB white BMP image discussed above.
-When put through the zip compression utility on Microsoft Windows,
-the resulting .zip file is only 72 KB in size!
-That is, the .zip version of the image is
-three orders of magnitude smaller than the original,
-and it can be decompressed into a file that is
-byte-for-byte the same as the original.
-Since the original is so repetitious -
-simply the same colour triplet repeated 25,000,000 times -
-the compression algorithm can dramatically reduce the size of the file.
-
-If you work with .zip or .gz archives, you are dealing with lossless
-compression.
-
-### Lossy compression
-
-Lossy compression takes the original image and discards some of the detail in it,
-resulting in a smaller file format.
-The goal is to only throw away detail that someone viewing the image would not notice.
-Many lossy compression schemes have adjustable levels of compression,
-so that the image creator can choose the amount of detail that is lost.
-The more detail that is sacrificed,
-the smaller the image files will be -
-but of course, the detail and richness of the image will be lower as well.
-
-This is probably fine for images that are shown on Web pages
-or printed off on 4 × 6 photo paper,
-but may or may not be fine for scientific work.
-You will have to decide whether the loss of image quality and detail are
-important to your work,
-versus the space savings afforded by a lossy compression format.
-
-It is important to understand that
-once an image is saved in a lossy compression format,
-the lost detail is just that - lost.
-I.e., unlike lossless formats,
-given an image saved in a lossy format,
-there is no way to reconstruct the original image in a byte-by-byte manner.
-
-## JPEG
-
-JPEG images are perhaps the most commonly encountered digital images today.
-JPEG uses lossy compression,
-and the degree of compression can be tuned to your liking.
-It supports 24-bit colour depth,
-and since the format is so widely used,
-JPEG images can be viewed and manipulated easily on all computing platforms.
-
-
-**Challenge**
-
-
-## Examining actual image sizes (optional, not included in timing)
-
-Let us see the effects of image compression on image size with actual images.
-The following script creates a square white image 5000 x 5000 pixels,
-and then saves it as a BMP and as a JPEG image.
-
-```python
-dim = 5000
-
-img = np.zeros((dim, dim, 3), dtype="uint8")
-img.fill(255)
-
-iio.imwrite(uri="data/ws.bmp", image=img)
-iio.imwrite(uri="data/ws.jpg", image=img)
-```
-
-Examine the file sizes of the two output files, `ws.bmp` and `ws.jpg`.
-Does the BMP image size match our previous prediction?
-How about the JPEG?
-
-
-<details>
-<summary>Solution</summary>
-
-
-## Solution
-
-The BMP file, `ws.bmp`, is 75,000,054 bytes,
-which matches our prediction very nicely.
-The JPEG file, `ws.jpg`, is 392,503 bytes,
-two orders of magnitude smaller than the bitmap version.
-
-
-</details>
-
-
-
-
-**Challenge**
-
-
-## Comparing lossless versus lossy compression (optional, not included in timing)
-
-Let us see a hands-on example of lossless versus lossy compression.
-Open a terminal (or Windows PowerShell) and navigate to the `data/` directory.
-The two output images, `ws.bmp` and `ws.jpg`, should still be in the directory,
-along with another image, `tree.jpg`.
-
-We can apply lossless compression to any file by using the `zip` command.
-Recall that the `ws.bmp` file contains 75,000,054 bytes.
-Apply lossless compression to this image by executing the following command:
-`zip ws.zip ws.bmp` 
-(`Compress-Archive ws.bmp ws.zip` with PowerShell).
-This command tells the computer to create a new compressed file,
-`ws.zip`, from the original bitmap image.
-Execute a similar command on the tree JPEG file: `zip tree.zip tree.jpg` 
-(`Compress-Archive tree.jpg tree.zip` with PowerShell).
-
-Having created the compressed file,
-use the `ls -l` command (`dir` with PowerShell) to display the contents of the directory.
-How big are the compressed files?
-How do those compare to the size of `ws.bmp` and `tree.jpg`?
-What can you conclude from the relative sizes?
-
-
-<details>
-<summary>Solution</summary>
-
-
-## Solution
-
-Here is a partial directory listing, showing the sizes of the relevant files there:
-
-```output
--rw-rw-r--  1 diva diva   154344 Jun 18 08:32 tree.jpg
--rw-rw-r--  1 diva diva   146049 Jun 18 08:53 tree.zip
--rw-rw-r--  1 diva diva 75000054 Jun 18 08:51 ws.bmp
--rw-rw-r--  1 diva diva    72986 Jun 18 08:53 ws.zip
-```
-
-We can see that the regularity of the bitmap image
-(remember, it is a 5,000 x 5,000 pixel image containing only white pixels)
-allows the lossless compression scheme to compress the file quite effectively.
-On the other hand, compressing `tree.jpg` does not create a much smaller file;
-this is because the JPEG image was already in a compressed format.
-
-
-</details>
-
-
-
-Here is an example showing how JPEG compression might impact image quality.
-Consider this image of several maize seedlings
-(scaled down here from 11,339 × 11,336 pixels in order to fit the display).
-
-![Original image](media/8408905d6bd67e5fa9c11035.jpg)
-
-Now, let us zoom in and look at a small section of the label in the original,
-first in the uncompressed format:
-
-![Enlarged, uncompressed](media/9369cb9a9d309ee36b5f89a8.jpg)
-
-Here is the same area of the image, but in JPEG format.
-We used a fairly aggressive compression parameter to make the JPEG,
-in order to illustrate the problems you might encounter with the format.
-
-![Enlarged, compressed](media/f43728745706bacab1738d6c.jpg)
-
-The JPEG image is of clearly inferior quality.
-It has less colour variation and noticeable pixelation.
-Quality differences become even more marked when one examines
-the colour histograms for each image.
-A histogram shows how often each colour value appears in an image.
-The histograms for the uncompressed (left) and compressed (right) images
-are shown below:
-
-![Uncompressed histogram](media/29fed6f69b8e245feb2a8b83.jpg)
-
-We learn how to make histograms such as these later on in the workshop.
-The differences in the colour histograms are even more apparent than in the
-images themselves;
-clearly the colours in the JPEG image are different from the uncompressed version.
-
-If the quality settings for your JPEG images are high
-(and the compression rate therefore relatively low),
-the images may be of sufficient quality for your work.
-It all depends on how much quality you need,
-and what restrictions you have on image storage space.
-Another consideration may be *where* the images are stored.
-For example, if your images are stored in the cloud and therefore
-must be downloaded to your system before you use them,
-you may wish to use a compressed image format to speed up file transfer time.
-
-## PNG
-
-PNG images are well suited for storing diagrams. It uses a lossless compression and is hence often used
-in web applications for non-photographic images. The format is able to store RGB and plain luminance (single channel, without an associated color) data, among others. Image data is stored row-wise and then, per row, a simple filter, like taking the difference of adjacent pixels, can be applied to
-increase the compressability of the data. The filtered data is then compressed in the next step and written out to the disk.
-
-## TIFF
-
-TIFF images are popular with publishers, graphics designers, and photographers.
-TIFF images can be uncompressed,
-or compressed using either lossless or lossy compression schemes,
-depending on the settings used,
-and so TIFF images seem to have the benefits of both the BMP and JPEG formats.
-The main disadvantage of TIFF images
-(other than the size of images in the uncompressed version of the format)
-is that they are not universally readable by image viewing and manipulation software.
-
-## Metadata
-
-JPEG and TIFF images support the inclusion of *metadata* in images.
-Metadata is textual information that is contained within an image file.
-Metadata holds information about the image itself,
-such as when the image was captured,
-where it was captured,
-what type of camera was used and with what settings, etc.
-We normally don't see this metadata when we view an image,
-but we can view it independently if we wish to
-(see [*Accessing Metadata*](#accessing-metadata), below).
-The important thing to be aware of at this stage is that
-you cannot rely on the metadata of an image being fully preserved
-when you use software to process that image.
-The image reader/writer library that we use throughout this lesson,
-`imageio.v3`, includes metadata when saving new images but may fail to keep
-certain metadata fields.
-In any case, remember: **if metadata is important to you,
-take precautions to always preserve the original files**.
-
-
-**Callout**
-
-
-## Accessing Metadata
-
-`imageio.v3` provides a way to display or explore the metadata
-associated with an image. Metadata is served independently from pixel data:
-
-```python
-# read metadata
-metadata = iio.immeta(uri="data/eight.tif")
-# display the format-specific metadata
-metadata
-```
-
-```output
-{'is_fluoview': False,
- 'is_nih': False,
- 'is_micromanager': False,
- 'is_ome': False,
- 'is_lsm': False,
- 'is_reduced': False,
- 'is_shaped': True,
- 'is_stk': False,
- 'is_tiled': False,
- 'is_mdgel': False,
- 'compression': <COMPRESSION.NONE: 1>,
- 'predictor': 1,
- 'is_mediacy': False,
- 'description': '{"shape": [5, 3]}',
- 'description1': '',
- 'is_imagej': False,
- 'software': 'tifffile.py',
- 'resolution_unit': 1,
- 'resolution': (1.0, 1.0, 'NONE')}
-```
-
-Many popular image editing programs have built-in metadata viewing
-capabilities. A platform-independent open-source tool that allows
-users to read, write, and edit metadata is
-[ExifTool](https://exiftool.org/). It can handle a wide range of file
-types and metadata formats but requires some technical knowledge to be
-used effectively.
-Other software exists that can help you handle metadata,
-e.g., [Fiji](https://imagej.net/Fiji)
-and [ImageMagick](https://imagemagick.org/index.php).
-You may want to explore these options if you need to work with
-the metadata of your images.
-
-
-## Summary of image formats used in this lesson
-
-The following table summarises the characteristics of the BMP, JPEG, and TIFF
-image formats:
-
-| Format           | Compression   | Metadata   | Advantages             | Disadvantages           |
-| :--------------- | :------------ | :--------- | :--------------------- | :---------------------  |
-| BMP              | None          | None       | Universally viewable, high quality       | Large file sizes         |
-| JPEG             | Lossy         | Yes        | Universally viewable, smaller file size  | Detail may be lost       |
-| PNG              | Lossless      | [Yes](https://www.w3.org/TR/PNG/#11keywords)          | Universally viewable, [open standard](https://www.w3.org/TR/PNG/), smaller file size | Metadata less flexible than TIFF, RGB only |
-| TIFF             | None, lossy, or lossless  | Yes        | High quality or smaller file size        | Not universally viewable     |
-
-
-**Keypoints**
-
-
-- Digital images are represented as rectangular arrays of square pixels.
-- Digital images use a left-hand coordinate system, with the origin in the upper left corner, the x-axis running to the right, and the y-axis running down. Some learners may prefer to think in terms of counting down rows for the y-axis and across columns for the x-axis.  Thus, we will make an effort to allow for both approaches in our lesson presentation.
-- Most frequently, digital images use an additive RGB model, with eight bits for the red, green, and blue channels.
-- scikit-image images are stored as multi-dimensional NumPy arrays.
-- In scikit-image images, the red channel is specified first, then the green, then the blue, i.e., RGB.
-- Lossless compression retains all the details in an image, but lossy compression results in loss of some of the original image detail.
-- BMP images are uncompressed, meaning they have high quality but also that their file sizes are large.
-- JPEG images use lossy compression, meaning that their file sizes are smaller, but image quality may suffer.
-- TIFF images can be uncompressed or compressed with lossy or lossless compression.
-- Depending on the camera or sensor, various useful pieces of information may be stored in an image file, in the image metadata.
+How to change the image? Changes to the image are done by looking at and changing the numbers that make up the image.
 
 <!-- reading-navigation -->
-[Open full HTML edition](image-basics.html) · [← Previous · Matt Pocock’s skills for coding agents](matt-pocock-skills.md) · [Contents](README.md) · [Next · Vision tasks · what goes in and what comes out →](vision-tasks.html)
+[← Previous · Matt Pocock’s skills for coding agents](matt-pocock-skills.md) · [Contents](README.md) · [Next · Vision tasks · what goes in and what comes out →](vision-tasks.html)
 <!-- /reading-navigation -->

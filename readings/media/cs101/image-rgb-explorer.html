@@ -1,0 +1,104 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+
+    <title>RGB Explorer</title>
+    <style type="text/css">
+      #drawing {
+        border: 2px solid black;
+        background-color: black;
+      }
+      #color {
+        font-family: monospace;
+        font-size: 14pt;
+        margin: 4ex 0ex;
+      }
+      #controls {
+        padding: 10px;
+      }
+      .slider {
+        width: 300px;
+	color: darkgreen;
+      }
+      p {
+        max-width:650px;
+      }
+    </style>
+    <script>
+      function hex(k) {
+        var s = k.toString(16);
+        if (k < 16) { s = '0' + s; }
+        return s;
+      }
+
+      function colorChange() {
+        const [r,g,b] = ['red','green','blue'].map(id => document.getElementById(id).valueAsNumber);
+        document.getElementById('color').textContent = 'red:' + r + ' green:' + g + ' blue:' + b;
+        doDraw(hex(r),hex(g),hex(b));
+      }
+
+      function doDraw(r, g, b) {
+        var dc = document.getElementById('drawing');
+        if(dc && dc.getContext) {
+          var cxt = dc.getContext('2d');
+
+          cxt.clearRect(0, 0, dc.width, dc.height);
+          cxt.globalCompositeOperation = 'lighter';
+          cxt.strokeStyle = "#000000";
+
+
+          // red
+          cxt.fillStyle = "#"+r+"0000";
+          cxt.fillRect(0, 0, dc.width*7/8, dc.height*7/8);  // xywh
+
+          // green
+          cxt.fillStyle = "#00"+g+"00";
+          cxt.fillRect(dc.width/8, 0, dc.width*6/8, dc.height);  // xywh
+
+          // blue
+          cxt.fillStyle = "#0000"+b;
+          cxt.fillRect(dc.width/8, 0, dc.width*7/8, dc.height*7/8);  // xywh
+        }
+      }
+
+      window.addEventListener('DOMContentLoaded',colorChange);</script>
+  </head>
+
+<body><a href="../../image-basics.html">← Introduction to Digital Images</a> · <a href="https://web.stanford.edu/class/cs101/image-rgb-explorer.html">Stanford CS101</a> · <a href="../../licenses/image-basics.txt">Offline adaptation and license</a>
+
+<h1>RGB Explorer</h1>
+
+<!-- standards based: <input id=red class=slider type="range" name="points" min="0" max="255" oninput="f()" onchange="f()">  -->
+<table>
+<tr><td><div id="controls">
+  <br>red:<input class="slider" id="red" aria-label="red" type="range" min="0" max="255" value="0" oninput="colorChange()">
+  <br>green:<input class="slider" id="green" aria-label="green" type="range" min="0" max="255" value="0" oninput="colorChange()">
+  <br>blue:<input class="slider" id="blue" aria-label="blue" type="range" min="0" max="255" value="0" oninput="colorChange()">
+  <div id="color">red:0 green:0 blue:0</div>
+</div></td>
+<td>
+<canvas id="drawing" width="400" height="400">
+  Sorry, this page requires HTML5 canvas support
+</canvas>
+</td>
+</tr>
+</table>
+
+
+<p>
+This pages lets you play with the RGB scheme, combining red, green, and blue light to make any color. The sliders control the red green and blue lights, each ranging from 0 (off) to 255 (maximum). The arrow keys work too. The intersecting rectangles show the result of adding the red, green, and blue light together -- any color can be created in this way.
+
+<ul>
+ <li>Pure red, green, or blue can be made with just that slider, varying brightness
+ <li>Combine 2 pure colors..
+ <li>red + blue  &rarr; purple
+ <li>green + blue &rarr; turquoise
+ <li>red + green &rarr; yellow
+ <li>Other combinations...
+ <li>All at max (255) &rarr; white
+ <li>All at min (0) &rarr; black
+ <li>Dark yellow -- make yellow, then reduce both red and green equally
+ <li>Light, pastel green -- make pure green, then turn up both red and blue some equally (going towards white)
+ <li>Light gray -- make white, then turn all three down equally
+</ul>
+
+</body>
+</html>

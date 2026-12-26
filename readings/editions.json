@@ -706,5 +706,43 @@
       }
     },
     "license": "d2c8d4d429b671e56475c6d132232fd4dd7777c258f878cdde6694283f9b39d7"
+  },
+  "image-basics.md": {
+    "source": "https://web.stanford.edu/class/cs101/image-1-introduction.html",
+    "source_sha256": "dec860eb5a95a1ab8c7c3a19b0154c4788f93693ad4316ac45bc3aa96da2a699",
+    "body": "9e20b92dc6106212efabf439f1def3ab1ca0dcd5f56d5c0d1b9a78495c7d7c6b",
+    "assets": {
+      "media/cs101/flowers-pixels.png": {
+        "url": "https://web.stanford.edu/class/cs101/flowers-pixels.png",
+        "sha256": "79568cf86d76f05e2b95ccbbfd409ef742e038d1e71d78ed6bc375797f9e6117",
+        "local_sha256": "79568cf86d76f05e2b95ccbbfd409ef742e038d1e71d78ed6bc375797f9e6117"
+      },
+      "media/cs101/flowers.jpg": {
+        "url": "https://web.stanford.edu/class/cs101/flowers.jpg",
+        "sha256": "b40ab8d9eae1f7aeb73e3724f055c5d3ab6307fa2be3b981ab3a0a6804b39994",
+        "local_sha256": "b40ab8d9eae1f7aeb73e3724f055c5d3ab6307fa2be3b981ab3a0a6804b39994"
+      },
+      "media/cs101/image-diagram1.png": {
+        "url": "https://web.stanford.edu/class/cs101/image-diagram1.png",
+        "sha256": "76674d60382816029f933c929b2305b3a189fe6a43f3924d61a8aff429267d46",
+        "local_sha256": "76674d60382816029f933c929b2305b3a189fe6a43f3924d61a8aff429267d46"
+      },
+      "media/cs101/image-diagram2.png": {
+        "url": "https://web.stanford.edu/class/cs101/image-diagram2.png",
+        "sha256": "39d364100ecf13c4af566ada7c57a1de2a8b3a119419ee760705102e4f4fe4a1",
+        "local_sha256": "39d364100ecf13c4af566ada7c57a1de2a8b3a119419ee760705102e4f4fe4a1"
+      },
+      "media/cs101/image-rgb-explorer.html": {
+        "url": "https://web.stanford.edu/class/cs101/image-rgb-explorer.html",
+        "sha256": "a94b9977e042b01e4d0662f6d4874228a76f18f366065cf43db03eb9bdd874ba",
+        "local_sha256": "31164e7e3e498755ee939ff81755ee310311fb093e37508fdb6ce51728d7ed43"
+      },
+      "media/cs101/newton-prism.jpg": {
+        "url": "https://web.stanford.edu/class/cs101/newton-prism.jpg",
+        "sha256": "466cbf9ff4b7e81a6d89b3fa468c00cc79d514a63176648d7ef1f75ee83db7e7",
+        "local_sha256": "466cbf9ff4b7e81a6d89b3fa468c00cc79d514a63176648d7ef1f75ee83db7e7"
+      }
+    },
+    "license": "12aab5b41ac49a49a7a686f63015b8b11c533248e0ab3a81a283656ff1e53f11"
   }
 }
