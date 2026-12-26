@@ -1,0 +1,328 @@
+<!doctype html><html lang="en" data-offline-render><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>May the best explanation win:</title><style>
+body{max-width:860px;margin:auto;padding:20px;font:18px/1.65 system-ui,sans-serif;color:#182c40}
+a{color:#065987}img,video{max-width:100%;height:auto}pre,math[display=block],table{overflow:auto;display:block}
+pre{background:#f1f6fa;padding:15px;font:15px/1.5 monospace}
+th,td{padding:6px 12px;border:1px solid #bbb}table{border-collapse:collapse}
+summary{cursor:pointer;color:#065987}blockquote{margin:12px 0;padding:8px 18px;background:#eff6fa}
+h1,h2,h3{line-height:1.25}html{overflow-wrap:anywhere}iframe{width:100%;border:0;height:680px}
+</style></head><body>
+<!-- lesson-nav -->
+<nav aria-label="Reading order" style="font:16px/1.6 system-ui;text-align:center;padding:16px 4px"><a href="grad-cam.html">← Previous · Grad-CAM class activation visualization</a> · <a href="README.html">Contents</a> · <a href="attention.html">Next · Sequence-to-sequence translation and attention →</a></nav>
+<!-- /lesson-nav -->
+<main><blockquote>
+<p><a href="https://github.com/jacobgil/pytorch-grad-cam/blob/1be7f1c9622aae430c970921377eea569b159100/tutorials/CAM%20Metrics%20And%20Tuning%20Tutorial.ipynb">Original notebook</a> · Jacob Gildenblat · <a href="licenses/cam-metrics.txt">MIT license</a></p>
+<p>Read <a href="grad-cam.html">Grad-CAM</a> first. The figures and saved outputs below work offline. Running the original code from scratch downloads images and pretrained weights.</p>
+</blockquote>
+<h1 id="may-the-best-explanation-win"><em>May the best explanation win</em>:</h1>
+<h1 id="a-tutorial-on-benchmarking-and-tuning-model-explanations">A tutorial on benchmarking and tuning model explanations</h1>
+<p>Which metrics can we use to benchmark different pixel attribution techniques ?</p>
+<p>How can we measure if a model explanation is good or bad?</p>
+<p>What kind of problems do metrics for model explanatiosn have that we should be aware of ?</p>
+<p>And maybe most importantly - how can we use this in practice to tune our explanation ?</p>
+<p>In this tutorial you will:</p>
+<ul>
+<li>Get an overview of different model explanation metrics used (in computer vision) to rank explanation methods.</li>
+<li>Learn how to get the metrics in the pytorch-grad-cam package.</li>
+<li>See examples of how to use these metrics to get better explanations for your images.</li>
+</ul>
+<h2 id="evaluating-the-explanations-by-using-them-for-localization">Evaluating the explanations by using them for localization</h2>
+<p>In 2016 we had the first explainability methods comming out - Class Activation Maps for Networks with Global Averge Pooling (<a href="https://arxiv.org/abs/1512.04150v1">https://arxiv.org/abs/1512.04150v1</a>) and then soon after GradCAM (<a href="https://arxiv.org/abs/1610.02391">https://arxiv.org/abs/1610.02391</a>).</p>
+<p>The CAM paper suggested evaluating the explanations by extracting bounding boxes out of them, and comparing to the bounding boxes in the ILSVRC dataset (a subset of Imagenet that has bounding box annotations). The reasoning here is that if the explanation is good, and correct, it will probably overlap with the actual object.</p>
+<p>The bounding box itself is created by just keeping the top 20% highest pixels in the CAM and taking the largest connected compnent.</p>
+<p><img src="cam-metrics/bbox.png" alt="image.png" /> <em>Image from <a href="https://arxiv.org/abs/1512.04150v1">https://arxiv.org/abs/1512.04150v1</a></em></p>
+<p>That's useful in itself, but it's just a proxy to what we really want - an explanation that reflects the model decision process. Imagine that our model is able to identify a cat only by its ears, but didn't learn anything else. It's body and fur - irrelevant, our model doesn't use them.</p>
+<p>A good explanation here would highlight what the model is using - the ears. The overlap between the bounding box of our ideal explanation (around the cat ears) and the cat bounding box would be low. And we want it to be low, since it's not using the cat's body.</p>
+<p>Similarly, the Grad-CAM suggested using something called "the pointing game". You get the point with the highest value in the CAM, and check if it falls inside a bounding box. That's actually a bit better, but still is a limitted metric.</p>
+<p>The Score-CAM paper (<a href="https://arxiv.org/abs/1910.01279">https://arxiv.org/abs/1910.01279</a>) suggested evaluating with localization by measuring the total sum of CAM pixels inside the bounding box.</p>
+<h2 id="evaluating-the-explanations-by-using-them-to-pertubate-the-image-and-predicting-again">Evaluating the explanations by using them to pertubate the image and predicting again</h2>
+<p>Then came the GradCAM++ paper and offered some metrics that are still widely used.</p>
+<p>You multiply the image (before image-net normalization) by the explanation. Only regions that score high will still be visible. <img src="cam-metrics/multimage.png" alt="image-2.png" /> <em>Image from the GradCAM++ paper (<a href="https://arxiv.org/abs/1710.11063">https://arxiv.org/abs/1710.11063</a>)</em></p>
+<p>Then you run the new modified "dark" image through the model, and check the new category scores.</p>
+<p>The metrics are:</p>
+<ul>
+<li><p>(Smaller value is better) Drop in Confidence: What's the percentage drop of the condience ? (or 0 if the confidence increased). The confidence is assumed to drop a bit since we're removing details.</p></li>
+<li><p>(Larger value is better) Increase in confidence: In how many of the cases did the confidence increase.</p></li>
+</ul>
+<p>You might ask: why do we need two complementory metrics, why not just measure the average change in confidence. I'm not sure, I suspect that would be better.</p>
+<p>This is a way of measuring the "fidelity" or "faithfulness" of the explanation. We want a good explanation to reflect the actual regions that the model is using.</p>
+<h3 id="side-comment-metric-reproducability-and-small-implementation-details">Side comment: Metric reproducability and small implementation details</h3>
+<p>In the GradCAM++ paper image above the masked images are black, so it looks like they are multiplying the original image, before the image-net normalization.</p>
+<p>I'm pretty sure that most of the methods that came after that, multiplied the tensor in the input to the model, after image-net normalization.</p>
+<p>Both should be similar, but with difference that maybe black pixels (multiplying pre normalization) make the images look more different than the distribution of natural images, and maybe that has some effect.</p>
+<p>No one is sharing the CAM evaluation code, and no one is commenting about that implementation detail in the papers, so I'm pretty sure the different papers are using differnt metrics ;-)</p>
+<p>Before moving on to other metrics, lets take a first look at how to use these metrics in the pytorch-grad-cam package.</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> warnings</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>warnings.filterwarnings(<span class="st">&#39;ignore&#39;</span>)</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> torchvision <span class="im">import</span> models</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> cv2</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> requests</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> pytorch_grad_cam <span class="im">import</span> GradCAM</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> pytorch_grad_cam.utils.model_targets <span class="im">import</span> ClassifierOutputTarget</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> pytorch_grad_cam.utils.image <span class="im">import</span> show_cam_on_image, <span class="op">\</span></span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>    deprocess_image, <span class="op">\</span></span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>    preprocess_image</span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> PIL <span class="im">import</span> Image</span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>model <span class="op">=</span> models.resnet50(pretrained<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a>model.<span class="bu">eval</span>()</span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a>image_url <span class="op">=</span> <span class="st">&quot;https://th.bing.com/th/id/R.94b33a074b9ceeb27b1c7fba0f66db74?rik=wN27mvigyFlXGg&amp;riu=http%3a</span><span class="sc">%2f%2f</span><span class="st">images5.fanpop.com</span><span class="sc">%2f</span><span class="st">image</span><span class="sc">%2f</span><span class="st">photos</span><span class="sc">%2f</span><span class="st">31400000</span><span class="sc">%2f</span><span class="st">Bear-Wallpaper-bears-31446777-1600-1200.jpg&amp;ehk=oD0JPpRVTZZ6yizZtGQtnsBGK2pAap2xv3sU3A4bIMc</span><span class="sc">%3d</span><span class="st">&amp;risl=&amp;pid=ImgRaw&amp;r=0&quot;</span></span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a>img <span class="op">=</span> np.array(Image.<span class="bu">open</span>(requests.get(image_url, stream<span class="op">=</span><span class="va">True</span>).raw))</span>
+<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a>img <span class="op">=</span> cv2.resize(img, (<span class="dv">224</span>, <span class="dv">224</span>))</span>
+<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a>img <span class="op">=</span> np.float32(img) <span class="op">/</span> <span class="dv">255</span></span>
+<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a>input_tensor <span class="op">=</span> preprocess_image(img, mean<span class="op">=</span>[<span class="fl">0.485</span>, <span class="fl">0.456</span>, <span class="fl">0.406</span>], std<span class="op">=</span>[<span class="fl">0.229</span>, <span class="fl">0.224</span>, <span class="fl">0.225</span>])</span>
+<span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a><span class="co"># The target for the CAM is the Bear category.</span></span>
+<span id="cb1-23"><a href="#cb1-23" aria-hidden="true" tabindex="-1"></a><span class="co"># As usual for classication, the target is the logit output</span></span>
+<span id="cb1-24"><a href="#cb1-24" aria-hidden="true" tabindex="-1"></a><span class="co"># before softmax, for that category.</span></span>
+<span id="cb1-25"><a href="#cb1-25" aria-hidden="true" tabindex="-1"></a>targets <span class="op">=</span> [ClassifierOutputTarget(<span class="dv">295</span>)]</span>
+<span id="cb1-26"><a href="#cb1-26" aria-hidden="true" tabindex="-1"></a>target_layers <span class="op">=</span> [model.layer4]</span>
+<span id="cb1-27"><a href="#cb1-27" aria-hidden="true" tabindex="-1"></a><span class="cf">with</span> GradCAM(model<span class="op">=</span>model, target_layers<span class="op">=</span>target_layers) <span class="im">as</span> cam:</span>
+<span id="cb1-28"><a href="#cb1-28" aria-hidden="true" tabindex="-1"></a>    grayscale_cams <span class="op">=</span> cam(input_tensor<span class="op">=</span>input_tensor, targets<span class="op">=</span>targets)</span>
+<span id="cb1-29"><a href="#cb1-29" aria-hidden="true" tabindex="-1"></a>    cam_image <span class="op">=</span> show_cam_on_image(img, grayscale_cams[<span class="dv">0</span>, :], use_rgb<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb1-30"><a href="#cb1-30" aria-hidden="true" tabindex="-1"></a>cam <span class="op">=</span> np.uint8(<span class="dv">255</span><span class="op">*</span>grayscale_cams[<span class="dv">0</span>, :])</span>
+<span id="cb1-31"><a href="#cb1-31" aria-hidden="true" tabindex="-1"></a>cam <span class="op">=</span> cv2.merge([cam, cam, cam])</span>
+<span id="cb1-32"><a href="#cb1-32" aria-hidden="true" tabindex="-1"></a>images <span class="op">=</span> np.hstack((np.uint8(<span class="dv">255</span><span class="op">*</span>img), cam , cam_image))</span>
+<span id="cb1-33"><a href="#cb1-33" aria-hidden="true" tabindex="-1"></a>Image.fromarray(images)</span></code></pre></div>
+<p><img src="cam-metrics/output-1.png" alt="Notebook output from cell 2" /></p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Now lets see how to evaluate this explanation:</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> pytorch_grad_cam.metrics.cam_mult_image <span class="im">import</span> CamMultImageConfidenceChange</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> pytorch_grad_cam.utils.model_targets <span class="im">import</span> ClassifierOutputSoftmaxTarget</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a><span class="co"># For the metrics we want to measure the change in the confidence, after softmax, that&#39;s why</span></span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a><span class="co"># we use ClassifierOutputSoftmaxTarget.</span></span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>targets <span class="op">=</span> [ClassifierOutputSoftmaxTarget(<span class="dv">295</span>)]</span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>cam_metric <span class="op">=</span> CamMultImageConfidenceChange()</span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>scores, visualizations <span class="op">=</span> cam_metric(input_tensor, grayscale_cams, targets, model, return_visualization<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a>score <span class="op">=</span> scores[<span class="dv">0</span>]</span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a>visualization <span class="op">=</span> visualizations[<span class="dv">0</span>].cpu().numpy().transpose((<span class="dv">1</span>, <span class="dv">2</span>, <span class="dv">0</span>))</span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a>visualization <span class="op">=</span> deprocess_image(visualization)</span>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f&quot;The confidence increase percent: </span><span class="sc">{</span><span class="dv">100</span><span class="op">*</span>score<span class="sc">}</span><span class="ss">&quot;</span>)</span>
+<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&quot;The visualization of the pertubated image for the metric:&quot;</span>)</span>
+<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a>Image.fromarray(visualization)</span></code></pre></div>
+<pre class="text"><code>The confidence increase percent: 0.010518915951251984
+The visualization of the pertubated image for the metric:</code></pre>
+<p><img src="cam-metrics/output-2.png" alt="Notebook output from cell 3" /></p>
+<p>The confidence increase here is positive.</p>
+<p>That's a good sign - the CAM reduced noise from other parts of the image and retains the information that triggers the category output.</p>
+<ul>
+<li>The "drop in confidence" metric here from the gradcam++ paper would be 0 (since it's negative).</li>
+<li>The "increase in confidence" metric would be 1 (since there is an increase in confidence). For completeness, lets see how we can use those metrics directly:</li>
+</ul>
+<div class="sourceCode" id="cb4"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> pytorch_grad_cam.metrics.cam_mult_image <span class="im">import</span> DropInConfidence, IncreaseInConfidence</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&quot;Drop in confidence&quot;</span>, DropInConfidence()(input_tensor, grayscale_cams, targets, model))</span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&quot;Increase in confidence&quot;</span>, IncreaseInConfidence()(input_tensor, grayscale_cams, targets, model))</span></code></pre></div>
+<pre class="text"><code>Drop in confidence [0.]
+Increase in confidence [1.]</code></pre>
+<p>Similarly, we could pertubate the image by deleting pixels with high values in the CAM. In this case, we would WANT a larger drop in the confidence.</p>
+<div class="sourceCode" id="cb6"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>inverse_cams <span class="op">=</span> <span class="dv">1</span> <span class="op">-</span> grayscale_cams</span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>scores, visualizations <span class="op">=</span> CamMultImageConfidenceChange()(input_tensor, inverse_cams, targets, model, return_visualization<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>score <span class="op">=</span> scores[<span class="dv">0</span>]</span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>visualization <span class="op">=</span> visualizations[<span class="dv">0</span>].cpu().numpy().transpose((<span class="dv">1</span>, <span class="dv">2</span>, <span class="dv">0</span>))</span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>visualization <span class="op">=</span> deprocess_image(visualization)</span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f&quot;The confidence increase percent: </span><span class="sc">{</span>score<span class="sc">}</span><span class="ss">&quot;</span>)</span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&quot;The visualization of the pertubated image for the metric:&quot;</span>)</span>
+<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a>Image.fromarray(visualization)</span></code></pre></div>
+<pre class="text"><code>The confidence increase percent: 0.0002188194775953889
+The visualization of the pertubated image for the metric:</code></pre>
+<p><img src="cam-metrics/output-6.png" alt="Notebook output from cell 7" /></p>
+<h1 id="we-deleted-important-parts-how-come-it-became-more-confident-">We deleted important parts, how come it became more confident ?</h1>
+<p>When we pertubate the supposedly impotant parts, the model actually becomes more confident than before. Maybe the CAM explanation wasn't telling us the whole story in the first place, and there are other parts that were important as well that is was missing. This shows us the importance of using complementory metrics, and how these metrics can contradict each other.</p>
+<p>Another problem here however is that the CAM itself has values that are medium range all over it: after the pertubation, we can still see the bear in the image. Getting the Image*CAM to work requires the CAM to have a distribution that's more stretched.</p>
+<p>This is the motivation for other methods that threshold the CAM and create binary masks. Lets completely remove the highest scoring 25%, and see that the model confidence drops now.</p>
+<div class="sourceCode" id="cb8"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>thresholded_cam <span class="op">=</span> grayscale_cams <span class="op">&lt;</span> np.percentile(grayscale_cams, <span class="dv">75</span>)</span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>scores, visualizations <span class="op">=</span> CamMultImageConfidenceChange()(input_tensor, thresholded_cam, targets, model, return_visualization<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>score <span class="op">=</span> scores[<span class="dv">0</span>]</span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a>visualization <span class="op">=</span> visualizations[<span class="dv">0</span>].cpu().numpy().transpose((<span class="dv">1</span>, <span class="dv">2</span>, <span class="dv">0</span>))</span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a>visualization <span class="op">=</span> deprocess_image(visualization)</span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f&quot;The confidence increase: </span><span class="sc">{</span>score<span class="sc">}</span><span class="ss">&quot;</span>)</span>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&quot;The visualization of the pertubated image for the metric:&quot;</span>)</span>
+<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a>Image.fromarray(visualization)</span></code></pre></div>
+<pre class="text"><code>The confidence increase: -0.001481899875216186
+The visualization of the pertubated image for the metric:</code></pre>
+<p><img src="cam-metrics/output-8.png" alt="Notebook output from cell 9" /></p>
+<p>But the image above doesn't look quite natural, does it ?</p>
+<h2 id="remove-and-retrain-roar">Remove and Retrain (ROAR)</h2>
+<p><a href="https://arxiv.org/abs/1806.10758">https://arxiv.org/abs/1806.10758</a></p>
+<p>When you pertubate the image by modifying the highest scoring regions, and the confidence decreases:</p>
+<ul>
+<li>Is it because the explanation is good and all of cues the model was using were now removed ?</li>
+<li>Or is it because of the pertubation method itself that's causing a distribution shift in the data: maybe the new image is so different than what the model expects, so un-natural, that the confidence drops.</li>
+</ul>
+<p><em>Maybe it thinks that all that gray above is a road, or an airplane.</em></p>
+<p>The claim in this paper is that the high confidence drops the different methods show, is actually because of the latter. When they pertubate the images by removing highest scoring pixels and then retrain, they the model is still actually much more accurate than expected. Because of this, they argue that we should retrain on the pertubated images to be able to adapt to the pertubations. If the explanation method still scores high - we know we can trust it much more.</p>
+<p>They also show that common methods (altough they focused more on gradient based method and not on CAM methods) are worse on this benchmark then classical computer vision edge detector (Sobel) that doesn't depend on the model parameters at all. So basically some methods that claim they are better than others, aren't really.</p>
+<p>Benchmarking against random explanations, or explanations that don't depend on the model (like edge detection), is a very interesting idea in itself, so lets take a look at that.</p>
+<div class="sourceCode" id="cb10"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> pytorch_grad_cam.sobel_cam <span class="im">import</span> sobel_cam</span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>sobel_cam_grayscale <span class="op">=</span> sobel_cam(np.uint8(img <span class="op">*</span> <span class="dv">255</span>))</span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a>thresholded_cam <span class="op">=</span> sobel_cam_grayscale <span class="op">&lt;</span> np.percentile(sobel_cam_grayscale, <span class="dv">75</span>)</span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a>cam_metric <span class="op">=</span> CamMultImageConfidenceChange()</span>
+<span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a>scores, visualizations <span class="op">=</span> cam_metric(input_tensor, [thresholded_cam], targets, model, return_visualization<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb10-8"><a href="#cb10-8" aria-hidden="true" tabindex="-1"></a>score <span class="op">=</span> scores[<span class="dv">0</span>]</span>
+<span id="cb10-9"><a href="#cb10-9" aria-hidden="true" tabindex="-1"></a>visualization <span class="op">=</span> visualizations[<span class="dv">0</span>].cpu().numpy().transpose((<span class="dv">1</span>, <span class="dv">2</span>, <span class="dv">0</span>))</span>
+<span id="cb10-10"><a href="#cb10-10" aria-hidden="true" tabindex="-1"></a>visualization <span class="op">=</span> deprocess_image(visualization)</span>
+<span id="cb10-11"><a href="#cb10-11" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f&quot;The confidence increase: </span><span class="sc">{</span>score<span class="sc">}</span><span class="ss">&quot;</span>)</span>
+<span id="cb10-12"><a href="#cb10-12" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&quot;The visualization of the pertubated image for the metric:&quot;</span>)</span>
+<span id="cb10-13"><a href="#cb10-13" aria-hidden="true" tabindex="-1"></a>sobel_cam_rgb <span class="op">=</span> cv2.merge([sobel_cam_grayscale, sobel_cam_grayscale, sobel_cam_grayscale])</span>
+<span id="cb10-14"><a href="#cb10-14" aria-hidden="true" tabindex="-1"></a>Image.fromarray(np.hstack((sobel_cam_rgb, visualization)))</span></code></pre></div>
+<pre class="text"><code>The confidence increase: -0.0008427685825154185
+The visualization of the pertubated image for the metric:</code></pre>
+<p><img src="cam-metrics/output-10.png" alt="Notebook output from cell 11" /></p>
+<p>Ok, good. So our CAM scores higher than a classic edge detector on this benchmark. That's good news !</p>
+<p>Back to the ROAR method - Re-training a model on the pertubated images is very expensive. We don't even always know in advance what explanation method we want to chose. For many users this won't be a practical approach. Altough if the stakes are high and you want to be 100% sure about the explanation, this is something to consider.</p>
+<p>So what can we do?</p>
+<h1 id="sanity-checks-for-saliency-metrics">Sanity Checks for Saliency Metrics</h1>
+<p><a href="https://arxiv.org/abs/1912.01451">https://arxiv.org/abs/1912.01451</a></p>
+<p>This paper introduces a metric called "Area Over the Perturbation Curve" - AOPC, which is the average confidence drop over different removal percentiles. (We will later call that MostRelevantFirstAverage or LeastRelevantFirstAverage since I think it's a bit more explicit and clear, but it's the same).</p>
+<p>They check different imputation strategies:</p>
+<ul>
+<li>Replacing pixels that need to be deleted, by random values.</li>
+<li>Replacing pixels that need to be deleted, by the mean (for R,G,B separately) in the image.</li>
+<li>Removing the highest attention pixels first: Most Relevant First (MORF).</li>
+<li>Removing the least attention pixels first: Least Relevant First (LERF).</li>
+</ul>
+<p>And then check how different algorithms differ on average acrross a dataset, but also for different individual images. Ultimately we care about an individual image - we want to make sure the explanation we use for it is reliable.</p>
+<p>The conclusion (in my own words) is that it's a wild west. Different imputation strategies give different results. MORF and LERF give different results for different algorithms, and basically measure different properties. For the same image, it's difficult to know in advance what explanation strategy will work best.</p>
+<p>This means that going forward, we will need a combination of metrics, will need take in mind the imputation strategy, and will definately need to look at every image individually.</p>
+<h1 id="road-remove-and-debias">ROAD: Remove and Debias</h1>
+<p><a href="https://arxiv.org/abs/2202.00449">https://arxiv.org/abs/2202.00449</a></p>
+<p>The claim in this paper is that the perbutbated image (they use the term "imputed image") itself is leaking data. Even the previous ROAR method can suffer from that. They use a beutiful example so I'm going to just paste that here:</p>
+<p><em>Imagine a two-class problem that consists of detecting whether an object is located on the left or the right side of an image. A reasonable attribution method masks out pixels on the left or the right depending on the location of the object. In this case, the retraining step can lead to a classifier that infers the class just from the location of the masked out pixels and obtain high accuracy.</em></p>
+<p>They further show that it's easy to train models that predict what pixels are a result of the pertubation, and that it's possible to train models with surprising accuracy using just the binary masks. So it's possible to detect the mask, and then infer things from it.</p>
+<p>To solve this they propose a pertubation method that's more difficult to detect. And since it's good and there is less of a distribution shift, training with ROAR doesn't have an advantage any more: different metrics are more consistent with each other.</p>
+<p>What they do is replace every pixel that needs to be removed with a weighted average of it's neighbours. Since some of it's neighbours might also need to be removed, we get system of linear equations that we have to solve, to find the new values of the pixels we want to replace.</p>
+<div class="sourceCode" id="cb12"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> pytorch_grad_cam.metrics.road <span class="im">import</span> ROADMostRelevantFirst</span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>cam_metric <span class="op">=</span> ROADMostRelevantFirst(percentile<span class="op">=</span><span class="dv">75</span>)</span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a>scores, visualizations <span class="op">=</span> cam_metric(input_tensor, grayscale_cams, targets, model, return_visualization<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a>score <span class="op">=</span> scores[<span class="dv">0</span>]</span>
+<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a>visualization <span class="op">=</span> visualizations[<span class="dv">0</span>].cpu().numpy().transpose((<span class="dv">1</span>, <span class="dv">2</span>, <span class="dv">0</span>))</span>
+<span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a>visualization <span class="op">=</span> deprocess_image(visualization)</span>
+<span id="cb12-7"><a href="#cb12-7" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f&quot;The confidence increase when removing 25% of the image: </span><span class="sc">{</span>score<span class="sc">}</span><span class="ss">&quot;</span>)</span>
+<span id="cb12-8"><a href="#cb12-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-9"><a href="#cb12-9" aria-hidden="true" tabindex="-1"></a>cam_metric <span class="op">=</span> ROADMostRelevantFirst(percentile<span class="op">=</span><span class="dv">90</span>)</span>
+<span id="cb12-10"><a href="#cb12-10" aria-hidden="true" tabindex="-1"></a>scores, visualizations <span class="op">=</span> cam_metric(input_tensor, grayscale_cams, targets, model, return_visualization<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb12-11"><a href="#cb12-11" aria-hidden="true" tabindex="-1"></a>score <span class="op">=</span> scores[<span class="dv">0</span>]</span>
+<span id="cb12-12"><a href="#cb12-12" aria-hidden="true" tabindex="-1"></a>visualization_10 <span class="op">=</span> visualizations[<span class="dv">0</span>].cpu().numpy().transpose((<span class="dv">1</span>, <span class="dv">2</span>, <span class="dv">0</span>))</span>
+<span id="cb12-13"><a href="#cb12-13" aria-hidden="true" tabindex="-1"></a>visualization_10 <span class="op">=</span> deprocess_image(visualization_10)</span>
+<span id="cb12-14"><a href="#cb12-14" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f&quot;The confidence increase when removing 10% of the image: </span><span class="sc">{</span>score<span class="sc">}</span><span class="ss">&quot;</span>)</span>
+<span id="cb12-15"><a href="#cb12-15" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">&quot;The visualizations:&quot;</span>)</span>
+<span id="cb12-16"><a href="#cb12-16" aria-hidden="true" tabindex="-1"></a>Image.fromarray(np.hstack((visualization, visualization_10)))</span></code></pre></div>
+<pre class="text"><code>The confidence increase when removing 25% of the image: -0.0014768921537324786
+The confidence increase when removing 10% of the image: -0.0012725943233817816
+The visualizations:</code></pre>
+<p><img src="cam-metrics/output-12.png" alt="Notebook output from cell 13" /></p>
+<p>This is much better than replacing with the gray. But to be honest it's still quite distinguishable from the rest of the image since it's so blurry. So more work is needed to make this a convincing pertubation. GANs can be useful here (and were used in the literature for this), but are computationally expensive.</p>
+<p>How much from the image should we remove ?</p>
+<p>That depends on the object size and varies, so it makes sense to try different percentiles and then take the average, if we want a more robust metric.</p>
+<div class="sourceCode" id="cb14"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> pytorch_grad_cam.metrics.road <span class="im">import</span> ROADMostRelevantFirstAverage</span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a>cam_metric <span class="op">=</span> ROADMostRelevantFirstAverage(percentiles<span class="op">=</span>[<span class="dv">20</span>, <span class="dv">40</span>, <span class="dv">60</span>, <span class="dv">80</span>])</span>
+<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a>scores <span class="op">=</span> cam_metric(input_tensor, grayscale_cams, targets, model)</span>
+<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f&quot;The average confidence increase with ROAD accross 4 thresholds: </span><span class="sc">{</span>scores[<span class="dv">0</span>]<span class="sc">}</span><span class="ss">&quot;</span>)</span>
+<span id="cb14-5"><a href="#cb14-5" aria-hidden="true" tabindex="-1"></a>scores <span class="op">=</span> cam_metric(input_tensor, [sobel_cam_grayscale], targets, model)</span>
+<span id="cb14-6"><a href="#cb14-6" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f&quot;The average confidence increase for Sobel edge detection with ROAD accross 4 thresholds: </span><span class="sc">{</span>scores[<span class="dv">0</span>]<span class="sc">}</span><span class="ss">&quot;</span>)</span></code></pre></div>
+<pre class="text"><code>The average confidence increase with ROAD accross 4 thresholds: -0.0013600271195173264
+The average confidence increase for Sobel edge detection with ROAD accross 4 thresholds: 0.00018378457752987742</code></pre>
+<p>How would this metric look if we just zerod out the cam completely ?</p>
+<div class="sourceCode" id="cb16"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a>cam_metric <span class="op">=</span> ROADMostRelevantFirstAverage(percentiles<span class="op">=</span>[<span class="dv">20</span>, <span class="dv">40</span>, <span class="dv">60</span>, <span class="dv">80</span>])</span>
+<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a>scores <span class="op">=</span> cam_metric(input_tensor, grayscale_cams <span class="op">*</span> <span class="dv">0</span>, targets, model)</span>
+<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f&quot;Empty CAM, Most relevant first avg confidence increase with ROAD accross 4 thresholds: </span><span class="sc">{</span>scores[<span class="dv">0</span>]<span class="sc">}</span><span class="ss">&quot;</span>)</span></code></pre></div>
+<pre class="text"><code>Empty CAM, Most relevant first avg confidence increase with ROAD accross 4 thresholds: -0.0014464930864050984</code></pre>
+<p>Uh oh. Of course the drop in confidence will be huge if we corrupt the CAM completely. To balance that we can see what happens when we delete the least relevant first, we would want the confidence increase to be larger. And for an empty CAM as baseline - the confidence increase should be very negative (bad) for LeastRelevantFirst.</p>
+<div class="sourceCode" id="cb18"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> pytorch_grad_cam.metrics.road <span class="im">import</span> ROADLeastRelevantFirstAverage, ROADMostRelevantFirstAverage</span>
+<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a>cam_metric <span class="op">=</span> ROADLeastRelevantFirstAverage(percentiles<span class="op">=</span>[<span class="dv">20</span>, <span class="dv">40</span>, <span class="dv">60</span>, <span class="dv">80</span>])</span>
+<span id="cb18-3"><a href="#cb18-3" aria-hidden="true" tabindex="-1"></a>scores <span class="op">=</span> cam_metric(input_tensor, grayscale_cams <span class="op">*</span> <span class="dv">0</span>, targets, model)</span>
+<span id="cb18-4"><a href="#cb18-4" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f&quot;Empty CAM, Least relevant first avg confidence increase with ROAD accross 4 thresholds: </span><span class="sc">{</span>scores[<span class="dv">0</span>]<span class="sc">}</span><span class="ss">&quot;</span>)</span></code></pre></div>
+<pre class="text"><code>Empty CAM, Least relevant first avg confidence increase with ROAD accross 4 thresholds: -0.001446255948394537</code></pre>
+<p>Good. To finalize this, lets use a custom single metric that is a combination of Least Relevant First and Most Relevant First:</p>
+<p>(Least Relevant First - Most Relevant First) / 2, accross different thresholds.</p>
+<p>This way we get a single metric and don't have to inspect both.</p>
+<div class="sourceCode" id="cb20"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> pytorch_grad_cam.metrics.road <span class="im">import</span> ROADCombined</span>
+<span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a>cam_metric <span class="op">=</span> ROADCombined(percentiles<span class="op">=</span>[<span class="dv">20</span>, <span class="dv">40</span>, <span class="dv">60</span>, <span class="dv">80</span>])</span>
+<span id="cb20-3"><a href="#cb20-3" aria-hidden="true" tabindex="-1"></a>scores <span class="op">=</span> cam_metric(input_tensor, grayscale_cams <span class="op">*</span> <span class="dv">0</span>, targets, model)</span>
+<span id="cb20-4"><a href="#cb20-4" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f&quot;Empty CAM, Combined metric avg confidence increase with ROAD accross 4 thresholds (positive is better): </span><span class="sc">{</span>scores[<span class="dv">0</span>]<span class="sc">}</span><span class="ss">&quot;</span>)</span></code></pre></div>
+<pre class="text"><code>Empty CAM, Combined metric avg confidence increase with ROAD accross 4 thresholds (positive is better): -1.5791738405823708e-07</code></pre>
+<p>So we have ethods that can rank our model explanations. We saw we can compare that against a sobel edge detector as a sanity check to see we're better.</p>
+<p>Lets see how to use this to get better explanations.</p>
+<p>We will also use a toy RandomCAM that generates CAMs with random uniform values in the range [-1, 1] for the spatial activations. If our CAM methods are that smart, they should be much better than it, on average.</p>
+<div class="sourceCode" id="cb22"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> pytorch_grad_cam <span class="im">import</span> GradCAM, GradCAMPlusPlus, EigenGradCAM, AblationCAM, RandomCAM</span>
+<span id="cb22-2"><a href="#cb22-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-3"><a href="#cb22-3" aria-hidden="true" tabindex="-1"></a><span class="co"># Showing the metrics on top of the CAM :</span></span>
+<span id="cb22-4"><a href="#cb22-4" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> visualize_score(visualization, score, name, percentiles):</span>
+<span id="cb22-5"><a href="#cb22-5" aria-hidden="true" tabindex="-1"></a>    visualization <span class="op">=</span> cv2.putText(visualization, name, (<span class="dv">10</span>, <span class="dv">20</span>),</span>
+<span id="cb22-6"><a href="#cb22-6" aria-hidden="true" tabindex="-1"></a>                                cv2.FONT_HERSHEY_SIMPLEX, <span class="fl">0.4</span>, (<span class="dv">255</span>,<span class="dv">255</span>,<span class="dv">255</span>), <span class="dv">1</span>, cv2.LINE_AA)</span>
+<span id="cb22-7"><a href="#cb22-7" aria-hidden="true" tabindex="-1"></a>    visualization <span class="op">=</span> cv2.putText(visualization, <span class="st">&quot;(Least first - Most first)/2&quot;</span>, (<span class="dv">10</span>, <span class="dv">40</span>),</span>
+<span id="cb22-8"><a href="#cb22-8" aria-hidden="true" tabindex="-1"></a>                                cv2.FONT_HERSHEY_SIMPLEX, <span class="fl">0.3</span>, (<span class="dv">255</span>,<span class="dv">255</span>,<span class="dv">255</span>), <span class="dv">1</span>, cv2.LINE_AA)</span>
+<span id="cb22-9"><a href="#cb22-9" aria-hidden="true" tabindex="-1"></a>    visualization <span class="op">=</span> cv2.putText(visualization, <span class="ss">f&quot;Percentiles: </span><span class="sc">{</span>percentiles<span class="sc">}</span><span class="ss">&quot;</span>, (<span class="dv">10</span>, <span class="dv">55</span>),</span>
+<span id="cb22-10"><a href="#cb22-10" aria-hidden="true" tabindex="-1"></a>                                cv2.FONT_HERSHEY_SIMPLEX, <span class="fl">0.4</span>, (<span class="dv">255</span>,<span class="dv">255</span>,<span class="dv">255</span>), <span class="dv">1</span>, cv2.LINE_AA)</span>
+<span id="cb22-11"><a href="#cb22-11" aria-hidden="true" tabindex="-1"></a>    visualization <span class="op">=</span> cv2.putText(visualization, <span class="st">&quot;Remove and Debias&quot;</span>, (<span class="dv">10</span>, <span class="dv">70</span>),</span>
+<span id="cb22-12"><a href="#cb22-12" aria-hidden="true" tabindex="-1"></a>                                cv2.FONT_HERSHEY_SIMPLEX, <span class="fl">0.4</span>, (<span class="dv">255</span>,<span class="dv">255</span>,<span class="dv">255</span>), <span class="dv">1</span>, cv2.LINE_AA)</span>
+<span id="cb22-13"><a href="#cb22-13" aria-hidden="true" tabindex="-1"></a>    visualization <span class="op">=</span> cv2.putText(visualization, <span class="ss">f&quot;</span><span class="sc">{</span>score<span class="sc">:.5f}</span><span class="ss">&quot;</span>, (<span class="dv">10</span>, <span class="dv">85</span>),</span>
+<span id="cb22-14"><a href="#cb22-14" aria-hidden="true" tabindex="-1"></a>                                cv2.FONT_HERSHEY_SIMPLEX, <span class="fl">0.4</span>, (<span class="dv">255</span>,<span class="dv">255</span>,<span class="dv">255</span>), <span class="dv">1</span>, cv2.LINE_AA)</span>
+<span id="cb22-15"><a href="#cb22-15" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> visualization</span>
+<span id="cb22-16"><a href="#cb22-16" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-17"><a href="#cb22-17" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> benchmark(input_tensor, target_layers, eigen_smooth<span class="op">=</span><span class="va">False</span>, aug_smooth<span class="op">=</span><span class="va">False</span>, category<span class="op">=</span><span class="dv">281</span>):</span>
+<span id="cb22-18"><a href="#cb22-18" aria-hidden="true" tabindex="-1"></a>    methods <span class="op">=</span> [(<span class="st">&quot;GradCAM&quot;</span>, GradCAM(model<span class="op">=</span>model, target_layers<span class="op">=</span>target_layers, use_cuda<span class="op">=</span><span class="va">True</span>)),</span>
+<span id="cb22-19"><a href="#cb22-19" aria-hidden="true" tabindex="-1"></a>               (<span class="st">&quot;GradCAM++&quot;</span>, GradCAMPlusPlus(model<span class="op">=</span>model, target_layers<span class="op">=</span>target_layers, use_cuda<span class="op">=</span><span class="va">True</span>)),</span>
+<span id="cb22-20"><a href="#cb22-20" aria-hidden="true" tabindex="-1"></a>               (<span class="st">&quot;EigenGradCAM&quot;</span>, EigenGradCAM(model<span class="op">=</span>model, target_layers<span class="op">=</span>target_layers, use_cuda<span class="op">=</span><span class="va">True</span>)),</span>
+<span id="cb22-21"><a href="#cb22-21" aria-hidden="true" tabindex="-1"></a>               (<span class="st">&quot;AblationCAM&quot;</span>, AblationCAM(model<span class="op">=</span>model, target_layers<span class="op">=</span>target_layers, use_cuda<span class="op">=</span><span class="va">True</span>)),</span>
+<span id="cb22-22"><a href="#cb22-22" aria-hidden="true" tabindex="-1"></a>               (<span class="st">&quot;RandomCAM&quot;</span>, RandomCAM(model<span class="op">=</span>model, target_layers<span class="op">=</span>target_layers, use_cuda<span class="op">=</span><span class="va">True</span>))]</span>
+<span id="cb22-23"><a href="#cb22-23" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-24"><a href="#cb22-24" aria-hidden="true" tabindex="-1"></a>    cam_metric <span class="op">=</span> ROADCombined(percentiles<span class="op">=</span>[<span class="dv">20</span>, <span class="dv">40</span>, <span class="dv">60</span>, <span class="dv">80</span>])</span>
+<span id="cb22-25"><a href="#cb22-25" aria-hidden="true" tabindex="-1"></a>    targets <span class="op">=</span> [ClassifierOutputTarget(category)]</span>
+<span id="cb22-26"><a href="#cb22-26" aria-hidden="true" tabindex="-1"></a>    metric_targets <span class="op">=</span> [ClassifierOutputSoftmaxTarget(category)]</span>
+<span id="cb22-27"><a href="#cb22-27" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-28"><a href="#cb22-28" aria-hidden="true" tabindex="-1"></a>    visualizations <span class="op">=</span> []</span>
+<span id="cb22-29"><a href="#cb22-29" aria-hidden="true" tabindex="-1"></a>    percentiles <span class="op">=</span> [<span class="dv">10</span>, <span class="dv">50</span>, <span class="dv">90</span>]</span>
+<span id="cb22-30"><a href="#cb22-30" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> name, cam_method <span class="kw">in</span> methods:</span>
+<span id="cb22-31"><a href="#cb22-31" aria-hidden="true" tabindex="-1"></a>        <span class="cf">with</span> cam_method:</span>
+<span id="cb22-32"><a href="#cb22-32" aria-hidden="true" tabindex="-1"></a>            attributions <span class="op">=</span> cam_method(input_tensor<span class="op">=</span>input_tensor,</span>
+<span id="cb22-33"><a href="#cb22-33" aria-hidden="true" tabindex="-1"></a>                                      targets<span class="op">=</span>targets, eigen_smooth<span class="op">=</span>eigen_smooth, aug_smooth<span class="op">=</span>aug_smooth)</span>
+<span id="cb22-34"><a href="#cb22-34" aria-hidden="true" tabindex="-1"></a>        attribution <span class="op">=</span> attributions[<span class="dv">0</span>, :]</span>
+<span id="cb22-35"><a href="#cb22-35" aria-hidden="true" tabindex="-1"></a>        scores <span class="op">=</span> cam_metric(input_tensor, attributions, metric_targets, model)</span>
+<span id="cb22-36"><a href="#cb22-36" aria-hidden="true" tabindex="-1"></a>        score <span class="op">=</span> scores[<span class="dv">0</span>]</span>
+<span id="cb22-37"><a href="#cb22-37" aria-hidden="true" tabindex="-1"></a>        visualization <span class="op">=</span> show_cam_on_image(cat_and_dog, attribution, use_rgb<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb22-38"><a href="#cb22-38" aria-hidden="true" tabindex="-1"></a>        visualization <span class="op">=</span> visualize_score(visualization, score, name, percentiles)</span>
+<span id="cb22-39"><a href="#cb22-39" aria-hidden="true" tabindex="-1"></a>        visualizations.append(visualization)</span>
+<span id="cb22-40"><a href="#cb22-40" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> Image.fromarray(np.hstack(visualizations))</span>
+<span id="cb22-41"><a href="#cb22-41" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-42"><a href="#cb22-42" aria-hidden="true" tabindex="-1"></a>cat_and_dog_image_url <span class="op">=</span> <span class="st">&quot;https://raw.githubusercontent.com/jacobgil/pytorch-grad-cam/master/examples/both.png&quot;</span></span>
+<span id="cb22-43"><a href="#cb22-43" aria-hidden="true" tabindex="-1"></a>cat_and_dog <span class="op">=</span> np.array(Image.<span class="bu">open</span>(requests.get(cat_and_dog_image_url, stream<span class="op">=</span><span class="va">True</span>).raw))</span>
+<span id="cb22-44"><a href="#cb22-44" aria-hidden="true" tabindex="-1"></a>cat_and_dog <span class="op">=</span> np.float32(cat_and_dog) <span class="op">/</span> <span class="dv">255</span></span>
+<span id="cb22-45"><a href="#cb22-45" aria-hidden="true" tabindex="-1"></a>input_tensor <span class="op">=</span> preprocess_image(cat_and_dog, mean<span class="op">=</span>[<span class="fl">0.485</span>, <span class="fl">0.456</span>, <span class="fl">0.406</span>], std<span class="op">=</span>[<span class="fl">0.229</span>, <span class="fl">0.224</span>, <span class="fl">0.225</span>])</span>
+<span id="cb22-46"><a href="#cb22-46" aria-hidden="true" tabindex="-1"></a>target_layers <span class="op">=</span> [model.layer4]</span>
+<span id="cb22-47"><a href="#cb22-47" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-48"><a href="#cb22-48" aria-hidden="true" tabindex="-1"></a>model.cuda()</span>
+<span id="cb22-49"><a href="#cb22-49" aria-hidden="true" tabindex="-1"></a>input_tensor <span class="op">=</span> input_tensor.cuda()</span>
+<span id="cb22-50"><a href="#cb22-50" aria-hidden="true" tabindex="-1"></a>np.random.seed(<span class="dv">42</span>)</span>
+<span id="cb22-51"><a href="#cb22-51" aria-hidden="true" tabindex="-1"></a>benchmark(input_tensor, target_layers, eigen_smooth<span class="op">=</span><span class="va">False</span>, aug_smooth<span class="op">=</span><span class="va">False</span>)</span></code></pre></div>
+<pre class="text"><code>100%|█████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████| 64/64 [00:05&lt;00:00, 11.38it/s]</code></pre>
+<p><img src="cam-metrics/output-22.png" alt="Notebook output from cell 23" /></p>
+<p>So EigenGradCAM is a clear winner, not unsurprisingly since it also looks smoother.</p>
+<p>What about if we use an earlier layer with lower level features?</p>
+<div class="sourceCode" id="cb24"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a>target_layers <span class="op">=</span> [model.layer4[<span class="op">-</span><span class="dv">2</span>]]</span>
+<span id="cb24-2"><a href="#cb24-2" aria-hidden="true" tabindex="-1"></a>benchmark(input_tensor, target_layers)</span></code></pre></div>
+<pre class="text"><code>100%|█████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████| 64/64 [00:06&lt;00:00, 10.47it/s]</code></pre>
+<p><img src="cam-metrics/output-24.png" alt="Notebook output from cell 25" /></p>
+<div class="sourceCode" id="cb26"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb26-1"><a href="#cb26-1" aria-hidden="true" tabindex="-1"></a>np.random.seed(<span class="dv">0</span>)</span>
+<span id="cb26-2"><a href="#cb26-2" aria-hidden="true" tabindex="-1"></a>benchmark(input_tensor, target_layers)</span></code></pre></div>
+<pre class="text"><code>100%|█████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████| 64/64 [00:05&lt;00:00, 10.99it/s]</code></pre>
+<p><img src="cam-metrics/output-25.png" alt="Notebook output from cell 26" /></p>
+<div class="sourceCode" id="cb28"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb28-1"><a href="#cb28-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Let&#39;s look how it looks for one of the dog categories (that the model is much less confident about)</span></span>
+<span id="cb28-2"><a href="#cb28-2" aria-hidden="true" tabindex="-1"></a>np.random.seed(<span class="dv">0</span>)</span>
+<span id="cb28-3"><a href="#cb28-3" aria-hidden="true" tabindex="-1"></a>benchmark(input_tensor, target_layers, category<span class="op">=</span><span class="dv">246</span>)</span></code></pre></div>
+<pre class="text"><code>100%|█████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████| 64/64 [00:06&lt;00:00, 10.24it/s]</code></pre>
+<p><img src="cam-metrics/output-26.png" alt="Notebook output from cell 27" /></p>
+<p>So using this metric we can see that:</p>
+<ul>
+<li>The different methods perform quite different.</li>
+<li>You can use the metric to tune parameters like which layer or explainability method to use.</li>
+<li>The explanations are quite different between the different methods.</li>
+<li>A Random CAM isn't always that behind some of the methods, but still they are much better than random.. In any case we need to be suspicious about the results and double check them against benchmarks like RandomCAM or Sobel, before extracting too many insights from them.</li>
+</ul>
+</main>
+<!-- lesson-nav -->
+<nav aria-label="Reading order" style="font:16px/1.6 system-ui;text-align:center;padding:16px 4px"><a href="grad-cam.html">← Previous · Grad-CAM class activation visualization</a> · <a href="README.html">Contents</a> · <a href="attention.html">Next · Sequence-to-sequence translation and attention →</a></nav>
+<!-- /lesson-nav -->
+</body></html>

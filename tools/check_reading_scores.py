@@ -6,6 +6,7 @@ import re
 from pathlib import Path
 from statistics import median
 
+from check_source_reviews import ASSIGNED
 from render_reading_navigation import ENTRY, check_or_render, strip_navigation
 
 ROOT = Path(__file__).resolve().parents[1] / "readings"
@@ -106,7 +107,7 @@ def check():
         "visual-git.html",
         "explainable-ai.html",
     }
-    eligible = files | set(editions) | {lesson} | html_lessons | supplied
+    eligible = {"writing-good-code.md", "cam-metrics.md", "fastapi-ml.html", "pytorch-blitz.html", "why-conv.html", "pooling.html"} | files | set(editions) | {lesson} | html_lessons | supplied
     assert eligible <= reviews.keys()
     for name, record in reviews.items():
         panel = record["reviews"]
@@ -128,19 +129,7 @@ def check():
             selected[name] = score
     listing = (ROOT / "README.md").read_text()
     # Existing references explicitly assigned outside candidate selection.
-    assigned = {
-        "fastapi-ml.html",
-        "gentle-visual-intro-to-data-analysis-python-pandas.md",
-        "writing-good-code.md",
-        "ai-coding-dictionary.md",
-        "matt-pocock-skills.md",
-        "feedforward.html",
-        "pytorch-blitz.html",
-        "why-conv.html",
-        "pooling.html",
-        "explainable-ai.html",
-    }
-    for name in assigned:
+    for name in ASSIGNED:
         selected[name] = reviews[name]["median"]
     links = [(k, v) for _, k, v, _ in ENTRY.findall(listing)]
     links = [

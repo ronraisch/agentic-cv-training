@@ -1,9 +1,10 @@
 """Validate independent upstream reviews separately from course-edition assessments."""
 
 import json
-import re
 from pathlib import Path
 from statistics import median
+
+from render_reading_navigation import ENTRY
 
 ROOT = Path(__file__).resolve().parents[1] / "readings"
 LIMITS = (20, 20, 15, 15, 10, 10, 5, 5)
@@ -32,32 +33,55 @@ def evaluate(panel):
     return total, eligible
 
 
+ADVANCED = {"receptive-fields", "visual-receptive-field", "architecture-choices"}
+# Explicit curriculum choices. Only these may be assigned despite failing a gate.
+ASSIGNED = {
+    "fastapi-ml.html",
+    "why-conv.html",
+    "ai-coding-dictionary.md",
+    "matt-pocock-skills.md",
+    "part1-basics-and-two-view-geometry.md",
+}
+
+
 def check():
     records = json.loads((ROOT / "source-reviews.json").read_text())
     editions = json.loads((ROOT / "assessments.json").read_text())
-    rows = re.findall(
-        r"^- \[.*?\]\(([^)]+)\) · (\d+) · \[Source\]\(([^)]+)\)$",
-        (ROOT / "README.md").read_text(),
-        re.M,
-    )
-    by_url = {url: (file, int(score)) for file, score, url in rows}
+    entries = ENTRY.findall((ROOT / "README.md").read_text())
+    expected = {}
     for record in records:
         url, file = record["source"], record["reading"]
-        score, eligible = evaluate(record["reviews"])
+        panel = record["reviews"]
+        if record["status"] == "blocked":
+            if (record["median"] is not None or record["passes_rubric"]
+                    or [r["reviewer"] for r in panel] != list("ABC")
+                    or not any(r.get("blocked") for r in panel)):
+                raise ValueError(f"Invalid incomplete review for {url}")
+            continue
+        score, eligible = evaluate(panel)
+        if file and Path(file).stem in ADVANCED:
+            eligible = eligible and score >= 90
         if record["median"] != score or record["passes_rubric"] != eligible:
-            raise ValueError(f"Recompute the upstream review for {url}")
-        if url == "https://blog.yanlincs.com/ai-system/ai-api-server/#plugging-ai-models-into-endpoints":
-            # Explicit syllabus assignment. Keep the original, below-cutoff panel.
-            if by_url.get(url) != ("fastapi-ml.html", score) or editions["fastapi-ml.html"]["reviews"] != record["reviews"]:
-                raise ValueError("FastAPI must retain its reviewed section score")
-        elif file:
-            if not eligible or by_url.get(url) != (file, score) or not (ROOT / file).is_file():
-                raise ValueError(f"Reading must match its reviewed source and score: {url}")
-            if editions[file]["reviews"] != record["reviews"]:
-                raise ValueError(f"Course edits cannot supply the upstream score: {url}")
-        elif url in by_url and not record.get("control"):
-            raise ValueError(f"Unselected source in syllabus: {url}")
-    print(f"Verified {len(records)} independent source panels.")
+            raise ValueError(f"Recompute the review for {url}")
+        if file and not (ROOT / file).is_file():
+            raise ValueError(f"Missing local reading for {url}")
+        if record["status"] in {"selected", "assigned"}:
+            if not file or file in expected:
+                raise ValueError(f"Invalid sequence entry for {url}")
+            if record["status"] == "assigned":
+                if file not in ASSIGNED or eligible:
+                    raise ValueError(f"Invalid assignment exception for {url}")
+            elif not eligible:
+                raise ValueError(f"Reading failed the rubric for {url}")
+            expected[file] = (score, url)
+            key = file if file in editions else str(Path(file).with_suffix(".md"))
+            if editions[key]["reviews"] != panel or editions[key]["median"] != score:
+                raise ValueError(f"Course assessment differs from the panel for {url}")
+    if len(entries) != len(expected) or expected != {
+        file: (int(score), url) for _, file, score, url in entries
+    }:
+        raise ValueError("Syllabus and reviewed sources differ")
+    print(f"Verified {len(records)} records and {len(entries)} assignments.")
 
 
 if __name__ == "__main__":

@@ -2,17 +2,40 @@
 
 [Assigned readings](README.md) · [Syllabus coverage](COVERAGE.md) · [Review history](REVIEWS.md)
 
-Four topics from the previous list still lack a full explanation. A topic counts as covered when an existing chapter teaches it, even if that chapter is outside the assigned sequence. The audit below records where to find the material. It does not add readings to the syllabus.
+Three topics still need a complete walkthrough. The scores below are medians of three independent reviews. [Individual scores and evidence](source-reviews.json) include the visual and topic checks.
 
-| Remaining gap | Candidate and three-reviewer median | Review status |
-|---|---|---|
-| Building a distributable Python package | [PyPA · Packaging Python projects](https://packaging.python.org/en/latest/tutorials/packaging-projects/) **76** | Below 88 |
-| From a CI check to a deployed service | [The Turing Way · Continuous integration](https://book.the-turing-way.org/reproducible-research/ci/) **56** | Below 88 |
-| From a CI check to a deployed service | [FastAPI · Deployment concepts](https://fastapi.tiangolo.com/deployment/concepts/) **77** | Below 88 |
-| Face verification and choosing a match threshold | [FaceNet and triplet loss](https://medium.com/analytics-vidhya/introduction-to-facenet-a-unified-embedding-for-face-recognition-and-clustering-dbdac8e6f02) — | Full article unavailable |
-| Measuring attribution quality beyond inspecting a heatmap | [May the best explanation win](https://github.com/jacobgil/pytorch-grad-cam/blob/1be7f1c9622aae430c970921377eea569b159100/tutorials/CAM%20Metrics%20And%20Tuning%20Tutorial.ipynb) **85** | Below 88 |
+| Remaining gap | Candidate | Median | What is missing |
+|---|---|---:|---|
+| Building a distributable Python package | [PyPA · Packaging Python projects](https://packaging.python.org/en/latest/tutorials/packaging-projects/) | 79 | The steps work as a reference, but the visuals do not show how files become an installable package. |
+| From a CI check to a deployed service | [The Turing Way · Continuous integration](https://book.the-turing-way.org/reproducible-research/ci/) | 66 | Stops at continuous integration. |
+| From a CI check to a deployed service | [FastAPI · Deployment concepts](https://fastapi.tiangolo.com/deployment/concepts/) | 85 | Covers deployment decisions without taking a passing build through release. |
+| Choosing a face verification threshold | [FaceNet and triplet loss](https://medium.com/analytics-vidhya/introduction-to-facenet-a-unified-embedding-for-face-recognition-and-clustering-dbdac8e6f02) | Unscored | The text describes verification rates at a threshold. It does not walk through choosing one. Reviewers could not inspect the figures. |
 
-The [environment guide](../docs/reading/development-foundations.md) explains dependencies and mounts. [Deployment notes](../docs/reading/dl-deployment.md) cover runtime tradeoffs. Neither walks through publishing a package or moving from CI to a deployed service. [Triplet training](../docs/reading/dl-self-supervision.md) covers negative mining, and [Grad-CAM](grad-cam.html) builds a heatmap. The remaining questions concern verification thresholds and quantitative explanations.
+The [environment guide](../docs/reading/development-foundations.md) covers dependencies and mounts, [deployment notes](../docs/reading/dl-deployment.md) cover runtime tradeoffs, and [triplet training](../docs/reading/dl-self-supervision.md) covers negative mining.
+
+## Gap closed
+
+[Grad-CAM](grad-cam.html) (**93**, [original](https://keras.io/examples/vision/grad_cam/)) builds a heatmap. [May the best explanation win](cam-metrics.md) (**99**, [original notebook](https://github.com/jacobgil/pytorch-grad-cam/blob/1be7f1c9622aae430c970921377eea569b159100/tutorials/CAM%20Metrics%20And%20Tuning%20Tutorial.ipynb)) tests whether it identifies important pixels and shows how masking can distort a score. Both are now assigned.
+
+## Removed from the reading order
+
+| Source | Median | Coverage after removal |
+|---|---:|---|
+| [Cross-validation with groups](https://inria.github.io/scikit-learn-mooc/python_scripts/cross_validation_grouping.html) | 91 | The visual sequence scored 7/10 against a minimum of 8. [The three-camera split](../docs/reading/ml-bias-validation.md#what-the-split-knows-about-the-deployment) shows the leakage and tests for shared cameras. |
+| [Explainable AI cheat sheet and video](https://jalammar.github.io/explainable-ai/) | 61 | The short video introduction relies on an online player. The two offline attribution readings above cover the hands-on objective. |
+| [Evaluating multimodal RAG](https://github.com/run-llama/llama_index/blob/84453fa82764fb8053e4ab9e32d68be486f1230d/docs/examples/evaluation/multi_modal/multi_modal_rag_evaluation.ipynb) | 87 | [Retrieval notes](../docs/reading/dl-retrieval.md#locating-the-source-of-a-retrieval-error) cover evaluation and failure analysis. A dedicated multimodal example still needs a stronger visual explanation. |
+
+## Instructor assignments below the selection criteria
+
+These remain in the sequence by prior request. Their scores are shown separately from qualifying readings.
+
+| Source | Median | Role and limitation |
+|---|---:|---|
+| [Plugging AI Models into Endpoints](https://blog.yanlincs.com/ai-system/ai-api-server/#plugging-ai-models-into-endpoints) | 86 | Connects the model endpoint to the offline requests exercise. The later sections rely more on prose. |
+| [AI Coding Dictionary](https://github.com/mattpocock/dictionary-of-ai-coding/tree/8a56b8ae80dd184f83a958e898516bff52653633) | 57 | Defines the team’s coding vocabulary. It lacks a worked example from start to finish. |
+| [Matt Pocock’s skills for coding agents](https://github.com/mattpocock/skills/tree/688f28b1fffc493a91d0d92f4a41ec1a8a853194) | 64 | Documents the skills used in the lab. Few examples show the result of running a skill. |
+| [Multiple View Geometry — Part 1: Basics and Two View Geometry](https://www.robots.ox.ac.uk/~az/tutorials/cvpr03_part1.pdf) | 86 | Establishes camera geometry for Part 2. The slides leave much of the numerical work to the reader. |
+| [From fully connected layers to convolutions](https://github.com/d2l-ai/d2l-en/blob/23d7a5aecceee57d1292c56e90cce307f183bb0a/chapter_convolutional-neural-networks/why-conv.md) | 85 | Derives local weight sharing from a dense layer. The key reduction relies mostly on equations. |
 
 ## Coverage found during the audit
 

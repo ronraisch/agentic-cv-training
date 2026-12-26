@@ -1,5 +1,5 @@
 <!-- reading-navigation -->
-[Open full HTML edition](hyperparameters-and-model-validation.html) · [← Previous · Fairness · from identifying bias to counterfactual fairness](fairness-course.html) · [Contents](README.md) · [Next · Cross-validation with groups →](cross-validation-grouping.md)
+[Open full HTML edition](hyperparameters-and-model-validation.html) · [← Previous · Fairness · from identifying bias to counterfactual fairness](fairness-course.html) · [Contents](README.md) · [Next · Image classification and nearest neighbors →](cs231n-classification.md)
 <!-- /reading-navigation -->
 
 > [Reading index](README.md) · [Original](https://github.com/jakevdp/PythonDataScienceHandbook/blob/d66231454ef753818dc9213c9b5942e067266966/notebooks_v1/05.03-Hyperparameters-and-Model-Validation.ipynb) · [Pinned source](https://github.com/jakevdp/PythonDataScienceHandbook/blob/d66231454ef753818dc9213c9b5942e067266966/notebooks_v1/05.03-Hyperparameters-and-Model-Validation.ipynb)<br>
@@ -587,5 +587,5 @@ Keep the lessons of this section in mind as you read on and learn about these ma
 <a href="https://colab.research.google.com/github/jakevdp/PythonDataScienceHandbook/blob/master/notebooks/05.03-Hyperparameters-and-Model-Validation.ipynb"><img align="left" src="media/a590b05e22690c59d120ad56.svg" alt="Open in Colab" title="Open and Execute in Google Colaboratory"></a>
 
 <!-- reading-navigation -->
-[Open full HTML edition](hyperparameters-and-model-validation.html) · [← Previous · Fairness · from identifying bias to counterfactual fairness](fairness-course.html) · [Contents](README.md) · [Next · Cross-validation with groups →](cross-validation-grouping.md)
+[Open full HTML edition](hyperparameters-and-model-validation.html) · [← Previous · Fairness · from identifying bias to counterfactual fairness](fairness-course.html) · [Contents](README.md) · [Next · Image classification and nearest neighbors →](cs231n-classification.md)
 <!-- /reading-navigation -->

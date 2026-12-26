@@ -11,44 +11,111 @@ h1,h2,h3{line-height:1.25}html{overflow-wrap:anywhere}iframe{width:100%;border:0
 <!-- /lesson-nav -->
 <main><h1 id="reading-gaps-and-candidate-scores">Reading gaps and candidate scores</h1>
 <p><a href="README.html">Assigned readings</a> · <a href="COVERAGE.html">Syllabus coverage</a> · <a href="REVIEWS.html">Review history</a></p>
-<p>Four topics from the previous list still lack a full explanation. A topic counts as covered when an existing chapter teaches it, even if that chapter is outside the assigned sequence. The audit below records where to find the material. It does not add readings to the syllabus.</p>
+<p>Three topics still need a complete walkthrough. The scores below are medians of three independent reviews. <a href="source-reviews.json">Individual scores and evidence</a> include the visual and topic checks.</p>
 <table>
 <thead>
 <tr class="header">
 <th>Remaining gap</th>
-<th>Candidate and three-reviewer median</th>
-<th>Review status</th>
+<th>Candidate</th>
+<th style="text-align: right;">Median</th>
+<th>What is missing</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
 <td>Building a distributable Python package</td>
-<td><a href="https://packaging.python.org/en/latest/tutorials/packaging-projects/">PyPA · Packaging Python projects</a> <strong>76</strong></td>
-<td>Below 88</td>
+<td><a href="https://packaging.python.org/en/latest/tutorials/packaging-projects/">PyPA · Packaging Python projects</a></td>
+<td style="text-align: right;">79</td>
+<td>The steps work as a reference, but the visuals do not show how files become an installable package.</td>
 </tr>
 <tr class="even">
 <td>From a CI check to a deployed service</td>
-<td><a href="https://book.the-turing-way.org/reproducible-research/ci/">The Turing Way · Continuous integration</a> <strong>56</strong></td>
-<td>Below 88</td>
+<td><a href="https://book.the-turing-way.org/reproducible-research/ci/">The Turing Way · Continuous integration</a></td>
+<td style="text-align: right;">66</td>
+<td>Stops at continuous integration.</td>
 </tr>
 <tr class="odd">
 <td>From a CI check to a deployed service</td>
-<td><a href="https://fastapi.tiangolo.com/deployment/concepts/">FastAPI · Deployment concepts</a> <strong>77</strong></td>
-<td>Below 88</td>
+<td><a href="https://fastapi.tiangolo.com/deployment/concepts/">FastAPI · Deployment concepts</a></td>
+<td style="text-align: right;">85</td>
+<td>Covers deployment decisions without taking a passing build through release.</td>
 </tr>
 <tr class="even">
-<td>Face verification and choosing a match threshold</td>
-<td><a href="https://medium.com/analytics-vidhya/introduction-to-facenet-a-unified-embedding-for-face-recognition-and-clustering-dbdac8e6f02">FaceNet and triplet loss</a> —</td>
-<td>Full article unavailable</td>
-</tr>
-<tr class="odd">
-<td>Measuring attribution quality beyond inspecting a heatmap</td>
-<td><a href="https://github.com/jacobgil/pytorch-grad-cam/blob/1be7f1c9622aae430c970921377eea569b159100/tutorials/CAM%20Metrics%20And%20Tuning%20Tutorial.ipynb">May the best explanation win</a> <strong>85</strong></td>
-<td>Below 88</td>
+<td>Choosing a face verification threshold</td>
+<td><a href="https://medium.com/analytics-vidhya/introduction-to-facenet-a-unified-embedding-for-face-recognition-and-clustering-dbdac8e6f02">FaceNet and triplet loss</a></td>
+<td style="text-align: right;">Unscored</td>
+<td>The text describes verification rates at a threshold. It does not walk through choosing one. Reviewers could not inspect the figures.</td>
 </tr>
 </tbody>
 </table>
-<p>The <a href="../docs/reading/development-foundations.md">environment guide</a> explains dependencies and mounts. <a href="../docs/reading/dl-deployment.md">Deployment notes</a> cover runtime tradeoffs. Neither walks through publishing a package or moving from CI to a deployed service. <a href="../docs/reading/dl-self-supervision.md">Triplet training</a> covers negative mining, and <a href="grad-cam.html">Grad-CAM</a> builds a heatmap. The remaining questions concern verification thresholds and quantitative explanations.</p>
+<p>The <a href="../docs/reading/development-foundations.md">environment guide</a> covers dependencies and mounts, <a href="../docs/reading/dl-deployment.md">deployment notes</a> cover runtime tradeoffs, and <a href="../docs/reading/dl-self-supervision.md">triplet training</a> covers negative mining.</p>
+<h2 id="gap-closed">Gap closed</h2>
+<p><a href="grad-cam.html">Grad-CAM</a> (<strong>93</strong>, <a href="https://keras.io/examples/vision/grad_cam/">original</a>) builds a heatmap. <a href="cam-metrics.html">May the best explanation win</a> (<strong>99</strong>, <a href="https://github.com/jacobgil/pytorch-grad-cam/blob/1be7f1c9622aae430c970921377eea569b159100/tutorials/CAM%20Metrics%20And%20Tuning%20Tutorial.ipynb">original notebook</a>) tests whether it identifies important pixels and shows how masking can distort a score. Both are now assigned.</p>
+<h2 id="removed-from-the-reading-order">Removed from the reading order</h2>
+<table>
+<thead>
+<tr class="header">
+<th>Source</th>
+<th style="text-align: right;">Median</th>
+<th>Coverage after removal</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><a href="https://inria.github.io/scikit-learn-mooc/python_scripts/cross_validation_grouping.html">Cross-validation with groups</a></td>
+<td style="text-align: right;">91</td>
+<td>The visual sequence scored 7/10 against a minimum of 8. <a href="../docs/reading/ml-bias-validation.md#what-the-split-knows-about-the-deployment">The three-camera split</a> shows the leakage and tests for shared cameras.</td>
+</tr>
+<tr class="even">
+<td><a href="https://jalammar.github.io/explainable-ai/">Explainable AI cheat sheet and video</a></td>
+<td style="text-align: right;">61</td>
+<td>The short video introduction relies on an online player. The two offline attribution readings above cover the hands-on objective.</td>
+</tr>
+<tr class="odd">
+<td><a href="https://github.com/run-llama/llama_index/blob/84453fa82764fb8053e4ab9e32d68be486f1230d/docs/examples/evaluation/multi_modal/multi_modal_rag_evaluation.ipynb">Evaluating multimodal RAG</a></td>
+<td style="text-align: right;">87</td>
+<td><a href="../docs/reading/dl-retrieval.md#locating-the-source-of-a-retrieval-error">Retrieval notes</a> cover evaluation and failure analysis. A dedicated multimodal example still needs a stronger visual explanation.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="instructor-assignments-below-the-selection-criteria">Instructor assignments below the selection criteria</h2>
+<p>These remain in the sequence by prior request. Their scores are shown separately from qualifying readings.</p>
+<table>
+<thead>
+<tr class="header">
+<th>Source</th>
+<th style="text-align: right;">Median</th>
+<th>Role and limitation</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><a href="https://blog.yanlincs.com/ai-system/ai-api-server/#plugging-ai-models-into-endpoints">Plugging AI Models into Endpoints</a></td>
+<td style="text-align: right;">86</td>
+<td>Connects the model endpoint to the offline requests exercise. The later sections rely more on prose.</td>
+</tr>
+<tr class="even">
+<td><a href="https://github.com/mattpocock/dictionary-of-ai-coding/tree/8a56b8ae80dd184f83a958e898516bff52653633">AI Coding Dictionary</a></td>
+<td style="text-align: right;">57</td>
+<td>Defines the team’s coding vocabulary. It lacks a worked example from start to finish.</td>
+</tr>
+<tr class="odd">
+<td><a href="https://github.com/mattpocock/skills/tree/688f28b1fffc493a91d0d92f4a41ec1a8a853194">Matt Pocock’s skills for coding agents</a></td>
+<td style="text-align: right;">64</td>
+<td>Documents the skills used in the lab. Few examples show the result of running a skill.</td>
+</tr>
+<tr class="even">
+<td><a href="https://www.robots.ox.ac.uk/~az/tutorials/cvpr03_part1.pdf">Multiple View Geometry — Part 1: Basics and Two View Geometry</a></td>
+<td style="text-align: right;">86</td>
+<td>Establishes camera geometry for Part 2. The slides leave much of the numerical work to the reader.</td>
+</tr>
+<tr class="odd">
+<td><a href="https://github.com/d2l-ai/d2l-en/blob/23d7a5aecceee57d1292c56e90cce307f183bb0a/chapter_convolutional-neural-networks/why-conv.md">From fully connected layers to convolutions</a></td>
+<td style="text-align: right;">85</td>
+<td>Derives local weight sharing from a dense layer. The key reduction relies mostly on equations.</td>
+</tr>
+</tbody>
+</table>
 <h2 id="coverage-found-during-the-audit">Coverage found during the audit</h2>
 <p>Links here are evidence of coverage. Some point to archived examples, exercises or chapters in the full MIT book.</p>
 <table>
