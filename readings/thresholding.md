@@ -1,5 +1,5 @@
 <!-- reading-navigation -->
-[Open full HTML edition](thresholding.html) · [← Previous · MIT · Fourier analysis](mit-fourier.html) · [Contents](README.md) · [Next · Morphological filtering →](morphological-filtering.html)
+[Open full HTML edition](thresholding.html) · [← Previous · An Interactive Guide to the Fourier Transform](interactive-fourier.html) · [Contents](README.md) · [Next · Morphological filtering →](morphological-filtering.html)
 <!-- /reading-navigation -->
 
 > [Reading index](README.md) · [Original](https://github.com/opencv/opencv/blob/3b97711e5f3006badbf7a6bd03fc7fc9f192571b/doc/py_tutorials/py_imgproc/py_thresholding/py_thresholding.markdown) · [Pinned source](https://github.com/opencv/opencv/blob/3b97711e5f3006badbf7a6bd03fc7fc9f192571b/doc/py_tutorials/py_imgproc/py_thresholding/py_thresholding.markdown)<br>
@@ -275,5 +275,5 @@ Exercises
 1.  There are some optimizations available for Otsu's binarization. You can search and implement it.
 
 <!-- reading-navigation -->
-[Open full HTML edition](thresholding.html) · [← Previous · MIT · Fourier analysis](mit-fourier.html) · [Contents](README.md) · [Next · Morphological filtering →](morphological-filtering.html)
+[Open full HTML edition](thresholding.html) · [← Previous · An Interactive Guide to the Fourier Transform](interactive-fourier.html) · [Contents](README.md) · [Next · Morphological filtering →](morphological-filtering.html)
 <!-- /reading-navigation -->

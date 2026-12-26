@@ -28,6 +28,10 @@ For detection, sketch the dog and cat example. Trace where proposals come from a
 
 ## Topics and local reading
 
+Recommended first (optional) · 3Blue1Brown · Start with [Neural networks](../../readings/intuition/neural-networks.html). Before optimization, try [Gradient descent](../../readings/intuition/gradient-descent.html). Inspect [what a trained network learns](../../readings/intuition/neural-network-analysis.html), then use [Backpropagation calculus](../../readings/intuition/backpropagation-calculus.html) before the CS231n derivation.
+
+Recommended first (optional) · 3Blue1Brown · Read [Transformers](../../readings/intuition/gpt.html), [Attention](../../readings/intuition/attention.html) and [MLPs](../../readings/intuition/mlp.html). When you return to vision, ask which operations mix information across patches and which act on a single patch.
+
 Start with the [illustrated readings for this stage](../../readings/README.md#deep-learning). The table below links each topic to the course notes and exercises.
 
 | Topic | Reading in this repository | Apply and explain |

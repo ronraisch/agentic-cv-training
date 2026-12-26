@@ -1,5 +1,6 @@
 <!-- reading-navigation -->
 [Open full HTML edition](dl-vit.html) · [← Previous · The Illustrated Transformer](illustrated-transformer.html) · [Contents](README.md) · [Next · Investigating Vision Transformer representations →](probing-vits.md)
+> Recommended first for intuition (optional) · 3Blue1Brown · [Attention](intuition/attention.html) · [MLPs in transformers](intuition/mlp.html)
 <!-- /reading-navigation -->
 
 > [Original](https://github.com/mrdbourke/pytorch-deep-learning/blob/a16552001d963d078390d5bbdfc321e7e7c94bd1/08_pytorch_paper_replicating.ipynb) · Daniel Bourke · [MIT](licenses/dl-vit.txt)<br>

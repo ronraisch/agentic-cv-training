@@ -47,9 +47,11 @@ The MIT readings open chapters of the [complete offline edition of Foundations o
 
 ### Pixels and filters
 
+Recommended first (optional) · 3Blue1Brown · [Fourier transforms](intuition/fourier-transforms.html) and [Fourier series](intuition/fourier-series.html). Follow one frequency as it winds around a circle. Then start MIT’s chapter and look for the same idea along two image axes.
+
 - [Filtering images, gradients and convolution](1-image-filters.md) · 96 · [Source](https://github.com/scikit-image/skimage-tutorials/blob/26e2d4d27113a86b9dd99dc7e559ab25aa782436/lectures/solutions/1_image_filters.ipynb)
-- [An Interactive Guide to the Fourier Transform](interactive-fourier.html) · 90 · [Source](https://betterexplained.com/articles/an-interactive-guide-to-the-fourier-transform/)
 - [MIT · Fourier analysis](mit-fourier.html) · 89 · [Source](https://visionbook.mit.edu/image_processing_fourier.html)
+- [An Interactive Guide to the Fourier Transform](interactive-fourier.html) · 90 · [Source](https://betterexplained.com/articles/an-interactive-guide-to-the-fourier-transform/)
 - [Image thresholding](thresholding.md) · 93 · [Source](https://github.com/opencv/opencv/blob/3b97711e5f3006badbf7a6bd03fc7fc9f192571b/doc/py_tutorials/py_imgproc/py_thresholding/py_thresholding.markdown)
 - [Morphological filtering](morphological-filtering.html) · 95 · [Source](https://scikit-image.org/docs/stable/auto_examples/applications/plot_morphology.html)
 
@@ -117,6 +119,8 @@ The MIT readings open chapters of the [complete offline edition of Foundations o
 
 ### Training a neural network
 
+Recommended first (optional) · 3Blue1Brown · Start with [Neural networks](intuition/neural-networks.html). Before optimization, try [Gradient descent](intuition/gradient-descent.html). Inspect [what a trained network learns](intuition/neural-network-analysis.html), then use [Backpropagation calculus](intuition/backpropagation-calculus.html) before the CS231n derivation.
+
 - [A visual and interactive guide to neural networks](basics.html) · 93 · [Source](https://jalammar.github.io/visual-interactive-guide-basics-neural-networks/)
 - [Feedforward networks and activations](feedforward.html) · 81 · [Source](https://jalammar.github.io/feedforward-neural-networks-visual-interactive/)
 - [PyTorch · A 60 Minute Blitz](pytorch-blitz.html) · 87 · [Source](https://docs.pytorch.org/tutorials/beginner/deep_learning_60min_blitz.html)
@@ -148,6 +152,8 @@ Try [one 5×5 filter versus two 3×3 filters](../docs/reading/dl-cnns.md#pixel-p
 - [Explainable AI cheat sheet and video](explainable-ai.html) · 52 · [Source](https://jalammar.github.io/explainable-ai/)
 
 ### Attention and vision transformers
+
+Recommended first (optional) · 3Blue1Brown · Read [Transformers](intuition/gpt.html), [Attention](intuition/attention.html) and [MLPs](intuition/mlp.html). When you return to vision, ask which operations mix information across patches and which act on a single patch.
 
 - [Sequence-to-sequence translation and attention](attention.html) · 90 · [Source](https://jalammar.github.io/visualizing-neural-machine-translation-mechanics-of-seq2seq-models-with-attention/)
 - [The Illustrated Transformer](illustrated-transformer.html) · 90 · [Source](https://jalammar.github.io/illustrated-transformer/)

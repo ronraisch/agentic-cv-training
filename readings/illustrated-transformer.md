@@ -1,5 +1,6 @@
 <!-- reading-navigation -->
 [Open full HTML edition](illustrated-transformer.html) · [← Previous · Sequence-to-sequence translation and attention](attention.html) · [Contents](README.md) · [Next · Replicating a vision transformer in PyTorch →](dl-vit.md)
+> Recommended first for intuition (optional) · 3Blue1Brown · [Transformers](intuition/gpt.html) · [Attention](intuition/attention.html) · [MLPs in transformers](intuition/mlp.html)
 <!-- /reading-navigation -->
 
 > [Reading index](README.md) · [Original](https://jalammar.github.io/illustrated-transformer/) · [Pinned source](https://github.com/jalammar/jalammar.github.io/blob/e4dbd4bb1cd3f05375d842b6c12f69ff37b01475/_posts/2018-06-27-illustrated-transformer.md)<br>

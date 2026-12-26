@@ -59,3 +59,11 @@ All 75 pages stay together. The five assignments open the relevant pages in a lo
 [Hough lines](hough-lines.md) uses Ron’s supplied Markdown and three original images. The [local visualization](hough-lines-demo.html) uses Hanbyul Joo’s supplied [SNU demo](https://jhugestar.github.io/snu-vision-lecture/hough-transform/hough_viz.html) with system fonts. For the circle experiment, place points manually before changing the radius.
 
 [Morphological filtering](morphological-filtering.html) includes ten scikit-image figures. [Visualizing the receptive field](visual-receptive-field.html) uses the UvA notebook section from masked convolutions through the receptive-field visualization. [HNSW Lab](hnsw-lab.html) bundles the original modules into one script for local use.
+
+## Optional 3Blue1Brown lessons
+
+These nine introductions use the [3Blue1Brown lesson sources](https://github.com/3b1b/3Blue1Brown.com/tree/main/app/pages/lessons) with permission for this training repository. Each header links to the original and credits the contributors. The lessons remain outside the scored sequence.
+
+The local renderer uses the original lesson text, figures, questions, explanations and interactive examples. It replaces the site menus, inline previews and media controls with local links, expandable explanations and image or animation switches. All 46 short videos are silent looping GIFs. The full YouTube talks and outside references require internet access. Keep the intuition folder alongside the visionbook folder for local math rendering.
+
+The offline preview checks covered the nine introductions, 18 multiple-choice questions and five free responses. Choosing an option and checking it leaves the solution collapsed. The reader can open and close each explanation independently.

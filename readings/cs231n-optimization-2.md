@@ -1,5 +1,6 @@
 <!-- reading-navigation -->
 [Open full HTML edition](cs231n-optimization-2.html) · [← Previous · Optimization and gradient descent](cs231n-optimization-1.md) · [Contents](README.md) · [Next · Neural networks and architectures →](cs231n-neural-networks-1.md)
+> Recommended first for intuition (optional) · 3Blue1Brown · [Backpropagation calculus](intuition/backpropagation-calculus.html)
 <!-- /reading-navigation -->
 
 > [Reading index](README.md) · [Original](https://github.com/cs231n/cs231n.github.io/blob/8ec57ccfc32379ae4b37c45de949af359673f92f/optimization-2.md) · [Pinned source](https://github.com/cs231n/cs231n.github.io/blob/8ec57ccfc32379ae4b37c45de949af359673f92f/optimization-2.md)<br>

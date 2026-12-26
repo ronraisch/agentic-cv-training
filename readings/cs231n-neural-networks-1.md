@@ -1,5 +1,6 @@
 <!-- reading-navigation -->
 [Open full HTML edition](cs231n-neural-networks-1.html) · [← Previous · Backpropagation and computational graphs](cs231n-optimization-2.md) · [Contents](README.md) · [Next · Setting up the data, weights, regularization and loss →](cs231n-neural-networks-2.html)
+> Recommended first for intuition (optional) · 3Blue1Brown · [Neural networks](intuition/neural-networks.html) · [Neural network analysis](intuition/neural-network-analysis.html)
 <!-- /reading-navigation -->
 
 > [Reading index](README.md) · [Original](https://github.com/cs231n/cs231n.github.io/blob/8ec57ccfc32379ae4b37c45de949af359673f92f/neural-networks-1.md) · [Pinned source](https://github.com/cs231n/cs231n.github.io/blob/8ec57ccfc32379ae4b37c45de949af359673f92f/neural-networks-1.md)<br>

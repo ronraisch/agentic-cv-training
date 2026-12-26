@@ -8,10 +8,42 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1] / "readings"
 START = "<!-- reading-navigation -->"
 END = "<!-- /reading-navigation -->"
-BLOCK = re.compile(rf"(?:\n\n)?^{START}\n[^\n]*\n{END}\n(?:\n)?", re.M)
+BLOCK = re.compile(rf"(?:\n\n)?^{START}\n[^\n]*(?:\n> Recommended first[^\n]*)?\n{END}\n(?:\n)?", re.M)
 ENTRY = re.compile(
     r"^- \[([^\]]+)\]\(([\w.-]+\.(?:md|html))\) · (\d+) · \[Source\]\((https://[^)\s]+)\)$", re.M
 )
+
+
+# These introductions are optional and never participate in the reading order.
+INTUITION = {
+    "mit-fourier": ["fourier-transforms", "fourier-series"],
+    "interactive-fourier": ["fourier-transforms", "fourier-series"],
+    "basics": ["neural-networks"],
+    "feedforward": ["neural-networks"],
+    "cs231n-optimization-1": ["gradient-descent"],
+    "cs231n-optimization-2": ["backpropagation-calculus"],
+    "cs231n-neural-networks-1": ["neural-networks", "neural-network-analysis"],
+    "cs231n-neural-networks-3": ["neural-network-analysis"],
+    "attention": ["gpt", "attention"],
+    "illustrated-transformer": ["gpt", "attention", "mlp"],
+    "dl-vit": ["attention", "mlp"],
+}
+
+
+def intro(stem, browser):
+    links = []
+    for slug in INTUITION.get(stem, []):
+        title = {"gpt": "Transformers", "mlp": "MLPs in transformers"}.get(
+            slug, slug.replace("-", " ").capitalize()
+        )
+        href = f"intuition/{slug}.html"
+        links.append(f'<a href="{href}">{title}</a>' if browser else f"[{title}]({href})")
+    if not links:
+        return ""
+    note = "Recommended first for intuition (optional) · 3Blue1Brown · " + " · ".join(links)
+    if browser:
+        return f'<aside style="background:#e6f6fb;color:#162c40;padding:14px;text-align:center">{note}</aside>'
+    return "\n> " + note
 
 
 def strip_navigation(text):
@@ -90,6 +122,7 @@ def check_or_render(check, root=ROOT):
         expected, count = re.subn(
             r"<!-- lesson-nav -->.*?<!-- /lesson-nav -->", lambda m: block, text, flags=re.S
         )
+        expected = expected.replace(block, block.replace("</nav>", "</nav>" + intro(page.stem, True)), 1)
         if page.name == "README.html":
             # The browser contents list follows the Markdown order even without Pandoc.
             groups = []
@@ -108,7 +141,7 @@ def check_or_render(check, root=ROOT):
                     groups.append(
                         f'<p><a href="{Path(file).stem}.html">{escape(title)}</a> · {score} · <a href="{escape(source)}">Source</a></p>'
                     )
-                elif line.startswith("Try ["):
+                elif line.startswith(("Try [", "Recommended first", "The MIT readings")):
                     groups.append(
                         "<p>"
                         + re.sub(r"\[([^]]+)\]\(([^)]+)\)", r'<a href="\2">\1</a>', escape(line))
@@ -143,7 +176,8 @@ def check_or_render(check, root=ROOT):
             pairs.insert(0, ("Open full HTML edition", companion.name))
         links = [f"[{caption}]({target})" for caption, target in pairs]
         block = START + "\n" + " · ".join(links) + "\n" + END + "\n"
-        expected = block + "\n" + strip_navigation(text) + "\n" + block
+        first = block.replace("\n" + END, intro(page.stem, False) + "\n" + END)
+        expected = first + "\n" + strip_navigation(text) + "\n" + block
         if text != expected:
             stale.append(page.name)
             if not check:

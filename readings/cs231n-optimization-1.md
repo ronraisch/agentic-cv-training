@@ -1,5 +1,6 @@
 <!-- reading-navigation -->
 [Open full HTML edition](cs231n-optimization-1.html) · [← Previous · Linear classification](cs231n-linear-classify.html) · [Contents](README.md) · [Next · Backpropagation and computational graphs →](cs231n-optimization-2.md)
+> Recommended first for intuition (optional) · 3Blue1Brown · [Gradient descent](intuition/gradient-descent.html)
 <!-- /reading-navigation -->
 
 > [Reading index](README.md) · [Original](https://github.com/cs231n/cs231n.github.io/blob/8ec57ccfc32379ae4b37c45de949af359673f92f/optimization-1.md) · [Pinned source](https://github.com/cs231n/cs231n.github.io/blob/8ec57ccfc32379ae4b37c45de949af359673f92f/optimization-1.md)<br>
