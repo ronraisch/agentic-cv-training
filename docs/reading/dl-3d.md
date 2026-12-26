@@ -53,7 +53,7 @@ A monocular network, given just one view, can learn typical object sizes or came
 
 ## How a small disparity error changes depth
 
-For the next sketch, switch rigs. The same geometry gives $Z=\frac{fB}{d}$. With a focal length of 100 pixels and a one-metre baseline, a disparity of ten pixels corresponds to ten metres. A disparity of nine pixels corresponds to about 11.1 metres.
+For the next sketch, switch rigs. The same geometry gives $`Z=\frac{fB}{d}`$. With a focal length of 100 pixels and a one-metre baseline, a disparity of ten pixels corresponds to ten metres. A disparity of nine pixels corresponds to about 11.1 metres.
 
 ![One pixel of disparity can matter a lot. d=10 → Z=10 m; d=9 → Z≈11.1 m; Z=fB/d](assets/dl-3d-toy.svg)
 

@@ -66,13 +66,15 @@ with two-dimensional data and hidden representations.
 In [fig_correlation](#fig_correlation),
 the input is a two-dimensional tensor
 with a height of 3 and width of 3.
-We mark the shape of the tensor as $3 \times 3$ or ($3$, $3$).
+We mark the shape of the tensor as $`3 \times 3`$ or ($`3`$, $`3`$).
 The height and width of the kernel are both 2.
 The shape of the *kernel window* (or *convolution window*)
 is given by the height and width of the kernel
-(here it is $2 \times 2$).
+(here it is $`2 \times 2`$).
 
-![Two-dimensional cross-correlation operation. The shaded portions are the first output element as well as the input and kernel tensor elements used for the output computation: $0\times0+1\times1+3\times2+4\times3=19$.](media/4db9e9cf7d92a1e27b751b5f.svg)
+![Two-dimensional cross-correlation operation. The shaded portions are the first output element as well as the input and kernel tensor elements used for the output computation: 0×0+1×1+3×2+4×3=19.](media/4db9e9cf7d92a1e27b751b5f.svg)
+
+Two-dimensional cross-correlation operation. The shaded portions are the first output element as well as the input and kernel tensor elements used for the output computation: $`0\times0+1\times1+3\times2+4\times3=19`$.
 <a name="fig_correlation"></a>
 
 In the two-dimensional cross-correlation operation,
@@ -106,11 +108,11 @@ the two-dimensional cross-correlation operation:
 
 Note that along each axis, the output size
 is slightly smaller than the input size.
-Because the kernel has width and height greater than $1$,
+Because the kernel has width and height greater than $`1`$,
 we can only properly compute the cross-correlation
 for locations where the kernel fits wholly within the image,
-the output size is given by the input size $n_\textrm{h} \times n_\textrm{w}$
-minus the size of the convolution kernel $k_\textrm{h} \times k_\textrm{w}$
+the output size is given by the input size $`n_\textrm{h} \times n_\textrm{w}`$
+minus the size of the convolution kernel $`k_\textrm{h} \times k_\textrm{w}`$
 via
 
 ```math
@@ -259,12 +261,12 @@ class Conv2D(nn.Module):
 ```
 
 In
-$h \times w$ convolution
-or an $h \times w$ convolution kernel,
-the height and width of the convolution kernel are $h$ and $w$, respectively.
+$`h \times w`$ convolution
+or an $`h \times w`$ convolution kernel,
+the height and width of the convolution kernel are $`h`$ and $`w`$, respectively.
 We also refer to
-a convolutional layer with an $h \times w$
-convolution kernel simply as an $h \times w$ convolutional layer.
+a convolutional layer with an $`h \times w`$
+convolution kernel simply as an $`h \times w`$ convolutional layer.
 
 
 ## Object Edge Detection in Images
@@ -272,8 +274,8 @@ convolution kernel simply as an $h \times w$ convolutional layer.
 Let's take a moment to parse [**a simple application of a convolutional layer:
 detecting the edge of an object in an image**]
 by finding the location of the pixel change.
-First, we construct an "image" of $6\times 8$ pixels.
-The middle four columns are black ($0$) and the rest are white ($1$).
+First, we construct an "image" of $`6\times 8`$ pixels.
+The middle four columns are black ($`0`$) and the rest are white ($`1`$).
 
 ```python
 %%tab mxnet, pytorch
@@ -300,7 +302,7 @@ Next, we construct a kernel `K` with a height of 1 and a width of 2.
 When we perform the cross-correlation operation with the input,
 if the horizontally adjacent elements are the same,
 the output is 0. Otherwise, the output is nonzero.
-Note that this kernel is a special case of a finite difference operator. At location $(i,j)$ it computes $x_{i,j} - x_{(i+1),j}$, i.e., it computes the difference between the values of horizontally adjacent pixels. This is a discrete approximation of the first derivative in the horizontal direction. After all, for a function $f(i,j)$ its derivative $-\partial_i f(i,j) = \lim_{\epsilon \to 0} \frac{f(i,j) - f(i+\epsilon,j)}{\epsilon}$. Let's see how this works in practice.
+Note that this kernel is a special case of a finite difference operator. At location $`(i,j)`$ it computes $`x_{i,j} - x_{(i+1),j}`$, i.e., it computes the difference between the values of horizontally adjacent pixels. This is a discrete approximation of the first derivative in the horizontal direction. After all, for a function $`f(i,j)`$ its derivative $`-\partial_i f(i,j) = \lim_{\epsilon \to 0} \frac{f(i,j) - f(i+\epsilon,j)}{\epsilon}`$. Let's see how this works in practice.
 
 ```python
 %%tab all
@@ -309,9 +311,9 @@ K = d2l.tensor([[1.0, -1.0]])
 
 We are ready to perform the cross-correlation operation
 with arguments `X` (our input) and `K` (our kernel).
-As you can see, [**we detect $1$ for the edge from white to black
-and $-1$ for the edge from black to white.**]
-All other outputs take value $0$.
+As you can see, [**we detect $`1`$ for the edge from white to black
+and $`-1`$ for the edge from black to white.**]
+All other outputs take value $`0`$.
 
 ```python
 %%tab all
@@ -496,19 +498,19 @@ perform
 either the strict convolution operations
 or the cross-correlation operations.
 
-To illustrate this, suppose that a convolutional layer performs *cross-correlation* and learns the kernel in [fig_correlation](#fig_correlation), which is here denoted as the matrix $\mathbf{K}$.
+To illustrate this, suppose that a convolutional layer performs *cross-correlation* and learns the kernel in [fig_correlation](#fig_correlation), which is here denoted as the matrix $`\mathbf{K}`$.
 Assuming that other conditions remain unchanged,
 when this layer instead performs strict *convolution*,
-the learned kernel $\mathbf{K}'$ will be the same as $\mathbf{K}$
-after $\mathbf{K}'$ is
+the learned kernel $`\mathbf{K}'`$ will be the same as $`\mathbf{K}`$
+after $`\mathbf{K}'`$ is
 flipped both horizontally and vertically.
 That is to say,
 when the convolutional layer
 performs strict *convolution*
 for the input in [fig_correlation](#fig_correlation)
-and $\mathbf{K}'$,
+and $`\mathbf{K}'`$,
 the same output in [fig_correlation](#fig_correlation)
-(cross-correlation of the input and $\mathbf{K}$)
+(cross-correlation of the input and $`\mathbf{K}`$)
 will be obtained.
 
 In keeping with standard terminology in deep learning literature,
@@ -530,28 +532,28 @@ the learned representations (features)
 in the spatial dimensions (e.g., width and height)
 to the subsequent layer.
 In CNNs,
-for any element $x$ of some layer,
+for any element $`x`$ of some layer,
 its *receptive field* refers to
 all the elements (from all the previous layers)
-that may affect the calculation of $x$
+that may affect the calculation of $`x`$
 during the forward propagation.
 Note that the receptive field
 may be larger than the actual size of the input.
 
 Let's continue to use [fig_correlation](#fig_correlation) to explain the receptive field.
-Given the $2 \times 2$ convolution kernel,
-the receptive field of the shaded output element (of value $19$)
+Given the $`2 \times 2`$ convolution kernel,
+the receptive field of the shaded output element (of value $`19`$)
 is
 the four elements in the shaded portion of the input.
-Now let's denote the $2 \times 2$
-output as $\mathbf{Y}$
+Now let's denote the $`2 \times 2`$
+output as $`\mathbf{Y}`$
 and consider a deeper CNN
-with an additional $2 \times 2$ convolutional layer that takes $\mathbf{Y}$
+with an additional $`2 \times 2`$ convolutional layer that takes $`\mathbf{Y}`$
 as its input, outputting
-a single element $z$.
+a single element $`z`$.
 In this case,
-the receptive field of $z$
-on $\mathbf{Y}$ includes all the four elements of $\mathbf{Y}$,
+the receptive field of $`z`$
+on $`\mathbf{Y}`$ includes all the four elements of $`\mathbf{Y}`$,
 while
 the receptive field
 on the input includes all the nine input elements.
@@ -588,12 +590,12 @@ In terms of convolutions themselves, they can be used for many purposes, for exa
     1. What happens if you transpose `X`?
     1. What happens if you transpose `K`?
 1. Design some kernels manually.
-    1. Given a directional vector $\mathbf{v} = (v_1, v_2)$, derive an edge-detection kernel that detects
-       edges orthogonal to $\mathbf{v}$, i.e., edges in the direction $(v_2, -v_1)$.
+    1. Given a directional vector $`\mathbf{v} = (v_1, v_2)`$, derive an edge-detection kernel that detects
+       edges orthogonal to $`\mathbf{v}`$, i.e., edges in the direction $`(v_2, -v_1)`$.
     1. Derive a finite difference operator for the second derivative. What is the minimum
        size of the convolutional kernel associated with it? Which structures in images respond most strongly to it?
     1. How would you design a blur kernel? Why might you want to use such a kernel?
-    1. What is the minimum size of a kernel to obtain a derivative of order $d$?
+    1. What is the minimum size of a kernel to obtain a derivative of order $`d`$?
 1. When you try to automatically find the gradient for the `Conv2D` class we created, what kind of error message do you see?
 1. How do you represent a cross-correlation operation as a matrix multiplication by changing the input and kernel tensors?
 

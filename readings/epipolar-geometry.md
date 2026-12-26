@@ -36,23 +36,23 @@ two cameras taking the image of same scene.
 
 ![image](media/9cbf3e91f4b5946efdccd41c.jpg)
 
-If we are using only the left camera, we can't find the 3D point corresponding to the point $x$ in
-image because every point on the line $OX$ projects to the same point on the image plane. But
-consider the right image also. Now different points on the line $OX$ projects to different points
-($x'$) in right plane. So with these two images, we can triangulate the correct 3D point. This is
+If we are using only the left camera, we can't find the 3D point corresponding to the point $`x`$ in
+image because every point on the line $`OX`$ projects to the same point on the image plane. But
+consider the right image also. Now different points on the line $`OX`$ projects to different points
+($`x'`$) in right plane. So with these two images, we can triangulate the correct 3D point. This is
 the whole idea.
 
-The projection of the different points on $OX$ form a line on right plane (line $l'$). We call it
-**epiline** corresponding to the point $x$. It means, to find the point $x$ on the right image,
+The projection of the different points on $`OX`$ form a line on right plane (line $`l'`$). We call it
+**epiline** corresponding to the point $`x`$. It means, to find the point $`x`$ on the right image,
 search along this epiline. It should be somewhere on this line (Think of it this way, to find the
 matching point in other image, you need not search the whole image, just search along the epiline.
 So it provides better performance and accuracy). This is called **Epipolar Constraint**. Similarly
-all points will have its corresponding epilines in the other image. The plane $XOO'$ is called
+all points will have its corresponding epilines in the other image. The plane $`XOO'`$ is called
 **Epipolar Plane**.
 
-$O$ and $O'$ are the camera centers. From the setup given above, you can see that projection of
-right camera $O'$ is seen on the left image at the point, $e$. It is called the **epipole**. Epipole
-is the point of intersection of line through camera centers and the image planes. Similarly $e'$ is
+$`O`$ and $`O'`$ are the camera centers. From the setup given above, you can see that projection of
+right camera $`O'`$ is seen on the left image at the point, $`e`$. It is called the **epipole**. Epipole
+is the point of intersection of line through camera centers and the image planes. Similarly $`e'`$ is
 the epipole of the left camera. In some cases, you won't be able to locate the epipole in the image,
 they may be outside the image (which means, one camera doesn't see the other).
 
@@ -70,7 +70,7 @@ Gary Bradsky):
 But we prefer measurements to be done in pixel coordinates, right? Fundamental Matrix contains the
 same information as Essential Matrix in addition to the information about the intrinsics of both
 cameras so that we can relate the two cameras in pixel coordinates. (If we are using rectified
-images and normalize the point by dividing by the focal lengths, $F=E$). In simple words,
+images and normalize the point by dividing by the focal lengths, $`F=E`$). In simple words,
 Fundamental Matrix F, maps a point in one image to a line (epiline) in the other image. This is
 calculated from matching points from both the images. A minimum of 8 such points are required to
 find the fundamental matrix (while using 8-point algorithm). More points are preferred and use

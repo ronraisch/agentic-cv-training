@@ -244,7 +244,7 @@ Essentially, we have found the optimal stretch and rotation in 64-dimensional sp
 
 We can go a bit further here, and begin to ask what the reduced dimensions *mean*.
 This meaning can be understood in terms of combinations of basis vectors.
-For example, each image in the training set is defined by a collection of 64 pixel values, which we will call the vector $x$:
+For example, each image in the training set is defined by a collection of 64 pixel values, which we will call the vector $`x`$:
 
 
 
@@ -312,7 +312,7 @@ plt.ylabel('cumulative explained variance');
 
 ![](media/8ac39cc19db83236c1c65cbe.png)
 
-This curve quantifies how much of the total, 64-dimensional variance is contained within the first $N$ components.
+This curve quantifies how much of the total, 64-dimensional variance is contained within the first $`N`$ components.
 For example, we see that with the digits the first 10 components contain approximately 75% of the variance, while you need around 50 components to describe close to 100% of the variance.
 
 Here we see that our two-dimensional projection loses a lot of information (as measured by the explained variance) and that we'd need about 20 components to retain 90% of the variance.  Looking at this plot for a high-dimensional dataset can help you understand the level of redundancy present in multiple observations.
@@ -409,7 +409,7 @@ print(faces.images.shape)
 
 
 Let's take a look at the principal axes that span this dataset.
-Because this is a large dataset, we will use ``RandomizedPCA``—it contains a randomized method to approximate the first $N$ principal components much more quickly than the standard ``PCA`` estimator, and thus is very useful for high-dimensional data (here, a dimensionality of nearly 3,000).
+Because this is a large dataset, we will use ``RandomizedPCA``—it contains a randomized method to approximate the first $`N`$ principal components much more quickly than the standard ``PCA`` estimator, and thus is very useful for high-dimensional data (here, a dimensionality of nearly 3,000).
 We will take a look at the first 150 components:
 
 

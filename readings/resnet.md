@@ -52,42 +52,44 @@ import jax
 
 ## Function Classes
 
-Consider $\mathcal{F}$, the class of functions that a specific network architecture (together with learning rates and other hyperparameter settings) can reach.
-That is, for all $f \in \mathcal{F}$ there exists some set of parameters (e.g., weights and biases) that can be obtained through training on a suitable dataset.
-Let's assume that $f^*$ is the "truth" function that we really would like to find.
-If it is in $\mathcal{F}$, we are in good shape but typically we will not be quite so lucky.
-Instead, we will try to find some $f^*_\mathcal{F}$ which is our best bet within $\mathcal{F}$.
+Consider $`\mathcal{F}`$, the class of functions that a specific network architecture (together with learning rates and other hyperparameter settings) can reach.
+That is, for all $`f \in \mathcal{F}`$ there exists some set of parameters (e.g., weights and biases) that can be obtained through training on a suitable dataset.
+Let's assume that $`f^*`$ is the "truth" function that we really would like to find.
+If it is in $`\mathcal{F}`$, we are in good shape but typically we will not be quite so lucky.
+Instead, we will try to find some $`f^*_\mathcal{F}`$ which is our best bet within $`\mathcal{F}`$.
 For instance,
-given a dataset with features $\mathbf{X}$
-and labels $\mathbf{y}$,
+given a dataset with features $`\mathbf{X}`$
+and labels $`\mathbf{y}`$,
 we might try finding it by solving the following optimization problem:
 
 ```math
 f^*_\mathcal{F} \stackrel{\textrm{def}}{=} \mathop{\mathrm{argmin}}_f L(\mathbf{X}, \mathbf{y}, f) \textrm{ subject to } f \in \mathcal{F}.
 ```
 
-We know that regularization [`tikhonov1977solutions,morozov2012methods`] may control complexity of $\mathcal{F}$
+We know that regularization [`tikhonov1977solutions,morozov2012methods`] may control complexity of $`\mathcal{F}`$
 and achieve consistency, so a larger size of training data
-generally leads to better $f^*_\mathcal{F}$.
-It is only reasonable to assume that if we design a different and more powerful architecture $\mathcal{F}'$ we should arrive at a better outcome. In other words, we would expect that $f^*_{\mathcal{F}'}$ is "better" than $f^*_{\mathcal{F}}$. However, if $\mathcal{F} \not\subseteq \mathcal{F}'$ there is no guarantee that this should even happen. In fact, $f^*_{\mathcal{F}'}$ might well be worse.
+generally leads to better $`f^*_\mathcal{F}`$.
+It is only reasonable to assume that if we design a different and more powerful architecture $`\mathcal{F}'`$ we should arrive at a better outcome. In other words, we would expect that $`f^*_{\mathcal{F}'}`$ is "better" than $`f^*_{\mathcal{F}}`$. However, if $`\mathcal{F} \not\subseteq \mathcal{F}'`$ there is no guarantee that this should even happen. In fact, $`f^*_{\mathcal{F}'}`$ might well be worse.
 As illustrated by [fig_functionclasses](#fig_functionclasses),
-for non-nested function classes, a larger function class does not always move closer to the "truth" function $f^*$. For instance,
+for non-nested function classes, a larger function class does not always move closer to the "truth" function $`f^*`$. For instance,
 on the left of [fig_functionclasses](#fig_functionclasses),
-though $\mathcal{F}_3$ is closer to $f^*$ than $\mathcal{F}_1$, $\mathcal{F}_6$ moves away and there is no guarantee that further increasing the complexity can reduce the distance from $f^*$.
+though $`\mathcal{F}_3`$ is closer to $`f^*`$ than $`\mathcal{F}_1`$, $`\mathcal{F}_6`$ moves away and there is no guarantee that further increasing the complexity can reduce the distance from $`f^*`$.
 With nested function classes
-where $\mathcal{F}_1 \subseteq \cdots \subseteq \mathcal{F}_6$
+where $`\mathcal{F}_1 \subseteq \cdots \subseteq \mathcal{F}_6`$
 on the right of [fig_functionclasses](#fig_functionclasses),
 we can avoid the aforementioned issue from the non-nested function classes.
 
 
-![For non-nested function classes, a larger (indicated by area) function class does not guarantee we will get closer to the "truth" function ($\mathit{f}^*$). This does not happen in nested function classes.](media/0bf41e3a670d140a4df2b0a0.svg)
+![For non-nested function classes, a larger (indicated by area) function class does not guarantee we will get closer to the "truth" function (f^*). This does not happen in nested function classes.](media/0bf41e3a670d140a4df2b0a0.svg)
+
+For non-nested function classes, a larger (indicated by area) function class does not guarantee we will get closer to the "truth" function ($`\mathit{f}^*`$). This does not happen in nested function classes.
 <a name="fig_functionclasses"></a>
 
 Thus,
 only if larger function classes contain the smaller ones are we guaranteed that increasing them strictly increases the expressive power of the network.
 For deep neural networks,
 if we can
-train the newly-added layer into an identity function $f(\mathbf{x}) = \mathbf{x}$, the new model will be as effective as the original model. As the new model may get a better solution to fit the training dataset, the added layer might make it easier to reduce training errors.
+train the newly-added layer into an identity function $`f(\mathbf{x}) = \mathbf{x}`$, the new model will be as effective as the original model. As the new model may get a better solution to fit the training dataset, the added layer might make it easier to reduce training errors.
 
 This is the question that [`He.Zhang.Ren.ea.2016`] considered when working on very deep computer vision models.
 At the heart of their proposed *residual network* (*ResNet*) is the idea that every additional layer should
@@ -103,18 +105,18 @@ Note that residual networks are predated by highway networks [`srivastava2015hig
 ## (**Residual Blocks**)
 <a name="subsec_residual-blks"></a>
 
-Let's focus on a local part of a neural network, as depicted in [fig_residual_block](#fig_residual_block). Denote the input by $\mathbf{x}$.
-We assume that $f(\mathbf{x})$, the desired underlying mapping we want to obtain by learning, is to be used as input to the activation function on the top.
+Let's focus on a local part of a neural network, as depicted in [fig_residual_block](#fig_residual_block). Denote the input by $`\mathbf{x}`$.
+We assume that $`f(\mathbf{x})`$, the desired underlying mapping we want to obtain by learning, is to be used as input to the activation function on the top.
 On the left,
 the portion within the dotted-line box
-must directly learn $f(\mathbf{x})$.
+must directly learn $`f(\mathbf{x})`$.
 On the right,
 the portion within the dotted-line box
 needs to
-learn the *residual mapping* $g(\mathbf{x}) = f(\mathbf{x}) - \mathbf{x}$,
+learn the *residual mapping* $`g(\mathbf{x}) = f(\mathbf{x}) - \mathbf{x}`$,
 which is how the residual block derives its name.
-If the identity mapping $f(\mathbf{x}) = \mathbf{x}$ is the desired underlying mapping,
-the residual mapping amounts to $g(\mathbf{x}) = 0$ and it is thus easier to learn:
+If the identity mapping $`f(\mathbf{x}) = \mathbf{x}`$ is the desired underlying mapping,
+the residual mapping amounts to $`g(\mathbf{x}) = 0`$ and it is thus easier to learn:
 we only need to push the weights and biases
 of the
 upper weight layer (e.g., fully connected layer and convolutional layer)
@@ -122,7 +124,7 @@ within the dotted-line box
 to zero.
 The right figure illustrates the *residual block* of ResNet,
 where the solid line carrying the layer input
-$\mathbf{x}$ to the addition operator
+$`\mathbf{x}`$ to the addition operator
 is called a *residual connection* (or *shortcut connection*).
 With residual blocks, inputs can
 forward propagate faster through the residual connections across layers.
@@ -133,12 +135,14 @@ a special case of the multi-branch Inception block:
 it has two branches
 one of which is the identity mapping.
 
-![In a regular block (left), the portion within the dotted-line box must directly learn the mapping $\mathit{f}(\mathbf{x})$. In a residual block (right), the portion within the dotted-line box needs to learn the residual mapping $\mathit{g}(\mathbf{x}) = \mathit{f}(\mathbf{x}) - \mathbf{x}$, making the identity mapping $\mathit{f}(\mathbf{x}) = \mathbf{x}$ easier to learn.](media/357f558a8175536c522a7d5e.svg)
+![In a regular block (left), the portion within the dotted-line box must directly learn the mapping f(x). In a residual block (right), the portion within the dotted-line box needs to learn the residual mapping g(x) = f(x) - x, making the identity mapping f(x) = x easier to learn.](media/357f558a8175536c522a7d5e.svg)
+
+In a regular block (left), the portion within the dotted-line box must directly learn the mapping $`\mathit{f}(\mathbf{x})`$. In a residual block (right), the portion within the dotted-line box needs to learn the residual mapping $`\mathit{g}(\mathbf{x}) = \mathit{f}(\mathbf{x}) - \mathbf{x}`$, making the identity mapping $`\mathit{f}(\mathbf{x}) = \mathbf{x}`$ easier to learn.
 <a name="fig_residual_block"></a>
 
 
-ResNet has VGG's full $3\times 3$ convolutional layer design. The residual block has two $3\times 3$ convolutional layers with the same number of output channels. Each convolutional layer is followed by a batch normalization layer and a ReLU activation function. Then, we skip these two convolution operations and add the input directly before the final ReLU activation function.
-This kind of design requires that the output of the two convolutional layers has to be of the same shape as the input, so that they can be added together. If we want to change the number of channels, we need to introduce an additional $1\times 1$ convolutional layer to transform the input into the desired shape for the addition operation. Let's have a look at the code below.
+ResNet has VGG's full $`3\times 3`$ convolutional layer design. The residual block has two $`3\times 3`$ convolutional layers with the same number of output channels. Each convolutional layer is followed by a batch normalization layer and a ReLU activation function. Then, we skip these two convolution operations and add the input directly before the final ReLU activation function.
+This kind of design requires that the output of the two convolutional layers has to be of the same shape as the input, so that they can be added together. If we want to change the number of channels, we need to introduce an additional $`1\times 1`$ convolutional layer to transform the input into the desired shape for the addition operation. Let's have a look at the code below.
 
 ```python
 %%tab mxnet
@@ -248,12 +252,14 @@ class Residual(nn.Module):  #@save
         return nn.relu(Y)
 ```
 
-This code generates two types of networks: one where we add the input to the output before applying the ReLU nonlinearity whenever `use_1x1conv=False`; and one where we adjust channels and resolution by means of a $1 \times 1$ convolution before adding. [fig_resnet_block](#fig_resnet_block) illustrates this.
+This code generates two types of networks: one where we add the input to the output before applying the ReLU nonlinearity whenever `use_1x1conv=False`; and one where we adjust channels and resolution by means of a $`1 \times 1`$ convolution before adding. [fig_resnet_block](#fig_resnet_block) illustrates this.
 
-![ResNet block with and without $1 \times 1$ convolution, which transforms the input into the desired shape for the addition operation.](media/b59554ec0382567909fc2575.svg)
+![ResNet block with and without 1 × 1 convolution, which transforms the input into the desired shape for the addition operation.](media/b59554ec0382567909fc2575.svg)
+
+ResNet block with and without $`1 \times 1`$ convolution, which transforms the input into the desired shape for the addition operation.
 <a name="fig_resnet_block"></a>
 
-Now let's look at [**a situation where the input and output are of the same shape**], where $1 \times 1$ convolution is not needed.
+Now let's look at [**a situation where the input and output are of the same shape**], where $`1 \times 1`$ convolution is not needed.
 
 ```python
 %%tab mxnet, pytorch
@@ -282,7 +288,7 @@ blk.init_with_output(d2l.get_key(), X)[0].shape
 ```
 
 We also have the option to [**halve the output height and width while increasing the number of output channels**].
-In this case we use $1 \times 1$ convolutions via `use_1x1conv=True`. This comes in handy at the beginning of each ResNet block to reduce the spatial dimensionality via `strides=2`.
+In this case we use $`1 \times 1`$ convolutions via `use_1x1conv=True`. This comes in handy at the beginning of each ResNet block to reduce the spatial dimensionality via `strides=2`.
 
 ```python
 %%tab pytorch, mxnet, tensorflow
@@ -300,7 +306,7 @@ blk.init_with_output(d2l.get_key(), X)[0].shape
 
 ## [**ResNet Model**]
 
-The first two layers of ResNet are the same as those of the GoogLeNet we described before: the $7\times 7$ convolutional layer with 64 output channels and a stride of 2 is followed by the $3\times 3$ max-pooling layer with a stride of 2. The difference is the batch normalization layer added after each convolutional layer in ResNet.
+The first two layers of ResNet are the same as those of the GoogLeNet we described before: the $`7\times 7`$ convolutional layer with 64 output channels and a stride of 2 is followed by the $`3\times 3`$ max-pooling layer with a stride of 2. The difference is the batch normalization layer added after each convolutional layer in ResNet.
 
 ```python
 %%tab pytorch, mxnet, tensorflow
@@ -451,7 +457,7 @@ def create_net(self):
     return net
 ```
 
-There are four convolutional layers in each module (excluding the $1\times 1$ convolutional layer). Together with the first $7\times 7$ convolutional layer and the final fully connected layer, there are 18 layers in total. Therefore, this model is commonly known as ResNet-18.
+There are four convolutional layers in each module (excluding the $`1\times 1`$ convolutional layer). Together with the first $`7\times 7`$ convolutional layer and the final fully connected layer, there are 18 layers in total. Therefore, this model is commonly known as ResNet-18.
 By configuring different numbers of channels and residual blocks in the module, we can create different ResNet models, such as the deeper 152-layer ResNet-152. Although the main architecture of ResNet is similar to that of GoogLeNet, ResNet's structure is simpler and easier to modify. All these factors have resulted in the rapid and widespread use of ResNet. [fig_resnet18](#fig_resnet18) depicts the full ResNet-18.
 
 ![The ResNet-18 architecture.](media/c57841b34cf1d0adfc60ecdf.svg)
@@ -516,26 +522,28 @@ with d2l.try_gpu():
 ## ResNeXt
 <a name="subsec_resnext"></a>
 
-One of the challenges one encounters in the design of ResNet is the trade-off between nonlinearity and dimensionality within a given block. That is, we could add more nonlinearity by increasing the number of layers, or by increasing the width of the convolutions. An alternative strategy is to increase the number of channels that can carry information between blocks. Unfortunately, the latter comes with a quadratic penalty since the computational cost of ingesting $c_\textrm{i}$ channels and emitting $c_\textrm{o}$ channels is proportional to $\mathcal{O}(c_\textrm{i} \cdot c_\textrm{o})$ (see our discussion in `sec_channels`). 
+One of the challenges one encounters in the design of ResNet is the trade-off between nonlinearity and dimensionality within a given block. That is, we could add more nonlinearity by increasing the number of layers, or by increasing the width of the convolutions. An alternative strategy is to increase the number of channels that can carry information between blocks. Unfortunately, the latter comes with a quadratic penalty since the computational cost of ingesting $`c_\textrm{i}`$ channels and emitting $`c_\textrm{o}`$ channels is proportional to $`\mathcal{O}(c_\textrm{i} \cdot c_\textrm{o})`$ (see our discussion in `sec_channels`).
 
 We can take some inspiration from the Inception block of `fig_inception` which has information flowing through the block in separate groups. Applying the idea of multiple independent groups to the ResNet block of [fig_resnet_block](#fig_resnet_block) led to the design of ResNeXt [`Xie.Girshick.Dollar.ea.2017`].
 Different from the smorgasbord of transformations in Inception, 
 ResNeXt adopts the *same* transformation in all branches,
 thus minimizing the need for manual tuning of each branch. 
 
-![The ResNeXt block. The use of grouped convolution with $\mathit{g}$ groups is $\mathit{g}$ times faster than a dense convolution. It is a bottleneck residual block when the number of intermediate channels $\mathit{b}$ is less than $\mathit{c}$.](media/f108339c44e3b3143d8ee178.svg)
+![The ResNeXt block. The use of grouped convolution with g groups is g times faster than a dense convolution. It is a bottleneck residual block when the number of intermediate channels b is less than c.](media/f108339c44e3b3143d8ee178.svg)
+
+The ResNeXt block. The use of grouped convolution with $`\mathit{g}`$ groups is $`\mathit{g}`$ times faster than a dense convolution. It is a bottleneck residual block when the number of intermediate channels $`\mathit{b}`$ is less than $`\mathit{c}`$.
 <a name="fig_resnext_block"></a>
 
-Breaking up a convolution from $c_\textrm{i}$ to $c_\textrm{o}$ channels into one of $g$ groups of size $c_\textrm{i}/g$ generating $g$ outputs of size $c_\textrm{o}/g$ is called, quite fittingly, a *grouped convolution*. The computational cost (proportionally) is reduced from $\mathcal{O}(c_\textrm{i} \cdot c_\textrm{o})$ to $\mathcal{O}(g \cdot (c_\textrm{i}/g) \cdot (c_\textrm{o}/g)) = \mathcal{O}(c_\textrm{i} \cdot c_\textrm{o} / g)$, i.e., it is $g$ times faster. Even better, the number of parameters needed to generate the output is also reduced from a $c_\textrm{i} \times c_\textrm{o}$ matrix to $g$ smaller matrices of size $(c_\textrm{i}/g) \times (c_\textrm{o}/g)$, again a $g$ times reduction. In what follows we assume that both $c_\textrm{i}$ and $c_\textrm{o}$ are divisible by $g$. 
+Breaking up a convolution from $`c_\textrm{i}`$ to $`c_\textrm{o}`$ channels into one of $`g`$ groups of size $`c_\textrm{i}/g`$ generating $`g`$ outputs of size $`c_\textrm{o}/g`$ is called, quite fittingly, a *grouped convolution*. The computational cost (proportionally) is reduced from $`\mathcal{O}(c_\textrm{i} \cdot c_\textrm{o})`$ to $`\mathcal{O}(g \cdot (c_\textrm{i}/g) \cdot (c_\textrm{o}/g)) = \mathcal{O}(c_\textrm{i} \cdot c_\textrm{o} / g)`$, i.e., it is $`g`$ times faster. Even better, the number of parameters needed to generate the output is also reduced from a $`c_\textrm{i} \times c_\textrm{o}`$ matrix to $`g`$ smaller matrices of size $`(c_\textrm{i}/g) \times (c_\textrm{o}/g)`$, again a $`g`$ times reduction. In what follows we assume that both $`c_\textrm{i}`$ and $`c_\textrm{o}`$ are divisible by $`g`$.
 
-The only challenge in this design is that no information is exchanged between the $g$ groups. The ResNeXt block of 
-[fig_resnext_block](#fig_resnext_block) amends this in two ways: the grouped convolution with a $3 \times 3$ kernel is sandwiched in between two $1 \times 1$ convolutions. The second one serves double duty in changing the number of channels back. The benefit is that we only pay the $\mathcal{O}(c \cdot b)$ cost for $1 \times 1$ kernels and can make do with an $\mathcal{O}(b^2 / g)$ cost for $3 \times 3$ kernels. Similar to the residual block implementation in
-[subsec_residual-blks](#subsec_residual-blks), the residual connection is replaced (thus generalized) by a $1 \times 1$ convolution.
+The only challenge in this design is that no information is exchanged between the $`g`$ groups. The ResNeXt block of
+[fig_resnext_block](#fig_resnext_block) amends this in two ways: the grouped convolution with a $`3 \times 3`$ kernel is sandwiched in between two $`1 \times 1`$ convolutions. The second one serves double duty in changing the number of channels back. The benefit is that we only pay the $`\mathcal{O}(c \cdot b)`$ cost for $`1 \times 1`$ kernels and can make do with an $`\mathcal{O}(b^2 / g)`$ cost for $`3 \times 3`$ kernels. Similar to the residual block implementation in
+[subsec_residual-blks](#subsec_residual-blks), the residual connection is replaced (thus generalized) by a $`1 \times 1`$ convolution.
 
 The right-hand figure in [fig_resnext_block](#fig_resnext_block) provides a much more concise summary of the resulting network block. It will also play a major role in the design of generic modern CNNs in `sec_cnn-design`. Note that the idea of grouped convolutions dates back to the implementation of AlexNet [`Krizhevsky.Sutskever.Hinton.2012`]. When distributing the network across two GPUs with limited memory, the implementation treated each GPU as its own channel with no ill effects. 
 
-The following implementation of the `ResNeXtBlock` class takes as argument `groups` ($g$), with 
-`bot_channels` ($b$) intermediate (bottleneck) channels. Lastly, when we need to reduce the height and width of the representation, we add a stride of $2$ by setting `use_1x1conv=True, strides=2`.
+The following implementation of the `ResNeXtBlock` class takes as argument `groups` ($`g`$), with
+`bot_channels` ($`b`$) intermediate (bottleneck) channels. Lastly, when we need to reduce the height and width of the representation, we add a stride of $`2`$ by setting `use_1x1conv=True, strides=2`.
 
 ```python
 %%tab mxnet
@@ -701,7 +709,7 @@ blk.init_with_output(d2l.get_key(), X)[0].shape
 
 ## Summary and Discussion
 
-Nested function classes are desirable since they allow us to obtain strictly *more powerful* rather than also subtly *different* function classes when adding capacity. One way of accomplishing this is by letting additional layers to simply pass through the input to the output. Residual connections allow for this. As a consequence, this changes the inductive bias from simple functions being of the form $f(\mathbf{x}) = 0$ to simple functions looking like $f(\mathbf{x}) = \mathbf{x}$. 
+Nested function classes are desirable since they allow us to obtain strictly *more powerful* rather than also subtly *different* function classes when adding capacity. One way of accomplishing this is by letting additional layers to simply pass through the input to the output. Residual connections allow for this. As a consequence, this changes the inductive bias from simple functions being of the form $`f(\mathbf{x}) = 0`$ to simple functions looking like $`f(\mathbf{x}) = \mathbf{x}`$.
 
 
 The residual mapping can learn the identity function more easily, such as pushing parameters in the weight layer to zero. We can train an effective *deep* neural network by having residual blocks. Inputs can forward propagate faster through the residual connections across layers. As a consequence, we can thus train much deeper networks. For instance, the original ResNet paper [`He.Zhang.Ren.ea.2016`] allowed for up to 152 layers. Another benefit of residual networks is that it allows us to add layers, initialized as the identity function, *during* the training process. After all, the default behavior of a layer is to let the data pass through unchanged. This can accelerate the training of very large networks in some cases. 
@@ -720,7 +728,7 @@ adopts residual connections (together with other design choices) and is pervasiv
 in areas as diverse as
 language, vision, speech, and reinforcement learning.
 
-ResNeXt is an example for how the design of convolutional neural networks has evolved over time: by being more frugal with computation and trading it off against the size of the activations (number of channels), it allows for faster and more accurate networks at lower cost. An alternative way of viewing grouped convolutions is to think of a block-diagonal matrix for the convolutional weights. Note that there are quite a few such "tricks" that lead to more efficient networks. For instance, ShiftNet [`wu2018shift`] mimicks the effects of a $3 \times 3$ convolution, simply by adding shifted activations to the channels, offering increased function complexity, this time without any computational cost. 
+ResNeXt is an example for how the design of convolutional neural networks has evolved over time: by being more frugal with computation and trading it off against the size of the activations (number of channels), it allows for faster and more accurate networks at lower cost. An alternative way of viewing grouped convolutions is to think of a block-diagonal matrix for the convolutional weights. Note that there are quite a few such "tricks" that lead to more efficient networks. For instance, ShiftNet [`wu2018shift`] mimicks the effects of a $`3 \times 3`$ convolution, simply by adding shifted activations to the channels, offering increased function complexity, this time without any computational cost.
 
 A common feature of the designs we have discussed so far is that the network design is fairly manual, primarily relying on the ingenuity of the designer to find the "right" network hyperparameters. While clearly feasible, it is also very costly in terms of human time and there is no guarantee that the outcome is optimal in any sense. In `sec_cnn-design` we will discuss a number of strategies for obtaining high quality networks in a more automated fashion. In particular, we will review the notion of *network design spaces* that led to the RegNetX/Y models
 [`Radosavovic.Kosaraju.Girshick.ea.2020`].

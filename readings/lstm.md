@@ -89,7 +89,7 @@ from jax import numpy as jnp
 Each memory cell is equipped with an *internal state*
 and a number of multiplicative gates that determine whether
 (i) a given input should impact the internal state (the *input gate*),
-(ii) the internal state should be flushed to $0$ (the *forget gate*),
+(ii) the internal state should be flushed to $`0`$ (the *forget gate*),
 and (iii) the internal state of a given neuron 
 should be allowed to impact the cell's output (the *output* gate). 
 
@@ -118,7 +118,7 @@ Three fully connected layers with sigmoid activation functions
 compute the values of the input, forget, and output gates.
 As a result of the sigmoid activation,
 all values of the three gates
-are in the range of $(0, 1)$.
+are in the range of $`(0, 1)`$.
 Additionally, we require an *input node*,
 typically computed with a *tanh* activation function. 
 Intuitively, the *input gate* determines how much
@@ -134,15 +134,15 @@ at the current time step.
 ![Computing the input gate, the forget gate, and the output gate in an LSTM model.](media/4485cb112685a8fd06379de6.svg)
 <a name="fig_lstm_0"></a>
 
-Mathematically, suppose that there are $h$ hidden units, 
-the batch size is $n$, and the number of inputs is $d$.
-Thus, the input is $\mathbf{X}_t \in \mathbb{R}^{n \times d}$ 
+Mathematically, suppose that there are $`h`$ hidden units,
+the batch size is $`n`$, and the number of inputs is $`d`$.
+Thus, the input is $`\mathbf{X}_t \in \mathbb{R}^{n \times d}`$
 and the hidden state of the previous time step 
-is $\mathbf{H}_{t-1} \in \mathbb{R}^{n \times h}$. 
-Correspondingly, the gates at time step $t$
-are defined as follows: the input gate is $\mathbf{I}_t \in \mathbb{R}^{n \times h}$, 
-the forget gate is $\mathbf{F}_t \in \mathbb{R}^{n \times h}$, 
-and the output gate is $\mathbf{O}_t \in \mathbb{R}^{n \times h}$. 
+is $`\mathbf{H}_{t-1} \in \mathbb{R}^{n \times h}`$.
+Correspondingly, the gates at time step $`t`$
+are defined as follows: the input gate is $`\mathbf{I}_t \in \mathbb{R}^{n \times h}`$,
+the forget gate is $`\mathbf{F}_t \in \mathbb{R}^{n \times h}`$,
+and the output gate is $`\mathbf{O}_t \in \mathbb{R}^{n \times h}`$.
 They are calculated as follows:
 
 ```math
@@ -153,14 +153,14 @@ They are calculated as follows:
 \end{aligned}
 ```
 
-where $\mathbf{W}_{\textrm{xi}}, \mathbf{W}_{\textrm{xf}}, \mathbf{W}_{\textrm{xo}} \in \mathbb{R}^{d \times h}$ and $\mathbf{W}_{\textrm{hi}}, \mathbf{W}_{\textrm{hf}}, \mathbf{W}_{\textrm{ho}} \in \mathbb{R}^{h \times h}$ are weight parameters 
-and $\mathbf{b}_\textrm{i}, \mathbf{b}_\textrm{f}, \mathbf{b}_\textrm{o} \in \mathbb{R}^{1 \times h}$ are bias parameters.
+where $`\mathbf{W}_{\textrm{xi}}, \mathbf{W}_{\textrm{xf}}, \mathbf{W}_{\textrm{xo}} \in \mathbb{R}^{d \times h}`$ and $`\mathbf{W}_{\textrm{hi}}, \mathbf{W}_{\textrm{hf}}, \mathbf{W}_{\textrm{ho}} \in \mathbb{R}^{h \times h}`$ are weight parameters
+and $`\mathbf{b}_\textrm{i}, \mathbf{b}_\textrm{f}, \mathbf{b}_\textrm{o} \in \mathbb{R}^{1 \times h}`$ are bias parameters.
 Note that broadcasting 
 (see `subsec_broadcasting`)
 is triggered during the summation.
 We use sigmoid functions 
 (as introduced in `sec_mlp`) 
-to map the input values to the interval $(0, 1)$.
+to map the input values to the interval $`(0, 1)`$.
 
 
 ### Input Node
@@ -168,16 +168,16 @@ to map the input values to the interval $(0, 1)$.
 Next we design the memory cell. 
 Since we have not specified the action of the various gates yet, 
 we first introduce the *input node* 
-$\tilde{\mathbf{C}}_t \in \mathbb{R}^{n \times h}$.
+$`\tilde{\mathbf{C}}_t \in \mathbb{R}^{n \times h}`$.
 Its computation is similar to that of the three gates described above, 
-but uses a $\tanh$ function with a value range for $(-1, 1)$ as the activation function. 
-This leads to the following equation at time step $t$:
+but uses a $`\tanh`$ function with a value range for $`(-1, 1)`$ as the activation function.
+This leads to the following equation at time step $`t`$:
 
 ```math
 \tilde{\mathbf{C}}_t = \textrm{tanh}(\mathbf{X}_t \mathbf{W}_{\textrm{xc}} + \mathbf{H}_{t-1} \mathbf{W}_{\textrm{hc}} + \mathbf{b}_\textrm{c}),
 ```
 
-where $\mathbf{W}_{\textrm{xc}} \in \mathbb{R}^{d \times h}$ and $\mathbf{W}_{\textrm{hc}} \in \mathbb{R}^{h \times h}$ are weight parameters and $\mathbf{b}_\textrm{c} \in \mathbb{R}^{1 \times h}$ is a bias parameter.
+where $`\mathbf{W}_{\textrm{xc}} \in \mathbb{R}^{d \times h}`$ and $`\mathbf{W}_{\textrm{hc}} \in \mathbb{R}^{h \times h}`$ are weight parameters and $`\mathbf{b}_\textrm{c} \in \mathbb{R}^{1 \times h}`$ is a bias parameter.
 
 A quick illustration of the input node is shown in [fig_lstm_1](#fig_lstm_1).
 
@@ -187,11 +187,11 @@ A quick illustration of the input node is shown in [fig_lstm_1](#fig_lstm_1).
 
 ### Memory Cell Internal State
 
-In LSTMs, the input gate $\mathbf{I}_t$ governs 
-how much we take new data into account via $\tilde{\mathbf{C}}_t$ 
-and the forget gate $\mathbf{F}_t$ addresses 
-how much of the old cell internal state $\mathbf{C}_{t-1} \in \mathbb{R}^{n \times h}$ we retain. 
-Using the Hadamard (elementwise) product operator $\odot$
+In LSTMs, the input gate $`\mathbf{I}_t`$ governs
+how much we take new data into account via $`\tilde{\mathbf{C}}_t`$
+and the forget gate $`\mathbf{F}_t`$ addresses
+how much of the old cell internal state $`\mathbf{C}_{t-1} \in \mathbb{R}^{n \times h}`$ we retain.
+Using the Hadamard (elementwise) product operator $`\odot`$
 we arrive at the following update equation:
 
 ```math
@@ -199,7 +199,7 @@ we arrive at the following update equation:
 ```
 
 If the forget gate is always 1 and the input gate is always 0, 
-the memory cell internal state $\mathbf{C}_{t-1}$
+the memory cell internal state $`\mathbf{C}_{t-1}`$
 will remain constant forever, 
 passing unchanged to each subsequent time step.
 However, input gates and forget gates
@@ -221,13 +221,13 @@ We thus arrive at the flow diagram in [fig_lstm_2](#fig_lstm_2).
 ### Hidden State
 
 Last, we need to define how to compute the output
-of the memory cell, i.e., the hidden state $\mathbf{H}_t \in \mathbb{R}^{n \times h}$, as seen by other layers. 
+of the memory cell, i.e., the hidden state $`\mathbf{H}_t \in \mathbb{R}^{n \times h}`$, as seen by other layers.
 This is where the output gate comes into play.
-In LSTMs, we first apply $\tanh$ to the memory cell internal state
+In LSTMs, we first apply $`\tanh`$ to the memory cell internal state
 and then apply another point-wise multiplication,
 this time with the output gate.
-This ensures that the values of $\mathbf{H}_t$ 
-are always in the interval $(-1, 1)$:
+This ensures that the values of $`\mathbf{H}_t`$
+are always in the interval $`(-1, 1)`$:
 
 ```math
 \mathbf{H}_t = \mathbf{O}_t \odot \tanh(\mathbf{C}_t).
@@ -555,7 +555,7 @@ LSTMs can alleviate vanishing and exploding gradients.
 1. Adjust the hyperparameters and analyze their influence on running time, perplexity, and the output sequence.
 1. How would you need to change the model to generate proper words rather than just sequences of characters?
 1. Compare the computational cost for GRUs, LSTMs, and regular RNNs for a given hidden dimension. Pay special attention to the training and inference cost.
-1. Since the candidate memory cell ensures that the value range is between $-1$ and $1$ by  using the $\tanh$ function, why does the hidden state need to use the $\tanh$ function again to ensure that the output value range is between $-1$ and $1$?
+1. Since the candidate memory cell ensures that the value range is between $`-1`$ and $`1`$ by  using the $`\tanh`$ function, why does the hidden state need to use the $`\tanh`$ function again to ensure that the output value range is between $`-1`$ and $`1`$?
 1. Implement an LSTM model for time series prediction rather than character sequence prediction.
 
 **mxnet**

@@ -93,7 +93,7 @@ The range of α is [0, 1]. When α is more than 0.5, class 1 has more weight tha
 
 ### Notation Simplification
 
-For simplicity, we define $p_t$ as the estimated probability of ground truth:
+For simplicity, we define $`p_t`$ as the estimated probability of ground truth:
 
 ```math
 \begin{equation}
@@ -139,7 +139,7 @@ The idea of Focal Loss is to dynamically put less weight on easy-to-classify cla
 \alpha_t = (1 - p_t)^\gamma
 ```
 
-When the estimated probability is high ($p_t \gt 0.5$), the model is more confident about the prediction (i.e., easier-to-classify examples like the background), and the weighting factor becomes smaller.
+When the estimated probability is high ($`p_t \gt 0.5`$), the model is more confident about the prediction (i.e., easier-to-classify examples like the background), and the weighting factor becomes smaller.
 
 The focusing parameter γ≥0 is a hyper-parameter and allows us to adjust the rate at which easy examples are down-weighted smoothly. When γ, Focal Loss is equivalent to the plain cross-entropy. Increasing γ increases the effect of the modulating factor. They found γ = 2 to work best in their experiments.
 

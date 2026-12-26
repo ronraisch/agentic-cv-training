@@ -160,11 +160,11 @@ Files already downloaded and verified
 
 ## Building the autoencoder
 
-In general, an autoencoder consists of an **encoder** that maps the input $x$ to a lower-dimensional feature vector $z$, and a **decoder** that reconstructs the input $\hat{x}$ from $z$. We train the model by comparing $x$ to $\hat{x}$ and optimizing the parameters to increase the similarity between $x$ and $\hat{x}$. See below for a small illustration of the autoencoder framework.
+In general, an autoencoder consists of an **encoder** that maps the input $`x`$ to a lower-dimensional feature vector $`z`$, and a **decoder** that reconstructs the input $`\hat{x}`$ from $`z`$. We train the model by comparing $`x`$ to $`\hat{x}`$ and optimizing the parameters to increase the similarity between $`x`$ and $`\hat{x}`$. See below for a small illustration of the autoencoder framework.
 
 <center width="100%"><img src="media/19f02e477d2cb875ecb77057.svg" style="display: block; margin-left: auto; margin-right: auto;" width="650px"/></center>
 
-We first start by implementing the encoder. The encoder effectively consists of a deep convolutional network, where we scale down the image layer-by-layer using strided convolutions. After downscaling the image three times, we flatten the features and apply linear layers. The latent representation $z$ is therefore a vector of size *d* which can be flexibly selected. 
+We first start by implementing the encoder. The encoder effectively consists of a deep convolutional network, where we scale down the image layer-by-layer using strided convolutions. After downscaling the image three times, we flatten the features and apply linear layers. The latent representation $`z`$ is therefore a vector of size *d* which can be flexibly selected.
 
 
 ```python
@@ -210,7 +210,7 @@ The decoder is a mirrored, flipped version of the encoder. The only difference i
 
 <center width="100%"><img src="media/9b41abceb5b1d151d1f9cf19.gif" width="250px"></center>
 
-You see that for an input of size $3\times3$, we obtain an output of $5\times5$. However, to truly have a reverse operation of the convolution, we need to ensure that the layer scales the input shape by a factor of 2 (e.g. $4\times4\to8\times8$). For this, we can specify the parameter `output_padding` which adds additional values to the output shape. Note that we do not perform zero-padding with this, but rather increase the output shape for calculation. 
+You see that for an input of size $`3\times3`$, we obtain an output of $`5\times5`$. However, to truly have a reverse operation of the convolution, we need to ensure that the layer scales the input shape by a factor of 2 (e.g. $`4\times4\to8\times8`$). For this, we can specify the parameter `output_padding` which adds additional values to the output shape. Note that we do not perform zero-padding with this, but rather increase the output shape for calculation.
 
 Overall, the decoder can be implemented as follows:
 
@@ -374,7 +374,7 @@ for i in range(2):
 
 ### Training the model
 
-During the training, we want to keep track of the learning progress by seeing reconstructions made by our model. For this, we implement a callback object in PyTorch Lightning which will add reconstructions every $N$ epochs to our tensorboard:
+During the training, we want to keep track of the learning progress by seeing reconstructions made by our model. For this, we implement a callback object in PyTorch Lightning which will add reconstructions every $`N`$ epochs to our tensorboard:
 
 
 ```python
@@ -434,7 +434,7 @@ def train_cifar(latent_dim):
 
 ### Comparing latent dimensionality
 
-When training an autoencoder, we need to choose a dimensionality for the latent representation $z$. The higher the latent dimensionality, the better we expect the reconstruction to be. However, the idea of autoencoders is to *compress* data. Hence, we are also interested in keeping the dimensionality low. To find the best tradeoff, we can train multiple models with different latent dimensionalities. The original input has $32\times 32\times 3 = 3072$ pixels. Keeping this in mind, a reasonable choice for the latent dimensionality might be between 64 and 384:
+When training an autoencoder, we need to choose a dimensionality for the latent representation $`z`$. The higher the latent dimensionality, the better we expect the reconstruction to be. However, the idea of autoencoders is to *compress* data. Hence, we are also interested in keeping the dimensionality low. To find the best tradeoff, we can train multiple models with different latent dimensionalities. The original input has $`32\times 32\times 3 = 3072`$ pixels. Keeping this in mind, a reasonable choice for the latent dimensionality might be between 64 and 384:
 
 
 ```python
@@ -725,7 +725,7 @@ As we can see, the generated images more look like art than realistic images. As
 
 ## Finding visually similar images
 
-One application of autoencoders is to build an image-based search engine to retrieve visually similar images. This can be done by representing all images as their latent dimensionality, and find the closest $K$ images in this domain. The first step to such a search engine is to encode all images into $z$. In the following, we will use the training set as a search corpus, and the test set as queries to the system.
+One application of autoencoders is to build an image-based search engine to retrieve visually similar images. This can be done by representing all images as their latent dimensionality, and find the closest $`K`$ images in this domain. The first step to such a search engine is to encode all images into $`z`$. In the following, we will use the training set as a search corpus, and the test set as queries to the system.
 
 <span style="color: #880000">(Warning: the following cells can be computationally heavy for a weak CPU-only system. If you do not have a strong computer and are not on Google Colab, you might want to skip the execution of the following cells and rely on the results shown in the filled notebook)</span>
 
@@ -767,7 +767,7 @@ HBox(children=(FloatProgress(value=0.0, description='Encoding images', max=40.0,
 ```
 
 
-After encoding all images, we just need to write a function that finds the closest $K$ images and returns (or plots) those:
+After encoding all images, we just need to write a function that finds the closest $`K`$ images and returns (or plots) those:
 
 
 ```python

@@ -244,22 +244,22 @@ COCO defines the main mAP as follows:
 
 It means an average of the mAP results with the IoU Thresholds from 0.50 to 0.95 increased by 0.05. In other words, we calculate the following mAP values and take an average to yield the mAP score.
 
-- $\text{AP}^{\text{IoU}=.50}$
-- $\text{AP}^{\text{IoU}=.55}$
-- $\text{AP}^{\text{IoU}=.60}$
-- $\text{AP}^{\text{IoU}=.65}$
-- $\text{AP}^{\text{IoU}=.70}$
-- $\text{AP}^{\text{IoU}=.75}$
-- $\text{AP}^{\text{IoU}=.80}$
-- $\text{AP}^{\text{IoU}=.85}$
-- $\text{AP}^{\text{IoU}=.90}$
-- $\text{AP}^{\text{IoU}=.95}$
+- $`\text{AP}^{\text{IoU}=.50}`$
+- $`\text{AP}^{\text{IoU}=.55}`$
+- $`\text{AP}^{\text{IoU}=.60}`$
+- $`\text{AP}^{\text{IoU}=.65}`$
+- $`\text{AP}^{\text{IoU}=.70}`$
+- $`\text{AP}^{\text{IoU}=.75}`$
+- $`\text{AP}^{\text{IoU}=.80}`$
+- $`\text{AP}^{\text{IoU}=.85}`$
+- $`\text{AP}^{\text{IoU}=.90}`$
+- $`\text{AP}^{\text{IoU}=.95}`$
 
 They also define different mAP scores based on the object sizes.
 
-- $\text{AP}^{\text{small}}$ (32 square pixels)
-- $\text{AP}^{\text{medium}}$ (32 to 96 square pixels)
-- $\text{AP}^{\text{large}}$ (more than 96 square pixels)
+- $`\text{AP}^{\text{small}}`$ (32 square pixels)
+- $`\text{AP}^{\text{medium}}`$ (32 to 96 square pixels)
+- $`\text{AP}^{\text{large}}`$ (more than 96 square pixels)
 
 Although the objective is the same, there are different versions of mAP by other datasets like PASCAL VOC. It can get confusing when using multiple datasets with different mAP definitions. Now that we understand how mAP works, it also manifests some issues. 
 

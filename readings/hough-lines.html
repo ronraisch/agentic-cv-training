@@ -43,7 +43,9 @@ h1,h2,h3{line-height:1.25}html{overflow-wrap:anywhere}iframe{width:100%;border:0
 <p>Take the pixels (1, 3), (2, 2) and (3, 1). Their parameter lines are c = 3 − m, c = 2 − 2m and c = 1 − 3m. All three cross at m = −1, c = 4, so the pixels lie on y = −x + 4.</p>
 <h2 id="why-ρ-θ">Why (ρ, θ)</h2>
 <p>Slope-intercept breaks on steep lines: m and c grow without bound, so no finite grid can hold them. Describe the line by its normal instead: the direction θ you walk from the origin to hit it squarely, and the distance ρ you walk.</p>
-<div class="sourceCode" id="cb1"><pre class="sourceCode latex"><code class="sourceCode latex"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">\rho</span> = x<span class="fu">\cos\theta</span> + y<span class="fu">\sin\theta</span></span></code></pre></div>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ρ</mi><mo>=</mo><mi>x</mi><mo>cos</mo><mi>θ</mi><mo>+</mo><mi>y</mi><mo>sin</mo><mi>θ</mi></mrow><annotation encoding="application/x-tex">
+\rho = x\cos\theta + y\sin\theta
+</annotation></semantics></math></p>
 <p>Now both parameters are bounded: θ spans 180°, and |ρ| never exceeds the image diagonal (origin at a corner). A pixel no longer maps to a straight line but to a sinusoid. Collinear pixels still meet at one point: the three above cross at θ = 45°, ρ ≈ 2.83.</p>
 <p>Nayar writes it as x sin θ − y cos θ + ρ = 0, with θ the direction of the line itself. It is the same idea with a shifted angle and sign convention, so check which one your code uses.</p>
 <p><img src="images/image-ec3b69d3af6994c9.png" alt="Three collinear points, their lines in (m, c) space and their sinusoids in (θ, ρ) space" /></p>

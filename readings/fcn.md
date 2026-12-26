@@ -63,7 +63,7 @@ As shown in [fig_fcn](#fig_fcn),
 this model first uses a CNN to extract image features,
 then transforms the number of channels into
 the number of classes
-via a $1\times 1$ convolutional layer,
+via a $`1\times 1`$ convolutional layer,
 and finally transforms the height and width of
 the feature maps
 to those
@@ -132,21 +132,21 @@ X = torch.rand(size=(1, 3, 320, 480))
 net(X).shape
 ```
 
-Next, we [**use a $1\times 1$ convolutional layer to transform the number of output channels into the number of classes (21) of the Pascal VOC2012 dataset.**]
+Next, we [**use a $`1\times 1`$ convolutional layer to transform the number of output channels into the number of classes (21) of the Pascal VOC2012 dataset.**]
 Finally, we need to (**increase the height and width of the feature maps by 32 times**) to change them back to the height and width of the input image. 
 Recall how to calculate 
 the output shape of a convolutional layer in `sec_padding`. 
-Since $(320-64+16\times2+32)/32=10$ and $(480-64+16\times2+32)/32=15$, we construct a transposed convolutional layer with stride of $32$, 
+Since $`(320-64+16\times2+32)/32=10`$ and $`(480-64+16\times2+32)/32=15`$, we construct a transposed convolutional layer with stride of $`32`$,
 setting
 the height and width of the kernel
-to $64$, the padding to $16$.
+to $`64`$, the padding to $`16`$.
 In general,
 we can see that
-for stride $s$,
-padding $s/2$ (assuming $s/2$ is an integer),
-and the height and width of the kernel $2s$, 
+for stride $`s`$,
+padding $`s/2`$ (assuming $`s/2`$ is an integer),
+and the height and width of the kernel $`2s`$,
 the transposed convolution will increase
-the height and width of the input by $s$ times.
+the height and width of the input by $`s`$ times.
 
 ```python
 #@tab mxnet
@@ -184,13 +184,13 @@ we want to
 calculate each pixel 
 of the upsampled output image.
 In order to calculate the pixel of the output image
-at coordinate $(x, y)$, 
-first map $(x, y)$ to coordinate $(x', y')$ on the input image, for example, according to the ratio of the input size to the output size. 
-Note that the mapped $x'$ and $y'$ are real numbers. 
+at coordinate $`(x, y)`$,
+first map $`(x, y)`$ to coordinate $`(x', y')`$ on the input image, for example, according to the ratio of the input size to the output size.
+Note that the mapped $`x'`$ and $`y'`$ are real numbers.
 Then, find the four pixels closest to coordinate
-$(x', y')$ on the input image. 
-Finally, the pixel of the output image at coordinate $(x, y)$ is calculated based on these four closest pixels
-on the input image and their relative distance from $(x', y')$. 
+$`(x', y')`$ on the input image.
+Finally, the pixel of the output image at coordinate $`(x, y)`$ is calculated based on these four closest pixels
+on the input image and their relative distance from $`(x', y')`$.
 
 Upsampling of bilinear interpolation
 can be implemented by the transposed convolutional layer 
@@ -292,7 +292,7 @@ print('output image shape:', out_img.shape)
 d2l.plt.imshow(out_img);
 ```
 
-In a fully convolutional network, we [**initialize the transposed convolutional layer with upsampling of bilinear interpolation. For the $1\times 1$ convolutional layer, we use Xavier initialization.**]
+In a fully convolutional network, we [**initialize the transposed convolutional layer with upsampling of bilinear interpolation. For the $`1\times 1`$ convolutional layer, we use Xavier initialization.**]
 
 ```python
 #@tab mxnet
@@ -313,7 +313,7 @@ We read
 the semantic segmentation dataset
 as introduced in `sec_semantic_segmentation`. 
 The output image shape of random cropping is
-specified as $320\times 480$: both the height and width are divisible by $32$.
+specified as $`320\times 480`$: both the height and width are divisible by $`32`$.
 
 ```python
 #@tab all
@@ -417,7 +417,7 @@ to predict the class.
 
 
 For simplicity, we only read a few larger test images,
-and crop a $320\times480$ area for prediction starting from the upper-left corner of an image.
+and crop a $`320\times480`$ area for prediction starting from the upper-left corner of an image.
 For these test images, we
 print their cropped areas,
 prediction results,
@@ -453,7 +453,7 @@ d2l.show_images(imgs[::3] + imgs[1::3] + imgs[2::3], 3, n, scale=2);
 
 ## Summary
 
-* The fully convolutional network first uses a CNN to extract image features, then transforms the number of channels into the number of classes via a $1\times 1$ convolutional layer, and finally transforms the height and width of the feature maps to those of the input image via the transposed convolution.
+* The fully convolutional network first uses a CNN to extract image features, then transforms the number of channels into the number of classes via a $`1\times 1`$ convolutional layer, and finally transforms the height and width of the feature maps to those of the input image via the transposed convolution.
 * In a fully convolutional network, we can use upsampling of bilinear interpolation to initialize the transposed convolutional layer.
 
 

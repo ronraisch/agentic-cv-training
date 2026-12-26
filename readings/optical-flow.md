@@ -46,9 +46,9 @@ Optical flow works on several assumptions:
 1.  The pixel intensities of an object do not change between consecutive frames.
 2.  Neighbouring pixels have similar motion.
 
-Consider a pixel $I(x,y,t)$ in first frame (Check a new dimension, time, is added here. Earlier we
-were working with images only, so no need of time). It moves by distance $(dx,dy)$ in next frame
-taken after $dt$ time. So since those pixels are the same and intensity does not change, we can say,
+Consider a pixel $`I(x,y,t)`$ in first frame (Check a new dimension, time, is added here. Earlier we
+were working with images only, so no need of time). It moves by distance $`(dx,dy)`$ in next frame
+taken after $`dt`$ time. So since those pixels are the same and intensity does not change, we can say,
 
 
 ```math
@@ -56,7 +56,7 @@ I(x,y,t) = I(x+dx, y+dy, t+dt)
 ```
 
 
-Then take taylor series approximation of right-hand side, remove common terms and divide by $dt$ to
+Then take taylor series approximation of right-hand side, remove common terms and divide by $`dt`$ to
 get the following equation:
 
 
@@ -78,8 +78,8 @@ u = \frac{dx}{dt} \; ; \; v = \frac{dy}{dt}
 ```
 
 
-Above equation is called Optical Flow equation. In it, we can find $f_x$ and $f_y$, they are image
-gradients. Similarly $f_t$ is the gradient along time. But $(u,v)$ is unknown. We cannot solve this
+Above equation is called Optical Flow equation. In it, we can find $`f_x`$ and $`f_y`$, they are image
+gradients. Similarly $`f_t`$ is the gradient along time. But $`(u,v)`$ is unknown. We cannot solve this
 one equation with two unknown variables. So several methods are provided to solve this problem and
 one of them is Lucas-Kanade.
 
@@ -87,7 +87,7 @@ one of them is Lucas-Kanade.
 
 We have seen an assumption before, that all the neighbouring pixels will have similar motion.
 Lucas-Kanade method takes a 3x3 patch around the point. So all the 9 points have the same motion. We
-can find $(f_x, f_y, f_t)$ for these 9 points. So now our problem becomes solving 9 equations with
+can find $`(f_x, f_y, f_t)`$ for these 9 points. So now our problem becomes solving 9 equations with
 two unknown variables which is over-determined. A better solution is obtained with least square fit
 method. Below is the final solution which is two equation-two unknown problem and solve to get the
 solution.
@@ -224,7 +224,7 @@ algorithm which is explained in "Two-Frame Motion Estimation Based on Polynomial
 Gunnar Farneback in 2003.
 
 Below sample shows how to find the dense optical flow using above algorithm. We get a 2-channel
-array with optical flow vectors, $(u,v)$. We find their magnitude and direction. We color code the
+array with optical flow vectors, $`(u,v)`$. We find their magnitude and direction. We color code the
 result for better visualization. Direction corresponds to Hue value of the image. Magnitude
 corresponds to Value plane. See the code below:
 

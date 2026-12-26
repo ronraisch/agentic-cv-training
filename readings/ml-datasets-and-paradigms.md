@@ -41,7 +41,7 @@ Our ability to design automated systems from first principles
 that drive functioning products and systems, 
 often in novel situations,
 is a remarkable cognitive feat.
-And when you are able to devise solutions that work $100\%$ of the time,
+And when you are able to devise solutions that work $`100\%`$ of the time,
 you should not be using machine learning.
 
 Fortunately for the growing community of machine learning scientists,
@@ -262,7 +262,7 @@ If we were working with image data,
 each individual photograph might constitute an example,
 each represented by an ordered list of numerical values
 corresponding to the brightness of each pixel.
-A $200\times 200$ color photograph would consist of $200\times200\times3=120000$
+A $`200\times 200`$ color photograph would consist of $`200\times200\times3=120000`$
 numerical values, corresponding to the brightness
 of the red, green, and blue channels for each spatial location.
 In another traditional task, we might try to predict
@@ -529,8 +529,8 @@ and the corresponding feature vector would be one row in the table.
 If you live in New York or San Francisco,
 and you are not the CEO of Amazon, Google, Microsoft, or Facebook,
 the (sq. footage, no. of bedrooms, no. of bathrooms, walking distance)
-feature vector for your home might look something like: $[600, 1, 1, 60]$.
-However, if you live in Pittsburgh, it might look more like $[3000, 4, 3, 10]$.
+feature vector for your home might look something like: $`[600, 1, 1, 60]`$.
+However, if you live in Pittsburgh, it might look more like $`[3000, 4, 3, 10]`$.
 Feature vectors like this are essential
 for most classic machine learning algorithms.
 
@@ -680,9 +680,9 @@ i.e., we need to multiply the probability of the outcome
 with the benefit (or harm) associated with it.
 In this case,
 the loss incurred by eating the mushroom
-can be $0.2 \times \infty + 0.8 \times 0 = \infty$,
+can be $`0.2 \times \infty + 0.8 \times 0 = \infty`$,
 whereas the loss of discarding it is
-$0.2 \times 0 + 0.8 \times 1 = 0.8$.
+$`0.2 \times 0 + 0.8 \times 1 = 0.8`$.
 Our caution was justified:
 as any mycologist would tell us,
 the mushroom in [fig_death_cap](#fig_death_cap) actually
@@ -1013,7 +1013,7 @@ If the dependence is linear, it is called *principal component analysis*.
 in Euclidean space 
 such that symbolic properties can be well matched?
 This can be used to describe entities and their relations,
-such as "Rome" $-$ "Italy" $+$ "France" $=$ "Paris".
+such as "Rome" $`-`$ "Italy" $`+`$ "France" $`=`$ "Paris".
 * Is there a description of the root causes
 of much of the data that we observe?
 For instance, if we have demographic data

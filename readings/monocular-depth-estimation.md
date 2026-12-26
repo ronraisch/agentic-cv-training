@@ -85,15 +85,15 @@ But how do we equalize all these variations? How can we abstract as much as poss
 
 Simply put, we need to perform some sort of normalization on all the depth maps we want to train on and evaluate metrics with. Here is an idea: we want to create a loss function that doesn't consider the scale of the environment or the various shifts. The remaining task is to translate this idea into mathematical terms.
 
->Concretely, the depth value is first transformed into the disparity space by $d = \frac{1}{t}$ and then normalized to $0 \sim 1$ on each depth map. To enable multi-dataset joint training, we adopt the affine-invariant loss to ignore the unknown scale and shift of each sample:
+>Concretely, the depth value is first transformed into the disparity space by $`d = \frac{1}{t}`$ and then normalized to $`0 \sim 1`$ on each depth map. To enable multi-dataset joint training, we adopt the affine-invariant loss to ignore the unknown scale and shift of each sample:
 ```math
 \mathcal{L}_1 = \frac{1}{HW} \sum_{i=1}^{HW} \rho(d_i^*, d_i),
 ```
-where $d_i^*$ and $d_i$ are the prediction and ground truth, respectively. And $\rho$ is the affine-invariant mean absolute error loss: $\rho(d_i^*, d_i) = \left| \hat{d}_i^* - \hat{d}_i \right|$, where $\hat{d}_i^*$ and $\hat{d}_i$ are the scaled and shifted versions of the prediction $d_i^*$ and ground truth $d_i$:
+where $`d_i^*`$ and $`d_i`$ are the prediction and ground truth, respectively. And $`\rho`$ is the affine-invariant mean absolute error loss: $`\rho(d_i^*, d_i) = \left| \hat{d}_i^* - \hat{d}_i \right|`$, where $`\hat{d}_i^*`$ and $`\hat{d}_i`$ are the scaled and shifted versions of the prediction $`d_i^*`$ and ground truth $`d_i`$:
 ```math
 \hat{d}_i = \frac{d_i - t(d)}{s(d)},
 ```
-where $t(d)$ and $s(d)$ are used to align the prediction and ground truth to have zero translation and unit scale:
+where $`t(d)`$ and $`s(d)`$ are used to align the prediction and ground truth to have zero translation and unit scale:
 ```math
 t(d) = \mathrm{median}(d), \quad s(d) = \frac{1}{HW} \sum_{i=1}^{HW} \left| d_i - t(d) \right|.
 ```
@@ -103,8 +103,8 @@ In fact, there are many other methods and functions that help eliminate scale an
 ## Metrics
 
 In depth estimation, several standard metrics are used to evaluate performance, including MAE (Mean Absolute Error), RMSE (Root Mean Square Error), and their logarithmic variations to smooth out large gaps in distance. Additionally, consider the following:
-- **Absolute Relative Error (AbsRel)**: This metric is similar to MAE but expressed in percentage terms, measuring how much the predicted distances differ from the true ones on average in percentage terms. <br> $\text{AbsRel} = \frac{1}{N} \sum_{i=1}^{N} \frac{|d_i - \hat{d}_i|}{d_i}$
-- **Threshold Accuracy ( $\delta_1$)**: This measures the percentage of predicted pixels that differ from the true pixels by no more than 25%. <br> $\delta_1 = \text{ proportion of predicted depths where } \max\left(\frac{d_i}{\hat{d}_i}, \frac{\hat{d}_i}{d_i}\right) < 1.25$
+- **Absolute Relative Error (AbsRel)**: This metric is similar to MAE but expressed in percentage terms, measuring how much the predicted distances differ from the true ones on average in percentage terms. <br> $`\text{AbsRel} = \frac{1}{N} \sum_{i=1}^{N} \frac{|d_i - \hat{d}_i|}{d_i}`$
+- **Threshold Accuracy ( $`\delta_1`$)**: This measures the percentage of predicted pixels that differ from the true pixels by no more than 25%. <br> $`\delta_1 = \text{ proportion of predicted depths where } \max\left(\frac{d_i}{\hat{d}_i}, \frac{\hat{d}_i}{d_i}\right) < 1.25`$
 
 ### Important Considerations
 >For all our models and baselines, we align predictions and ground truth in scale and shift for each image before measuring errors.

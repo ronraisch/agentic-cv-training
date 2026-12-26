@@ -88,7 +88,7 @@ Distortion \; coefficients=(k_1 \hspace{10pt} k_2 \hspace{10pt} p_1 \hspace{10pt
 
 In addition to this, we need to some other information, like the intrinsic and extrinsic parameters
 of the camera. Intrinsic parameters are specific to a camera. They include information like focal
-length ($f_x,f_y$) and optical centers ($c_x, c_y$). The focal length and optical centers can be used to create a camera matrix, which can be used to remove distortion due to the lenses of a specific camera.  The camera matrix is unique to a specific camera, so once calculated, it can be reused on other images taken by the same camera. It is expressed as a 3x3
+length ($`f_x,f_y`$) and optical centers ($`c_x, c_y`$). The focal length and optical centers can be used to create a camera matrix, which can be used to remove distortion due to the lenses of a specific camera.  The camera matrix is unique to a specific camera, so once calculated, it can be reused on other images taken by the same camera. It is expressed as a 3x3
 matrix:
 
 
@@ -120,7 +120,7 @@ are OK which we can easily find from the image. (These image points are location
 squares touch each other in chess boards)
 
 What about the 3D points from real world space? Those images are taken from a static camera and
-chess boards are placed at different locations and orientations. So we need to know $(X,Y,Z)$
+chess boards are placed at different locations and orientations. So we need to know $`(X,Y,Z)`$
 values. But for simplicity, we can say chess board was kept stationary at XY plane, (so Z=0 always)
 and camera was moved accordingly. This consideration helps us to find only X,Y values. Now for X,Y
 values, we can simply pass the points as (0,0), (1,0), (2,0), ... which denotes the location of

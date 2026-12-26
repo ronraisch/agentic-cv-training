@@ -9,7 +9,7 @@ h1,h2,h3{line-height:1.25}html{overflow-wrap:anywhere}iframe{width:100%;border:0
 <!-- lesson-nav -->
 <nav aria-label="Reading order" style="font:16px/1.6 system-ui;text-align:center;padding:16px 4px"><a href="README.html">Contents</a></nav>
 <!-- /lesson-nav -->
-<main><aside>Optional · <a href="statistics-d2l.html">Statistics</a> is highly recommended if you need a refresher on samples, variability and estimating uncertainty.</aside><blockquote>
+<main><blockquote>
 <p><a href="README.html">Reading index</a> · <a href="https://inria.github.io/scikit-learn-mooc/python_scripts/metrics_regression.html">Original</a> · <a href="https://github.com/INRIA/scikit-learn-mooc/blob/f09e4c5e8a624611787fca45d16ba408036d06d3/jupyterlite/files/notebooks/metrics_regression.ipynb">Pinned source</a><br> The scikit-learn MOOC developers · <a href="https://doi.org/10.5281/zenodo.7220306">DOI</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> · <a href="https://github.com/INRIA/scikit-learn-mooc/blob/3335e11/LICENSE">license</a><br> Markdown edition. Formatting and resource links converted for this collection.</p>
 </blockquote>
 <hr />
@@ -82,7 +82,7 @@ Appendix - Datasets description section at the end of this MOOC.</p>
 <span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a>    <span class="ss">f&quot;</span><span class="sc">{</span>mean_absolute_error(target_test, target_predicted)<span class="sc">:.3f}</span><span class="ss"> k$&quot;</span></span>
 <span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div>
 <pre class="text"><code>Mean absolute error: 22.608 k$</code></pre>
-<p>By computing the mean absolute error, we can interpret that our model is predicting on average 22.6 k\$ away from the true house price. A disadvantage of this metric is that the mean can be impacted by large error. For some applications, we might not want these large errors to have such a big influence on our metric. In this case we can use the median absolute error.</p>
+<p>By computing the mean absolute error, we can interpret that our model is predicting on average 22.6 thousand dollars away from the true house price. A disadvantage of this metric is that the mean can be impacted by large error. For some applications, we might not want these large errors to have such a big influence on our metric. In this case we can use the median absolute error.</p>
 <div class="sourceCode" id="cb13"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.metrics <span class="im">import</span> median_absolute_error</span>
 <span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(</span>
@@ -90,7 +90,7 @@ Appendix - Datasets description section at the end of this MOOC.</p>
 <span id="cb13-5"><a href="#cb13-5" aria-hidden="true" tabindex="-1"></a>    <span class="ss">f&quot;</span><span class="sc">{</span>median_absolute_error(target_test, target_predicted)<span class="sc">:.3f}</span><span class="ss"> k$&quot;</span></span>
 <span id="cb13-6"><a href="#cb13-6" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div>
 <pre class="text"><code>Median absolute error: 14.137 k$</code></pre>
-<p>The mean absolute error (or median absolute error) still have a known limitation: committing an error of 50 k\$ for a house valued at 50 k\$ has the same impact than committing an error of 50 k\$ for a house valued at 500 k\$. Indeed, the mean absolute error is not relative.</p>
+<p>The mean absolute error (or median absolute error) still have a known limitation: committing an error of 50 thousand dollars for a house valued at 50 thousand dollars has the same impact than committing an error of 50 thousand dollars for a house valued at 500 thousand dollars. Indeed, the mean absolute error is not relative.</p>
 <p>The mean absolute percentage error introduce this relative scaling.</p>
 <div class="sourceCode" id="cb15"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.metrics <span class="im">import</span> mean_absolute_percentage_error</span>
 <span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a></span>

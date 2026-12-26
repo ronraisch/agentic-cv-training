@@ -47,25 +47,25 @@ x_0,\ x_1,\ \dots,\ x_{T-1},\ x_T
 y_0,\ y_1,\ \dots,\ y_{T-1},\ y_T
 ```
 
-So, a sequence modeling network in the paper is a function $f$ that maps a vector of $T+1$ elements to another vector of $T+1$ elements:
+So, a sequence modeling network in the paper is a function $`f`$ that maps a vector of $`T+1`$ elements to another vector of $`T+1`$ elements:
 
 ```math
 \hat{y}_0,\ \hat{y}_1,\ \dots,\ \hat{y}_{T-1},\ \hat{y}_T = f(x_0,\ x_1,\ \dots,\ x_{T-1},\ x_T)
 ```
 
-There is a constraint (the causal constraint): when predicting an output for time $t \le T$, we can only use inputs from the same time point and earlier time points like:
+There is a constraint (the causal constraint): when predicting an output for time $`t \le T`$, we can only use inputs from the same time point and earlier time points like:
 
 ```math
 x_0,\ x_1,\ \dots,\ x_{t-1},\ x_t
 ```
 
-And we must not use inputs from the later time points than $t$:
+And we must not use inputs from the later time points than $`t`$:
 
 ```math
 x_{t+1},\ x_{t+2},\ \dots,\ x_{T-1},\ x_T
 ```
 
-The objective of the above sequence modeling setting is to find a network $f$ that minimizes a loss between the label outputs and predictions:
+The objective of the above sequence modeling setting is to find a network $`f`$ that minimizes a loss between the label outputs and predictions:
 
 ```math
 L(y_0,\ y_1,\ \dots,\ y_{T-1},\ y_T, f(x_0,\ x_1,\ \dots,\ x_{T-1},\ x_T))
@@ -89,7 +89,7 @@ The TCN uses 1D FCN (1-dimensional fully-convolutional network) architecture.
 
 Each hidden layer has the same length as the input layer, with zero paddings to ensure the subsequent layer has the same length.
 
-For an output at time $t$, the causal convolution (a convolution with the causal constraint) uses inputs from time $t$ and earlier in the previous layer (See the blue line connections at the bottom of the above diagram).
+For an output at time $`t`$, the causal convolution (a convolution with the causal constraint) uses inputs from time $`t`$ and earlier in the previous layer (See the blue line connections at the bottom of the above diagram).
 
 The causal convolution is not new, but the paper incorporates very-deep networks to allow a long history.
 
@@ -97,13 +97,13 @@ The causal convolution is not new, but the paper incorporates very-deep networks
 
 If we look back at consecutive time steps, we can only look back up to the number of layers in the network.
 
-To overcome the problem, they adapted dilated convolutions which take inputs from every $d$ steps away from $t$:
+To overcome the problem, they adapted dilated convolutions which take inputs from every $`d`$ steps away from $`t`$:
 
 ```math
 x_{t-(k-1)d},\ \dots,\ x_{t-2d},\ x_{t-d},\ x_t
 ```
 
-where $k$ is the kernel size.
+where $`k`$ is the kernel size.
 
 The idea of the causal convolution and the dilated convolution originated from the [WaveNet](https://arxiv.org/abs/1609.03499) paper, which has a very similar architecture as the TCN.
 
@@ -111,17 +111,17 @@ The idea of the causal convolution and the dilated convolution originated from t
 
 [the WaveNet paper](https://arxiv.org/abs/1609.03499)
 
-Dilated convolution lets the network look back up to $(k-1)d$ time steps, enabling exponentially large receptive fields per the number of layers.
+Dilated convolution lets the network look back up to $`(k-1)d`$ time steps, enabling exponentially large receptive fields per the number of layers.
 
-The authors of the TCN paper increased $d$ exponentially with the depth of the network:
+The authors of the TCN paper increased $`d`$ exponentially with the depth of the network:
 
 ```math
 d = O(2^i)
 ```
 
-where $i$ means the level $i$ of the network ($i$ starts with 0).
+where $`i`$ means the level $`i`$ of the network ($`i`$ starts with 0).
 
-Below is the same diagram for convenience. The dilated convolution on the first hidden layer applies every two steps where $i=1$.
+Below is the same diagram for convenience. The dilated convolution on the first hidden layer applies every two steps where $`i=1`$.
 
 ![Figure 1 (a) of the paper](media/51adb67ea520738d42bfb095.png)
 
@@ -129,7 +129,7 @@ Below is the same diagram for convenience. The dilated convolution on the first 
 
 The arrangement of the dilated convolutions ensures that some filter hits each input within the history and allows a long history using deep networks.
 
-You can follow the blue lines from the top to the bottom layers to see if they reach all the inputs at the bottom, meaning the prediction at time $T$ uses all the inputs within the history covered by the dilated convolutions.
+You can follow the blue lines from the top to the bottom layers to see if they reach all the inputs at the bottom, meaning the prediction at time $`T`$ uses all the inputs within the history covered by the dilated convolutions.
 
 ## Residual Connections
 

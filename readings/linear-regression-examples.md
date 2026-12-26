@@ -47,7 +47,7 @@ A straight-line fit is a model of the form
 ```math
 y = ax + b
 ```
-where $a$ is commonly known as the *slope*, and $b$ is commonly known as the *intercept*.
+where $`a`$ is commonly known as the *slope*, and $`b`$ is commonly known as the *intercept*.
 
 Consider the following data, which is scattered about a line with a slope of 2 and an intercept of -5:
 
@@ -104,7 +104,7 @@ The ``LinearRegression`` estimator is much more capable than this, however—in 
 ```math
 y = a_0 + a_1 x_1 + a_2 x_2 + \cdots
 ```
-where there are multiple $x$ values.
+where there are multiple $`x`$ values.
 Geometrically, this is akin to fitting a plane to points in three dimensions, or fitting a hyper-plane to points in higher dimensions.
 
 The multidimensional nature of such regressions makes them more difficult to visualize, but we can see one of these fits in action by building some example data, using NumPy's matrix multiplication operator:
@@ -128,7 +128,7 @@ print(model.coef_)
 ```
 
 
-Here the $y$ data is constructed from three random $x$ values, and the linear regression recovers the coefficients used to construct the data.
+Here the $`y`$ data is constructed from three random $`x`$ values, and the linear regression recovers the coefficients used to construct the data.
 
 In this way, we can use the single ``LinearRegression`` estimator to fit lines, planes, or hyperplanes to our data.
 It still appears that this approach would be limited to strictly linear relationships between variables, but it turns out we can relax this as well.
@@ -141,15 +141,15 @@ The idea is to take our multidimensional linear model:
 ```math
 y = a_0 + a_1 x_1 + a_2 x_2 + a_3 x_3 + \cdots
 ```
-and build the $x_1, x_2, x_3,$ and so on, from our single-dimensional input $x$.
-That is, we let $x_n = f_n(x)$, where $f_n()$ is some function that transforms our data.
+and build the $`x_1, x_2, x_3,`$ and so on, from our single-dimensional input $`x`$.
+That is, we let $`x_n = f_n(x)`$, where $`f_n()`$ is some function that transforms our data.
 
-For example, if $f_n(x) = x^n$, our model becomes a polynomial regression:
+For example, if $`f_n(x) = x^n`$, our model becomes a polynomial regression:
 ```math
 y = a_0 + a_1 x + a_2 x^2 + a_3 x^3 + \cdots
 ```
-Notice that this is *still a linear model*—the linearity refers to the fact that the coefficients $a_n$ never multiply or divide each other.
-What we have effectively done is taken our one-dimensional $x$ values and projected them into a higher dimension, so that a linear fit can fit more complicated relationships between $x$ and $y$.
+Notice that this is *still a linear model*—the linearity refers to the fact that the coefficients $`a_n`$ never multiply or divide each other.
+What we have effectively done is taken our one-dimensional $`x`$ values and projected them into a higher dimension, so that a linear fit can fit more complicated relationships between $`x`$ and $`y`$.
 
 ### Polynomial basis functions
 
@@ -186,7 +186,7 @@ poly_model = make_pipeline(PolynomialFeatures(7),
 ```
 
 
-With this transform in place, we can use the linear model to fit much more complicated relationships between $x$ and $y$. 
+With this transform in place, we can use the linear model to fit much more complicated relationships between $`x`$ and $`y`$.
 For example, here is a sine wave with noise:
 
 
@@ -314,14 +314,14 @@ This is typical over-fitting behavior when basis functions overlap: the coeffici
 We know that such behavior is problematic, and it would be nice if we could limit such spikes expliticly in the model by penalizing large values of the model parameters.
 Such a penalty is known as *regularization*, and comes in several forms.
 
-### Ridge regression ($L_2$ Regularization)
+### Ridge regression ($`L_2`$ Regularization)
 
-Perhaps the most common form of regularization is known as *ridge regression* or $L_2$ *regularization*, sometimes also called *Tikhonov regularization*.
+Perhaps the most common form of regularization is known as *ridge regression* or $`L_2`$ *regularization*, sometimes also called *Tikhonov regularization*.
 This proceeds by penalizing the sum of squares (2-norms) of the model coefficients; in this case, the penalty on the model fit would be 
 ```math
 P = \alpha\sum_{n=1}^N \theta_n^2
 ```
-where $\alpha$ is a free parameter that controls the strength of the penalty.
+where $`\alpha`$ is a free parameter that controls the strength of the penalty.
 This type of penalized model is built into Scikit-Learn with the ``Ridge`` estimator:
 
 
@@ -334,11 +334,11 @@ basis_plot(model, title='Ridge Regression')
 
 ![](media/dfd17182edba9d187f9cbadb.png)
 
-The $\alpha$ parameter is essentially a knob controlling the complexity of the resulting model.
-In the limit $\alpha \to 0$, we recover the standard linear regression result; in the limit $\alpha \to \infty$, all model responses will be suppressed.
+The $`\alpha`$ parameter is essentially a knob controlling the complexity of the resulting model.
+In the limit $`\alpha \to 0`$, we recover the standard linear regression result; in the limit $`\alpha \to \infty`$, all model responses will be suppressed.
 One advantage of ridge regression in particular is that it can be computed very efficiently—at hardly more computational cost than the original linear regression model.
 
-### Lasso regression ($L_1$ regularization)
+### Lasso regression ($`L_1`$ regularization)
 
 Another very common type of regularization is known as lasso, and involves penalizing the sum of absolute values (1-norms) of regression coefficients:
 ```math
@@ -359,7 +359,7 @@ basis_plot(model, title='Lasso Regression')
 ![](media/3620666afbb25c1cf4ff70ea.png)
 
 With the lasso regression penalty, the majority of the coefficients are exactly zero, with the functional behavior being modeled by a small subset of the available basis functions.
-As with ridge regularization, the $\alpha$ parameter tunes the strength of the penalty, and should be determined via, for example, cross-validation (refer back to [Hyperparameters and Model Validation](https://github.com/jakevdp/PythonDataScienceHandbook/blob/d66231454ef753818dc9213c9b5942e067266966/notebooks_v1/05.03-Hyperparameters-and-Model-Validation.ipynb) for a discussion of this).
+As with ridge regularization, the $`\alpha`$ parameter tunes the strength of the penalty, and should be determined via, for example, cross-validation (refer back to [Hyperparameters and Model Validation](https://github.com/jakevdp/PythonDataScienceHandbook/blob/d66231454ef753818dc9213c9b5942e067266966/notebooks_v1/05.03-Hyperparameters-and-Model-Validation.ipynb) for a discussion of this).
 
 ## Example: Predicting Bicycle Traffic
 

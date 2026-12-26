@@ -75,13 +75,13 @@ To begin, we stick with the passive prediction setting
 considering the various ways that data distributions might shift
 and what might be done to salvage model performance.
 In one classic setup, we assume that our training data
-was sampled from some distribution $p_S(\mathbf{x},y)$
+was sampled from some distribution $`p_S(\mathbf{x},y)`$
 but that our test data will consist
 of unlabeled examples drawn from
-some different distribution $p_T(\mathbf{x},y)$.
+some different distribution $`p_T(\mathbf{x},y)`$.
 Already, we must confront a sobering reality.
-Absent any assumptions on how $p_S$
-and $p_T$ relate to each other,
+Absent any assumptions on how $`p_S`$
+and $`p_T`$ relate to each other,
 learning a robust classifier is impossible.
 
 Consider a binary classification problem,
@@ -89,13 +89,13 @@ where we wish to distinguish between dogs and cats.
 If the distribution can shift in arbitrary ways,
 then our setup permits the pathological case
 in which the distribution over inputs remains
-constant: $p_S(\mathbf{x}) = p_T(\mathbf{x})$,
+constant: $`p_S(\mathbf{x}) = p_T(\mathbf{x})`$,
 but the labels are all flipped:
-$p_S(y \mid \mathbf{x}) = 1 - p_T(y \mid \mathbf{x})$.
+$`p_S(y \mid \mathbf{x}) = 1 - p_T(y \mid \mathbf{x})`$.
 In other words, if God can suddenly decide
 that in the future all "cats" are now dogs
 and what we previously called "dogs" are now cats---without
-any change in the distribution of inputs $p(\mathbf{x})$,
+any change in the distribution of inputs $`p(\mathbf{x})`$,
 then we cannot possibly distinguish this setting
 from one in which the distribution did not change at all.
 
@@ -112,14 +112,14 @@ covariate shift may be the most widely studied.
 Here, we assume that while the distribution of inputs
 may change over time, the labeling function,
 i.e., the conditional distribution
-$P(y \mid \mathbf{x})$ does not change.
+$`P(y \mid \mathbf{x})`$ does not change.
 Statisticians call this *covariate shift*
 because the problem arises due to a
 shift in the distribution of the covariates (features).
 While we can sometimes reason about distribution shift
 without invoking causality, we note that covariate shift
 is the natural assumption to invoke in settings
-where we believe that $\mathbf{x}$ causes $y$.
+where we believe that $`\mathbf{x}`$ causes $`y`$.
 
 Consider the challenge of distinguishing cats and dogs.
 Our training data might consist of images of the kind in [fig_cat-dog-train](#fig_cat-dog-train).
@@ -143,12 +143,12 @@ for how to adapt to the new domain.
 ### Label Shift
 
 *Label shift* describes the converse problem.
-Here, we assume that the label marginal $P(y)$
+Here, we assume that the label marginal $`P(y)`$
 can change
 but the class-conditional distribution
-$P(\mathbf{x} \mid y)$ remains fixed across domains.
+$`P(\mathbf{x} \mid y)`$ remains fixed across domains.
 Label shift is a reasonable assumption to make
-when we believe that $y$ causes $\mathbf{x}$.
+when we believe that $`y`$ causes $`\mathbf{x}`$.
 For example, we may want to predict diagnoses
 given their symptoms (or other manifestations),
 even as the relative prevalence of diagnoses
@@ -159,7 +159,7 @@ In some degenerate cases the label shift
 and covariate shift assumptions can hold simultaneously.
 For example, when the label is deterministic,
 the covariate shift assumption will be satisfied,
-even when $y$ causes $\mathbf{x}$.
+even when $`y`$ causes $`\mathbf{x}`$.
 Interestingly, in these cases,
 it is often advantageous to work with methods
 that flow from the label shift assumption.
@@ -189,7 +189,7 @@ as shown in [fig_popvssoda](#fig_popvssoda).
 <a name="fig_popvssoda"></a>
 
 If we were to build a machine translation system,
-the distribution $P(y \mid \mathbf{x})$ might be different
+the distribution $`P(y \mid \mathbf{x})`$ might be different
 depending on our location.
 This problem can be tricky to spot.
 We might hope to exploit knowledge
@@ -304,7 +304,7 @@ Below are some typical cases.
 
 As we have discussed, there are many cases
 where training and test distributions
-$P(\mathbf{x}, y)$ are different.
+$`P(\mathbf{x}, y)`$ are different.
 In some cases, we get lucky and the models work
 despite covariate, label, or concept shift.
 In other cases, we can do better by employing
@@ -321,7 +321,7 @@ is happening during model training:
 we iterate over features and associated labels
 of training data
 $`\{(\mathbf{x}_1, y_1), \ldots, (\mathbf{x}_n, y_n)\}`$
-and update the parameters of a model $f$ after every minibatch.
+and update the parameters of a model $`f`$ after every minibatch.
 For simplicity we do not consider regularization,
 so we largely minimize the loss on the training:
 
@@ -330,14 +330,14 @@ so we largely minimize the loss on the training:
 ```
 <a name="eq_empirical-risk-min"></a>
 
-where $l$ is the loss function
-measuring "how bad" the prediction $f(\mathbf{x}_i)$ is given the associated label $y_i$.
+where $`l`$ is the loss function
+measuring "how bad" the prediction $`f(\mathbf{x}_i)`$ is given the associated label $`y_i`$.
 Statisticians call the term in [eq_empirical-risk-min](#eq_empirical-risk-min) *empirical risk*.
 The *empirical risk* is an average loss over the training data
 for approximating the *risk*,
 which is the
 expectation of the loss over the entire population of data drawn from their true distribution
-$p(\mathbf{x},y)$:
+$`p(\mathbf{x},y)`$:
 
 ```math
 E_{p(\mathbf{x}, y)} [l(f(\mathbf{x}), y)] = \int\int l(f(\mathbf{x}), y) p(\mathbf{x}, y) \;d\mathbf{x}dy.
@@ -357,15 +357,15 @@ minimizing the risk.
 <a name="subsec_covariate-shift-correction"></a>
 
 Assume that we want to estimate
-some dependency $P(y \mid \mathbf{x})$
-for which we have labeled data $(\mathbf{x}_i, y_i)$.
-Unfortunately, the observations $\mathbf{x}_i$ are drawn
-from some *source distribution* $q(\mathbf{x})$
-rather than the *target distribution* $p(\mathbf{x})$.
+some dependency $`P(y \mid \mathbf{x})`$
+for which we have labeled data $`(\mathbf{x}_i, y_i)`$.
+Unfortunately, the observations $`\mathbf{x}_i`$ are drawn
+from some *source distribution* $`q(\mathbf{x})`$
+rather than the *target distribution* $`p(\mathbf{x})`$.
 Fortunately,
 the dependency assumption means
-that the conditional distribution does not change: $p(y \mid \mathbf{x}) = q(y \mid \mathbf{x})$.
-If the source distribution $q(\mathbf{x})$ is "wrong",
+that the conditional distribution does not change: $`p(y \mid \mathbf{x}) = q(y \mid \mathbf{x})`$.
+If the source distribution $`q(\mathbf{x})`$ is "wrong",
 we can correct for that by using the following simple identity in the risk:
 
 ```math
@@ -384,8 +384,8 @@ that it would have been drawn from the correct distribution to that from the wro
 \beta_i \stackrel{\textrm{def}}{=} \frac{p(\mathbf{x}_i)}{q(\mathbf{x}_i)}.
 ```
 
-Plugging in the weight $\beta_i$ for
-each data example $(\mathbf{x}_i, y_i)$
+Plugging in the weight $`\beta_i`$ for
+each data example $`(\mathbf{x}_i, y_i)`$
 we can train our model using
 *weighted empirical risk minimization*:
 
@@ -403,11 +403,11 @@ including some fancy operator-theoretic approaches
 that attempt to recalibrate the expectation operator directly
 using a minimum-norm or a maximum entropy principle.
 Note that for any such approach, we need samples
-drawn from both distributions---the "true" $p$, e.g.,
+drawn from both distributions---the "true" $`p`$, e.g.,
 by access to test data, and the one used
-for generating the training set $q$ (the latter is trivially available).
-Note however, that we only need features $\mathbf{x} \sim p(\mathbf{x})$;
-we do not need to access labels $y \sim p(y)$.
+for generating the training set $`q`$ (the latter is trivially available).
+Note however, that we only need features $`\mathbf{x} \sim p(\mathbf{x})`$;
+we do not need to access labels $`y \sim p(y)`$.
 
 In this case, there exists a very effective approach
 that will give almost as good results as the original: namely, logistic regression,
@@ -415,8 +415,8 @@ which is a special case of softmax regression (see `sec_softmax`)
 for binary classification.
 This is all that is needed to compute estimated probability ratios.
 We learn a classifier to distinguish
-between data drawn from $p(\mathbf{x})$
-and data drawn from $q(\mathbf{x})$.
+between data drawn from $`p(\mathbf{x})`$
+and data drawn from $`q(\mathbf{x})`$.
 If it is impossible to distinguish
 between the two distributions
 then it means that the associated instances
@@ -429,10 +429,10 @@ or underweighted accordingly.
 
 For simplicity's sake assume that we have
 an equal number of instances from both distributions
-$p(\mathbf{x})$
-and $q(\mathbf{x})$, respectively.
-Now denote by $z$ labels that are $1$
-for data drawn from $p$ and $-1$ for data drawn from $q$.
+$`p(\mathbf{x})`$
+and $`q(\mathbf{x})`$, respectively.
+Now denote by $`z`$ labels that are $`1`$
+for data drawn from $`p`$ and $`-1`$ for data drawn from $`q`$.
 Then the probability in a mixed dataset is given by
 
 ```math
@@ -440,7 +440,7 @@ P(z=1 \mid \mathbf{x}) = \frac{p(\mathbf{x})}{p(\mathbf{x})+q(\mathbf{x})} \text
 ```
 
 Thus, if we use a logistic regression approach,
-where $P(z=1 \mid \mathbf{x})=\frac{1}{1+\exp(-h(\mathbf{x}))}$ ($h$ is a parametrized function),
+where $`P(z=1 \mid \mathbf{x})=\frac{1}{1+\exp(-h(\mathbf{x}))}`$ ($`h`$ is a parametrized function),
 it follows that
 
 ```math
@@ -452,27 +452,27 @@ the first, to distinguish between
 data drawn from both distributions,
 and then a weighted empirical risk minimization problem
 in [eq_weighted-empirical-risk-min](#eq_weighted-empirical-risk-min)
-where we weigh terms by $\beta_i$.
+where we weigh terms by $`\beta_i`$.
 
 Now we are ready to describe a correction algorithm.
 Suppose that we have a training set $`\{(\mathbf{x}_1, y_1), \ldots, (\mathbf{x}_n, y_n)\}`$ and an unlabeled test set $`\{\mathbf{u}_1, \ldots, \mathbf{u}_m\}`$.
 For covariate shift,
-we assume that $\mathbf{x}_i$ for all $1 \leq i \leq n$ are drawn from some source distribution
-and $\mathbf{u}_i$ for all $1 \leq i \leq m$
+we assume that $`\mathbf{x}_i`$ for all $`1 \leq i \leq n`$ are drawn from some source distribution
+and $`\mathbf{u}_i`$ for all $`1 \leq i \leq m`$
 are drawn from the target distribution.
 Here is a prototypical algorithm
 for correcting covariate shift:
 
 1. Create a binary-classification training set: $`\{(\mathbf{x}_1, -1), \ldots, (\mathbf{x}_n, -1), (\mathbf{u}_1, 1), \ldots, (\mathbf{u}_m, 1)\}`$.
-1. Train a binary classifier using logistic regression to get the function $h$.
-1. Weigh training data using $\beta_i = \exp(h(\mathbf{x}_i))$ or better $\beta_i = \min(\exp(h(\mathbf{x}_i)), c)$ for some constant $c$.
-1. Use weights $\beta_i$ for training on $`\{(\mathbf{x}_1, y_1), \ldots, (\mathbf{x}_n, y_n)\}`$ in [eq_weighted-empirical-risk-min](#eq_weighted-empirical-risk-min).
+1. Train a binary classifier using logistic regression to get the function $`h`$.
+1. Weigh training data using $`\beta_i = \exp(h(\mathbf{x}_i))`$ or better $`\beta_i = \min(\exp(h(\mathbf{x}_i)), c)`$ for some constant $`c`$.
+1. Use weights $`\beta_i`$ for training on $`\{(\mathbf{x}_1, y_1), \ldots, (\mathbf{x}_n, y_n)\}`$ in [eq_weighted-empirical-risk-min](#eq_weighted-empirical-risk-min).
 
 Note that the above algorithm relies on a crucial assumption.
 For this scheme to work, we need that each data example
 in the target (e.g., test time) distribution
 had nonzero probability of occurring at training time.
-If we find a point where $p(\mathbf{x}) > 0$ but $q(\mathbf{x}) = 0$,
+If we find a point where $`p(\mathbf{x}) > 0`$ but $`q(\mathbf{x}) = 0`$,
 then the corresponding importance weight should be infinity.
 
 
@@ -483,13 +483,13 @@ then the corresponding importance weight should be infinity.
 ### Label Shift Correction
 
 Assume that we are dealing with a
-classification task with $k$ categories.
+classification task with $`k`$ categories.
 Using the same notation in [subsec_covariate-shift-correction](#subsec_covariate-shift-correction),
-$q$ and $p$ are the source distribution (e.g., training time) and target distribution (e.g., test time), respectively.
+$`q`$ and $`p`$ are the source distribution (e.g., training time) and target distribution (e.g., test time), respectively.
 Assume that the distribution of labels shifts over time:
-$q(y) \neq p(y)$, but the class-conditional distribution
-stays the same: $q(\mathbf{x} \mid y)=p(\mathbf{x} \mid y)$.
-If the source distribution $q(y)$ is "wrong",
+$`q(y) \neq p(y)`$, but the class-conditional distribution
+stays the same: $`q(\mathbf{x} \mid y)=p(\mathbf{x} \mid y)`$.
+If the source distribution $`q(y)`$ is "wrong",
 we can correct for that
 according to
 the following identity in the risk
@@ -526,11 +526,11 @@ we first take our reasonably good off-the-shelf classifier
 (typically trained on the training data)
 and compute its "confusion" matrix using the validation set
 (also from the training distribution).
-The *confusion matrix*, $\mathbf{C}$, is simply a $k \times k$ matrix,
+The *confusion matrix*, $`\mathbf{C}`$, is simply a $`k \times k`$ matrix,
 where each column corresponds to the label category (ground truth)
 and each row corresponds to our model's predicted category.
-Each cell's value $c_{ij}$ is the fraction of total predictions on the validation set
-where the true label was $j$ and our model predicted $i$.
+Each cell's value $`c_{ij}`$ is the fraction of total predictions on the validation set
+where the true label was $`j`$ and our model predicted $`i`$.
 
 Now, we cannot calculate the confusion matrix
 on the target data directly
@@ -538,10 +538,10 @@ because we do not get to see the labels for the examples
 that we see in the wild,
 unless we invest in a complex real-time annotation pipeline.
 What we can do, however, is average all of our model's predictions
-at test time together, yielding the mean model outputs $\mu(\hat{\mathbf{y}}) \in \mathbb{R}^k$,
-where the $i^\textrm{th}$ element $\mu(\hat{y}_i)$
+at test time together, yielding the mean model outputs $`\mu(\hat{\mathbf{y}}) \in \mathbb{R}^k`$,
+where the $`i^\textrm{th}`$ element $`\mu(\hat{y}_i)`$
 is the fraction of the total predictions on the test set
-where our model predicted $i$.
+where our model predicted $`i`$.
 
 It turns out that under some mild conditions---if
 our classifier was reasonably accurate in the first place,
@@ -555,17 +555,17 @@ by solving a simple linear system
 \mathbf{C} p(\mathbf{y}) = \mu(\hat{\mathbf{y}}),
 ```
 
-because as an estimate $\sum_{j=1}^k c_{ij} p(y_j) = \mu(\hat{y}_i)$ holds for all $1 \leq i \leq k$,
-where $p(y_j)$ is the $j^\textrm{th}$ element of the $k$-dimensional label distribution vector $p(\mathbf{y})$.
+because as an estimate $`\sum_{j=1}^k c_{ij} p(y_j) = \mu(\hat{y}_i)`$ holds for all $`1 \leq i \leq k`$,
+where $`p(y_j)`$ is the $`j^\textrm{th}`$ element of the $`k`$-dimensional label distribution vector $`p(\mathbf{y})`$.
 If our classifier is sufficiently accurate to begin with,
-then the confusion matrix $\mathbf{C}$ will be invertible,
-and we get a solution $p(\mathbf{y}) = \mathbf{C}^{-1} \mu(\hat{\mathbf{y}})$.
+then the confusion matrix $`\mathbf{C}`$ will be invertible,
+and we get a solution $`p(\mathbf{y}) = \mathbf{C}^{-1} \mu(\hat{\mathbf{y}})`$.
 
 Because we observe the labels on the source data,
-it is easy to estimate the distribution $q(y)$.
-Then, for any training example $i$ with label $y_i$,
-we can take the ratio of our estimated $p(y_i)/q(y_i)$
-to calculate the weight $\beta_i$,
+it is easy to estimate the distribution $`q(y)`$.
+Then, for any training example $`i`$ with label $`y_i`$,
+we can take the ratio of our estimated $`p(y_i)/q(y_i)`$
+to calculate the weight $`\beta_i`$,
 and plug this into weighted empirical risk minimization
 in [eq_weighted-empirical-risk-min](#eq_weighted-empirical-risk-min).
 
@@ -598,12 +598,12 @@ Armed with knowledge about how to deal with changes in distributions, we can now
 
 ### Batch Learning
 
-In *batch learning*, we have access to training features and labels $`\{(\mathbf{x}_1, y_1), \ldots, (\mathbf{x}_n, y_n)\}`$, which we use to train a model $f(\mathbf{x})$. Later on, we deploy this model to score new data $(\mathbf{x}, y)$ drawn from the same distribution. This is the default assumption for any of the problems that we discuss here. For instance, we might train a cat detector based on lots of pictures of cats and dogs. Once we have trained it, we ship it as part of a smart catdoor computer vision system that lets only cats in. This is then installed in a customer's home and is never updated again (barring extreme circumstances).
+In *batch learning*, we have access to training features and labels $`\{(\mathbf{x}_1, y_1), \ldots, (\mathbf{x}_n, y_n)\}`$, which we use to train a model $`f(\mathbf{x})`$. Later on, we deploy this model to score new data $`(\mathbf{x}, y)`$ drawn from the same distribution. This is the default assumption for any of the problems that we discuss here. For instance, we might train a cat detector based on lots of pictures of cats and dogs. Once we have trained it, we ship it as part of a smart catdoor computer vision system that lets only cats in. This is then installed in a customer's home and is never updated again (barring extreme circumstances).
 
 
 ### Online Learning
 
-Now imagine that the data $(\mathbf{x}_i, y_i)$ arrives one sample at a time. More specifically, assume that we first observe $\mathbf{x}_i$, then we need to come up with an estimate $f(\mathbf{x}_i)$. Only once we have done this do we observe $y_i$ and so receive a reward or incur a loss, given our decision.
+Now imagine that the data $`(\mathbf{x}_i, y_i)`$ arrives one sample at a time. More specifically, assume that we first observe $`\mathbf{x}_i`$, then we need to come up with an estimate $`f(\mathbf{x}_i)`$. Only once we have done this do we observe $`y_i`$ and so receive a reward or incur a loss, given our decision.
 Many real problems fall into this category. For example, we need to predict tomorrow's stock price, which allows us to trade based on that estimate and at the end of the day we find out whether our estimate made us a profit. In other words, in *online learning*, we have the following cycle where we are continuously improving our model given new observations:
 
 ```math
@@ -612,7 +612,7 @@ Many real problems fall into this category. For example, we need to predict tomo
 
 ### Bandits
 
-*Bandits* are a special case of the problem above. While in most learning problems we have a continuously parametrized function $f$ where we want to learn its parameters (e.g., a deep network), in a *bandit* problem we only have a finite number of arms that we can pull, i.e., a finite number of actions that we can take. It is not very surprising that for this simpler problem stronger theoretical guarantees in terms of optimality can be obtained. We list it mainly since this problem is often (confusingly) treated as if it were a distinct learning setting.
+*Bandits* are a special case of the problem above. While in most learning problems we have a continuously parametrized function $`f`$ where we want to learn its parameters (e.g., a deep network), in a *bandit* problem we only have a finite number of arms that we can pull, i.e., a finite number of actions that we can take. It is not very surprising that for this simpler problem stronger theoretical guarantees in terms of optimality can be obtained. We list it mainly since this problem is often (confusingly) treated as if it were a distinct learning setting.
 
 
 ### Control

@@ -342,7 +342,7 @@ We'll now take a look at a couple simple examples of where they can be useful.
 In the previous section, we saw that ufuncs allow a NumPy user to remove the need to explicitly write slow Python loops. Broadcasting extends this ability.
 One commonly seen example is when centering an array of data.
 Imagine you have an array of 10 observations, each of which consists of 3 values.
-Using the standard convention (see [Data Representation in Scikit-Learn](https://github.com/jakevdp/PythonDataScienceHandbook/blob/d66231454ef753818dc9213c9b5942e067266966/notebooks_v1/05.02-Introducing-Scikit-Learn.ipynb#Data-Representation-in-Scikit-Learn)), we'll store this in a $10 \times 3$ array:
+Using the standard convention (see [Data Representation in Scikit-Learn](https://github.com/jakevdp/PythonDataScienceHandbook/blob/d66231454ef753818dc9213c9b5942e067266966/notebooks_v1/05.02-Introducing-Scikit-Learn.ipynb#Data-Representation-in-Scikit-Learn)), we'll store this in a $`10 \times 3`$ array:
 
 
 ```python
@@ -392,7 +392,7 @@ To within machine precision, the mean is now zero.
 ### Plotting a two-dimensional function
 
 One place that broadcasting is very useful is in displaying images based on two-dimensional functions.
-If we want to define a function $z = f(x, y)$, broadcasting can be used to compute the function across the grid:
+If we want to define a function $`z = f(x, y)`$, broadcasting can be used to compute the function across the grid:
 
 
 ```python

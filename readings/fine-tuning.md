@@ -140,8 +140,8 @@ d2l.show_images(hotdogs + not_hotdogs, 2, 8, scale=1.4);
 
 During training, we first crop a random area of random size and random aspect ratio from the image,
 and then scale this area
-to a $224 \times 224$ input image. 
-During testing, we scale both the height and width of an image to 256 pixels, and then crop a central $224 \times 224$ area as input.
+to a $`224 \times 224`$ input image.
+During testing, we scale both the height and width of an image to 256 pixels, and then crop a central $`224 \times 224`$ area as input.
 In addition, 
 for the three RGB (red, green, and blue) color channels
 we *standardize* their values channel by channel.
@@ -238,7 +238,7 @@ they are effective.
 Therefore, we can only use 
 a small learning rate to *fine-tune* such pretrained parameters.
 In contrast, model parameters in the output layer are randomly initialized and generally require a larger learning rate to be learned from scratch.
-Letting the base learning rate be $\eta$, a learning rate of $10\eta$ will be used to iterate the model parameters in the output layer.
+Letting the base learning rate be $`\eta`$, a learning rate of $`10\eta`$ will be used to iterate the model parameters in the output layer.
 
 ```python
 #@tab mxnet

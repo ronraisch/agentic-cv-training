@@ -52,7 +52,7 @@ res = cv.resize(img,(2*width, 2*height), interpolation = cv.INTER_CUBIC)
 ### Translation
 
 Translation is the shifting of an object's location. If you know the shift in the (x,y) direction and let it
-be $(t_x,t_y)$, you can create the transformation matrix $\textbf{M}$ as follows:
+be $`(t_x,t_y)`$, you can create the transformation matrix $`\textbf{M}`$ as follows:
 
 
 
@@ -93,7 +93,7 @@ See the result below:
 
 ### Rotation
 
-Rotation of an image for an angle $\theta$ is achieved by the transformation matrix of the form
+Rotation of an image for an angle $`\theta`$ is achieved by the transformation matrix of the form
 
 
 

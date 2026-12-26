@@ -115,15 +115,13 @@ DISPLAY = re.compile(r"(?ms)^([ \t]*)\$\$(.*?)\$\$\\?[ \t]*$")
 MATH_BLOCK = re.compile(r"(?ms)^([ \t]*)```math[ \t]*\n(.*?)^\1```[ \t]*$")
 
 
-INLINE = re.compile(r"(?<![\\$`])\$(?![\s$`])([^$`\n]+?)\$(?![\d$`])")
-ESCAPE = re.compile(r"\\[&_{}*|\[\]\\]")
+# GitHub runs Markdown before MathJax. Even plain underscores, asterisks
+# and punctuation can consume TeX across multiple expressions in one paragraph.
+INLINE = re.compile(r"(?<![\\$`])\$(?![$`])([^$`\n]+?)\$(?![$`])")
 
 
 def protect_inline(text):
-    def wrap(match):
-        return "$`" + match[1] + "`$" if ESCAPE.search(match[1]) else match[0]
-
-    return INLINE.sub(wrap, text)
+    return INLINE.sub(lambda m: "$`" + m[1].strip() + "`$", text)
 
 
 def github_math(text):

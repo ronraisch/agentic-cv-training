@@ -35,7 +35,7 @@ For a worked example of choosing a frozen feature layer before fine-tuning, see 
 
 A new camera makes small trucks look like cars. Can you reuse the old encoder? Start by training a new classifier (the head) on its features. This is transfer learning. If it still confuses the vehicles, fine-tune the last block or the whole encoder and test both cameras. Learning the new view can cost accuracy on the old one.
 
-What if updating a whole layer costs too much training memory? Low-rank adaptation (LoRA) freezes its weight matrix W and trains a correction $\Delta W=sBA$, where *s* scales the update. Feed the same input column x through two paths. Add the original output Wx to the correction sB(Ax). Read from the innermost parentheses outward.
+What if updating a whole layer costs too much training memory? Low-rank adaptation (LoRA) freezes its weight matrix W and trains a correction $`\Delta W=sBA`$, where *s* scales the update. Feed the same input column x through two paths. Add the original output Wx to the correction sB(Ax). Read from the innermost parentheses outward.
 
 ### Trace one LoRA correction from 512 inputs through 8 numbers to 512 outputs
 

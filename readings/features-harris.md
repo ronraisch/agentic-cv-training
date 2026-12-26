@@ -26,7 +26,7 @@ In the last chapter, we saw that corners are regions in the image with large var
 all the directions. One early attempt to find these corners was done by **Chris Harris & Mike
 Stephens** in their paper **A Combined Corner and Edge Detector** in 1988, so now it is called
 the Harris Corner Detector. He took this simple idea to a mathematical form. It basically finds the
-difference in intensity for a displacement of $(u,v)$ in all directions. This is expressed as below:
+difference in intensity for a displacement of $`(u,v)`$ in all directions. This is expressed as below:
 
 
 
@@ -39,7 +39,7 @@ E(u,v) = \sum_{x,y} \underbrace{w(x,y)}_\text{window function} \, [\underbrace{I
 The window function is either a rectangular window or a Gaussian window which gives weights to pixels
 underneath.
 
-We have to maximize this function $E(u,v)$ for corner detection. That means we have to maximize the
+We have to maximize this function $`E(u,v)`$ for corner detection. That means we have to maximize the
 second term. Applying Taylor Expansion to the above equation and using some mathematical steps (please
 refer to any standard text books you like for full derivation), we get the final equation as:
 
@@ -62,7 +62,7 @@ M = \sum_{x,y} w(x,y) \begin{bmatrix}I_x I_x & I_x I_y \\
 
 
 
-Here, $I_x$ and $I_y$ are image derivatives in x and y directions respectively. (These can be easily found
+Here, $`I_x`$ and $`I_y`$ are image derivatives in x and y directions respectively. (These can be easily found
 using **cv.Sobel()**).
 
 Then comes the main part. After this, they created a score, basically an equation, which
@@ -77,17 +77,17 @@ R = \det(M) - k(\operatorname{trace}(M))^2
 
 
 where
-    -   $\det(M) = \lambda_1 \lambda_2$
-    -   $\operatorname{trace}(M) = \lambda_1 + \lambda_2$
-    -   $\lambda_1$ and $\lambda_2$ are the eigenvalues of $M$
+    -   $`\det(M) = \lambda_1 \lambda_2`$
+    -   $`\operatorname{trace}(M) = \lambda_1 + \lambda_2`$
+    -   $`\lambda_1`$ and $`\lambda_2`$ are the eigenvalues of $`M`$
 
 So the magnitudes of these eigenvalues decide whether a region is a corner, an edge, or flat.
 
--   When $|R|$ is small, which happens when $\lambda_1$ and $\lambda_2$ are small, the region is
+-   When $`|R|`$ is small, which happens when $`\lambda_1`$ and $`\lambda_2`$ are small, the region is
     flat.
--   When $R<0$, which happens when $\lambda_1 >> \lambda_2$ or vice versa, the region is edge.
--   When $R$ is large, which happens when $\lambda_1$ and $\lambda_2$ are large and
-    $\lambda_1 \sim \lambda_2$, the region is a corner.
+-   When $`R<0`$, which happens when $`\lambda_1 >> \lambda_2`$ or vice versa, the region is edge.
+-   When $`R`$ is large, which happens when $`\lambda_1`$ and $`\lambda_2`$ are large and
+    $`\lambda_1 \sim \lambda_2`$, the region is a corner.
 
 It can be represented in a nice picture as follows:
 

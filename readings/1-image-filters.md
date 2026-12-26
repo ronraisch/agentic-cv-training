@@ -396,7 +396,7 @@ ax.hlines([-0.5, 0.5], 0, 100, linewidth=0.5, color='gray');
 
 ![](media/449dd322c8472e29752da280.png)
 
-**Exercise:** The Gaussian filter with variance $\sigma^2$ is given by:
+**Exercise:** The Gaussian filter with variance $`\sigma^2`$ is given by:
 
 ```math
 k_i = \frac{1}{\sqrt{2\pi}\sigma}\exp{\left(-\frac{(x_i - x_0)^2}{2\sigma^2}\right)}
@@ -776,13 +776,13 @@ imshow_all(smooth_mean, smooth_gaussian, titles=titles)
 
 (Above, we've tweaked the size of the structuring element used for the mean filter and the standard deviation of the Gaussian filter to produce an approximately equal amount of smoothing in the two results.)
 
-Incidentally, for reference, let's have a look at what the Gaussian filter actually looks like. Technically, the value of the kernel at a pixel that is $r$ rows and $c$ cols from the center is:
+Incidentally, for reference, let's have a look at what the Gaussian filter actually looks like. Technically, the value of the kernel at a pixel that is $`r`$ rows and $`c`$ cols from the center is:
 
 ```math
 k_{r, c} = \frac{1}{2\pi \sigma^2} \exp{\left(-\frac{r^2 + c^2}{2\sigma^2}\right)}
 ```
 
-Practically speaking, this value is pretty close to zero for values more than $4\sigma$ away from the center, so practical Gaussian filters are truncated at about $4\sigma$:
+Practically speaking, this value is pretty close to zero for values more than $`4\sigma`$ away from the center, so practical Gaussian filters are truncated at about $`4\sigma`$:
 
 
 ```python
@@ -861,8 +861,8 @@ ax[1].imshow(pixelated);
 
 ## <span style="color:cornflowerblue">Exercise:</span>
 
-- Add a horizontal kernel to the above example to also compute the horizontal gradient, $g_y$
-- Compute the magnitude of the image gradient at each point: $\left|g\right| = \sqrt{g_x^2 + g_y^2}$
+- Add a horizontal kernel to the above example to also compute the horizontal gradient, $`g_y`$
+- Compute the magnitude of the image gradient at each point: $`\left|g\right| = \sqrt{g_x^2 + g_y^2}`$
 
 
 ```python

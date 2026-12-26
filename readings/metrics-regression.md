@@ -107,7 +107,7 @@ Mean squared error on the testing set: 2064.736
 
 
 The raw MSE can be difficult to interpret. One way is to rescale the MSE by
-the variance of the target. This score is known as the $R^2$ also called the
+the variance of the target. This score is known as the $`R^2`$ also called the
 [coefficient of
 determination](https://scikit-learn.org/stable/modules/model_evaluation.html#r2-score-the-coefficient-of-determination).
 Indeed, this is the default score used in scikit-learn by calling the method
@@ -125,7 +125,7 @@ regressor.score(data_test, target_test)
 ```
 
 
-The $R^2$ score represents the proportion of variance of the target that is
+The $`R^2`$ score represents the proportion of variance of the target that is
 explained by the independent variables in the model. The best score possible
 is 1 but there is no lower bound. However, a model that predicts the [expected
 value](https://en.wikipedia.org/wiki/Expected_value) of the target would get a
@@ -150,7 +150,7 @@ R2 score for a regressor predicting the mean:-0.000
 ```
 
 
-The $R^2$ score gives insight into the quality of the model's fit. However,
+The $`R^2`$ score gives insight into the quality of the model's fit. However,
 this score cannot be compared from one dataset to another and the value
 obtained does not have a meaningful interpretation relative the original unit
 of the target. If we wanted to get an interpretable score, we would be
@@ -175,7 +175,7 @@ Mean absolute error: 22.608 k$
 
 
 By computing the mean absolute error, we can interpret that our model is
-predicting on average 22.6 k\\$ away from the true house price. A disadvantage
+predicting on average 22.6 thousand dollars away from the true house price. A disadvantage
 of this metric is that the mean can be impacted by large error. For some
 applications, we might not want these large errors to have such a big
 influence on our metric. In this case we can use the median absolute error.
@@ -198,8 +198,8 @@ Median absolute error: 14.137 k$
 
 
 The mean absolute error (or median absolute error) still have a known
-limitation: committing an error of 50 k\\$ for a house valued at 50 k\\$ has the
-same impact than committing an error of 50 k\\$ for a house valued at 500 k\\$.
+limitation: committing an error of 50 thousand dollars for a house valued at 50 thousand dollars has the
+same impact than committing an error of 50 thousand dollars for a house valued at 500 thousand dollars.
 Indeed, the mean absolute error is not relative.
 
 The mean absolute percentage error introduce this relative scaling.

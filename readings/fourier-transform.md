@@ -29,10 +29,10 @@ called **Fast Fourier Transform (FFT)** is used for calculation of DFT. Details 
 found in any image processing or signal processing textbooks. Please see Additional Resources_
 section.
 
-For a sinusoidal signal, $x(t) = A \sin(2 \pi ft)$, we can say $f$ is the frequency of signal, and
-if its frequency domain is taken, we can see a spike at $f$. If signal is sampled to form a discrete
-signal, we get the same frequency domain, but is periodic in the range $[- \pi, \pi]$ or $[0,2\pi]$
-(or $[0,N]$ for N-point DFT). You can consider an image as a signal which is sampled in two
+For a sinusoidal signal, $`x(t) = A \sin(2 \pi ft)`$, we can say $`f`$ is the frequency of signal, and
+if its frequency domain is taken, we can see a spike at $`f`$. If signal is sampled to form a discrete
+signal, we get the same frequency domain, but is periodic in the range $`[- \pi, \pi]`$ or $`[0,2\pi]`$
+(or $`[0,N]`$ for N-point DFT). You can consider an image as a signal which is sampled in two
 directions. So taking fourier transform in both X and Y directions gives you the frequency
 representation of image.
 
@@ -56,7 +56,7 @@ calculation of FFT. If it is less than input image, input image will be cropped.
 passed, Output array size will be same as input.
 
 Now once you got the result, zero frequency component (DC component) will be at top left corner. If
-you want to bring it to center, you need to shift the result by $\frac{N}{2}$ in both the
+you want to bring it to center, you need to shift the result by $`\frac{N}{2}`$ in both the
 directions. This is simply done by the function, **np.fft.fftshift()**. (It is more easier to
 analyze). Once you found the frequency transform, you can find the magnitude spectrum.
 

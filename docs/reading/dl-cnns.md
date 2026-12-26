@@ -116,9 +116,9 @@ Change only the final stride to two. The last jump becomes eight, yet a single f
 
 ## Receptive field grows by the distance between taps
 
-Track the effective sampling jump j and receptive field r: start j=1,r=1, then update $r_{\mathrm{new}}=r+(K-1)Dj$ and $j_{\mathrm{new}}=jS$. Three stride-one 3-by-3 layers give a 7-by-7 theoretical receptive field. With equal channel counts, their convolution weights total 27C squared versus 49C squared for one 7-by-7 layer, plus more nonlinearities and intermediate activations. The theoretical field says which input could influence a feature, not how much each pixel actually influences it.
+Track the effective sampling jump j and receptive field r: start j=1,r=1, then update $`r_{\mathrm{new}}=r+(K-1)Dj`$ and $`j_{\mathrm{new}}=jS`$. Three stride-one 3-by-3 layers give a 7-by-7 theoretical receptive field. With equal channel counts, their convolution weights total 27C squared versus 49C squared for one 7-by-7 layer, plus more nonlinearities and intermediate activations. The theoretical field says which input could influence a feature, not how much each pixel actually influences it.
 
-Try VGG-16. Its five blocks contain 2, 2, 3, 3 and 3 convolutions respectively. Each ends with max pooling, which keeps the maximum in each window. Include those windows too. With 3-by-3 stride-one padded convolutions and 2-by-2 stride-two pools, the spans after successive pools are 6, 16, 44, 100 and 212 pixels. The final jump is 32. Counting after conv5_3 gives 196 instead. State exactly which output is measured. For L identical stride-S, dilation-one convolutions, r is $1+(K-1)\sum_{i=0}^{L-1}S^i$; when S=1 this becomes 1+L(K-1).
+Try VGG-16. Its five blocks contain 2, 2, 3, 3 and 3 convolutions respectively. Each ends with max pooling, which keeps the maximum in each window. Include those windows too. With 3-by-3 stride-one padded convolutions and 2-by-2 stride-two pools, the spans after successive pools are 6, 16, 44, 100 and 212 pixels. The final jump is 32. Counting after conv5_3 gives 196 instead. State exactly which output is measured. For L identical stride-S, dilation-one convolutions, r is $`1+(K-1)\sum_{i=0}^{L-1}S^i`$; when S=1 this becomes 1+L(K-1).
 
 <a name="start-with-a-case"></a>
 

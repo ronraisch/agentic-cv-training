@@ -125,7 +125,7 @@ is called CAMshift (Continuously Adaptive Meanshift) published by Gary Bradsky i
 "Computer Vision Face Tracking for Use in a Perceptual User Interface" in 1998 (Bradski98) .
 
 It applies meanshift first. Once meanshift converges, it updates the size of the window as,
-$s = 2 \times \sqrt{\frac{M_{00}}{256}}$. It also calculates the orientation of the best fitting ellipse
+$`s = 2 \times \sqrt{\frac{M_{00}}{256}}`$. It also calculates the orientation of the best fitting ellipse
 to it. Again it applies the meanshift with new scaled search window and previous window location.
 The process continues until the required accuracy is met.
 

@@ -35,7 +35,7 @@ However, its use of specialized patterns in attention
 makes it hard to scale up models on hardware accelerators.
 Then, [`cordonnier2020relationship`] theoretically proved
 that self-attention can learn to behave similarly to convolution.
-Empirically, $2 \times 2$ patches were taken from images as inputs,
+Empirically, $`2 \times 2`$ patches were taken from images as inputs,
 but the small patch size makes the model
 only applicable to image data with low resolutions.
 
@@ -76,21 +76,23 @@ a body based on the multilayer Transformer encoder,
 and a head that transforms the global representation
 into the output label.
 
-![The vision Transformer architecture. In this example, an image is split into nine patches. A special “&lt;cls&gt;” token and the nine flattened image patches are transformed via patch embedding and $\mathit{n}$ Transformer encoder blocks into ten representations, respectively. The “&lt;cls&gt;” representation is further transformed into the output label.](media/f8c85f78a2f1bf26a0062ce1.svg)
+![The vision Transformer architecture. In this example, an image is split into nine patches. A special “&lt;cls&gt;” token and the nine flattened image patches are transformed via patch embedding and n Transformer encoder blocks into ten representations, respectively. The “&lt;cls&gt;” representation is further transformed into the output label.](media/f8c85f78a2f1bf26a0062ce1.svg)
+
+The vision Transformer architecture. In this example, an image is split into nine patches. A special “&lt;cls&gt;” token and the nine flattened image patches are transformed via patch embedding and $`\mathit{n}`$ Transformer encoder blocks into ten representations, respectively. The “&lt;cls&gt;” representation is further transformed into the output label.
 <a name="fig_vit"></a>
 
-Consider an input image with height $h$, width $w$,
-and $c$ channels.
-Specifying the patch height and width both as $p$,
-the image is split into a sequence of $m = hw/p^2$ patches,
-where each patch is flattened to a vector of length $cp^2$.
+Consider an input image with height $`h`$, width $`w`$,
+and $`c`$ channels.
+Specifying the patch height and width both as $`p`$,
+the image is split into a sequence of $`m = hw/p^2`$ patches,
+where each patch is flattened to a vector of length $`cp^2`$.
 In this way, image patches can be treated similarly to tokens in text sequences by Transformer encoders.
 A special “&lt;cls&gt;” (class) token and
-the $m$ flattened image patches are linearly projected
-into a sequence of $m+1$ vectors,
+the $`m`$ flattened image patches are linearly projected
+into a sequence of $`m+1`$ vectors,
 summed with learnable positional embeddings.
 The multilayer Transformer encoder
-transforms $m+1$ input vectors
+transforms $`m+1`$ input vectors
 into the same number of output vector representations of the same length.
 It works exactly the same way as the original Transformer encoder in `fig_transformer`,
 only differing in the position of normalization.

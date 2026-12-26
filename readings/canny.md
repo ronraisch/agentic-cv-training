@@ -33,7 +33,7 @@ image with a 5x5 Gaussian filter. We have already seen this in previous chapters
 1.  **Finding Intensity Gradient of the Image**
 
 Smoothened image is then filtered with a Sobel kernel in both horizontal and vertical direction to
-get first derivative in horizontal direction ($G_x$) and vertical direction ($G_y$). From these two
+get first derivative in horizontal direction ($`G_x`$) and vertical direction ($`G_y`$). From these two
 images, we can find edge gradient and direction for each pixel as follows:
 
 

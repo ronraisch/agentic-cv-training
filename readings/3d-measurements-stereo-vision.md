@@ -187,7 +187,7 @@ Twelve points are selected in the scene, and their (u,v) values in the left and 
 
 
 ### Dimension Calculations and Accuracy 
-We can also compute 3D distances between different points using their (x,y,z) values using the formulae $`distance = \sqrt{(x\_2 - x\_1)^2 + (y\_2 - y\_1)^2 + (z\_2 - z\_1)^2}`$. Computed distances between some of the points are tabulated below along with their actual measured values. Percentage error $( \frac{(actual-measured) * 100}{actual}$) is also computed and tabulated. Notice that the calculated and actual values match very well with a percentage error of 1.2% or less. 
+We can also compute 3D distances between different points using their (x,y,z) values using the formulae $`distance = \sqrt{(x\_2 - x\_1)^2 + (y\_2 - y\_1)^2 + (z\_2 - z\_1)^2}`$. Computed distances between some of the points are tabulated below along with their actual measured values. Percentage error $`( \frac{(actual-measured) * 100}{actual}`$) is also computed and tabulated. Notice that the calculated and actual values match very well with a percentage error of 1.2% or less.
 
 | dimension    |   calculated(cm)  |   actual(cm)  |       % error       |
 |:------------:|:---------------:|:-------------:|:-------------------:|

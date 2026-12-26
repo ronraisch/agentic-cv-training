@@ -13,7 +13,7 @@
 <a name="sec_attention-pooling"></a>
 
 Now that we have introduced the primary components of the attention mechanism, let's use them in a rather classical setting, namely regression and classification via kernel density estimation [`Nadaraya.1964,Watson.1964`]. This detour simply provides additional background: it is entirely optional and can be skipped if needed. 
-At their core, Nadaraya--Watson estimators rely on some similarity kernel $\alpha(\mathbf{q}, \mathbf{k})$ relating queries $\mathbf{q}$ to keys $\mathbf{k}$. Some common kernels are
+At their core, Nadaraya--Watson estimators rely on some similarity kernel $`\alpha(\mathbf{q}, \mathbf{k})`$ relating queries $`\mathbf{q}`$ to keys $`\mathbf{k}`$. Some common kernels are
 
 ```math
 \begin{aligned}
@@ -29,7 +29,7 @@ There are many more choices that we could pick. See a [Wikipedia article](https:
 f(\mathbf{q}) = \sum_i \mathbf{v}_i \frac{\alpha(\mathbf{q}, \mathbf{k}_i)}{\sum_j \alpha(\mathbf{q}, \mathbf{k}_j)}.
 ```
 
-In the case of a (scalar) regression with observations $(\mathbf{x}_i, y_i)$ for features and labels respectively, $\mathbf{v}_i = y_i$ are scalars, $\mathbf{k}_i = \mathbf{x}_i$ are vectors, and the query $\mathbf{q}$ denotes the new location where $f$ should be evaluated. In the case of (multiclass) classification, we use one-hot-encoding of $y_i$ to obtain $\mathbf{v}_i$. One of the convenient properties of this estimator is that it requires no training. Even more so, if we suitably narrow the kernel with increasing amounts of data, the approach is consistent [`mack1982weak`], i.e., it will converge to some statistically optimal solution. Let's start by inspecting some kernels.
+In the case of a (scalar) regression with observations $`(\mathbf{x}_i, y_i)`$ for features and labels respectively, $`\mathbf{v}_i = y_i`$ are scalars, $`\mathbf{k}_i = \mathbf{x}_i`$ are vectors, and the query $`\mathbf{q}`$ denotes the new location where $`f`$ should be evaluated. In the case of (multiclass) classification, we use one-hot-encoding of $`y_i`$ to obtain $`\mathbf{v}_i`$. One of the convenient properties of this estimator is that it requires no training. Even more so, if we suitably narrow the kernel with increasing amounts of data, the approach is consistent [`mack1982weak`], i.e., it will converge to some statistically optimal solution. Let's start by inspecting some kernels.
 
 ```python
 %load_ext d2lbook.tab
@@ -75,7 +75,7 @@ from flax import linen as nn
 
 ## [**Kernels and Data**]
 
-All the kernels $\alpha(\mathbf{k}, \mathbf{q})$ defined in this section are *translation and rotation invariant*; that is, if we shift and rotate $\mathbf{k}$ and $\mathbf{q}$ in the same manner, the value of $\alpha$ remains unchanged. For simplicity we thus pick scalar arguments $k, q \in \mathbb{R}$ and pick the key $k = 0$ as the origin. This yields:
+All the kernels $`\alpha(\mathbf{k}, \mathbf{q})`$ defined in this section are *translation and rotation invariant*; that is, if we shift and rotate $`\mathbf{k}`$ and $`\mathbf{q}`$ in the same manner, the value of $`\alpha`$ remains unchanged. For simplicity we thus pick scalar arguments $`k, q \in \mathbb{R}`$ and pick the key $`k = 0`$ as the origin. This yields:
 
 ```python
 %%tab all
@@ -120,7 +120,7 @@ for kernel, name, ax in zip(kernels, names, axes):
 d2l.plt.show()
 ```
 
-Different kernels correspond to different notions of range and smoothness. For instance, the boxcar kernel only attends to observations within a distance of $1$ (or some otherwise defined hyperparameter) and does so indiscriminately. 
+Different kernels correspond to different notions of range and smoothness. For instance, the boxcar kernel only attends to observations within a distance of $`1`$ (or some otherwise defined hyperparameter) and does so indiscriminately.
 
 To see Nadaraya--Watson estimation in action, let's define some training data. In the following we use the dependency
 
@@ -128,7 +128,7 @@ To see Nadaraya--Watson estimation in action, let's define some training data. I
 y_i = 2\sin(x_i) + x_i + \epsilon,
 ```
 
-where $\epsilon$ is drawn from a normal distribution with zero mean and unit variance. We draw 40 training examples.
+where $`\epsilon`$ is drawn from a normal distribution with zero mean and unit variance. We draw 40 training examples.
 
 ```python
 %%tab all
@@ -206,7 +206,7 @@ def plot(x_train, y_train, x_val, y_val, kernels, names, attention=False):
 plot(x_train, y_train, x_val, y_val, kernels, names)
 ```
 
-The first thing that stands out is that all three nontrivial kernels (Gaussian, Boxcar, and Epanechikov) produce fairly workable estimates that are not too far from the true function. Only the constant kernel that leads to the trivial estimate $f(x) = \frac{1}{n} \sum_i y_i$ produces a rather unrealistic result. Let's inspect the attention weighting a bit more closely:
+The first thing that stands out is that all three nontrivial kernels (Gaussian, Boxcar, and Epanechikov) produce fairly workable estimates that are not too far from the true function. Only the constant kernel that leads to the trivial estimate $`f(x) = \frac{1}{n} \sum_i y_i`$ produces a rather unrealistic result. Let's inspect the attention weighting a bit more closely:
 
 ```python
 %%tab all
@@ -218,7 +218,7 @@ The visualization clearly shows why the estimates for Gaussian, Boxcar, and Epan
 ## [**Adapting Attention Pooling**]
 
 We could replace the Gaussian kernel with one of a different width. That is, we could use 
-$`\alpha(\mathbf{q}, \mathbf{k}) = \exp\left(-\frac{1}{2 \sigma^2} \|\mathbf{q} - \mathbf{k}\|^2 \right)`$ where $\sigma^2$ determines the width of the kernel. Let's see whether this affects the outcomes.
+$`\alpha(\mathbf{q}, \mathbf{k}) = \exp\left(-\frac{1}{2 \sigma^2} \|\mathbf{q} - \mathbf{k}\|^2 \right)`$ where $`\sigma^2`$ determines the width of the kernel. Let's see whether this affects the outcomes.
 
 ```python
 %%tab all
@@ -252,11 +252,11 @@ The attention weight is assigned according to the similarity (or distance) betwe
 
 ## Exercises
 
-1. Parzen windows density estimates are given by $\hat{p}(\mathbf{x}) = \frac{1}{n} \sum_i k(\mathbf{x}, \mathbf{x}_i)$. Prove that for binary classification the function $\hat{p}(\mathbf{x}, y=1) - \hat{p}(\mathbf{x}, y=-1)$, as obtained by Parzen windows is equivalent to Nadaraya--Watson classification. 
+1. Parzen windows density estimates are given by $`\hat{p}(\mathbf{x}) = \frac{1}{n} \sum_i k(\mathbf{x}, \mathbf{x}_i)`$. Prove that for binary classification the function $`\hat{p}(\mathbf{x}, y=1) - \hat{p}(\mathbf{x}, y=-1)`$, as obtained by Parzen windows is equivalent to Nadaraya--Watson classification.
 1. Implement stochastic gradient descent to learn a good value for kernel widths in Nadaraya--Watson regression. 
-    1. What happens if you just use the above estimates to minimize $(f(\mathbf{x_i}) - y_i)^2$ directly? Hint: $y_i$ is part of the terms used to compute $f$.
-    1. Remove $(\mathbf{x}_i, y_i)$ from the estimate for $f(\mathbf{x}_i)$ and optimize over the kernel widths. Do you still observe overfitting?
-1. Assume that all $\mathbf{x}$ lie on the unit sphere, i.e., all satisfy $`\|\mathbf{x}\| = 1`$. Can you simplify the $`\|\mathbf{x} - \mathbf{x}_i\|^2`$ term in the exponential? Hint: we will later see that this is very closely related to dot product attention. 
+    1. What happens if you just use the above estimates to minimize $`(f(\mathbf{x_i}) - y_i)^2`$ directly? Hint: $`y_i`$ is part of the terms used to compute $`f`$.
+    1. Remove $`(\mathbf{x}_i, y_i)`$ from the estimate for $`f(\mathbf{x}_i)`$ and optimize over the kernel widths. Do you still observe overfitting?
+1. Assume that all $`\mathbf{x}`$ lie on the unit sphere, i.e., all satisfy $`\|\mathbf{x}\| = 1`$. Can you simplify the $`\|\mathbf{x} - \mathbf{x}_i\|^2`$ term in the exponential? Hint: we will later see that this is very closely related to dot product attention.
 1. Recall that [`mack1982weak`] proved that Nadaraya--Watson estimation is consistent. How quickly should you reduce the scale for the attention mechanism as you get more data? Provide some intuition for your answer. Does it depend on the dimensionality of the data? How?
 
 **mxnet**

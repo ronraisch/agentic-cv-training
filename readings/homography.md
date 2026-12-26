@@ -69,7 +69,7 @@ s
 
 
 The homography matrix is a `3x3` matrix but with 8 DoF (degrees of freedom) as it is estimated up to a scale. It is generally normalized (see also [1](#lecture_16))
-with $h_{33} = 1$ or $h_{11}^2 + h_{12}^2 + h_{13}^2 + h_{21}^2 + h_{22}^2 + h_{23}^2 + h_{31}^2 + h_{32}^2 + h_{33}^2 = 1$.
+with $`h_{33} = 1`$ or $`h_{11}^2 + h_{12}^2 + h_{13}^2 + h_{21}^2 + h_{22}^2 + h_{23}^2 + h_{31}^2 + h_{32}^2 + h_{33}^2 = 1`$.
 
 The following examples show different kinds of transformation but all relate a transformation between two planes.
 
@@ -344,9 +344,9 @@ The intrinsic parameters and the distortion coefficients are required (see the c
 ```
 
 
-$\mathbf{K}$ is the intrinsic matrix and $^{c}\mathbf{M}_o$ is the camera pose. The output of `cv::solvePnP` is exactly this: `rvec` is the Rodrigues rotation vector and `tvec` the translation vector.
+$`\mathbf{K}`$ is the intrinsic matrix and $`^{c}\mathbf{M}_o`$ is the camera pose. The output of `cv::solvePnP` is exactly this: `rvec` is the Rodrigues rotation vector and `tvec` the translation vector.
 
-$^{c}\mathbf{M}_o$ can be represented in a homogeneous form and allows to transform a point expressed in the object frame into the camera frame:
+$`^{c}\mathbf{M}_o`$ can be represented in a homogeneous form and allows to transform a point expressed in the object frame into the camera frame:
 
 
 ```math
@@ -394,8 +394,8 @@ $^{c}\mathbf{M}_o$ can be represented in a homogeneous form and allows to transf
 
 Transform a point expressed in one frame to another frame can be easily done with matrix multiplication:
 
-*   $^{c_1}\mathbf{M}_o$ is the camera pose for the camera 1
-*   $^{c_2}\mathbf{M}_o$ is the camera pose for the camera 2
+*   $`^{c_1}\mathbf{M}_o`$ is the camera pose for the camera 1
+*   $`^{c_2}\mathbf{M}_o`$ is the camera pose for the camera 2
 
 To transform a 3D point expressed in the camera 1 frame to the camera 2 frame:
 
@@ -464,8 +464,8 @@ The [equation](https://en.wikipedia.org/wiki/Homography_(computer_vision)#3D_pla
 ```
 
 
-Where $^{2}\mathbf{H}_{1}$ is the homography matrix that maps the points in the first camera frame to the corresponding points in the second camera frame, $^{2}\mathbf{R}_{1} = \; {}^{c_2}\mathbf{R}_{o} \cdot \; {}^{c_1}\mathbf{R}_{o}^{\top}$
-is the rotation matrix that represents the rotation between the two camera frames and $^{2}\mathbf{t}_{1} = \; {}^{c_2}\mathbf{R}_{o} \cdot \left( - \; {}^{c_1}\mathbf{R}_{o}^{\top} \cdot \; {}^{c_1}\mathbf{t}_{o} \right ) + \; {}^{c_2}\mathbf{t}_{o}$
+Where $`^{2}\mathbf{H}_{1}`$ is the homography matrix that maps the points in the first camera frame to the corresponding points in the second camera frame, $`^{2}\mathbf{R}_{1} = \; {}^{c_2}\mathbf{R}_{o} \cdot \; {}^{c_1}\mathbf{R}_{o}^{\top}`$
+is the rotation matrix that represents the rotation between the two camera frames and $`^{2}\mathbf{t}_{1} = \; {}^{c_2}\mathbf{R}_{o} \cdot \left( - \; {}^{c_1}\mathbf{R}_{o}^{\top} \cdot \; {}^{c_1}\mathbf{t}_{o} \right ) + \; {}^{c_2}\mathbf{t}_{o}`$
 the translation vector between the two camera frames.
 
 Here the normal vector `n` is the plane normal expressed in the camera frame 1 and can be computed as the cross product of 2 vectors (using 3 non collinear points that lie on the plane) or in our case directly with:
@@ -485,7 +485,7 @@ d_inv1 = 1.0 / (normal1.T @ origin1).item()
 ```
 
 
-The projective homography matrix $\textbf{G}$ can be computed from the Euclidean homography $\textbf{H}$ using the intrinsic matrix $\textbf{K}$ (see (Malis2007)), here assuming the same camera between the two plane views:
+The projective homography matrix $`\textbf{G}`$ can be computed from the Euclidean homography $`\textbf{H}`$ using the intrinsic matrix $`\textbf{K}`$ (see (Malis2007)), here assuming the same camera between the two plane views:
 
 
 ```math
@@ -612,8 +612,8 @@ As you can see, there is one solution that matches almost perfectly with the com
 At least two of the solutions may further be invalidated if point correspondences are available by applying positive depth constraint (all points must be in front of the camera).
 ```
 
-As the result of the decomposition is a camera displacement, if we have the initial camera pose $^{c_1}\mathbf{M}_{o}$, we can compute the current camera pose
-$^{c_2}\mathbf{M}_{o} = \; {}^{c_2}\mathbf{M}_{c_1} \cdot \; {}^{c_1}\mathbf{M}_{o}$ and test if the 3D object points that belong to the plane are projected in front of the camera or not.
+As the result of the decomposition is a camera displacement, if we have the initial camera pose $`^{c_1}\mathbf{M}_{o}`$, we can compute the current camera pose
+$`^{c_2}\mathbf{M}_{o} = \; {}^{c_2}\mathbf{M}_{c_1} \cdot \; {}^{c_1}\mathbf{M}_{o}`$ and test if the 3D object points that belong to the plane are projected in front of the camera or not.
 Another solution could be to retain the solution with the closest normal if we know the plane normal expressed at the camera 1 pose.
 
 The same thing but with the homography matrix estimated with `cv::findHomography`

@@ -116,7 +116,7 @@ plt.axis('equal');
 
 This tells us that the *x* and *y* values are not necessarily fundamental to the relationships in the data.
 What *is* fundamental, in this case, is the *distance* between each point and the other points in the dataset.
-A common way to represent this is to use a distance matrix: for $N$ points, we construct an $N \times N$ array such that entry $(i, j)$ contains the distance between point $i$ and point $j$.
+A common way to represent this is to use a distance matrix: for $`N`$ points, we construct an $`N \times N`$ array such that entry $`(i, j)`$ contains the distance between point $`i`$ and point $`j`$.
 Let's use Scikit-Learn's efficient ``pairwise_distances`` function to do this for our original data:
 
 
@@ -163,7 +163,7 @@ This distance matrix gives us a representation of our data that is invariant to 
 In the representation shown in this figure, we have lost any visible sign of the interesting structure in the data: the "HELLO" that we saw before.
 
 Further, while computing this distance matrix from the (x, y) coordinates is straightforward, transforming the distances back into *x* and *y* coordinates is rather difficult.
-This is exactly what the multidimensional scaling algorithm aims to do: given a distance matrix between points, it recovers a $D$-dimensional coordinate representation of the data.
+This is exactly what the multidimensional scaling algorithm aims to do: given a distance matrix between points, it recovers a $`D`$-dimensional coordinate representation of the data.
 Let's see how it works for our distance matrix, using the ``precomputed`` dissimilarity to specify that we are passing a distance matrix:
 
 
@@ -178,7 +178,7 @@ plt.axis('equal');
 
 ![](media/b18736397e350c66e3847a61.png)
 
-The MDS algorithm recovers one of the possible two-dimensional coordinate representations of our data, using *only* the $N\times N$ distance matrix describing the relationship between the data points.
+The MDS algorithm recovers one of the possible two-dimensional coordinate representations of our data, using *only* the $`N\times N`$ distance matrix describing the relationship between the data points.
 
 ## MDS as Manifold Learning
 

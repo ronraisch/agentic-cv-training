@@ -300,8 +300,8 @@ In general, the need to make such a choice is a problem: we would like to someho
 One strategy to this end is to compute a basis function centered at *every* point in the dataset, and let the SVM algorithm sift through the results.
 This type of basis function transformation is known as a *kernel transformation*, as it is based on a similarity relationship (or kernel) between each pair of points.
 
-A potential problem with this strategy—projecting $N$ points into $N$ dimensions—is that it might become very computationally intensive as $N$ grows large.
-However, because of a neat little procedure known as the [*kernel trick*](https://en.wikipedia.org/wiki/Kernel_trick), a fit on kernel-transformed data can be done implicitly—that is, without ever building the full $N$-dimensional representation of the kernel projection!
+A potential problem with this strategy—projecting $`N`$ points into $`N`$ dimensions—is that it might become very computationally intensive as $`N`$ grows large.
+However, because of a neat little procedure known as the [*kernel trick*](https://en.wikipedia.org/wiki/Kernel_trick), a fit on kernel-transformed data can be done implicitly—that is, without ever building the full $`N`$-dimensional representation of the kernel projection!
 This kernel trick is built into the SVM, and is one of the reasons the method is so powerful.
 
 In Scikit-Learn, we can apply kernelized SVM simply by changing our linear kernel to an RBF (radial basis function) kernel, using the ``kernel`` model hyperparameter:
@@ -353,11 +353,11 @@ plt.scatter(X[:, 0], X[:, 1], c=y, s=50, cmap='autumn');
 ![](media/174dc92ae01f5ddce28dd069.png)
 
 To handle this case, the SVM implementation has a bit of a fudge-factor which "softens" the margin: that is, it allows some of the points to creep into the margin if that allows a better fit.
-The hardness of the margin is controlled by a tuning parameter, most often known as $C$.
-For very large $C$, the margin is hard, and points cannot lie in it.
-For smaller $C$, the margin is softer, and can grow to encompass some points.
+The hardness of the margin is controlled by a tuning parameter, most often known as $`C`$.
+For very large $`C`$, the margin is hard, and points cannot lie in it.
+For smaller $`C`$, the margin is softer, and can grow to encompass some points.
 
-The plot shown below gives a visual picture of how a changing $C$ parameter affects the final fit, via the softening of the margin:
+The plot shown below gives a visual picture of how a changing $`C`$ parameter affects the final fit, via the softening of the margin:
 
 
 ```python
@@ -380,7 +380,7 @@ for axi, C in zip(ax, [10.0, 0.1]):
 
 ![](media/e5950123e187a7cc64f2f386.png)
 
-The optimal value of the $C$ parameter will depend on your dataset, and should be tuned using cross-validation or a similar procedure (refer back to [Hyperparameters and Model Validation](https://github.com/jakevdp/PythonDataScienceHandbook/blob/d66231454ef753818dc9213c9b5942e067266966/notebooks_v1/05.03-Hyperparameters-and-Model-Validation.ipynb)).
+The optimal value of the $`C`$ parameter will depend on your dataset, and should be tuned using cross-validation or a similar procedure (refer back to [Hyperparameters and Model Validation](https://github.com/jakevdp/PythonDataScienceHandbook/blob/d66231454ef753818dc9213c9b5942e067266966/notebooks_v1/05.03-Hyperparameters-and-Model-Validation.ipynb)).
 
 ## Example: Face Recognition
 
@@ -557,8 +557,8 @@ These methods are a powerful classification method for a number of reasons:
 
 However, SVMs have several disadvantages as well:
 
-- The scaling with the number of samples $N$ is $\mathcal{O}[N^3]$ at worst, or $\mathcal{O}[N^2]$ for efficient implementations. For large numbers of training samples, this computational cost can be prohibitive.
-- The results are strongly dependent on a suitable choice for the softening parameter $C$. This must be carefully chosen via cross-validation, which can be expensive as datasets grow in size.
+- The scaling with the number of samples $`N`$ is $`\mathcal{O}[N^3]`$ at worst, or $`\mathcal{O}[N^2]`$ for efficient implementations. For large numbers of training samples, this computational cost can be prohibitive.
+- The results are strongly dependent on a suitable choice for the softening parameter $`C`$. This must be carefully chosen via cross-validation, which can be expensive as datasets grow in size.
 - The results do not have a direct probabilistic interpretation. This can be estimated via an internal cross-validation (see the ``probability`` parameter of ``SVC``), but this extra estimation is costly.
 
 With those traits in mind, I generally only turn to SVMs once other simpler, faster, and less tuning-intensive methods have been shown to be insufficient for my needs.

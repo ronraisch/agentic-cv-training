@@ -40,8 +40,8 @@ print("Reconstructed FP32:\n", dequant[0, :2])
 
 Underneath that transformation, the runtime executes an affine mapping between continuous real numbers and discrete hardware bytes:
 
-1. **Affine coordinate mapping:** The engine maps real values onto discrete integers through $q = \text{round}(x / S) + Z$ and clamps values to $[-128, 127]$, balancing dynamic range against rounding precision.
-2. **Fourfold memory bandwidth reduction:** Packing numbers into single-byte representations reduces memory footprint by $4\times$, quadrupling cache line occupancy and slashing the memory-bus traffic diagnosed in @sec-profiling.
+1. **Affine coordinate mapping:** The engine maps real values onto discrete integers through $`q = \text{round}(x / S) + Z`$ and clamps values to $`[-128, 127]`$, balancing dynamic range against rounding precision.
+2. **Fourfold memory bandwidth reduction:** Packing numbers into single-byte representations reduces memory footprint by $`4\times`$, quadrupling cache line occupancy and slashing the memory-bus traffic diagnosed in @sec-profiling.
 3. **Integer widening in arithmetic units:** While storage uses 8-bit integers, matrix units widen intermediate products into 32-bit accumulators (INT32) to prevent numerical overflow during dot products, before rescaling back to floating point.
 
 This chapter constructs TinyTorch's quantization engine. It simulates INT8 by keeping integer codes in float32 arrays and multiplying in float32, measuring numerical fidelity and modeling the packed storage an industrial runtime uses. Before constructing the quantization formulas, the first step is to examine the memory traffic bottleneck that makes 32-bit floats so costly at inference.
@@ -65,16 +65,16 @@ This chapter constructs TinyTorch's quantization engine. It simulates INT8 by ke
 
 
 
-A 32-bit float costs 4 bytes. That is the whole problem, and a napkin shows how much it hurts. A single square linear layer with 4096 inputs and 4096 outputs holds $4096 \times 4096 = 16{,}777{,}216$ weights, which is 67 MB in FP32. Generating one token multiplies one activation vector by that matrix, so the processor must stream all 67 MB through memory to do $2 \times 4096 \times 4096 \approx 33.6$ million arithmetic operations. That is 0.5 operations per byte, the arithmetic intensity defined in @sec-profiling, which makes weight bandwidth a plausible bottleneck when the weights must be fetched from main memory. At a hypothetical sustained memory bandwidth of 100 GB/s, those bytes alone imply a 0.67 ms lower bound per token per layer. Faster arithmetic cannot lower this traffic bound. Packing the weights addresses the byte count; batching and reuse address how often those bytes must cross memory.
+A 32-bit float costs 4 bytes. That is the whole problem, and a napkin shows how much it hurts. A single square linear layer with 4096 inputs and 4096 outputs holds $`4096 \times 4096 = 16{,}777{,}216`$ weights, which is 67 MB in FP32. Generating one token multiplies one activation vector by that matrix, so the processor must stream all 67 MB through memory to do $`2 \times 4096 \times 4096 \approx 33.6`$ million arithmetic operations. That is 0.5 operations per byte, the arithmetic intensity defined in @sec-profiling, which makes weight bandwidth a plausible bottleneck when the weights must be fetched from main memory. At a hypothetical sustained memory bandwidth of 100 GB/s, those bytes alone imply a 0.67 ms lower bound per token per layer. Faster arithmetic cannot lower this traffic bound. Packing the weights addresses the byte count; batching and reuse address how often those bytes must cross memory.
 
 
 <a name="nbk-quantization-int8-memory-compute-gains"></a>
 
 Napkin Math: INT8 memory and compute gains for a 4096 by 4096 layer
 
-- Weights: $16{,}777{,}216$. FP32 storage: $67.1$ MB. INT8 storage: $16.8$ MB.
-- If a kernel reads packed codes directly, weight bytes streamed per generated token drop by $4\times$; at the assumed $100$ GB/s the corresponding lower bound drops from $671\ \mu\text{s}$ to $168\ \mu\text{s}$.
-- Arithmetic operations per token are unchanged at $33.6$ million. Counting weight bytes alone, the intensity rises from $0.5$ to $2.0$ operations per byte. Whether memory still limits execution depends on the machine and kernel.
+- Weights: $`16{,}777{,}216`$. FP32 storage: $`67.1`$ MB. INT8 storage: $`16.8`$ MB.
+- If a kernel reads packed codes directly, weight bytes streamed per generated token drop by $`4\times`$; at the assumed $`100`$ GB/s the corresponding lower bound drops from $`671\ \mu\text{s}`$ to $`168\ \mu\text{s}`$.
+- Arithmetic operations per token are unchanged at $`33.6`$ million. Counting weight bytes alone, the intensity rises from $`0.5`$ to $`2.0`$ operations per byte. Whether memory still limits execution depends on the machine and kernel.
 
 
 The first attempt fails on four small weights. Casting truncates each value toward zero:
@@ -84,11 +84,11 @@ weights = [0.0123, -0.0871, 0.0456, -0.0012]
 print([int(w) for w in weights])   # every weight becomes 0
 ```
 
-The integers $-128$ through $127$ are perfectly good for counting, but the weights do not live on that grid. Quantization is the trick of moving them onto it.
+The integers $`-128`$ through $`127`$ are perfectly good for counting, but the weights do not live on that grid. Quantization is the trick of moving them onto it.
 
 Pause & Predict: Dynamic Range vs. Quantization Resolution
 
-Suppose an activation vector has $99.9\%$ of its values clustered tightly in $[-2.0, 2.0]$, but a single activation outlier spikes at $x = 127.0$. If we apply asymmetric INT8 quantization across $[-2.0, 127.0]$ ($255$ discrete bins), what is the resulting step scale $S$? What happens to the resolution of the non-outlier features? How does this explain why naive INT8 quantization degrades large language models?
+Suppose an activation vector has $`99.9\%`$ of its values clustered tightly in $`[-2.0, 2.0]`$, but a single activation outlier spikes at $`x = 127.0`$. If we apply asymmetric INT8 quantization across $`[-2.0, 127.0]`$ ($`255`$ discrete bins), what is the resulting step scale $`S`$? What happens to the resolution of the non-outlier features? How does this explain why naive INT8 quantization degrades large language models?
 
 
 ---
@@ -105,21 +105,21 @@ Suppose an activation vector has $99.9\%$ of its values clustered tightly in $[-
 
 ### One scale and one zero point
 
-In production quantization runtimes like TensorRT and PyTorch AO (`torch.ao.quantization`), affine quantization maps continuous floating-point activations onto discrete 8-bit integers using an explicit scale factor and zero-point offset. This parameterization preserves representation fidelity for skewed or one-sided distributions, such as post-ReLU activations that are strictly non-negative, without discarding half the available integer grid. Consider `[0.0, 0.5, 1.0]`. Its endpoints are one unit apart. Dividing that interval into 255 steps gives a step width of $1/255$. Code $-128$ represents zero, code $127$ represents one, and the midpoint rounds to code $0$, which reconstructs as $128/255 \approx 0.50196$. The middle value changes slightly; it no longer disappears. The step width and the code assigned to zero are the two numbers needed to repeat this mapping for another tensor.
+In production quantization runtimes like TensorRT and PyTorch AO (`torch.ao.quantization`), affine quantization maps continuous floating-point activations onto discrete 8-bit integers using an explicit scale factor and zero-point offset. This parameterization preserves representation fidelity for skewed or one-sided distributions, such as post-ReLU activations that are strictly non-negative, without discarding half the available integer grid. Consider `[0.0, 0.5, 1.0]`. Its endpoints are one unit apart. Dividing that interval into 255 steps gives a step width of $`1/255`$. Code $`-128`$ represents zero, code $`127`$ represents one, and the midpoint rounds to code $`0`$, which reconstructs as $`128/255 \approx 0.50196`$. The middle value changes slightly; it no longer disappears. The step width and the code assigned to zero are the two numbers needed to repeat this mapping for another tensor.
 
-Take a tensor whose values lie between $x_{\min}$ and $x_{\max}$. Stretch that interval so that it includes $0.0$ (if the values are all positive, as the output of a ReLU is, the interval grows down to zero), and then spread it evenly over the 256 codes a signed byte can hold. The width of one step is the **scale**:
+Take a tensor whose values lie between $`x_{\min}`$ and $`x_{\max}`$. Stretch that interval so that it includes $`0.0`$ (if the values are all positive, as the output of a ReLU is, the interval grows down to zero), and then spread it evenly over the 256 codes a signed byte can hold. The width of one step is the **scale**:
 
 ```math
 S = \frac{x_{\max} - x_{\min}}{255}
 ```
 
-Divide every value by $S$ and the tensor spans 255 steps. Shifting it so that $x_{\min}$ lands on $-128$ takes one integer offset, the **zero point** $Z$, which is the code that represents $0.0$:
+Divide every value by $`S`$ and the tensor spans 255 steps. Shifting it so that $`x_{\min}`$ lands on $`-128`$ takes one integer offset, the **zero point** $`Z`$, which is the code that represents $`0.0`$:
 
 ```math
 Z = \text{round}\!\left(-128 - \frac{x_{\min}}{S}\right), \qquad q = \text{clamp}\!\left(\text{round}\!\left(\frac{x}{S} + Z\right),\; -128,\; 127\right)
 ```
 
-Here $x$ is the original float and $q$ is its 8-bit code. Rounding the zero point can put an endpoint code just outside the byte, so the clamp is necessary even for the observed range. A grid chosen from different data may require much larger clipping. Stretching the interval to include zero keeps $Z$ inside the byte, but it can enlarge the step substantially for a narrow interval far from zero. The reconstruction bound must use that enlarged interval. To get a float back, undo the shift and the division:
+Here $`x`$ is the original float and $`q`$ is its 8-bit code. Rounding the zero point can put an endpoint code just outside the byte, so the clamp is necessary even for the observed range. A grid chosen from different data may require much larger clipping. Stretching the interval to include zero keeps $`Z`$ inside the byte, but it can enlarge the step substantially for a narrow interval far from zero. The reconstruction bound must use that enlarged interval. To get a float back, undo the shift and the division:
 
 ```math
 \hat{x} = (q - Z) \times S
@@ -129,32 +129,32 @@ Here $x$ is the original float and $q$ is its 8-bit code. Rounding the zero poin
 ![](media/93d1d8ec0ecb45f261fd5872.svg)
 
 
-*Affine INT8 quantization: continuous FP32 values project onto 256 discrete bins with scale $S$ and zero-point $Z$.*
+*Affine INT8 quantization: continuous FP32 values project onto 256 discrete bins with scale $`S`$ and zero-point $`Z`$.*
 
 
-The hat marks that $\hat{x}$ is a reconstruction, not the original. For values in the range used to construct this grid, reconstruction differs by at most half a step in exact arithmetic:
+The hat marks that $`\hat{x}`$ is a reconstruction, not the original. For values in the range used to construct this grid, reconstruction differs by at most half a step in exact arithmetic:
 
 ```math
 |x - \hat{x}| \le \frac{S}{2} = \frac{x_{\max} - x_{\min}}{510}
 ```
 
-The bound describes individual values inside the observed range, with an additional floating-point rounding error in the implementation. It does not bound the model's prediction error, nor does it apply to later inputs outside a frozen calibration range. Within its scope, it is about $0.2\%$ of the zero-inclusive range, regardless of the tensor's size. The bound is also the warning. It is relative to the range, not to $x$. A weight of $0.001$ in a tensor whose values span $[-1, 1]$ is rounded to the grid step $S \approx 0.0078$, and comes back as $0$. Small values in a tensor with one large outlier are where quantization loses information.
+The bound describes individual values inside the observed range, with an additional floating-point rounding error in the implementation. It does not bound the model's prediction error, nor does it apply to later inputs outside a frozen calibration range. Within its scope, it is about $`0.2\%`$ of the zero-inclusive range, regardless of the tensor's size. The bound is also the warning. It is relative to the range, not to $`x`$. A weight of $`0.001`$ in a tensor whose values span $`[-1, 1]`$ is rounded to the grid step $`S \approx 0.0078`$, and comes back as $`0`$. Small values in a tensor with one large outlier are where quantization loses information.
 
-A signal-to-noise ratio turns the per-value bound into one number for the whole tensor. If rounding errors are spread evenly across $[-S/2, S/2]$, their root-mean-square value is $S/\sqrt{12}$. A signal that fills the range uniformly has root-mean-square value $(x_{\max} - x_{\min})/\sqrt{12}$, and the ratio of the two, expressed in decibels, is
+A signal-to-noise ratio turns the per-value bound into one number for the whole tensor. If rounding errors are spread evenly across $`[-S/2, S/2]`$, their root-mean-square value is $`S/\sqrt{12}`$. A signal that fills the range uniformly has root-mean-square value $`(x_{\max} - x_{\min})/\sqrt{12}`$, and the ratio of the two, expressed in decibels, is
 
 ```math
 \text{SNR} = 20 \log_{10} \frac{x_{\max} - x_{\min}}{S} = 20 \log_{10} \left(2^b - 1\right) \approx 6.02\,b \ \text{dB}
 ```
 
-for a grid of $b$ bits. Eight bits give $20 \log_{10} 255 \approx 48.1$ dB, and each added bit adds about 6 dB, because it doubles the number of steps. The figure is a ceiling, not a prediction. Real weight tensors cluster near zero rather than filling their range, so their signal power falls below the uniform case while the noise, which is set by the step, does not; one outlier that stretches the range lowers the ratio for every other value. How much ratio a given model can tolerate is a property of that model, and only an accuracy measurement settles it.
+for a grid of $`b`$ bits. Eight bits give $`20 \log_{10} 255 \approx 48.1`$ dB, and each added bit adds about 6 dB, because it doubles the number of steps. The figure is a ceiling, not a prediction. Real weight tensors cluster near zero rather than filling their range, so their signal power falls below the uniform case while the noise, which is set by the step, does not; one outlier that stretches the range lowers the ratio for every other value. How much ratio a given model can tolerate is a property of that model, and only an accuracy measurement settles it.
 
-This mapping is called **asymmetric** because the grid does not have to be centered on zero; it is the form Module 15 uses. The **symmetric** special case takes $x_{\min} = -x_{\max}$, so that $Z = 0$ and the formulas lose a term; it wastes codes when a tensor is all positive, which is why the general form earns its extra integer.[^fn-symmetric-hardware-reduction] A tensor of all one value has no range at all, and the module handles it with a separate branch that encodes every element as code $0$ and lets $Z$ and $S$ carry the constant.
+This mapping is called **asymmetric** because the grid does not have to be centered on zero; it is the form Module 15 uses. The **symmetric** special case takes $`x_{\min} = -x_{\max}`$, so that $`Z = 0`$ and the formulas lose a term; it wastes codes when a tensor is all positive, which is why the general form earns its extra integer.[^fn-symmetric-hardware-reduction] A tensor of all one value has no range at all, and the module handles it with a separate branch that encodes every element as code $`0`$ and lets $`Z`$ and $`S`$ carry the constant.
 
 <a name="fig-affine-quantization-grid"></a>
 
 ![Diagram showing continuous float32 dynamic range mapped into 256 discrete int8 bins with scale S, zero point Z, and reconstruction error bounds.](media/2177fc50fe295260f9e0e273.svg)
 
-**Affine quantization grid and zero-point alignment**: Continuous float32 values across dynamic range $[x_{\min}, x_{\max}]$ are discretized into 256 uniform integer bins ($q \in [-128, 127]$). Scale $S$ specifies step size, zero-point $Z$ aligns real value $0.0$ to an exact integer code, and clamping prevents out-of-range overflow, bounding reconstruction error to $\le S/2$.
+**Affine quantization grid and zero-point alignment**: Continuous float32 values across dynamic range $`[x_{\min}, x_{\max}]`$ are discretized into 256 uniform integer bins ($`q \in [-128, 127]`$). Scale $`S`$ specifies step size, zero-point $`Z`$ aligns real value $`0.0`$ to an exact integer code, and clamping prevents out-of-range overflow, bounding reconstruction error to $`\le S/2`$.
 
 ### A scale shared by the whole tensor
 
@@ -163,22 +163,22 @@ This mapping is called **asymmetric** because the grid does not have to be cente
 ```math
 Z_W = 0 \implies (Q_x - Z_x) Q_W^T = Q_x Q_W^T - Z_x \sum Q_W
 ```
-*Weight symmetry removes the input-dependent $Z_W \sum Q_x$ correction; the remaining $Z_x \sum Q_W$ term depends only on the weights and can be precomputed.*
+*Weight symmetry removes the input-dependent $`Z_W \sum Q_x`$ correction; the remaining $`Z_x \sum Q_W`$ term depends only on the weights and can be precomputed.*
 
 
-In hardware accelerators with dedicated integer pipelines, such as NVIDIA Tensor Cores and Intel VNNI, matrix multiplies execute directly on low-precision integer codes, deferring floating-point math until after reduction. Sharing a scale across an entire tensor allows the runtime to factor scalar arithmetic out of the inner loop, executing high-throughput integer dot products while rescaling the accumulated result only once. A shared scale also explains how a kernel could multiply the integer codes. TinyTorch's layer first reconstructs float32 operands; the following identity enables checking that path against a separate integer calculation. Take one activation that lies $159$ steps of $S_x$ above zero and one weight that lies $141$ steps of $S_W$ above zero. Their product is $159\,S_x \times 141\,S_W = 22{,}419 \times S_x S_W$, so the integers can be multiplied first and the two scales applied once at the end. Write the reconstructed activation row and weight matrix in terms of their codes, $\hat{x} = S_x (Q_x - Z_x)$ and $\hat{W} = S_W (Q_W - Z_W)$. Their product factors:
+In hardware accelerators with dedicated integer pipelines, such as NVIDIA Tensor Cores and Intel VNNI, matrix multiplies execute directly on low-precision integer codes, deferring floating-point math until after reduction. Sharing a scale across an entire tensor allows the runtime to factor scalar arithmetic out of the inner loop, executing high-throughput integer dot products while rescaling the accumulated result only once. A shared scale also explains how a kernel could multiply the integer codes. TinyTorch's layer first reconstructs float32 operands; the following identity enables checking that path against a separate integer calculation. Take one activation that lies $`159`$ steps of $`S_x`$ above zero and one weight that lies $`141`$ steps of $`S_W`$ above zero. Their product is $`159\,S_x \times 141\,S_W = 22{,}419 \times S_x S_W`$, so the integers can be multiplied first and the two scales applied once at the end. Write the reconstructed activation row and weight matrix in terms of their codes, $`\hat{x} = S_x (Q_x - Z_x)`$ and $`\hat{W} = S_W (Q_W - Z_W)`$. Their product factors:
 
 ```math
 \hat{y} = \hat{x} \hat{W}^{T} = (S_x S_W)\,\big((Q_x - Z_x)(Q_W - Z_W)^{T}\big)
 ```
 
-For this equation, the weight matrix has one output per row; the source Linear stores its transpose with shape `[in_features, out_features]`. Everything inside the last parentheses is integer arithmetic: subtract each zero point from its codes, which is still an integer, then take the dot products. The two scales are ordinary floats, and their product can rescale each accumulated output once. A single scale per tensor makes this factorization possible. The stored codes fit in a byte, but subtracting zero points and summing products require wider integers. The book-only integer function below will make those intermediate types explicit. A kernel that reads packed INT8 weights would move a quarter of the weight bytes. On the memory-bound slope of the Roofline model (@sec-profiling), that bounds the possible gain at $4\times$ without changing $F$. TinyTorch does not realize this reduction: its codes live in float32 arrays and the multiply runs in float32. Production integer units such as AVX-512 VNNI and GPU Tensor Cores are outside this module.
+For this equation, the weight matrix has one output per row; the source Linear stores its transpose with shape `[in_features, out_features]`. Everything inside the last parentheses is integer arithmetic: subtract each zero point from its codes, which is still an integer, then take the dot products. The two scales are ordinary floats, and their product can rescale each accumulated output once. A single scale per tensor makes this factorization possible. The stored codes fit in a byte, but subtracting zero points and summing products require wider integers. The book-only integer function below will make those intermediate types explicit. A kernel that reads packed INT8 weights would move a quarter of the weight bytes. On the memory-bound slope of the Roofline model (@sec-profiling), that bounds the possible gain at $`4\times`$ without changing $`F`$. TinyTorch does not realize this reduction: its codes live in float32 arrays and the multiply runs in float32. Production integer units such as AVX-512 VNNI and GPU Tensor Cores are outside this module.
 
 <a name="fig-zero-point-centering"></a>
 
 ![Number line diagram comparing asymmetric quantization with nonzero Z against symmetric absmax quantization centered at zero.](media/9b6cb678f13eb58f25bccbe7.svg)
 
-**Symmetric vs. asymmetric quantization grids**: Asymmetric quantization maps arbitrary $[x_{\min}, x_{\max}]$ to $[-128, 127]$ with an integer offset $Z$. Symmetric quantization centers the grid on zero ($Z_W = 0, \pm M$), sacrificing minor dynamic range on skewed distributions to eliminate runtime zero-point subtraction overhead on hardware DP4A / Tensor Cores.
+**Symmetric vs. asymmetric quantization grids**: Asymmetric quantization maps arbitrary $`[x_{\min}, x_{\max}]`$ to $`[-128, 127]`$ with an integer offset $`Z`$. Symmetric quantization centers the grid on zero ($`Z_W = 0, \pm M`$), sacrificing minor dynamic range on skewed distributions to eliminate runtime zero-point subtraction overhead on hardware DP4A / Tensor Cores.
 
 
 Everything in this chapter happens after training, with no gradient in sight. It is **post-training quantization**, a transformation of a finished model. Weight-only conversion needs the weights; static activation quantization also needs representative calibration inputs.
@@ -199,7 +199,7 @@ Everything in this chapter happens after training, with no gradient in sight. It
 
 In deep learning deployment frameworks like TensorRT and bitsandbytes, quantization and dequantization kernels form the foundational boundary operations bridging continuous floating-point models and low-bit representations. These routines convert high-precision parameter arrays into discrete byte-sized integer codes to shrink storage footprint and bandwidth demands, while defining the inverse mapping to reconstruct floating-point values. The weights form the primary starting point because they represent the dominant memory footprint to compress. The 4096 by 4096 layer from The Problem holds 16.8 million floats. A packed representation needs one integer code per value and enough information to reconstruct the float grid. Everything else in the chapter sits on this pair of functions, and @sec-compression will change the number of matrix entries after this chapter changes their precision.
 
-The Problem already showed the naive version. Cast each weight to an integer and every one of them, being smaller than 1 in magnitude, becomes 0. A packed integer layer would occupy 16.8 MB for its weights and would compute nothing but its bias. The grid must distinguish these small floats despite having only 256 codes. The scale is the answer. Measure the zero-inclusive range, divide by its grid step, add the zero point, and round. The weights now spread across the whole byte, and each one comes back to within $S/2$ of where it started.
+The Problem already showed the naive version. Cast each weight to an integer and every one of them, being smaller than 1 in magnitude, becomes 0. A packed integer layer would occupy 16.8 MB for its weights and would compute nothing but its bias. The grid must distinguish these small floats despite having only 256 codes. The scale is the answer. Measure the zero-inclusive range, divide by its grid step, add the zero point, and round. The weights now spread across the whole byte, and each one comes back to within $`S/2`$ of where it started.
 
 `quantize_int8` does the measuring, dividing, shifting, rounding, and clamping.
 
@@ -270,7 +270,7 @@ def quantize_int8(tensor: Tensor) -> Tuple[Tensor, float, int]:
 
 
 
-Steps 3 through 6 are the formulas from The Idea, in order. The initial validation rejects empty arrays and nonfinite values, since neither supplies a usable finite range. Step 2 is the case the formulas cannot handle, a tensor with no range, which the module encodes as all zeros and lets the scale and zero point reconstruct. Step 3 is the one that is easy to skip and wrong to skip: without it, an all-positive tensor puts $Z$ below $-128$, the clamp on the next line silently moves it, and every value comes back shifted. The comments say so because a student who removes the line sees no error, only worse accuracy. The constant branch has a different invariant. For a positive constant `c`, it chooses `scale = abs(c)`, `zero_point = -1`, and all-zero codes, so reconstruction gives `(0 - (-1)) * abs(c) = c`. A negative constant uses zero point `+1`; zero itself uses scale one and zero point zero. Putting the magnitude in the scale preserves fractional constants such as `0.25`. Testing exact equality of the extrema also matters: a tiny nonconstant interval still needs a grid, not a branch that discards its variation. The general branch uses float64 intermediates for division, so a positive scale too small for float32 does not become zero before rounding. Reconstruction uses the same wider intermediate and clips to the finite float32 endpoints before returning a new Tensor. These choices preserve the finite range supported by the original Tensor; they do not change its storage type.
+Steps 3 through 6 are the formulas from The Idea, in order. The initial validation rejects empty arrays and nonfinite values, since neither supplies a usable finite range. Step 2 is the case the formulas cannot handle, a tensor with no range, which the module encodes as all zeros and lets the scale and zero point reconstruct. Step 3 is the one that is easy to skip and wrong to skip: without it, an all-positive tensor puts $`Z`$ below $`-128`$, the clamp on the next line silently moves it, and every value comes back shifted. The comments say so because a student who removes the line sees no error, only worse accuracy. The constant branch has a different invariant. For a positive constant `c`, it chooses `scale = abs(c)`, `zero_point = -1`, and all-zero codes, so reconstruction gives `(0 - (-1)) * abs(c) = c`. A negative constant uses zero point `+1`; zero itself uses scale one and zero point zero. Putting the magnitude in the scale preserves fractional constants such as `0.25`. Testing exact equality of the extrema also matters: a tiny nonconstant interval still needs a grid, not a branch that discards its variation. The general branch uses float64 intermediates for division, so a positive scale too small for float32 does not become zero before rounding. Reconstruction uses the same wider intermediate and clips to the finite float32 endpoints before returning a new Tensor. These choices preserve the finite range supported by the original Tensor; they do not change its storage type.
 
 **Reconstructing float32 values**: Source excerpt from Module 15.
 
@@ -313,7 +313,7 @@ print(dequantize_int8(q, scale, zero_point).data)   # [0.4988 -0.3012  0.1004]
 ```
 
 
-The range is $[-0.3, 0.5]$, so the scale is $0.8 / 255 = 0.003137$ and the zero point is $\text{round}(-128 + 0.3 / 0.003137) = -32$. The code for $0.1$ is $\text{round}(31.875 - 32) = 0$, which is the zero point doing its job: $0.1$ is not zero, but it sits 32 steps above the value represented by the zero point, and the grid records that. Every reconstruction is within $S/2 \approx 0.0016$ of its original, as the bound promised. One thing to notice about the printout is that the codes print as `127.` with a decimal point. `quantize_int8` does produce an `int8` array, but it hands the array to `Tensor`, and @sec-tensors's `Tensor` stores its arrays as float32. So in this NumPy framework the codes occupy four bytes each the moment they are wrapped, and the memory saving is accounted for by `memory_usage` below rather than realized in RAM. The byte saving needs a container that preserves the integer dtype. Neither function mutates its input; each returns a new Tensor, along with grid metadata in the quantizer's case.
+The range is $`[-0.3, 0.5]`$, so the scale is $`0.8 / 255 = 0.003137`$ and the zero point is $`\text{round}(-128 + 0.3 / 0.003137) = -32`$. The code for $`0.1`$ is $`\text{round}(31.875 - 32) = 0`$, which is the zero point doing its job: $`0.1`$ is not zero, but it sits 32 steps above the value represented by the zero point, and the grid records that. Every reconstruction is within $`S/2 \approx 0.0016`$ of its original, as the bound promised. One thing to notice about the printout is that the codes print as `127.` with a decimal point. `quantize_int8` does produce an `int8` array, but it hands the array to `Tensor`, and @sec-tensors's `Tensor` stores its arrays as float32. So in this NumPy framework the codes occupy four bytes each the moment they are wrapped, and the memory saving is accounted for by `memory_usage` below rather than realized in RAM. The byte saving needs a container that preserves the integer dtype. Neither function mutates its input; each returns a new Tensor, along with grid metadata in the quantizer's case.
 
 The constant case can be checked independently of the general rounding bound:
 
@@ -341,7 +341,7 @@ Production inference engines encapsulate low-precision execution into specialize
 
 A reconstruction buffer has a cost. If a hypothetical packed layer reads 16.8 MB of codes, writes 67.1 MB of reconstructed weights, and then reads that entire buffer for the multiply, those three array operations involve about 151 MB. This is an accounting example, not measured memory-bus traffic; caches and buffer reuse affect actual transfers. TinyTorch also stores the codes in float32, so this packed-code count does not describe its allocation. A deployment kernel must preserve the storage advantage while arranging the multiply. The production bridge returns to that choice.
 
-That leaves the activations, which have a scale of their own in the product and no obvious place to get it from. For weights, the range is known the moment training ends; look at the matrix and take its minimum and maximum. Activations depend on the input, so their range is not known until the input arrives. There are two honest options. **Dynamic quantization** computes $S_x$ and $Z_x$ from each input as it comes, which measures the current range but still rounds values and costs a pass over the activations before every multiply. **Static quantization** runs a few representative inputs through the model offline, records the range the layer sees, and freezes that as the layer's input grid. This offline step is called **calibration**, and the recorded range is only as good as the samples were representative.
+That leaves the activations, which have a scale of their own in the product and no obvious place to get it from. For weights, the range is known the moment training ends; look at the matrix and take its minimum and maximum. Activations depend on the input, so their range is not known until the input arrives. There are two honest options. **Dynamic quantization** computes $`S_x`$ and $`Z_x`$ from each input as it comes, which measures the current range but still rounds values and costs a pass over the activations before every multiply. **Static quantization** runs a few representative inputs through the model offline, records the range the layer sees, and freezes that as the layer's input grid. This offline step is called **calibration**, and the recorded range is only as good as the samples were representative.
 
 `QuantizedLinear` is built from an existing `Linear`. It quantizes the weights once, at construction, and the bias too, each with its own scale and zero point. These code arrays are independent of the original parameters. The wrapper also keeps an `original_layer` reference for memory accounting; changing the original weights later does not recompute its codes. Initially `input_scale` and `input_zero_point` are `None`, so inputs remain unrounded until `calibrate` sets both fields. The following four excerpts are methods of this same class.
 
@@ -517,7 +517,7 @@ def int8_forward(layer: QuantizedLinear, x: Tensor) -> np.ndarray:
 ```
 
 
-One detail matters for the accumulator. After the zero points are subtracted each operand spans up to 255, so one product can reach $255 \times 255 = 65{,}025$, and a dot product over $K$ inputs sums $K$ of them. A 32-bit accumulator holds up to $2{,}147{,}483{,}647$, enough for $K$ up to about $33{,}000$ inputs at the worst case; a 16-bit accumulator cannot hold even one worst-case product. This book function uses 32-bit accumulation, as does the integer-kernel design it models. NumPy's `int32` does it here, and the trace checks that the sums stay far from the edge. This function is an arithmetic demonstration, not a packed or optimized kernel: its NumPy operands are int32 arrays, and it allocates them on every call.
+One detail matters for the accumulator. After the zero points are subtracted each operand spans up to 255, so one product can reach $`255 \times 255 = 65{,}025`$, and a dot product over $`K`$ inputs sums $`K`$ of them. A 32-bit accumulator holds up to $`2{,}147{,}483{,}647`$, enough for $`K`$ up to about $`33{,}000`$ inputs at the worst case; a 16-bit accumulator cannot hold even one worst-case product. This book function uses 32-bit accumulation, as does the integer-kernel design it models. NumPy's `int32` does it here, and the trace checks that the sums stay far from the edge. This function is an arithmetic demonstration, not a packed or optimized kernel: its NumPy operands are int32 arrays, and it allocates them on every call.
 
 ### Quantizing a whole model
 
@@ -609,33 +609,33 @@ A 2 by 2 weight matrix and a 2-element input are enough to check every step by h
 W = \begin{bmatrix} 1.27 & -0.638 \\ 0.253 & -1.019 \end{bmatrix}, \qquad x = \begin{bmatrix} 0.5 & -0.3 \end{bmatrix}
 ```
 
-The weights range from $-1.019$ to $1.27$, so $S_W = 2.289 / 255 = 0.008976$ and $Z_W = \text{round}(-128 + 1.019 / 0.008976) = \text{round}(-14.48) = -14$.
+The weights range from $`-1.019`$ to $`1.27`$, so $`S_W = 2.289 / 255 = 0.008976`$ and $`Z_W = \text{round}(-128 + 1.019 / 0.008976) = \text{round}(-14.48) = -14`$.
 
-Dividing by the scale, adding the zero point, and rounding gives $1.27 / 0.008976 - 14 = 127.48 \to 127$, $-0.638 / 0.008976 - 14 = -85.08 \to -85$, $0.253 / 0.008976 - 14 = 14.18 \to 14$, and $-1.019 / 0.008976 - 14 = -127.52 \to -128$.
+Dividing by the scale, adding the zero point, and rounding gives $`1.27 / 0.008976 - 14 = 127.48 \to 127`$, $`-0.638 / 0.008976 - 14 = -85.08 \to -85`$, $`0.253 / 0.008976 - 14 = 14.18 \to 14`$, and $`-1.019 / 0.008976 - 14 = -127.52 \to -128`$.
 
-The input ranges from $-0.3$ to $0.5$, so $S_x = 0.8 / 255 = 0.003137$ and $Z_x = \text{round}(-128 + 0.3 / 0.003137) = -32$. Then $0.5 / 0.003137 - 32 = 127.4 \to 127$ and $-0.3 / 0.003137 - 32 = -127.6 \to -128$.
+The input ranges from $`-0.3`$ to $`0.5`$, so $`S_x = 0.8 / 255 = 0.003137`$ and $`Z_x = \text{round}(-128 + 0.3 / 0.003137) = -32`$. Then $`0.5 / 0.003137 - 32 = 127.4 \to 127`$ and $`-0.3 / 0.003137 - 32 = -127.6 \to -128`$.
 
 ```math
 Q_W = \begin{bmatrix} 127 & -85 \\ 14 & -128 \end{bmatrix}, \qquad Q_x = \begin{bmatrix} 127 & -128 \end{bmatrix}
 ```
 
-Subtracting the zero points gives the integer operands, $Q_x - Z_x = [159, -96]$ and, row by row, $Q_W - Z_W = [141, -71]$ and $[28, -114]$. The accumulators and the rescale by $S_x S_W = 2.816 \times 10^{-5}$ give the two outputs in [tbl-int8-quant-trace](#tbl-int8-quant-trace), alongside the exact float result.
+Subtracting the zero points gives the integer operands, $`Q_x - Z_x = [159, -96]`$ and, row by row, $`Q_W - Z_W = [141, -71]`$ and $`[28, -114]`$. The accumulators and the rescale by $`S_x S_W = 2.816 \times 10^{-5}`$ give the two outputs in [tbl-int8-quant-trace](#tbl-int8-quant-trace), alongside the exact float result.
 
 | Output | Exact FP32 | Accumulator | Rescaled INT8 result | Error |
 | :--- | :--- | :--- | :--- | :--- |
-| $y_0$ | $0.5(1.27) + (-0.3)(-0.638) = 0.8264$ | $159(141) + (-96)(-71) = 29{,}235$ | $29{,}235 \times 2.816 \times 10^{-5} = 0.8233$ | $-0.0031$ |
-| $y_1$ | $0.5(0.253) + (-0.3)(-1.019) = 0.4322$ | $159(28) + (-96)(-114) = 15{,}396$ | $15{,}396 \times 2.816 \times 10^{-5} = 0.4336$ | $+0.0014$ |
+| $`y_0`$ | $`0.5(1.27) + (-0.3)(-0.638) = 0.8264`$ | $`159(141) + (-96)(-71) = 29{,}235`$ | $`29{,}235 \times 2.816 \times 10^{-5} = 0.8233`$ | $`-0.0031`$ |
+| $`y_1`$ | $`0.5(0.253) + (-0.3)(-1.019) = 0.4322`$ | $`159(28) + (-96)(-114) = 15{,}396`$ | $`15{,}396 \times 2.816 \times 10^{-5} = 0.4336`$ | $`+0.0014`$ |
 
 
 <a name="tbl-int8-quant-trace"></a>
 
 One INT8 linear layer traced against exact FP32 arithmetic.
 
-The first output is off by $0.003$, about 0.4 percent, and the trace shows where it came from. The reconstructions are $\hat{x} = [0.4988, -0.3012]$ and, for the first row of $W$, $[1.2657, -0.6373]$; using the unrounded grid values in the product gives approximately $0.8233$. Each is within its $S/2$ bound, $0.0016$ for the input and $0.0045$ for the weights, and on this row the first product falls by $0.0036$ while the second rises by only $0.0005$, so most of the error survives. A packed copy of the four weights would take 4 code bytes plus 8 metadata bytes, rather than 16 FP32 bytes. The two-element bias adds its own code bytes and metadata. For the complete tiny layer, `memory_usage()` therefore reports 24 original bytes and 22 modeled bytes, only $1.09\times$ compression. Metadata becomes relatively small for large arrays; `memory_usage` on the 4096 by 4096 layer from The Problem reports 67,125,248 bytes against 16,781,328, a ratio of 4.0.
+The first output is off by $`0.003`$, about 0.4 percent, and the trace shows where it came from. The reconstructions are $`\hat{x} = [0.4988, -0.3012]`$ and, for the first row of $`W`$, $`[1.2657, -0.6373]`$; using the unrounded grid values in the product gives approximately $`0.8233`$. Each is within its $`S/2`$ bound, $`0.0016`$ for the input and $`0.0045`$ for the weights, and on this row the first product falls by $`0.0036`$ while the second rises by only $`0.0005`$, so most of the error survives. A packed copy of the four weights would take 4 code bytes plus 8 metadata bytes, rather than 16 FP32 bytes. The two-element bias adds its own code bytes and metadata. For the complete tiny layer, `memory_usage()` therefore reports 24 original bytes and 22 modeled bytes, only $`1.09\times`$ compression. Metadata becomes relatively small for large arrays; `memory_usage` on the 4096 by 4096 layer from The Problem reports 67,125,248 bytes against 16,781,328, a ratio of 4.0.
 
-The class should first agree with the four weights traced by hand. In the listing below, line 4 defines the $2 \times 2$ weight matrix, loaded into `Linear(2, 2)` in lines 5 to 7 (transposed to match input-by-output storage convention). Line 9 wraps it in `layer = QuantizedLinear(linear)`. In lines 10 to 12, `layer.q_weight.data.T`, `layer.weight_scale`, and `layer.weight_zero_point` print the exact quantized integer codes ($[[127, -85], [14, -128]]$), scale factor ($0.008976$), and zero-point offset ($-14$) derived above.
+The class should first agree with the four weights traced by hand. In the listing below, line 4 defines the $`2 \times 2`$ weight matrix, loaded into `Linear(2, 2)` in lines 5 to 7 (transposed to match input-by-output storage convention). Line 9 wraps it in `layer = QuantizedLinear(linear)`. In lines 10 to 12, `layer.q_weight.data.T`, `layer.weight_scale`, and `layer.weight_zero_point` print the exact quantized integer codes ($`[[127, -85], [14, -128]]`$), scale factor ($`0.008976`$), and zero-point offset ($`-14`$) derived above.
 
-Line 14 supplies the two-element test vector $x = [0.5, -0.3]$. Line 15 computes the baseline FP32 reference `[[0.8264, 0.4322]]`. In line 16, `layer.forward(x)` executes the dequantize-in-float path, yielding `[[0.82404, 0.43267]]`. In line 17, `int8_forward(layer, x)` executes the pure INT8 integer accumulation path, producing `[[0.8233, 0.4336]]` matching [tbl-int8-quant-trace](#tbl-int8-quant-trace).
+Line 14 supplies the two-element test vector $`x = [0.5, -0.3]`$. Line 15 computes the baseline FP32 reference `[[0.8264, 0.4322]]`. In line 16, `layer.forward(x)` executes the dequantize-in-float path, yielding `[[0.82404, 0.43267]]`. In line 17, `int8_forward(layer, x)` executes the pure INT8 integer accumulation path, producing `[[0.8233, 0.4336]]` matching [tbl-int8-quant-trace](#tbl-int8-quant-trace).
 
 **Checking the two-output layer**: Weight-only and input-rounded paths produce different results.
 
@@ -665,12 +665,12 @@ print(int8_forward(layer, x))       # [[0.8233 0.4336]]  integer path: both oper
 
 
 
-*Quantization error decomposition: In-range discretization error is strictly bounded by half a grid step ($S/2$), whereas out-of-range values saturate at boundary codes, producing severe clipping distortion.*
+*Quantization error decomposition: In-range discretization error is strictly bounded by half a grid step ($`S/2`$), whereas out-of-range values saturate at boundary codes, producing severe clipping distortion.*
 
 
 The module's uncalibrated `forward` (line 16) rounds only the weights, so it lands closer to the exact answer on this example than `int8_forward` (line 17), which rounds both operands. The two functions model different inference paths. After `calibrate`, the module also rounds its inputs, but onto the stored grid rather than a grid measured from each new input. Comparisons must state which of these paths they used; otherwise an apparent improvement can come from changing the experiment.
 
-The same layer illustrates this calibration state change. The samples `[[0.4, -0.2]]` and `[[0.1, 0.5]]` have a combined range of $[-0.2, 0.5]$. `calibrate` stores $S_x = 0.7/255 \approx 0.0027451$ and $Z_x = -55$. It leaves the weight and bias codes unchanged. The later input `[[2.0, -1.5]]` is outside this recorded range in both coordinates.
+The same layer illustrates this calibration state change. The samples `[[0.4, -0.2]]` and `[[0.1, 0.5]]` have a combined range of $`[-0.2, 0.5]`$. `calibrate` stores $`S_x = 0.7/255 \approx 0.0027451`$ and $`Z_x = -55`$. It leaves the weight and bias codes unchanged. The later input `[[2.0, -1.5]]` is outside this recorded range in both coordinates.
 
 **A frozen calibration grid**: Later inputs outside the observed range saturate.
 
@@ -750,8 +750,8 @@ Production Bridge: INT8 / FP8 Tensor Cores and CUTLASS GEMM
 
 TinyTorch simulates affine quantization by mapping floats to integer steps and dequantizing back to float32 before matrix multiplication. In production acceleration runtimes (e.g., NVIDIA TensorRT, vLLM, and CUTLASS):
 
-1. **Native Integer Execution**: Accelerators execute integer matrix multiplications ($D = A_{\text{int8}} \times B_{\text{int8}}$) directly on hardware Tensor Cores using the `mma.sync.aligned.m16n8k32.row.col` PTX instruction. Intermediate products accumulate in 32-bit integer registers (`int32`) before a single epilogue instruction applies floating-point scale factor multiplication and bias addition.
-2. **FP8 and Microscaling**: Modern architectures (NVIDIA Hopper H100, Ada Lovelace, and Blackwell) extend low-precision execution to 8-bit floating point (FP8): `E4M3` (1 sign bit, 4 exponent bits, 3 mantissa bits) provides higher precision ($[-448, 448]$) for forward-pass GEMM activations and weights, while `E5M2` (1 sign bit, 5 exponent bits, 2 mantissa bits) matches FP16's wide dynamic range ($[-57344, 57344]$) to prevent underflow during backward-pass gradient accumulation. Microscaling formats (e.g., MXFP4) provide up to $4\times$ higher throughput than FP16 without requiring complex zero-point tracking.
+1. **Native Integer Execution**: Accelerators execute integer matrix multiplications ($`D = A_{\text{int8}} \times B_{\text{int8}}`$) directly on hardware Tensor Cores using the `mma.sync.aligned.m16n8k32.row.col` PTX instruction. Intermediate products accumulate in 32-bit integer registers (`int32`) before a single epilogue instruction applies floating-point scale factor multiplication and bias addition.
+2. **FP8 and Microscaling**: Modern architectures (NVIDIA Hopper H100, Ada Lovelace, and Blackwell) extend low-precision execution to 8-bit floating point (FP8): `E4M3` (1 sign bit, 4 exponent bits, 3 mantissa bits) provides higher precision ($`[-448, 448]`$) for forward-pass GEMM activations and weights, while `E5M2` (1 sign bit, 5 exponent bits, 2 mantissa bits) matches FP16's wide dynamic range ($`[-57344, 57344]`$) to prevent underflow during backward-pass gradient accumulation. Microscaling formats (e.g., MXFP4) provide up to $`4\times`$ higher throughput than FP16 without requiring complex zero-point tracking.
 
 
 | | TinyTorch `QuantizedLinear` | PyTorch 2.9 dynamic Linear | Weight-only design |
@@ -771,8 +771,8 @@ The comparison in [tbl-quantization-production-comparison](#tbl-quantization-pro
 Three diagnostic principles guide empirical quantization. When a quantized model loses accuracy, find the tensor whose largest magnitude is far from its typical magnitude, because that is where the grid is too coarse, and ask whether per-row or per-group scales fix it before reaching for training. When a quantized model is not faster, check whether the kernel actually consumes integers or dequantizes first, and whether the workload was memory-bound to begin with; smaller stored weights alone do not establish a speedup for a multiply limited by arithmetic. Check how far inference activations wander outside the calibration range before freezing that grid.
 
 [^fn-ste-qat]: **Straight-through estimator**: the rule that lets gradients flow through a rounding step during training. Rounding has zero derivative almost everywhere, so backpropagation would stop at it; the estimator pretends the derivative is one, so the optimizer can update the underlying floating-point weights despite the discrete forward operation. The backward rule is an approximation to guide training, not the derivative of rounding.
-[^fn-symmetric-hardware-reduction]: **Hardware efficiency of symmetric quantization**: In symmetric quantization, $Z = 0$, which halves the algebraic expansion of integer matrix multiplication. Expanding the general asymmetric product yields $(Q_x - Z_x)(Q_W - Z_W)^T = Q_x Q_W^T - Z_x \sum Q_W^T - Z_W \sum Q_x^T + Z_x Z_W K$. For symmetric weights ($Z_W = 0$), two terms vanish entirely: $Q_x Q_W^T - Z_x \sum Q_W^T$. Because weights are static during inference, the column reduction vector $\sum Q_W^T$ can be precomputed once at compilation time, leaving hardware tensor cores to execute a pure fused multiply-add on raw integer codes with a single runtime vector correction.
-[^fn-llm-outlier-channels]: **Outlier features in large language models**: When Transformer parameter counts scale past 6.7B, emergent outlier features appear in a small subset ($<0.1\%$) of hidden state channels, exhibiting magnitudes $20\times$ to $100\times$ larger than normal activations across all tokens (Dettmers et al., 2022, *LLM.int8()*). Per-tensor or per-token quantization causes severe perplexity degradation because scaling for the outlier compresses all other channels into zero or one bit of resolution. This behavior is strongly coupled to normalization layers (@sec-transformers), where LayerNorm standardizes variance across dimensions but leaves specific feature coordinates free to concentrate scale. Production runtimes resolve this via mixed-precision decomposition: outlier coordinate channels are routed to standard FP16 GEMM, while the remaining $>99.9\%$ are safely executed on INT8 tensor cores.
+[^fn-symmetric-hardware-reduction]: **Hardware efficiency of symmetric quantization**: In symmetric quantization, $`Z = 0`$, which halves the algebraic expansion of integer matrix multiplication. Expanding the general asymmetric product yields $`(Q_x - Z_x)(Q_W - Z_W)^T = Q_x Q_W^T - Z_x \sum Q_W^T - Z_W \sum Q_x^T + Z_x Z_W K`$. For symmetric weights ($`Z_W = 0`$), two terms vanish entirely: $`Q_x Q_W^T - Z_x \sum Q_W^T`$. Because weights are static during inference, the column reduction vector $`\sum Q_W^T`$ can be precomputed once at compilation time, leaving hardware tensor cores to execute a pure fused multiply-add on raw integer codes with a single runtime vector correction.
+[^fn-llm-outlier-channels]: **Outlier features in large language models**: When Transformer parameter counts scale past 6.7B, emergent outlier features appear in a small subset ($`<0.1\%`$) of hidden state channels, exhibiting magnitudes $`20\times`$ to $`100\times`$ larger than normal activations across all tokens (Dettmers et al., 2022, *LLM.int8()*). Per-tensor or per-token quantization causes severe perplexity degradation because scaling for the outlier compresses all other channels into zero or one bit of resolution. This behavior is strongly coupled to normalization layers (@sec-transformers), where LayerNorm standardizes variance across dimensions but leaves specific feature coordinates free to concentrate scale. Production runtimes resolve this via mixed-precision decomposition: outlier coordinate channels are routed to standard FP16 GEMM, while the remaining $`>99.9\%`$ are safely executed on INT8 tensor cores.
 
 ---
 

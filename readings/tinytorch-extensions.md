@@ -71,7 +71,7 @@ TinyTorch exposes four native extension points that correspond to the four funda
 
 
 **↩ Jump back:** @sec-optimizers
-*Adam moment state tensors ($m_t, v_t$) and memory consumption during gradient descent.*
+*Adam moment state tensors ($`m_t, v_t`$) and memory consumption during gradient descent.*
 
 **↩ Jump back:** @sec-autograd
 *The autograd tape, topological graph traversal, and intermediate tensor lifetimes.*
@@ -256,21 +256,21 @@ Each extension establishes:
 
 In modern generative AI deployments, Low-Rank Adaptation (LoRA) is the standard mechanism for fine-tuning foundation models without duplicating massive parameter sets for each downstream task. By freezing pretrained checkpoints and training only compact rank-decomposition matrices, systems can serve hundreds of task-specific adapters concurrently from a single shared base model.
 
-**The Systems Bottleneck:** Fine-tuning large language models by updating all parameters encounters a severe memory wall. Modern adaptive optimizers such as Adam maintain two 32-bit floating-point state tensors per parameter: the first moment vector $m_t$ (momentum) and the second raw moment vector $v_t$ (variance). Each parameter requires 8 bytes of optimizer state, plus 4 bytes for the stored gradient, plus 4 bytes for the weight itself, totaling 16 bytes per parameter. For a 7-billion parameter model, storing Adam optimizer states alone consumes $7 \times 10^9 \times 8 = 56\text{ GB}$ of memory, far exceeding consumer GPU memory before a single activation is allocated.
+**The Systems Bottleneck:** Fine-tuning large language models by updating all parameters encounters a severe memory wall. Modern adaptive optimizers such as Adam maintain two 32-bit floating-point state tensors per parameter: the first moment vector $`m_t`$ (momentum) and the second raw moment vector $`v_t`$ (variance). Each parameter requires 8 bytes of optimizer state, plus 4 bytes for the stored gradient, plus 4 bytes for the weight itself, totaling 16 bytes per parameter. For a 7-billion parameter model, storing Adam optimizer states alone consumes $`7 \times 10^9 \times 8 = 56\text{ GB}`$ of memory, far exceeding consumer GPU memory before a single activation is allocated.
 
 
 ![LoRA low-rank adapter decomposition diagram contrasting frozen base weight W0 with trainable factor matrices A and B, showing over 98 percent Adam optimizer memory reduction.](media/2d0466052175a9f1ee60ffa5.svg)
 
 
-*LoRA Rank Decomposition: The pretrained base weight $W_0$ is frozen ($`requires\_grad=False`$), eliminating optimizer momentum and variance states. Training is restricted to low-rank matrices $A$ and $B$, slashing Adam memory overhead by over 98 percent.*
+*LoRA Rank Decomposition: The pretrained base weight $`W_0`$ is frozen ($`requires\_grad=False`$), eliminating optimizer momentum and variance states. Training is restricted to low-rank matrices $`A`$ and $`B`$, slashing Adam memory overhead by over 98 percent.*
 
 
-**Architectural Strategy:** Low-Rank Adaptation (LoRA) freezes the pretrained weight matrix $W_0 \in \mathbb{R}^{d \times k}$ by setting `requires_grad=False`. It decomposes the weight update $\Delta W$ into the product of two small, low-rank matrices $A \in \mathbb{R}^{d \times r}$ and $B \in \mathbb{R}^{r \times k}$, where the rank $r \ll \min(d, k)$:
+**Architectural Strategy:** Low-Rank Adaptation (LoRA) freezes the pretrained weight matrix $`W_0 \in \mathbb{R}^{d \times k}`$ by setting `requires_grad=False`. It decomposes the weight update $`\Delta W`$ into the product of two small, low-rank matrices $`A \in \mathbb{R}^{d \times r}`$ and $`B \in \mathbb{R}^{r \times k}`$, where the rank $`r \ll \min(d, k)`$:
 ```math
 h = x W_0 + x \Delta W = x W_0 + x A B
 ```
-For a $4 \times 3$ weight and $r = 1$, $A$ is $4 \times 1$ and $B$ is $1 \times 3$, so the update trains $7$ numbers where the full weight has $12$.
-Because $W_0$ is frozen, the autograd engine allocates gradients and Adam optimizer states solely for $A$ and $B$, drastically reducing optimizer-state memory while restricting each update to rank $r$.
+For a $`4 \times 3`$ weight and $`r = 1`$, $`A`$ is $`4 \times 1`$ and $`B`$ is $`1 \times 3`$, so the update trains $`7`$ numbers where the full weight has $`12`$.
+Because $`W_0`$ is frozen, the autograd engine allocates gradients and Adam optimizer states solely for $`A`$ and $`B`$, drastically reducing optimizer-state memory while restricting each update to rank $`r`$.
 
 **The Implementation:** `LoRALinear` subclasses `Layer`, holds frozen weights, and trains only the low-rank factor matrices:
 
@@ -310,22 +310,22 @@ class LoRALinear(Layer):
 ```
 
 
-$B$ starts at zero, so the layer's first output is that of the frozen layer alone. The constructor fills the frozen weight with random numbers; to adapt a trained layer, copy its weight and bias into `weight.data` and `bias.data`.
+$`B`$ starts at zero, so the layer's first output is that of the frozen layer alone. The constructor fills the frozen weight with random numbers; to adapt a trained layer, copy its weight and bias into `weight.data` and `bias.data`.
 
 Pause & Predict: The Memory Economics of Freezing Base Weights
 
-Suppose you fine-tune a 7-billion parameter language model in 16-bit precision using the Adam optimizer. Each parameter requires 2 bytes for the weight, 2 bytes for the gradient, and 8 bytes for Adam moment states ($m_t$ and $v_t$ in FP32), totaling 12 bytes of training state per parameter (84 GB). If you freeze all base weights and attach a LoRA adapter with rank $r=16$ affecting 0.2% of the parameters (14 million parameters), how much memory do the frozen base weights require? How much memory do the LoRA parameters and their optimizer states require? What is the total reduction in training memory state?
+Suppose you fine-tune a 7-billion parameter language model in 16-bit precision using the Adam optimizer. Each parameter requires 2 bytes for the weight, 2 bytes for the gradient, and 8 bytes for Adam moment states ($`m_t`$ and $`v_t`$ in FP32), totaling 12 bytes of training state per parameter (84 GB). If you freeze all base weights and attach a LoRA adapter with rank $`r=16`$ affecting 0.2% of the parameters (14 million parameters), how much memory do the frozen base weights require? How much memory do the LoRA parameters and their optimizer states require? What is the total reduction in training memory state?
 
 
-**The Analytical Scorecard:** Consider a standard transformer feedforward projection layer ($d_{\text{in}} = 4096, d_{\text{out}} = 16384$, totaling 67.1 million parameters). [tbl-lora-memory](#tbl-lora-memory) details the parameter counts and memory footprints across adapter ranks compared to full fine-tuning.
+**The Analytical Scorecard:** Consider a standard transformer feedforward projection layer ($`d_{\text{in}} = 4096, d_{\text{out}} = 16384`$, totaling 67.1 million parameters). [tbl-lora-memory](#tbl-lora-memory) details the parameter counts and memory footprints across adapter ranks compared to full fine-tuning.
 
 | Configuration | Trainable Parameters | Trainable Weight Memory | Adam State Memory | Memory Reduction |
 | :--- | ---: | ---: | ---: | ---: |
 | Full Fine-Tuning | 67,108,864 | 268.4 MB | 536.9 MB | Reference (0.0%) |
-| LoRA ($r = 64$) | 1,310,720 | 5.2 MB | 10.5 MB | 98.0% |
-| LoRA ($r = 16$) | 327,680 | 1.3 MB | 2.6 MB | 99.5% |
-| LoRA ($r = 8$) | 163,840 | 0.66 MB | 1.31 MB | 99.8% |
-| LoRA ($r = 4$) | 81,920 | 0.33 MB | 0.66 MB | 99.9% |
+| LoRA ($`r = 64`$) | 1,310,720 | 5.2 MB | 10.5 MB | 98.0% |
+| LoRA ($`r = 16`$) | 327,680 | 1.3 MB | 2.6 MB | 99.5% |
+| LoRA ($`r = 8`$) | 163,840 | 0.66 MB | 1.31 MB | 99.8% |
+| LoRA ($`r = 4`$) | 81,920 | 0.33 MB | 0.66 MB | 99.9% |
 
 
 <a name="tbl-lora-memory"></a>
@@ -340,14 +340,14 @@ Suppose you fine-tune a 7-billion parameter language model in 16-bit precision u
 ![Activation checkpointing diagram contrasting standard O(L) forward activation retention with checkpointed O(sqrt(L)) boundary storage and backward recomputation.](media/20d33fadc3ed851a485e35f3.svg)
 
 
-*Activation Checkpointing: Standard autograd holds all $L$ layer activations in memory. Checkpointing stores only boundary tensors ($O(\sqrt{L})$), recomputing intermediate activations during backpropagation to reduce peak memory by up to 80 percent at a 33 percent compute overhead.*
+*Activation Checkpointing: Standard autograd holds all $`L`$ layer activations in memory. Checkpointing stores only boundary tensors ($`O(\sqrt{L})`$), recomputing intermediate activations during backpropagation to reduce peak memory by up to 80 percent at a 33 percent compute overhead.*
 
 
 Pioneered in frontier training systems like Megatron-LM and DeepSpeed, activation checkpointing is an essential systems primitive for scaling context lengths and model depths on memory-constrained GPUs. By selectively discarding intermediate forward tensors and recomputing them on-demand during the backward pass, frameworks trade minor redundant arithmetic for substantial memory footprint reductions.
 
-**The Systems Bottleneck:** In deep networks, the autograd tape saves intermediate tensor activations produced by every forward layer to evaluate gradient chain rules during backpropagation. For an $L$-layer transformer with sequence length $T$ and hidden dimension $D$, activation memory scales linearly with depth: $O(L \cdot T \cdot D)$. On long sequences or deep architectures, activation memory quickly dwarfs parameter storage and causes out-of-memory (OOM) crashes during training.
+**The Systems Bottleneck:** In deep networks, the autograd tape saves intermediate tensor activations produced by every forward layer to evaluate gradient chain rules during backpropagation. For an $`L`$-layer transformer with sequence length $`T`$ and hidden dimension $`D`$, activation memory scales linearly with depth: $`O(L \cdot T \cdot D)`$. On long sequences or deep architectures, activation memory quickly dwarfs parameter storage and causes out-of-memory (OOM) crashes during training.
 
-**Architectural Strategy:** Activation Checkpointing (or gradient recomputation) discards intermediate forward activations from memory. The forward pass runs inside a `no_grad()` context, caching only the input boundary tensors between major layer blocks. During backpropagation, the forward pass for each block is recomputed dynamically from the cached boundary tensors. By dividing an $L$-layer network into $\sqrt{L}$ segments, activation memory scaling drops from $O(L)$ to $O(\sqrt{L})$. With nine layers in three segments, the forward pass keeps three boundary tensors and the backward pass rebuilds three layers at a time, so six tensors are held at the peak instead of nine. Each layer runs forward twice. Counting a forward pass as one unit of work and a backward pass as two, the step grows from three units to four. For the 32-layer model below, that trades a 33% increase in compute for a reduction of about 80% in peak activation memory.
+**Architectural Strategy:** Activation Checkpointing (or gradient recomputation) discards intermediate forward activations from memory. The forward pass runs inside a `no_grad()` context, caching only the input boundary tensors between major layer blocks. During backpropagation, the forward pass for each block is recomputed dynamically from the cached boundary tensors. By dividing an $`L`$-layer network into $`\sqrt{L}`$ segments, activation memory scaling drops from $`O(L)`$ to $`O(\sqrt{L})`$. With nine layers in three segments, the forward pass keeps three boundary tensors and the backward pass rebuilds three layers at a time, so six tensors are held at the peak instead of nine. Each layer runs forward twice. Counting a forward pass as one unit of work and a backward pass as two, the step grows from three units to four. For the 32-layer model below, that trades a 33% increase in compute for a reduction of about 80% in peak activation memory.
 
 **The Implementation:** `checkpoint` wraps any forward callable inside a custom `Function`, detaching inputs during the backward pass to seed local recomputation:
 
@@ -401,9 +401,9 @@ def checkpoint(function, *args):
 ```
 
 
-**The Analytical Scorecard:** [tbl-checkpoint-scaling](#tbl-checkpoint-scaling) models activation memory for transformers of increasing depth $L$ ($T = 2048, D = 4096$) with and without activation checkpointing. It assumes 1.05 GB of saved activations per layer and a boundary tensor of $T \cdot D \cdot 4 = 33.6$ MB, so $\sqrt{L}$ segments hold $M = \sqrt{L}\,b + (L/\sqrt{L})\,A$.[^fn-activation-checkpointing-sqrt]
+**The Analytical Scorecard:** [tbl-checkpoint-scaling](#tbl-checkpoint-scaling) models activation memory for transformers of increasing depth $`L`$ ($`T = 2048, D = 4096`$) with and without activation checkpointing. It assumes 1.05 GB of saved activations per layer and a boundary tensor of $`T \cdot D \cdot 4 = 33.6`$ MB, so $`\sqrt{L}`$ segments hold $`M = \sqrt{L}\,b + (L/\sqrt{L})\,A`$.[^fn-activation-checkpointing-sqrt]
 
-| Layer Depth ($L$) | Standard Forward Memory | Checkpointed Memory | Compute Overhead | Peak Memory Saved |
+| Layer Depth ($`L`$) | Standard Forward Memory | Checkpointed Memory | Compute Overhead | Peak Memory Saved |
 | ---: | ---: | ---: | ---: | ---: |
 | 8 Layers | 8.4 GB | 3.06 GB | +33.3% | 63.5% |
 | 16 Layers | 16.8 GB | 4.33 GB | +33.3% | 74.2% |
@@ -413,9 +413,9 @@ def checkpoint(function, *args):
 
 <a name="tbl-checkpoint-scaling"></a>
 
-**Modeled activation memory under activation checkpointing ($T = 2048, D = 4096$, float32).** Standard training scales linearly $O(L)$; checkpointing scales sublinearly $O(\sqrt{L})$ with uniform segments.
+**Modeled activation memory under activation checkpointing ($`T = 2048, D = 4096`$, float32).** Standard training scales linearly $`O(L)`$; checkpointing scales sublinearly $`O(\sqrt{L})`$ with uniform segments.
 
-[^fn-activation-checkpointing-sqrt]: **Activation checkpointing trade-offs**: In an $L$-layer neural network, standard autograd retains $L$ activation tensors in memory, scaling as $\mathcal{O}(L)$. Checkpointing segments the model into $k$ subgraphs of length $m = L / k$, storing only the boundary activations. Minimizing total peak memory $M(k) = k + L / k$ yields an optimal segment length $k^* = L^{1/2}$, cutting peak memory from $\mathcal{O}(L)$ to $\mathcal{O}(L^{1/2})$. The cost is exactly one extra forward pass per segment during backpropagation, adding a deterministic $33\%$ computational overhead.
+[^fn-activation-checkpointing-sqrt]: **Activation checkpointing trade-offs**: In an $`L`$-layer neural network, standard autograd retains $`L`$ activation tensors in memory, scaling as $`\mathcal{O}(L)`$. Checkpointing segments the model into $`k`$ subgraphs of length $`m = L / k`$, storing only the boundary activations. Minimizing total peak memory $`M(k) = k + L / k`$ yields an optimal segment length $`k^* = L^{1/2}`$, cutting peak memory from $`\mathcal{O}(L)`$ to $`\mathcal{O}(L^{1/2})`$. The cost is exactly one extra forward pass per segment during backpropagation, adding a deterministic $`33\%`$ computational overhead.
 
 ---
 
@@ -423,13 +423,13 @@ def checkpoint(function, *args):
 
 Automated mixed-precision engines, such as PyTorch AMP and NVIDIA Apex, rely on dynamic loss scaling to enable fast 16-bit training on hardware Tensor Cores. Because half-precision floating-point formats possess limited exponent ranges, multiplying the loss by a scaling factor shifts vanishingly small backward gradients away from the zero-underflow boundary.
 
-**The Systems Bottleneck:** Training deep models in 16-bit floating-point (FP16) halves memory consumption and doubles compute throughput. However, IEEE 754 half-precision float16 allocates only 5 bits for the exponent, providing an exponent range of $[-14, 15]$. Its smallest positive normalized number is $2^{-14} \approx 6.1 \times 10^{-5}$, and its absolute minimum subnormal representation is $2^{-24} \approx 5.96 \times 10^{-8}$. Backpropagation gradients in deep neural networks often fall below $10^{-5}$. In raw FP16, these small gradient values silently underflow to exact zero, extinguishing parameter updates and causing training to diverge.
+**The Systems Bottleneck:** Training deep models in 16-bit floating-point (FP16) halves memory consumption and doubles compute throughput. However, IEEE 754 half-precision float16 allocates only 5 bits for the exponent, providing an exponent range of $`[-14, 15]`$. Its smallest positive normalized number is $`2^{-14} \approx 6.1 \times 10^{-5}`$, and its absolute minimum subnormal representation is $`2^{-24} \approx 5.96 \times 10^{-8}`$. Backpropagation gradients in deep neural networks often fall below $`10^{-5}`$. In raw FP16, these small gradient values silently underflow to exact zero, extinguishing parameter updates and causing training to diverge.
 
-**Architectural Strategy:** Loss scaling multiplies the scalar loss by a large constant factor $S$ (e.g., $S = 65,536 = 2^{16}$) immediately before calling `.backward()`. By the linearity of differentiation:
+**Architectural Strategy:** Loss scaling multiplies the scalar loss by a large constant factor $`S`$ (e.g., $`S = 65,536 = 2^{16}`$) immediately before calling `.backward()`. By the linearity of differentiation:
 ```math
 \nabla_\theta (S \cdot \mathcal{L}) = S \cdot \nabla_\theta \mathcal{L}
 ```
-Scaling raises small gradient values by a factor of $2^{16}$, so gradients down to about $5 \times 10^{-13}$ no longer round to zero during backward tape traversal. Before the optimizer applies its parameter update, the gradients are unscaled by dividing by $S$:
+Scaling raises small gradient values by a factor of $`2^{16}`$, so gradients down to about $`5 \times 10^{-13}`$ no longer round to zero during backward tape traversal. Before the optimizer applies its parameter update, the gradients are unscaled by dividing by $`S`$:
 ```math
 \nabla_\theta \mathcal{L} = \frac{1}{S} \nabla_\theta (S \cdot \mathcal{L})
 ```
@@ -465,17 +465,17 @@ TinyTorch computes in float32, where gradients of this size do not underflow, so
 
 **The Numerical Scorecard:** [tbl-loss-scaler-underflow](#tbl-loss-scaler-underflow) shows the IEEE 754 rounding behavior of small backpropagation gradients in unscaled FP16 vs. scaled FP16.
 
-| True Gradient Magnitude ($\nabla \mathcal{L}$) | Raw FP16 Result | Status | Scaled ($S = 65536$) FP16 | Unscaled Gradient | Error |
+| True Gradient Magnitude ($`\nabla \mathcal{L}`$) | Raw FP16 Result | Status | Scaled ($`S = 65536`$) FP16 | Unscaled Gradient | Error |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| $1.0 \times 10^{-3}$ | $1.000 \times 10^{-3}$ | Preserved | $65.536$ | $1.000 \times 10^{-3}$ | 0.0% |
-| $5.0 \times 10^{-5}$ | $5.001 \times 10^{-5}$ | Subnormal precision loss | $3.2768$ | $5.000 \times 10^{-5}$ | 0.0% |
-| $1.0 \times 10^{-7}$ | $1.192 \times 10^{-7}$ | Subnormal, 19% error | $0.006554$ | $1.000 \times 10^{-7}$ | 0.0% |
-| $2.0 \times 10^{-9}$ | $0.0$ | **Silent underflow to zero** | $0.000131$ | $2.000 \times 10^{-9}$ | 0.0% |
+| $`1.0 \times 10^{-3}`$ | $`1.000 \times 10^{-3}`$ | Preserved | $`65.536`$ | $`1.000 \times 10^{-3}`$ | 0.0% |
+| $`5.0 \times 10^{-5}`$ | $`5.001 \times 10^{-5}`$ | Subnormal precision loss | $`3.2768`$ | $`5.000 \times 10^{-5}`$ | 0.0% |
+| $`1.0 \times 10^{-7}`$ | $`1.192 \times 10^{-7}`$ | Subnormal, 19% error | $`0.006554`$ | $`1.000 \times 10^{-7}`$ | 0.0% |
+| $`2.0 \times 10^{-9}`$ | $`0.0`$ | **Silent underflow to zero** | $`0.000131`$ | $`2.000 \times 10^{-9}`$ | 0.0% |
 
 
 <a name="tbl-loss-scaler-underflow"></a>
 
-**Numerical stability of gradient propagation under IEEE 754 float16.** Unscaled FP16 rounds values below about $2.98 \times 10^{-8}$ (half the smallest subnormal) to zero; loss scaling preserves gradients across four additional orders of magnitude.
+**Numerical stability of gradient propagation under IEEE 754 float16.** Unscaled FP16 rounds values below about $`2.98 \times 10^{-8}`$ (half the smallest subnormal) to zero; loss scaling preserves gradients across four additional orders of magnitude.
 
 ---
 
@@ -489,17 +489,17 @@ y = (x + \text{bias}) \cdot \text{scale}
 ```
 In eager execution, two separate kernel invocations occur:
 
-1. $t = x + \text{bias}$ (reads $x$ and $\text{bias}$, writes intermediate tensor $t$ to DRAM)
-2. $y = t \cdot \text{scale}$ (reads intermediate tensor $t$ and $\text{scale}$, writes output $y$ to DRAM)
-If `bias` and `scale` are full-size arrays of $N$ elements, this sequence reads $4N$ floating-point words ($x$, $\text{bias}$, $t$, $\text{scale}$) and writes $2N$ ($t$, $y$), 24 bytes per element across the memory bus. Because modern processor ALUs compute far faster than memory buses can transfer bytes, eager execution is severely memory-bandwidth bound.
+1. $`t = x + \text{bias}`$ (reads $`x`$ and $`\text{bias}`$, writes intermediate tensor $`t`$ to DRAM)
+2. $`y = t \cdot \text{scale}`$ (reads intermediate tensor $`t`$ and $`\text{scale}`$, writes output $`y`$ to DRAM)
+If `bias` and `scale` are full-size arrays of $`N`$ elements, this sequence reads $`4N`$ floating-point words ($`x`$, $`\text{bias}`$, $`t`$, $`\text{scale}`$) and writes $`2N`$ ($`t`$, $`y`$), 24 bytes per element across the memory bus. Because modern processor ALUs compute far faster than memory buses can transfer bytes, eager execution is severely memory-bandwidth bound.
 
-**Architectural Strategy:** A graph compiler intercepts the dynamic define-by-run tape and traces it into a static Intermediate Representation (IR) Abstract Syntax Tree (AST). It then fuses adjacent elementwise operations into a single combined kernel loop ([fig-compiler-fusion](#fig-compiler-fusion)). In the fused loop, the intermediate sum $t = x + \text{bias}$ remains in a CPU or GPU register and is multiplied by $\text{scale}$ immediately, writing to DRAM only once.
+**Architectural Strategy:** A graph compiler intercepts the dynamic define-by-run tape and traces it into a static Intermediate Representation (IR) Abstract Syntax Tree (AST). It then fuses adjacent elementwise operations into a single combined kernel loop ([fig-compiler-fusion](#fig-compiler-fusion)). In the fused loop, the intermediate sum $`t = x + \text{bias}`$ remains in a CPU or GPU register and is multiplied by $`\text{scale}`$ immediately, writing to DRAM only once.
 
 <a name="fig-compiler-fusion"></a>
 
 ![Three panels: an eager Python function that computes t and then y, the single expression that compile_graph returns, and the one C loop a fusing backend would emit.](media/48e603bc0470ebca77988997.svg)
 
-**Lowering and fusing an elementwise computation graph.** Eager execution materializes the intermediate sum $t$ in DRAM; the fusion compiler collapses the AST into a single loop, removing the write and reread of $t$.
+**Lowering and fusing an elementwise computation graph.** Eager execution materializes the intermediate sum $`t`$ in DRAM; the fusion compiler collapses the AST into a single loop, removing the write and reread of $`t`$.
 
 **The Implementation:** `compile_graph` traces symbolic `TracedNode` objects into a single Python expression string. A `TracedNode` holds a name instead of numbers. Adding nodes named `x` and `bias` returns a node named `(x + bias)`, so running the function once on such nodes spells out its whole expression. It demonstrates graph capture; the emitted function still runs NumPy operators, which allocate the intermediate:
 
@@ -523,17 +523,17 @@ def compile_graph(func, *input_names):
 ```
 
 
-**The Analytical Scorecard:** [tbl-fusion-traffic](#tbl-fusion-traffic) counts DRAM transfers for eager define-by-run execution and for a hypothetical fused loop that keeps $t$ in registers, on the two-operation elementwise chain ($N = 10^7$ float32 elements, 40 MB per full-size tensor). It assumes `bias` and `scale` are full-size arrays.
+**The Analytical Scorecard:** [tbl-fusion-traffic](#tbl-fusion-traffic) counts DRAM transfers for eager define-by-run execution and for a hypothetical fused loop that keeps $`t`$ in registers, on the two-operation elementwise chain ($`N = 10^7`$ float32 elements, 40 MB per full-size tensor). It assumes `bias` and `scale` are full-size arrays.
 
 | Execution Strategy | DRAM Reads | DRAM Writes | Total DRAM Traffic | Bandwidth Saved |
 | :--- | :--- | :--- | ---: | ---: |
-| Eager Define-by-Run | $x, \text{bias}, t, \text{scale}$ (160 MB) | $t, y$ (80 MB) | 240 MB | Reference (0.0%) |
-| Fused Single Loop | $x, \text{bias}, \text{scale}$ (120 MB) | $y$ (40 MB) | 160 MB | **33.3% reduction** |
+| Eager Define-by-Run | $`x, \text{bias}, t, \text{scale}`$ (160 MB) | $`t, y`$ (80 MB) | 240 MB | Reference (0.0%) |
+| Fused Single Loop | $`x, \text{bias}, \text{scale}`$ (120 MB) | $`y`$ (40 MB) | 160 MB | **33.3% reduction** |
 
 
 <a name="tbl-fusion-traffic"></a>
 
-**DRAM traffic counts for an elementwise chain with full-size operands.** A fused loop removes the write and reread of $t$, 80 MB of 240 MB, a 33% reduction. If `bias` and `scale` are broadcast scalars, eager traffic is 160 MB and fused traffic 80 MB, a 50% reduction. The Python function that `compile_graph` emits still materializes $t$.
+**DRAM traffic counts for an elementwise chain with full-size operands.** A fused loop removes the write and reread of $`t`$, 80 MB of 240 MB, a 33% reduction. If `bias` and `scale` are broadcast scalars, eager traffic is 160 MB and fused traffic 80 MB, a 50% reduction. The Python function that `compile_graph` emits still materializes $`t`$.
 
 ---
 
@@ -562,13 +562,13 @@ def matmul_loops(A, B):
 *Source Code Mapping: the extensions live in `tinytorch/extensions/` and are written directly rather than exported from `src/`.*
 
 
-On a 128 × 128 product, this loop runs at just 0.12 GFLOP/s. For a standard 1024 × 1024 matrix ($2 \times 1024^3 \approx 2.15\text{ billion FLOPs}$), Python would take approximately 17 seconds. In contrast, NumPy's underlying BLAS library computes it in 1.33 ms.
+On a 128 × 128 product, this loop runs at just 0.12 GFLOP/s. For a standard 1024 × 1024 matrix ($`2 \times 1024^3 \approx 2.15\text{ billion FLOPs}`$), Python would take approximately 17 seconds. In contrast, NumPy's underlying BLAS library computes it in 1.33 ms.
 
 **Architectural Strategy:** To bridge this gap, `simd_matmul` bypasses the Python interpreter via `ctypes` FFI:
 
 1. **Contiguous Pointer Passing:** Uses `.data.ctypes.data_as` to extract raw memory addresses without copying memory.
 2. **Cache-Blocked Tiling:** Tiles the matrix traversal in 64 × 64 blocks, ensuring that active working sets (48 KB) reside inside the 128 KB L1 data cache.
-3. **SIMD Vectorization:** Arranges inner loops in $i, k, j$ order so that memory access along `b_row[j]` and `c_row[j]` is contiguous, allowing compiler auto-vectorization (AVX2 on x86, ARM NEON on Apple Silicon).[^fn-simd-register-widths]
+3. **SIMD Vectorization:** Arranges inner loops in $`i, k, j`$ order so that memory access along `b_row[j]` and `c_row[j]` is contiguous, allowing compiler auto-vectorization (AVX2 on x86, ARM NEON on Apple Silicon).[^fn-simd-register-widths]
 4. **OpenMP Multithreading:** Distributes output tiles across CPU cores using `#pragma omp parallel for collapse(2)`.
 
 [^fn-simd-register-widths]: **SIMD register widths across architectures**: A single Instruction Multiple Data (SIMD) register holds multiple adjacent data values: 128-bit ARM NEON holds 4 float32 values, 256-bit AVX2 holds 8 float32 values, and 512-bit AVX-512 holds 16 float32 values. Modern 2D systolic arrays (such as Google TPUs and Apple Neural Engine) expand vector registers into two-dimensional multiply-accumulate matrices, executing outer products in lock-step across hundreds of processing elements without intermediate register writebacks.
@@ -659,29 +659,29 @@ def tinytorch_cpp_gemm(A, B):
 ```
 
 
-**A Worked Trace:** Consider $`A = \begin{pmatrix} 1 & 2 \\ 3 & 4 \end{pmatrix}`$ and $`B = \begin{pmatrix} 5 & 6 \\ 7 & 8 \end{pmatrix}`$. With $M = K = N = 2$, [tbl-extensions-gemm-trace](#tbl-extensions-gemm-trace) traces the inner loop step by step. Each row scalar `a_ik` multiplies an entire contiguous row of `B`, accumulating into `c_row`.
+**A Worked Trace:** Consider $`A = \begin{pmatrix} 1 & 2 \\ 3 & 4 \end{pmatrix}`$ and $`B = \begin{pmatrix} 5 & 6 \\ 7 & 8 \end{pmatrix}`$. With $`M = K = N = 2`$, [tbl-extensions-gemm-trace](#tbl-extensions-gemm-trace) traces the inner loop step by step. Each row scalar `a_ik` multiplies an entire contiguous row of `B`, accumulating into `c_row`.
 
 | `i` | `k` | `a_ik` | `b_row` | `c_row` after the step |
 | :---: | :---: | :---: | :---: | :---: |
-| 0 | 0 | 1 | $(5, 6)$ | $(5, 6)$ |
-| 0 | 1 | 2 | $(7, 8)$ | $(19, 22)$ |
-| 1 | 0 | 3 | $(5, 6)$ | $(15, 18)$ |
-| 1 | 1 | 4 | $(7, 8)$ | $(43, 50)$ |
+| 0 | 0 | 1 | $`(5, 6)`$ | $`(5, 6)`$ |
+| 0 | 1 | 2 | $`(7, 8)`$ | $`(19, 22)`$ |
+| 1 | 0 | 3 | $`(5, 6)`$ | $`(15, 18)`$ |
+| 1 | 1 | 4 | $`(7, 8)`$ | $`(43, 50)`$ |
 
 
 <a name="tbl-extensions-gemm-trace"></a>
 
-**Inner loops of `tinytorch_cpp_gemm` on a 2 × 2 product.** Row $i$ of $C$ is complete after its last $k$ step, giving rows $(19, 22)$ and $(43, 50)$.
+**Inner loops of `tinytorch_cpp_gemm` on a 2 × 2 product.** Row $`i`$ of $`C`$ is complete after its last $`k`$ step, giving rows $`(19, 22)`$ and $`(43, 50)`$.
 
 **The Empirical Scorecard:** [tbl-extensions-gemm](#tbl-extensions-gemm) times a 1024 × 1024 `float32` matrix multiplication across implementations on an Apple M5 Max processor.
 
 | Implementation | Time | GFLOP/s | Speedup vs. Python |
 | :--- | ---: | ---: | ---: |
-| `matmul_loops`, Python (scaled from 128 × 128) | ≈17.4 s | 0.12 | $1.0\times$ (Baseline) |
-| C++ kernel, vectorizer switched off | 336 ms | 6.4 | $52\times$ |
-| `simd_matmul` (Vectorized C++) | 99.4 ms | 21.6 | **$175\times$** |
-| `tiled_matmul` (NumPy blocks, @sec-acceleration) | 18.5 ms | 116 | $938\times$ |
-| `np.matmul` (Accelerate/BLAS) | 1.33 ms | 1,611 | $13,021\times$ |
+| `matmul_loops`, Python (scaled from 128 × 128) | ≈17.4 s | 0.12 | $`1.0\times`$ (Baseline) |
+| C++ kernel, vectorizer switched off | 336 ms | 6.4 | $`52\times`$ |
+| `simd_matmul` (Vectorized C++) | 99.4 ms | 21.6 | **$`175\times`$** |
+| `tiled_matmul` (NumPy blocks, @sec-acceleration) | 18.5 ms | 116 | $`938\times`$ |
+| `np.matmul` (Accelerate/BLAS) | 1.33 ms | 1,611 | $`13,021\times`$ |
 
 
 <a name="tbl-extensions-gemm"></a>
@@ -700,7 +700,7 @@ y = \text{GELU}(x + \text{bias})
 ```
 In NumPy, `x + bias` writes the full intermediate tensor to DRAM and GELU reads it back. For memory-bound elementwise operations, DRAM memory bus bandwidth limits execution throughput.
 
-**Architectural Strategy:** The C++ kernel `simd_fused_bias_gelu` fuses the bias addition, polynomial approximation, and hyperbolic tangent into a single pass over memory. Each element is loaded from $X$, added to the corresponding bias column, transformed through the polynomial approximation, and written directly to the output array. The intermediate sum $x + \text{bias}$ resides exclusively in processor registers. The listing calls scalar `std::tanh`; on macOS the build adds `-fveclib=Accelerate`, which lets the compiler substitute a vector tanh. That flag is the difference between the 22.1 ms and 3.06 ms rows, so the $8.6\times$ gain may not carry over to a build without a vector tanh, such as a default Linux build.
+**Architectural Strategy:** The C++ kernel `simd_fused_bias_gelu` fuses the bias addition, polynomial approximation, and hyperbolic tangent into a single pass over memory. Each element is loaded from $`X`$, added to the corresponding bias column, transformed through the polynomial approximation, and written directly to the output array. The intermediate sum $`x + \text{bias}`$ resides exclusively in processor registers. The listing calls scalar `std::tanh`; on macOS the build adds `-fveclib=Accelerate`, which lets the compiler substitute a vector tanh. That flag is the difference between the 22.1 ms and 3.06 ms rows, so the $`8.6\times`$ gain may not carry over to a build without a vector tanh, such as a default Linux build.
 
 **The Implementation:**
 
@@ -717,10 +717,10 @@ def tinytorch_cpp_fused_bias_gelu(X, bias):
 
 | Implementation | Time | Speedup |
 | :--- | ---: | ---: |
-| `fused_gelu` (@sec-acceleration), after `x + bias` | 26.5 ms | $1.0\times$ |
-| NumPy expression with `z * z * z` in place of `z ** 3` | 4.33 ms | $6.1\times$ |
-| C++ fused kernel, scalar `std::tanh` | 22.1 ms | $1.2\times$ |
-| `simd_fused_bias_gelu` (vectorized tangent) | 3.06 ms | **$8.6\times$** |
+| `fused_gelu` (@sec-acceleration), after `x + bias` | 26.5 ms | $`1.0\times`$ |
+| NumPy expression with `z * z * z` in place of `z ** 3` | 4.33 ms | $`6.1\times`$ |
+| C++ fused kernel, scalar `std::tanh` | 22.1 ms | $`1.2\times`$ |
+| `simd_fused_bias_gelu` (vectorized tangent) | 3.06 ms | **$`8.6\times`$** |
 | *Piecewise breakdown:* `x ** 3` alone | 16.6 ms | - |
 | *Piecewise breakdown:* `x * x * x` alone | 0.46 ms | - |
 | *Piecewise breakdown:* `x + bias` alone | 0.37 ms | - |
@@ -729,9 +729,9 @@ def tinytorch_cpp_fused_bias_gelu(X, bias):
 
 <a name="tbl-extensions-gelu"></a>
 
-**Bias plus GELU, 4096 × 768, on one Apple M5 Max.** Outputs agree to within $5 \times 10^{-7}$.
+**Bias plus GELU, 4096 × 768, on one Apple M5 Max.** Outputs agree to within $`5 \times 10^{-7}`$.
 
-Notice the critical systems lesson: rewriting `z ** 3` as `z * z * z` in NumPy yielded a $6\times$ speedup by avoiding general exponentiation routines. Fusing the operation into compiled C++ with vectorized tangent routines adds a further $1.4\times$, for a total **$8.6\times$ speedup** over `fused_gelu`, which despite its name still runs one NumPy operation at a time.
+Notice the critical systems lesson: rewriting `z ** 3` as `z * z * z` in NumPy yielded a $`6\times`$ speedup by avoiding general exponentiation routines. Fusing the operation into compiled C++ with vectorized tangent routines adds a further $`1.4\times`$, for a total **$`8.6\times`$ speedup** over `fused_gelu`, which despite its name still runs one NumPy operation at a time.
 
 ---
 
@@ -840,12 +840,12 @@ Napkin Math: Which operations pay for device transfer
 
 Count the work an operation does for each byte it moves across the bus:
 
-- **Matrix multiply ($n \times n$ by $n \times n$ in float32):**
-  $2n^3$ operations on $3n^2$ values of 4 bytes each:
+- **Matrix multiply ($`n \times n`$ by $`n \times n`$ in float32):**
+  $`2n^3`$ operations on $`3n^2`$ values of 4 bytes each:
   ```math
   \text{Arithmetic Intensity} = \frac{2n^3}{12n^2} = \frac{n}{6} \text{ FLOP/byte}
   ```
-  For $n = 256$, arithmetic intensity is $\approx 43$ FLOP/byte. For $n = 4096$, it reaches $\approx 683$ FLOP/byte. The larger the product, the more arithmetic covers transfer latency.
+  For $`n = 256`$, arithmetic intensity is $`\approx 43`$ FLOP/byte. For $`n = 4096`$, it reaches $`\approx 683`$ FLOP/byte. The larger the product, the more arithmetic covers transfer latency.
 
 - **Bias-plus-GELU (any size):**
   Approximately a dozen arithmetic operations per element on 8 bytes transferred (4 bytes read, 4 bytes written):
@@ -855,9 +855,9 @@ Count the work an operation does for each byte it moves across the bus:
   The ratio remains constant regardless of array size. A lone GELU call almost never pays for its own device transfer round-trip.
 
 
-**The Empirical Scorecard:** [tbl-extensions-mps](#tbl-extensions-mps) compares `mps_matmul` against `np.matmul` across matrix dimensions $n$.
+**The Empirical Scorecard:** [tbl-extensions-mps](#tbl-extensions-mps) compares `mps_matmul` against `np.matmul` across matrix dimensions $`n`$.
 
-| Matrix Dimension ($n$) | `np.matmul` (CPU) | `mps_matmul` (GPU with copies) | GPU Kernel Execution Alone |
+| Matrix Dimension ($`n`$) | `np.matmul` (CPU) | `mps_matmul` (GPU with copies) | GPU Kernel Execution Alone |
 | ---: | ---: | ---: | ---: |
 | 256 | 0.02 ms | 0.72 ms | 0.21 ms |
 | 1024 | 1.28 ms | 1.06 ms | 0.37 ms |
@@ -867,23 +867,23 @@ Count the work an operation does for each byte it moves across the bus:
 
 <a name="tbl-extensions-mps"></a>
 
-**Matrix multiply on Apple GPU through MPS vs. CPU.** At small sizes ($n = 256$), transfer overhead makes GPU offloading $30\times$ slower; at large sizes ($n = 4096$), GPU throughput makes it $6\times$ faster even including round-trip copies.
+**Matrix multiply on Apple GPU through MPS vs. CPU.** At small sizes ($`n = 256`$), transfer overhead makes GPU offloading $`30\times`$ slower; at large sizes ($`n = 4096`$), GPU throughput makes it $`6\times`$ faster even including round-trip copies.
 
-As predicted by the napkin math ($n/6$ FLOP/byte), offloading small matrices loses performance to bus latency. As $n$ reaches 4096, arithmetic intensity dominates, and the GPU executes **$6\times$ faster** than the CPU.
+As predicted by the napkin math ($`n/6`$ FLOP/byte), offloading small matrices loses performance to bus latency. As $`n`$ reaches 4096, arithmetic intensity dominates, and the GPU executes **$`6\times`$ faster** than the CPU.
 
 ---
 
 ### Extension 8: Writing the GPU Kernel Yourself (CUDA SGEMM)
 
-Extension 7 handed the matrix multiply to a vendor library: `torch.matmul` on MPS hides every decision about how threads map onto memory. Extension 8 makes those decisions explicit. `cuda_matmul` runs one of three hand-written CUDA kernels for single-precision GEMM (SGEMM), and each stage changes exactly one thing about how the GPU reaches memory. The arithmetic, $MNK$ multiply-adds, never changes.
+Extension 7 handed the matrix multiply to a vendor library: `torch.matmul` on MPS hides every decision about how threads map onto memory. Extension 8 makes those decisions explicit. `cuda_matmul` runs one of three hand-written CUDA kernels for single-precision GEMM (SGEMM), and each stage changes exactly one thing about how the GPU reaches memory. The arithmetic, $`MNK`$ multiply-adds, never changes.
 
-**The Systems Bottleneck:** A GPU executes threads in *warps* of 32 that issue each load together. When the 32 addresses in a warp fall into a few adjacent 32-byte sectors, the memory system serves them in one transaction (a *coalesced* access); when they are scattered, it fetches a full sector for every 4-byte float the warp uses. Even fully coalesced, a kernel that loads every operand from global memory for each use does only $2$ FLOPs per $8$ bytes requested, or $0.25$ FLOP/byte. Most of those requests hit in the L1 and L2 caches rather than DRAM, but every one still occupies the SM's load/store path. The bottleneck is therefore memory traffic in two senses: how many sectors each request wastes, and how many times each useful byte is requested.
+**The Systems Bottleneck:** A GPU executes threads in *warps* of 32 that issue each load together. When the 32 addresses in a warp fall into a few adjacent 32-byte sectors, the memory system serves them in one transaction (a *coalesced* access); when they are scattered, it fetches a full sector for every 4-byte float the warp uses. Even fully coalesced, a kernel that loads every operand from global memory for each use does only $`2`$ FLOPs per $`8`$ bytes requested, or $`0.25`$ FLOP/byte. Most of those requests hit in the L1 and L2 caches rather than DRAM, but every one still occupies the SM's load/store path. The bottleneck is therefore memory traffic in two senses: how many sectors each request wastes, and how many times each useful byte is requested.
 
 **Architectural Strategy:** Three stages, each attacking one of those costs:
 
-1. **Naive:** one thread per output element, with `threadIdx.x` selecting the *row*. The 32 threads of a warp read `A[row*K + k]` from 32 different rows, $K$ floats apart: 32 sectors fetched to use 128 bytes.
+1. **Naive:** one thread per output element, with `threadIdx.x` selecting the *row*. The 32 threads of a warp read `A[row*K + k]` from 32 different rows, $`K`$ floats apart: 32 sectors fetched to use 128 bytes.
 2. **Coalesced:** the same loop, but `threadIdx.x` selects the *column*. A warp now reads 32 adjacent floats of `B`, served as four full sectors, and `A[row*K + k]` becomes a single broadcast address. Only the index mapping changed.
-3. **Shared-memory tiling:** each 32 × 32 thread block stages a tile of `A` and a tile of `B` in on-chip shared memory, synchronizes, and does 32 multiply-adds per thread from the tile. Every float loaded from global memory is now reused 32 times, lifting the kernel from $0.25$ to about $8$ FLOP per byte requested.
+3. **Shared-memory tiling:** each 32 × 32 thread block stages a tile of `A` and a tile of `B` in on-chip shared memory, synchronizes, and does 32 multiply-adds per thread from the tile. Every float loaded from global memory is now reused 32 times, lifting the kernel from $`0.25`$ to about $`8`$ FLOP per byte requested.
 
 **Pedagogical Choice: Why raw CUDA through ctypes?** Triton (Extension 7) generates the thread-to-data mapping for you; that is its value in production and its cost in a course. `cuda_ops.py` follows the same pattern as `simd_ops.py`: it compiles `cuda_sgemm.cu` with `nvcc` on first use, loads it through `ctypes`, and needs no PyTorch. Each stage has its own `extern "C"` entry point that returns the `cudaError_t`, so a failed launch produces a warning before the NumPy fallback rather than a silently mislabeled timing.
 
@@ -996,18 +996,18 @@ def sgemm_tiled(A, B, C):
 
 Napkin Math: Bytes per FLOP in each stage
 
-For one warp at one step $k$ of the inner loop (32 threads, 32 multiply-adds, 64 FLOPs):
+For one warp at one step $`k`$ of the inner loop (32 threads, 32 multiply-adds, 64 FLOPs):
 
-- **Naive:** the `A` reads span 32 rows, so 32 sectors × 32 bytes $= 1024$ bytes for `A`; `B` is one broadcast sector. About $1056$ bytes for 64 FLOPs, or $0.06$ FLOP/byte of traffic requested.
-- **Coalesced:** `B` takes 4 sectors $= 128$ bytes, `A` one broadcast sector. About $160$ bytes for 64 FLOPs, $0.4$ FLOP/byte, a $6.6\times$ cut in traffic for identical arithmetic.
-- **Tiled (TILE = 32):** each thread loads one float of `A` and one of `B` per tile, then performs 32 multiply-adds (64 FLOPs) from shared memory: $64 / 8 = 8$ FLOP/byte from global memory.
+- **Naive:** the `A` reads span 32 rows, so 32 sectors × 32 bytes $`= 1024`$ bytes for `A`; `B` is one broadcast sector. About $`1056`$ bytes for 64 FLOPs, or $`0.06`$ FLOP/byte of traffic requested.
+- **Coalesced:** `B` takes 4 sectors $`= 128`$ bytes, `A` one broadcast sector. About $`160`$ bytes for 64 FLOPs, $`0.4`$ FLOP/byte, a $`6.6\times`$ cut in traffic for identical arithmetic.
+- **Tiled (TILE = 32):** each thread loads one float of `A` and one of `B` per tile, then performs 32 multiply-adds (64 FLOPs) from shared memory: $`64 / 8 = 8`$ FLOP/byte from global memory.
 
 The first change removes wasted sectors; the second removes repeated requests.
 
 
 **The Empirical Scorecard:** [tbl-extensions-cuda](#tbl-extensions-cuda) times `benchmark_stages(n)` on an NVIDIA RTX 4060 Laptop GPU. Each entry is the median of five calls after a warm-up and includes both PCIe copies, as the MPS scorecard does.
 
-| Matrix Dimension ($n$) | `np.matmul` (CPU) | Naive | Coalesced | Tiled |
+| Matrix Dimension ($`n`$) | `np.matmul` (CPU) | Naive | Coalesced | Tiled |
 | ---: | ---: | ---: | ---: | ---: |
 | 256 | 0.06 ms | 0.69 ms | 0.25 ms | 0.23 ms |
 | 1024 | 2.52 ms | 28.3 ms | 4.73 ms | 4.25 ms |
@@ -1017,9 +1017,9 @@ The first change removes wasted sectors; the second removes repeated requests.
 
 <a name="tbl-extensions-cuda"></a>
 
-**CUDA SGEMM stages on one RTX 4060 Laptop GPU, PCIe copies included.** At $n = 2048$ the stages reach 115, 728, and 846 GFLOP/s. Coalescing alone is worth $6.3\times$; tiling adds another 16% at $n = 2048$ and 36% at $n = 4096$. All outputs match `np.matmul` within float32 tolerance.
+**CUDA SGEMM stages on one RTX 4060 Laptop GPU, PCIe copies included.** At $`n = 2048`$ the stages reach 115, 728, and 846 GFLOP/s. Coalescing alone is worth $`6.3\times`$; tiling adds another 16% at $`n = 2048`$ and 36% at $`n = 4096`$. All outputs match `np.matmul` within float32 tolerance.
 
-[tbl-extensions-cuda-ncu](#tbl-extensions-cuda-ncu) shows *why*, using Nsight Compute counters for each kernel alone at $n = 2048$. Nsight Compute locks the GPU clocks while it profiles, so its kernel times run longer than the free-running timings above; compare the stages with each other, not with [tbl-extensions-cuda](#tbl-extensions-cuda).
+[tbl-extensions-cuda-ncu](#tbl-extensions-cuda-ncu) shows *why*, using Nsight Compute counters for each kernel alone at $`n = 2048`$. Nsight Compute locks the GPU clocks while it profiles, so its kernel times run longer than the free-running timings above; compare the stages with each other, not with [tbl-extensions-cuda](#tbl-extensions-cuda).
 
 | Metric (Nsight Compute) | Naive | Coalesced | Tiled |
 | :--- | ---: | ---: | ---: |
@@ -1033,11 +1033,11 @@ The first change removes wasted sectors; the second removes repeated requests.
 
 <a name="tbl-extensions-cuda-ncu"></a>
 
-**What each stage changes, measured by Nsight Compute on the RTX 4060 Laptop GPU at $n = 2048$.** A global load request is one warp-wide load instruction; a sector is 32 bytes.
+**What each stage changes, measured by Nsight Compute on the RTX 4060 Laptop GPU at $`n = 2048`$.** A global load request is one warp-wide load instruction; a sector is 32 bytes.
 
 The counters confirm the napkin math. In the naive kernel each warp alternates a load of `A` that touches 32 sectors with a broadcast load of `B` that touches one, averaging 16.5 sectors per request. Coalescing makes the `B` load 4 sectors and the `A` load a broadcast, averaging 2.5, with exactly the same number of requests. Tiling leaves each request at 4 full sectors but issues 32 times fewer of them.
 
-Notice what does *not* change: DRAM reads stay near 34 MB in every stage, which is just $A$ and $B$ read once ($2 \times 2048^2 \times 4$ bytes $\approx 33.6$ MB). The thread blocks running at any moment share rows of `A` and columns of `B` that are still in the GPU's 32 MB L2 cache, so the re-reads in the first two stages are served on chip, and DRAM is almost idle. The real cost was the flood of requests through L1 and the load/store units: the coalesced kernel keeps the SM 99% busy doing it. Tiling cuts those requests, but the tiled kernel still reaches only a small fraction of the GPU's roughly 15 TFLOP/s float32 peak, because each multiply-add now waits on a shared-memory load. Closing that gap takes register tiling: each thread computes a small block of outputs from values held in registers, the same idea @sec-extensions-register-micro-tiling proposes for the CPU kernel and the step that separates `simd_matmul` from vendor BLAS in Extension 5. Like that project, a register-tiled CUDA stage is left as a next-level extension.
+Notice what does *not* change: DRAM reads stay near 34 MB in every stage, which is just $`A`$ and $`B`$ read once ($`2 \times 2048^2 \times 4`$ bytes $`\approx 33.6`$ MB). The thread blocks running at any moment share rows of `A` and columns of `B` that are still in the GPU's 32 MB L2 cache, so the re-reads in the first two stages are served on chip, and DRAM is almost idle. The real cost was the flood of requests through L1 and the load/store units: the coalesced kernel keeps the SM 99% busy doing it. Tiling cuts those requests, but the tiled kernel still reaches only a small fraction of the GPU's roughly 15 TFLOP/s float32 peak, because each multiply-add now waits on a shared-memory load. Closing that gap takes register tiling: each thread computes a small block of outputs from values held in registers, the same idea @sec-extensions-register-micro-tiling proposes for the CPU kernel and the step that separates `simd_matmul` from vendor BLAS in Extension 5. Like that project, a register-tiled CUDA stage is left as a next-level extension.
 
 ---
 
@@ -1100,7 +1100,7 @@ Isolated micro-benchmarks do not capture end-to-end training dynamics, cache con
    - *Workflow:* Run `tito milestone run 07`. It checks your @sec-acceleration kernels against NumPy on irregular shapes, then times them beside the C++ SIMD kernel, and beside the MPS, CUDA, and Triton kernels when the hardware is present.
 4. **Classroom MLPerf-style check (@sec-benchmarking):**
    - *Module:* `tinytorch.perf.benchmarking`
-   - *Workflow:* Run `MLPerf().run_standard_benchmark(model, "keyword_spotting", test_inputs=inputs, labels=labels)` to report $p_{50}$, $p_{90}$ (gated), and $p_{99}$ latency, inferences per second, and accuracy against a classroom threshold.
+   - *Workflow:* Run `MLPerf().run_standard_benchmark(model, "keyword_spotting", test_inputs=inputs, labels=labels)` to report $`p_{50}`$, $`p_{90}`$ (gated), and $`p_{99}`$ latency, inferences per second, and accuracy against a classroom threshold.
 
 ### Tier 3: Custom Datasets and Pipeline Ingestion
 
@@ -1148,17 +1148,17 @@ Each project below addresses a real systems bottleneck and demonstrates how to r
 
 ### Dynamic Loss Scaling
 
-* **Systems Limitation:** The stock `LossScaler` applies a fixed scale factor ($S = 65,536$). If training encounters large activations, gradient magnitudes can spike, causing multiplied values to exceed the float16 maximum ($65,504$) and overflow to `inf` or `nan`.
+* **Systems Limitation:** The stock `LossScaler` applies a fixed scale factor ($`S = 65,536`$). If training encounters large activations, gradient magnitudes can spike, causing multiplied values to exceed the float16 maximum ($`65,504`$) and overflow to `inf` or `nan`.
 * **The Project:** Implement adaptive loss scaling. After calling `loss.backward()`, scan parameter gradients for `np.isinf` or `np.isnan`. If an overflow is detected:
   1. Skip the `optimizer.step()` call to prevent corrupting parameter weights.
-  2. Halve the scale factor ($S \leftarrow S / 2$).
+  2. Halve the scale factor ($`S \leftarrow S / 2`$).
   3. Reset a consecutive-success step counter.
-  If $M$ consecutive steps complete without any overflow (e.g., $M = 2000$), double the scale factor ($S \leftarrow 2S$) to maintain maximum numerical dynamic range. TinyTorch's `Tensor` stores float32, so test the overflow check by casting scaled gradients to float16 with NumPy.
+  If $`M`$ consecutive steps complete without any overflow (e.g., $`M = 2000`$), double the scale factor ($`S \leftarrow 2S`$) to maintain maximum numerical dynamic range. TinyTorch's `Tensor` stores float32, so test the overflow check by casting scaled gradients to float16 with NumPy.
 
 ### Register Micro-Tiling
 
-* **Systems Limitation:** Stock `simd_matmul` tiles matrices at the L1 cache level ($64 \times 64$). However, the innermost loop accumulates scalar products back into memory, keeping CPU vector execution units waiting on L1 data cache load-store latency.
-* **The Project:** Implement an $8 \times 4$ register micro-kernel in `cpp_simd_gemm.cpp`. Unroll the inner loop so that an $8 \times 4$ block of intermediate accumulation registers is kept alive in CPU vector registers (AVX2/NEON) throughout the $K$-dimension reduction, storing results back to DRAM only when the tile is complete. Benchmark the micro-kernel against `simd_matmul` and quantify the GFLOP/s improvement.
+* **Systems Limitation:** Stock `simd_matmul` tiles matrices at the L1 cache level ($`64 \times 64`$). However, the innermost loop accumulates scalar products back into memory, keeping CPU vector execution units waiting on L1 data cache load-store latency.
+* **The Project:** Implement an $`8 \times 4`$ register micro-kernel in `cpp_simd_gemm.cpp`. Unroll the inner loop so that an $`8 \times 4`$ block of intermediate accumulation registers is kept alive in CPU vector registers (AVX2/NEON) throughout the $`K`$-dimension reduction, storing results back to DRAM only when the tile is complete. Benchmark the micro-kernel against `simd_matmul` and quantify the GFLOP/s improvement.
 
 ### Model-Wide LoRA Injection Hook
 
@@ -1171,8 +1171,8 @@ Each project below addresses a real systems bottleneck and demonstrates how to r
 
 ### FlashAttention and SRAM-Aware Tiling
 
-* **Systems Limitation:** Standard attention (@sec-attention) evaluates $O = \text{softmax}(Q K^T / \sqrt{d_k}) V$ by materializing the full intermediate $S \times S$ attention score matrix in high-bandwidth memory (DRAM). For a sequence length of $S = 4096$ with 32 heads, storing the attention score and weight matrices requires about 4 GB per sequence in float32. The operation is severely memory-bandwidth bound: the processor spends most of its execution cycles reading and writing the $S \times S$ matrix across the memory bus rather than performing floating-point math.
-* **The Project:** Implement a custom `FlashAttentionFunction` subclassing `Function`. Tile the $Q, K, V$ matrices into blocks ($B_r \times d$ and $B_c \times d$) sized to fit entirely inside fast on-chip memory (CPU L1/L2 cache or GPU shared memory). Instead of materializing the $S \times S$ matrix, use the **online softmax** algorithm (maintaining running maximum scalars $m_i$ and running sum scalars $l_i$ per row block) to incrementally update the output accumulator $O_i$ as column blocks of $K$ and $V$ stream through:
+* **Systems Limitation:** Standard attention (@sec-attention) evaluates $`O = \text{softmax}(Q K^T / \sqrt{d_k}) V`$ by materializing the full intermediate $`S \times S`$ attention score matrix in high-bandwidth memory (DRAM). For a sequence length of $`S = 4096`$ with 32 heads, storing the attention score and weight matrices requires about 4 GB per sequence in float32. The operation is severely memory-bandwidth bound: the processor spends most of its execution cycles reading and writing the $`S \times S`$ matrix across the memory bus rather than performing floating-point math.
+* **The Project:** Implement a custom `FlashAttentionFunction` subclassing `Function`. Tile the $`Q, K, V`$ matrices into blocks ($`B_r \times d`$ and $`B_c \times d`$) sized to fit entirely inside fast on-chip memory (CPU L1/L2 cache or GPU shared memory). Instead of materializing the $`S \times S`$ matrix, use the **online softmax** algorithm (maintaining running maximum scalars $`m_i`$ and running sum scalars $`l_i`$ per row block) to incrementally update the output accumulator $`O_i`$ as column blocks of $`K`$ and $`V`$ stream through:
   ```math
   m_i^{\text{new}} = \max(m_i, \max(S_i)), \quad l_i^{\text{new}} = e^{m_i - m_i^{\text{new}}} l_i + \sum e^{S_i - m_i^{\text{new}}}
   ```
@@ -1183,13 +1183,13 @@ Each project below addresses a real systems bottleneck and demonstrates how to r
   ```math
   O_i^{\text{final}} = \text{diag}(l_i^{\text{final}})^{-1} O_i
   ```
-  In the backward pass, recompute the attention weights on-the-fly from the cached $Q, K, V$ blocks, completely eliminating the $O(S^2)$ memory footprint. Benchmark the tiled attention function against stock `attention.py` across sequence lengths $`S \in \{512, 1024, 2048, 4096\}`$ using `precise_timer` and `Profiler.measure_memory`.
+  In the backward pass, recompute the attention weights on-the-fly from the cached $`Q, K, V`$ blocks, completely eliminating the $`O(S^2)`$ memory footprint. Benchmark the tiled attention function against stock `attention.py` across sequence lengths $`S \in \{512, 1024, 2048, 4096\}`$ using `precise_timer` and `Profiler.measure_memory`.
 
 <a name="fig-flashattention-sram-tiling"></a>
 
 ![Diagram contrasting standard attention DRAM memory wall with FlashAttention SRAM online softmax accumulation.](media/6642c68e89b65a2c4020e572.svg)
 
-**FlashAttention SRAM-aware tiling vs. standard attention DRAM wall**: Standard attention incurs multiple high-latency DRAM round-trips to materialize the full $S \times S$ score and weight matrices. FlashAttention partitions $Q, K, V$ into small SRAM-sized blocks ($B_r, B_c \ll S$) and employs online softmax updates directly in on-chip fast memory, completely eliminating the $O(S^2)$ DRAM memory footprint.
+**FlashAttention SRAM-aware tiling vs. standard attention DRAM wall**: Standard attention incurs multiple high-latency DRAM round-trips to materialize the full $`S \times S`$ score and weight matrices. FlashAttention partitions $`Q, K, V`$ into small SRAM-sized blocks ($`B_r, B_c \ll S`$) and employs online softmax updates directly in on-chip fast memory, completely eliminating the $`O(S^2)`$ DRAM memory footprint.
 
 ### Hardware Simulation and Memory Tracing (SCALE-Sim Integration)
 
@@ -1197,16 +1197,16 @@ Each project below addresses a real systems bottleneck and demonstrates how to r
 ![Two-dimensional systolic array grid illustrating diagonal wavefront dataflow and rhythmic lock-step execution across processing elements.](media/35ce3e0b007295bdf82c4c0c.svg)
 
 
-*2D Systolic Wavefront: Processing elements stream activation and weight operands in rhythmic lock-step, with the far corner starting at cycle $2N - 1$.*
+*2D Systolic Wavefront: Processing elements stream activation and weight operands in rhythmic lock-step, with the far corner starting at cycle $`2N - 1`$.*
 
 
-* **Systems Limitation:** Profiling on a host CPU or GPU measures total runtime, but cannot answer architectural design questions: How many multiply-accumulate (MAC) units in a 2D systolic array are actually used? Would doubling the on-chip SRAM buffer eliminate DRAM stall cycles? What array aspect ratio ($128 \times 128$ vs. $256 \times 64$) achieves optimal utilization for a specific model?
+* **Systems Limitation:** Profiling on a host CPU or GPU measures total runtime, but cannot answer architectural design questions: How many multiply-accumulate (MAC) units in a 2D systolic array are actually used? Would doubling the on-chip SRAM buffer eliminate DRAM stall cycles? What array aspect ratio ($`128 \times 128`$ vs. $`256 \times 64`$) achieves optimal utilization for a specific model?
 
 * **The Project:** Build an architectural memory-tracing extension that interfaces TinyTorch with **SCALE-Sim** (Systolic CNN Accelerator Simulator) or an equivalent cycle-accurate hardware simulator:
   1. Author a tracer hook or custom `SimulatedLinear` layer that intercepts GEMM operations in TinyTorch models.
-  2. For every matrix multiplication $Y = X W$, extract the target dimensions $(M, K, N)$ and generate memory read/write address request streams for matrices $A$, $B$, and $C$.
+  2. For every matrix multiplication $`Y = X W`$, extract the target dimensions $`(M, K, N)`$ and generate memory read/write address request streams for matrices $`A`$, $`B`$, and $`C`$.
   3. Export a SCALE-Sim-compatible workload topology file listing layer dimensions and dataflows (e.g., Weight Stationary `WS`, Output Stationary `OS`, or Input Stationary `IS`).
-  4. Run the SCALE-Sim simulation from Python via `subprocess` to obtain cycle counts, buffer hit rates, and DRAM bandwidth requirements. Compare the simulated cycles and bandwidth stalls of `TinyGPT` projections across different array dimensions ($32 \times 32$ edge accelerator vs. $128 \times 128$ datacenter systolic array).
+  4. Run the SCALE-Sim simulation from Python via `subprocess` to obtain cycle counts, buffer hit rates, and DRAM bandwidth requirements. Compare the simulated cycles and bandwidth stalls of `TinyGPT` projections across different array dimensions ($`32 \times 32`$ edge accelerator vs. $`128 \times 128`$ datacenter systolic array).
 
 ### The Data Systems Extension: Offline Micro-Datasets and Compiler Gating (TinyVerse)
 
@@ -1237,7 +1237,7 @@ The mechanisms demonstrated in TinyTorch extensions reflect the exact techniques
 
 Production systems build atop these contracts through three key architectural evolutions:
 
-1. **Vendor Libraries and Polyhedral Generation:** While `simd_matmul` relies on fixed $64 \times 64$ cache tiling, production GEMM runtimes dispatch to vendor-tuned micro-kernels (NVIDIA cuBLAS, CUTLASS, or Apple Accelerate). These libraries dynamically select tile sizes, pack submatrices into contiguous memory layouts to avoid cache associativity thrashing, and schedule register allocations around pipeline latency.
+1. **Vendor Libraries and Polyhedral Generation:** While `simd_matmul` relies on fixed $`64 \times 64`$ cache tiling, production GEMM runtimes dispatch to vendor-tuned micro-kernels (NVIDIA cuBLAS, CUTLASS, or Apple Accelerate). These libraries dynamically select tile sizes, pack submatrices into contiguous memory layouts to avoid cache associativity thrashing, and schedule register allocations around pipeline latency.
 2. **Persistent Device Memory Pipelines:** TinyTorch extensions copy data between host memory and accelerator buffers on every invocation. Industrial training loops allocate tensor storage directly on high-bandwidth device memory (HBM), keeping weights, activations, and gradient accumulators resident on the device across thousands of successive training iterations. Host communication is restricted to asynchronous checkpointing and metric reporting.
 3. **Automated Compiler Lowering:** Rather than manually authoring separate AST tracers and custom kernels for each operator permutation, production frameworks rely on automated JIT compilation pipelines that synthesize optimal kernels directly from execution graphs.
 
@@ -1260,12 +1260,12 @@ The foundational principle remains invariant across all layers: whether hand-cra
 
 The extensions ecosystem expands TinyTorch beyond its core 20 modules into the realm of production systems performance:
 
-- `LoRALinear` freezes base weights and trains rank-$r$ adapters, reducing Adam optimizer state memory by more than 98%.
-- `checkpoint` drops intermediate forward activations and recomputes them during backpropagation, reducing peak activation memory scaling from $O(L)$ to $O(\sqrt{L})$.
+- `LoRALinear` freezes base weights and trains rank-$`r`$ adapters, reducing Adam optimizer state memory by more than 98%.
+- `checkpoint` drops intermediate forward activations and recomputes them during backpropagation, reducing peak activation memory scaling from $`O(L)`$ to $`O(\sqrt{L})`$.
 - `LossScaler` shifts gradient values into the normalized exponent range of IEEE 754 float16, preventing catastrophic gradient underflow during mixed-precision training.
 - `compile_graph` traces define-by-run computation into a single Python expression, the capture step that a fusion compiler lowers into one loop; for the example chain such a loop would remove a third of DRAM traffic with full-size operands, or half with broadcast scalars.
-- `simd_matmul` and `simd_fused_bias_gelu` pass raw memory pointers across `ctypes` to compiled C++ kernels, using cache tiling and CPU SIMD vector registers to deliver up to a $175\times$ speedup over interpreted Python and an $8.6\times$ speedup over unfused activations.
-- `mps_matmul` and `triton_fused_gelu` demonstrate hardware accelerator offloading, validating through napkin math why arithmetic intensity ($n/6$ FLOP/byte) dictates when offloading pays for data transfer costs.
+- `simd_matmul` and `simd_fused_bias_gelu` pass raw memory pointers across `ctypes` to compiled C++ kernels, using cache tiling and CPU SIMD vector registers to deliver up to a $`175\times`$ speedup over interpreted Python and an $`8.6\times`$ speedup over unfused activations.
+- `mps_matmul` and `triton_fused_gelu` demonstrate hardware accelerator offloading, validating through napkin math why arithmetic intensity ($`n/6`$ FLOP/byte) dictates when offloading pays for data transfer costs.
 - `cuda_matmul` computes the same product with three CUDA kernels, showing that coalesced access and shared-memory tiling change the memory requests and not the arithmetic.
 
 The central lesson of this chapter is the empirical invariant of systems engineering: **an optimization is only verified when its numerical outputs match a trusted reference and its performance is measured directly on target hardware.**

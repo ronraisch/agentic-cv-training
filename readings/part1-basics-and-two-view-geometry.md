@@ -99,13 +99,13 @@ The camera model for perspective projection is a linear map between homogeneous 
 \lambda \mathbf{x} = \mathtt{P}\,\mathbf{X}
 ```
 
-e.g. if $\mathtt{P} = [\mathtt{I} \mid 0]$ then
+e.g. if $`\mathtt{P} = [\mathtt{I} \mid 0]`$ then
 
 ```math
 x = \frac{\mathrm{X}}{\mathrm{Z}} \qquad y = \frac{\mathrm{Y}}{\mathrm{Z}}
 ```
 
-- $\mathtt{P}$ has 11 degrees of freedom (essential parameters).
+- $`\mathtt{P}`$ has 11 degrees of freedom (essential parameters).
 
 ## Camera calibration and pose
 
@@ -113,12 +113,12 @@ x = \frac{\mathrm{X}}{\mathrm{Z}} \qquad y = \frac{\mathrm{Y}}{\mathrm{Z}}
 \mathtt{P} = \mathtt{K}\,[\,\mathtt{R} \mid \mathbf{t}\,]
 ```
 
-- $\mathtt{K}$: internal calibration
-- $\mathtt{R}$: rotation, and $\mathbf{t}$: translation, from world to camera coordinate frame
+- $`\mathtt{K}`$: internal calibration
+- $`\mathtt{R}`$: rotation, and $`\mathbf{t}`$: translation, from world to camera coordinate frame
 
 ![P = K[R|t] with camera and world coordinate frames](images/p1-calibration-equation.png)
 
-$\mathtt{K}$ is a $3\times3$ upper triangular matrix, called the camera calibration matrix:
+$`\mathtt{K}`$ is a $`3\times3`$ upper triangular matrix, called the camera calibration matrix:
 
 ```math
 \mathtt{K} = \begin{bmatrix} \alpha_x & s & x_0 \\ & \alpha_y & y_0 \\ & & 1 \end{bmatrix}
@@ -128,9 +128,9 @@ $\mathtt{K}$ is a $3\times3$ upper triangular matrix, called the camera calibrat
 
 There are five parameters:
 
-1. The **scaling** in the image $x$ and $y$ directions, $\alpha_x$ and $\alpha_y$.
-2. The **principal point** $(x_0, y_0)$, which is the point where the optic axis intersects the image plane.
-3. The **skew** $s$, which is the angle between the image $x$ and $y$ axes.
+1. The **scaling** in the image $`x`$ and $`y`$ directions, $`\alpha_x`$ and $`\alpha_y`$.
+2. The **principal point** $`(x_0, y_0)`$, which is the point where the optic axis intersects the image plane.
+3. The **skew** $`s`$, which is the angle between the image $`x`$ and $`y`$ axes.
 
 ## Weak Perspective
 
@@ -152,7 +152,7 @@ A generalization is the **affine camera**
 \mathtt{P} = \begin{bmatrix} m_{11} & m_{12} & m_{13} & t_1 \\ m_{21} & m_{22} & m_{23} & t_2 \\ 0 & 0 & 0 & 1 \end{bmatrix}
 ```
 
-The matrix $\mathtt{M}_{2\times3}$ has rank two.
+The matrix $`\mathtt{M}_{2\times3}`$ has rank two.
 
 Projection under an affine camera is a linear mapping on **non**-homogeneous coordinates composed with a translation:
 
@@ -163,7 +163,7 @@ Projection under an affine camera is a linear mapping on **non**-homogeneous coo
 + \begin{pmatrix} t_1 \\ t_2 \end{pmatrix}
 ```
 
-- The point $(t_1, t_2)^\top$ is the image of the world origin.
+- The point $`(t_1, t_2)^\top`$ is the image of the world origin.
 - The centre of the affine camera is at infinity.
 - An affine camera has 8 degrees of freedom.
 - It models weak-perspective and para-perspective.
@@ -174,7 +174,7 @@ Projection under an affine camera is a linear mapping on **non**-homogeneous coo
 
 ![A world plane π imaged by a camera with centre C](images/p1-plane-to-image.png)
 
-Choose the world coordinate system such that the plane of the points has zero z coordinate. Then the $3\times4$ matrix $\mathtt{P}$ reduces to
+Choose the world coordinate system such that the plane of the points has zero z coordinate. Then the $`3\times4`$ matrix $`\mathtt{P}`$ reduces to
 
 ```math
 \begin{pmatrix} x_1 \\ x_2 \\ x_3 \end{pmatrix} =
@@ -185,7 +185,7 @@ Choose the world coordinate system such that the plane of the points has zero z 
 \begin{pmatrix} \mathsf{x} \\ \mathsf{y} \\ 1 \end{pmatrix}
 ```
 
-which is a $3\times3$ matrix representing a general plane to plane projective transformation.
+which is a $`3\times3`$ matrix representing a general plane to plane projective transformation.
 
 ## Projective transformations continued
 
@@ -195,7 +195,7 @@ which is a $3\times3$ matrix representing a general plane to plane projective tr
 \begin{pmatrix} x_1 \\ x_2 \\ x_3 \end{pmatrix}
 ```
 
-or $\mathbf{x}' = \mathtt{H}\mathbf{x}$, where $\mathtt{H}$ is a $3\times3$ non-singular homogeneous matrix.
+or $`\mathbf{x}' = \mathtt{H}\mathbf{x}`$, where $`\mathtt{H}`$ is a $`3\times3`$ non-singular homogeneous matrix.
 
 ![Projective map between planes π and π'](images/p1-homography-planes.png)
 
@@ -206,9 +206,9 @@ or $\mathbf{x}' = \mathtt{H}\mathbf{x}$, where $\mathtt{H}$ is a $3\times3$ non-
 
 ## Four points define a projective transformation
 
-**Given** $n$ point correspondences $`\{x_i, y_i\} \leftrightarrow \{x'_i, y'_i\}`$
+**Given** $`n`$ point correspondences $`\{x_i, y_i\} \leftrightarrow \{x'_i, y'_i\}`$
 
-**Compute** $\mathtt{H}$ such that $\mathbf{x}'_i = \mathtt{H}\mathbf{x}_i$
+**Compute** $`\mathtt{H}`$ such that $`\mathbf{x}'_i = \mathtt{H}\mathbf{x}_i`$
 
 - Each point correspondence gives two constraints
 
@@ -217,7 +217,7 @@ x' = \frac{x'_1}{x'_3} = \frac{h_{11}x + h_{12}y + h_{13}}{h_{31}x + h_{32}y + h
 y' = \frac{x'_2}{x'_3} = \frac{h_{21}x + h_{22}y + h_{23}}{h_{31}x + h_{32}y + h_{33}}
 ```
 
-and multiplying out generates two **linear** equations for the elements of $\mathtt{H}$
+and multiplying out generates two **linear** equations for the elements of $`\mathtt{H}`$
 
 ```math
 \begin{aligned}
@@ -226,7 +226,7 @@ y'\,(h_{31}x + h_{32}y + h_{33}) &= h_{21}x + h_{22}y + h_{23}
 \end{aligned}
 ```
 
-- If $n \geq 4$ (no three points collinear), then $\mathtt{H}$ is determined uniquely.
+- If $`n \geq 4`$ (no three points collinear), then $`\mathtt{H}`$ is determined uniquely.
 - The converse of this is that it is possible to transform any four points in general position to any other four points in general position by a projectivity.
 
 ## The importance of the camera centre
@@ -252,7 +252,7 @@ y'\,(h_{31}x + h_{32}y + h_{33}) &= h_{21}x + h_{22}y + h_{23}
 
 The synthetic images are produced by projectively warping the original image so that four corners of an imaged rectangle map to the corners of a rectangle. Both warpings correspond to a synthetic rotation of the camera about the (fixed) camera centre.
 
-For a rotation $\mathtt{H} = \mathtt{KRK}^{-1}$
+For a rotation $`\mathtt{H} = \mathtt{KRK}^{-1}`$
 
 ## Example III: Building panoramic mosaics
 
@@ -292,7 +292,7 @@ Camera centres **not** coincident
 
 ## Notation
 
-The two cameras are P and P′, and a 3D point $\mathbf{X}$ is imaged as
+The two cameras are P and P′, and a 3D point $`\mathbf{X}`$ is imaged as
 
 ```math
 \mathbf{x} = \mathtt{P}\mathbf{X} \qquad \mathbf{x}' = \mathtt{P}'\mathbf{X}
@@ -360,17 +360,17 @@ The camera centres, corresponding points and scene point lie in a single plane, 
 
 ![Epipoles and left and right epipolar lines](images/p1-nomenclature.png)
 
-- The **epipolar line** $\mathbf{l}'$ is the image of the ray through $\mathbf{x}$
-- The **epipole** $\mathbf{e}$ is the point of intersection of the line joining the camera centres with the image plane
+- The **epipolar line** $`\mathbf{l}'`$ is the image of the ray through $`\mathbf{x}`$
+- The **epipole** $`\mathbf{e}`$ is the point of intersection of the line joining the camera centres with the image plane
   - this line is the **baseline** for a stereo rig, and
   - the translation vector for a moving camera
-- The epipole is the image of the centre of the other camera: $\mathbf{e} = \mathtt{P}\mathbf{C}'$, $\mathbf{e}' = \mathtt{P}'\mathbf{C}$
+- The epipole is the image of the centre of the other camera: $`\mathbf{e} = \mathtt{P}\mathbf{C}'`$, $`\mathbf{e}' = \mathtt{P}'\mathbf{C}`$
 
 ## The epipolar pencil
 
 ![Epipolar planes rotating about the baseline](images/p1-epipolar-pencil.png)
 
-As the position of the 3D point $\mathbf{X}$ varies, the epipolar planes "rotate" about the baseline. This family of planes is known as an **epipolar pencil**. All epipolar lines intersect at the epipole.
+As the position of the 3D point $`\mathbf{X}`$ varies, the epipolar planes "rotate" about the baseline. This family of planes is known as an **epipolar pencil**. All epipolar lines intersect at the epipole.
 
 (a pencil is a one parameter family)
 
@@ -392,7 +392,7 @@ Note, epipolar lines are in general **not** parallel
 
 ## Homogeneous notation for lines
 
-Recall that a point $(x, y)$ in 2D is represented by the homogeneous 3-vector $\mathbf{x} = (x_1, x_2, x_3)^\top$, where $x = x_1/x_3,\; y = x_2/x_3$
+Recall that a point $`(x, y)`$ in 2D is represented by the homogeneous 3-vector $`\mathbf{x} = (x_1, x_2, x_3)^\top`$, where $`x = x_1/x_3,\; y = x_2/x_3`$
 
 A **line** in 2D is represented by the homogeneous 3-vector
 
@@ -400,13 +400,13 @@ A **line** in 2D is represented by the homogeneous 3-vector
 \mathbf{l} = \begin{pmatrix} l_1 \\ l_2 \\ l_3 \end{pmatrix}
 ```
 
-which is the line $l_1 x + l_2 y + l_3 = 0$.
+which is the line $`l_1 x + l_2 y + l_3 = 0`$.
 
-**Example** represent the line $y = 1$ as a homogeneous vector.
+**Example** represent the line $`y = 1`$ as a homogeneous vector.
 
-Write the line as $-y + 1 = 0$ then $l_1 = 0, l_2 = -1, l_3 = 1$, and $\mathbf{l} = (0, -1, 1)^\top$.
+Write the line as $`-y + 1 = 0`$ then $`l_1 = 0, l_2 = -1, l_3 = 1`$, and $`\mathbf{l} = (0, -1, 1)^\top`$.
 
-Note that $\mu(l_1 x + l_2 y + l_3) = 0$ represents the same line (only the ratio of the homogeneous line coordinates is significant).
+Note that $`\mu(l_1 x + l_2 y + l_3) = 0`$ represents the same line (only the ratio of the homogeneous line coordinates is significant).
 
 Writing both the point and line in homogeneous coordinates gives
 
@@ -414,13 +414,13 @@ Writing both the point and line in homogeneous coordinates gives
 l_1 x_1 + l_2 x_2 + l_3 x_3 = 0
 ```
 
-- **point on line** $\quad \mathbf{l}.\mathbf{x} = 0$ or $\mathbf{l}^\top\mathbf{x} = 0$ or $\mathbf{x}^\top\mathbf{l} = 0$
+- **point on line** $`\quad \mathbf{l}.\mathbf{x} = 0`$ or $`\mathbf{l}^\top\mathbf{x} = 0`$ or $`\mathbf{x}^\top\mathbf{l} = 0`$
 
 ![Point x on line l](images/p1-point-on-line.png)
 
 ## Lines and points: cross products
 
-- The line $\mathbf{l}$ through the two points $\mathbf{p}$ and $\mathbf{q}$ is $\mathbf{l} = \mathbf{p} \times \mathbf{q}$
+- The line $`\mathbf{l}`$ through the two points $`\mathbf{p}`$ and $`\mathbf{q}`$ is $`\mathbf{l} = \mathbf{p} \times \mathbf{q}`$
 
 ![Line l through points p and q](images/p1-line-two-points.png)
 
@@ -430,9 +430,9 @@ l_1 x_1 + l_2 x_2 + l_3 x_3 = 0
 \mathbf{l}.\mathbf{p} = (\mathbf{p}\times\mathbf{q}).\mathbf{p} = 0 \qquad \mathbf{l}.\mathbf{q} = (\mathbf{p}\times\mathbf{q}).\mathbf{q} = 0
 ```
 
-- The intersection of two lines $\mathbf{l}$ and $\mathbf{m}$ is the point $\mathbf{x} = \mathbf{l} \times \mathbf{m}$
+- The intersection of two lines $`\mathbf{l}`$ and $`\mathbf{m}`$ is the point $`\mathbf{x} = \mathbf{l} \times \mathbf{m}`$
 
-**Example:** compute the point of intersection of the two lines $\mathbf{l}$ and $\mathbf{m}$ in the figure below
+**Example:** compute the point of intersection of the two lines $`\mathbf{l}`$ and $`\mathbf{m}`$ in the figure below
 
 ![Lines y = 1 and x = 2](images/p1-line-intersection.png)
 
@@ -451,7 +451,7 @@ which is the point (2,1)
 
 ## Matrix representation of the vector cross product
 
-The vector product $\mathbf{v}\times\mathbf{x}$ can be represented as a matrix multiplication
+The vector product $`\mathbf{v}\times\mathbf{x}`$ can be represented as a matrix multiplication
 
 ```math
 \mathbf{v}\times\mathbf{x} = \begin{pmatrix} v_2x_3 - v_3x_2 \\ v_3x_1 - v_1x_3 \\ v_1x_2 - v_2x_1 \end{pmatrix} = [\mathbf{v}]_\times \mathbf{x}
@@ -463,8 +463,8 @@ where
 [\mathbf{v}]_\times = \begin{bmatrix} 0 & -v_3 & v_2 \\ v_3 & 0 & -v_1 \\ -v_2 & v_1 & 0 \end{bmatrix}
 ```
 
-- $[\mathbf{v}]_\times$ is a $3\times3$ skew-symmetric matrix of rank 2.
-- $\mathbf{v}$ is the null-vector of $[\mathbf{v}]_\times$, since $\mathbf{v}\times\mathbf{v} = [\mathbf{v}]_\times\mathbf{v} = \mathbf{0}$.
+- $`[\mathbf{v}]_\times`$ is a $`3\times3`$ skew-symmetric matrix of rank 2.
+- $`\mathbf{v}`$ is the null-vector of $`[\mathbf{v}]_\times`$, since $`\mathbf{v}\times\mathbf{v} = [\mathbf{v}]_\times\mathbf{v} = \mathbf{0}`$.
 
 ## Algebraic representation of epipolar geometry
 
@@ -477,9 +477,9 @@ We know that the epipolar geometry defines a mapping
 ![Mapping from a point x to the epipolar line l'](images/p1-map-x-to-line.png)
 
 - the map only depends on the cameras P, P′ (not on structure)
-- it will be shown that the map is **linear** and can be written as $\mathbf{l}' = \mathtt{F}\mathbf{x}$ where $\mathtt{F}$ is a $3\times3$ matrix called the **fundamental matrix**
+- it will be shown that the map is **linear** and can be written as $`\mathbf{l}' = \mathtt{F}\mathbf{x}`$ where $`\mathtt{F}`$ is a $`3\times3`$ matrix called the **fundamental matrix**
 
-For corresponding points $\mathbf{x}$ and $\mathbf{x}'$,
+For corresponding points $`\mathbf{x}`$ and $`\mathbf{x}'`$,
 
 ```math
 \mathbf{x}'^\top \mathtt{F}\mathbf{x} = 0
@@ -489,9 +489,9 @@ For corresponding points $\mathbf{x}$ and $\mathbf{x}'$,
 
 ![Point transfer via the plane π, and the epipolar line l'](images/p1-f-derivation.png)
 
-**Step 1:** Point transfer via a plane $\mathbf{x}' = \mathtt{H}_\pi \mathbf{x}$
+**Step 1:** Point transfer via a plane $`\mathbf{x}' = \mathtt{H}_\pi \mathbf{x}`$
 
-**Step 2:** Construct the epipolar line $\mathbf{l}' = \mathbf{e}'\times\mathbf{x}' = [\mathbf{e}']_\times\mathbf{x}'$
+**Step 2:** Construct the epipolar line $`\mathbf{l}' = \mathbf{e}'\times\mathbf{x}' = [\mathbf{e}']_\times\mathbf{x}'`$
 
 ```math
 \mathbf{l}' = [\mathbf{e}']_\times \mathtt{H}_\pi \mathbf{x} = \mathtt{F}\mathbf{x}
@@ -501,7 +501,7 @@ For corresponding points $\mathbf{x}$ and $\mathbf{x}'$,
 \mathtt{F} = [\mathbf{e}']_\times \mathtt{H}_\pi
 ```
 
-This shows that $\mathtt{F}$ is a $3\times3$ rank 2 matrix.
+This shows that $`\mathtt{F}`$ is a $`3\times3`$ rank 2 matrix.
 
 ## The Fundamental matrix properties
 
@@ -509,12 +509,12 @@ This shows that $\mathtt{F}$ is a $3\times3$ rank 2 matrix.
 \mathbf{x}'^\top \mathtt{F}\,\mathbf{x} = 0 \qquad\qquad \mathbf{l}' = \mathtt{F}\,\mathbf{x}
 ```
 
-- $\mathtt{F}$ is a $3\times3$ rank 2 homogeneous matrix
-- $\mathtt{F}^\top\mathbf{e}' = \mathbf{0}$
+- $`\mathtt{F}`$ is a $`3\times3`$ rank 2 homogeneous matrix
+- $`\mathtt{F}^\top\mathbf{e}' = \mathbf{0}`$
 - It has 7 degrees of freedom
 - Compute from 7 (or more) image point correspondences
 - Compute from camera matrices:
-  If $\mathtt{P} = [\mathtt{I} \mid \mathbf{0}]$ and $\mathtt{P}' = [\mathtt{M} \mid \mathbf{m}]$, then $\mathtt{F} = [\mathbf{m}]_\times\mathtt{M}$
+  If $`\mathtt{P} = [\mathtt{I} \mid \mathbf{0}]`$ and $`\mathtt{P}' = [\mathtt{M} \mid \mathbf{m}]`$, then $`\mathtt{F} = [\mathbf{m}]_\times\mathtt{M}`$
 
 <!-- reading-navigation -->
 [← Previous · Finding Lane Lines on the Road](finding-lane-lines-on-the-road.md) · [Contents](README.md) · [Next · Multiple View Geometry — Part 2: Reconstruction and Estimation →](part2-reconstruction-and-estimation.md)

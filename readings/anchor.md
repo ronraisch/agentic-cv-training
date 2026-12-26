@@ -50,27 +50,27 @@ torch.set_printoptions(2)  # Simplify printing accuracy
 
 ## Generating Multiple Anchor Boxes
 
-Suppose that the input image has a height of $h$ and width of $w$. 
+Suppose that the input image has a height of $`h`$ and width of $`w`$.
 We generate anchor boxes with different shapes centered on each pixel of the image.
-Let the *scale* be $s\in (0, 1]$ and
-the *aspect ratio* (ratio of width to height) is $r > 0$. 
-Then [**the width and height of the anchor box are $ws\sqrt{r}$ and $hs/\sqrt{r}$, respectively.**]
+Let the *scale* be $`s\in (0, 1]`$ and
+the *aspect ratio* (ratio of width to height) is $`r > 0`$.
+Then [**the width and height of the anchor box are $`ws\sqrt{r}`$ and $`hs/\sqrt{r}`$, respectively.**]
 Note that when the center position is given, an anchor box with known width and height is determined.
 
 To generate multiple anchor boxes with different shapes,
 let's set a series of scales
-$s_1,\ldots, s_n$ and 
-a series of aspect ratios $r_1,\ldots, r_m$.
+$`s_1,\ldots, s_n`$ and
+a series of aspect ratios $`r_1,\ldots, r_m`$.
 When using all the combinations of these scales and aspect ratios with each pixel as the center,
-the input image will have a total of $whnm$ anchor boxes. Although these anchor boxes may cover all the
+the input image will have a total of $`whnm`$ anchor boxes. Although these anchor boxes may cover all the
 ground-truth bounding boxes, the computational complexity is easily too high.
 In practice,
 we can only (**consider those combinations
-containing**) $s_1$ or $r_1$:
+containing**) $`s_1`$ or $`r_1`$:
 
-(**$(s_1, r_1), (s_1, r_2), \ldots, (s_1, r_m), (s_2, r_1), (s_3, r_1), \ldots, (s_n, r_1).$**)
+(**$`(s_1, r_1), (s_1, r_2), \ldots, (s_1, r_m), (s_2, r_1), (s_3, r_1), \ldots, (s_n, r_1).`$**)
 
-That is to say, the number of anchor boxes centered on the same pixel is $n+m-1$. For the entire input image, we will generate a total of $wh(n+m-1)$ anchor boxes.
+That is to say, the number of anchor boxes centered on the same pixel is $`n+m-1`$. For the entire input image, we will generate a total of $`wh(n+m-1)`$ anchor boxes.
 
 The above method of generating anchor boxes is implemented in the following `multibox_prior` function. We specify the input image, a list of scales, and a list of aspect ratios, then this function will return all the anchor boxes.
 
@@ -184,7 +184,7 @@ Y.shape
 After changing the shape of the anchor box variable `Y` to (image height, image width, number of anchor boxes centered on the same pixel, 4),
 we can obtain all the anchor boxes centered on a specified pixel position.
 In the following,
-we [**access the first anchor box centered on (250, 250)**]. It has four elements: the $(x, y)$-axis coordinates at the upper-left corner and the $(x, y)$-axis coordinates at the lower-right corner of the anchor box.
+we [**access the first anchor box centered on (250, 250)**]. It has four elements: the $`(x, y)`$-axis coordinates at the upper-left corner and the $`(x, y)`$-axis coordinates at the lower-right corner of the anchor box.
 The coordinate values of both axes
 are divided by the width and height of the image, respectively.
 
@@ -223,7 +223,7 @@ def show_bboxes(axes, bboxes, labels=None, colors=None):
                       bbox=dict(facecolor=color, lw=0))
 ```
 
-As we just saw, the coordinate values of the $x$ and $y$ axes in the variable `boxes` have been divided by the width and height of the image, respectively.
+As we just saw, the coordinate values of the $`x`$ and $`y`$ axes in the variable `boxes` have been divided by the width and height of the image, respectively.
 When drawing anchor boxes,
 we need to restore their original coordinate values;
 thus, we define variable `bbox_scale` below. 
@@ -247,7 +247,7 @@ We just mentioned that an anchor box "well" surrounds the dog in the image.
 If the ground-truth bounding box of the object is known, how can "well" here be quantified?
 Intuitively, we can measure the similarity between
 the anchor box and the ground-truth bounding box.
-We know that the *Jaccard index* can measure the similarity between two sets. Given sets $\mathcal{A}$ and $\mathcal{B}$, their Jaccard index is the size of their intersection divided by the size of their union:
+We know that the *Jaccard index* can measure the similarity between two sets. Given sets $`\mathcal{A}`$ and $`\mathcal{B}`$, their Jaccard index is the size of their intersection divided by the size of their union:
 
 ```math
 J(\mathcal{A},\mathcal{B}) = \frac{\left|\mathcal{A} \cap \mathcal{B}\right|}{\left| \mathcal{A} \cup \mathcal{B}\right|}.
@@ -347,22 +347,22 @@ closest ground-truth bounding boxes to anchor boxes.
 ### [**Assigning Ground-Truth Bounding Boxes to Anchor Boxes**]
 
 Given an image,
-suppose that the anchor boxes are $A_1, A_2, \ldots, A_{n_a}$ and the ground-truth bounding boxes are $B_1, B_2, \ldots, B_{n_b}$, where $n_a \geq n_b$.
-Let's define a matrix $\mathbf{X} \in \mathbb{R}^{n_a \times n_b}$, whose element $x_{ij}$ in the $i^\textrm{th}$ row and $j^\textrm{th}$ column is the IoU of the anchor box $A_i$ and the ground-truth bounding box $B_j$. The algorithm consists of the following steps:
+suppose that the anchor boxes are $`A_1, A_2, \ldots, A_{n_a}`$ and the ground-truth bounding boxes are $`B_1, B_2, \ldots, B_{n_b}`$, where $`n_a \geq n_b`$.
+Let's define a matrix $`\mathbf{X} \in \mathbb{R}^{n_a \times n_b}`$, whose element $`x_{ij}`$ in the $`i^\textrm{th}`$ row and $`j^\textrm{th}`$ column is the IoU of the anchor box $`A_i`$ and the ground-truth bounding box $`B_j`$. The algorithm consists of the following steps:
 
-1. Find the largest element in matrix $\mathbf{X}$ and denote its row and column indices as $i_1$ and $j_1$, respectively. Then the ground-truth bounding box $B_{j_1}$ is assigned to the anchor box $A_{i_1}$. This is quite intuitive because $A_{i_1}$ and $B_{j_1}$ are the closest among all the pairs of anchor boxes and ground-truth bounding boxes. After the first assignment, discard all the elements in the ${i_1}^\textrm{th}$ row and the ${j_1}^\textrm{th}$ column in matrix $\mathbf{X}$. 
-1. Find the largest of the remaining elements in matrix $\mathbf{X}$ and denote its row and column indices as $i_2$ and $j_2$, respectively. We assign ground-truth bounding box $B_{j_2}$ to anchor box $A_{i_2}$ and discard all the elements in the ${i_2}^\textrm{th}$ row and the ${j_2}^\textrm{th}$ column in matrix $\mathbf{X}$.
-1. At this point, elements in two rows and two columns in  matrix $\mathbf{X}$ have been discarded. We proceed until all elements in $n_b$ columns in matrix $\mathbf{X}$ are discarded. At this time, we have assigned a ground-truth bounding box to each of $n_b$ anchor boxes.
-1. Only traverse through the remaining $n_a - n_b$ anchor boxes. For example, given any anchor box $A_i$, find the ground-truth bounding box $B_j$ with the largest IoU with $A_i$ throughout the $i^\textrm{th}$ row of matrix $\mathbf{X}$, and assign $B_j$ to $A_i$ only if this IoU is greater than a predefined threshold.
+1. Find the largest element in matrix $`\mathbf{X}`$ and denote its row and column indices as $`i_1`$ and $`j_1`$, respectively. Then the ground-truth bounding box $`B_{j_1}`$ is assigned to the anchor box $`A_{i_1}`$. This is quite intuitive because $`A_{i_1}`$ and $`B_{j_1}`$ are the closest among all the pairs of anchor boxes and ground-truth bounding boxes. After the first assignment, discard all the elements in the $`{i_1}^\textrm{th}`$ row and the $`{j_1}^\textrm{th}`$ column in matrix $`\mathbf{X}`$.
+1. Find the largest of the remaining elements in matrix $`\mathbf{X}`$ and denote its row and column indices as $`i_2`$ and $`j_2`$, respectively. We assign ground-truth bounding box $`B_{j_2}`$ to anchor box $`A_{i_2}`$ and discard all the elements in the $`{i_2}^\textrm{th}`$ row and the $`{j_2}^\textrm{th}`$ column in matrix $`\mathbf{X}`$.
+1. At this point, elements in two rows and two columns in  matrix $`\mathbf{X}`$ have been discarded. We proceed until all elements in $`n_b`$ columns in matrix $`\mathbf{X}`$ are discarded. At this time, we have assigned a ground-truth bounding box to each of $`n_b`$ anchor boxes.
+1. Only traverse through the remaining $`n_a - n_b`$ anchor boxes. For example, given any anchor box $`A_i`$, find the ground-truth bounding box $`B_j`$ with the largest IoU with $`A_i`$ throughout the $`i^\textrm{th}`$ row of matrix $`\mathbf{X}`$, and assign $`B_j`$ to $`A_i`$ only if this IoU is greater than a predefined threshold.
 
 Let's illustrate the above algorithm using a concrete
 example.
-As shown in [fig_anchor_label](#fig_anchor_label) (left), assuming that the maximum value in matrix $\mathbf{X}$ is $x_{23}$, we assign the ground-truth bounding box $B_3$ to the anchor box $A_2$.
-Then, we discard all the elements in row 2 and column 3 of the matrix, find the largest $x_{71}$ in the remaining  elements (shaded area), and assign the ground-truth bounding box $B_1$ to the anchor box $A_7$. 
-Next, as shown in [fig_anchor_label](#fig_anchor_label) (middle), discard all the elements in row 7 and column 1 of the matrix, find the largest $x_{54}$ in the remaining  elements (shaded area), and assign the ground-truth bounding box $B_4$ to the anchor box $A_5$. 
-Finally, as shown in [fig_anchor_label](#fig_anchor_label) (right), discard all the elements in row 5 and column 4 of the matrix, find the largest $x_{92}$ in the remaining elements (shaded area), and assign the ground-truth bounding box $B_2$ to the anchor box $A_9$.
+As shown in [fig_anchor_label](#fig_anchor_label) (left), assuming that the maximum value in matrix $`\mathbf{X}`$ is $`x_{23}`$, we assign the ground-truth bounding box $`B_3`$ to the anchor box $`A_2`$.
+Then, we discard all the elements in row 2 and column 3 of the matrix, find the largest $`x_{71}`$ in the remaining  elements (shaded area), and assign the ground-truth bounding box $`B_1`$ to the anchor box $`A_7`$.
+Next, as shown in [fig_anchor_label](#fig_anchor_label) (middle), discard all the elements in row 7 and column 1 of the matrix, find the largest $`x_{54}`$ in the remaining  elements (shaded area), and assign the ground-truth bounding box $`B_4`$ to the anchor box $`A_5`$.
+Finally, as shown in [fig_anchor_label](#fig_anchor_label) (right), discard all the elements in row 5 and column 4 of the matrix, find the largest $`x_{92}`$ in the remaining elements (shaded area), and assign the ground-truth bounding box $`B_2`$ to the anchor box $`A_9`$.
 After that, we only need to traverse through
-the remaining anchor boxes $A_1, A_3, A_4, A_6, A_8$ and determine whether to assign them ground-truth bounding boxes according to the threshold.
+the remaining anchor boxes $`A_1, A_3, A_4, A_6, A_8`$ and determine whether to assign them ground-truth bounding boxes according to the threshold.
 
 ![Assigning ground-truth bounding boxes to anchor boxes.](media/417191b33782c6a5b098a3d1.svg)
 <a name="fig_anchor_label"></a>
@@ -430,16 +430,16 @@ def assign_anchor_to_bbox(ground_truth, anchors, device, iou_threshold=0.5):
 
 ### Labeling Classes and Offsets
 
-Now we can label the class and offset for each anchor box. Suppose that an anchor box $A$ is assigned
-a ground-truth bounding box $B$. 
+Now we can label the class and offset for each anchor box. Suppose that an anchor box $`A`$ is assigned
+a ground-truth bounding box $`B`$.
 On the one hand,
-the class of the anchor box $A$ will be
-labeled as that of $B$.
+the class of the anchor box $`A`$ will be
+labeled as that of $`B`$.
 On the other hand,
-the offset of the anchor box $A$ 
+the offset of the anchor box $`A`$
 will be labeled according to the 
 relative position between
-the central coordinates of $B$ and $A$
+the central coordinates of $`B`$ and $`A`$
 together with the relative size between
 these two boxes.
 Given varying
@@ -450,10 +450,10 @@ that may lead to
 more uniformly distributed offsets
 that are easier to fit.
 Here we describe a common transformation.
-[**Given the central coordinates of $A$ and $B$ as $(x_a, y_a)$ and $(x_b, y_b)$, 
-their widths as $w_a$ and $w_b$, 
-and their heights as $h_a$ and $h_b$, respectively. 
-We may label the offset of $A$ as
+[**Given the central coordinates of $`A`$ and $`B`$ as $`(x_a, y_a)`$ and $`(x_b, y_b)`$,
+their widths as $`w_a`$ and $`w_b`$,
+and their heights as $`h_a`$ and $`h_b`$, respectively.
+We may label the offset of $`A`$ as
 
 ```math
 \left( \frac{ \frac{x_b - x_a}{w_a} - \mu_x }{\sigma_x},
@@ -462,7 +462,7 @@ We may label the offset of $A$ as
 \frac{ \log \frac{h_b}{h_a} - \mu_h }{\sigma_h}\right),
 ```
 **]
-where default values of the constants are $\mu_x = \mu_y = \mu_w = \mu_h = 0, \sigma_x=\sigma_y=0.1$, and $\sigma_w=\sigma_h=0.2$.
+where default values of the constants are $`\mu_x = \mu_y = \mu_w = \mu_h = 0, \sigma_x=\sigma_y=0.1`$, and $`\sigma_w=\sigma_h=0.2`$.
 This transformation is implemented below in the `offset_boxes` function.
 
 ```python
@@ -566,13 +566,13 @@ Let's illustrate anchor box labeling
 via a concrete example.
 We define ground-truth bounding boxes for the dog and cat in the loaded image,
 where the first element is the class (0 for dog and 1 for cat) and the remaining four elements are the
-$(x, y)$-axis coordinates
+$`(x, y)`$-axis coordinates
 at the upper-left corner and the lower-right corner
 (range is between 0 and 1). 
 We also construct five anchor boxes to be labeled
 using the coordinates of
 the upper-left corner and the lower-right corner:
-$A_0, \ldots, A_4$ (the index starts from 0).
+$`A_0, \ldots, A_4`$ (the index starts from 0).
 Then we [**plot these ground-truth bounding boxes 
 and anchor boxes 
 in the image.**]
@@ -618,20 +618,20 @@ Let's analyze the returned class labels below based on
 anchor box and ground-truth bounding box positions in the image.
 First, among all the pairs of anchor boxes
 and ground-truth bounding boxes,
-the IoU of the anchor box $A_4$ and the ground-truth bounding box of the cat is the largest. 
-Thus, the class of $A_4$ is labeled as the cat.
+the IoU of the anchor box $`A_4`$ and the ground-truth bounding box of the cat is the largest.
+Thus, the class of $`A_4`$ is labeled as the cat.
 Taking out 
-pairs containing $A_4$ or the ground-truth bounding box of the cat, among the rest 
-the pair of the anchor box $A_1$ and the ground-truth bounding box of the dog has the largest IoU.
-So the class of $A_1$ is labeled as the dog.
-Next, we need to traverse through the remaining three unlabeled anchor boxes: $A_0$, $A_2$, and $A_3$.
-For $A_0$,
+pairs containing $`A_4`$ or the ground-truth bounding box of the cat, among the rest
+the pair of the anchor box $`A_1`$ and the ground-truth bounding box of the dog has the largest IoU.
+So the class of $`A_1`$ is labeled as the dog.
+Next, we need to traverse through the remaining three unlabeled anchor boxes: $`A_0`$, $`A_2`$, and $`A_3`$.
+For $`A_0`$,
 the class of the ground-truth bounding box with the largest IoU is the dog,
 but the IoU is below the predefined threshold (0.5),
 so the class is labeled as background;
-for $A_2$,
+for $`A_2`$,
 the class of the ground-truth bounding box with the largest IoU is the cat and the IoU exceeds the threshold, so the class is labeled as the cat;
-for $A_3$,
+for $`A_3`$,
 the class of the ground-truth bounding box with the largest IoU is the cat, but the value is below the threshold, so the class is labeled as background.
 
 ```python
@@ -695,22 +695,22 @@ that belong to the same object
 by using *non-maximum suppression* (NMS).
 
 Here is how non-maximum suppression works.
-For a predicted bounding box $B$,
+For a predicted bounding box $`B`$,
 the object detection model calculates the predicted likelihood
 for each class.
-Denoting by $p$ the largest predicted likelihood,
-the class corresponding to this probability is the predicted class for $B$.
-Specifically, we refer to $p$ as the *confidence* (score) of the predicted bounding box $B$.
+Denoting by $`p`$ the largest predicted likelihood,
+the class corresponding to this probability is the predicted class for $`B`$.
+Specifically, we refer to $`p`$ as the *confidence* (score) of the predicted bounding box $`B`$.
 On the same image,
 all the predicted non-background bounding boxes 
 are sorted by confidence in descending order
-to generate a list $L$.
-Then we manipulate the sorted list $L$ in the following steps:
+to generate a list $`L`$.
+Then we manipulate the sorted list $`L`$ in the following steps:
 
-1. Select the predicted bounding box $B_1$ with the highest confidence from $L$ as a basis and remove all non-basis predicted bounding boxes whose IoU with $B_1$ exceeds a predefined threshold $\epsilon$ from $L$. At this point, $L$ keeps the predicted bounding box with the highest confidence but drops others that are too similar to it. In a nutshell, those with *non-maximum* confidence scores are *suppressed*.
-1. Select the predicted bounding box $B_2$ with the second highest confidence from $L$ as another basis and remove all non-basis predicted bounding boxes whose IoU with $B_2$ exceeds $\epsilon$ from $L$.
-1. Repeat the above process until all the predicted bounding boxes in $L$ have been used as a basis. At this time, the IoU of any pair of predicted bounding boxes in $L$ is below the threshold $\epsilon$; thus, no pair is too similar with each other. 
-1. Output all the predicted bounding boxes in the list $L$.
+1. Select the predicted bounding box $`B_1`$ with the highest confidence from $`L`$ as a basis and remove all non-basis predicted bounding boxes whose IoU with $`B_1`$ exceeds a predefined threshold $`\epsilon`$ from $`L`$. At this point, $`L`$ keeps the predicted bounding box with the highest confidence but drops others that are too similar to it. In a nutshell, those with *non-maximum* confidence scores are *suppressed*.
+1. Select the predicted bounding box $`B_2`$ with the second highest confidence from $`L`$ as another basis and remove all non-basis predicted bounding boxes whose IoU with $`B_2`$ exceeds $`\epsilon`$ from $`L`$.
+1. Repeat the above process until all the predicted bounding boxes in $`L`$ have been used as a basis. At this time, the IoU of any pair of predicted bounding boxes in $`L`$ is below the threshold $`\epsilon`$; thus, no pair is too similar with each other.
+1. Output all the predicted bounding boxes in the list $`L`$.
 
 [**The following `nms` function sorts confidence scores in descending order and returns their indices.**]
 
@@ -868,7 +868,7 @@ The six elements in the innermost dimension
 gives the output information for the same predicted bounding box.
 The first element is the predicted class index, which starts from 0 (0 is dog and 1 is cat). The value -1 indicates background or removal in non-maximum suppression.
 The second element is the confidence of the predicted bounding box.
-The remaining four elements are the $(x, y)$-axis coordinates of the upper-left corner and 
+The remaining four elements are the $`(x, y)`$-axis coordinates of the upper-left corner and
 the lower-right corner of the predicted bounding box, respectively (range is between 0 and 1).
 
 ```python

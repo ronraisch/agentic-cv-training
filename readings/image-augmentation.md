@@ -54,7 +54,7 @@ from torch import nn
 
 ## Common Image Augmentation Methods
 
-In our investigation of common image augmentation methods, we will use the following $400\times 500$ image an example.
+In our investigation of common image augmentation methods, we will use the following $`400\times 500`$ image an example.
 
 ```python
 #@tab mxnet
@@ -131,8 +131,8 @@ In the example image we used, the cat is in the middle of the image, but this ma
 In `sec_pooling`, we explained that the pooling layer can reduce the sensitivity of a convolutional layer to the target position.
 In addition, we can also randomly crop the image to make objects appear in different positions in the image at different scales, which can also reduce the sensitivity of a model to the target position.
 
-In the code below, we [**randomly crop**] an area with an area of $10\% \sim 100\%$ of the original area each time, and the ratio of width to height of this area is randomly selected from $0.5 \sim 2$. Then, the width and height of the region are both scaled to 200 pixels. 
-Unless otherwise specified, the random number between $a$ and $b$ in this section refers to a continuous value obtained by random and uniform sampling from the interval $[a, b]$.
+In the code below, we [**randomly crop**] an area with an area of $`10\% \sim 100\%`$ of the original area each time, and the ratio of width to height of this area is randomly selected from $`0.5 \sim 2`$. Then, the width and height of the region are both scaled to 200 pixels.
+Unless otherwise specified, the random number between $`a`$ and $`b`$ in this section refers to a continuous value obtained by random and uniform sampling from the interval $`[a, b]`$.
 
 ```python
 #@tab mxnet
@@ -150,7 +150,7 @@ apply(img, shape_aug)
 
 ### Changing Colors
 
-Another augmentation method is changing colors. We can change four aspects of the image color: brightness, contrast, saturation, and hue. In the example below, we [**randomly change the brightness**] of the image to a value between 50% ($1-0.5$) and 150% ($1+0.5$) of the original image.
+Another augmentation method is changing colors. We can change four aspects of the image color: brightness, contrast, saturation, and hue. In the example below, we [**randomly change the brightness**] of the image to a value between 50% ($`1-0.5`$) and 150% ($`1+0.5`$) of the original image.
 
 ```python
 #@tab mxnet

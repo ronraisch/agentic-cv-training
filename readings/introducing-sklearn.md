@@ -137,7 +137,7 @@ We will now step through several simple examples of applying supervised and unsu
 
 ### Supervised learning example: Simple linear regression
 
-As an example of this process, let's consider a simple linear regression—that is, the common case of fitting a line to $(x, y)$ data. We will use the following simple data for our regression example:
+As an example of this process, let's consider a simple linear regression—that is, the common case of fitting a line to $`(x, y)`$ data. We will use the following simple data for our regression example:
 
 In \[5\]:
 

@@ -62,20 +62,20 @@ the basic transposed convolution operation
 with stride of 1 and no padding.
 Suppose that
 we are given a 
-$n_h \times n_w$ input tensor
-and a $k_h \times k_w$ kernel.
+$`n_h \times n_w`$ input tensor
+and a $`k_h \times k_w`$ kernel.
 Sliding the kernel window with stride of 1
-for $n_w$ times in each row
-and $n_h$ times in each column
+for $`n_w`$ times in each row
+and $`n_h`$ times in each column
 yields 
-a total of $n_h n_w$ intermediate results.
+a total of $`n_h n_w`$ intermediate results.
 Each intermediate result is
-a $(n_h + k_h - 1) \times (n_w + k_w - 1)$
+a $`(n_h + k_h - 1) \times (n_w + k_w - 1)`$
 tensor that are initialized as zeros.
 To compute each intermediate tensor,
 each element in the input tensor
 is multiplied by the kernel
-so that the resulting $k_h \times k_w$ tensor
+so that the resulting $`k_h \times k_w`$ tensor
 replaces a portion in
 each intermediate tensor.
 Note that
@@ -87,10 +87,12 @@ are summed over to produce the output.
 
 As an example,
 [fig_trans_conv](#fig_trans_conv) illustrates
-how transposed convolution with a $2\times 2$ kernel is computed for a $2\times 2$ input tensor.
+how transposed convolution with a $`2\times 2`$ kernel is computed for a $`2\times 2`$ input tensor.
 
 
-![Transposed convolution with a $2\times 2$ kernel. The shaded portions are a portion of an intermediate tensor as well as the input and kernel tensor elements used for the  computation.](media/b37ad150a3158f196a4fc13d.svg)
+![Transposed convolution with a 2× 2 kernel. The shaded portions are a portion of an intermediate tensor as well as the input and kernel tensor elements used for the  computation.](media/b37ad150a3158f196a4fc13d.svg)
+
+Transposed convolution with a $`2\times 2`$ kernel. The shaded portions are a portion of an intermediate tensor as well as the input and kernel tensor elements used for the  computation.
 <a name="fig_trans_conv"></a>
 
 
@@ -181,7 +183,9 @@ of intermediate tensors, hence the output tensor
 in [fig_trans_conv_stride2](#fig_trans_conv_stride2).
 
 
-![Transposed convolution with a $2\times 2$ kernel with stride of 2. The shaded portions are a portion of an intermediate tensor as well as the input and kernel tensor elements used for the  computation.](media/9de77d3c2908b6ec5bb84822.svg)
+![Transposed convolution with a 2× 2 kernel with stride of 2. The shaded portions are a portion of an intermediate tensor as well as the input and kernel tensor elements used for the  computation.](media/9de77d3c2908b6ec5bb84822.svg)
+
+Transposed convolution with a $`2\times 2`$ kernel with stride of 2. The shaded portions are a portion of an intermediate tensor as well as the input and kernel tensor elements used for the  computation.
 <a name="fig_trans_conv_stride2"></a>
 
 
@@ -206,19 +210,19 @@ For multiple input and output channels,
 the transposed convolution
 works in the same way as the regular convolution.
 Suppose that
-the input has $c_i$ channels,
+the input has $`c_i`$ channels,
 and that the transposed convolution
-assigns a $k_h\times k_w$ kernel tensor
+assigns a $`k_h\times k_w`$ kernel tensor
 to each input channel.
 When multiple output channels 
 are specified,
-we will have a $c_i\times k_h\times k_w$ kernel for each output channel.
+we will have a $`c_i\times k_h\times k_w`$ kernel for each output channel.
 
 
-As in all, if we feed $\mathsf{X}$ into a convolutional layer $f$ to output $\mathsf{Y}=f(\mathsf{X})$ and create a transposed convolutional layer $g$ with the same hyperparameters as $f$ except 
+As in all, if we feed $`\mathsf{X}`$ into a convolutional layer $`f`$ to output $`\mathsf{Y}=f(\mathsf{X})`$ and create a transposed convolutional layer $`g`$ with the same hyperparameters as $`f`$ except
 for the number of output channels 
-being the number of channels in $\mathsf{X}$,
-then $g(Y)$ will have the same shape as $\mathsf{X}$.
+being the number of channels in $`\mathsf{X}`$,
+then $`g(Y)`$ will have the same shape as $`\mathsf{X}`$.
 This can be illustrated in the following example.
 
 ```python
@@ -248,7 +252,7 @@ To explain,
 let's first
 see how to implement convolutions
 using matrix multiplications.
-In the example below, we define a $3\times 3$ input `X` and a $2\times 2$ convolution kernel `K`, and then use the `corr2d` function to compute the convolution output `Y`.
+In the example below, we define a $`3\times 3`$ input `X` and a $`2\times 2`$ convolution kernel `K`, and then use the `corr2d` function to compute the convolution output `Y`.
 
 ```python
 #@tab all
@@ -261,7 +265,7 @@ Y
 Next, we rewrite the convolution kernel `K` as
 a sparse weight matrix `W`
 containing a lot of zeros. 
-The shape of the weight matrix is ($4$, $9$),
+The shape of the weight matrix is ($`4`$, $`9`$),
 where the non-zero elements come from
 the convolution kernel `K`.
 
@@ -290,12 +294,12 @@ Y == d2l.matmul(W, d2l.reshape(X, -1)).reshape(2, 2)
 Likewise, we can implement transposed convolutions using
 matrix multiplications.
 In the following example,
-we take the $2 \times 2$ output `Y` from the above
+we take the $`2 \times 2`$ output `Y` from the above
 regular convolution
 as input to the transposed convolution.
 To implement this operation by multiplying matrices,
 we only need to transpose the weight matrix `W`
-with the new shape $(9, 4)$.
+with the new shape $`(9, 4)`$.
 
 ```python
 #@tab all
@@ -305,20 +309,20 @@ Z == d2l.matmul(W.T, d2l.reshape(Y, -1)).reshape(3, 3)
 
 Consider implementing the convolution
 by multiplying matrices.
-Given an input vector $\mathbf{x}$
-and a weight matrix $\mathbf{W}$,
+Given an input vector $`\mathbf{x}`$
+and a weight matrix $`\mathbf{W}`$,
 the forward propagation function of the convolution
 can be implemented
 by multiplying its input with the weight matrix
 and outputting a vector 
-$\mathbf{y}=\mathbf{W}\mathbf{x}$.
+$`\mathbf{y}=\mathbf{W}\mathbf{x}`$.
 Since backpropagation
 follows the chain rule
-and $\nabla_{\mathbf{x}}\mathbf{y}=\mathbf{W}^\top$,
+and $`\nabla_{\mathbf{x}}\mathbf{y}=\mathbf{W}^\top`$,
 the backpropagation function of the convolution
 can be implemented
 by multiplying its input with the 
-transposed weight matrix $\mathbf{W}^\top$.
+transposed weight matrix $`\mathbf{W}^\top`$.
 Therefore, 
 the transposed convolutional layer
 can just exchange the forward propagation function
@@ -326,13 +330,13 @@ and the backpropagation function of the convolutional layer:
 its forward propagation 
 and backpropagation functions
 multiply their input vector with 
-$\mathbf{W}^\top$ and $\mathbf{W}$, respectively.
+$`\mathbf{W}^\top`$ and $`\mathbf{W}`$, respectively.
 
 
 ## Summary
 
 * In contrast to the regular convolution that reduces input elements via the kernel, the transposed convolution broadcasts input elements via the kernel, thereby producing an output that is larger than the input.
-* If we feed $\mathsf{X}$ into a convolutional layer $f$ to output $\mathsf{Y}=f(\mathsf{X})$ and create a transposed convolutional layer $g$ with the same hyperparameters as $f$ except for the number of output channels being the number of channels in $\mathsf{X}$, then $g(Y)$ will have the same shape as $\mathsf{X}$.
+* If we feed $`\mathsf{X}`$ into a convolutional layer $`f`$ to output $`\mathsf{Y}=f(\mathsf{X})`$ and create a transposed convolutional layer $`g`$ with the same hyperparameters as $`f`$ except for the number of output channels being the number of channels in $`\mathsf{X}`$, then $`g(Y)`$ will have the same shape as $`\mathsf{X}`$.
 * We can implement convolutions using matrix multiplications. The transposed convolutional layer can just exchange the forward propagation function and the backpropagation function of the convolutional layer.
 
 

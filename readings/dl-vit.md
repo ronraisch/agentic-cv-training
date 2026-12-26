@@ -535,10 +535,10 @@ Section 3.1 describes each of these (some of the text has been omitted for brevi
 
 | **Equation number** | **Description from ViT paper section 3.1** |
 | ----- | ----- |
-| 1 | ...The Transformer uses constant latent vector size $D$ through all of its layers, so we flatten the patches and map to $D$ dimensions with a **trainable linear projection** (Eq. 1). We refer to the output of this projection as the **patch embeddings**... **Position embeddings** are added to the patch embeddings to retain positional information. We use standard **learnable 1D position embeddings**...|
+| 1 | ...The Transformer uses constant latent vector size $`D`$ through all of its layers, so we flatten the patches and map to $`D`$ dimensions with a **trainable linear projection** (Eq. 1). We refer to the output of this projection as the **patch embeddings**... **Position embeddings** are added to the patch embeddings to retain positional information. We use standard **learnable 1D position embeddings**...|
 | 2 | The Transformer encoder (Vaswani et al., 2017) consists of alternating layers of multiheaded selfattention (MSA, see Appendix A) and MLP blocks (Eq. 2, 3). **Layernorm (LN) is applied before every block**, and **residual connections after every block** (Wang et al., 2019; Baevski & Auli, 2019). |
 | 3 | Same as equation 2. |
-| 4 | Similar to BERT's [ class ] token, we **prepend a learnable embedding to the sequence of embedded patches** $\left(\mathbf{z}_{0}^{0}=\mathbf{x}_{\text {class }}\right)$, whose state at the output of the Transformer encoder $\left(\mathbf{z}_{L}^{0}\right)$ serves as the image representation $\mathbf{y}$ (Eq. 4)... |
+| 4 | Similar to BERT's [ class ] token, we **prepend a learnable embedding to the sequence of embedded patches** $`\left(\mathbf{z}_{0}^{0}=\mathbf{x}_{\text {class }}\right)`$, whose state at the output of the Transformer encoder $`\left(\mathbf{z}_{L}^{0}\right)`$ serves as the image representation $`\mathbf{y}`$ (Eq. 4)... |
 
 Let's map these descriptions to the ViT architecture in Figure 1.
 
@@ -552,13 +552,13 @@ There's a lot happening in the image above but following the coloured lines and 
 
 How about we break down each equation further (it will be our goal to recreate these with code)?
 
-In all equations (except equation 4), "$\mathbf{z}$" is the raw output of a particular layer:
+In all equations (except equation 4), "$`\mathbf{z}`$" is the raw output of a particular layer:
 
-1. $\mathbf{z}_{0}$ is "z zero" (this is the output of the initial patch embedding layer).
-2. $\mathbf{z}_{\ell}^{\prime}$ is "z of a particular layer *prime*" (or an intermediary value of z).
-3. $\mathbf{z}_{\ell}$ is "z of a particular layer".
+1. $`\mathbf{z}_{0}`$ is "z zero" (this is the output of the initial patch embedding layer).
+2. $`\mathbf{z}_{\ell}^{\prime}`$ is "z of a particular layer *prime*" (or an intermediary value of z).
+3. $`\mathbf{z}_{\ell}`$ is "z of a particular layer".
 
-And $\mathbf{y}$ is the overall output of the architecture.
+And $`\mathbf{y}`$ is the overall output of the architecture.
 
 #### 3.2.3 Equation 1 overview
 
@@ -568,7 +568,7 @@ And $\mathbf{y}$ is the overall output of the architecture.
 \end{aligned}
 ```
 
-This equation deals with the class token, patch embedding and position embedding ($\mathbf{E}$ is for embedding) of the input image.
+This equation deals with the class token, patch embedding and position embedding ($`\mathbf{E}`$ is for embedding) of the input image.
 
 In vector form, the embedding might look something like:
 
@@ -586,7 +586,7 @@ Where each of the elements in the vector is learnable (their `requires_grad=True
 \end{aligned}
 ```
 
-This says that for every layer from $1$ through to $L$ (the total number of layers), there's a Multi-Head Attention layer (MSA) wrapping a LayerNorm layer (LN).
+This says that for every layer from $`1`$ through to $`L`$ (the total number of layers), there's a Multi-Head Attention layer (MSA) wrapping a LayerNorm layer (LN).
 
 The addition on the end is the equivalent of adding the input to the output and forming a [skip/residual connection](https://paperswithcode.com/method/residual-connection).
 
@@ -608,7 +608,7 @@ Notice the skip connection on the end (adding the input of the layers to the out
 \end{aligned}
 ```
 
-This says that for every layer from $1$ through to $L$ (the total number of layers), there's also a Multilayer Perceptron layer (MLP) wrapping a LayerNorm layer (LN).
+This says that for every layer from $`1`$ through to $`L`$ (the total number of layers), there's also a Multilayer Perceptron layer (MLP) wrapping a LayerNorm layer (LN).
 
 The addition on the end is showing the presence of a skip/residual connection.
 
@@ -630,7 +630,7 @@ Notice the skip connection on the end (adding the input of the layers to the out
 \end{aligned}
 ```
 
-This says for the last layer $L$, the output $y$ is the 0 index token of $z$ wrapped in a LayerNorm layer (LN).
+This says for the last layer $`L`$, the output $`y`$ is the 0 index token of $`z`$ wrapped in a LayerNorm layer (LN).
 
 Or in our case, the 0 index of `x_output_MLP_block`:
 
@@ -646,11 +646,11 @@ Of course there are some simplifications above but we'll take care of those when
 
 The final piece of the ViT architecture puzzle we'll focus on (for now) is Table 1.
 
-| Model | Layers | Hidden size $D$ | MLP size | Heads | Params |
+| Model | Layers | Hidden size $`D`$ | MLP size | Heads | Params |
 | :--- | :---: | :---: | :---: | :---: | :---: |
-| ViT-Base | 12 | 768 | 3072 | 12 | $86M$ |
-| ViT-Large | 24 | 1024 | 4096 | 16 | $307M$ |
-| ViT-Huge | 32 | 1280 | 5120 | 16 | $632M$ |
+| ViT-Base | 12 | 768 | 3072 | 12 | $`86M`$ |
+| ViT-Large | 24 | 1024 | 4096 | 16 | $`307M`$ |
+| ViT-Huge | 32 | 1280 | 5120 | 16 | $`632M`$ |
 
 
     <i>Table 1: Details of Vision Transformer model variants. Source: <a href="https://arxiv.org/abs/2010.11929">ViT paper</a>.</i>
@@ -665,7 +665,7 @@ We're going to focus on replicating ViT-Base (start small and scale up when nece
 
 Breaking the hyperparameters down:
 * **Layers** - How many Transformer Encoder blocks are there? (each of these will contain a MSA block and MLP block)
-* **Hidden size $D$** - This is the embedding dimension throughout the architecture, this will be the size of the vector that our image gets turned into when it gets patched and embedded. Generally, the larger the embedding dimension, the more information can be captured, the better results. However, a larger embedding comes at the cost of more computation.
+* **Hidden size $`D`$** - This is the embedding dimension throughout the architecture, this will be the size of the vector that our image gets turned into when it gets patched and embedded. Generally, the larger the embedding dimension, the more information can be captured, the better results. However, a larger embedding comes at the cost of more computation.
 * **MLP size** - What are the number of hidden units in the MLP layers?
 * **Heads** - How many heads are there in the Multi-Head Attention layers?
 * **Params** - What are the total number of parameters of the model? Generally, more parameters leads to better performance but at the cost of more computation. You'll notice even ViT-Base has far more parameters than any other model we've used so far.
@@ -719,7 +719,7 @@ The term learnable is important because this means the numerical representation 
 
 We'll begin by following the opening paragraph of section 3.1 of the ViT paper (bold mine):
 
-> The standard Transformer receives as input a 1D sequence of token embeddings. To handle 2D images, we reshape the image $\mathbf{x} \in \mathbb{R}^{H \times W \times C}$ into a sequence of flattened 2D patches $\mathbf{x}_{p} \in \mathbb{R}^{N \times\left(P^{2} \cdot C\right)}$, where $(H, W)$ is the resolution of the original image, $C$ is the number of channels, $(P, P)$ is the resolution of each image patch, and $N=H W / P^{2}$ is the resulting number of patches, which also serves as the effective input sequence length for the Transformer. The Transformer uses constant latent vector size $D$ through all of its layers, so we flatten the patches and map to $D$ dimensions with a trainable linear projection (Eq. 1). We refer to the output of this projection as the **patch embeddings**.
+> The standard Transformer receives as input a 1D sequence of token embeddings. To handle 2D images, we reshape the image $`\mathbf{x} \in \mathbb{R}^{H \times W \times C}`$ into a sequence of flattened 2D patches $`\mathbf{x}_{p} \in \mathbb{R}^{N \times\left(P^{2} \cdot C\right)}`$, where $`(H, W)`$ is the resolution of the original image, $`C`$ is the number of channels, $`(P, P)`$ is the resolution of each image patch, and $`N=H W / P^{2}`$ is the resulting number of patches, which also serves as the effective input sequence length for the Transformer. The Transformer uses constant latent vector size $`D`$ through all of its layers, so we flatten the patches and map to $`D`$ dimensions with a trainable linear projection (Eq. 1). We refer to the output of this projection as the **patch embeddings**.
 
 And size we're dealing with image shapes, let's keep in mind the line from Table 3 of the ViT paper:
 
@@ -727,13 +727,13 @@ And size we're dealing with image shapes, let's keep in mind the line from Table
 
 Let's break down the text above.
 
-* $D$ is the size of the **patch embeddings**, different values for $D$ for various sized ViT models can be found in Table 1.
-* The image starts as 2D with size ${H \times W \times C}$.
-    * $(H, W)$ is the resolution of the original image (height, width).
-    * $C$ is the number of channels.
-* The image gets converted to a sequence of flattened 2D patches with size ${N \times\left(P^{2} \cdot C\right)}$.
-    * $(P, P)$ is the resolution of each image patch (**patch size**).
-    * $N=H W / P^{2}$ is the resulting number of patches, which also serves as the input sequence length for the Transformer.
+* $`D`$ is the size of the **patch embeddings**, different values for $`D`$ for various sized ViT models can be found in Table 1.
+* The image starts as 2D with size $`{H \times W \times C}`$.
+    * $`(H, W)`$ is the resolution of the original image (height, width).
+    * $`C`$ is the number of channels.
+* The image gets converted to a sequence of flattened 2D patches with size $`{N \times\left(P^{2} \cdot C\right)}`$.
+    * $`(P, P)`$ is the resolution of each image patch (**patch size**).
+    * $`N=H W / P^{2}`$ is the resulting number of patches, which also serves as the input sequence length for the Transformer.
 
 
 ![mapping the vit architecture diagram positional and patch embeddings portion to the relative mathematical equation describing what's going on](media/5fdb7299b7f0ea18c9248360.webp)
@@ -745,9 +745,9 @@ Let's break down the text above.
 
 How about we start by calculating these input and output shape values by hand?
 
-To do so, let's create some variables to mimic each of the terms (such as $H$, $W$ etc) above.
+To do so, let's create some variables to mimic each of the terms (such as $`H`$, $`W`$ etc) above.
 
-We'll use a patch size ($P$) of 16 since it's the best performing version of ViT-Base uses (see column "ViT-B/16" of Table 5 in the ViT paper for more).
+We'll use a patch size ($`P`$) of 16 since it's the best performing version of ViT-Base uses (see column "ViT-B/16" of Table 5 in the ViT paper for more).
 
 ```python
 # Create example values
@@ -772,8 +772,8 @@ Better yet, let's replicate the input and output shapes of the patch embedding l
 
 Recall:
 
-* **Input:** The image starts as 2D with size ${H \times W \times C}$.
-* **Output:** The image gets converted to a sequence of flattened 2D patches with size ${N \times\left(P^{2} \cdot C\right)}$.
+* **Input:** The image starts as 2D with size $`{H \times W \times C}`$.
+* **Output:** The image gets converted to a sequence of flattened 2D patches with size $`{N \times\left(P^{2} \cdot C\right)}`$.
 
 ```python
 # Input shape (this is the size of a single image)
@@ -944,7 +944,7 @@ This operation is very similar to the convolutional operation we saw in [03. PyT
 
 In fact, the authors of the ViT paper mention in section 3.1 that the patch embedding is achievable with a convolutional neural network (CNN):  
 
-> **Hybrid Architecture.** As an alternative to raw image patches, the input sequence can be formed from feature maps of a CNN (LeCun et al., 1989). In this hybrid model, the patch embedding projection $\mathbf{E}$ (Eq. 1) is applied to patches extracted from a **CNN feature map**. As a special case, the patches can have spatial size $1 \times 1$, which means that the **input sequence is obtained by simply flattening the spatial dimensions of the feature map and projecting to the Transformer dimension**. The classification input embedding and position embeddings are added as described above.
+> **Hybrid Architecture.** As an alternative to raw image patches, the input sequence can be formed from feature maps of a CNN (LeCun et al., 1989). In this hybrid model, the patch embedding projection $`\mathbf{E}`$ (Eq. 1) is applied to patches extracted from a **CNN feature map**. As a special case, the patches can have spatial size $`1 \times 1`$, which means that the **input sequence is obtained by simply flattening the spatial dimensions of the feature map and projecting to the Transformer dimension**. The classification input embedding and position embeddings are added as described above.
 
 The "**feature map**" they're referring to are the weights/activations produced by a convolutional layer passing over a given image.
 
@@ -960,8 +960,8 @@ The "**feature map**" they're referring to are the weights/activations produced 
 
 Remember our ideal input and output shapes for the patch embedding layer?
 
-* **Input:** The image starts as 2D with size ${H \times W \times C}$.
-* **Output:** The image gets converted to a 1D sequence of flattened 2D patches with size ${N \times\left(P^{2} \cdot C\right)}$.
+* **Input:** The image starts as 2D with size $`{H \times W \times C}`$.
+* **Output:** The image gets converted to a 1D sequence of flattened 2D patches with size $`{N \times\left(P^{2} \cdot C\right)}`$.
 
 Or for an image size of 224 and patch size of 16:
 
@@ -980,7 +980,7 @@ This means each convolutional kernel will be of size `(patch_size x patch_size)`
 
 And each step or `stride` of the convolutional kernel will be `patch_size` pixels long or `16` pixels long (equivalent of stepping to the next patch).
 
-We'll set `in_channels=3` for the number of color channels in our image and we'll set `out_channels=768`, the same as the $D$ value in Table 1 for ViT-Base (this is the embedding dimension, each image will be embedded into a learnable vector of size 768).
+We'll set `in_channels=3` for the number of color channels in our image and we'll set `out_channels=768`, the same as the $`D`$ value in Table 1 for ViT-Base (this is the embedding dimension, each image will be embedded into a learnable vector of size 768).
 
 ```python
 from torch import nn
@@ -1018,7 +1018,7 @@ torch.Size([1, 768, 14, 14])
 
 ```
 
-Passing our image through the convolutional layer turns it into a series of 768 (this is the embedding size or $D$) feature/activation maps.
+Passing our image through the convolutional layer turns it into a series of 768 (this is the embedding size or $`D`$) feature/activation maps.
 
 So its output shape can be read as:
 
@@ -1106,7 +1106,7 @@ We've turned our image into patch embeddings but they're still in 2D format.
 
 How do we get them into the desired output shape of the patch embedding layer of the ViT model?
 
-* **Desired output (1D sequence of flattened 2D patches):** (196, 768) -> (number of patches, embedding dimension) -> ${N \times\left(P^{2} \cdot C\right)}$
+* **Desired output (1D sequence of flattened 2D patches):** (196, 768) -> (number of patches, embedding dimension) -> $`{N \times\left(P^{2} \cdot C\right)}`$
 
 Let's check the current shape.
 
@@ -1120,11 +1120,11 @@ Current tensor shape: torch.Size([1, 768, 14, 14]) -> [batch, embedding_dim, fea
 
 ```
 
-Well we've got the 768 part ( $(P^{2} \cdot C)$ ) but we still need the number of patches ($N$).
+Well we've got the 768 part ( $`(P^{2} \cdot C)`$ ) but we still need the number of patches ($`N`$).
 
 Reading back through section 3.1 of the ViT paper it says (bold mine):
 
-> As a special case, the patches can have spatial size $1 \times 1$, which means that the **input sequence is obtained by simply *flattening* the spatial dimensions of the feature map and projecting to the Transformer dimension**.
+> As a special case, the patches can have spatial size $`1 \times 1`$, which means that the **input sequence is obtained by simply *flattening* the spatial dimensions of the feature map and projecting to the Transformer dimension**.
 
 Flattening the spatial dimensions of the feature map hey?
 
@@ -1178,7 +1178,7 @@ Flattened image feature map shape: torch.Size([1, 768, 196])
 
 Woohoo! It looks like our `image_out_of_conv_flattened` shape is very close to our desired output shape:
 
-* **Desired output (flattened 2D patches):** (196, 768) -> ${N \times\left(P^{2} \cdot C\right)}$
+* **Desired output (flattened 2D patches):** (196, 768) -> $`{N \times\left(P^{2} \cdot C\right)}`$
 * **Current shape:** (1, 768, 196)
 
 The only difference is our current shape has a batch size and the dimensions are in a different order to the desired output.
@@ -1274,11 +1274,11 @@ We can do so by subclassing `nn.Module` and creating a small PyTorch "model" to 
 
 Specifically we'll:
 1. Create a class called `PatchEmbedding` which subclasses `nn.Module` (so it can be used a PyTorch layer).
-2. Initialize the class with the parameters `in_channels=3`, `patch_size=16` (for ViT-Base) and `embedding_dim=768` (this is $D$ for ViT-Base from Table 1).
+2. Initialize the class with the parameters `in_channels=3`, `patch_size=16` (for ViT-Base) and `embedding_dim=768` (this is $`D`$ for ViT-Base from Table 1).
 3. Create a layer to turn an image into patches using `nn.Conv2d()` (just like in 4.3 above).
 4. Create a layer to flatten the patch feature maps into a single dimension (just like in 4.4 above).
 5. Define a `forward()` method to take an input and pass it through the layers created in 3 and 4.
-6. Make sure the output shape reflects the required output shape of the ViT architecture (${N \times\left(P^{2} \cdot C\right)}$).
+6. Make sure the output shape reflects the required output shape of the ViT architecture ($`{N \times\left(P^{2} \cdot C\right)}`$).
 
 Let's do it!
 
@@ -1351,14 +1351,14 @@ Beautiful!
 
 The output shape matches the ideal input and output shapes we'd like to see from the patch embedding layer:
 
-* **Input:** The image starts as 2D with size ${H \times W \times C}$.
-* **Output:** The image gets converted to a 1D sequence of flattened 2D patches with size ${N \times\left(P^{2} \cdot C\right)}$.
+* **Input:** The image starts as 2D with size $`{H \times W \times C}`$.
+* **Output:** The image gets converted to a 1D sequence of flattened 2D patches with size $`{N \times\left(P^{2} \cdot C\right)}`$.
 
 Where:
-* $(H, W)$ is the resolution of the original image.
-* $C$ is the number of channels.
-* $(P, P)$ is the resolution of each image patch (**patch size**).
-* $N=H W / P^{2}$ is the resulting number of patches, which also serves as the effective input sequence length for the Transformer.
+* $`(H, W)`$ is the resolution of the original image.
+* $`C`$ is the number of channels.
+* $`(P, P)`$ is the resolution of each image patch (**patch size**).
+* $`N=H W / P^{2}`$ is the resulting number of patches, which also serves as the effective input sequence length for the Transformer.
 
 We've now replicated the patch embedding for equation 1 but not the class token/position embedding.
 
@@ -1393,7 +1393,7 @@ random_input_image_error = (1, 3, 250, 250) # will error because image size is i
 
 Okay we've made the image patch embedding, time to get to work on the class token embedding.
 
-Or $\mathbf{x}_\text {class }$ from equation 1.
+Or $`\mathbf{x}_\text {class }`$ from equation 1.
 
 
 ![class token embedding highlight from the vision transformer paper figure 1 and section 3.1](media/32a35faf5a154b5f0df73488.webp)
@@ -1403,7 +1403,7 @@ Or $\mathbf{x}_\text {class }$ from equation 1.
 
 Reading the second paragraph of section 3.1 from the ViT paper, we see the following description:
 
-> Similar to BERT's `[ class ]` token, we prepend a learnable embedding to the sequence of embedded patches $\left(\mathbf{z}_{0}^{0}=\mathbf{x}_{\text {class }}\right)$, whose state at the output of the Transformer encoder $\left(\mathbf{z}_{L}^{0}\right)$ serves as the image representation $\mathbf{y}$ (Eq. 4).
+> Similar to BERT's `[ class ]` token, we prepend a learnable embedding to the sequence of embedded patches $`\left(\mathbf{z}_{0}^{0}=\mathbf{x}_{\text {class }}\right)`$, whose state at the output of the Transformer encoder $`\left(\mathbf{z}_{L}^{0}\right)`$ serves as the image representation $`\mathbf{y}`$ (Eq. 4).
 
 > **Note:** [BERT](https://arxiv.org/abs/1810.04805) (Bidirectional Encoder Representations from Transformers) is one of the original machine learning research papers to use the Transformer architecture to achieve outstanding results on natural language processing (NLP) tasks and is where the idea of having a `[ class ]` token at the start of a sequence originated, class being a description for the "classification" class the sequence belonged to.
 
@@ -1430,7 +1430,7 @@ Patch embedding shape: torch.Size([1, 196, 768]) -> [batch_size, number_of_patch
 
 ```
 
-To "prepend a learnable embedding to the sequence of embedded patches" we need to create a learnable embedding in the shape of the `embedding_dimension` ($D$) and then add it to the `number_of_patches` dimension.
+To "prepend a learnable embedding to the sequence of embedded patches" we need to create a learnable embedding in the shape of the `embedding_dimension` ($`D`$) and then add it to the `number_of_patches` dimension.
 
 Or in pseudocode:
 
@@ -1513,7 +1513,7 @@ Nice! Learnable class token prepended!
 
 Well, we've got the class token embedding and the patch embedding, now how might we create the position embedding?
 
-Or $\mathbf{E}_{\text {pos }}$ from equation 1 where $E$ stands for "embedding".
+Or $`\mathbf{E}_{\text {pos }}`$ from equation 1 where $`E`$ stands for "embedding".
 
 
 ![extracting the position embeddings from the vision transformer architecture and comparing them to other sections of the vision transformer paper](media/e63cab81242a43b64f2c0bb8.webp)
@@ -1548,19 +1548,19 @@ patch_embedded_image_with_class_embedding, patch_embedded_image_with_class_embed
  torch.Size([1, 197, 768]))
 ```
 
-Equation 1 states that the position embeddings ($\mathbf{E}_{\text {pos }}$) should have the shape $(N + 1) \times D$:
+Equation 1 states that the position embeddings ($`\mathbf{E}_{\text {pos }}`$) should have the shape $`(N + 1) \times D`$:
 
 ```math
 \mathbf{E}_{\text {pos }} \in \mathbb{R}^{(N+1) \times D}
 ```
 
 Where:
-* $N=H W / P^{2}$ is the resulting number of patches, which also serves as the effective input sequence length for the Transformer (number of patches).
-* $D$ is the size of the **patch embeddings**, different values for $D$ can be found in Table 1 (embedding dimension).
+* $`N=H W / P^{2}`$ is the resulting number of patches, which also serves as the effective input sequence length for the Transformer (number of patches).
+* $`D`$ is the size of the **patch embeddings**, different values for $`D`$ can be found in Table 1 (embedding dimension).
 
 Luckily we've got both of these values already.
 
-So let's make a learnable 1D embedding with `torch.ones()` to create $\mathbf{E}_{\text {pos }}$.
+So let's make a learnable 1D embedding with `torch.ones()` to create $`\mathbf{E}_{\text {pos }}`$.
 
 ```python
 # Calculate N (number of patches)
@@ -1641,7 +1641,7 @@ Alright, we've come a long way in terms of turning our input images into an embe
 \end{aligned}
 ```
 
-Let's now put everything together in a single code cell and go from input image ($\mathbf{x}$) to output embedding ($\mathbf{z}_0$).
+Let's now put everything together in a single code cell and go from input image ($`\mathbf{x}`$) to output embedding ($`\mathbf{z}_0`$).
 
 We can do so by:
 1. Setting the patch size (we'll use `16` as it's widely used throughout the paper and for ViT-Base).
@@ -1777,7 +1777,7 @@ In saying this, to replicate these layers and residual connection with PyTorch c
 
 You can find the formal definition of `torch.nn.LayerNorm()` in the [PyTorch documentation](https://pytorch.org/docs/stable/generated/torch.nn.LayerNorm.html).
 
-PyTorch's `torch.nn.LayerNorm()`'s main parameter is `normalized_shape` which we can set to be equal to the dimension size we'd like to normalize over (in our case it'll be $D$ or `768` for ViT-Base).
+PyTorch's `torch.nn.LayerNorm()`'s main parameter is `normalized_shape` which we can set to be equal to the dimension size we'd like to normalize over (in our case it'll be $`D`$ or `768` for ViT-Base).
 
 What does it do?
 
@@ -1832,7 +1832,7 @@ In our case, the triple embedding input will be three versions of the output of 
 Or three versions of our layer-normalized image patch and position embeddings created in section 4.8.
 
 We can implement the MSA layer in PyTorch with `torch.nn.MultiheadAttention()` with the parameters:
-* `embed_dim` - the embedding dimension from Table 1 (Hidden size $D$).
+* `embed_dim` - the embedding dimension from Table 1 (Hidden size $`D`$).
 * `num_heads` - how many attention heads to use (this is where the term "multihead" comes from), this value is also in Table 1 (Heads).
 * `dropout` - whether or not to apply dropout to the attention layer (according to Appendix B.1, dropout isn't used after the qkv-projections).
 * `batch_first` - does our batch dimension come first? (yes it does)
@@ -1845,7 +1845,7 @@ To do so, we'll:
 
 1. Create a class called `MultiheadSelfAttentionBlock` that inherits from `torch.nn.Module`.
 2. Initialize the class with hyperparameters from Table 1 of the ViT paper for the ViT-Base model.
-3. Create a layer normalization (LN) layer with `torch.nn.LayerNorm()` with the `normalized_shape` parameter the same as our embedding dimension ($D$ from Table 1).
+3. Create a layer normalization (LN) layer with `torch.nn.LayerNorm()` with the `normalized_shape` parameter the same as our embedding dimension ($`D`$ from Table 1).
 4. Create a multi-head attention (MSA) layer with the appropriate `embed_dim`, `num_heads`, `dropout` and `batch_first` parameters.
 5. Create a `forward()` method for our class passing the in the inputs through the LN layer and MSA layer.
 
@@ -1880,7 +1880,7 @@ class MultiheadSelfAttentionBlock(nn.Module):
         return attn_output
 ```
 
-> **Note:** Unlike Figure 1, our `MultiheadSelfAttentionBlock` doesn't include a skip or residual connection ("$+\mathbf{z}_{\ell-1}$" in equation 2), we'll include this when we create the entire Transformer Encoder later on in section 7.1.
+> **Note:** Unlike Figure 1, our `MultiheadSelfAttentionBlock` doesn't include a skip or residual connection ("$`+\mathbf{z}_{\ell-1}`$" in equation 2), we'll include this when we create the entire Transformer Encoder later on in section 7.1.
 
 MSABlock created!
 
@@ -1971,7 +1971,7 @@ Knowing this, the structure of our MLP block will be:
 
 `layer norm -> linear layer -> non-linear layer -> dropout -> linear layer -> dropout`
 
-With hyperparameter values for the linear layers available from Table 1 (MLP size is the number of hidden units between the linear layers and hidden size $D$ is the output size of the MLP block).
+With hyperparameter values for the linear layers available from Table 1 (MLP size is the number of hidden units between the linear layers and hidden size $`D`$ is the output size of the MLP block).
 
 ### 6.2 Replicating Equation 3 with PyTorch layers
 
@@ -1981,7 +1981,7 @@ To do so, we'll:
 
 1. Create a class called `MLPBlock` that inherits from `torch.nn.Module`.
 2. Initialize the class with hyperparameters from Table 1 and Table 3 of the ViT paper for the ViT-Base model.
-3. Create a layer normalization (LN) layer with `torch.nn.LayerNorm()` with the `normalized_shape` parameter the same as our embedding dimension ($D$ from Table 1).
+3. Create a layer normalization (LN) layer with `torch.nn.LayerNorm()` with the `normalized_shape` parameter the same as our embedding dimension ($`D`$ from Table 1).
 4. Create a sequential series of MLP layers(s) using `torch.nn.Linear()`, `torch.nn.Dropout()` and `torch.nn.GELU()` with appropriate hyperparameter values from Table 1 and Table 3.
 5. Create a `forward()` method for our class passing the in the inputs through the LN layer and MLP layer(s).
 
@@ -2017,7 +2017,7 @@ class MLPBlock(nn.Module):
         return x
 ```
 
-> **Note:** Unlike Figure 1, our `MLPBlock()` doesn't include a skip or residual connection ("$+\mathbf{z}_{\ell}^{\prime}$" in equation 3), we'll include this when we create the entire Transformer encoder later on.
+> **Note:** Unlike Figure 1, our `MLPBlock()` doesn't include a skip or residual connection ("$`+\mathbf{z}_{\ell}^{\prime}`$" in equation 3), we'll include this when we create the entire Transformer encoder later on.
 
 MLPBlock class created!
 
@@ -2043,7 +2043,7 @@ Output shape MLP block: torch.Size([1, 197, 768])
 
 Notice how the input and output shape of our data again stays the same when it goes in and out of the MLP block.
 
-However, the shape does change when the data gets passed through the `nn.Linear()` layers within the MLP block (expanded to MLP size from Table 1 and then compressed back to Hidden size $D$ from Table 1).
+However, the shape does change when the data gets passed through the `nn.Linear()` layers within the MLP block (expanded to MLP size from Table 1 and then compressed back to Hidden size $`D`$ from Table 1).
 
 
 ![vision transformer paper with equation 3 of figure 1 highlighted and equation 3 turned into code](media/bb8263c4122683cd48dcfb35.webp)
@@ -2271,7 +2271,7 @@ But wait, we haven't created equation 4 yet...
 
 Don't worry, we can put equation 4 into our overall ViT architecture class.
 
-All we need is a `torch.nn.LayerNorm()` layer and a `torch.nn.Linear()` layer to convert the 0th index ($\mathbf{z}_{L}^{0}$) of the Transformer Encoder logit outputs to the target number of classes we have.
+All we need is a `torch.nn.LayerNorm()` layer and a `torch.nn.Linear()` layer to convert the 0th index ($`\mathbf{z}_{L}^{0}`$) of the Transformer Encoder logit outputs to the target number of classes we have.
 
 To create the full architecture, we'll also need to stack a number of our `TransformerEncoderBlock`s on top of each other, we can do this by passing a list of them to `torch.nn.Sequential()` (this will make a sequential range of `TransformerEncoderBlock`s).
 
@@ -2284,7 +2284,7 @@ Finally, to bring our own implementation of ViT to life, let's:
 1. Create a class called `ViT` that inherits from `torch.nn.Module`.
 2. Initialize the class with hyperparameters from Table 1 and Table 3 of the ViT paper for the ViT-Base model.
 3. Make sure the image size is divisible by the patch size (the image should be split into even patches).
-4. Calculate the number of patches using the formula $N=H W / P^{2}$, where $H$ is the image height, $W$ is the image width and $P$ is the patch size.
+4. Calculate the number of patches using the formula $`N=H W / P^{2}`$, where $`H`$ is the image height, $`W`$ is the image width and $`P`$ is the patch size.
 5. Create a learnable class embedding token (equation 1) as done above in section 4.6.
 6. Create a learnable position embedding vector (equation 1) as done above in section 4.7.
 7. Setup the embedding dropout layer as discussed in Appendix B.1 of the ViT paper.
@@ -2496,11 +2496,11 @@ All we need is a loss function and an optimizer.
 
 Searching the ViT paper for "optimizer", section 4.1 on Training & Fine-tuning states:
 
-> **Training & Fine-tuning.** We train all models, including ResNets, using Adam (Kingma & Ba, 2015 ) with $\beta_{1}=0.9, \beta_{2}=0.999$, a batch size of 4096 and apply a high weight decay of $0.1$, which we found to be useful for transfer of all models (Appendix D.1 shows that, in contrast to common practices, Adam works slightly better than SGD for ResNets in our setting).
+> **Training & Fine-tuning.** We train all models, including ResNets, using Adam (Kingma & Ba, 2015 ) with $`\beta_{1}=0.9, \beta_{2}=0.999`$, a batch size of 4096 and apply a high weight decay of $`0.1`$, which we found to be useful for transfer of all models (Appendix D.1 shows that, in contrast to common practices, Adam works slightly better than SGD for ResNets in our setting).
 
 So we can see they chose to use the "Adam" optimizer ([`torch.optim.Adam()`](https://pytorch.org/docs/stable/generated/torch.optim.Adam.html#torch.optim.Adam)) rather than SGD (stochastic gradient descent, [`torch.optim.SGD()`](https://pytorch.org/docs/stable/generated/torch.optim.SGD.html#torch.optim.SGD)).
 
-The authors set Adam's $\beta$ (beta) values to $\beta_{1}=0.9, \beta_{2}=0.999$, these are the default values for the `betas` parameter in `torch.optim.Adam(betas=(0.9, 0.999))`.
+The authors set Adam's $`\beta`$ (beta) values to $`\beta_{1}=0.9, \beta_{2}=0.999`$, these are the default values for the `betas` parameter in `torch.optim.Adam(betas=(0.9, 0.999))`.
 
 They also state the use of [weight decay](https://paperswithcode.com/method/weight-decay) (slowly reducing the values of the weights during optimization to prevent overfitting), we can set this with the `weight_decay` parameter in `torch.optim.Adam(weight_decay=0.3)` (according to the setting of ViT-* trained on ImageNet-1k).
 

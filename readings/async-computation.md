@@ -225,7 +225,7 @@ A slightly simplified interaction between the Python frontend thread and the C++
 1. The frontend orders the backend to insert the computation task `y = x + 1` into the queue.
 1. The backend then receives the computation tasks from the queue and performs the actual computations.
 1. The backend then returns the computation results to the frontend.
-Assume that the durations of these three stages are $t_1, t_2$ and $t_3$, respectively. If we do not use asynchronous programming, the total time taken to perform 10000 computations is approximately $10000 (t_1+ t_2 + t_3)$. If asynchronous programming is used, the total time taken to perform 10000 computations can be reduced to $t_1 + 10000 t_2 + t_3$ (assuming $10000 t_2 > 9999t_1$), since the frontend does not have to wait for the backend to return computation results for each loop.
+Assume that the durations of these three stages are $`t_1, t_2`$ and $`t_3`$, respectively. If we do not use asynchronous programming, the total time taken to perform 10000 computations is approximately $`10000 (t_1+ t_2 + t_3)`$. If asynchronous programming is used, the total time taken to perform 10000 computations can be reduced to $`t_1 + 10000 t_2 + t_3`$ (assuming $`10000 t_2 > 9999t_1`$), since the frontend does not have to wait for the backend to return computation results for each loop.
 
 
 
@@ -244,7 +244,7 @@ Assume that the durations of these three stages are $t_1, t_2$ and $t_3$, respec
 ## Exercises
 
 **mxnet**
-1. We mentioned above that using asynchronous computation can reduce the total amount of time needed to perform 10000 computations to $t_1 + 10000 t_2 + t_3$. Why do we have to assume $10000 t_2 > 9999 t_1$ here?
+1. We mentioned above that using asynchronous computation can reduce the total amount of time needed to perform 10000 computations to $`t_1 + 10000 t_2 + t_3`$. Why do we have to assume $`10000 t_2 > 9999 t_1`$ here?
 1. Measure the difference between `waitall` and `wait_to_read`. Hint: perform a number of instructions and synchronize for an intermediate result.
 
 

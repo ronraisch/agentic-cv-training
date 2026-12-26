@@ -91,16 +91,16 @@ the class and bounding box prediction.
 
 ### [**Class Prediction Layer**]
 
-Let the number of object classes be $q$.
-Then anchor boxes have $q+1$ classes,
+Let the number of object classes be $`q`$.
+Then anchor boxes have $`q+1`$ classes,
 where class 0 is background.
 At some scale,
 suppose that the height and width of feature maps
-are $h$ and $w$, respectively.
-When $a$ anchor boxes
+are $`h`$ and $`w`$, respectively.
+When $`a`$ anchor boxes
 are generated with
 each spatial position of these feature maps as their center,
-a total of $hwa$ anchor boxes need to be classified.
+a total of $`hwa`$ anchor boxes need to be classified.
 This often makes classification with fully connected layers infeasible due to likely
 heavy parametrization costs.
 Recall how we used channels of
@@ -119,21 +119,21 @@ at the same spatial dimensions (width and height)
 of feature maps.
 More concretely,
 channels of the output feature maps
-at any spatial position ($x$, $y$)
+at any spatial position ($`x`$, $`y`$)
 represent class predictions
 for all the anchor boxes centered on
-($x$, $y$) of the input feature maps.
+($`x`$, $`y`$) of the input feature maps.
 To produce valid predictions,
-there must be $a(q+1)$ output channels,
+there must be $`a(q+1)`$ output channels,
 where for the same spatial position
-the output channel with index $i(q+1) + j$
+the output channel with index $`i(q+1) + j`$
 represents the prediction of
-the class $j$ ($0 \leq j \leq q$)
-for the anchor box $i$ ($0 \leq i < a$).
+the class $`j`$ ($`0 \leq j \leq q`$)
+for the anchor box $`i`$ ($`0 \leq i < a`$).
 
 Below we define such a class prediction layer,
-specifying $a$ and $q$ via arguments `num_anchors` and `num_classes`, respectively.
-This layer uses a $3\times3$ convolutional layer with a
+specifying $`a`$ and $`q`$ via arguments `num_anchors` and `num_classes`, respectively.
+This layer uses a $`3\times3`$ convolutional layer with a
 padding of 1.
 The width and height of the input and output of this
 convolutional layer remain unchanged.
@@ -170,7 +170,7 @@ def cls_predictor(num_inputs, num_anchors, num_classes):
 
 The design of the bounding box prediction layer is similar to that of the class prediction layer.
 The only difference lies in the number of outputs for each anchor box:
-here we need to predict four offsets rather than $q+1$ classes.
+here we need to predict four offsets rather than $`q+1`$ classes.
 
 ```python
 #@tab mxnet
@@ -210,7 +210,7 @@ Suppose further that
 the number of object classes is 10.
 For feature maps `Y1` and `Y2`
 the numbers of channels in the class prediction outputs
-are $5\times(10+1)=55$ and $3\times(10+1)=33$, respectively,
+are $`5\times(10+1)=55`$ and $`3\times(10+1)=33`$, respectively,
 where either output shape is
 (batch size, number of channels, height, width).
 
@@ -247,7 +247,7 @@ We first move this dimension to the innermost.
 Since the batch size remains the same for different scales,
 we can transform the prediction output
 into a two-dimensional tensor
-with shape (batch size, height $\times$ width $\times$ number of channels).
+with shape (batch size, height $`\times`$ width $`\times`$ number of channels).
 Then we can concatenate
 such outputs at different scales
 along dimension 1.
@@ -290,14 +290,14 @@ this block applies the design of VGG blocks
 in `subsec_vgg-blocks`.
 More concretely,
 each downsampling block consists of
-two $3\times3$ convolutional layers with padding of 1
-followed by a $2\times2$ max-pooling layer with stride of 2.
-As we know, $3\times3$ convolutional layers with padding of 1 do not change the shape of feature maps.
-However, the subsequent $2\times2$ max-pooling  reduces the height and width of input feature maps by half.
+two $`3\times3`$ convolutional layers with padding of 1
+followed by a $`2\times2`$ max-pooling layer with stride of 2.
+As we know, $`3\times3`$ convolutional layers with padding of 1 do not change the shape of feature maps.
+However, the subsequent $`2\times2`$ max-pooling  reduces the height and width of input feature maps by half.
 For both input and output feature maps of this downsampling block,
-because $1\times 2+(3-1)+(3-1)=6$,
+because $`1\times 2+(3-1)+(3-1)=6`$,
 each unit in the output
-has a $6\times6$ receptive field on the input.
+has a $`6\times6`$ receptive field on the input.
 Therefore, the downsampling block enlarges the receptive field of each unit in its output feature maps.
 
 ```python
@@ -345,8 +345,8 @@ For simplicity,
 we construct a small base network
 consisting of three downsampling blocks
 that double the number of channels at each block.
-Given a $256\times256$ input image,
-this base network block outputs $32 \times 32$ feature maps ($256/2^3=32$).
+Given a $`256\times256`$ input image,
+this base network block outputs $`32 \times 32`$ feature maps ($`256/2^3=32`$).
 
 ```python
 #@tab mxnet
@@ -470,7 +470,7 @@ into five sections to determine the
 smaller scale values at the five blocks: 0.2, 0.37, 0.54, 0.71, and 0.88.
 Then their larger scale values
 are given by
-$\sqrt{0.2 \times 0.37} = 0.272$, $\sqrt{0.37 \times 0.54} = 0.447$, and so on.
+$`\sqrt{0.2 \times 0.37} = 0.272`$, $`\sqrt{0.37 \times 0.54} = 0.447`$, and so on.
 
 [~~Hyperparameters for each block~~]
 
@@ -543,10 +543,10 @@ class TinySSD(nn.Module):
 
 We [**create a model instance
 and use it to perform forward propagation**]
-on a minibatch of $256 \times 256$ images `X`.
+on a minibatch of $`256 \times 256`$ images `X`.
 
 As shown earlier in this section,
-the first block outputs $32 \times 32$ feature maps.
+the first block outputs $`32 \times 32`$ feature maps.
 Recall that
 the second to fourth downsampling blocks
 halve the height and width
@@ -555,7 +555,7 @@ Since 4 anchor boxes
 are generated for each unit along spatial dimensions
 of feature maps,
 at all the five scales
-a total of $(32^2 + 16^2 + 8^2 + 4^2 + 1)\times 4 = 5444$ anchor boxes are generated for each image.
+a total of $`(32^2 + 16^2 + 8^2 + 4^2 + 1)\times 4 = 5444`$ anchor boxes are generated for each image.
 
 ```python
 #@tab mxnet
@@ -634,7 +634,7 @@ however,
 here we do not use the squared loss
 described in `subsec_normal_distribution_and_squared_loss`.
 Instead,
-we use the $\ell_1$ norm loss,
+we use the $`\ell_1`$ norm loss,
 the absolute value of the difference between
 the prediction and the ground-truth.
 The mask variable `bbox_masks` filters out
@@ -671,7 +671,7 @@ def calc_loss(cls_preds, cls_labels, bbox_preds, bbox_labels, bbox_masks):
 ```
 
 We can use accuracy to evaluate the classification results.
-Due to the used $\ell_1$ norm loss for the offsets,
+Due to the used $`\ell_1`$ norm loss for the offsets,
 we use the *mean absolute error* to evaluate the
 predicted bounding boxes.
 These prediction results are obtained
@@ -889,7 +889,7 @@ display(img, output.cpu(), threshold=0.9)
 
 ## Exercises
 
-1. Can you improve the single-shot multibox detection by improving the loss function? For example, replace $\ell_1$ norm loss with smooth $\ell_1$ norm loss for the predicted offsets. This loss function uses a square function around zero for smoothness, which is controlled by the hyperparameter $\sigma$:
+1. Can you improve the single-shot multibox detection by improving the loss function? For example, replace $`\ell_1`$ norm loss with smooth $`\ell_1`$ norm loss for the predicted offsets. This loss function uses a square function around zero for smoothness, which is controlled by the hyperparameter $`\sigma`$:
 
 ```math
 f(x) =
@@ -899,7 +899,7 @@ f(x) =
     \end{cases}
 ```
 
-When $\sigma$ is very large, this loss is similar to the $\ell_1$ norm loss. When its value is smaller, the loss function is smoother.
+When $`\sigma`$ is very large, this loss is similar to the $`\ell_1`$ norm loss. When its value is smaller, the loss function is smoother.
 
 ```python
 #@tab mxnet
@@ -937,17 +937,17 @@ d2l.plt.legend();
 ```
 
 Besides, in the experiment we used cross-entropy loss for class prediction:
-denoting by $p_j$ the predicted probability for the ground-truth class $j$, the cross-entropy loss is $-\log p_j$. We can also use the focal loss
-[`Lin.Goyal.Girshick.ea.2017`]: given hyperparameters $\gamma > 0$
-and $\alpha > 0$, this loss is defined as:
+denoting by $`p_j`$ the predicted probability for the ground-truth class $`j`$, the cross-entropy loss is $`-\log p_j`$. We can also use the focal loss
+[`Lin.Goyal.Girshick.ea.2017`]: given hyperparameters $`\gamma > 0`$
+and $`\alpha > 0`$, this loss is defined as:
 
 ```math
  - \alpha (1-p_j)^{\gamma} \log p_j.
 ```
 
-As we can see, increasing $\gamma$
+As we can see, increasing $`\gamma`$
 can effectively reduce the relative loss
-for well-classified examples (e.g., $p_j > 0.5$)
+for well-classified examples (e.g., $`p_j > 0.5`$)
 so the training
 can focus more on those difficult examples that are misclassified.
 

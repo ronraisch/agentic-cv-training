@@ -92,10 +92,10 @@ the entire image [`Girshick.2015`].
 [fig_fast_r-cnn](#fig_fast_r-cnn) describes the fast R-CNN model. Its major computations are as follows:
 
 
-1. Compared with the R-CNN, in the fast R-CNN the input of the CNN for feature extraction is the entire image, rather than individual region proposals. Moreover, this CNN is trainable. Given an input image, let the shape of the CNN output be $1 \times c \times h_1  \times w_1$.
-1. Suppose that selective search generates $n$ region proposals. These region proposals (of different shapes) mark regions of interest (of different shapes) on the CNN output. Then these regions of interest further extract features of the same shape (say height $h_2$ and width $w_2$ are specified) in order to be easily concatenated. To achieve this, the fast R-CNN introduces the *region of interest (RoI) pooling* layer: the CNN output and region proposals are input into this layer, outputting concatenated features of shape $n \times c \times h_2 \times w_2$ that are further extracted for all the region proposals.
-1. Using a fully connected layer, transform the concatenated features into an output of shape $n \times d$, where $d$ depends on the model design.
-1. Predict the class and bounding box for each of the $n$ region proposals. More concretely, in class and bounding box prediction, transform the fully connected layer output into an output of shape $n \times q$ ($q$ is the number of classes) and an output of shape $n \times 4$, respectively. The class prediction uses softmax regression.
+1. Compared with the R-CNN, in the fast R-CNN the input of the CNN for feature extraction is the entire image, rather than individual region proposals. Moreover, this CNN is trainable. Given an input image, let the shape of the CNN output be $`1 \times c \times h_1  \times w_1`$.
+1. Suppose that selective search generates $`n`$ region proposals. These region proposals (of different shapes) mark regions of interest (of different shapes) on the CNN output. Then these regions of interest further extract features of the same shape (say height $`h_2`$ and width $`w_2`$ are specified) in order to be easily concatenated. To achieve this, the fast R-CNN introduces the *region of interest (RoI) pooling* layer: the CNN output and region proposals are input into this layer, outputting concatenated features of shape $`n \times c \times h_2 \times w_2`$ that are further extracted for all the region proposals.
+1. Using a fully connected layer, transform the concatenated features into an output of shape $`n \times d`$, where $`d`$ depends on the model design.
+1. Predict the class and bounding box for each of the $`n`$ region proposals. More concretely, in class and bounding box prediction, transform the fully connected layer output into an output of shape $`n \times q`$ ($`q`$ is the number of classes) and an output of shape $`n \times 4`$, respectively. The class prediction uses softmax regression.
 
 
 The region of interest pooling layer proposed in the fast R-CNN is different from the pooling layer introduced in `sec_pooling`.
@@ -109,13 +109,13 @@ in the region of interest pooling layer.
 
 For example, let's specify
 the output height and width
-for each region as $h_2$ and $w_2$, respectively.
+for each region as $`h_2`$ and $`w_2`$, respectively.
 For any region of interest window
-of shape $h \times w$,
-this window is divided into a $h_2 \times w_2$ grid
+of shape $`h \times w`$,
+this window is divided into a $`h_2 \times w_2`$ grid
 of subwindows,
 where the shape of each subwindow is approximately
-$(h/h_2) \times (w/w_2)$.
+$`(h/h_2) \times (w/w_2)`$.
 In practice,
 the height and width of any subwindow shall be rounded up, and the largest element shall be used as output of the subwindow.
 Therefore, the region of interest pooling layer can extract features of the same shape
@@ -124,11 +124,11 @@ even when regions of interest have different shapes.
 
 As an illustrative example,
 in [fig_roi](#fig_roi),
-the upper-left $3\times 3$ region of interest
-is selected on a $4 \times 4$ input.
+the upper-left $`3\times 3`$ region of interest
+is selected on a $`4 \times 4`$ input.
 For this region of interest,
-we use a $2\times 2$ region of interest pooling layer to obtain
-a $2\times 2$ output.
+we use a $`2\times 2`$ region of interest pooling layer to obtain
+a $`2\times 2`$ output.
 Note that
 each of the four divided subwindows
 contains elements
@@ -137,7 +137,9 @@ contains elements
 8 and 9 (9 is the maximum);
 and 10.
 
-![A $2\times 2$ region of interest pooling layer.](media/7472649481c4aa059e420828.svg)
+![A 2× 2 region of interest pooling layer.](media/7472649481c4aa059e420828.svg)
+
+A $`2\times 2`$ region of interest pooling layer.
 <a name="fig_roi"></a>
 
 Below we demonstrate the computation of the region of interest pooling layer. Suppose that the height and width of the CNN-extracted features `X` are both 4, and there is only a single channel.
@@ -165,7 +167,7 @@ Let's further suppose
 that  the height and width of the input image are both 40 pixels and that selective search generates two region proposals on this image.
 Each region proposal
 is expressed as five elements:
-its object class followed by the $(x, y)$-coordinates of its upper-left and lower-right corners.
+its object class followed by the $`(x, y)`$-coordinates of its upper-left and lower-right corners.
 
 ```python
 #@tab mxnet
@@ -177,14 +179,14 @@ rois = np.array([[0, 0, 0, 20, 20], [0, 0, 10, 30, 30]])
 rois = torch.Tensor([[0, 0, 0, 20, 20], [0, 0, 10, 30, 30]])
 ```
 
-Because the height and width of `X` are $1/10$ of the height and width of the input image,
+Because the height and width of `X` are $`1/10`$ of the height and width of the input image,
 the coordinates of the two region proposals
 are multiplied by 0.1 according to the specified `spatial_scale` argument.
 Then the two regions of interest are marked on `X` as `X[:, :, 0:3, 0:3]` and `X[:, :, 1:4, 0:4]`, respectively.
-Finally in the $2\times 2$ region of interest pooling,
+Finally in the $`2\times 2`$ region of interest pooling,
 each region of interest is divided
 into a grid of sub-windows to
-further extract features of the same shape $2\times 2$.
+further extract features of the same shape $`2\times 2`$.
 
 ```python
 #@tab mxnet
@@ -222,9 +224,9 @@ unchanged.
 The region proposal network
 works in the following steps:
 
-1. Use a $3\times 3$ convolutional layer with padding of 1 to transform the CNN output to a new output with $c$ channels. In this way, each unit along the spatial dimensions of the CNN-extracted feature maps gets a new feature vector of length $c$.
+1. Use a $`3\times 3`$ convolutional layer with padding of 1 to transform the CNN output to a new output with $`c`$ channels. In this way, each unit along the spatial dimensions of the CNN-extracted feature maps gets a new feature vector of length $`c`$.
 1. Centered on each pixel of the feature maps, generate multiple anchor boxes of different scales and aspect ratios and label them.
-1. Using the length-$c$ feature vector at the center of each anchor box, predict the binary class (background or objects) and bounding box for this anchor box.
+1. Using the length-$`c`$ feature vector at the center of each anchor box, predict the binary class (background or objects) and bounding box for this anchor box.
 1. Consider those predicted bounding boxes whose  predicted classes are objects. Remove overlapped results using non-maximum suppression. The remaining  predicted bounding boxes for objects are the region proposals required by the region of interest pooling layer.
 
 

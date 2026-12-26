@@ -21,7 +21,7 @@ If you want to be able to run the examples in this tutorial, you should also hav
 
 ## Learner profile
 
-This tutorial is for people who have a basic understanding of linear algebra and arrays in NumPy and want to understand how n-dimensional ($n>=2$) arrays are represented and can be manipulated. In particular, if you don't know how to apply common functions to n-dimensional arrays (without using for-loops), or if you want to understand axis and shape properties for n-dimensional arrays, this tutorial might be of help.
+This tutorial is for people who have a basic understanding of linear algebra and arrays in NumPy and want to understand how n-dimensional ($`n>=2`$) arrays are represented and can be manipulated. In particular, if you don't know how to apply common functions to n-dimensional arrays (without using for-loops), or if you want to understand axis and shape properties for n-dimensional arrays, this tutorial might be of help.
 
 ## Learning Objectives
 
@@ -165,13 +165,13 @@ For more information on this, check the [scipy.linalg page](https://docs.scipy.o
 
 +++
 
-In order to extract information from a given matrix, we can use the SVD to obtain 3 arrays which can be multiplied to obtain the original matrix. From the theory of linear algebra, given a matrix $A$, the following product can be computed:
+In order to extract information from a given matrix, we can use the SVD to obtain 3 arrays which can be multiplied to obtain the original matrix. From the theory of linear algebra, given a matrix $`A`$, the following product can be computed:
 
 ```math
 U \Sigma V^T = A
 ```
 
-where $U$ and $V^T$ are square and $\Sigma$ is the same size as $A$. $\Sigma$ is a diagonal matrix and contains the [singular values](https://en.wikipedia.org/wiki/Singular_value) of $A$, organized from largest to smallest. These values are always non-negative and can be used as an indicator of the "importance" of some features represented by the matrix $A$.
+where $`U`$ and $`V^T`$ are square and $`\Sigma`$ is the same size as $`A`$. $`\Sigma`$ is a diagonal matrix and contains the [singular values](https://en.wikipedia.org/wiki/Singular_value) of $`A`$, organized from largest to smallest. These values are always non-negative and can be used as an indicator of the "importance" of some features represented by the matrix $`A`$.
 
 Let's see how this works in practice with just one matrix first. Note that according to [colorimetry](https://en.wikipedia.org/wiki/Grayscale#Colorimetric_(perceptual_luminance-preserving)_conversion_to_grayscale),
 it is possible to obtain a fairly reasonable grayscale version of our color image if we apply the formula
@@ -180,7 +180,7 @@ it is possible to obtain a fairly reasonable grayscale version of our color imag
 Y = 0.2126 R + 0.7152 G + 0.0722 B
 ```
 
-where $Y$ is the array representing the grayscale image, and $R$, $G$ and $B$ are the red, green and blue channel arrays we had originally. Notice we can use the `@` operator (the matrix multiplication operator for NumPy arrays, see [numpy.matmul](https://numpy.org/devdocs/reference/generated/numpy.matmul.html#numpy.matmul)) for this:
+where $`Y`$ is the array representing the grayscale image, and $`R`$, $`G`$ and $`B`$ are the red, green and blue channel arrays we had originally. Notice we can use the `@` operator (the matrix multiplication operator for NumPy arrays, see [numpy.matmul](https://numpy.org/devdocs/reference/generated/numpy.matmul.html#numpy.matmul)) for this:
 
 ```{code-cell}
 img_gray = img_array @ [0.2126, 0.7152, 0.0722]
@@ -230,7 +230,7 @@ compatible for multiplication. However, this is not true as `s` does not have a 
 s @ Vt
 ```
 
-results in a `ValueError`. This happens because having a one-dimensional array for `s`, in this case, is much more economic in practice than building a diagonal matrix with the same data. To reconstruct the original matrix, we can rebuild the diagonal matrix $\Sigma$ with the elements of `s` in its diagonal and with the appropriate dimensions for multiplying: in our case, $\Sigma$ should be 768x1024 since `U` is 768x768 and `Vt` is 1024x1024. In order to add the singular values to the diagonal of `Sigma`, we will use the [fill_diagonal](https://numpy.org/devdocs/reference/generated/numpy.fill_diagonal.html) function from NumPy:
+results in a `ValueError`. This happens because having a one-dimensional array for `s`, in this case, is much more economic in practice than building a diagonal matrix with the same data. To reconstruct the original matrix, we can rebuild the diagonal matrix $`\Sigma`$ with the elements of `s` in its diagonal and with the appropriate dimensions for multiplying: in our case, $`\Sigma`$ should be 768x1024 since `U` is 768x768 and `Vt` is 1024x1024. In order to add the singular values to the diagonal of `Sigma`, we will use the [fill_diagonal](https://numpy.org/devdocs/reference/generated/numpy.fill_diagonal.html) function from NumPy:
 
 ```{code-cell}
 Sigma = np.zeros((U.shape[1], Vt.shape[0]))

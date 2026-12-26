@@ -32,7 +32,7 @@ Take the pixels (1, 3), (2, 2) and (3, 1). Their parameter lines are c = 3 − m
 
 Slope-intercept breaks on steep lines: m and c grow without bound, so no finite grid can hold them. Describe the line by its normal instead: the direction θ you walk from the origin to hit it squarely, and the distance ρ you walk.
 
-```latex
+```math
 \rho = x\cos\theta + y\sin\theta
 ```
 

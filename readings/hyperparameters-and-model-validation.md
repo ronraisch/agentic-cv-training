@@ -271,7 +271,7 @@ In the following diagrams, the red/lighter points indicate data that is omitted 
 ![](media/41523ef3ba08ff067e2d3acd.png)
 [figure source in Appendix](https://github.com/jakevdp/PythonDataScienceHandbook/blob/d66231454ef753818dc9213c9b5942e067266966/notebooks_v1/06.00-Figure-Code.ipynb#Bias-Variance-Tradeoff-Metrics)
 
-The score here is the $R^2$ score, or [coefficient of determination](https://en.wikipedia.org/wiki/Coefficient_of_determination), which measures how well a model performs relative to a simple mean of the target values. $R^2=1$ indicates a perfect match, $R^2=0$ indicates the model does no better than simply taking the mean of the data, and negative values mean even worse models.
+The score here is the $`R^2`$ score, or [coefficient of determination](https://en.wikipedia.org/wiki/Coefficient_of_determination), which measures how well a model performs relative to a simple mean of the target values. $`R^2=1`$ indicates a perfect match, $`R^2=0`$ indicates the model does no better than simply taking the mean of the data, and negative values mean even worse models.
 From the scores associated with these two models, we can make an observation that holds more generally:
 
 - For high-bias models, the performance of the model on the validation set is similar to the performance on the training set.
@@ -295,13 +295,13 @@ The means of tuning the model complexity varies from model to model; when we dis
 
 Let's look at an example of using cross-validation to compute the validation curve for a class of models.
 Here we will use a *polynomial regression* model: this is a generalized linear model in which the degree of the polynomial is a tunable parameter.
-For example, a degree-1 polynomial fits a straight line to the data; for model parameters $a$ and $b$:
+For example, a degree-1 polynomial fits a straight line to the data; for model parameters $`a`$ and $`b`$:
 
 ```math
 y = ax + b
 ```
 
-A degree-3 polynomial fits a cubic curve to the data; for model parameters $a, b, c, d$:
+A degree-3 polynomial fits a cubic curve to the data; for model parameters $`a, b, c, d`$:
 
 ```math
 y = ax^3 + bx^2 + cx + d

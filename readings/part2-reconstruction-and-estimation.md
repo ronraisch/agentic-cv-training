@@ -24,7 +24,7 @@ Given only image points and their correspondences, what can be determined?
 
 ## Two View Reconstruction Ambiguity – algebra
 
-**Given:** image point correspondences $\mathbf{x}_i \leftrightarrow \mathbf{x}'_i$, compute a **reconstruction**:
+**Given:** image point correspondences $`\mathbf{x}_i \leftrightarrow \mathbf{x}'_i`$, compute a **reconstruction**:
 
 ```math
 \{\mathtt{P},\ \mathtt{P}',\ \mathbf{X}_i\} \quad\text{with}\quad \mathbf{x}_i = \mathtt{P}\mathbf{X}_i \quad \mathbf{x}'_i = \mathtt{P}'\mathbf{X}_i
@@ -64,7 +64,7 @@ How is this ambiguity removed? See part 3.
 
 ## Projective reconstruction in three steps
 
-1. Compute the epipolar geometry (represented by the fundamental matrix F) from point correspondences $\mathbf{x}_i \leftrightarrow \mathbf{x}'_i$
+1. Compute the epipolar geometry (represented by the fundamental matrix F) from point correspondences $`\mathbf{x}_i \leftrightarrow \mathbf{x}'_i`$
 2. Compute the cameras (**motion**) from the matrix F. Obtain
 
    ```math
@@ -72,7 +72,7 @@ How is this ambiguity removed? See part 3.
    ```
 
    where P and P′ are up to a projective ambiguity
-3. Compute the 3D structure $\mathbf{X}_i$ from the cameras P, P′ and point correspondences $\mathbf{x}_i \leftrightarrow \mathbf{x}'_i$ (**triangulation**)
+3. Compute the 3D structure $`\mathbf{X}_i`$ from the cameras P, P′ and point correspondences $`\mathbf{x}_i \leftrightarrow \mathbf{x}'_i`$ (**triangulation**)
 
 # Triangulation
 
@@ -90,7 +90,7 @@ The back-projected points generate rays which intersect at the 3D scene point
 
 ## Problem statement
 
-**Given:** corresponding measured (i.e. noisy) points $\mathbf{x}$ and $\mathbf{x}'$, and cameras (exact) P and P′, compute the 3D point $\mathbf{X}$
+**Given:** corresponding measured (i.e. noisy) points $`\mathbf{x}`$ and $`\mathbf{x}'`$, and cameras (exact) P and P′, compute the 3D point $`\mathbf{X}`$
 
 **Problem:** in the presence of noise, back projected rays do not intersect
 
@@ -108,7 +108,7 @@ Compute the mid-point of the shortest line between the two rays
 
 ## 2. Linear triangulation (algebraic solution)
 
-Use the equations $\mathbf{x} = \mathtt{P}\mathbf{X}$ and $\mathbf{x}' = \mathtt{P}'\mathbf{X}$ to solve for $\mathbf{X}$
+Use the equations $`\mathbf{x} = \mathtt{P}\mathbf{X}`$ and $`\mathbf{x}' = \mathtt{P}'\mathbf{X}`$ to solve for $`\mathbf{X}`$
 
 For the first camera:
 
@@ -116,9 +116,9 @@ For the first camera:
 \mathtt{P} = \begin{bmatrix} p_{11} & p_{12} & p_{13} & p_{14} \\ p_{21} & p_{22} & p_{23} & p_{24} \\ p_{31} & p_{32} & p_{33} & p_{34} \end{bmatrix} = \begin{bmatrix} \mathbf{p}^{1\top} \\ \mathbf{p}^{2\top} \\ \mathbf{p}^{3\top} \end{bmatrix}
 ```
 
-where $\mathbf{p}^{i\top}$ are the rows of $\mathtt{P}$
+where $`\mathbf{p}^{i\top}`$ are the rows of $`\mathtt{P}`$
 
-- eliminate unknown scale in $\lambda\mathbf{x} = \mathtt{P}\mathbf{X}$ by forming a cross product $\mathbf{x}\times(\mathtt{P}\mathbf{X}) = \mathbf{0}$
+- eliminate unknown scale in $`\lambda\mathbf{x} = \mathtt{P}\mathbf{X}`$ by forming a cross product $`\mathbf{x}\times(\mathtt{P}\mathbf{X}) = \mathbf{0}`$
 
 ```math
 \begin{aligned}
@@ -146,26 +146,26 @@ Collecting together gives
 \mathtt{A}\mathbf{X} = \mathbf{0}
 ```
 
-where $\mathtt{A}$ is the $4\times4$ matrix
+where $`\mathtt{A}`$ is the $`4\times4`$ matrix
 
 ```math
 \mathtt{A} = \begin{bmatrix} x\mathbf{p}^{3\top} - \mathbf{p}^{1\top} \\ y\mathbf{p}^{3\top} - \mathbf{p}^{2\top} \\ x'\mathbf{p}'^{3\top} - \mathbf{p}'^{1\top} \\ y'\mathbf{p}'^{3\top} - \mathbf{p}'^{2\top} \end{bmatrix}
 ```
 
-from which $\mathbf{X}$ can be solved up to scale.
+from which $`\mathbf{X}`$ can be solved up to scale.
 
 **Problem:** does not minimize anything meaningful
 **Advantage:** extends to more than two views
 
 ## 3. Minimizing a geometric/statistical error
 
-The idea is to estimate a 3D point $\widehat{\mathbf{X}}$ which exactly satisfies the supplied camera geometry, so it projects as
+The idea is to estimate a 3D point $`\widehat{\mathbf{X}}`$ which exactly satisfies the supplied camera geometry, so it projects as
 
 ```math
 \hat{\mathbf{x}} = \mathtt{P}\widehat{\mathbf{X}} \qquad \hat{\mathbf{x}}' = \mathtt{P}'\widehat{\mathbf{X}}
 ```
 
-and the aim is to estimate $\widehat{\mathbf{X}}$ from the image measurements $\mathbf{x}$ and $\mathbf{x}'$.
+and the aim is to estimate $`\widehat{\mathbf{X}}`$ from the image measurements $`\mathbf{x}`$ and $`\mathbf{x}'`$.
 
 ![Estimated point and its reprojection distances d and d'](images/p2-geometric-error.png)
 
@@ -173,14 +173,14 @@ and the aim is to estimate $\widehat{\mathbf{X}}$ from the image measurements $\
 \min_{\widehat{\mathbf{X}}}\ \mathcal{C}(\mathbf{x}, \mathbf{x}') = d(\mathbf{x}, \hat{\mathbf{x}})^2 + d(\mathbf{x}', \hat{\mathbf{x}}')^2
 ```
 
-where $d(*,*)$ is the Euclidean distance between the points.
+where $`d(*,*)`$ is the Euclidean distance between the points.
 
-- It can be shown that if the measurement noise is Gaussian mean zero, $\sim N(0, \sigma^2)$, then minimizing geometric error is the **Maximum Likelihood Estimate** of X
+- It can be shown that if the measurement noise is Gaussian mean zero, $`\sim N(0, \sigma^2)`$, then minimizing geometric error is the **Maximum Likelihood Estimate** of X
 - The minimization appears to be over three parameters (the position X), but the problem can be reduced to a minimization over one parameter
 
 ## Projective reconstruction in three steps (recap)
 
-1. Compute the epipolar geometry (represented by the fundamental matrix F) from point correspondences $\mathbf{x}_i \leftrightarrow \mathbf{x}'_i$
+1. Compute the epipolar geometry (represented by the fundamental matrix F) from point correspondences $`\mathbf{x}_i \leftrightarrow \mathbf{x}'_i`$
 2. Compute the cameras (**motion**) from the matrix F. Obtain
 
    ```math
@@ -188,7 +188,7 @@ where $d(*,*)$ is the Euclidean distance between the points.
    ```
 
    where P and P′ are up to a projective ambiguity
-3. Compute the 3D structure $\mathbf{X}_i$ from the cameras P, P′ and point correspondences $\mathbf{x}_i \leftrightarrow \mathbf{x}'_i$ (**triangulation**)
+3. Compute the 3D structure $`\mathbf{X}_i`$ from the cameras P, P′ and point correspondences $`\mathbf{x}_i \leftrightarrow \mathbf{x}'_i`$ (**triangulation**)
 
 # Computing the fundamental matrix
 
@@ -201,7 +201,7 @@ where $d(*,*)$ is the Euclidean distance between the points.
 
 ## Problem statement
 
-**Given:** $n$ corresponding points $`\{\mathbf{x}_i \leftrightarrow \mathbf{x}'_i,\ i = 1, \ldots, n\}`$ compute the fundamental matrix F such that
+**Given:** $`n`$ corresponding points $`\{\mathbf{x}_i \leftrightarrow \mathbf{x}'_i,\ i = 1, \ldots, n\}`$ compute the fundamental matrix F such that
 
 ```math
 \mathbf{x}'^\top_i \mathtt{F}\mathbf{x}_i = 0 \qquad 1 \leq i \leq n
@@ -209,7 +209,7 @@ where $d(*,*)$ is the Euclidean distance between the points.
 
 **Solution**
 
-Each point correspondence $\mathbf{x}_i \leftrightarrow \mathbf{x}'_i$ generates one constraint on $\mathtt{F}$
+Each point correspondence $`\mathbf{x}_i \leftrightarrow \mathbf{x}'_i`$ generates one constraint on $`\mathtt{F}`$
 
 ```math
 \begin{pmatrix} x'_i & y'_i & 1 \end{pmatrix}
@@ -237,31 +237,31 @@ For n points
 \begin{pmatrix} f_1 \\ f_2 \\ f_3 \\ f_4 \\ f_5 \\ f_6 \\ f_7 \\ f_8 \\ f_9 \end{pmatrix} = \mathbf{0}
 ```
 
-A is an n x 9 measurement matrix, and $\mathbf{f}$ is the fundamental matrix written as a 9-vector
+A is an n x 9 measurement matrix, and $`\mathbf{f}`$ is the fundamental matrix written as a 9-vector
 
-- For 8 points, A is an 8 x 9 matrix and $\mathbf{f}$ can be computed as the null-vector of A, i.e. $\mathbf{f}$ is determined up to scale
+- For 8 points, A is an 8 x 9 matrix and $`\mathbf{f}`$ can be computed as the null-vector of A, i.e. $`\mathbf{f}`$ is determined up to scale
 
 This method is known as the **"8 point algorithm"**
 
 ## More on the 8 point algorithm
 
-For $n > 8$ point correspondences, $\mathtt{A}$ is a $n\times9$ matrix,
+For $`n > 8`$ point correspondences, $`\mathtt{A}`$ is a $`n\times9`$ matrix,
 
 ```math
 \begin{bmatrix} x'_1x_1 & x'_1y_1 & x'_1 & y'_1x_1 & y'_1y_1 & y'_1 & x_1 & y_1 & 1 \\ \vdots & \vdots & \vdots & \vdots & \vdots & \vdots & \vdots & \vdots & \vdots \\ x'_nx_n & x'_ny_n & x'_n & y'_nx_n & y'_ny_n & y'_n & x_n & y_n & 1 \end{bmatrix} \mathbf{f} = \mathbf{0}
 ```
 
-There is not an exact solution, $\Rightarrow$ a least-squares solution
+There is not an exact solution, $`\Rightarrow`$ a least-squares solution
 
 **Least-squares solution**
 
 1. Minimize $`\|\mathtt{A}\mathbf{f}\|`$ subject to $`\|\mathbf{f}\| = 1`$.
-2. Take Singular Value Decomposition (SVD): $\mathtt{A} = \mathtt{UDV}^\top$.
-3. Solution is last column of $\mathtt{V}$ (corresp: smallest singular value)
+2. Take Singular Value Decomposition (SVD): $`\mathtt{A} = \mathtt{UDV}^\top`$.
+3. Solution is last column of $`\mathtt{V}`$ (corresp: smallest singular value)
 
 ## The singularity constraint
 
-Fundamental matrix has rank 2: $\det(\mathtt{F}) = 0$.
+Fundamental matrix has rank 2: $`\det(\mathtt{F}) = 0`$.
 
 ![Epipolar lines when F is not rank 2, and when it is](images/p2-singularity.png)
 
@@ -269,17 +269,17 @@ Fundamental matrix has rank 2: $\det(\mathtt{F}) = 0$.
 
 ## Enforcing the singularity constraint via the SVD
 
-1. SVD: $\mathtt{F} = \mathtt{UDV}^\top$
-2. $\mathtt{U}$ and $\mathtt{V}$ are orthogonal, $\mathtt{D} = \mathrm{diag}(r, s, t)$.
-3. $r \geq s \geq t$.
-4. Set $\mathtt{F}' = \mathtt{U}\,\mathrm{diag}(r, s, 0)\,\mathtt{V}^\top$.
-5. Resulting $\mathtt{F}'$ is singular.
-6. Minimizes the Frobenius norm of $\mathtt{F} - \mathtt{F}'$
-7. $\mathtt{F}'$ is the "closest" singular matrix to $\mathtt{F}$.
+1. SVD: $`\mathtt{F} = \mathtt{UDV}^\top`$
+2. $`\mathtt{U}`$ and $`\mathtt{V}`$ are orthogonal, $`\mathtt{D} = \mathrm{diag}(r, s, t)`$.
+3. $`r \geq s \geq t`$.
+4. Set $`\mathtt{F}' = \mathtt{U}\,\mathrm{diag}(r, s, 0)\,\mathtt{V}^\top`$.
+5. Resulting $`\mathtt{F}'`$ is singular.
+6. Minimizes the Frobenius norm of $`\mathtt{F} - \mathtt{F}'`$
+7. $`\mathtt{F}'`$ is the "closest" singular matrix to $`\mathtt{F}`$.
 
 ## Solution for 7 points
 
-1. Form the $7\times9$ set of equations $\mathtt{A}\mathbf{f} = \mathbf{0}$
+1. Form the $`7\times9`$ set of equations $`\mathtt{A}\mathbf{f} = \mathbf{0}`$
 2. The system has a 2-dimensional solution set
 3. General solution (use SVD) has the form
 
@@ -291,8 +291,8 @@ Fundamental matrix has rank 2: $\det(\mathtt{F}) = 0$.
    ```math
    \mathtt{F} = \lambda\mathtt{F}_0 + \mu\mathtt{F}_1
    ```
-5. Condition $\det\mathtt{F} = 0$ gives cubic equation in $\lambda$ and $\mu$
-6. Either one or three real solutions for ratio $\lambda : \mu$
+5. Condition $`\det\mathtt{F} = 0`$ gives cubic equation in $`\lambda`$ and $`\mu`$
+6. Either one or three real solutions for ratio $`\lambda : \mu`$
 
 # Automatic Computation of the fundamental matrix
 
@@ -310,7 +310,7 @@ Fundamental matrix has rank 2: $\det(\mathtt{F}) = 0$.
 
 ![The image pair](images/p2-image-pair.png)
 
-**Find** The fundamental matrix $\mathtt{F}$ **and** correspondences $\mathbf{x}_i \leftrightarrow \mathbf{x}'_i$.
+**Find** The fundamental matrix $`\mathtt{F}`$ **and** correspondences $`\mathbf{x}_i \leftrightarrow \mathbf{x}'_i`$.
 
 - Compute image points
 - Compute correspondences
@@ -382,7 +382,7 @@ There are two problems
 ![Inlier correspondences](images/p2-ransac-inliers.png)
 
 - Use **RANSAC** robust estimation algorithm
-- Obtain correspondences $\mathbf{x}_i \leftrightarrow \mathbf{x}'_i$ **and** $\mathtt{F}$
+- Obtain correspondences $`\mathbf{x}_i \leftrightarrow \mathbf{x}'_i`$ **and** $`\mathtt{F}`$
 
 ## Computed epipolar geometry
 
@@ -390,7 +390,7 @@ There are two problems
 
 ## Projective reconstruction in three steps (recap)
 
-1. Compute the epipolar geometry (represented by the fundamental matrix F) from point correspondences $\mathbf{x}_i \leftrightarrow \mathbf{x}'_i$
+1. Compute the epipolar geometry (represented by the fundamental matrix F) from point correspondences $`\mathbf{x}_i \leftrightarrow \mathbf{x}'_i`$
 2. Compute the cameras (**motion**) from the matrix F. Obtain
 
    ```math
@@ -398,11 +398,11 @@ There are two problems
    ```
 
    where P and P′ are up to a projective ambiguity
-3. Compute the 3D structure $\mathbf{X}_i$ from the cameras P, P′ and point correspondences $\mathbf{x}_i \leftrightarrow \mathbf{x}'_i$ (**triangulation**)
+3. Compute the 3D structure $`\mathbf{X}_i`$ from the cameras P, P′ and point correspondences $`\mathbf{x}_i \leftrightarrow \mathbf{x}'_i`$ (**triangulation**)
 
 ## Optimal Estimation of Reconstruction (2-views)
 
-**Given:** $n > 7$ imperfectly measured image point correspondences $\mathbf{x}_i \leftrightarrow \mathbf{x}'_i$, compute a **Maximum Likelihood Estimate**
+**Given:** $`n > 7`$ imperfectly measured image point correspondences $`\mathbf{x}_i \leftrightarrow \mathbf{x}'_i`$, compute a **Maximum Likelihood Estimate**
 
 ![Maximum likelihood estimation with Gaussian measurement noise](images/p2-optimal-estimation.png)
 
@@ -410,27 +410,27 @@ There are two problems
 \min_{\hat{\mathtt{F}},\,\hat{\mathbf{X}}_i}\ \sum_i d\,(\mathbf{x}_i,\ \hat{\mathbf{x}}_i)^2 + d\,(\mathbf{x}'_i,\ \hat{\mathbf{x}}'_i)^2 \quad\text{with } \hat{\mathbf{x}}'^\top_i\,\mathtt{F}\,\hat{\mathbf{x}}_i = 0
 ```
 
-- Parametrize $\mathtt{F}$ as rank 2 matrix, e.g. $[\mathbf{e}']_\times\mathtt{M}$, 12 parameters
-- Minimize over $4n + 12$ parameters using Levenberg–Marquardt
+- Parametrize $`\mathtt{F}`$ as rank 2 matrix, e.g. $`[\mathbf{e}']_\times\mathtt{M}`$, 12 parameters
+- Minimize over $`4n + 12`$ parameters using Levenberg–Marquardt
 
 ## Summary: computing multiple view relations
 
-We have seen that $\mathtt{F}$ can be computed from $n$ point correspondences starting from $\mathbf{x}'^\top_i\mathtt{F}\mathbf{x}_i = 0$
+We have seen that $`\mathtt{F}`$ can be computed from $`n`$ point correspondences starting from $`\mathbf{x}'^\top_i\mathtt{F}\mathbf{x}_i = 0`$
 
-- $n \geq 8$: linear solution of form $\mathtt{A}\mathbf{x} = \mathbf{0}$, but have to impose constraint
-- $n = 7$: minimal solution, non-linear but obeys constraint
+- $`n \geq 8`$: linear solution of form $`\mathtt{A}\mathbf{x} = \mathbf{0}`$, but have to impose constraint
+- $`n = 7`$: minimal solution, non-linear but obeys constraint
 - Maximum Likelihood Estimation (MLE), robust estimation
 
 Similar issues apply in estimating other multiple view relations, e.g.
 
-- **Homography** $\mathtt{H}$: estimate from $n$ image-image point correspondences $\mathbf{x}_i \leftrightarrow \mathbf{x}'_i$ starting from $\mathbf{x}'_i = \mathtt{H}\mathbf{x}_i$.
-  - $n \geq 4$: linear solution, no internal constraints
+- **Homography** $`\mathtt{H}`$: estimate from $`n`$ image-image point correspondences $`\mathbf{x}_i \leftrightarrow \mathbf{x}'_i`$ starting from $`\mathbf{x}'_i = \mathtt{H}\mathbf{x}_i`$.
+  - $`n \geq 4`$: linear solution, no internal constraints
   - MLE, robust estimation
-- **Camera resectioning**: Estimate $\mathtt{P}$ from world-image point correspondences $\mathbf{X}_i \leftrightarrow \mathbf{x}_i$ starting from $\mathbf{x}_i = \mathtt{P}\mathbf{X}_i$
-  - Require $n \geq 5.5$.
-- **Trifocal tensor** for three views: Estimate from $n$ image-image-image point correspondences $\mathbf{x}_i \leftrightarrow \mathbf{x}'_i \leftrightarrow \mathbf{x}''_i$
-  - $n \geq 7$: linear solution of form $\mathtt{A}\mathbf{x} = \mathbf{0}$, but have to impose eight constraints
-  - $n = 6$ minimal solution, non-linear but obeys constraints
+- **Camera resectioning**: Estimate $`\mathtt{P}`$ from world-image point correspondences $`\mathbf{X}_i \leftrightarrow \mathbf{x}_i`$ starting from $`\mathbf{x}_i = \mathtt{P}\mathbf{X}_i`$
+  - Require $`n \geq 5.5`$.
+- **Trifocal tensor** for three views: Estimate from $`n`$ image-image-image point correspondences $`\mathbf{x}_i \leftrightarrow \mathbf{x}'_i \leftrightarrow \mathbf{x}''_i`$
+  - $`n \geq 7`$: linear solution of form $`\mathtt{A}\mathbf{x} = \mathbf{0}`$, but have to impose eight constraints
+  - $`n = 6`$ minimal solution, non-linear but obeys constraints
   - MLE, robust estimation
 
 <!-- reading-navigation -->

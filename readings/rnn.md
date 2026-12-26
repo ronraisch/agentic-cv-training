@@ -12,26 +12,26 @@
 <a name="sec_rnn"></a>
 
 
-In `sec_language-model` we described Markov models and $n$-grams for language modeling, where the conditional probability of token $x_t$ at time step $t$ only depends on the $n-1$ previous tokens.
-If we want to incorporate the possible effect of tokens earlier than time step $t-(n-1)$ on $x_t$,
-we need to increase $n$.
-However, the number of model parameters would also increase exponentially with it, as we need to store $|\mathcal{V}|^n$ numbers for a vocabulary set $\mathcal{V}$.
-Hence, rather than modeling $P(x_t \mid x_{t-1}, \ldots, x_{t-n+1})$ it is preferable to use a latent variable model,
+In `sec_language-model` we described Markov models and $`n`$-grams for language modeling, where the conditional probability of token $`x_t`$ at time step $`t`$ only depends on the $`n-1`$ previous tokens.
+If we want to incorporate the possible effect of tokens earlier than time step $`t-(n-1)`$ on $`x_t`$,
+we need to increase $`n`$.
+However, the number of model parameters would also increase exponentially with it, as we need to store $`|\mathcal{V}|^n`$ numbers for a vocabulary set $`\mathcal{V}`$.
+Hence, rather than modeling $`P(x_t \mid x_{t-1}, \ldots, x_{t-n+1})`$ it is preferable to use a latent variable model,
 
 ```math
 P(x_t \mid x_{t-1}, \ldots, x_1) \approx P(x_t \mid h_{t-1}),
 ```
 
-where $h_{t-1}$ is a *hidden state*  that stores the sequence information up to time step $t-1$.
+where $`h_{t-1}`$ is a *hidden state*  that stores the sequence information up to time step $`t-1`$.
 In general,
-the hidden state at any time step $t$ could be computed based on both the current input $x_{t}$ and the previous hidden state $h_{t-1}$:
+the hidden state at any time step $`t`$ could be computed based on both the current input $`x_{t}`$ and the previous hidden state $`h_{t-1}`$:
 
 ```math
 h_t = f(x_{t}, h_{t-1}).
 ```
 <a name="eq_ht_xt"></a>
 
-For a sufficiently powerful function $f$ in [eq_ht_xt](#eq_ht_xt), the latent variable model is not an approximation. After all, $h_t$ may simply store all the data it has observed so far.
+For a sufficiently powerful function $`f`$ in [eq_ht_xt](#eq_ht_xt), the latent variable model is not an approximation. After all, $`h_t`$ may simply store all the data it has observed so far.
 However, it could potentially make both computation and storage expensive.
 
 Recall that we have discussed hidden layers with hidden units in `chap_perceptrons`.
@@ -77,23 +77,23 @@ from jax import numpy as jnp
 ## Neural Networks without Hidden States
 
 Let's take a look at an MLP with a single hidden layer.
-Let the hidden layer's activation function be $\phi$.
-Given a minibatch of examples $\mathbf{X} \in \mathbb{R}^{n \times d}$ with batch size $n$ and $d$ inputs, the hidden layer output $\mathbf{H} \in \mathbb{R}^{n \times h}$ is calculated as
+Let the hidden layer's activation function be $`\phi`$.
+Given a minibatch of examples $`\mathbf{X} \in \mathbb{R}^{n \times d}`$ with batch size $`n`$ and $`d`$ inputs, the hidden layer output $`\mathbf{H} \in \mathbb{R}^{n \times h}`$ is calculated as
 
 ```math
 \mathbf{H} = \phi(\mathbf{X} \mathbf{W}_{\textrm{xh}} + \mathbf{b}_\textrm{h}).
 ```
 <a name="rnn_h_without_state"></a>
 
-In [rnn_h_without_state](#rnn_h_without_state), we have the weight parameter $\mathbf{W}_{\textrm{xh}} \in \mathbb{R}^{d \times h}$, the bias parameter $\mathbf{b}_\textrm{h} \in \mathbb{R}^{1 \times h}$, and the number of hidden units $h$, for the hidden layer.
+In [rnn_h_without_state](#rnn_h_without_state), we have the weight parameter $`\mathbf{W}_{\textrm{xh}} \in \mathbb{R}^{d \times h}`$, the bias parameter $`\mathbf{b}_\textrm{h} \in \mathbb{R}^{1 \times h}`$, and the number of hidden units $`h`$, for the hidden layer.
 So armed, we apply broadcasting (see `subsec_broadcasting`) during the summation.
-Next, the hidden layer output $\mathbf{H}$ is used as input of the output layer, which is given by
+Next, the hidden layer output $`\mathbf{H}`$ is used as input of the output layer, which is given by
 
 ```math
 \mathbf{O} = \mathbf{H} \mathbf{W}_{\textrm{hq}} + \mathbf{b}_\textrm{q},
 ```
 
-where $\mathbf{O} \in \mathbb{R}^{n \times q}$ is the output variable, $\mathbf{W}_{\textrm{hq}} \in \mathbb{R}^{h \times q}$ is the weight parameter, and $\mathbf{b}_\textrm{q} \in \mathbb{R}^{1 \times q}$ is the bias parameter of the output layer.  If it is a classification problem, we can use $\mathrm{softmax}(\mathbf{O})$ to compute the probability distribution of the output categories.
+where $`\mathbf{O} \in \mathbb{R}^{n \times q}`$ is the output variable, $`\mathbf{W}_{\textrm{hq}} \in \mathbb{R}^{h \times q}`$ is the weight parameter, and $`\mathbf{b}_\textrm{q} \in \mathbb{R}^{1 \times q}`$ is the bias parameter of the output layer.  If it is a classification problem, we can use $`\mathrm{softmax}(\mathbf{O})`$ to compute the probability distribution of the output categories.
 
 This is entirely analogous to the regression problem we solved previously in `sec_sequence`, hence we omit details.
 Suffice it to say that we can pick feature-label pairs at random and learn the parameters of our network via automatic differentiation and stochastic gradient descent.
@@ -105,23 +105,23 @@ Matters are entirely different when we have hidden states. Let's look at the str
 
 Assume that we have
 a minibatch of inputs
-$\mathbf{X}_t \in \mathbb{R}^{n \times d}$
-at time step $t$.
+$`\mathbf{X}_t \in \mathbb{R}^{n \times d}`$
+at time step $`t`$.
 In other words,
-for a minibatch of $n$ sequence examples,
-each row of $\mathbf{X}_t$ corresponds to one example at time step $t$ from the sequence.
+for a minibatch of $`n`$ sequence examples,
+each row of $`\mathbf{X}_t`$ corresponds to one example at time step $`t`$ from the sequence.
 Next,
-denote by $\mathbf{H}_t  \in \mathbb{R}^{n \times h}$ the hidden layer output of time step $t$.
-Unlike with MLP, here we save the hidden layer output $\mathbf{H}_{t-1}$ from the previous time step and introduce a new weight parameter $\mathbf{W}_{\textrm{hh}} \in \mathbb{R}^{h \times h}$ to describe how to use the hidden layer output of the previous time step in the current time step. Specifically, the calculation of the hidden layer output of the current time step is determined by the input of the current time step together with the hidden layer output of the previous time step:
+denote by $`\mathbf{H}_t  \in \mathbb{R}^{n \times h}`$ the hidden layer output of time step $`t`$.
+Unlike with MLP, here we save the hidden layer output $`\mathbf{H}_{t-1}`$ from the previous time step and introduce a new weight parameter $`\mathbf{W}_{\textrm{hh}} \in \mathbb{R}^{h \times h}`$ to describe how to use the hidden layer output of the previous time step in the current time step. Specifically, the calculation of the hidden layer output of the current time step is determined by the input of the current time step together with the hidden layer output of the previous time step:
 
 ```math
 \mathbf{H}_t = \phi(\mathbf{X}_t \mathbf{W}_{\textrm{xh}} + \mathbf{H}_{t-1} \mathbf{W}_{\textrm{hh}}  + \mathbf{b}_\textrm{h}).
 ```
 <a name="rnn_h_with_state"></a>
 
-Compared with [rnn_h_without_state](#rnn_h_without_state), [rnn_h_with_state](#rnn_h_with_state) adds one more term $\mathbf{H}_{t-1} \mathbf{W}_{\textrm{hh}}$ and thus
+Compared with [rnn_h_without_state](#rnn_h_without_state), [rnn_h_with_state](#rnn_h_with_state) adds one more term $`\mathbf{H}_{t-1} \mathbf{W}_{\textrm{hh}}`$ and thus
 instantiates [eq_ht_xt](#eq_ht_xt).
-From the relationship between hidden layer outputs $\mathbf{H}_t$ and $\mathbf{H}_{t-1}$ of adjacent time steps,
+From the relationship between hidden layer outputs $`\mathbf{H}_t`$ and $`\mathbf{H}_{t-1}`$ of adjacent time steps,
 we know that these variables captured and retained the sequence's historical information up to their current time step, just like the state or memory of the neural network's current time step. Therefore, such a hidden layer output is called a *hidden state*.
 Since the hidden state uses the same definition of the previous time step in the current time step, the computation of [rnn_h_with_state](#rnn_h_with_state) is *recurrent*. Hence, as we said, neural networks with hidden states
 based on recurrent computation are named
@@ -134,7 +134,7 @@ are called *recurrent layers*.
 
 There are many different ways for constructing RNNs.
 Those with a hidden state defined by [rnn_h_with_state](#rnn_h_with_state) are very common.
-For time step $t$,
+For time step $`t`$,
 the output of the output layer is similar to the computation in the MLP:
 
 ```math
@@ -142,11 +142,11 @@ the output of the output layer is similar to the computation in the MLP:
 ```
 
 Parameters of the RNN
-include the weights $\mathbf{W}_{\textrm{xh}} \in \mathbb{R}^{d \times h}, \mathbf{W}_{\textrm{hh}} \in \mathbb{R}^{h \times h}$,
-and the bias $\mathbf{b}_\textrm{h} \in \mathbb{R}^{1 \times h}$
+include the weights $`\mathbf{W}_{\textrm{xh}} \in \mathbb{R}^{d \times h}, \mathbf{W}_{\textrm{hh}} \in \mathbb{R}^{h \times h}`$,
+and the bias $`\mathbf{b}_\textrm{h} \in \mathbb{R}^{1 \times h}`$
 of the hidden layer,
-together with the weights $\mathbf{W}_{\textrm{hq}} \in \mathbb{R}^{h \times q}$
-and the bias $\mathbf{b}_\textrm{q} \in \mathbb{R}^{1 \times q}$
+together with the weights $`\mathbf{W}_{\textrm{hq}} \in \mathbb{R}^{h \times q}`$
+and the bias $`\mathbf{b}_\textrm{q} \in \mathbb{R}^{1 \times q}`$
 of the output layer.
 It is worth mentioning that
 even at different time steps,
@@ -155,27 +155,27 @@ Therefore, the parametrization cost of an RNN
 does not grow as the number of time steps increases.
 
 [fig_rnn](#fig_rnn) illustrates the computational logic of an RNN at three adjacent time steps.
-At any time step $t$,
+At any time step $`t`$,
 the computation of the hidden state can be treated as:
-(i) concatenating the input $\mathbf{X}_t$ at the current time step $t$ and the hidden state $\mathbf{H}_{t-1}$ at the previous time step $t-1$;
-(ii) feeding the concatenation result into a fully connected layer with the activation function $\phi$.
-The output of such a fully connected layer is the hidden state $\mathbf{H}_t$ of the current time step $t$.
+(i) concatenating the input $`\mathbf{X}_t`$ at the current time step $`t`$ and the hidden state $`\mathbf{H}_{t-1}`$ at the previous time step $`t-1`$;
+(ii) feeding the concatenation result into a fully connected layer with the activation function $`\phi`$.
+The output of such a fully connected layer is the hidden state $`\mathbf{H}_t`$ of the current time step $`t`$.
 In this case,
-the model parameters are the concatenation of $\mathbf{W}_{\textrm{xh}}$ and $\mathbf{W}_{\textrm{hh}}$, and a bias of $\mathbf{b}_\textrm{h}$, all from [rnn_h_with_state](#rnn_h_with_state).
-The hidden state of the current time step $t$, $\mathbf{H}_t$, will participate in computing the hidden state $\mathbf{H}_{t+1}$ of the next time step $t+1$.
-What is more, $\mathbf{H}_t$ will also be
+the model parameters are the concatenation of $`\mathbf{W}_{\textrm{xh}}`$ and $`\mathbf{W}_{\textrm{hh}}`$, and a bias of $`\mathbf{b}_\textrm{h}`$, all from [rnn_h_with_state](#rnn_h_with_state).
+The hidden state of the current time step $`t`$, $`\mathbf{H}_t`$, will participate in computing the hidden state $`\mathbf{H}_{t+1}`$ of the next time step $`t+1`$.
+What is more, $`\mathbf{H}_t`$ will also be
 fed into the fully connected output layer
 to compute the output
-$\mathbf{O}_t$ of the current time step $t$.
+$`\mathbf{O}_t`$ of the current time step $`t`$.
 
 ![An RNN with a hidden state.](media/d19bd5d2bf26ec93f87cbcdc.svg)
 <a name="fig_rnn"></a>
 
-We just mentioned that the calculation of $\mathbf{X}_t \mathbf{W}_{\textrm{xh}} + \mathbf{H}_{t-1} \mathbf{W}_{\textrm{hh}}$ for the hidden state is equivalent to
+We just mentioned that the calculation of $`\mathbf{X}_t \mathbf{W}_{\textrm{xh}} + \mathbf{H}_{t-1} \mathbf{W}_{\textrm{hh}}`$ for the hidden state is equivalent to
 matrix multiplication of the
-concatenation of $\mathbf{X}_t$ and $\mathbf{H}_{t-1}$
+concatenation of $`\mathbf{X}_t`$ and $`\mathbf{H}_{t-1}`$
 and the
-concatenation of $\mathbf{W}_{\textrm{xh}}$ and $\mathbf{W}_{\textrm{hh}}$.
+concatenation of $`\mathbf{W}_{\textrm{xh}}`$ and $`\mathbf{W}_{\textrm{hh}}`$.
 Though this can be proven mathematically,
 in the following we just use a simple code snippet as a demonstration.
 To begin with,
@@ -244,9 +244,9 @@ and consider a *character-level language model*.
 
 During the training process,
 we run a softmax operation on the output from the output layer for each time step, and then use the cross-entropy loss to compute the error between the model output and the target.
-Because of the recurrent computation of the hidden state in the hidden layer, the output, $\mathbf{O}_3$,  of time step 3 in [fig_rnn_train](#fig_rnn_train) is determined by the text sequence "m", "a", and "c". Since the next character of the sequence in the training data is "h", the loss of time step 3 will depend on the probability distribution of the next character generated based on the feature sequence "m", "a", "c" and the target "h" of this time step.
+Because of the recurrent computation of the hidden state in the hidden layer, the output, $`\mathbf{O}_3`$,  of time step 3 in [fig_rnn_train](#fig_rnn_train) is determined by the text sequence "m", "a", and "c". Since the next character of the sequence in the training data is "h", the loss of time step 3 will depend on the probability distribution of the next character generated based on the feature sequence "m", "a", "c" and the target "h" of this time step.
 
-In practice, each token is represented by a $d$-dimensional vector, and we use a batch size $n>1$. Therefore, the input $\mathbf X_t$ at time step $t$ will be an $n\times d$ matrix, which is identical to what we discussed in [subsec_rnn_w_hidden_states](#subsec_rnn_w_hidden_states).
+In practice, each token is represented by a $`d`$-dimensional vector, and we use a batch size $`n>1`$. Therefore, the input $`\mathbf X_t`$ at time step $`t`$ will be an $`n\times d`$ matrix, which is identical to what we discussed in [subsec_rnn_w_hidden_states](#subsec_rnn_w_hidden_states).
 
 In the following sections, we will implement RNNs
 for character-level language models.

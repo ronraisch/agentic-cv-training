@@ -34,7 +34,7 @@ This section will focus on an intuitive explanation of how naive Bayes classifie
 
 Naive Bayes classifiers are built on Bayesian classification methods.
 These rely on Bayes's theorem, which is an equation describing the relationship of conditional probabilities of statistical quantities.
-In Bayesian classification, we're interested in finding the probability of a label given some observed features, which we can write as $P(L \mid \text{features})$.
+In Bayesian classification, we're interested in finding the probability of a label given some observed features, which we can write as $`P(L \mid \text{features})`$.
 Bayes's theorem tells us how to express this in terms of quantities we can compute more directly:
 
 
@@ -45,7 +45,7 @@ P(L \mid \text{features}) = \frac{P(\text{features} \mid L)P(L)}{P(\text{feature
 
 
 
-If we are trying to decide between two labels—let's call them $L_1$ and $L_2$—then one way to make this decision is to compute the ratio of the posterior probabilities for each label:
+If we are trying to decide between two labels—let's call them $`L_1`$ and $`L_2`$—then one way to make this decision is to compute the ratio of the posterior probabilities for each label:
 
 
 
@@ -55,7 +55,7 @@ If we are trying to decide between two labels—let's call them $L_1$ and $L_2$�
 
 
 
-All we need now is some model by which we can compute $P(\text{features} \mid L_i)$ for each label.
+All we need now is some model by which we can compute $`P(\text{features} \mid L_i)`$ for each label.
 Such a model is called a *generative model* because it specifies the hypothetical random process that generates the data.
 Specifying this generative model for each label is the main piece of the training of such a Bayesian classifier.
 The general version of such a training step is a very difficult task, but we can make it simpler through the use of some simplifying assumptions about the form of this model.
@@ -98,7 +98,7 @@ The result of this naive Gaussian assumption is shown in the following figure:
 [figure source in Appendix](https://github.com/jakevdp/PythonDataScienceHandbook/blob/d66231454ef753818dc9213c9b5942e067266966/notebooks_v1/06.00-Figure-Code.ipynb#Gaussian-Naive-Bayes)
 
 The ellipses here represent the Gaussian generative model for each label, with larger probability toward the center of the ellipses.
-With this generative model in place for each class, we have a simple recipe to compute the likelihood $P(\text{features} \mid L_1)$ for any data point, and thus we can quickly compute the posterior ratio and determine which label is the most probable for a given point.
+With this generative model in place for each class, we have a simple recipe to compute the likelihood $`P(\text{features} \mid L_1)`$ for any data point, and thus we can quickly compute the posterior ratio and determine which label is the most probable for a given point.
 
 This procedure is implemented in Scikit-Learn's ``sklearn.naive_bayes.GaussianNB`` estimator:
 

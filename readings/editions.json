@@ -356,7 +356,7 @@
   "dl-vit.md": {
     "source": "https://github.com/mrdbourke/pytorch-deep-learning/blob/a16552001d963d078390d5bbdfc321e7e7c94bd1/08_pytorch_paper_replicating.ipynb",
     "source_sha256": "5b039f9665273f95036dc50c9831d707fdbac0b005c782fc49a2138c000bebe6",
-    "body": "1c52f56b63ea2dcb2513fa54d4c24240405b4a08d13214e7d423c65f46bb1256",
+    "body": "858e8b704e67edc0e53c2e82fff4e849448e4b07f93f413654938ab1bc280f6c",
     "assets": {
       "media/7f0226e9dc5b11ed1f2c1b8e.webp": {
         "url": "https://github.com/mrdbourke/pytorch-deep-learning/blob/a16552001d963d078390d5bbdfc321e7e7c94bd1/08_pytorch_paper_replicating.ipynb#out-26-0",
@@ -584,7 +584,7 @@
   "maximum-likelihood.md": {
     "source": "https://d2l.ai/chapter_appendix-mathematics-for-deep-learning/maximum-likelihood.html",
     "source_sha256": "e7d4191539816497d6f25dfdc7c91811babfbbc350743ecab66d000fb03a31e5",
-    "body": "b783fc5b1797353761f3074113d16c74d8a21b9ba4b08ecccd05a401c2ac2d0a",
+    "body": "99b988a5098792280d55300a63affb36285f8821e13cc4440fe7ef7ed4b982cd",
     "assets": {
       "media/183f17a9c7d81e8974a6ac74.svg": {
         "url": "https://d2l.ai/img/outputs/chapter_mdl-probability-statistics/mdl-maximum-likelihood-maximum-likelihood-a-concrete-example-pytorch-1.svg",
@@ -652,7 +652,7 @@
   "introducing-sklearn.md": {
     "source": "https://jakevdp.github.io/PythonDataScienceHandbook/05.02-introducing-scikit-learn.html",
     "source_sha256": "30539ae6928ca1224e5677806ac286f9a1b6e0f044f9a78b5afe01ac6672ff0f",
-    "body": "f69f38a76232bb1cdfc292b419ee47b39b3f34f6726d5cc2c41e38cf670262c6",
+    "body": "74a048fc1cf843c01a9d34aede729670fc9336de13dddb061bf370698a6772c3",
     "assets": {
       "media/b9430e29ccb7c7bc93b76f5f.png": {
         "url": "https://jakevdp.github.io/PythonDataScienceHandbook/05.02-introducing-scikit-learn.html#embedded-plot-1",
