@@ -1,0 +1,467 @@
+<!doctype html><html lang="en" data-offline-render><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Getting started with GitHub Actions</title><style>
+body{max-width:860px;margin:auto;padding:20px;font:18px/1.65 system-ui,sans-serif;color:#182c40}
+a{color:#065987}img,video{max-width:100%;height:auto}pre,math[display=block],table{overflow:auto;display:block}
+pre{background:#f1f6fa;padding:15px;font:15px/1.5 monospace}
+th,td{padding:6px 12px;border:1px solid #bbb}table{border-collapse:collapse}
+summary{cursor:pointer;color:#065987}blockquote{margin:12px 0;padding:8px 18px;background:#eff6fa}
+h1,h2,h3{line-height:1.25}html{overflow-wrap:anywhere}iframe{width:100%;border:0;height:680px}
+</style></head><body>
+<!-- lesson-nav -->
+<nav aria-label="Reading order" style="font:16px/1.6 system-ui;text-align:center;padding:16px 4px"><a href="fastapi-ml.html">← Previous · Plugging AI Models into Endpoints</a> · <a href="README.html">Contents</a> · <a href="ai-coding-dictionary.html">Next · AI Coding Dictionary →</a></nav>
+<!-- /lesson-nav -->
+<main><blockquote>
+<p>University of Helsinki · Full Stack Open · Part 11, B and C · <a href="licenses/full-stack-open.txt">CC BY-NC-SA 3.0</a></p>
+<p>Offline edition with local screenshots and adjusted links. The examples use the original JavaScript project and hosted services. Running the deployment exercises requires internet access. The pinned versions are historical.</p>
+</blockquote>
+<h1 id="getting-started-with-github-actions">Getting started with GitHub Actions</h1>
+<p><a href="https://github.com/fullstack-hy2020/fullstack-hy2020.github.io/blob/9c24482abcf387699d0f36bcdff5811dbe2ce5a7/src/content/11/en/part11b.md">Original chapter</a></p>
+<p>Before we start playing with GitHub Actions, let's have a look at what they are and how do they work.</p>
+<p>GitHub Actions operate on <a href="https://docs.github.com/en/free-pro-team@latest/actions/learn-github-actions/introduction-to-github-actions#workflows">workflows</a>. A workflow is a series of <a href="https://docs.github.com/en/free-pro-team@latest/actions/learn-github-actions/introduction-to-github-actions#jobs">jobs</a> that run when a specific <a href="https://docs.github.com/en/free-pro-team@latest/actions/learn-github-actions/introduction-to-github-actions#events">event</a> triggers them. Each job contains its own set of instructions that tell GitHub Actions what to do.</p>
+<p>A typical execution of a workflow looks like this:</p>
+<ul>
+<li>Triggering event happens (for example, there is a push to the main branch).</li>
+<li>The workflow with that trigger is executed.</li>
+<li>Cleanup</li>
+</ul>
+<h3 id="basic-needs">Basic needs</h3>
+<p>In general, to have CI operate on a repository, we need a few things:</p>
+<ul>
+<li>A repository (obviously)</li>
+<li>Some definition of what the CI needs to do: This can be in the form of a specific file inside the repository or it can be defined in the CI system</li>
+<li>The CI needs to be aware that the repository (and the configuration file within it) exist</li>
+<li>The CI needs to be able to access the repository</li>
+<li>The CI needs permissions to perform the actions it is supposed to be able to do: For example, if the CI needs to be able to deploy to a production environment, it needs <i>credentials</i> for that environment.</li>
+</ul>
+<p>That's the traditional model at least, we'll see in a minute how GitHub Actions short-circuit some of these steps or rather make it such that you don't have to worry about them!</p>
+<p>GitHub Actions have a great advantage over self-hosted solutions: the repository is hosted with the CI provider. In other words, GitHub provides both the repository and the CI platform. This means that if we've enabled actions for a repository, GitHub is already aware of the fact that we have workflows defined and what those definitions look like.</p>
+<h3 id="exercise-112">Exercise 11.2.</h3>
+<p>In most exercises of this part, we are building a CI/CD pipeline for a small project found in <a href="https://github.com/fullstack-hy2020/full-stack-open-pokedex">this example project repository</a>.</p>
+<h4 id="112-the-example-project">11.2 The example project</h4>
+<p>The first thing you'll want to do is to fork the example repository under your name. What it essentially does is it creates a copy of the repository under your GitHub user profile for your use.</p>
+<p>To fork the repository, you can click on the Fork button in the top-right area of the repository view next to the Star button:</p>
+<p><img src="ci-deployment/1.png" /></p>
+<p>Once you've clicked on the Fork button, GitHub will start the creation of a new repository called <code>{github_username}/full-stack-open-pokedex</code>.</p>
+<p>Once the process has been finished, you should be redirected to your brand-new repository:</p>
+<p><img src="ci-deployment/2.png" /></p>
+<p>Clone the project now to your machine. As always, when starting with a new code, the most obvious place to look first is the file <code>package.json</code></p>
+<p><i><strong>NOTE</strong> since the project is already a bit old, you need Node 16 to work with it!</i></p>
+<p>Try now the following:</p>
+<ul>
+<li>install dependencies (by running <code>npm install</code>)</li>
+<li>start the code in development mode</li>
+<li>run tests</li>
+<li>lint the code</li>
+</ul>
+<p>You might notice that the project contains some broken tests and linting errors. <strong>Just leave them as they are for now.</strong> We will get around those later in the exercises.</p>
+<p><strong>NOTE</strong> the tests of the project have been made with <a href="https://jestjs.io/">Jest</a>. The course material in <a href="https://fullstackopen.com/en/part5/testing_react_apps">part 5</a> uses <a href="https://vitest.dev/guide/">Vitest</a>. From the usage point of view, the libraries have barely any difference.</p>
+<p>As you might remember from <a href="https://fullstackopen.com/en/part3/deploying_app_to_internet#frontend-production-build">part 3</a>, the React code <i>should not</i> be run in development mode once it is deployed in production. Try now the following</p>
+<ul>
+<li>create a production <i>build</i> of the project</li>
+<li>run the production version locally</li>
+</ul>
+<p>Also for these two tasks, there are ready-made npm scripts in the project!</p>
+<p>Study the structure of the project for a while. As you notice both the frontend and the backend code are now <a href="https://fullstackopen.com/en/part7/class_components_miscellaneous#frontend-and-backend-in-the-same-repository">in the same repository</a>. In earlier parts of the course we had a separate repository for both, but having those in the same repository makes things much simpler when setting up a CI environment.</p>
+<p>In contrast to most projects in this course, the frontend code <i>does not use</i> Vite but it has a relatively simple <a href="https://fullstackopen.com/en/part7/webpack">Webpack</a> configuration that takes care of creating the development environment and creating the production bundle.</p>
+<h3 id="getting-started-with-workflows">Getting started with workflows</h3>
+<p>The core component of creating CI/CD pipelines with GitHub Actions is something called a <a href="https://docs.github.com/en/free-pro-team@latest/actions/learn-github-actions/introduction-to-github-actions#workflows">Workflow</a>. Workflows are process flows that you can set up in your repository to run automated tasks such as building, testing, linting, releasing, and deploying to name a few! The hierarchy of a workflow looks as follows:</p>
+<p>Workflow</p>
+<ul>
+<li>Job
+<ul>
+<li>Step</li>
+<li>Step</li>
+</ul></li>
+<li>Job
+<ul>
+<li>Step</li>
+</ul></li>
+</ul>
+<p>Each workflow must specify at least one <a href="https://docs.github.com/en/free-pro-team@latest/actions/learn-github-actions/introduction-to-github-actions#jobs">Job</a>, which contains a set of <a href="https://docs.github.com/en/free-pro-team@latest/actions/learn-github-actions/introduction-to-github-actions#steps">Steps</a> to perform individual tasks. The jobs will be run in parallel and the steps in each job will be executed sequentially.</p>
+<p>Steps can vary from running a custom command to using pre-defined actions, thus the name GitHub Actions. You can create <a href="https://docs.github.com/en/free-pro-team@latest/actions/creating-actions">customized actions</a> or use any actions published by the community, which are plenty, but let's get back to that later!</p>
+<p>For GitHub to recognize your workflows, they must be specified in <code>.github/workflows</code> folder in your repository. Each Workflow is its own separate file which needs to be configured using the <code>YAML</code> data-serialization language.</p>
+<p>YAML is a recursive acronym for "YAML Ain't Markup Language". As the name might hint its goal is to be human-readable and it is commonly used for configuration files. You will notice below that it is indeed very easy to understand!</p>
+<p>Notice that indentations are important in YAML. You can learn more about the syntax <a href="https://docs.ansible.com/ansible/latest/reference_appendices/YAMLSyntax.html">here</a>.</p>
+<p>A basic workflow contains three elements in a YAML document. These three elements are:</p>
+<ul>
+<li>name: Yep, you guessed it, the name of the workflow</li>
+<li>(on) triggers: The events that trigger the workflow to be executed</li>
+<li>jobs: The separate jobs that the workflow will execute (a basic workflow might contain only one job).</li>
+</ul>
+<p>A simple workflow definition looks like this:</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode yml"><code class="sourceCode yaml"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">name</span><span class="kw">:</span><span class="at"> Hello World!</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="fu">on</span><span class="kw">:</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">push</span><span class="kw">:</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="fu">branches</span><span class="kw">:</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="at">      </span><span class="kw">-</span><span class="at"> main</span></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a><span class="fu">jobs</span><span class="kw">:</span></span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">hello_world_job</span><span class="kw">:</span></span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="fu">runs-on</span><span class="kw">:</span><span class="at"> ubuntu-latest</span></span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="fu">steps</span><span class="kw">:</span></span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a><span class="at">      </span><span class="kw">-</span><span class="at"> </span><span class="fu">name</span><span class="kw">:</span><span class="at"> Say hello</span></span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a><span class="fu">        run</span><span class="kw">: </span><span class="ch">|</span></span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>          echo &quot;Hello World!&quot;</span></code></pre></div>
+<p>There is one job named <i>hello_world_job</i>, it will be run in a virtual environment with Ubuntu 20.04. The job has just one step named "Say hello", which will run the <code>echo "Hello World!"</code> command in the shell.</p>
+<p>So you may ask, when does GitHub trigger a workflow to be started? There are plenty of <a href="https://docs.github.com/en/free-pro-team@latest/actions/reference/events-that-trigger-workflows">options</a> to choose from, but generally speaking, you can configure a workflow to start once:</p>
+<ul>
+<li>An <i>event on GitHub</i> occurs such as when someone pushes a commit to a repository or when an issue or pull request is created</li>
+<li>A <i>scheduled event</i>, that is specified using the <a href="https://en.wikipedia.org/wiki/Cron">cron</a>-syntax, happens</li>
+<li>An <i>external event</i> occurs, for example, a command is performed in an external application such as <a href="https://slack.com/">Slack</a> or <a href="https://discord.com/">Discord</a> messaging app</li>
+</ul>
+<p>To learn more about which events can be used to trigger workflows, please refer to GitHub Action's <a href="https://docs.github.com/en/free-pro-team@latest/actions/reference/events-that-trigger-workflows">documentation</a>.</p>
+<h3 id="exercises-113-114">Exercises 11.3-11.4.</h3>
+<p>To tie this all together, let us now get GitHub Actions up and running in the example project!</p>
+<h4 id="113-hello-world">11.3 Hello world!</h4>
+<p>Create a new Workflow that outputs "Hello World!" to the user. For the setup, you should create the directory <code>.github/workflows</code> and a file <code>hello.yml</code> to your repository.</p>
+<p>To see what your GitHub Action workflow has done, you can navigate to the <strong>Actions</strong> tab in GitHub where you should see the workflows in your repository and the steps they implement. The output of your Hello World workflow should look something like this with a properly configured workflow.</p>
+<p><img src="ci-deployment/3.png" alt="A properly configured Hello World workflow" /></p>
+<p>You should see the "Hello World!" message as an output. If that's the case then you have successfully gone through all the necessary steps. You have your first GitHub Actions workflow active!</p>
+<p>Note that GitHub Actions also informs you on the exact environment (operating system, and its <a href="https://github.com/actions/virtual-environments/blob/ubuntu18/20201129.1/images/linux/Ubuntu1804-README.md">setup</a>) where your workflow is run. This is important since if something surprising happens, it makes debugging so much easier if you can reproduce all the steps in your machine!</p>
+<h4 id="114-date-and-directory-contents">11.4 Date and directory contents</h4>
+<p>Extend the workflow with steps that print the date and current directory content in the long format.</p>
+<p>Both of these are easy steps, and just running commands <a href="https://man7.org/linux/man-pages/man1/date.1.html">date</a> and <a href="https://man7.org/linux/man-pages/man1/ls.1.html">ls</a> will do the trick.</p>
+<p>Your workflow should now look like this</p>
+<p><img src="ci-deployment/4.png" alt="Date and dir content in the workflow" /></p>
+<p>As the output of the command <code>ls -l</code> shows, by default, the virtual environment that runs our workflow <i>does not</i> have any code!</p>
+<h3 id="setting-up-lint-test-and-build-steps">Setting up lint, test and build steps</h3>
+<p>After completing the first exercises, you should have a simple but pretty useless workflow set up. Let's make our workflow do something useful.</p>
+<p>Let's implement a GitHub Action that will lint the code. If the checks don't pass, GitHub Actions will show a red status.</p>
+<p>At the start, the workflow that we will save to file <code>pipeline.yml</code> looks like this:</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode yml"><code class="sourceCode yaml"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="fu">name</span><span class="kw">:</span><span class="at"> Deployment pipeline</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="fu">on</span><span class="kw">:</span></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">push</span><span class="kw">:</span></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="fu">branches</span><span class="kw">:</span></span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a><span class="at">      </span><span class="kw">-</span><span class="at"> main</span></span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a><span class="fu">jobs</span><span class="kw">:</span></span></code></pre></div>
+<p>Before we can run a command to lint the code, we have to perform a couple of actions to set up the environment of the job.</p>
+<h4 id="setting-up-the-environment">Setting up the environment</h4>
+<p>Setting up the environment is an important task while configuring a pipeline. We're going to use an <code>ubuntu-latest</code> virtual environment because this is the version of Ubuntu we're going to be running in production.</p>
+<p>It is important to replicate the same environment in CI as in production as closely as possible, to avoid situations where the same code works differently in CI and production, which would effectively defeat the purpose of using CI.</p>
+<p>Next, we list the steps in the "build" job that the CI would need to perform. As we noticed in the last exercise, by default the virtual environment does not have any code in it, so we need to <i>checkout the code</i> from the repository.</p>
+<p>This is an easy step:</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode yml"><code class="sourceCode yaml"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="fu">name</span><span class="kw">:</span><span class="at"> Deployment pipeline</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="fu">on</span><span class="kw">:</span></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">push</span><span class="kw">:</span></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="fu">branches</span><span class="kw">:</span></span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a><span class="at">      </span><span class="kw">-</span><span class="at"> main</span></span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a><span class="fu">jobs</span><span class="kw">:</span></span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">simple_deployment_pipeline</span><span class="kw">:</span><span class="co"> # highlight-line</span></span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="fu">runs-on</span><span class="kw">:</span><span class="at"> ubuntu-latest</span><span class="co"> # highlight-line</span></span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="fu">steps</span><span class="kw">:</span><span class="co"> # highlight-line</span></span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a><span class="at">      </span><span class="kw">-</span><span class="at"> </span><span class="fu">uses</span><span class="kw">:</span><span class="at"> actions/checkout@v4</span><span class="co"> # highlight-line</span></span></code></pre></div>
+<p>The <a href="https://docs.github.com/en/free-pro-team@latest/actions/reference/workflow-syntax-for-github-actions#jobsjob_idstepsuses">uses</a> keyword tells the workflow to run a specific <i>action</i>. An action is a reusable piece of code, like a function. Actions can be defined in your repository in a separate file or you can use the ones available in public repositories.</p>
+<p>Here we're using a public action <a href="https://github.com/actions/checkout">actions/checkout</a> and we specify a version (<code>@v4</code>) to avoid potential breaking changes if the action gets updated. The <code>checkout</code> action does what the name implies: it checkouts the project source code from Git.</p>
+<p>Secondly, as the application is written in JavaScript, Node.js must be set up to be able to utilize the commands that are specified in <code>package.json</code>. To set up Node.js, <a href="https://github.com/actions/setup-node">actions/setup-node</a> action can be used. Version <code>20</code> is selected because it is the version the application is using in the production environment.</p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode yml"><code class="sourceCode yaml"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="co"># name and trigger not shown anymore...</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a><span class="fu">jobs</span><span class="kw">:</span></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">simple_deployment_pipeline</span><span class="kw">:</span></span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="fu">runs-on</span><span class="kw">:</span><span class="at"> ubuntu-latest</span></span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="fu">steps</span><span class="kw">:</span></span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a><span class="at">      </span><span class="kw">-</span><span class="at"> </span><span class="fu">uses</span><span class="kw">:</span><span class="at"> actions/checkout@v4</span></span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a><span class="at">      </span><span class="kw">-</span><span class="at"> </span><span class="fu">uses</span><span class="kw">:</span><span class="at"> actions/setup-node@v4</span><span class="co"> # highlight-line</span></span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a><span class="at">        </span><span class="fu">with</span><span class="kw">:</span><span class="co"> # highlight-line</span></span>
+<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a><span class="at">          </span><span class="fu">node-version</span><span class="kw">:</span><span class="at"> </span><span class="st">&#39;20&#39;</span><span class="co"> # highlight-line</span></span></code></pre></div>
+<p>As we can see, the <a href="https://docs.github.com/en/free-pro-team@latest/actions/reference/workflow-syntax-for-github-actions#jobsjob_idstepswith">with</a> keyword is used to give a "parameter" to the action. Here the parameter specifies the version of Node.js we want to use.</p>
+<p>Lastly, the dependencies of the application must be installed. Just like on your own machine we execute <code>npm install</code>. The steps in the job should now look something like</p>
+<div class="sourceCode" id="cb5"><pre class="sourceCode yml"><code class="sourceCode yaml"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="fu">jobs</span><span class="kw">:</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">simple_deployment_pipeline</span><span class="kw">:</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="fu">runs-on</span><span class="kw">:</span><span class="at"> ubuntu-latest</span></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="fu">steps</span><span class="kw">:</span></span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a><span class="at">      </span><span class="kw">-</span><span class="at"> </span><span class="fu">uses</span><span class="kw">:</span><span class="at"> actions/checkout@v4</span></span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a><span class="at">      </span><span class="kw">-</span><span class="at"> </span><span class="fu">uses</span><span class="kw">:</span><span class="at"> actions/setup-node@v4</span></span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a><span class="at">        </span><span class="fu">with</span><span class="kw">:</span></span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a><span class="at">          </span><span class="fu">node-version</span><span class="kw">:</span><span class="at"> </span><span class="st">&#39;20&#39;</span></span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a><span class="at">      </span><span class="kw">-</span><span class="at"> </span><span class="fu">name</span><span class="kw">:</span><span class="at"> Install dependencies</span><span class="co"> # highlight-line</span></span>
+<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a><span class="at">        </span><span class="fu">run</span><span class="kw">:</span><span class="at"> npm install</span><span class="co"> # highlight-line</span></span></code></pre></div>
+<p>Now the environment should be completely ready for the job to run actual important tasks in!</p>
+<h4 id="lint">Lint</h4>
+<p>After the environment has been set up we can run all the scripts from <code>package.json</code> like we would on our own machine. To lint the code all you have to do is add a step to run the <code>npm run eslint</code> command.</p>
+<div class="sourceCode" id="cb6"><pre class="sourceCode yml"><code class="sourceCode yaml"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="fu">jobs</span><span class="kw">:</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">simple_deployment_pipeline</span><span class="kw">:</span></span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="fu">runs-on</span><span class="kw">:</span><span class="at"> ubuntu-latest</span></span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="fu">steps</span><span class="kw">:</span></span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a><span class="at">      </span><span class="kw">-</span><span class="at"> </span><span class="fu">uses</span><span class="kw">:</span><span class="at"> actions/checkout@v4</span></span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a><span class="at">      </span><span class="kw">-</span><span class="at"> </span><span class="fu">uses</span><span class="kw">:</span><span class="at"> actions/setup-node@v4</span></span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a><span class="at">        </span><span class="fu">with</span><span class="kw">:</span></span>
+<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a><span class="at">          </span><span class="fu">node-version</span><span class="kw">:</span><span class="at"> </span><span class="st">&#39;20&#39;</span></span>
+<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a><span class="at">      </span><span class="kw">-</span><span class="at"> </span><span class="fu">name</span><span class="kw">:</span><span class="at"> Install dependencies</span></span>
+<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a><span class="at">        </span><span class="fu">run</span><span class="kw">:</span><span class="at"> npm install</span></span>
+<span id="cb6-11"><a href="#cb6-11" aria-hidden="true" tabindex="-1"></a><span class="at">      </span><span class="kw">-</span><span class="at"> </span><span class="fu">name</span><span class="kw">:</span><span class="at"> Check style</span><span class="co">  # highlight-line</span></span>
+<span id="cb6-12"><a href="#cb6-12" aria-hidden="true" tabindex="-1"></a><span class="at">        </span><span class="fu">run</span><span class="kw">:</span><span class="at"> npm run eslint</span><span class="co"> # highlight-line</span></span></code></pre></div>
+<p>Note that the <em>name</em> of a step is optional, if you define a step as follows</p>
+<div class="sourceCode" id="cb7"><pre class="sourceCode yml"><code class="sourceCode yaml"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="kw">-</span><span class="at"> </span><span class="fu">run</span><span class="kw">:</span><span class="at"> npm run eslint</span></span></code></pre></div>
+<p>the command that is run is used as the default name.</p>
+<h3 id="exercises-115-119">Exercises 11.5.-11.9.</h3>
+<h4 id="115-linting-workflow">11.5 Linting workflow</h4>
+<p>Implement or <i>copy-paste</i> the "Lint" workflow and commit it to the repository. Use a new <i>yml</i> file for this workflow, you may call it e.g. <i>pipeline.yml</i>.</p>
+<p>Push your code and navigate to "Actions" tab and click on your newly created workflow on the left. You should see that the workflow run has failed:</p>
+<p><img src="ci-deployment/5.png" alt="Linting to workflow" /></p>
+<h4 id="116-fix-the-code">11.6 Fix the code</h4>
+<p>There are some issues with the code that you will need to fix. Open up the workflow logs and investigate what is wrong.</p>
+<p>A couple of hints. One of the errors is best to be fixed by specifying proper <i>env</i> for linting, see <a href="https://fullstackopen.com/en/part3/validation_and_es_lint#lint">here</a> how it can be done . One of the complaints concerning <code>console.log</code> statement could be taken care of by simply silencing the rule for that specific line. Ask google how to do it.</p>
+<p>Make the necessary changes to the source code so that the lint workflow passes. Once you commit new code the workflow will run again and you will see updated output where all is green again:</p>
+<p><img src="ci-deployment/6.png" alt="Lint error fixed" /></p>
+<h4 id="117-building-and-testing">11.7 Building and testing</h4>
+<p>Let's expand on the previous workflow that currently does the linting of the code. Edit the workflow and similarly to the lint command add commands for build and test. After this step outcome should look like this</p>
+<p><img src="ci-deployment/7.png" alt="tests fail..." /></p>
+<p>As you might have guessed, there are some problems in code...</p>
+<h4 id="118-back-to-green">11.8 Back to green</h4>
+<p>Investigate which test fails and fix the issue in the code (do not change the tests).</p>
+<p>Once you have fixed all the issues and the Pokedex is bug-free, the workflow run will succeed and show green!</p>
+<p><img src="ci-deployment/8.png" alt="tests fixed" /></p>
+<h4 id="119-simple-end-to-end-tests">11.9 Simple end-to-end tests</h4>
+<p>The current set of tests uses <a href="https://jestjs.io/">Jest</a> to ensure that the React components work as intended. This is essentially the same thing that is done in the section <a href="https://fullstackopen.com/en/part5/testing_react_apps">Testing React apps</a> of part 5 with <a href="https://vitest.dev/">Vitest</a>.</p>
+<p>Testing components in isolation is quite useful but that still does not ensure that the system as a whole works as we wish. To have more confidence about this, let us write a couple of really simple end-to-end tests similarly we did in section <a href="https://fullstackopen.com/en/part5/">part 5</a>. You could use <a href="https://playwright.dev/">Playwright</a> or <a href="https://www.cypress.io/">Cypress</a> for the tests.</p>
+<p>No matter which you choose, you should extend Jest-definition in package.json to prevent Jest from trying to run the e2e-tests. Assuming that directory <em>e2e-tests</em> is used for e2e-tests, the definition is:</p>
+<div class="sourceCode" id="cb8"><pre class="sourceCode json"><code class="sourceCode json"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="fu">{</span></span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>  <span class="er">//</span> <span class="er">...</span></span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;jest&quot;</span><span class="fu">:</span> <span class="fu">{</span></span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a>    <span class="dt">&quot;testEnvironment&quot;</span><span class="fu">:</span> <span class="st">&quot;jsdom&quot;</span><span class="fu">,</span></span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a>    <span class="dt">&quot;testPathIgnorePatterns&quot;</span><span class="fu">:</span> <span class="ot">[</span><span class="st">&quot;e2e-tests&quot;</span><span class="ot">]</span> <span class="er">//</span> <span class="er">highlight-line</span></span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">}</span></span>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a><span class="fu">}</span></span></code></pre></div>
+<p><strong>Playwright</strong></p>
+<p>Set Playwright up (you'll find <a href="https://fullstackopen.com/en/part5/end_to_end_testing_playwright">here</a> all the info you need) to your repository. Note that in contrast to part 5, you should now install Playwright to the same project with the rest of the code!</p>
+<p>Use this test first:</p>
+<div class="sourceCode" id="cb9"><pre class="sourceCode js"><code class="sourceCode javascript"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="kw">const</span> { test<span class="op">,</span> describe<span class="op">,</span> expect<span class="op">,</span> beforeEach } <span class="op">=</span> <span class="pp">require</span>(<span class="st">&#39;@playwright/test&#39;</span>)</span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a><span class="fu">describe</span>(<span class="st">&#39;Pokedex&#39;</span><span class="op">,</span> () <span class="kw">=&gt;</span> {</span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">test</span>(<span class="st">&#39;front page can be opened&#39;</span><span class="op">,</span> <span class="kw">async</span> ({ page }) <span class="kw">=&gt;</span> {</span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a>     <span class="cf">await</span> page<span class="op">.</span><span class="fu">goto</span>(<span class="st">&#39;&#39;</span>)</span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a>    <span class="cf">await</span> <span class="fu">expect</span>(page<span class="op">.</span><span class="fu">getByText</span>(<span class="st">&#39;ivysaur&#39;</span>))<span class="op">.</span><span class="fu">toBeVisible</span>()</span>
+<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a>    <span class="cf">await</span> <span class="fu">expect</span>(page<span class="op">.</span><span class="fu">getByText</span>(<span class="st">&#39;Pokémon and Pokémon character names are trademarks of Nintendo.&#39;</span>))<span class="op">.</span><span class="fu">toBeVisible</span>()</span>
+<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a>  })</span>
+<span id="cb9-9"><a href="#cb9-9" aria-hidden="true" tabindex="-1"></a>})</span></code></pre></div>
+<p><strong>Note</strong> is that although the page renders the Pokemon names with an initial capital letter, the names are actually written with lowercase letters in the source, so you should test for <code>ivysaur</code> instead of <code>Ivysaur</code>!</p>
+<p>Define a npm script <code>test:e2e</code> for running the e2e tests from the command line.</p>
+<p>Remember that the Playwright tests <i>assume that the application is up and running</i> when you run the test! Instead of starting the app manually, you should now configure a <i>Playwright development server</i> to start the app while tests are executed, see <a href="https://playwright.dev/docs/next/api/class-testconfig#test-config-web-server">here</a> how that can be done.</p>
+<p>Ensure that the test passes locally.</p>
+<p>Once the end-to-end test works in your machine, include it in the GitHub Action workflow. That should be pretty easy by following <a href="https://playwright.dev/docs/ci-intro#on-pushpull_request">this</a>.</p>
+<p><strong>Cypress</strong></p>
+<p>Set Cypress up (you'll find <a href="https://fullstackopen.com/en/part5/end_to_end_testing_cypress">here</a> all the info you need) and use this test first:</p>
+<div class="sourceCode" id="cb10"><pre class="sourceCode js"><code class="sourceCode javascript"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="fu">describe</span>(<span class="st">&#39;Pokedex&#39;</span><span class="op">,</span> <span class="kw">function</span>() {</span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">it</span>(<span class="st">&#39;front page can be opened&#39;</span><span class="op">,</span> <span class="kw">function</span>() {</span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>    cy<span class="op">.</span><span class="fu">visit</span>(<span class="st">&#39;http://localhost:5000&#39;</span>)</span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a>    cy<span class="op">.</span><span class="fu">contains</span>(<span class="st">&#39;ivysaur&#39;</span>)</span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a>    cy<span class="op">.</span><span class="fu">contains</span>(<span class="st">&#39;Pokémon and Pokémon character names are trademarks of Nintendo.&#39;</span>)</span>
+<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a>  })</span>
+<span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a>})</span></code></pre></div>
+<p>Define a npm script <code>test:e2e</code> for running the e2e tests from the command line.</p>
+<p><strong>Note</strong> is that although the page renders the Pokemon names with an initial capital letter, the names are actually written with lowercase letters in the source, so you should test for <code>ivysaur</code> instead of <code>Ivysaur</code>!</p>
+<p>Ensure that the test passes locally. Remember that the Cypress tests <em>assume that the application is up and running</em> when you run the test! If you have forgotten the details, please see <a href="https://fullstackopen.com/en/part5/end_to_end_testing">part 5</a> how to get up and running with Cypress.</p>
+<p>Once the end-to-end test works in your machine, include it in the GitHub Action workflow. By far the easiest way to do that is to use the ready-made action <a href="https://github.com/cypress-io/github-action">cypress-io/github-action</a>. The step that suits us is the following:</p>
+<div class="sourceCode" id="cb11"><pre class="sourceCode js"><code class="sourceCode javascript"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="op">-</span> name<span class="op">:</span> e2e tests</span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>  uses<span class="op">:</span> cypress<span class="op">-</span>io<span class="op">/</span>github<span class="op">-</span>action@v5</span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>  <span class="cf">with</span><span class="op">:</span></span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a>    command<span class="op">:</span> npm run test<span class="op">:</span>e2e</span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a>    start<span class="op">:</span> npm run start<span class="op">-</span>prod</span>
+<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a>    wait<span class="op">-</span>on<span class="op">:</span> http<span class="op">:</span><span class="co">//localhost:5000</span></span></code></pre></div>
+<p>Three options are used: <a href="https://github.com/cypress-io/github-action#custom-test-command">command</a> specifies how to run Cypress tests, <a href="https://github.com/cypress-io/github-action#start-server">start</a> gives npm script that starts the server, and <a href="https://github.com/cypress-io/github-action#wait-on">wait-on</a> says that before the tests are run, the server should have started on url <a href="http://localhost:5000">http://localhost:5000</a>.</p>
+<p>Note that you need to build the app in GitHub Actions before it can be started in production mode!</p>
+<p><strong>Once the pipeline works...</strong></p>
+<p>Once you are sure that the pipeline works, <i>write another test</i> that ensures that one can navigate from the main page to the page of a particular Pokemon, e.g. <i>ivysaur</i>. The test does not need to be a complex one, just check that when you navigate to a link, the page has some proper content, such as the string <i>chlorophyll</i> in the case of <i>ivysaur</i>.</p>
+<p><strong>Note</strong> the Pokemon abilities are written with lowercase letters in the source code (the capitalization is done in CSS), so <i>do not</i> test for <i>Chlorophyll</i> but rather <i>chlorophyll</i>.</p>
+<p>The end result should be something like this</p>
+<p><img src="ci-deployment/9.png" alt="e2e tests" /></p>
+<p>End-to-end tests are nice since they give us confidence that software works from the end user's perspective. The price we have to pay is the slower feedback time. Now executing the whole workflow takes quite much longer.</p>
+<h1 id="deployment">Deployment</h1>
+<p><a href="https://github.com/fullstack-hy2020/fullstack-hy2020.github.io/blob/9c24482abcf387699d0f36bcdff5811dbe2ce5a7/src/content/11/en/part11c.md">Original chapter</a></p>
+<p>Having written a nice application it's time to think about how we're going to deploy it to the use of real users.</p>
+<p>In <a href="https://fullstackopen.com/en/part3/deploying_app_to_internet">part 3</a> of this course, we did this by simply running a single command from terminal to get the code up and running the servers of the cloud provider <a href="https://fly.io/">Fly.io</a> or <a href="https://render.com/">Render</a>.</p>
+<p>It is pretty simple to release software in Fly.io and Render at least compared to many other types of hosting setups but it still contains risks: nothing prevents us from accidentally releasing broken code to production.</p>
+<p>Next, we're going to look at the principles of making a deployment safely and some of the principles of deploying software on both a small and large scale.</p>
+<h3 id="anything-that-can-go-wrong">Anything that can go wrong...</h3>
+<p>We'd like to define some rules about how our deployment process should work but before that, we have to look at some constraints of reality.</p>
+<p>One phrasing of Murphy's Law holds that: "Anything that can go wrong will go wrong."</p>
+<p>It's important to remember this when we plan out our deployment system. Some of the things we'll need to consider could include:</p>
+<ul>
+<li>What if my computer crashes or hangs during deployment?</li>
+<li>I'm connected to the server and deploying over the internet, what happens if my internet connection dies?</li>
+<li>What happens if any specific instruction in my deployment script/system fails?</li>
+<li>What happens if, for whatever reason, my software doesn't work as expected on the server I'm deploying to? Can I roll back to a previous version?</li>
+<li>What happens if a user does an HTTP request to our software just before we do deployment (we didn't have time to send a response to the user)?</li>
+</ul>
+<p>These are just a small selection of what can go wrong during a deployment, or rather, things that we should plan for. Regardless of what happens, our deployment system should <strong>never</strong> leave our software in a broken state. We should also always know (or be easily able to find out) what state a deployment is in.</p>
+<p>Another important rule to remember when it comes to deployments (and CI in general) is: "Silent failures are <strong>very</strong> bad!"</p>
+<p>This doesn't mean that failures need to be shown to the users of the software, it means we need to be aware if anything goes wrong. If we are aware of a problem, we can fix it. If the deployment system doesn't give any errors but fails, we may end up in a state where we believe we have fixed a critical bug but the deployment failed, leaving the bug in our production environment and us unaware of the situation.</p>
+<h3 id="what-does-a-good-deployment-system-do">What does a good deployment system do?</h3>
+<p>Defining definitive rules or requirements for a deployment system is difficult, let's try anyway:</p>
+<ul>
+<li>Our deployment system should be able to fail gracefully at <strong>any</strong> step of the deployment.</li>
+<li>Our deployment system should <strong>never</strong> leave our software in a broken state.</li>
+<li>Our deployment system should let us know when a failure has happened. It's more important to notify about failure than about success.</li>
+<li>Our deployment system should allow us to roll back to a previous deployment
+<ul>
+<li>Preferably this rollback should be easier to do and less prone to failure than a full deployment</li>
+<li>Of course, the best option would be an automatic rollback in case of deployment failures</li>
+</ul></li>
+<li>Our deployment system should handle the situation where a user makes an HTTP request just before/during a deployment.</li>
+<li>Our deployment system should make sure that the software we are deploying meets the requirements we have set for this (e.g. don't deploy if tests haven't been run).</li>
+</ul>
+<p>Let's define some things we <strong>want</strong> in this hypothetical deployment system too:</p>
+<ul>
+<li>We would like it to be fast</li>
+<li>We'd like to have no downtime during the deployment (this is distinct from the requirement we have for handling user requests just before/during the deployment).</li>
+</ul>
+<p>Next we will have two sets of exercises for automating the deployment with GitHub Actions, one for <a href="https://fly.io/">Fly.io</a>, another one for <a href="https://render.com/">Render</a>. The process of deployment is always specific to the particular cloud provider, so you can also do both the exercise sets if you want to see the differences on how these services work with respect to deployments.</p>
+<h3 id="has-the-app-been-deployed">Has the app been deployed?</h3>
+<p>Since we are not making any real changes to the app, it might be a bit hard to see if the app deployment really works. Let us create a dummy endpoint in the app that makes it possible to do some code changes and to ensure that the deployed version has really changed:</p>
+<div class="sourceCode" id="cb12"><pre class="sourceCode js"><code class="sourceCode javascript"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a>app<span class="op">.</span><span class="fu">get</span>(<span class="st">&#39;/version&#39;</span><span class="op">,</span> (req<span class="op">,</span> res) <span class="kw">=&gt;</span> {</span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>  res<span class="op">.</span><span class="fu">send</span>(<span class="st">&#39;1&#39;</span>) <span class="co">// change this string to ensure a new version deployed</span></span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a>})</span></code></pre></div>
+<p><a id="host-fly-io"></a></p>
+<h3 id="exercises-1110-1112-flyio">Exercises 11.10-11.12. (Fly.io)</h3>
+<p>If you rather want to use other hosting options, there is an alternative set of exercises for <a href="#host-render">Render</a>.</p>
+<h4 id="1110-deploying-your-application-to-flyio">11.10 Deploying your application to Fly.io</h4>
+<p>Setup your application in <a href="https://fly.io/">Fly.io</a> hosting service like the one we did in <a href="https://fullstackopen.com/en/part3/deploying_app_to_internet#application-to-the-internet">part 3</a>.</p>
+<p>In contrast to part 3, in this part we <i>do not deploy the code</i> to Fly.io ourselves (with the command <i>flyctl deploy</i>), we let the GitHub Actions workflow do that for us.</p>
+<p>Before going to the automated deployment, we shall ensure in this exercise that the app can be deployed manually.</p>
+<p>So, create a new app in Fly.io. After that generate a Fly.io API token with the command</p>
+<div class="sourceCode" id="cb13"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="ex">fly</span> tokens create deploy</span></code></pre></div>
+<p>You'll need the token soon for your deployment workflow so save it somewhere (but do not commit that to GitHub)!</p>
+<p>As said, before setting up the deployment pipeline in the next exercise we will now ensure that a manual deployment with the command <i>flyctl deploy</i> works.</p>
+<p>A couple of changes are needed.</p>
+<p>The configuration file <i>fly.toml</i> should be modified to include the following:</p>
+<div class="sourceCode" id="cb14"><pre class="sourceCode yml"><code class="sourceCode yaml"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="kw">[</span><span class="at">env</span><span class="kw">]</span></span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a><span class="at">  PORT = &quot;3000&quot;</span><span class="co"> # add this where PORT matches the internal_port below</span></span>
+<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a><span class="kw">[</span><span class="at">processes</span><span class="kw">]</span></span>
+<span id="cb14-5"><a href="#cb14-5" aria-hidden="true" tabindex="-1"></a><span class="at">  app = &quot;node app.js&quot;</span><span class="co"> # add this</span></span>
+<span id="cb14-6"><a href="#cb14-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-7"><a href="#cb14-7" aria-hidden="true" tabindex="-1"></a><span class="kw">[</span><span class="at">http_service</span><span class="kw">]</span></span>
+<span id="cb14-8"><a href="#cb14-8" aria-hidden="true" tabindex="-1"></a><span class="at">  internal_port = 3000</span></span>
+<span id="cb14-9"><a href="#cb14-9" aria-hidden="true" tabindex="-1"></a><span class="at">  force_https = true</span></span>
+<span id="cb14-10"><a href="#cb14-10" aria-hidden="true" tabindex="-1"></a><span class="at">  auto_stop_machines = true</span></span>
+<span id="cb14-11"><a href="#cb14-11" aria-hidden="true" tabindex="-1"></a><span class="at">  auto_start_machines = true</span></span>
+<span id="cb14-12"><a href="#cb14-12" aria-hidden="true" tabindex="-1"></a><span class="at">  min_machines_running = 0</span></span>
+<span id="cb14-13"><a href="#cb14-13" aria-hidden="true" tabindex="-1"></a><span class="at">  processes = [&quot;app&quot;]</span></span></code></pre></div>
+<p>In <a href="https://fly.io/docs/reference/configuration/#the-processes-section">processes</a> we define the command that starts the application. Without this change Fly.io just starts the React dev server and that causes it to shut down since the app itself does not start up. We will also set up the PORT to be passed to the app as an environment variable.</p>
+<p>We also need to alter the file <em>.dockerignore</em> a bit, the next line should be removed:</p>
+<pre><code>dist</code></pre>
+<p>If the line is not removed, the product build of the frontend does not get downloaded to the Fly.io server.</p>
+<p>Deployment should now work <em>if</em> the production build exists in the local machine, that is, the command <em>npm build</em> is run.</p>
+<p>Before moving to the next exercise, make sure that the manual deployment with the command <i>flyctl deploy</i> works!</p>
+<h4 id="1111-automatic-deployments">11.11 Automatic deployments</h4>
+<p>Extend the workflow with a step to deploy your application to Fly.io by following the advice given <a href="https://fly.io/docs/app-guides/continuous-deployment-with-github-actions/">here</a>.</p>
+<p>Note that the GitHub Action should create the production build (with <em>npm run build</em>) before the deployment step!</p>
+<p>You need the authorization token that you just created for the deployment. The proper way to pass it's value to GitHub Actions is to use <em>Repository secrets</em>:</p>
+<p><img src="ci-deployment/10f.png" alt="repo secret" /></p>
+<p>Now the workflow can access the token value as follows:</p>
+<pre><code>${{secrets.FLY_API_TOKEN}}</code></pre>
+<p>If all goes well, your workflow log should look a bit like this:</p>
+<p><img src="ci-deployment/fly-good.png" /></p>
+<p><strong>Remember</strong> that it is always essential to keep an eye on what is happening in server logs when playing around with product deployments, so use <code>flyctl logs</code> early and use it often. No, use it all the time!</p>
+<h4 id="1112-health-check">11.12 Health check</h4>
+<p>Each deployment in Fly.io creates a <a href="https://fly.io/docs/flyctl/releases/">release</a>. Releases can be checked from the command line:</p>
+<div class="sourceCode" id="cb17"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="ex">$</span> flyctl releases</span>
+<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a><span class="ex">VERSION</span> STATUS      DESCRIPTION USER            DATE</span>
+<span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a><span class="ex">v18</span>     complete    Release     mluukkai@iki.fi 16h56m ago</span>
+<span id="cb17-4"><a href="#cb17-4" aria-hidden="true" tabindex="-1"></a><span class="ex">v17</span>     complete    Release     mluukkai@iki.fi 17h3m ago</span>
+<span id="cb17-5"><a href="#cb17-5" aria-hidden="true" tabindex="-1"></a><span class="ex">v16</span>     complete    Release     mluukkai@iki.fi 21h22m ago</span>
+<span id="cb17-6"><a href="#cb17-6" aria-hidden="true" tabindex="-1"></a><span class="ex">v15</span>     complete    Release     mluukkai@iki.fi 21h25m ago</span>
+<span id="cb17-7"><a href="#cb17-7" aria-hidden="true" tabindex="-1"></a><span class="ex">v14</span>     complete    Release     mluukkai@iki.fi 21h34m ago</span></code></pre></div>
+<p>It is essential to ensure that a deployment ends up in a <i>succeeding</i> release, where the app is in healthy functional state. Fortunately, Fly.io has several configuration options that take care of the application health check.</p>
+<p>If we change the app as follows, it fails to start:</p>
+<div class="sourceCode" id="cb18"><pre class="sourceCode js"><code class="sourceCode javascript"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a>app<span class="op">.</span><span class="fu">listen</span>(PORT<span class="op">,</span> () <span class="kw">=&gt;</span> {</span>
+<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a>  this_causes_error</span>
+<span id="cb18-3"><a href="#cb18-3" aria-hidden="true" tabindex="-1"></a>  <span class="co">// eslint-disable-next-line no-console</span></span>
+<span id="cb18-4"><a href="#cb18-4" aria-hidden="true" tabindex="-1"></a>  <span class="bu">console</span><span class="op">.</span><span class="fu">log</span>(<span class="vs">`server started on port </span><span class="sc">${</span>PORT<span class="sc">}</span><span class="vs">`</span>)</span>
+<span id="cb18-5"><a href="#cb18-5" aria-hidden="true" tabindex="-1"></a>})</span></code></pre></div>
+<p>In this case, the deployment fails:</p>
+<div class="sourceCode" id="cb19"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="ex">$</span> flyctl releases</span>
+<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a><span class="ex">VERSION</span> STATUS      DESCRIPTION USER            DATE</span>
+<span id="cb19-3"><a href="#cb19-3" aria-hidden="true" tabindex="-1"></a><span class="ex">v19</span>     failed      Release     mluukkai@iki.fi 3m52s ago</span>
+<span id="cb19-4"><a href="#cb19-4" aria-hidden="true" tabindex="-1"></a><span class="ex">v18</span>     complete    Release     mluukkai@iki.fi 16h56m ago</span>
+<span id="cb19-5"><a href="#cb19-5" aria-hidden="true" tabindex="-1"></a><span class="ex">v17</span>     complete    Release     mluukkai@iki.fi 17h3m ago</span>
+<span id="cb19-6"><a href="#cb19-6" aria-hidden="true" tabindex="-1"></a><span class="ex">v16</span>     complete    Release     mluukkai@iki.fi 21h22m ago</span>
+<span id="cb19-7"><a href="#cb19-7" aria-hidden="true" tabindex="-1"></a><span class="ex">v15</span>     complete    Release     mluukkai@iki.fi 21h25m ago</span>
+<span id="cb19-8"><a href="#cb19-8" aria-hidden="true" tabindex="-1"></a><span class="ex">v14</span>     complete    Release     mluukkai@iki.fi 21h34m ago</span></code></pre></div>
+<p>The app however stays up and running, Fly.io does not replace the functioning version (v18) with the broken one (v19).</p>
+<p>Let us consider the following change</p>
+<div class="sourceCode" id="cb20"><pre class="sourceCode js"><code class="sourceCode javascript"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a><span class="co">// start app in a wrong port</span></span>
+<span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a>app<span class="op">.</span><span class="fu">listen</span>(PORT <span class="op">+</span> <span class="dv">1</span><span class="op">,</span> () <span class="kw">=&gt;</span> {</span>
+<span id="cb20-3"><a href="#cb20-3" aria-hidden="true" tabindex="-1"></a>  <span class="co">// eslint-disable-next-line no-console</span></span>
+<span id="cb20-4"><a href="#cb20-4" aria-hidden="true" tabindex="-1"></a>  <span class="bu">console</span><span class="op">.</span><span class="fu">log</span>(<span class="vs">`server started on port </span><span class="sc">${</span>PORT<span class="sc">}</span><span class="vs">`</span>)</span>
+<span id="cb20-5"><a href="#cb20-5" aria-hidden="true" tabindex="-1"></a>})</span></code></pre></div>
+<p>Now the app starts but it is connected to the wrong port, so the service will not be functional. Fly.io thinks this is a successful deployment, so it deploys the app in a broken state.</p>
+<p>One possibility to prevent broken deployments is to use an HTTP-level check defined in section <a href="https://fly.io/docs/reference/configuration/#http_service-checks">http_service.http_checks</a>. This type of check can be used to ensure that the app for real is in a functional state.</p>
+<p>Add a simple endpoint for doing an application health check to the backend. You may e.g. copy this code:</p>
+<div class="sourceCode" id="cb21"><pre class="sourceCode js"><code class="sourceCode javascript"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a>app<span class="op">.</span><span class="fu">get</span>(<span class="st">&#39;/health&#39;</span><span class="op">,</span> (req<span class="op">,</span> res) <span class="kw">=&gt;</span> {</span>
+<span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a>  res<span class="op">.</span><span class="fu">send</span>(<span class="st">&#39;ok&#39;</span>)</span>
+<span id="cb21-3"><a href="#cb21-3" aria-hidden="true" tabindex="-1"></a>})</span></code></pre></div>
+<p>Configure then an <a href="https://fly.io/docs/reference/configuration/#http_service-checks">HTTP check</a> that ensures the health of the deployments based on the HTTP request to the defined health check endpoint.</p>
+<p>You also need to set the <a href="https://fly.io/docs/reference/configuration/#picking-a-deployment-strategy">deployment strategy</a> (in the file <em>fly.toml</em>) of the app to be <i>canary</i>. These strategies ensure that only an app with a healthy state gets deployed.</p>
+<p>Ensure that GitHub Actions notices if a deployment breaks your application:</p>
+<p><img src="ci-deployment/fly-fail.png" /></p>
+<p>You may simulate this e.g. as follows:</p>
+<div class="sourceCode" id="cb22"><pre class="sourceCode js"><code class="sourceCode javascript"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a>app<span class="op">.</span><span class="fu">get</span>(<span class="st">&#39;/health&#39;</span><span class="op">,</span> (req<span class="op">,</span> res) <span class="kw">=&gt;</span> {</span>
+<span id="cb22-2"><a href="#cb22-2" aria-hidden="true" tabindex="-1"></a>  <span class="co">// eslint-disable-next-line no-constant-condition</span></span>
+<span id="cb22-3"><a href="#cb22-3" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (<span class="kw">true</span>) <span class="cf">throw</span>(<span class="st">&#39;error...  &#39;</span>)</span>
+<span id="cb22-4"><a href="#cb22-4" aria-hidden="true" tabindex="-1"></a>  res<span class="op">.</span><span class="fu">send</span>(<span class="st">&#39;ok&#39;</span>)</span>
+<span id="cb22-5"><a href="#cb22-5" aria-hidden="true" tabindex="-1"></a>})</span></code></pre></div>
+<p><a id="host-render"></a></p>
+<h3 id="exercises-1110-1112-render">Exercises 11.10-11.12. (Render)</h3>
+<p>If you rather want to use other hosting options, there is an alternative set of exercises for <a href="#host-fly-io">Fly.io</a>.</p>
+<h4 id="1110-deploying-your-application-to-render">11.10 Deploying your application to Render</h4>
+<p>Set up your application in <a href="https://render.com/">Render</a>. The setup is now not quite as straightforward as in <a href="https://fullstackopen.com/en/part3/deploying_app_to_internet#application-to-the-internet">part 3</a>. You have to carefully think about what should go to these settings:</p>
+<p><img src="ci-deployment/render1.png" /></p>
+<p>If you need to run several commands in the build or start command, you may use a simple shell script for that.</p>
+<p>Create eg. a file <i>build_step.sh</i> with the following content:</p>
+<div class="sourceCode" id="cb23"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a><span class="co">#!/bin/bash</span></span>
+<span id="cb23-2"><a href="#cb23-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb23-3"><a href="#cb23-3" aria-hidden="true" tabindex="-1"></a><span class="bu">echo</span> <span class="st">&quot;Build script&quot;</span></span>
+<span id="cb23-4"><a href="#cb23-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb23-5"><a href="#cb23-5" aria-hidden="true" tabindex="-1"></a><span class="co"># add the commands here</span></span></code></pre></div>
+<p>Give it execution permissions (Google or see e.g. <a href="https://www.guru99.com/file-permissions.html">this</a> to find out how) and ensure that you can run it from the command line:</p>
+<div class="sourceCode" id="cb24"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a><span class="ex">$</span> ./build_step.sh</span>
+<span id="cb24-2"><a href="#cb24-2" aria-hidden="true" tabindex="-1"></a><span class="ex">Build</span> script</span></code></pre></div>
+<p>Other option is to use a <a href="https://docs.render.com/deploys#deploy-steps">Pre deploy command</a>, with that you may run one additional command before the deployment starts.</p>
+<p>You also need to open the <i>Advanced settings</i> and turn the auto-deploy off since we want to control the deployment in the GitHub Actions:</p>
+<p><img src="ci-deployment/render2.png" /></p>
+<p>Ensure now that you get the app up and running. Use the <i>Manual deploy</i>.</p>
+<p>Most likely things will fail at the start, so remember to keep the <i>Logs</i> open all the time.</p>
+<h4 id="1111-automatic-deployments-1">11.11 Automatic deployments</h4>
+<p>Next step is to automate the deployment. There are two options, a ready-made custom action or the use of the Render deploy hook.</p>
+<p><strong>Deployment with custom action</strong></p>
+<p>Go to GitHub Actions <a href="https://github.com/marketplace">marketplace</a> and search for action for our purposes. You might search with <i>render deploy</i>. There are several actions to choose from. You can pick any. Quite often the best choice is the one with the most stars. It is also a good idea to look if the action is actively maintained (time of the last release) and does it have many open issues or pull requests.</p>
+<p><strong>Warning</strong>: for some reason, the most starred option <a href="https://github.com/Bounceapp/render-action">render-action</a> was very unreliable when the part was updated (16th Jan 2024), so better avoid that. If you end up with too much problems, the deploy hook might be a better option!</p>
+<p>Set up the action to your workflow and ensure that every commit that passes all the checks results in a new deployment. Note that you need Render API key and the app service id for the deployment. See <a href="https://render.com/docs/api">here</a> how the API key is generated. You can get the service id from the URL of the Render dashboard of your app. The end of the URL (starting with <em>srv-</em>) is the id:</p>
+<div class="sourceCode" id="cb25"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a><span class="ex">https://dashboard.render.com/web/srv-randomcharachtershere</span></span></code></pre></div>
+<p><strong>Deployment with deploy hook</strong></p>
+<p>Alternative, and perhaps a more reliable option is to use <a href="https://render.com/docs/deploy-hooks">Render Deploy Hook</a> which is a private URL to trigger the deployment. You can get it from your app settings:</p>
+<p><img src="ci-deployment/230722899-1ebb414e-ae1e-4a5e-a7b8-f376c4f1ca4d.png" alt="fsorender1" /></p>
+<p>DON'T USE the plain URL in your pipeline. Instead create GitHub secrets for your key and service id: <img src="ci-deployment/230723138-77d027be-3162-4697-987e-b654bc710187.png" alt="fsorender2" /> Then you can use them like this:</p>
+<div class="sourceCode" id="cb26"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb26-1"><a href="#cb26-1" aria-hidden="true" tabindex="-1"></a><span class="ex">-</span> name: Trigger deployment</span>
+<span id="cb26-2"><a href="#cb26-2" aria-hidden="true" tabindex="-1"></a>  <span class="ex">run:</span> curl https://api.render.com/deploy/srv-<span class="va">${</span><span class="er">{ secrets.RENDER_SERVICE_ID </span><span class="va">}</span>}<span class="pp">?</span>key=<span class="va">${</span><span class="er">{ secrets.RENDER_API_KEY </span><span class="va">}</span>}</span></code></pre></div>
+<p>The deployment takes some time. See the events tab of the Render dashboard to see when the new deployment is ready:</p>
+<p><img src="ci-deployment/render3.png" /></p>
+<h4 id="1112-health-check-1">11.12 Health check</h4>
+<p>All tests pass and the new version of the app gets automatically deployed to Render so everything seems to be in order. But does the app really work? Besides the checks done in the deployment pipeline, it is extremely beneficial to have also some "application level" health checks ensuring that the app for real is in a functional state.</p>
+<p>The <a href="https://docs.render.com/deploys#zero-downtime-deploys">zero downtime deploys</a> in Render should ensure that your app stays functional all the time! For some reason, this property did not always work as promised when this part was updated (16th Jan 2024). The reason might be the use of a free account.</p>
+<p>Add a simple endpoint for doing an application health check to the backend. You may e.g. copy this code:</p>
+<div class="sourceCode" id="cb27"><pre class="sourceCode js"><code class="sourceCode javascript"><span id="cb27-1"><a href="#cb27-1" aria-hidden="true" tabindex="-1"></a>app<span class="op">.</span><span class="fu">get</span>(<span class="st">&#39;/health&#39;</span><span class="op">,</span> (req<span class="op">,</span> res) <span class="kw">=&gt;</span> {</span>
+<span id="cb27-2"><a href="#cb27-2" aria-hidden="true" tabindex="-1"></a>  res<span class="op">.</span><span class="fu">send</span>(<span class="st">&#39;ok&#39;</span>)</span>
+<span id="cb27-3"><a href="#cb27-3" aria-hidden="true" tabindex="-1"></a>})</span></code></pre></div>
+<p>Commit the code and push it to GitHub. Ensure that you can access the health check endpoint of your app.</p>
+<p>Configure now a <i>Health Check Path</i> to your app. The configuration is done in the settings tab of the Render dashboard.</p>
+<p>Make a change in your code, push it to GitHub, and ensure that the deployment succeeds.</p>
+<p>Note that you can see the log of deployment by clicking the most recent deployment in the events tab.</p>
+<p>When you are set up with the health check, simulate a broken deployment by changing the code as follows:</p>
+<div class="sourceCode" id="cb28"><pre class="sourceCode js"><code class="sourceCode javascript"><span id="cb28-1"><a href="#cb28-1" aria-hidden="true" tabindex="-1"></a>app<span class="op">.</span><span class="fu">get</span>(<span class="st">&#39;/health&#39;</span><span class="op">,</span> (req<span class="op">,</span> res) <span class="kw">=&gt;</span> {</span>
+<span id="cb28-2"><a href="#cb28-2" aria-hidden="true" tabindex="-1"></a>  <span class="co">// eslint-disable-next-line no-constant-condition</span></span>
+<span id="cb28-3"><a href="#cb28-3" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (<span class="kw">true</span>) <span class="cf">throw</span>(<span class="st">&#39;error...  &#39;</span>)</span>
+<span id="cb28-4"><a href="#cb28-4" aria-hidden="true" tabindex="-1"></a>  res<span class="op">.</span><span class="fu">send</span>(<span class="st">&#39;ok&#39;</span>)</span>
+<span id="cb28-5"><a href="#cb28-5" aria-hidden="true" tabindex="-1"></a>})</span></code></pre></div>
+<p>Push the code to GitHub and ensure that a broken version does not get deployed and the previous version of the app keeps running.</p>
+<p>Before moving on, fix your deployment and ensure that the application works again as intended.</p>
+</main>
+<!-- lesson-nav -->
+<nav aria-label="Reading order" style="font:16px/1.6 system-ui;text-align:center;padding:16px 4px"><a href="fastapi-ml.html">← Previous · Plugging AI Models into Endpoints</a> · <a href="README.html">Contents</a> · <a href="ai-coding-dictionary.html">Next · AI Coding Dictionary →</a></nav>
+<!-- /lesson-nav -->
+</body></html>

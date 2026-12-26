@@ -8344,5 +8344,599 @@
         "evidence": "Directory structure and marked animal photos connect filename collisions to training and class metrics. A version workaround is explicit."
       }
     ]
+  },
+  {
+    "title": "Python Packaging Guide · build, create and publish",
+    "source": "https://www.pyopensci.org/python-package-guide/package-structure-code/python-package-distribution-files-sdist-wheel.html",
+    "section": "Distribution files, Create a pure Python package, Publish your Python package to PyPI. Reviewed and assigned together.",
+    "reading": "packaging-path.html",
+    "status": "selected",
+    "median": 91,
+    "passes_rubric": true,
+    "reviews": [
+      {
+        "id": 13,
+        "reviewer": "A",
+        "components": [
+          18,
+          16,
+          14,
+          11,
+          9,
+          10,
+          5,
+          5
+        ],
+        "score": 88,
+        "fit": true,
+        "skim": "Turn code and metadata into distributions, create and test a local module, then publish to a test index and reinstall.",
+        "evidence": "Archive trees and metadata diagrams lead to a working local import and TestPyPI upload. The wheel binary claim contradicts the displayed Python files. Reusing an editable environment can mask a missing remote install."
+      },
+      {
+        "id": 13,
+        "reviewer": "B",
+        "components": [
+          18,
+          17,
+          14,
+          13,
+          9,
+          10,
+          5,
+          5
+        ],
+        "score": 91,
+        "fit": true,
+        "skim": "Trace source and metadata into distributions, test a local package, then publish and install from TestPyPI.",
+        "evidence": "Paired stravalib trees explain what pip builds. A new project then runs add_numbers locally and publishes both archives. A preinstalled editable copy can mask whether TestPyPI installation succeeded."
+      },
+      {
+        "id": 13,
+        "reviewer": "C",
+        "components": [
+          19,
+          17,
+          14,
+          13,
+          9,
+          10,
+          5,
+          5
+        ],
+        "score": 92,
+        "fit": true,
+        "skim": "Trace metadata to two artifacts, build a local package and verify its distribution through TestPyPI.",
+        "evidence": "Archive trees explain the extra build from source. Editable installation and an arithmetic check precede Hatch building both artifacts and publishing to TestPyPI. Reusing the editable environment can mask a missing download."
+      }
+    ],
+    "sources": [
+      "https://www.pyopensci.org/python-package-guide/package-structure-code/python-package-distribution-files-sdist-wheel.html",
+      "https://www.pyopensci.org/python-package-guide/tutorials/create-python-package.html",
+      "https://www.pyopensci.org/python-package-guide/tutorials/publish-pypi.html"
+    ]
+  },
+  {
+    "title": "Full Stack Open · GitHub Actions and deployment",
+    "source": "https://github.com/fullstack-hy2020/fullstack-hy2020.github.io/blob/9c24482abcf387699d0f36bcdff5811dbe2ce5a7/src/content/11/en/part11b.md",
+    "section": "Part 11 B and C, complete chapters",
+    "reading": "ci-deployment.md",
+    "status": "selected",
+    "median": 93,
+    "passes_rubric": true,
+    "reviews": [
+      {
+        "id": 36,
+        "reviewer": "A",
+        "components": [
+          20,
+          13,
+          15,
+          14,
+          9,
+          10,
+          5,
+          5
+        ],
+        "score": 91,
+        "fit": true,
+        "skim": "Fix failing lint and tests, add end-to-end checks, then automate deployment on Fly or Render and inspect a failed health check.",
+        "evidence": "Failing and repaired workflow runs lead to end-to-end checks. A wrong port explains why passing tests and a started process still need HTTP health checks. A broken release tests retention of the working version. Some configuration is left to exercises."
+      },
+      {
+        "id": 36,
+        "components": [
+          20,
+          16,
+          15,
+          13,
+          9,
+          10,
+          5,
+          5
+        ],
+        "fit": true,
+        "evidence": "The same app moves from failed tests through repair to automatic deployment. Breaking /health tests whether the prior release stays live. Logs show the outcomes. Fly setup relies partly on linked instructions.",
+        "reviewer": "B",
+        "score": 93,
+        "skim": "Repair failing lint and test runs, deploy automatically, then compare successful and failed health checks."
+      },
+      {
+        "id": 36,
+        "reviewer": "C",
+        "components": [
+          20,
+          16,
+          15,
+          14,
+          9,
+          10,
+          5,
+          5
+        ],
+        "score": 94,
+        "fit": true,
+        "skim": "Break and repair lint and tests, deploy automatically to Fly or Render and verify health.",
+        "evidence": "Learners repair failing checks, add browser tests and automate releases. A deliberately broken /health route tests whether the previous version stays live. Screenshots show status changes and logs. Some provider configuration relies on linked docs."
+      }
+    ],
+    "sources": [
+      "https://github.com/fullstack-hy2020/fullstack-hy2020.github.io/blob/9c24482abcf387699d0f36bcdff5811dbe2ce5a7/src/content/11/en/part11b.md",
+      "https://github.com/fullstack-hy2020/fullstack-hy2020.github.io/blob/9c24482abcf387699d0f36bcdff5811dbe2ce5a7/src/content/11/en/part11c.md"
+    ]
+  },
+  {
+    "title": "Deep face recognition with Keras, Dlib and OpenCV",
+    "source": "https://github.com/krasserm/face-recognition/blob/363e4ec0f700e74b2ea7abceba289390d29dd43f/face-recognition.ipynb",
+    "section": "Complete notebook including the distance threshold sweep",
+    "reading": "face-verification.md",
+    "status": "selected",
+    "median": 97,
+    "passes_rubric": true,
+    "reviews": [
+      {
+        "id": 15,
+        "reviewer": "A",
+        "components": [
+          20,
+          20,
+          15,
+          12,
+          10,
+          10,
+          5,
+          5
+        ],
+        "score": 97,
+        "fit": true,
+        "skim": "Align face pairs, measure embedding distances, compare F1 and accuracy across thresholds and inspect same versus different distributions.",
+        "evidence": "Pair distances of 0.30 and 1.12 motivate sweeping squared L2 thresholds. Imbalance motivates F1. The plotted optimum of 0.58 gives 95.6% accuracy on the tuning pairs. No independent verification holdout and the stated 89% baseline is about 91% from the counts."
+      },
+      {
+        "id": 15,
+        "reviewer": "B",
+        "components": [
+          20,
+          20,
+          15,
+          12,
+          10,
+          10,
+          5,
+          5
+        ],
+        "score": 97,
+        "fit": true,
+        "skim": "Align faces, compare same and different pairs, sweep thresholds and inspect overlap before recognizing identities.",
+        "evidence": "The F1 sweep selects squared distance 0.58. Histograms show outliers. Selection and accuracy reuse pairs, the stated 89% baseline is 90.9% by its counts, and pair captions disagree with plotted distances."
+      },
+      {
+        "id": 15,
+        "reviewer": "C",
+        "components": [
+          20,
+          20,
+          15,
+          13,
+          10,
+          10,
+          5,
+          5
+        ],
+        "score": 98,
+        "fit": true,
+        "skim": "Align faces, compare distances 0.26 and 1.17, then use threshold curves and overlapping histograms to pick a cutoff.",
+        "evidence": "Pair imbalance motivates maximizing F1 over squared-distance cutoffs. The saved sweep picks 0.58 and reports 0.956 accuracy on those same pairs, without independent threshold validation. Prose distances differ from saved figures."
+      }
+    ]
+  },
+  {
+    "title": "Jenkins · Multibranch pipeline",
+    "source": "https://www.jenkins.io/doc/tutorials/build-a-multibranch-pipeline-project/",
+    "section": "From CI tests through deployment",
+    "reading": null,
+    "status": "candidate",
+    "median": 89,
+    "passes_rubric": false,
+    "reviews": [
+      {
+        "id": 22,
+        "reviewer": "A",
+        "components": [
+          18,
+          12,
+          15,
+          14,
+          9,
+          10,
+          5,
+          5
+        ],
+        "score": 88,
+        "fit": true,
+        "skim": "Add build and test stages before running distinct delivery and deployment branches and checking their stage graphs.",
+        "evidence": "Branch guards select development on port 3000 or a production build on 5000. Stage views show skipped steps and a source edit tests promotion. This is a temporary local deployment. Cached browser content can survive shutdown."
+      },
+      {
+        "id": 22,
+        "reviewer": "B",
+        "components": [
+          18,
+          13,
+          15,
+          14,
+          9,
+          10,
+          5,
+          5
+        ],
+        "score": 89,
+        "fit": true,
+        "skim": "Build and test a shared pipeline, then compare delivery on development with deployment on production.",
+        "evidence": "After test.sh, branch conditions pick the development server on port 3000 or the production build on 5000. Stage views and logs show the difference. This is temporary local deployment with explicit shutdown and cache cleanup."
+      },
+      {
+        "id": 22,
+        "reviewer": "C",
+        "components": [
+          19,
+          17,
+          15,
+          14,
+          9,
+          10,
+          5,
+          5
+        ],
+        "score": 94,
+        "fit": true,
+        "skim": "Create branch builds and tests, then compare development delivery with production deployment in stage graphs.",
+        "evidence": "One Jenkinsfile runs build and test before branch-specific stages. Stage graphs show skipped work. The production build serves localhost:5000 until Proceed stops it. Browser cache cleanup addresses stale output. This is a local deployment."
+      }
+    ]
+  },
+  {
+    "title": "Microsoft Learn · Build and deploy Python web apps",
+    "source": "https://learn.microsoft.com/en-us/azure/devops/pipelines/ecosystems/python-webapp?view=azure-devops",
+    "section": "From CI tests through deployment",
+    "reading": null,
+    "status": "candidate",
+    "median": 74,
+    "passes_rubric": false,
+    "reviews": [
+      {
+        "id": 21,
+        "reviewer": "A",
+        "components": [
+          17,
+          8,
+          14,
+          11,
+          7,
+          9,
+          5,
+          5
+        ],
+        "score": 76,
+        "fit": false,
+        "skim": "Connect the sample repository and service, run YAML build and deployment stages, then verify the changed Flask page. Testing appears separately.",
+        "evidence": "Deploy requires Build success. A changed Flask page and deployment logs verify the release, and missing dependencies have a remedy. The main workflow runs no tests. The optional test script contains only a placeholder, misindents displayName and assumes shell activation persists between steps."
+      },
+      {
+        "id": 21,
+        "components": [
+          17,
+          9,
+          13,
+          12,
+          7,
+          8,
+          4,
+          4
+        ],
+        "fit": false,
+        "evidence": "Deployment depends on a successful Build and a title change verifies the live app. The optional test step is an empty placeholder. Virtual environment activation also does not carry between separate script steps.",
+        "reviewer": "B",
+        "score": 74,
+        "skim": "Connect Azure to a repository, build and deploy the Flask app, inspect the live page and add build-agent tests."
+      },
+      {
+        "id": 21,
+        "reviewer": "C",
+        "components": [
+          16,
+          8,
+          13,
+          11,
+          7,
+          8,
+          4,
+          4
+        ],
+        "score": 71,
+        "fit": false,
+        "skim": "Prepare the application, authorize Azure, run the pipeline and inspect Flask. Tests appear after deployment.",
+        "evidence": "A title change triggers a deployment gated by build success and the Flask page shows the result. Tests are optional placeholders. The test label is indented into the shell script and activation does not carry across separate script steps. No working test gate is demonstrated."
+      }
+    ]
+  },
+  {
+    "title": "How to package a Python",
+    "source": "https://py-pkgs.org/03-how-to-package-a-python",
+    "section": "Chapter 3, complete standalone packaging walkthrough",
+    "reading": null,
+    "status": "candidate",
+    "median": 88,
+    "passes_rubric": false,
+    "reviews": [
+      {
+        "id": 50,
+        "reviewer": "A",
+        "components": [
+          20,
+          9,
+          15,
+          12,
+          8,
+          10,
+          5,
+          5
+        ],
+        "score": 84,
+        "fit": true,
+        "skim": "Turn word counting into reusable functions, install locally, add dependencies and tests, document a working plot, then tag, build and publish to package indexes.",
+        "evidence": "A missing matplotlib import motivates dependency management. The same pycounts project reaches wheel and sdist installation, TestPyPI and PyPI. Contrasting install logs expose the build step. Images mostly show interfaces and plot results. Manual sdist extraction is unnecessary. Mixing indexes does not guarantee installation from TestPyPI, and inline tokens can enter shell history."
+      },
+      {
+        "id": 50,
+        "reviewer": "B",
+        "components": [
+          19,
+          12,
+          15,
+          13,
+          9,
+          10,
+          5,
+          5
+        ],
+        "score": 88,
+        "fit": true,
+        "skim": "Turn a word counter into a package, install and test it locally, document the plotted counts, tag a release, then build and publish on TestPyPI and PyPI.",
+        "evidence": "A failed matplotlib import motivates dependency metadata. The same word counter reaches a tested release with both archives and successful upload logs. Figures emphasize documentation and GitHub. The dual-index install does not establish that the new TestPyPI artifact was used."
+      },
+      {
+        "id": 50,
+        "reviewer": "C",
+        "components": [
+          19,
+          13,
+          15,
+          13,
+          9,
+          10,
+          5,
+          5
+        ],
+        "score": 89,
+        "fit": true,
+        "skim": "Turn a word counter into a package, install locally, test, document and tag it, then build and publish to test and public indexes.",
+        "evidence": "One pycounts example carries working functions through testing and release. The chart and rendered docs show outputs, while an annotated dist tree and upload transcript track both archives. Missing TestPyPI dependencies motivate a second index, but the mixed-index install does not verify which copy was installed in a clean environment."
+      }
+    ]
+  },
+  {
+    "title": "Create a pure Python package",
+    "source": "https://www.pyopensci.org/python-package-guide/tutorials/create-python-package.html",
+    "section": "Standalone local installation and test",
+    "reading": null,
+    "status": "candidate",
+    "median": 88,
+    "passes_rubric": false,
+    "reviews": [
+      {
+        "id": 0,
+        "reviewer": "A",
+        "components": [
+          18,
+          15,
+          15,
+          14,
+          9,
+          10,
+          5,
+          5
+        ],
+        "score": 91,
+        "fit": true,
+        "skim": "Create a module and metadata, install into a Python environment, then test the import.",
+        "evidence": "Editable versus regular installs are contrasted. A package listing and add_numbers(1, 2) returning 3 demonstrate success. A missing project file produces an install error."
+      },
+      {
+        "id": 0,
+        "reviewer": "B",
+        "components": [
+          17,
+          16,
+          14,
+          14,
+          8,
+          9,
+          5,
+          5
+        ],
+        "score": 88,
+        "fit": true,
+        "skim": "Create a module, add metadata and install it locally before testing its import.",
+        "evidence": "Copier scaffolds a project and the installed add_numbers returns 3. The missing metadata error demonstrates why pip needs project configuration."
+      },
+      {
+        "id": 0,
+        "reviewer": "C",
+        "components": [
+          18,
+          14,
+          14,
+          14,
+          8,
+          10,
+          5,
+          4
+        ],
+        "score": 87,
+        "fit": true,
+        "skim": "Scaffold package files, inspect the module and metadata, then install and test locally.",
+        "evidence": "Structure diagrams and an editable install explain where code lives. The package listing and arithmetic import test check the result. Template and environment prerequisites are explicit."
+      }
+    ]
+  },
+  {
+    "title": "Learn about building a Python package",
+    "source": "https://www.pyopensci.org/python-package-guide/package-structure-code/python-package-distribution-files-sdist-wheel.html",
+    "section": "Standalone distribution formats",
+    "reading": null,
+    "status": "candidate",
+    "median": 87,
+    "passes_rubric": false,
+    "reviews": [
+      {
+        "id": 14,
+        "reviewer": "A",
+        "components": [
+          17,
+          16,
+          13,
+          10,
+          9,
+          8,
+          4,
+          4
+        ],
+        "score": 81,
+        "fit": true,
+        "skim": "Follow metadata into an index and compare the contents of source and wheel archives.",
+        "evidence": "The paired stravalib trees show PKG-INFO and dist-info. The claim that all wheel files are compiled binaries contradicts the included .py files. The displayed wheel name also omits the platform tag."
+      },
+      {
+        "id": 14,
+        "reviewer": "B",
+        "components": [
+          18,
+          17,
+          14,
+          14,
+          9,
+          8,
+          4,
+          4
+        ],
+        "score": 88,
+        "fit": true,
+        "skim": "Follow project metadata to PyPI and distinguish a source distribution from a wheel.",
+        "evidence": "Matched stravalib listings contrast tests and source files with wheel .dist-info metadata. The extra pip build step and pure Python exception clarify the choice. No hands-on archive inspection."
+      },
+      {
+        "id": 14,
+        "reviewer": "C",
+        "components": [
+          18,
+          17,
+          13,
+          14,
+          9,
+          8,
+          4,
+          4
+        ],
+        "score": 87,
+        "fit": true,
+        "skim": "Trace package metadata to PyPI and separate wheel from source archives.",
+        "evidence": "Metadata screenshots and parallel stravalib file trees distinguish source files from generated dist-info metadata. The extra source build is explained. No complete paired installation run."
+      }
+    ]
+  },
+  {
+    "title": "Publish your Python package to PyPI",
+    "source": "https://www.pyopensci.org/python-package-guide/tutorials/publish-pypi.html",
+    "section": "Standalone build, publish and install",
+    "reading": null,
+    "status": "candidate",
+    "median": 82,
+    "passes_rubric": false,
+    "reviews": [
+      {
+        "id": 1,
+        "reviewer": "A",
+        "components": [
+          17,
+          13,
+          14,
+          12,
+          8,
+          9,
+          4,
+          5
+        ],
+        "score": 82,
+        "fit": true,
+        "skim": "Build two distribution formats, authenticate to the test index and install the published release.",
+        "evidence": "Hatch build outputs and a TestPyPI listing verify publication. Name conflicts and token scope are addressed. An existing package is required. The proposed hatch shell may already have an editable install, so pip list alone cannot verify the published artifact."
+      },
+      {
+        "id": 1,
+        "reviewer": "B",
+        "components": [
+          16,
+          13,
+          13,
+          12,
+          8,
+          8,
+          4,
+          4
+        ],
+        "score": 78,
+        "fit": true,
+        "skim": "Build both archives, obtain a token, upload to TestPyPI and install the release.",
+        "evidence": "Hatch produces two named archives and the tutorial handles name collisions. Its upload transcript says already exists and pip can reuse the editable project in the Hatch environment, leaving a new installation unconfirmed."
+      },
+      {
+        "id": 1,
+        "reviewer": "C",
+        "components": [
+          17,
+          13,
+          14,
+          12,
+          8,
+          9,
+          5,
+          4
+        ],
+        "score": 82,
+        "fit": true,
+        "skim": "Build both distributions, create credentials, upload and install from a separate index.",
+        "evidence": "Workflow and index screenshots connect Hatch artifacts to a public listing. The transcript shows already-existing files. Installing into the editable environment and checking pip list cannot confirm a fresh index install."
+      }
+    ]
   }
 ]

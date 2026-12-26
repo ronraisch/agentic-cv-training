@@ -17047,5 +17047,191 @@
       }
     ],
     "source": "https://github.com/jacobgil/pytorch-grad-cam/blob/1be7f1c9622aae430c970921377eea569b159100/tutorials/CAM%20Metrics%20And%20Tuning%20Tutorial.ipynb"
+  },
+  "packaging-path.html": {
+    "title": "Python Packaging Guide · build, create and publish",
+    "source": "https://www.pyopensci.org/python-package-guide/package-structure-code/python-package-distribution-files-sdist-wheel.html",
+    "selected": true,
+    "median": 91,
+    "reviews": [
+      {
+        "id": 13,
+        "reviewer": "A",
+        "components": [
+          18,
+          16,
+          14,
+          11,
+          9,
+          10,
+          5,
+          5
+        ],
+        "score": 88,
+        "fit": true,
+        "skim": "Turn code and metadata into distributions, create and test a local module, then publish to a test index and reinstall.",
+        "evidence": "Archive trees and metadata diagrams lead to a working local import and TestPyPI upload. The wheel binary claim contradicts the displayed Python files. Reusing an editable environment can mask a missing remote install."
+      },
+      {
+        "id": 13,
+        "reviewer": "B",
+        "components": [
+          18,
+          17,
+          14,
+          13,
+          9,
+          10,
+          5,
+          5
+        ],
+        "score": 91,
+        "fit": true,
+        "skim": "Trace source and metadata into distributions, test a local package, then publish and install from TestPyPI.",
+        "evidence": "Paired stravalib trees explain what pip builds. A new project then runs add_numbers locally and publishes both archives. A preinstalled editable copy can mask whether TestPyPI installation succeeded."
+      },
+      {
+        "id": 13,
+        "reviewer": "C",
+        "components": [
+          19,
+          17,
+          14,
+          13,
+          9,
+          10,
+          5,
+          5
+        ],
+        "score": 92,
+        "fit": true,
+        "skim": "Trace metadata to two artifacts, build a local package and verify its distribution through TestPyPI.",
+        "evidence": "Archive trees explain the extra build from source. Editable installation and an arithmetic check precede Hatch building both artifacts and publishing to TestPyPI. Reusing the editable environment can mask a missing download."
+      }
+    ]
+  },
+  "ci-deployment.md": {
+    "title": "Full Stack Open · GitHub Actions and deployment",
+    "source": "https://github.com/fullstack-hy2020/fullstack-hy2020.github.io/blob/9c24482abcf387699d0f36bcdff5811dbe2ce5a7/src/content/11/en/part11b.md",
+    "selected": true,
+    "median": 93,
+    "reviews": [
+      {
+        "id": 36,
+        "reviewer": "A",
+        "components": [
+          20,
+          13,
+          15,
+          14,
+          9,
+          10,
+          5,
+          5
+        ],
+        "score": 91,
+        "fit": true,
+        "skim": "Fix failing lint and tests, add end-to-end checks, then automate deployment on Fly or Render and inspect a failed health check.",
+        "evidence": "Failing and repaired workflow runs lead to end-to-end checks. A wrong port explains why passing tests and a started process still need HTTP health checks. A broken release tests retention of the working version. Some configuration is left to exercises."
+      },
+      {
+        "id": 36,
+        "components": [
+          20,
+          16,
+          15,
+          13,
+          9,
+          10,
+          5,
+          5
+        ],
+        "fit": true,
+        "evidence": "The same app moves from failed tests through repair to automatic deployment. Breaking /health tests whether the prior release stays live. Logs show the outcomes. Fly setup relies partly on linked instructions.",
+        "reviewer": "B",
+        "score": 93,
+        "skim": "Repair failing lint and test runs, deploy automatically, then compare successful and failed health checks."
+      },
+      {
+        "id": 36,
+        "reviewer": "C",
+        "components": [
+          20,
+          16,
+          15,
+          14,
+          9,
+          10,
+          5,
+          5
+        ],
+        "score": 94,
+        "fit": true,
+        "skim": "Break and repair lint and tests, deploy automatically to Fly or Render and verify health.",
+        "evidence": "Learners repair failing checks, add browser tests and automate releases. A deliberately broken /health route tests whether the previous version stays live. Screenshots show status changes and logs. Some provider configuration relies on linked docs."
+      }
+    ]
+  },
+  "face-verification.md": {
+    "title": "Deep face recognition with Keras, Dlib and OpenCV",
+    "source": "https://github.com/krasserm/face-recognition/blob/363e4ec0f700e74b2ea7abceba289390d29dd43f/face-recognition.ipynb",
+    "selected": true,
+    "median": 97,
+    "reviews": [
+      {
+        "id": 15,
+        "reviewer": "A",
+        "components": [
+          20,
+          20,
+          15,
+          12,
+          10,
+          10,
+          5,
+          5
+        ],
+        "score": 97,
+        "fit": true,
+        "skim": "Align face pairs, measure embedding distances, compare F1 and accuracy across thresholds and inspect same versus different distributions.",
+        "evidence": "Pair distances of 0.30 and 1.12 motivate sweeping squared L2 thresholds. Imbalance motivates F1. The plotted optimum of 0.58 gives 95.6% accuracy on the tuning pairs. No independent verification holdout and the stated 89% baseline is about 91% from the counts."
+      },
+      {
+        "id": 15,
+        "reviewer": "B",
+        "components": [
+          20,
+          20,
+          15,
+          12,
+          10,
+          10,
+          5,
+          5
+        ],
+        "score": 97,
+        "fit": true,
+        "skim": "Align faces, compare same and different pairs, sweep thresholds and inspect overlap before recognizing identities.",
+        "evidence": "The F1 sweep selects squared distance 0.58. Histograms show outliers. Selection and accuracy reuse pairs, the stated 89% baseline is 90.9% by its counts, and pair captions disagree with plotted distances."
+      },
+      {
+        "id": 15,
+        "reviewer": "C",
+        "components": [
+          20,
+          20,
+          15,
+          13,
+          10,
+          10,
+          5,
+          5
+        ],
+        "score": 98,
+        "fit": true,
+        "skim": "Align faces, compare distances 0.26 and 1.17, then use threshold curves and overlapping histograms to pick a cutoff.",
+        "evidence": "Pair imbalance motivates maximizing F1 over squared-distance cutoffs. The saved sweep picks 0.58 and reports 0.956 accuracy on those same pairs, without independent threshold validation. Prose distances differ from saved figures."
+      }
+    ]
   }
 }

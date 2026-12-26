@@ -107,7 +107,12 @@ def check():
         "visual-git.html",
         "explainable-ai.html",
     }
-    eligible = {"writing-good-code.md", "cam-metrics.md", "fastapi-ml.html", "pytorch-blitz.html", "why-conv.html", "pooling.html"} | files | set(editions) | {lesson} | html_lessons | supplied
+    additional = {
+        "face-verification.md", "ci-deployment.md", "packaging-path.html",
+        "writing-good-code.md", "cam-metrics.md", "fastapi-ml.html",
+        "pytorch-blitz.html", "why-conv.html", "pooling.html",
+    }
+    eligible = additional | files | set(editions) | {lesson} | html_lessons | supplied
     assert eligible <= reviews.keys()
     for name, record in reviews.items():
         panel = record["reviews"]

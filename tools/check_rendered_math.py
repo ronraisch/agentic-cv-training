@@ -61,6 +61,12 @@ OFFLINE = r"""async () => {
     if (!rect.width || !rect.height || !n.checkVisibility({visibilityProperty:true,opacityProperty:true}))
       errors.push('invisible ' + n.outerHTML.slice(0,175));
   }
+  // Two GitHub Actions secrets on a command line can resemble inline TeX.
+  // Mask only that syntax in fenced code after checking the rendered equations.
+  for (const code of document.querySelectorAll('pre > code')) {
+    const stripped = code.textContent.replace(/\$\{\{\s*secrets\.[A-Za-z_][A-Za-z_0-9]*\s*\}\}/g, 'SECRET');
+    if (stripped !== code.textContent) code.textContent = stripped;
+  }
   for (const line of document.body.innerText.split('\n'))
     if (/\\(?:frac|left|right|begin|end|mathbf|mathcal|mathrm|alpha|sigma|sum|sqrt|times|cdot|theta|text|partial|hat|infty|lambda|nabla)\b|\$\$|\$(?!\d+ to \$)[^$\n]{1,200}\$|Unable to render expression/.test(line))
       errors.push('literal TeX ' + line.slice(0,135));

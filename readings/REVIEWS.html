@@ -11,7 +11,7 @@ h1,h2,h3{line-height:1.25}html{overflow-wrap:anywhere}iframe{width:100%;border:0
 <!-- /lesson-nav -->
 <main><h1 id="reading-reviews">Reading reviews</h1>
 <p><a href="README.html">Reading index</a> · <a href="COVERAGE.html">Syllabus coverage</a> · <a href="../docs/decisions/illustrated-reading.md">How the four examples shaped the rubric</a></p>
-<p>Three independent AI reviewers examined the headings and images first, then assessed the reading and its examples. Scores apply to the linked reading’s <strong>offline edition</strong> at the <a href="https://github.com/ronraisch/agentic-cv-training/tree/da356832d990eed796c5b9d61dd56402ab7de008/readings">reviewed revision</a>, including course adaptations. For the five gap candidates the panel reviewed the linked originals. The review measures teaching quality. It does not certify every technical claim or reproduce every experiment.</p>
+<p>Three independent AI reviewers examined the headings and images first, then assessed the reading and its examples. For the original audit, scores apply to the linked reading’s <strong>offline edition</strong> at the <a href="https://github.com/ronraisch/agentic-cv-training/tree/da356832d990eed796c5b9d61dd56402ab7de008/readings">reviewed revision</a>, including course adaptations. For the five gap candidates the panel reviewed the linked originals. The review measures teaching quality. It does not certify every technical claim or reproduce every experiment.</p>
 <p><a href="source-reviews.json">Scope, component scores and individual observations</a> · <a href="https://github.com/ronraisch/agentic-cv-training/blob/da356832d990eed796c5b9d61dd56402ab7de008/readings/REVIEWS.md">Earlier reviews</a> · <a href="https://github.com/ronraisch/agentic-cv-training/blob/da356832d990eed796c5b9d61dd56402ab7de008/readings/source-reviews.json">Earlier source panels</a></p>
 <p>Use the median of three totals. The cutoff is 88, raised to 90 for receptive fields and architecture choices. At least two reviewers must confirm topic fit. Median minimums are 16/20 each for intuition and visual teaching, 12/15 for rigor and 8/10 for following the sequence from headings and visuals alone. An incomplete panel receives no median.</p>
 <table>
@@ -56,6 +56,56 @@ h1,h2,h3{line-height:1.25}html{overflow-wrap:anywhere}iframe{width:100%;border:0
 </tr>
 </tbody>
 </table>
+<h2 id="review-of-published-alternatives">Review of published alternatives</h2>
+<p>The same three calibrated reviewers assessed the original sources independently. The three accepted readings appear under Qualified assignments. This table records the rejected alternatives. The packaging score applies to the complete three-chapter path. The separate scores below show how each chapter fared on its own. Full Stack Open includes <a href="https://github.com/fullstack-hy2020/fullstack-hy2020.github.io/blob/9c24482abcf387699d0f36bcdff5811dbe2ce5a7/src/content/11/en/part11b.md">Part 11 B</a> and <a href="https://github.com/fullstack-hy2020/fullstack-hy2020.github.io/blob/9c24482abcf387699d0f36bcdff5811dbe2ce5a7/src/content/11/en/part11c.md">Part 11 C</a>.</p>
+<table>
+<thead>
+<tr class="header">
+<th>Source</th>
+<th>A / B / C</th>
+<th style="text-align: right;">Median</th>
+<th>Gates missed</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><a href="https://www.jenkins.io/doc/tutorials/build-a-multibranch-pipeline-project/">Jenkins · Multibranch pipeline</a></td>
+<td>88 / 89 / 94</td>
+<td style="text-align: right;">89</td>
+<td>visuals</td>
+</tr>
+<tr class="even">
+<td><a href="https://learn.microsoft.com/en-us/azure/devops/pipelines/ecosystems/python-webapp?view=azure-devops">Microsoft Learn · Build and deploy Python web apps</a></td>
+<td>76 / 74 / 71</td>
+<td style="text-align: right;">74</td>
+<td>total, topic fit, visuals, rigor, visual sequence</td>
+</tr>
+<tr class="odd">
+<td><a href="https://py-pkgs.org/03-how-to-package-a-python">How to package a Python</a></td>
+<td>84 / 88 / 89</td>
+<td style="text-align: right;">88</td>
+<td>visuals</td>
+</tr>
+<tr class="even">
+<td><a href="https://www.pyopensci.org/python-package-guide/tutorials/create-python-package.html">Create a pure Python package</a></td>
+<td>91 / 88 / 87</td>
+<td style="text-align: right;">88</td>
+<td>visuals</td>
+</tr>
+<tr class="odd">
+<td><a href="https://www.pyopensci.org/python-package-guide/package-structure-code/python-package-distribution-files-sdist-wheel.html">Learn about building a Python package</a></td>
+<td>81 / 88 / 87</td>
+<td style="text-align: right;">87</td>
+<td>total</td>
+</tr>
+<tr class="even">
+<td><a href="https://www.pyopensci.org/python-package-guide/tutorials/publish-pypi.html">Publish your Python package to PyPI</a></td>
+<td>82 / 78 / 82</td>
+<td style="text-align: right;">82</td>
+<td>total, visuals</td>
+</tr>
+</tbody>
+</table>
 <h2 id="technical-caveats">Technical caveats</h2>
 <p>In <em>The Illustrated Transformer</em>, the current token need not get the largest attention weight. For a one-hot target, cross-entropy is the negative logarithm of the target probability. TinyTorch’s loop-fusion example estimates memory traffic savings separately from measured runtime. In the regression lesson, a signed residual can be negative, while absolute and squared losses are nonnegative.</p>
 <h2 id="blind-calibration-3">Blind calibration (3)</h2>
@@ -89,7 +139,7 @@ h1,h2,h3{line-height:1.25}html{overflow-wrap:anywhere}iframe{width:100%;border:0
 </tr>
 </tbody>
 </table>
-<h2 id="qualified-assignments-88">Qualified assignments (88)</h2>
+<h2 id="qualified-assignments-91">Qualified assignments (91)</h2>
 <table>
 <thead>
 <tr class="header">
@@ -628,6 +678,24 @@ h1,h2,h3{line-height:1.25}html{overflow-wrap:anywhere}iframe{width:100%;border:0
 <td style="text-align: right;">93</td>
 <td>Pass</td>
 </tr>
+<tr class="odd">
+<td><a href="https://www.pyopensci.org/python-package-guide/package-structure-code/python-package-distribution-files-sdist-wheel.html">Python Packaging Guide · build, create and publish</a></td>
+<td>88 / 91 / 92</td>
+<td style="text-align: right;">91</td>
+<td>Pass</td>
+</tr>
+<tr class="even">
+<td><a href="https://github.com/fullstack-hy2020/fullstack-hy2020.github.io/blob/9c24482abcf387699d0f36bcdff5811dbe2ce5a7/src/content/11/en/part11b.md">Full Stack Open · GitHub Actions and deployment</a></td>
+<td>91 / 93 / 94</td>
+<td style="text-align: right;">93</td>
+<td>Pass</td>
+</tr>
+<tr class="odd">
+<td><a href="https://github.com/krasserm/face-recognition/blob/363e4ec0f700e74b2ea7abceba289390d29dd43f/face-recognition.ipynb">Deep face recognition with Keras, Dlib and OpenCV</a></td>
+<td>97 / 97 / 98</td>
+<td style="text-align: right;">97</td>
+<td>Pass</td>
+</tr>
 </tbody>
 </table>
 <h2 id="instructor-assignments-below-the-cutoff-5">Instructor assignments below the cutoff (5)</h2>
@@ -886,7 +954,7 @@ h1,h2,h3{line-height:1.25}html{overflow-wrap:anywhere}iframe{width:100%;border:0
 </tr>
 </tbody>
 </table>
-<h2 id="gap-candidates-3">Gap candidates (3)</h2>
+<h2 id="earlier-gap-candidates-3">Earlier gap candidates (3)</h2>
 <table>
 <thead>
 <tr class="header">

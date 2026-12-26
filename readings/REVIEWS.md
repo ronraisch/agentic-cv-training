@@ -2,7 +2,7 @@
 
 [Reading index](README.md) · [Syllabus coverage](COVERAGE.md) · [How the four examples shaped the rubric](../docs/decisions/illustrated-reading.md)
 
-Three independent AI reviewers examined the headings and images first, then assessed the reading and its examples. Scores apply to the linked reading’s **offline edition** at the [reviewed revision](https://github.com/ronraisch/agentic-cv-training/tree/da356832d990eed796c5b9d61dd56402ab7de008/readings), including course adaptations. For the five gap candidates the panel reviewed the linked originals. The review measures teaching quality. It does not certify every technical claim or reproduce every experiment.
+Three independent AI reviewers examined the headings and images first, then assessed the reading and its examples. For the original audit, scores apply to the linked reading’s **offline edition** at the [reviewed revision](https://github.com/ronraisch/agentic-cv-training/tree/da356832d990eed796c5b9d61dd56402ab7de008/readings), including course adaptations. For the five gap candidates the panel reviewed the linked originals. The review measures teaching quality. It does not certify every technical claim or reproduce every experiment.
 
 [Scope, component scores and individual observations](source-reviews.json) · [Earlier reviews](https://github.com/ronraisch/agentic-cv-training/blob/da356832d990eed796c5b9d61dd56402ab7de008/readings/REVIEWS.md) · [Earlier source panels](https://github.com/ronraisch/agentic-cv-training/blob/da356832d990eed796c5b9d61dd56402ab7de008/readings/source-reviews.json)
 
@@ -19,6 +19,19 @@ Use the median of three totals. The cutoff is 88, raised to 90 for receptive fie
 | Implementation | 5 |
 | Limitations | 5 |
 
+## Review of published alternatives
+
+The same three calibrated reviewers assessed the original sources independently. The three accepted readings appear under Qualified assignments. This table records the rejected alternatives. The packaging score applies to the complete three-chapter path. The separate scores below show how each chapter fared on its own. Full Stack Open includes [Part 11 B](https://github.com/fullstack-hy2020/fullstack-hy2020.github.io/blob/9c24482abcf387699d0f36bcdff5811dbe2ce5a7/src/content/11/en/part11b.md) and [Part 11 C](https://github.com/fullstack-hy2020/fullstack-hy2020.github.io/blob/9c24482abcf387699d0f36bcdff5811dbe2ce5a7/src/content/11/en/part11c.md).
+
+| Source | A / B / C | Median | Gates missed |
+|---|---|---:|---|
+| [Jenkins · Multibranch pipeline](https://www.jenkins.io/doc/tutorials/build-a-multibranch-pipeline-project/) | 88 / 89 / 94 | 89 | visuals |
+| [Microsoft Learn · Build and deploy Python web apps](https://learn.microsoft.com/en-us/azure/devops/pipelines/ecosystems/python-webapp?view=azure-devops) | 76 / 74 / 71 | 74 | total, topic fit, visuals, rigor, visual sequence |
+| [How to package a Python](https://py-pkgs.org/03-how-to-package-a-python) | 84 / 88 / 89 | 88 | visuals |
+| [Create a pure Python package](https://www.pyopensci.org/python-package-guide/tutorials/create-python-package.html) | 91 / 88 / 87 | 88 | visuals |
+| [Learn about building a Python package](https://www.pyopensci.org/python-package-guide/package-structure-code/python-package-distribution-files-sdist-wheel.html) | 81 / 88 / 87 | 87 | total |
+| [Publish your Python package to PyPI](https://www.pyopensci.org/python-package-guide/tutorials/publish-pypi.html) | 82 / 78 / 82 | 82 | total, visuals |
+
 ## Technical caveats
 
 In *The Illustrated Transformer*, the current token need not get the largest attention weight. For a one-hot target, cross-entropy is the negative logarithm of the target probability. TinyTorch’s loop-fusion example estimates memory traffic savings separately from measured runtime. In the regression lesson, a signed residual can be negative, while absolute and squared losses are nonnegative.
@@ -31,7 +44,7 @@ In *The Illustrated Transformer*, the current token need not get the largest att
 | [JetBrains · How to Use FastAPI for Machine Learning](https://blog.jetbrains.com/pycharm/2024/09/how-to-use-fastapi-for-machine-learning/) | 79 / 81 / 78 | 79 | total, visuals, visual sequence |
 | [Aalto · Monitoring efficient use of GPUs](https://scicomp.aalto.fi/triton/tut/gpu/#monitoring-efficient-use-of-gpus) | 73 / 74 / 73 | 73 | total, topic fit, visuals, visual sequence |
 
-## Qualified assignments (88)
+## Qualified assignments (91)
 
 | Source | A / B / C | Median | Gates missed |
 |---|---|---:|---|
@@ -123,6 +136,9 @@ In *The Illustrated Transformer*, the current token need not get the largest att
 | [Extending TinyTorch — LoRA and compilation](https://github.com/harvard-edge/cs249r_book/blob/2454307e28cac6e78189e0f48d5a18b1a91fe1d1/tinytorch/book/21_extensions.qmd) | 91 / 85 / 89 | 89 | Pass |
 | [May the best explanation win](https://github.com/jacobgil/pytorch-grad-cam/blob/1be7f1c9622aae430c970921377eea569b159100/tutorials/CAM%20Metrics%20And%20Tuning%20Tutorial.ipynb) | 99 / 99 / 100 | 99 | Pass |
 | [Grad-CAM class activation visualization](https://keras.io/examples/vision/grad_cam/) | 91 / 93 / 93 | 93 | Pass |
+| [Python Packaging Guide · build, create and publish](https://www.pyopensci.org/python-package-guide/package-structure-code/python-package-distribution-files-sdist-wheel.html) | 88 / 91 / 92 | 91 | Pass |
+| [Full Stack Open · GitHub Actions and deployment](https://github.com/fullstack-hy2020/fullstack-hy2020.github.io/blob/9c24482abcf387699d0f36bcdff5811dbe2ce5a7/src/content/11/en/part11b.md) | 91 / 93 / 94 | 93 | Pass |
+| [Deep face recognition with Keras, Dlib and OpenCV](https://github.com/krasserm/face-recognition/blob/363e4ec0f700e74b2ea7abceba289390d29dd43f/face-recognition.ipynb) | 97 / 97 / 98 | 97 | Pass |
 
 ## Instructor assignments below the cutoff (5)
 
@@ -178,7 +194,7 @@ In *The Illustrated Transformer*, the current token need not get the largest att
 | [Inference with Mask2Former](https://github.com/NielsRogge/Transformers-Tutorials/blob/be5b7d64998abf7adf2f943f22053437cd10f7b1/Mask2Former/Inference_with_Mask2Former.ipynb) | 90 / 92 / 91 | 91 | Pass |
 | [YOLOv5 Transfer Learning](https://naokishibuya.github.io/blog/2022-05-10-yolov5-transfer-learning-dogs-cats/) | 90 / 91 / 93 | 91 | Pass |
 
-## Gap candidates (3)
+## Earlier gap candidates (3)
 
 | Source | A / B / C | Median | Gates missed |
 |---|---|---:|---|

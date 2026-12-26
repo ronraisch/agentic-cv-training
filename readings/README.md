@@ -28,11 +28,19 @@ See [coverage and remaining gaps](COVERAGE.md) for topics that still need the co
 - [Contingent: A Fully Dynamic Build System](contingent.md) · 94 · [Source](https://aosabook.org/en/500L/contingent-a-fully-dynamic-build-system.html)
 - [A Web Crawler With asyncio Coroutines](crawler.md) · 91 · [Source](https://aosabook.org/en/500L/a-web-crawler-with-asyncio-coroutines.html)
 
+### Packaging Python projects
+
+- [Python Packaging Guide · build, create and publish](packaging-path.html) · 91 · [Source](https://www.pyopensci.org/python-package-guide/package-structure-code/python-package-distribution-files-sdist-wheel.html)
+
 ### FastAPI and SQLite
 
 - [Plugging AI Models into Endpoints](fastapi-ml.html) · 86 · [Source](https://blog.yanlincs.com/ai-system/ai-api-server/#plugging-ai-models-into-endpoints)
 
 Try [the offline FastAPI exercise with Python requests](research-api.html#requests) after the article.
+
+### Continuous integration and deployment
+
+- [Full Stack Open · GitHub Actions and deployment](ci-deployment.md) · 93 · [Source](https://github.com/fullstack-hy2020/fullstack-hy2020.github.io/blob/9c24482abcf387699d0f36bcdff5811dbe2ce5a7/src/content/11/en/part11b.md)
 
 ### Working with coding agents
 
@@ -178,6 +186,7 @@ Recommended first (optional) · 3Blue1Brown · Read [Transformers](intuition/gpt
 
 - [Semi-supervised image classification using contrastive pretraining with SimCLR](semisupervised-simclr.md) · 93 · [Source](https://keras.io/examples/vision/semisupervised_simclr/)
 - [Self-supervised contrastive learning with SimCLR](uva-simclr.md) · 98 · [Source](https://github.com/phlippe/uvadlc_notebooks/blob/c7d9e18f42fee53bc8925f08ec2358371b1e9200/docs/tutorial_notebooks/tutorial17/SimCLR.ipynb)
+- [Deep face recognition with Keras, Dlib and OpenCV](face-verification.md) · 97 · [Source](https://github.com/krasserm/face-recognition/blob/363e4ec0f700e74b2ea7abceba289390d29dd43f/face-recognition.ipynb)
 - [Transposed convolution](transposed-conv.md) · 96 · [Source](https://github.com/d2l-ai/d2l-en/blob/23d7a5aecceee57d1292c56e90cce307f183bb0a/chapter_computer-vision/transposed-conv.md)
 
 ### OCR and image generation

@@ -2,9 +2,19 @@
 
 [Assigned readings](README.md) · [Syllabus coverage](COVERAGE.md) · [Review history](REVIEWS.md)
 
-Three topics still need a complete walkthrough. The scores below are medians of three independent reviews. [Individual scores and evidence](source-reviews.json) include the visual and topic checks.
+All three remaining topics now have an assigned offline reading. The scores are medians of three independent reviews. [Review results](REVIEWS.md) · [Individual evidence](source-reviews.json)
 
-| Remaining gap | Candidate | Median | What is missing |
+| Topic | Offline reading | Median | Originals |
+|---|---|---:|---|
+| Build and distribute a Python package | [Python Packaging Guide](packaging-path.html) | 91 | [Distribution files](https://www.pyopensci.org/python-package-guide/package-structure-code/python-package-distribution-files-sdist-wheel.html) · [Create](https://www.pyopensci.org/python-package-guide/tutorials/create-python-package.html) · [Publish](https://www.pyopensci.org/python-package-guide/tutorials/publish-pypi.html) |
+| From passing CI checks to a deployed service | [Full Stack Open](ci-deployment.md) | 93 | [GitHub Actions](https://github.com/fullstack-hy2020/fullstack-hy2020.github.io/blob/9c24482abcf387699d0f36bcdff5811dbe2ce5a7/src/content/11/en/part11b.md) · [Deployment](https://github.com/fullstack-hy2020/fullstack-hy2020.github.io/blob/9c24482abcf387699d0f36bcdff5811dbe2ce5a7/src/content/11/en/part11c.md) |
+| Choose a face verification threshold | [Deep face recognition](face-verification.md) | 97 | [Krasser’s notebook](https://github.com/krasserm/face-recognition/blob/363e4ec0f700e74b2ea7abceba289390d29dd43f/face-recognition.ipynb) |
+
+The packaging path was reviewed as a unit. The Helsinki example uses a JavaScript service and historical tool versions. Krasser selects and reports the threshold on the same pairs, so the reported accuracy is a tuning result.
+
+## Earlier candidates
+
+| Topic | Candidate | Median | What is missing |
 |---|---|---:|---|
 | Building a distributable Python package | [PyPA · Packaging Python projects](https://packaging.python.org/en/latest/tutorials/packaging-projects/) | 79 | The steps work as a reference, but the visuals do not show how files become an installable package. |
 | From a CI check to a deployed service | [The Turing Way · Continuous integration](https://book.the-turing-way.org/reproducible-research/ci/) | 66 | Stops at continuous integration. |
@@ -13,7 +23,7 @@ Three topics still need a complete walkthrough. The scores below are medians of 
 
 The [environment guide](../docs/reading/development-foundations.md) covers dependencies and mounts, [deployment notes](../docs/reading/dl-deployment.md) cover runtime tradeoffs, and [triplet training](../docs/reading/dl-self-supervision.md) covers negative mining.
 
-## Gap closed
+## Earlier gap closed
 
 [Grad-CAM](grad-cam.html) (**93**, [original](https://keras.io/examples/vision/grad_cam/)) builds a heatmap. [May the best explanation win](cam-metrics.md) (**99**, [original notebook](https://github.com/jacobgil/pytorch-grad-cam/blob/1be7f1c9622aae430c970921377eea569b159100/tutorials/CAM%20Metrics%20And%20Tuning%20Tutorial.ipynb)) tests whether it identifies important pixels and shows how masking can distort a score. Both are now assigned.
 

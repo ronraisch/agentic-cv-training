@@ -9,10 +9,10 @@ The middle column points to scored readings and required course material. See [r
 | Syllabus topic | Start with | Still needs course material |
 |---|---|---|
 | Environment, Linux, Git and containers | [Visualizing Git](visual-git.html), [Linux exercise](research-shell.html), [GitLab exercise](research-git.html) | [Containers, devbox and Python environments](../docs/reading/development-foundations.md) |
-| Python, modularity and data contracts | [NumPy](visual-numpy.md) | [Packaging and the rendering project](../docs/syllabi/development.md) |
+| Python, modularity and data contracts | [NumPy](visual-numpy.md), [packaging](packaging-path.html) | [The rendering project](../docs/syllabi/development.md) |
 | Readable code and verification | [Writing good code](writing-good-code.md), [Build a dependency graph](contingent.md) | [Team review practices](../docs/reading/good-code.md) |
 | Advanced Python and concurrency | [Function decorators](contingent.md), [async crawler](crawler.md) | [Typing and the timing decorator exercise](../docs/reading/python-tools.md) |
-| Services, HTTP and integration | [FastAPI and SQLite](fastapi-ml.html), [requests exercise](research-api.html#requests) | [CI/CD and service deployment](../docs/reading/development-interfaces.md) |
+| Services, HTTP and integration | [FastAPI and SQLite](fastapi-ml.html), [requests exercise](research-api.html#requests), [CI through deployment](ci-deployment.md) | [CI/CD and service deployment](../docs/reading/development-interfaces.md) |
 | Working with coding agents | [Dictionary](ai-coding-dictionary.md), [Matt Pocock skills](matt-pocock-skills.md) | [Team practice](../docs/reference/SKILLS_STAGE1.md) |
 
 ## Computer vision
@@ -49,7 +49,7 @@ The middle column points to scored readings and required course material. See [r
 | Task heads on visual embeddings | [Set prediction](../docs/reading/dl-detection-head.md) | [DETR set prediction and matching](../docs/reading/dl-detection-head.md) |
 | Architecture and training intuition | [ResNet and detector tradeoffs](architecture-choices.md) | [Query limits and bottlenecks](../docs/reading/dl-intuition.md) |
 | Detection and segmentation survey | [SSD and anchors](dl-ssd.md), [YOLO](yolo-version-1.md), [region-based CNNs](rcnn.md), [OCR alignment and decoding](sequence-modeling-with-ctc.md) | [Face embeddings and other detector families](../docs/reading/dl-detection.md) |
-| Self-supervision and embeddings | [SimCLR](uva-simclr.md) | [Triplet loss and DINO pretraining](../docs/reading/dl-self-supervision.md) |
+| Self-supervision and embeddings | [SimCLR](uva-simclr.md), [verification thresholds](face-verification.md) | [Triplet loss and DINO pretraining](../docs/reading/dl-self-supervision.md) |
 | Generative models and depth | [diffusion](illustrated-stable-diffusion.md), [MIT · Learning 3D](mit-depth.md) | [GANs](../docs/reading/dl-generative.md) and [optional camera pose](../docs/reading/dl-3d.md) |
 | Vision-language and retrieval | [RAG evaluation](../docs/reading/dl-retrieval.md), [HNSW Lab](hnsw-lab.html) | [Open-vocabulary localization](../docs/reading/dl-vision-language.md) and [ANN indexes](../docs/reading/dl-retrieval.md) |
 | Adaptation, optimization and handover | [LoRA and compiler tracing](tinytorch-extensions.md), [INT8](int8-grid.md) | [Standalone inference and handover](../docs/reading/dl-deployment.md) |

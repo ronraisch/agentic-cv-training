@@ -260,5 +260,7 @@
   "docs/reading/ml-foundations.html": 10,
   "docs/reading/ml-generative-neighbors.html": 5,
   "docs/reading/ml-metrics.html": 3,
-  "docs/reading/ml-trees-ensembles.html": 3
+  "docs/reading/ml-trees-ensembles.html": 3,
+  "readings/face-verification.md": 21,
+  "readings/face-verification.html": 21
 }

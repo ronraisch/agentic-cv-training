@@ -1,0 +1,1201 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Python Packaging Guide · pyOpenSci</title><style>
+body{max-width:860px;margin:auto;padding:20px;font:18px/1.65 system-ui,sans-serif;color:#182c40}
+a{color:#065987}img,video{max-width:100%;height:auto}pre,math[display=block],table{overflow:auto;display:block}
+pre{background:#f1f6fa;padding:15px;font:15px/1.5 monospace}
+th,td{padding:6px 12px;border:1px solid #bbb}table{border-collapse:collapse}
+summary{cursor:pointer;color:#065987}blockquote{margin:12px 0;padding:8px 18px;background:#eff6fa}
+h1,h2,h3{line-height:1.25}html{overflow-wrap:anywhere}iframe{width:100%;border:0;height:680px}
+
+.admonition,details,aside{padding:1em;background:#f2f7fc;border-left:4px solid #346894;margin:1em 0}.admonition-title,summary{font-weight:bold}.highlight .c1{color:#48624a}.highlight .s2{color:#8c2824}figure{margin:1em 0}figcaption{font-size:.9em}article{border-bottom:2px solid #c6d0df;padding-bottom:2em;margin-bottom:2em}.sd-card-body{padding-top:12px}img{display:block;margin:auto}.linenos{display:none}</style></head><body><!-- lesson-nav -->
+<nav aria-label="Reading order" style="font:16px/1.6 system-ui;text-align:center;padding:16px 4px"><a href="crawler.html">← Previous · A Web Crawler With asyncio Coroutines</a> · <a href="README.html">Contents</a> · <a href="fastapi-ml.html">Next · Plugging AI Models into Endpoints →</a></nav>
+<!-- /lesson-nav -->
+<main><p>pyOpenSci contributors · <a href="licenses/pyopensci.txt">CC BY-SA 4.0</a> · Three complete chapters combined for offline reading. Local formatting and links.</p>
+<p><a href="#p13">Distribution files</a> · <a href="#p0">Create a package</a> · <a href="#p1">Publish on TestPyPI</a></p>
+<aside>Edition notes · A wheel can contain pure Python files. Compatibility depends on its tags. For the final TestPyPI check, use a fresh environment without the editable install. <a href="https://packaging.python.org/en/latest/discussions/package-formats/">PyPA reference</a></aside>
+<p><a href="https://www.pyopensci.org/python-package-guide/package-structure-code/python-package-distribution-files-sdist-wheel.html">Original · pyOpenSci</a></p><article class="bd-article" id="p13">
+<section id="p13-learn-about-building-a-python-package">
+<h1>Learn about Building a Python Package</h1>
+<figure class="align-default" id="p13-pypi-conda-overview">
+<a class="reference internal image-reference" href="packaging-path/13-0.png"><img alt="Image showing the progression of creating a Python package, building it and then publishing to PyPI and conda-forge. You take your code and turn it into distribution files (sdist and wheel) that PyPI accepts. Then there is an arrow towards the PyPI repository where ou publish both distributions. From PyPI if you create a conda-forge recipe you can then publish to conda-forge. " src="packaging-path/13-0.png"/>
+</a>
+<figcaption>
+<p><span class="caption-text">Once you have published both package distributions (the source distribution and the wheel) to PyPI, you can then publish to conda-forge. The conda-forge requires an source distribution on PyPI in order to build your package on conda-forge. You do not need to rebuild your package to publish to conda-forge.</span></p>
+</figcaption>
+</figure>
+<p>You need to build your Python package in order to publish it to PyPI (or a conda channel). The build process organizes your code and metadata into a distribution format that can be uploaded to PyPI and subsequently downloaded and installed by users. NOTE: you need to publish a sdist to PyPI in order for conda-forge to properly build your package automatically.</p>
+<section id="p13-build-package">
+<span id="p13-what-is-building-a-python-package"></span><h2>What is building a Python package?</h2>
+<p>To <a class="reference internal" href="https://www.pyopensci.org/python-package-guide/package-structure-code/publish-python-package-pypi-conda.html"><span class="doc std std-doc">publish your Python package</span></a> and make it easy for anyone to install, you first need to build it.</p>
+<p>But, what does it mean to build a Python package?</p>
+<p><a class="reference internal" href="https://www.pyopensci.org/python-package-guide/package-structure-code/publish-python-package-pypi-conda.html#pypi-conda-channels"><span class="std std-ref">As shown in the figure above</span></a>, when you build your Python package, you convert the source files into something called a distribution package. A distribution package contains your source code and metadata about the package, in the format required by the Python Package Index, so that it can be installed by tools like pip.</p>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>The term package used to mean many different things in Python and other languages. On this page, we adapt the convention of the <a class="reference external" href="https://www.pypa.io/en/latest/">Python Packaging Authority</a> and refer to the product of the
+build step as a <strong>distribution package</strong>.</p>
+</div>
+<p>This process of organizing and formatting your
+code, documentation, tests and metadata into a format that both pip
+and PyPI can use, is called a build step.</p>
+<section id="p13-project-metadata-and-pypi">
+<h3>Project metadata and PyPI</h3>
+<p>The metadata that both build tools and PyPI uses to describe and understand your package is generally stored in a <a class="reference internal" href="https://www.pyopensci.org/python-package-guide/package-structure-code/pyproject-toml-python-package-metadata.html"><span class="doc std std-doc">pyproject.toml file</span></a>. This metadata is used for several purposes:</p>
+<ol class="arabic simple">
+<li><p>It helps whatever tool you use to build your package (pip, <a class="reference external" href="https://pypi.org/project/build/">pypa’s Build</a> or an end-to-end tool such as poetry, PDM or Hatch) understand how to build your package. Information it provides to your build tool includes:</p></li>
+</ol>
+<ul class="simple">
+<li><p>The <code class="docutils literal notranslate"><span class="pre">[build-system]</span></code> table in your pyproject.toml file tells pip what <a class="reference internal" href="https://www.pyopensci.org/python-package-guide/package-structure-code/python-package-build-tools.html#build-backends"><span class="std std-ref">build backend tool</span></a> you wish to use for creating your sdist and wheel distributions.</p></li>
+</ul>
+<div class="highlight-toml notranslate"><div class="highlight"><pre><span></span><span class="k">[build-system]</span>
+<span class="n">requires</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="s2">"hatchling"</span><span class="p">]</span>
+<span class="n">build-backend</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"hatchling.build"</span>
+</pre></div>
+</div>
+<ul class="simple">
+<li><p>And the dependencies section of your project table tells the build tool and PyPI what dependencies your project requires.</p></li>
+</ul>
+<div class="highlight-toml notranslate"><div class="highlight"><pre><span></span><span class="n">dependencies</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span>
+<span class="w">    </span><span class="s2">"dependency-package-name-1"</span><span class="p">,</span>
+<span class="w">    </span><span class="s2">"dependency-package-name-2"</span><span class="p">,</span>
+<span class="w">    </span><span class="s2">"pandas"</span><span class="p">,</span>
+<span class="w">    </span><span class="s2">"xarray"</span><span class="p">,</span>
+<span class="w">    </span><span class="s2">"geopandas"</span><span class="p">,</span>
+<span class="w">    </span><span class="s2">"matplotlib"</span>
+<span class="p">]</span>
+</pre></div>
+</div>
+<ol class="arabic simple" start="2">
+<li><p>When the build tool creates your package distribution file (the file that you publish on PyPI), it also creates a METADATA file which PyPI can read and use to help users find your package. For example:</p></li>
+</ol>
+<ul class="simple">
+<li><p>The <code class="docutils literal notranslate"><span class="pre">classifiers</span> <span class="pre">=</span> </code> section of your <code class="docutils literal notranslate"><span class="pre">[project]</span></code> table in the pyproject.toml file provides information that users on PyPI can use to filter for packages that address different topics or that support specific versions of python.</p></li>
+</ul>
+<div class="highlight-toml notranslate"><div class="highlight"><pre><span></span><span class="n">classifiers</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span>
+<span class="w">    </span><span class="c1"># How mature is this project? Common values are</span>
+<span class="w">    </span><span class="s2">"Development Status :: 4 - Beta"</span><span class="p">,</span>
+
+<span class="w">    </span><span class="c1"># Indicate who your project is intended for</span>
+<span class="w">    </span><span class="s2">"Intended Audience :: Developers"</span><span class="p">,</span>
+<span class="w">    </span><span class="s2">"Topic :: Software Development :: Build Tools"</span><span class="p">,</span>
+<span class="w">    </span><span class="s2">"Programming Language :: Python :: 3 :: Only"</span><span class="p">,</span>
+<span class="w">    </span><span class="s2">"Programming Language :: Python :: 3.10"</span><span class="p">,</span>
+<span class="w">    </span><span class="s2">"Programming Language :: Python :: 3.11"</span><span class="p">,</span>
+<span class="p">]</span>
+</pre></div>
+</div>
+<div class="note admonition">
+<p class="admonition-title">What happened to setup.py and setup.cfg for metadata?</p>
+<p>Project metadata used to be stored in either a setup.py file or a setup.cfg file. The current recommended practice for storing package metadata is to use a pyproject.toml file. <a class="reference internal" href="https://www.pyopensci.org/python-package-guide/package-structure-code/pyproject-toml-python-package-metadata.html"><span class="doc std std-doc">Learn more about the pyproject.toml file here.</span></a></p>
+</div>
+</section>
+<section id="p13-an-example-xclim">
+<span id="p13-an-example---xclim"></span><h3>An example - xclim</h3>
+<p>When you publish to PyPI, you will notice that each package has metadata listed. Let’s have a look at <a class="reference external" href="https://pypi.org/project/xclim/">xclim</a>, one of our <a class="reference external" href="https://www.pyopensci.org/python-packages.html">pyOpenSci packages</a>. Notice that on the PyPI landing page you see some metadata about the package including python, maintainer information and more. PyPI is able to populate this metadata because it was defined using correct syntax and classifiers by Xclim’s maintainers, <a class="reference external" href="https://github.com/Ouranosinc/xclim/blob/master/pyproject.toml">pyproject.toml file</a>. This metadata when the xclim package is built, is translated into a distribution file that allows PyPI to read the metadata and print it out on their website.</p>
+<figure class="align-center" id="p13-id1">
+<a class="reference internal image-reference" href="packaging-path/13-1.png"><img alt='Image showing the left side bar of PyPI for the package xclim. The section at the top says Classifier. Below there is a list of items including Development status, intended audience, License, natural language, operating system, programming language and topic. Below each of those sections are various classifier options." width="300px"&gt;' src="packaging-path/13-1.png"/>
+</a>
+<figcaption>
+<p><span class="caption-text">When you add the classifier section to your pyproject.toml
+and your package is built, the build tool organizes the metadata into a format that PyPI can understand and
+represent on your PyPI landing page. These classifiers also allow users to sort through packages by version of python they support, categories and more.</span></p>
+</figcaption>
+</figure>
+<figure class="align-default" id="p13-build-workflow">
+<a class="reference internal image-reference" href="packaging-path/13-2.png"><img alt="Graphic showing the high level packaging workflow. On the left you see a graphic with code, metadata and tests in it. Those items all go into your package. Documentation and data are below that box because they aren't normally published in your packaging wheel distribution. An arrow to the right takes you to a build distribution files box. That box leads you to either publishing to TestPyPI or the real PyPI. From PyPI you can then connect to conda-forge for an automated build that sends distributions from PyPI to conda-forge. " src="packaging-path/13-2.png"/>
+</a>
+<figcaption>
+<p><span class="caption-text">You need to build your Python package in order to publish it to PyPI (or Conda). The build process organizes your code and metadata into a distribution format that can be uploaded to PyPI and subsequently downloaded and installed by users. NOTE: you need to publish a sdist to PyPI in order for conda-forge to properly build your package automatically.</span></p>
+</figcaption>
+</figure>
+<figure class="align-default" id="p13-id2">
+<a class="reference internal image-reference" href="packaging-path/13-3.png"><img alt="This screenshot shows the metadata on PyPI for the xclim package. On it you can see the name of the license, the author and maintainer names keywords associated with the package and the base python version it requires which is 3.8." src="packaging-path/13-3.png"/>
+</a>
+<figcaption>
+<p><span class="caption-text">PyPI screenshot showing metadata for the xclim package.</span></p>
+</figcaption>
+</figure>
+<hr class="docutils"/>
+<figure class="align-default" id="p13-pypi-metadata-maintainers">
+<a class="reference internal image-reference" href="packaging-path/13-4.png"><img alt="Here you see the maintainer metadata as it is displayed on PyPI. For xclim there are three maintainers listed with their profile pictures and github user names to the right. " src="packaging-path/13-4.png"/>
+</a>
+<figcaption>
+<p><span class="caption-text">Maintainer names and GitHub usernames for the xclim package as they are displayed on PyPI. This information is recorded in your pyproject.toml and then processed by your build tool and stored in your packages sdist and wheel distributions.</span></p>
+</figcaption>
+</figure>
+</section>
+</section>
+<section id="p13-how-to-create-the-distribution-format-that-pypi-and-pip-expects">
+<h2>How to create the distribution format that PyPI and Pip expects?</h2>
+<p>You could in theory create your own scripts to organize your code the way PyPI wants it to be. However, just like there are packages that handle known structures such as Pandas for data frames and Numpy for arrays, there are packages and tools that help you create package build distribution files.</p>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>There are a suite of packaging tools that can either help you with
+the entire packaging process or just one step of the process. For instance
+setuptools is a commonly used build back end that can be used to create your
+sdist and wheel. Whereas tools like Hatch, PDM, Poetry and flit help with other
+parts of the packaging process.</p>
+<p>While this can cause some confusion and
+complexity in the packaging ecosystem - for the most part, each tool provides
+the same distribution output (with minor differences that most users may not
+care about). Learn more about those tools on this page.</p>
+</div>
+<p>Below, you will learn about the two distribution files that PyPI expects you to publish: sdist and wheel. You will learn about
+their structure and what files belong in each.</p>
+<p>There are two core distribution files
+that you need to create to publish your Python package to
+PyPI source distribution (often called an sdist) and wheel. The sdist contains the raw source
+code for your package. The wheel (.whl) contains the built / compiled files
+that can be directly installed onto anyones’ computer.</p>
+<p>Learn more about both distributions below.</p>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>If your package is a pure python package with no additional
+build / compilation steps then the sdist and wheel distributions will have
+similar content. However if your package has extensions in other languages
+or is more complex in its build, the two distributions will be very different.</p>
+<p>Also note that we are not discussing conda build workflows in this section.
+<a class="reference external" href="https://docs.conda.io/projects/conda-build/en/latest/user-guide/tutorials/index.html">You can learn more about conda builds here.</a></p>
+</div>
+</section>
+<section id="p13-python-source-distribution">
+<span id="p13-what-is-a-source-distribution-sdist"></span><h2>What is a source distribution (sdist)</h2>
+<p><strong>Source files</strong> are the unbuilt files needed to build your
+package. These are the “raw / as-is” files that you store on GitHub or whatever
+platform you use to manage your code.</p>
+<p>Source Distributions (<strong>S</strong> + <strong>Dist</strong>) are referred to as sdist. As the name implies, a SDIST contains the source code; it has not been
+built or compiled in any way. Thus, when a user installs your source
+distribution using pip, pip needs to run a build step first. For this reason, you could define a source distribution as a compressed archive that contains everything required to build a wheel (except for project dependencies) without network access.</p>
+<p>Sdist is normally stored as a <code class="docutils literal notranslate"><span class="pre">.tar.gz</span></code> archive (often called a “tarball”). Thus, when a user installs your source distribution using pip, pip needs to run a build step first.</p>
+<p>Below is an example sdist for the stravalib Python package:</p>
+<!-- TODO: we should likely use a different pure python package with a src/ layout for
+consistency -->
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>stravalib-1.1.0.post2-SDist.tar.gz file contents
+
+├─ 📂 stravalib
+│  ├─ tests
+│  │  ├─ integration
+│  │  │  ├─ __init__.py
+│  │  │  ├─ conftest.py
+│  │  │  ├─ strava_api_stub.py
+│  │  │  └─ test_client.py
+│  │  ├─ unit
+│  │  │  ├─ __init__.py
+│  │  │  ├─ test_attributes.py
+│  │  │  ├─ ...
+│  │  ├─ __init__.py
+│  │  ├─ auth_responder.py
+│  │  └─ test.ini-example
+│  ├─ util
+│  │  ├─ __init__.py
+│  │  └─ limiter.py
+│  ├─ __init__.py
+│  ├─ _version.py
+│  ├─ _version_generated.py
+│  ├─ attributes.py
+│  ├─ ...
+├─ stravalib.egg-info
+│  ├─ PKG-INFO
+│  ├─ SOURCES.txt
+│  ├─ dependency_links.txt
+│  ├─ requires.txt
+│  └─ top_level.txt
+├─ CODE_OF_CONDUCT.md
+├─ CONTRIBUTING.md
+├─ LICENSE.txt
+├─ MANIFEST.in
+├─ Makefile
+├─ PKG-INFO
+├─ README.md
+├─ CHANGELOG.md
+├─ environment.yml
+├─ pyproject.toml
+├─ requirements-build.txt
+├─ requirements.txt
+└─ setup.cfg
+
+</pre></div>
+</div>
+<div class="tip admonition">
+<p class="admonition-title">GitHub archive vs sdist</p>
+<p>When you make a release on GitHub, it creates a <code class="docutils literal notranslate"><span class="pre">git</span> <span class="pre">archive</span></code> that contains all
+of the files in your GitHub repository. While these files are similar to an
+sdist, these two archives are not the same. The sdist contains a few other
+items including a metadata directory and if you use <code class="docutils literal notranslate"><span class="pre">setuptools_scm</span></code> or <code class="docutils literal notranslate"><span class="pre">hatch_vcs</span></code>
+the sdist may also contain a file that stores the version.</p>
+</div>
+</section>
+<section id="p13-python-wheel">
+<span id="p13-what-is-a-python-wheel-whl"></span><h2>What is a Python wheel (whl):</h2>
+<p>A wheel file is a ZIP-format archive whose filename follows a specific format
+(below) and has the extension <code class="docutils literal notranslate"><span class="pre">.whl</span></code>. The <code class="docutils literal notranslate"><span class="pre">.whl</span></code> archive contains a specific
+set of files, including metadata that are generated from your project’s
+pyproject.toml file. The pyproject.toml and other files that may be included in
+source distributions are not included in wheels because it is a built
+distribution.</p>
+<p>The wheel (.whl) is your built binary distribution. <strong>Binary files</strong> are the built / compiled source files. These files are ready to be installed. A wheel (<strong>.whl</strong>) is a <strong>zip</strong> file containing all of the files needed to directly install your package. All of the files in a wheel are binaries - this means that code is already compiled / built. Wheels are thus faster to install - particularly if you have a package that requires build steps.</p>
+<p>The wheel does not contain any of your
+package’s configuration files such as <strong>setup.cfg</strong> or <strong>pyproject.toml</strong>. This
+distribution is already built so it’s ready to install.</p>
+<p>Because it is built, the wheel file will be faster to install for pure Python
+projects and can lead to consistent installs across machines.</p>
+<!-- TODO - i need to clarify this as i've gotten mixed feedback on the
+real security issues with this IF the whl is already built and that file isn't
+included what is the issue? i need more input here-->
+<div class="admonition tip">
+<p class="admonition-title">Tip</p>
+<p>Wheels are also useful in the case that a package
+needs a <strong>setup.py</strong> file to support a more complex build.
+In this case, because the files in the wheel bundle
+are pre built, the user installing doesn’t have to
+worry about malicious code injections when it is installed.</p>
+</div>
+<p>The filename of a wheel contains important metadata about your package.</p>
+<p>Example: <strong>stravalib-1.1.0.post2-py3-none.whl</strong></p>
+<ul class="simple">
+<li><p>name: stravalib</p></li>
+<li><p>version: 1.1.0</p></li>
+<li><p>build-number: 2 (post2) <a class="reference external" href="https://peps.python.org/pep-0440/#post-release-separators">(read more about post here)</a></p></li>
+<li><p>py3: supports Python 3.x</p></li>
+<li><p>none: is not operating system specific (runs on windows, mac, linux)</p></li>
+<li><p>any: runs on any computer processor / architecture</p></li>
+</ul>
+<p>What a wheel file looks like when unpacked (unzipped):</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>stravalib-1.1.0.post2-py3-none.whl file contents:
+
+├─ 📂 stravalib
+│  ├─ tests
+│  │  ├─ functional
+│  │  │  ├─ __init__.py
+│  │  │  ├─ test_client.py
+│  │  ├─ unit
+│  │  │  ├─ __init__.py
+│  │  │  ├─ test_attributes.py
+│  │  ├─ __init__.py
+│  │  ├─ auth_responder.py
+│  │  └─ test.ini-example
+│  ├─ util
+│  │  ├─ __init__.py
+│  │  └─ limiter.py
+│  ├─ __init__.py
+│  ├─ _version.py
+│  ├─ _version_generated.py
+│  ├─ attributes.py
+│  ├─ client.py
+└─ stravalib-1.1.0.post2.dist-info  # Package metadata are stored here
+   ├─ LICENSE.txt
+   ├─ METADATA
+   ├─ RECORD
+   ├─ WHEEL
+   └─ top_level.txt
+
+</pre></div>
+</div>
+<div class="admonition tip">
+<p class="admonition-title">Tip</p>
+<p><a class="reference external" href="https://pythonwheels.com/">Read more about the wheel format here</a></p>
+</div>
+</section>
+</section>
+</article><p><a href="https://www.pyopensci.org/python-package-guide/tutorials/create-python-package.html">Original · pyOpenSci</a></p><article class="bd-article" id="p0">
+<section id="p0-create-pure-python-package">
+<span id="p0-create-a-pure-python-package"></span><h1>Create a pure Python package</h1>
+<div class="tip admonition">
+<p class="admonition-title">About this lesson</p>
+<p>This lesson uses the pyOpenSci Python package copier template to create a
+<a class="reference internal" href="https://www.pyopensci.org/python-package-guide/documentation/glossary.html#term-Python-package"><span class="xref std std-term">Python package</span></a> quickly. Your package will be installable both locally
+and remotely from a website such as
+GitHub (or GitLab) into a Python environment.</p>
+<p>In this lesson, you will learn:</p>
+<ul class="simple">
+<li><p>How to make your code installable into any Python environment, both locally and from GitHub</p></li>
+<li><p>How to update a <a class="reference internal" href="https://www.pyopensci.org/python-package-guide/tutorials/pyproject-toml.html"><span class="doc std std-doc">pyproject.toml file</span></a>, which contains the metadata
+needed to build, install, and publish your package.</p></li>
+<li><p>How to declare a <a class="reference internal" href="https://www.pyopensci.org/python-package-guide/documentation/glossary.html#term-Build-backend"><span class="xref std std-term">Build backend</span></a> which will be used to
+<a class="reference internal" href="#p13-build-package"><span class="std std-ref">build</span></a> and install your package</p></li>
+<li><p>How to install your package in editable mode for interactive development</p></li>
+</ul>
+<p><strong>What you need to complete this lesson</strong></p>
+<p>To complete this lesson, you will need a local Python
+environment and shell on your computer.
+You will need to have <a class="reference external" href="https://copier.readthedocs.io/en/stable/">Copier</a> and
+<a class="reference internal" href="https://www.pyopensci.org/python-package-guide/tutorials/get-to-know-hatch.html"><span class="doc std std-doc">Hatch installed</span></a> to complete the lesson successfully.</p>
+<p>If you are using Windows or are not familiar with Shell, you may want to check out the Carpentries shell lesson<a class="footnote-reference brackets" href="#p0-shell-lesson" id="p0-id1" role="doc-noteref"><span class="fn-bracket">[</span>1<span class="fn-bracket">]</span></a>. Windows users will likely need to configure a tool such as <a class="reference external" href="https://gitforwindows.org/">gitbash</a> for any Shell and git-related steps.</p>
+</div>
+<figure class="align-default" id="p0-packages-environment">
+<a class="reference internal image-reference" href="packaging-path/0-0.png"><img alt="This diagram has two smaller boxes with arrows pointing to the right to a Python environment. The small boxes read your-package and pip install package. The environment box on the right reads - your Python environment. It them lists your-package along with a few other core packages such as Matplotlib, NumPy, Pandas, Xarray and GeoPandas." src="packaging-path/0-0.png"/>
+</a>
+<figcaption>
+<p><span class="caption-text">In a <a class="reference internal" href="https://www.pyopensci.org/python-package-guide/tutorials/intro.html"><span class="doc std std-doc">previous lesson, you learned what a Python package is</span></a>. Creating a Python package allows you to install your code into any Python environment on your computer. You can then import it into workflows in the same way that you might import a package such as Pandas or GeoPandas. If you push your code to GitHub or GitLab, you can also install it directly from there. <a class="reference internal" href="#p0-package-overview"><span class="std std-ref">Scroll to the bottom of the page to learn more about the basic elements of a Python package.</span></a>.</span></p>
+</figcaption>
+</figure>
+<section id="p0-create-your-python-package">
+<h2>Create your Python package</h2>
+<p>Below, you will create a pure Python package using the <a class="reference external" href="https://github.com/pyOpenSci/pyos-package-template">pyOpenSci copier template</a>. Our template uses Hatch as the default packaging tool. At the bottom of this lesson, you’ll learn more about the basics of the Python package directory structure, and associated key files (<code class="docutils literal notranslate"><span class="pre">__init__.py</span></code> and <code class="docutils literal notranslate"><span class="pre">pyproject.toml</span></code>).</p>
+</section>
+<section id="p0-step-1-set-up-the-package-directory-structure">
+<h2>Step 1: Set Up the Package Directory Structure</h2>
+<ul class="simple">
+<li><p>Open your shell or preferred terminal.</p></li>
+<li><p>Use the shell <code class="docutils literal notranslate"><span class="pre">cd</span></code> command to navigate in your shell to the location where you’d like your package to live. Our template will create the package directory structure for you</p></li>
+<li><p>Choose a name for your package. The name should:</p>
+<ul>
+<li><p>Have no spaces (<em>Required</em>)</p></li>
+<li><p>Use all lowercase characters (<em>Recommended</em>). For this tutorial, we will use <code class="docutils literal notranslate"><span class="pre">pyospackage</span></code>.</p></li>
+<li><p>Only use letters and the characters _ or - in the name. This means that the name <code class="docutils literal notranslate"><span class="pre">pyos*package</span></code> is not an acceptable name. However, the names <code class="docutils literal notranslate"><span class="pre">pyos_package</span></code> or <code class="docutils literal notranslate"><span class="pre">pyos-package</span></code> are both OK.</p></li>
+</ul>
+</li>
+</ul>
+<p>In your terminal, <strong>run the command below</strong>. This will begin a series of prompts that will ask you questions and help you to customize your Python package.</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>copier<span class="w"> </span>copy<span class="w"> </span>gh:pyopensci/pyos-package-template<span class="w"> </span>.
+</pre></div>
+</div>
+<p>After running the command above, the template will walk you through a series of questions.</p>
+<p>Note that when you reach the prompt “Do you want to answer one more question, and skip the rest, using the default values?” you can choose <kbd>Yes, but with a minimal setup</kbd> to create the most basic version of your package that contains documentation, tests and a example module for you to use.</p>
+<p>After this question, the template will ask you for your preferred GitHub username and will then create a package with basic tests, documentation, and GitHub configuration setup for you.</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="go">➜ copier copy gh:pyopensci/pyos-package-template .</span>
+<span class="go">🎤 "Welcome to the pyOpenSci package template.</span>
+<span class="go">Please select the type of template that you want to create today."</span>
+<span class="go"> &gt;&gt; MINIMAL: I want a minimal setup (package, tests and docs; typing); linting not included).</span>
+<span class="go">    FULL DEFAULT: I want to use the default settings but I want it setup for me.</span>
+<span class="go">    FULL CUSTOM: I want it all but I want to fully customize all template elements.</span>
+<span class="go">🎤 What is the name of the project? Used as the README.md title, in the</span>
+<span class="go">   pyospackage_juno</span>
+<span class="go">🎤 Please provide a short description for the package.</span>
+<span class="go">    (Finish with 'Alt+Enter' or 'Esc then Enter')</span>
+<span class="go">&gt; A great package that adds and subtracts numbers.</span>
+<span class="go">🎤 Who is the author of the package? Used in the package description.</span>
+<span class="go">   juno dawg</span>
+<span class="go">🎤 Provide you or your organization's GitHub username. Used to generate</span>
+<span class="go">   pyopensci</span>
+</pre></div>
+</div>
+<p>The template will then begin to copy files into the directory that used above. (<code class="docutils literal notranslate"><span class="pre">.</span></code> means current working directory.)</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="go">...Copying from template version 0.6.4.1</span>
+<span class="go">    create  CODE_OF_CONDUCT.md</span>
+<span class="go">    ...The template will continue to copy files...</span>
+</pre></div>
+</div>
+<p>The final package structure will look like this:</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="go">└── .github/ # a hidden directory with templates for github and actions to run your tests</span>
+<span class="go">├── CHANGELOG.md</span>
+<span class="go">├── CODE_OF_CONDUCT.md</span>
+<span class="go">├── CONTRIBUTING.md</span>
+<span class="go">├── LICENSE</span>
+<span class="go">├── README.md</span>
+<span class="go">├── pyproject.toml</span>
+<span class="go">└── src/  # This is your package directory where your code lives</span>
+<span class="go">└── docs/ # this is where your documentation lives</span>
+<span class="go">└── tests/ # Your tests are here</span>
+</pre></div>
+</div>
+<details class="sd-sphinx-override sd-dropdown sd-card sd-mb-3 sd-fade-in-slide-down">
+<summary class="sd-summary-title sd-card-header">
+<span class="sd-summary-text">A full package with tests, docs, and GitHub infrastructure</span><span class="sd-summary-state-marker sd-summary-chevron-right"></span></summary><div class="sd-summary-content sd-card-body docutils">
+<p class="sd-card-text">If you use the “bells and whistles” default option when working through the template prompts,
+our template will create a complete package setup with GitHub CI actions, typing, tests, environments,
+and more using Hatch. If you customize the entire package, then you can select what platform you wish to host it on (GitHub vs GitLab), whether you want typing, what documentation engine you want to use, and more.</p>
+<p class="sd-card-text">The resulting package directory looks like this:</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="go">├── CHANGELOG.md</span>
+<span class="go">├── CODE_OF_CONDUCT.md</span>
+<span class="go">├── CONTRIBUTING.md</span>
+<span class="go">├── LICENSE</span>
+<span class="go">├── README.md</span>
+<span class="go">├── docs # This defaults to sphinx docs</span>
+<span class="go">│   ├── conf.py</span>
+<span class="go">│   └── index.md</span>
+<span class="go">├── pyproject.toml</span>
+<span class="go">├── src/   # This is your package directory where your code lives</span>
+<span class="go">│   └── pyospackage_pyopensci/</span>
+<span class="go">|       ├── __init__.py</span>
+<span class="go">|       └── example.py</span>
+<span class="go">└── tests/   # This is where your tests live, you don't need subdirectories, but they are nice to have</span>
+<span class="go">    ├── integration/</span>
+<span class="go">    ├── system/</span>
+<span class="go">    └── unit/</span>
+<span class="go">        └── test_example.py</span>
+</pre></div>
+</div>
+<p class="sd-card-text">The default tools that your package uses are:</p>
+<ul class="simple">
+<li><p><a class="reference external" href="https://www.pyopensci.org/python-package-guide/documentation/hosting-tools/sphinx-python-package-documentation-tools.html">Sphinx</a> with the PyData Sphinx Theme for documentation</p></li>
+<li><p>pytest for testing</p></li>
+<li><p>Hatch for environment setup</p></li>
+</ul>
+<p class="sd-card-text"><strong>Full customization</strong>
+If you want to customize any elements of your package setup, choose <code class="docutils literal notranslate"><span class="pre">No,</span> <span class="pre">I</span> <span class="pre">want</span> <span class="pre">to</span> <span class="pre">fully</span> <span class="pre">customize</span> <span class="pre">the</span> <span class="pre">template.</span></code>.  This will allow you to select:</p>
+<ul class="simple">
+<li><p>Sphinx vs <a class="reference external" href="https://www.mkdocs.org/">MkDocs</a> vs no documentation</p></li>
+<li><p>GitHub vs GitLab</p></li>
+<li><p>VCS versioning</p></li>
+<li><p>and more</p></li>
+</ul>
+</div>
+</details></section>
+<section id="p0-step-2-explore-the-existing-module-in-your-package">
+<h2>Step 2: Explore the existing module in your package</h2>
+<p>A <a class="reference internal" href="https://www.pyopensci.org/python-package-guide/documentation/glossary.html#term-Module"><span class="xref std std-term">Module</span></a> refers to a <code class="docutils literal notranslate"><span class="pre">.py</span></code> file containing the code that you want your
+package to access and run. Within the <code class="docutils literal notranslate"><span class="pre">pyospackage</span></code> subdirectory, you have an
+<code class="docutils literal notranslate"><span class="pre">example.py</span></code> module that you can use to test out your package quickly.</p>
+<p>Notice that the code in the example.py module, has a few features:</p>
+<ol class="arabic simple">
+<li><p>It has a <a class="reference internal" href="https://www.pyopensci.org/python-package-guide/documentation/write-user-documentation/document-your-code-api-docstrings.html#numpy-docstring"><span class="std std-ref">numpy-style docstring</span></a></p></li>
+<li><p>It uses <a class="reference internal" href="https://www.pyopensci.org/python-package-guide/documentation/write-user-documentation/document-your-code-api-docstrings.html#type-hints"><span class="std std-ref">typing</span></a></p></li>
+<li><p>At the top of the module, there is a docstring explaining what the module does.</p></li>
+</ol>
+<p>Python supports different docstring formats. The most popular formats for documenting Python objects are NumPy Style Docstring<a class="footnote-reference brackets" href="#p0-numpydoc" id="p0-id2" role="doc-noteref"><span class="fn-bracket">[</span>2<span class="fn-bracket">]</span></a>, Google Style Docstring<a class="footnote-reference brackets" href="#p0-googledoc" id="p0-id3" role="doc-noteref"><span class="fn-bracket">[</span>3<span class="fn-bracket">]</span></a>, and the Epytext Style Docstrings<a class="footnote-reference brackets" href="#p0-epytextdoc" id="p0-id4" role="doc-noteref"><span class="fn-bracket">[</span>4<span class="fn-bracket">]</span></a>.</p>
+<p><strong>pyOpenSci recommends using the NumPy Docstring convention.</strong></p>
+<p><a class="reference internal" href="https://www.pyopensci.org/python-package-guide/documentation/write-user-documentation/document-your-code-api-docstrings.html#api-docstrings"><span class="std std-ref">Learn more about docstrings here</span></a> for an overview of both topics.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">add_num</span><span class="p">(</span><span class="n">a</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">b</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Add two numbers.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    a : int</span>
+<span class="sd">        The first number to be added.</span>
+<span class="sd">    b : int</span>
+<span class="sd">        The second number to be added.</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    int</span>
+<span class="sd">        The sum of the two input numbers (a + b).</span>
+
+<span class="sd">    Examples</span>
+<span class="sd">    --------</span>
+<span class="sd">    &gt;&gt;&gt; add_num(3, 5)</span>
+<span class="sd">    8</span>
+<span class="sd">    &gt;&gt;&gt; add_num(-2, 7)</span>
+<span class="sd">    5</span>
+<span class="sd">    """</span>
+    <span class="k">return</span> <span class="n">a</span> <span class="o">+</span> <span class="n">b</span>
+</pre></div>
+</div>
+<div class="tip admonition">
+<p class="admonition-title">Python modules and the <code class="docutils literal notranslate"><span class="pre">__init__.py</span></code> file</p>
+<p>The word module refers to a <code class="docutils literal notranslate"><span class="pre">.py</span></code> file containing Python code.</p>
+<p>The <code class="docutils literal notranslate"><span class="pre">__init__.py</span></code>  allows Python to recognize that a directory contains at least one module that may be imported and used in your code.
+A package can have multiple modules<a class="footnote-reference brackets" href="#p0-python-modules" id="p0-id5" role="doc-noteref"><span class="fn-bracket">[</span>5<span class="fn-bracket">]</span></a>.</p>
+</div>
+</section>
+<section id="p0-step-3-optional-add-code-to-your-module">
+<span id="p0-step-3-optional----add-code-to-your-module"></span><h2>Step 3: Optional – Add code to your module</h2>
+<p>If you want, add a second function to the <code class="docutils literal notranslate"><span class="pre">example.py</span></code> module. It can be a simple function.
+For example, write a second function that multiplies numbers.</p>
+</section>
+<section id="p0-step-4-check-out-the-metadata-in-your-pyproject-toml-file">
+<span id="p0-step-4-check-out-the-metadata-in-your-pyprojecttoml-file"></span><h2>Step 4: Check out the metadata in your <code class="docutils literal notranslate"><span class="pre">pyproject.toml</span></code> file</h2>
+<p>A <a class="reference internal" href="https://www.pyopensci.org/python-package-guide/tutorials/pyproject-toml.html"><span class="doc std std-doc">pyproject.toml</span></a> file stores metadata that provides
+instructions to various tools interacting with it, including
+<a class="reference internal" href="https://www.pyopensci.org/python-package-guide/tutorials/get-to-know-hatch.html"><span class="doc std std-doc">Hatch</span></a>, which will build
+your package. You can also specify metadata for your package.</p>
+<p>You will learn more about the <code class="docutils literal notranslate"><span class="pre">pyproject.toml</span></code> format in the
+<a class="reference internal" href="https://www.pyopensci.org/python-package-guide/tutorials/pyproject-toml.html"><span class="std std-doc">next lesson when you add additional metadata/information to this file.</span></a></p>
+<p>The metadata in your generated <code class="docutils literal notranslate"><span class="pre">pyproject.toml</span></code> is already setup for you using the information you provided the copier template above.</p>
+<div class="tip admonition">
+<p class="admonition-title">Brief overview of the TOML file</p>
+<p><a class="reference external" href="https://toml.io/en/">The TOML format</a> consists of tables and variables. Tables are sections of information denoted by square brackets:</p>
+<p><code class="docutils literal notranslate"><span class="pre">[this-is-a-table]</span></code>.</p>
+<p>Tables can contain variables within them defined by a variable name and an <code class="docutils literal notranslate"><span class="pre">=</span></code> sign.
+For instance, a <code class="docutils literal notranslate"><span class="pre">build-system</span></code> table most often holds two (2) variables:</p>
+<ol class="arabic simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">requires</span> <span class="pre">=</span> </code>, which tells a build tool what tools it needs to install prior to building your package. In this case
+<a class="reference external" href="https://pypi.org/project/hatchling/">hatchling</a>.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">build-backend</span> <span class="pre">=</span> </code>, which is used to define the specific build-backend name, (in this example we are using <code class="docutils literal notranslate"><span class="pre">hatchling.build</span></code>).</p></li>
+</ol>
+<div class="highlight-toml notranslate"><div class="highlight"><pre><span></span><span class="c1"># An example of the build-system table which contains two variables - requires and build-backend</span>
+<span class="k">[build-system]</span>
+<span class="n">requires</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="s2">"hatchling"</span><span class="p">]</span>
+<span class="n">build-backend</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"hatchling.build"</span>
+</pre></div>
+</div>
+<p>TOML organizes data structures, defining relationships within a configuration
+file.</p>
+<p><a class="reference internal" href="https://www.pyopensci.org/python-package-guide/package-structure-code/pyproject-toml-python-package-metadata.html#pyprojecttoml-metadata"><span class="std std-ref">Learn more about the pyproject.toml format here.</span></a></p>
+</div>
+<ul class="simple">
+<li><p>Open up the <code class="docutils literal notranslate"><span class="pre">pyproject.toml</span></code> file that Hatch created in your favorite text editor. It should look something like the example below.</p></li>
+<li><p>Make sure the package version, package name, and author name look correct. The email is optional.</p></li>
+</ul>
+<div class="highlight-toml notranslate"><div class="highlight"><pre><span></span><span class="k">[project]</span>
+<span class="n">name</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"pyospackage"</span>
+<span class="n">version</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"0.1.0"</span>
+<span class="n">description</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"A small template package that does cool things."</span>
+<span class="n">authors</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span>
+<span class="w">    </span><span class="p">{</span><span class="w"> </span><span class="n">name</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"pyOpenSci"</span><span class="p">,</span><span class="w"> </span><span class="n">email</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"pyopensci@pyopensci.org"</span><span class="w"> </span><span class="p">},</span>
+<span class="p">]</span>
+<span class="n">license</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"MIT"</span>
+<span class="n">readme</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="s2">"file"</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"README.md"</span><span class="p">,</span><span class="w"> </span><span class="s2">"content-type"</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"text/markdown"</span><span class="p">}</span>
+<span class="c1"># Please consult https://pypi.org/classifiers/ for a full list.</span>
+<span class="n">classifiers</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span>
+<span class="w">    </span><span class="s2">"Development Status :: 2 - Pre-Alpha"</span><span class="p">,</span>
+<span class="w">    </span><span class="s2">"Intended Audience :: Science/Research"</span><span class="p">,</span>
+<span class="w">    </span><span class="s2">"Operating System :: OS Independent"</span><span class="p">,</span>
+<span class="w">    </span><span class="s2">"Programming Language :: Python :: 3 :: Only"</span><span class="p">,</span>
+<span class="p">]</span>
+<span class="c1"># TODO: add keywords</span>
+<span class="n">keywords</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[]</span>
+<span class="c1"># TODO: add dependencies</span>
+<span class="n">dependencies</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[]</span>
+
+<span class="k">[project.urls]</span>
+<span class="n">Homepage</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"https://github.com/pyopensci/pyospackage"</span>
+<span class="s2">"Source Code"</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"https://github.com/pyopensci/pyospackage"</span>
+<span class="s2">"Bug Tracker"</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"https://github.com/pyopensci/pyospackage/issues"</span>
+<span class="n">Documentation</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"https://pyospackage.readthedocs.io"</span>
+<span class="n">Download</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"https://pypi.org/project/pyospackage/#files"</span>
+
+<span class="k">[project.optional-dependencies]</span>
+<span class="n">dev</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span>
+<span class="w">    </span><span class="s2">"hatch"</span><span class="p">,</span>
+<span class="w">    </span><span class="s2">"pre-commit"</span><span class="p">,</span>
+<span class="p">]</span>
+</pre></div>
+</div>
+<p>At the bottom of the template-generated <code class="docutils literal notranslate"><span class="pre">pyproject.toml</span></code> file, you will see a section that defines Hatch environments. We will cover Hatch environments in a later lesson.</p>
+<div class="tip admonition">
+<p class="admonition-title">The bare minimum needed in a pyproject.toml file</p>
+<p>The core information that you need in a <code class="docutils literal notranslate"><span class="pre">pyproject.toml</span></code> file to publish on PyPI is your <strong>package’s name</strong>  and the <strong>version</strong>. However, we suggest that you flesh out your metadata early on in the <code class="docutils literal notranslate"><span class="pre">pyproject.toml</span></code> file.</p>
+<p>Once you have your project metadata in the <code class="docutils literal notranslate"><span class="pre">pyproject.toml</span></code> file, you will
+rarely update it.</p>
+</div>
+</section>
+<section id="p0-step-5-install-your-package-locally">
+<h2>Step 5: Install your package locally</h2>
+<p>At this point, you should have:</p>
+<ol class="arabic simple">
+<li><p>A project directory structure with a <code class="docutils literal notranslate"><span class="pre">pyproject.toml</span></code> file at the root</p></li>
+<li><p>A package directory containing an empty <code class="docutils literal notranslate"><span class="pre">__init__.py</span></code> file and</p></li>
+<li><p>At least one Python module (e.g. <code class="docutils literal notranslate"><span class="pre">example.py</span></code>)</p></li>
+</ol>
+<p>You are now ready to install (and build) your Python package!</p>
+<p>First, open your preferred terminal and <code class="docutils literal notranslate"><span class="pre">cd</span></code> into the directory containing
+your project if you are not already there.</p>
+<p>Next, create a virtual environment in your project directory and activate it.
+We recommend installing packages that you are developing into a virtual
+environment rather than directly into your system Python installation.</p>
+<div class="note admonition">
+<p class="admonition-title">Why use <code class="docutils literal notranslate"><span class="pre">pip</span></code> here instead of Hatch?</p>
+<p>While Hatch can create an environment and install your package for you
+(you’ll learn how in the <a class="reference internal" href="https://www.pyopensci.org/python-package-guide/tutorials/develop-python-package-hatch.html"><span class="doc std std-doc">Hatch environments lesson</span></a>),
+this lesson uses <code class="docutils literal notranslate"><span class="pre">pip</span></code> to install your package, so you can see what is happening when a
+package is installed into a Python environment that you create.</p>
+</div>
+<p>Create the environment:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>&gt;<span class="w"> </span>python<span class="w"> </span>-m<span class="w"> </span>venv<span class="w"> </span>.venv
+</pre></div>
+</div>
+<p>Then activate it:</p>
+<div class="sd-tab-set docutils">
+<input checked="checked" id="p0-sd-tab-item-0" name="sd-tab-set-0" type="radio"/>
+<label aria-controls="sd-tab-item-0-content" class="sd-tab-label" for="sd-tab-item-0">
+macOS / Linux</label><div class="sd-tab-content docutils" id="p0-sd-tab-item-0-content">
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>&gt;<span class="w"> </span><span class="nb">source</span><span class="w"> </span>.venv/bin/activate
+<span class="o">(</span>.venv<span class="o">)</span><span class="w"> </span>&gt;
+</pre></div>
+</div>
+</div>
+<input id="p0-sd-tab-item-1" name="sd-tab-set-0" type="radio"/>
+<label aria-controls="sd-tab-item-1-content" class="sd-tab-label" for="sd-tab-item-1">
+Windows</label><div class="sd-tab-content docutils" id="p0-sd-tab-item-1-content">
+<div class="highlight-powershell notranslate"><div class="highlight"><pre><span></span><span class="p">&gt;</span> <span class="p">.</span><span class="n">venv</span><span class="p">\</span><span class="n">Scripts</span><span class="p">\</span><span class="n">activate</span>
+<span class="p">(.</span><span class="n">venv</span><span class="p">)</span> <span class="p">&gt;</span>
+</pre></div>
+</div>
+</div>
+</div>
+<div class="dropdown admonition">
+<p class="admonition-title">Are you using conda?</p>
+<p>If you already use conda, you can create and activate a conda environment
+instead of a <code class="docutils literal notranslate"><span class="pre">venv</span></code>:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>&gt;<span class="w"> </span>conda<span class="w"> </span>create<span class="w"> </span>-n<span class="w"> </span>pyosdev<span class="w"> </span>python
+&gt;<span class="w"> </span>conda<span class="w"> </span>activate<span class="w"> </span>pyosdev
+<span class="o">(</span>pyosdev<span class="o">)</span><span class="w"> </span>&gt;
+</pre></div>
+</div>
+<p>The rest of this lesson works the same way in either environment.</p>
+</div>
+<p>Your prompt will show the environment name once it is active. Now install
+your package:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="c1"># Install your package in editable mode (-e)</span>
+&gt;<span class="w"> </span>python<span class="w"> </span>-m<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span>-e<span class="w"> </span>.
+
+Obtaining<span class="w"> </span>file:///Users/leahawasser/Documents/GitHub/pyos/pyosPackage
+<span class="w">  </span>Installing<span class="w"> </span>build<span class="w"> </span>dependencies<span class="w"> </span>...<span class="w"> </span><span class="k">done</span>
+<span class="w">  </span>Checking<span class="w"> </span><span class="k">if</span><span class="w"> </span>build<span class="w"> </span>backend<span class="w"> </span>supports<span class="w"> </span>build_editable<span class="w"> </span>...<span class="w"> </span><span class="k">done</span>
+<span class="w">  </span>Getting<span class="w"> </span>requirements<span class="w"> </span>to<span class="w"> </span>build<span class="w"> </span>editable<span class="w"> </span>...<span class="w"> </span><span class="k">done</span>
+
+<span class="c1"># Check to see if the package is installed</span>
+&gt;<span class="w"> </span>python<span class="w"> </span>-m<span class="w"> </span>pip<span class="w"> </span>list
+</pre></div>
+</div>
+<div class="tip admonition">
+<p class="admonition-title">What does <code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">-m</span> <span class="pre">pip</span> <span class="pre">install</span> <span class="pre">-e</span> <span class="pre">.</span></code> do?</p>
+<p><code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">-m</span> <span class="pre">pip</span> <span class="pre">install</span> <span class="pre">-e</span> <span class="pre">.</span></code> installs your package into the current active
+Python environment in <strong>editable mode</strong> (<code class="docutils literal notranslate"><span class="pre">-e</span></code>). Installing your package in
+editable mode, allows you to work on your code and then test the updates
+interactively in your favorite Python interface. One important caveat of editable mode is that every time you update your code, you need to restart Python.</p>
+<p>If you wish to install the package regularly (not in editable
+mode) you can use:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">-m</span> <span class="pre">pip</span> <span class="pre">install</span> <span class="pre">.</span> </code></p></li>
+</ul>
+<p><strong>Using <code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">-m</span></code> when calling <code class="docutils literal notranslate"><span class="pre">pip</span></code></strong></p>
+<p>Above, you use<code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">-m</span></code> to call the version of pip installed into your
+current active environment. <code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">-m</span></code> is important to ensure that you are
+calling the version of pip installed in your current environment.</p>
+<p>IMPORTANT: pip can also be used to install packages from PyPI. However, in this case, you are telling pip to install your package from a local folder by using the <code class="docutils literal notranslate"><span class="pre">.</span></code>. You could also specify a path to the project directory on your computer instead of the <code class="docutils literal notranslate"><span class="pre">.</span></code> which tells pip to use the current working directory.</p>
+</div>
+<section id="p0-look-for-pyospackage-in-your-environment">
+<h3>Look for pyospackage in your environment</h3>
+<p>Once you have installed your package, you can view it in your current
+environment. If you are using <code class="docutils literal notranslate"><span class="pre">venv</span></code> or <code class="docutils literal notranslate"><span class="pre">conda</span></code>, <code class="docutils literal notranslate"><span class="pre">pip</span></code> list will return
+a list of packages in the current active environment.</p>
+<p>Note that because <code class="docutils literal notranslate"><span class="pre">pyospackage</span></code> is installed in editable mode (<code class="docutils literal notranslate"><span class="pre">-e</span></code>), pip will show you the directory path to your project’s code</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>$<span class="w"> </span>pip<span class="w"> </span>list
+
+➜<span class="w"> </span>pip<span class="w"> </span>list
+Package<span class="w">                       </span>Version<span class="w">        </span>Editable<span class="w"> </span>project<span class="w"> </span>location
+-----------------------------<span class="w"> </span>--------------<span class="w"> </span>--------------------------------------------------------------
+...
+arrow<span class="w">                         </span><span class="m">1</span>.2.3
+...
+...
+mamba<span class="w">                         </span><span class="m">1</span>.1.0
+markdown-it-py<span class="w">                </span><span class="m">2</span>.2.0
+MarkupSafe<span class="w">                    </span><span class="m">2</span>.1.2
+matplotlib<span class="w">                    </span><span class="m">3</span>.7.1
+msgpack<span class="w">                       </span><span class="m">1</span>.0.5
+mypy<span class="w">                          </span><span class="m">1</span>.4.1
+nox<span class="w">                           </span><span class="m">2021</span>.10.1
+numpy<span class="w">                         </span><span class="m">1</span>.24.2
+packaging<span class="w">                     </span><span class="m">23</span>.0
+pandas<span class="w">                        </span><span class="m">1</span>.5.3
+pyosPackage<span class="w">                   </span><span class="m">0</span>.1<span class="w">            </span>/Users/yourusername/path/here/pyosPackage
+...
+...
+...
+</pre></div>
+</div>
+</section>
+</section>
+<section id="p0-step-6-test-out-your-new-package">
+<h2>Step 6: Test out your new package</h2>
+<p>After installing your package, type “python” at the command prompt in your chosen terminal to start
+a Python session in your active Python environment.</p>
+<p>You can now import your package and access the <code class="docutils literal notranslate"><span class="pre">add_numbers</span></code> function.</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>➜<span class="w"> </span>python
+Python<span class="w"> </span><span class="m">3</span>.11.4<span class="w"> </span><span class="p">|</span><span class="w"> </span>packaged<span class="w"> </span>by<span class="w"> </span>conda-forge
+Type<span class="w"> </span><span class="s2">"help"</span>,<span class="w"> </span><span class="s2">"copyright"</span>,<span class="w"> </span><span class="s2">"credits"</span><span class="w"> </span>or<span class="w"> </span><span class="s2">"license"</span><span class="w"> </span><span class="k">for</span><span class="w"> </span>more<span class="w"> </span>information.
+&gt;&gt;&gt;<span class="w"> </span>from<span class="w"> </span>pyospackage.example<span class="w"> </span>import<span class="w"> </span>add_numbers
+&gt;&gt;&gt;<span class="w"> </span>add_numbers<span class="o">(</span><span class="m">1</span>,<span class="w"> </span><span class="m">2</span><span class="o">)</span>
+<span class="m">3</span>
+</pre></div>
+</div>
+<div class="admonition-installing-packages-from-github admonition">
+<p class="admonition-title">Installing packages from GitHub</p>
+<p>If you wish to share your code without publishing to PyPI you can
+always install packages directly from GitHub using the syntax:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>python<span class="w"> </span>-m<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span>git+https://github.com/user/repo.git@branch_or_tag
+</pre></div>
+</div>
+<p>To make your package GitHub installable, you can:</p>
+<ol class="arabic simple">
+<li><p>Create a new GitHub repository</p></li>
+<li><p>Push the contents of the project directory that you created above, to GitHub</p></li>
+<li><p>Finally install the package from GitHub using the command above. When you use the command above, don’t forget to substitute the user, repo, and branch_or_tag with your specific values.</p></li>
+</ol>
+<p>For instance below you install the pyospackage from the main branch of the
+pyOpenSci repository.</p>
+<p><code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">-m</span> <span class="pre">pip</span> <span class="pre">install</span> <span class="pre">git+https://github.com/user/repo.git@branch_or_tag</span></code></p>
+</div>
+</section>
+<section id="p0-congratulations-you-created-your-first-python-package">
+<h2>Congratulations! You created your first Python package</h2>
+<p>You have now created a Python package that you can install
+into any Python environment.</p>
+<p>In the upcoming lessons, you will:</p>
+<ul class="simple">
+<li><p>Add a <a class="reference internal" href="https://www.pyopensci.org/python-package-guide/tutorials/add-readme.html"><span class="std std-doc">README file</span></a> and <a class="reference internal" href="https://www.pyopensci.org/python-package-guide/tutorials/add-license-coc.html"><span class="std std-doc">LICENSE</span></a> to your package</p></li>
+<li><p><a class="reference internal" href="https://www.pyopensci.org/python-package-guide/tutorials/pyproject-toml.html"><span class="std std-doc">Add more metadata to your <code class="docutils literal notranslate"><span class="pre">pyproject.toml</span></code></span></a> file to support PyPI publication.</p></li>
+<li><p><a class="reference internal" href="#p1"><span class="doc std std-doc">Learn how to build your package distribution</span></a> files (<strong>sdist</strong> and <strong>wheel</strong>) and publish to <strong>test PyPI</strong>.</p></li>
+<li><p>Finally you will learn how to <a class="reference internal" href="https://www.pyopensci.org/python-package-guide/tutorials/publish-conda-forge.html"><span class="doc std std-doc">publish to <strong>conda-forge</strong></span></a> from <strong>PyPI</strong>.</p></li>
+</ul>
+</section>
+<section id="p0-package-overview">
+<span id="p0-about-the-python-package-directory-structure"></span><h2>About the Python package directory structure</h2>
+<p>To make your Python code installable you need to create a specific directory structure with the following elements:</p>
+<ul class="simple">
+<li><p>A <code class="docutils literal notranslate"><span class="pre">pyproject.toml</span></code> file.</p></li>
+<li><p>A specific directory structure.</p></li>
+<li><p>Some code.</p></li>
+<li><p>An <code class="docutils literal notranslate"><span class="pre">__init__.py</span></code> file in your code directory.</p></li>
+</ul>
+<p>The directory structure you’ll create in this lesson will look like this:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>pyospackage/<span class="w">  </span><span class="c1"># Your project directory</span>
+<span class="w"> </span>└─<span class="w"> </span>pyproject.toml
+<span class="w"> </span>└─<span class="w"> </span>src/<span class="w">  </span><span class="c1"># The source (src) directory ensures your tests always run on the installed version of your code</span>
+<span class="w">    </span>└──<span class="w"> </span>pyospackage/<span class="w">  </span><span class="c1"># Package directory where code lives</span>
+<span class="w">        </span>├──<span class="w"> </span>__init__.py
+<span class="w">        </span>├──<span class="w"> </span>add_numbers.py
+<span class="w">        </span>└──<span class="w"> </span><span class="c1"># Add any other .py modules that you want here</span>
+</pre></div>
+</div>
+<figure class="align-default" id="p0-code-to-python-package">
+<a class="reference internal image-reference" href="packaging-path/0-1.png"><img alt="Diagram showing the basic steps to creating an installable package. There are 4 boxes with arrows pointing towards the right. The boxes read, your code, create package structure, add metadata to pyproject.toml and pip install package." src="packaging-path/0-1.png"/>
+</a>
+<figcaption>
+<p><span class="caption-text">Once you have the basic items of a Python package (code, metadata and a file structure), you can <code class="docutils literal notranslate"><span class="pre">pip</span> <span class="pre">install</span></code> your package into any Python environment on your computer.</span></p>
+</figcaption>
+</figure>
+<section id="p0-about-the-basic-package-directory-structure">
+<h3>About the basic package directory structure</h3>
+<p>Notice a few things about the above layout:</p>
+<ol class="arabic simple">
+<li><p>Your package code lives within a <code class="docutils literal notranslate"><span class="pre">src/packagename</span></code> directory. We suggest that you use <code class="docutils literal notranslate"><span class="pre">src</span></code> (short for <strong>source code</strong>) directory as it <a class="reference external" href="https://www.pyopensci.org/python-package-guide/package-structure-code/python-package-structure.html#the-src-layout-and-testing">ensures that you are running tests on the installed version of your code</a>.</p></li>
+<li><p>Within the <code class="docutils literal notranslate"><span class="pre">src</span></code> directory you have a package directory called <code class="docutils literal notranslate"><span class="pre">pyospackage</span></code>. Use the name of your package for that directory name. This will be the name for importing your package in Python code once installed.</p></li>
+<li><p>In your package directory, you have an <code class="docutils literal notranslate"><span class="pre">__init__.py</span></code> file and all of your Python modules. You will learn more about the <code class="docutils literal notranslate"><span class="pre">__init__.py</span></code> file below.</p></li>
+<li><p>The <code class="docutils literal notranslate"><span class="pre">pyproject.toml</span></code> file lives at the root directory of your package.</p></li>
+<li><p>The name of the root directory for the package is <strong>pyospackage</strong> which is the name of the package. This is not a requirement but you will often see that the GitHub / GitLab repository and the root directory name are the same as the package name.</p></li>
+</ol>
+</section>
+<section id="p0-what-is-an-init-py-file">
+<span id="p0-what-is-an-__init__py-file"></span><h3>What is an <code class="docutils literal notranslate"><span class="pre">__init__.py</span></code> file?</h3>
+<p>The <code class="docutils literal notranslate"><span class="pre">__init__.py</span></code> file tells Python that a directory
+should be treated as a Python package. As such, a directory with an <code class="docutils literal notranslate"><span class="pre">__init__.py</span></code> file can be imported
+directly into Python. The <code class="docutils literal notranslate"><span class="pre">__init__.py</span></code> file does not need to contain any code in order for Python to recognize it; it can be empty.</p>
+<p>For example, following the file structure example above which has an <code class="docutils literal notranslate"><span class="pre">__init__.py</span></code> file within it, you can run:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">pyospackage</span>
+</pre></div>
+</div>
+</section>
+<section id="p0-what-is-a-pyproject-toml-file">
+<span id="p0-what-is-a-pyprojecttoml-file"></span><h3>What is a pyproject.toml file?</h3>
+<p>The <strong>pyproject.toml</strong> file is:</p>
+<ul class="simple">
+<li><p>Where you define your project’s metadata (including its name, authors, license, etc)</p></li>
+<li><p>Where you define dependencies (the packages that it depends on)</p></li>
+<li><p>Used to specify and configure what build backend you want to use to <a class="reference internal" href="#p13"><span class="doc std std-doc">build your package</span></a>.</p></li>
+</ul>
+<p>After the <code class="docutils literal notranslate"><span class="pre">__init__.py</span></code> and <code class="docutils literal notranslate"><span class="pre">pyproject.toml</span></code> files have been added,
+your package can be built and distributed as an installable Python
+package using tools such as pip. Note that the <code class="docutils literal notranslate"><span class="pre">pyproject.toml</span></code> file
+needs to have a few basic items defined for the package to be
+installable including:</p>
+<ul class="simple">
+<li><p>The <code class="docutils literal notranslate"><span class="pre">build-backend</span></code> that you want to use,</p></li>
+<li><p>The project <code class="docutils literal notranslate"><span class="pre">name</span></code> and <code class="docutils literal notranslate"><span class="pre">version</span></code>.</p></li>
+</ul>
+<div class="tip admonition">
+<p class="admonition-title">Why the pyproject.toml file is important</p>
+<p>The <code class="docutils literal notranslate"><span class="pre">pyproject.toml</span></code> file replaces some of the functionality of both the
+<code class="docutils literal notranslate"><span class="pre">setup.py</span></code> file and <code class="docutils literal notranslate"><span class="pre">setup.cfg</span></code> files.
+If you try to pip install a package with no <code class="docutils literal notranslate"><span class="pre">pyproject.toml</span></code>, you will get the following error:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>GitHub/pyospackage/testme
+➜<span class="w"> </span>python<span class="w"> </span>-m<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span>.
+ERROR:<span class="w"> </span>Directory<span class="w"> </span><span class="s1">'.'</span><span class="w"> </span>is<span class="w"> </span>not<span class="w"> </span>installable.
+Neither<span class="w"> </span><span class="s1">'setup.py'</span><span class="w"> </span>nor<span class="w"> </span><span class="s1">'pyproject.toml'</span><span class="w"> </span>found.
+</pre></div>
+</div>
+<p>If your project already has a <code class="docutils literal notranslate"><span class="pre">setup.py</span></code> file, Hatch can be used to automatically create a <code class="docutils literal notranslate"><span class="pre">pyproject.toml</span></code>.</p>
+<ul class="simple">
+<li><p>See <a class="reference internal" href="https://www.pyopensci.org/python-package-guide/tutorials/setup-py-to-pyproject-toml.html"><span class="std std-doc">Using Hatch to Migrate setup.py to a pyproject.toml</span></a></p></li>
+</ul>
+</div>
+</section>
+</section>
+<section id="p0-footnotes">
+<h2>Footnotes</h2>
+</section>
+</section>
+<aside class="footnote-list brackets">
+<aside class="footnote brackets" id="p0-shell-lesson" role="doc-footnote">
+<span class="label"><span class="fn-bracket">[</span><a href="#p0-id1" role="doc-backlink">1</a><span class="fn-bracket">]</span></span>
+<p><a class="reference external" href="https://swcarpentry.github.io/shell-novice/">Carpentries shell lesson</a></p>
+</aside>
+<aside class="footnote brackets" id="p0-numpydoc" role="doc-footnote">
+<span class="label"><span class="fn-bracket">[</span><a href="#p0-id2" role="doc-backlink">2</a><span class="fn-bracket">]</span></span>
+<p><a class="reference external" href="https://numpydoc.readthedocs.io/en/latest/format.html">Numpy style docs</a></p>
+</aside>
+<aside class="footnote brackets" id="p0-googledoc" role="doc-footnote">
+<span class="label"><span class="fn-bracket">[</span><a href="#p0-id3" role="doc-backlink">3</a><span class="fn-bracket">]</span></span>
+<p><a class="reference external" href="https://google.github.io/styleguide/pyguide.html">Google docstring style</a></p>
+</aside>
+<aside class="footnote brackets" id="p0-epytextdoc" role="doc-footnote">
+<span class="label"><span class="fn-bracket">[</span><a href="#p0-id4" role="doc-backlink">4</a><span class="fn-bracket">]</span></span>
+<p><a class="reference external" href="https://epydoc.sourceforge.net/epytext.html">epydoc</a></p>
+</aside>
+<aside class="footnote brackets" id="p0-python-modules" role="doc-footnote">
+<span class="label"><span class="fn-bracket">[</span><a href="#p0-id5" role="doc-backlink">5</a><span class="fn-bracket">]</span></span>
+<p><a class="reference external" href="https://docs.python.org/3/tutorial/modules.html#packages">Python module docs</a></p>
+</aside>
+</aside>
+</article><p><a href="https://www.pyopensci.org/python-package-guide/tutorials/publish-pypi.html">Original · pyOpenSci</a></p><article class="bd-article" id="p1">
+<section id="p1-publish-pypi-tutorial">
+<span id="p1-publish-your-python-package-to-pypi"></span><h1>Publish your Python package to PyPI</h1>
+<p>In the previous Python packaging lessons, you’ve learned:</p>
+<ol class="arabic simple">
+<li><p>What a Python package is</p></li>
+<li><p>How to make your code installable.</p></li>
+</ol>
+<div class="tip admonition">
+<p class="admonition-title">Learning Objectives</p>
+<p>In this lesson you will learn how to:</p>
+<ul class="simple">
+<li><p>Build your package’s <a class="reference internal" href="https://www.pyopensci.org/python-package-guide/documentation/glossary.html#term-Source-distribution-sdist"><span class="xref std std-term">Source distribution (sdist)</span></a> and
+<a class="reference internal" href="https://www.pyopensci.org/python-package-guide/documentation/glossary.html#term-Wheel-.whl"><span class="xref std std-term">Wheel (.whl)</span></a> <a class="reference internal" href="https://www.pyopensci.org/python-package-guide/documentation/glossary.html#term-Distribution-files"><span class="xref std std-term">Distribution files</span></a></p></li>
+<li><p>Setup an account on TestPyPI (the process is similar for PyPI)</p></li>
+<li><p>Publish your package to TestPyPI and PyPI</p></li>
+</ul>
+<p>You will do all of your development work in this lesson using
+<a class="reference internal" href="https://www.pyopensci.org/python-package-guide/tutorials/get-to-know-hatch.html"><span class="doc std std-doc">Hatch</span></a>.</p>
+<p>Once your package is on PyPI you can publish it to conda-forge (which is a channel on conda)
+using <a class="reference external" href="https://conda.github.io/grayskull/">Grayskull</a>.</p>
+<p>You will learn how to publish to conda-forge in the <a class="reference internal" href="https://www.pyopensci.org/python-package-guide/tutorials/publish-conda-forge.html"><span class="doc std std-doc">next lesson</span></a>.</p>
+</div>
+<figure class="align-default" id="p1-build-workflow-tutorial">
+<a class="reference internal image-reference" href="packaging-path/1-0.png"><img alt="Graphic showing the high level packaging workflow. On the left you see a graphic with code, metadata and tests in it. Those items all go into your package. An arrow to the right takes you to a build distribution files box. Another arrow to the right takes you to a publish to PyPI box which has an arrow containing sdist and wheel that notes those files go to PyPI for hosting. From PyPI is an arrow containing sdist since you can then connect to conda-forge for an automated build that sends distributions from PyPI to conda-forge." src="packaging-path/1-0.png"/>
+</a>
+<figcaption>
+<p><span class="caption-text">You need to build your Python package in order to publish it to PyPI (or Conda). The build process organizes your code and metadata into a distribution format that can be uploaded to PyPI and subsequently downloaded and installed by users.</span></p>
+</figcaption>
+</figure>
+<section id="p1-testpypi-vs-pypi">
+<h2>TestPyPI vs PyPI</h2>
+<p>There are two repositories associated with PyPI to which you can upload
+your Python package.</p>
+<ol class="arabic simple">
+<li><p><strong><a class="reference external" href="https://test.pypi.org">TestPyPI</a>:</strong> TestPyPI is a package repository provided by PyPI that you can use for testing that your package can be uploaded, downloaded, and installed correctly. This is a great place to practice and learn how to publish a package without exposing your incomplete package on the real PyPI service.</p></li>
+<li><p><strong><a class="reference external" href="https://pypi.org">PyPI</a>:</strong> This is the live, production PyPI repository where you can officially publish your Python package, and from which users will get your package. IMPORTANT: Only publish your package to PyPI when you are ready for it to be used by others and/or confident that it will become a package that you will maintain. PyPI is not a place to practice learning how to publish a Python package.</p></li>
+</ol>
+<p>The steps for publishing on TestPyPI vs. PyPI are similar with the
+exception of a different url. We will point out where they differ.</p>
+</section>
+<section id="p1-steps-for-publishing-a-python-package-on-testpypi-or-pypi">
+<span id="p1-4-steps-for-publishing-a-python-package-on-testpypi-or-pypi"></span><h2>4 Steps for publishing a Python package on TestPyPI (or PyPI)</h2>
+<p>In this lesson you will learn how to publish your package to TestPyPI
+using <a class="reference external" href="https://hatch.pypa.io/latest/">Hatch</a>. There are 4 things that
+you need to do to publish your Python package:
+to TestPyPI. You need to:</p>
+<ol class="arabic simple">
+<li><p><strong>Create a package development environment</strong></p></li>
+<li><p><a class="reference internal" href="#p13"><span class="doc std std-doc"><strong>Build your package using <code class="docutils literal notranslate"><span class="pre">hatch</span> <span class="pre">build</span></code></strong></span></a>. Building a package is the process of turning your code into two types of distribution files: sdist and wheel. The wheel distribution file is particularly important for users who will use <a class="reference internal" href="https://www.pyopensci.org/python-package-guide/documentation/glossary.html#term-pip"><span class="xref std std-term">pip</span></a> to install your package.</p></li>
+<li><p><strong>Create an account on TestPyPI (or PyPI)</strong>: You will need to create a TestPyPI account and associated <a class="reference internal" href="https://www.pyopensci.org/python-package-guide/documentation/glossary.html#term-API-token"><span class="xref std std-term">API token</span></a> which provides permissions for you to upload your package. When you later publish your package to PyPI, you will need a separate PyPI account and token.</p></li>
+<li><p><strong>Publish to TestPyPI using <code class="docutils literal notranslate"><span class="pre">hatch</span> <span class="pre">publish</span></code></strong></p></li>
+</ol>
+<p>In a <a class="reference internal" href="https://www.pyopensci.org/python-package-guide/tutorials/trusted-publishing.html"><span class="doc std std-doc">future lesson</span></a>, you will learn how to create an automated GitHub Actions workflow that publishes an updated version of your package to PyPI every time you create a GitHub release.</p>
+<div class="tip admonition">
+<p class="admonition-title">Learn more about building Python packages in our guide</p>
+<ul class="simple">
+<li><p><a class="reference internal" href="#p13"><span class="doc std std-doc">Learn more about what building a Python package is</span></a></p></li>
+<li><p><a class="reference internal" href="#p13-python-wheel"><span class="std std-ref">Learn more about the package distribution file that PyPI needs called the wheel</span></a></p></li>
+<li><p><a class="reference internal" href="#p13-python-source-distribution"><span class="std std-ref">Learn more about the package distribution file that conda-forge will need on PyPI called the sdist (source distribution)</span></a></p></li>
+</ul>
+</div>
+</section>
+<section id="p1-step-1-create-a-python-package-development-environment">
+<h2>Step 1: Create a Python package development environment</h2>
+<p>The first step in building your package is to create a development environment. The Python environment will contain all of the dependencies needed to both install and work on your package.</p>
+<p>Use Hatch to create your environment.</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="c1"># This will create a default environment with your package installed in editable mode</span>
+&gt;<span class="w"> </span>hatch<span class="w"> </span>env<span class="w"> </span>create
+<span class="c1"># If you have already created an environment this command will return Environment `default` already exists</span>
+</pre></div>
+</div>
+<p>Then view all of the current environments that hatch has access to:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>&gt;<span class="w"> </span>hatch<span class="w"> </span>env<span class="w"> </span>show
+<span class="w">     </span>Standalone
+┏━━━━━━━━━┳━━━━━━━━━┓
+┃<span class="w"> </span>Name<span class="w">    </span>┃<span class="w"> </span>Type<span class="w">    </span>┃
+┡━━━━━━━━━╇━━━━━━━━━┩
+│<span class="w"> </span>default<span class="w"> </span>│<span class="w"> </span>virtual<span class="w"> </span>│
+└─────────┴─────────┘
+</pre></div>
+</div>
+<p>Then activate the environment. Note that when you call a shell from a
+Hatch environment, it will automatically install your package into the environment in development or editable mode.</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="c1"># Hatch shell can be used to activate your environment</span>
+&gt;<span class="w"> </span>hatch<span class="w"> </span>shell
+...<span class="w"> </span>Installing<span class="w"> </span>project<span class="w"> </span><span class="k">in</span><span class="w"> </span>development<span class="w"> </span>mode
+<span class="nb">source</span><span class="w"> </span><span class="s2">"/Path/to/env/here/hatch/env/virtual/pyosPackage/Mk7F5Y0T/sphinx-2i2c-theme/bin/activate"</span>
+</pre></div>
+</div>
+<p>View what’s in the environment using <code class="docutils literal notranslate"><span class="pre">pip</span> <span class="pre">list</span></code>:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>➜<span class="w"> </span>pip<span class="w"> </span>list
+Package<span class="w">         </span>Version<span class="w">      </span>Editable<span class="w"> </span>project<span class="w"> </span>location
+---------------<span class="w"> </span>------------<span class="w"> </span>----------------------------------------------------
+numpy<span class="w">           </span><span class="m">1</span>.26.3
+pandas<span class="w">          </span><span class="m">2</span>.1.4
+pip<span class="w">             </span><span class="m">23</span>.3.1
+pyosPackage<span class="w">     </span><span class="m">0</span>.1.0<span class="w">        </span>/path/to/your/project/here/pyosPackage
+python-dateutil<span class="w"> </span><span class="m">2</span>.8.2
+pytz<span class="w">            </span><span class="m">2023</span>.3.post1
+six<span class="w">             </span><span class="m">1</span>.16.0
+tzdata<span class="w">          </span><span class="m">2023</span>.4
+</pre></div>
+</div>
+<p>At any time you can exit the environment using <code class="docutils literal notranslate"><span class="pre">exit</span></code>.</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>➜<span class="w"> </span>hatch<span class="w"> </span>shell
+<span class="nb">source</span><span class="w"> </span><span class="s2">"/Users/leahawasser/Library/Application Support/hatch/env/virtual/pyospackage/twO2iQR3/pyospackage/bin/activate"</span>
+
+<span class="c1"># Notice here you're in the (pyospackage) environment which is the default</span>
+pyosPackage<span class="w"> </span><span class="o">(</span>☊<span class="w"> </span>main<span class="o">)</span><span class="w"> </span><span class="o">[</span>✎<span class="w"> </span>×1<span class="w"> </span><span class="o">]</span><span class="w"> </span>is<span class="w"> </span>📦<span class="w"> </span>v0.1.4<span class="w"> </span>via<span class="w"> </span>🐍<span class="w"> </span>pyenv<span class="w"> </span><span class="o">(</span>pyospackage<span class="o">)</span>
+➜<span class="w"> </span><span class="nb">exit</span>
+
+pyosPackage<span class="w"> </span><span class="o">(</span>☊<span class="w"> </span>main<span class="o">)</span><span class="w"> </span><span class="o">[</span>✎<span class="w"> </span>×1<span class="w"> </span><span class="o">]</span><span class="w"> </span>is<span class="w"> </span>📦<span class="w"> </span>v0.1.4<span class="w"> </span>via<span class="w"> </span>🐍<span class="w"> </span>pyenv<span class="w"> </span>took<span class="w"> </span>43s
+➜
+</pre></div>
+</div>
+<section id="p1-hatch-and-environments">
+<h3>Hatch and environments</h3>
+<p>Behind the scenes when hatch creates a new virtual environment,
+by default it uses venv<a class="footnote-reference brackets" href="#p1-venv" id="p1-id2" role="doc-noteref"><span class="fn-bracket">[</span>1<span class="fn-bracket">]</span></a> which is the default environment management tool that comes with Python installations.</p>
+<p>Hatch will:</p>
+<ol class="arabic simple">
+<li><p>Create a new virtualenv (venv) that is located on your computer.</p></li>
+<li><p>Install your package into the environment in editable mode (similar to <code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">-m</span> <span class="pre">pip</span> <span class="pre">install</span> <span class="pre">-e</span></code>). This means it installs both your project and your project’s dependencies as declared in your pyproject.toml file.</p></li>
+</ol>
+</section>
+</section>
+<section id="p1-step-2-build-your-package-s-sdist-and-wheel-distributions">
+<span id="p1-step-2-build-your-packages-sdist-and-wheel-distributions"></span><h2>Step 2: Build your package’s sdist and wheel distributions</h2>
+<p>Once you have your development environment setup, you are ready to build your package using Hatch. Remember that building is the process of turning your Python package file structure into two distribution files:</p>
+<ol class="arabic simple">
+<li><p>The <a class="reference internal" href="#p13-python-wheel"><span class="std std-ref">wheel distribution</span></a> is a pre-built version of your package. It useful for users as it can be directly installed using a tool such as <code class="docutils literal notranslate"><span class="pre">pip</span></code>. This file has the extension <code class="docutils literal notranslate"><span class="pre">.whl</span></code>.</p></li>
+<li><p>The <a class="reference internal" href="#p13-python-source-distribution"><span class="std std-ref">source distribution</span></a> contains the files that make up your package in an unbuilt format. This file will have the extension <code class="docutils literal notranslate"><span class="pre">.tar.gz</span></code>.</p></li>
+</ol>
+<p>You will use Hatch as a <strong>Front end</strong> tool that builds
+your package’s sdist and wheel using the <a class="reference external" href="https://hatch.pypa.io/latest/">hatchling</a> build back-end.
+The hatchling build back-end is used because you declared it in your pyproject.toml file in the <a class="reference internal" href="#p0"><span class="doc std std-doc">previous lesson</span></a>.</p>
+<p>To build your package run <code class="docutils literal notranslate"><span class="pre">hatch</span> <span class="pre">build</span></code>:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>➜<span class="w"> </span>hatch<span class="w"> </span>build
+────────────────<span class="w"> </span>sdist<span class="w"> </span>─────────────────
+dist/pyospackage-0.1.tar.gz
+────────────────<span class="w"> </span>wheel<span class="w"> </span>─────────────────
+dist/pyospackage-0.1-py3-none-any.whl
+</pre></div>
+</div>
+<div class="tip admonition">
+<p class="admonition-title">Learn more about building a Python package</p>
+<p>You can learn more about
+building in the <a class="reference internal" href="#p13"><span class="doc std std-doc">build page of our packaging guide</span></a>.</p>
+</div>
+<p>The sdist is important if you wish to <a class="reference internal" href="https://www.pyopensci.org/python-package-guide/tutorials/publish-conda-forge.html"><span class="doc std std-doc">publish
+your package to conda-forge</span></a>. You will learn about this in a later lesson.</p>
+<section id="p1-congratulations-you-ve-created-your-python-package-distribution-files">
+<span id="p1--congratulations---youve-created-your-python-package-distribution-files-"></span><h3><i class="fa-solid fa-wand-magic-sparkles"></i> Congratulations - you’ve created your Python package distribution files <i class="fa-solid fa-wand-magic-sparkles"></i></h3>
+<p>You’ve now built your Python package and created your package distribution files. The next step is to setup
+your account on TestPyPI so you can publish your package.</p>
+</section>
+</section>
+<section id="p1-step-3-setup-your-testpypi-account">
+<h2>Step 3. Setup your TestPyPI account</h2>
+<p>Next, you’ll setup an account on TestPyPI. Remember that you
+are using TestPyPI here instead of the real PyPI as a way to
+safely learn how to publish a package without accidentally “releasing” your package before it’s ready.</p>
+<div class="admonition-testpypi-vs-pypi admonition">
+<p class="admonition-title">TestPyPI vs. PyPI</p>
+<p>If you have a package that you are confident belongs on PyPI, all of the steps below will also work for you. When you publish using Hatch, you will call <code class="docutils literal notranslate"><span class="pre">hatch</span> <span class="pre">publish</span></code> to publish directly to PyPI instead of <code class="docutils literal notranslate"><span class="pre">hatch</span> <span class="pre">publish</span> <span class="pre">-r</span> <span class="pre">test</span></code> which publishes to TestPyPI.</p>
+</div>
+<ol class="arabic simple">
+<li><p><a class="reference external" href="https://test.pypi.org/">Open up a web browser and go to the TestPyPI website</a>.</p></li>
+<li><p><a class="reference external" href="https://test.pypi.org/account/register/">Create an account</a> if you don’t already have one. Be sure to store your password in a safe place!</p></li>
+<li><p>Once you have an account setup, login to it.</p></li>
+<li><p>Search on <a class="reference external" href="https://test.pypi.org/">https://test.pypi.org/</a> (and also on <a class="reference external" href="https://pypi.org/">https://pypi.org/</a>) to ensure that the package name that you have selected doesn’t already exist. If you are using our test pyosPackage, then we suggest that you add your name or GitHub username to the end of the package name to ensure it’s unique.</p></li>
+</ol>
+<p>Example: <code class="docutils literal notranslate"><span class="pre">pyosPackage_yourNameHere</span></code>.</p>
+<div class="secondary admonition">
+<p class="admonition-title">How to rename your Python package if the name is already taken in (test) PyPI</p>
+<p class="rubric" id="p1-required">Required</p>
+<ol class="arabic simple">
+<li><p>Search your publishing location(s) to make sure your new name isn’t taken (<a class="reference external" href="https://test.pypi.org/">TestPyPI</a>, <a class="reference external" href="https://pypi.org/">PyPI</a>, <a class="reference external" href="https://conda-forge.org/packages/">conda-forge</a>)</p></li>
+<li><p>Update the project name in your pyproject.toml file (e.g. <code class="docutils literal notranslate"><span class="pre">name</span> <span class="pre">=</span> <span class="pre">"pyospackage_yourNameHere"</span></code>)</p></li>
+<li><p>Update the module folder name to be the same (e.g. <code class="docutils literal notranslate"><span class="pre">src/pyospackage_yourNameHere</span></code>)</p></li>
+<li><p>Rebuild your project (<code class="docutils literal notranslate"><span class="pre">hatch</span> <span class="pre">build</span></code>)</p></li>
+<li><p>Publish your package to capture the name (continue this tutorial!)</p></li>
+</ol>
+<p class="rubric" id="p1-recommended">Recommended</p>
+<ul class="simple">
+<li><p>Update the GitHub repository name to align with the new package name</p></li>
+<li><p>Update your local project folder to match the new package name (e.g. <code class="docutils literal notranslate"><span class="pre">pyospackage_yourNameHere/src</span></code>)</p></li>
+<li><p>Update mentions of your repository name in other files (e.g. <code class="docutils literal notranslate"><span class="pre">README.md</span></code>)</p></li>
+</ul>
+</div>
+<figure class="align-default" id="p1-test-pypi-search">
+<a class="reference internal image-reference" href="packaging-path/1-1.png"><img alt="This is a screenshot of the TestPyPI website. At the top in the search bar, you can see the search for pyosPackage. The search return says there were no results for pyosPackage Did you mean probpackage" src="packaging-path/1-1.png"/>
+</a>
+<figcaption>
+<p><span class="caption-text">Before you try to upload to TestPyPI, check to see if the name of your package is already taken. You can do that using
+the search box at the top of the TestPyPI website.</span></p>
+</figcaption>
+</figure>
+<div class="admonition-setup-2-factor-2fa-authentication admonition">
+<p class="admonition-title">Setup 2-factor (2FA) authentication</p>
+<p>2-factor authentication is a secure login process that allows you to
+use a backup device that only you can access to validate that the person logging in is really you. It addresses the issue of password phishing where someone else gains access to a password and can login to your account.</p>
+<p>This matters on PyPI because someone could login to your account and upload a version of your package that has security issues. These issues will then impact all of your users when they download and install that version of the package.</p>
+<p>2-factor authentication is required for PyPI authentication
+as of 1 January 2024.</p>
+</div>
+</section>
+<section id="p1-step-4-create-a-package-upload-token">
+<h2>Step 4. Create a package upload token</h2>
+<p>To upload your package to TestPyPI (or PyPI), you will need to create a token for your account first, and should then create a package-specific token. (If you completed this step previously, you can reuse the tokens when you upload your package again.)</p>
+<div class="admonition-why-create-package-specific-tokens admonition">
+<p class="admonition-title">Why create package-specific tokens?</p>
+<p>It’s ideal to create a package-specific token. When you create an account-wide token this allows anyone with access to the account to then access all of your TestPyPI (or PyPI) projects. By creating a package-specific token, you are limiting the scope of the token to only your specific package. This is just a safe way to set things up for you particularly if you are collaborating with others on package development.</p>
+</div>
+<section id="p1-follow-the-steps-below-to-create-your-token">
+<h3>Follow the steps below to create your token</h3>
+<ul class="simple">
+<li><p>Login to TestPyPI and go to your account settings</p></li>
+<li><p>Scroll down to the <strong>API tokens</strong> section</p></li>
+<li><p>Click on the <strong>Add API Token</strong> button</p>
+<ul>
+<li><p>If you are new to using TestPyPI and don’t have any packages there yet, OR if you have other packages on TestPyPI but are uploading a new package, you will need to create an account-wide token.</p></li>
+</ul>
+</li>
+<li><p>When you create your token, be sure to copy the token value and store it in a secure place before closing that browser.</p></li>
+</ul>
+<p>Your token should look something like this:</p>
+<p><code class="docutils literal notranslate"><span class="pre">pypi-abunchofrandomcharactershere...</span></code></p>
+<p>It should start with <code class="docutils literal notranslate"><span class="pre">pypi</span></code> followed by a dash and a bunch of characters.</p>
+</section>
+<section id="p1-upload-to-testpypi-using-hatch">
+<h3>Upload to TestPyPI using Hatch</h3>
+<p>Once you have your token, you are ready to publish to
+TestPyPI.</p>
+<ul class="simple">
+<li><p>Run <code class="docutils literal notranslate"><span class="pre">hatch</span> <span class="pre">publish</span> <span class="pre">-r</span> <span class="pre">test</span></code></p></li>
+</ul>
+<p><code class="docutils literal notranslate"><span class="pre">-r</span></code> stands for repository. In this case because you are publishing to TestPyPI you will use <code class="docutils literal notranslate"><span class="pre">-r</span> <span class="pre">test</span></code>. Hatch will then ask for a username and credentials.</p>
+<ul class="simple">
+<li><p>Add the word <code class="docutils literal notranslate"><span class="pre">__token__</span></code> for your username. This tells TestPyPI that you are using a token value rather than a username.</p></li>
+<li><p>Paste your TestPyPI token value in at the <code class="docutils literal notranslate"><span class="pre">Enter</span> <span class="pre">your</span> <span class="pre">credentials</span></code> prompt:</p></li>
+</ul>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>❯<span class="w"> </span>hatch<span class="w"> </span>publish<span class="w"> </span>-r<span class="w"> </span><span class="nb">test</span>
+Enter<span class="w"> </span>your<span class="w"> </span>username:<span class="w"> </span>__token__
+Enter<span class="w"> </span>your<span class="w"> </span>credentials:<span class="w"> </span>&lt;paste-your-token-value-here&gt;
+dist/pyospackage-0.1-py3-none-any.whl<span class="w"> </span>...<span class="w"> </span>already<span class="w"> </span>exists
+dist/pyospackage-0.1.tar.gz<span class="w"> </span>...<span class="w"> </span>already<span class="w"> </span>exists
+</pre></div>
+</div>
+<p>If your credentials are valid, and you have already run <code class="docutils literal notranslate"><span class="pre">hatch</span> <span class="pre">build</span></code>
+and thus have your 2 distribution files in a <code class="docutils literal notranslate"><span class="pre">dist/</span></code> directory then
+Hatch will publish your package to TestPyPI.</p>
+<p>Hatch also has a caching system so once you enter your credentials it
+will remember them.</p>
+</section>
+</section>
+<section id="p1-install-your-package-from-testpypi">
+<h2>Install your package from TestPyPI</h2>
+<p>Once your package upload is complete, you can install it from
+TestPyPI. You can find the installation instructions on the TestPyPI
+landing page for your newly uploaded package.</p>
+<figure class="align-default" id="p1-testpypi-landing-page">
+<a class="reference internal image-reference" href="packaging-path/1-2.png"><img alt="A screenshot of the TestPyPI page for pyosPackage. It says pyosPackage 0.1.0 at the top with the pip install instructions below. The landing page of the package has information from the package's README file. " src="packaging-path/1-2.png"/>
+</a>
+<figcaption>
+<p><span class="caption-text">This is an example landing page for the pyosPackage that was just uploaded. Notice at the top of the page there are instructions for how to install the package from TestPyPI. You can simply copy that code and use it to install your package from TestPyPI locally.</span></p>
+</figcaption>
+</figure>
+<p>As an example, <a class="reference external" href="https://test.pypi.org/project/pyosPackage/">check out our pyOpenSci pyosPackage landing page on TestPyPI</a>. Notice that
+the page has information about the current package version and also
+installation instructions as follows:</p>
+<p><code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">-m</span> <span class="pre">pip</span> <span class="pre">install</span> <span class="pre">-i</span> <span class="pre">https://test.pypi.org/simple/</span> <span class="pre">pyosPackage</span></code></p>
+<div class="admonition important">
+<p class="admonition-title">Important</p>
+<p>Publishing to TestPyPI vs PyPI
+While you can install from TestPyPI it’s not recommended that you publish to
+TestPyPI as a permanent way to install your package. In fact, you cannot, because TestPyPI may delete accounts after a time. TestPyPI is a perfect place to learn how to publish your package and test the installation process. But your end goal should be to publish to PyPI once you have figured out your workflow and your package is ready to deploy.</p>
+</div>
+<section id="p1-time-to-install-your-package">
+<h3>Time to install your package</h3>
+<ul class="simple">
+<li><p>On your computer, activate the development environment that
+you wish to install your newly published package in.</p></li>
+<li><p>Run the installation instructions for your package from TestPyPI.</p></li>
+</ul>
+<div class="sd-tab-set docutils">
+<input checked="checked" id="p1-sd-tab-item-0" name="sd-tab-set-0" type="radio"/>
+<label aria-controls="sd-tab-item-0-content" class="sd-tab-label" for="sd-tab-item-0">
+Conda</label><div class="sd-tab-content docutils" id="p1-sd-tab-item-0-content">
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>&gt;<span class="w"> </span>conda<span class="w"> </span>activate<span class="w"> </span>pyospkg-dev
+&gt;<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span>-i<span class="w"> </span>https://test.pypi.org/simple/<span class="w"> </span>youPackageNameHere
+&gt;<span class="w"> </span>conda<span class="w"> </span>list
+</pre></div>
+</div>
+</div>
+<input id="p1-sd-tab-item-1" name="sd-tab-set-0" type="radio"/>
+<label aria-controls="sd-tab-item-1-content" class="sd-tab-label" for="sd-tab-item-1">
+venv Mac / Linux</label><div class="sd-tab-content docutils" id="p1-sd-tab-item-1-content">
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>&gt;<span class="w"> </span>hatch<span class="w"> </span>shell
+&gt;<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span>-i<span class="w"> </span>https://test.pypi.org/simple/<span class="w"> </span>youPackageNameHere
+&gt;<span class="w"> </span>pip<span class="w"> </span>list
+</pre></div>
+</div>
+</div>
+</div>
+<div class="admonition-the-value-of-end-to-end-tools-like-hatch-flit-and-poetry admonition">
+<p class="admonition-title">The value of end-to-end tools like hatch, flit and poetry</p>
+<p>In this lesson you are using Hatch and hatchling to create, build and publish your Python package. <a class="reference internal" href="https://www.pyopensci.org/python-package-guide/package-structure-code/python-package-build-tools.html"><span class="std std-doc">Click here to learn about other packaging tools in the ecosystem.</span></a></p>
+</div>
+</section>
+</section>
+<section id="p1-package-specific-token-vs-trusted-publisher">
+<h2>Package-specific token vs trusted publisher</h2>
+<p>For long run maintenance of your package, you have two options
+related to PyPI publication.</p>
+<ol class="arabic simple">
+<li><p>You can create a package-specific token which you will use to publish your package (manually) to PyPI. This is a great option if you don’t wish to automate your PyPI publication workflow.</p></li>
+<li><p>You can also create an automated publication workflow on GitHub using GitHub Actions. This is a great way to make the publication process easier and it also supports a growing maintainer team. In this case we suggest you don’t worry about the token and instead setup a specific GitHub Actions that publishes your package when you make a release. You can then create a “trusted publisher” workflow on PyPI.</p></li>
+</ol>
+<div class="tip admonition">
+<p class="admonition-title">Trusted Publishing</p>
+<p>While publishing from GitHub Action is possible using tokens, we recommend the <em>Trusted Publishing</em> approach as it also confers significant security and usability benefits.</p>
+<p>On the usability front, when Trusted Publishing is enabled, users no longer need to manually create API tokens on PyPI and store them in the GitHub release workflow.</p>
+<p>On the security front, Trusted Publishing reduces a risk related to the API token being long lived: with API tokens, as soon as an attacker gets access to it, they can publish many packages and versions in your name (depending on the scope of the token), until you discover the token compromise and rotate the credential. Trusted Publishing avoids this problem by minting very short lived tokens which expire automatically.</p>
+<p>For these benefits, it is recommended that users use <em>only</em> the GitHub Actions release workflow to publish packages.</p>
+</div>
+<p>You will learn how to create the automated trusted publisher workflow in a followup lesson.</p>
+<section id="p1-optional-if-you-want-to-use-a-manual-token-based-publication-workflow">
+<h3>OPTIONAL: If you want to use a manual token-based publication workflow</h3>
+<p>If you plan to use your token regularly to publish to PyPI, we strongly recommend going through the above steps again to create
+a token specific to your new package.</p>
+<p>To do this:</p>
+<ol class="arabic simple">
+<li><p>Go to TestPyPI.</p></li>
+<li><p>Navigate to the “Your Projects” section of your account</p></li>
+<li><p>Click on the manage button for the project that you wish to add a token for</p></li>
+<li><p>Go to settings</p></li>
+<li><p>Click on “Create a token for your-package-name-here”</p></li>
+<li><p>Create the token and follow the steps above publish your package using the repository specific token.</p></li>
+</ol>
+<p>And you’re all done!</p>
+<div class="tip admonition">
+<p class="admonition-title">Trusted Publishing instead of token-based publication</p>
+<p>Trusted Publishing will generate short lived tokens, scoped to the project, on
+demand, only when a specific release workflows gets triggered. This solves all
+the security and usability issues associated with storing credentials in
+files/GitHub secrets.</p>
+</div>
+</section>
+</section>
+<section id="p1-you-have-published-your-package-to-testpypi">
+<h2>You have published your package to TestPyPI!</h2>
+<p>Congratulations. You have now successfully published your package to TestPyPI. If you have a package that is ready for real-world use on the real PyPI, then you can follow the same steps (with the differences noted above) to publish it on PyPI.</p>
+<p>Once you publish on PyPI, you can then easily add your package to the conda-forge ecosystem using the <a class="reference external" href="https://conda-forge.org/blog/posts/2020-03-05-grayskull/">grayskull</a> tool.</p>
+<p>You will learn how to do that in the next lesson.</p>
+</section>
+<section id="p1-footnotes">
+<h2>Footnotes</h2>
+</section>
+</section>
+<aside class="footnote-list brackets">
+<aside class="footnote brackets" id="p1-venv" role="doc-footnote">
+<span class="label"><span class="fn-bracket">[</span><a href="#p1-id2" role="doc-backlink">1</a><span class="fn-bracket">]</span></span>
+<p>https://docs.python.org/3/library/venv.html</p>
+</aside>
+</aside>
+</article></main><!-- lesson-nav -->
+<nav aria-label="Reading order" style="font:16px/1.6 system-ui;text-align:center;padding:16px 4px"><a href="crawler.html">← Previous · A Web Crawler With asyncio Coroutines</a> · <a href="README.html">Contents</a> · <a href="fastapi-ml.html">Next · Plugging AI Models into Endpoints →</a></nav>
+<!-- /lesson-nav --></body></html>
