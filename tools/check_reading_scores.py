@@ -48,7 +48,6 @@ def check():
     html_lessons = {
         "attention.html",
         "basics.html",
-        "illustrated-gpt2.html",
         "feedforward.html",
         "explainable-ai.html",
     }

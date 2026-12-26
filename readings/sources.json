@@ -55,10 +55,6 @@
         "path": "chapter_computer-vision/fine-tuning.md"
       },
       {
-        "file": "bert.md",
-        "path": "chapter_natural-language-processing-pretraining/bert.md"
-      },
-      {
         "file": "transposed-conv.md",
         "path": "chapter_computer-vision/transposed-conv.md"
       },
@@ -97,24 +93,9 @@
         "url": "https://jalammar.github.io/illustrated-transformer/"
       },
       {
-        "file": "illustrated-retrieval-transformer.md",
-        "path": "_posts/2022-01-03-illustrated-retrieval-transformer.md",
-        "url": "https://jalammar.github.io/illustrated-retrieval-transformer/"
-      },
-      {
-        "file": "illustrated-word2vec.md",
-        "path": "_posts/2019-03-27-illustrated-word2vec.md",
-        "url": "https://jalammar.github.io/illustrated-word2vec/"
-      },
-      {
         "file": "illustrated-stable-diffusion.md",
         "path": "_posts/2022-10-04-illustrated-stable-diffusion.md",
         "url": "https://jalammar.github.io/illustrated-stable-diffusion/"
-      },
-      {
-        "file": "illustrated-bert.md",
-        "path": "_posts/2018-12-03-illustrated-bert.md",
-        "url": "https://jalammar.github.io/illustrated-bert/"
       },
       {
         "file": "gentle-visual-intro-to-data-analysis-python-pandas.md",
@@ -252,20 +233,12 @@
     ],
     "articles": [
       {
-        "file": "advanced-rag.md",
-        "path": "notebooks/en/advanced_rag.ipynb"
-      },
-      {
         "file": "fine-tuning-vlm-object-detection-grounding.md",
         "path": "notebooks/en/fine_tuning_vlm_object_detection_grounding.ipynb"
       },
       {
         "file": "semantic-segmentation-fine-tuning-inference.md",
         "path": "notebooks/en/semantic_segmentation_fine_tuning_inference.ipynb"
-      },
-      {
-        "file": "rag-evaluation.md",
-        "path": "notebooks/en/rag_evaluation.ipynb"
       },
       {
         "file": "multimodal-rag-using-document-retrieval-and-smol-vlm.md",
@@ -566,12 +539,6 @@
         "path": "examples/vision/md/image_classification_efficientnet_fine_tuning.md",
         "url": "https://keras.io/examples/vision/image_classification_efficientnet_fine_tuning/",
         "by": "Yixing Fu"
-      },
-      {
-        "file": "lora-gpt2.md",
-        "path": "examples/nlp/md/parameter_efficient_finetuning_of_gpt2_with_lora.md",
-        "url": "https://keras.io/examples/nlp/parameter_efficient_finetuning_of_gpt2_with_lora/",
-        "by": "Abheesht Sharma and Matthew Watson"
       },
       {
         "file": "probing-vits.md",

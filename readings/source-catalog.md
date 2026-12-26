@@ -15,14 +15,12 @@
 | [1-image-filters](1-image-filters.html) | [github.com](https://github.com/scikit-image/skimage-tutorials/blob/26e2d4d27113a86b9dd99dc7e559ab25aa782436/lectures/solutions/1_image_filters.ipynb) |
 | [10-defensive](10-defensive.html) | [github.com](https://github.com/swcarpentry/python-novice-inflammation/blob/c3708dae3c6db02d0a6b59c8edd8548737413aa2/episodes/10-defensive.md) |
 | [3d-measurements-stereo-vision](3d-measurements-stereo-vision.html) | [github.com](https://github.com/huggingface/computer-vision-course/blob/8569c3cbd2f8960bcb55dec429015620e1a1b129/chapters/en/unit8/3d_measurements_stereo_vision.mdx) |
-| [advanced-rag](advanced-rag.html) | [github.com](https://github.com/huggingface/cookbook/blob/b23df069425fe24cd9a38f8a86c5cb9e163917a0/notebooks/en/advanced_rag.ipynb) |
 | [anchor](anchor.html) | [github.com](https://github.com/d2l-ai/d2l-en/blob/23d7a5aecceee57d1292c56e90cce307f183bb0a/chapter_computer-vision/anchor.md) |
 | [async](async.html) | [fastapi.tiangolo.com](https://fastapi.tiangolo.com/async/) |
 | [async-computation](async-computation.html) | [github.com](https://github.com/d2l-ai/d2l-en/blob/23d7a5aecceee57d1292c56e90cce307f183bb0a/chapter_computational-performance/async-computation.md) |
 | [attention](attention.html) | [jalammar.github.io](https://jalammar.github.io/visualizing-neural-machine-translation-mechanics-of-seq2seq-models-with-attention/) |
 | [attention-pooling](attention-pooling.html) | [github.com](https://github.com/d2l-ai/d2l-en/blob/23d7a5aecceee57d1292c56e90cce307f183bb0a/chapter_attention-mechanisms-and-transformers/attention-pooling.md) |
 | [basics](basics.html) | [jalammar.github.io](https://jalammar.github.io/visual-interactive-guide-basics-neural-networks/) |
-| [bert](bert.html) | [github.com](https://github.com/d2l-ai/d2l-en/blob/23d7a5aecceee57d1292c56e90cce307f183bb0a/chapter_natural-language-processing-pretraining/bert.md) |
 | [calibration](calibration.html) | [github.com](https://github.com/opencv/opencv/blob/3b97711e5f3006badbf7a6bd03fc7fc9f192571b/doc/py_tutorials/py_calib3d/py_calibration/py_calibration.markdown) |
 | [canny](canny.html) | [github.com](https://github.com/opencv/opencv/blob/3b97711e5f3006badbf7a6bd03fc7fc9f192571b/doc/py_tutorials/py_imgproc/py_canny/py_canny.markdown) |
 | [channels](channels.html) | [github.com](https://github.com/d2l-ai/d2l-en/blob/23d7a5aecceee57d1292c56e90cce307f183bb0a/chapter_convolutional-neural-networks/channels.md) |
@@ -71,12 +69,8 @@
 | [houghlines](houghlines.html) | [github.com](https://github.com/opencv/opencv/blob/3b97711e5f3006badbf7a6bd03fc7fc9f192571b/doc/py_tutorials/py_imgproc/py_houghlines/py_houghlines.markdown) |
 | [how-umap-works](how-umap-works.html) | [umap-learn.readthedocs.io](https://umap-learn.readthedocs.io/en/latest/how_umap_works.html) |
 | [hyperparameters-and-model-validation](hyperparameters-and-model-validation.html) | [github.com](https://github.com/jakevdp/PythonDataScienceHandbook/blob/d66231454ef753818dc9213c9b5942e067266966/notebooks_v1/05.03-Hyperparameters-and-Model-Validation.ipynb) |
-| [illustrated-bert](illustrated-bert.html) | [jalammar.github.io](https://jalammar.github.io/illustrated-bert/) |
-| [illustrated-gpt2](illustrated-gpt2.html) | [jalammar.github.io](https://jalammar.github.io/illustrated-gpt2/) |
-| [illustrated-retrieval-transformer](illustrated-retrieval-transformer.html) | [jalammar.github.io](https://jalammar.github.io/illustrated-retrieval-transformer/) |
 | [illustrated-stable-diffusion](illustrated-stable-diffusion.html) | [jalammar.github.io](https://jalammar.github.io/illustrated-stable-diffusion/) |
 | [illustrated-transformer](illustrated-transformer.html) | [jalammar.github.io](https://jalammar.github.io/illustrated-transformer/) |
-| [illustrated-word2vec](illustrated-word2vec.html) | [jalammar.github.io](https://jalammar.github.io/illustrated-word2vec/) |
 | [image-augmentation](image-augmentation.html) | [github.com](https://github.com/d2l-ai/d2l-en/blob/23d7a5aecceee57d1292c56e90cce307f183bb0a/chapter_computer-vision/image-augmentation.md) |
 | [image-basics](image-basics.html) | [datacarpentry.github.io](https://datacarpentry.github.io/image-processing/02-image-basics.html) |
 | [image-classification-efficientnet-fine-tuning](image-classification-efficientnet-fine-tuning.html) | [keras.io](https://keras.io/examples/vision/image_classification_efficientnet_fine_tuning/) |
@@ -86,7 +80,6 @@
 | [knowledge-distillation](knowledge-distillation.html) | [github.com](https://github.com/pytorch/tutorials/blob/1e1809dbe63b5d49531bbf1dd8e58b2876d2bc23/beginner_source/knowledge_distillation_tutorial.py) |
 | [linear-regression-examples](linear-regression-examples.html) | [github.com](https://github.com/jakevdp/PythonDataScienceHandbook/blob/d66231454ef753818dc9213c9b5942e067266966/notebooks_v1/05.06-Linear-Regression.ipynb) |
 | [logistic-regression](logistic-regression.html) | [inria.github.io](https://inria.github.io/scikit-learn-mooc/python_scripts/logistic_regression.html) |
-| [lora-gpt2](lora-gpt2.html) | [keras.io](https://keras.io/examples/nlp/parameter_efficient_finetuning_of_gpt2_with_lora/) |
 | [lstm](lstm.html) | [github.com](https://github.com/d2l-ai/d2l-en/blob/23d7a5aecceee57d1292c56e90cce307f183bb0a/chapter_recurrent-modern/lstm.md) |
 | [manifold-learning](manifold-learning.html) | [github.com](https://github.com/jakevdp/PythonDataScienceHandbook/blob/d66231454ef753818dc9213c9b5942e067266966/notebooks_v1/05.10-Manifold-Learning.ipynb) |
 | [maximum-likelihood](maximum-likelihood.html) | [d2l.ai](https://d2l.ai/chapter_appendix-mathematics-for-deep-learning/maximum-likelihood.html) |
@@ -109,7 +102,6 @@
 | [padding-and-strides](padding-and-strides.html) | [github.com](https://github.com/d2l-ai/d2l-en/blob/23d7a5aecceee57d1292c56e90cce307f183bb0a/chapter_convolutional-neural-networks/padding-and-strides.md) |
 | [principal-component-analysis](principal-component-analysis.html) | [github.com](https://github.com/jakevdp/PythonDataScienceHandbook/blob/d66231454ef753818dc9213c9b5942e067266966/notebooks_v1/05.09-Principal-Component-Analysis.ipynb) |
 | [probing-vits](probing-vits.html) | [keras.io](https://keras.io/examples/vision/probing_vits/) |
-| [rag-evaluation](rag-evaluation.html) | [github.com](https://github.com/huggingface/cookbook/blob/b23df069425fe24cd9a38f8a86c5cb9e163917a0/notebooks/en/rag_evaluation.ipynb) |
 | [random-forests](random-forests.html) | [github.com](https://github.com/jakevdp/PythonDataScienceHandbook/blob/d66231454ef753818dc9213c9b5942e067266966/notebooks_v1/05.08-Random-Forests.ipynb) |
 | [rcnn](rcnn.html) | [github.com](https://github.com/d2l-ai/d2l-en/blob/23d7a5aecceee57d1292c56e90cce307f183bb0a/chapter_computer-vision/rcnn.md) |
 | [receptive-fields](receptive-fields.html) | [distill.pub](https://distill.pub/2019/computing-receptive-fields/) |

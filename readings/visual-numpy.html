@@ -382,7 +382,7 @@
 </ul>
 
 <h4 id="language">Language</h4>
-<p>If we’re dealing with text, the story is a little different. The numeric representation of text requires a step of building a vocabulary (an inventory of all the unique words the model knows) and an <a href="illustrated-word2vec.html">embedding step</a>. Let us see the steps of numerically representing this (translated) quote by an ancient spirit:</p>
+<p>If we’re dealing with text, the story is a little different. The numeric representation of text requires a step of building a vocabulary (an inventory of all the unique words the model knows) and an <a href="https://jalammar.github.io/illustrated-word2vec/">embedding step</a>. Let us see the steps of numerically representing this (translated) quote by an ancient spirit:</p>
 
 <p>“Have the bards who preceded me left any theme unsung?”</p>
 
@@ -407,14 +407,14 @@
   <br />
 </div>
 
-<p>These ids still don’t provide much information value to a model. So before feeding a sequence of words to a model, the tokens/words need to be replaced with their embeddings (50 dimension <a href="illustrated-word2vec.html">word2vec embedding</a> in this case):</p>
+<p>These ids still don’t provide much information value to a model. So before feeding a sequence of words to a model, the tokens/words need to be replaced with their embeddings (50 dimension <a href="https://jalammar.github.io/illustrated-word2vec/">word2vec embedding</a> in this case):</p>
 
 <div class="img-div-any-width">
   <image src="media/5962d26d9bc59dd72536cd64.png" />
   <br />
 </div>
 
-<p>You can see that this NumPy array has the dimensions [embedding_dimension x sequence_length]. In practice these would be the other way around, but I’m presenting it this way for visual consistency. For performance reasons, deep learning models tend to preserve the first dimension for batch size (because the model can be trained faster if multiple examples are trained in parallel). This is a clear case where <code class="language-plaintext highlighter-rouge">reshape()</code> becomes super useful. A model like <a href="illustrated-bert.html">BERT</a>, for example, would expect its inputs in the shape: [batch_size, sequence_length, embedding_size].</p>
+<p>You can see that this NumPy array has the dimensions [embedding_dimension x sequence_length]. In practice these would be the other way around, but I’m presenting it this way for visual consistency. For performance reasons, deep learning models tend to preserve the first dimension for batch size (because the model can be trained faster if multiple examples are trained in parallel). This is a clear case where <code class="language-plaintext highlighter-rouge">reshape()</code> becomes super useful. A model like <a href="https://jalammar.github.io/illustrated-bert/">BERT</a>, for example, would expect its inputs in the shape: [batch_size, sequence_length, embedding_size].</p>
 
 <div class="img-div-any-width">
   <image src="media/8db9f1b034a5b8d4f1c686db.png" />

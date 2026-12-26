@@ -3330,58 +3330,6 @@
       }
     ]
   },
-  "illustrated-word2vec.md": {
-    "title": "The Illustrated Word2vec",
-    "selected": true,
-    "median": 93,
-    "reviews": [
-      {
-        "reviewer": "A",
-        "score": 93,
-        "components": [
-          20,
-          20,
-          15,
-          12,
-          10,
-          10,
-          3,
-          3
-        ],
-        "evidence": "Colored window pairs make negative sampling tangible, though loss derivation is limited."
-      },
-      {
-        "reviewer": "B",
-        "score": 93,
-        "components": [
-          20,
-          20,
-          15,
-          12,
-          10,
-          10,
-          3,
-          3
-        ],
-        "evidence": "Colored context windows make negative sampling concrete but the training objective stays informal."
-      },
-      {
-        "reviewer": "C",
-        "score": 93,
-        "components": [
-          20,
-          20,
-          15,
-          12,
-          10,
-          10,
-          3,
-          3
-        ],
-        "evidence": "Personality vectors lead to context pairs and negative sampling, with little training code."
-      }
-    ]
-  },
   "illustrated-transformer.md": {
     "title": "The Illustrated Transformer",
     "selected": true,
@@ -3431,58 +3379,6 @@
           2
         ],
         "evidence": "Pronoun resolution motivates weighted values beautifully, with little attention to masking bugs."
-      }
-    ]
-  },
-  "illustrated-bert.md": {
-    "title": "The Illustrated BERT",
-    "selected": false,
-    "median": 85,
-    "reviews": [
-      {
-        "reviewer": "A",
-        "score": 83,
-        "components": [
-          18,
-          18,
-          14,
-          11,
-          9,
-          8,
-          2,
-          3
-        ],
-        "evidence": "Contextual words and classification diagrams explain transfer, with little runnable fine-tuning guidance."
-      },
-      {
-        "reviewer": "B",
-        "score": 85,
-        "components": [
-          19,
-          18,
-          14,
-          12,
-          9,
-          9,
-          2,
-          2
-        ],
-        "evidence": "Changing the sense of stick motivates contextual embeddings but implementation is light."
-      },
-      {
-        "reviewer": "C",
-        "score": 87,
-        "components": [
-          19,
-          19,
-          14,
-          12,
-          9,
-          9,
-          2,
-          3
-        ],
-        "evidence": "Sentence classification and contextual embeddings carry the model comparison, with little reproducible training."
       }
     ]
   },
@@ -4526,58 +4422,6 @@
       }
     ]
   },
-  "lora-gpt2.md": {
-    "title": "Fine-tuning GPT-2 with LoRA",
-    "selected": true,
-    "median": 88,
-    "reviews": [
-      {
-        "reviewer": "A",
-        "score": 88,
-        "components": [
-          18,
-          16,
-          14,
-          13,
-          9,
-          10,
-          5,
-          3
-        ],
-        "evidence": "The adapter diagram and 6,144-parameter calculation explain measured memory savings, with limited quality evaluation."
-      },
-      {
-        "reviewer": "B",
-        "score": 88,
-        "components": [
-          17,
-          16,
-          14,
-          14,
-          9,
-          10,
-          5,
-          3
-        ],
-        "evidence": "The adapter diagram connects rank to measured GPU savings but helper code delays the explanation."
-      },
-      {
-        "reviewer": "C",
-        "score": 87,
-        "components": [
-          17,
-          16,
-          14,
-          13,
-          9,
-          9,
-          5,
-          4
-        ],
-        "evidence": "The low-rank branch diagram and measured GPU memory connect trainable parameters to actual savings."
-      }
-    ]
-  },
   "knowledge-distillation.md": {
     "title": "Knowledge distillation",
     "selected": true,
@@ -4838,58 +4682,6 @@
       }
     ]
   },
-  "advanced-rag.md": {
-    "title": "Advanced retrieval-augmented generation",
-    "selected": false,
-    "median": 79,
-    "reviews": [
-      {
-        "reviewer": "A",
-        "score": 81,
-        "components": [
-          16,
-          15,
-          13,
-          11,
-          9,
-          9,
-          4,
-          4
-        ],
-        "evidence": "Token histograms expose truncation and motivate rechunking, while systematic evaluation remains future work."
-      },
-      {
-        "reviewer": "B",
-        "score": 79,
-        "components": [
-          15,
-          14,
-          13,
-          12,
-          8,
-          9,
-          4,
-          4
-        ],
-        "evidence": "Length plots motivate chunking but the full retrieval stack assumes extensive tooling."
-      },
-      {
-        "reviewer": "C",
-        "score": 78,
-        "components": [
-          15,
-          15,
-          12,
-          11,
-          9,
-          8,
-          5,
-          3
-        ],
-        "evidence": "Length histograms inform chunking choices but the framework stack obscures retrieval mechanics."
-      }
-    ]
-  },
   "async-computation.md": {
     "title": "Asynchronous computation",
     "selected": false,
@@ -5043,58 +4835,6 @@
           4
         ],
         "evidence": "Noisy regression makes kernel weighting testable but key plots require running the code."
-      }
-    ]
-  },
-  "bert.md": {
-    "title": "Bidirectional encoder representations",
-    "selected": false,
-    "median": 77,
-    "reviews": [
-      {
-        "reviewer": "A",
-        "score": 77,
-        "components": [
-          16,
-          11,
-          13,
-          13,
-          8,
-          8,
-          5,
-          3
-        ],
-        "evidence": "The model comparison motivates masked tokens but leaves most segment and mask mechanics to code."
-      },
-      {
-        "reviewer": "B",
-        "score": 78,
-        "components": [
-          16,
-          12,
-          13,
-          14,
-          8,
-          8,
-          4,
-          3
-        ],
-        "evidence": "Context comparisons motivate masking but code assumes transformer fluency."
-      },
-      {
-        "reviewer": "C",
-        "score": 77,
-        "components": [
-          15,
-          12,
-          12,
-          14,
-          8,
-          8,
-          5,
-          3
-        ],
-        "evidence": "Context-sensitive representations motivate masked prediction but the diagrams barely trace token processing."
       }
     ]
   },
@@ -5670,58 +5410,6 @@
       }
     ]
   },
-  "illustrated-retrieval-transformer.md": {
-    "title": "The Illustrated Retrieval Transformer",
-    "selected": false,
-    "median": 83,
-    "reviews": [
-      {
-        "reviewer": "A",
-        "score": 83,
-        "components": [
-          19,
-          19,
-          14,
-          10,
-          9,
-          9,
-          1,
-          2
-        ],
-        "evidence": "The Dune query carries retrieval into chunked attention, with little exploration of misleading neighbors."
-      },
-      {
-        "reviewer": "B",
-        "score": 83,
-        "components": [
-          19,
-          19,
-          14,
-          11,
-          9,
-          9,
-          0,
-          2
-        ],
-        "evidence": "The Dune query carries retrieval into the decoder but poor neighbors are barely tested."
-      },
-      {
-        "reviewer": "C",
-        "score": 77,
-        "components": [
-          17,
-          18,
-          13,
-          10,
-          9,
-          7,
-          1,
-          2
-        ],
-        "evidence": "A sentence completion traces retrieval into attention but speed claims lack measured examples."
-      }
-    ]
-  },
   "image-augmentation.md": {
     "title": "Image augmentation",
     "selected": false,
@@ -5979,58 +5667,6 @@
           3
         ],
         "evidence": "Document retrieval feeds a visual answer pipeline but ranking failure analysis is limited."
-      }
-    ]
-  },
-  "rag-evaluation.md": {
-    "title": "Evaluating retrieval-augmented generation",
-    "selected": false,
-    "median": 78,
-    "reviews": [
-      {
-        "reviewer": "A",
-        "score": 77,
-        "components": [
-          15,
-          12,
-          13,
-          11,
-          8,
-          9,
-          5,
-          4
-        ],
-        "evidence": "Synthetic questions lead to configuration comparisons, but judge uncertainty is difficult to assess."
-      },
-      {
-        "reviewer": "B",
-        "score": 79,
-        "components": [
-          16,
-          13,
-          13,
-          12,
-          8,
-          9,
-          4,
-          4
-        ],
-        "evidence": "Synthetic question failures motivate filtering but lengthy outputs bury judge reliability concerns."
-      },
-      {
-        "reviewer": "C",
-        "score": 78,
-        "components": [
-          15,
-          12,
-          13,
-          11,
-          9,
-          9,
-          5,
-          4
-        ],
-        "evidence": "Filtering synthetic questions makes evaluation concrete but judge reliability needs stronger validation."
       }
     ]
   },
@@ -13515,59 +13151,6 @@
     ],
     "source": "https://github.com/philipperemy/keras-tcn/blob/master/README.md"
   },
-  "search-dl46": {
-    "title": "BertViz attention heads and neurons",
-    "selected": false,
-    "median": 80,
-    "reviews": [
-      {
-        "reviewer": "A",
-        "components": [
-          13,
-          18,
-          10,
-          11,
-          8,
-          8,
-          5,
-          3
-        ],
-        "score": 76,
-        "evidence": "Animated head, model and neuron views let readers inspect attention at three scales. Setup and API options dominate interpretation of the observed links."
-      },
-      {
-        "reviewer": "B",
-        "components": [
-          15,
-          18,
-          11,
-          11,
-          8,
-          8,
-          5,
-          4
-        ],
-        "score": 80,
-        "evidence": "Head, model and neuron views give progressively finer attention inspections with interpretation warnings. Mostly teaches the interface and presumes Q and K."
-      },
-      {
-        "reviewer": "C",
-        "components": [
-          14,
-          19,
-          11,
-          11,
-          9,
-          8,
-          5,
-          5
-        ],
-        "score": 82,
-        "evidence": "Head, model and neuron views make attention inspectable at three scales. The explanation caveat is important, but the guide expects knowledge of query and key vectors."
-      }
-    ],
-    "source": "https://github.com/jessevig/bertviz/blob/master/README.md"
-  },
   "search-dl47": {
     "title": "DETR from scratch",
     "selected": false,
@@ -15896,112 +15479,6 @@
         ],
         "score": 51,
         "evidence": "The decision chart distinguishes representation analysis from explaining predictions. Acronyms such as TCAV have no worked example, and the chart does not test whether an explanation is faithful."
-      }
-    ],
-    "selected": false
-  },
-  "illustrated-gpt2.html": {
-    "title": "The Illustrated GPT-2 (Visualizing Transformer Language Models)",
-    "source": "https://jalammar.github.io/illustrated-gpt2/",
-    "median": 92,
-    "reviews": [
-      {
-        "reviewer": "A",
-        "components": [
-          19,
-          20,
-          14,
-          14,
-          9,
-          10,
-          3,
-          3
-        ],
-        "score": 92,
-        "evidence": "The robotics prompt anchors causal masking, reuse of past keys and values, and multi-head projections. The later applications broaden coverage but leave little space for failure cases."
-      },
-      {
-        "reviewer": "B",
-        "components": [
-          19,
-          20,
-          14,
-          13,
-          9,
-          10,
-          2,
-          3
-        ],
-        "score": 90,
-        "evidence": "A repeated robot phrase makes causal masking and progressive attention rows legible. The parameter-count mismatch is acknowledged but unresolved."
-      },
-      {
-        "reviewer": "C",
-        "components": [
-          19,
-          20,
-          14,
-          14,
-          9,
-          10,
-          2,
-          5
-        ],
-        "score": 93,
-        "evidence": "The changing score matrix makes future masking visible. Tokenization and training caveats repair simplifications, though readers must translate the rotated vectors into code themselves."
-      }
-    ],
-    "selected": true
-  },
-  "online-how-gpt3-works-visualizations-animations": {
-    "title": "How GPT3 Works - Visualizations and Animations",
-    "source": "https://jalammar.github.io/how-gpt3-works-visualizations-animations/",
-    "median": 82,
-    "reviews": [
-      {
-        "reviewer": "A",
-        "components": [
-          18,
-          19,
-          14,
-          11,
-          9,
-          9,
-          1,
-          3
-        ],
-        "score": 84,
-        "evidence": "Sliding a window over a robotics sentence links training examples to token-by-token decoding. The colored token path is memorable, but error updates and sparse attention are only sketched."
-      },
-      {
-        "reviewer": "B",
-        "components": [
-          18,
-          18,
-          13,
-          10,
-          9,
-          9,
-          1,
-          3
-        ],
-        "score": 81,
-        "evidence": "The sliding text window links training examples to next-token generation, and priming is distinguished from weight updates. Decoder internals remain schematic."
-      },
-      {
-        "reviewer": "C",
-        "components": [
-          18,
-          19,
-          13,
-          11,
-          8,
-          9,
-          1,
-          3
-        ],
-        "score": 82,
-        "evidence": "Sliding windows and colored token tracks separate training from generation. The React prompt is labeled as conjecture, and the decoder computation is delegated to the GPT-2 article."
       }
     ],
     "selected": false

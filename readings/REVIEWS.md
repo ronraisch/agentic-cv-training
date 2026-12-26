@@ -45,7 +45,6 @@ In *The Illustrated Transformer*, the current token need not get the largest att
 | [Why build a network this way?](architecture-choices.md) | 93 | 93 | 93 | **93** | One bright pixel, a cancelling residual and the 14-region crossover turn design claims into testable predictions. The script reproduces the numbers. The opening caption claims overlap despite a visible gap, and the jump to Jacobians is abrupt. |
 | [Visualizing A Neural Machine Translation Model (Mechanics of Seq2seq Models With Attention)](attention.html) | 90 | 89 | 93 | **90** | Unrolling the same translation reveals the fixed-context bottleneck and an alignment heatmap shows reordered words. The decoder walkthrough defers the actual scoring function. |
 | [A Visual and Interactive Guide to the Basics of Neural Networks](basics.html) | 93 | 92 | 94 | **93** | Tuning house-price weights manually before automating descent makes squared error tangible. Adding bathrooms motivates multiple inputs, but held-out prediction gets little attention. |
-| [The Illustrated GPT-2 (Visualizing Transformer Language Models)](illustrated-gpt2.html) | 92 | 90 | 93 | **92** | The robotics prompt anchors causal masking, reuse of past keys and values, and multi-head projections. The later applications broaden coverage but leave little space for failure cases. |
 | [Navigating files and directories](02-filedir.md) | 88 | 92 | 88 | **88** | A changing directory tree grounds relative paths and exercises expose common navigation errors. |
 | [Pipes and filters](04-pipefilter.md) | 89 | 90 | 89 | **89** | Replacing intermediate files with pipes makes data flow visible and exposes redirection mistakes. |
 | [A visual introduction to NumPy](visual-numpy.md) | 86 | 88 | 88 | **88** | Colored cells carry indexing through loss calculations but invalid shapes receive little treatment. |
@@ -93,7 +92,6 @@ In *The Illustrated Transformer*, the current token need not get the largest att
 | [Residual networks](resnet.md) | 91 | 90 | 91 | **91** | Nested function classes motivate shortcuts before the projection code, with little direct diagnosis of poor training. |
 | [Inception, ResNet and DenseNet](uva-inception-resnet-densenet.md) | 92 | 91 | 92 | **92** | Block diagrams and training logs support a common benchmark, though long setup code delays the first comparison. |
 | [Image classification via fine-tuning with EfficientNet](image-classification-efficientnet-fine-tuning.md) | 87 | 88 | 89 | **88** | Augmented dog images and accuracy curves separate training phases despite bulky output. |
-| [The Illustrated Word2vec](illustrated-word2vec.md) | 93 | 93 | 93 | **93** | Colored context windows make negative sampling concrete but the training objective stays informal. |
 | [The Illustrated Transformer](illustrated-transformer.md) | 89 | 92 | 90 | **90** | Pronoun resolution motivates weighted values beautifully, with little attention to masking bugs. |
 | [Investigating Vision Transformer representations](probing-vits.md) | 89 | 88 | 90 | **89** | Toucan attention maps and head distances complement each other, though causal interpretation needs caution. |
 | [Region-based CNNs](rcnn.md) | 89 | 89 | 85 | **89** | Repeated detector diagrams isolate each efficiency gain, while implementation centers on ROI pooling. |
@@ -105,7 +103,6 @@ In *The Illustrated Transformer*, the current token need not get the largest att
 | [Sequence Modeling with CTC — handwritten text and alignment](sequence-modeling-with-ctc.md) | 98 | 98 | 98 | **98** | Repeated letters motivate blanks and path sums expose greedy decoding errors with code linked separately. |
 | [The Illustrated Stable Diffusion](illustrated-stable-diffusion.md) | 87 | 88 | 90 | **88** | Staged denoising diagrams connect latent images to text conditioning but omit sampler calculations. |
 | [Evaluating multimodal RAG](multi-modal-rag-evaluation.md) | 89 | 84 | 88 | **88** | Sign-language images expose retrieval errors and motivate evaluating each modality separately. |
-| [Fine-tuning GPT-2 with LoRA](lora-gpt2.md) | 88 | 88 | 87 | **88** | The adapter diagram and 6,144-parameter calculation explain measured memory savings, with limited quality evaluation. |
 | [Knowledge distillation](knowledge-distillation.md) | 89 | 91 | 89 | **89** | CIFAR comparisons extend soft targets to intermediate features and expose representation mismatch. |
 | [INT8 quantization, rounding and saturation](int8-grid.md) | 94 | 96 | 97 | **96** | The affine grid connects zero points to code and distinguishes rounding from saturation. |
 | [Extending TinyTorch — LoRA and compilation](tinytorch-extensions.md) | 93 | 90 | 92 | **92** | Seven trainable LoRA values replace twelve and the traffic calculation distinguishes symbolic tracing from hypothetical loop fusion. |
@@ -162,7 +159,6 @@ The first 26 entries moved here when the threshold rose from 85 to 88. Earlier e
 | [Grad-CAM class activation maps](grad-cam.md) | 84 | 86 | 88 | **86** | The raw heatmap and class-specific overlays reveal spatial weighting but omit misleading cases. |
 | [Long short-term memory](lstm.md) | 86 | 84 | 85 | **85** | Diagrams build the gated state equations incrementally but lack a numerical memory trace. |
 | [Temporal Convolutional Networks](temporal-convolutional-networks.md) | 85 | 84 | 86 | **85** | Causal links show how dilation extends history, though code is only linked externally. |
-| [The Illustrated BERT](illustrated-bert.md) | 83 | 85 | 87 | **85** | Changing the sense of stick motivates contextual embeddings but implementation is light. |
 | [Anchor boxes](anchor.md) | 86 | 83 | 90 | **86** | The overlap matrix clarifies anchor assignment, while suppression lacks equally detailed visuals. |
 | [RetinaNet: One-stage Detector + Focal Loss (2017)](retinanet-focal-loss.md) | 84 | 85 | 89 | **85** | Loss curves isolate the effect of gamma on easy examples but implementation is absent. |
 | [Fine-tuning YOLOv5 on dogs and cats](yolov5-transfer-learning-dogs-cats.md) | 85 | 88 | 82 | **85** | Duplicate image checks expose a real split problem, while detector mechanics receive less attention. |
@@ -175,11 +171,9 @@ The first 26 entries moved here when the threshold rose from 85 to 88. Earlier e
 | [Searching product reviews with text and images](multimodal-retrieval-amazon-reviews.md) | 86 | 86 | 84 | **86** | Highlighted stages and reordered products reveal reranking, but a single case gives weak performance evidence. |
 | [Combining tables with SQL joins](07-join.md) | 80 | 86 | 81 | **81** | Radiation queries build from keys to joins, though intermediate row combinations deserve a diagram. |
 | [Creating functions](08-func.md) | 83 | 85 | 80 | **83** | Temperature conversion builds toward scope and return mistakes, though execution flow stays mostly textual. |
-| [Advanced retrieval-augmented generation](advanced-rag.md) | 81 | 79 | 78 | **79** | Length plots motivate chunking but the full retrieval stack assumes extensive tooling. |
 | [Asynchronous computation](async-computation.md) | 83 | 83 | 78 | **83** | Queue timelines reveal why printing blocks work, though framework-specific synchronization can confuse beginners. |
 | [Concurrency and async / await](async.md) | 81 | 85 | 81 | **81** | Burger queues distinguish waiting from parallel work but the analogy outweighs executable examples. |
 | [Attention pooling](attention-pooling.md) | 70 | 69 | 75 | **70** | Kernel regression gives attention a concrete meaning, but the weight plots require execution. |
-| [Bidirectional encoder representations](bert.md) | 77 | 78 | 77 | **77** | Context-sensitive representations motivate masked prediction but the diagrams barely trace token processing. |
 | [Canny edge detection](canny.md) | 74 | 81 | 76 | **76** | The threshold curve explains connected weak edges but alternative thresholds remain an exercise. |
 | [Generative models](cs231n-generative-models.md) | 82 | 82 | 80 | **82** | Latent digit grids support a careful variational bound derivation, with no runnable training example. |
 | [Distribution shift](environment-and-distribution-shift.md) | 83 | 86 | 83 | **83** | Contrasting cat domains motivate shift assumptions and reweighting, without runnable diagnostics. |
@@ -191,13 +185,11 @@ The first 26 entries moved here when the threshold rose from 85 to 88. Earlier e
 | [Fine-tuning](fine-tuning.md) | 78 | 78 | 81 | **78** | Hot dog classification makes head replacement tangible but transfer failures get little evidence. |
 | [A visual introduction to pandas](gentle-visual-intro-to-data-analysis-python-pandas.md) | 74 | 81 | 80 | **80** | The musician table makes filtering and grouping visible but hides index alignment hazards. |
 | [Geometric transformations](geometric-transformations.md) | 72 | 73 | 75 | **73** | Sudoku rectification illustrates point correspondences but omits degenerate cases. |
-| [The Illustrated Retrieval Transformer](illustrated-retrieval-transformer.md) | 83 | 83 | 77 | **83** | The Dune query carries retrieval into chunked attention, with little exploration of misleading neighbors. |
 | [Image augmentation](image-augmentation.md) | 66 | 64 | 69 | **66** | Augmentation code progresses from flips to training, but transformed samples require execution. |
 | [MeanShift and CamShift](meanshift.md) | 84 | 82 | 85 | **84** | Car frames expose fixed-window tracking errors but the adaptive moment calculation is brief. |
 | [Regression metrics](metrics-regression.md) | 88 | 82 | 80 | **82** | Residual plots and outliers motivate robust metrics but weak headings impede comparison. |
 | [Morphological operations](morphological-ops.md) | 79 | 82 | 85 | **82** | Reusing the letter makes noise removal visible but kernel failure gets little attention. |
 | [Document retrieval with a small vision-language model](multimodal-rag-using-document-retrieval-and-smol-vlm.md) | 82 | 76 | 76 | **76** | Document retrieval feeds a visual answer pipeline but ranking failure analysis is limited. |
-| [Evaluating retrieval-augmented generation](rag-evaluation.md) | 77 | 79 | 78 | **78** | Filtering synthetic questions makes evaluation concrete but judge reliability needs stronger validation. |
 | [Recurrent neural networks](rnn.md) | 83 | 82 | 81 | **82** | Unrolled characters clarify state reuse but training failures are mostly left as questions. |
 | [Fine-tuning SegFormer](semantic-segmentation-fine-tuning-inference.md) | 81 | 80 | 79 | **80** | Road masks connect training to deployment but external services complicate practice. |
 | [Single Shot Multibox Detection](ssd.md) | 74 | 72 | 74 | **77** | TinySSD tensor checks ground multiscale prediction, but the single overview cannot show matching errors. |
@@ -363,7 +355,6 @@ See the [gaps and source links](MISSING.md) for access and topic limitations.
 | [Video classification with a CNN–RNN](https://keras.io/examples/vision/video_classification/) | 65 | 68 | 66 | **66** | UCF101 clips become padded feature sequences and masks, with a useful small-data warning. Readers must reconstruct the CNN-to-GRU transition from code. |
 | [Convolutional LSTM](https://keras.io/examples/vision/conv_lstm/) | 74 | 81 | 73 | **77** | Shifting digit sequences by one frame makes the targets clear and recursive prediction shows blur. Little discussion of recurrent gates or accumulating errors. |
 | [Keras TCN and dilated receptive fields](https://github.com/philipperemy/keras-tcn/blob/master/README.md) | 80 | 73 | 80 | **80** | Dilation diagrams count 16 and 31 reachable steps and clarify the two-convolution factor. The API catalog separates the diagrams from the motivation. |
-| [BertViz attention heads and neurons](https://github.com/jessevig/bertviz/blob/master/README.md) | 76 | 80 | 82 | **80** | Head, model and neuron views give progressively finer attention inspections with interpretation warnings. Mostly teaches the interface and presumes Q and K. |
 | [DETR from scratch](https://github.com/jpoberhauser/vision-transformers-and-ssl/blob/main/module2_detection_segmentation_tracking/001_detr_from_scratch.ipynb) | 82 | 72 | 82 | **82** | Synthetic objects, shape annotations and a greedy matching question motivate Hungarian assignment. Dense decoder code and leftover TODO labels complicate navigation. |
 | [Ultralytics fine-tuning guide](https://github.com/ultralytics/ultralytics/blob/main/docs/en/guides/finetuning-guide.md) | 71 | 66 | 75 | **71** | Class-name transfer, staged unfreezing and forgetting remedies are actionable. Tables and commands offer little picture of which features change. |
 | [DINOv2 explained](https://storrs.io/dinov2-explained/) | 54 | 46 | 57 | **54** | Patch PCA and the teacher diagram are useful, but the walkthrough assigns the iBOT prediction loss to unmasked student positions, reversing the central masking lesson. |
@@ -410,7 +401,6 @@ The video score covers the article and poster. YouTube playback was excluded.
 |---|---:|---:|---:|---:|---|
 | [A Visual And Interactive Look at Basic Neural Network Math](feedforward.html) | 81 | 83 | 80 | **81** | Titanic rows become weighted sums and interactive sigmoid outputs. The promised deeper network stops at ReLU, leaving the claimed accuracy gain untested. |
 | [Explainable AI Cheat Sheet](explainable-ai.html) | 56 | 52 | 51 | **52** | The branching chart separates explaining decisions from probing internals. Named techniques such as LIME and TCAV lack a worked prediction or a reliability check. |
-| [How GPT3 Works - Visualizations and Animations](https://jalammar.github.io/how-gpt3-works-visualizations-animations/) | 84 | 81 | 82 | **82** | Sliding windows and colored token tracks separate training from generation. The React prompt is labeled as conjecture, and the decoder computation is delegated to the GPT-2 article. |
 
 ## Checking the copies
 

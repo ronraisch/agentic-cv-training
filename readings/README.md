@@ -138,10 +138,8 @@ Try [one 5×5 filter versus two 3×3 filters](../docs/reading/dl-cnns.md#pixel-p
 
 ### Attention and vision transformers
 
-- [The Illustrated Word2vec](illustrated-word2vec.html) · 93
 - [Sequence-to-sequence translation and attention](attention.html) · 90
 - [The Illustrated Transformer](illustrated-transformer.html) · 90
-- [The Illustrated GPT-2](illustrated-gpt2.html) · 92
 - [Replicating a vision transformer in PyTorch](dl-vit.md) · 88
 - [Investigating Vision Transformer representations](probing-vits.md) · 89
 
@@ -169,14 +167,9 @@ Try [one 5×5 filter versus two 3×3 filters](../docs/reading/dl-cnns.md#pixel-p
 
 ### Adaptation and inference
 
-- [Fine-tuning GPT-2 with LoRA](lora-gpt2.md) · 88
 - [Knowledge distillation](knowledge-distillation.md) · 89
 - [INT8 quantization, rounding and saturation](int8-grid.md) · 96
 - [Extending TinyTorch — LoRA and compilation](tinytorch-extensions.md) · 92
-
-## More from Jay Alammar
-
-[The Illustrated BERT](illustrated-bert.html) and [The Illustrated Retrieval Transformer](illustrated-retrieval-transformer.html) are available for reference outside the scored sequence.
 
 ## Reading offline
 

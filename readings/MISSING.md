@@ -8,7 +8,7 @@ Open a topic for the course notes. The tables include newly filled gaps for comp
 
 ## Jay Alammar follow-up
 
-[Neural networks](basics.html) **93** → [feedforward networks](feedforward.html) **81** · [Attention](attention.html) **90** → [Transformer](illustrated-transformer.html) **90** → [GPT-2](illustrated-gpt2.html) **92** · [Pandas](gentle-visual-intro-to-data-analysis-python-pandas.html) **80** · [Explainable AI](explainable-ai.html) **52** · [GPT-3](https://jalammar.github.io/how-gpt3-works-visualizations-animations/) **82** (external).
+[Neural networks](basics.html) **93** → [feedforward networks](feedforward.html) **81** · [Attention](attention.html) **90** → [Transformer](illustrated-transformer.html) **90** · [Pandas](gentle-visual-intro-to-data-analysis-python-pandas.html) **80** · [Explainable AI](explainable-ai.html) **52**.
 
 ## Newly available offline
 
@@ -93,7 +93,6 @@ Redistribution permission remains unverified for *Detection Transformer* and *Th
 - [Grad-CAM class activation maps](grad-cam.md) · 86 → [May the best explanation win](https://github.com/jacobgil/pytorch-grad-cam/blob/1be7f1c9622aae430c970921377eea569b159100/tutorials/CAM%20Metrics%20And%20Tuning%20Tutorial.ipynb) **85**
 - [Long short-term memory](lstm.md) · 85 → [Video classification with a CNN–RNN](https://keras.io/examples/vision/video_classification/) **66** · [Convolutional LSTM](https://keras.io/examples/vision/conv_lstm/) **74**
 - [Temporal Convolutional Networks](temporal-convolutional-networks.md) · 85 → [Keras TCN and dilated receptive fields](https://github.com/philipperemy/keras-tcn/blob/master/README.md) **80**
-- [The Illustrated BERT](illustrated-bert.md) · 85 → [BertViz attention heads and neurons](https://github.com/jessevig/bertviz/blob/master/README.md) **80**
 - [Anchor boxes](anchor.md) · 86 → [A PyTorch tutorial to object detection](dl-ssd.md) **92**
 - [RetinaNet: One-stage Detector + Focal Loss (2017)](retinanet-focal-loss.md) · 85 → [EfficientDet and BiFPN](https://research.google/blog/efficientdet-towards-scalable-and-efficient-object-detection/) **74**
 - [Fine-tuning YOLOv5 on dogs and cats](yolov5-transfer-learning-dogs-cats.md) · 85 → [Ultralytics fine-tuning guide](https://github.com/ultralytics/ultralytics/blob/main/docs/en/guides/finetuning-guide.md) **71**
@@ -185,7 +184,6 @@ The [MIT Vision Book terms](https://visionbook.mit.edu/copyright.html) cover the
 | LSTMs and video sequences | [Video classification with a CNN–RNN](https://keras.io/examples/vision/video_classification/) **66** | Below 88 |
 | LSTMs and video sequences | [Convolutional LSTM](https://keras.io/examples/vision/conv_lstm/) **74** | Below 88 |
 | Temporal convolutions | [Keras TCN and dilated receptive fields](https://github.com/philipperemy/keras-tcn/blob/master/README.md) **80** | Below 88 |
-| BERT | [BertViz attention heads and neurons](https://github.com/jessevig/bertviz/blob/master/README.md) **80** | Below 88 |
 | DETR and matching | [DETR from scratch](https://github.com/jpoberhauser/vision-transformers-and-ssl/blob/main/module2_detection_segmentation_tracking/001_detr_from_scratch.ipynb) **82** | Matching explanation needs correction |
 | RetinaNet, FPN and focal loss | [Jonathan Hui on single-shot detectors](https://jonathan-hui.medium.com/what-do-we-learn-from-single-shot-object-detectors-ssd-yolo-fpn-focal-loss-3888677c5f4d) — | Full article unavailable |
 | YOLO fine-tuning | [Ultralytics fine-tuning guide](https://github.com/ultralytics/ultralytics/blob/main/docs/en/guides/finetuning-guide.md) **71** | Below 88 |

@@ -51,4 +51,4 @@ The middle column points to scored readings and required course material. See [r
 | Self-supervision and embeddings | [SimCLR](uva-simclr.md) | [Triplet loss and DINO pretraining](../docs/reading/dl-self-supervision.md) |
 | Generative models and depth | [diffusion](illustrated-stable-diffusion.md) | [GANs](../docs/reading/dl-generative.md) and [optional camera pose](../docs/reading/dl-3d.md) |
 | Vision-language and retrieval | [RAG evaluation](multi-modal-rag-evaluation.md) | [Open-vocabulary localization](../docs/reading/dl-vision-language.md) and [ANN indexes](../docs/reading/dl-retrieval.md) |
-| Adaptation, optimization and handover | [LoRA](lora-gpt2.md), [INT8](int8-grid.md), [compiler tracing](tinytorch-extensions.md) | [Standalone inference and handover](../docs/reading/dl-deployment.md) |
+| Adaptation, optimization and handover | [LoRA and compiler tracing](tinytorch-extensions.md), [INT8](int8-grid.md) | [Standalone inference and handover](../docs/reading/dl-deployment.md) |

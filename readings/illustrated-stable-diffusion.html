@@ -287,7 +287,7 @@ Output: The resulting image (dimensions: (3, 512, 512) which are (red/green/blue
 
 <h3 id="the-text-encoder-a-transformer-language-model">The Text Encoder: A Transformer Language Model</h3>
 
-<p>A Transformer language model is used as the language understanding component that takes the text prompt and produces token embeddings. The released Stable Diffusion model uses ClipText (A <a href="illustrated-gpt2.html">GPT-based model</a>), while the paper used <a href="illustrated-bert.html">BERT</a>.</p>
+<p>A Transformer language model is used as the language understanding component that takes the text prompt and produces token embeddings. The released Stable Diffusion model uses ClipText (A <a href="https://jalammar.github.io/illustrated-gpt2/">GPT-based model</a>), while the paper used <a href="https://jalammar.github.io/illustrated-bert/">BERT</a>.</p>
 
 <p>The choice of language model is shown by the Imagen paper to be an important one. Swapping in larger language models had more of an effect on generated image quality than larger image generation components.</p>
 
@@ -337,7 +337,7 @@ Output: The resulting image (dimensions: (3, 512, 512) which are (red/green/blue
   
 </div>
 
-<p>By repeating this across the dataset and with large batch sizes, we end up with the encoders being able to produce embeddings where an image of a dog and the sentence “a picture of a dog” are similar. Just like in <a href="illustrated-word2vec.html">word2vec</a>, the training process also needs to include <strong>negative examples</strong> of images and captions that don’t match, and the model needs to assign them low similarity scores.</p>
+<p>By repeating this across the dataset and with large batch sizes, we end up with the encoders being able to produce embeddings where an image of a dog and the sentence “a picture of a dog” are similar. Just like in <a href="https://jalammar.github.io/illustrated-word2vec/">word2vec</a>, the training process also needs to include <strong>negative examples</strong> of images and captions that don’t match, and the model needs to assign them low similarity scores.</p>
 
 <h2 id="feeding-text-information-into-the-image-generation-process">Feeding Text Information Into The Image Generation Process</h2>
 

@@ -1,13 +1,13 @@
-<!doctype html><html lang="en" data-offline-render><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Evaluating Multi-Modal RAG</title><style>
+<!doctype html><html lang="en" data-notebook-render><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Evaluating Multi-Modal RAG</title><style>
 body{max-width:860px;margin:auto;padding:20px;font:18px/1.65 system-ui,sans-serif;color:#182c40}
 a{color:#065987}img,video{max-width:100%;height:auto}pre,math[display=block],table{overflow:auto;display:block}
 pre{background:#f1f6fa;padding:15px;font:15px/1.5 monospace}
 th,td{padding:6px 12px;border:1px solid #bbb}table{border-collapse:collapse}
 summary{cursor:pointer;color:#065987}blockquote{margin:12px 0;padding:8px 18px;background:#eff6fa}
 h1,h2,h3{line-height:1.25}html{overflow-wrap:anywhere}iframe{width:100%;border:0;height:680px}
-</style></head><body>
+.headerlink,.anchor-link{display:none}.sk-top-container{overflow:auto}.sk-top-container table{display:table}.sk-top-container th,.sk-top-container td{padding:3px 6px}.highlight .k,.highlight .kn,.highlight .kd{color:#007200;font-weight:bold}.highlight .s,.highlight .s1,.highlight .s2{color:#9a1010}.highlight .c1{color:#43677a}</style></head><body>
 <!-- lesson-nav -->
-<nav aria-label="Reading order" style="font:16px/1.6 system-ui;text-align:center;padding:16px 4px"><a href="illustrated-stable-diffusion.html">← Previous · The Illustrated Stable Diffusion</a> · <a href="README.html">Contents</a> · <a href="lora-gpt2.html">Next · Fine-tuning GPT-2 with LoRA →</a></nav>
+<nav aria-label="Reading order" style="font:16px/1.6 system-ui;text-align:center;padding:16px 4px"><a href="illustrated-stable-diffusion.html">← Previous · The Illustrated Stable Diffusion</a> · <a href="README.html">Contents</a> · <a href="knowledge-distillation.html">Next · Knowledge distillation →</a></nav>
 <!-- /lesson-nav -->
 <main><blockquote>
 <p><a href="README.html">Reading index</a> · <a href="https://github.com/run-llama/llama_index/blob/84453fa82764fb8053e4ab9e32d68be486f1230d/docs/examples/evaluation/multi_modal/multi_modal_rag_evaluation.ipynb">Original</a> · <a href="https://github.com/run-llama/llama_index/blob/84453fa82764fb8053e4ab9e32d68be486f1230d/docs/examples/evaluation/multi_modal/multi_modal_rag_evaluation.ipynb">Pinned source</a><br> LlamaIndex contributors · MIT · <a href="licenses/llama_index-LICENSE.txt">LICENSE</a><br> Markdown edition. Formatting and resource links converted for this collection.</p>
@@ -327,10 +327,51 @@ Response: To sign the letter &quot;R&quot; in American Sign Language (ASL), you 
 <span id="cb22-8"><a href="#cb22-8" aria-hidden="true" tabindex="-1"></a>        eval_results_text_desc,</span>
 <span id="cb22-9"><a href="#cb22-9" aria-hidden="true" tabindex="-1"></a>    ],</span>
 <span id="cb22-10"><a href="#cb22-10" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div>
-<pre class="text"><code>            retrievers  hit_rate       mrr
-0      asl_index-image  0.814815  0.814815
-1       asl_index-text  1.000000  1.000000
-2  asl_text_desc_index  0.925926  0.925926</code></pre>
+<div>
+<style scoped>
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>retrievers</th>
+      <th>hit_rate</th>
+      <th>mrr</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>0</th>
+      <td>asl_index-image</td>
+      <td>0.814815</td>
+      <td>0.814815</td>
+    </tr>
+    <tr>
+      <th>1</th>
+      <td>asl_index-text</td>
+      <td>1.000000</td>
+      <td>1.000000</td>
+    </tr>
+    <tr>
+      <th>2</th>
+      <td>asl_text_desc_index</td>
+      <td>0.925926</td>
+      <td>0.925926</td>
+    </tr>
+  </tbody>
+</table>
+</div>
 <h4 id="observations">Observations</h4>
 <ul>
 <li>As we can see, the text retrieval of the <code>asl_index</code> retriever is perfect. This should be expected the very similar <code>QUERY_STR_TEMPLATE</code> and <code>text_format_str</code> used to create the texts stored in <code>text_nodes</code>.</li>
@@ -560,19 +601,111 @@ Response: To sign the letter &quot;R&quot; in American Sign Language (ASL), you 
 <span id="cb30-22"><a href="#cb30-22" aria-hidden="true" tabindex="-1"></a>mean_scores_df <span class="op">=</span> mean_scores_df.set_index(<span class="st">&quot;index&quot;</span>)</span>
 <span id="cb30-23"><a href="#cb30-23" aria-hidden="true" tabindex="-1"></a>mean_scores_df.index <span class="op">=</span> mean_scores_df.index.set_names([<span class="st">&quot;metrics&quot;</span>])</span></code></pre></div>
 <div class="sourceCode" id="cb31"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb31-1"><a href="#cb31-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(deep_eval_df[:<span class="dv">4</span>])</span></code></pre></div>
-<pre class="text"><code>&lt;pandas.io.formats.style.Styler at 0x3312422f0&gt;</code></pre>
-<div class="sourceCode" id="cb33"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb33-1"><a href="#cb33-1" aria-hidden="true" tabindex="-1"></a>mean_scores_df</span></code></pre></div>
-<pre class="text"><code>rag                      mm_clip_gpt4v  mm_clip_llava  mm_text_desc_gpt4v  \
-metrics                                                                     
-mean_correctness_score        3.685185       4.092593            3.722222   
-mean_relevancy_score          0.777778       0.851852            0.703704   
-mean_faithfulness_score       0.777778       0.888889            0.851852   
+<style type="text/css">
+#T_ae790_row0_col0, #T_ae790_row0_col1, #T_ae790_row0_col2, #T_ae790_row0_col3, #T_ae790_row1_col0, #T_ae790_row1_col1, #T_ae790_row1_col2, #T_ae790_row1_col3, #T_ae790_row2_col0, #T_ae790_row2_col1, #T_ae790_row2_col2, #T_ae790_row2_col3, #T_ae790_row3_col0, #T_ae790_row3_col1, #T_ae790_row3_col2, #T_ae790_row3_col3 {
+  inline-size: 300px;
+  overflow-wrap: break-word;
+}
+</style>
+<table id="T_ae790">
+  <thead>
+    <tr>
+      <th class="blank level0" >&nbsp;</th>
+      <th id="T_ae790_level0_col0" class="col_heading level0 col0" >rag</th>
+      <th id="T_ae790_level0_col1" class="col_heading level0 col1" >query</th>
+      <th id="T_ae790_level0_col2" class="col_heading level0 col2" >scores</th>
+      <th id="T_ae790_level0_col3" class="col_heading level0 col3" >feedbacks</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th id="T_ae790_level0_row0" class="row_heading level0 row0" >0</th>
+      <td id="T_ae790_row0_col0" class="data row0 col0" >mm_clip_gpt4v</td>
+      <td id="T_ae790_row0_col1" class="data row0 col1" >How can I sign a A?.</td>
+      <td id="T_ae790_row0_col2" class="data row0 col2" >4.500000</td>
+      <td id="T_ae790_row0_col3" class="data row0 col3" >The generated answer is relevant and mostly correct. It accurately describes how to sign the letter 'A' in ASL, which matches the user query. However, it includes unnecessary information about images that were not mentioned in the user query, which slightly detracts from its overall correctness.</td>
+    </tr>
+    <tr>
+      <th id="T_ae790_level0_row1" class="row_heading level0 row1" >1</th>
+      <td id="T_ae790_row1_col0" class="data row1 col0" >mm_clip_llava</td>
+      <td id="T_ae790_row1_col1" class="data row1 col1" >How can I sign a A?.</td>
+      <td id="T_ae790_row1_col2" class="data row1 col2" >4.500000</td>
+      <td id="T_ae790_row1_col3" class="data row1 col3" >The generated answer is relevant and mostly correct. It provides the necessary steps to sign the letter 'A' in ASL, but it lacks the additional information about the hand position and the difference between 'A' and 'S' that the reference answer provides.</td>
+    </tr>
+    <tr>
+      <th id="T_ae790_level0_row2" class="row_heading level0 row2" >2</th>
+      <td id="T_ae790_row2_col0" class="data row2 col0" >mm_text_desc_gpt4v</td>
+      <td id="T_ae790_row2_col1" class="data row2 col1" >How can I sign a A?.</td>
+      <td id="T_ae790_row2_col2" class="data row2 col2" >4.500000</td>
+      <td id="T_ae790_row2_col3" class="data row2 col3" >The generated answer is relevant and mostly correct. It provides a clear description of how to sign the letter 'A' in American Sign Language, which matches the reference answer. However, it starts with an unnecessary statement about the lack of images, which is not relevant to the user's query.</td>
+    </tr>
+    <tr>
+      <th id="T_ae790_level0_row3" class="row_heading level0 row3" >3</th>
+      <td id="T_ae790_row3_col0" class="data row3 col0" >mm_text_desc_llava</td>
+      <td id="T_ae790_row3_col1" class="data row3 col1" >How can I sign a A?.</td>
+      <td id="T_ae790_row3_col2" class="data row3 col2" >4.500000</td>
+      <td id="T_ae790_row3_col3" class="data row3 col3" >The generated answer is relevant and almost fully correct. It accurately describes how to sign the letter 'A' in American Sign Language. However, it lacks the detail about the position of the hand (at shoulder height with palm facing out) that is present in the reference answer.</td>
+    </tr>
+  </tbody>
+</table>
 
-rag                      mm_text_desc_llava  
-metrics                                      
-mean_correctness_score             3.870370  
-mean_relevancy_score               0.740741  
-mean_faithfulness_score            0.851852  </code></pre>
+<div class="sourceCode" id="cb33"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb33-1"><a href="#cb33-1" aria-hidden="true" tabindex="-1"></a>mean_scores_df</span></code></pre></div>
+<div>
+<style scoped>
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th>rag</th>
+      <th>mm_clip_gpt4v</th>
+      <th>mm_clip_llava</th>
+      <th>mm_text_desc_gpt4v</th>
+      <th>mm_text_desc_llava</th>
+    </tr>
+    <tr>
+      <th>metrics</th>
+      <th></th>
+      <th></th>
+      <th></th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>mean_correctness_score</th>
+      <td>3.685185</td>
+      <td>4.092593</td>
+      <td>3.722222</td>
+      <td>3.870370</td>
+    </tr>
+    <tr>
+      <th>mean_relevancy_score</th>
+      <td>0.777778</td>
+      <td>0.851852</td>
+      <td>0.703704</td>
+      <td>0.740741</td>
+    </tr>
+    <tr>
+      <th>mean_faithfulness_score</th>
+      <td>0.777778</td>
+      <td>0.888889</td>
+      <td>0.851852</td>
+      <td>0.851852</td>
+    </tr>
+  </tbody>
+</table>
+</div>
 <h4 id="observations-1">Observations</h4>
 <ul>
 <li>It appears that RAGs that use LLaVA are yield better Correctness, Relevancy, and Faithfulness scores than those that use GPT-4V</li>
@@ -583,6 +716,6 @@ mean_faithfulness_score            0.851852  </code></pre>
 <p>In this notebook we demonstrated how one can evaluate both the Retriever and Generator of a Multi-Modal RAG. Specifically we applied existing <code>llama-index</code> evaluation tools on the ASL use case in an effort to illustrate how they could be applied to your evaluation needs. Note that Multi-Modal LLMs should still be considered beta, and special standards of care should be applied if they are going to be used in production systems to evaluate multi-modal responses.</p>
 </main>
 <!-- lesson-nav -->
-<nav aria-label="Reading order" style="font:16px/1.6 system-ui;text-align:center;padding:16px 4px"><a href="illustrated-stable-diffusion.html">← Previous · The Illustrated Stable Diffusion</a> · <a href="README.html">Contents</a> · <a href="lora-gpt2.html">Next · Fine-tuning GPT-2 with LoRA →</a></nav>
+<nav aria-label="Reading order" style="font:16px/1.6 system-ui;text-align:center;padding:16px 4px"><a href="illustrated-stable-diffusion.html">← Previous · The Illustrated Stable Diffusion</a> · <a href="README.html">Contents</a> · <a href="knowledge-distillation.html">Next · Knowledge distillation →</a></nav>
 <!-- /lesson-nav -->
 </body></html>

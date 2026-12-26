@@ -1,5 +1,5 @@
 <!-- reading-navigation -->
-[← Previous · Fine-tuning GPT-2 with LoRA](lora-gpt2.md) · [Contents](README.md) · [Next · INT8 quantization, rounding and saturation →](int8-grid.md)
+[← Previous · Evaluating multimodal RAG](multi-modal-rag-evaluation.md) · [Contents](README.md) · [Next · INT8 quantization, rounding and saturation →](int8-grid.md)
 <!-- /reading-navigation -->
 
 > [Reading index](README.md) · [Original](https://github.com/pytorch/tutorials/blob/1e1809dbe63b5d49531bbf1dd8e58b2876d2bc23/beginner_source/knowledge_distillation_tutorial.py) · [Pinned source](https://github.com/pytorch/tutorials/blob/1e1809dbe63b5d49531bbf1dd8e58b2876d2bc23/beginner_source/knowledge_distillation_tutorial.py)<br>
@@ -831,5 +831,5 @@ For more information, see:
 * `Romero, A., Ballas, N., Kahou, S.E., Chassang, A., Gatta, C., Bengio, Y.: Fitnets: Hints for thin deep nets. In: Proceedings of the International Conference on Learning Representations (2015) <https://arxiv.org/abs/1412.6550>`_
 
 <!-- reading-navigation -->
-[← Previous · Fine-tuning GPT-2 with LoRA](lora-gpt2.md) · [Contents](README.md) · [Next · INT8 quantization, rounding and saturation →](int8-grid.md)
+[← Previous · Evaluating multimodal RAG](multi-modal-rag-evaluation.md) · [Contents](README.md) · [Next · INT8 quantization, rounding and saturation →](int8-grid.md)
 <!-- /reading-navigation -->
