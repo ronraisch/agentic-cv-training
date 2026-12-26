@@ -154,4 +154,12 @@ def github_math(text):
 def pandoc_math(text):
     """Translate GitHub math fences only for the offline MathML renderer."""
     text = re.sub(r"\$`([^`\n]+)`\$", r"$\1$", text)
-    return MATH_BLOCK.sub(lambda m: m[1] + "$$\n" + m[2] + m[1] + "$$", text)
+
+    def display(match):
+        indent, body = match.groups()
+        # GFM reads a standalone "=" as a heading underline and "+ " as a list.
+        # Keep those operators inside the formula before Pandoc parses the page.
+        body = re.sub(r"\n[ \t]*(?=[=+\-](?:\s|$))", " ", body)
+        return indent + "$$\n" + body + indent + "$$"
+
+    return MATH_BLOCK.sub(display, text)

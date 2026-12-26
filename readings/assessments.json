@@ -837,7 +837,7 @@
   },
   "homography.md": {
     "title": "Basic concepts of the homography explained with code",
-    "selected": true,
+    "selected": false,
     "median": 93,
     "reviews": [
       {
@@ -889,7 +889,7 @@
   },
   "3d-measurements-stereo-vision.md": {
     "title": "Measuring distance with a stereo camera",
-    "selected": true,
+    "selected": false,
     "median": 93,
     "reviews": [
       {
@@ -10675,59 +10675,6 @@
     ],
     "source": "https://docs.astral.sh/uv/guides/package/"
   },
-  "fourierbetter": {
-    "title": "An Interactive Guide to the Fourier Transform",
-    "selected": false,
-    "median": 90,
-    "reviews": [
-      {
-        "reviewer": "A",
-        "components": [
-          20,
-          20,
-          15,
-          11,
-          8,
-          10,
-          3,
-          3
-        ],
-        "score": 90,
-        "evidence": "The smoothie analogy becomes a concrete reconstruction of a spike by rotating vectors, but the formal derivation is brief."
-      },
-      {
-        "reviewer": "B",
-        "components": [
-          20,
-          20,
-          15,
-          12,
-          8,
-          10,
-          3,
-          3
-        ],
-        "score": 91,
-        "evidence": "Moving a spike by changing phase makes the circular construction memorable, though sampling limits receive little attention."
-      },
-      {
-        "reviewer": "C",
-        "components": [
-          20,
-          20,
-          15,
-          12,
-          7,
-          9,
-          2,
-          3
-        ],
-        "score": 88,
-        "evidence": "Rotating circles and time spikes turn decomposition into something trainees can explore, but formal projection comes late."
-      }
-    ],
-    "source": "https://betterexplained.com/articles/an-interactive-guide-to-the-fourier-transform/"
-  },
   "receptive-fields.md": {
     "title": "Computing Receptive Fields of Convolutional Neural Networks",
     "selected": true,
@@ -15532,6 +15479,175 @@
         "fit": true,
         "skim": "Commit adds a node, branching adds a label, checkout moves HEAD, and pull reconciles local and remote graphs.",
         "evidence": "The simulator rejected my divergent push and displayed both histories, making the need to integrate remote work visible."
+      }
+    ]
+  },
+  "interactive-fourier.html": {
+    "title": "An Interactive Guide to the Fourier Transform",
+    "selected": true,
+    "median": 90,
+    "reviews": [
+      {
+        "reviewer": "A",
+        "components": [
+          20,
+          20,
+          15,
+          11,
+          8,
+          10,
+          3,
+          3
+        ],
+        "score": 90,
+        "evidence": "The smoothie analogy becomes a concrete reconstruction of a spike by rotating vectors, but the formal derivation is brief."
+      },
+      {
+        "reviewer": "B",
+        "components": [
+          20,
+          20,
+          15,
+          12,
+          8,
+          10,
+          3,
+          3
+        ],
+        "score": 91,
+        "evidence": "Moving a spike by changing phase makes the circular construction memorable, though sampling limits receive little attention."
+      },
+      {
+        "reviewer": "C",
+        "components": [
+          20,
+          20,
+          15,
+          12,
+          7,
+          9,
+          2,
+          3
+        ],
+        "score": 88,
+        "evidence": "Rotating circles and time spikes turn decomposition into something trainees can explore, but formal projection comes late."
+      }
+    ],
+    "source": "https://betterexplained.com/articles/an-interactive-guide-to-the-fourier-transform/"
+  },
+  "part1-basics-and-two-view-geometry.md": {
+    "title": "Multiple View Geometry — Part 1: Basics and Two View Geometry",
+    "selected": true,
+    "median": 91,
+    "reviews": [
+      {
+        "reviewer": "A",
+        "components": [
+          19,
+          20,
+          14,
+          13,
+          9,
+          8,
+          5,
+          4
+        ],
+        "score": 92,
+        "fit": true,
+        "skim": "Projection rays link camera pose to plane warps, rectification and mosaics. The church and vase pairs show how parallel and converging cameras change the lines on which matches must lie.",
+        "evidence": "The church and vase overlays reveal how camera pose changes the search line, while the numerical example solves a line intersection without fitting a homography to the facade."
+      },
+      {
+        "reviewer": "B",
+        "components": [
+          19,
+          19,
+          13,
+          14,
+          9,
+          7,
+          4,
+          4
+        ],
+        "score": 89,
+        "fit": true,
+        "skim": "Projection rays connect points to pixels, a homography straightens a facade, and camera alignment changes the search line from horizontal on the church to oblique on the vase.",
+        "evidence": "The church and vase pairs show how camera pose changes epipolar lines, but the facade example omits the four coordinate pairs needed to check the warp."
+      },
+      {
+        "reviewer": "C",
+        "components": [
+          19,
+          20,
+          13,
+          14,
+          9,
+          7,
+          5,
+          4
+        ],
+        "score": 91,
+        "fit": true,
+        "skim": "Projection rays explain planar transfer and facade rectification, then two camera centers constrain matches to lines that run parallel or converge as the cameras turn.",
+        "evidence": "The plane transfer and epipole construction makes the rank of F clear, but only the line intersection gets a full numerical example."
+      }
+    ]
+  },
+  "part2-reconstruction-and-estimation.md": {
+    "title": "Multiple View Geometry — Part 2: Reconstruction and Estimation",
+    "selected": true,
+    "median": 93,
+    "reviews": [
+      {
+        "reviewer": "A",
+        "components": [
+          20,
+          20,
+          14,
+          12,
+          9,
+          8,
+          5,
+          5
+        ],
+        "score": 93,
+        "fit": true,
+        "skim": "Skew rays motivate alternative triangulation errors. Enforcing rank two makes lines meet, and the hallway pair progresses from corners through candidate matches and RANSAC to epipolar lines.",
+        "evidence": "The hallway sequence shows RANSAC removing false matches, but noisy triangulation stops at AX = 0 without specifying how to obtain a nonzero approximate solution."
+      },
+      {
+        "reviewer": "B",
+        "components": [
+          19,
+          20,
+          14,
+          13,
+          9,
+          8,
+          4,
+          5
+        ],
+        "score": 92,
+        "fit": true,
+        "skim": "A distorted mug illustrates ambiguity, noisy rays miss, and filtering corridor corner matches with RANSAC leaves epipolar lines converging at one point.",
+        "evidence": "The corridor sequence shows how RANSAC removes false matches and reveals the epipole, but stops before triangulating an actual corridor point."
+      },
+      {
+        "reviewer": "C",
+        "components": [
+          20,
+          20,
+          14,
+          12,
+          9,
+          8,
+          5,
+          5
+        ],
+        "score": 93,
+        "fit": true,
+        "skim": "A distorted mug illustrates ambiguity, skew rays motivate error minimization, and corridor corners become candidate matches, RANSAC inliers and epipolar lines sharing an epipole.",
+        "evidence": "The corridor sequence shows why rank enforcement and outlier rejection matter, but the noisy triangulation equations omit how to solve a full-rank homogeneous system approximately."
       }
     ]
   }

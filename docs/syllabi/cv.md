@@ -17,10 +17,10 @@ Start with the [illustrated readings for this stage](../../readings/README.md#co
 
 | Topic | Reading in this repository | Apply and explain |
 |---|---|---|
-| Images, convolution, correlation and filters | [Signals, filters, edges and Fourier analysis](../reading/cv-filtering.md) | Explain sampling, padding, Gaussian/separable filters, normalized correlation and edge detection. |
-| Hough and Fourier | [Hough voting, cameras, stereo and projective geometry](../reading/cv-geometry.md); [Signals, filters, edges and Fourier analysis](../reading/cv-filtering.md) | Draw line voting and explain accumulator bins. FFT filtering is optional. |
-| Cameras, perspective and stereo | [Hough voting, cameras, stereo and projective geometry](../reading/cv-geometry.md) | Use homogeneous coordinates, transforms, epipolar constraints and depth/disparity assumptions. |
-| Corners, descriptors and robust matching | [Features, RANSAC, warping and optical flow](../reading/cv-matching-motion.md) | Explain Harris/SIFT, ambiguous matches, RANSAC and geometric model failure. |
+| Images, convolution, correlation and filters | [Signals, filters, edges and Fourier analysis](../reading/cv-filtering.md) · [Filtering](../../readings/1-image-filters.md) · [Thresholding](../../readings/thresholding.md) | Explain sampling, padding, Gaussian/separable filters, normalized correlation and edge detection. |
+| Hough and Fourier | [Hough voting, cameras, stereo and projective geometry](../reading/cv-geometry.md); [Signals, filters, edges and Fourier analysis](../reading/cv-filtering.md) · [Finding lane lines](../../readings/finding-lane-lines-on-the-road.md) · [Interactive Fourier guide](../../readings/interactive-fourier.html) | Draw line voting and explain accumulator bins. FFT filtering is optional. |
+| Cameras, perspective and stereo | [Hough voting, cameras, stereo and projective geometry](../reading/cv-geometry.md) · [Part 1 · Cameras and two-view geometry](../../readings/part1-basics-and-two-view-geometry.md) | Use homogeneous coordinates, transforms, epipolar constraints and depth/disparity assumptions. |
+| Corners, descriptors and robust matching | [Features, RANSAC, warping and optical flow](../reading/cv-matching-motion.md) · [Part 2 · Reconstruction, estimation and RANSAC](../../readings/part2-reconstruction-and-estimation.md) | Explain Harris/SIFT, ambiguous matches, RANSAC and geometric model failure. |
 | Warping and optical flow | [Features, RANSAC, warping and optical flow](../reading/cv-matching-motion.md); [Signals, filters, edges and Fourier analysis](../reading/cv-filtering.md) | Inspect inverse warp, interpolation, aliasing, brightness constancy and temporal confidence. |
 
 ## Practical work

@@ -85,11 +85,12 @@ The new panel assessed practical application within each lesson’s objective, i
 | [A Web Crawler With asyncio Coroutines](crawler.md) | 91 | 91 | 95 | **91** | Evolving a crawler exposes callback complexity but early coroutine syntax dates the implementation. |
 | [Image Basics](image-basics.md) | 92 | 91 | 92 | **92** | Pixel zoom, a single NumPy edit and compression figures explain representation. The BMP storage-order explanation overlooks bottom-up bitmaps. |
 | [Filtering images, gradients and convolution](1-image-filters.md) | 94 | 96 | 96 | **96** | Step signals lead to image filters and reveal the cost of smoothing edges. |
+| [An Interactive Guide to the Fourier Transform](interactive-fourier.html) | 90 | 91 | 88 | **90** | The smoothie analogy becomes a concrete reconstruction of a spike by rotating vectors, but the formal derivation is brief. |
 | [Image thresholding](thresholding.md) | 87 | 93 | 96 | **93** | Uneven lighting motivates adaptive thresholds and histograms reveal noise effects. |
 | [Visualizing Git Concepts with D3](visual-git.html) | 95 | 95 | 96 | **95** | A rejected push followed by pull and another push visibly brought local and origin to the same commit, making divergence concrete for beginners. |
 | [Finding Lane Lines on the Road](finding-lane-lines-on-the-road.md) | 98 | 98 | 99 | **98** | The same shadowed yellow markings explain the color-space choice before masking and combining segments into lanes. |
-| [Basic concepts of the homography explained with code](homography.md) | 93 | 92 | 94 | **93** | Planar rays and chessboard warps support pose derivations, though dense multilingual listings slow the progression. |
-| [Measuring distance with a stereo camera](3d-measurements-stereo-vision.md) | 94 | 93 | 93 | **93** | Stereo correspondences lead to measured dimensions and actual percentage errors, with little executable code. |
+| [Multiple View Geometry — Part 1: Basics and Two View Geometry](part1-basics-and-two-view-geometry.md) | 92 | 89 | 91 | **91** | The plane transfer and epipole construction makes the rank of F clear, but only the line intersection gets a full numerical example. |
+| [Multiple View Geometry — Part 2: Reconstruction and Estimation](part2-reconstruction-and-estimation.md) | 93 | 92 | 93 | **93** | The hallway sequence shows RANSAC removing false matches, but noisy triangulation stops at AX = 0 without specifying how to obtain a nonzero approximate solution. |
 | [Exploring tabular data](01-tabular-data-exploration.md) | 88 | 89 | 89 | **89** | Annotated income overlaps challenge simple rules but threshold performance stays qualitative. |
 | [In Depth: Linear Regression](linear-regression-examples.md) | 97 | 97 | 97 | **97** | Oscillating basis fits motivate regularization before the applied prediction example. |
 | [Logistic regression](logistic-regression.md) | 89 | 88 | 91 | **89** | Penguin probability shading connects the sigmoid to a boundary, with limited discussion of calibration. |
@@ -139,6 +140,15 @@ The new panel assessed practical application within each lesson’s objective, i
 | [Extending TinyTorch — LoRA and compilation](tinytorch-extensions.md) | 93 | 90 | 92 | **92** | Seven trainable LoRA values replace twelve and the traffic calculation distinguishes symbolic tracing from hypothetical loop fusion. |
 | [Computing Receptive Fields of Convolutional Neural Networks](receptive-fields.md) | 90 | 92 | 89 | **90** | Tracing input boundaries into branched graphs exposes alignment failures, but the later recurrences demand careful rereading. |
 
+## Superseded camera readings
+
+The supplied two-part tutorial replaces these readings in the course sequence.
+
+| Reading | A | B | C | Median | Evidence |
+|---|---:|---:|---:|---:|---|
+| [Basic concepts of the homography explained with code](homography.md) | 93 | 92 | 94 | **93** | Planar rays and chessboard warps support pose derivations, though dense multilingual listings slow the progression. |
+| [Measuring distance with a stereo camera](3d-measurements-stereo-vision.md) | 94 | 93 | 93 | **93** | Stereo correspondences lead to measured dimensions and actual percentage errors, with little executable code. |
+
 ## Course references
 
 These assigned references remain in the reading order with their measured scores. The selection cutoff still applies to new candidates. The panel that reviewed the expanded guides and the original lane-lines README scored the Transformer control 96, 94 and 95.
@@ -162,11 +172,10 @@ The offline edition now includes the full introduction, including the opening ex
 
 ## Qualifying external readings
 
-Use the live pages for the Fourier and CNN demonstrations. The HNSW and LSTM articles remain external because permission to redistribute them has not been verified. The CNN guide was evaluated against the 90-point receptive-field threshold.
+The Fourier demonstrations run locally. The CNN demonstration remains online. The HNSW and LSTM articles remain external because permission to redistribute them has not been verified. The CNN guide was evaluated against the 90-point receptive-field threshold.
 
 | Reading | A | B | C | Median | Evidence from the median review |
 |---|---:|---:|---:|---:|---|
-| [An Interactive Guide to the Fourier Transform](https://betterexplained.com/articles/an-interactive-guide-to-the-fourier-transform/) | 90 | 91 | 88 | **90** | The smoothie analogy becomes a concrete reconstruction of a spike by rotating vectors, but the formal derivation is brief. |
 | [Hierarchical Navigable Small Worlds (HNSW)](https://www.pinecone.io/learn/series/faiss/hnsw/) | 89 | 90 | 88 | **89** | Skip-list traversal leads into graph navigation and measured memory costs, though the later database tuning sections stretch the lesson. |
 | [Understanding LSTM Networks](https://colah.github.io/posts/2015-08-Understanding-LSTMs/) | 89 | 89 | 89 | **89** | The repeating cell diagram isolates each gate as the sentence subject changes, though no numeric state update is worked through. |
 | [Across the CNNVerse: A Visual Guide to CNN Architectures](https://srini-anirudh.github.io/blogs/across-the-cnnverse/) | 92 | 94 | 90 | **92** | The editable nine-weight filter makes weight sharing tangible, though the architecture history takes considerable scrolling. |

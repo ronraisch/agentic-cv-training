@@ -19,11 +19,11 @@ The middle column points to scored readings and required course material. See [r
 
 | Syllabus topic | Start with | Still needs course material |
 |---|---|---|
-| Images, correlation, convolution and filters | [Image basics](image-basics.md), [Vision tasks](vision-tasks.html), [image filtering](1-image-filters.md), [lane detection](finding-lane-lines-on-the-road.md) | [Normalized correlation and morphology](../docs/reading/cv-filtering.md) |
-| Hough and Fourier | [Candidates under review](MISSING.md) | FFT filtering stays optional |
-| Cameras, perspective and stereo | [Homography](homography.md), [stereo measurements](3d-measurements-stereo-vision.md) | [Practical epipolar checks](../docs/reading/cv-geometry.md) |
-| Corners, descriptors and robust matching | No qualifying full treatment | [Harris, SIFT, ambiguous matches and RANSAC](../docs/reading/cv-matching-motion.md) |
-| Warping and optical flow | [Homography](homography.md) | [Optical flow under parallax and occlusion](../docs/reading/cv-matching-motion.md) |
+| Images, correlation, convolution and filters | [Image basics](image-basics.md), [Vision tasks](vision-tasks.html), [image filtering](1-image-filters.md), [thresholding](thresholding.md) | [Normalized correlation and morphology](../docs/reading/cv-filtering.md) |
+| Hough and Fourier | [Lane detection](finding-lane-lines-on-the-road.md), [interactive Fourier guide](interactive-fourier.html) | FFT filtering stays optional |
+| Cameras, perspective and stereo | [Cameras and two-view geometry](part1-basics-and-two-view-geometry.md), [reconstruction and estimation](part2-reconstruction-and-estimation.md) | [Practical epipolar checks](../docs/reading/cv-geometry.md) |
+| Corners, descriptors and robust matching | [Matching and RANSAC](part2-reconstruction-and-estimation.md) | [Harris, SIFT, ambiguous matches and RANSAC](../docs/reading/cv-matching-motion.md) |
+| Warping and optical flow | [Planar warps](part1-basics-and-two-view-geometry.md) | [Optical flow under parallax and occlusion](../docs/reading/cv-matching-motion.md) |
 
 ## Machine learning
 

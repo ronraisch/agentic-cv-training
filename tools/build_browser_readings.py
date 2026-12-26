@@ -39,8 +39,11 @@ def generate(path):
     if demo.exists():
         link = f'<p><a href="{demo.name}">Open the interactive figures offline</a></p>'
         html = html.replace("</h1>", "</h1>" + link, 1)
+    style = STYLE
+    if name in {"part1-basics-and-two-view-geometry", "part2-reconstruction-and-estimation"}:
+        style += "@font-face{font-family:GeometryMath;src:url('visuals/DejaVuMathTeXGyre.ttf')}math{font-family:GeometryMath,math}"
     page.write_text(
-        f'<!doctype html><html lang="en" data-offline-render><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{title}</title><style>{STYLE}</style></head><body>\n{NAV}\n<main>{html}</main>\n{NAV}\n</body></html>\n'
+        f'<!doctype html><html lang="en" data-offline-render><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{title}</title><style>{style}</style></head><body>\n{NAV}\n<main>{html}</main>\n{NAV}\n</body></html>\n'
     )
 
 

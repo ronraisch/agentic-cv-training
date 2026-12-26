@@ -2,7 +2,7 @@
 
 [Offline browser index](README.html) · [How the comparisons work](FIDELITY.md)
 
-137 rows cover the reading collection, including reference pages outside the scored sequence. The original is on the left of each comparison. In three-column sheets the middle shows the previous edition. The corrected offline reading is on the right. Open the source and local links for full-size text. The sheets are compressed previews.
+140 rows cover the reading collection, including reference pages outside the scored sequence. The original is on the left of each comparison. In three-column sheets the middle shows the previous edition. The corrected offline reading is on the right. Open the source and local links for full-size text. The sheets are compressed previews.
 
 The background column distinguishes cited dependencies and suggested local preparation from general references. External links need a connection. The list does not promote reference pages to scored assignments.
 
@@ -145,3 +145,6 @@ The background column distinguishes cited dependencies and suggested local prepa
 | [Linux in a research pod](research-shell.html) | [Source 1](https://www.gnu.org/software/bash/manual/bash.html) · [Source 2](https://www.gnu.org/software/coreutils/manual/coreutils.html) | Rendered offline | Course exercise with linked references | — |
 | [What is an API? Build one with FastAPI](research-api.html) | [Source 1](https://fastapi.tiangolo.com/tutorial/body/) · [Source 2](https://docs.pydantic.dev/latest/concepts/fields/) | Rendered offline | Course exercise with linked references | — |
 | [Visualizing Git Concepts with D3](visual-git.html) | [Wei Wang](https://onlywei.github.io/explain-git-with-d3/) · [Pinned code](https://github.com/onlywei/explain-git-with-d3/tree/f29b993f09fe02abc0763b8e570102c03294aa06) | [Side by side](comparisons/visual-git.webp) | Six original panels with local scripts, a revised layout and a course note. | [GitLab example](research-git.html) |
+| [Multiple View Geometry — Part 1: Basics and Two View Geometry](part1-basics-and-two-view-geometry.html) | [Original](https://www.robots.ox.ac.uk/~az/tutorials/cvpr03_part1.pdf) | [Side by side](comparisons/part1-basics-and-two-view-geometry.webp) | 35 images and 108 math expressions | Image coordinates and matrix multiplication |
+| [Multiple View Geometry — Part 2: Reconstruction and Estimation](part2-reconstruction-and-estimation.html) | [Original](https://www.robots.ox.ac.uk/~az/tutorials/cvpr03_part1.pdf) | [Side by side](comparisons/part2-reconstruction-and-estimation.webp) | 21 images and 114 math expressions | [Two-view geometry](part1-basics-and-two-view-geometry.md) |
+| [An Interactive Guide to the Fourier Transform](interactive-fourier.html) | [Original](https://betterexplained.com/articles/an-interactive-guide-to-the-fourier-transform/) | [Side by side](comparisons/interactive-fourier.webp) | 12 images, including two equations, and three live canvases | Sines, frequencies and phase |

@@ -1,5 +1,5 @@
 <!-- reading-navigation -->
-[Open full HTML edition](3d-measurements-stereo-vision.html) · [← Previous · Basic concepts of the homography explained with code](homography.md) · [Contents](README.md) · [Next · What is machine learning? Examples, features and labels →](ml-introduction.html)
+[Open full HTML edition](3d-measurements-stereo-vision.html) · [Contents](README.md)
 <!-- /reading-navigation -->
 
 > [Reading index](README.md) · [Original](https://github.com/huggingface/computer-vision-course/blob/8569c3cbd2f8960bcb55dec429015620e1a1b129/chapters/en/unit8/3d_measurements_stereo_vision.mdx) · [Pinned source](https://github.com/huggingface/computer-vision-course/blob/8569c3cbd2f8960bcb55dec429015620e1a1b129/chapters/en/unit8/3d_measurements_stereo_vision.mdx)<br>
@@ -212,5 +212,5 @@ Calculated Dimension Results
 3. OAK-D Lite [Luxonics](https://docs.luxonis.com/projects/hardware/en/latest/pages/DM9095/)
 
 <!-- reading-navigation -->
-[Open full HTML edition](3d-measurements-stereo-vision.html) · [← Previous · Basic concepts of the homography explained with code](homography.md) · [Contents](README.md) · [Next · What is machine learning? Examples, features and labels →](ml-introduction.html)
+[Open full HTML edition](3d-measurements-stereo-vision.html) · [Contents](README.md)
 <!-- /reading-navigation -->

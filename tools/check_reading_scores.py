@@ -50,9 +50,13 @@ def check():
     reviews = load("assessments.json")
     checks = load("checksums.json")
     selected = {}
+    supplied = {
+        "part1-basics-and-two-view-geometry.md",
+        "part2-reconstruction-and-estimation.md",
+    }
     files = {a["file"] for group in load("sources.json").values() for a in group["articles"]}
     files.update(a["file"] for a in load("web.json"))
-    assert files == {p for p in checks["copies"] if p.endswith(".md")}
+    assert files | supplied == {p for p in checks["copies"] if p.endswith(".md")}
     editions = load("editions.json")
     lesson = "architecture-choices.md"
     for name, record in editions.items():
@@ -74,6 +78,7 @@ def check():
         assert "[TABLE]" not in text
     assert (ROOT / "architecture/experiment.py").is_file()
     html_lessons = {
+        "interactive-fourier.html",
         "attention.html",
         "basics.html",
         "feedforward.html",
@@ -87,7 +92,7 @@ def check():
         "visual-git.html",
         "explainable-ai.html",
     }
-    eligible = files | set(editions) | {lesson} | html_lessons
+    eligible = files | set(editions) | {lesson} | html_lessons | supplied
     assert eligible <= reviews.keys()
     for name, record in reviews.items():
         panel = record["reviews"]
@@ -128,7 +133,15 @@ def check():
         for k, v in links
     ]
     assert len(links) == len(selected) and dict((k, int(v)) for k, v in links) == selected
-    for name in files:
+    for name in supplied:
+        # A standalone "=" or "+" inside a matrix equation used to split the
+        # formula into a Markdown heading or list, leaving raw TeX in the HTML.
+        browser = (ROOT / name).with_suffix(".html").read_text()
+        body = strip_navigation((ROOT / name).read_text())
+        formulas = body.count("```math") + body.count("$") // 2
+        assert browser.count("<math ") == formulas and "$$" not in browser, name
+        assert re.findall(r'<img [^>]*src="([^"]+)"', browser) == checks[name]["media"], name
+    for name in files | supplied:
         assert not checks[name]["online_images"], name
         text = (ROOT / name).read_text()
         assert "[Original](https://" in text, name
@@ -145,7 +158,7 @@ def check():
                 assert (ROOT / dest.split("#")[0]).exists(), (page, dest)
     check_or_render(True)
     print(
-        f"{len(reviews)} candidates, {len(reviews) * 3} scores, {len(selected)} in sequence, {len(files) + len(editions)} verified copies and one local lesson."
+        f"{len(reviews)} candidates, {len(reviews) * 3} scores, {len(selected)} in sequence, {len(files | supplied) + len(editions)} verified copies and one local lesson."
     )
 
 

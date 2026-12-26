@@ -46,6 +46,7 @@ See [coverage and remaining gaps](COVERAGE.md) for topics that still need the co
 ### Pixels and filters
 
 - [Filtering images, gradients and convolution](1-image-filters.md) · 96 · [Source](https://github.com/scikit-image/skimage-tutorials/blob/26e2d4d27113a86b9dd99dc7e559ab25aa782436/lectures/solutions/1_image_filters.ipynb)
+- [An Interactive Guide to the Fourier Transform](interactive-fourier.html) · 90 · [Source](https://betterexplained.com/articles/an-interactive-guide-to-the-fourier-transform/)
 - [Image thresholding](thresholding.md) · 93 · [Source](https://github.com/opencv/opencv/blob/3b97711e5f3006badbf7a6bd03fc7fc9f192571b/doc/py_tutorials/py_imgproc/py_thresholding/py_thresholding.markdown)
 
 ### Edges and line detection
@@ -54,8 +55,8 @@ See [coverage and remaining gaps](COVERAGE.md) for topics that still need the co
 
 ### Cameras, warping and motion
 
-- [Basic concepts of the homography explained with code](homography.md) · 93 · [Source](https://github.com/opencv/opencv/blob/3b97711e5f3006badbf7a6bd03fc7fc9f192571b/doc/tutorials/features/homography/homography.markdown)
-- [Measuring distance with a stereo camera](3d-measurements-stereo-vision.md) · 93 · [Source](https://huggingface.co/learn/computer-vision-course/en/unit8/3d_measurements_stereo_vision)
+- [Multiple View Geometry — Part 1: Basics and Two View Geometry](part1-basics-and-two-view-geometry.md) · 91 · [Source](https://www.robots.ox.ac.uk/~az/tutorials/cvpr03_part1.pdf)
+- [Multiple View Geometry — Part 2: Reconstruction and Estimation](part2-reconstruction-and-estimation.md) · 93 · [Source](https://www.robots.ox.ac.uk/~az/tutorials/cvpr03_part1.pdf)
 
 ## Machine learning
 

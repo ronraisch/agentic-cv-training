@@ -1,0 +1,397 @@
+<!doctype html><html lang="en" data-offline-render><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Multiple View Geometry — Part 1: Basics and Two View Geometry</title><style>
+body{max-width:860px;margin:auto;padding:20px;font:18px/1.65 system-ui,sans-serif;color:#182c40}
+a{color:#065987}img,video{max-width:100%;height:auto}pre,math[display=block],table{overflow:auto;display:block}
+pre{background:#f1f6fa;padding:15px;font:15px/1.5 monospace}
+th,td{padding:6px 12px;border:1px solid #bbb}table{border-collapse:collapse}
+summary{cursor:pointer;color:#065987}blockquote{margin:12px 0;padding:8px 18px;background:#eff6fa}
+h1,h2,h3{line-height:1.25}html{overflow-wrap:anywhere}iframe{width:100%;border:0;height:680px}
+@font-face{font-family:GeometryMath;src:url('visuals/DejaVuMathTeXGyre.ttf')}math{font-family:GeometryMath,math}</style></head><body>
+<!-- lesson-nav -->
+<nav aria-label="Reading order" style="font:16px/1.6 system-ui;text-align:center;padding:16px 4px"><a href="finding-lane-lines-on-the-road.html">← Previous · Finding Lane Lines on the Road</a> · <a href="README.html">Contents</a> · <a href="part2-reconstruction-and-estimation.html">Next · Multiple View Geometry — Part 2: Reconstruction and Estimation →</a></nav>
+<!-- /lesson-nav -->
+<main><blockquote>
+<p><a href="https://www.robots.ox.ac.uk/~az/tutorials/cvpr03_part1.pdf">Original</a> · Andrew Zisserman and Marc Pollefeys · CVPR 2003 · Supplied Markdown edition, part 1 of 2.</p>
+</blockquote>
+<h1 id="multiple-view-geometry--part-1-basics-and-two-view-geometry">Multiple View Geometry — Part 1: Basics and Two View Geometry</h1>
+<p><img src="images/p1-logo-unc.png" alt="University of North Carolina logo" /> <img src="images/p1-logo-oxford.png" alt="University of Oxford logo" /></p>
+<p><strong>Andrew Zisserman</strong>, University of Oxford — <a href="mailto:az@robots.ox.ac.uk">az@robots.ox.ac.uk</a> <strong>Marc Pollefeys</strong>, University of North Carolina at Chapel Hill — <a href="mailto:marc@cs.unc.edu">marc@cs.unc.edu</a></p>
+<hr />
+<h2 id="outline">Outline</h2>
+<p>We will look at two types of problem:</p>
+<ol type="1">
+<li><strong>Transfer:</strong> given a point in one image where does it appear in another?</li>
+<li><strong>Reconstruction:</strong> compute the cameras and 3D structure</li>
+</ol>
+<ul>
+<li>Informal treatment – no proofs or derivations</li>
+<li>Three aspects: geometry, algebra, estimation</li>
+<li>Notes available at
+<ul>
+<li><a href="http://www.robots.ox.ac.uk/~az/tutorials">http://www.robots.ox.ac.uk/~az/tutorials</a></li>
+<li><a href="http://www.cs.unc.edu/~marc/tutorial/">http://www.cs.unc.edu/~marc/tutorial/</a></li>
+</ul></li>
+</ul>
+<h2 id="the-reconstruction-problem-">The reconstruction problem …</h2>
+<p>Given a video sequence</p>
+<p><img src="images/p1-video-sequence.png" alt="Unknown camera viewpoints along a path around a scene" /></p>
+<p>Reconstruct</p>
+<ul>
+<li>Scene geometry</li>
+<li>Camera motion</li>
+</ul>
+<h2 id="example">Example</h2>
+<p><img src="images/p1-image-sequence.png" alt="Image sequence, and the recovered cameras and points" /></p>
+<h2 id="application--movie-special-effects">Application – movie special effects</h2>
+<p><img src="images/p1-movie-effects.png" alt="Movie special effect" /></p>
+<h2 id="organization">Organization</h2>
+<p><strong>Part 1: Basics and two view geometry</strong></p>
+<ul>
+<li>projective cameras, affine cameras</li>
+<li>2 view geometry: homographies, epipolar geometry</li>
+</ul>
+<p><strong>Part 2: Reconstruction and estimation</strong></p>
+<ul>
+<li>projective reconstruction from 2 views</li>
+<li>triangulation, estimation of the fundamental matrix</li>
+</ul>
+<p><strong>Break (9.45-10.15)</strong></p>
+<p><strong>Part 3: Three and more views</strong></p>
+<ul>
+<li>trifocal tensor, factorization</li>
+<li>bundle adjustment, auto-calibration</li>
+</ul>
+<p><strong>Part 4: Reconstruction from multiple views and applications</strong></p>
+<ul>
+<li>correspondences for sequences</li>
+<li>augmenting video sequences</li>
+<li>surface reconstruction from sequences</li>
+</ul>
+<hr />
+<h2 id="part-i">Part I</h2>
+<ul>
+<li>projective cameras, affine cameras</li>
+<li>2 view geometry: homographies, epipolar geometry</li>
+</ul>
+<h1 id="camera-geometry">Camera geometry</h1>
+<h2 id="imaging-and-camera-geometry">Imaging and camera geometry</h2>
+<ul>
+<li>perspective projection</li>
+<li>camera centre, image point and scene point are collinear</li>
+<li>an image point back projects to a ray in 3-space</li>
+<li>depth of the scene point is unknown</li>
+</ul>
+<p><img src="images/p1-imaging-geometry.png" alt="Camera centre C, image point x on the image plane, and scene point X" /></p>
+<h2 id="notation--a-projective-camera">Notation – A Projective Camera</h2>
+<p>The camera model for perspective projection is a linear map between homogeneous point coordinates</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><munder><munder><mrow><mo stretchy="true" form="prefix">(</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mi>x</mi></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mi>y</mi></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd></mtr></mtable><mo stretchy="true" form="postfix">)</mo></mrow><mo accent="true">⏟</mo></munder><mtext mathvariant="normal">Image Point</mtext></munder><mo>=</mo><mrow><mo stretchy="true" form="prefix">[</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mspace width="1.0em"></mspace></mtd><mtd columnalign="center" style="text-align: center"><mi>𝙿</mi><mspace width="0.278em"></mspace><mrow><mo stretchy="true" form="prefix">(</mo><mn>3</mn><mo>×</mo><mn>4</mn><mo stretchy="true" form="postfix">)</mo></mrow></mtd><mtd columnalign="center" style="text-align: center"><mspace width="1.0em"></mspace></mtd></mtr></mtable><mo stretchy="true" form="postfix">]</mo></mrow><munder><munder><mrow><mo stretchy="true" form="prefix">(</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mi mathvariant="normal">X</mi></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mi mathvariant="normal">Y</mi></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mi mathvariant="normal">Z</mi></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd></mtr></mtable><mo stretchy="true" form="postfix">)</mo></mrow><mo accent="true">⏟</mo></munder><mtext mathvariant="normal">Scene Point</mtext></munder></mrow><annotation encoding="application/x-tex">
+\underbrace{\begin{pmatrix} x \\ y \\ 1 \end{pmatrix}}_{\text{Image Point}} =
+\begin{bmatrix} \quad &amp; \mathtt{P}\;(3\times 4) &amp; \quad \end{bmatrix}
+\underbrace{\begin{pmatrix} \mathrm{X} \\ \mathrm{Y} \\ \mathrm{Z} \\ 1 \end{pmatrix}}_{\text{Scene Point}}
+</annotation></semantics></math></p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>λ</mi><mi>𝐱</mi><mo>=</mo><mi>𝙿</mi><mspace width="0.167em"></mspace><mi>𝐗</mi></mrow><annotation encoding="application/x-tex">
+\lambda \mathbf{x} = \mathtt{P}\,\mathbf{X}
+</annotation></semantics></math></p>
+<p>e.g. if <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>𝙿</mi><mo>=</mo><mrow><mo stretchy="true" form="prefix">[</mo><mi>𝙸</mi><mo>∣</mo><mn>0</mn><mo stretchy="true" form="postfix">]</mo></mrow></mrow><annotation encoding="application/x-tex">\mathtt{P} = [\mathtt{I} \mid 0]</annotation></semantics></math> then</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>=</mo><mfrac><mi mathvariant="normal">X</mi><mi mathvariant="normal">Z</mi></mfrac><mspace width="2.0em"></mspace><mi>y</mi><mo>=</mo><mfrac><mi mathvariant="normal">Y</mi><mi mathvariant="normal">Z</mi></mfrac></mrow><annotation encoding="application/x-tex">
+x = \frac{\mathrm{X}}{\mathrm{Z}} \qquad y = \frac{\mathrm{Y}}{\mathrm{Z}}
+</annotation></semantics></math></p>
+<ul>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>𝙿</mi><annotation encoding="application/x-tex">\mathtt{P}</annotation></semantics></math> has 11 degrees of freedom (essential parameters).</li>
+</ul>
+<h2 id="camera-calibration-and-pose">Camera calibration and pose</h2>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>𝙿</mi><mo>=</mo><mi>𝙺</mi><mspace width="0.167em"></mspace><mrow><mo stretchy="true" form="prefix">[</mo><mspace width="0.167em"></mspace><mi>𝚁</mi><mo>∣</mo><mi>𝐭</mi><mspace width="0.167em"></mspace><mo stretchy="true" form="postfix">]</mo></mrow></mrow><annotation encoding="application/x-tex">
+\mathtt{P} = \mathtt{K}\,[\,\mathtt{R} \mid \mathbf{t}\,]
+</annotation></semantics></math></p>
+<ul>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>𝙺</mi><annotation encoding="application/x-tex">\mathtt{K}</annotation></semantics></math>: internal calibration</li>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>𝚁</mi><annotation encoding="application/x-tex">\mathtt{R}</annotation></semantics></math>: rotation, and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>𝐭</mi><annotation encoding="application/x-tex">\mathbf{t}</annotation></semantics></math>: translation, from world to camera coordinate frame</li>
+</ul>
+<p><img src="images/p1-calibration-equation.png" alt="P = K[R|t] with camera and world coordinate frames" /></p>
+<p><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>𝙺</mi><annotation encoding="application/x-tex">\mathtt{K}</annotation></semantics></math> is a <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3</mn><mo>×</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">3\times3</annotation></semantics></math> upper triangular matrix, called the camera calibration matrix:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>𝙺</mi><mo>=</mo><mrow><mo stretchy="true" form="prefix">[</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><msub><mi>α</mi><mi>x</mi></msub></mtd><mtd columnalign="center" style="text-align: center"><mi>s</mi></mtd><mtd columnalign="center" style="text-align: center"><msub><mi>x</mi><mn>0</mn></msub></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"></mtd><mtd columnalign="center" style="text-align: center"><msub><mi>α</mi><mi>y</mi></msub></mtd><mtd columnalign="center" style="text-align: center"><msub><mi>y</mi><mn>0</mn></msub></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"></mtd><mtd columnalign="center" style="text-align: center"></mtd><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd></mtr></mtable><mo stretchy="true" form="postfix">]</mo></mrow></mrow><annotation encoding="application/x-tex">
+\mathtt{K} = \begin{bmatrix} \alpha_x &amp; s &amp; x_0 \\ &amp; \alpha_y &amp; y_0 \\ &amp; &amp; 1 \end{bmatrix}
+</annotation></semantics></math></p>
+<p><img src="images/p1-image-coords.png" alt="Image and camera coordinates around the principal point p" /></p>
+<p>There are five parameters:</p>
+<ol type="1">
+<li>The <strong>scaling</strong> in the image <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math> and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>y</mi><annotation encoding="application/x-tex">y</annotation></semantics></math> directions, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>α</mi><mi>x</mi></msub><annotation encoding="application/x-tex">\alpha_x</annotation></semantics></math> and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>α</mi><mi>y</mi></msub><annotation encoding="application/x-tex">\alpha_y</annotation></semantics></math>.</li>
+<li>The <strong>principal point</strong> <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>x</mi><mn>0</mn></msub><mo>,</mo><msub><mi>y</mi><mn>0</mn></msub><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(x_0, y_0)</annotation></semantics></math>, which is the point where the optic axis intersects the image plane.</li>
+<li>The <strong>skew</strong> <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>s</mi><annotation encoding="application/x-tex">s</annotation></semantics></math>, which is the angle between the image <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math> and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>y</mi><annotation encoding="application/x-tex">y</annotation></semantics></math> axes.</li>
+</ol>
+<h2 id="weak-perspective">Weak Perspective</h2>
+<p>Track back, whilst zooming to keep the image size fixed</p>
+<p><img src="images/p1-weak-perspective.png" alt="From perspective to weak perspective: increasing focal length and distance" /></p>
+<p>The imaging rays become parallel, and the result is:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>𝙿</mi><mo>=</mo><mi>𝙺</mi><mrow><mo stretchy="true" form="prefix">[</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><msub><mi>r</mi><mn>11</mn></msub></mtd><mtd columnalign="center" style="text-align: center"><msub><mi>r</mi><mn>12</mn></msub></mtd><mtd columnalign="center" style="text-align: center"><msub><mi>r</mi><mn>13</mn></msub></mtd><mtd columnalign="center" style="text-align: center"><mi>*</mi></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><msub><mi>r</mi><mn>21</mn></msub></mtd><mtd columnalign="center" style="text-align: center"><msub><mi>r</mi><mn>22</mn></msub></mtd><mtd columnalign="center" style="text-align: center"><msub><mi>r</mi><mn>23</mn></msub></mtd><mtd columnalign="center" style="text-align: center"><mi>*</mi></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd><mtd columnalign="center" style="text-align: center"><mi>*</mi></mtd></mtr></mtable><mo stretchy="true" form="postfix">]</mo></mrow></mrow><annotation encoding="application/x-tex">
+\mathtt{P} = \mathtt{K}\begin{bmatrix} r_{11} &amp; r_{12} &amp; r_{13} &amp; * \\ r_{21} &amp; r_{22} &amp; r_{23} &amp; * \\ 0 &amp; 0 &amp; 0 &amp; * \end{bmatrix}
+</annotation></semantics></math></p>
+<p>A generalization is the <strong>affine camera</strong></p>
+<h2 id="the-affine-camera">The Affine Camera</h2>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>𝙿</mi><mo>=</mo><mrow><mo stretchy="true" form="prefix">[</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><msub><mi>m</mi><mn>11</mn></msub></mtd><mtd columnalign="center" style="text-align: center"><msub><mi>m</mi><mn>12</mn></msub></mtd><mtd columnalign="center" style="text-align: center"><msub><mi>m</mi><mn>13</mn></msub></mtd><mtd columnalign="center" style="text-align: center"><msub><mi>t</mi><mn>1</mn></msub></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><msub><mi>m</mi><mn>21</mn></msub></mtd><mtd columnalign="center" style="text-align: center"><msub><mi>m</mi><mn>22</mn></msub></mtd><mtd columnalign="center" style="text-align: center"><msub><mi>m</mi><mn>23</mn></msub></mtd><mtd columnalign="center" style="text-align: center"><msub><mi>t</mi><mn>2</mn></msub></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd></mtr></mtable><mo stretchy="true" form="postfix">]</mo></mrow></mrow><annotation encoding="application/x-tex">
+\mathtt{P} = \begin{bmatrix} m_{11} &amp; m_{12} &amp; m_{13} &amp; t_1 \\ m_{21} &amp; m_{22} &amp; m_{23} &amp; t_2 \\ 0 &amp; 0 &amp; 0 &amp; 1 \end{bmatrix}
+</annotation></semantics></math></p>
+<p>The matrix <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>𝙼</mi><mrow><mn>2</mn><mo>×</mo><mn>3</mn></mrow></msub><annotation encoding="application/x-tex">\mathtt{M}_{2\times3}</annotation></semantics></math> has rank two.</p>
+<p>Projection under an affine camera is a linear mapping on <strong>non</strong>-homogeneous coordinates composed with a translation:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">(</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mi>x</mi></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mi>y</mi></mtd></mtr></mtable><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mrow><mo stretchy="true" form="prefix">[</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><msub><mi>m</mi><mn>11</mn></msub></mtd><mtd columnalign="center" style="text-align: center"><msub><mi>m</mi><mn>12</mn></msub></mtd><mtd columnalign="center" style="text-align: center"><msub><mi>m</mi><mn>13</mn></msub></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><msub><mi>m</mi><mn>21</mn></msub></mtd><mtd columnalign="center" style="text-align: center"><msub><mi>m</mi><mn>22</mn></msub></mtd><mtd columnalign="center" style="text-align: center"><msub><mi>m</mi><mn>23</mn></msub></mtd></mtr></mtable><mo stretchy="true" form="postfix">]</mo></mrow><mrow><mo stretchy="true" form="prefix">(</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mi>𝗑</mi></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mi>𝗒</mi></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mi>𝗓</mi></mtd></mtr></mtable><mo stretchy="true" form="postfix">)</mo></mrow><mo>+</mo><mrow><mo stretchy="true" form="prefix">(</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><msub><mi>t</mi><mn>1</mn></msub></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><msub><mi>t</mi><mn>2</mn></msub></mtd></mtr></mtable><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">
+\begin{pmatrix} x \\ y \end{pmatrix} =
+\begin{bmatrix} m_{11} &amp; m_{12} &amp; m_{13} \\ m_{21} &amp; m_{22} &amp; m_{23} \end{bmatrix}
+\begin{pmatrix} \mathsf{x} \\ \mathsf{y} \\ \mathsf{z} \end{pmatrix} + \begin{pmatrix} t_1 \\ t_2 \end{pmatrix}
+</annotation></semantics></math></p>
+<ul>
+<li>The point <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>t</mi><mn>1</mn></msub><mo>,</mo><msub><mi>t</mi><mn>2</mn></msub><mo stretchy="true" form="postfix">)</mo></mrow><mi>⊤</mi></msup><annotation encoding="application/x-tex">(t_1, t_2)^\top</annotation></semantics></math> is the image of the world origin.</li>
+<li>The centre of the affine camera is at infinity.</li>
+<li>An affine camera has 8 degrees of freedom.</li>
+<li>It models weak-perspective and para-perspective.</li>
+</ul>
+<h1 id="planar-transformations-for-image-transfer">Planar transformations for image transfer</h1>
+<h2 id="plane-projective-transformations">Plane projective transformations</h2>
+<p><img src="images/p1-plane-to-image.png" alt="A world plane π imaged by a camera with centre C" /></p>
+<p>Choose the world coordinate system such that the plane of the points has zero z coordinate. Then the <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3</mn><mo>×</mo><mn>4</mn></mrow><annotation encoding="application/x-tex">3\times4</annotation></semantics></math> matrix <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>𝙿</mi><annotation encoding="application/x-tex">\mathtt{P}</annotation></semantics></math> reduces to</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">(</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><msub><mi>x</mi><mn>1</mn></msub></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><msub><mi>x</mi><mn>2</mn></msub></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><msub><mi>x</mi><mn>3</mn></msub></mtd></mtr></mtable><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mrow><mo stretchy="true" form="prefix">[</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><msub><mi>p</mi><mn>11</mn></msub></mtd><mtd columnalign="center" style="text-align: center"><msub><mi>p</mi><mn>12</mn></msub></mtd><mtd columnalign="center" style="text-align: center"><msub><mi>p</mi><mn>13</mn></msub></mtd><mtd columnalign="center" style="text-align: center"><msub><mi>p</mi><mn>14</mn></msub></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><msub><mi>p</mi><mn>21</mn></msub></mtd><mtd columnalign="center" style="text-align: center"><msub><mi>p</mi><mn>22</mn></msub></mtd><mtd columnalign="center" style="text-align: center"><msub><mi>p</mi><mn>23</mn></msub></mtd><mtd columnalign="center" style="text-align: center"><msub><mi>p</mi><mn>24</mn></msub></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><msub><mi>p</mi><mn>31</mn></msub></mtd><mtd columnalign="center" style="text-align: center"><msub><mi>p</mi><mn>32</mn></msub></mtd><mtd columnalign="center" style="text-align: center"><msub><mi>p</mi><mn>33</mn></msub></mtd><mtd columnalign="center" style="text-align: center"><msub><mi>p</mi><mn>34</mn></msub></mtd></mtr></mtable><mo stretchy="true" form="postfix">]</mo></mrow><mrow><mo stretchy="true" form="prefix">(</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mi>𝗑</mi></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mi>𝗒</mi></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd></mtr></mtable><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mrow><mo stretchy="true" form="prefix">[</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><msub><mi>p</mi><mn>11</mn></msub></mtd><mtd columnalign="center" style="text-align: center"><msub><mi>p</mi><mn>12</mn></msub></mtd><mtd columnalign="center" style="text-align: center"><msub><mi>p</mi><mn>14</mn></msub></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><msub><mi>p</mi><mn>21</mn></msub></mtd><mtd columnalign="center" style="text-align: center"><msub><mi>p</mi><mn>22</mn></msub></mtd><mtd columnalign="center" style="text-align: center"><msub><mi>p</mi><mn>24</mn></msub></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><msub><mi>p</mi><mn>31</mn></msub></mtd><mtd columnalign="center" style="text-align: center"><msub><mi>p</mi><mn>32</mn></msub></mtd><mtd columnalign="center" style="text-align: center"><msub><mi>p</mi><mn>34</mn></msub></mtd></mtr></mtable><mo stretchy="true" form="postfix">]</mo></mrow><mrow><mo stretchy="true" form="prefix">(</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mi>𝗑</mi></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mi>𝗒</mi></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd></mtr></mtable><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">
+\begin{pmatrix} x_1 \\ x_2 \\ x_3 \end{pmatrix} =
+\begin{bmatrix} p_{11} &amp; p_{12} &amp; p_{13} &amp; p_{14} \\ p_{21} &amp; p_{22} &amp; p_{23} &amp; p_{24} \\ p_{31} &amp; p_{32} &amp; p_{33} &amp; p_{34} \end{bmatrix}
+\begin{pmatrix} \mathsf{x} \\ \mathsf{y} \\ 0 \\ 1 \end{pmatrix} =
+\begin{bmatrix} p_{11} &amp; p_{12} &amp; p_{14} \\ p_{21} &amp; p_{22} &amp; p_{24} \\ p_{31} &amp; p_{32} &amp; p_{34} \end{bmatrix}
+\begin{pmatrix} \mathsf{x} \\ \mathsf{y} \\ 1 \end{pmatrix}
+</annotation></semantics></math></p>
+<p>which is a <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3</mn><mo>×</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">3\times3</annotation></semantics></math> matrix representing a general plane to plane projective transformation.</p>
+<h2 id="projective-transformations-continued">Projective transformations continued</h2>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">(</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mi>x</mi><msub><mi>′</mi><mn>1</mn></msub></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mi>x</mi><msub><mi>′</mi><mn>2</mn></msub></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mi>x</mi><msub><mi>′</mi><mn>3</mn></msub></mtd></mtr></mtable><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mrow><mo stretchy="true" form="prefix">[</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><msub><mi>h</mi><mn>11</mn></msub></mtd><mtd columnalign="center" style="text-align: center"><msub><mi>h</mi><mn>12</mn></msub></mtd><mtd columnalign="center" style="text-align: center"><msub><mi>h</mi><mn>13</mn></msub></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><msub><mi>h</mi><mn>21</mn></msub></mtd><mtd columnalign="center" style="text-align: center"><msub><mi>h</mi><mn>22</mn></msub></mtd><mtd columnalign="center" style="text-align: center"><msub><mi>h</mi><mn>23</mn></msub></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><msub><mi>h</mi><mn>31</mn></msub></mtd><mtd columnalign="center" style="text-align: center"><msub><mi>h</mi><mn>32</mn></msub></mtd><mtd columnalign="center" style="text-align: center"><msub><mi>h</mi><mn>33</mn></msub></mtd></mtr></mtable><mo stretchy="true" form="postfix">]</mo></mrow><mrow><mo stretchy="true" form="prefix">(</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><msub><mi>x</mi><mn>1</mn></msub></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><msub><mi>x</mi><mn>2</mn></msub></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><msub><mi>x</mi><mn>3</mn></msub></mtd></mtr></mtable><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">
+\begin{pmatrix} x&#39;_1 \\ x&#39;_2 \\ x&#39;_3 \end{pmatrix} =
+\begin{bmatrix} h_{11} &amp; h_{12} &amp; h_{13} \\ h_{21} &amp; h_{22} &amp; h_{23} \\ h_{31} &amp; h_{32} &amp; h_{33} \end{bmatrix}
+\begin{pmatrix} x_1 \\ x_2 \\ x_3 \end{pmatrix}
+</annotation></semantics></math></p>
+<p>or <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>𝐱</mi><mi>′</mi><mo>=</mo><mi>𝙷</mi><mi>𝐱</mi></mrow><annotation encoding="application/x-tex">\mathbf{x}&#39; = \mathtt{H}\mathbf{x}</annotation></semantics></math>, where <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>𝙷</mi><annotation encoding="application/x-tex">\mathtt{H}</annotation></semantics></math> is a <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3</mn><mo>×</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">3\times3</annotation></semantics></math> non-singular homogeneous matrix.</p>
+<p><img src="images/p1-homography-planes.png" alt="Projective map between planes π and π&#39;" /></p>
+<ul>
+<li>This is the most general transformation between the world and image plane under imaging by a perspective camera.</li>
+<li>It is often only the 3 x 3 <strong>form</strong> of the matrix that is important in establishing properties of this transformation.</li>
+<li>A projective transformation is also called a "homography" and a "collineation".</li>
+<li>H has 8 degrees of freedom.</li>
+</ul>
+<h2 id="four-points-define-a-projective-transformation">Four points define a projective transformation</h2>
+<p><strong>Given</strong> <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math> point correspondences <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">{</mo><msub><mi>x</mi><mi>i</mi></msub><mo>,</mo><msub><mi>y</mi><mi>i</mi></msub><mo stretchy="false" form="postfix">}</mo><mo>↔</mo><mo stretchy="false" form="prefix">{</mo><mi>x</mi><msub><mi>′</mi><mi>i</mi></msub><mo>,</mo><mi>y</mi><msub><mi>′</mi><mi>i</mi></msub><mo stretchy="false" form="postfix">}</mo></mrow><annotation encoding="application/x-tex">\{x_i, y_i\} \leftrightarrow \{x&#39;_i, y&#39;_i\}</annotation></semantics></math></p>
+<p><strong>Compute</strong> <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>𝙷</mi><annotation encoding="application/x-tex">\mathtt{H}</annotation></semantics></math> such that <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>𝐱</mi><msub><mi>′</mi><mi>i</mi></msub><mo>=</mo><mi>𝙷</mi><msub><mi>𝐱</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">\mathbf{x}&#39;_i = \mathtt{H}\mathbf{x}_i</annotation></semantics></math></p>
+<ul>
+<li>Each point correspondence gives two constraints</li>
+</ul>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mi>′</mi><mo>=</mo><mfrac><mrow><mi>x</mi><msub><mi>′</mi><mn>1</mn></msub></mrow><mrow><mi>x</mi><msub><mi>′</mi><mn>3</mn></msub></mrow></mfrac><mo>=</mo><mfrac><mrow><msub><mi>h</mi><mn>11</mn></msub><mi>x</mi><mo>+</mo><msub><mi>h</mi><mn>12</mn></msub><mi>y</mi><mo>+</mo><msub><mi>h</mi><mn>13</mn></msub></mrow><mrow><msub><mi>h</mi><mn>31</mn></msub><mi>x</mi><mo>+</mo><msub><mi>h</mi><mn>32</mn></msub><mi>y</mi><mo>+</mo><msub><mi>h</mi><mn>33</mn></msub></mrow></mfrac><mo>,</mo><mspace width="2.0em"></mspace><mi>y</mi><mi>′</mi><mo>=</mo><mfrac><mrow><mi>x</mi><msub><mi>′</mi><mn>2</mn></msub></mrow><mrow><mi>x</mi><msub><mi>′</mi><mn>3</mn></msub></mrow></mfrac><mo>=</mo><mfrac><mrow><msub><mi>h</mi><mn>21</mn></msub><mi>x</mi><mo>+</mo><msub><mi>h</mi><mn>22</mn></msub><mi>y</mi><mo>+</mo><msub><mi>h</mi><mn>23</mn></msub></mrow><mrow><msub><mi>h</mi><mn>31</mn></msub><mi>x</mi><mo>+</mo><msub><mi>h</mi><mn>32</mn></msub><mi>y</mi><mo>+</mo><msub><mi>h</mi><mn>33</mn></msub></mrow></mfrac></mrow><annotation encoding="application/x-tex">
+x&#39; = \frac{x&#39;_1}{x&#39;_3} = \frac{h_{11}x + h_{12}y + h_{13}}{h_{31}x + h_{32}y + h_{33}}, \qquad
+y&#39; = \frac{x&#39;_2}{x&#39;_3} = \frac{h_{21}x + h_{22}y + h_{23}}{h_{31}x + h_{32}y + h_{33}}
+</annotation></semantics></math></p>
+<p>and multiplying out generates two <strong>linear</strong> equations for the elements of <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>𝙷</mi><annotation encoding="application/x-tex">\mathtt{H}</annotation></semantics></math></p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mtable><mtr><mtd columnalign="right" style="text-align: right"><mi>x</mi><mi>′</mi><mspace width="0.167em"></mspace><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>h</mi><mn>31</mn></msub><mi>x</mi><mo>+</mo><msub><mi>h</mi><mn>32</mn></msub><mi>y</mi><mo>+</mo><msub><mi>h</mi><mn>33</mn></msub><mo stretchy="true" form="postfix">)</mo></mrow></mtd><mtd columnalign="left" style="text-align: left"><mo>=</mo><msub><mi>h</mi><mn>11</mn></msub><mi>x</mi><mo>+</mo><msub><mi>h</mi><mn>12</mn></msub><mi>y</mi><mo>+</mo><msub><mi>h</mi><mn>13</mn></msub></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right"><mi>y</mi><mi>′</mi><mspace width="0.167em"></mspace><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>h</mi><mn>31</mn></msub><mi>x</mi><mo>+</mo><msub><mi>h</mi><mn>32</mn></msub><mi>y</mi><mo>+</mo><msub><mi>h</mi><mn>33</mn></msub><mo stretchy="true" form="postfix">)</mo></mrow></mtd><mtd columnalign="left" style="text-align: left"><mo>=</mo><msub><mi>h</mi><mn>21</mn></msub><mi>x</mi><mo>+</mo><msub><mi>h</mi><mn>22</mn></msub><mi>y</mi><mo>+</mo><msub><mi>h</mi><mn>23</mn></msub></mtd></mtr></mtable><annotation encoding="application/x-tex">
+\begin{aligned}
+x&#39;\,(h_{31}x + h_{32}y + h_{33}) &amp;= h_{11}x + h_{12}y + h_{13} \\
+y&#39;\,(h_{31}x + h_{32}y + h_{33}) &amp;= h_{21}x + h_{22}y + h_{23}
+\end{aligned}
+</annotation></semantics></math></p>
+<ul>
+<li>If <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>≥</mo><mn>4</mn></mrow><annotation encoding="application/x-tex">n \geq 4</annotation></semantics></math> (no three points collinear), then <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>𝙷</mi><annotation encoding="application/x-tex">\mathtt{H}</annotation></semantics></math> is determined uniquely.</li>
+<li>The converse of this is that it is possible to transform any four points in general position to any other four points in general position by a projectivity.</li>
+</ul>
+<h2 id="the-importance-of-the-camera-centre">The importance of the camera centre</h2>
+<p><img src="images/p1-camera-centre.png" alt="Two image planes sharing the camera centre C" /></p>
+<ul>
+<li>The two image planes are related by a homography H</li>
+<li>H only depends on the camera centre, C, and the planes, <strong>not</strong> on the 3D structure</li>
+</ul>
+<h2 id="example-1-removing-perspective-distortion">Example 1: Removing Perspective Distortion</h2>
+<p><strong>Given:</strong> the coordinates of four points on the scene plane <strong>Find:</strong> a projective rectification of the plane</p>
+<p><img src="images/p1-rectification.png" alt="Original view and rectified view of a building facade" /></p>
+<ul>
+<li>This <strong>rectification</strong> does not require knowledge of <strong>any</strong> of the camera's parameters or the pose of the plane.</li>
+<li>It is not always necessary to know coordinates for four points.</li>
+</ul>
+<h2 id="example-2-synthetic-rotations">Example 2: Synthetic Rotations</h2>
+<p><img src="images/p1-synthetic-rotations.png" alt="Original corridor image and two synthetic rotations" /></p>
+<p>The synthetic images are produced by projectively warping the original image so that four corners of an imaged rectangle map to the corners of a rectangle. Both warpings correspond to a synthetic rotation of the camera about the (fixed) camera centre.</p>
+<p>For a rotation <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>𝙷</mi><mo>=</mo><msup><mrow><mi>𝙺</mi><mi>𝚁</mi><mi>𝙺</mi></mrow><mrow><mi>−</mi><mn>1</mn></mrow></msup></mrow><annotation encoding="application/x-tex">\mathtt{H} = \mathtt{KRK}^{-1}</annotation></semantics></math></p>
+<h2 id="example-iii-building-panoramic-mosaics">Example III: Building panoramic mosaics</h2>
+<p>30 frames</p>
+<p><img src="images/p1-mosaic-input.png" alt="One of the input frames" /></p>
+<p>The camera rotates (and zooms) with fixed centre</p>
+<h2 id="choice-of-mosaic-frame">Choice of mosaic frame</h2>
+<p>Choose central image as reference</p>
+<p><img src="images/p1-mosaic-frame.png" alt="Frames projected onto the reference image plane" /></p>
+<p>This produces the classic "bow-tie" mosaic.</p>
+<p><img src="images/p1-mosaic-bowtie.png" alt="Bow-tie panoramic mosaic" /></p>
+<h2 id="example-iv-video-augmentation">Example IV: Video augmentation</h2>
+<p><img src="images/p1-augment-original.png" alt="Original frame" /></p>
+<p>Original – camera panning sequence</p>
+<h2 id="augmented-sequence">Augmented sequence</h2>
+<p><img src="images/p1-augment-result.png" alt="Augmented frame with text painted on the wall" /></p>
+<h1 id="two-view-geometry">Two View Geometry</h1>
+<p>Camera centres <strong>not</strong> coincident</p>
+<ul>
+<li>Given an image point in the first view, where is the corresponding point in the second view?</li>
+<li>What is the relative position of the cameras?</li>
+<li>What is the 3D geometry of the scene?</li>
+</ul>
+<h2 id="notation">Notation</h2>
+<p>The two cameras are P and P′, and a 3D point <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>𝐗</mi><annotation encoding="application/x-tex">\mathbf{X}</annotation></semantics></math> is imaged as</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>𝐱</mi><mo>=</mo><mi>𝙿</mi><mi>𝐗</mi><mspace width="2.0em"></mspace><mi>𝐱</mi><mi>′</mi><mo>=</mo><mi>𝙿</mi><mi>′</mi><mi>𝐗</mi></mrow><annotation encoding="application/x-tex">
+\mathbf{x} = \mathtt{P}\mathbf{X} \qquad \mathbf{x}&#39; = \mathtt{P}&#39;\mathbf{X}
+</annotation></semantics></math></p>
+<p><img src="images/p1-two-cameras.png" alt="Two cameras C and C&#39; viewing the point X" /></p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mtable><mtr><mtd columnalign="right" style="text-align: right"><mi>𝙿</mi></mtd><mtd columnalign="center" style="text-align: center"><mo>:</mo></mtd><mtd columnalign="left" style="text-align: left"><mn>3</mn><mo>×</mo><mn>4</mn><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> matrix</mtext></mrow></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right"><mi>𝐗</mi></mtd><mtd columnalign="center" style="text-align: center"><mo>:</mo></mtd><mtd columnalign="left" style="text-align: left"><mtext mathvariant="normal">4-vector</mtext></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right"><mi>𝐱</mi></mtd><mtd columnalign="center" style="text-align: center"><mo>:</mo></mtd><mtd columnalign="left" style="text-align: left"><mtext mathvariant="normal">3-vector</mtext></mtd></mtr></mtable><annotation encoding="application/x-tex">
+\begin{array}{rcl}
+\mathtt{P} &amp; : &amp; 3\times4 \text{ matrix} \\
+\mathbf{X} &amp; : &amp; \text{4-vector} \\
+\mathbf{x} &amp; : &amp; \text{3-vector}
+\end{array}
+</annotation></semantics></math></p>
+<blockquote>
+<p><strong>Warning:</strong> for equations involving homogeneous quantities '=' means 'equal up to scale'</p>
+</blockquote>
+<h2 id="images-of-planes">Images of Planes</h2>
+<p>Projective transformations between images induced by a plane</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>𝐱</mi><mo>=</mo><msub><mi>𝙷</mi><mrow><mn>1</mn><mi>π</mi></mrow></msub><msub><mi>𝐱</mi><mi>π</mi></msub><mspace width="2.0em"></mspace><mi>𝐱</mi><mi>′</mi><mo>=</mo><msub><mi>𝙷</mi><mrow><mn>2</mn><mi>π</mi></mrow></msub><msub><mi>𝐱</mi><mi>π</mi></msub></mrow><annotation encoding="application/x-tex">
+\mathbf{x} = \mathtt{H}_{1\pi}\mathbf{x}_\pi \qquad \mathbf{x}&#39; = \mathtt{H}_{2\pi}\mathbf{x}_\pi
+</annotation></semantics></math></p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mtable><mtr><mtd columnalign="right" style="text-align: right"><mi>𝐱</mi><mi>′</mi></mtd><mtd columnalign="left" style="text-align: left"><mo>=</mo><msub><mi>𝙷</mi><mrow><mn>2</mn><mi>π</mi></mrow></msub><msub><mi>𝐱</mi><mi>π</mi></msub></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right"></mtd><mtd columnalign="left" style="text-align: left"><mo>=</mo><msub><mi>𝙷</mi><mrow><mn>2</mn><mi>π</mi></mrow></msub><msubsup><mi>𝙷</mi><mrow><mn>1</mn><mi>π</mi></mrow><mrow><mi>−</mi><mn>1</mn></mrow></msubsup><mi>𝐱</mi><mo>=</mo><mi>𝙷</mi><mi>𝐱</mi></mtd></mtr></mtable><annotation encoding="application/x-tex">
+\begin{aligned}
+\mathbf{x}&#39; &amp;= \mathtt{H}_{2\pi}\mathbf{x}_\pi \\
+&amp;= \mathtt{H}_{2\pi}\mathtt{H}_{1\pi}^{-1}\mathbf{x} = \mathtt{H}\mathbf{x}
+\end{aligned}
+</annotation></semantics></math></p>
+<p><img src="images/p1-plane-induced.png" alt="Homography between two views induced by the plane π" /></p>
+<ul>
+<li>H can be computed from the correspondence of four points on the plane</li>
+</ul>
+<h1 id="epipolar-geometry">Epipolar geometry</h1>
+<h2 id="epipolar-geometry-1">Epipolar geometry</h2>
+<p>Given an image point in one view, where is the corresponding point in the other view?</p>
+<p><img src="images/p1-epipolar-query.png" alt="Baseline, epipole and epipolar line" /></p>
+<ul>
+<li>A point in one view "generates" an <strong>epipolar line</strong> in the other view</li>
+<li>The corresponding point lies on this line</li>
+</ul>
+<h2 id="epipolar-line">Epipolar line</h2>
+<p><img src="images/p1-epipolar-line.png" alt="A point in one image and its epipolar line in the other" /></p>
+<p><strong>Epipolar constraint</strong></p>
+<ul>
+<li>Reduces correspondence problem to 1D search along an <strong>epipolar line</strong></li>
+</ul>
+<h2 id="epipolar-geometry-continued">Epipolar geometry continued</h2>
+<p>Epipolar geometry is a consequence of the <strong>coplanarity</strong> of the camera centres and scene point</p>
+<p><img src="images/p1-epipolar-plane.png" alt="The epipolar plane" /></p>
+<p>The camera centres, corresponding points and scene point lie in a single plane, known as the <strong>epipolar plane</strong></p>
+<h2 id="nomenclature">Nomenclature</h2>
+<p><img src="images/p1-nomenclature.png" alt="Epipoles and left and right epipolar lines" /></p>
+<ul>
+<li>The <strong>epipolar line</strong> <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>𝐥</mi><mi>′</mi></mrow><annotation encoding="application/x-tex">\mathbf{l}&#39;</annotation></semantics></math> is the image of the ray through <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>𝐱</mi><annotation encoding="application/x-tex">\mathbf{x}</annotation></semantics></math></li>
+<li>The <strong>epipole</strong> <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>𝐞</mi><annotation encoding="application/x-tex">\mathbf{e}</annotation></semantics></math> is the point of intersection of the line joining the camera centres with the image plane
+<ul>
+<li>this line is the <strong>baseline</strong> for a stereo rig, and</li>
+<li>the translation vector for a moving camera</li>
+</ul></li>
+<li>The epipole is the image of the centre of the other camera: <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>𝐞</mi><mo>=</mo><mi>𝙿</mi><mi>𝐂</mi><mi>′</mi></mrow><annotation encoding="application/x-tex">\mathbf{e} = \mathtt{P}\mathbf{C}&#39;</annotation></semantics></math>, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>𝐞</mi><mi>′</mi><mo>=</mo><mi>𝙿</mi><mi>′</mi><mi>𝐂</mi></mrow><annotation encoding="application/x-tex">\mathbf{e}&#39; = \mathtt{P}&#39;\mathbf{C}</annotation></semantics></math></li>
+</ul>
+<h2 id="the-epipolar-pencil">The epipolar pencil</h2>
+<p><img src="images/p1-epipolar-pencil.png" alt="Epipolar planes rotating about the baseline" /></p>
+<p>As the position of the 3D point <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>𝐗</mi><annotation encoding="application/x-tex">\mathbf{X}</annotation></semantics></math> varies, the epipolar planes "rotate" about the baseline. This family of planes is known as an <strong>epipolar pencil</strong>. All epipolar lines intersect at the epipole.</p>
+<p>(a pencil is a one parameter family)</p>
+<h2 id="epipolar-geometry-example-i-parallel-cameras">Epipolar geometry example I: parallel cameras</h2>
+<p><img src="images/p1-parallel-diagram.png" alt="Parallel cameras with the epipoles at infinity" /></p>
+<p><img src="images/p1-parallel-images.png" alt="Points and corresponding horizontal epipolar lines" /></p>
+<p>Epipolar geometry depends <strong>only</strong> on the relative pose (position and orientation) and internal parameters of the two cameras, i.e. the position of the camera centres and image planes. It does <strong>not</strong> depend on the scene structure (3D points external to the camera).</p>
+<h2 id="epipolar-geometry-example-ii-converging-cameras">Epipolar geometry example II: converging cameras</h2>
+<p><img src="images/p1-converging-diagram.png" alt="Converging cameras" /></p>
+<p><img src="images/p1-converging-images.png" alt="Epipolar lines on two views of a vase" /></p>
+<p>Note, epipolar lines are in general <strong>not</strong> parallel</p>
+<h2 id="homogeneous-notation-for-lines">Homogeneous notation for lines</h2>
+<p>Recall that a point <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo>,</mo><mi>y</mi><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(x, y)</annotation></semantics></math> in 2D is represented by the homogeneous 3-vector <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>𝐱</mi><mo>=</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>x</mi><mn>1</mn></msub><mo>,</mo><msub><mi>x</mi><mn>2</mn></msub><mo>,</mo><msub><mi>x</mi><mn>3</mn></msub><mo stretchy="true" form="postfix">)</mo></mrow><mi>⊤</mi></msup></mrow><annotation encoding="application/x-tex">\mathbf{x} = (x_1, x_2, x_3)^\top</annotation></semantics></math>, where <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>=</mo><msub><mi>x</mi><mn>1</mn></msub><mi>/</mi><msub><mi>x</mi><mn>3</mn></msub><mo>,</mo><mspace width="0.278em"></mspace><mi>y</mi><mo>=</mo><msub><mi>x</mi><mn>2</mn></msub><mi>/</mi><msub><mi>x</mi><mn>3</mn></msub></mrow><annotation encoding="application/x-tex">x = x_1/x_3,\; y = x_2/x_3</annotation></semantics></math></p>
+<p>A <strong>line</strong> in 2D is represented by the homogeneous 3-vector</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>𝐥</mi><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><msub><mi>l</mi><mn>1</mn></msub></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><msub><mi>l</mi><mn>2</mn></msub></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><msub><mi>l</mi><mn>3</mn></msub></mtd></mtr></mtable><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">
+\mathbf{l} = \begin{pmatrix} l_1 \\ l_2 \\ l_3 \end{pmatrix}
+</annotation></semantics></math></p>
+<p>which is the line <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>l</mi><mn>1</mn></msub><mi>x</mi><mo>+</mo><msub><mi>l</mi><mn>2</mn></msub><mi>y</mi><mo>+</mo><msub><mi>l</mi><mn>3</mn></msub><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">l_1 x + l_2 y + l_3 = 0</annotation></semantics></math>.</p>
+<p><strong>Example</strong> represent the line <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>y</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">y = 1</annotation></semantics></math> as a homogeneous vector.</p>
+<p>Write the line as <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mi>y</mi><mo>+</mo><mn>1</mn><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">-y + 1 = 0</annotation></semantics></math> then <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>l</mi><mn>1</mn></msub><mo>=</mo><mn>0</mn><mo>,</mo><msub><mi>l</mi><mn>2</mn></msub><mo>=</mo><mi>−</mi><mn>1</mn><mo>,</mo><msub><mi>l</mi><mn>3</mn></msub><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">l_1 = 0, l_2 = -1, l_3 = 1</annotation></semantics></math>, and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>𝐥</mi><mo>=</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo>,</mo><mi>−</mi><mn>1</mn><mo>,</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><mi>⊤</mi></msup></mrow><annotation encoding="application/x-tex">\mathbf{l} = (0, -1, 1)^\top</annotation></semantics></math>.</p>
+<p>Note that <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>μ</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>l</mi><mn>1</mn></msub><mi>x</mi><mo>+</mo><msub><mi>l</mi><mn>2</mn></msub><mi>y</mi><mo>+</mo><msub><mi>l</mi><mn>3</mn></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\mu(l_1 x + l_2 y + l_3) = 0</annotation></semantics></math> represents the same line (only the ratio of the homogeneous line coordinates is significant).</p>
+<p>Writing both the point and line in homogeneous coordinates gives</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>l</mi><mn>1</mn></msub><msub><mi>x</mi><mn>1</mn></msub><mo>+</mo><msub><mi>l</mi><mn>2</mn></msub><msub><mi>x</mi><mn>2</mn></msub><mo>+</mo><msub><mi>l</mi><mn>3</mn></msub><msub><mi>x</mi><mn>3</mn></msub><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">
+l_1 x_1 + l_2 x_2 + l_3 x_3 = 0
+</annotation></semantics></math></p>
+<ul>
+<li><strong>point on line</strong> <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mspace width="1.0em"></mspace><mi>𝐥</mi><mi>.</mi><mi>𝐱</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\quad \mathbf{l}.\mathbf{x} = 0</annotation></semantics></math> or <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>𝐥</mi><mi>⊤</mi></msup><mi>𝐱</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\mathbf{l}^\top\mathbf{x} = 0</annotation></semantics></math> or <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>𝐱</mi><mi>⊤</mi></msup><mi>𝐥</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\mathbf{x}^\top\mathbf{l} = 0</annotation></semantics></math></li>
+</ul>
+<p><img src="images/p1-point-on-line.png" alt="Point x on line l" /></p>
+<h2 id="lines-and-points-cross-products">Lines and points: cross products</h2>
+<ul>
+<li>The line <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>𝐥</mi><annotation encoding="application/x-tex">\mathbf{l}</annotation></semantics></math> through the two points <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>𝐩</mi><annotation encoding="application/x-tex">\mathbf{p}</annotation></semantics></math> and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>𝐪</mi><annotation encoding="application/x-tex">\mathbf{q}</annotation></semantics></math> is <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>𝐥</mi><mo>=</mo><mi>𝐩</mi><mo>×</mo><mi>𝐪</mi></mrow><annotation encoding="application/x-tex">\mathbf{l} = \mathbf{p} \times \mathbf{q}</annotation></semantics></math></li>
+</ul>
+<p><img src="images/p1-line-two-points.png" alt="Line l through points p and q" /></p>
+<p><strong>Proof</strong></p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>𝐥</mi><mi>.</mi><mi>𝐩</mi><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>𝐩</mi><mo>×</mo><mi>𝐪</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi><mi>𝐩</mi><mo>=</mo><mn>0</mn><mspace width="2.0em"></mspace><mi>𝐥</mi><mi>.</mi><mi>𝐪</mi><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>𝐩</mi><mo>×</mo><mi>𝐪</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi><mi>𝐪</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">
+\mathbf{l}.\mathbf{p} = (\mathbf{p}\times\mathbf{q}).\mathbf{p} = 0 \qquad \mathbf{l}.\mathbf{q} = (\mathbf{p}\times\mathbf{q}).\mathbf{q} = 0
+</annotation></semantics></math></p>
+<ul>
+<li>The intersection of two lines <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>𝐥</mi><annotation encoding="application/x-tex">\mathbf{l}</annotation></semantics></math> and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>𝐦</mi><annotation encoding="application/x-tex">\mathbf{m}</annotation></semantics></math> is the point <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>𝐱</mi><mo>=</mo><mi>𝐥</mi><mo>×</mo><mi>𝐦</mi></mrow><annotation encoding="application/x-tex">\mathbf{x} = \mathbf{l} \times \mathbf{m}</annotation></semantics></math></li>
+</ul>
+<p><strong>Example:</strong> compute the point of intersection of the two lines <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>𝐥</mi><annotation encoding="application/x-tex">\mathbf{l}</annotation></semantics></math> and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>𝐦</mi><annotation encoding="application/x-tex">\mathbf{m}</annotation></semantics></math> in the figure below</p>
+<p><img src="images/p1-line-intersection.png" alt="Lines y = 1 and x = 2" /></p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>𝐥</mi><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mi>−</mi><mn>1</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd></mtr></mtable><mo stretchy="true" form="postfix">)</mo></mrow><mspace width="2.0em"></mspace><mi>𝐦</mi><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mi>−</mi><mn>1</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>2</mn></mtd></mtr></mtable><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">
+\mathbf{l} = \begin{pmatrix} 0 \\ -1 \\ 1 \end{pmatrix} \qquad
+\mathbf{m} = \begin{pmatrix} -1 \\ 0 \\ 2 \end{pmatrix}
+</annotation></semantics></math></p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>𝐱</mi><mo>=</mo><mi>𝐥</mi><mo>×</mo><mi>𝐦</mi><mo>=</mo><mrow><mo stretchy="true" form="prefix">∣</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mi>𝐢</mi></mtd><mtd columnalign="center" style="text-align: center"><mi>𝐣</mi></mtd><mtd columnalign="center" style="text-align: center"><mi>𝐤</mi></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd><mtd columnalign="center" style="text-align: center"><mi>−</mi><mn>1</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mi>−</mi><mn>1</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>2</mn></mtd></mtr></mtable><mo stretchy="true" form="postfix">∣</mo></mrow><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mi>−</mi><mn>2</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mi>−</mi><mn>1</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mi>−</mi><mn>1</mn></mtd></mtr></mtable><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">
+\mathbf{x} = \mathbf{l}\times\mathbf{m} =
+\begin{vmatrix} \mathbf{i} &amp; \mathbf{j} &amp; \mathbf{k} \\ 0 &amp; -1 &amp; 1 \\ -1 &amp; 0 &amp; 2 \end{vmatrix} = \begin{pmatrix} -2 \\ -1 \\ -1 \end{pmatrix}
+</annotation></semantics></math></p>
+<p>which is the point (2,1)</p>
+<h2 id="matrix-representation-of-the-vector-cross-product">Matrix representation of the vector cross product</h2>
+<p>The vector product <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>𝐯</mi><mo>×</mo><mi>𝐱</mi></mrow><annotation encoding="application/x-tex">\mathbf{v}\times\mathbf{x}</annotation></semantics></math> can be represented as a matrix multiplication</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>𝐯</mi><mo>×</mo><mi>𝐱</mi><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><msub><mi>v</mi><mn>2</mn></msub><msub><mi>x</mi><mn>3</mn></msub><mo>−</mo><msub><mi>v</mi><mn>3</mn></msub><msub><mi>x</mi><mn>2</mn></msub></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><msub><mi>v</mi><mn>3</mn></msub><msub><mi>x</mi><mn>1</mn></msub><mo>−</mo><msub><mi>v</mi><mn>1</mn></msub><msub><mi>x</mi><mn>3</mn></msub></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><msub><mi>v</mi><mn>1</mn></msub><msub><mi>x</mi><mn>2</mn></msub><mo>−</mo><msub><mi>v</mi><mn>2</mn></msub><msub><mi>x</mi><mn>1</mn></msub></mtd></mtr></mtable><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><msub><mrow><mo stretchy="true" form="prefix">[</mo><mi>𝐯</mi><mo stretchy="true" form="postfix">]</mo></mrow><mo>×</mo></msub><mi>𝐱</mi></mrow><annotation encoding="application/x-tex">
+\mathbf{v}\times\mathbf{x} = \begin{pmatrix} v_2x_3 - v_3x_2 \\ v_3x_1 - v_1x_3 \\ v_1x_2 - v_2x_1 \end{pmatrix} = [\mathbf{v}]_\times \mathbf{x}
+</annotation></semantics></math></p>
+<p>where</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mrow><mo stretchy="true" form="prefix">[</mo><mi>𝐯</mi><mo stretchy="true" form="postfix">]</mo></mrow><mo>×</mo></msub><mo>=</mo><mrow><mo stretchy="true" form="prefix">[</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd><mtd columnalign="center" style="text-align: center"><mi>−</mi><msub><mi>v</mi><mn>3</mn></msub></mtd><mtd columnalign="center" style="text-align: center"><msub><mi>v</mi><mn>2</mn></msub></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><msub><mi>v</mi><mn>3</mn></msub></mtd><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd><mtd columnalign="center" style="text-align: center"><mi>−</mi><msub><mi>v</mi><mn>1</mn></msub></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mi>−</mi><msub><mi>v</mi><mn>2</mn></msub></mtd><mtd columnalign="center" style="text-align: center"><msub><mi>v</mi><mn>1</mn></msub></mtd><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd></mtr></mtable><mo stretchy="true" form="postfix">]</mo></mrow></mrow><annotation encoding="application/x-tex">
+[\mathbf{v}]_\times = \begin{bmatrix} 0 &amp; -v_3 &amp; v_2 \\ v_3 &amp; 0 &amp; -v_1 \\ -v_2 &amp; v_1 &amp; 0 \end{bmatrix}
+</annotation></semantics></math></p>
+<ul>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mrow><mo stretchy="true" form="prefix">[</mo><mi>𝐯</mi><mo stretchy="true" form="postfix">]</mo></mrow><mo>×</mo></msub><annotation encoding="application/x-tex">[\mathbf{v}]_\times</annotation></semantics></math> is a <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3</mn><mo>×</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">3\times3</annotation></semantics></math> skew-symmetric matrix of rank 2.</li>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>𝐯</mi><annotation encoding="application/x-tex">\mathbf{v}</annotation></semantics></math> is the null-vector of <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mrow><mo stretchy="true" form="prefix">[</mo><mi>𝐯</mi><mo stretchy="true" form="postfix">]</mo></mrow><mo>×</mo></msub><annotation encoding="application/x-tex">[\mathbf{v}]_\times</annotation></semantics></math>, since <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>𝐯</mi><mo>×</mo><mi>𝐯</mi><mo>=</mo><msub><mrow><mo stretchy="true" form="prefix">[</mo><mi>𝐯</mi><mo stretchy="true" form="postfix">]</mo></mrow><mo>×</mo></msub><mi>𝐯</mi><mo>=</mo><mn>𝟎</mn></mrow><annotation encoding="application/x-tex">\mathbf{v}\times\mathbf{v} = [\mathbf{v}]_\times\mathbf{v} = \mathbf{0}</annotation></semantics></math>.</li>
+</ul>
+<h2 id="algebraic-representation-of-epipolar-geometry">Algebraic representation of epipolar geometry</h2>
+<p>We know that the epipolar geometry defines a mapping</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><munder><munder><mi>𝐱</mi><mo accent="true">⏟</mo></munder><mtext mathvariant="normal">point in first image</mtext></munder><mspace width="0.278em"></mspace><mo>→</mo><mspace width="0.278em"></mspace><munder><munder><mrow><mi>𝐥</mi><mi>′</mi></mrow><mo accent="true">⏟</mo></munder><mtext mathvariant="normal">epipolar line in second image</mtext></munder></mrow><annotation encoding="application/x-tex">
+\underbrace{\mathbf{x}}_{\text{point in first image}} \;\rightarrow\; \underbrace{\mathbf{l}&#39;}_{\text{epipolar line in second image}}
+</annotation></semantics></math></p>
+<p><img src="images/p1-map-x-to-line.png" alt="Mapping from a point x to the epipolar line l&#39;" /></p>
+<ul>
+<li>the map only depends on the cameras P, P′ (not on structure)</li>
+<li>it will be shown that the map is <strong>linear</strong> and can be written as <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>𝐥</mi><mi>′</mi><mo>=</mo><mi>𝙵</mi><mi>𝐱</mi></mrow><annotation encoding="application/x-tex">\mathbf{l}&#39; = \mathtt{F}\mathbf{x}</annotation></semantics></math> where <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>𝙵</mi><annotation encoding="application/x-tex">\mathtt{F}</annotation></semantics></math> is a <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3</mn><mo>×</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">3\times3</annotation></semantics></math> matrix called the <strong>fundamental matrix</strong></li>
+</ul>
+<p>For corresponding points <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>𝐱</mi><annotation encoding="application/x-tex">\mathbf{x}</annotation></semantics></math> and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>𝐱</mi><mi>′</mi></mrow><annotation encoding="application/x-tex">\mathbf{x}&#39;</annotation></semantics></math>,</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>𝐱</mi><msup><mi>′</mi><mi>⊤</mi></msup><mi>𝙵</mi><mi>𝐱</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">
+\mathbf{x}&#39;^\top \mathtt{F}\mathbf{x} = 0
+</annotation></semantics></math></p>
+<h2 id="fundamental-matrix--sketch-derivation">Fundamental matrix – sketch derivation</h2>
+<p><img src="images/p1-f-derivation.png" alt="Point transfer via the plane π, and the epipolar line l&#39;" /></p>
+<p><strong>Step 1:</strong> Point transfer via a plane <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>𝐱</mi><mi>′</mi><mo>=</mo><msub><mi>𝙷</mi><mi>π</mi></msub><mi>𝐱</mi></mrow><annotation encoding="application/x-tex">\mathbf{x}&#39; = \mathtt{H}_\pi \mathbf{x}</annotation></semantics></math></p>
+<p><strong>Step 2:</strong> Construct the epipolar line <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>𝐥</mi><mi>′</mi><mo>=</mo><mi>𝐞</mi><mi>′</mi><mo>×</mo><mi>𝐱</mi><mi>′</mi><mo>=</mo><msub><mrow><mo stretchy="true" form="prefix">[</mo><mi>𝐞</mi><mi>′</mi><mo stretchy="true" form="postfix">]</mo></mrow><mo>×</mo></msub><mi>𝐱</mi><mi>′</mi></mrow><annotation encoding="application/x-tex">\mathbf{l}&#39; = \mathbf{e}&#39;\times\mathbf{x}&#39; = [\mathbf{e}&#39;]_\times\mathbf{x}&#39;</annotation></semantics></math></p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>𝐥</mi><mi>′</mi><mo>=</mo><msub><mrow><mo stretchy="true" form="prefix">[</mo><mi>𝐞</mi><mi>′</mi><mo stretchy="true" form="postfix">]</mo></mrow><mo>×</mo></msub><msub><mi>𝙷</mi><mi>π</mi></msub><mi>𝐱</mi><mo>=</mo><mi>𝙵</mi><mi>𝐱</mi></mrow><annotation encoding="application/x-tex">
+\mathbf{l}&#39; = [\mathbf{e}&#39;]_\times \mathtt{H}_\pi \mathbf{x} = \mathtt{F}\mathbf{x}
+</annotation></semantics></math></p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>𝙵</mi><mo>=</mo><msub><mrow><mo stretchy="true" form="prefix">[</mo><mi>𝐞</mi><mi>′</mi><mo stretchy="true" form="postfix">]</mo></mrow><mo>×</mo></msub><msub><mi>𝙷</mi><mi>π</mi></msub></mrow><annotation encoding="application/x-tex">
+\mathtt{F} = [\mathbf{e}&#39;]_\times \mathtt{H}_\pi
+</annotation></semantics></math></p>
+<p>This shows that <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>𝙵</mi><annotation encoding="application/x-tex">\mathtt{F}</annotation></semantics></math> is a <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3</mn><mo>×</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">3\times3</annotation></semantics></math> rank 2 matrix.</p>
+<h2 id="the-fundamental-matrix-properties">The Fundamental matrix properties</h2>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>𝐱</mi><msup><mi>′</mi><mi>⊤</mi></msup><mi>𝙵</mi><mspace width="0.167em"></mspace><mi>𝐱</mi><mo>=</mo><mn>0</mn><mspace width="2.0em"></mspace><mspace width="2.0em"></mspace><mi>𝐥</mi><mi>′</mi><mo>=</mo><mi>𝙵</mi><mspace width="0.167em"></mspace><mi>𝐱</mi></mrow><annotation encoding="application/x-tex">
+\mathbf{x}&#39;^\top \mathtt{F}\,\mathbf{x} = 0 \qquad\qquad \mathbf{l}&#39; = \mathtt{F}\,\mathbf{x}
+</annotation></semantics></math></p>
+<ul>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>𝙵</mi><annotation encoding="application/x-tex">\mathtt{F}</annotation></semantics></math> is a <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3</mn><mo>×</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">3\times3</annotation></semantics></math> rank 2 homogeneous matrix</li>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>𝙵</mi><mi>⊤</mi></msup><mi>𝐞</mi><mi>′</mi><mo>=</mo><mn>𝟎</mn></mrow><annotation encoding="application/x-tex">\mathtt{F}^\top\mathbf{e}&#39; = \mathbf{0}</annotation></semantics></math></li>
+<li>It has 7 degrees of freedom</li>
+<li>Compute from 7 (or more) image point correspondences</li>
+<li>Compute from camera matrices: If <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>𝙿</mi><mo>=</mo><mrow><mo stretchy="true" form="prefix">[</mo><mi>𝙸</mi><mo>∣</mo><mn>𝟎</mn><mo stretchy="true" form="postfix">]</mo></mrow></mrow><annotation encoding="application/x-tex">\mathtt{P} = [\mathtt{I} \mid \mathbf{0}]</annotation></semantics></math> and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>𝙿</mi><mi>′</mi><mo>=</mo><mrow><mo stretchy="true" form="prefix">[</mo><mi>𝙼</mi><mo>∣</mo><mi>𝐦</mi><mo stretchy="true" form="postfix">]</mo></mrow></mrow><annotation encoding="application/x-tex">\mathtt{P}&#39; = [\mathtt{M} \mid \mathbf{m}]</annotation></semantics></math>, then <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>𝙵</mi><mo>=</mo><msub><mrow><mo stretchy="true" form="prefix">[</mo><mi>𝐦</mi><mo stretchy="true" form="postfix">]</mo></mrow><mo>×</mo></msub><mi>𝙼</mi></mrow><annotation encoding="application/x-tex">\mathtt{F} = [\mathbf{m}]_\times\mathtt{M}</annotation></semantics></math></li>
+</ul>
+</main>
+<!-- lesson-nav -->
+<nav aria-label="Reading order" style="font:16px/1.6 system-ui;text-align:center;padding:16px 4px"><a href="finding-lane-lines-on-the-road.html">← Previous · Finding Lane Lines on the Road</a> · <a href="README.html">Contents</a> · <a href="part2-reconstruction-and-estimation.html">Next · Multiple View Geometry — Part 2: Reconstruction and Estimation →</a></nav>
+<!-- /lesson-nav -->
+</body></html>

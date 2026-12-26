@@ -43,3 +43,9 @@ The Otsu equations in [Image thresholding](thresholding.md) exposed a bug that a
 For an upstream README, keep Markdown as the source and generate the browser view from it. [Finding Lane Lines on the Road](finding-lane-lines-on-the-road.md) uses the project README instead of the separate shorter blog post. The [comparison](comparisons/finding-lane-lines-on-the-road.webp) uses the same browser styling on both sides. The source and offline Markdown bodies matched after reversing image paths and removing the local credit and navigation. All 14 images matched byte for byte and all 19 code blocks matched in the browser.
 
 The Linux, FastAPI and GitLab exercises are separate from the [source ratings](REVIEWS.md#source-calibration). The [visual Git comparison](comparisons/visual-git.webp) uses the upstream page with local dependency paths on the left and the course edition on the right. It samples four of the six selected panels. The sandbox simulates commands without touching a repository.
+
+## Multiple View Geometry and Fourier analysis
+
+The geometry comparison uses the two supplied Markdown files as the reference. The Oxford link identifies the original lecture. The left panels render the supplied Markdown with MathML. The right panels use the course pages with source credits, GitHub math delimiters and navigation. All 56 PNGs match the archive byte for byte. The two earlier camera readings remain outside the sequence.
+
+The Fourier comparison uses BetterExplained’s article body and cached images with the same typography on both sides. The offline edition keeps all 12 article illustrations and equations, serves the three simulations from local files and replaces two YouTube embeds with titled links. Videos and external references need a connection. The panels sample the visual flow. The offline checks also cover image order, formula rendering and changes to each simulation input.
