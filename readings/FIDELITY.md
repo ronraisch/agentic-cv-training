@@ -49,3 +49,13 @@ The Linux, FastAPI and GitLab exercises are separate from the [source ratings](R
 The geometry comparison uses the two supplied Markdown files as the reference. The Oxford link identifies the original lecture. The left panels render the supplied Markdown with MathML. The right panels use the course pages with source credits, GitHub math delimiters and navigation. All 56 PNGs match the archive byte for byte. The two earlier camera readings remain outside the sequence.
 
 The Fourier comparison uses BetterExplained’s article body and cached images with the same typography on both sides. The offline edition keeps all 12 article illustrations and equations, serves the three simulations from local files and replaces two YouTube embeds with titled links. Videos and external references need a connection. The panels sample the visual flow. The offline checks also cover image order, formula rendering and changes to each simulation input.
+
+## Foundations of Computer Vision and new interactive readings
+
+[Full offline book](visionbook/index.html) · [MIT web edition](https://visionbook.mit.edu/) · [Copyright](visionbook/copyright.html)
+
+All 75 pages stay together. The five assignments open the relevant pages in a local frame. Figures are encoded for the browser as WebP at up to 2,000 pixels per side. The source pages retain the authors’ text, chapter order, captions and credit lines. MathJax, search data and the 3D model are local. External resources, including Colab, require a connection. The online chat widget was removed.
+
+[Hough lines](hough-lines.md) uses Ron’s supplied Markdown and three original images. The [local visualization](hough-lines-demo.html) uses Hanbyul Joo’s supplied [SNU demo](https://jhugestar.github.io/snu-vision-lecture/hough-transform/hough_viz.html) with system fonts. For the circle experiment, place points manually before changing the radius.
+
+[Morphological filtering](morphological-filtering.html) includes ten scikit-image figures. [Visualizing the receptive field](visual-receptive-field.html) uses the UvA notebook section from masked convolutions through the receptive-field visualization. [HNSW Lab](hnsw-lab.html) bundles the original modules into one script for local use.

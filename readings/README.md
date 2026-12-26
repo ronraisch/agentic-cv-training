@@ -43,20 +43,27 @@ See [coverage and remaining gaps](COVERAGE.md) for topics that still need the co
 
 - [Vision tasks · what goes in and what comes out](vision-tasks.html) · 93 · [Source](https://d2l.ai/chapter_computer-vision/bounding-box.html)
 
+The MIT readings open chapters of the [complete offline edition of Foundations of Computer Vision](visionbook/index.html) by Antonio Torralba, Phillip Isola and William T. Freeman. [Copyright and license](visionbook/copyright.html).
+
 ### Pixels and filters
 
 - [Filtering images, gradients and convolution](1-image-filters.md) · 96 · [Source](https://github.com/scikit-image/skimage-tutorials/blob/26e2d4d27113a86b9dd99dc7e559ab25aa782436/lectures/solutions/1_image_filters.ipynb)
 - [An Interactive Guide to the Fourier Transform](interactive-fourier.html) · 90 · [Source](https://betterexplained.com/articles/an-interactive-guide-to-the-fourier-transform/)
+- [MIT · Fourier analysis](mit-fourier.html) · 89 · [Source](https://visionbook.mit.edu/image_processing_fourier.html)
 - [Image thresholding](thresholding.md) · 93 · [Source](https://github.com/opencv/opencv/blob/3b97711e5f3006badbf7a6bd03fc7fc9f192571b/doc/py_tutorials/py_imgproc/py_thresholding/py_thresholding.markdown)
+- [Morphological filtering](morphological-filtering.html) · 95 · [Source](https://scikit-image.org/docs/stable/auto_examples/applications/plot_morphology.html)
 
 ### Edges and line detection
 
+- [Hough lines, intuitively](hough-lines.md) · 99 · [Source](https://github.com/ronraisch/agentic-cv-training/blob/offline-textbook/readings/hough-lines.md)
 - [Finding Lane Lines on the Road](finding-lane-lines-on-the-road.md) · 98 · [Source](https://github.com/naokishibuya/car-finding-lane-lines/blob/master/README.md)
 
 ### Cameras, warping and motion
 
 - [Multiple View Geometry — Part 1: Basics and Two View Geometry](part1-basics-and-two-view-geometry.md) · 91 · [Source](https://www.robots.ox.ac.uk/~az/tutorials/cvpr03_part1.pdf)
 - [Multiple View Geometry — Part 2: Reconstruction and Estimation](part2-reconstruction-and-estimation.md) · 93 · [Source](https://www.robots.ox.ac.uk/~az/tutorials/cvpr03_part1.pdf)
+- [MIT · Stereo vision](mit-stereo.html) · 91 · [Source](https://visionbook.mit.edu/3d_scene_understanding_stereo.html)
+- [MIT · Optical flow estimation](mit-flow.html) · 91 · [Source](https://visionbook.mit.edu/optical_flow.html)
 
 ## Machine learning
 
@@ -130,8 +137,10 @@ Try [one 5×5 filter versus two 3×3 filters](../docs/reading/dl-cnns.md#pixel-p
 - [Padding and stride](padding-and-strides.md) · 89 · [Source](https://github.com/d2l-ai/d2l-en/blob/23d7a5aecceee57d1292c56e90cce307f183bb0a/chapter_convolutional-neural-networks/padding-and-strides.md)
 - [Pooling](pooling.html) · 86 · [Source](https://github.com/d2l-ai/d2l-en/blob/23d7a5aecceee57d1292c56e90cce307f183bb0a/chapter_convolutional-neural-networks/pooling.md)
 - [Computing receptive fields of convolutional neural networks](receptive-fields.html) · 90 · [Source](https://distill.pub/2019/computing-receptive-fields/)
+- [Masked convolutions and receptive fields](visual-receptive-field.html) · 97 · [Source](https://uvadlc-notebooks.readthedocs.io/en/latest/tutorial_notebooks/tutorial12/Autoregressive_Image_Modeling.html#Masked-autoregressive-convolutions)
 - [Convolutional networks](cs231n-convolutional-networks.html) · 93 · [Source](https://github.com/cs231n/cs231n.github.io/blob/8ec57ccfc32379ae4b37c45de949af359673f92f/convolutional-networks.md)
 - [Why build a network this way?](architecture-choices.md) · 93 · [Source](https://github.com/ronraisch/agentic-cv-training/blob/f72832e320109c67bd1ff294fc13d75916575ddf/readings/architecture-choices.md)
+- [MIT · Convolutional neural networks](mit-cnn.html) · 95 · [Source](https://visionbook.mit.edu/convolutional_neural_nets.html)
 - [Residual networks](resnet.md) · 91 · [Source](https://github.com/d2l-ai/d2l-en/blob/23d7a5aecceee57d1292c56e90cce307f183bb0a/chapter_convolutional-modern/resnet.md)
 - [Inception, ResNet and DenseNet](uva-inception-resnet-densenet.md) · 92 · [Source](https://github.com/phlippe/uvadlc_notebooks/blob/c7d9e18f42fee53bc8925f08ec2358371b1e9200/docs/tutorial_notebooks/tutorial5/Inception_ResNet_DenseNet.ipynb)
 - [Image classification via fine-tuning with EfficientNet](image-classification-efficientnet-fine-tuning.md) · 88 · [Source](https://keras.io/examples/vision/image_classification_efficientnet_fine_tuning/)
@@ -162,9 +171,11 @@ Try [one 5×5 filter versus two 3×3 filters](../docs/reading/dl-cnns.md#pixel-p
 
 - [Sequence Modeling with CTC — handwritten text and alignment](sequence-modeling-with-ctc.html) · 98 · [Source](https://distill.pub/2017/ctc/)
 - [The Illustrated Stable Diffusion](illustrated-stable-diffusion.html) · 88 · [Source](https://jalammar.github.io/illustrated-stable-diffusion/)
+- [MIT · Learning 3D](mit-depth.html) · 89 · [Source](https://visionbook.mit.edu/3d_learning.html)
 
 ### Vision-language models and retrieval
 
+- [HNSW Lab](hnsw-lab.html) · 95 · [Source](https://github.com/sushantlokhande14/hnsw-lab)
 - [Evaluating multimodal RAG](multi-modal-rag-evaluation.md) · 88 · [Source](https://github.com/run-llama/llama_index/blob/84453fa82764fb8053e4ab9e32d68be486f1230d/docs/examples/evaluation/multi_modal/multi_modal_rag_evaluation.ipynb)
 
 ### Adaptation and inference

@@ -1,0 +1,1443 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.6.40">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>Neural Architectures for Vision – Foundations of Computer Vision</title>
+<style>
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+</style>
+
+
+<script src="site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="site_libs/quarto-nav/headroom.min.js"></script>
+<script src="site_libs/clipboard/clipboard.min.js"></script>
+<script src="site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="site_libs/quarto-search/fuse.min.js"></script>
+<script src="site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="./">
+<link href="./convolutional_neural_nets.html" rel="next">
+<link href="./pyramids_new_notation.html" rel="prev">
+
+<script src="site_libs/quarto-html/quarto.js"></script>
+<script src="site_libs/quarto-html/popper.min.js"></script>
+<script src="site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="site_libs/quarto-html/anchor.min.js"></script>
+<link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-8eef5ae80df721a84869b784b4d5419f.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-dark-8eef5ae80df721a84869b784b4d5419f.css" rel="prefetch" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<script src="site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="site_libs/bootstrap/bootstrap-ed0b8d5f551dc533a273895de53a008d.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-dark-95da1b58ecfe38234913b6a7bbbd5702.min.css" rel="prefetch" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<script src="site_libs/quarto-contrib/pseudocode-2.4.1/pseudocode.min.js"></script>
+<link href="site_libs/quarto-contrib/pseudocode-2.4.1/pseudocode.min.css" rel="stylesheet">
+<script src="site_libs/quarto-contrib/glightbox/glightbox.min.js"></script>
+<link href="site_libs/quarto-contrib/glightbox/glightbox.min.css" rel="stylesheet">
+<link href="site_libs/quarto-contrib/glightbox/lightbox.css" rel="stylesheet">
+<script id="quarto-search-options" type="application/json">{
+  "location": "sidebar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "start",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [],
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+<style>html{ scroll-behavior: smooth; }</style>
+
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-R5H3L9EGXX');
+</script>
+
+  
+  <script src="mathjax.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN") {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+<link rel="stylesheet" href="visionbook.css">
+<meta name="twitter:title" content="Neural Architectures for Vision – Foundations of Computer Vision">
+<meta name="twitter:description" content="">
+<meta name="twitter:image" content="https://visionbook.mit.edu/figures/neural_nets/network_node_scalar.png">
+<meta name="twitter:image-height" content="107">
+<meta name="twitter:image-width" content="260">
+<meta name="twitter:card" content="summary_large_image">
+</head>
+
+<body class="nav-sidebar floating slimcontent">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+  <nav class="quarto-secondary-nav">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./part_neural_architectures.html">Neural Architectures for Vision</a></li></ol></nav>
+        <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="Search" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header">
+    <div class="sidebar-title mb-0 py-0">
+      <a href="./">Foundations of Computer Vision</a> 
+        <div class="sidebar-tools-main tools-wide">
+    <a href="https://github.com/Foundations-of-Computer-Vision/visionbook" title="Source Code" class="quarto-navigation-tool px-1" aria-label="Source Code"><i class="bi bi-github"></i></a>
+    <div class="dropdown">
+      <a href="" title="Share" id="quarto-navigation-tool-dropdown-0" class="quarto-navigation-tool dropdown-toggle px-1" data-bs-toggle="dropdown" aria-expanded="false" role="link" aria-label="Share"><i class="bi bi-share"></i></a>
+      <ul class="dropdown-menu" aria-labelledby="quarto-navigation-tool-dropdown-0">
+          <li>
+            <a class="dropdown-item sidebar-tools-main-item" href="https://twitter.com/intent/tweet?url=|url|">
+              <i class="bi bi-twitter pe-1"></i>
+            Twitter
+            </a>
+          </li>
+          <li>
+            <a class="dropdown-item sidebar-tools-main-item" href="https://www.linkedin.com/sharing/share-offsite/?url=|url|">
+              <i class="bi bi-linkedin pe-1"></i>
+            LinkedIn
+            </a>
+          </li>
+      </ul>
+    </div>
+  <a href="" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Toggle dark mode"><i class="bi"></i></a>
+</div>
+    </div>
+      </div>
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="Search"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Preface</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./copyright.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Copyright</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./notations.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Notation</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./taxonomy.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">The Challenge of Vision</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="./part_foundations.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Foundations</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-1" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./simplesystem.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">A Simple Vision System</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./visionscience.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">Looking at Images</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./fairness.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">Computer Vision and Society</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="./part_image_formation.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Image Formation</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-2" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./imaging.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">Imaging</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./lenses.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">Lenses</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./camera_as_linsys.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">Cameras as Linear Systems</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./color.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">Color</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="./part_foundation_learning.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Foundations of Learning</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-3" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./intro_to_learning.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">Introduction to Learning</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./gradient_descent.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">10</span>&nbsp; <span class="chapter-title">Gradient-Based Learning Algorithms</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./problem_of_generalization.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">11</span>&nbsp; <span class="chapter-title">The Problem of Generalization</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./neural_nets.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">12</span>&nbsp; <span class="chapter-title">Neural Networks</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./neural_nets_as_distribution_transformers.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">13</span>&nbsp; <span class="chapter-title">Neural Networks as Distribution Transformers</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./backpropagation.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">14</span>&nbsp; <span class="chapter-title">Backpropagation</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="./part_foundation_image_processing.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Foundations of Image Processing</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-4" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./linear_image_filtering.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">15</span>&nbsp; <span class="chapter-title">Linear Image Filtering</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./image_processing_fourier.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">16</span>&nbsp; <span class="chapter-title">Fourier Analysis</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="./part_linear_filters.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Linear Filters</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-5" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./blurring_2.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">17</span>&nbsp; <span class="chapter-title">Blur Filters</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./derivatives.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">18</span>&nbsp; <span class="chapter-title">Image Derivatives</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./temporal_filters_v2.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">19</span>&nbsp; <span class="chapter-title">Temporal filters</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="./part_sampling_and_multiscale.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Sampling and Multiscale Image Representations</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-6" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-6" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./sampling_and_aliasing.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">20</span>&nbsp; <span class="chapter-title">Image Sampling and Aliasing</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./upsamplig_downsampling_2.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">21</span>&nbsp; <span class="chapter-title">Downsampling and Upsampling Images</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./spatial_filter_sets.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">22</span>&nbsp; <span class="chapter-title">Filter Banks</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./pyramids_new_notation.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">23</span>&nbsp; <span class="chapter-title">Image Pyramids</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="./part_neural_architectures.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text">Neural Architectures for Vision</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-7" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-7" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./convolutional_neural_nets.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">24</span>&nbsp; <span class="chapter-title">Convolutional Neural Nets</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./recurrent_neural_nets.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">25</span>&nbsp; <span class="chapter-title">Recurrent Neural Nets</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./transformers.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">26</span>&nbsp; <span class="chapter-title">Transformers</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="./part_statistical_image_models.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Probabilistic Models of Images</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-8" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-8" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./stat_image_models_revised.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">27</span>&nbsp; <span class="chapter-title">Statistical Image Models</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./textures.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">28</span>&nbsp; <span class="chapter-title">Textures</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./graphical_models.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">29</span>&nbsp; <span class="chapter-title">Probabilistic Graphical Models</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="./part_generative_models_and_representation.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Generative Image Models and Representation Learning</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-9" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-9" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./representation_learning.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">30</span>&nbsp; <span class="chapter-title">Representation Learning</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./perceptual_organization.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">31</span>&nbsp; <span class="chapter-title">Perceptual Grouping</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./generative_models.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">32</span>&nbsp; <span class="chapter-title">Generative Models</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./generative_modeling_and_rep_learning.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">33</span>&nbsp; <span class="chapter-title">Generative Modeling Meets Representation Learning</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./conditional_generative_models.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">34</span>&nbsp; <span class="chapter-title">Conditional Generative Models</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="./part_challenges_in_learning_based_vision.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Challenges in Learning-Based Vision</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-10" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-10" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./bias_and_shift.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">35</span>&nbsp; <span class="chapter-title">Data Bias and Shift</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./data_augmentation.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">36</span>&nbsp; <span class="chapter-title">Training for Robustness and Generality</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./transfer_learning.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">37</span>&nbsp; <span class="chapter-title">Transfer Learning and Adaptation</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="./part_understanding_geometry.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Understanding Geometry</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-11" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-11" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./homogeneous_coordinates.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">38</span>&nbsp; <span class="chapter-title">Representing Images and Geometry</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./imaging_geometry.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">39</span>&nbsp; <span class="chapter-title">Camera Modeling and Calibration</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./3d_scene_understanding_stereo.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">40</span>&nbsp; <span class="chapter-title">Stereo Vision</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./homography.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">41</span>&nbsp; <span class="chapter-title">Homographies</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./3d_scene_understanding_single_view.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">42</span>&nbsp; <span class="chapter-title">Single View Metrology</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./3d_learning.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">43</span>&nbsp; <span class="chapter-title">Learning to Estimate Depth from a Single Image</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./multiview.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">44</span>&nbsp; <span class="chapter-title">Multiview Geometry and Structure from Motion</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./nerf.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">45</span>&nbsp; <span class="chapter-title">Radiance Fields</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="./part_understanding_motion.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Understanding Motion</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-12" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-12" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./motion_estimation_intro.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">46</span>&nbsp; <span class="chapter-title">Motion Estimation</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./2d_motion_from_3d.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">47</span>&nbsp; <span class="chapter-title">3D Motion and Its 2D Projection</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./optical_flow.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">48</span>&nbsp; <span class="chapter-title">Optical Flow Estimation</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./motion_estimation.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">49</span>&nbsp; <span class="chapter-title">Learning to Estimate Motion</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="./part_scene_understanding.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Understanding Vision with Language</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-13" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-13" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./object_recognition_v3.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">50</span>&nbsp; <span class="chapter-title">Object Recognition</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./VLMs.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">51</span>&nbsp; <span class="chapter-title">Vision and Language</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="./part_on_research.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">On Research, Writing and Speaking</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-14" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-14" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./how_to_do_research.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">52</span>&nbsp; <span class="chapter-title">How to Do Research</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./how_to_write_papers.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">53</span>&nbsp; <span class="chapter-title">How to Write Papers</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./how_to_give_talks.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">54</span>&nbsp; <span class="chapter-title">How to Give Talks</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="./part_closing_remarks.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Challenges in Learning-Based Vision</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-15" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-15" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./simplesystem_final.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">55</span>&nbsp; <span class="chapter-title">A Simple Vision System—Revisited</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./references.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">References</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./series.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Adaptive Computation and Machine Learning Series</span></a>
+  </div>
+</li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">Table of contents</h2>
+   
+  <ul>
+  <li><a href="#outline" id="toc-outline" class="nav-link active" data-scroll-target="#outline">Outline</a></li>
+  <li><a href="#notation" id="toc-notation" class="nav-link" data-scroll-target="#notation">Notation</a></li>
+  <li><a href="#node-notation" id="toc-node-notation" class="nav-link" data-scroll-target="#node-notation">Node Notation</a></li>
+  </ul>
+<div class="toc-actions"><ul><li><a href="https://github.com/Foundations-of-Computer-Vision/visionbook/edit/main/part_neural_architectures.qmd" class="toc-action"><i class="bi bi-github"></i>Edit this page</a></li><li><a href="https://github.com/Foundations-of-Computer-Vision/visionbook/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div><div class="quarto-other-links"><h2>Other Links</h2><ul><li><a href="https://accessibility.mit.edu/"><i class="bi bi-universal-access"></i>Accessibility</a></li></ul></div></nav>
+    </div>
+<!-- main -->
+<main class="content page-columns page-full" id="quarto-document-content">
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title"><span id="sec-neural-architectures-for-vision" class="quarto-section-identifier">Neural Architectures for Vision</span></h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<p>Building on the concepts introduced in the previous set of chapters, we will describe neural networks for vision. One way of understanding neural networks is to think of them as big signal processors, built as a succession of multiple stages (layers) of learned linear filters (convolutional units) followed by nonlinearities.</p>
+<section id="outline" class="level2">
+<h2 class="anchored" data-anchor-id="outline">Outline</h2>
+<ul>
+<li><p><strong>Chapter <a href="convolutional_neural_nets.html" class="quarto-xref"><span>24&nbsp; Convolutional Neural Nets</span></a></strong> introduces convolutional neural networks, which are very much like image pyramids, but with learned filters.</p></li>
+<li><p><strong>Chapter <a href="recurrent_neural_nets.html" class="quarto-xref"><span>25&nbsp; Recurrent Neural Nets</span></a></strong> covers recurrent networks, which enable memory and adaptation over time.</p></li>
+<li><p><strong>Chapter <a href="transformers.html" class="quarto-xref"><span>26&nbsp; Transformers</span></a></strong> describes transformers, a relatively new kind of architecture where the units are vector-valued <strong>tokens</strong> rather than scalar-valued neurons.</p></li>
+</ul>
+</section>
+<section id="notation" class="level2">
+<h2 class="anchored" data-anchor-id="notation">Notation</h2>
+<ul>
+<li><p>In this part we will study architectures that can work on both images and other kinds of data. Because of this, we will denote inputs as <span class="math inline">\(\mathbf{x}\)</span> rather than <span class="math inline">\(\ell\)</span>, even when the input is an image.</p></li>
+<li><p>Some of the architectures we will encounter can operate over input tensors with variable shapes. For this reason, we will sometimes treat the input signal as a lower-case bolded variable regardless of its dimensionality: <span class="math inline">\(\mathbf{x}_{\texttt{in}}\)</span> can represent a 1D signal, a 2D image, 3D volumetric data, etc.</p></li>
+<li><p>For signals with multiple channels, including neural feature maps with multiple features at each coordinate, the first dimension of the tensor indexes over the channel. For example, in <span class="math inline">\(\mathbf{x} \in \mathbb{R}^{C \times N \times M \times \ldots}\)</span>, where <span class="math inline">\(C\)</span> is the number of channels of the signal.</p></li>
+<li><p>For transformers, we deviate from the previous point slightly, in order to match standard notation: a set of tokens (which will be defined in the transformers chapter) is represented by a <span class="math inline">\(N \times d\)</span> matrix, where <span class="math inline">\(d\)</span> is the token dimensionality.</p></li>
+</ul>
+</section>
+<section id="node-notation" class="level2 page-columns page-full">
+<h2 class="anchored" data-anchor-id="node-notation">Node Notation</h2>
+<p>As shown below, we draw networks with two kinds of nodes:</p>
+
+<div class="no-row-height column-margin column-container"><div class="">
+<p>A token is a vector of neurons used in a particular way, which will be defined in the transformers chapter. We give it a special symbol, a rectangle, to distinguish it from other kinds of vectors of neurons.</p>
+</div></div><div>
+
+</div>
+<div class="quarto-layout-panel" data-layout-ncol="3">
+<div class="quarto-layout-row">
+<div class="quarto-layout-cell" style="flex-basis: 33.3%;justify-content: center;">
+<p><a href="#" data-local-image="" class="lightbox" data-gallery="quarto-lightbox-gallery-1"><img src="data:image/webp;base64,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" class="img-fluid"></a></p>
+</div>
+<div class="quarto-layout-cell" style="flex-basis: 33.3%;justify-content: center;">
+<p><a href="#" data-local-image="" class="lightbox" data-gallery="quarto-lightbox-gallery-2"><img src="data:image/webp;base64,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" class="img-fluid"></a></p>
+</div>
+<div class="quarto-layout-cell" style="flex-basis: 33.3%;justify-content: center;">
+<p><a href="#" data-local-image="" class="lightbox" data-gallery="quarto-lightbox-gallery-3"><img src="data:image/webp;base64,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" class="img-fluid"></a></p>
+</div>
+</div>
+</div>
+<p>As shown above, sometimes we draw networks with the layers moving left to right and sometimes bottom to top. Both mean the same thing, and the direction in each figure is just chosen for visual clarity.</p>
+
+
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+window.document.addEventListener("DOMContentLoaded", function (event) {
+  const toggleBodyColorMode = (bsSheetEl) => {
+    const mode = bsSheetEl.getAttribute("data-mode");
+    const bodyEl = window.document.querySelector("body");
+    if (mode === "dark") {
+      bodyEl.classList.add("quarto-dark");
+      bodyEl.classList.remove("quarto-light");
+    } else {
+      bodyEl.classList.add("quarto-light");
+      bodyEl.classList.remove("quarto-dark");
+    }
+  }
+  const toggleBodyColorPrimary = () => {
+    const bsSheetEl = window.document.querySelector("link#quarto-bootstrap");
+    if (bsSheetEl) {
+      toggleBodyColorMode(bsSheetEl);
+    }
+  }
+  toggleBodyColorPrimary();  
+  const disableStylesheet = (stylesheets) => {
+    for (let i=0; i < stylesheets.length; i++) {
+      const stylesheet = stylesheets[i];
+      stylesheet.rel = 'prefetch';
+    }
+  }
+  const enableStylesheet = (stylesheets) => {
+    for (let i=0; i < stylesheets.length; i++) {
+      const stylesheet = stylesheets[i];
+      stylesheet.rel = 'stylesheet';
+    }
+  }
+  const manageTransitions = (selector, allowTransitions) => {
+    const els = window.document.querySelectorAll(selector);
+    for (let i=0; i < els.length; i++) {
+      const el = els[i];
+      if (allowTransitions) {
+        el.classList.remove('notransition');
+      } else {
+        el.classList.add('notransition');
+      }
+    }
+  }
+  const toggleGiscusIfUsed = (isAlternate, darkModeDefault) => {
+    const baseTheme = document.querySelector('#giscus-base-theme')?.value ?? 'light';
+    const alternateTheme = document.querySelector('#giscus-alt-theme')?.value ?? 'dark';
+    let newTheme = '';
+    if(darkModeDefault) {
+      newTheme = isAlternate ? baseTheme : alternateTheme;
+    } else {
+      newTheme = isAlternate ? alternateTheme : baseTheme;
+    }
+    const changeGiscusTheme = () => {
+      // From: https://github.com/giscus/giscus/issues/336
+      const sendMessage = (message) => {
+        const iframe = document.querySelector('iframe.giscus-frame');
+        if (!iframe) return;
+        iframe.contentWindow.postMessage({ giscus: message }, 'https://giscus.app');
+      }
+      sendMessage({
+        setConfig: {
+          theme: newTheme
+        }
+      });
+    }
+    const isGiscussLoaded = window.document.querySelector('iframe.giscus-frame') !== null;
+    if (isGiscussLoaded) {
+      changeGiscusTheme();
+    }
+  }
+  const toggleColorMode = (alternate) => {
+    // Switch the stylesheets
+    const alternateStylesheets = window.document.querySelectorAll('link.quarto-color-scheme.quarto-color-alternate');
+    manageTransitions('#quarto-margin-sidebar .nav-link', false);
+    if (alternate) {
+      enableStylesheet(alternateStylesheets);
+      for (const sheetNode of alternateStylesheets) {
+        if (sheetNode.id === "quarto-bootstrap") {
+          toggleBodyColorMode(sheetNode);
+        }
+      }
+    } else {
+      disableStylesheet(alternateStylesheets);
+      toggleBodyColorPrimary();
+    }
+    manageTransitions('#quarto-margin-sidebar .nav-link', true);
+    // Switch the toggles
+    const toggles = window.document.querySelectorAll('.quarto-color-scheme-toggle');
+    for (let i=0; i < toggles.length; i++) {
+      const toggle = toggles[i];
+      if (toggle) {
+        if (alternate) {
+          toggle.classList.add("alternate");     
+        } else {
+          toggle.classList.remove("alternate");
+        }
+      }
+    }
+    // Hack to workaround the fact that safari doesn't
+    // properly recolor the scrollbar when toggling (#1455)
+    if (navigator.userAgent.indexOf('Safari') > 0 && navigator.userAgent.indexOf('Chrome') == -1) {
+      manageTransitions("body", false);
+      window.scrollTo(0, 1);
+      setTimeout(() => {
+        window.scrollTo(0, 0);
+        manageTransitions("body", true);
+      }, 40);  
+    }
+  }
+  const isFileUrl = () => { 
+    return window.location.protocol === 'file:';
+  }
+  const hasAlternateSentinel = () => {  
+    let styleSentinel = getColorSchemeSentinel();
+    if (styleSentinel !== null) {
+      return styleSentinel === "alternate";
+    } else {
+      return false;
+    }
+  }
+  const setStyleSentinel = (alternate) => {
+    const value = alternate ? "alternate" : "default";
+    if (!isFileUrl()) {
+      window.localStorage.setItem("quarto-color-scheme", value);
+    } else {
+      localAlternateSentinel = value;
+    }
+  }
+  const getColorSchemeSentinel = () => {
+    if (!isFileUrl()) {
+      const storageValue = window.localStorage.getItem("quarto-color-scheme");
+      return storageValue != null ? storageValue : localAlternateSentinel;
+    } else {
+      return localAlternateSentinel;
+    }
+  }
+  const darkModeDefault = false;
+  let localAlternateSentinel = darkModeDefault ? 'alternate' : 'default';
+  // Dark / light mode switch
+  window.quartoToggleColorScheme = () => {
+    // Read the current dark / light value 
+    let toAlternate = !hasAlternateSentinel();
+    toggleColorMode(toAlternate);
+    setStyleSentinel(toAlternate);
+    toggleGiscusIfUsed(toAlternate, darkModeDefault);
+  };
+  // Ensure there is a toggle, if there isn't float one in the top right
+  if (window.document.querySelector('.quarto-color-scheme-toggle') === null) {
+    const a = window.document.createElement('a');
+    a.classList.add('top-right');
+    a.classList.add('quarto-color-scheme-toggle');
+    a.href = "";
+    a.onclick = function() { try { window.quartoToggleColorScheme(); } catch {} return false; };
+    const i = window.document.createElement("i");
+    i.classList.add('bi');
+    a.appendChild(i);
+    window.document.body.appendChild(a);
+  }
+  // Switch to dark mode if need be
+  if (hasAlternateSentinel()) {
+    toggleColorMode(true);
+  } else {
+    toggleColorMode(false);
+  }
+  const icon = "";
+  const anchorJS = new window.AnchorJS();
+  anchorJS.options = {
+    placement: 'right',
+    icon: icon
+  };
+  anchorJS.add('.anchored');
+  const isCodeAnnotation = (el) => {
+    for (const clz of el.classList) {
+      if (clz.startsWith('code-annotation-')) {                     
+        return true;
+      }
+    }
+    return false;
+  }
+  const onCopySuccess = function(e) {
+    // button target
+    const button = e.trigger;
+    // don't keep focus
+    button.blur();
+    // flash "checked"
+    button.classList.add('code-copy-button-checked');
+    var currentTitle = button.getAttribute("title");
+    button.setAttribute("title", "Copied!");
+    let tooltip;
+    if (window.bootstrap) {
+      button.setAttribute("data-bs-toggle", "tooltip");
+      button.setAttribute("data-bs-placement", "left");
+      button.setAttribute("data-bs-title", "Copied!");
+      tooltip = new bootstrap.Tooltip(button, 
+        { trigger: "manual", 
+          customClass: "code-copy-button-tooltip",
+          offset: [0, -8]});
+      tooltip.show();    
+    }
+    setTimeout(function() {
+      if (tooltip) {
+        tooltip.hide();
+        button.removeAttribute("data-bs-title");
+        button.removeAttribute("data-bs-toggle");
+        button.removeAttribute("data-bs-placement");
+      }
+      button.setAttribute("title", currentTitle);
+      button.classList.remove('code-copy-button-checked');
+    }, 1000);
+    // clear code selection
+    e.clearSelection();
+  }
+  const getTextToCopy = function(trigger) {
+      const codeEl = trigger.previousElementSibling.cloneNode(true);
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+  }
+  const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+    text: getTextToCopy
+  });
+  clipboard.on('success', onCopySuccess);
+  if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+    const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+      text: getTextToCopy,
+      container: window.document.getElementById('quarto-embedded-source-code-modal')
+    });
+    clipboardModal.on('success', onCopySuccess);
+  }
+    var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+    var mailtoRegex = new RegExp(/^mailto:/);
+      var filterRegex = new RegExp("https:\/\/visionbook\.mit\.edu");
+    var isInternal = (href) => {
+        return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+    }
+    // Inspect non-navigation links and adorn them if external
+ 	var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+    for (var i=0; i<links.length; i++) {
+      const link = links[i];
+      if (!isInternal(link.href)) {
+        // undo the damage that might have been done by quarto-nav.js in the case of
+        // links that we want to consider external
+        if (link.dataset.originalHref !== undefined) {
+          link.href = link.dataset.originalHref;
+        }
+      }
+    }
+  function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+    const config = {
+      allowHTML: true,
+      maxWidth: 500,
+      delay: 100,
+      arrow: false,
+      appendTo: function(el) {
+          return el.parentElement;
+      },
+      interactive: true,
+      interactiveBorder: 10,
+      theme: 'quarto',
+      placement: 'bottom-start',
+    };
+    if (contentFn) {
+      config.content = contentFn;
+    }
+    if (onTriggerFn) {
+      config.onTrigger = onTriggerFn;
+    }
+    if (onUntriggerFn) {
+      config.onUntrigger = onUntriggerFn;
+    }
+    window.tippy(el, config); 
+  }
+  const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+  for (var i=0; i<noterefs.length; i++) {
+    const ref = noterefs[i];
+    tippyHover(ref, function() {
+      // use id or data attribute instead here
+      let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+      try { href = new URL(href).hash; } catch {}
+      const id = href.replace(/^#\/?/, "");
+      const note = window.document.getElementById(id);
+      if (note) {
+        return note.innerHTML;
+      } else {
+        return "";
+      }
+    });
+  }
+  const xrefs = window.document.querySelectorAll('a.quarto-xref');
+  const processXRef = (id, note) => {
+    // Strip column container classes
+    const stripColumnClz = (el) => {
+      el.classList.remove("page-full", "page-columns");
+      if (el.children) {
+        for (const child of el.children) {
+          stripColumnClz(child);
+        }
+      }
+    }
+    stripColumnClz(note)
+    if (id === null || id.startsWith('sec-')) {
+      // Special case sections, only their first couple elements
+      const container = document.createElement("div");
+      if (note.children && note.children.length > 2) {
+        container.appendChild(note.children[0].cloneNode(true));
+        for (let i = 1; i < note.children.length; i++) {
+          const child = note.children[i];
+          if (child.tagName === "P" && child.innerText === "") {
+            continue;
+          } else {
+            container.appendChild(child.cloneNode(true));
+            break;
+          }
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(container);
+        }
+        return container.innerHTML
+      } else {
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        return note.innerHTML;
+      }
+    } else {
+      // Remove any anchor links if they are present
+      const anchorLink = note.querySelector('a.anchorjs-link');
+      if (anchorLink) {
+        anchorLink.remove();
+      }
+      if (window.Quarto?.typesetMath) {
+        window.Quarto.typesetMath(note);
+      }
+      if (note.classList.contains("callout")) {
+        return note.outerHTML;
+      } else {
+        return note.innerHTML;
+      }
+    }
+  }
+  for (var i=0; i<xrefs.length; i++) {
+    const xref = xrefs[i];
+    tippyHover(xref, undefined, function(instance) {
+      instance.disable();
+      let url = xref.getAttribute('href');
+      let hash = undefined; 
+      if (url.startsWith('#')) {
+        hash = url;
+      } else {
+        try { hash = new URL(url).hash; } catch {}
+      }
+      if (hash) {
+        const id = hash.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note !== null) {
+          try {
+            const html = processXRef(id, note.cloneNode(true));
+            instance.setContent(html);
+          } finally {
+            instance.enable();
+            instance.show();
+          }
+        } else {
+          // See if we can fetch this
+          fetch(url.split('#')[0])
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.getElementById(id);
+            if (note !== null) {
+              const html = processXRef(id, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      } else {
+        // See if we can fetch a full url (with no hash to target)
+        // This is a special case and we should probably do some content thinning / targeting
+        fetch(url)
+        .then(res => res.text())
+        .then(html => {
+          const parser = new DOMParser();
+          const htmlDoc = parser.parseFromString(html, "text/html");
+          const note = htmlDoc.querySelector('main.content');
+          if (note !== null) {
+            // This should only happen for chapter cross references
+            // (since there is no id in the URL)
+            // remove the first header
+            if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+              note.children[0].remove();
+            }
+            const html = processXRef(null, note);
+            instance.setContent(html);
+          } 
+        }).finally(() => {
+          instance.enable();
+          instance.show();
+        });
+      }
+    }, function(instance) {
+    });
+  }
+      let selectedAnnoteEl;
+      const selectorForAnnotation = ( cell, annotation) => {
+        let cellAttr = 'data-code-cell="' + cell + '"';
+        let lineAttr = 'data-code-annotation="' +  annotation + '"';
+        const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+        return selector;
+      }
+      const selectCodeLines = (annoteEl) => {
+        const doc = window.document;
+        const targetCell = annoteEl.getAttribute("data-target-cell");
+        const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+        const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+        const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+        const lineIds = lines.map((line) => {
+          return targetCell + "-" + line;
+        })
+        let top = null;
+        let height = null;
+        let parent = null;
+        if (lineIds.length > 0) {
+            //compute the position of the single el (top and bottom and make a div)
+            const el = window.document.getElementById(lineIds[0]);
+            top = el.offsetTop;
+            height = el.offsetHeight;
+            parent = el.parentElement.parentElement;
+          if (lineIds.length > 1) {
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+            height = bottom - top;
+          }
+          if (top !== null && height !== null && parent !== null) {
+            // cook up a div (if necessary) and position it 
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            div.style.top = top - 2 + "px";
+            div.style.height = height + 4 + "px";
+            div.style.left = 0;
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            gutterDiv.style.top = top - 2 + "px";
+            gutterDiv.style.height = height + 4 + "px";
+          }
+          selectedAnnoteEl = annoteEl;
+        }
+      };
+      const unselectCodeLines = () => {
+        const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+        elementsIds.forEach((elId) => {
+          const div = window.document.getElementById(elId);
+          if (div) {
+            div.remove();
+          }
+        });
+        selectedAnnoteEl = undefined;
+      };
+        // Handle positioning of the toggle
+    window.addEventListener(
+      "resize",
+      throttle(() => {
+        elRect = undefined;
+        if (selectedAnnoteEl) {
+          selectCodeLines(selectedAnnoteEl);
+        }
+      }, 10)
+    );
+    function throttle(fn, ms) {
+    let throttle = false;
+    let timer;
+      return (...args) => {
+        if(!throttle) { // first call gets through
+            fn.apply(this, args);
+            throttle = true;
+        } else { // all the others get throttled
+            if(timer) clearTimeout(timer); // cancel #2
+            timer = setTimeout(() => {
+              fn.apply(this, args);
+              timer = throttle = false;
+            }, ms);
+        }
+      };
+    }
+      // Attach click handler to the DT
+      const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+      for (const annoteDlNode of annoteDls) {
+        annoteDlNode.addEventListener('click', (event) => {
+          const clickedEl = event.target;
+          if (clickedEl !== selectedAnnoteEl) {
+            unselectCodeLines();
+            const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+            if (activeEl) {
+              activeEl.classList.remove('code-annotation-active');
+            }
+            selectCodeLines(clickedEl);
+            clickedEl.classList.add('code-annotation-active');
+          } else {
+            // Unselect the line
+            unselectCodeLines();
+            clickedEl.classList.remove('code-annotation-active');
+          }
+        });
+      }
+  const findCites = (el) => {
+    const parentEl = el.parentElement;
+    if (parentEl) {
+      const cites = parentEl.dataset.cites;
+      if (cites) {
+        return {
+          el,
+          cites: cites.split(' ')
+        };
+      } else {
+        return findCites(el.parentElement)
+      }
+    } else {
+      return undefined;
+    }
+  };
+  var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+  for (var i=0; i<bibliorefs.length; i++) {
+    const ref = bibliorefs[i];
+    const citeInfo = findCites(ref);
+    if (citeInfo) {
+      tippyHover(citeInfo.el, function() {
+        var popup = window.document.createElement('div');
+        citeInfo.cites.forEach(function(cite) {
+          var citeDiv = window.document.createElement('div');
+          citeDiv.classList.add('hanging-indent');
+          citeDiv.classList.add('csl-entry');
+          var biblioDiv = window.document.getElementById('ref-' + cite);
+          if (biblioDiv) {
+            citeDiv.innerHTML = biblioDiv.innerHTML;
+          }
+          popup.appendChild(citeDiv);
+        });
+        return popup.innerHTML;
+      });
+    }
+  }
+});
+</script>
+<nav class="page-navigation">
+  <div class="nav-page nav-page-previous">
+      <a href="./pyramids_new_notation.html" class="pagination-link" aria-label="Image Pyramids">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-number">23</span>&nbsp; <span class="chapter-title">Image Pyramids</span></span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="./convolutional_neural_nets.html" class="pagination-link" aria-label="Convolutional Neural Nets">
+        <span class="nav-page-text"><span class="chapter-number">24</span>&nbsp; <span class="chapter-title">Convolutional Neural Nets</span></span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav>
+</div> <!-- /content -->
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+<p>All content licensed under <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/">CC-BY-NC-ND</a></p>
+</div>   
+    <div class="nav-footer-center">
+<p>© <a href="https://groups.csail.mit.edu/vision/torralbalab/">Antonio Torralba</a>, <a href="https://web.mit.edu/phillipi/">Phillip Isola</a>, and <a href="https://billf.mit.edu/">William Freeman</a></p>
+<div class="toc-actions d-sm-block d-md-none"><ul><li><a href="https://github.com/Foundations-of-Computer-Vision/visionbook/edit/main/part_neural_architectures.qmd" class="toc-action"><i class="bi bi-github"></i>Edit this page</a></li><li><a href="https://github.com/Foundations-of-Computer-Vision/visionbook/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></div>
+    <div class="nav-footer-right">
+<p>Translation to web format by <a href="https://shenshen.mit.edu">Shen Shen</a> and <a href="https://github.com/Foundations-of-Computer-Vision/visionbook/graphs/contributors">Contributors</a> with <a href="https://quarto.org/">Quarto</a></p>
+</div>
+  </div>
+</footer>
+    <script type="text/javascript">
+    (function(d) {
+      d.querySelectorAll(".pseudocode-container").forEach(function(el) {
+        let pseudocodeOptions = {
+          indentSize: el.dataset.indentSize || "1.2em",
+          commentDelimiter: el.dataset.commentDelimiter || "//",
+          lineNumber: el.dataset.lineNumber === "true" ? true : false,
+          lineNumberPunc: el.dataset.lineNumberPunc || ":",
+          noEnd: el.dataset.noEnd === "true" ? true : false,
+          titlePrefix: el.dataset.captionPrefix || "Algorithm"
+        };
+        pseudocode.renderElement(el.querySelector(".pseudocode"), pseudocodeOptions);
+      });
+    })(document);
+    (function(d) {
+      d.querySelectorAll(".pseudocode-container").forEach(function(el) {
+        let captionSpan = el.querySelector(".ps-root > .ps-algorithm > .ps-line > .ps-keyword")
+        if (captionSpan !== null) {
+          let captionPrefix = el.dataset.captionPrefix + " ";
+          let captionNumber = "";
+          if (el.dataset.pseudocodeNumber) {
+            captionNumber = el.dataset.pseudocodeNumber + " ";
+            if (el.dataset.chapterLevel) {
+              captionNumber = el.dataset.chapterLevel + "." + captionNumber;
+            }
+          }
+          captionSpan.innerHTML = captionPrefix + captionNumber;
+        }
+      });
+    })(document);
+    </script>
+  
+<script>var lightboxQuarto = GLightbox({"closeEffect":"zoom","descPosition":"bottom","loop":false,"openEffect":"zoom","selector":".lightbox"});
+(function() {
+  let previousOnload = window.onload;
+  window.onload = () => {
+    if (previousOnload) {
+      previousOnload();
+    }
+    lightboxQuarto.on('slide_before_load', (data) => {
+      const { slideIndex, slideNode, slideConfig, player, trigger } = data;
+      const href = trigger.getAttribute('href');
+      if (href !== null) {
+        const imgEl = window.document.querySelector(`a[href="${href}"] img`);
+        if (imgEl !== null) {
+          const srcAttr = imgEl.getAttribute("src");
+          if (srcAttr && srcAttr.startsWith("data:")) {
+            slideConfig.href = srcAttr;
+          }
+        }
+      } 
+    });
+  
+    lightboxQuarto.on('slide_after_load', (data) => {
+      const { slideIndex, slideNode, slideConfig, player, trigger } = data;
+      if (window.Quarto?.typesetMath) {
+        window.Quarto.typesetMath(slideNode);
+      }
+    });
+  
+  };
+  
+})();
+          </script>
+
+
+
+
+<script src="site_libs/quarto-html/zenscroll-min.js"></script>
+<script>for(const a of document.querySelectorAll('a[data-local-image]')){const img=a.querySelector('img');if(img)a.href=img.src}</script></body></html>

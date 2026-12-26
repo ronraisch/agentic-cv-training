@@ -6,21 +6,13 @@ The [reading order](README.md) lists assigned material. This page tracks gaps in
 
 ## Passing candidates still outside the syllabus
 
-The [MIT Vision Book terms](https://visionbook.mit.edu/copyright.html) apply to the complete work. The five individual chapters below remain external. The [microscopy book license](https://bioimagebook.github.io/chapters/0-preamble/license.html) excludes third-party microscopy images. The remaining articles lack verified redistribution permission.
+The sources below still lack confirmed permission for the full offline edition. The [review log](REVIEWS.md) includes earlier candidates for topics now covered by other readings.
 
 | Candidate | Median | Coverage or blocker |
 |---|---:|---|
-| [MIT · Fourier analysis](https://visionbook.mit.edu/image_processing_fourier.html) | 89 | Covered by the interactive Fourier guide |
-| [MIT · Stereo vision](https://visionbook.mit.edu/3d_scene_understanding_stereo.html) | 91 | Covered by Multiple View Geometry |
-| [MIT · Optical flow estimation](https://visionbook.mit.edu/optical_flow.html) | 91 | Optical flow remains in the course notes |
-| [MIT Vision Book on convolutional networks](https://visionbook.mit.edu/convolutional_neural_nets.html) | 95 | Efficient blocks and channel mixing |
-| [MIT Vision Book on learning 3D](https://visionbook.mit.edu/3d_learning.html) | 89 | Monocular depth |
-| [Morphological operations](https://bioimagebook.github.io/chapters/2-processing/5-morph/morph.html) | 92 | Third-party microscopy images and a missing first figure in the source |
-| [Canva’s depth map walkthrough](https://www.canva.dev/blog/engineering/going-deeper-with-depth-maps/) | 88 | Monocular depth |
-| [Across the CNNVerse](https://srini-anirudh.github.io/blogs/across-the-cnnverse/) | 92 | Influence within the receptive field |
 | [Understanding LSTM networks](https://colah.github.io/posts/2015-08-Understanding-LSTMs/) | 89 | Sequence models |
 | [Detection Transformer](https://blogs.mayankpratapsingh.in/chapters/detection-transformer) | 89 | DETR and matching |
-| [Hierarchical navigable small worlds](https://www.pinecone.io/learn/series/faiss/hnsw/) | 89 | Approximate nearest neighbors |
+| [Understanding and coding DETR](https://github.com/tldrafael/understanding-and-coding-detr/blob/main/detr.ipynb) | 88 | Example photo redistribution unverified |
 
 ## Introductory development readings
 
@@ -71,7 +63,6 @@ The [coverage table](COVERAGE.md) links to course notes and assigned readings. T
 | Hierarchical and spectral clustering | [Spectral clustering on coins](https://scikit-learn.org/stable/auto_examples/cluster/plot_coin_segmentation.html) **64** | Below 88 |
 | GANs | [PyTorch DCGAN tutorial](https://docs.pytorch.org/tutorials/beginner/dcgan_faces_tutorial.html) **86** | Below 88 |
 | Autoencoders and VAEs | [From Autoencoder to Beta-VAE](https://lilianweng.github.io/posts/2018-08-12-vae/) **82** | Below 88 |
-| Approximate nearest neighbors | [Elasticsearch HNSW graph performance](https://www.elastic.co/search-labs/blog/hnsw-graph) **83** | Below 88 |
 | Autoencoders | [Intro to Autoencoders](https://www.tensorflow.org/tutorials/generative/autoencoder) **86** | Below 88 |
 | VAEs | [Convolutional Variational Autoencoder](https://www.tensorflow.org/tutorials/generative/cvae) **64** | Below 88 |
 | Probability calibration | [Probability Calibration curves](https://scikit-learn.org/stable/auto_examples/calibration/plot_calibration_curve.html) **84** | Below 88 |
@@ -98,3 +89,4 @@ The [coverage table](COVERAGE.md) links to course notes and assigned readings. T
 | Grad-CAM attribution metrics and tuning | [May the best explanation win](https://github.com/jacobgil/pytorch-grad-cam/blob/1be7f1c9622aae430c970921377eea569b159100/tutorials/CAM%20Metrics%20And%20Tuning%20Tutorial.ipynb) **85** | Below 88 |
 | Triplet loss, face embeddings and negative mining | [Siamese and triplet learning with online pair/triplet mining](https://github.com/adambielski/siamese-triplet/blob/0c719f9e8f59fa386e8c59d10b2ddde9fac46276/README.md) **78** | Below 88 |
 | CLIP, text and image search | [OpenAI CLIP](https://github.com/moein-shariatnia/OpenAI-CLIP/blob/b91c86b94911a14ac3309f1fcd3e1953616e8da3/README.md) **65** | Below 88 |
+| LSTM gates | [Visualizing memorization in RNNs](https://distill.pub/2019/memorization-in-rnns/) **83** | Below 88 |

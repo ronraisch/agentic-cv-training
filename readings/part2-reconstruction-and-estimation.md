@@ -1,5 +1,5 @@
 <!-- reading-navigation -->
-[← Previous · Multiple View Geometry — Part 1: Basics and Two View Geometry](part1-basics-and-two-view-geometry.md) · [Contents](README.md) · [Next · What is machine learning? Examples, features and labels →](ml-introduction.html)
+[← Previous · Multiple View Geometry — Part 1: Basics and Two View Geometry](part1-basics-and-two-view-geometry.md) · [Contents](README.md) · [Next · MIT · Stereo vision →](mit-stereo.html)
 <!-- /reading-navigation -->
 
 > [Original](https://www.robots.ox.ac.uk/~az/tutorials/cvpr03_part1.pdf) · Andrew Zisserman and Marc Pollefeys · CVPR 2003 · Supplied Markdown edition, part 2 of 2.
@@ -434,5 +434,5 @@ Similar issues apply in estimating other multiple view relations, e.g.
   - MLE, robust estimation
 
 <!-- reading-navigation -->
-[← Previous · Multiple View Geometry — Part 1: Basics and Two View Geometry](part1-basics-and-two-view-geometry.md) · [Contents](README.md) · [Next · What is machine learning? Examples, features and labels →](ml-introduction.html)
+[← Previous · Multiple View Geometry — Part 1: Basics and Two View Geometry](part1-basics-and-two-view-geometry.md) · [Contents](README.md) · [Next · MIT · Stereo vision →](mit-stereo.html)
 <!-- /reading-navigation -->

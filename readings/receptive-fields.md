@@ -1,5 +1,5 @@
 <!-- reading-navigation -->
-[Open full HTML edition](receptive-fields.html) · [← Previous · Pooling](pooling.html) · [Contents](README.md) · [Next · Convolutional networks →](cs231n-convolutional-networks.html)
+[Open full HTML edition](receptive-fields.html) · [← Previous · Pooling](pooling.html) · [Contents](README.md) · [Next · Masked convolutions and receptive fields →](visual-receptive-field.html)
 <!-- /reading-navigation -->
 
 > [Reading index](README.md) · [Original](https://distill.pub/2019/computing-receptive-fields/) · [Snapshot hash](checksums.json)<br>
@@ -228,5 +228,5 @@ Let us emphasize, though, that the receptive field size is not the only factor c
 Finally, note that a given feature is not equally impacted by all input pixels within its receptive field region: the input pixels near the center of the receptive field have more “paths” to influence the feature, and consequently carry more weight. The relative importance of each input pixel defines the *effective receptive field* of the feature. Recent work [\[luo2016understanding\]](https://distill.pub/2019/computing-receptive-fields/#references) provides a mathematical formulation and a procedure to measure effective receptive fields, experimentally observing a Gaussian shape, with the peak at the receptive field center. Better understanding the relative importance of input pixels in convolutional neural networks is an active research topic.
 
 <!-- reading-navigation -->
-[Open full HTML edition](receptive-fields.html) · [← Previous · Pooling](pooling.html) · [Contents](README.md) · [Next · Convolutional networks →](cs231n-convolutional-networks.html)
+[Open full HTML edition](receptive-fields.html) · [← Previous · Pooling](pooling.html) · [Contents](README.md) · [Next · Masked convolutions and receptive fields →](visual-receptive-field.html)
 <!-- /reading-navigation -->

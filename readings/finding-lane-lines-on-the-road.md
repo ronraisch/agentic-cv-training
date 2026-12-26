@@ -1,5 +1,5 @@
 <!-- reading-navigation -->
-[← Previous · Image thresholding](thresholding.md) · [Contents](README.md) · [Next · Multiple View Geometry — Part 1: Basics and Two View Geometry →](part1-basics-and-two-view-geometry.md)
+[← Previous · Hough lines, intuitively](hough-lines.md) · [Contents](README.md) · [Next · Multiple View Geometry — Part 1: Basics and Two View Geometry →](part1-basics-and-two-view-geometry.md)
 <!-- /reading-navigation -->
 
 > [Reading index](README.md) · [Original](https://github.com/naokishibuya/car-finding-lane-lines/blob/master/README.md) · [Pinned source](https://github.com/naokishibuya/car-finding-lane-lines/blob/01f274ac49ae8c1396d0006a9749605f99063c63/README.md)<br>
@@ -529,5 +529,5 @@ Another thing is that it won't work for steep (up or down) roads because the reg
 For steep roads, we first need to detect the horizontal line (between the sky and the earth) so that we can tell up to where the lines should extend.
 
 <!-- reading-navigation -->
-[← Previous · Image thresholding](thresholding.md) · [Contents](README.md) · [Next · Multiple View Geometry — Part 1: Basics and Two View Geometry →](part1-basics-and-two-view-geometry.md)
+[← Previous · Hough lines, intuitively](hough-lines.md) · [Contents](README.md) · [Next · Multiple View Geometry — Part 1: Basics and Two View Geometry →](part1-basics-and-two-view-geometry.md)
 <!-- /reading-navigation -->

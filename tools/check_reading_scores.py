@@ -78,6 +78,16 @@ def check():
         assert "[TABLE]" not in text
     assert (ROOT / "architecture/experiment.py").is_file()
     html_lessons = {
+        "mit-fourier.html",
+        "mit-stereo.html",
+        "mit-flow.html",
+        "mit-cnn.html",
+        "mit-depth.html",
+        "hough-lines.md",
+        "morphological-filtering.html",
+        "visual-receptive-field.html",
+        "hnsw-lab.html",
+
         "interactive-fourier.html",
         "attention.html",
         "basics.html",

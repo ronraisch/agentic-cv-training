@@ -19,11 +19,11 @@ The middle column points to scored readings and required course material. See [r
 
 | Syllabus topic | Start with | Still needs course material |
 |---|---|---|
-| Images, correlation, convolution and filters | [Image basics](image-basics.md), [Vision tasks](vision-tasks.html), [image filtering](1-image-filters.md), [thresholding](thresholding.md) | [Normalized correlation and morphology](../docs/reading/cv-filtering.md) |
-| Hough and Fourier | [Lane detection](finding-lane-lines-on-the-road.md), [interactive Fourier guide](interactive-fourier.html) | FFT filtering stays optional |
-| Cameras, perspective and stereo | [Cameras and two-view geometry](part1-basics-and-two-view-geometry.md), [reconstruction and estimation](part2-reconstruction-and-estimation.md) | [Practical epipolar checks](../docs/reading/cv-geometry.md) |
+| Images, correlation, convolution and filters | [Image basics](image-basics.md), [Vision tasks](vision-tasks.html), [image filtering](1-image-filters.md), [thresholding](thresholding.md), [Morphological filtering](morphological-filtering.html) | [Normalized correlation](../docs/reading/cv-filtering.md) |
+| Hough and Fourier | [Lane detection](finding-lane-lines-on-the-road.md), [interactive Fourier guide](interactive-fourier.html), [MIT · Fourier analysis](mit-fourier.html), [Hough lines, intuitively](hough-lines.md) | FFT filtering stays optional |
+| Cameras, perspective and stereo | [Cameras and two-view geometry](part1-basics-and-two-view-geometry.md), [reconstruction and estimation](part2-reconstruction-and-estimation.md), [MIT · Stereo vision](mit-stereo.html) | [Practical epipolar checks](../docs/reading/cv-geometry.md) |
 | Corners, descriptors and robust matching | [Matching and RANSAC](part2-reconstruction-and-estimation.md) | [Harris, SIFT, ambiguous matches and RANSAC](../docs/reading/cv-matching-motion.md) |
-| Warping and optical flow | [Planar warps](part1-basics-and-two-view-geometry.md) | [Optical flow under parallax and occlusion](../docs/reading/cv-matching-motion.md) |
+| Warping and optical flow | [Planar warps](part1-basics-and-two-view-geometry.md), [MIT · Optical flow estimation](mit-flow.html) | [Optical flow under parallax and occlusion](../docs/reading/cv-matching-motion.md) |
 
 ## Machine learning
 
@@ -41,7 +41,7 @@ The middle column points to scored readings and required course material. See [r
 | Syllabus topic | Start with | Still needs course material |
 |---|---|---|
 | Classification, loss and training | [Linear classifiers](cs231n-linear-classify.md), [backpropagation](cs231n-optimization-2.md) | [Training exercises](../docs/syllabi/deep.md) |
-| CNNs, training and architectures | [Architecture decisions](architecture-choices.md), [Receptive fields](receptive-fields.md), [Convolutions](cs231n-convolutional-networks.md), [architecture families](uva-inception-resnet-densenet.md) | [Efficient model families](../docs/reading/dl-cnns.md) |
+| CNNs, training and architectures | [Architecture decisions](architecture-choices.md), [Receptive fields](receptive-fields.md), [Convolutions](cs231n-convolutional-networks.md), [architecture families](uva-inception-resnet-densenet.md), [MIT · Convolutional neural networks](mit-cnn.html), [Masked convolutions and receptive fields](visual-receptive-field.html) | [Efficient model families](../docs/reading/dl-cnns.md) |
 | Feature maps and transfer | [EfficientNet](image-classification-efficientnet-fine-tuning.md) | [Choosing a stride for small objects](../docs/reading/dl-feature-maps.md) |
 | Sequences | [Candidates under review](MISSING.md) | [Video-specific assumptions](../docs/reading/dl-sequences.md) |
 | Transformers and ViT | [Translation and attention](illustrated-transformer.md), [Patch embeddings](dl-vit.md), [ViT representations](probing-vits.md) | [ViT course exercises](../docs/reading/dl-vit.md) |
@@ -49,6 +49,6 @@ The middle column points to scored readings and required course material. See [r
 | Architecture and training intuition | [ResNet and detector tradeoffs](architecture-choices.md) | [Query limits and bottlenecks](../docs/reading/dl-intuition.md) |
 | Detection and segmentation survey | [SSD and anchors](dl-ssd.md), [YOLO](yolo-version-1.md), [region-based CNNs](rcnn.md), [OCR alignment and decoding](sequence-modeling-with-ctc.md) | [Face embeddings and other detector families](../docs/reading/dl-detection.md) |
 | Self-supervision and embeddings | [SimCLR](uva-simclr.md) | [Triplet loss and DINO pretraining](../docs/reading/dl-self-supervision.md) |
-| Generative models and depth | [diffusion](illustrated-stable-diffusion.md) | [GANs](../docs/reading/dl-generative.md) and [optional camera pose](../docs/reading/dl-3d.md) |
-| Vision-language and retrieval | [RAG evaluation](multi-modal-rag-evaluation.md) | [Open-vocabulary localization](../docs/reading/dl-vision-language.md) and [ANN indexes](../docs/reading/dl-retrieval.md) |
+| Generative models and depth | [diffusion](illustrated-stable-diffusion.md), [MIT · Learning 3D](mit-depth.html) | [GANs](../docs/reading/dl-generative.md) and [optional camera pose](../docs/reading/dl-3d.md) |
+| Vision-language and retrieval | [RAG evaluation](multi-modal-rag-evaluation.md), [HNSW Lab](hnsw-lab.html) | [Open-vocabulary localization](../docs/reading/dl-vision-language.md) and [ANN indexes](../docs/reading/dl-retrieval.md) |
 | Adaptation, optimization and handover | [LoRA and compiler tracing](tinytorch-extensions.md), [INT8](int8-grid.md) | [Standalone inference and handover](../docs/reading/dl-deployment.md) |

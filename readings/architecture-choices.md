@@ -1,5 +1,5 @@
 <!-- reading-navigation -->
-[← Previous · Convolutional networks](cs231n-convolutional-networks.html) · [Contents](README.md) · [Next · Residual networks →](resnet.md)
+[← Previous · Convolutional networks](cs231n-convolutional-networks.html) · [Contents](README.md) · [Next · MIT · Convolutional neural networks →](mit-cnn.html)
 <!-- /reading-navigation -->
 
 # Why build a network this way?
@@ -159,5 +159,5 @@ The examples above run offline. These external references document the designs.
 - [R-CNN](https://arxiv.org/abs/1311.2524) · [Fast R-CNN](https://arxiv.org/abs/1504.08083) · [Faster R-CNN](https://arxiv.org/abs/1506.01497) · [YOLO](https://arxiv.org/abs/1506.02640) · [SSD](https://arxiv.org/abs/1512.02325) · [FPN](https://arxiv.org/abs/1612.03144) · [EfficientDet](https://arxiv.org/abs/1911.09070)
 
 <!-- reading-navigation -->
-[← Previous · Convolutional networks](cs231n-convolutional-networks.html) · [Contents](README.md) · [Next · Residual networks →](resnet.md)
+[← Previous · Convolutional networks](cs231n-convolutional-networks.html) · [Contents](README.md) · [Next · MIT · Convolutional neural networks →](mit-cnn.html)
 <!-- /reading-navigation -->

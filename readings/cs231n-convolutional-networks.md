@@ -1,5 +1,5 @@
 <!-- reading-navigation -->
-[Open full HTML edition](cs231n-convolutional-networks.html) · [← Previous · Computing receptive fields of convolutional neural networks](receptive-fields.html) · [Contents](README.md) · [Next · Why build a network this way? →](architecture-choices.md)
+[Open full HTML edition](cs231n-convolutional-networks.html) · [← Previous · Masked convolutions and receptive fields](visual-receptive-field.html) · [Contents](README.md) · [Next · Why build a network this way? →](architecture-choices.md)
 <!-- /reading-navigation -->
 
 > [Reading index](README.md) · [Original](https://github.com/cs231n/cs231n.github.io/blob/8ec57ccfc32379ae4b37c45de949af359673f92f/convolutional-networks.md) · [Pinned source](https://github.com/cs231n/cs231n.github.io/blob/8ec57ccfc32379ae4b37c45de949af359673f92f/convolutional-networks.md)<br>
@@ -401,5 +401,5 @@ Additional resources related to implementation:
 - [State of the art ResNets in Torch7](http://torch.ch/blog/2016/02/04/resnets.html)
 
 <!-- reading-navigation -->
-[Open full HTML edition](cs231n-convolutional-networks.html) · [← Previous · Computing receptive fields of convolutional neural networks](receptive-fields.html) · [Contents](README.md) · [Next · Why build a network this way? →](architecture-choices.md)
+[Open full HTML edition](cs231n-convolutional-networks.html) · [← Previous · Masked convolutions and receptive fields](visual-receptive-field.html) · [Contents](README.md) · [Next · Why build a network this way? →](architecture-choices.md)
 <!-- /reading-navigation -->

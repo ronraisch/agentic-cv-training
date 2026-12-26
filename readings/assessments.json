@@ -12256,59 +12256,6 @@
     ],
     "source": "https://research.google/blog/mobilenetv2-the-next-generation-of-on-device-computer-vision-networks/"
   },
-  "search-dl41": {
-    "title": "MIT Vision Book on convolutional networks",
-    "selected": false,
-    "median": 95,
-    "reviews": [
-      {
-        "reviewer": "A",
-        "components": [
-          20,
-          20,
-          14,
-          14,
-          9,
-          10,
-          3,
-          5
-        ],
-        "score": 95,
-        "evidence": "Repeated patch classification becomes weight sharing. Constructed filters, shape checks and counterexamples expose what a CNN actually detects. The dilation algebra requires earlier chapters."
-      },
-      {
-        "reviewer": "B",
-        "components": [
-          19,
-          20,
-          14,
-          14,
-          8,
-          10,
-          2,
-          4
-        ],
-        "score": 91,
-        "evidence": "Repeated birds turn weight sharing into a visual experiment. Filter cascades and skip diagrams build toward U-Net and ResNet, but reproducing the constructions requires outside code."
-      },
-      {
-        "reviewer": "C",
-        "components": [
-          20,
-          20,
-          14,
-          15,
-          8,
-          10,
-          4,
-          5
-        ],
-        "score": 96,
-        "evidence": "The line classifier progresses from learned filters to a deliberately misleading pattern. Patch and dilation diagrams reward skimming, but the Fourier analysis assumes previous chapters."
-      }
-    ],
-    "source": "https://visionbook.mit.edu/convolutional_neural_nets.html"
-  },
   "search-dl42": {
     "title": "EfficientDet and BiFPN",
     "selected": false,
@@ -12785,59 +12732,6 @@
       }
     ],
     "source": "https://www.canva.dev/blog/engineering/going-deeper-with-depth-maps/"
-  },
-  "search-dl55": {
-    "title": "MIT Vision Book on learning 3D",
-    "selected": false,
-    "median": 89,
-    "reviews": [
-      {
-        "reviewer": "A",
-        "components": [
-          18,
-          19,
-          13,
-          14,
-          8,
-          9,
-          3,
-          5
-        ],
-        "score": 89,
-        "evidence": "Room depth maps lead into reprojection as a training signal and visibility failures. The matrix chain demands camera geometry knowledge."
-      },
-      {
-        "reviewer": "B",
-        "components": [
-          18,
-          18,
-          14,
-          14,
-          8,
-          9,
-          1,
-          5
-        ],
-        "score": 87,
-        "evidence": "Perceptual cues motivate supervision, then reprojection turns a second view into a training signal. Camera geometry is a steep prerequisite for the warp."
-      },
-      {
-        "reviewer": "C",
-        "components": [
-          19,
-          19,
-          14,
-          14,
-          9,
-          9,
-          2,
-          5
-        ],
-        "score": 91,
-        "evidence": "Texture cues, scale ambiguity and reprojection give a coherent reason to learn depth. The view synthesis equations assume camera geometry and offer limited implementation guidance."
-      }
-    ],
-    "source": "https://visionbook.mit.edu/3d_learning.html"
   },
   "search-dl56": {
     "title": "F-VLM and frozen encoders",
@@ -14164,59 +14058,6 @@
     ],
     "source": "https://missing.csail.mit.edu/2026/debugging-profiling/"
   },
-  "search-dev15": {
-    "title": "MIT · Fourier analysis",
-    "selected": false,
-    "median": 89,
-    "reviews": [
-      {
-        "reviewer": "A",
-        "components": [
-          18,
-          20,
-          13,
-          15,
-          8,
-          10,
-          3,
-          5
-        ],
-        "score": 92,
-        "evidence": "Swapping phase and magnitude and testing periodic textures corrects the simple phase-dominance story. The long complex-exponential derivations assume mathematical fluency."
-      },
-      {
-        "reviewer": "B",
-        "components": [
-          18,
-          19,
-          13,
-          15,
-          7,
-          10,
-          2,
-          4
-        ],
-        "score": 88,
-        "evidence": "Wave synthesis, image phase and visual sensitivity give several checks on Fourier intuition. The infinite-domain detour makes for a long first read."
-      },
-      {
-        "reviewer": "C",
-        "components": [
-          17,
-          19,
-          13,
-          15,
-          7,
-          10,
-          3,
-          5
-        ],
-        "score": 89,
-        "evidence": "Sine reconstructions and paired spectra give filtering a visual vocabulary. Boundary effects are explicit, but long complex-exponential derivations raise the entry cost."
-      }
-    ],
-    "source": "https://visionbook.mit.edu/image_processing_fourier.html"
-  },
   "search-dev16": {
     "title": "scikit-image · Template matching",
     "selected": false,
@@ -14269,59 +14110,6 @@
       }
     ],
     "source": "https://scikit-image.org/docs/stable/auto_examples/features_detection/plot_template.html"
-  },
-  "search-dev17": {
-    "title": "MIT · Stereo vision",
-    "selected": false,
-    "median": 91,
-    "reviews": [
-      {
-        "reviewer": "A",
-        "components": [
-          19,
-          19,
-          14,
-          14,
-          8,
-          10,
-          3,
-          4
-        ],
-        "score": 91,
-        "evidence": "Estimating boat distance leads naturally to triangulation, disparities and correspondence. The essential and fundamental matrices require sustained prior geometry knowledge."
-      },
-      {
-        "reviewer": "B",
-        "components": [
-          19,
-          19,
-          14,
-          14,
-          8,
-          10,
-          2,
-          5
-        ],
-        "score": 91,
-        "evidence": "Stereo pairs lead through correspondence failures and rectification into learned cost volumes. Camera geometry is assumed for several transitions."
-      },
-      {
-        "reviewer": "C",
-        "components": [
-          19,
-          19,
-          14,
-          15,
-          8,
-          10,
-          3,
-          5
-        ],
-        "score": 93,
-        "evidence": "Estimating a boat's distance introduces triangulation before paired image matches and error evaluation. Essential-matrix algebra presumes familiarity with projection geometry."
-      }
-    ],
-    "source": "https://visionbook.mit.edu/3d_scene_understanding_stereo.html"
   },
   "search-dev18": {
     "title": "scikit-image · Robust matching using RANSAC",
@@ -14481,59 +14269,6 @@
       }
     ],
     "source": "https://visionbook.mit.edu/imaging_geometry.html"
-  },
-  "search-dev21": {
-    "title": "MIT · Optical flow estimation",
-    "selected": false,
-    "median": 91,
-    "reviews": [
-      {
-        "reviewer": "A",
-        "components": [
-          19,
-          19,
-          14,
-          14,
-          8,
-          9,
-          3,
-          5
-        ],
-        "score": 91,
-        "evidence": "A rotating sphere and changing light separate apparent brightness motion from geometry. Gradient and multiscale estimates are compared, though the matrix derivation is demanding."
-      },
-      {
-        "reviewer": "B",
-        "components": [
-          19,
-          19,
-          14,
-          14,
-          8,
-          9,
-          2,
-          5
-        ],
-        "score": 90,
-        "evidence": "Moving bars reveal the aperture problem before the local gradient system. Refinement and layered motion would benefit from runnable examples."
-      },
-      {
-        "reviewer": "C",
-        "components": [
-          19,
-          19,
-          14,
-          15,
-          8,
-          9,
-          4,
-          5
-        ],
-        "score": 93,
-        "evidence": "The moving light and rotating sphere separate brightness motion from physical motion. Multiscale comparisons expose failure modes, though the least-squares derivation moves quickly."
-      }
-    ],
-    "source": "https://visionbook.mit.edu/optical_flow.html"
   },
   "search-dev22": {
     "title": "scikit-image · Registering images with optical flow",
@@ -15648,6 +15383,691 @@
         "fit": true,
         "skim": "A distorted mug illustrates ambiguity, skew rays motivate error minimization, and corridor corners become candidate matches, RANSAC inliers and epipolar lines sharing an epipole.",
         "evidence": "The corridor sequence shows why rank enforcement and outlier rejection matter, but the noisy triangulation equations omit how to solve a full-rank homogeneous system approximately."
+      }
+    ]
+  },
+  "mit-fourier.html": {
+    "title": "MIT · Fourier analysis",
+    "selected": true,
+    "median": 89,
+    "reviews": [
+      {
+        "reviewer": "A",
+        "components": [
+          18,
+          20,
+          13,
+          15,
+          8,
+          10,
+          3,
+          5
+        ],
+        "score": 92,
+        "evidence": "Swapping phase and magnitude and testing periodic textures corrects the simple phase-dominance story. The long complex-exponential derivations assume mathematical fluency."
+      },
+      {
+        "reviewer": "B",
+        "components": [
+          18,
+          19,
+          13,
+          15,
+          7,
+          10,
+          2,
+          4
+        ],
+        "score": 88,
+        "evidence": "Wave synthesis, image phase and visual sensitivity give several checks on Fourier intuition. The infinite-domain detour makes for a long first read."
+      },
+      {
+        "reviewer": "C",
+        "components": [
+          17,
+          19,
+          13,
+          15,
+          7,
+          10,
+          3,
+          5
+        ],
+        "score": 89,
+        "evidence": "Sine reconstructions and paired spectra give filtering a visual vocabulary. Boundary effects are explicit, but long complex-exponential derivations raise the entry cost."
+      }
+    ],
+    "source": "https://visionbook.mit.edu/image_processing_fourier.html"
+  },
+  "mit-stereo.html": {
+    "title": "MIT · Stereo vision",
+    "selected": true,
+    "median": 91,
+    "reviews": [
+      {
+        "reviewer": "A",
+        "components": [
+          19,
+          19,
+          14,
+          14,
+          8,
+          10,
+          3,
+          4
+        ],
+        "score": 91,
+        "evidence": "Estimating boat distance leads naturally to triangulation, disparities and correspondence. The essential and fundamental matrices require sustained prior geometry knowledge."
+      },
+      {
+        "reviewer": "B",
+        "components": [
+          19,
+          19,
+          14,
+          14,
+          8,
+          10,
+          2,
+          5
+        ],
+        "score": 91,
+        "evidence": "Stereo pairs lead through correspondence failures and rectification into learned cost volumes. Camera geometry is assumed for several transitions."
+      },
+      {
+        "reviewer": "C",
+        "components": [
+          19,
+          19,
+          14,
+          15,
+          8,
+          10,
+          3,
+          5
+        ],
+        "score": 93,
+        "evidence": "Estimating a boat's distance introduces triangulation before paired image matches and error evaluation. Essential-matrix algebra presumes familiarity with projection geometry."
+      }
+    ],
+    "source": "https://visionbook.mit.edu/3d_scene_understanding_stereo.html"
+  },
+  "mit-flow.html": {
+    "title": "MIT · Optical flow estimation",
+    "selected": true,
+    "median": 91,
+    "reviews": [
+      {
+        "reviewer": "A",
+        "components": [
+          19,
+          19,
+          14,
+          14,
+          8,
+          9,
+          3,
+          5
+        ],
+        "score": 91,
+        "evidence": "A rotating sphere and changing light separate apparent brightness motion from geometry. Gradient and multiscale estimates are compared, though the matrix derivation is demanding."
+      },
+      {
+        "reviewer": "B",
+        "components": [
+          19,
+          19,
+          14,
+          14,
+          8,
+          9,
+          2,
+          5
+        ],
+        "score": 90,
+        "evidence": "Moving bars reveal the aperture problem before the local gradient system. Refinement and layered motion would benefit from runnable examples."
+      },
+      {
+        "reviewer": "C",
+        "components": [
+          19,
+          19,
+          14,
+          15,
+          8,
+          9,
+          4,
+          5
+        ],
+        "score": 93,
+        "evidence": "The moving light and rotating sphere separate brightness motion from physical motion. Multiscale comparisons expose failure modes, though the least-squares derivation moves quickly."
+      }
+    ],
+    "source": "https://visionbook.mit.edu/optical_flow.html"
+  },
+  "mit-cnn.html": {
+    "title": "MIT · Convolutional neural networks",
+    "selected": true,
+    "median": 95,
+    "reviews": [
+      {
+        "reviewer": "A",
+        "components": [
+          20,
+          20,
+          14,
+          14,
+          9,
+          10,
+          3,
+          5
+        ],
+        "score": 95,
+        "evidence": "Repeated patch classification becomes weight sharing. Constructed filters, shape checks and counterexamples expose what a CNN actually detects. The dilation algebra requires earlier chapters."
+      },
+      {
+        "reviewer": "B",
+        "components": [
+          19,
+          20,
+          14,
+          14,
+          8,
+          10,
+          2,
+          4
+        ],
+        "score": 91,
+        "evidence": "Repeated birds turn weight sharing into a visual experiment. Filter cascades and skip diagrams build toward U-Net and ResNet, but reproducing the constructions requires outside code."
+      },
+      {
+        "reviewer": "C",
+        "components": [
+          20,
+          20,
+          14,
+          15,
+          8,
+          10,
+          4,
+          5
+        ],
+        "score": 96,
+        "evidence": "The line classifier progresses from learned filters to a deliberately misleading pattern. Patch and dilation diagrams reward skimming, but the Fourier analysis assumes previous chapters."
+      }
+    ],
+    "source": "https://visionbook.mit.edu/convolutional_neural_nets.html"
+  },
+  "mit-depth.html": {
+    "title": "MIT · Learning 3D",
+    "selected": true,
+    "median": 89,
+    "reviews": [
+      {
+        "reviewer": "A",
+        "components": [
+          18,
+          19,
+          13,
+          14,
+          8,
+          9,
+          3,
+          5
+        ],
+        "score": 89,
+        "evidence": "Room depth maps lead into reprojection as a training signal and visibility failures. The matrix chain demands camera geometry knowledge."
+      },
+      {
+        "reviewer": "B",
+        "components": [
+          18,
+          18,
+          14,
+          14,
+          8,
+          9,
+          1,
+          5
+        ],
+        "score": 87,
+        "evidence": "Perceptual cues motivate supervision, then reprojection turns a second view into a training signal. Camera geometry is a steep prerequisite for the warp."
+      },
+      {
+        "reviewer": "C",
+        "components": [
+          19,
+          19,
+          14,
+          14,
+          9,
+          9,
+          2,
+          5
+        ],
+        "score": 91,
+        "evidence": "Texture cues, scale ambiguity and reprojection give a coherent reason to learn depth. The view synthesis equations assume camera geometry and offer limited implementation guidance."
+      }
+    ],
+    "source": "https://visionbook.mit.edu/3d_learning.html"
+  },
+  "hough-lines.md": {
+    "title": "Hough lines, intuitively",
+    "selected": true,
+    "median": 99,
+    "reviews": [
+      {
+        "reviewer": "A",
+        "components": [
+          20,
+          20,
+          15,
+          14,
+          10,
+          10,
+          5,
+          5
+        ],
+        "score": 99,
+        "fit": true,
+        "skim": "Three colored points become three intersecting lines and then sinusoids. A peak recovers the line in clutter, and three bin widths change its prominence.",
+        "evidence": "Raising noise spread the curves and the rectangle produced several crossings, though the definition of distance could make the sign of rho explicit."
+      },
+      {
+        "reviewer": "B",
+        "url": "https://jhugestar.github.io/snu-vision-lecture/hough-transform/hough_viz.html",
+        "components": [
+          20,
+          20,
+          15,
+          13,
+          10,
+          10,
+          5,
+          5
+        ],
+        "score": 98,
+        "fit": true,
+        "skim": "Three pixels map to a common crossing in two parameterizations. A noisy line yields a peak whose contrast changes across three grids.",
+        "evidence": "The noise and bin comparisons explain peak survival, but the final radius exercise needs manually placed points because the preset regenerates its points."
+      },
+      {
+        "reviewer": "C",
+        "url": "Hough lines, intuitively.md",
+        "components": [
+          20,
+          20,
+          15,
+          14,
+          10,
+          10,
+          5,
+          5
+        ],
+        "score": 99,
+        "fit": true,
+        "skim": "Three pixels map to crossing lines and sinusoids before noisy votes produce peaks of different strengths at three resolutions.",
+        "evidence": "Changing the noise and grid makes peak splitting tangible, though signed rho needs a clearer geometric definition."
+      }
+    ]
+  },
+  "morphological-filtering.html": {
+    "title": "Morphological filtering",
+    "selected": true,
+    "median": 95,
+    "reviews": [
+      {
+        "reviewer": "A",
+        "components": [
+          19,
+          17,
+          13,
+          13,
+          9,
+          10,
+          5,
+          4
+        ],
+        "score": 90,
+        "fit": true,
+        "skim": "A phantom’s white rim expands, vanishes, or survives in fragments. The horse’s skeleton and convex hull reveal opposite ways to simplify a silhouette.",
+        "evidence": "The uneven rim makes the footprint threshold visible, but opening can also alter large irregular objects and only one disk size is plotted for erosion."
+      },
+      {
+        "reviewer": "B",
+        "url": "https://scikit-image.org/docs/stable/auto_examples/applications/plot_morphology.html",
+        "components": [
+          19,
+          19,
+          14,
+          14,
+          10,
+          10,
+          5,
+          4
+        ],
+        "score": 95,
+        "fit": true,
+        "skim": "The same bright rim disappears or thickens. Top hats isolate spots and a horse silhouette reduces to a skeleton or expands into a hull.",
+        "evidence": "A deliberate crack and opposite-polarity spots test the footprint size rule directly, while the local minimum and maximum are explained in prose."
+      },
+      {
+        "reviewer": "C",
+        "url": "https://scikit-image.org/docs/stable/auto_examples/applications/plot_morphology.html",
+        "components": [
+          19,
+          19,
+          14,
+          14,
+          10,
+          10,
+          5,
+          4
+        ],
+        "score": 95,
+        "fit": true,
+        "skim": "Paired scans show bright structures shrinking, expanding and disappearing before a horse silhouette becomes a skeleton or convex hull.",
+        "evidence": "Adding isolated bright and dark marks makes the two top hats easy to distinguish, though the disk placement itself is left to the reader."
+      }
+    ]
+  },
+  "visual-receptive-field.html": {
+    "title": "Masked convolutions and receptive fields",
+    "selected": true,
+    "median": 97,
+    "reviews": [
+      {
+        "reviewer": "A",
+        "components": [
+          19,
+          20,
+          15,
+          14,
+          9,
+          10,
+          5,
+          5
+        ],
+        "score": 97,
+        "fit": true,
+        "skim": "A masked kernel leaves a blind spot. Separate stacks grow coverage, while weighted heat maps concentrate near the target even as binary coverage expands.",
+        "evidence": "Layer by layer, the paired plots isolate influence from reach in a controlled unit-weight example, with limited treatment of trained weights."
+      },
+      {
+        "reviewer": "B",
+        "url": "https://uvadlc-notebooks.readthedocs.io/en/latest/tutorial_notebooks/tutorial12/Autoregressive_Image_Modeling.html#Masked-autoregressive-convolutions",
+        "components": [
+          20,
+          20,
+          15,
+          14,
+          10,
+          10,
+          5,
+          5
+        ],
+        "score": 99,
+        "fit": true,
+        "skim": "A masked kernel leaves a blind spot. Vertical and horizontal stacks restore coverage, with weighted influence concentrated inside the growing binary field.",
+        "evidence": "Repeated paired gradient maps expose how influence varies across reachable pixels, although the demonstration uses controlled weights in a causal architecture."
+      },
+      {
+        "reviewer": "C",
+        "url": "https://uvadlc-notebooks.readthedocs.io/en/latest/tutorial_notebooks/tutorial12/Autoregressive_Image_Modeling.html#Masked-autoregressive-convolutions",
+        "components": [
+          20,
+          20,
+          15,
+          14,
+          9,
+          10,
+          5,
+          4
+        ],
+        "score": 97,
+        "fit": true,
+        "skim": "Two convolution stacks fill a blind spot and side-by-side maps reveal a growing binary footprint with much stronger gradients near the output.",
+        "evidence": "Backpropagating from one pixel shows exactly how the same reachable region can have very unequal influence, though the examples use simplified weights."
+      }
+    ]
+  },
+  "hnsw-lab.html": {
+    "title": "HNSW Lab",
+    "selected": true,
+    "median": 95,
+    "reviews": [
+      {
+        "reviewer": "A",
+        "components": [
+          19,
+          20,
+          13,
+          13,
+          9,
+          10,
+          5,
+          4
+        ],
+        "score": 93,
+        "fit": true,
+        "skim": "A query descends sparse layers into a dense graph. Widening the search colors more nodes and changes the cost and recall counters.",
+        "evidence": "Increasing breadth from 4 to 80 raised distance evaluations from 47 to 140 with perfect recall in both runs, despite the suggestion that low breadth guarantees a miss."
+      },
+      {
+        "reviewer": "B",
+        "url": "https://github.com/sushantlokhande14/hnsw-lab",
+        "components": [
+          20,
+          20,
+          14,
+          13,
+          9,
+          10,
+          5,
+          5
+        ],
+        "score": 96,
+        "fit": true,
+        "skim": "The search descends from sparse layers to a dense cloud. Distances and recall track the effect of changing candidate breadth.",
+        "evidence": "With three links per node, raising breadth from 4 to 70 increased distance counts from 38 to 120 while recall stayed perfect, so the suggested recall drop is conditional."
+      },
+      {
+        "reviewer": "C",
+        "url": "https://github.com/sushantlokhande14/hnsw-lab",
+        "components": [
+          19,
+          20,
+          13,
+          14,
+          10,
+          10,
+          5,
+          4
+        ],
+        "score": 95,
+        "fit": true,
+        "skim": "Search descends through increasingly dense planes and the changing distance count and recall show the cost of a wider search.",
+        "evidence": "Moving a query and adjusting candidate breadth exposes the tradeoff against exact neighbors, although edge selection is explained only in prose."
+      }
+    ]
+  },
+  "additional-detr": {
+    "title": "Understanding and coding DETR",
+    "selected": false,
+    "median": 88,
+    "reviews": [
+      {
+        "reviewer": "A",
+        "components": [
+          17,
+          16,
+          14,
+          13,
+          8,
+          10,
+          5,
+          5
+        ],
+        "score": 88,
+        "fit": true,
+        "skim": "A CNN and transformer feed box and class heads. Two training runs pair loss curves with predicted and labeled scenes.",
+        "evidence": "The tiny and full training runs expose generalization costs, but the architecture overview leaves query matching to prose and code."
+      },
+      {
+        "reviewer": "B",
+        "url": "https://github.com/tldrafael/understanding-and-coding-detr/blob/main/detr.ipynb",
+        "components": [
+          18,
+          14,
+          15,
+          13,
+          8,
+          10,
+          5,
+          5
+        ],
+        "score": 88,
+        "fit": true,
+        "skim": "A backbone and transformer feed class and box heads. Two training runs pair loss curves with example detections.",
+        "evidence": "The notebook traces class and box costs into a one-to-one assignment and contrasts training scales, but no figure traces competing queries through matching."
+      },
+      {
+        "reviewer": "C",
+        "url": "https://github.com/tldrafael/understanding-and-coding-detr/blob/main/detr.ipynb",
+        "components": [
+          17,
+          14,
+          14,
+          13,
+          8,
+          10,
+          5,
+          4
+        ],
+        "score": 85,
+        "fit": true,
+        "skim": "An encoder and decoder feed prediction heads, then loss curves and boxed images compare the small and full training runs.",
+        "evidence": "The two training runs make convergence visible but the matching cost and assignment lack a corresponding worked visual example."
+      }
+    ]
+  },
+  "additional-lstm": {
+    "title": "Visualizing memorization in RNNs",
+    "selected": false,
+    "median": 83,
+    "reviews": [
+      {
+        "reviewer": "A",
+        "components": [
+          17,
+          16,
+          14,
+          14,
+          8,
+          7,
+          3,
+          5
+        ],
+        "score": 84,
+        "fit": false,
+        "skim": "The gate diagrams contrast three recurrent units before an autocomplete experiment compares memory across architectures.",
+        "evidence": "The sentence examples distinguish contextual dependence from prediction accuracy, but gate equations are relegated to an appendix and interactive connectivity controls were unverified offline."
+      },
+      {
+        "reviewer": "B",
+        "url": "https://distill.pub/2019/memorization-in-rnns/",
+        "components": [
+          17,
+          15,
+          13,
+          14,
+          8,
+          7,
+          3,
+          5
+        ],
+        "score": 82,
+        "fit": false,
+        "skim": "Annotated gates distinguish LSTM, GRU and nested units before headings shift to measuring memory in autocomplete.",
+        "evidence": "The comparison investigates long-range dependence without walking a novice through successive cell updates. I inspected the gate figures but could not verify the interactive charts."
+      },
+      {
+        "reviewer": "C",
+        "url": "https://distill.pub/2019/memorization-in-rnns/",
+        "components": [
+          17,
+          16,
+          13,
+          14,
+          8,
+          7,
+          3,
+          5
+        ],
+        "score": 83,
+        "fit": false,
+        "skim": "Recurrent unit diagrams precede a comparison of connectivity in autocomplete tasks.",
+        "evidence": "The autocomplete study probes memory across architectures but assumes gate familiarity, and I could verify only the static diagrams offline."
+      }
+    ]
+  },
+  "additional-depth": {
+    "title": "Monocular depth estimation",
+    "selected": false,
+    "median": 75,
+    "reviews": [
+      {
+        "reviewer": "A",
+        "components": [
+          13,
+          10,
+          12,
+          8,
+          7,
+          9,
+          5,
+          2
+        ],
+        "score": 66,
+        "fit": true,
+        "skim": "The same flower photograph yields two depth maps, first through a pipeline and then through manual inference.",
+        "evidence": "The pipeline wrongly labels relative depth as meters and the manual example switches from Depth Anything V2 to ZoeDepth while claiming the same checkpoint."
+      },
+      {
+        "reviewer": "B",
+        "url": "https://huggingface.co/docs/transformers/tasks/monocular_depth_estimation",
+        "components": [
+          16,
+          9,
+          13,
+          13,
+          7,
+          9,
+          5,
+          3
+        ],
+        "score": 75,
+        "fit": true,
+        "skim": "A bee on a flower becomes two grayscale maps, first via a pipeline and then by hand.",
+        "evidence": "The code distinguishes raw predictions from display values but switches models between runs and gives no metric check against known distances."
+      },
+      {
+        "reviewer": "C",
+        "url": "https://huggingface.co/docs/transformers/tasks/monocular_depth_estimation",
+        "components": [
+          16,
+          13,
+          13,
+          14,
+          7,
+          9,
+          5,
+          3
+        ],
+        "score": 80,
+        "fit": true,
+        "skim": "A bee on a flower leads to two grayscale depth maps, first by pipeline and then by manual inference.",
+        "evidence": "Repeating the scene with ZoeDepth makes inference reproducible, but rescaling each display hides the distinction between ordering and physical distances."
       }
     ]
   }

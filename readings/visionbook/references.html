@@ -1,0 +1,3733 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.6.40">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>References – Foundations of Computer Vision</title>
+<style>
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for citations */
+div.csl-bib-body { }
+div.csl-entry {
+  clear: both;
+}
+.hanging-indent div.csl-entry {
+  margin-left:2em;
+  text-indent:-2em;
+}
+div.csl-left-margin {
+  min-width:2em;
+  float:left;
+}
+div.csl-right-inline {
+  margin-left:2em;
+  padding-left:1em;
+}
+div.csl-indent {
+  margin-left: 2em;
+}</style>
+
+
+<script src="site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="site_libs/quarto-nav/headroom.min.js"></script>
+<script src="site_libs/clipboard/clipboard.min.js"></script>
+<script src="site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="site_libs/quarto-search/fuse.min.js"></script>
+<script src="site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="./">
+<link href="./series.html" rel="next">
+<link href="./simplesystem_final.html" rel="prev">
+
+<script src="site_libs/quarto-html/quarto.js"></script>
+<script src="site_libs/quarto-html/popper.min.js"></script>
+<script src="site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="site_libs/quarto-html/anchor.min.js"></script>
+<link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-8eef5ae80df721a84869b784b4d5419f.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-dark-8eef5ae80df721a84869b784b4d5419f.css" rel="prefetch" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<script src="site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="site_libs/bootstrap/bootstrap-ed0b8d5f551dc533a273895de53a008d.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-dark-95da1b58ecfe38234913b6a7bbbd5702.min.css" rel="prefetch" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<script src="site_libs/quarto-contrib/pseudocode-2.4.1/pseudocode.min.js"></script>
+<link href="site_libs/quarto-contrib/pseudocode-2.4.1/pseudocode.min.css" rel="stylesheet">
+<script id="quarto-search-options" type="application/json">{
+  "location": "sidebar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "start",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [],
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+<style>html{ scroll-behavior: smooth; }</style>
+
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-R5H3L9EGXX');
+</script>
+
+
+<link rel="stylesheet" href="visionbook.css">
+<meta name="twitter:title" content="References – Foundations of Computer Vision">
+<meta name="twitter:card" content="summary">
+</head>
+
+<body class="nav-sidebar floating">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+  <nav class="quarto-secondary-nav">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./references.html">References</a></li></ol></nav>
+        <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="Search" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header">
+    <div class="sidebar-title mb-0 py-0">
+      <a href="./">Foundations of Computer Vision</a> 
+        <div class="sidebar-tools-main tools-wide">
+    <a href="https://github.com/Foundations-of-Computer-Vision/visionbook" title="Source Code" class="quarto-navigation-tool px-1" aria-label="Source Code"><i class="bi bi-github"></i></a>
+    <div class="dropdown">
+      <a href="" title="Share" id="quarto-navigation-tool-dropdown-0" class="quarto-navigation-tool dropdown-toggle px-1" data-bs-toggle="dropdown" aria-expanded="false" role="link" aria-label="Share"><i class="bi bi-share"></i></a>
+      <ul class="dropdown-menu" aria-labelledby="quarto-navigation-tool-dropdown-0">
+          <li>
+            <a class="dropdown-item sidebar-tools-main-item" href="https://twitter.com/intent/tweet?url=|url|">
+              <i class="bi bi-twitter pe-1"></i>
+            Twitter
+            </a>
+          </li>
+          <li>
+            <a class="dropdown-item sidebar-tools-main-item" href="https://www.linkedin.com/sharing/share-offsite/?url=|url|">
+              <i class="bi bi-linkedin pe-1"></i>
+            LinkedIn
+            </a>
+          </li>
+      </ul>
+    </div>
+  <a href="" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Toggle dark mode"><i class="bi"></i></a>
+</div>
+    </div>
+      </div>
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="Search"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Preface</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./copyright.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Copyright</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./notations.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Notation</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./taxonomy.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">The Challenge of Vision</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="./part_foundations.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Foundations</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-1" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./simplesystem.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">A Simple Vision System</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./visionscience.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">Looking at Images</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./fairness.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">Computer Vision and Society</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="./part_image_formation.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Image Formation</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-2" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./imaging.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">Imaging</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./lenses.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">Lenses</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./camera_as_linsys.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">Cameras as Linear Systems</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./color.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">Color</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="./part_foundation_learning.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Foundations of Learning</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-3" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./intro_to_learning.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">Introduction to Learning</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./gradient_descent.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">10</span>&nbsp; <span class="chapter-title">Gradient-Based Learning Algorithms</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./problem_of_generalization.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">11</span>&nbsp; <span class="chapter-title">The Problem of Generalization</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./neural_nets.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">12</span>&nbsp; <span class="chapter-title">Neural Networks</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./neural_nets_as_distribution_transformers.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">13</span>&nbsp; <span class="chapter-title">Neural Networks as Distribution Transformers</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./backpropagation.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">14</span>&nbsp; <span class="chapter-title">Backpropagation</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="./part_foundation_image_processing.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Foundations of Image Processing</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-4" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./linear_image_filtering.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">15</span>&nbsp; <span class="chapter-title">Linear Image Filtering</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./image_processing_fourier.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">16</span>&nbsp; <span class="chapter-title">Fourier Analysis</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="./part_linear_filters.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Linear Filters</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-5" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./blurring_2.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">17</span>&nbsp; <span class="chapter-title">Blur Filters</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./derivatives.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">18</span>&nbsp; <span class="chapter-title">Image Derivatives</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./temporal_filters_v2.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">19</span>&nbsp; <span class="chapter-title">Temporal filters</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="./part_sampling_and_multiscale.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Sampling and Multiscale Image Representations</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-6" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-6" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./sampling_and_aliasing.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">20</span>&nbsp; <span class="chapter-title">Image Sampling and Aliasing</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./upsamplig_downsampling_2.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">21</span>&nbsp; <span class="chapter-title">Downsampling and Upsampling Images</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./spatial_filter_sets.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">22</span>&nbsp; <span class="chapter-title">Filter Banks</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./pyramids_new_notation.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">23</span>&nbsp; <span class="chapter-title">Image Pyramids</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="./part_neural_architectures.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Neural Architectures for Vision</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-7" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-7" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./convolutional_neural_nets.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">24</span>&nbsp; <span class="chapter-title">Convolutional Neural Nets</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./recurrent_neural_nets.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">25</span>&nbsp; <span class="chapter-title">Recurrent Neural Nets</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./transformers.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">26</span>&nbsp; <span class="chapter-title">Transformers</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="./part_statistical_image_models.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Probabilistic Models of Images</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-8" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-8" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./stat_image_models_revised.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">27</span>&nbsp; <span class="chapter-title">Statistical Image Models</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./textures.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">28</span>&nbsp; <span class="chapter-title">Textures</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./graphical_models.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">29</span>&nbsp; <span class="chapter-title">Probabilistic Graphical Models</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="./part_generative_models_and_representation.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Generative Image Models and Representation Learning</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-9" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-9" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./representation_learning.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">30</span>&nbsp; <span class="chapter-title">Representation Learning</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./perceptual_organization.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">31</span>&nbsp; <span class="chapter-title">Perceptual Grouping</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./generative_models.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">32</span>&nbsp; <span class="chapter-title">Generative Models</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./generative_modeling_and_rep_learning.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">33</span>&nbsp; <span class="chapter-title">Generative Modeling Meets Representation Learning</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./conditional_generative_models.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">34</span>&nbsp; <span class="chapter-title">Conditional Generative Models</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="./part_challenges_in_learning_based_vision.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Challenges in Learning-Based Vision</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-10" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-10" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./bias_and_shift.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">35</span>&nbsp; <span class="chapter-title">Data Bias and Shift</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./data_augmentation.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">36</span>&nbsp; <span class="chapter-title">Training for Robustness and Generality</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./transfer_learning.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">37</span>&nbsp; <span class="chapter-title">Transfer Learning and Adaptation</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="./part_understanding_geometry.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Understanding Geometry</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-11" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-11" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./homogeneous_coordinates.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">38</span>&nbsp; <span class="chapter-title">Representing Images and Geometry</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./imaging_geometry.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">39</span>&nbsp; <span class="chapter-title">Camera Modeling and Calibration</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./3d_scene_understanding_stereo.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">40</span>&nbsp; <span class="chapter-title">Stereo Vision</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./homography.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">41</span>&nbsp; <span class="chapter-title">Homographies</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./3d_scene_understanding_single_view.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">42</span>&nbsp; <span class="chapter-title">Single View Metrology</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./3d_learning.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">43</span>&nbsp; <span class="chapter-title">Learning to Estimate Depth from a Single Image</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./multiview.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">44</span>&nbsp; <span class="chapter-title">Multiview Geometry and Structure from Motion</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./nerf.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">45</span>&nbsp; <span class="chapter-title">Radiance Fields</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="./part_understanding_motion.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Understanding Motion</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-12" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-12" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./motion_estimation_intro.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">46</span>&nbsp; <span class="chapter-title">Motion Estimation</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./2d_motion_from_3d.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">47</span>&nbsp; <span class="chapter-title">3D Motion and Its 2D Projection</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./optical_flow.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">48</span>&nbsp; <span class="chapter-title">Optical Flow Estimation</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./motion_estimation.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">49</span>&nbsp; <span class="chapter-title">Learning to Estimate Motion</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="./part_scene_understanding.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Understanding Vision with Language</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-13" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-13" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./object_recognition_v3.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">50</span>&nbsp; <span class="chapter-title">Object Recognition</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./VLMs.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">51</span>&nbsp; <span class="chapter-title">Vision and Language</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="./part_on_research.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">On Research, Writing and Speaking</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-14" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-14" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./how_to_do_research.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">52</span>&nbsp; <span class="chapter-title">How to Do Research</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./how_to_write_papers.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">53</span>&nbsp; <span class="chapter-title">How to Write Papers</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./how_to_give_talks.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">54</span>&nbsp; <span class="chapter-title">How to Give Talks</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="./part_closing_remarks.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Challenges in Learning-Based Vision</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-15" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-15" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./simplesystem_final.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">55</span>&nbsp; <span class="chapter-title">A Simple Vision System—Revisited</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./references.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text">References</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./series.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Adaptive Computation and Machine Learning Series</span></a>
+  </div>
+</li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        
+    <div class="quarto-other-links"><h2>Other Links</h2><ul><li><a href="https://accessibility.mit.edu/"><i class="bi bi-universal-access"></i>Accessibility</a></li></ul></div></div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">References</h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<div id="refs" class="references csl-bib-body hanging-indent" data-entry-spacing="0" role="list">
+<div id="ref-Randall" class="csl-entry" role="listitem">
+2015. <a href="https://asknature.org/strategy/pupil-enables-clear-vision-in-extreme-light-conditions/">https://asknature.org/strategy/pupil-enables-clear-vision-in-extreme-light-conditions/</a>.
+</div>
+<div id="ref-abbas2019geometric" class="csl-entry" role="listitem">
+Abbas, Syed Ammar, and Andrew Zisserman. 2019. <span>“A Geometric
+Approach to Obtain a Bird’s Eye View from an Image.”</span> In <em>2019
+IEEE/CVF International Conference on Computer Vision Workshop
+(ICCVW)</em>, 4095–4104.
+</div>
+<div id="ref-abbott2009flatland" class="csl-entry" role="listitem">
+Abbott, Edwin. 2009. <em>Flatland.</em> Broadview Press.
+</div>
+<div id="ref-Acdx2009" class="csl-entry" role="listitem">
+Acdx, user. 2009. <span>“CIE 1931 XYZ Color Matching Functions.”</span>
+</div>
+<div id="ref-Adelson92" class="csl-entry" role="listitem">
+Adelson, E. H. 1992.
+</div>
+<div id="ref-Adelson95" class="csl-entry" role="listitem">
+———. 1995.
+</div>
+<div id="ref-Adelson99" class="csl-entry" role="listitem">
+———. 2000. <span>“Lightness Perception and Lightness Illusions.”</span>
+In <em>The New Cognitive Neurosciences</em>, edited by M. Gazzaniga,
+339–51. Cambridge, MA: MIT Press.
+</div>
+<div id="ref-Adelson2001" class="csl-entry" role="listitem">
+———. 2001. <span>“On Seeing Stuff: The Perception of Materials by Humans
+and Machines.”</span> <em>Proceedings of SPIE</em> 4299 (June). <a href="https://doi.org/10.1117/12.429489">https://doi.org/10.1117/12.429489</a>.
+</div>
+<div id="ref-Adelson85" class="csl-entry" role="listitem">
+Adelson, E. H., and J. R. Bergen. 1985. <span>“Spatiotemporal Energy
+Models for the Perception of Motion.”</span> <em>Journal of the Optical
+Society of America A</em> 2 (2): 284–99.
+</div>
+<div id="ref-Adelson87b" class="csl-entry" role="listitem">
+Adelson, E. H., and E. P. Simoncelli. 1987. <span>“<span>QMF</span>
+Pyramids: <span>A</span> New Class of Orthogonal Pyramid
+Transform.”</span> In <em>Optical Society of America, Annual
+Meeting</em>. Vol. A4–13.
+</div>
+<div id="ref-adelson1995checkershadow" class="csl-entry" role="listitem">
+Adelson, Edward H. 1995. <span>“Checkershadow Illusion.”</span>
+</div>
+<div id="ref-Adelson91" class="csl-entry" role="listitem">
+Adelson, Edward H., and James R. Bergen. 1991. <span>“The Plenoptic
+Function and the Elements of Early Vision.”</span> In <em>Computational
+Models of Visual Processing.</em>, edited by Michael S. Landy and
+Anthony J. Movshon, 3–20. Cambridge, MA: MIT Press.
+</div>
+<div id="ref-alayrac2022flamingo" class="csl-entry" role="listitem">
+Alayrac, Jean-Baptiste, Jeff Donahue, Pauline Luc, Antoine Miech, Iain
+Barr, Yana Hasson, Karel Lenc, et al. 2022. <span>“Flamingo: A Visual
+Language Model for Few-Shot Learning.”</span> In <em>Nips</em>,
+35:23716–36.
+</div>
+<div id="ref-AlanAlda" class="csl-entry" role="listitem">
+Alda, Alan. 2014. <span>“Alan Alda on Improvisation for Communication of
+Science.”</span> <a href="https://www.youtube.com/watch?v=j4XgjkXDxss">https://www.youtube.com/watch?v=j4XgjkXDxss</a>.
+</div>
+<div id="ref-MITFacultyJobTalks2022" class="csl-entry" role="listitem">
+Amarasinghe, Saman, and Deanna Montgomery. 2022. <span>“Faculty Job
+Talks: Tips from the Faculty.”</span> <a href="https://www.eecs.mit.edu/career-opportunities-at-eecs/faculty-job-talks-tips-from-the-faculty/">https://www.eecs.mit.edu/career-opportunities-at-eecs/faculty-job-talks-tips-from-the-faculty/</a>.
+</div>
+<div id="ref-andrychowicz2016learning" class="csl-entry" role="listitem">
+Andrychowicz, Marcin, Misha Denil, Sergio Gomez, Matthew W Hoffman,
+David Pfau, Tom Schaul, Brendan Shillingford, and Nando De Freitas.
+2016. <span>“Learning to Learn by Gradient Descent by Gradient
+Descent.”</span> In <em>Nips</em>. Vol. 29.
+</div>
+<div id="ref-antol2015vqa" class="csl-entry" role="listitem">
+Antol, Stanislaw, Aishwarya Agrawal, Jiasen Lu, Margaret Mitchell, Dhruv
+Batra, C Lawrence Zitnick, and Devi Parikh. 2015. <span>“VQA: Visual
+Question Answering.”</span> In <em>Iccv</em>, 2425–33.
+</div>
+<div id="ref-arbelaez2010contour" class="csl-entry" role="listitem">
+Arbelaez, Pablo, Michael Maire, Charless Fowlkes, and Jitendra Malik.
+2010. <span>“Contour Detection and Hierarchical Image
+Segmentation.”</span> <em>Pami</em> 33 (5): 898–916.
+</div>
+<div id="ref-Ariely2001" class="csl-entry" role="listitem">
+Ariely, Dan. 2001. <span>“Seeing Sets: Representation by Statistical
+Properties.”</span> <em>Psychological Science</em> 12 (2): 157–62.
+</div>
+<div id="ref-Aristotle350bc" class="csl-entry" role="listitem">
+Aristotle. 350 BC. <em>On Sense and the Sensible.</em> <a href="http://classics.mit.edu/Aristotle/sense.html">http://classics.mit.edu/Aristotle/sense.html</a>.
+</div>
+<div id="ref-Arnold2010" class="csl-entry" role="listitem">
+Arnold, S. E. J., S. Faruq, V. Savolainen, P. W. McOwan, and L. Chittka.
+2011. <span>“FReD: The Floral Reflectance Database– a Web Portal for
+Analysis of Flower Colour.”</span> <em>PLoS ONE</em> 5 (12): e14287.
+</div>
+<div id="ref-Atick1990" class="csl-entry" role="listitem">
+Atick, Joseph J., and A. Norman Redlich. 1990. <span>“Towards a Theory
+of Early Visual Processing.”</span> <em>Neural Computation</em> 2 (3):
+308–20.
+</div>
+<div id="ref-Atick1992" class="csl-entry" role="listitem">
+———. 1992. <span>“What Does the Retina Know about Natural
+Scenes?”</span> <em>Neural Computation</em> 4 (2): 196–210.
+</div>
+<div id="ref-colorizebot_blog" class="csl-entry" role="listitem">
+Avni, Amir. 2016. <a href="http://www.whatimade.today/our-frst-reddit-bot-coloring-b-2/">http://www.whatimade.today/our-frst-reddit-bot-coloring-b-2/</a>.
+</div>
+<div id="ref-azizi2023synthetic" class="csl-entry" role="listitem">
+Azizi, Shekoofeh, Simon Kornblith, Chitwan Saharia, Mohammad Norouzi,
+and David J Fleet. 2023. <span>“Synthetic Data from Diffusion Models
+Improves Imagenet Classification.”</span> <a href="https://arxiv.org/abs/2304.08466">https://arxiv.org/abs/2304.08466</a>.
+</div>
+<div id="ref-ba2016layer" class="csl-entry" role="listitem">
+Ba, Jimmy Lei, Jamie Ryan Kiros, and Geoffrey E. Hinton. 2016.
+<span>“Layer Normalization.”</span> <a href="https://arxiv.org/abs/1607.06450">https://arxiv.org/abs/1607.06450</a>.
+</div>
+<div id="ref-Badrinarayanan2015" class="csl-entry" role="listitem">
+Badrinarayanan, Vijay, Ankur Handa, and Roberto Cipolla. 2015.
+<span>“SegNet: A Deep Convolutional Encoder-Decoder Architecture for
+Robust Semantic Pixel-Wise Labelling.”</span> <em>Pami</em> 39: 2481–95.
+</div>
+<div id="ref-bahng2022exploring" class="csl-entry" role="listitem">
+Bahng, Hyojin, Ali Jahanian, Swami Sankaranarayanan, and Phillip Isola.
+2022. <span>“Exploring Visual Prompts for Adapting Large-Scale
+Models.”</span> <a href="https://arxiv.org/abs/2203.17274">https://arxiv.org/abs/2203.17274</a>.
+</div>
+<div id="ref-Baker2007" class="csl-entry" role="listitem">
+Baker, Simon, Stefan Roth, Daniel Scharstein, Michael J. Black, J. P.
+Lewis, and Richard Szeliski. 2007. <span>“A Database and Evaluation
+Methodology for Optical Flow.”</span> In <em>Proceedings of the IEEE/CVF
+International Conference on Computer Vision</em>, 1–8.
+</div>
+<div id="ref-Balakrishnan2020" class="csl-entry" role="listitem">
+Balakrishnan, G., Y. Xiong, W. Xia, and P. Perona. 2020. <span>“Towards
+Causal Benchmarking of Bias in Face Analysis Algorithms.”</span> In
+<em>European Conference on Computer Vision</em>.
+</div>
+<div id="ref-ballard1987modular" class="csl-entry" role="listitem">
+Ballard, Dana H. 1987. <span>“Modular Learning in Neural
+Networks.”</span> In <em>Aaai</em>, 647:279–84.
+</div>
+<div id="ref-bansal2022cold" class="csl-entry" role="listitem">
+Bansal, Arpit, Eitan Borgnia, Hong-Min Chu, Jie S Li, Hamid Kazemi,
+Furong Huang, Micah Goldblum, Jonas Geiping, and Tom Goldstein. 2022.
+<span>“Cold Diffusion: Inverting Arbitrary Image Transforms Without
+Noise.”</span> <a href="https://arxiv.org/abs/2208.09392">https://arxiv.org/abs/2208.09392</a>.
+</div>
+<div id="ref-bar2022visual" class="csl-entry" role="listitem">
+Bar, Amir, Yossi Gandelsman, Trevor Darrell, Amir Globerson, and Alexei
+Efros. 2022. <span>“Visual Prompting via Image Inpainting.”</span> In
+<em>Nips</em>, 35:25005–17.
+</div>
+<div id="ref-Barber2019" class="csl-entry" role="listitem">
+Barber, G. 2019. <span>“The Viral App That Labels You Isn’t Quite What
+You Think.”</span> <em>Wired</em>.
+</div>
+<div id="ref-Barnes09" class="csl-entry" role="listitem">
+Barnes, C., E. Shechtman, A. Finkelstein, and D. B. Goldman. 2009.
+<span>“PatchMatch: A Randomized Correspondence Algorithm for Structural
+Image Editing.”</span> In <em>ACM SIGGRAPH: Proceedings of the Annual
+Conference on Computer Graphics and Interactive Techniques</em>.
+</div>
+<div id="ref-barocas-hardt-narayanan" class="csl-entry" role="listitem">
+Barocas, Solon, Moritz Hardt, and Arvind Narayanan. 2019. <em>Fairness
+and Machine Learning.</em> fairmlbook.org.
+</div>
+<div id="ref-Barron2015" class="csl-entry" role="listitem">
+Barron, Jonathan T. 2015. <span>“Convolutional Color Constancy.”</span>
+In <em>Proceedings of the IEEE/CVF International Conference on Computer
+Vision</em>.
+</div>
+<div id="ref-Barron2015ShapeIA" class="csl-entry" role="listitem">
+Barron, Jonathan T., and Jitendra Malik. 2015. <span>“Shape,
+Illumination, and Reflectance from Shading.”</span> <em>Pami</em> 37:
+1670–87.
+</div>
+<div id="ref-Barrow1978" class="csl-entry" role="listitem">
+Barrow, H. G., and J. M. Tenenbaum. 1978. <span>“Recovering Intrinsic
+Scene Characteristics from Images.”</span> In <em>Computer Vision
+Systems</em>, edited by A. R. Hanson and E. M. Riseman, 3–26. New York:
+Academic Press.
+</div>
+<div id="ref-Baudes2011" class="csl-entry" role="listitem">
+Baudes, A., B. Coll, and J.-M. Morel. 2011. <span>“Non-Local Means
+Denoising.”</span> In <em>Image Processing on Line</em>. Vol. 1.
+</div>
+<div id="ref-Bay2008346" class="csl-entry" role="listitem">
+Bay, H., T. Tuytelaars, and L. Van Gool. 2006. <span>“SURF: Speeded up
+Robust Features.”</span> In <em>Eccv</em>, 404–17.
+</div>
+<div id="ref-belkin2018reconciling" class="csl-entry" role="listitem">
+Belkin, Mikhail, Daniel Hsu, Siyuan Ma, and Soumik Mandal. 2018.
+<span>“Reconciling Modern Machine Learning and the Bias-Variance
+Trade-Off.”</span> <a href="https://arxiv.org/abs/1812.11118">https://arxiv.org/abs/1812.11118</a>.
+</div>
+<div id="ref-bengio2013representation" class="csl-entry" role="listitem">
+Bengio, Yoshua, Aaron Courville, and Pascal Vincent. 2013.
+<span>“Representation Learning: A Review and New Perspectives.”</span>
+<em>Pami</em> 35 (8): 1798–828.
+</div>
+<div id="ref-Benjamin2019" class="csl-entry" role="listitem">
+Benjamin, Ruha. 2019. <em>Race After Technology.</em> Polity.
+</div>
+<div id="ref-Bennett2021" class="csl-entry" role="listitem">
+Bennett, Cynthia L., Cole Gleason, Morgan Klaus Scheuerman, Jeffrey P.
+Bigham, Anhong Guo, and Alexandra To. 2021. <span>“’It’s Complicated’:
+Negotiating Accessibility and (Mis)representation in Image Descriptions
+of Race, Gender, and Disability.”</span> In <em>CHI 2021</em>.
+</div>
+<div id="ref-Bergen88" class="csl-entry" role="listitem">
+Bergen, J. R., and E. H. Adelson. 1988. <span>“Visual Texture
+Segmentation and Early Vision.”</span> <em>Nature</em> 333: 363–64.
+</div>
+<div id="ref-Biederman1987" class="csl-entry" role="listitem">
+Biederman, I. 1987. <span>“Recognition by Components - a Theory of Human
+Image Understanding.”</span> <em>Psychological Review</em> 94 (2).
+</div>
+<div id="ref-Biederman1976" class="csl-entry" role="listitem">
+Biederman, Irving. 1976. <span>“On Processing Information from a Glance
+at a Scene: Some Implications for a Syntax and Semantics of Visual
+Processing.”</span> In <em>Proceedings of the ACM/SIGGRAPH Workshop on
+User-Oriented Design of Interactive Graphics Systems</em>, 75–88.
+</div>
+<div id="ref-binford1971" class="csl-entry" role="listitem">
+Binford, Thomas O. 1971. <span>“Visual Perception by Computer.”</span>
+In <em>Proceedings of the <span>IEEE</span> Conference on Systems and
+Control (<span>M</span>iami, <span>FL</span>)</em>.
+</div>
+<div id="ref-Birhand2021" class="csl-entry" role="listitem">
+Birhane, A., and V. U. Prabhu. 2021. <span>“Large Image Datasets: A
+Pyrrhic Win for Computer Vision?”</span> In <em>IEEE/CVF Winter
+Conference on Applications of Computer Vision</em>.
+</div>
+<div id="ref-Bishop2006" class="csl-entry" role="listitem">
+Bishop, C. M. 2006. <em>Pattern Recognition and Machine Learning.</em>
+Springer-Verlag.
+</div>
+<div id="ref-Blake2011" class="csl-entry" role="listitem">
+Blake, A., P. Kohli, and C. Rother. 2011. <em>Markov Random Fields for
+Vision and Image Processing.</em> Cambridge, MA: MIT Press.
+</div>
+<div id="ref-Bleasdale2015" class="csl-entry" role="listitem">
+Bleasdale, Cecilia. 2015. <a href="https://en.wikipedia.org/wiki/The_dress">https://en.wikipedia.org/wiki/The_dress</a>.
+</div>
+<div id="ref-Bouman17" class="csl-entry" role="listitem">
+Bouman, Katherine L., Vickie Ye, Adam B. Yedidia, Fredo Durand, Gregory
+W. Wornell, Antonio Torralba, and William T. Freeman. 2018.
+<span>“Turning Corners into Cameras: Principles and Methods.”</span> In
+<em>Iccv</em>.
+</div>
+<div id="ref-bourlard1988auto" class="csl-entry" role="listitem">
+Bourlard, Hervé, and Yves Kamp. 1988. <span>“Auto-Association by
+Multilayer Perceptrons and Singular Value Decomposition.”</span>
+<em>Biological Cybernetics</em> 59 (4): 291–94.
+</div>
+<div id="ref-10.2307/225870" class="csl-entry" role="listitem">
+Boyer, Carl B. 1946. <span>“Aristotelian References to the Law of
+Reflection.”</span> <em>Isis</em> 36 (2): 92–95.
+</div>
+<div id="ref-Brainard97" class="csl-entry" role="listitem">
+Brainard, D. H., and W. T. Freeman. 1997. <span>“Bayesian Color
+Constancy.”</span> <em>Journal of the Optical Society of America A</em>
+14 (7): 1393–1411.
+</div>
+<div id="ref-Brainard2015" class="csl-entry" role="listitem">
+Brainard, David H., and Anya C. Hurlbert. 2015. <span>“Colour Vision:
+Understanding #TheDress.”</span> <em>Current Biology</em> 25: R551–54.
+</div>
+<div id="ref-brock2018large" class="csl-entry" role="listitem">
+Brock, Andrew, Jeff Donahue, and Karen Simonyan. 2019. <span>“Large
+Scale GAN Training for High Fidelity Natural Image Synthesis.”</span>
+<em>International Conference on Learning Representations</em>.
+</div>
+<div id="ref-brooks2022instructpix2pix" class="csl-entry" role="listitem">
+Brooks, Tim, Aleksander Holynski, and Alexei A Efros. 2023.
+<span>“Instructpix2pix: Learning to Follow Image Editing
+Instructions.”</span> In <em>Cvpr</em>.
+</div>
+<div id="ref-brown2020language" class="csl-entry" role="listitem">
+Brown, Tom, Benjamin Mann, Nick Ryder, Melanie Subbiah, Jared D Kaplan,
+Prafulla Dhariwal, Arvind Neelakantan, et al. 2020. <span>“Language
+Models Are Few-Shot Learners.”</span> In <em>Nips</em>, 33:1877–1901.
+</div>
+<div id="ref-Baudes2005" class="csl-entry" role="listitem">
+Buades, A., B. Coll, and J.-M. Morel. 2005. <span>“A Non-Local Algorithm
+for Image Denoising.”</span> In <em>Cvpr</em>, 2:60–65 vol. 2.
+</div>
+<div id="ref-Buolamwini2018" class="csl-entry" role="listitem">
+Buolamwini, J., and T. Gebru. 2018. <span>“Intersectional Accuracy
+Disparities in Commercial Gender Classification.”</span> In
+<em>Proceedings of Machine Learning Research Conference on Fairness,
+Accountability, and Transparency.</em>, 81:1–15.
+</div>
+<div id="ref-Burt83" class="csl-entry" role="listitem">
+Burt, P. J., and E. H. Adelson. 1983. <span>“The <span>L</span>aplacian
+Pyramid as a Compact Image Code.”</span> <em>IEEE Transactions on
+Communications</em> 31 (4): 532–40.
+</div>
+<div id="ref-Burton1945" class="csl-entry" role="listitem">
+Burton, Harry Edwin. 1945. <span>“The Optics of Euclid.”</span> <em>J.
+Opt. Soc. Am.</em> 35 (5): 357–72.
+</div>
+<div id="ref-Butler:ECCV:2012" class="csl-entry" role="listitem">
+Butler, D. J., J. Wulff, G. B. Stanley, and M. J. Black. 2012. <span>“A
+Naturalistic Open Source Movie for Optical Flow Evaluation.”</span> In
+<em>Eccv</em>, edited by A. Fitzgibbon et al., 611–25. Part IV, LNCS
+7577. Springer-Verlag.
+</div>
+<div id="ref-Canny86" class="csl-entry" role="listitem">
+Canny, J. F. 1986. <span>“A Computational Approach to Edge
+Detection.”</span> <em>IEEE Transactions on Pattern Analysis and Machine
+Intelligence</em> 8 (6): 679–98.
+</div>
+<div id="ref-caron2021emerging" class="csl-entry" role="listitem">
+Caron, Mathilde, Hugo Touvron, Ishan Misra, Hervé Jégou, Julien Mairal,
+Piotr Bojanowski, and Armand Joulin. 2021. <span>“Emerging Properties in
+Self-Supervised Vision Transformers.”</span> In <em>Iccv</em>, 9650–60.
+</div>
+<div id="ref-Cavanagh96" class="csl-entry" role="listitem">
+Cavanagh, P. 1996. <span>“Vision Is Getting Easier Every Day.”</span>
+<em>Perception</em> 24: 1227–32.
+</div>
+<div id="ref-Cavazos2021" class="csl-entry" role="listitem">
+Cavazos, Jacqueline G., P. Jonathon Phillips, Carlos D. Castillo, and
+Alice J. O’Toole. 2021. <span>“Accuracy Comparison Across Face
+Recognition Algorithms: Where Are We on Measuring Race Bias?”</span>
+<em>IEEE Transactions on Biometrics, Behavior, and Identity Science</em>
+3: 101–11.
+</div>
+<div id="ref-chai2021ensembling" class="csl-entry" role="listitem">
+Chai, Lucy, Jun-Yan Zhu, Eli Shechtman, Phillip Isola, and Richard
+Zhang. 2021. <span>“Ensembling with Deep Generative Views.”</span> In
+<em>Cvpr</em>, 14997–5007.
+</div>
+<div id="ref-Chang2018DeepVPDL" class="csl-entry" role="listitem">
+Chang, Chin-Kai, Jiaping Zhao, and Laurent Itti. 2018. <span>“DeepVP:
+Deep Learning for Vanishing Point Detection on 1 Million Street View
+Images.”</span> In <em>2018 IEEE International Conference on Robotics
+and Automation (ICRA)</em>, 1–8.
+</div>
+<div id="ref-Chang2018" class="csl-entry" role="listitem">
+Chang, Jia-Ren, and Yong-Sheng Chen. 2018. <span>“Pyramid Stereo
+Matching Network.”</span> In <em>Proceedings of the IEEE/CVF Computer
+Vision and Pattern Recognition</em>.
+</div>
+<div id="ref-chechik2010large" class="csl-entry" role="listitem">
+Chechik, Gal, Varun Sharma, Uri Shalit, and Samy Bengio. 2010.
+<span>“Large Scale Online Learning of Image Similarity Through
+Ranking.”</span> <em>Journal of Machine Learning Research</em> 11 (3).
+</div>
+<div id="ref-Chehikian91" class="csl-entry" role="listitem">
+Chehikian, A., and James Crowley. 1991. <span>“Fast Computation of
+Optimal Semi-Octave Pyramids.”</span> <em>Scia</em>, 18–27.
+</div>
+<div id="ref-chen2020generative" class="csl-entry" role="listitem">
+Chen, Mark, Alec Radford, Rewon Child, Jeffrey Wu, Heewoo Jun, David
+Luan, and Ilya Sutskever. 2020. <span>“Generative Pretraining from
+Pixels.”</span> In <em>Icml</em>, 1691–1703.
+</div>
+<div id="ref-chen2020simple" class="csl-entry" role="listitem">
+Chen, Ting, Simon Kornblith, Mohammad Norouzi, and Geoffrey Hinton.
+2020. <span>“A Simple Framework for Contrastive Learning of Visual
+Representations.”</span> In <em>Icml</em>, 1597–607.
+</div>
+<div id="ref-cie1931" class="csl-entry" role="listitem">
+CIE. 1931. <span>“CIE 1931 XYZ Color Matching Functions.”</span> <a href="https://commons.wikimedia.org/wiki/File:CIE1931_RGBCMF.png">https://commons.wikimedia.org/wiki/File:CIE1931_RGBCMF.png</a>.
+</div>
+<div id="ref-CohenPinspeck" class="csl-entry" role="listitem">
+Cohen, Adam L. 1982. <span>“Anti-Pinhole Imaging.”</span> <em>Optica
+Acta: Intl. J. Of Optics</em> 29 (1).
+</div>
+<div id="ref-Cooley1965" class="csl-entry" role="listitem">
+Cooley, James W., and John W. Tukey. 1965. <span>“An Algorithm for the
+Machine Calculation of Complex Fourier Series.”</span> <em>Mathematics
+of Computation</em> 19: 297–301.
+</div>
+<div id="ref-cortes1995support" class="csl-entry" role="listitem">
+Cortes, Corinna, and Vladimir Vapnik. 1995. <span>“Support-Vector
+Networks.”</span> <em>Machine Learning</em> 20: 273–97.
+</div>
+<div id="ref-coughlan1999manhattan" class="csl-entry" role="listitem">
+Coughlan, James, and Alan L. Yuille. 1999. <span>“Manhattan World:
+Compass Direction from a Single Image by Bayesian Inference.”</span> In
+<em>Iccv</em>, 941–47.
+</div>
+<div id="ref-criminisi1999accurate" class="csl-entry" role="listitem">
+Criminisi, Antonio. 1999. <span>“Accurate Visual Metrology from Single
+and Multiple Uncalibrated Images.”</span> PhD thesis.
+</div>
+<div id="ref-Csurka2004" class="csl-entry" role="listitem">
+Csurka, G., C. Bray, C. Dance, and L. Fan. 2004. <span>“Visual
+Categorization with Bags of Keypoints.”</span> <em>Workshop on
+Statistical Learning in Computer Vision, ECCV</em>, 1–22.
+</div>
+<div id="ref-Cummings2004" class="csl-entry" role="listitem">
+Cummings, M. L. 2004. <span>“Automation Bias in Intelligent Time
+Critical Decision Support Systems.”</span> In <em>AIAA Third Intelligent
+Systems Conference</em>.
+</div>
+<div id="ref-Curcio1990" class="csl-entry" role="listitem">
+Curcio, Christine A., Kenneth R. Sloan, Robert E. Kalina, and Anita E.
+Hendrickson. 1990. <span>“Human Photoreceptor Topography.”</span>
+<em>Journal of Comparative Neurology</em> 292 (4): 497–523.
+</div>
+<div id="ref-Curcio87" class="csl-entry" role="listitem">
+Curcio, Christine A., Kenneth R. Sloan, Orin S. Packer, Anita
+Hendrickson, and Robert E. Kalina. 1987. <span>“Distribution of Cones in
+Human and Monkey Retina: Individual Variability and Radial
+Asymmetry.”</span> <em>Science</em> 236 4801: 579–82.
+</div>
+<div id="ref-curless1996volumetric" class="csl-entry" role="listitem">
+Curless, Brian, and Marc Levoy. 1996. <span>“A Volumetric Method for
+Building Complex Models from Range Images.”</span> In <em>Proceedings of
+the 23rd Annual Conference on Computer Graphics and Interactive
+Techniques</em>, 303–12.
+</div>
+<div id="ref-Cybenko1989" class="csl-entry" role="listitem">
+Cybenko, G. 1989. <span>“Approximation by Superpositions of a Sigmoidal
+Function.”</span> <em>Mathematics of Control, Signals and Systems</em> 2
+(4): 303–14.
+</div>
+<div id="ref-dalessandro2017" class="csl-entry" role="listitem">
+d’Alessandro, Brian, Cathy O’Neil, and Tom LaGatta. 2017.
+<span>“Conscientious Classification: A Data Scientist’s Guide to
+Discrimination-Aware Classification.”</span>
+</div>
+<div id="ref-Dalal2005" class="csl-entry" role="listitem">
+Dalal, N., and B. Triggs. 2005. <span>“Histograms of Oriented Gradients
+for Human Detection.”</span> In <em>Proceedings of the IEEE/CVF Computer
+Vision and Pattern Recognition</em>.
+</div>
+<div id="ref-Dalmotas1995" class="csl-entry" role="listitem">
+Dalmotas, Dainius J., Regina M. Hurley, and Alan German. 1985.
+<span>“Air Bag Deployments Involving Restrained Occupants.”</span>
+<em>SAE Transactions</em> 104 (6): 1507–12.
+</div>
+<div id="ref-Darrell93" class="csl-entry" role="listitem">
+Darrell, Trevor, and Eero Simoncelli. 1993. <span>“On the Use of
+’Nulling’ Filters to Separate Transparent Motions.”</span> In
+<em>Cvpr</em>.
+</div>
+<div id="ref-Daugman1989" class="csl-entry" role="listitem">
+Daugman, J. G. 1989. <span>“Entropy Reduction and Decorrelation in
+Visual Coding by Oriented Neural Receptive Fields.”</span> <em>IEEE
+Transactions on Biomedical Engineering</em> 36 (1): 107–14.
+</div>
+<div id="ref-de1988spatial" class="csl-entry" role="listitem">
+De Valois, R. L., K. K. De Valois, and Oxford University Press. 1988.
+<em>Spatial Vision.</em> Oxford Psychology Series. Oxford University
+Press.
+</div>
+<div id="ref-DeBonet98" class="csl-entry" role="listitem">
+DeBonet, J. S., and P. Viola. 1998. <span>“Texture Recognition Using a
+Non-Parametric Multi-Scale Statistical Model.”</span> In <em>Proceedings
+of the IEEE/CVF Computer Vision and Pattern Recognition</em>.
+</div>
+<div id="ref-blueskyWiki" class="csl-entry" role="listitem">
+Deglr6328. 2006. <span>“Blue Sky Spectrum.”</span>
+https://en.wikipedia.org/, File:Spectrum_of_blue_sky.png.
+</div>
+<div id="ref-Denton2019" class="csl-entry" role="listitem">
+Denton, Emily, Ben Hutchinson, Margaret Mitchell, Timnit Gebru, and
+Andrew Zaldivar. 2019. <span>“Image Counterfactual Sensitivity Analysis
+for Detecting Unintended Bias.”</span> In <em>Computer Vision and
+Pattern Recognition Workshop</em>.
+</div>
+<div id="ref-DeTone2018" class="csl-entry" role="listitem">
+DeTone, D., T. Malisiewicz, and A. Rabinovich. 2018. <span>“SuperPoint:
+Self-Supervised Interest Point Detection and Description.”</span> In
+<em>2018 IEEE/CVF Conference on Computer Vision and Pattern Recognition
+Workshops (CVPRW)</em>, 337–33712.
+</div>
+<div id="ref-DeVries2019" class="csl-entry" role="listitem">
+DeVries, Terrance, Ishan Misra, Changhan Wang, and Laurens van der
+Maaten. 2019. <span>“Does Object Recognition Work for Everyone?”</span>
+In <em>Computer Vision and Pattern Recognition Workshop</em>.
+</div>
+<div id="ref-doersch2015unsupervised" class="csl-entry" role="listitem">
+Doersch, Carl, Abhinav Gupta, and Alexei A Efros. 2015.
+<span>“Unsupervised Visual Representation Learning by Context
+Prediction.”</span> In <em>Iccv</em>, 1422–30.
+</div>
+<div id="ref-doersch2012what" class="csl-entry" role="listitem">
+Doersch, Carl, Saurabh Singh, Abhinav Gupta, Josef Sivic, and Alexei A.
+Efros. 2012. <span>“What Makes Paris Look Like Paris?”</span> <em>ACM
+Transactions on Graphics</em> 31 (4): 101:1–9.
+</div>
+<div id="ref-spectrometer" class="csl-entry" role="listitem">
+Doherty, Paul. 2023. <a href="https://www.exploratorium.edu/snacks/cd-spectroscope">https://www.exploratorium.edu/snacks/cd-spectroscope</a>.
+</div>
+<div id="ref-donahue2014decafUSEdecafcitation" class="csl-entry" role="listitem">
+Donahue, Jeff, Yangqing Jia, Oriol Vinyals, Judy Hoffman, Ning Zhang,
+Eric Tzeng, and Trevor Darrell. 2014. <span>“Decaf: A Deep Convolutional
+Activation Feature for Generic Visual Recognition.”</span> In
+<em>Icml</em>, 647–55. PMLR.
+</div>
+<div id="ref-donahue2016adversarial" class="csl-entry" role="listitem">
+Donahue, Jeff, Philipp Krähenbühl, and Trevor Darrell. 2017.
+<span>“Adversarial Feature Learning.”</span> In <em>Iclr</em>.
+</div>
+<div id="ref-dosovitskiy2020vit" class="csl-entry" role="listitem">
+Dosovitskiy, Alexey, Lucas Beyer, Alexander Kolesnikov, Dirk
+Weissenborn, Xiaohua Zhai, Thomas Unterthiner, Mostafa Dehghani, et al.
+2021. <span>“An Image Is Worth 16x16 Words: Transformers for Image
+Recognition at Scale.”</span> <em>Iclr</em>.
+</div>
+<div id="ref-Dosovitskiy2015" class="csl-entry" role="listitem">
+Dosovitskiy, Alexey, Philipp Fischer, Eddy Ilg, Philip Häusser, Caner
+Hazirbas, Vladimir Golkov, Patrick van der Smagt, Daniel Cremers, and
+Thomas Brox. 2015. <span>“FlowNet: Learning Optical Flow with
+Convolutional Networks.”</span> In <em>Iccv</em>, 2758–66.
+</div>
+<div id="ref-duda1972use" class="csl-entry" role="listitem">
+Duda, Richard O., and Peter E. Hart. 1972. <span>“Use of the Hough
+Transformation to Detect Lines and Curves in Pictures.”</span>
+<em>Communications of the ACM</em> 15 (1): 11–15.
+</div>
+<div id="ref-Dwork2014" class="csl-entry" role="listitem">
+Dwork, C., and A. Roth. 2014. <span>“The Algorithmic Foundations of
+Differential Privacy.”</span> <em>Foundations and Trends in Theoretical
+Computer Science</em> 9 (3–4): 211–407.
+</div>
+<div id="ref-Dwork2012" class="csl-entry" role="listitem">
+Dwork, Cynthia, Moritz Hardt, Toniann Pitassi, Omer Reingold, and Rich
+Zemel. 2012. <span>“Fairness Through Awareness.”</span> In <em>ITCS ’12:
+Proceedings of the Third Innovations in Theoretical Computer Science
+Conference</em>, 214–26.
+</div>
+<div id="ref-Dwork_Kohli_Mulligan_2019" class="csl-entry" role="listitem">
+Dwork, Cynthia, Nitin Kohli, and Deirdre Mulligan. 2019.
+<span>“Differential Privacy in Practice: Expose Your Epsilons!”</span>
+<em>Journal of Privacy and Confidentiality</em> 9 (2).
+</div>
+<div id="ref-Efros01" class="csl-entry" role="listitem">
+Efros, A. A., and W. T. Freeman. 2001. <span>“Image Quilting for Texture
+Synthesis and Transfer.”</span> In <em>ACM SIGGRAPH: Proceedings of the
+Annual Conference on Computer Graphics and Interactive Techniques</em>,
+341–46.
+</div>
+<div id="ref-Efros99" class="csl-entry" role="listitem">
+Efros, A. A., and T. K. Leung. 1999. <span>“Texture Synthesis by
+Non-Parametric Sampling.”</span> In <em>Proceedings of the IEEE/CVF
+International Conference on Computer Vision</em>.
+</div>
+<div id="ref-elman1990finding" class="csl-entry" role="listitem">
+Elman, Jeffrey L. 1990. <span>“Finding Structure in Time.”</span>
+<em>Cognitive Science</em> 14 (2): 179–211.
+</div>
+<div id="ref-elsayed2018adversarial" class="csl-entry" role="listitem">
+Elsayed, Gamaleldin F, Ian Goodfellow, and Jascha Sohl-Dickstein. 2018.
+<span>“Adversarial Reprogramming of Neural Networks.”</span> <a href="https://arxiv.org/abs/1806.11146">https://arxiv.org/abs/1806.11146</a>.
+</div>
+<div id="ref-Everingham2010" class="csl-entry" role="listitem">
+Everingham, M., L. Van Gool, C. K. I. Williams, J. Winn, and A.
+Zisserman. 2010. <span>“The PASCAL Visual Object Classes (VOC)
+Challenge.”</span> <em>International Journal of Computer Vision</em> 88:
+303–38.
+</div>
+<div id="ref-Fara2015" class="csl-entry" role="listitem">
+Fara, P. 2015. <span>“Newton Shows the Light: A Commentary on Newton
+(1672) <span>‘a Letter … Containing His New Theory about Light and
+Colours…’</span>.”</span> <em>Philosophical Transactions of the Royal
+Society</em>.
+</div>
+<div id="ref-straw2017" class="csl-entry" role="listitem">
+Farrell, Michael, and Cliff Haynes. 2017. <em>Straw Camera.</em> <a href="https://strawcamera.com/">https://strawcamera.com/</a>.
+</div>
+<div id="ref-cockroach" class="csl-entry" role="listitem">
+Fashion, Amazon. 2021. <span>“Fun World Adult Cockroach Costume.”</span>
+<a href="https://www.amazon.com/Fun-World-Costumes-Cockroach-Costume/dp/B0038ZQYRC">https://www.amazon.com/Fun-World-Costumes-Cockroach-Costume/dp/B0038ZQYRC</a>.
+</div>
+<div id="ref-Faugeras93" class="csl-entry" role="listitem">
+Faugeras, Olivier. 1993. <em>Three-Dimensional Computer Vision: A
+Geometric Viewpoint.</em> Cambridge, MA: MIT Press.
+</div>
+<div id="ref-Fellbaum1998" class="csl-entry" role="listitem">
+Fellbaum, Christiane, ed. 1998. <em>WordNet: An Electronic Lexical
+Database.</em> Cambridge, MA: MIT Press.
+</div>
+<div id="ref-Felzenszwalb2010" class="csl-entry" role="listitem">
+Felzenszwalb, Pedro F., Ross B. Girshick, David McAllester, and Deva
+Ramanan. 2010. <span>“Object Detection with Discriminatively Trained
+Part-Based Models.”</span> <em>Pami</em> 32 (9): 1627–45.
+</div>
+<div id="ref-Fergus07" class="csl-entry" role="listitem">
+Fergus, Rob, Pietro Perona, and Andrew Zisserman. 2007. <span>“Weakly
+Supervised Scale-Invariant Learning of Models for Visual
+Recognition.”</span> <em>International Journal of Computer Vision</em>
+71 (3): 273–303.
+</div>
+<div id="ref-Fergus2006" class="csl-entry" role="listitem">
+Fergus, R., B. Singh, A. Hertzmann, S. Roweis, and W. T. Freeman. 2006.
+<span>“Removing Camera Shake from a Single Image.”</span> <em>ACM
+Transactions on Graphics</em> 25 (3): 787--794.
+</div>
+<div id="ref-Field1987" class="csl-entry" role="listitem">
+Field, David J. 1987. <span>“Relations Between the Statistics of Natural
+Images and the Response Properties of Cortical Cells.”</span>
+<em>Josa</em> 4 (12): 2379–94.
+</div>
+<div id="ref-Fischler1981" class="csl-entry" role="listitem">
+Fischler, M. A., and R. C. Bolles. 1981. <span>“Random Sample Consensus:
+A Paradigm for Model Fitting with Applications to Image Analysis and
+Automated Cartography.”</span> <em>Communications of the ACM</em> 24
+(6): 381–95.
+</div>
+<div id="ref-Fischler1973" class="csl-entry" role="listitem">
+Fischler, M. A., and R. A. Elschlager. 1973. <span>“The Representation
+and Matching of Pictorial Structures.”</span> <em>IEEE Transactions on
+Computers</em> C-22 (1): 67–92.
+</div>
+<div id="ref-Fleet89" class="csl-entry" role="listitem">
+Fleet, D., and A. Jepson. 1989. <span>“Computation of Normal Velocity
+from Local Phase Information.”</span> In <em>Proceedings of the IEEE/CVF
+Computer Vision and Pattern Recognition</em>, 379–86.
+</div>
+<div id="ref-Fleming2001" class="csl-entry" role="listitem">
+Fleming, R. W., R. O. Dror, and E. H. Adelson. 2001. <span>“Surface
+Reflectance Estimation Under Unknown Natural Illumination.”</span>
+<em>Journal of Vision</em>.
+</div>
+<div id="ref-Fleuret2001" class="csl-entry" role="listitem">
+Fleuret, Francois, and Donald Geman. 2001. <span>“Coarse-to-Fine Face
+Detection.”</span> <em>Ijcv</em> 41 (1–2): 85--107.
+</div>
+<div id="ref-fodor1975language" class="csl-entry" role="listitem">
+Fodor, Jerry A. 1975. <em>The Language of Thought.</em> Vol. 5.
+Cambridge, MA: Harvard University Press.
+</div>
+<div id="ref-Forsyth2012" class="csl-entry" role="listitem">
+Forsyth, David A., and Jean Ponce. 2012. <em>Computer Vision - a Modern
+Approach, Second Edition.</em> Pitman.
+</div>
+<div id="ref-Fourier09" class="csl-entry" role="listitem">
+Fourier, Jean Baptiste Joseph. 2009. <em><span class="nocase">Théorie
+Analytique de la Chaleur.</span></em> Cambridge Library Collection.
+Cambridge University Press.
+</div>
+<div id="ref-freedman2010wrong" class="csl-entry" role="listitem">
+Freedman, David H. 2010. <em>Wrong: Why Experts* Keep Failing Us–and How
+to Know When Not to Trust Them.</em> New York: Little, Brown &amp; Co.
+</div>
+<div id="ref-Freeman94b" class="csl-entry" role="listitem">
+Freeman, W. T. 1994. <span>“The Generic Viewpoint Assumption in a
+Framework for Visual Perception.”</span> <em>Nature</em> 368 (6471):
+542–45.
+</div>
+<div id="ref-Freeman90c" class="csl-entry" role="listitem">
+Freeman, W. T., and E. H. Adelson. 1990. <span>“Steerable Filters for
+Early Vision, Image Analysis, and Wavelet Decomposition.”</span> In
+<em>Proceedings of the IEEE/CVF International Conference on Computer
+Vision</em>, 406–15.
+</div>
+<div id="ref-Freeman91" class="csl-entry" role="listitem">
+———. 1991. <span>“The Design and Use of Steerable Filters.”</span>
+<em>Pami</em> 13 (9): 891–906.
+</div>
+<div id="ref-Freeman91b" class="csl-entry" role="listitem">
+Freeman, W. T., E. H. Adelson, and D. J. Heeger. 1991. <span>“Motion
+Without Movement.”</span> In <em>ACM SIGGRAPH: Proceedings of the Annual
+Conference on Computer Graphics and Interactive Techniques</em>, 27–30.
+</div>
+<div id="ref-Freeman90d" class="csl-entry" role="listitem">
+Freeman, W. T., E. H. Adelson, and A. P. Pentland. 1990.
+<span>“Shape-from-Shading Analysis with Bumplets and Shadelets.”</span>
+<em>Investigative Ophthalmology and Visual Science (ARVO)</em>, 410.
+</div>
+<div id="ref-Freeman98c" class="csl-entry" role="listitem">
+Freeman, W. T., D. B. Anderson, P. A. Beardsley, C. N. Dodge, M. Roth,
+C. D. Weissman, W. S. Yerazunis, et al. 1998. <span>“Computer Vision for
+Interactive Computer Graphics.”</span> <em>IEEE Computer Graphics and
+Applications</em> 18 (3): 42–53.
+</div>
+<div id="ref-Freeman95a" class="csl-entry" role="listitem">
+Freeman, W. T., and D. H. Brainard. 1995. <span>“Bayesian Decision
+Theory, the Maximum Local Mass Estimate, and Color Constancy.”</span> In
+<em>Proceedings of the IEEE/CVF International Conference on Computer
+Vision</em>, 210–17.
+</div>
+<div id="ref-FreemanPapers2020" class="csl-entry" role="listitem">
+Freeman, William T. 2020. <span>“How to Write Good Papers.”</span> In.
+</div>
+<div id="ref-fridovich2022plenoxels" class="csl-entry" role="listitem">
+Fridovich-Keil, Sara, Alex Yu, Matthew Tancik, Qinhong Chen, Benjamin
+Recht, and Angjoo Kanazawa. 2022. <span>“Plenoxels: Radiance Fields
+Without Neural Networks.”</span> In <em>Cvpr</em>, 5501–10.
+</div>
+<div id="ref-fukushima1980neocognitron" class="csl-entry" role="listitem">
+Fukushima, Kunihiko. 1980. <span>“Neocognitron: A Self-Organizing Neural
+Network Model for a Mechanism of Pattern Recognition Unaffected by Shift
+in Position.”</span> <em>Biological Cybernetics</em> 36 (4): 193–202.
+</div>
+<div id="ref-Gabor1946TheoryOC" class="csl-entry" role="listitem">
+Gabor, Dennis. 1946. <span>“Theory of Communication.”</span> <em>Journal
+of the Institution of Electrical Engineers - Part I: General</em> 94:
+58–58.
+</div>
+<div id="ref-gage1994new" class="csl-entry" role="listitem">
+Gage, Philip. 1994. <span>“A New Algorithm for Data Compression.”</span>
+<em>The C Users Journal</em> 12 (2): 23–38.
+</div>
+<div id="ref-Gagniuc1989" class="csl-entry" role="listitem">
+Gagniuc, P. A. 2017. <em>Markov Chains: From Theory to Implementation
+and Experimentation.</em> John Wiley &amp; Sons.
+</div>
+<div id="ref-Galileo1610" class="csl-entry" role="listitem">
+Galileo, G. 2015. <em>Sidereus Nuncius, or the Sidereal Messenger.</em>
+Chicago: University of Chicago Press.
+</div>
+<div id="ref-nobilis" class="csl-entry" role="listitem">
+Gardenia. n.d. <a href="https://www.gardenia.net/plants/plant-family/hepatica-liverleaf">https://www.gardenia.net/plants/plant-family/hepatica-liverleaf</a>.
+</div>
+<div id="ref-Garvie2016" class="csl-entry" role="listitem">
+Garvie, Clare, Alvaro Bedoya, and Jonathan Frankle. 2019. <span>“The
+Perpetual Line-up.”</span> <a href="https://www.perpetuallineup.org/">https://www.perpetuallineup.org/</a>.
+</div>
+<div id="ref-Gebru2020" class="csl-entry" role="listitem">
+Gebru, Timnit, and Emily Denton. 2020. <span>“CVPR Tutorial on Fairness,
+Accountability, Transparency, and Ethics in Computer Vision.”</span>
+</div>
+<div id="ref-Gebru2021" class="csl-entry" role="listitem">
+———. 2021. <span>“CVPR Workshop: Beyond Fairness: Towards a Just,
+Equitable, and Accountable Computer Vision.”</span> <a href="https://sites.google.com/view/beyond-fairness-cv/">https://sites.google.com/view/beyond-fairness-cv/</a>.
+</div>
+<div id="ref-Geiger2013" class="csl-entry" role="listitem">
+Geiger, A, P Lenz, C Stiller, and R Urtasun. 2013. <span>“Vision Meets
+Robotics: The KITTI Dataset.”</span> <em>The International Journal of
+Robotics Research</em> 32 (11): 1231–37.
+</div>
+<div id="ref-Geman1994" class="csl-entry" role="listitem">
+Geman, Donald, Bruno Jedynak, Programme Robotique, and Projet Syntim.
+1994. <span>“Shape Recognition and Twenty Questions.”</span> In
+<em>Proceedings Reconnaissance Des Formes Et Intelligence
+Articielle</em>, 21–37.
+</div>
+<div id="ref-Gibson1966" class="csl-entry" role="listitem">
+Gibson, James J. 1966. <em>The Senses Considered as Perceptual
+Systems.</em> Boston: Houghton Mifflin.
+</div>
+<div id="ref-Gibson1979" class="csl-entry" role="listitem">
+———. 1979. <em>The Ecological Approach to Visual Perception.</em>
+Boston: Houghton Mifflin.
+</div>
+<div id="ref-Gilbert" class="csl-entry" role="listitem">
+Gilbert, Rob. n.d. <span>“Quotes.”</span> <a href="https://www.quotes.net/quote/13310">https://www.quotes.net/quote/13310</a>.
+</div>
+<div id="ref-gilchrist2006" class="csl-entry" role="listitem">
+Gilchrist, Alan. 2006. <em>Seeing Black and White.</em> Oxford
+University Press.
+</div>
+<div id="ref-Gilmer2017" class="csl-entry" role="listitem">
+Gilmer, Justin, Samuel S. Schoenholz, Patrick F. Riley, Oriol Vinyals,
+and George E. Dahl. 2017. <span>“Neural Message Passing for Quantum
+Chemistry.”</span> In <em>International Conference on Machine
+Learning</em>, 1263–72.
+</div>
+<div id="ref-Gkioxari2019" class="csl-entry" role="listitem">
+Gkioxari, G., J. Johnson, and J. Malik. 2019. <span>“Mesh r-CNN.”</span>
+In <em>Iccv</em>, 9784–94.
+</div>
+<div id="ref-Glickstein2006" class="csl-entry" role="listitem">
+Glickstein, Mitch. 2006. <span>“Golgi and Cajal: The Neuron Doctrine and
+the 100th Anniversary of the 1906 Nobel Prize.”</span> <em>Current
+Biology</em> 16 (5): R147–51.
+</div>
+<div id="ref-Goodfellow-et-al-2016" class="csl-entry" role="listitem">
+Goodfellow, Ian, Yoshua Bengio, and Aaron Courville. 2016. <em>Deep
+Learning.</em> Cambridge, MA: MIT Press.
+</div>
+<div id="ref-goodfellow2014generative" class="csl-entry" role="listitem">
+Goodfellow, Ian, Jean Pouget-Abadie, Mehdi Mirza, Bing Xu, David
+Warde-Farley, Sherjil Ozair, Aaron Courville, and Yoshua Bengio. 2014.
+<span>“Generative Adversarial Nets.”</span> In <em>Nips</em>. Vol. 27.
+</div>
+<div id="ref-Gorkani94" class="csl-entry" role="listitem">
+Gorkani, M. M., and R. W. Picard. 1994. <span>“Texture Orientation for
+Sorting Photos ’at a Glance.’.”</span> In <em>Proceedings of 12th
+International Conference on Pattern Recognition</em>, 1:459–464 vol.1.
+</div>
+<div id="ref-Gortler1996" class="csl-entry" role="listitem">
+Gortler, Steven J., Radek Grzeszczuk, Richard Szeliski, and Michael F.
+Cohen. 1996. <span>“The Lumigraph.”</span> In <em>Proceedings of the
+23rd Annual Conference on Computer Graphics and Interactive
+Techniques</em>, 43–54.
+</div>
+<div id="ref-gou2021knowledge" class="csl-entry" role="listitem">
+Gou, Jianping, Baosheng Yu, Stephen J Maybank, and Dacheng Tao. 2021.
+<span>“Knowledge Distillation: A Survey.”</span> <em>Ijcv</em> 129:
+1789–819.
+</div>
+<div id="ref-Granlund78" class="csl-entry" role="listitem">
+Granlund, G. H. 1978. <span>“In Search of a General Picture Processing
+Operator.”</span> <em>Computer Graphics, Image Proc.</em> 8: 155–73.
+</div>
+<div id="ref-Granlund95" class="csl-entry" role="listitem">
+Granlund, G., and H. Knutsson. 1995. <em>Signal Processing for Computer
+Vision.</em> New York, NY: Springer.
+</div>
+<div id="ref-GRANLUND1978155" class="csl-entry" role="listitem">
+Granlund, Goesta H. 1978. <span>“In Search of a General Picture
+Processing Operator.”</span> <em>Computer Graphics and Image
+Processing</em> 8 (2): 155–73.
+</div>
+<div id="ref-griffin2007caltech" class="csl-entry" role="listitem">
+Griffin, Gregory, Alex Holub, and Pietro Perona. 2007.
+<span>“Caltech-256 Object Category Dataset.”</span>
+</div>
+<div id="ref-Grother2019" class="csl-entry" role="listitem">
+Grother, Patrick, Mei Ngan, and Kayee Hanaoka. 2019. <span>“Face
+Recognition Vendor Test (FRVT). Part 3: Demographic Effects.”</span>
+NISTIR 8280.
+</div>
+<div id="ref-grunwald2007minimum" class="csl-entry" role="listitem">
+Grünwald, Peter D. 2007. <em>The Minimum Description Length
+Principle.</em> Cambridge, MA: MIT Press.
+</div>
+<div id="ref-gupta2023visual" class="csl-entry" role="listitem">
+Gupta, Tanmay, and Aniruddha Kembhavi. 2023. <span>“Visual Programming:
+Compositional Visual Reasoning Without Training.”</span> In
+<em>Cvpr</em>, 14953–62.
+</div>
+<div id="ref-ha2016hypernetworks" class="csl-entry" role="listitem">
+Ha, David, Andrew Dai, and Quoc V Le. 2016.
+<span>“Hypernetworks.”</span> <em>Iclr</em>.
+</div>
+<div id="ref-hadsell2006dimensionality" class="csl-entry" role="listitem">
+Hadsell, Raia, Sumit Chopra, and Yann LeCun. 2006. <span>“Dimensionality
+Reduction by Learning an Invariant Mapping.”</span> In <em>Cvpr</em>,
+2:1735–42.
+</div>
+<div id="ref-Hamidi2018" class="csl-entry" role="listitem">
+Hamidi, Foad, Morgan Klaus Scheuerman, and Stacy M. Branham. 2018.
+<span>“Gender Recognition or Gender Reductionism?: The Social
+Implications of Embedded Gender Recognition Systems.”</span> In <em>CHI
+’18: Proceedings of the 2018 CHI Conference on Human Factors in
+Computing Systems</em>.
+</div>
+<div id="ref-Hammersley1971" class="csl-entry" role="listitem">
+Hammersley, J. M., and P. Clifford. 1971. <span>“Markov Fields on Finite
+Graphs and Lattices.”</span> <a href="http://www.statslab.cam.ac.uk/~grg/books/hammfest/hamm-cliff.pdf">http://www.statslab.cam.ac.uk/~grg/books/hammfest/hamm-cliff.pdf</a>.
+</div>
+<div id="ref-Hancock1970" class="csl-entry" role="listitem">
+Hancock, Peter, Roland Baddeley, and Leslie Smith. 1970. <span>“The
+Principal Components of Natural Images.”</span> <em>Network: Computation
+in Neural Systems</em> 3.
+</div>
+<div id="ref-Hardt2020" class="csl-entry" role="listitem">
+Hardt, Moritz. 2020. <span>“MLSS 2020, Tübingen.”</span>
+</div>
+<div id="ref-Harmon_1973" class="csl-entry" role="listitem">
+Harmon, Leon D., and Bela Julesz. 1973. <span>“Masking in Visual
+Recognition: Effects of Two-Dimensional Filtered Noise.”</span>
+<em>Science</em> 180 (4091): 1194–97.
+</div>
+<div id="ref-Harris88" class="csl-entry" role="listitem">
+Harris, Chris, and Mike Stephens. 1988. <span>“A Combined Corner and
+Edge Detector.”</span> In <em>Proc. Of Fourth Alvey Vision
+Conference</em>, 147–51.
+</div>
+<div id="ref-Hartley2004" class="csl-entry" role="listitem">
+Hartley, R., and A. Zisserman. 2004. <em>Multiple View Geometry in
+Computer Vision.</em> 2nd ed. Cambridge, UK: Cambridge University Press.
+</div>
+<div id="ref-Hartline1938" class="csl-entry" role="listitem">
+Hartline, H. K. 1938. <span>“The Response of Single Optic Nerve Fibers
+of the Vertebrate Eye to Illumination of the Retina.”</span>
+<em>American Journal of Physiology-Legacy Content</em> 121 (2): 400–415.
+</div>
+<div id="ref-hassenstein1956" class="csl-entry" role="listitem">
+Hassenstein, V., and W. Reichardt. 1956. <span>“System Theoretical
+Analysis of Time, Sequence and Sign Analysis of the Motion Perception of
+the Snout-Beetle <span><em>Chlorophanus</em></span>.”</span> <em>Z.
+Naturforsch. B</em> 11: 513–24.
+</div>
+<div id="ref-hays2007scene" class="csl-entry" role="listitem">
+Hays, James, and Alexei A Efros. 2007. <span>“Scene Completion Using
+Millions of Photographs.”</span> <em>Tog</em> 26 (3): 4.
+</div>
+<div id="ref-he2022masked" class="csl-entry" role="listitem">
+He, Kaiming, Xinlei Chen, Saining Xie, Yanghao Li, Piotr Dollár, and
+Ross Girshick. 2022. <span>“Masked Autoencoders Are Scalable Vision
+Learners.”</span> In <em>Cvpr</em>, 15979–88.
+</div>
+<div id="ref-he2020momentum" class="csl-entry" role="listitem">
+He, Kaiming, Haoqi Fan, Yuxin Wu, Saining Xie, and Ross Girshick. 2020.
+<span>“Momentum Contrast for Unsupervised Visual Representation
+Learning.”</span> In <em>Cvpr</em>, 9729–38.
+</div>
+<div id="ref-he2017" class="csl-entry" role="listitem">
+He, Kaiming, Georgia Gkioxari, Piotr Dollár, and Ross Girshick. 2017.
+<span>“Mask r-CNN.”</span> In <em>Iccv</em>, 2961–69.
+</div>
+<div id="ref-Kaiming2009" class="csl-entry" role="listitem">
+He, Kaiming, Jian Sun, and Xiaoou Tang. 2009. <span>“Single Image Haze
+Removal Using Dark Channel Prior.”</span> In <em>Cvpr</em>, 1956–63.
+</div>
+<div id="ref-he2016deep" class="csl-entry" role="listitem">
+He, Kaiming, Xiangyu Zhang, Shaoqing Ren, and Jian Sun. 2016.
+<span>“Deep Residual Learning for Image Recognition.”</span> In
+<em>Cvpr</em>, 770–78.
+</div>
+<div id="ref-he2022synthetic" class="csl-entry" role="listitem">
+He, Ruifei, Shuyang Sun, Xin Yu, Chuhui Xue, Wenqing Zhang, Philip Torr,
+Song Bai, and Xiaojuan Qi. 2022. <span>“Is Synthetic Data from
+Generative Models Ready for Image Recognition?”</span> <a href="https://arxiv.org/abs/2210.07574">https://arxiv.org/abs/2210.07574</a>.
+</div>
+<div id="ref-hebb2005organization" class="csl-entry" role="listitem">
+Hebb, Donald Olding. 2005. <em>The Organization of Behavior: A
+Neuropsychological Theory.</em> Psychology Press.
+</div>
+<div id="ref-Hecht2016" class="csl-entry" role="listitem">
+Hecht, Eugene. 2016. <em>Optics</em>. 5th ed. Hoboken, NJ: Pearson.
+</div>
+<div id="ref-Heeger95Personal" class="csl-entry" role="listitem">
+Heeger, D. 1995.
+</div>
+<div id="ref-Heeger92" class="csl-entry" role="listitem">
+Heeger, D. J., and E. P. Simoncelli. 1992. <span>“Model of Visual Motion
+Sensing.”</span> In <em>Spatial Vision in Humans and Robots</em>, edited
+by L. Harris and M. Jenkin. Cambridge Univ. Press.
+</div>
+<div id="ref-RG-Heeger-Bergen95" class="csl-entry" role="listitem">
+Heeger, David J., and James R. Bergen. 1995. <span>“Pyramid-Based
+Texture Analysis/Synthesis.”</span> In <em>Computer Graphics
+Proceedings</em>, 229–38.
+</div>
+<div id="ref-Helmholtz62" class="csl-entry" role="listitem">
+Helmholtz, H. Von. 1962. <em>Treatise on Physiological Optics.</em> Vol.
+III. New York: Dover.
+</div>
+<div id="ref-Helmholtz1925" class="csl-entry" role="listitem">
+Helmholtz, Hermann von. 1925. <em>Helmholtz’s Treatise on Physiological
+Optics.</em> Optical Society of America.
+</div>
+<div id="ref-hinton2002training" class="csl-entry" role="listitem">
+Hinton, Geoffrey E. 2002. <span>“Training Products of Experts by
+Minimizing Contrastive Divergence.”</span> <em>Neural Computation</em>
+14 (8): 1771–1800.
+</div>
+<div id="ref-hinton2015distilling" class="csl-entry" role="listitem">
+Hinton, Geoffrey, Oriol Vinyals, and Jeff Dean. 2015. <span>“Distilling
+the Knowledge in a Neural Network.”</span> <a href="https://arxiv.org/abs/1503.02531">https://arxiv.org/abs/1503.02531</a>.
+</div>
+<div id="ref-Hirschmuller2007" class="csl-entry" role="listitem">
+Hirschmüller, H. 2007. <span>“Stereo Processing by Semi-Global Matching
+and Mutual Information.”</span> 30 (2): 328–41.
+</div>
+<div id="ref-ho2020denoising" class="csl-entry" role="listitem">
+Ho, Jonathan, Ajay Jain, and Pieter Abbeel. 2020. <span>“Denoising
+Diffusion Probabilistic Models.”</span> In <em>Nips</em>, 33:6840–51.
+</div>
+<div id="ref-hochreiter1997long" class="csl-entry" role="listitem">
+Hochreiter, Sepp, and Jürgen Schmidhuber. 1997. <span>“Long Short-Term
+Memory.”</span> <em>Neural Computation</em> 9 (8): 1735–80.
+</div>
+<div id="ref-Hofer2005" class="csl-entry" role="listitem">
+Hofer, H., J. Carroll, J. Neitz, M. Neitz, and D. R. Williams. 2005.
+<span>“Organization of the Human Trichromatic Cone Mosaic.”</span>
+<em>The Journal of Neuroscience</em> 25 (42): 9669–79.
+</div>
+<div id="ref-hoffman2018cycada" class="csl-entry" role="listitem">
+Hoffman, Judy, Eric Tzeng, Taesung Park, Jun-Yan Zhu, Phillip Isola,
+Kate Saenko, Alexei Efros, and Trevor Darrell. 2018. <span>“Cycada:
+Cycle-Consistent Adversarial Domain Adaptation.”</span> In
+<em>Icml</em>, 1989–98. PMLR.
+</div>
+<div id="ref-Derek2005" class="csl-entry" role="listitem">
+Hoiem, Derek, Alexei A. Efros, and Martial Hebert. 2005.
+<span>“Automatic Photo Pop-up.”</span> <em>Tog</em> 24 (3): 577–84.
+</div>
+<div id="ref-Hoiem2008" class="csl-entry" role="listitem">
+———. 2008. <span>“Putting Objects in Perspective.”</span> <em>Ijcv</em>
+80 (1): 3–15.
+</div>
+<div id="ref-Hoogterp" class="csl-entry" role="listitem">
+Hoogterp, W. 2014. <em>Your Perfect Presentation.</em> McGraw-Hill
+Education eBooks.
+</div>
+<div id="ref-hopfield1982neural" class="csl-entry" role="listitem">
+Hopfield, John J. 1982. <span>“Neural Networks and Physical Systems with
+Emergent Collective Computational Abilities.”</span> <em>Proceedings of
+the National Academy of Sciences</em> 79 (8): 2554–58.
+</div>
+<div id="ref-Horn86" class="csl-entry" role="listitem">
+Horn, B. K. P. 1986. <em>Robot Vision.</em> Cambridge, MA: MIT Press.
+</div>
+<div id="ref-Horn89a" class="csl-entry" role="listitem">
+Horn, B. K. P., and M. J. Brooks, eds. 1989. <em>Shape from
+Shading.</em> Cambridge, MA: MIT Press.
+</div>
+<div id="ref-Horn81" class="csl-entry" role="listitem">
+Horn, B. K. P., and B. G. Schunck. 1981. <span>“Determining Optical
+Flow.”</span> <em>Artificial Intelligence</em> 17: 185–203.
+</div>
+<div id="ref-Horn1977" class="csl-entry" role="listitem">
+Horn, Berthold K. P. 1977. <span>“Understanding Image
+Intensities.”</span> <em>Artificial Intelligence</em> 8 (2): 201–31.
+</div>
+<div id="ref-Hosni2013" class="csl-entry" role="listitem">
+Hosni, Asmaa, Christoph Rhemann, Michael Bleyer, Carsten Rother, and
+Margrit Gelautz. 2013. <span>“Fast Cost-Volume Filtering for Visual
+Correspondence and Beyond.”</span> <em>IEEE Transactions on Pattern
+Analysis and Machine Intelligence</em> 35 (2): 504–11.
+</div>
+<div id="ref-puppy" class="csl-entry" role="listitem">
+Hospital, San Jose Animal. 2021. <a href="http://www.sanjoseanimalhospital.com/puppy-and-kitten-packages">http://www.sanjoseanimalhospital.com/puppy-and-kitten-packages</a>.
+</div>
+<div id="ref-hough1959machine" class="csl-entry" role="listitem">
+Hough, Paul V. C. 1959. <span>“Machine Analysis of Bubble Chamber
+Pictures.”</span> In <em>International Conference on High Energy
+Accelerators and Instrumentation, CERN, 1959</em>, 554–56.
+</div>
+<div id="ref-houthooft2018evolved" class="csl-entry" role="listitem">
+Houthooft, Rein, Richard Y. Chen, Phillip Isola, Bradly C. Stadie, Filip
+Wolski, Jonathan Ho, and Pieter Abbeel. 2018. <span>“Evolved Policy
+Gradients.”</span> In <em>Nips</em>.
+</div>
+<div id="ref-hu2021lora" class="csl-entry" role="listitem">
+Hu, Edward J, Yelong Shen, Phillip Wallis, Zeyuan Allen-Zhu, Yuanzhi Li,
+Shean Wang, Lu Wang, and Weizhu Chen. 2022. <span>“LoRa: Low-Rank
+Adaptation of Large Language Models.”</span> In <em>Iclr</em>.
+</div>
+<div id="ref-huang2011predictive" class="csl-entry" role="listitem">
+Huang, Yanping, and Rajesh P. N. Rao. 2011. <span>“Predictive
+Coding.”</span> <em>Wiley Interdisciplinary Reviews: Cognitive
+Science</em> 2 (5): 580–93.
+</div>
+<div id="ref-HubelWiesel59" class="csl-entry" role="listitem">
+Hubel, D. H., and T. N. Wiesel. 1959. <span>“Receptive Fields of Single
+Neurones in the Cat’s Striate Cortex.”</span> <em>The Journal of
+Physiology</em> 148 (3): 574–91. <a href="https://doi.org/10.1113/jphysiol.1959.sp006308">https://doi.org/10.1113/jphysiol.1959.sp006308</a>.
+</div>
+<div id="ref-Hubel62" class="csl-entry" role="listitem">
+———. 1962. <span>“Receptive Fields, Binocular Interaction and Functional
+Architecture in the Cat’s Visual Cortex.”</span> <em>J. Physiol.</em>
+160: 106–54.
+</div>
+<div id="ref-Hutchinson2019" class="csl-entry" role="listitem">
+Hutchinson, Ben, and Margaret Mitchell. 2019. <span>“50 Years of Test
+(Un)fairness: Lessons for Machine Learning.”</span> In <em>FAT* ’19:
+Proceedings of the Conference on Fairness, Accountability, and
+Transparency</em>, 49–58.
+</div>
+<div id="ref-Huxley1932" class="csl-entry" role="listitem">
+Huxley, Aldus. 1932. <em>Brave New World.</em> Chatto; Windus.
+</div>
+<div id="ref-ioffe2015batch" class="csl-entry" role="listitem">
+Ioffe, Sergey, and Christian Szegedy. 2015. <span>“Batch Normalization:
+Accelerating Deep Network Training by Reducing Internal Covariate
+Shift.”</span> In <em>Icml</em>, 448–56.
+</div>
+<div id="ref-StatesAndTransformations" class="csl-entry" role="listitem">
+Isola, Phillip, Joseph J. Lim, and Edward H. Adelson. 2015.
+<span>“Discovering States and Transformations in Image
+Collections.”</span> In <em>Cvpr</em>.
+</div>
+<div id="ref-pix2pix2017" class="csl-entry" role="listitem">
+Isola, Phillip, Jun-Yan Zhu, Tinghui Zhou, and Alexei A. Efros. 2017.
+<span>“Image-to-Image Translation with Conditional Adversarial
+Networks.”</span> In <em>Cvpr</em>.
+</div>
+<div id="ref-Jaderberg2015" class="csl-entry" role="listitem">
+Jaderberg, Max, Karen Simonyan, Andrew Zisserman, and koray kavukcuoglu.
+2015. <span>“Spatial Transformer Networks.”</span> In <em>Nips</em>,
+2017–25.
+</div>
+<div id="ref-jahanian2021generative" class="csl-entry" role="listitem">
+Jahanian, Ali, Xavier Puig, Yonglong Tian, and Phillip Isola. 2022.
+<span>“Generative Models as a Data Source for Multiview Representation
+Learning.”</span> In <em>Iclr</em>.
+</div>
+<div id="ref-jefferys1992ockham" class="csl-entry" role="listitem">
+Jefferys, William H., and James O. Berger. 1992. <span>“Ockham’s Razor
+and Bayesian Analysis.”</span> <em>American Scientist</em> 80 (1):
+64–72.
+</div>
+<div id="ref-jia2022visual" class="csl-entry" role="listitem">
+Jia, Menglin, Luming Tang, Bor-Chun Chen, Claire Cardie, Serge Belongie,
+Bharath Hariharan, and Ser-Nam Lim. 2022. <span>“Visual Prompt
+Tuning.”</span> In <em>Eccv</em>, 709–27.
+</div>
+<div id="ref-Johansson1973" class="csl-entry" role="listitem">
+Johansson, Gunnar. 1973. <span>“Visual Perception of Biological Motion
+and a Model for Its Analysis.”</span> <em>Perception &amp;
+Psychophysics</em> 14 (2): 201–11.
+</div>
+<div id="ref-Jordan98" class="csl-entry" role="listitem">
+Jordan, M. I., ed. 1998. <em>Learning in Graphical Models.</em>
+Cambridge MA: MIT Press.
+</div>
+<div id="ref-Julesz1981" class="csl-entry" role="listitem">
+Julesz, Bela. 1981. <span>“Textons, the Elements of Texture Perception,
+and Their Interactions.”</span> <em>Nature</em> 290 (5802): 91–97.
+</div>
+<div id="ref-Julez1971" class="csl-entry" role="listitem">
+Julez, B. 1971. <em>Foundations of Cyclopean Perception.</em> University
+of Chicago Press.
+</div>
+<div id="ref-Kac_1966" class="csl-entry" role="listitem">
+Kac, Mark. 1966. <span>“Can One Hear the Shape of a Drum?”</span>
+<em>American Mathematical Monthly</em>.
+</div>
+<div id="ref-Kahn2021" class="csl-entry" role="listitem">
+Kahn, Jeremy. 2021. <span>“HireVue Drops Facial Monitoring Amid AI
+Algorithm Audit.”</span> <em>Fortune</em>.
+</div>
+<div id="ref-kahneman2011thinking" class="csl-entry" role="listitem">
+Kahneman, Daniel. 2011. <em>Thinking, Fast and Slow</em>. Macmillan.
+</div>
+<div id="ref-Kajiya1986" class="csl-entry" role="listitem">
+Kajiya, James T. 1986. <span>“The Rendering Equation.”</span> In
+<em>Siggraph</em>, 143--150.
+</div>
+<div id="ref-Kajiya1993" class="csl-entry" role="listitem">
+Kajiya, Jim. 1993. <span>“How to Get Your SIGGRAPH Paper
+Rejected.”</span> In <em>SIGGRAPH Papers Chair</em>.
+</div>
+<div id="ref-kalderon2015form" class="csl-entry" role="listitem">
+Kalderon, Mark Eli. 2015. <em>Form Without Matter: Empedocles and
+Aristotle on Color Perception.</em> Oxford, UK: Oxford University Press.
+</div>
+<div id="ref-kandel-neural" class="csl-entry" role="listitem">
+Kandel, Eric R., James H. Schwartz, and Thomas M. Jessell, eds. 1991.
+<em>Principles of Neural Science.</em> Third. New York: Elsevier.
+</div>
+<div id="ref-kanizsa79" class="csl-entry" role="listitem">
+Kanizsa, Gaetano. 1979. <em>Organization in Vision: <span>E</span>ssays
+on Gestalt Perception.</em> New York: Praeger Publishers.
+</div>
+<div id="ref-Kanwisher1997TheFF" class="csl-entry" role="listitem">
+Kanwisher, Nancy G., Josh McDermott, and Marvin M. Chun. 1997.
+<span>“The Fusiform Face Area: A Module in Human Extrastriate Cortex
+Specialized for Face Perception.”</span> <em>The Journal of
+Neuroscience</em> 17: 4302–11.
+</div>
+<div id="ref-Karnieli2022" class="csl-entry" role="listitem">
+Karnieli, Asaf, Ohad Fried, and Yacov Hel-Or. 2022. <span>“DeepShadow:
+Neural Shape from Shadow.”</span> In <em>Eccv</em>, 415–30.
+</div>
+<div id="ref-Karras2021" class="csl-entry" role="listitem">
+Karras, Tero, Miika Aittala, Samuli Laine, Erik Härkönen, Janne
+Hellsten, Jaakko Lehtinen, and Timo Aila. 2021. <span>“Alias-Free
+Generative Adversarial Networks.”</span> In <em>Nips</em>.
+</div>
+<div id="ref-Kaufman1949" class="csl-entry" role="listitem">
+Kaufman, E L, and M W Lord. 1949. <span>“The Discrimination of Visual
+Number.”</span> <em>The American Journal of Psychology</em> 62 (4):
+498–525.
+</div>
+<div id="ref-Kearns2020" class="csl-entry" role="listitem">
+Kearns, M., and A. Roth. 2020. <em>The Ethical Algorithm: The Science of
+Socially Aware Algorithm Design.</em> Oxford University Press.
+</div>
+<div id="ref-Kendall2017" class="csl-entry" role="listitem">
+Kendall, A., H. Martirosyan, S. Dasgupta, P. Henry, R. Kennedy, A.
+Bachrach, and A. Bry. 2017. <span>“End-to-End Learning of Geometry and
+Context for Deep Stereo Regression.”</span> In <em>Proceedings of the
+IEEE/CVF International Conference on Computer Vision</em>.
+</div>
+<div id="ref-kerbl20233d" class="csl-entry" role="listitem">
+Kerbl, Bernhard, Georgios Kopanas, Thomas Leimkühler, and George
+Drettakis. 2023. <span>“3D Gaussian Splatting for Real-Time Radiance
+Field Rendering.”</span> <em>Tog</em> 42 (4): 1–14.
+</div>
+<div id="ref-kim2017learning" class="csl-entry" role="listitem">
+Kim, Taeksoo, Moonsu Cha, Hyunsoo Kim, Jung Kwon Lee, and Jiwon Kim.
+2017. <span>“Learning to Discover Cross-Domain Relations with Generative
+Adversarial Networks.”</span> In <em>Icml</em>, 1857–65.
+</div>
+<div id="ref-Kingdom2017" class="csl-entry" role="listitem">
+Kingdom, Frederick A. A., Ali Yoonessi, and Elena Gheorghiu. 2017.
+<span>“<span>The Leaning Tower Illusion.</span>”</span> In <em><span class="nocase">The Oxford Compendium of Visual Illusions</span></em>.
+Oxford University Press.
+</div>
+<div id="ref-kingma2014adam" class="csl-entry" role="listitem">
+Kingma, Diederik P., and Jimmy Ba. 2014. <span>“Adam: A Method for
+Stochastic Optimization.”</span> <a href="https://arxiv.org/abs/1412.6980">https://arxiv.org/abs/1412.6980</a>.
+</div>
+<div id="ref-kingma2013auto" class="csl-entry" role="listitem">
+Kingma, Diederik P, and Max Welling. 2014. <span>“Auto-Encoding
+Variational Bayes.”</span> <em>Iclr</em>.
+</div>
+<div id="ref-kingma2019introduction" class="csl-entry" role="listitem">
+Kingma, Diederik P, Max Welling, et al. 2019. <span>“An Introduction to
+Variational Autoencoders.”</span> <em>Foundations and Trends in Machine
+Learning</em> 12 (4): 307–92.
+</div>
+<div id="ref-NEURIPS2021_b578f2a5" class="csl-entry" role="listitem">
+Kingma, Diederik, Tim Salimans, Ben Poole, and Jonathan Ho. 2021.
+<span>“Variational Diffusion Models.”</span> In <em>Nips</em>,
+34:21696–707.
+</div>
+<div id="ref-Kipf2017" class="csl-entry" role="listitem">
+Kipf, T., and M. Welling. 2017. <span>“Semi-Supervised Classification
+with Graph Convolutional Networks.”</span> <a href="https://arxiv.org/abs/1609.02907">https://arxiv.org/abs/1609.02907</a>.
+</div>
+<div id="ref-kirillov2023segment" class="csl-entry" role="listitem">
+Kirillov, Alexander, Eric Mintun, Nikhila Ravi, Hanzi Mao, Chloe
+Rolland, Laura Gustafson, Tete Xiao, et al. 2023. <span>“Segment
+Anything.”</span> In <em>Iccv</em>, 4015–26.
+</div>
+<div id="ref-Klare2012" class="csl-entry" role="listitem">
+Klare, B. F., M. J. Burge, J. C. Klontz, R. W. Vorder Bruegge, and A. K.
+Jain. 2012. <span>“Face Recognition Performance: Role of Demographic
+Information.”</span> <em>IEEE Trans. On Information Forensics and
+Security</em> 7 (6): 1789–1801.
+</div>
+<div id="ref-Knill97" class="csl-entry" role="listitem">
+Knill, David C., Pascal Mamassian, and Daniel Kersten. 1997.
+<span>“Geometry of Shadows.”</span> <em>Josa</em> 14 (12): 3216–32.
+</div>
+<div id="ref-Knuth1989" class="csl-entry" role="listitem">
+Knuth, D. E., T. L. Larrabee, and P. M. Roberts. 1989. <em>Mathematical
+Writing.</em> Mathematical Association of America Notes.
+</div>
+<div id="ref-Koch_Ullman_1985" class="csl-entry" role="listitem">
+Koch, C, and S Ullman. 1985. <span>“Shifts in Selective Visual
+Attention: Towards the Underlying Neural Circuitry.”</span> <em>Human
+Neurobiology</em> 4 (4): 219–27.
+</div>
+<div id="ref-Koenderink88c" class="csl-entry" role="listitem">
+Koenderink, J. J. 1988. <span>“Image Structure.”</span> In
+<em>Mathematics and Computer Science in Medical Imaging</em>, edited by
+M. A. Viergever and A. E. Todd-Pokropek, 67–103. Berlin:
+Springer-Verlag.
+</div>
+<div id="ref-KoenderinkSolidShape1990" class="csl-entry" role="listitem">
+———. 1990. <em>Solid Shape.</em> Cambridge, MA: MIT Press.
+</div>
+<div id="ref-Koenderink87" class="csl-entry" role="listitem">
+Koenderink, J. J., and A. J. van Doorn. 1987. <span>“Representation of
+Local Geometry in the Visual System.”</span> <em>Biological
+Cybernetics</em> 55: 367–75.
+</div>
+<div id="ref-Koffka1935" class="csl-entry" role="listitem">
+Koffka, Kurt. 1935. <em>Principles of Gestalt Psychology.</em> London:
+Routledge.
+</div>
+<div id="ref-koh2020concept" class="csl-entry" role="listitem">
+Koh, Pang Wei, Thao Nguyen, Yew Siang Tang, Stephen Mussmann, Emma
+Pierson, Been Kim, and Percy Liang. 2020. <span>“Concept Bottleneck
+Models.”</span> In <em>Icml</em>, 5338–48.
+</div>
+<div id="ref-Koller2009" class="csl-entry" role="listitem">
+Koller, D., and N. Friedman, eds. 2009. <em>Probabilistic Graphical
+Models.</em> Cambridge MA: MIT Press.
+</div>
+<div id="ref-Kolmogorov2006" class="csl-entry" role="listitem">
+Kolmogorov, V. 2006. <span>“Convergent Tree-Reweighted Message Passing
+for Energy Minimization.”</span> <em>IEEE Transactions on Pattern
+Analysis and Machine Intelligence</em> 28 (10).
+</div>
+<div id="ref-komodakis2018unsupervised" class="csl-entry" role="listitem">
+Komodakis, Nikos, and Spyros Gidaris. 2018. <span>“Unsupervised
+Representation Learning by Predicting Image Rotations.”</span> In
+<em>Iclr</em>.
+</div>
+<div id="ref-visualgenome" class="csl-entry" role="listitem">
+Krishna, Ranjay, Yuke Zhu, Oliver Groth, Justin Johnson, Kenji Hata,
+Joshua Kravitz, Stephanie Chen, et al. 2017. <span>“Visual Genome:
+Connecting Language and Vision Using Crowdsourced Dense Image
+Annotations.”</span> <em>Ijcv</em> 123 (1): 32--73.
+</div>
+<div id="ref-cifar100" class="csl-entry" role="listitem">
+Krizhevsky, Alex. 2009. <span>“Learning Multiple Layers of Features from
+Tiny Images.”</span> University of Toronto, Toronto.
+</div>
+<div id="ref-krizhevsky2012imagenet" class="csl-entry" role="listitem">
+Krizhevsky, Alex, Ilya Sutskever, and Geoffrey E Hinton. 2012.
+<span>“Imagenet Classification with Deep Convolutional Neural
+Networks.”</span> In <em>Nips</em>, 25:1097–1105.
+</div>
+<div id="ref-Kuffler1953" class="csl-entry" role="listitem">
+Kuffler, Stephen W. 1953. <span>“Discharge Patterns and Functional
+Organization of Mammalian Retina.”</span> <em>Journal of
+Neurophysiology</em> 16 (1): 37–68.
+</div>
+<div id="ref-lamott1980" class="csl-entry" role="listitem">
+Lamott, Anne. 1980. <em>Bird by Bird.</em> Bantam Doubleday Dell
+Publishing Group.
+</div>
+<div id="ref-Land83" class="csl-entry" role="listitem">
+Land, E. H. 1983. <span>“Recent Advances in Retinex Theory and Some
+Implications for Cortical Computations: Color Vision and the Natural
+Image.”</span> <em>Proceedings of the National Academy of Sciences of
+the USA</em> 80: 5163–69.
+</div>
+<div id="ref-Land1971" class="csl-entry" role="listitem">
+Land, Edwin Herbert, and John J. McCann. 1971. <span>“Lightness and
+Retinex Theory.”</span> <em>Journal of the Optical Society of
+America</em> 61 1: 1–11.
+</div>
+<div id="ref-larsson2016learning" class="csl-entry" role="listitem">
+Larsson, Gustav, Michael Maire, and Gregory Shakhnarovich. 2016.
+<span>“Learning Representations for Automatic Colorization.”</span> In
+<em>Eccv</em>, 577–93. Springer.
+</div>
+<div id="ref-LeCun2006" class="csl-entry" role="listitem">
+LeCun, Y. 2006. <span>“A Tutorial on Energy-Based Learning.”</span> <a href="http://www.cs.toronto.edu/~vnair/ciar/lecun1.pdf">http://www.cs.toronto.edu/~vnair/ciar/lecun1.pdf</a>.
+</div>
+<div id="ref-LeCun2007" class="csl-entry" role="listitem">
+———. 2007. <span>“Energy-Based Models: The Cure Against Bayesian
+Fundamentalism.”</span> <a href="https://www.mit.edu/~9.520/spring07/Classes/lecun-20070502-mit.pdf">https://www.mit.edu/~9.520/spring07/Classes/lecun-20070502-mit.pdf</a>.
+</div>
+<div id="ref-lecun1989backpropagation" class="csl-entry" role="listitem">
+LeCun, Yann, Bernhard Boser, John S Denker, Donnie Henderson, Richard E
+Howard, Wayne Hubbard, and Lawrence D Jackel. 1989.
+<span>“Backpropagation Applied to Handwritten Zip Code
+Recognition.”</span> <em>Neural Computation</em> 1 (4): 541–51.
+</div>
+<div id="ref-Lepetit2006" class="csl-entry" role="listitem">
+Lepetit, V., and P. Fua. 2006. <span>“Keypoint Recognition Using
+Randomized Trees.”</span> <em>Pami</em> 28 (9): 1465–79.
+</div>
+<div id="ref-Leung1995" class="csl-entry" role="listitem">
+Leung, T. K., M. C. Burl, and P. Perona. 1995. <span>“Finding Faces in
+Cluttered Scenes Using Random Labeled Graph Matching.”</span> In
+<em>Iccv</em>, 637–44.
+</div>
+<div id="ref-Levin2011" class="csl-entry" role="listitem">
+Levin, A., Y. Weiss, F. Durand, and W. T. Freeman. 2011.
+<span>“Efficient Marginal Likelihood Optimization in Blind
+Deconvolution.”</span> In <em>Proceedings of the IEEE/CVF Computer
+Vision and Pattern Recognition</em>.
+</div>
+<div id="ref-Levoy2010" class="csl-entry" role="listitem">
+Levoy, Marc. 2010. <span>“Optics i: Lenses and Apertures.”</span> <a href="https://graphics.stanford.edu/courses/cs178-13/lectures/optics1-09apr13.pdf">https://graphics.stanford.edu/courses/cs178-13/lectures/optics1-09apr13.pdf</a>.
+</div>
+<div id="ref-Levoy1996" class="csl-entry" role="listitem">
+Levoy, Marc, and Pat Hanrahan. 1996. <span>“Light Field
+Rendering.”</span> In <em>Siggraph</em>, 31--42.
+</div>
+<div id="ref-caltech101" class="csl-entry" role="listitem">
+Li, Fei-Fei, Marco Andreeto, Marc’Aurelio Ranzato, and Pietro Perona.
+2022. <span>“Caltech 101.”</span> CaltechDATA.
+</div>
+<div id="ref-li2023blip2" class="csl-entry" role="listitem">
+Li, Junnan, Dongxu Li, Silvio Savarese, and Steven Hoi. 2023.
+<span>“<span>BLIP-2:</span> Bootstrapping Language-Image Pre-Training
+with Frozen Image Encoders and Large Language Models.”</span> In
+<em>Icml</em>.
+</div>
+<div id="ref-MegaDepthLi18" class="csl-entry" role="listitem">
+Li, Zhengqi, and Noah Snavely. 2018. <span>“MegaDepth: Learning
+Single-View Depth Prediction from Internet Photos.”</span> In
+<em>Cvpr</em>.
+</div>
+<div id="ref-Lin2017" class="csl-entry" role="listitem">
+Lin, T., P. Dollar, R. Girshick, K. He, B. Hariharan, and S. Belongie.
+2017. <span>“Feature Pyramid Networks for Object Detection.”</span> In
+<em>Cvpr</em>, 936–44.
+</div>
+<div id="ref-lin2014microsoft" class="csl-entry" role="listitem">
+Lin, Tsung-Yi, Michael Maire, Serge Belongie, Lubomir Bourdev, Ross
+Girshick, James Hays, Pietro Perona, Deva Ramanan, C. Lawrence Zitnick,
+and Piotr Dollár. 2014. <span>“Microsoft COCO: Common Objects in
+Context.”</span> In <em>Eccv</em>, 740–55.
+</div>
+<div id="ref-Lindeberg1994" class="csl-entry" role="listitem">
+Lindeberg, Tony. 1994. <em>Scale-Space Theory in Computer Vision.</em>
+Kluwer Academic Publishers.
+</div>
+<div id="ref-linsker1988self" class="csl-entry" role="listitem">
+Linsker, Ralph. 1988. <span>“Self-Organization in a Perceptual
+Network.”</span> <em>Computer</em> 21 (3): 105–17.
+</div>
+<div id="ref-Lipson2021" class="csl-entry" role="listitem">
+Lipson, L., Z. Teed, and J. Deng. 2021. <span>“RAFT-Stereo: Multilevel
+Recurrent Field Transforms for Stereo Matching.”</span> In
+<em>International Conference on 3D Vision (3DV)</em>.
+</div>
+<div id="ref-Liu2008" class="csl-entry" role="listitem">
+Liu, Ce, William T. Freeman, Edward H. Adelson, and Yair Weiss. 2008.
+<span>“Human-Assisted Motion Annotation.”</span> In <em>Cvpr</em>, 1–8.
+</div>
+<div id="ref-liu2018intriguing" class="csl-entry" role="listitem">
+Liu, Rosanne, Joel Lehman, Piero Molino, Felipe Petroski Such, Eric
+Frank, Alex Sergeev, and Jason Yosinski. 2018. <span>“An Intriguing
+Failing of Convolutional Neural Networks and the Coordconv
+Solution.”</span> <a href="https://arxiv.org/abs/1807.03247">https://arxiv.org/abs/1807.03247</a>.
+</div>
+<div id="ref-Livingstone1984AnatomyAP" class="csl-entry" role="listitem">
+Livingstone, M S, and David H. Hubel. 1984. <span>“Anatomy and
+Physiology of a Color System in the Primate Visual Cortex.”</span> In
+<em>The Journal of Neuroscience</em>.
+</div>
+<div id="ref-FCNs" class="csl-entry" role="listitem">
+Long, Jonathan, Evan Shelhamer, and Trevor Darrell. 2015. <span>“Fully
+Convolutional Networks for Semantic Segmentation.”</span> In
+<em>Cvpr</em>, 3431–40.
+</div>
+<div id="ref-Longuet-Higgens1981" class="csl-entry" role="listitem">
+Longuet-Higgens, H. C. 1981. <span>“A Computer Algorithm for
+Reconstructing a Scene from Two Projections.”</span> <em>Nature</em>
+293: 133–35.
+</div>
+<div id="ref-Zhang99" class="csl-entry" role="listitem">
+Loop, Charles, and Zhengyou Zhang. 1999. <span>“Computing Rectifying
+Homographies for Stereo Vision.”</span> In <em>Cvpr</em>, 1:125–31.
+</div>
+<div id="ref-Lowe04" class="csl-entry" role="listitem">
+Lowe, D. G. 2004. <span>“Distinctive Image Features from Scale-Invariant
+Keypoints.”</span> <em>International Journal of Computer Vision</em> 60
+(2): 91–110.
+</div>
+<div id="ref-Lowe1985" class="csl-entry" role="listitem">
+Lowe, David G. 1985. <em>Perceptual Organization and Visual
+Recognition.</em> Kluwer Academic Publishers.
+</div>
+<div id="ref-Lucas1981" class="csl-entry" role="listitem">
+Lucas, B. D., and T. Kanade. 1981. <span>“An Iterative Image
+Registration Technique with an Application to Stereo Vision.”</span> In
+<em>Proceedings of Imaging Understanding Workshop</em>, 121–30.
+</div>
+<div id="ref-tsne" class="csl-entry" role="listitem">
+Maaten, Laurens van der, and Geoffrey Hinton. 2008. <span>“Visualizing
+Data Using t-SNE.”</span> <em>Journal of Machine Learning Research</em>
+9 (Nov): 2579–2605.
+</div>
+<div id="ref-mackay2003information" class="csl-entry" role="listitem">
+MacKay, David J. C. 2003. <em>Information Theory, Inference and Learning
+Algorithms.</em> Cambridge University Press.
+</div>
+<div id="ref-Madison2001" class="csl-entry" role="listitem">
+Madison, Cindee, William Thompson, Daniel Kersten, Peter Shirley, and
+Brian Smits. 2001. <span>“Use of Interreflection and Shadow for Surface
+Contact.”</span> <em>Perception &amp; Psychophysics</em> 63 (2): 187–94.
+</div>
+<div id="ref-Malik90" class="csl-entry" role="listitem">
+Malik, J., and P. Perona. 1990. <span>“Preattentive Texture
+Discrimination with Early Vision Mechanisms.”</span> <em>Journal of the
+Optical Society of America A</em> 7: 923–31.
+</div>
+<div id="ref-malisiewicz-nips09" class="csl-entry" role="listitem">
+Malisiewicz, Tomasz, and Alexei A. Efros. 2009. <span>“Beyond
+Categories: The Visual Memex Model for Reasoning about Object
+Relationships.”</span> In <em>Nips</em>.
+</div>
+<div id="ref-Marr82" class="csl-entry" role="listitem">
+Marr, D. 1982. <em>Vision: A Computational Investigation into the Human
+Representation and Processing of Visual Information.</em> W. H. Freeman,
+San Francisco.
+</div>
+<div id="ref-Marr2010" class="csl-entry" role="listitem">
+———. 2010. <em>Vision.</em> Cambridge, MA: MIT Press.
+</div>
+<div id="ref-Marr80" class="csl-entry" role="listitem">
+Marr, D. C., and E. Hildreth. 1980. <span>“Theory of Edge
+Detection.”</span> <em>Proceedings of the Royal Society B</em> 207:
+187–217.
+</div>
+<div id="ref-Martens2001-MAROPT-2" class="csl-entry" role="listitem">
+Martens, Rhonda. 2001. <span>“Optics: Paralipomena to Witelo, and
+Optical Part of Astronomy. Johannes Kepler. Translated by William h.
+Donahue.”</span> <em>Isis</em> 92 (3): 607–8.
+</div>
+<div id="ref-Matas2004" class="csl-entry" role="listitem">
+Matas, Jiri, Ondrej Chum, Martin Urban, and Tomas Pajdla. 2004.
+<span>“Robust Wide Baseline Stereo from Maximally Stable Extremal
+Regions.”</span> <em>Image and Vision Computing</em> 22 (September):
+761–67.
+</div>
+<div id="ref-Matheron1975" class="csl-entry" role="listitem">
+Matheron, G. 1975. <em>Random Sets and Integral Geometry.</em> Wiley.
+</div>
+<div id="ref-Matusik2002" class="csl-entry" role="listitem">
+Matusik, Wojciech, Hanspeter Pfister, Matt Brand, and Leonard McMillan.
+2002. <span>“Directional Reflectance and Emissivity of an Opaque
+Surface.”</span> <em>ACM Transactions on Graphics</em> 22.
+</div>
+<div id="ref-max1995optical" class="csl-entry" role="listitem">
+Max, Nelson. 1995. <span>“Optical Models for Direct Volume
+Rendering.”</span> <em>IEEE Transactions on Visualization and Computer
+Graphics</em> 1 (2): 99–108.
+</div>
+<div id="ref-max2005local" class="csl-entry" role="listitem">
+Max, Nelson, and Min Chen. 2005. <span>“Local and Global Illumination in
+the Volume Rendering Integral.”</span> Lawrence Livermore National
+Lab.(LLNL), Livermore, CA (United States).
+</div>
+<div id="ref-Mayer2016" class="csl-entry" role="listitem">
+Mayer, N., E. Ilg, P. Hausser, P. Fischer, D. Cremers abd A.
+Dosovitskiy, and T. Brox. 2016. <span>“A Large Dataset to Train
+Convolutional Networks for Disparity, Optical Flow, and Scene Flow
+Estimation.”</span> In <em>Proceedings of the IEEE/CVF Computer Vision
+and Pattern Recognition</em>.
+</div>
+<div id="ref-McCann76" class="csl-entry" role="listitem">
+McCann, J. J., S. P. McKee, and T. H. Taylor. 1976. <span>“Quantitative
+Studies in Retinex Theory: A Comparison Between Theoretical Predictions
+and Observer Responses to the ’Color Mondrian’ Experiments.”</span>
+<em>Vision Research</em> 16: 445–58.
+</div>
+<div id="ref-McManus2022" class="csl-entry" role="listitem">
+McManus, Jim. 2022. <span>“Real Titanic 3D.”</span> <a href="http://www.realtitanic3d.com/">http://www.realtitanic3d.com/</a>.
+</div>
+<div id="ref-Mead89" class="csl-entry" role="listitem">
+Mead, Carver. 1989. <em>Analog VLSI and Neural Systems.</em> Boston:
+Addison-Wesley Longman Publishing.
+</div>
+<div id="ref-Mermin1989" class="csl-entry" role="listitem">
+Mermin, N. David. 1989. <span>“What’s Wrong with These
+Equations?”</span> <em>Physics Today</em>.
+</div>
+<div id="ref-Mersereau79" class="csl-entry" role="listitem">
+Mersereau, R. M. 1979. <span>“The Processing of Hexagonally Sampled
+Two-Dimensional Signals.”</span> <em>Proceedings of the IEEE</em> 67
+(6): 930–49.
+</div>
+<div id="ref-Mikolajczyk2002" class="csl-entry" role="listitem">
+Mikolajczyk, Krystian, and Cordelia Schmid. 2002. <span>“An Affine
+Invariant Interest Point Detector.”</span> In <em>Eccv</em>, edited by
+Anders Heyden, Gunnar Sparr, Mads Nielsen, and Peter Johansen, 128–42.
+</div>
+<div id="ref-Mikolajczyk2001" class="csl-entry" role="listitem">
+Mikolajczyk, K., and C. Schmid. 2001. <span>“Indexing Based on Scale
+Invariant Interest Points.”</span> In <em>Iccv</em>, 2:525.
+</div>
+<div id="ref-Mikolajczyk2005" class="csl-entry" role="listitem">
+———. 2005. <span>“A Performance Evaluation of Local Descriptors.”</span>
+<em>Pami</em> 27 (10): 1615–30.
+</div>
+<div id="ref-mildenhall2020nerf" class="csl-entry" role="listitem">
+Mildenhall, Ben, Pratul P Srinivasan, Matthew Tancik, Jonathan T Barron,
+Ravi Ramamoorthi, and Ren Ng. 2020. <span>“Nerf: Representing Scenes as
+Neural Radiance Fields for View Synthesis.”</span> In <em>Eccv</em>,
+405–21. Springer.
+</div>
+<div id="ref-Minnaert1993" class="csl-entry" role="listitem">
+Minnaert, Marcel. 1993. <em>Light and Color in the Outdoors.</em> New
+York: Springer New York.
+</div>
+<div id="ref-Minnaert2012" class="csl-entry" role="listitem">
+———. 2012. <em>Light and Color in the Outdoors.</em> New York: Springer.
+</div>
+<div id="ref-marvin1969perceptrons" class="csl-entry" role="listitem">
+Minsky, Marvin, and Seymour Papert. 1969. <em>Perceptrons.</em>
+Cambridge, MA: MIT Press.
+</div>
+<div id="ref-Moghaddam97" class="csl-entry" role="listitem">
+Moghaddam, B., and A. P. Pentland. 1997. <span>“Probabilistic Visual
+Learning for Object Representation.”</span> <em>IEEE Transactions on
+Pattern Analysis and Machine Intelligence</em> 19 (7): 696–710.
+</div>
+<div id="ref-Mozur2019" class="csl-entry" role="listitem">
+Mozur, P. 2019. <span>“One Month, 500,000 Face Scans.”</span> <em>New
+York Times</em>.
+</div>
+<div id="ref-Mullainathan2019" class="csl-entry" role="listitem">
+Mullainathan, Sendhil. 2019. <span>“Biased Algorithms Are Easier to Fix
+Than Biased People.”</span> <em>New York Times</em>.
+</div>
+<div id="ref-Mundy2006" class="csl-entry" role="listitem">
+Mundy, Joseph. 2006. <span>“Object Recognition in the Geometric Era: A
+Retrospective.”</span> In <em>Toward Category Level Object
+Recognition</em>, 4170:3–28.
+</div>
+<div id="ref-Murakami2010" class="csl-entry" role="listitem">
+Murakami, I., A. Kitaoka, and H. Ashida. 2010. <span>“Artificial Image
+Oscillation Enhances the Rotating Snakes Illusion.”</span> <em>Journal
+of Vision</em> 6 (6): 551.
+</div>
+<div id="ref-Murphy1986" class="csl-entry" role="listitem">
+Murphy, Christopher J., and Howard C. Howland. 1986. <span>“On the Gekko
+Pupil and Scheiner’s Disc.”</span> <em>Vision Research</em> 26 (5):
+815–17.
+</div>
+<div id="ref-murphy2022" class="csl-entry" role="listitem">
+Murphy, Kevin P. 2022. <em>Probabilistic Machine Learning: An
+Introduction.</em> Cambridge, MA: MIT Press.
+</div>
+<div id="ref-Murphy1999" class="csl-entry" role="listitem">
+Murphy, Kevin, Yair Weiss, and Michael I. Jordan. 1999. <span>“Loopy
+Belief Propagation for Approximate Inference: An Empirical
+Study.”</span> In <em>Proceedings of the Fifteenth Conference on
+Uncertainty in Artificial Intelligence</em>, 467–75.
+</div>
+<div id="ref-SilbermanECCV12" class="csl-entry" role="listitem">
+Nathan Silberman, Pushmeet Kohli, Derek Hoiem, and Rob Fergus. 2012.
+<span>“Indoor Segmentation and Support Inference from RGBD
+Images.”</span> In <em>Eccv</em>.
+</div>
+<div id="ref-venusta" class="csl-entry" role="listitem">
+Navez, B. n.d. <a href="https://commons.wikimedia.org/w/index.php?curid=855487">https://commons.wikimedia.org/w/index.php?curid=855487</a>.
+</div>
+<div id="ref-Nayar1991" class="csl-entry" role="listitem">
+Nayar, Shree K., Katsushi Ikeuchi, and Takeo Kanade. 1991. <span>“Shape
+from Interreflections.”</span> <em>Ijcv</em> 6 (3): 173–95.
+</div>
+<div id="ref-Necker1832" class="csl-entry" role="listitem">
+Necker, L. A. 2005. <span>“Observations on Some Remarkable Optical
+Phaenomena Seen in Switzerland; and on an Optical Phaenomenon Which
+Occurs on Viewing a Figure of a Crystal or Geometrical Solid.”</span>
+<em>London and Edinburgh Philosophical Magazine and Journal of
+Science</em> 5 (1): 329–37.
+</div>
+<div id="ref-Nene1996" class="csl-entry" role="listitem">
+Nene, Samer A., Shree K. Nayar, and Hiroshi Murase. 1996.
+<span>“Columbia Object Image Library (COIL-20).”</span> Department of
+Computer Science, Columbia University.
+</div>
+<div id="ref-ng2002" class="csl-entry" role="listitem">
+Ng, Andrew Y., Michael I. Jordan, and Yair Weiss. 2001. <span>“On
+Spectral Clustering: Analysis and an Algorithm.”</span> In
+<em>Nips</em>, 849–56.
+</div>
+<div id="ref-Nicodemus1965" class="csl-entry" role="listitem">
+Nicodemus, Fred E. 1965. <span>“Directional Reflectance and Emissivity
+of an Opaque Surface.”</span> <em>Applied Optics</em> 4: 767–75.
+</div>
+<div id="ref-Noble2018" class="csl-entry" role="listitem">
+Noble, Safiya Umoja. 2018. <em>Algorithms of Oppression.</em> NYU Press,
+Inc.
+</div>
+<div id="ref-olah2017feature" class="csl-entry" role="listitem">
+Olah, Chris, Alexander Mordvintsev, and Ludwig Schubert. 2017.
+<span>“Feature Visualization.”</span> <em>Distill</em> 2 (11): e7.
+</div>
+<div id="ref-oliva01" class="csl-entry" role="listitem">
+Oliva, A., and A. Torralba. 2001. <span>“Modeling the Shape of the
+Scene: A Holistic Representation of the Spatial Envelope.”</span>
+<em>International Journal of Computer Vision</em> 42(3): 145–75.
+</div>
+<div id="ref-oord2018representation" class="csl-entry" role="listitem">
+Oord, Aaron van den, Yazhe Li, and Oriol Vinyals. 2018.
+<span>“Representation Learning with Contrastive Predictive
+Coding.”</span> <a href="https://arxiv.org/abs/1807.03748">https://arxiv.org/abs/1807.03748</a>.
+</div>
+<div id="ref-openai2023gpt4" class="csl-entry" role="listitem">
+OpenAI. 2023. <span>“GPT-4 Technical Report.”</span> <a href="https://arxiv.org/abs/2303.08774">https://arxiv.org/abs/2303.08774</a>.
+</div>
+<div id="ref-openai2023gpt4v" class="csl-entry" role="listitem">
+———. 2024. <span>“GPT-4V(ision) System Card.”</span>
+</div>
+<div id="ref-Oppenheim1981" class="csl-entry" role="listitem">
+Oppenheim, A. V., and J. S. Lim. 1981. <span>“The Importance of Phase in
+Signals.”</span> <em>Proceedings of the IEEE</em> 69 (5): 529–41.
+</div>
+<div id="ref-Oppenheim1996" class="csl-entry" role="listitem">
+Oppenheim, Alan V., Alan S. Willsky, and S. Hamid Nawab. 1996.
+<em>Signals and Systems, 2nd Ed.</em> Hoboken, NJ: Prentice-Hall.
+</div>
+<div id="ref-ordonez2011im2text" class="csl-entry" role="listitem">
+Ordonez, Vicente, Girish Kulkarni, and Tamara Berg. 2011.
+<span>“Im2text: Describing Images Using 1 Million Captioned
+Photographs.”</span> In <em>Nips</em>. Vol. 24.
+</div>
+<div id="ref-Oren1994" class="csl-entry" role="listitem">
+Oren, M., and S. K. Nayar. 1994. <span>“Generalization of Lambert’s
+Reflection Model.”</span> In <em>ACM SIGGRAPH: Proceedings of the Annual
+Conference on Computer Graphics and Interactive Techniques</em>, 239–46.
+</div>
+<div id="ref-Orwell1948" class="csl-entry" role="listitem">
+Orwell, George. 1948. <em>1984.</em> Prabhat Prakashan.
+</div>
+<div id="ref-mcbook" class="csl-entry" role="listitem">
+Owen, Art B. 2013. <em>Monte Carlo Theory, Methods and Examples.</em> <a href="https://artowen.su.domains/mc/">https://artowen.su.domains/mc/</a>.
+</div>
+<div id="ref-Palmer94" class="csl-entry" role="listitem">
+Palmer, Irvin. 1994. <span>“Rethinking Perceptual Organization: The Role
+of Uniform Connectedness.”</span> <em>Psychonomic Bulletin &amp;
+Review.</em> 1 (1).
+</div>
+<div id="ref-Palmer1981" class="csl-entry" role="listitem">
+Palmer, S., E. Rosch, and P. Chase. 1981. <span>“Canonical Perspective
+and the Perception of Objects.”</span> <em>International Symposium on
+Attention and Performance (Attention and Performance IX).</em>, 135–51.
+</div>
+<div id="ref-Palmer1999" class="csl-entry" role="listitem">
+Palmer, Stephen E. 1999. <em>Vision Science: Photons to
+Phenomenology.</em> Cambridge, MA: MIT Press.
+</div>
+<div id="ref-Munsell2020" class="csl-entry" role="listitem">
+Pantone. 2020. <span>“Munsell USDA Frozen French Fry Standard.”</span>
+<a href="https://www.pantone.com/products/munsell/munsell-usda-frozen-french-fry-standard">https://www.pantone.com/products/munsell/munsell-usda-frozen-french-fry-standard</a>.
+</div>
+<div id="ref-Papert66" class="csl-entry" role="listitem">
+Papert, Seymour. 1966. <span>“The Summer Vision Project.”</span> MIT AI
+Memo 100. Massachusetts Institute of Technology, Project Mac.
+</div>
+<div id="ref-cvpr2018citizen" class="csl-entry" role="listitem">
+Parikh, Devi, and Dhruv Batra. 2018. <span>“CVPR18 Workshop Panel: How
+to Be a Good Citizen of the CVPR Community.”</span>
+</div>
+<div id="ref-Paris2009" class="csl-entry" role="listitem">
+Paris, Sylvain, Pierre Kornprobst, Jack Tumblin, and Frédo Durand. 2009.
+<em>Bilateral Filtering: Theory and Applications.</em> Now Publishers.
+</div>
+<div id="ref-parish2001procedural" class="csl-entry" role="listitem">
+Parish, Yoav I. H., and Pascal Müller. 2001. <span>“Procedural Modeling
+of Cities.”</span> In <em>Proceedings of the 28th Annual Conference on
+Computer Graphics and Interactive Techniques</em>, 301–8.
+</div>
+<div id="ref-pathak2017curiosity" class="csl-entry" role="listitem">
+Pathak, Deepak, Pulkit Agrawal, Alexei A Efros, and Trevor Darrell.
+2017. <span>“Curiosity-Driven Exploration by Self-Supervised
+Prediction.”</span> In <em>Icml</em>, 2778–87.
+</div>
+<div id="ref-pathak2016context" class="csl-entry" role="listitem">
+Pathak, Deepak, Philipp Krahenbuhl, Jeff Donahue, Trevor Darrell, and
+Alexei A Efros. 2016. <span>“Context Encoders: Feature Learning by
+Inpainting.”</span> In <em>Cvpr</em>, 2536–44.
+</div>
+<div id="ref-Pell2007" class="csl-entry" role="listitem">
+Pell, Denis G, Patrick Cavanagh, Robert Desimone, Bosco Tjan, and Anne
+Treisman. 2007. <span>“Crowding: Including Illusory Conjunctions,
+Surround Suppression, and Attention.”</span> <em>Journal of Vision</em>
+7 (2): 1.
+</div>
+<div id="ref-Pentland90" class="csl-entry" role="listitem">
+Pentland, A. P. 1990. <span>“Linear Shape from Shading.”</span>
+<em>International Journal of Computer Vision</em> 1 (4): 153–62.
+</div>
+<div id="ref-Perona91" class="csl-entry" role="listitem">
+Perona, P. 1995. <span>“Deformable Kernels for Early Vision.”</span>
+<em>IEEE Transactions on Pattern Analysis and Machine Intelligence</em>
+17 (5): 488–99.
+</div>
+<div id="ref-Perona90b" class="csl-entry" role="listitem">
+Perona, P., and J. Malik. 1990a. <span>“Detecting and Localizing Edges
+Composed of Steps, Peaks and Roofs.”</span> In <em>Proceedings of the
+IEEE/CVF International Conference on Computer Vision</em>.
+</div>
+<div id="ref-Perona1990" class="csl-entry" role="listitem">
+———. 1990b. <span>“Scale-Space and Edge Detection Using Anisotropic
+Diffusion.”</span> <em>IEEE Transactions on Pattern Analysis and Machine
+Intelligence</em> 12 (7): 629–39.
+</div>
+<div id="ref-Phong1975" class="csl-entry" role="listitem">
+Phong, Bui Tuong. 1975. <span>“Illumination for Computer Generated
+Pictures.”</span> <em>Commun. ACM</em> 18 (6): 311–17.
+</div>
+<div id="ref-mnsomero" class="csl-entry" role="listitem">
+Photos, MN. n.d. <a href="http://www.flickr.com/photos/mnsomero/2738807250/">http://www.flickr.com/photos/mnsomero/2738807250/</a>.
+</div>
+<div id="ref-Plato360bc" class="csl-entry" role="listitem">
+Plato. 360 BCE. Translated by Benjamin Jowett. <a href="https://classics.mit.edu/Plato/timaeus.html">https://classics.mit.edu/Plato/timaeus.html</a>.
+</div>
+<div id="ref-Poggio85" class="csl-entry" role="listitem">
+Poggio, T., V. Torre, and C. Koch. 1985. <span>“Computational Vision and
+Regularization Theory.”</span> <em>Nature</em> 317 (26): 314–139.
+</div>
+<div id="ref-Pollefeys99" class="csl-entry" role="listitem">
+Pollefeys, M., R. Koch, and L. Van Gool. 1999. <span>“A Simple and
+Efficient Rectification Method for General Motion.”</span> In
+<em>Proceedings of the IEEE/CVF International Conference on Computer
+Vision</em>, 496–501.
+</div>
+<div id="ref-Portilla2000" class="csl-entry" role="listitem">
+Portilla, J., and E. P. Simoncelli. 2000. <span>“A Parametric Texture
+Model Based on Joint Statistics of Complex Wavelet Coefficients.”</span>
+<em>International Journal of Computer Vision</em> 40 (1): 49–71.
+</div>
+<div id="ref-princeCVMLI2012" class="csl-entry" role="listitem">
+Prince, S. J. D. 2012. <em>Computer Vision: Models Learning and
+Inference.</em> <span>Cambridge University Press</span>.
+</div>
+<div id="ref-radford2021learning" class="csl-entry" role="listitem">
+Radford, Alec, Jong Wook Kim, Chris Hallacy, Aditya Ramesh, Gabriel Goh,
+Sandhini Agarwal, Girish Sastry, et al. 2021. <span>“Learning
+Transferable Visual Models from Natural Language Supervision.”</span> In
+<em>Icml</em>, 8748–63.
+</div>
+<div id="ref-Ramaswamy2021b" class="csl-entry" role="listitem">
+Ramaswamy, Vikram V., William T. Freeman, Fei-Fei Li, Pietro Perona,
+Antonio Torralba, and Olga Russakovsky. 2021. <span>“The Future of
+Computer Vision Datasets.”</span> Computer Vision and Pattern
+Recognition Workshop.
+</div>
+<div id="ref-Ramaswamy2021" class="csl-entry" role="listitem">
+Ramaswamy, Vikram V., Sunnie S. Y. Kim, and Olga Russakovsky. 2021.
+<span>“Fair Attribute Classification Through Latent Space
+de-Biasing.”</span> In <em>Proceedings of the IEEE/CVF Computer Vision
+and Pattern Recognition</em>.
+</div>
+<div id="ref-ramesh2022hierarchical" class="csl-entry" role="listitem">
+Ramesh, Aditya, Prafulla Dhariwal, Alex Nichol, Casey Chu, and Mark
+Chen. 2022. <span>“Hierarchical Text-Conditional Image Generation with
+Clip Latents.”</span> <a href="https://arxiv.org/abs/2204.06125">https://arxiv.org/abs/2204.06125</a>.
+</div>
+<div id="ref-dalle1" class="csl-entry" role="listitem">
+Ramesh, Aditya, Mikhail Pavlov, Gabriel Goh, Scott Gray, Chelsea Voss,
+Alec Radford, Mark Chen, and Ilya Sutskever. 2021. <span>“Zero-Shot
+Text-to-Image Generation.”</span> In <em>Icml</em>, 8821–31.
+</div>
+<div id="ref-cajal1893retine" class="csl-entry" role="listitem">
+Ramón y Cajal, S. 1893. <span>“La Rétine Des Vertébrés.”</span>
+<em>Cellule</em> 9: 119–255.
+</div>
+<div id="ref-Ranftl2021" class="csl-entry" role="listitem">
+Ranftl, René, Alexey Bochkovskiy, and Vladlen Koltun. 2021.
+<span>“Vision Transformers for Dense Prediction.”</span> In
+<em>Iccv</em>.
+</div>
+<div id="ref-Ranftl2022" class="csl-entry" role="listitem">
+Ranftl, René, Katrin Lasinger, David Hafner, Konrad Schindler, and
+Vladlen Koltun. 2022. <span>“Towards Robust Monocular Depth Estimation:
+Mixing Datasets for Zero-Shot Cross-Dataset Transfer.”</span>
+<em>Pami</em> 44 (3).
+</div>
+<div id="ref-recasens2021broaden" class="csl-entry" role="listitem">
+Recasens, Adrià, Pauline Luc, Jean-Baptiste Alayrac, Luyu Wang, Florian
+Strub, Corentin Tallec, Mateusz Malinowski, et al. 2021. <span>“Broaden
+Your Views for Self-Supervised Video Learning.”</span> <em>Iccv</em>.
+</div>
+<div id="ref-Redmon2016" class="csl-entry" role="listitem">
+Redmon, J., S. Divvala, R. Girshick, and A. Farhadi. 2016. <span>“You
+Only Look Once: Unified, Real-Time Object Detection.”</span> In
+<em>Cvpr</em>, 779–88.
+</div>
+<div id="ref-Ren2015" class="csl-entry" role="listitem">
+Ren, Shaoqing, Kaiming He, Ross B. Girshick, and Jian Sun. 2015.
+<span>“Faster r-CNN: Towards Real-Time Object Detection with Region
+Proposal Networks.”</span> In <em>Nips</em>, 91–99.
+</div>
+<div id="ref-rescorla1972theory" class="csl-entry" role="listitem">
+Rescorla, Robert A. 1972. <span>“A Theory of Pavlovian Conditioning:
+Variations in the Effectiveness of Reinforcement and
+Non-Reinforcement.”</span> <em>Classical Conditioning, Current Research
+and Theory</em> 2: 64–69.
+</div>
+<div id="ref-Roberts63" class="csl-entry" role="listitem">
+Roberts, Lawrence G. 1963. <em>Machine Perception of Three-Dimensional
+Solids.</em> Outstanding Dissertations in the Computer Sciences. New
+York: Garland Publishing.
+</div>
+<div id="ref-rodríguezmuñoz2022aliasing" class="csl-entry" role="listitem">
+Rodríguez-Muñoz, Adrián, and Antonio Torralba. 2022. <span>“Aliasing Is
+a Driver of Adversarial Attacks.”</span> <a href="https://arxiv.org/abs/2212.11760">https://arxiv.org/abs/2212.11760</a>.
+</div>
+<div id="ref-Rogaway2015" class="csl-entry" role="listitem">
+Rogaway, P. 2015. <span>“The Moral Character of Cryptographic
+Work?”</span> <em>International Association for Cryptologic
+Research</em>.
+</div>
+<div id="ref-rombach2022high" class="csl-entry" role="listitem">
+Rombach, Robin, Andreas Blattmann, Dominik Lorenz, Patrick Esser, and
+Björn Ommer. 2022. <span>“High-Resolution Image Synthesis with Latent
+Diffusion Models.”</span> In <em>Cvpr</em>, 10684–95.
+</div>
+<div id="ref-ronneberger2015u" class="csl-entry" role="listitem">
+Ronneberger, Olaf, Philipp Fischer, and Thomas Brox. 2015. <span>“U-Net:
+Convolutional Networks for Biomedical Image Segmentation.”</span> In
+<em>International Conference on Medical Image Computing and
+Computer-Assisted Intervention</em>, 234–41. Springer.
+</div>
+<div id="ref-Rosch1978" class="csl-entry" role="listitem">
+Rosch, Eleanor. 1978. <em>Principles of Categorization.</em> De Gruyter
+Mouton.
+</div>
+<div id="ref-Rosch1976BasicOI" class="csl-entry" role="listitem">
+Rosch, Eleanor, Carolyn B. Mervis, Wayne D. Gray, D M Johnson, and Penny
+Boyes-Braem. 1976. <span>“Basic Objects in Natural Categories.”</span>
+<em>Cognitive Psychology</em> 8: 382–439.
+</div>
+<div id="ref-rosenblatt1958perceptron" class="csl-entry" role="listitem">
+Rosenblatt, Frank. 1958. <span>“The Perceptron: A Probabilistic Model
+for Information Storage and Organization in the Brain.”</span>
+<em>Psychological Review</em> 65 (6): 386.
+</div>
+<div id="ref-Rowley1996" class="csl-entry" role="listitem">
+Rowley, Henry, Shumeet Baluja, and Takeo Kanade. 1996. <span>“Neural
+Network-Based Face Detection.”</span>
+</div>
+<div id="ref-Rublee2011" class="csl-entry" role="listitem">
+Rublee, Ethan, Vincent Rabaud, Kurt Konolige, and Gary Bradski. 2011.
+<span>“ORB: An Efficient Alternative to SIFT or SURF.”</span> In
+<em>Iccv</em>, 2564–71.
+</div>
+<div id="ref-Ruderman1997" class="csl-entry" role="listitem">
+Ruderman, D. L. 1997. <span>“Origins of Scaling in Natural
+Images.”</span> <em>Vision Research</em> 37 (23): 3385–98.
+</div>
+<div id="ref-Rumelhart86" class="csl-entry" role="listitem">
+Rumelhart, D. E., and J. L. McClelland, eds. 1986. <em>Parallel
+Distributed Processing.</em> Cambridge, MA: MIT Press.
+</div>
+<div id="ref-rumelhart1985learning" class="csl-entry" role="listitem">
+Rumelhart, David E., Geoffrey E. Hinton, and Ronald J. Williams. 1985.
+<span>“Learning Internal Representations by Error Propagation.”</span>
+California Univ San Diego Inst for Cognitive Science.
+</div>
+<div id="ref-russakovsky2015imagenet" class="csl-entry" role="listitem">
+Russakovsky, Olga, Jia Deng, Hao Su, Jonathan Krause, Sanjeev Satheesh,
+Sean Ma, Zhiheng Huang, et al. 2015. <span>“Imagenet Large Scale Visual
+Recognition Challenge.”</span> <em>Ijcv</em> 115 (3): 211–52.
+</div>
+<div id="ref-Russell2008" class="csl-entry" role="listitem">
+Russell, B. C., A. Torralba, K. P. Murphy, and W. T. Freeman. 2008.
+<span>“LabelMe: A Database and Web-Based Tool for Image
+Annotation.”</span> <em>International Journal of Computer Vision</em>
+77: 157–73.
+</div>
+<div id="ref-salimans2017evolution" class="csl-entry" role="listitem">
+Salimans, Tim, Jonathan Ho, Xi Chen, Szymon Sidor, and Ilya Sutskever.
+2017. <span>“Evolution Strategies as a Scalable Alternative to
+Reinforcement Learning.”</span> <a href="https://arxiv.org/abs/1703.03864">https://arxiv.org/abs/1703.03864</a>.
+</div>
+<div id="ref-Sattigeri2019" class="csl-entry" role="listitem">
+Sattigeri, Prasanna, Samuel C. Hoffman, Vijil Chenthamarakshan, and Kush
+R. Varshney. 2019. <span>“Fairness GAN: Generating Datasets with
+Fairness Properties Using a Generative Adversarial Network.”</span> In
+<em>Intl. Conf. On Learning Representations (ICLR) Workshop</em>.
+</div>
+<div id="ref-Savinov2017" class="csl-entry" role="listitem">
+Savinov, N., A. Seki, L. Ladicky, T. Sattler, and M. Pollefeys. 2017.
+<span>“Quad-Networks: Unsupervised Learning to Rank for Interest Point
+Detection.”</span> In <em>Cvpr</em>, 3929–37.
+</div>
+<div id="ref-Saxena2008" class="csl-entry" role="listitem">
+Saxena, Ashutosh, Sung H. Chung, and Andrew Y. Ng. 2008. <span>“3-d
+Depth Reconstruction from a Single Still Image.”</span> <em>Ijcv</em> 76
+(1): 53–69.
+</div>
+<div id="ref-Scharstein2002" class="csl-entry" role="listitem">
+Scharstein, D., and R. Szeliski. 2002. <span>“A Taxonomy and Evaluation
+of Dense Two-Frame Stereo Correspondence Algorithms.”</span>
+<em>International Journal of Computer Vision</em> 47.
+</div>
+<div id="ref-Schmid2000" class="csl-entry" role="listitem">
+Schmid, Cordelia, Roger Mohr, and Christian Bauckhage. 2000.
+<span>“Evaluation of Interest Point Detectors.”</span> <em>Ijcv</em> 37
+(2): 151–72.
+</div>
+<div id="ref-scholkopf1998nonlinear" class="csl-entry" role="listitem">
+Schölkopf, Bernhard, Alexander Smola, and Klaus-Robert Müller. 1998.
+<span>“Nonlinear Component Analysis as a Kernel Eigenvalue
+Problem.”</span> <em>Neural Computation</em> 10 (5): 1299–319.
+</div>
+<div id="ref-Schrimpf2020integrative" class="csl-entry" role="listitem">
+Schrimpf, Martin, Jonas Kubilius, Michael J Lee, N Apurva Ratan Murty,
+Robert Ajemian, and James J DiCarlo. 2020. <span>“Integrative
+Benchmarking to Advance Neurally Mechanistic Models of Human
+Intelligence.”</span> <em>Neuron</em>.
+</div>
+<div id="ref-Shannon1948" class="csl-entry" role="listitem">
+Shannon, C. E. 1948. <span>“A Mathematical Theory of
+Communication.”</span> <em>The Bell System Technical Journal</em> 27
+(3): 379–423.
+</div>
+<div id="ref-Shapin2019" class="csl-entry" role="listitem">
+Shapin, S. 2019. <span>“A Theorist of (Not Quite) Everything.”</span>
+<em>The New York Review of Books</em>.
+</div>
+<div id="ref-Shepard90" class="csl-entry" role="listitem">
+Shepard, Roger N. 1990. <em>Mind Sights: Original Visual Illusions,
+Ambiguities, and Other Anomalies, with a Commentary on the Play of Mind
+in Perception and Art.</em> New York: W.H. Freeman; Co.
+</div>
+<div id="ref-Shepard1971aa" class="csl-entry" role="listitem">
+Shepard, Roger N., and Jacqueline Metzler. 1971. <span>“Mental Rotation
+of Three-Dimensional Objects.”</span> <em>Science</em> 171 (3972):
+701–3.
+</div>
+<div id="ref-Sherrington1906" class="csl-entry" role="listitem">
+Sherrington, C S. 1906. <span>“Observations on the Scratch-Reflex in the
+Spinal Dog.”</span> <em>The Journal of Physiology</em> 34 (1-2): 1–50.
+</div>
+<div id="ref-shi2000normalized" class="csl-entry" role="listitem">
+Shi, Jianbo, and Jitendra Malik. 2000. <span>“Normalized Cuts and Image
+Segmentation.”</span> <em>Pami</em> 22 (8): 888–905.
+</div>
+<div id="ref-shi1994goodfeatures" class="csl-entry" role="listitem">
+Shi, Jianbo, and Tomasi. 1994. <span>“Good Features to Track.”</span> In
+<em>Cvpr</em>, 593–600.
+</div>
+<div id="ref-Shi00" class="csl-entry" role="listitem">
+Shi, J., and J. Malik. 2000. <span>“Normalized Cuts and Image
+Segmentation.”</span> <em>IEEE Transactions on Pattern Analysis and
+Machine Intelligence</em> 22 (8): 888–905.
+</div>
+<div id="ref-shirley2009fundamentals" class="csl-entry" role="listitem">
+Shirley, Peter, Michael Ashikhmin, and Steve Marschner. 2009.
+<em>Fundamentals of Computer Graphics.</em> AK Peters/CRC Press.
+</div>
+<div id="ref-silver2016mastering" class="csl-entry" role="listitem">
+Silver, David, Aja Huang, Chris J Maddison, Arthur Guez, Laurent Sifre,
+George Van Den Driessche, Julian Schrittwieser, et al. 2016.
+<span>“Mastering the Game of Go Ith Deep Neural Networks and Tree
+Search.”</span> <em>Nature</em> 529 (7587): 484–89.
+</div>
+<div id="ref-Simoncelli2005" class="csl-entry" role="listitem">
+Simoncelli, E. P. 2005. <span>“Statistical Modeling of Photographic
+Images.”</span> In <em>Handbook of Image and Video Processing</em>,
+431–41. Academic Press.
+</div>
+<div id="ref-Simoncelli96" class="csl-entry" role="listitem">
+Simoncelli, E. P., and E. H. Adelson. 1996. <span>“Noise Removal via
+<span>B</span>ayesian Wavelet Coring.”</span> In <em>International
+Conference on Image Processing</em>, 379–82.
+</div>
+<div id="ref-Simoncelli95" class="csl-entry" role="listitem">
+Simoncelli, E. P., and W. T. Freeman. 1995. <span>“The Steerable
+Pyramid: A Flexible Architecture for Multi-Scale Derivative
+Computation.”</span> In <em>International Conference on Image
+Processing</em>.
+</div>
+<div id="ref-Simoncelli92" class="csl-entry" role="listitem">
+Simoncelli, E. P., W. T. Freeman, E. H. Adelson, and D. J. Heeger. 1992.
+<span>“Shiftable Multi-Scale Transforms.”</span> <em>IEEE Transactions
+on Information Theory</em> 2 (38): 587–607.
+</div>
+<div id="ref-Simoncelli90subbandimage" class="csl-entry" role="listitem">
+Simoncelli, Eero P., and Edward H. Adelson. 1990. <span>“Subband Image
+Coding with Hexagonal Quadrature Mirror Filters.”</span> In <em>Picture
+Coding Symposium</em>.
+</div>
+<div id="ref-vgg16" class="csl-entry" role="listitem">
+Simonyan, Karen, and Andrew Zisserman. 2015. <span>“Very Deep
+Convolutional Networks for Large-Scale Image Recognition.”</span> In
+<em>Iclr</em>.
+</div>
+<div id="ref-sitzmann2019siren" class="csl-entry" role="listitem">
+Sitzmann, Vincent, Julien N. P. Martel, Alexander W. Bergman, David B.
+Lindell, and Gordon Wetzstein. 2020. <span>“Implicit Neural
+Representations with Periodic Activation Functions.”</span> In
+<em>Nips</em>.
+</div>
+<div id="ref-2001alhacen" class="csl-entry" role="listitem">
+Smith, A. M. 2001. <em>Alhacen’s Theory of Visual Perception: A Critical
+Edition, with English Translation and Commentary, of the First Three
+Books of Alhacen’s de Aspectibus, the Medieval Latin Version of Ibn
+Al-Haytham’s Kitab Al-Manazir.</em> v. 91, pt. 4. American Philosophical
+Society.
+</div>
+<div id="ref-Snavely2006" class="csl-entry" role="listitem">
+Snavely, Noah, Steven M. Seitz, and Richard Szeliski. 2006. <span>“Photo
+Tourism: Exploring Photo Collections in 3D.”</span> In
+<em>Siggraph</em>, 835–46.
+</div>
+<div id="ref-snell2017learning" class="csl-entry" role="listitem">
+Snell, Jake, Karl Ridgeway, Renjie Liao, Brett D Roads, Michael C Mozer,
+and Richard S Zemel. 2017. <span>“Learning to Generate Images with
+Perceptual Similarity Metrics.”</span> In <em>Icip</em>, 4277–81. IEEE.
+</div>
+<div id="ref-soatto2013actionable" class="csl-entry" role="listitem">
+Soatto, Stefano. 2013. <span>“Actionable Information in Vision.”</span>
+In <em>Machine Learning for Computer Vision</em>, 17–48. Springer.
+</div>
+<div id="ref-sohl2015deep" class="csl-entry" role="listitem">
+Sohl-Dickstein, Jascha, Eric Weiss, Niru Maheswaranathan, and Surya
+Ganguli. 2015. <span>“Deep Unsupervised Learning Using Nonequilibrium
+Thermodynamics.”</span> In <em>Icml</em>, 2256–65.
+</div>
+<div id="ref-Sperling2017" class="csl-entry" role="listitem">
+Sperling, George, Son-Hee Lyu, Chia-Huei Tseng, and Zhong-Lin Lu. 2017.
+<span>“<span>The Motion Standstill Illusion.</span>”</span> In <em><span class="nocase">The Oxford Compendium of Visual Illusions</span></em>.
+Oxford University Press.
+</div>
+<div id="ref-Spillmann2014ReceptiveFO" class="csl-entry" role="listitem">
+Spillmann, Lothar. 2014. <span>“Receptive Fields of Visual Neurons: The
+Early Years.”</span> <em>Perception</em> 43: 1145–76.
+</div>
+<div id="ref-srivastava2015highway" class="csl-entry" role="listitem">
+Srivastava, Rupesh Kumar, Klaus Greff, and Jürgen Schmidhuber. 2015.
+<span>“Highway Networks.”</span> <a href="https://arxiv.org/abs/1505.00387">https://arxiv.org/abs/1505.00387</a>.
+</div>
+<div id="ref-steinman2000phi" class="csl-entry" role="listitem">
+Steinman, Robert M, Zygmunt Pizlo, and Filip J Pizlo. 2000. <span>“Phi
+Is Not Beta, and Why Wertheimer’s Discovery Launched the Gestalt
+Revolution.”</span> <em>Vision Research</em> 40 (17): 2257–64.
+</div>
+<div id="ref-Strunk" class="csl-entry" role="listitem">
+Strunk, William, and E. B. White. 1999. <em>The Elements of Style.</em>
+Boston: Allyn; Bacon.
+</div>
+<div id="ref-Sturm1996" class="csl-entry" role="listitem">
+Sturm, Peter, and Bill Triggs. 1996. <span>“A Factorization Based
+Algorithm for Multi-Image Projective Structure and Motion.”</span> In
+<em>Eccv</em>, 709–20.
+</div>
+<div id="ref-suris2023vipergpt" class="csl-entry" role="listitem">
+Surís, Dídac, Sachit Menon, and Carl Vondrick. 2023. <span>“ViperGPT:
+Visual Inference via Python Execution for Reasoning.”</span> In
+<em>Iccv</em>.
+</div>
+<div id="ref-dataindisguise" class="csl-entry" role="listitem">
+Sutskever, Ilya. n.d. <a href="https://twitter.com/ilyasut/status/1114658175272095744?s=20">https://twitter.com/ilyasut/status/1114658175272095744?s=20</a>.
+</div>
+<div id="ref-sutton2018reinforcement" class="csl-entry" role="listitem">
+Sutton, Richard S, and Andrew G Barto. 2018. <em>Reinforcement Learning:
+An Introduction.</em> Cambridge, MA: MIT press.
+</div>
+<div id="ref-szegedy2014intriguing" class="csl-entry" role="listitem">
+Szegedy, Christian, Wojciech Zaremba, Ilya Sutskever, Joan Bruna,
+Dumitru Erhan, Ian Goodfellow, and Rob Fergus. 2014. <span>“Intriguing
+Properties of Neural Networks.”</span> In <em>Iclr</em>.
+</div>
+<div id="ref-Szeliski2011" class="csl-entry" role="listitem">
+Szeliski, Richard. 2022. <em>Computer Vision Algorithms and
+Applications.</em> 2nd ed. Springer.
+</div>
+<div id="ref-tancik2020fourier" class="csl-entry" role="listitem">
+Tancik, Matthew, Pratul Srinivasan, Ben Mildenhall, Sara Fridovich-Keil,
+Nithin Raghavan, Utkarsh Singhal, Ravi Ramamoorthi, Jonathan Barron, and
+Ren Ng. 2020. <span>“Fourier Features Let Networks Learn High Frequency
+Functions in Low Dimensional Domains.”</span> In <em>Nips</em>,
+33:7537–47.
+</div>
+<div id="ref-Tarr1989MentalRA" class="csl-entry" role="listitem">
+Tarr, Michael J., and Steven Pinker. 1989. <span>“Mental Rotation and
+Orientation-Dependence in Shape Recognition.”</span> <em>Cognitive
+Psychology</em> 21: 233–82.
+</div>
+<div id="ref-telgarsky2016benefits" class="csl-entry" role="listitem">
+Telgarsky, Matus. 2016. <span>“Benefits of Depth in Neural
+Networks.”</span> In <em>Conference on Learning Theory</em>, 1517–39.
+PMLR.
+</div>
+<div id="ref-Thomson1985" class="csl-entry" role="listitem">
+Thomson, Judith Jarvis. 1985. <span>“The Trolley Problem.”</span>
+<em>The Yale Law Journal</em> 94 (6): 1395–415.
+</div>
+<div id="ref-Tieu00" class="csl-entry" role="listitem">
+Tieu, K., and P. Viola. 2000. <span>“Boosting Image Retrieval.”</span>
+In <em>Proceedings of the IEEE/CVF Computer Vision and Pattern
+Recognition</em>.
+</div>
+<div id="ref-Tomasi92" class="csl-entry" role="listitem">
+Tomasi, C., and T. Kanade. 1992. <span>“Shape and Motion from Image
+Streams Under Orthography: A Factorization Method.”</span>
+<em>International Journal of Computer Vision</em> 9 (2): 137–54.
+</div>
+<div id="ref-Torralba2011" class="csl-entry" role="listitem">
+Torralba, A., and A. Efros. 2011. <span>“Unbiased Look at Dataset
+Bias.”</span> In <em>Proceedings of the IEEE/CVF Computer Vision and
+Pattern Recognition</em>.
+</div>
+<div id="ref-torralba_2009" class="csl-entry" role="listitem">
+Torralba, Antonio. 2009. <span>“How Many Pixels Make an Image?”</span>
+<em>Visual Neuroscience</em> 26 (1): 123–31.
+</div>
+<div id="ref-torralba2008" class="csl-entry" role="listitem">
+Torralba, Antonio, Rob Fergus, and William T. Freeman. 2008. <span>“80
+Million Tiny Images: A Large Data Set for Nonparametric Object and Scene
+Recognition.”</span> <em>Pami</em> 30 (11): 1958–70.
+</div>
+<div id="ref-Torralba2014" class="csl-entry" role="listitem">
+Torralba, Antonio, and William T. Freeman. 2014. <span>“Accidental
+Pinhole and Pinspeck Cameras.”</span> <em>Ijcv</em> 110 (2): 92–112.
+</div>
+<div id="ref-TraerE7856" class="csl-entry" role="listitem">
+Traer, James, and Josh H. McDermott. 2016. <span>“Statistics of Natural
+Reverberation Enable Perceptual Separation of Sound and Space.”</span>
+<em>Proceedings of the National Academy of Sciences</em> 113 (48):
+E7856–65.
+</div>
+<div id="ref-TreismanGelade1980" class="csl-entry" role="listitem">
+Treisman, A M, and G Gelade. 1980. <span>“A Feature-Integration Theory
+of Attention.”</span> <em>Cognit Psychol</em> 12 (1): 97–136.
+</div>
+<div id="ref-Trucco1998" class="csl-entry" role="listitem">
+Trucco, Emanuele, and Alessandro Verri. 1998. <em>Introductory
+Techniques for 3-d Computer Vision.</em> USA: Prentice Hall PTR.
+</div>
+<div id="ref-turing2009computing" class="csl-entry" role="listitem">
+Turing, Alan M. 2009. <em>Computing Machinery and Intelligence.</em>
+Springer.
+</div>
+<div id="ref-Tylecek13" class="csl-entry" role="listitem">
+Tyleček, Radim, and Radim Šára. 2013. <span>“Spatial Pattern Templates
+for Recognition of Objects with Regular Structure.”</span> In
+<em>Proceedings German Conference on Pattern Recognition</em>.
+Saarbrucken, Germany.
+</div>
+<div id="ref-tzeng2017adversarial" class="csl-entry" role="listitem">
+Tzeng, Eric, Judy Hoffman, Kate Saenko, and Trevor Darrell. 2017.
+<span>“Adversarial Discriminative Domain Adaptation.”</span> In
+<em>Cvpr</em>, 7167–76.
+</div>
+<div id="ref-Uijlings2013" class="csl-entry" role="listitem">
+Uijlings, Jasper R. R., Koen E. A. van de Sande, Theo Gevers, and Arnold
+W. M. Smeulders. 2013. <span>“Selective Search for Object
+Recognition.”</span> <em>Ijcv</em> 104 (2): 154–71.
+</div>
+<div id="ref-Ullman1979" class="csl-entry" role="listitem">
+Ullman, S., and Sydney Brenner. 1979. <span>“The Interpretation of
+Structure from Motion.”</span> <em>Proceedings of the Royal Society of
+London. Series B. Biological Sciences</em> 203 (1153): 405–26.
+</div>
+<div id="ref-Ullman2000" class="csl-entry" role="listitem">
+Ullman, Shimon. 2000. <em>High-Level Vision.</em> Cambridge, MA: MIT
+Press.
+</div>
+<div id="ref-VANDERSCHAAF1996" class="csl-entry" role="listitem">
+van der Schaaf, A., and J. H. van Hateren. 1996. <span>“Modelling the
+Power Spectra of Natural Images: Statistics and Information.”</span>
+<em>Vision Research</em> 36 (17): 2759–70.
+</div>
+<div id="ref-Vanessaezekowitz2007" class="csl-entry" role="listitem">
+Vanessaezekowitz. 1993. <span>“Eye Cone Responses.”</span> <a href="https://commons.wikimedia.org/wiki/File:Cones_SMJ2_E.svg">https://commons.wikimedia.org/wiki/File:Cones_SMJ2_E.svg</a>.
+</div>
+<div id="ref-vaswani2017attention" class="csl-entry" role="listitem">
+Vaswani, Ashish, Noam Shazeer, Niki Parmar, Jakob Uszkoreit, Llion
+Jones, Aidan N Gomez, Łukasz Kaiser, and Illia Polosukhin. 2017.
+<span>“Attention Is All You Need.”</span> In <em>Nips</em>, 5998–6008.
+</div>
+<div id="ref-vincent2008extracting" class="csl-entry" role="listitem">
+Vincent, Pascal, Hugo Larochelle, Yoshua Bengio, and Pierre-Antoine
+Manzagol. 2008. <span>“Extracting and Composing Robust Features with
+Denoising Autoencoders.”</span> In <em>Icml</em>, 1096–1103.
+</div>
+<div id="ref-Viola01" class="csl-entry" role="listitem">
+Viola, P., and M. Jones. 2001. <span>“Rapid Object Detection Using a
+Boosted Cascade of Simple Classifiers.”</span> In <em>Proceedings of the
+IEEE/CVF Computer Vision and Pattern Recognition</em>.
+</div>
+<div id="ref-Waltz1972GeneratingSD" class="csl-entry" role="listitem">
+Waltz, David L. 1972. <span>“Generating Semantic Descriptions from
+Drawings of Scenes with Shadows.”</span> PhD Thesis, Artificial
+Intelligence Lab Memo. Massachusetts Institute of Technology.
+</div>
+<div id="ref-Wandell95" class="csl-entry" role="listitem">
+Wandell, Brian. 1995. <em>Foundations of Vision.</em> Sinauer Assoc.
+</div>
+<div id="ref-wang2020fully" class="csl-entry" role="listitem">
+Wang, Dequan, Evan Shelhamer, Shaoteng Liu, Bruno Olshausen, and Trevor
+Darrell. 2020. <span>“Fully Test-Time Adaptation by Entropy
+Minimization.”</span> <a href="https://arxiv.org/abs/2006.10726">https://arxiv.org/abs/2006.10726</a>.
+</div>
+<div id="ref-Wang1994" class="csl-entry" role="listitem">
+Wang, J. Y. A., and E. H. Adelson. 1994. <span>“Representing Moving
+Images with Layers.”</span> <em>IEEE Transactions on Image
+Processing</em> 3 (5): 625–38.
+</div>
+<div id="ref-wang2020hypersphere" class="csl-entry" role="listitem">
+Wang, Tongzhou, and Phillip Isola. 2020. <span>“Understanding
+Contrastive Representation Learning Through Alignment and Uniformity on
+the Hypersphere.”</span> In <em>Icml</em>, 9929–39.
+</div>
+<div id="ref-Wang2020" class="csl-entry" role="listitem">
+Wang, Zeyu, Klint Qinami, Ioannis Christos Karakozis, Kyle Genova, Prem
+Nair, Kenji Hata, and Olga Russakovsky. 2020. <span>“Towards Fairness in
+Visual Recognition: Effective Strategies for Bias Mitigation.”</span> In
+<em>Proceedings of the IEEE/CVF Computer Vision and Pattern
+Recognition</em>.
+</div>
+<div id="ref-Weber2000" class="csl-entry" role="listitem">
+Weber, M., M. Welling, and P. Perona. 2000. <span>“Towards Automatic
+Discovery of Object Categories.”</span> In <em>Proceedings of the
+IEEE/CVF Computer Vision and Pattern Recognition</em>, 2:101–8.
+</div>
+<div id="ref-wei2020multi" class="csl-entry" role="listitem">
+Wei, Xi, Tianzhu Zhang, Yan Li, Yongdong Zhang, and Feng Wu. 2020.
+<span>“Multi-Modality Cross Attention Network for Image and Sentence
+Matching.”</span> In <em>Cvpr</em>, 10941–50.
+</div>
+<div id="ref-Weiss01derivingintrinsic" class="csl-entry" role="listitem">
+Weiss, Yair. 2001. <span>“Deriving Intrinsic Images from Image
+Sequences.”</span> In <em>Iccv</em>, 2:68–75.
+</div>
+<div id="ref-yair98" class="csl-entry" role="listitem">
+Weiss, Yair, and Edward H. Adelson. 1998. <span>“Slow and Smooth: A
+Bayesian Theory for the Combination of Local Motion Signals in Human
+Vision.”</span> MIT.
+</div>
+<div id="ref-wertheimer1912experimentelle" class="csl-entry" role="listitem">
+Wertheimer, Max. 1912. <span>“Experimentelle Studien Uber Das Sehen von
+Bewegung.”</span> <em>Zeitschrift Fur Psychologie</em> 61.
+</div>
+<div id="ref-Wiesel1981" class="csl-entry" role="listitem">
+Wiesel, T. N. 1982. <span>“The Postnatal Development of the Visual
+Cortex and the Influence of Environment.”</span> <em>Nature</em> 299:
+583–91.
+</div>
+<div id="ref-wikiRectification2021" class="csl-entry" role="listitem">
+Wikipedia. 2021b. <a href="https://en.wikipedia.org/wiki/Image_rectification">https://en.wikipedia.org/wiki/Image_rectification</a>.
+</div>
+<div id="ref-wikiHelmholtz2021" class="csl-entry" role="listitem">
+———. 2021a. <a href="https://en.wikipedia.org/wiki/Hermann_von_Helmholtz">https://en.wikipedia.org/wiki/Hermann_von_Helmholtz</a>.
+</div>
+<div id="ref-Lance1983" class="csl-entry" role="listitem">
+Williams, Lance. 1983. <span>“Pyramidal Parametrics.”</span> In
+<em>Siggraph</em>, 1–11.
+</div>
+<div id="ref-WinstonSpeaks" class="csl-entry" role="listitem">
+Winston, Patrick. 2016. <span>“How to Speak.”</span> <a href="https://vimeo.com/101543862">https://vimeo.com/101543862</a>.
+</div>
+<div id="ref-Witkin81" class="csl-entry" role="listitem">
+Witkin, A. P. 1981. <span>“Recovering Surface Shape and Orientation from
+Texture.”</span> <em>Artificial Intelligence</em> 17: 17–45.
+</div>
+<div id="ref-wolfe2000visual" class="csl-entry" role="listitem">
+Wolfe, Jeremy M. 2000. <span>“Visual Attention.”</span> <em>Seeing</em>,
+335–86.
+</div>
+<div id="ref-wolfe2007" class="csl-entry" role="listitem">
+———. 2007. <span>“Guided Search 4.0: Current Progress with a Model of
+Visual Search.”</span> In <em><span class="nocase">Integrated Models of
+Cognitive Systems</span></em>. Oxford University Press.
+</div>
+<div id="ref-wu2023visual" class="csl-entry" role="listitem">
+Wu, Chenfei, Shengming Yin, Weizhen Qi, Xiaodong Wang, Zecheng Tang, and
+Nan Duan. 2023. <span>“Visual ChatGPT: Talking, Drawing and Editing with
+Visual Foundation Models.”</span> <a href="https://arxiv.org/abs/2303.04671">https://arxiv.org/abs/2303.04671</a>.
+</div>
+<div id="ref-Wu1982" class="csl-entry" role="listitem">
+Wu, Fa-Yueh. 1982. <span>“The Potts Model.”</span> <em>Rev. Mod.
+Phys.</em> 54 (1): 235–68.
+</div>
+<div id="ref-Xian2018" class="csl-entry" role="listitem">
+Xian, Ke, Chunhua Shen, Zhiguo Cao, Hao Lu, Yang Xiao, Ruibo Li, and
+Zhenbo Luo. 2018. <span>“Monocular Relative Depth Perception with Web
+Stereo Data Supervision.”</span> In <em>Cvpr</em>, 311–20.
+</div>
+<div id="ref-Yedidia00b" class="csl-entry" role="listitem">
+Yedidia, J. S., W. T. Freeman, and Y. Weiss. 2001. <span>“Generalized
+Belief Propagation.”</span> In <em>Nips</em>, 13:689–95.
+</div>
+<div id="ref-yi2017dualgan" class="csl-entry" role="listitem">
+Yi, Zili, Hao Zhang, Ping Tan, and Minglun Gong. 2017. <span>“Dualgan:
+Unsupervised Dual Learning for Image-to-Image Translation.”</span> In
+<em>Iccv</em>, 2849–57.
+</div>
+<div id="ref-Zabih2004" class="csl-entry" role="listitem">
+Zabih, R., and V. Komogorov. 2004. <span>“What Energy Functions Can Be
+Minimized via Graph Cuts?”</span> In <em>European Conf. Computer
+Vision</em>, 26:147–59.
+</div>
+<div id="ref-Zbontar2015" class="csl-entry" role="listitem">
+Zbontar, J., and Y. LeCun. 2015. <span>“Computing the Stereo Matching
+Cost with a Convolutional Neural Network.”</span> In <em>Proceedings of
+the IEEE/CVF Computer Vision and Pattern Recognition</em>, 1592–99.
+</div>
+<div id="ref-zhang2016understanding" class="csl-entry" role="listitem">
+Zhang, Chiyuan, Samy Bengio, Moritz Hardt, Benjamin Recht, and Oriol
+Vinyals. 2016. <span>“Understanding Deep Learning Requires Rethinking
+Generalization.”</span> <a href="https://arxiv.org/abs/1611.03530">https://arxiv.org/abs/1611.03530</a>.
+</div>
+<div id="ref-Zhang2019GANet" class="csl-entry" role="listitem">
+Zhang, Feihu, Victor Prisacariu, Ruigang Yang, and Philip HS Torr. 2019.
+<span>“GA-Net: Guided Aggregation Net for End-to-End Stereo
+Matching.”</span> In <em>Proceedings of the IEEE/CVF Computer Vision and
+Pattern Recognition</em>, 185–94.
+</div>
+<div id="ref-zhang2019domaininvariant" class="csl-entry" role="listitem">
+Zhang, Feihu, Xiaojuan Qi, Ruigang Yang, Victor Prisacariu, Benjamin
+Wah, and Philip Torr. 2019. <span>“Domain-Invariant Stereo Matching
+Networks.”</span> In <em>European Conference on Computer Vision</em>.
+</div>
+<div id="ref-Zhang2003" class="csl-entry" role="listitem">
+Zhang, L., B. Curless, A. Hertzmann, and S. M. Seitz. 2003. <span>“Shape
+and Motion Under Varying Illumination: Unifying Structure from Motion,
+Photometric Stereo, and Multi-View Stereo.”</span> In <em>Proceedings of
+the IEEE/CVF International Conference on Computer Vision</em>.
+</div>
+<div id="ref-zhang2023adding" class="csl-entry" role="listitem">
+Zhang, Lvmin, Anyi Rao, and Maneesh Agrawala. 2023. <span>“Adding
+Conditional Control to Text-to-Image Diffusion Models.”</span> In
+<em>Iccv</em>.
+</div>
+<div id="ref-zhang2016colorful" class="csl-entry" role="listitem">
+Zhang, Richard, Phillip Isola, and Alexei A Efros. 2016. <span>“Colorful
+Image Colorization.”</span> In <em>Eccv</em>, 649–66. Springer.
+</div>
+<div id="ref-zhang2017split" class="csl-entry" role="listitem">
+———. 2017. <span>“Split-Brain Autoencoders: Unsupervised Learning by
+Cross-Channel Prediction.”</span> In <em>Cvpr</em>, 1058–67.
+</div>
+<div id="ref-Zhang2000" class="csl-entry" role="listitem">
+Zhang, Z. 2000. <span>“A Flexible New Technique for Camera
+Calibration.”</span> <em>Pami</em> 22 (11): 1330–34.
+</div>
+<div id="ref-Zhao2017" class="csl-entry" role="listitem">
+Zhao, Jieyu, Tianlu Wang, Mark Yatskar, Vicente Ordonez, and Kai-Wei
+Chang. 2017. <span>“Men Also Like Shopping: Reducing Gender Bias
+Amplification Using Corpus-Level Constraints.”</span> In <em>Proceedings
+of the Conference on Empirical Methods in Natural Language Processing
+(EMNLP)</em>.
+</div>
+<div id="ref-zhou2014object" class="csl-entry" role="listitem">
+Zhou, Bolei, Aditya Khosla, Agata Lapedriza, Aude Oliva, and Antonio
+Torralba. 2015. <span>“Object Detectors Emerge in Deep Scene
+CNNs.”</span> <em>Iclr</em>.
+</div>
+<div id="ref-Tinghui2017" class="csl-entry" role="listitem">
+Zhou, Tinghui, Matthew Brown, Noah Snavely, and David G. Lowe. 2017.
+<span>“Unsupervised Learning of Depth and Ego-Motion from Video.”</span>
+In <em>Cvpr</em>, 6612–19.
+</div>
+<div id="ref-zhou2019neurvps" class="csl-entry" role="listitem">
+Zhou, Yichao, Haozhi Qi, Jingwei Huang, and Yi Ma. 2019.
+<span>“<span>NeurVPS</span>: Neural Vanishing Point Scanning via Conic
+Convolution.”</span> In <em>Nips</em>.
+</div>
+<div id="ref-CycleGAN2017" class="csl-entry" role="listitem">
+Zhu, Jun-Yan, Taesung Park, Phillip Isola, and Alexei A Efros. 2017.
+<span>“Unpaired Image-to-Image Translation Using Cycle-Consistent
+Adversarial Networks.”</span> In <em>Iccv</em>.
+</div>
+</div>
+
+
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+window.document.addEventListener("DOMContentLoaded", function (event) {
+  const toggleBodyColorMode = (bsSheetEl) => {
+    const mode = bsSheetEl.getAttribute("data-mode");
+    const bodyEl = window.document.querySelector("body");
+    if (mode === "dark") {
+      bodyEl.classList.add("quarto-dark");
+      bodyEl.classList.remove("quarto-light");
+    } else {
+      bodyEl.classList.add("quarto-light");
+      bodyEl.classList.remove("quarto-dark");
+    }
+  }
+  const toggleBodyColorPrimary = () => {
+    const bsSheetEl = window.document.querySelector("link#quarto-bootstrap");
+    if (bsSheetEl) {
+      toggleBodyColorMode(bsSheetEl);
+    }
+  }
+  toggleBodyColorPrimary();  
+  const disableStylesheet = (stylesheets) => {
+    for (let i=0; i < stylesheets.length; i++) {
+      const stylesheet = stylesheets[i];
+      stylesheet.rel = 'prefetch';
+    }
+  }
+  const enableStylesheet = (stylesheets) => {
+    for (let i=0; i < stylesheets.length; i++) {
+      const stylesheet = stylesheets[i];
+      stylesheet.rel = 'stylesheet';
+    }
+  }
+  const manageTransitions = (selector, allowTransitions) => {
+    const els = window.document.querySelectorAll(selector);
+    for (let i=0; i < els.length; i++) {
+      const el = els[i];
+      if (allowTransitions) {
+        el.classList.remove('notransition');
+      } else {
+        el.classList.add('notransition');
+      }
+    }
+  }
+  const toggleGiscusIfUsed = (isAlternate, darkModeDefault) => {
+    const baseTheme = document.querySelector('#giscus-base-theme')?.value ?? 'light';
+    const alternateTheme = document.querySelector('#giscus-alt-theme')?.value ?? 'dark';
+    let newTheme = '';
+    if(darkModeDefault) {
+      newTheme = isAlternate ? baseTheme : alternateTheme;
+    } else {
+      newTheme = isAlternate ? alternateTheme : baseTheme;
+    }
+    const changeGiscusTheme = () => {
+      // From: https://github.com/giscus/giscus/issues/336
+      const sendMessage = (message) => {
+        const iframe = document.querySelector('iframe.giscus-frame');
+        if (!iframe) return;
+        iframe.contentWindow.postMessage({ giscus: message }, 'https://giscus.app');
+      }
+      sendMessage({
+        setConfig: {
+          theme: newTheme
+        }
+      });
+    }
+    const isGiscussLoaded = window.document.querySelector('iframe.giscus-frame') !== null;
+    if (isGiscussLoaded) {
+      changeGiscusTheme();
+    }
+  }
+  const toggleColorMode = (alternate) => {
+    // Switch the stylesheets
+    const alternateStylesheets = window.document.querySelectorAll('link.quarto-color-scheme.quarto-color-alternate');
+    manageTransitions('#quarto-margin-sidebar .nav-link', false);
+    if (alternate) {
+      enableStylesheet(alternateStylesheets);
+      for (const sheetNode of alternateStylesheets) {
+        if (sheetNode.id === "quarto-bootstrap") {
+          toggleBodyColorMode(sheetNode);
+        }
+      }
+    } else {
+      disableStylesheet(alternateStylesheets);
+      toggleBodyColorPrimary();
+    }
+    manageTransitions('#quarto-margin-sidebar .nav-link', true);
+    // Switch the toggles
+    const toggles = window.document.querySelectorAll('.quarto-color-scheme-toggle');
+    for (let i=0; i < toggles.length; i++) {
+      const toggle = toggles[i];
+      if (toggle) {
+        if (alternate) {
+          toggle.classList.add("alternate");     
+        } else {
+          toggle.classList.remove("alternate");
+        }
+      }
+    }
+    // Hack to workaround the fact that safari doesn't
+    // properly recolor the scrollbar when toggling (#1455)
+    if (navigator.userAgent.indexOf('Safari') > 0 && navigator.userAgent.indexOf('Chrome') == -1) {
+      manageTransitions("body", false);
+      window.scrollTo(0, 1);
+      setTimeout(() => {
+        window.scrollTo(0, 0);
+        manageTransitions("body", true);
+      }, 40);  
+    }
+  }
+  const isFileUrl = () => { 
+    return window.location.protocol === 'file:';
+  }
+  const hasAlternateSentinel = () => {  
+    let styleSentinel = getColorSchemeSentinel();
+    if (styleSentinel !== null) {
+      return styleSentinel === "alternate";
+    } else {
+      return false;
+    }
+  }
+  const setStyleSentinel = (alternate) => {
+    const value = alternate ? "alternate" : "default";
+    if (!isFileUrl()) {
+      window.localStorage.setItem("quarto-color-scheme", value);
+    } else {
+      localAlternateSentinel = value;
+    }
+  }
+  const getColorSchemeSentinel = () => {
+    if (!isFileUrl()) {
+      const storageValue = window.localStorage.getItem("quarto-color-scheme");
+      return storageValue != null ? storageValue : localAlternateSentinel;
+    } else {
+      return localAlternateSentinel;
+    }
+  }
+  const darkModeDefault = false;
+  let localAlternateSentinel = darkModeDefault ? 'alternate' : 'default';
+  // Dark / light mode switch
+  window.quartoToggleColorScheme = () => {
+    // Read the current dark / light value 
+    let toAlternate = !hasAlternateSentinel();
+    toggleColorMode(toAlternate);
+    setStyleSentinel(toAlternate);
+    toggleGiscusIfUsed(toAlternate, darkModeDefault);
+  };
+  // Ensure there is a toggle, if there isn't float one in the top right
+  if (window.document.querySelector('.quarto-color-scheme-toggle') === null) {
+    const a = window.document.createElement('a');
+    a.classList.add('top-right');
+    a.classList.add('quarto-color-scheme-toggle');
+    a.href = "";
+    a.onclick = function() { try { window.quartoToggleColorScheme(); } catch {} return false; };
+    const i = window.document.createElement("i");
+    i.classList.add('bi');
+    a.appendChild(i);
+    window.document.body.appendChild(a);
+  }
+  // Switch to dark mode if need be
+  if (hasAlternateSentinel()) {
+    toggleColorMode(true);
+  } else {
+    toggleColorMode(false);
+  }
+  const icon = "";
+  const anchorJS = new window.AnchorJS();
+  anchorJS.options = {
+    placement: 'right',
+    icon: icon
+  };
+  anchorJS.add('.anchored');
+  const isCodeAnnotation = (el) => {
+    for (const clz of el.classList) {
+      if (clz.startsWith('code-annotation-')) {                     
+        return true;
+      }
+    }
+    return false;
+  }
+  const onCopySuccess = function(e) {
+    // button target
+    const button = e.trigger;
+    // don't keep focus
+    button.blur();
+    // flash "checked"
+    button.classList.add('code-copy-button-checked');
+    var currentTitle = button.getAttribute("title");
+    button.setAttribute("title", "Copied!");
+    let tooltip;
+    if (window.bootstrap) {
+      button.setAttribute("data-bs-toggle", "tooltip");
+      button.setAttribute("data-bs-placement", "left");
+      button.setAttribute("data-bs-title", "Copied!");
+      tooltip = new bootstrap.Tooltip(button, 
+        { trigger: "manual", 
+          customClass: "code-copy-button-tooltip",
+          offset: [0, -8]});
+      tooltip.show();    
+    }
+    setTimeout(function() {
+      if (tooltip) {
+        tooltip.hide();
+        button.removeAttribute("data-bs-title");
+        button.removeAttribute("data-bs-toggle");
+        button.removeAttribute("data-bs-placement");
+      }
+      button.setAttribute("title", currentTitle);
+      button.classList.remove('code-copy-button-checked');
+    }, 1000);
+    // clear code selection
+    e.clearSelection();
+  }
+  const getTextToCopy = function(trigger) {
+      const codeEl = trigger.previousElementSibling.cloneNode(true);
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+  }
+  const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+    text: getTextToCopy
+  });
+  clipboard.on('success', onCopySuccess);
+  if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+    const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+      text: getTextToCopy,
+      container: window.document.getElementById('quarto-embedded-source-code-modal')
+    });
+    clipboardModal.on('success', onCopySuccess);
+  }
+    var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+    var mailtoRegex = new RegExp(/^mailto:/);
+      var filterRegex = new RegExp("https:\/\/visionbook\.mit\.edu");
+    var isInternal = (href) => {
+        return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+    }
+    // Inspect non-navigation links and adorn them if external
+ 	var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+    for (var i=0; i<links.length; i++) {
+      const link = links[i];
+      if (!isInternal(link.href)) {
+        // undo the damage that might have been done by quarto-nav.js in the case of
+        // links that we want to consider external
+        if (link.dataset.originalHref !== undefined) {
+          link.href = link.dataset.originalHref;
+        }
+      }
+    }
+  function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+    const config = {
+      allowHTML: true,
+      maxWidth: 500,
+      delay: 100,
+      arrow: false,
+      appendTo: function(el) {
+          return el.parentElement;
+      },
+      interactive: true,
+      interactiveBorder: 10,
+      theme: 'quarto',
+      placement: 'bottom-start',
+    };
+    if (contentFn) {
+      config.content = contentFn;
+    }
+    if (onTriggerFn) {
+      config.onTrigger = onTriggerFn;
+    }
+    if (onUntriggerFn) {
+      config.onUntrigger = onUntriggerFn;
+    }
+    window.tippy(el, config); 
+  }
+  const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+  for (var i=0; i<noterefs.length; i++) {
+    const ref = noterefs[i];
+    tippyHover(ref, function() {
+      // use id or data attribute instead here
+      let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+      try { href = new URL(href).hash; } catch {}
+      const id = href.replace(/^#\/?/, "");
+      const note = window.document.getElementById(id);
+      if (note) {
+        return note.innerHTML;
+      } else {
+        return "";
+      }
+    });
+  }
+  const xrefs = window.document.querySelectorAll('a.quarto-xref');
+  const processXRef = (id, note) => {
+    // Strip column container classes
+    const stripColumnClz = (el) => {
+      el.classList.remove("page-full", "page-columns");
+      if (el.children) {
+        for (const child of el.children) {
+          stripColumnClz(child);
+        }
+      }
+    }
+    stripColumnClz(note)
+    if (id === null || id.startsWith('sec-')) {
+      // Special case sections, only their first couple elements
+      const container = document.createElement("div");
+      if (note.children && note.children.length > 2) {
+        container.appendChild(note.children[0].cloneNode(true));
+        for (let i = 1; i < note.children.length; i++) {
+          const child = note.children[i];
+          if (child.tagName === "P" && child.innerText === "") {
+            continue;
+          } else {
+            container.appendChild(child.cloneNode(true));
+            break;
+          }
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(container);
+        }
+        return container.innerHTML
+      } else {
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        return note.innerHTML;
+      }
+    } else {
+      // Remove any anchor links if they are present
+      const anchorLink = note.querySelector('a.anchorjs-link');
+      if (anchorLink) {
+        anchorLink.remove();
+      }
+      if (window.Quarto?.typesetMath) {
+        window.Quarto.typesetMath(note);
+      }
+      if (note.classList.contains("callout")) {
+        return note.outerHTML;
+      } else {
+        return note.innerHTML;
+      }
+    }
+  }
+  for (var i=0; i<xrefs.length; i++) {
+    const xref = xrefs[i];
+    tippyHover(xref, undefined, function(instance) {
+      instance.disable();
+      let url = xref.getAttribute('href');
+      let hash = undefined; 
+      if (url.startsWith('#')) {
+        hash = url;
+      } else {
+        try { hash = new URL(url).hash; } catch {}
+      }
+      if (hash) {
+        const id = hash.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note !== null) {
+          try {
+            const html = processXRef(id, note.cloneNode(true));
+            instance.setContent(html);
+          } finally {
+            instance.enable();
+            instance.show();
+          }
+        } else {
+          // See if we can fetch this
+          fetch(url.split('#')[0])
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.getElementById(id);
+            if (note !== null) {
+              const html = processXRef(id, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      } else {
+        // See if we can fetch a full url (with no hash to target)
+        // This is a special case and we should probably do some content thinning / targeting
+        fetch(url)
+        .then(res => res.text())
+        .then(html => {
+          const parser = new DOMParser();
+          const htmlDoc = parser.parseFromString(html, "text/html");
+          const note = htmlDoc.querySelector('main.content');
+          if (note !== null) {
+            // This should only happen for chapter cross references
+            // (since there is no id in the URL)
+            // remove the first header
+            if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+              note.children[0].remove();
+            }
+            const html = processXRef(null, note);
+            instance.setContent(html);
+          } 
+        }).finally(() => {
+          instance.enable();
+          instance.show();
+        });
+      }
+    }, function(instance) {
+    });
+  }
+      let selectedAnnoteEl;
+      const selectorForAnnotation = ( cell, annotation) => {
+        let cellAttr = 'data-code-cell="' + cell + '"';
+        let lineAttr = 'data-code-annotation="' +  annotation + '"';
+        const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+        return selector;
+      }
+      const selectCodeLines = (annoteEl) => {
+        const doc = window.document;
+        const targetCell = annoteEl.getAttribute("data-target-cell");
+        const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+        const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+        const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+        const lineIds = lines.map((line) => {
+          return targetCell + "-" + line;
+        })
+        let top = null;
+        let height = null;
+        let parent = null;
+        if (lineIds.length > 0) {
+            //compute the position of the single el (top and bottom and make a div)
+            const el = window.document.getElementById(lineIds[0]);
+            top = el.offsetTop;
+            height = el.offsetHeight;
+            parent = el.parentElement.parentElement;
+          if (lineIds.length > 1) {
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+            height = bottom - top;
+          }
+          if (top !== null && height !== null && parent !== null) {
+            // cook up a div (if necessary) and position it 
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            div.style.top = top - 2 + "px";
+            div.style.height = height + 4 + "px";
+            div.style.left = 0;
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            gutterDiv.style.top = top - 2 + "px";
+            gutterDiv.style.height = height + 4 + "px";
+          }
+          selectedAnnoteEl = annoteEl;
+        }
+      };
+      const unselectCodeLines = () => {
+        const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+        elementsIds.forEach((elId) => {
+          const div = window.document.getElementById(elId);
+          if (div) {
+            div.remove();
+          }
+        });
+        selectedAnnoteEl = undefined;
+      };
+        // Handle positioning of the toggle
+    window.addEventListener(
+      "resize",
+      throttle(() => {
+        elRect = undefined;
+        if (selectedAnnoteEl) {
+          selectCodeLines(selectedAnnoteEl);
+        }
+      }, 10)
+    );
+    function throttle(fn, ms) {
+    let throttle = false;
+    let timer;
+      return (...args) => {
+        if(!throttle) { // first call gets through
+            fn.apply(this, args);
+            throttle = true;
+        } else { // all the others get throttled
+            if(timer) clearTimeout(timer); // cancel #2
+            timer = setTimeout(() => {
+              fn.apply(this, args);
+              timer = throttle = false;
+            }, ms);
+        }
+      };
+    }
+      // Attach click handler to the DT
+      const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+      for (const annoteDlNode of annoteDls) {
+        annoteDlNode.addEventListener('click', (event) => {
+          const clickedEl = event.target;
+          if (clickedEl !== selectedAnnoteEl) {
+            unselectCodeLines();
+            const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+            if (activeEl) {
+              activeEl.classList.remove('code-annotation-active');
+            }
+            selectCodeLines(clickedEl);
+            clickedEl.classList.add('code-annotation-active');
+          } else {
+            // Unselect the line
+            unselectCodeLines();
+            clickedEl.classList.remove('code-annotation-active');
+          }
+        });
+      }
+  const findCites = (el) => {
+    const parentEl = el.parentElement;
+    if (parentEl) {
+      const cites = parentEl.dataset.cites;
+      if (cites) {
+        return {
+          el,
+          cites: cites.split(' ')
+        };
+      } else {
+        return findCites(el.parentElement)
+      }
+    } else {
+      return undefined;
+    }
+  };
+  var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+  for (var i=0; i<bibliorefs.length; i++) {
+    const ref = bibliorefs[i];
+    const citeInfo = findCites(ref);
+    if (citeInfo) {
+      tippyHover(citeInfo.el, function() {
+        var popup = window.document.createElement('div');
+        citeInfo.cites.forEach(function(cite) {
+          var citeDiv = window.document.createElement('div');
+          citeDiv.classList.add('hanging-indent');
+          citeDiv.classList.add('csl-entry');
+          var biblioDiv = window.document.getElementById('ref-' + cite);
+          if (biblioDiv) {
+            citeDiv.innerHTML = biblioDiv.innerHTML;
+          }
+          popup.appendChild(citeDiv);
+        });
+        return popup.innerHTML;
+      });
+    }
+  }
+});
+</script>
+<nav class="page-navigation">
+  <div class="nav-page nav-page-previous">
+      <a href="./simplesystem_final.html" class="pagination-link" aria-label="A Simple Vision System---Revisited">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-number">55</span>&nbsp; <span class="chapter-title">A Simple Vision System—Revisited</span></span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="./series.html" class="pagination-link" aria-label="Adaptive Computation and Machine Learning Series">
+        <span class="nav-page-text">Adaptive Computation and Machine Learning Series</span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav>
+</div> <!-- /content -->
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+<p>All content licensed under <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/">CC-BY-NC-ND</a></p>
+</div>   
+    <div class="nav-footer-center">
+<p>© <a href="https://groups.csail.mit.edu/vision/torralbalab/">Antonio Torralba</a>, <a href="https://web.mit.edu/phillipi/">Phillip Isola</a>, and <a href="https://billf.mit.edu/">William Freeman</a></p>
+<div class="toc-actions"><ul><li><a href="https://github.com/Foundations-of-Computer-Vision/visionbook/edit/main/references.qmd" class="toc-action"><i class="bi bi-github"></i>Edit this page</a></li><li><a href="https://github.com/Foundations-of-Computer-Vision/visionbook/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></div>
+    <div class="nav-footer-right">
+<p>Translation to web format by <a href="https://shenshen.mit.edu">Shen Shen</a> and <a href="https://github.com/Foundations-of-Computer-Vision/visionbook/graphs/contributors">Contributors</a> with <a href="https://quarto.org/">Quarto</a></p>
+</div>
+  </div>
+</footer>
+    <script type="text/javascript">
+    (function(d) {
+      d.querySelectorAll(".pseudocode-container").forEach(function(el) {
+        let pseudocodeOptions = {
+          indentSize: el.dataset.indentSize || "1.2em",
+          commentDelimiter: el.dataset.commentDelimiter || "//",
+          lineNumber: el.dataset.lineNumber === "true" ? true : false,
+          lineNumberPunc: el.dataset.lineNumberPunc || ":",
+          noEnd: el.dataset.noEnd === "true" ? true : false,
+          titlePrefix: el.dataset.captionPrefix || "Algorithm"
+        };
+        pseudocode.renderElement(el.querySelector(".pseudocode"), pseudocodeOptions);
+      });
+    })(document);
+    (function(d) {
+      d.querySelectorAll(".pseudocode-container").forEach(function(el) {
+        let captionSpan = el.querySelector(".ps-root > .ps-algorithm > .ps-line > .ps-keyword")
+        if (captionSpan !== null) {
+          let captionPrefix = el.dataset.captionPrefix + " ";
+          let captionNumber = "";
+          if (el.dataset.pseudocodeNumber) {
+            captionNumber = el.dataset.pseudocodeNumber + " ";
+            if (el.dataset.chapterLevel) {
+              captionNumber = el.dataset.chapterLevel + "." + captionNumber;
+            }
+          }
+          captionSpan.innerHTML = captionPrefix + captionNumber;
+        }
+      });
+    })(document);
+    </script>
+  
+
+
+
+
+<script src="site_libs/quarto-html/zenscroll-min.js"></script>
+<script>for(const a of document.querySelectorAll('a[data-local-image]')){const img=a.querySelector('img');if(img)a.href=img.src}</script></body></html>
