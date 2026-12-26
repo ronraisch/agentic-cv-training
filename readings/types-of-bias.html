@@ -1,120 +1,371 @@
-<!doctype html><html lang="en" data-offline-render><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Types of bias</title><style>
+<!doctype html><html lang="en" data-source-edition><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Types of bias</title><style>
 body{max-width:860px;margin:auto;padding:20px;font:18px/1.65 system-ui,sans-serif;color:#182c40}
 a{color:#065987}img,video{max-width:100%;height:auto}pre,math[display=block],table{overflow:auto;display:block}
 pre{background:#f1f6fa;padding:15px;font:15px/1.5 monospace}
 th,td{padding:6px 12px;border:1px solid #bbb}table{border-collapse:collapse}
 summary{cursor:pointer;color:#065987}blockquote{margin:12px 0;padding:8px 18px;background:#eff6fa}
 h1,h2,h3{line-height:1.25}html{overflow-wrap:anywhere}iframe{width:100%;border:0;height:680px}
-</style></head><body>
+article{display:flow-root}pre{tab-size:4}pre code{font:inherit}.k,.kn,.kd,.keyword,.cf,.kw{font-weight:bold;color:#78419e}.sd,.s,.s1,.s2,.st{color:#a23621}.c,.c1,.co{color:#546561;font-style:italic}.na,.nf,.fu{color:#005d85}.output,.input,.prompt,.sphx-glr-script-out{margin:1em 0}.prompt{color:#57578d;font:15px monospace}.output pre,.sphx-glr-script-out pre{background:#f8f8f8;border-left:3px solid silver}.imageblock,.align-center,figure{text-align:center;margin:1em auto}.title,figcaption{font-style:italic}.admonitionblock,aside,details{padding:1em;background:#edf5f8;margin:1em auto}summary{font-weight:bold;cursor:pointer}math{max-width:100%;overflow:auto}math[display=block]{padding:.6em 0}.display,.demo{display:block;overflow:auto}.demo{padding:1em 0}.figure-contents{width:820px;text-align:left;margin:0 auto;line-height:1.35}.authors-affiliations,.byline .grid{display:grid;grid-template-columns:1fr 1fr;gap:.35em}.byline p{margin:0}d-appendix,d-article,d-title,d-byline,d-contents,d-citation-list,distill-appendix{display:block}.references li{margin-bottom:.75em}.quiz label{display:block;cursor:pointer;padding:.5em}.quiz label:has(input:checked){background:#d9efff} .quiz [data-answer]{margin:.5em 0} .quiz button{font:inherit;color:white;background:#065987;padding:.3em .7em;border:0;cursor:pointer}.quiz{margin:1em 0;border:1px solid #c7deee;padding:1em}.tab-pane{display:none}.tab-pane.active{display:block}.nav-tabs{list-style:none;display:flex;flex-wrap:wrap;padding:0;gap:.5em}.nav-tabs a{display:block;padding:.5em;background:#edf5f8}.nav-tabs .active{font-weight:bold;border-bottom:3px solid}video{display:block;margin:auto}</style></head><body>
 <!-- lesson-nav -->
 <nav aria-label="Reading order" style="font:16px/1.6 system-ui;text-align:center;padding:16px 4px"><a href="logistic-regression.html">← Previous · Logistic regression</a> · <a href="README.html">Contents</a> · <a href="hyperparameters-and-model-validation.html">Next · Hyperparameters and model validation →</a></nav>
 <!-- /lesson-nav -->
 <main><blockquote>
-<p><a href="README.html">Reading index</a> · <a href="https://developers.google.com/machine-learning/crash-course/fairness/types-of-bias">Original</a> · <a href="checksums.json">Snapshot hash</a><br> Google · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a><br> Offline Markdown edition with local images, static interactions and adjusted formatting.</p>
-</blockquote>
-<hr />
-<h1 id="types-of-bias">Types of bias</h1>
-<p>Machine learning (ML) models are not inherently objective. ML practitioners train models by feeding them a dataset of training examples, and human involvement in the provision and curation of this data can make a model's predictions susceptible to bias.</p>
-<p>When building models, it's important to be aware of common human biases that can manifest in your data, so you can take proactive steps to mitigate their effects.</p>
-<p><strong>Note:</strong> The following inventory of biases provides just a small selection of biases that are often uncovered in machine learning datasets; this list <em>is not intended to be exhaustive</em>. Wikipedia's <a href="https://wikipedia.org/wiki/List_of_cognitive_biases">catalog of cognitive biases</a> enumerates over 100 different types of human bias that can affect our judgment. When auditing your data, beware of any and all potential sources of bias that might skew your model's predictions.</p>
-<h2 id="reporting-bias">Reporting bias</h2>
-<h4 id="definition">Definition</h4>
-<p><strong>Reporting bias</strong> occurs when the frequency of events, properties, and/or outcomes captured in a dataset does not accurately reflect their real-world frequency. This bias can arise because people tend to focus on documenting circumstances that are unusual or especially memorable, assuming that the ordinary does not need to be recorded.</p>
-<h4 id="example">Example</h4>
-<p>A sentiment-analysis model is trained to predict whether book reviews are positive or negative based on a corpus of user submissions to a popular website. The majority of reviews in the training dataset reflect extreme opinions (reviewers who either loved or hated a book), because people were less likely to submit a review of a book if they did not respond to it strongly. As a result, the model is less able to correctly predict sentiment of reviews that use more subtle language to describe a book.</p>
-<h2 id="historical-bias">Historical bias</h2>
-<h4 id="definition-1">Definition</h4>
-<p><strong>Historical bias</strong> occurs when historical data reflects inequities that existed in the world at that time.</p>
-<h4 id="example-1">Example</h4>
-<p>A city housing dataset from the 1960s contains home-price data that reflects <a href="https://wikipedia.org/wiki/Redlining">discriminatory lending practices</a> in effect during that decade.</p>
-<h2 id="automation-bias">Automation bias</h2>
-<h4 id="definition-2">Definition</h4>
-<p><strong>Automation bias</strong> is a tendency to favor results generated by automated systems over those generated by non-automated systems, irrespective of the error rates of each.</p>
-<h4 id="example-2">Example</h4>
-<p>ML practitioners working for a sprocket manufacturer were eager to deploy the new "groundbreaking" model they trained to identify tooth defects, until the factory supervisor pointed out that the model's precision and recall rates were both 15% lower than those of human inspectors.</p>
-<h2 id="selection-bias">Selection bias</h2>
-<p><a href="https://developers.google.com/machine-learning/glossary#selection-bias"><strong>Selection bias</strong></a> occurs if a dataset's examples are chosen in a way that is not reflective of their real-world distribution. Selection bias can take many different forms, including coverage bias, non-response bias, and sampling bias.</p>
-<h3 id="coverage-bias">Coverage bias</h3>
-<h4 id="definition-3">Definition</h4>
-<p><strong>Coverage bias</strong> occurs if data is not selected in a representative fashion.</p>
-<h4 id="example-3">Example</h4>
-<p>A model is trained to predict future sales of a new product based on phone surveys conducted with a sample of consumers who bought the product. Consumers who instead opted to buy a competing product were not surveyed, and as a result, this group of people was not represented in the training data.</p>
-<h3 id="non-response-bias">Non-Response bias</h3>
-<h4 id="definition-4">Definition</h4>
-<p><strong>Non-response bias</strong> (also known as <strong>participation bias</strong>) occurs if data ends up being unrepresentative due to participation gaps in the data-collection process.</p>
-<h4 id="example-4">Example</h4>
-<p>A model is trained to predict future sales of a new product based on phone surveys conducted with a sample of consumers who bought the product and with a sample of consumers who bought a competing product. Consumers who bought the competing product were 80% more likely to refuse to complete the survey, and their data was underrepresented in the sample.</p>
-<h3 id="sampling-bias">Sampling bias</h3>
-<h4 id="definition-5">Definition</h4>
-<p><strong>Sampling bias</strong> occurs if proper randomization is not used during data collection.</p>
-<h4 id="example-5">Example</h4>
-<p>A model is trained to predict future sales of a new product based on phone surveys conducted with a sample of consumers who bought the product and with a sample of consumers who bought a competing product. Instead of randomly targeting consumers, the surveyor chose the first 200 consumers that responded to an email, who might have been more enthusiastic about the product than average purchasers.</p>
-<h2 id="group-attribution-bias">Group attribution bias</h2>
-<p><a href="https://developers.google.com/machine-learning/glossary#group_attribution_bias"><strong>Group attribution bias</strong></a> is a tendency to generalize what is true of individuals to the entire group to which they belong. Group attribution bias often manifests in the two following forms.</p>
-<h3 id="in-group-bias">In-group bias</h3>
-<h4 id="definition-6">Definition</h4>
-<p><strong>In-group bias</strong> is a preference for members of your own group <em>you also belong</em>, or for characteristics that you also share.</p>
-<h4 id="example-6">Example</h4>
-<p>Two ML practitioners training a résumé-screening model for software developers are predisposed to believe that applicants who attended the same computer-science academy as they both did are more qualified for the role.</p>
-<h3 id="out-group-homogeneity-bias">Out-group homogeneity bias</h3>
-<h4 id="definition-7">Definition</h4>
-<p><strong>Out-group homogeneity bias</strong> is a tendency to stereotype individual members of a group to which <em>you do not belong</em>, or to see their characteristics as more uniform.</p>
-<h4 id="example-7">Example</h4>
-<p>Two ML practitioners training a résumé-screening model for software developers are predisposed to believe that all applicants who did not attend a computer-science academy don't have sufficient expertise for the role.</p>
-<h2 id="implicit-bias">Implicit Bias</h2>
-<h4 id="definition-8">Definition</h4>
-<p><strong>Implicit bias</strong> occurs when assumptions are made based on one's own model of thinking and personal experiences that don't necessarily apply more generally.</p>
-<h4 id="example-8">Example</h4>
-<p>An ML practitioner training a gesture-recognition model uses a <a href="https://wikipedia.org/wiki/Head_shake">head shake</a> as a feature to indicate a person is communicating the word "no." However, in some regions of the world, a head shake actually signifies "yes."</p>
-<h2 id="confirmation-bias">Confirmation bias</h2>
-<h4 id="definition-9">Definition</h4>
-<p><strong>Confirmation bias</strong> occurs when model builders unconsciously process data in ways that affirm pre-existing beliefs and hypotheses.</p>
-<h4 id="example-9">Example</h4>
-<p>An ML practitioner is building a model that predicts aggressiveness in dogs based on a variety of features (height, weight, breed, environment). The practitioner had an unpleasant encounter with a hyperactive toy poodle as a child, and ever since has associated the breed with aggression. When curating the model's training data, the practitioner unconsciously discarded features that provided evidence of docility in smaller dogs.</p>
-<h2 id="experimenters-bias">Experimenter's bias</h2>
-<h4 id="definition-10">Definition</h4>
-<p><strong>Experimenter's bias</strong> occurs when a model builder keeps training a model until it produces a result that aligns with their original hypothesis.</p>
-<h4 id="example-10">Example</h4>
-<p>An ML practitioner is building a model that predicts aggressiveness in dogs based on a variety of features (height, weight, breed, environment). The practitioner had an unpleasant encounter with a hyperactive toy poodle as a child, and ever since has associated the breed with aggression. When the trained model predicted most toy poodles to be relatively docile, the practitioner retrained the model several more times until it produced a result showing smaller poodles to be more violent.</p>
-<h2 id="exercise-check-your-understanding">Exercise: Check your understanding</h2>
-<blockquote>
+<p><a href="README.html">Reading index</a> · <a href="https://developers.google.com/machine-learning/crash-course/fairness/types-of-bias">Original</a> · <a href="checksums.json">Snapshot hash</a><br> Google · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a><br> Offline HTML edition with localized interactions, resources and formatting.</p>
+</blockquote><details><summary>Background reading</summary><a href="logistic-regression.html">Logistic regression</a> · <a href="fairness-google.html">Google · Fairness</a></details><hr><article class="devsite-article-body clearfix
+  " id="source-article">
+
+  
+    
+      <h1 id="types-of-bias">Types of bias</h1>
+<details><summary>Page Summary</summary><ul class="devsite-key-takeaways-panel-list">
+      
+        <li>
+          <p>Machine learning models can be susceptible to bias due to human involvement in data selection and curation.</p>
+
+        </li>
+      
+        <li>
+          <p>Understanding common human biases is crucial for mitigating their impact on model predictions.</p>
+
+        </li>
+      
+        <li>
+          <p>This webpage explores various types of biases, including reporting bias, historical bias, and automation bias, among others, providing definitions and examples for each.</p>
+
+        </li>
+      
+        <li>
+          <p>Selection bias, group attribution bias, and implicit bias are also discussed, with subtypes and illustrations.</p>
+
+        </li>
+      
+        <li>
+          <p>While not exhaustive, the presented biases highlight potential areas of concern when developing and evaluating machine learning models.</p>
+
+        </li>
+      
+    </ul></details>
+    
+    
+<p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+</p>
+
+
+
+<p>Machine learning (ML) models are not inherently objective. ML practitioners
+train models by feeding them a dataset of training examples, and human
+involvement in the provision and curation of this data can make a model's
+predictions susceptible to bias.</p>
+
+<p>When building models, it's important to be aware of common human biases that can
+manifest in your data, so you can take proactive steps to mitigate their
+effects.</p>
+<aside class="note"><strong>Note:</strong><span> The following inventory of biases provides just a small selection of
+biases that are often uncovered in machine learning datasets; this list <em>is not
+intended to be exhaustive</em>. Wikipedia's <a href="https://wikipedia.org/wiki/List_of_cognitive_biases">catalog of cognitive
+biases</a> enumerates over 100
+different types of human bias that can affect our judgment. When auditing your
+data, beware of any and all potential sources of bias that might skew your
+model's predictions.</span></aside>
+<h2 id="reporting_bias" data-text="Reporting bias" tabindex="-1">Reporting bias</h2>
+
+<div class="carousel">
+  <section><div class="definition">
+          <h4 id="definition" data-text="Definition" tabindex="-1">Definition</h4>
+          <p><strong>Reporting bias</strong> occurs when the frequency of
+            events, properties, and/or outcomes captured in a dataset does not
+            accurately reflect their real-world frequency. This bias can arise
+            because people tend to focus on documenting circumstances that are
+            unusual or especially memorable, assuming that the ordinary does not
+            need to be recorded.</p>
+          
+        </div><details><summary>Example</summary><p>A sentiment-analysis model is trained to predict whether book
+            reviews are positive or negative based on a corpus of user
+            submissions to a popular website. The majority of reviews in the
+            training dataset reflect extreme opinions (reviewers who either
+            loved or hated a book), because people were less likely to submit
+            a review of a book if they did not respond to it strongly. As a
+            result, the model is less able to correctly predict sentiment of
+            reviews that use more subtle language to describe a book.</p></details></section>
+</div>
+
+<h2 id="historical_bias" data-text="Historical bias" tabindex="-1">Historical bias</h2>
+
+<div class="carousel">
+  <section><div class="definition">
+          <h4 id="definition_1" data-text="Definition" tabindex="-1">Definition</h4>
+          <p><strong>Historical bias</strong> occurs when historical data
+            reflects inequities that existed in the world at that time.</p>
+          
+        </div><details><summary>Example</summary><p>A city housing dataset from the 1960s contains home-price data
+            that reflects <a href="https://wikipedia.org/wiki/Redlining">
+            discriminatory lending practices</a> in effect during that
+            decade.</p></details></section>
+</div>
+
+<h2 id="automation_bias" data-text="Automation bias" tabindex="-1">Automation bias</h2>
+
+<div class="carousel">
+  <section><div class="definition">
+          <h4 id="definition_2" data-text="Definition" tabindex="-1">Definition</h4>
+          <p><strong>Automation bias</strong> is a tendency to favor results
+            generated by automated systems over those generated by non-automated
+            systems, irrespective of the error rates of each.</p>
+          
+        </div><details><summary>Example</summary><p>ML practitioners working for a sprocket manufacturer were eager to
+            deploy the new "groundbreaking" model they trained to identify
+            tooth defects, until the factory supervisor pointed out that the
+            model's precision and recall rates were both 15% lower than those
+            of human inspectors.</p></details></section>
+</div>
+
+<h2 id="selection_bias" data-text="Selection bias" tabindex="-1">Selection bias</h2>
+
+<p><a href="https://developers.google.com/machine-learning/glossary#selection-bias"><strong>Selection bias</strong></a> occurs if a
+dataset's examples are chosen in a way that is not reflective of their
+real-world distribution. Selection bias can take many different forms,
+including coverage bias, non-response bias, and sampling bias.</p>
+
+<h3 id="coverage_bias" data-text="Coverage bias" tabindex="-1">Coverage bias</h3>
+
+<div class="carousel">
+  <section><div class="definition">
+          <h4 id="definition_3" data-text="Definition" tabindex="-1">Definition</h4>
+          <p><strong>Coverage bias</strong> occurs if data is not selected in
+            a representative fashion.</p>
+          
+        </div><details><summary>Example</summary><p>A model is trained to predict future sales of a new product based
+            on phone surveys conducted with a sample of consumers who bought
+            the product. Consumers who instead opted to buy a competing product
+            were not surveyed, and as a result, this group of people was not
+            represented in the training data.</p></details></section>
+</div>
+
+<h3 id="non-response_bias" data-text="Non-Response bias" tabindex="-1">Non-Response bias</h3>
+
+<div class="carousel">
+  <section><div class="definition">
+          <h4 id="definition_4" data-text="Definition" tabindex="-1">Definition</h4>
+          <p><strong>Non-response bias</strong> (also known as <strong>
+            participation bias</strong>) occurs if data ends up being
+            unrepresentative due to participation gaps in the data-collection
+            process.</p>
+          
+        </div><details><summary>Example</summary><p>A model is trained to predict future sales of a new product based
+            on phone surveys conducted with a sample of consumers who bought
+            the product and with a sample of consumers who bought a competing
+            product. Consumers who bought the competing product were 80% more
+            likely to refuse to complete the survey, and their data was
+            underrepresented in the sample.</p></details></section>
+</div>
+
+<h3 id="sampling_bias" data-text="Sampling bias" tabindex="-1">Sampling bias</h3>
+
+<div class="carousel">
+  <section><div class="definition">
+          <h4 id="definition_5" data-text="Definition" tabindex="-1">Definition</h4>
+          <p><strong>Sampling bias</strong> occurs if proper randomization is
+            not used during data collection.</p>
+          
+        </div><details><summary>Example</summary><p>A model is trained to predict future sales of a new product based
+            on phone surveys conducted with a sample of consumers who bought
+            the product and with a sample of consumers who bought a competing
+            product. Instead of randomly targeting consumers, the surveyor
+            chose the first 200 consumers that responded to an email, who might
+            have been more enthusiastic about the product than average
+            purchasers.</p></details></section>
+</div>
+
+<h2 id="group_attribution_bias" data-text="Group attribution bias" tabindex="-1">Group attribution bias</h2>
+
+<p><a href="https://developers.google.com/machine-learning/glossary#group_attribution_bias"><strong>Group attribution bias</strong></a>
+is a tendency to generalize what is true of individuals to the entire group to
+which they belong. Group attribution bias often manifests in the two following
+forms.</p>
+
+<h3 id="in-group_bias" data-text="In-group bias" tabindex="-1">In-group bias</h3>
+
+<div class="carousel">
+  <section><div class="definition">
+          <h4 id="definition_6" data-text="Definition" tabindex="-1">Definition</h4>
+          <p><strong>In-group bias</strong> is a preference for members of
+            your own group <em>you also belong</em>, or for characteristics
+            that you also share.</p>
+          
+        </div><details><summary>Example</summary><p>Two ML practitioners training a résumé-screening model for
+            software developers are predisposed to believe that applicants
+            who attended the same computer-science academy as they both did
+            are more qualified for the role.</p></details></section>
+</div>
+
+<h3 id="out-group_homogeneity_bias" data-text="Out-group homogeneity bias" tabindex="-1">Out-group homogeneity bias</h3>
+
+<div class="carousel">
+  <section><div class="definition">
+          <h4 id="definition_7" data-text="Definition" tabindex="-1">Definition</h4>
+          <p><strong>Out-group homogeneity bias</strong> is a tendency to
+            stereotype individual members of a group to which <em>you do not
+            belong</em>, or to see their characteristics as more uniform.</p>
+          
+        </div><details><summary>Example</summary><p>Two ML practitioners training a résumé-screening model for
+            software developers are predisposed to believe that all applicants
+            who did not attend a computer-science academy don't have
+            sufficient expertise for the role.</p></details></section>
+</div>
+
+<h2 id="implicit_bias" data-text="Implicit Bias" tabindex="-1">Implicit Bias</h2>
+
+<div class="carousel">
+  <section><div class="definition">
+          <h4 id="definition_8" data-text="Definition" tabindex="-1">Definition</h4>
+          <p><strong>Implicit bias</strong> occurs when assumptions are made
+              based on one's own model of thinking and personal experiences that
+              don't necessarily apply more generally.</p>
+          
+        </div><details><summary>Example</summary><p>An ML practitioner training a gesture-recognition model uses a
+            <a href="https://wikipedia.org/wiki/Head_shake">head shake</a> as
+            a feature to indicate a person is communicating the word "no."
+            However, in some regions of the world, a head shake actually
+            signifies "yes."</p></details></section>
+</div>
+
+<h2 id="confirmation_bias" data-text="Confirmation bias" tabindex="-1">Confirmation bias</h2>
+
+<div class="carousel">
+  <section><div class="definition">
+          <h4 id="definition_9" data-text="Definition" tabindex="-1">Definition</h4>
+          <p><strong>Confirmation bias</strong> occurs when model builders
+            unconsciously process data in ways that affirm pre-existing beliefs
+            and hypotheses.</p>
+          
+        </div><details><summary>Example</summary><p>An ML practitioner is building a model that predicts aggressiveness
+            in dogs based on a variety of features (height, weight, breed,
+            environment). The practitioner had an unpleasant encounter with a
+            hyperactive toy poodle as a child, and ever since has associated
+            the breed with aggression. When curating the model's training data,
+            the practitioner unconsciously discarded features that provided
+            evidence of docility in smaller dogs.</p></details></section>
+</div>
+
+<h2 id="experimenters_bias" data-text="Experimenter's bias" tabindex="-1">Experimenter's bias</h2>
+
+<div class="carousel">
+  <section><div class="definition">
+          <h4 id="definition_10" data-text="Definition" tabindex="-1">Definition</h4>
+          <p><strong>Experimenter's bias</strong> occurs when a model builder
+            keeps training a model until it produces a result that aligns with
+            their original hypothesis.</p>
+          
+        </div><details><summary>Example</summary><p>An ML practitioner is building a model that predicts aggressiveness
+            in dogs based on a variety of features (height, weight, breed,
+            environment). The practitioner had an unpleasant encounter with a
+            hyperactive toy poodle as a child, and ever since has associated
+            the breed with aggression. When the trained model predicted most
+            toy poodles to be relatively docile, the practitioner retrained
+            the model several more times until it produced a result showing
+            smaller poodles to be more violent.</p></details></section>
+</div>
+
+<h2 id="exercise_check_your_understanding" data-text="Exercise: Check your understanding" tabindex="-1">Exercise: Check your understanding</h2>
+
+
+<div>
+  <div class="quiz"><blockquote>
 <p>Offline exercise context · Current university students built a computer science admissions model using 20 years of records. Its predictions are skewed against minority students.</p>
-</blockquote>
-<p>Which of the following types of bias could have contributed to the skewed predictions in the college admissions model described <a href="https://developers.google.com/machine-learning/crash-course/fairness">in the introduction</a>?</p>
-<p>○ Historical bias</p>
-<p>○ In-group bias</p>
-<p>○ Confirmation bias</p>
-<p>○ Automation bias</p>
-<details><summary>Check your answers</summary>
+</blockquote><div>Which of the following types of bias could have contributed
+         to the skewed predictions in the college admissions model described
+         <a href="fairness-google.html">in
+         the introduction</a>?
+    </div><label><input type="checkbox" name="answer"> Historical bias</label><label><input type="checkbox" name="answer"> In-group bias</label><label><input type="checkbox" name="answer"> Confirmation bias</label><label><input type="checkbox" name="answer"> Automation bias</label><details><summary>Check your answers</summary><div data-answer><strong>Correct · Historical bias</strong><div>The admissions model was trained on student records from the past
+           20 years. If minority students were underrepresented in this data,
+           the model could have reproduced the same historical inequities
+           when making predictions on new student data.</div></div><div data-answer><strong>Correct · In-group bias</strong><div>The admissions model was trained by current university students,
+           who could have had an unconscious preference for admitting students
+           that came from backgrounds similar to their own, which
+           could have affected how they curated or feature-engineered the data
+           on which the model was trained.
+       </div></div><div data-answer><strong>Correct · Confirmation bias</strong><div>The admissions model was trained by current university students,
+           who likely had preexisting beliefs about what types of qualifications
+           correlate with success in the computer science program. They could
+           have inadvertently curated or feature-engineered the data so that
+           the model affirmed these existing beliefs.</div></div><div data-answer><strong>Incorrect · Automation bias</strong><div>Automation bias might explain why the admissions committee chose
+           to use an ML model to make admissions decisions; they might have
+           believed an automated system would produce better results than
+           decisions made by humans. However, automation bias doesn't provide
+           any insight into why the model's predictions ended up being skewed.</div></div></details></div>
+</div>
 
-<p><strong>Correct · Historical bias</strong></p>
-<p>The admissions model was trained on student records from the past 20 years. If minority students were underrepresented in this data, the model could have reproduced the same historical inequities when making predictions on new student data.</p>
-<p><strong>Correct · In-group bias</strong></p>
-<p>The admissions model was trained by current university students, who could have had an unconscious preference for admitting students that came from backgrounds similar to their own, which could have affected how they curated or feature-engineered the data on which the model was trained.</p>
-<p><strong>Correct · Confirmation bias</strong></p>
-<p>The admissions model was trained by current university students, who likely had preexisting beliefs about what types of qualifications correlate with success in the computer science program. They could have inadvertently curated or feature-engineered the data so that the model affirmed these existing beliefs.</p>
-<p><strong>Incorrect · Automation bias</strong></p>
-<p>Automation bias might explain why the admissions committee chose to use an ML model to make admissions decisions; they might have believed an automated system would produce better results than decisions made by humans. However, automation bias doesn't provide any insight into why the model's predictions ended up being skewed.</p>
-</details>
 
-<p><strong>Key terms:</strong></p>
-<ul>
-<li><a href="https://developers.google.com/machine-learning/glossary#automation_bias">Automation bias</a></li>
-<li><a href="https://developers.google.com/machine-learning/glossary#confirmation_bias">Confirmation bias</a></li>
-<li><a href="https://developers.google.com/machine-learning/glossary#selection_bias">Coverage bias</a></li>
-<li><a href="https://developers.google.com/machine-learning/glossary#confirmation_bias">Experimenter's bias</a></li>
-<li><a href="https://developers.google.com/machine-learning/glossary#group_attribution_bias">Group attribution bias</a></li>
-<li><a href="https://developers.google.com/machine-learning/glossary#historical-bias">Historical bias</a></li>
-<li><a href="https://developers.google.com/machine-learning/glossary#implicit_bias">Implicit bias</a></li>
-<li><a href="https://developers.google.com/machine-learning/glossary#in-group_bias">In-group bias</a></li>
-<li><a href="https://developers.google.com/machine-learning/glossary#out-group_homogeneity_bias">Out-group homogeneity bias</a></li>
-<li><a href="https://developers.google.com/machine-learning/glossary#selection_bias">Non-response bias</a></li>
-<li><a href="https://developers.google.com/machine-learning/glossary#participation_bias">Participation bias</a></li>
-<li><a href="https://developers.google.com/machine-learning/glossary#reporting_bias">Reporting bias</a></li>
-<li><a href="https://developers.google.com/machine-learning/glossary#selection_bias">Sampling bias</a></li>
-<li><a href="https://developers.google.com/machine-learning/glossary#selection_bias">Selection bias</a></li>
-</ul>
-</main>
+<aside class="key-term"><b>Key terms:</b>
+  <ul>
+    <li><a href="https://developers.google.com/machine-learning/glossary#automation_bias">Automation bias</a></li>
+    <li><a href="https://developers.google.com/machine-learning/glossary#confirmation_bias">Confirmation bias</a></li>
+    <li><a href="https://developers.google.com/machine-learning/glossary#selection_bias">Coverage bias</a></li>
+    <li><a href="https://developers.google.com/machine-learning/glossary#confirmation_bias">Experimenter's bias</a></li>
+    <li><a href="https://developers.google.com/machine-learning/glossary#group_attribution_bias">Group attribution bias</a></li>
+    <li><a href="https://developers.google.com/machine-learning/glossary#historical-bias">Historical bias</a></li>
+    <li><a href="https://developers.google.com/machine-learning/glossary#implicit_bias">Implicit bias</a></li>
+    <li><a href="https://developers.google.com/machine-learning/glossary#in-group_bias">In-group bias</a></li>
+    <li><a href="https://developers.google.com/machine-learning/glossary#out-group_homogeneity_bias">Out-group homogeneity bias</a></li>
+    <li><a href="https://developers.google.com/machine-learning/glossary#selection_bias">Non-response bias</a></li>
+    <li><a href="https://developers.google.com/machine-learning/glossary#participation_bias">Participation bias</a></li>
+    <li><a href="https://developers.google.com/machine-learning/glossary#reporting_bias">Reporting bias</a></li>
+    <li><a href="https://developers.google.com/machine-learning/glossary#selection_bias">Sampling bias</a></li>
+    <li><a href="https://developers.google.com/machine-learning/glossary#selection_bias">Selection bias</a></li>
+  </ul>
+</aside>
+
+
+
+
+
+<div style="text-align: center; padding-top: 20px;">
+  <a class="button button-primary" href="https://support.google.com/machinelearningeducation">Help Center</a>
+</div>
+
+
+  
+
+  
+</article></main>
 <!-- lesson-nav -->
 <nav aria-label="Reading order" style="font:16px/1.6 system-ui;text-align:center;padding:16px 4px"><a href="logistic-regression.html">← Previous · Logistic regression</a> · <a href="README.html">Contents</a> · <a href="hyperparameters-and-model-validation.html">Next · Hyperparameters and model validation →</a></nav>
 <!-- /lesson-nav -->

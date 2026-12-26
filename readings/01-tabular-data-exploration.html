@@ -1,17 +1,17 @@
-<!doctype html><html lang="en" data-offline-render><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>First look at our dataset</title><style>
+<!doctype html><html lang="en" data-notebook-render><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>First look at our dataset</title><style>
 body{max-width:860px;margin:auto;padding:20px;font:18px/1.65 system-ui,sans-serif;color:#182c40}
 a{color:#065987}img,video{max-width:100%;height:auto}pre,math[display=block],table{overflow:auto;display:block}
 pre{background:#f1f6fa;padding:15px;font:15px/1.5 monospace}
 th,td{padding:6px 12px;border:1px solid #bbb}table{border-collapse:collapse}
 summary{cursor:pointer;color:#065987}blockquote{margin:12px 0;padding:8px 18px;background:#eff6fa}
 h1,h2,h3{line-height:1.25}html{overflow-wrap:anywhere}iframe{width:100%;border:0;height:680px}
-</style></head><body>
+.headerlink,.anchor-link{display:none}.sk-top-container{overflow:auto}.sk-top-container table{display:table}.sk-top-container th,.sk-top-container td{padding:3px 6px}.highlight .k,.highlight .kn,.highlight .kd{color:#007200;font-weight:bold}.highlight .s,.highlight .s1,.highlight .s2{color:#9a1010}.highlight .c1{color:#43677a}</style></head><body>
 <!-- lesson-nav -->
 <nav aria-label="Reading order" style="font:16px/1.6 system-ui;text-align:center;padding:16px 4px"><a href="introducing-sklearn.html">← Previous · Introducing scikit-learn</a> · <a href="README.html">Contents</a> · <a href="ml-scaling.html">Next · Importance of Feature Scaling →</a></nav>
 <!-- /lesson-nav -->
 <main><blockquote>
 <p><a href="README.html">Reading index</a> · <a href="https://inria.github.io/scikit-learn-mooc/python_scripts/01_tabular_data_exploration.html">Original</a> · <a href="https://github.com/INRIA/scikit-learn-mooc/blob/f09e4c5e8a624611787fca45d16ba408036d06d3/jupyterlite/files/notebooks/01_tabular_data_exploration.ipynb">Pinned source</a><br> The scikit-learn MOOC developers · <a href="https://doi.org/10.5281/zenodo.7220306">DOI</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> · <a href="https://github.com/INRIA/scikit-learn-mooc/blob/3335e11/LICENSE">license</a><br> Markdown edition. Formatting and resource links converted for this collection.</p>
-</blockquote>
+<p>Background reading · <a href="gentle-visual-intro-to-data-analysis-python-pandas.html">Pandas overview</a> · <a href="https://pandas.pydata.org/docs/user_guide/10min.html">10 minutes to pandas (recommended) (online)</a></p></blockquote>
 <hr />
 <h1 id="first-look-at-our-dataset">First look at our dataset</h1>
 <p>In this notebook, we look at the necessary steps required before any machine learning takes place. It involves:</p>
@@ -363,6 +363,7 @@ pandas, we recommend you look at this
     </tr>
   </tbody>
 </table>
+<p>48842 rows × 14 columns</p>
 
 <p>The column named <strong>class</strong> is our target variable (i.e., the variable which we want to predict). The two possible classes are <code>&lt;=50K</code> (low-revenue) and <code>&gt;50K</code> (high-revenue). The resulting prediction problem is therefore a binary classification problem as <code>class</code> has only two possible values. We use the left-over columns (any column other than <code>class</code>) as input variables for our model.</p>
 <div class="sourceCode" id="cb4"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>target_column <span class="op">=</span> <span class="st">&quot;class&quot;</span></span>

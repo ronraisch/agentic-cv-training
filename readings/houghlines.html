@@ -1,21 +1,21 @@
-<!doctype html><html lang="en" data-offline-render><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Hough Line Transform</title><style>
+<!doctype html><html lang="en" data-audited-render><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Hough Line Transform</title><style>
 body{max-width:860px;margin:auto;padding:20px;font:18px/1.65 system-ui,sans-serif;color:#182c40}
 a{color:#065987}img,video{max-width:100%;height:auto}pre,math[display=block],table{overflow:auto;display:block}
 pre{background:#f1f6fa;padding:15px;font:15px/1.5 monospace}
 th,td{padding:6px 12px;border:1px solid #bbb}table{border-collapse:collapse}
 summary{cursor:pointer;color:#065987}blockquote{margin:12px 0;padding:8px 18px;background:#eff6fa}
 h1,h2,h3{line-height:1.25}html{overflow-wrap:anywhere}iframe{width:100%;border:0;height:680px}
-</style></head><body>
+figcaption{font-size:.93em;color:#354c5d}figure{margin:1.5em auto}main p>img:only-child,figure img{display:block;margin:0 auto .5em}.related{font-size:.9em}math[display=block]{text-align:center;padding-block:.35em}pre{white-space:pre}.framework{font-weight:bold;margin-bottom:-.6em}code{overflow-wrap:anywhere}</style></head><body>
 <!-- lesson-nav -->
 <nav aria-label="Reading order" style="font:16px/1.6 system-ui;text-align:center;padding:16px 4px"><a href="README.html">Contents</a></nav>
 <!-- /lesson-nav -->
 <main><blockquote>
 <p><a href="README.html">Reading index</a> · <a href="https://github.com/opencv/opencv/blob/3b97711e5f3006badbf7a6bd03fc7fc9f192571b/doc/py_tutorials/py_imgproc/py_houghlines/py_houghlines.markdown">Original</a> · <a href="https://github.com/opencv/opencv/blob/3b97711e5f3006badbf7a6bd03fc7fc9f192571b/doc/py_tutorials/py_imgproc/py_houghlines/py_houghlines.markdown">Pinned source</a><br> OpenCV contributors · Apache-2.0 · <a href="licenses/opencv-LICENSE.txt">LICENSE</a> · <a href="licenses/opencv-COPYRIGHT.txt">COPYRIGHT</a><br> Markdown edition. Formatting and resource links converted for this collection.</p>
-</blockquote>
+<p class="related">Background reading · <a href="canny.html">Canny Edge Detection</a></p></blockquote>
 <hr />
 <h1 id="hough-line-transform">Hough Line Transform</h1>
 <h2 id="goal">Goal</h2>
-<p>In this chapter, - We will understand the concept of the Hough Transform. - We will see how to use it to detect lines in an image. - We will see the following functions: <strong>cv.HoughLines()</strong>, <strong>cv.HoughLinesP()</strong></p>
+<p>In this chapter,</p><ul><li>We will understand the concept of the Hough Transform.</li><li>We will see how to use it to detect lines in an image.</li><li>We will see the following functions: <strong>cv.HoughLines()</strong>, <strong>cv.HoughLinesP()</strong></li></ul>
 <h2 id="theory">Theory</h2>
 <p>The Hough Transform is a popular technique to detect any shape, if you can represent that shape in a mathematical form. It can detect the shape even if it is broken or distorted a little bit. We will see how it works for a line.</p>
 <p>A line can be represented as <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>y</mi><mo>=</mo><mi>m</mi><mi>x</mi><mo>+</mo><mi>c</mi></mrow><annotation encoding="application/x-tex">y = mx+c</annotation></semantics></math> or in a parametric form, as <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ρ</mi><mo>=</mo><mi>x</mi><mo>cos</mo><mi>θ</mi><mo>+</mo><mi>y</mi><mo>sin</mo><mi>θ</mi></mrow><annotation encoding="application/x-tex">\rho = x \cos \theta + y \sin \theta</annotation></semantics></math> where <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ρ</mi><annotation encoding="application/x-tex">\rho</annotation></semantics></math> is the perpendicular distance from the origin to the line, and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>θ</mi><annotation encoding="application/x-tex">\theta</annotation></semantics></math> is the angle formed by this perpendicular line and the horizontal axis measured in counter-clockwise (That direction varies on how you represent the coordinate system. This representation is used in OpenCV). Check the image below:</p>

@@ -1,5 +1,5 @@
 <!-- reading-navigation -->
-[Contents](README.md)
+[Open full HTML edition](08-func.html) · [Contents](README.md)
 <!-- /reading-navigation -->
 
 > [Reading index](README.md) · [Original](https://github.com/swcarpentry/python-novice-inflammation/blob/c3708dae3c6db02d0a6b59c8edd8548737413aa2/episodes/08-func.md) · [Pinned source](https://github.com/swcarpentry/python-novice-inflammation/blob/c3708dae3c6db02d0a6b59c8edd8548737413aa2/episodes/08-func.md)<br>
@@ -989,5 +989,5 @@ could be further improved to make them more readable.
 - Put code whose parameters change frequently in a function, then call it with different parameter values to customize its behavior.
 
 <!-- reading-navigation -->
-[Contents](README.md)
+[Open full HTML edition](08-func.html) · [Contents](README.md)
 <!-- /reading-navigation -->

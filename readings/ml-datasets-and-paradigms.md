@@ -1,5 +1,5 @@
 <!-- reading-navigation -->
-[Contents](README.md)
+[Open full HTML edition](ml-datasets-and-paradigms.html) · [Contents](README.md)
 <!-- /reading-navigation -->
 
 > [Reading index](README.md) · [Original](https://classic.d2l.ai/chapter_introduction/index.html#data) · [Pinned source](https://github.com/d2l-ai/d2l-en/blob/0f920da87c3d3eb6a6802469fd3e89b7d4f43160/chapter_introduction/index.md)<br>
@@ -1665,5 +1665,5 @@ It is in this spirit that the notebooks forming this book are freely available f
 [Discussions](https://discuss.d2l.ai/t/22)
 
 <!-- reading-navigation -->
-[Contents](README.md)
+[Open full HTML edition](ml-datasets-and-paradigms.html) · [Contents](README.md)
 <!-- /reading-navigation -->

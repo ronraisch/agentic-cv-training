@@ -1,16 +1,16 @@
-<!doctype html><html lang="en" data-offline-render><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>cs231n-classification</title><style>
+<!doctype html><html lang="en" data-audited-render><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>cs231n-classification</title><style>
 body{max-width:860px;margin:auto;padding:20px;font:18px/1.65 system-ui,sans-serif;color:#182c40}
 a{color:#065987}img,video{max-width:100%;height:auto}pre,math[display=block],table{overflow:auto;display:block}
 pre{background:#f1f6fa;padding:15px;font:15px/1.5 monospace}
 th,td{padding:6px 12px;border:1px solid #bbb}table{border-collapse:collapse}
 summary{cursor:pointer;color:#065987}blockquote{margin:12px 0;padding:8px 18px;background:#eff6fa}
 h1,h2,h3{line-height:1.25}html{overflow-wrap:anywhere}iframe{width:100%;border:0;height:680px}
-</style></head><body>
+figcaption{font-size:.93em;color:#354c5d}figure{margin:1.5em auto}figure img{display:block;margin:0 auto .5em}.related{font-size:.9em}math[display=block]{text-align:center;padding-block:.35em}pre{white-space:pre}.framework{font-weight:bold;margin-bottom:-.6em}code{overflow-wrap:anywhere}</style></head><body>
 <!-- lesson-nav -->
 <nav aria-label="Reading order" style="font:16px/1.6 system-ui;text-align:center;padding:16px 4px"><a href="cross-validation-grouping.html">← Previous · Cross-validation with groups</a> · <a href="README.html">Contents</a> · <a href="naive-bayes.html">Next · Naive Bayes →</a></nav>
 <!-- /lesson-nav -->
-<main><blockquote>
-<p><a href="README.html">Reading index</a> · <a href="https://github.com/cs231n/cs231n.github.io/blob/8ec57ccfc32379ae4b37c45de949af359673f92f/classification.md">Original</a> · <a href="https://github.com/cs231n/cs231n.github.io/blob/8ec57ccfc32379ae4b37c45de949af359673f92f/classification.md">Pinned source</a><br> Stanford CS231n course contributors, including Andrej Karpathy · MIT · <a href="licenses/cs231n.github.io-LICENSE.txt">LICENSE</a><br> Markdown edition. Formatting and resource links converted for this collection.</p>
+<main><blockquote><a href="https://cs231n.github.io/classification/">Published article</a>
+<p><a href="README.html">Reading index</a> · <a href="https://github.com/cs231n/cs231n.github.io/blob/8ec57ccfc32379ae4b37c45de949af359673f92f/classification.md">Pinned original</a> · <a href="https://github.com/cs231n/cs231n.github.io/blob/8ec57ccfc32379ae4b37c45de949af359673f92f/classification.md">Pinned source</a><br> Stanford CS231n course contributors, including Andrej Karpathy · MIT · <a href="licenses/cs231n.github.io-LICENSE.txt">LICENSE</a><br> Markdown edition. Formatting and resource links converted for this collection.</p>
 </blockquote>
 <hr />
 <p>This is an introductory lecture designed to introduce people from outside of Computer Vision to the Image Classification problem, and the data-driven approach. The Table of Contents:</p>
@@ -74,7 +74,7 @@ h1,h2,h3{line-height:1.25}html{overflow-wrap:anywhere}iframe{width:100%;border:0
 </div>
 
 <p>Suppose now that we are given the CIFAR-10 training set of 50,000 images (5,000 images for every one of the labels), and we wish to label the remaining 10,000. The nearest neighbor classifier will take a test image, compare it to every single one of the training images, and predict the label of the closest training image. In the image above and on the right you can see an example result of such a procedure for 10 example test images. Notice that in only about 3 out of 10 examples an image of the same class is retrieved, while in the other 7 examples this is not the case. For example, in the 8th row the nearest training image to the horse head is a red car, presumably due to the strong black background. As a result, this image of a horse would in this case be mislabeled as a car.</p>
-<p>You may have noticed that we left unspecified the details of exactly how we compare two images, which in this case are just two blocks of 32 x 32 x 3. One of the simplest possibilities is to compare the images pixel by pixel and add up all the differences. In other words, given two images and representing them as vectors $ I_1, I_2 $ , a reasonable choice for comparing them might be the <strong>L1 distance</strong>:</p>
+<p>You may have noticed that we left unspecified the details of exactly how we compare two images, which in this case are just two blocks of 32 x 32 x 3. One of the simplest possibilities is to compare the images pixel by pixel and add up all the differences. In other words, given two images and representing them as vectors <math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>I</mi><mn>1</mn></msub><mo separator="true">,</mo><msub><mi>I</mi><mn>2</mn></msub></mrow><annotation encoding="application/x-tex">I_1, I_2</annotation></semantics></math> , a reasonable choice for comparing them might be the <strong>L1 distance</strong>:</p>
 <p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>d</mi><mn>1</mn></msub><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>I</mi><mn>1</mn></msub><mo>,</mo><msub><mi>I</mi><mn>2</mn></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><munder><mo>∑</mo><mi>p</mi></munder><mrow><mo stretchy="true" form="prefix">|</mo><msubsup><mi>I</mi><mn>1</mn><mi>p</mi></msubsup><mo>−</mo><msubsup><mi>I</mi><mn>2</mn><mi>p</mi></msubsup><mo stretchy="true" form="postfix">|</mo></mrow></mrow><annotation encoding="application/x-tex">
 d_1 (I_1, I_2) = \sum_{p} \left| I^p_1 - I^p_2 \right|
 </annotation></semantics></math></p>

@@ -1,17 +1,17 @@
-<!doctype html><html lang="en" data-offline-render><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>08. PyTorch Paper Replicating</title><style>
+<!doctype html><html lang="en" data-notebook-render><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>08. PyTorch Paper Replicating</title><style>
 body{max-width:860px;margin:auto;padding:20px;font:18px/1.65 system-ui,sans-serif;color:#182c40}
 a{color:#065987}img,video{max-width:100%;height:auto}pre,math[display=block],table{overflow:auto;display:block}
 pre{background:#f1f6fa;padding:15px;font:15px/1.5 monospace}
 th,td{padding:6px 12px;border:1px solid #bbb}table{border-collapse:collapse}
 summary{cursor:pointer;color:#065987}blockquote{margin:12px 0;padding:8px 18px;background:#eff6fa}
 h1,h2,h3{line-height:1.25}html{overflow-wrap:anywhere}iframe{width:100%;border:0;height:680px}
-</style></head><body>
+.headerlink,.anchor-link{display:none}.sk-top-container{overflow:auto}.sk-top-container table{display:table}.sk-top-container th,.sk-top-container td{padding:3px 6px}.highlight .k,.highlight .kn,.highlight .kd{color:#007200;font-weight:bold}.highlight .s,.highlight .s1,.highlight .s2{color:#9a1010}.highlight .c1{color:#43677a}</style></head><body>
 <!-- lesson-nav -->
 <nav aria-label="Reading order" style="font:16px/1.6 system-ui;text-align:center;padding:16px 4px"><a href="illustrated-transformer.html">← Previous · The Illustrated Transformer</a> · <a href="README.html">Contents</a> · <a href="probing-vits.html">Next · Investigating Vision Transformer representations →</a></nav>
 <!-- /lesson-nav -->
 <main><blockquote>
 <p><a href="https://github.com/mrdbourke/pytorch-deep-learning/blob/a16552001d963d078390d5bbdfc321e7e7c94bd1/08_pytorch_paper_replicating.ipynb">Original</a> · Daniel Bourke · <a href="licenses/dl-vit.txt">MIT</a><br> Offline reading with compressed illustrations and local video links. The original code assumes its own dependencies, datasets and network access.</p>
-</blockquote>
+<p>Background reading · <a href="illustrated-transformer.html">The Illustrated Transformer</a> · <a href="https://arxiv.org/abs/2010.11929">ViT paper (online)</a> · <a href="https://www.learnpytorch.io/05_pytorch_going_modular/">PyTorch · Going modular (online)</a> · <a href="https://www.learnpytorch.io/06_pytorch_transfer_learning/">PyTorch · Transfer learning (online)</a> · <a href="https://www.learnpytorch.io/07_pytorch_experiment_tracking/">PyTorch · Experiment tracking (online)</a></p></blockquote>
 <hr />
 <p><a href="https://colab.research.google.com/github/mrdbourke/pytorch-deep-learning/blob/main/08_pytorch_paper_replicating.ipynb" target="_parent"><img src="media/a590b05e22690c59d120ad56.svg" alt="Open In Colab"/></a></p>
 <p><a href="https://github.com/mrdbourke/pytorch-deep-learning/blob/main/08_pytorch_paper_replicating.ipynb">View Source Code</a> | <a href="https://github.com/mrdbourke/pytorch-deep-learning/blob/main/slides/08_pytorch_paper_replicating.pdf">View Slides</a></p>
@@ -132,51 +132,51 @@ h1,h2,h3{line-height:1.25}html{overflow-wrap:anywhere}iframe{width:100%;border:0
 </thead>
 <tbody>
 <tr class="odd">
-<td><strong><a href="https://www.learnpytorch.io/08_pytorch_paper_replicating/#0-getting-setup">0. Getting setup</a></strong></td>
+<td><strong><a href="#0-getting-setup">0. Getting setup</a></strong></td>
 <td>We've written a fair bit of useful code over the past few sections, let's download it and make sure we can use it again.</td>
 </tr>
 <tr class="even">
-<td><strong><a href="https://www.learnpytorch.io/08_pytorch_paper_replicating/#1-get-data">1. Get data</a></strong></td>
+<td><strong><a href="#1-get-data">1. Get data</a></strong></td>
 <td>Let's get the pizza, steak and sushi image classification dataset we've been using and build a Vision Transformer to try and improve FoodVision Mini model's results.</td>
 </tr>
 <tr class="odd">
-<td><strong><a href="https://www.learnpytorch.io/08_pytorch_paper_replicating/#2-create-datasets-and-dataloaders">2. Create Datasets and DataLoaders</a></strong></td>
+<td><strong><a href="#2-create-datasets-and-dataloaders">2. Create Datasets and DataLoaders</a></strong></td>
 <td>We'll use the <code>data_setup.py</code> script we wrote in chapter 05. PyTorch Going Modular to setup our DataLoaders.</td>
 </tr>
 <tr class="even">
-<td><strong><a href="https://www.learnpytorch.io/08_pytorch_paper_replicating/#3-replicating-the-vit-paper-an-overview">3. Replicating the ViT paper: an overview</a></strong></td>
+<td><strong><a href="#3-replicating-the-vit-paper-an-overview">3. Replicating the ViT paper: an overview</a></strong></td>
 <td>Replicating a machine learning research paper can be bit a fair challenge, so before we jump in, let's break the ViT paper down into smaller chunks, so we can replicate the paper chunk by chunk.</td>
 </tr>
 <tr class="odd">
-<td><strong><a href="https://www.learnpytorch.io/08_pytorch_paper_replicating/#4-equation-1-split-data-into-patches-and-creating-the-class-position-and-patch-embedding">4. Equation 1: The Patch Embedding</a></strong></td>
+<td><strong><a href="#4-equation-1-split-data-into-patches-and-creating-the-class-position-and-patch-embedding">4. Equation 1: The Patch Embedding</a></strong></td>
 <td>The ViT architecture is comprised of four main equations, the first being the patch and position embedding. Or turning an image into a sequence of learnable patches.</td>
 </tr>
 <tr class="even">
-<td><strong><a href="https://www.learnpytorch.io/08_pytorch_paper_replicating/#5-equation-2-multi-head-attention-msa">5. Equation 2: Multi-Head Attention (MSA)</a></strong></td>
+<td><strong><a href="#5-equation-2-multi-head-attention-msa">5. Equation 2: Multi-Head Attention (MSA)</a></strong></td>
 <td>The self-attention/multi-head self-attention (MSA) mechanism is at the heart of every Transformer architecture, including the ViT architecture, let's create an MSA block using PyTorch's in-built layers.</td>
 </tr>
 <tr class="odd">
-<td><strong><a href="https://www.learnpytorch.io/08_pytorch_paper_replicating/#6-equation-3-multilayer-perceptron-mlp">6. Equation 3: Multilayer Perceptron (MLP)</a></strong></td>
+<td><strong><a href="#6-equation-3-multilayer-perceptron-mlp">6. Equation 3: Multilayer Perceptron (MLP)</a></strong></td>
 <td>The ViT architecture uses a multilayer perceptron as part of its Transformer Encoder and for its output layer. Let's start by creating an MLP for the Transformer Encoder.</td>
 </tr>
 <tr class="even">
-<td><strong><a href="https://www.learnpytorch.io/08_pytorch_paper_replicating/#7-create-the-transformer-encoder">7. Creating the Transformer Encoder</a></strong></td>
+<td><strong><a href="#7-create-the-transformer-encoder">7. Creating the Transformer Encoder</a></strong></td>
 <td>A Transformer Encoder is typically comprised of alternating layers of MSA (equation 2) and MLP (equation 3) joined together via residual connections. Let's create one by stacking the layers we created in sections 5 &amp; 6 on top of each other.</td>
 </tr>
 <tr class="odd">
-<td><strong><a href="https://www.learnpytorch.io/08_pytorch_paper_replicating/#8-putting-it-all-together-to-create-vit">8. Putting it all together to create ViT</a></strong></td>
+<td><strong><a href="#8-putting-it-all-together-to-create-vit">8. Putting it all together to create ViT</a></strong></td>
 <td>We've got all the pieces of the puzzle to create the ViT architecture, let's put them all together into a single class we can call as our model.</td>
 </tr>
 <tr class="even">
-<td><strong><a href="https://www.learnpytorch.io/08_pytorch_paper_replicating/#9-setting-up-training-code-for-our-vit-model">9. Setting up training code for our ViT model</a></strong></td>
+<td><strong><a href="#9-setting-up-training-code-for-our-vit-model">9. Setting up training code for our ViT model</a></strong></td>
 <td>Training our custom ViT implementation is similar to all of the other models we've trained previously. And thanks to our <code>train()</code> function in <code>engine.py</code> we can start training with a few lines of code.</td>
 </tr>
 <tr class="odd">
-<td><strong><a href="https://www.learnpytorch.io/08_pytorch_paper_replicating/#10-using-a-pretrained-vit-from-torchvisionmodels-on-the-same-dataset">10. Using a pretrained ViT from <code>torchvision.models</code></a></strong></td>
+<td><strong><a href="#10-using-a-pretrained-vit-from-torchvisionmodels-on-the-same-dataset">10. Using a pretrained ViT from <code>torchvision.models</code></a></strong></td>
 <td>Training a large model like ViT usually takes a fair amount of data. Since we're only working with a small amount of pizza, steak and sushi images, let's see if we can leverage the power of transfer learning to improve our performance.</td>
 </tr>
 <tr class="even">
-<td><strong><a href="https://www.learnpytorch.io/08_pytorch_paper_replicating/#11-make-predictions-on-a-custom-image">11. Make predictions on a custom image</a></strong></td>
+<td><strong><a href="#11-make-predictions-on-a-custom-image">11. Make predictions on a custom image</a></strong></td>
 <td>The magic of machine learning is seeing it work on your own data, so let's take our best performing model and put FoodVision Mini to the test on the infamous <em>pizza-dad</em> image (a photo of my dad eating pizza).</td>
 </tr>
 </tbody>
@@ -265,10 +265,10 @@ torchvision version: 0.16.0+cu118
 <pre class="text"><code>[INFO] Couldn&#39;t find torchinfo... installing it.
 [INFO] Couldn&#39;t find going_modular or helper_functions scripts... downloading them from GitHub.
 Cloning into &#39;pytorch-deep-learning&#39;...
-remote: Enumerating objects: 4033, done.[K
-remote: Counting objects: 100% (1224/1224), done.[K
-remote: Compressing objects: 100% (225/225), done.[K
-remote: Total 4033 (delta 1067), reused 1097 (delta 996), pack-reused 2809[K
+remote: Enumerating objects: 4033, done.
+remote: Counting objects: 100% (1224/1224), done.
+remote: Compressing objects: 100% (225/225), done.
+remote: Total 4033 (delta 1067), reused 1097 (delta 996), pack-reused 2809
 Receiving objects: 100% (4033/4033), 649.59 MiB | 34.16 MiB/s, done.
 Resolving deltas: 100% (2358/2358), done.
 Updating files: 100% (248/248), done.
@@ -350,7 +350,7 @@ Updating files: 100% (248/248), done.
 <h3 id="23-visualize-a-single-image">2.3 Visualize a single image</h3>
 <p>Now we've loaded our data, let's <em>visualize, visualize, visualize!</em></p>
 <p>An important step in the ViT paper is preparing the images into patches.</p>
-<p>We'll get to what this means in <a href="https://www.learnpytorch.io/08_pytorch_paper_replicating/#4-equation-1-split-data-into-patches-and-creating-the-class-position-and-patch-embedding">section 4</a> but for now, let's view a single image and its label.</p>
+<p>We'll get to what this means in <a href="#4-equation-1-split-data-into-patches-and-creating-the-class-position-and-patch-embedding">section 4</a> but for now, let's view a single image and its label.</p>
 <p>To do so, let's get a single image and label from a batch of data and inspect their shapes.</p>
 <div class="sourceCode" id="cb15"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Get a batch of images</span></span>
 <span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a>image_batch, label_batch <span class="op">=</span> <span class="bu">next</span>(<span class="bu">iter</span>(train_dataloader))</span>
@@ -567,7 +567,7 @@ Updating files: 100% (248/248), done.
 </tr>
 </tbody>
 </table>
-<pre><code>&lt;i&gt;Table 1: Details of Vision Transformer model variants. Source: &lt;a href=&quot;https://arxiv.org/abs/2010.11929&quot;&gt;ViT paper&lt;/a&gt;.&lt;/i&gt;</code></pre>
+<p><i>Table 1: Details of Vision Transformer model variants. Source: <a href="https://arxiv.org/abs/2010.11929">ViT paper</a>.</i></p>
 <br>
 
 <p>This table showcasing the various hyperparameters of each of the ViT architectures.</p>
@@ -2284,7 +2284,7 @@ Epoch: 10 | train_loss: 0.0650 | train_acc: 0.9883 | test_loss: 0.1804 | test_ac
 </ul></li>
 <li>Train a pretrained ViT feature extractor model (like the one we made in <a href="https://www.learnpytorch.io/08_pytorch_paper_replicating/#10-bring-in-pretrained-vit-from-torchvisionmodels-on-same-dataset">08. PyTorch Paper Replicating section 10</a>) on 20% of the pizza, steak and sushi data like the dataset we used in <a href="https://www.learnpytorch.io/07_pytorch_experiment_tracking/#73-download-different-datasets">07. PyTorch Experiment Tracking section 7.3</a>.
 <ul>
-<li>See how it performs compared to the EffNetB2 model we compared it to in <a href="https://www.learnpytorch.io/08_pytorch_paper_replicating/#106-save-feature-extractor-vit-model-and-check-file-size">08. PyTorch Paper Replicating section 10.6</a>.</li>
+<li>See how it performs compared to the EffNetB2 model we compared it to in <a href="#106-save-feature-extractor-vit-model-and-check-file-size">08. PyTorch Paper Replicating section 10.6</a>.</li>
 </ul></li>
 <li>Try repeating the steps from excercise 3 but this time use the "<code>ViT_B_16_Weights.IMAGENET1K_SWAG_E2E_V1</code>" pretrained weights from <a href="https://pytorch.org/vision/stable/models/generated/torchvision.models.vit_b_16.html#torchvision.models.vit_b_16"><code>torchvision.models.vit_b_16()</code></a>.
 <ul>

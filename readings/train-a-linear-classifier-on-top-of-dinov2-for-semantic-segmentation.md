@@ -1,5 +1,5 @@
 <!-- reading-navigation -->
-[Contents](README.md)
+[Open full HTML edition](train-a-linear-classifier-on-top-of-dinov2-for-semantic-segmentation.html) · [Contents](README.md)
 <!-- /reading-navigation -->
 
 > [Reading index](README.md) · [Original](https://github.com/NielsRogge/Transformers-Tutorials/blob/be5b7d64998abf7adf2f943f22053437cd10f7b1/DINOv2/Train_a_linear_classifier_on_top_of_DINOv2_for_semantic_segmentation.ipynb) · [Pinned source](https://github.com/NielsRogge/Transformers-Tutorials/blob/be5b7d64998abf7adf2f943f22053437cd10f7b1/DINOv2/Train_a_linear_classifier_on_top_of_DINOv2_for_semantic_segmentation.ipynb)<br>
@@ -870,5 +870,5 @@ This is just an illustrative example (I barely trained the model) but you can cl
 ```
 
 <!-- reading-navigation -->
-[Contents](README.md)
+[Open full HTML edition](train-a-linear-classifier-on-top-of-dinov2-for-semantic-segmentation.html) · [Contents](README.md)
 <!-- /reading-navigation -->

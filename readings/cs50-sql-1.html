@@ -1,394 +1,584 @@
-<!doctype html><html lang="en" data-offline-render><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Lecture 1</title><style>
+<!doctype html><html lang="en" data-source-edition><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Lecture 1</title><style>
 body{max-width:860px;margin:auto;padding:20px;font:18px/1.65 system-ui,sans-serif;color:#182c40}
 a{color:#065987}img,video{max-width:100%;height:auto}pre,math[display=block],table{overflow:auto;display:block}
 pre{background:#f1f6fa;padding:15px;font:15px/1.5 monospace}
 th,td{padding:6px 12px;border:1px solid #bbb}table{border-collapse:collapse}
 summary{cursor:pointer;color:#065987}blockquote{margin:12px 0;padding:8px 18px;background:#eff6fa}
 h1,h2,h3{line-height:1.25}html{overflow-wrap:anywhere}iframe{width:100%;border:0;height:680px}
-</style></head><body>
+article{display:flow-root}pre{tab-size:4}pre code{font:inherit}.k,.kn,.kd,.keyword,.cf,.kw{font-weight:bold;color:#78419e}.sd,.s,.s1,.s2,.st{color:#a23621}.c,.c1,.co{color:#546561;font-style:italic}.na,.nf,.fu{color:#005d85}.output,.input,.prompt,.sphx-glr-script-out{margin:1em 0}.prompt{color:#57578d;font:15px monospace}.output pre,.sphx-glr-script-out pre{background:#f8f8f8;border-left:3px solid silver}.imageblock,.align-center,figure{text-align:center;margin:1em auto}.title,figcaption{font-style:italic}.admonitionblock,aside,details{padding:1em;background:#edf5f8;margin:1em auto}summary{font-weight:bold;cursor:pointer}math{max-width:100%;overflow:auto}math[display=block]{padding:.6em 0}.display,.demo{display:block;overflow:auto}.demo{padding:1em 0}.figure-contents{width:820px;text-align:left;margin:0 auto;line-height:1.35}.authors-affiliations,.byline .grid{display:grid;grid-template-columns:1fr 1fr;gap:.35em}.byline p{margin:0}d-appendix,d-article,d-title,d-byline,d-contents,d-citation-list,distill-appendix{display:block}.references li{margin-bottom:.75em}.quiz label{display:block;cursor:pointer;padding:.5em}.quiz label:has(input:checked){background:#d9efff} .quiz [data-answer]{margin:.5em 0} .quiz button{font:inherit;color:white;background:#065987;padding:.3em .7em;border:0;cursor:pointer}.quiz{margin:1em 0;border:1px solid #c7deee;padding:1em}.tab-pane{display:none}.tab-pane.active{display:block}.nav-tabs{list-style:none;display:flex;flex-wrap:wrap;padding:0;gap:.5em}.nav-tabs a{display:block;padding:.5em;background:#edf5f8}.nav-tabs .active{font-weight:bold;border-bottom:3px solid}video{display:block;margin:auto}</style></head><body>
 <!-- lesson-nav -->
 <nav aria-label="Reading order" style="font:16px/1.6 system-ui;text-align:center;padding:16px 4px"><a href="cs50-web-2020-3.html">← Previous · CS50 · HTTP and Django</a> · <a href="README.html">Contents</a> · <a href="ai-coding-dictionary.html">Next · AI Coding Dictionary →</a></nav>
 <!-- /lesson-nav -->
 <main><blockquote>
-<p><a href="README.html">Reading index</a> · <a href="https://cs50.harvard.edu/sql/notes/1/">Original</a> · <a href="checksums.json">Snapshot hash</a><br> Carter Zenke and David J. Malan · Harvard CS50 · <a href="https://cs50.harvard.edu/sql/license/">CC BY-NC-SA 4.0</a><br> Markdown edition. Formatting and resource links converted for this collection.</p>
-</blockquote>
-<hr />
-<h1 id="lecture-1">Lecture 1</h1>
-<ul>
-<li><a href="#introduction">Introduction</a></li>
-<li><a href="#entity-relationship-diagrams">Entity Relationship Diagrams</a>
-<ul>
-<li><a href="#questions">Questions</a></li>
-</ul></li>
-<li><a href="#keys">Keys</a>
-<ul>
-<li><a href="#primary-keys">Primary Keys</a></li>
-<li><a href="#foreign-keys">Foreign Keys</a></li>
-<li><a href="#questions-1">Questions</a></li>
-</ul></li>
-<li><a href="#subqueries">Subqueries</a></li>
-<li><a href="#in"><code>IN</code></a>
-<ul>
-<li><a href="#questions-2">Questions</a></li>
-</ul></li>
-<li><a href="#join"><code>JOIN</code></a>
-<ul>
-<li><a href="#questions-3">Questions</a></li>
-</ul></li>
-<li><a href="#sets">Sets</a>
-<ul>
-<li><a href="#questions-4">Questions</a></li>
-</ul></li>
-<li><a href="#groups">Groups</a>
-<ul>
-<li><a href="#questions-5">Questions</a></li>
-</ul></li>
-<li><a href="#fin">Fin</a></li>
+<p><a href="README.html">Reading index</a> · <a href="https://cs50.harvard.edu/sql/notes/1/">Original</a> · <a href="checksums.json">Snapshot hash</a><br> Carter Zenke and David J. Malan · Harvard CS50 · <a href="https://cs50.harvard.edu/sql/license/">CC BY-NC-SA 4.0</a><br> Offline HTML edition with local resources and adjusted formatting.</p>
+</blockquote><details><summary>Background reading</summary><a href="cs50-sql-0.html">CS50 SQL · Querying</a></details><hr><article class="col-lg" id="source-article">
+
+                    <h1 class="no_toc" id="lecture-1">Lecture 1</h1>
+
+<ul id="markdown-toc">
+  <li><a href="#introduction" id="markdown-toc-introduction">Introduction</a></li>
+  <li>
+<a href="#entity-relationship-diagrams" id="markdown-toc-entity-relationship-diagrams">Entity Relationship Diagrams</a>    <ul>
+      <li><a href="#questions" id="markdown-toc-questions">Questions</a></li>
+    </ul>
+  </li>
+  <li>
+<a href="#keys" id="markdown-toc-keys">Keys</a>    <ul>
+      <li><a href="#primary-keys" id="markdown-toc-primary-keys">Primary Keys</a></li>
+      <li><a href="#foreign-keys" id="markdown-toc-foreign-keys">Foreign Keys</a></li>
+      <li><a href="#questions-1" id="markdown-toc-questions-1">Questions</a></li>
+    </ul>
+  </li>
+  <li><a href="#subqueries" id="markdown-toc-subqueries">Subqueries</a></li>
+  <li>
+<a href="#in" id="markdown-toc-in"><code class="language-plaintext highlighter-rouge">IN</code></a>    <ul>
+      <li><a href="#questions-2" id="markdown-toc-questions-2">Questions</a></li>
+    </ul>
+  </li>
+  <li>
+<a href="#join" id="markdown-toc-join"><code class="language-plaintext highlighter-rouge">JOIN</code></a>    <ul>
+      <li><a href="#questions-3" id="markdown-toc-questions-3">Questions</a></li>
+    </ul>
+  </li>
+  <li>
+<a href="#sets" id="markdown-toc-sets">Sets</a>    <ul>
+      <li><a href="#questions-4" id="markdown-toc-questions-4">Questions</a></li>
+    </ul>
+  </li>
+  <li>
+<a href="#groups" id="markdown-toc-groups">Groups</a>    <ul>
+      <li><a href="#questions-5" id="markdown-toc-questions-5">Questions</a></li>
+    </ul>
+  </li>
+  <li><a href="#fin" id="markdown-toc-fin">Fin</a></li>
 </ul>
+
 <h2 id="introduction">Introduction</h2>
+
 <ul>
-<li><p>Databases can have multiple tables. Last class, we saw a database of books longlisted, or nominated, for the International Booker Prize. We will now see that database has many different tables inside it — for books, authors, publishers and so on.</p></li>
-<li><p>First, open up the database using SQLite in the terminal of your <a href="https://cs50.dev/">Codespace</a>.</p></li>
-<li><p>We can use the following SQLite command to see all the tables in our database:</p>
-<div class="sourceCode" id="cb1"><pre class="sourceCode sql"><code class="sourceCode sql"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>.<span class="kw">tables</span></span></code></pre></div>
-<p>This command returns the names of the tables in <code>longlist.db</code> — 7 in all.</p></li>
-<li><p>These tables have some relationships between them, and hence we call the database a <strong>relational database</strong>. Look at the list of tables in <code>longlist.db</code> and try to imagine relationships between them. Some examples are:</p>
-<ul>
-<li>Authors write books.</li>
-<li>Publishers publish books.</li>
-<li>Books are translated by translators.</li>
-</ul></li>
-<li><p>Consider our first example. Here is a snapshot of the <code>authors</code> and <code>books</code> tables with the author name and book title columns!</p>
-<p><img src="media/02b2ee6b8be5e01307d8f182.jpg" alt="&quot;Author Name and Book Title columns from different tables&quot;" /></p></li>
-<li><p>Just looking at these two columns, how can we tell who wrote which book? Even if we assume that every book is lined up next to its author, just looking at the <code>authors</code> table would give us no information about the books written by that author.</p></li>
-<li><p>Some possible ways to organize books and authors are…</p>
-<ul>
-<li><p><strong>the honor system</strong>: the first row in the <code>authors</code> table will always correspond to the first row in the <code>books</code> table. The problem with this system is that one may make a mistake (add a book but forget to add its corresponding author, or vice versa). Also, an author may have written more than one book or a book may be co-written by multiple authors.</p></li>
-<li><p><strong>going back to a one-table approach</strong>: This approach could result in redundancy (duplication of data) if one author writes multiple books or if a book is co-written by multiple authors. Below is a snapshot of the one-table approach with some redundant data.</p>
-<p><img src="media/a30c29e9374a9dda21ab350f.jpg" alt="&quot;One-table approach: author with multiple books&quot;" /></p></li>
-</ul></li>
-<li><p>After considering these ideas, it seems like having two different tables is the most efficient approach. Let us look at some different ways in which tables can be related to each other in relational databases.</p></li>
-<li><p>Consider this case, where each author writes only one book and each book is written by one author. This is called a one-to-one relationship.</p>
-<p><img src="media/44fc136fa349dcffbe8c8474.jpg" alt="&quot;One-to-one relationship&quot;" /></p></li>
-<li><p>On the other hand, if an author can write multiple books, the relationship is a one-to-many relationship.</p>
-<p><img src="media/ea45f48c32b83097b08547ee.jpg" alt="&quot;One-to-many relationship&quot;" /></p></li>
-<li><p>Here, we see another situation where not only can one author write multiple books, but books can also be co-written by multiple authors. This is a many-to-many relationship.</p>
-<p><img src="media/a7c84fd2137edf8c3a3f8010.jpg" alt="&quot;Many-to-many relationship&quot;" /></p></li>
+  <li data-marker="*">Databases can have multiple tables. Last class, we saw a database of books longlisted, or nominated, for the International Booker Prize. We will now see that database has many different tables inside it — for books, authors, publishers and so on.</li>
+  <li data-marker="*">First, open up the database using SQLite in the terminal of your <a href="https://cs50.dev/">Codespace</a>.</li>
+  <li data-marker="*">We can use the following SQLite command to see all the tables in our database:
+    <div class="language-sql highlighter-rouge">
+<div class="highlight"><pre class="highlight"><code><span class="p">.</span><span class="n">tables</span>
+</code></pre></div>    </div>
+    <p>This command returns the names of the tables in <code class="language-plaintext highlighter-rouge">longlist.db</code> — 7 in all.</p>
+  </li>
+  <li data-marker="*">These tables have some relationships between them, and hence we call the database a <strong>relational database</strong>. Look at the list of tables in <code class="language-plaintext highlighter-rouge">longlist.db</code> and try to imagine relationships between them. Some examples are:
+    <ul>
+      <li data-marker="*">Authors write books.</li>
+      <li data-marker="*">Publishers publish books.</li>
+      <li data-marker="*">Books are translated by translators.</li>
+    </ul>
+  </li>
+  <li data-marker="*">
+    <p>Consider our first example. Here is a snapshot of the <code class="language-plaintext highlighter-rouge">authors</code> and <code class="language-plaintext highlighter-rouge">books</code> tables with the author name and book title columns!</p>
+
+    <p class="w-50"><img src="media/02b2ee6b8be5e01307d8f182.jpg" alt='"Author Name and Book Title columns from different tables"'></p>
+  </li>
+  <li data-marker="*">Just looking at these two columns, how can we tell who wrote which book? Even if we assume that every book is lined up next to its author, just looking at the <code class="language-plaintext highlighter-rouge">authors</code> table would give us no information about the books written by that author.</li>
+  <li data-marker="*">Some possible ways to organize books and authors are…
+    <ul>
+      <li data-marker="*">
+<strong>the honor system</strong>: the first row in the <code class="language-plaintext highlighter-rouge">authors</code> table will always correspond to the first row in the <code class="language-plaintext highlighter-rouge">books</code> table. The problem with this system is that one may make a mistake (add a book but forget to add its corresponding author, or vice versa). Also, an author may have written more than one book or a book may be co-written by multiple authors.</li>
+      <li data-marker="*">
+        <p><strong>going back to a one-table approach</strong>: This approach could result in redundancy (duplication of data) if one author writes multiple books or if a book is co-written by multiple authors. Below is a snapshot of the one-table approach with some redundant data.</p>
+
+        <p class="w-50"><img src="media/a30c29e9374a9dda21ab350f.jpg" alt='"One-table approach: author with multiple books"'></p>
+      </li>
+    </ul>
+  </li>
+  <li data-marker="*">After considering these ideas, it seems like having two different tables is the most efficient approach. Let us look at some different ways in which tables can be related to each other in relational databases.</li>
+  <li data-marker="*">
+    <p>Consider this case, where each author writes only one book and each book is written by one author. This is called a one-to-one relationship.</p>
+
+    <p class="w-50"><img src="media/44fc136fa349dcffbe8c8474.jpg" alt='"One-to-one relationship"'></p>
+  </li>
+  <li data-marker="*">
+    <p>On the other hand, if an author can write multiple books, the relationship is a one-to-many relationship.</p>
+
+    <p class="w-50"><img src="media/ea45f48c32b83097b08547ee.jpg" alt='"One-to-many relationship"'></p>
+  </li>
+  <li data-marker="*">
+    <p>Here, we see another situation where not only can one author write multiple books, but books can also be co-written by multiple authors. This is a many-to-many relationship.</p>
+
+    <p class="w-50"><img src="media/a7c84fd2137edf8c3a3f8010.jpg" alt='"Many-to-many relationship"'></p>
+  </li>
 </ul>
+
 <h2 id="entity-relationship-diagrams">Entity Relationship Diagrams</h2>
+
 <ul>
-<li><p>We just described one-to-one, one-to-many and many-to-many relationships between tables in a database. It is possible to visualize such relationships using an entity relationship (ER) diagram.</p></li>
-<li><p>Here is an ER diagram for the tables in <code>longlist.db</code>.</p>
-<pre><code>erDiagram
-  &quot;Author&quot; }|--|{ &quot;Book&quot; : &quot;wrote&quot;
-  &quot;Publisher&quot; ||--|{ &quot;Book&quot; : &quot;published&quot;
-  &quot;Translator&quot; }o--|{ &quot;Book&quot; : &quot;translated&quot;
-  &quot;Book&quot; ||--o{ &quot;Rating&quot; : &quot;has&quot;</code></pre></li>
-<li><p>Each table is an entity in our database. The relationships between the tables, or entities, are represented by the <em>verbs</em> that mark the lines connecting entities.</p></li>
-<li><p>Each line is this diagram is in crow’s foot notation.</p>
-<ul>
-<li><p>The first line with a circle looks like a 0 marked on the line. This line indicates that there are no relations.</p></li>
-<li><p>The second line with a perpendicular line looks like a 1 marked on the line. An entity with this arrow has to have at least one row that relates to it in the other table.</p></li>
-<li><p>The third line, which looks like a crow’s foot, has many branches. This line means that the entity is related to many rows from another table.</p>
-<p><img src="media/cf5e5b667c7259fe2c3e5bcc.jpg" alt="&quot;Lines in ER Diagrams&quot;" /></p></li>
-</ul></li>
-<li><p>For example:</p>
-<ul>
-<li><p>We read the notation left to right. An author writes one book (or, every author can have one book associated with them).</p>
-<p><img src="media/198e067a534a0ffbdfb0068d.jpg" alt="&quot;1-Relation Notation: an author writes one book&quot;" /></p></li>
-<li><p>Now, not only does an author write one book but a book is also written by one author.</p>
-<p><img src="media/c9f713d3af3f74d20acbf9e8.jpg" alt="&quot;1-Relation Notation: an author writes one book and one book is written by one author&quot;" /></p></li>
-<li><p>With this addition, an author writes at least one book and a book is written by at least one author. To rephrase, an author could be associated with one or multiple books and a book can be written by one or multiple authors.</p>
-<p><img src="media/da838400105495af36122a55.jpg" alt="&quot;Adding multiple lines: an author writes at least one book and a book is written by at least one author&quot;" /></p></li>
-</ul></li>
-<li><p>Let us revisit the ER diagram for our database.</p>
-<pre><code>erDiagram
-  &quot;Author&quot; }|--|{ &quot;Book&quot; : &quot;wrote&quot;
-  &quot;Publisher&quot; ||--|{ &quot;Book&quot; : &quot;published&quot;
-  &quot;Translator&quot; }o--|{ &quot;Book&quot; : &quot;translated&quot;
-  &quot;Book&quot; ||--o{ &quot;Rating&quot; : &quot;has&quot;</code></pre></li>
-<li><p>On observing the lines connecting the Book and Translator entities, we can say that books don’t <em>need</em> to have a translator. They could have zero to many translators. However, a translator in the database translates at least one book, and possibly many.</p></li>
+  <li data-marker="*">We just described one-to-one, one-to-many and many-to-many relationships between tables in a database. It is possible to visualize such relationships using an entity relationship (ER) diagram.</li>
+  <li data-marker="*">
+    <p>Here is an ER diagram for the tables in <code class="language-plaintext highlighter-rouge">longlist.db</code>.</p>
+
+    <pre><code class="language-mermaid">erDiagram
+  "Author" }|--|{ "Book" : "wrote"
+  "Publisher" ||--|{ "Book" : "published"
+  "Translator" }o--|{ "Book" : "translated"
+  "Book" ||--o{ "Rating" : "has"
+</code></pre>
+  </li>
+  <li data-marker="*">Each table is an entity in our database. The relationships between the tables, or entities, are represented by the <em>verbs</em> that mark the lines connecting entities.</li>
+  <li data-marker="*">Each line is this diagram is in crow’s foot notation.
+    <ul>
+      <li data-marker="*">The first line with a circle looks like a 0 marked on the line. This line indicates that there are no relations.</li>
+      <li data-marker="*">The second line with a perpendicular line looks like a 1 marked on the line. An entity with this arrow has to have at least one row that relates to it in the other table.</li>
+      <li data-marker="*">
+        <p>The third line, which looks like a crow’s foot, has many branches. This line means that the entity is related to many rows from another table.</p>
+
+        <p class="w-50"><img src="media/cf5e5b667c7259fe2c3e5bcc.jpg" alt='"Lines in ER Diagrams"'></p>
+      </li>
+    </ul>
+  </li>
+  <li data-marker="*">For example:
+    <ul>
+      <li data-marker="*">
+        <p>We read the notation left to right. An author writes one book (or, every author can have one book associated with them).</p>
+
+        <p class="w-50"><img src="media/198e067a534a0ffbdfb0068d.jpg" alt='"1-Relation Notation: an author writes one book"'></p>
+      </li>
+      <li data-marker="*">
+        <p>Now, not only does an author write one book but a book is also written by one author.</p>
+
+        <p class="w-50"><img src="media/c9f713d3af3f74d20acbf9e8.jpg" alt='"1-Relation Notation: an author writes one book and one book is written by one author"'></p>
+      </li>
+      <li data-marker="*">
+        <p>With this addition, an author writes at least one book and a book is written by at least one author. To rephrase, an author could be associated with one or multiple books and a book can be written by one or multiple authors.</p>
+
+        <p class="w-50"><img src="media/da838400105495af36122a55.jpg" alt='"Adding multiple lines: an author writes at least one book and a book is written by at least one author"'></p>
+      </li>
+    </ul>
+  </li>
+  <li data-marker="*">
+    <p>Let us revisit the ER diagram for our database.</p>
+
+    <pre><code class="language-mermaid">erDiagram
+  "Author" }|--|{ "Book" : "wrote"
+  "Publisher" ||--|{ "Book" : "published"
+  "Translator" }o--|{ "Book" : "translated"
+  "Book" ||--o{ "Rating" : "has"
+</code></pre>
+  </li>
+  <li data-marker="*">On observing the lines connecting the Book and Translator entities, we can say that books don’t <em>need</em> to have a translator. They could have zero to many translators. However, a translator in the database translates at least one book, and possibly many.</li>
 </ul>
+
 <h3 id="questions">Questions</h3>
+
 <blockquote>
-<p>If we have some database, how do we know the relationships among the entities stored inside of it?</p>
+  <p>If we have some database, how do we know the relationships among the entities stored inside of it?</p>
 </blockquote>
+
 <ul>
-<li>The exact relationships between entities are really up to the designer of the database. For example, whether each author can write only one book or multiple books is a decision to be made while designing the database. An ER diagram can be thought of as a tool to communicate these decisions to someone who wants to understand the database and the relationships between its entities.</li>
+  <li data-marker="*">The exact relationships between entities are really up to the designer of the database. For example, whether each author can write only one book or multiple books is a decision to be made while designing the database. An ER diagram can be thought of as a tool to communicate these decisions to someone who wants to understand the database and the relationships between its entities.</li>
 </ul>
+
 <blockquote>
-<p>Once we know that a relationship exists between certain entities, how do we implement that in our database?</p>
+  <p>Once we know that a relationship exists between certain entities, how do we implement that in our database?</p>
 </blockquote>
+
 <ul>
-<li>We will shortly see how we can use <strong>keys</strong> in SQL to relate tables to one another.</li>
+  <li data-marker="*">We will shortly see how we can use <strong>keys</strong> in SQL to relate tables to one another.</li>
 </ul>
+
 <h2 id="keys">Keys</h2>
+
 <h3 id="primary-keys">Primary Keys</h3>
+
 <ul>
-<li><p>In the case of books, every book has a unique identifier called an ISBN. In other words, if you search for a book by its ISBN, only one book will be found. In database terms, the ISBN is a primary key — an identifier that is unique for every item in a table.</p>
-<p><img src="media/02234998b6d3709ceabbce60.jpg" alt="&quot;Table with ISBNs and book titles&quot;" /></p></li>
-<li><p>Inspired by this idea of an ISBN, we can imagine assigning unique IDs to our publishers, authors and translators! Each of these IDs would be the primary key of the table it belongs to.</p></li>
+  <li data-marker="*">
+    <p>In the case of books, every book has a unique identifier called an ISBN. In other words, if you search for a book by its ISBN, only one book will be found. In database terms, the ISBN is a primary key — an identifier that is unique for every item in a table.</p>
+
+    <p class="w-50"><img src="media/02234998b6d3709ceabbce60.jpg" alt='"Table with ISBNs and book titles"'></p>
+  </li>
+  <li data-marker="*">
+    <p>Inspired by this idea of an ISBN, we can imagine assigning unique IDs to our publishers, authors and translators! Each of these IDs would be the primary key of the table it belongs to.</p>
+  </li>
 </ul>
+
 <h3 id="foreign-keys">Foreign Keys</h3>
+
 <ul>
-<li><p>Keys also help relate tables in SQL.</p></li>
-<li><p>A foreign key is a primary key taken from a different table. By referencing the primary key of a different table, it helps relate the tables by forming a link between them.</p>
-<p><img src="media/0a6231acc5f5465a0abb89d9.jpg" alt="&quot;Relating the books and ratings tables using foreign key&quot;" /></p>
-<p>Notice how the primary key of the <code>books</code> table is now a column in the <code>ratings</code> table. This helps form a one-to-many relationship between the two tables — a book with a title (found in the <code>books</code> table) can have multiple ratings (found in the <code>ratings</code> table).</p></li>
-<li><p>The ISBN, as we can see, is a long identifier. If each character occupied a byte of memory, storing a single ISBN (including the dashes) would take 17 bytes of memory, which is a lot!</p></li>
-<li><p>Thankfully, we don’t necessarily have to use the ISBN as a primary key. We can just construct our own using numbers like 1, 2, 3… and so on as long as each book has a unique number to identify it.</p></li>
-<li><p>Previously, we saw how to implement the one-to-many relationship between the <code>books</code> and <code>ratings</code> entities. Here’s an example of a many-to-many relationship.</p>
-<p><img src="media/85c35d0548a9e7bb604a7ef2.jpg" alt="&quot;Relating the authors and books tables using a foreign key and another table&quot;" /></p></li>
+  <li data-marker="*">Keys also help relate tables in SQL.</li>
+  <li data-marker="*">
+    <p>A foreign key is a primary key taken from a different table. By referencing the primary key of a different table, it helps relate the tables by forming a link between them.</p>
+
+    <p class="w-50"><img src="media/0a6231acc5f5465a0abb89d9.jpg" alt='"Relating the books and ratings tables using foreign key"'></p>
+
+    <p>Notice how the primary key of the <code class="language-plaintext highlighter-rouge">books</code> table is now a column in the <code class="language-plaintext highlighter-rouge">ratings</code> table. This helps form a one-to-many relationship between the two tables — a book with a title (found in the <code class="language-plaintext highlighter-rouge">books</code> table) can have multiple ratings (found in the <code class="language-plaintext highlighter-rouge">ratings</code> table).</p>
+  </li>
+  <li data-marker="*">The ISBN, as we can see, is a long identifier. If each character occupied a byte of memory, storing a single ISBN (including the dashes) would take 17 bytes of memory, which is a lot!</li>
+  <li data-marker="*">Thankfully, we don’t necessarily have to use the ISBN as a primary key. We can just construct our own using numbers like 1, 2, 3… and so on as long as each book has a unique number to identify it.</li>
+  <li data-marker="*">
+    <p>Previously, we saw how to implement the one-to-many relationship between the <code class="language-plaintext highlighter-rouge">books</code> and <code class="language-plaintext highlighter-rouge">ratings</code> entities. Here’s an example of a many-to-many relationship.</p>
+
+    <p class="w-50"><img src="media/85c35d0548a9e7bb604a7ef2.jpg" alt='"Relating the authors and books tables using a foreign key and another table"'></p>
+  </li>
 </ul>
-<p>There is now a table called <code>authored</code> that maps the primary key of <code>books</code> (<code>book_id</code>) to the primary key of <code>authors</code> (<code>author_id</code>).</p>
+
+<p>There is now a table called <code class="language-plaintext highlighter-rouge">authored</code> that maps the primary key of <code class="language-plaintext highlighter-rouge">books</code> (<code class="language-plaintext highlighter-rouge">book_id</code>) to the primary key of <code class="language-plaintext highlighter-rouge">authors</code> (<code class="language-plaintext highlighter-rouge">author_id</code>).</p>
+
 <h3 id="questions-1">Questions</h3>
+
 <blockquote>
-<p>Can the IDs of the author and the book be the same? For example, if <code>author_id</code> is 1 and <code>book_id</code> is also 1 in the <code>authored</code> table, will there be a mix-up?</p>
+  <p>Can the IDs of the author and the book be the same? For example, if <code class="language-plaintext highlighter-rouge">author_id</code> is 1 and <code class="language-plaintext highlighter-rouge">book_id</code> is also 1 in the <code class="language-plaintext highlighter-rouge">authored</code> table, will there be a mix-up?</p>
 </blockquote>
+
 <ul>
-<li>Tables like <code>authored</code> are called “joint” or “junction” tables. In such tables, we usually know which primary key is referenced by which column. In this case, since we know that the first column contains the primary key of <code>authors</code> only and the second column similarly contains the primary key of <code>books</code> only, it would be okay even if the values matched!</li>
+  <li data-marker="*">Tables like <code class="language-plaintext highlighter-rouge">authored</code> are called “joint” or “junction” tables. In such tables, we usually know which primary key is referenced by which column. In this case, since we know that the first column contains the primary key of <code class="language-plaintext highlighter-rouge">authors</code> only and the second column similarly contains the primary key of <code class="language-plaintext highlighter-rouge">books</code> only, it would be okay even if the values matched!</li>
 </ul>
+
 <blockquote>
-<p>If we have a lot of joint tables like this, wouldn’t that take up too much space?</p>
+  <p>If we have a lot of joint tables like this, wouldn’t that take up too much space?</p>
 </blockquote>
+
 <ul>
-<li>Yes, there is a trade-off here. Tables like these occupy more space but they also enable us to have many-to-many relationships without redundancies, like we saw earlier.</li>
+  <li data-marker="*">Yes, there is a trade-off here. Tables like these occupy more space but they also enable us to have many-to-many relationships without redundancies, like we saw earlier.</li>
 </ul>
+
 <blockquote>
-<p>On changing the ID of a book or author, does the ID get updated in the other tables as well?</p>
+  <p>On changing the ID of a book or author, does the ID get updated in the other tables as well?</p>
 </blockquote>
+
 <ul>
-<li>An updated ID still needs to be unique. Given that, IDs are often abstracted away and we rarely change them.</li>
+  <li data-marker="*">An updated ID still needs to be unique. Given that, IDs are often abstracted away and we rarely change them.</li>
 </ul>
+
 <h2 id="subqueries">Subqueries</h2>
+
 <ul>
-<li><p>A subquery is a query inside another query. These are also called nested queries.</p></li>
-<li><p>Consider this example for a one-to-many relationship. In the <code>books</code> table, we have an ID to indicate the publisher, which is a foreign key taken from the <code>publishers</code> table. To find out the books published by Fitzcarraldo Editions, we would need two queries — one to find out the <code>publisher_id</code> of Fitzcarraldo Editions from the <code>publishers</code> table and the second, to use this <code>publisher_id</code> to find all the books published by Fitzcarraldo Editions. These two queries can be combined into one using the idea of a subquery.</p>
-<div class="sourceCode" id="cb4"><pre class="sourceCode sql"><code class="sourceCode sql"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="kw">SELECT</span> <span class="ot">&quot;title&quot;</span></span>
-<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="kw">FROM</span> <span class="ot">&quot;books&quot;</span></span>
-<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a><span class="kw">WHERE</span> <span class="ot">&quot;publisher_id&quot;</span> <span class="op">=</span> (</span>
-<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>    <span class="kw">SELECT</span> <span class="ot">&quot;id&quot;</span></span>
-<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>    <span class="kw">FROM</span> <span class="ot">&quot;publishers&quot;</span></span>
-<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>    <span class="kw">WHERE</span> <span class="ot">&quot;publisher&quot;</span> <span class="op">=</span> <span class="st">&#39;Fitzcarraldo Editions&#39;</span></span>
-<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>);</span></code></pre></div>
-<p>Notice that:</p>
-<ul>
-<li>The subquery is in parentheses. The query that is furthest inside parantheses will be run first, followed by outer queries.</li>
-<li>The inner query is indented. This is done as per style conventions for subqueries, to increase readability.</li>
-</ul></li>
-<li><p>To find all the ratings for the book In Memory of Memory</p>
-<div class="sourceCode" id="cb5"><pre class="sourceCode sql"><code class="sourceCode sql"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="kw">SELECT</span> <span class="ot">&quot;rating&quot;</span></span>
-<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="kw">FROM</span> <span class="ot">&quot;ratings&quot;</span></span>
-<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a><span class="kw">WHERE</span> <span class="ot">&quot;book_id&quot;</span> <span class="op">=</span> (</span>
-<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>    <span class="kw">SELECT</span> <span class="ot">&quot;id&quot;</span></span>
-<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>    <span class="kw">FROM</span> <span class="ot">&quot;books&quot;</span></span>
-<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>    <span class="kw">WHERE</span> <span class="ot">&quot;title&quot;</span> <span class="op">=</span> <span class="st">&#39;In Memory of Memory&#39;</span></span>
-<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>);</span></code></pre></div></li>
-<li><p>To select just the average rating for this book</p>
-<div class="sourceCode" id="cb6"><pre class="sourceCode sql"><code class="sourceCode sql"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="kw">SELECT</span> <span class="fu">AVG</span>(<span class="ot">&quot;rating&quot;</span>)</span>
-<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="kw">FROM</span> <span class="ot">&quot;ratings&quot;</span></span>
-<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a><span class="kw">WHERE</span> <span class="ot">&quot;book_id&quot;</span> <span class="op">=</span> (</span>
-<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>    <span class="kw">SELECT</span> <span class="ot">&quot;id&quot;</span></span>
-<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>    <span class="kw">FROM</span> <span class="ot">&quot;books&quot;</span></span>
-<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>    <span class="kw">WHERE</span> <span class="ot">&quot;title&quot;</span> <span class="op">=</span> <span class="st">&#39;In Memory of Memory&#39;</span></span>
-<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a>);</span></code></pre></div></li>
-<li><p>The next example is for many-to-many relationships. To find the author(s) who wrote the book Flights, three tables would need to be queried: <code>books</code>, <code>authors</code> and <code>authored</code>.</p>
-<div class="sourceCode" id="cb7"><pre class="sourceCode sql"><code class="sourceCode sql"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="kw">SELECT</span> <span class="ot">&quot;name&quot;</span></span>
-<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="kw">FROM</span> <span class="ot">&quot;authors&quot;</span></span>
-<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a><span class="kw">WHERE</span> <span class="ot">&quot;id&quot;</span> <span class="op">=</span> (</span>
-<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>    <span class="kw">SELECT</span> <span class="ot">&quot;author_id&quot;</span></span>
-<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>    <span class="kw">FROM</span> <span class="ot">&quot;authored&quot;</span></span>
-<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>    <span class="kw">WHERE</span> <span class="ot">&quot;book_id&quot;</span> <span class="op">=</span> (</span>
-<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a>      <span class="kw">SELECT</span> <span class="ot">&quot;id&quot;</span></span>
-<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a>      <span class="kw">FROM</span> <span class="ot">&quot;books&quot;</span></span>
-<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a>      <span class="kw">WHERE</span> <span class="ot">&quot;title&quot;</span> <span class="op">=</span> <span class="st">&#39;Flights&#39;</span></span>
-<span id="cb7-10"><a href="#cb7-10" aria-hidden="true" tabindex="-1"></a>    )</span>
-<span id="cb7-11"><a href="#cb7-11" aria-hidden="true" tabindex="-1"></a>);</span></code></pre></div>
-<p>The first query that is run is the most deeply nested one — finding the ID of the book Flights. Then, the ID of the author(s) who wrote Flights is found. Last, this is used to retrieve the author name(s).</p></li>
+  <li data-marker="*">A subquery is a query inside another query. These are also called nested queries.</li>
+  <li data-marker="*">Consider this example for a one-to-many relationship. In the <code class="language-plaintext highlighter-rouge">books</code> table, we have an ID to indicate the publisher, which is a foreign key taken from the <code class="language-plaintext highlighter-rouge">publishers</code> table. To find out the books published by Fitzcarraldo Editions, we would need two queries — one to find out the <code class="language-plaintext highlighter-rouge">publisher_id</code> of Fitzcarraldo Editions from the <code class="language-plaintext highlighter-rouge">publishers</code> table and the second, to use this <code class="language-plaintext highlighter-rouge">publisher_id</code> to find all the books published by Fitzcarraldo Editions. These two queries can be combined into one using the idea of a subquery.
+    <div class="language-sql highlighter-rouge">
+<div class="highlight"><pre class="highlight"><code><span class="k">SELECT</span> <span class="nv">"title"</span>
+<span class="k">FROM</span> <span class="nv">"books"</span>
+<span class="k">WHERE</span> <span class="nv">"publisher_id"</span> <span class="o">=</span> <span class="p">(</span>
+    <span class="k">SELECT</span> <span class="nv">"id"</span>
+    <span class="k">FROM</span> <span class="nv">"publishers"</span>
+    <span class="k">WHERE</span> <span class="nv">"publisher"</span> <span class="o">=</span> <span class="s1">'Fitzcarraldo Editions'</span>
+<span class="p">);</span>
+</code></pre></div>    </div>
+    <p>Notice that:</p>
+    <ul>
+      <li data-marker="*">The subquery is in parentheses. The query that is furthest inside parantheses will be run first, followed by outer queries.</li>
+      <li data-marker="*">The inner query is indented. This is done as per style conventions for subqueries, to increase readability.</li>
+    </ul>
+  </li>
+  <li data-marker="*">To find all the ratings for the book In Memory of Memory
+    <div class="language-sql highlighter-rouge">
+<div class="highlight"><pre class="highlight"><code><span class="k">SELECT</span> <span class="nv">"rating"</span>
+<span class="k">FROM</span> <span class="nv">"ratings"</span>
+<span class="k">WHERE</span> <span class="nv">"book_id"</span> <span class="o">=</span> <span class="p">(</span>
+    <span class="k">SELECT</span> <span class="nv">"id"</span>
+    <span class="k">FROM</span> <span class="nv">"books"</span>
+    <span class="k">WHERE</span> <span class="nv">"title"</span> <span class="o">=</span> <span class="s1">'In Memory of Memory'</span>
+<span class="p">);</span>
+</code></pre></div>    </div>
+  </li>
+  <li data-marker="*">To select just the average rating for this book
+    <div class="language-sql highlighter-rouge">
+<div class="highlight"><pre class="highlight"><code><span class="k">SELECT</span> <span class="k">AVG</span><span class="p">(</span><span class="nv">"rating"</span><span class="p">)</span>
+<span class="k">FROM</span> <span class="nv">"ratings"</span>
+<span class="k">WHERE</span> <span class="nv">"book_id"</span> <span class="o">=</span> <span class="p">(</span>
+    <span class="k">SELECT</span> <span class="nv">"id"</span>
+    <span class="k">FROM</span> <span class="nv">"books"</span>
+    <span class="k">WHERE</span> <span class="nv">"title"</span> <span class="o">=</span> <span class="s1">'In Memory of Memory'</span>
+<span class="p">);</span>
+</code></pre></div>    </div>
+  </li>
+  <li data-marker="*">The next example is for many-to-many relationships. To find the author(s) who wrote the book Flights, three tables would need to be queried: <code class="language-plaintext highlighter-rouge">books</code>, <code class="language-plaintext highlighter-rouge">authors</code> and <code class="language-plaintext highlighter-rouge">authored</code>.
+    <div class="language-sql highlighter-rouge">
+<div class="highlight"><pre class="highlight"><code><span class="k">SELECT</span> <span class="nv">"name"</span>
+<span class="k">FROM</span> <span class="nv">"authors"</span>
+<span class="k">WHERE</span> <span class="nv">"id"</span> <span class="o">=</span> <span class="p">(</span>
+    <span class="k">SELECT</span> <span class="nv">"author_id"</span>
+    <span class="k">FROM</span> <span class="nv">"authored"</span>
+    <span class="k">WHERE</span> <span class="nv">"book_id"</span> <span class="o">=</span> <span class="p">(</span>
+      <span class="k">SELECT</span> <span class="nv">"id"</span>
+      <span class="k">FROM</span> <span class="nv">"books"</span>
+      <span class="k">WHERE</span> <span class="nv">"title"</span> <span class="o">=</span> <span class="s1">'Flights'</span>
+    <span class="p">)</span>
+<span class="p">);</span>
+</code></pre></div>    </div>
+    <p>The first query that is run is the most deeply nested one — finding the ID of the book Flights. Then, the ID of the author(s) who wrote Flights is found. Last, this is used to retrieve the author name(s).</p>
+  </li>
 </ul>
-<h2 id="in"><code>IN</code></h2>
+
+<h2 id="in"><code class="language-plaintext highlighter-rouge">IN</code></h2>
+
 <ul>
-<li><p>This keyword is used to check whether the desired value is <em>in</em> a given list or set of values.</p></li>
-<li><p>The relationship between authors and books is many-to-many. This means that it is possible a given author has written more than one book. To find the names of all books in the database written by Fernanda Melchor, we would use the <code>IN</code> keyword as follows.</p>
-<div class="sourceCode" id="cb8"><pre class="sourceCode sql"><code class="sourceCode sql"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="kw">SELECT</span> <span class="ot">&quot;title&quot;</span></span>
-<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a><span class="kw">FROM</span> <span class="ot">&quot;books&quot;</span></span>
-<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a><span class="kw">WHERE</span> <span class="ot">&quot;id&quot;</span> <span class="kw">IN</span> (</span>
-<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a>    <span class="kw">SELECT</span> <span class="ot">&quot;book_id&quot;</span></span>
-<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a>    <span class="kw">FROM</span> <span class="ot">&quot;authored&quot;</span></span>
-<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a>    <span class="kw">WHERE</span> <span class="ot">&quot;author_id&quot;</span> <span class="op">=</span> (</span>
-<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a>        <span class="kw">SELECT</span> <span class="ot">&quot;id&quot;</span></span>
-<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a>        <span class="kw">FROM</span> <span class="ot">&quot;authors&quot;</span></span>
-<span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a>        <span class="kw">WHERE</span> <span class="ot">&quot;name&quot;</span> <span class="op">=</span> <span class="st">&#39;Fernanda Melchor&#39;</span></span>
-<span id="cb8-10"><a href="#cb8-10" aria-hidden="true" tabindex="-1"></a>    )</span>
-<span id="cb8-11"><a href="#cb8-11" aria-hidden="true" tabindex="-1"></a>);</span></code></pre></div>
-<p>Note that the innermost query uses <code>=</code> and not the <code>IN</code> operator. This is because we expect to find just one author named Fernanda Melchor.</p></li>
+  <li data-marker="*">This keyword is used to check whether the desired value is <em>in</em> a given list or set of values.</li>
+  <li data-marker="*">The relationship between authors and books is many-to-many. This means that it is possible a given author has written more than one book. To find the names of all books in the database written by Fernanda Melchor, we would use the <code class="language-plaintext highlighter-rouge">IN</code> keyword as follows.
+    <div class="language-sql highlighter-rouge">
+<div class="highlight"><pre class="highlight"><code><span class="k">SELECT</span> <span class="nv">"title"</span>
+<span class="k">FROM</span> <span class="nv">"books"</span>
+<span class="k">WHERE</span> <span class="nv">"id"</span> <span class="k">IN</span> <span class="p">(</span>
+    <span class="k">SELECT</span> <span class="nv">"book_id"</span>
+    <span class="k">FROM</span> <span class="nv">"authored"</span>
+    <span class="k">WHERE</span> <span class="nv">"author_id"</span> <span class="o">=</span> <span class="p">(</span>
+        <span class="k">SELECT</span> <span class="nv">"id"</span>
+        <span class="k">FROM</span> <span class="nv">"authors"</span>
+        <span class="k">WHERE</span> <span class="nv">"name"</span> <span class="o">=</span> <span class="s1">'Fernanda Melchor'</span>
+    <span class="p">)</span>
+<span class="p">);</span>
+</code></pre></div>    </div>
+    <p>Note that the innermost query uses <code class="language-plaintext highlighter-rouge">=</code> and not the <code class="language-plaintext highlighter-rouge">IN</code> operator. This is because we expect to find just one author named Fernanda Melchor.</p>
+  </li>
 </ul>
+
 <h3 id="questions-2">Questions</h3>
+
 <blockquote>
-<p>What if the value of an inner query is not found?</p>
+  <p>What if the value of an inner query is not found?</p>
 </blockquote>
+
 <ul>
-<li>In this case, the inner query would return nothing, prompting the outer query to also return nothing. The outer query is thus dependent on the results of the inner query.</li>
+  <li data-marker="*">In this case, the inner query would return nothing, prompting the outer query to also return nothing. The outer query is thus dependent on the results of the inner query.</li>
 </ul>
+
 <blockquote>
-<p>Is it necessary to use four spaces to indent a subquery?</p>
+  <p>Is it necessary to use four spaces to indent a subquery?</p>
 </blockquote>
+
 <ul>
-<li>No. The number of spaces used to indent a subquery can vary, as can the length of each line in the query. But the central idea behind breaking up queries and indenting subqueries is to make them readable.</li>
+  <li data-marker="*">No. The number of spaces used to indent a subquery can vary, as can the length of each line in the query. But the central idea behind breaking up queries and indenting subqueries is to make them readable.</li>
 </ul>
+
 <blockquote>
-<p>How can we implement a many-to-one relationship between tables?</p>
+  <p>How can we implement a many-to-one relationship between tables?</p>
 </blockquote>
+
 <ul>
-<li>Consider the situation wherein a book is co-written by multiple authors. We would have an <code>authored</code> table with multiple entries for the same book ID. Each of these entries would have a different author ID. It is worth noting that foreign key values can be repeated within a table, but primary key values are always unique.</li>
+  <li data-marker="*">Consider the situation wherein a book is co-written by multiple authors. We would have an <code class="language-plaintext highlighter-rouge">authored</code> table with multiple entries for the same book ID. Each of these entries would have a different author ID. It is worth noting that foreign key values can be repeated within a table, but primary key values are always unique.</li>
 </ul>
-<h2 id="join"><code>JOIN</code></h2>
+
+<h2 id="join"><code class="language-plaintext highlighter-rouge">JOIN</code></h2>
+
 <ul>
-<li><p>This keyword allows us to combine two or more tables together.</p></li>
-<li><p>To understand how <code>JOIN</code> works, consider a database of sea lions and their migration patterns. Here is a snapshot of the database.</p>
-<p><img src="media/74cc49989add239538b53ce0.jpg" alt="&quot;Sea Lions database with tables: sea lions, migrations&quot;" /></p></li>
-<li><p>To find out how far the sea lion Spot travelled, or answer similar questions about each sea lion, we could use nested queries. Alternately, we could join the tables <code>sea lions</code> and <code>migrations</code> together such that each sea lion also has its corresponding information as an extension of the same row.</p></li>
-<li><p>We can join the tables on the sea lion ID (the common factor between the two tables) to ensure that the correct rows are lined up against each other.</p></li>
-<li><p>Before testing this out, make sure to exit <code>longlist.db</code> using the <code>.quit</code> SQLite command. Then, open up <code>sea_lions.db</code>.</p></li>
-<li><p>To join the tables</p>
-<div class="sourceCode" id="cb9"><pre class="sourceCode sql"><code class="sourceCode sql"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="kw">SELECT</span> <span class="op">*</span></span>
-<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a><span class="kw">FROM</span> <span class="ot">&quot;sea_lions&quot;</span></span>
-<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a><span class="kw">JOIN</span> <span class="ot">&quot;migrations&quot;</span> <span class="kw">ON</span> <span class="ot">&quot;migrations&quot;</span>.<span class="ot">&quot;id&quot;</span> <span class="op">=</span> <span class="ot">&quot;sea_lions&quot;</span>.<span class="ot">&quot;id&quot;</span>;</span></code></pre></div>
-<p>Notice that:</p>
-<ul>
-<li>The <code>ON</code> keyword is used to specify which values match between the tables being joined. It is not possible to join tables without matching values.</li>
-<li>If there are any IDs in one table not present in the other, this row will not be present in the joined table. This kind of join is called an <code>INNER JOIN</code>.</li>
-</ul></li>
-<li><p>Some other ways of joining tables that allow us to retain certain unmatched IDs are <code>LEFT JOIN</code>, <code>RIGHT JOIN</code> and <code>FULL JOIN</code>. Each of these is a kind of <code>OUTER JOIN</code>.</p></li>
-<li><p>A <code>LEFT JOIN</code> prioritizes the data in the left (or first) table.</p>
-<div class="sourceCode" id="cb10"><pre class="sourceCode sql"><code class="sourceCode sql"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="kw">SELECT</span> <span class="op">*</span></span>
-<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a><span class="kw">FROM</span> <span class="ot">&quot;sea_lions&quot;</span></span>
-<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a><span class="kw">LEFT</span> <span class="kw">JOIN</span> <span class="ot">&quot;migrations&quot;</span> <span class="kw">ON</span> <span class="ot">&quot;migrations&quot;</span>.<span class="ot">&quot;id&quot;</span> <span class="op">=</span> <span class="ot">&quot;sea_lions&quot;</span>.<span class="ot">&quot;id&quot;</span>;</span></code></pre></div>
-<p>This query would retain all sea lion data from the <code>sea_lions</code> table — the left one. Some rows in the joined table could be partially blank. This would happen if the right table didn’t have data for a particular ID.</p></li>
-<li><p>Similarly, a <code>RIGHT JOIN</code> retains all the rows from the right (or second) table. A <code>FULL JOIN</code> allows us to see the entirety of all tables.</p></li>
-<li><p>As we can observe, an <code>OUTER JOIN</code> could lead to empty or <code>NULL</code> values in the joined table.</p></li>
-<li><p>Both tables in the sea lions database have the column <code>id</code>. Since the value on which we are joining the tables has the same column name in both tables, we can actually omit the <code>ON</code> section of the query while joining.</p>
-<div class="sourceCode" id="cb11"><pre class="sourceCode sql"><code class="sourceCode sql"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="kw">SELECT</span> <span class="op">*</span></span>
-<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a><span class="kw">FROM</span> <span class="ot">&quot;sea_lions&quot;</span></span>
-<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a><span class="kw">NATURAL</span> <span class="kw">JOIN</span> <span class="ot">&quot;migrations&quot;</span>;</span></code></pre></div>
-<p>Notice that the result does not have a duplicate <code>id</code> column in this case. Also, this join works similarly to an <code>INNER JOIN</code>.</p></li>
+  <li data-marker="*">This keyword allows us to combine two or more tables together.</li>
+  <li data-marker="*">
+    <p>To understand how <code class="language-plaintext highlighter-rouge">JOIN</code> works, consider a database of sea lions and their migration patterns. Here is a snapshot of the database.</p>
+
+    <p class="w-50"><img src="media/74cc49989add239538b53ce0.jpg" alt='"Sea Lions database with tables: sea lions, migrations"'></p>
+  </li>
+  <li data-marker="*">To find out how far the sea lion Spot travelled, or answer similar questions about each sea lion, we could use nested queries. Alternately, we could join the tables <code class="language-plaintext highlighter-rouge">sea lions</code> and <code class="language-plaintext highlighter-rouge">migrations</code> together such that each sea lion also has its corresponding information as an extension of the same row.</li>
+  <li data-marker="*">We can join the tables on the sea lion ID (the common factor between the two tables) to ensure that the correct rows are lined up against each other.</li>
+  <li data-marker="*">Before testing this out, make sure to exit <code class="language-plaintext highlighter-rouge">longlist.db</code> using the <code class="language-plaintext highlighter-rouge">.quit</code> SQLite command. Then, open up <code class="language-plaintext highlighter-rouge">sea_lions.db</code>.</li>
+  <li data-marker="*">To join the tables
+    <div class="language-sql highlighter-rouge">
+<div class="highlight"><pre class="highlight"><code><span class="k">SELECT</span> <span class="o">*</span>
+<span class="k">FROM</span> <span class="nv">"sea_lions"</span>
+<span class="k">JOIN</span> <span class="nv">"migrations"</span> <span class="k">ON</span> <span class="nv">"migrations"</span><span class="p">.</span><span class="nv">"id"</span> <span class="o">=</span> <span class="nv">"sea_lions"</span><span class="p">.</span><span class="nv">"id"</span><span class="p">;</span>
+</code></pre></div>    </div>
+    <p>Notice that:</p>
+    <ul>
+      <li data-marker="*">The <code class="language-plaintext highlighter-rouge">ON</code> keyword is used to specify which values match between the tables being joined. It is not possible to join tables without matching values.</li>
+      <li data-marker="*">If there are any IDs in one table not present in the other, this row will not be present in the joined table. This kind of join is called an <code class="language-plaintext highlighter-rouge">INNER JOIN</code>.</li>
+    </ul>
+  </li>
+  <li data-marker="*">Some other ways of joining tables that allow us to retain certain unmatched IDs are <code class="language-plaintext highlighter-rouge">LEFT JOIN</code>, <code class="language-plaintext highlighter-rouge">RIGHT JOIN</code> and <code class="language-plaintext highlighter-rouge">FULL JOIN</code>. Each of these is a kind of <code class="language-plaintext highlighter-rouge">OUTER JOIN</code>.</li>
+  <li data-marker="*">A <code class="language-plaintext highlighter-rouge">LEFT JOIN</code> prioritizes the data in the left (or first) table.
+    <div class="language-sql highlighter-rouge">
+<div class="highlight"><pre class="highlight"><code><span class="k">SELECT</span> <span class="o">*</span>
+<span class="k">FROM</span> <span class="nv">"sea_lions"</span>
+<span class="k">LEFT</span> <span class="k">JOIN</span> <span class="nv">"migrations"</span> <span class="k">ON</span> <span class="nv">"migrations"</span><span class="p">.</span><span class="nv">"id"</span> <span class="o">=</span> <span class="nv">"sea_lions"</span><span class="p">.</span><span class="nv">"id"</span><span class="p">;</span>
+</code></pre></div>    </div>
+    <p>This query would retain all sea lion data from the <code class="language-plaintext highlighter-rouge">sea_lions</code> table — the left one. Some rows in the joined table could be partially blank. This would happen if the right table didn’t have data for a particular ID.</p>
+  </li>
+  <li data-marker="*">Similarly, a <code class="language-plaintext highlighter-rouge">RIGHT JOIN</code> retains all the rows from the right (or second) table. A <code class="language-plaintext highlighter-rouge">FULL JOIN</code> allows us to see the entirety of all tables.</li>
+  <li data-marker="*">As we can observe, an <code class="language-plaintext highlighter-rouge">OUTER JOIN</code> could lead to empty or <code class="language-plaintext highlighter-rouge">NULL</code> values in the joined table.</li>
+  <li data-marker="*">Both tables in the sea lions database have the column <code class="language-plaintext highlighter-rouge">id</code>. Since the value on which we are joining the tables has the same column name in both tables, we can actually omit the <code class="language-plaintext highlighter-rouge">ON</code> section of the query while joining.
+    <div class="language-sql highlighter-rouge">
+<div class="highlight"><pre class="highlight"><code><span class="k">SELECT</span> <span class="o">*</span>
+<span class="k">FROM</span> <span class="nv">"sea_lions"</span>
+<span class="k">NATURAL</span> <span class="k">JOIN</span> <span class="nv">"migrations"</span><span class="p">;</span>
+</code></pre></div>    </div>
+    <p>Notice that the result does not have a duplicate <code class="language-plaintext highlighter-rouge">id</code> column in this case. Also, this join works similarly to an <code class="language-plaintext highlighter-rouge">INNER JOIN</code>.</p>
+  </li>
 </ul>
+
 <h3 id="questions-3">Questions</h3>
+
 <blockquote>
-<p>In the sea lions database, how are the IDs created? Do they come from the <code>sea_lions</code> table or the <code>migrations</code> table?</p>
+  <p>In the sea lions database, how are the IDs created? Do they come from the <code class="language-plaintext highlighter-rouge">sea_lions</code> table or the <code class="language-plaintext highlighter-rouge">migrations</code> table?</p>
 </blockquote>
+
 <ul>
-<li>The ID of each sea lion likely came from researchers tracking the migration patterns of these sea lions. That is to say, the IDs were not generated in either of the tables, but were assigned at the source of the data itself.</li>
+  <li data-marker="*">The ID of each sea lion likely came from researchers tracking the migration patterns of these sea lions. That is to say, the IDs were not generated in either of the tables, but were assigned at the source of the data itself.</li>
 </ul>
+
 <blockquote>
-<p>If we are trying to join three tables, how can we know which the left or right tables are?</p>
+  <p>If we are trying to join three tables, how can we know which the left or right tables are?</p>
 </blockquote>
+
 <ul>
-<li>For each <code>JOIN</code> statement, the first table before the keyword is the left one. The one that is involved in the <code>JOIN</code> keyword is the right table.</li>
+  <li data-marker="*">For each <code class="language-plaintext highlighter-rouge">JOIN</code> statement, the first table before the keyword is the left one. The one that is involved in the <code class="language-plaintext highlighter-rouge">JOIN</code> keyword is the right table.</li>
 </ul>
+
 <blockquote>
-<p>When we join tables, does the resulting joined table get saved? Can we reference it later without joining again?</p>
+  <p>When we join tables, does the resulting joined table get saved? Can we reference it later without joining again?</p>
 </blockquote>
+
 <ul>
-<li>In the way that we are using <code>JOIN</code>, the result is a temporary table or a result set. It can be used for the duration of the query.</li>
+  <li data-marker="*">In the way that we are using <code class="language-plaintext highlighter-rouge">JOIN</code>, the result is a temporary table or a result set. It can be used for the duration of the query.</li>
 </ul>
+
 <blockquote>
-<p>There’s many different kinds of <code>JOIN</code>. Is there a default one we should use?</p>
+  <p>There’s many different kinds of <code class="language-plaintext highlighter-rouge">JOIN</code>. Is there a default one we should use?</p>
 </blockquote>
+
 <ul>
-<li>The simplest kind — just <code>JOIN</code> — is actually an <code>INNER JOIN</code> and that’s the default for SQL.</li>
+  <li data-marker="*">The simplest kind — just <code class="language-plaintext highlighter-rouge">JOIN</code> — is actually an <code class="language-plaintext highlighter-rouge">INNER JOIN</code> and that’s the default for SQL.</li>
 </ul>
+
 <h2 id="sets">Sets</h2>
+
 <ul>
-<li><p>Before diving into sets, we will need to exit the database of sea lions and switch to <code>longlist.db</code>.</p></li>
-<li><p>On running a query, the results we see are called a result set. This is a kind of set in SQL.</p></li>
-<li><p>Let’s take another example. In our database of books, we have authors and translators. A person could be either an author or a translator. If the two sets have an intersection, it is also a possible that a person could be both an author and a translator of books. We can use the <code>INTERSECT</code> operator to find this set.</p>
-<p><img src="media/9415556a48ea783fe7c8bf8f.jpg" alt="&quot;Intersection Set of Authors and Translators&quot;" /></p>
-<div class="sourceCode" id="cb12"><pre class="sourceCode sql"><code class="sourceCode sql"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="kw">SELECT</span> <span class="ot">&quot;name&quot;</span> <span class="kw">FROM</span> <span class="ot">&quot;translators&quot;</span></span>
-<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a><span class="kw">INTERSECT</span></span>
-<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a><span class="kw">SELECT</span> <span class="ot">&quot;name&quot;</span> <span class="kw">FROM</span> <span class="ot">&quot;authors&quot;</span>;</span></code></pre></div></li>
-<li><p>If a person is either an author or a translator, or both, they belong to the union of the two sets. In other words, this set is formed by combining the author and translator sets.</p>
-<p><img src="media/476623b7a144fc84a1bef690.jpg" alt="&quot;Union Set of Authors and Translators&quot;" /></p>
-<div class="sourceCode" id="cb13"><pre class="sourceCode sql"><code class="sourceCode sql"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="kw">SELECT</span> <span class="ot">&quot;name&quot;</span> <span class="kw">FROM</span> <span class="ot">&quot;translators&quot;</span></span>
-<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a><span class="kw">UNION</span></span>
-<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a><span class="kw">SELECT</span> <span class="ot">&quot;name&quot;</span> <span class="kw">FROM</span> <span class="ot">&quot;authors&quot;</span>;</span></code></pre></div>
-<p>Notice that every author and every translator is included in this result set, but only once!</p></li>
-<li><p>A minor adjustment to the previous query gives us the profession of the person in the result set, based on whether they are an author or a translator.</p>
-<div class="sourceCode" id="cb14"><pre class="sourceCode sql"><code class="sourceCode sql"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="kw">SELECT</span> <span class="st">&#39;author&#39;</span> <span class="kw">AS</span> <span class="ot">&quot;profession&quot;</span>, <span class="ot">&quot;name&quot;</span> </span>
-<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a><span class="kw">FROM</span> <span class="ot">&quot;authors&quot;</span></span>
-<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a><span class="kw">UNION</span></span>
-<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a><span class="kw">SELECT</span> <span class="st">&#39;translator&#39;</span> <span class="kw">AS</span> <span class="ot">&quot;profession&quot;</span>, <span class="ot">&quot;name&quot;</span> </span>
-<span id="cb14-5"><a href="#cb14-5" aria-hidden="true" tabindex="-1"></a><span class="kw">FROM</span> <span class="ot">&quot;translators&quot;</span>;</span></code></pre></div></li>
-<li><p>Everyone who is an author and <em>only</em> an author is included in the following set. The <code>EXCEPT</code> keyword can be used to find such a set. In other words, the set of translators is subtracted from the set of authors to form this one.</p>
-<p><img src="media/8a72106df50e29807c26160f.jpg" alt="&quot;EXCEPT set including people who are only authors&quot;" /></p>
-<div class="sourceCode" id="cb15"><pre class="sourceCode sql"><code class="sourceCode sql"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="kw">SELECT</span> <span class="ot">&quot;name&quot;</span> <span class="kw">FROM</span> <span class="ot">&quot;authors&quot;</span></span>
-<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a><span class="kw">EXCEPT</span></span>
-<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a><span class="kw">SELECT</span> <span class="ot">&quot;name&quot;</span> <span class="kw">FROM</span> <span class="ot">&quot;translators&quot;</span>;</span></code></pre></div>
-<p>We can verify that no author-translator from the intersection set appears in this result set.</p></li>
-<li><p>Similarly, it is possible to find a set of people who are only translators using <code>EXCEPT</code>.</p></li>
-<li><p>How can we find this set of people who are either authors or translators but not both?</p>
-<p><img src="media/548980f281170060f875d74f.jpg" alt="&quot;Set — people who are either authors or translators but not both&quot;" /></p></li>
-<li><p>These operators could be useful to answer many different questions. For example, we can find the books that Sophie Hughes and Margaret Jull Costa have translated together.</p>
-<div class="sourceCode" id="cb16"><pre class="sourceCode sql"><code class="sourceCode sql"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="kw">SELECT</span> <span class="ot">&quot;book_id&quot;</span> <span class="kw">FROM</span> <span class="ot">&quot;translated&quot;</span></span>
-<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a><span class="kw">WHERE</span> <span class="ot">&quot;translator_id&quot;</span> <span class="op">=</span> (</span>
-<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a>    <span class="kw">SELECT</span> <span class="ot">&quot;id&quot;</span> <span class="kw">from</span> <span class="ot">&quot;translators&quot;</span></span>
-<span id="cb16-4"><a href="#cb16-4" aria-hidden="true" tabindex="-1"></a>    <span class="kw">WHERE</span> <span class="ot">&quot;name&quot;</span> <span class="op">=</span> <span class="st">&#39;Sophie Hughes&#39;</span></span>
-<span id="cb16-5"><a href="#cb16-5" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb16-6"><a href="#cb16-6" aria-hidden="true" tabindex="-1"></a><span class="kw">INTERSECT</span></span>
-<span id="cb16-7"><a href="#cb16-7" aria-hidden="true" tabindex="-1"></a><span class="kw">SELECT</span> <span class="ot">&quot;book_id&quot;</span> <span class="kw">FROM</span> <span class="ot">&quot;translated&quot;</span></span>
-<span id="cb16-8"><a href="#cb16-8" aria-hidden="true" tabindex="-1"></a><span class="kw">WHERE</span> <span class="ot">&quot;translator_id&quot;</span> <span class="op">=</span> (</span>
-<span id="cb16-9"><a href="#cb16-9" aria-hidden="true" tabindex="-1"></a>    <span class="kw">SELECT</span> <span class="ot">&quot;id&quot;</span> <span class="kw">from</span> <span class="ot">&quot;translators&quot;</span></span>
-<span id="cb16-10"><a href="#cb16-10" aria-hidden="true" tabindex="-1"></a>    <span class="kw">WHERE</span> <span class="ot">&quot;name&quot;</span> <span class="op">=</span> <span class="st">&#39;Margaret Jull Costa&#39;</span></span>
-<span id="cb16-11"><a href="#cb16-11" aria-hidden="true" tabindex="-1"></a>);</span></code></pre></div>
-<p>Each of the nested queries here finds the IDs of the books for one translator. The <code>INTERSECT</code> keyword is used to intersect the resulting sets and give us the books they have collaborated on.</p></li>
+  <li data-marker="*">Before diving into sets, we will need to exit the database of sea lions and switch to <code class="language-plaintext highlighter-rouge">longlist.db</code>.</li>
+  <li data-marker="*">On running a query, the results we see are called a result set. This is a kind of set in SQL.</li>
+  <li data-marker="*">
+    <p>Let’s take another example. In our database of books, we have authors and translators. A person could be either an author or a translator. If the two sets have an intersection, it is also a possible that a person could be both an author and a translator of books. We can use the <code class="language-plaintext highlighter-rouge">INTERSECT</code> operator to find this set.</p>
+
+    <p class="w-50"><img src="media/9415556a48ea783fe7c8bf8f.jpg" alt='"Intersection Set of Authors and Translators"'></p>
+
+    <div class="language-sql highlighter-rouge">
+<div class="highlight"><pre class="highlight"><code><span class="k">SELECT</span> <span class="nv">"name"</span> <span class="k">FROM</span> <span class="nv">"translators"</span>
+<span class="k">INTERSECT</span>
+<span class="k">SELECT</span> <span class="nv">"name"</span> <span class="k">FROM</span> <span class="nv">"authors"</span><span class="p">;</span>
+</code></pre></div>    </div>
+  </li>
+  <li data-marker="*">
+    <p>If a person is either an author or a translator, or both, they belong to the union of the two sets. In other words, this set is formed by combining the author and translator sets.</p>
+
+    <p class="w-50"><img src="media/476623b7a144fc84a1bef690.jpg" alt='"Union Set of Authors and Translators"'></p>
+
+    <div class="language-sql highlighter-rouge">
+<div class="highlight"><pre class="highlight"><code><span class="k">SELECT</span> <span class="nv">"name"</span> <span class="k">FROM</span> <span class="nv">"translators"</span>
+<span class="k">UNION</span>
+<span class="k">SELECT</span> <span class="nv">"name"</span> <span class="k">FROM</span> <span class="nv">"authors"</span><span class="p">;</span>
+</code></pre></div>    </div>
+    <p>Notice that every author and every translator is included in this result set, but only once!</p>
+  </li>
+  <li data-marker="*">A minor adjustment to the previous query gives us the profession of the person in the result set, based on whether they are an author or a translator.
+    <div class="language-sql highlighter-rouge">
+<div class="highlight"><pre class="highlight"><code><span class="k">SELECT</span> <span class="s1">'author'</span> <span class="k">AS</span> <span class="nv">"profession"</span><span class="p">,</span> <span class="nv">"name"</span> 
+<span class="k">FROM</span> <span class="nv">"authors"</span>
+<span class="k">UNION</span>
+<span class="k">SELECT</span> <span class="s1">'translator'</span> <span class="k">AS</span> <span class="nv">"profession"</span><span class="p">,</span> <span class="nv">"name"</span> 
+<span class="k">FROM</span> <span class="nv">"translators"</span><span class="p">;</span>
+</code></pre></div>    </div>
+  </li>
+  <li data-marker="*">
+    <p>Everyone who is an author and <em>only</em> an author is included in the following set. The <code class="language-plaintext highlighter-rouge">EXCEPT</code> keyword can be used to find such a set. In other words, the set of translators is subtracted from the set of authors to form this one.</p>
+
+    <p class="w-50"><img src="media/8a72106df50e29807c26160f.jpg" alt='"EXCEPT set including people who are only authors"'></p>
+
+    <div class="language-sql highlighter-rouge">
+<div class="highlight"><pre class="highlight"><code><span class="k">SELECT</span> <span class="nv">"name"</span> <span class="k">FROM</span> <span class="nv">"authors"</span>
+<span class="k">EXCEPT</span>
+<span class="k">SELECT</span> <span class="nv">"name"</span> <span class="k">FROM</span> <span class="nv">"translators"</span><span class="p">;</span>
+</code></pre></div>    </div>
+    <p>We can verify that no author-translator from the intersection set appears in this result set.</p>
+  </li>
+  <li data-marker="*">Similarly, it is possible to find a set of people who are only translators using <code class="language-plaintext highlighter-rouge">EXCEPT</code>.</li>
+  <li data-marker="*">
+    <p>How can we find this set of people who are either authors or translators but not both?</p>
+
+    <p class="w-50"><img src="media/548980f281170060f875d74f.jpg" alt='"Set — people who are either authors or translators but not both"'></p>
+  </li>
+  <li data-marker="*">These operators could be useful to answer many different questions. For example, we can find the books that Sophie Hughes and Margaret Jull Costa have translated together.
+    <div class="language-sql highlighter-rouge">
+<div class="highlight"><pre class="highlight"><code><span class="k">SELECT</span> <span class="nv">"book_id"</span> <span class="k">FROM</span> <span class="nv">"translated"</span>
+<span class="k">WHERE</span> <span class="nv">"translator_id"</span> <span class="o">=</span> <span class="p">(</span>
+    <span class="k">SELECT</span> <span class="nv">"id"</span> <span class="k">from</span> <span class="nv">"translators"</span>
+    <span class="k">WHERE</span> <span class="nv">"name"</span> <span class="o">=</span> <span class="s1">'Sophie Hughes'</span>
+<span class="p">)</span>
+<span class="k">INTERSECT</span>
+<span class="k">SELECT</span> <span class="nv">"book_id"</span> <span class="k">FROM</span> <span class="nv">"translated"</span>
+<span class="k">WHERE</span> <span class="nv">"translator_id"</span> <span class="o">=</span> <span class="p">(</span>
+    <span class="k">SELECT</span> <span class="nv">"id"</span> <span class="k">from</span> <span class="nv">"translators"</span>
+    <span class="k">WHERE</span> <span class="nv">"name"</span> <span class="o">=</span> <span class="s1">'Margaret Jull Costa'</span>
+<span class="p">);</span>
+</code></pre></div>    </div>
+    <p>Each of the nested queries here finds the IDs of the books for one translator. The <code class="language-plaintext highlighter-rouge">INTERSECT</code> keyword is used to intersect the resulting sets and give us the books they have collaborated on.</p>
+  </li>
 </ul>
+
 <h3 id="questions-4">Questions</h3>
+
 <blockquote>
-<p>Could we use <code>INTERSECT</code>, <code>UNION</code> etc. to perform operations on 3-4 sets?</p>
+  <p>Could we use <code class="language-plaintext highlighter-rouge">INTERSECT</code>, <code class="language-plaintext highlighter-rouge">UNION</code> etc. to perform operations on 3-4 sets?</p>
 </blockquote>
+
 <ul>
-<li>Yes, absolutely. To intersect 3 sets, we would have to use the <code>INTERSECT</code> operator twice. An important note — we have to make sure to have the same number and same types of columns in the sets to be combined using <code>INTERSECT</code>, <code>UNION</code> etc.</li>
+  <li data-marker="*">Yes, absolutely. To intersect 3 sets, we would have to use the <code class="language-plaintext highlighter-rouge">INTERSECT</code> operator twice. An important note — we have to make sure to have the same number and same types of columns in the sets to be combined using <code class="language-plaintext highlighter-rouge">INTERSECT</code>, <code class="language-plaintext highlighter-rouge">UNION</code> etc.</li>
 </ul>
+
 <h2 id="groups">Groups</h2>
+
 <ul>
-<li><p>Consider the <code>ratings</code> table. For each book, we want to find the average rating of the book. To do this, we would first need to group ratings together by book and then average the ratings out for each book (each group).</p>
-<div class="sourceCode" id="cb17"><pre class="sourceCode sql"><code class="sourceCode sql"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="kw">SELECT</span> <span class="ot">&quot;book_id&quot;</span>, <span class="fu">AVG</span>(<span class="ot">&quot;rating&quot;</span>) <span class="kw">AS</span> <span class="ot">&quot;average rating&quot;</span></span>
-<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a><span class="kw">FROM</span> <span class="ot">&quot;ratings&quot;</span></span>
-<span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a><span class="kw">GROUP</span> <span class="kw">BY</span> <span class="ot">&quot;book_id&quot;</span>;</span></code></pre></div>
-<p>In this query, the <code>GROUP BY</code> keyword was used to create groups for each book and then collapse the ratings of the group into an average rating!</p></li>
-<li><p>Now, we only want to see the books that are well-rated, with an average rating of over 4.</p>
-<div class="sourceCode" id="cb18"><pre class="sourceCode sql"><code class="sourceCode sql"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="kw">SELECT</span> <span class="ot">&quot;book_id&quot;</span>, <span class="fu">ROUND</span>(<span class="fu">AVG</span>(<span class="ot">&quot;rating&quot;</span>), <span class="dv">2</span>) <span class="kw">AS</span> <span class="ot">&quot;average rating&quot;</span></span>
-<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a><span class="kw">FROM</span> <span class="ot">&quot;ratings&quot;</span></span>
-<span id="cb18-3"><a href="#cb18-3" aria-hidden="true" tabindex="-1"></a><span class="kw">GROUP</span> <span class="kw">BY</span> <span class="ot">&quot;book_id&quot;</span></span>
-<span id="cb18-4"><a href="#cb18-4" aria-hidden="true" tabindex="-1"></a><span class="kw">HAVING</span> <span class="ot">&quot;average rating&quot;</span> <span class="op">&gt;</span> <span class="fl">4.0</span>;</span></code></pre></div>
-<p>Note that the <code>HAVING</code> keyword is used here to specify a condition for the groups, instead of <code>WHERE</code> (which can only be used to specify conditions for individual rows).</p></li>
+  <li data-marker="*">Consider the <code class="language-plaintext highlighter-rouge">ratings</code> table. For each book, we want to find the average rating of the book. To do this, we would first need to group ratings together by book and then average the ratings out for each book (each group).
+    <div class="language-sql highlighter-rouge">
+<div class="highlight"><pre class="highlight"><code><span class="k">SELECT</span> <span class="nv">"book_id"</span><span class="p">,</span> <span class="k">AVG</span><span class="p">(</span><span class="nv">"rating"</span><span class="p">)</span> <span class="k">AS</span> <span class="nv">"average rating"</span>
+<span class="k">FROM</span> <span class="nv">"ratings"</span>
+<span class="k">GROUP</span> <span class="k">BY</span> <span class="nv">"book_id"</span><span class="p">;</span>
+</code></pre></div>    </div>
+    <p>In this query, the <code class="language-plaintext highlighter-rouge">GROUP BY</code> keyword was used to create groups for each book and then collapse the ratings of the group into an average rating!</p>
+  </li>
+  <li data-marker="*">Now, we only want to see the books that are well-rated, with an average rating of over 4.
+    <div class="language-sql highlighter-rouge">
+<div class="highlight"><pre class="highlight"><code><span class="k">SELECT</span> <span class="nv">"book_id"</span><span class="p">,</span> <span class="n">ROUND</span><span class="p">(</span><span class="k">AVG</span><span class="p">(</span><span class="nv">"rating"</span><span class="p">),</span> <span class="mi">2</span><span class="p">)</span> <span class="k">AS</span> <span class="nv">"average rating"</span>
+<span class="k">FROM</span> <span class="nv">"ratings"</span>
+<span class="k">GROUP</span> <span class="k">BY</span> <span class="nv">"book_id"</span>
+<span class="k">HAVING</span> <span class="nv">"average rating"</span> <span class="o">&gt;</span> <span class="mi">4</span><span class="p">.</span><span class="mi">0</span><span class="p">;</span>
+</code></pre></div>    </div>
+    <p>Note that the <code class="language-plaintext highlighter-rouge">HAVING</code> keyword is used here to specify a condition for the groups, instead of <code class="language-plaintext highlighter-rouge">WHERE</code> (which can only be used to specify conditions for individual rows).</p>
+  </li>
 </ul>
+
 <h3 id="questions-5">Questions</h3>
+
 <blockquote>
-<p>Is it possible to see the number of ratings given to each book?</p>
+  <p>Is it possible to see the number of ratings given to each book?</p>
 </blockquote>
+
 <ul>
-<li><p>Yes, this would require a slight modification with the use of the <code>COUNT</code> keyword.</p>
-<div class="sourceCode" id="cb19"><pre class="sourceCode sql"><code class="sourceCode sql"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="kw">SELECT</span> <span class="ot">&quot;book_id&quot;</span>, <span class="fu">COUNT</span>(<span class="ot">&quot;rating&quot;</span>)</span>
-<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a><span class="kw">FROM</span> <span class="ot">&quot;ratings&quot;</span></span>
-<span id="cb19-3"><a href="#cb19-3" aria-hidden="true" tabindex="-1"></a><span class="kw">GROUP</span> <span class="kw">BY</span> <span class="ot">&quot;book_id&quot;</span>;</span></code></pre></div></li>
+  <li data-marker="*">Yes, this would require a slight modification with the use of the <code class="language-plaintext highlighter-rouge">COUNT</code> keyword.
+    <div class="language-sql highlighter-rouge">
+<div class="highlight"><pre class="highlight"><code><span class="k">SELECT</span> <span class="nv">"book_id"</span><span class="p">,</span> <span class="k">COUNT</span><span class="p">(</span><span class="nv">"rating"</span><span class="p">)</span>
+<span class="k">FROM</span> <span class="nv">"ratings"</span>
+<span class="k">GROUP</span> <span class="k">BY</span> <span class="nv">"book_id"</span><span class="p">;</span>
+</code></pre></div>    </div>
+  </li>
 </ul>
+
 <blockquote>
-<p>Is it also possible to sort the data obtained here?</p>
+  <p>Is it also possible to sort the data obtained here?</p>
 </blockquote>
+
 <ul>
-<li><p>Yes, it is. Say we wanted to find the average ratings per well-rated book, ordered in descending order.</p>
-<div class="sourceCode" id="cb20"><pre class="sourceCode sql"><code class="sourceCode sql"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a><span class="kw">SELECT</span> <span class="ot">&quot;book_id&quot;</span>, <span class="fu">ROUND</span>(<span class="fu">AVG</span>(<span class="ot">&quot;rating&quot;</span>), <span class="dv">2</span>) <span class="kw">AS</span> <span class="ot">&quot;average rating&quot;</span></span>
-<span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a><span class="kw">FROM</span> <span class="ot">&quot;ratings&quot;</span></span>
-<span id="cb20-3"><a href="#cb20-3" aria-hidden="true" tabindex="-1"></a><span class="kw">GROUP</span> <span class="kw">BY</span> <span class="ot">&quot;book_id&quot;</span></span>
-<span id="cb20-4"><a href="#cb20-4" aria-hidden="true" tabindex="-1"></a><span class="kw">HAVING</span> <span class="ot">&quot;average rating&quot;</span> <span class="op">&gt;</span> <span class="fl">4.0</span></span>
-<span id="cb20-5"><a href="#cb20-5" aria-hidden="true" tabindex="-1"></a><span class="kw">ORDER</span> <span class="kw">BY</span> <span class="ot">&quot;average rating&quot;</span> <span class="kw">DESC</span>;</span></code></pre></div></li>
+  <li data-marker="*">
+    <p>Yes, it is. Say we wanted to find the average ratings per well-rated book, ordered in descending order.</p>
+
+    <div class="language-sql highlighter-rouge">
+<div class="highlight"><pre class="highlight"><code><span class="k">SELECT</span> <span class="nv">"book_id"</span><span class="p">,</span> <span class="n">ROUND</span><span class="p">(</span><span class="k">AVG</span><span class="p">(</span><span class="nv">"rating"</span><span class="p">),</span> <span class="mi">2</span><span class="p">)</span> <span class="k">AS</span> <span class="nv">"average rating"</span>
+<span class="k">FROM</span> <span class="nv">"ratings"</span>
+<span class="k">GROUP</span> <span class="k">BY</span> <span class="nv">"book_id"</span>
+<span class="k">HAVING</span> <span class="nv">"average rating"</span> <span class="o">&gt;</span> <span class="mi">4</span><span class="p">.</span><span class="mi">0</span>
+<span class="k">ORDER</span> <span class="k">BY</span> <span class="nv">"average rating"</span> <span class="k">DESC</span><span class="p">;</span>
+</code></pre></div>    </div>
+  </li>
 </ul>
+
 <h2 id="fin">Fin</h2>
+
 <ul>
-<li>This brings us to the conclusion of Lecture 1 about relating!</li>
+  <li data-marker="*">This brings us to the conclusion of Lecture 1 about relating!</li>
 </ul>
-</main>
+
+
+                </article></main>
 <!-- lesson-nav -->
 <nav aria-label="Reading order" style="font:16px/1.6 system-ui;text-align:center;padding:16px 4px"><a href="cs50-web-2020-3.html">← Previous · CS50 · HTTP and Django</a> · <a href="README.html">Contents</a> · <a href="ai-coding-dictionary.html">Next · AI Coding Dictionary →</a></nav>
 <!-- /lesson-nav -->

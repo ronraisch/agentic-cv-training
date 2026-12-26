@@ -1,5 +1,5 @@
 <!-- reading-navigation -->
-[← Previous · K-means in depth](k-means.md) · [Contents](README.md) · [Next · Dimensionality reduction →](dimred-intuitions.md)
+[Open full HTML edition](ml-hdbscan.html) · [← Previous · K-means in depth](k-means.md) · [Contents](README.md) · [Next · Dimensionality reduction →](dimred-intuitions.md)
 <!-- /reading-navigation -->
 
 > [Original](https://scikit-learn.org/stable/auto_examples/cluster/plot_hdbscan.html) · The scikit-learn developers · [BSD 3-Clause](licenses/ml-hdbscan.txt)<br>
@@ -233,5 +233,5 @@ for i, param in enumerate(PARAM):
 ![Demo of HDBSCAN clustering algorithm · 10](media/e376876c7315a0656190d8e8.png)
 
 <!-- reading-navigation -->
-[← Previous · K-means in depth](k-means.md) · [Contents](README.md) · [Next · Dimensionality reduction →](dimred-intuitions.md)
+[Open full HTML edition](ml-hdbscan.html) · [← Previous · K-means in depth](k-means.md) · [Contents](README.md) · [Next · Dimensionality reduction →](dimred-intuitions.md)
 <!-- /reading-navigation -->

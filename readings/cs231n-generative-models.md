@@ -1,5 +1,5 @@
 <!-- reading-navigation -->
-[Contents](README.md)
+[Open full HTML edition](cs231n-generative-models.html) · [Contents](README.md)
 <!-- /reading-navigation -->
 
 > [Reading index](README.md) · [Original](https://github.com/cs231n/cs231n.github.io/blob/8ec57ccfc32379ae4b37c45de949af359673f92f/generative-models.md) · [Pinned source](https://github.com/cs231n/cs231n.github.io/blob/8ec57ccfc32379ae4b37c45de949af359673f92f/generative-models.md)<br>
@@ -327,5 +327,5 @@ only yields in noise overlap due to misalignment. Therefore latent representatio
 - many more: ["the GAN zoo"](https://github.com/hindupuravinash/the-gan-zoo)
 
 <!-- reading-navigation -->
-[Contents](README.md)
+[Open full HTML edition](cs231n-generative-models.html) · [Contents](README.md)
 <!-- /reading-navigation -->

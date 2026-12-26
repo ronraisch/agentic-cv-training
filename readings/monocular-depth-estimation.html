@@ -1,551 +1,382 @@
-<!doctype html><html lang="en" data-offline-render><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Metric and Relative Monocular Depth Estimation: An Overview. Fine-Tuning Depth Anything V2 👐 📚</title><style>
-body{max-width:860px;margin:auto;padding:20px;font:18px/1.65 system-ui,sans-serif;color:#182c40}
-a{color:#065987}img,video{max-width:100%;height:auto}pre,math[display=block],table{overflow:auto;display:block}
-pre{background:#f1f6fa;padding:15px;font:15px/1.5 monospace}
-th,td{padding:6px 12px;border:1px solid #bbb}table{border-collapse:collapse}
-summary{cursor:pointer;color:#065987}blockquote{margin:12px 0;padding:8px 18px;background:#eff6fa}
-h1,h2,h3{line-height:1.25}html{overflow-wrap:anywhere}iframe{width:100%;border:0;height:680px}
-</style></head><body>
-<!-- lesson-nav -->
+<!doctype html><html lang="en" data-reviewed><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Metric and Relative Monocular Depth Estimation: An Overview. Fine-Tuning Depth Anything V2 👐 📚</title><style>body{max-width:860px;margin:auto;padding:20px;font:18px/1.6 system-ui,sans-serif;color:#182c40;overflow-wrap:anywhere}a,summary{color:#065987}img,video,svg{max-width:100%;height:auto}figure{margin:1.5em auto;text-align:center}figcaption{font-size:.91em}pre,table,math[display=block]{display:block;overflow:auto}pre{background:#f2f6fa;color:#132d46;font:15px/1.5 monospace;padding:14px}th,td{border:1px solid #bbb;padding:5px 10px}table{border-collapse:collapse}summary{cursor:pointer;font-weight:600}details,blockquote,.challenge,.callout,.admonition,.tabbed-block{padding:8px 15px;margin:12px 0;background:#eff6fa}h1,h2,h3{line-height:1.25}iframe{width:100%;aspect-ratio:16/9;height:auto;border:0}pre span{color:inherit!important}.kw,.cf{font-weight:bold}.co{font-style:italic}.headerlink,.anchor-link,.katex-html,.sr-only,.visually-hidden{display:none}.katex-mathml{position:static!important}.output{background:#f6f6f2}</style></head><body><!-- lesson-nav -->
 <nav aria-label="Reading order" style="font:16px/1.6 system-ui;text-align:center;padding:16px 4px"><a href="README.html">Contents</a></nav>
-<!-- /lesson-nav -->
-<main><blockquote>
-<p><a href="README.html">Reading index</a> · <a href="https://github.com/huggingface/computer-vision-course/blob/8569c3cbd2f8960bcb55dec429015620e1a1b129/chapters/en/unit8/monocular_depth_estimation.mdx">Original</a> · <a href="https://github.com/huggingface/computer-vision-course/blob/8569c3cbd2f8960bcb55dec429015620e1a1b129/chapters/en/unit8/monocular_depth_estimation.mdx">Pinned source</a><br> Hugging Face Community Computer Vision Course · Johannes Kolbe and contributors · MIT · <a href="licenses/computer-vision-course-LICENSE.txt">LICENSE</a><br> Markdown edition. Formatting and resource links converted for this collection.</p>
-</blockquote>
-<hr />
-<h1 id="metric-and-relative-monocular-depth-estimation-an-overview-fine-tuning-depth-anything-v2-open_hands-books">Metric and Relative Monocular Depth Estimation: An Overview. Fine-Tuning Depth Anything V2 👐 📚</h1>
-<h2 id="evolution-of-models">Evolution of Models</h2>
-<p>Over the past decade, monocular depth estimation models have undergone remarkable advancements. Let's take a visual journey through this evolution.</p>
-<p>We started with basic models like this:</p>
-<p><img src="media/27815321d9d89b2d394fe343.png" alt="image/png" /> Progressed to more sophisticated models:</p>
-<p><img src="media/cd9644e89867c34773bf2b50.png" alt="image/png" /></p>
-<p>And now, we have the state-of-the-art model, Depth Anything V2:</p>
-<p><img src="media/168babd6eac405e8d5a1e153.png" alt="image/png" /></p>
-<p>Impressive, isn't it?</p>
-<p>Today, we will demystify how these models work and simplify complex concepts. Moreover, we will fine-tune our own model using a custom dataset. "<em>But wait,</em>" you might ask, "<em>why would we need to fine-tune a model on our own dataset when the latest model performs so well in any environment?</em>"</p>
-<p>This is where the nuances and specifics come into play, which is precisely the focus of this article. If you're eager to explore the intricacies of monocular depth estimation, keep reading.</p>
-<h2 id="the-basics">The Basics</h2>
-<p>"<em>Okay, what exactly is depth?</em>" Typically, it's a single-channel image where each pixel represents the distance from the camera or sensor to a point in space corresponding to that pixel. However, it turns out that these distances can be absolute or relative — what a twist!</p>
-<ul>
-<li><strong>Absolute Depth</strong>: Each pixel value directly corresponds to a physical distance (e.g., in meters or centimeters).</li>
-<li><strong>Relative Depth</strong>: The pixel values indicate which points are closer or further away without referencing real-world units of measurement. Often the relative depth is inverted, i.e. the smaller the number, the farther the point is.</li>
-</ul>
-<p>We'll explore these concepts in more detail a bit later.</p>
-<p>"<em>Well, but what does monocular mean?</em>" It simply means that we need to estimate depth using just a single photo. What’s so challenging about that? Take a look at this:</p>
-<p><img src="media/78d3b5cc928f209ce58b3dcd.gif" alt="image/gif" /></p>
-<p><img src="media/61b75357a7a4d43d80081f91.gif" alt="image/gif" /></p>
-<p>As you can see, projecting a 3D space onto a 2D plane can create ambiguity due to perspective. To address this, there are precise mathematical methods for depth estimation using multiple images, such as Stereo Vision, Structure from Motion, and the broader field of Photogrammetry. Additionally, technologies like laser scanners (e.g., LiDAR) can be used for depth measurement.</p>
-<p><img src="media/0186dc2a066543403094b66e.png" alt="image/png" /></p>
-<h2 id="relative-and-absolute-aka-metric-depth-estimation-whats-the-point">Relative and Absolute (aka Metric) Depth Estimation: What's the Point?</h2>
-<p>Let's explore some challenges that highlight the necessity of relative depth estimation. And to be more scientific, let's refer to some papers.</p>
-<blockquote>
-<p>The advantage of predicting metric depth is the practical utility for many downstream applications in computer vision and robotics, such as mapping, planning, navigation, object recognition, 3D reconstruction, and image editing. However, training a single metric depth estimation model across multiple datasets often deteriorates the performance, especially when the collection includes images with large differences in depth scale, e.g. indoor and outdoor images. As a result, current MDE models usually overfit to specific datasets and do not generalize well to other datasets.</p>
-</blockquote>
-<p>Typically, the architecture for this image-to-image task is an encoder-decoder model, like a U-Net, with various modifications. Formally, this is a pixel-wise regression problem. Imagine how challenging it is for a neural network to accurately predict distances for each pixel, ranging from a few meters to several hundred meters. <br> This brings us to the idea of moving away from a universal model that predicts exact distances in all scenarios. Instead, let's develop a model that approximately (relatively) predicts depth, capturing the shape and structure of the scene by indicating which objects are farther and which are closer relative to each other and to us. If precise distances are needed, we can fine-tune this relative model on a specific dataset, leveraging its existing understanding of the task.</p>
-<p><img src="media/c685bd6852b1cb8df542f02f.png" alt="image/png" /></p>
-<p>There are even more details we have to pay attention to.</p>
-<blockquote>
-<p>The model not only has to handle images taken with different cameras and camera settings but also has to learn to adjust for the large variations in the overall scale of the scenes.</p>
-</blockquote>
-<p>Apart from different scales, as we mentioned earlier, a significant problem lies in the cameras themselves, which can have vastly different perspectives of the world.</p>
-<p><img src="media/fb5c044ab24e0a7a69afd375.png" alt="image/png" /></p>
-<p>Notice how changes in focal length dramatically alter the perception of background distances!</p>
-<p>Lastly, many datasets lack absolute depth maps altogether and only have relative ones (for instance, due to the lack of camera calibration). Additionally, each method of obtaining depth has its own advantages, disadvantages, biases, and problems.</p>
-<p><img src="media/c497108a8046155e3d8630a7.png" alt="image/png" /></p>
-<blockquote>
-<p>We identify three major challenges. 1) Inherently different representations of depth: direct vs. inverse depth representations. 2) Scale ambiguity: for some data sources, depth is only given up to an unknown scale. 3) Shift ambiguity: some datasets provide disparity only up to an unknown scale and global disparity shift that is a function of the unknown baseline and a horizontal shift of the principal points due to post-processing</p>
-</blockquote>
-<p><em>Disparity refers to the difference in the apparent position of an object when viewed from two different viewpoints, commonly used in stereo vision to estimate depth.</em></p>
-<p>In short, I hope I've convinced you that you can't just take scattered depth maps from the internet and train a model with them using some pixel-wise MSE.</p>
-<p>But how do we equalize all these variations? How can we abstract as much as possible from the differences and extract commonalities from all these datasets — namely, the shape and structure of the scene, the proportional relationships between objects, indicating what is closer and what is farther away?</p>
-<h2 id="scale-and-shift-invariant-loss-sunglasses">Scale and Shift Invariant Loss 😎</h2>
-<p>Simply put, we need to perform some sort of normalization on all the depth maps we want to train on and evaluate metrics with. Here is an idea: we want to create a loss function that doesn't consider the scale of the environment or the various shifts. The remaining task is to translate this idea into mathematical terms.</p>
-<blockquote>
-<p>Concretely, the depth value is first transformed into the disparity space by <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mo>=</mo><mfrac><mn>1</mn><mi>t</mi></mfrac></mrow><annotation encoding="application/x-tex">d = \frac{1}{t}</annotation></semantics></math> and then normalized to <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn><mo>∼</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">0 \sim 1</annotation></semantics></math> on each depth map. To enable multi-dataset joint training, we adopt the affine-invariant loss to ignore the unknown scale and shift of each sample: <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>ℒ</mi><mn>1</mn></msub><mo>=</mo><mfrac><mn>1</mn><mrow><mi>H</mi><mi>W</mi></mrow></mfrac><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mrow><mi>H</mi><mi>W</mi></mrow></munderover><mi>ρ</mi><mrow><mo stretchy="true" form="prefix">(</mo><msubsup><mi>d</mi><mi>i</mi><mo>*</mo></msubsup><mo>,</mo><msub><mi>d</mi><mi>i</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo></mrow><annotation encoding="application/x-tex">\mathcal{L}_1 = \frac{1}{HW} \sum_{i=1}^{HW} \rho(d_i^*, d_i),</annotation></semantics></math> where <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msubsup><mi>d</mi><mi>i</mi><mo>*</mo></msubsup><annotation encoding="application/x-tex">d_i^*</annotation></semantics></math> and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>d</mi><mi>i</mi></msub><annotation encoding="application/x-tex">d_i</annotation></semantics></math> are the prediction and ground truth, respectively. And <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ρ</mi><annotation encoding="application/x-tex">\rho</annotation></semantics></math> is the affine-invariant mean absolute error loss: <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ρ</mi><mrow><mo stretchy="true" form="prefix">(</mo><msubsup><mi>d</mi><mi>i</mi><mo>*</mo></msubsup><mo>,</mo><msub><mi>d</mi><mi>i</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mrow><mo stretchy="true" form="prefix">|</mo><msubsup><mover><mi>d</mi><mo accent="true">̂</mo></mover><mi>i</mi><mo>*</mo></msubsup><mo>−</mo><msub><mover><mi>d</mi><mo accent="true">̂</mo></mover><mi>i</mi></msub><mo stretchy="true" form="postfix">|</mo></mrow></mrow><annotation encoding="application/x-tex">\rho(d_i^*, d_i) = \left| \hat{d}_i^* - \hat{d}_i \right|</annotation></semantics></math>, where <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msubsup><mover><mi>d</mi><mo accent="true">̂</mo></mover><mi>i</mi><mo>*</mo></msubsup><annotation encoding="application/x-tex">\hat{d}_i^*</annotation></semantics></math> and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mover><mi>d</mi><mo accent="true">̂</mo></mover><mi>i</mi></msub><annotation encoding="application/x-tex">\hat{d}_i</annotation></semantics></math> are the scaled and shifted versions of the prediction <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msubsup><mi>d</mi><mi>i</mi><mo>*</mo></msubsup><annotation encoding="application/x-tex">d_i^*</annotation></semantics></math> and ground truth <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>d</mi><mi>i</mi></msub><annotation encoding="application/x-tex">d_i</annotation></semantics></math>: <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mover><mi>d</mi><mo accent="true">̂</mo></mover><mi>i</mi></msub><mo>=</mo><mfrac><mrow><msub><mi>d</mi><mi>i</mi></msub><mo>−</mo><mi>t</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>d</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><mrow><mi>s</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>d</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow></mfrac><mo>,</mo></mrow><annotation encoding="application/x-tex">\hat{d}_i = \frac{d_i - t(d)}{s(d)},</annotation></semantics></math> where <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>d</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">t(d)</annotation></semantics></math> and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>d</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">s(d)</annotation></semantics></math> are used to align the prediction and ground truth to have zero translation and unit scale: <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>d</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mrow><mi mathvariant="normal">m</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">d</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">n</mi></mrow><mrow><mo stretchy="true" form="prefix">(</mo><mi>d</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo><mspace width="1.0em"></mspace><mi>s</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>d</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mfrac><mn>1</mn><mrow><mi>H</mi><mi>W</mi></mrow></mfrac><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mrow><mi>H</mi><mi>W</mi></mrow></munderover><mrow><mo stretchy="true" form="prefix">|</mo><msub><mi>d</mi><mi>i</mi></msub><mo>−</mo><mi>t</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>d</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="true" form="postfix">|</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">t(d) = \mathrm{median}(d), \quad s(d) = \frac{1}{HW} \sum_{i=1}^{HW} \left| d_i - t(d) \right|.</annotation></semantics></math></p>
-</blockquote>
-<p>In fact, there are many other methods and functions that help eliminate scale and shifts. There are also different additions to loss functions, such as gradient loss, which focuses not on the pixel values themselves but on how quickly they change (hence the name — gradient). You can read more about this in the <a href="https://arxiv.org/abs/1907.01341">MiDaS</a> paper, i'll include a list of useful literature at the end. Let's briefly discuss metrics before moving on to the most exciting part — fine-tuning on absolute depth using a custom dataset.</p>
-<h2 id="metrics">Metrics</h2>
-<p>In depth estimation, several standard metrics are used to evaluate performance, including MAE (Mean Absolute Error), RMSE (Root Mean Square Error), and their logarithmic variations to smooth out large gaps in distance. Additionally, consider the following:</p>
-<ul>
-<li><strong>Absolute Relative Error (AbsRel)</strong>: This metric is similar to MAE but expressed in percentage terms, measuring how much the predicted distances differ from the true ones on average in percentage terms. <br> <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mtext mathvariant="normal">AbsRel</mtext><mo>=</mo><mfrac><mn>1</mn><mi>N</mi></mfrac><msubsup><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>N</mi></msubsup><mfrac><mrow><mo stretchy="true" form="prefix">|</mo><msub><mi>d</mi><mi>i</mi></msub><mo>−</mo><msub><mover><mi>d</mi><mo accent="true">̂</mo></mover><mi>i</mi></msub><mo stretchy="true" form="postfix">|</mo></mrow><msub><mi>d</mi><mi>i</mi></msub></mfrac></mrow><annotation encoding="application/x-tex">\text{AbsRel} = \frac{1}{N} \sum_{i=1}^{N} \frac{|d_i - \hat{d}_i|}{d_i}</annotation></semantics></math></li>
-<li><strong>Threshold Accuracy ( <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>δ</mi><mn>1</mn></msub><annotation encoding="application/x-tex">\delta_1</annotation></semantics></math>)</strong>: This measures the percentage of predicted pixels that differ from the true pixels by no more than 25%. <br> <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>δ</mi><mn>1</mn></msub><mo>=</mo><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> proportion of predicted depths where </mtext><mspace width="0.333em"></mspace></mrow><mo>max</mo><mrow><mo stretchy="true" form="prefix">(</mo><mfrac><msub><mi>d</mi><mi>i</mi></msub><msub><mover><mi>d</mi><mo accent="true">̂</mo></mover><mi>i</mi></msub></mfrac><mo>,</mo><mfrac><msub><mover><mi>d</mi><mo accent="true">̂</mo></mover><mi>i</mi></msub><msub><mi>d</mi><mi>i</mi></msub></mfrac><mo stretchy="true" form="postfix">)</mo></mrow><mo>&lt;</mo><mn>1.25</mn></mrow><annotation encoding="application/x-tex">\delta_1 = \text{ proportion of predicted depths where } \max\left(\frac{d_i}{\hat{d}_i}, \frac{\hat{d}_i}{d_i}\right) &lt; 1.25</annotation></semantics></math></li>
-</ul>
-<h3 id="important-considerations">Important Considerations</h3>
-<blockquote>
-<p>For all our models and baselines, we align predictions and ground truth in scale and shift for each image before measuring errors.</p>
-</blockquote>
-<p>Indeed, if we are training to predict relative depth but want to measure quality on a dataset with absolute values, and we are not interested in fine-tuning on this dataset or in the absolute values, we can, similar to the loss function, exclude scale and shift from the calculations and standardize everything to a unified measure.</p>
-<h3 id="four-methods-of-calculating-metrics">Four Methods of Calculating Metrics</h3>
-<p>Understanding these methods helps avoid confusion when analyzing metrics in papers:</p>
-<ol type="1">
-<li><strong>Zero-shot Relative Depth Estimation</strong>
-<ul>
-<li>Train to predict relative depth on one set of datasets and measure quality on others. Since the depth is relative, significantly different scales are not a concern, and metrics on other datasets usually remain high, similar to the test sets of the training datasets.</li>
-</ul></li>
-</ol>
-<p><img src="media/070afda8324606cd8728a300.png" alt="image/png" /></p>
-<ol start="2" type="1">
-<li><strong>Zero-shot Absolute Depth Estimation</strong>
-<ul>
-<li>Train a universal relative model, then fine-tune it on a good dataset for predicting absolute depth, and measure the quality of absolute depth predictions on a different dataset. Metrics in this case tend to be worse compared to the previous method, highlighting the challenge of predicting absolute depth well across different environments.</li>
-</ul></li>
-</ol>
-<p><img src="media/f78b7212a6badd24af7b202c.png" alt="image/png" /></p>
-<ol start="3" type="1">
-<li><strong>Fine-tuned (In-domain) Absolute Depth Estimation</strong>
-<ul>
-<li>Similar to the previous method, but now measure quality on the test set of the dataset used for fine-tuning absolute depth prediction. This is one of the most practical approaches.</li>
-</ul></li>
-</ol>
-<p><img src="media/1333e99377b7ec9a37190027.png" alt="image/png" /></p>
-<ol start="4" type="1">
-<li><strong>Fine-tuned (In-domain) Relative Depth Estimation</strong>
-<ul>
-<li>Train to predict relative depth and measure quality on the test set of the training datasets. This might not be the most precise name, but the idea is straightforward.</li>
-</ul></li>
-</ol>
-<h2 id="depth-anything-v2-absolute-depth-estimation-fine-tuning">Depth Anything V2 Absolute Depth Estimation Fine-Tuning</h2>
-<p>In this section, we will reproduce the results from the Depth Anything V2 paper by fine-tuning the model to predict absolute depth on the NYU-D dataset, aiming to achieve metrics similar to those shown in the last table from the previous section.</p>
-<h3 id="key-ideas-behind-depth-anything-v2">Key Ideas Behind Depth Anything V2</h3>
-<p>Depth Anything V2 is a powerful model for depth estimation, achieving remarkable results due to several innovative concepts:</p>
-<ul>
-<li><strong>Universal Training Method on Heterogeneous Data</strong>: This method, introduced in the MiDaS 2020 paper, enables robust training across various types of datasets.</li>
-<li><strong>DPT Architecture</strong>: The "Vision Transformers for Dense Prediction" paper presents this architecture, which is essentially a U-Net with a Vision Transformer (ViT) encoder and several modifications.</li>
-</ul>
-<p><img src="media/a217a50809cf47458ce65569.png" alt="image/png" /></p>
-<ul>
-<li><strong>DINOv2 Encoder</strong>: This standard ViT, pre-trained using a self-supervised method on a massive dataset, serves as a powerful and versatile feature extractor. In recent years, CV researchers have aimed to create foundation models similar to GPT and BERT in NLP, and DINOv2 is a significant step in that direction.</li>
-<li><strong>Use of Synthetic Data</strong>: The training pipeline is very well described in the image below. This approach allowed the authors to achieve such clarity and accuracy in the depth maps. After all, if you think about it, the labels obtained from synthetic data are truly “ground truth.”</li>
-</ul>
-<p><img src="media/0013f8da953b1f5affda0f64.png" alt="image/png" /></p>
-<h3 id="getting-started-with-fine-tuning">Getting Started with Fine-Tuning</h3>
-<p>Now, let's dive into the code. If you don't have access to a powerful GPU, I highly recommend using Kaggle over Colab. Kaggle offers several advantages:</p>
-<ul>
-<li>Up to 30 hours of GPU usage per week</li>
-<li>No connection interruptions</li>
-<li>Very fast and convenient access to datasets</li>
-<li>The ability to use two GPUs simultaneously in one of the configurations, which will help you practice distributed training</li>
-</ul>
-<p>You can jump straight into the code using this <a href="https://www.kaggle.com/code/amanattheedge/depth-anything-v2-metric-fine-tunning-on-nyu/notebook">notebook on Kaggle</a>.</p>
-<p>We'll go through everything in detail here. To start, let's download all the necessary modules from the authors' repository and the checkpoint of the smallest model with the ViT-S encoder.</p>
-<h4 id="step-1-clone-the-repository-and-download-pre-trained-weights">Step 1: Clone the Repository and Download Pre-trained Weights</h4>
-<div class="sourceCode" id="cb1"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="ex">!git</span> clone https://github.com/DepthAnything/Depth-Anything-V2</span>
-<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="ex">!wget</span> <span class="at">-O</span> depth_anything_v2_vits.pth https://huggingface.co/depth-anything/Depth-Anything-V2-Small/resolve/main/depth_anything_v2_vits.pth<span class="pp">?</span>download=true</span></code></pre></div>
-<p>You can also download the dataset <a href="http://datasets.lids.mit.edu/fastdepth/data/">here</a></p>
-<h4 id="step-2-import-required-modules">Step 2: Import Required Modules</h4>
-<div class="sourceCode" id="cb2"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
-<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> matplotlib.pyplot <span class="im">as</span> plt</span>
-<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> os</span>
-<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> tqdm <span class="im">import</span> tqdm</span>
-<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> cv2</span>
-<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> random</span>
-<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> h5py</span>
-<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> sys</span>
-<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a>sys.path.append(<span class="st">&quot;/kaggle/working/Depth-Anything-V2/metric_depth&quot;</span>)</span>
-<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> accelerate <span class="im">import</span> Accelerator</span>
-<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> accelerate.utils <span class="im">import</span> set_seed</span>
-<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> accelerate <span class="im">import</span> notebook_launcher</span>
-<span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> accelerate <span class="im">import</span> DistributedDataParallelKwargs</span>
-<span id="cb2-17"><a href="#cb2-17" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-18"><a href="#cb2-18" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> transformers</span>
-<span id="cb2-19"><a href="#cb2-19" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-20"><a href="#cb2-20" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> torch</span>
-<span id="cb2-21"><a href="#cb2-21" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> torchvision</span>
-<span id="cb2-22"><a href="#cb2-22" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> torchvision.transforms <span class="im">import</span> v2</span>
-<span id="cb2-23"><a href="#cb2-23" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> torchvision.transforms <span class="im">import</span> Compose</span>
-<span id="cb2-24"><a href="#cb2-24" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> torch.nn.functional <span class="im">as</span> F</span>
-<span id="cb2-25"><a href="#cb2-25" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> albumentations <span class="im">as</span> A</span>
-<span id="cb2-26"><a href="#cb2-26" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-27"><a href="#cb2-27" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> depth_anything_v2.dpt <span class="im">import</span> DepthAnythingV2</span>
-<span id="cb2-28"><a href="#cb2-28" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> util.loss <span class="im">import</span> SiLogLoss</span>
-<span id="cb2-29"><a href="#cb2-29" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> dataset.transform <span class="im">import</span> Resize, NormalizeImage, PrepareForNet, Crop</span></code></pre></div>
-<h4 id="step-3-get-all-file-paths-for-training-and-validation">Step 3: Get All File Paths for Training and Validation</h4>
-<div class="sourceCode" id="cb3"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> get_all_files(directory):</span>
-<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>    all_files <span class="op">=</span> []</span>
-<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> root, dirs, files <span class="kw">in</span> os.walk(directory):</span>
-<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>        <span class="cf">for</span> <span class="bu">file</span> <span class="kw">in</span> files:</span>
-<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>            all_files.append(os.path.join(root, <span class="bu">file</span>))</span>
-<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> all_files</span>
-<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>train_paths <span class="op">=</span> get_all_files(<span class="st">&quot;/kaggle/input/nyu-depth-dataset-v2/nyudepthv2/train&quot;</span>)</span>
-<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a>val_paths <span class="op">=</span> get_all_files(<span class="st">&quot;/kaggle/input/nyu-depth-dataset-v2/nyudepthv2/val&quot;</span>)</span></code></pre></div>
-<h4 id="step-4-define-the-pytorch-dataset">Step 4: Define the PyTorch Dataset</h4>
-<div class="sourceCode" id="cb4"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="co"># NYU Depth V2 40k. Original NYU is 400k</span></span>
-<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> NYU(torch.utils.data.Dataset):</span>
-<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> <span class="fu">__init__</span>(<span class="va">self</span>, paths, mode, size<span class="op">=</span>(<span class="dv">518</span>, <span class="dv">518</span>)):</span>
-<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>        <span class="va">self</span>.mode <span class="op">=</span> mode  <span class="co"># train or val</span></span>
-<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>        <span class="va">self</span>.size <span class="op">=</span> size</span>
-<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>        <span class="va">self</span>.paths <span class="op">=</span> paths</span>
-<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a>        net_w, net_h <span class="op">=</span> size</span>
-<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a>        <span class="co"># author&#39;s transforms</span></span>
-<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a>        <span class="va">self</span>.transform <span class="op">=</span> Compose(</span>
-<span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a>            [</span>
-<span id="cb4-13"><a href="#cb4-13" aria-hidden="true" tabindex="-1"></a>                Resize(</span>
-<span id="cb4-14"><a href="#cb4-14" aria-hidden="true" tabindex="-1"></a>                    width<span class="op">=</span>net_w,</span>
-<span id="cb4-15"><a href="#cb4-15" aria-hidden="true" tabindex="-1"></a>                    height<span class="op">=</span>net_h,</span>
-<span id="cb4-16"><a href="#cb4-16" aria-hidden="true" tabindex="-1"></a>                    resize_target<span class="op">=</span><span class="va">True</span> <span class="cf">if</span> mode <span class="op">==</span> <span class="st">&quot;train&quot;</span> <span class="cf">else</span> <span class="va">False</span>,</span>
-<span id="cb4-17"><a href="#cb4-17" aria-hidden="true" tabindex="-1"></a>                    keep_aspect_ratio<span class="op">=</span><span class="va">True</span>,</span>
-<span id="cb4-18"><a href="#cb4-18" aria-hidden="true" tabindex="-1"></a>                    ensure_multiple_of<span class="op">=</span><span class="dv">14</span>,</span>
-<span id="cb4-19"><a href="#cb4-19" aria-hidden="true" tabindex="-1"></a>                    resize_method<span class="op">=</span><span class="st">&quot;lower_bound&quot;</span>,</span>
-<span id="cb4-20"><a href="#cb4-20" aria-hidden="true" tabindex="-1"></a>                    image_interpolation_method<span class="op">=</span>cv2.INTER_CUBIC,</span>
-<span id="cb4-21"><a href="#cb4-21" aria-hidden="true" tabindex="-1"></a>                ),</span>
-<span id="cb4-22"><a href="#cb4-22" aria-hidden="true" tabindex="-1"></a>                NormalizeImage(mean<span class="op">=</span>[<span class="fl">0.485</span>, <span class="fl">0.456</span>, <span class="fl">0.406</span>], std<span class="op">=</span>[<span class="fl">0.229</span>, <span class="fl">0.224</span>, <span class="fl">0.225</span>]),</span>
-<span id="cb4-23"><a href="#cb4-23" aria-hidden="true" tabindex="-1"></a>                PrepareForNet(),</span>
-<span id="cb4-24"><a href="#cb4-24" aria-hidden="true" tabindex="-1"></a>            ]</span>
-<span id="cb4-25"><a href="#cb4-25" aria-hidden="true" tabindex="-1"></a>            <span class="op">+</span> ([Crop(size[<span class="dv">0</span>])] <span class="cf">if</span> <span class="va">self</span>.mode <span class="op">==</span> <span class="st">&quot;train&quot;</span> <span class="cf">else</span> [])</span>
-<span id="cb4-26"><a href="#cb4-26" aria-hidden="true" tabindex="-1"></a>        )</span>
-<span id="cb4-27"><a href="#cb4-27" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-28"><a href="#cb4-28" aria-hidden="true" tabindex="-1"></a>        <span class="co"># only horizontal flip in the paper</span></span>
-<span id="cb4-29"><a href="#cb4-29" aria-hidden="true" tabindex="-1"></a>        <span class="va">self</span>.augs <span class="op">=</span> A.Compose(</span>
-<span id="cb4-30"><a href="#cb4-30" aria-hidden="true" tabindex="-1"></a>            [</span>
-<span id="cb4-31"><a href="#cb4-31" aria-hidden="true" tabindex="-1"></a>                A.HorizontalFlip(),</span>
-<span id="cb4-32"><a href="#cb4-32" aria-hidden="true" tabindex="-1"></a>                A.ColorJitter(hue<span class="op">=</span><span class="fl">0.1</span>, contrast<span class="op">=</span><span class="fl">0.1</span>, brightness<span class="op">=</span><span class="fl">0.1</span>, saturation<span class="op">=</span><span class="fl">0.1</span>),</span>
-<span id="cb4-33"><a href="#cb4-33" aria-hidden="true" tabindex="-1"></a>                A.GaussNoise(var_limit<span class="op">=</span><span class="dv">25</span>),</span>
-<span id="cb4-34"><a href="#cb4-34" aria-hidden="true" tabindex="-1"></a>            ]</span>
-<span id="cb4-35"><a href="#cb4-35" aria-hidden="true" tabindex="-1"></a>        )</span>
-<span id="cb4-36"><a href="#cb4-36" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-37"><a href="#cb4-37" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> <span class="fu">__getitem__</span>(<span class="va">self</span>, item):</span>
-<span id="cb4-38"><a href="#cb4-38" aria-hidden="true" tabindex="-1"></a>        path <span class="op">=</span> <span class="va">self</span>.paths[item]</span>
-<span id="cb4-39"><a href="#cb4-39" aria-hidden="true" tabindex="-1"></a>        image, depth <span class="op">=</span> <span class="va">self</span>.h5_loader(path)</span>
-<span id="cb4-40"><a href="#cb4-40" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-41"><a href="#cb4-41" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> <span class="va">self</span>.mode <span class="op">==</span> <span class="st">&quot;train&quot;</span>:</span>
-<span id="cb4-42"><a href="#cb4-42" aria-hidden="true" tabindex="-1"></a>            augmented <span class="op">=</span> <span class="va">self</span>.augs(image<span class="op">=</span>image, mask<span class="op">=</span>depth)</span>
-<span id="cb4-43"><a href="#cb4-43" aria-hidden="true" tabindex="-1"></a>            image <span class="op">=</span> augmented[<span class="st">&quot;image&quot;</span>] <span class="op">/</span> <span class="fl">255.0</span></span>
-<span id="cb4-44"><a href="#cb4-44" aria-hidden="true" tabindex="-1"></a>            depth <span class="op">=</span> augmented[<span class="st">&quot;mask&quot;</span>]</span>
-<span id="cb4-45"><a href="#cb4-45" aria-hidden="true" tabindex="-1"></a>        <span class="cf">else</span>:</span>
-<span id="cb4-46"><a href="#cb4-46" aria-hidden="true" tabindex="-1"></a>            image <span class="op">=</span> image <span class="op">/</span> <span class="fl">255.0</span></span>
-<span id="cb4-47"><a href="#cb4-47" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-48"><a href="#cb4-48" aria-hidden="true" tabindex="-1"></a>        sample <span class="op">=</span> <span class="va">self</span>.transform({<span class="st">&quot;image&quot;</span>: image, <span class="st">&quot;depth&quot;</span>: depth})</span>
-<span id="cb4-49"><a href="#cb4-49" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-50"><a href="#cb4-50" aria-hidden="true" tabindex="-1"></a>        sample[<span class="st">&quot;image&quot;</span>] <span class="op">=</span> torch.from_numpy(sample[<span class="st">&quot;image&quot;</span>])</span>
-<span id="cb4-51"><a href="#cb4-51" aria-hidden="true" tabindex="-1"></a>        sample[<span class="st">&quot;depth&quot;</span>] <span class="op">=</span> torch.from_numpy(sample[<span class="st">&quot;depth&quot;</span>])</span>
-<span id="cb4-52"><a href="#cb4-52" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-53"><a href="#cb4-53" aria-hidden="true" tabindex="-1"></a>        <span class="co"># sometimes there are masks for valid depths in datasets because of noise e.t.c</span></span>
-<span id="cb4-54"><a href="#cb4-54" aria-hidden="true" tabindex="-1"></a>        <span class="co">#         sample[&#39;valid_mask&#39;] = ...</span></span>
-<span id="cb4-55"><a href="#cb4-55" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-56"><a href="#cb4-56" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> sample</span>
-<span id="cb4-57"><a href="#cb4-57" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-58"><a href="#cb4-58" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> <span class="fu">__len__</span>(<span class="va">self</span>):</span>
-<span id="cb4-59"><a href="#cb4-59" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="bu">len</span>(<span class="va">self</span>.paths)</span>
-<span id="cb4-60"><a href="#cb4-60" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-61"><a href="#cb4-61" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> h5_loader(<span class="va">self</span>, path):</span>
-<span id="cb4-62"><a href="#cb4-62" aria-hidden="true" tabindex="-1"></a>        h5f <span class="op">=</span> h5py.File(path, <span class="st">&quot;r&quot;</span>)</span>
-<span id="cb4-63"><a href="#cb4-63" aria-hidden="true" tabindex="-1"></a>        rgb <span class="op">=</span> np.array(h5f[<span class="st">&quot;rgb&quot;</span>])</span>
-<span id="cb4-64"><a href="#cb4-64" aria-hidden="true" tabindex="-1"></a>        rgb <span class="op">=</span> np.transpose(rgb, (<span class="dv">1</span>, <span class="dv">2</span>, <span class="dv">0</span>))</span>
-<span id="cb4-65"><a href="#cb4-65" aria-hidden="true" tabindex="-1"></a>        depth <span class="op">=</span> np.array(h5f[<span class="st">&quot;depth&quot;</span>])</span>
-<span id="cb4-66"><a href="#cb4-66" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> rgb, depth</span></code></pre></div>
-<p>Here are a few points to note:</p>
-<ul>
-<li>The original NYU-D dataset contains 407k samples, but we are using a subset of 40k. This will slightly impact the final model quality.</li>
-<li>The authors of the paper used only horizontal flips for data augmentation.</li>
-<li>Occasionally, some points in the depth maps may not be processed correctly, resulting in "bad pixels". Some datasets include a mask that differentiates between valid and invalid pixels in addition to the image and depth map. This mask is necessary to exclude bad pixels from loss and metric calculations.</li>
-</ul>
-<p><img src="media/007c1f76cc0a6c00a134687b.png" alt="image/png" /></p>
-<ul>
-<li>During training, we resize images so that the smaller side is 518 pixels and then crop them. For validation, we do not crop or resize the depth maps. Instead, we upsample the predicted depth maps and compute metrics at the original resolution.</li>
-</ul>
-<h4 id="step-5-data-visualization">Step 5: Data Visualization</h4>
-<div class="sourceCode" id="cb5"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>num_images <span class="op">=</span> <span class="dv">5</span></span>
-<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>fig, axes <span class="op">=</span> plt.subplots(num_images, <span class="dv">2</span>, figsize<span class="op">=</span>(<span class="dv">10</span>, <span class="dv">5</span> <span class="op">*</span> num_images))</span>
-<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>train_set <span class="op">=</span> NYU(train_paths, mode<span class="op">=</span><span class="st">&quot;train&quot;</span>)</span>
-<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> i <span class="kw">in</span> <span class="bu">range</span>(num_images):</span>
-<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>    sample <span class="op">=</span> train_set[i <span class="op">*</span> <span class="dv">1000</span>]</span>
-<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a>    img, depth <span class="op">=</span> sample[<span class="st">&quot;image&quot;</span>].numpy(), sample[<span class="st">&quot;depth&quot;</span>].numpy()</span>
-<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a>    mean <span class="op">=</span> np.array([<span class="fl">0.485</span>, <span class="fl">0.456</span>, <span class="fl">0.406</span>]).reshape((<span class="dv">3</span>, <span class="dv">1</span>, <span class="dv">1</span>))</span>
-<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a>    std <span class="op">=</span> np.array([<span class="fl">0.229</span>, <span class="fl">0.224</span>, <span class="fl">0.225</span>]).reshape((<span class="dv">3</span>, <span class="dv">1</span>, <span class="dv">1</span>))</span>
-<span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a>    img <span class="op">=</span> img <span class="op">*</span> std <span class="op">+</span> mean</span>
-<span id="cb5-14"><a href="#cb5-14" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-15"><a href="#cb5-15" aria-hidden="true" tabindex="-1"></a>    axes[i, <span class="dv">0</span>].imshow(np.transpose(img, (<span class="dv">1</span>, <span class="dv">2</span>, <span class="dv">0</span>)))</span>
-<span id="cb5-16"><a href="#cb5-16" aria-hidden="true" tabindex="-1"></a>    axes[i, <span class="dv">0</span>].set_title(<span class="st">&quot;Image&quot;</span>)</span>
-<span id="cb5-17"><a href="#cb5-17" aria-hidden="true" tabindex="-1"></a>    axes[i, <span class="dv">0</span>].axis(<span class="st">&quot;off&quot;</span>)</span>
-<span id="cb5-18"><a href="#cb5-18" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-19"><a href="#cb5-19" aria-hidden="true" tabindex="-1"></a>    im1 <span class="op">=</span> axes[i, <span class="dv">1</span>].imshow(depth, cmap<span class="op">=</span><span class="st">&quot;viridis&quot;</span>, vmin<span class="op">=</span><span class="dv">0</span>)</span>
-<span id="cb5-20"><a href="#cb5-20" aria-hidden="true" tabindex="-1"></a>    axes[i, <span class="dv">1</span>].set_title(<span class="st">&quot;True Depth&quot;</span>)</span>
-<span id="cb5-21"><a href="#cb5-21" aria-hidden="true" tabindex="-1"></a>    axes[i, <span class="dv">1</span>].axis(<span class="st">&quot;off&quot;</span>)</span>
-<span id="cb5-22"><a href="#cb5-22" aria-hidden="true" tabindex="-1"></a>    fig.colorbar(im1, ax<span class="op">=</span>axes[i, <span class="dv">1</span>])</span>
-<span id="cb5-23"><a href="#cb5-23" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-24"><a href="#cb5-24" aria-hidden="true" tabindex="-1"></a>plt.tight_layout()</span></code></pre></div>
-<p><img src="media/71193ef207577e67a047379f.png" alt="image/png" /></p>
-<p>As you can see, the images are very blurry and noisy. Because of this, we won't be able to get fine-grained depth maps seen in the previews of Depth Anything V2. In the black hole artifacts, the depth is 0, and we will use this fact later for masking these holes. Also, the dataset contains many nearly identical photos of the same location.</p>
-<h4 id="step-6-prepare-dataloaders">Step 6: Prepare Dataloaders</h4>
-<div class="sourceCode" id="cb6"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> get_dataloaders(batch_size):</span>
-<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>    train_dataset <span class="op">=</span> NYU(train_paths, mode<span class="op">=</span><span class="st">&quot;train&quot;</span>)</span>
-<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>    val_dataset <span class="op">=</span> NYU(val_paths, mode<span class="op">=</span><span class="st">&quot;val&quot;</span>)</span>
-<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>    train_dataloader <span class="op">=</span> torch.utils.data.DataLoader(</span>
-<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a>        train_dataset, batch_size<span class="op">=</span>batch_size, shuffle<span class="op">=</span><span class="va">True</span>, num_workers<span class="op">=</span><span class="dv">4</span>, drop_last<span class="op">=</span><span class="va">True</span></span>
-<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a>    )</span>
-<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a>    val_dataloader <span class="op">=</span> torch.utils.data.DataLoader(</span>
-<span id="cb6-11"><a href="#cb6-11" aria-hidden="true" tabindex="-1"></a>        val_dataset,</span>
-<span id="cb6-12"><a href="#cb6-12" aria-hidden="true" tabindex="-1"></a>        batch_size<span class="op">=</span><span class="dv">1</span>,  <span class="co"># for dynamic resolution evaluations without padding</span></span>
-<span id="cb6-13"><a href="#cb6-13" aria-hidden="true" tabindex="-1"></a>        shuffle<span class="op">=</span><span class="va">False</span>,</span>
-<span id="cb6-14"><a href="#cb6-14" aria-hidden="true" tabindex="-1"></a>        num_workers<span class="op">=</span><span class="dv">4</span>,</span>
-<span id="cb6-15"><a href="#cb6-15" aria-hidden="true" tabindex="-1"></a>        drop_last<span class="op">=</span><span class="va">True</span>,</span>
-<span id="cb6-16"><a href="#cb6-16" aria-hidden="true" tabindex="-1"></a>    )</span>
-<span id="cb6-17"><a href="#cb6-17" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-18"><a href="#cb6-18" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> train_dataloader, val_dataloader</span></code></pre></div>
-<h4 id="step-7-metric-evaluation">Step 7: Metric Evaluation</h4>
-<div class="sourceCode" id="cb7"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> eval_depth(pred, target):</span>
-<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>    <span class="cf">assert</span> pred.shape <span class="op">==</span> target.shape</span>
-<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>    thresh <span class="op">=</span> torch.<span class="bu">max</span>((target <span class="op">/</span> pred), (pred <span class="op">/</span> target))</span>
-<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>    d1 <span class="op">=</span> torch.<span class="bu">sum</span>(thresh <span class="op">&lt;</span> <span class="fl">1.25</span>).<span class="bu">float</span>() <span class="op">/</span> <span class="bu">len</span>(thresh)</span>
-<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a>    diff <span class="op">=</span> pred <span class="op">-</span> target</span>
-<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a>    diff_log <span class="op">=</span> torch.log(pred) <span class="op">-</span> torch.log(target)</span>
-<span id="cb7-10"><a href="#cb7-10" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb7-11"><a href="#cb7-11" aria-hidden="true" tabindex="-1"></a>    abs_rel <span class="op">=</span> torch.mean(torch.<span class="bu">abs</span>(diff) <span class="op">/</span> target)</span>
-<span id="cb7-12"><a href="#cb7-12" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb7-13"><a href="#cb7-13" aria-hidden="true" tabindex="-1"></a>    rmse <span class="op">=</span> torch.sqrt(torch.mean(torch.<span class="bu">pow</span>(diff, <span class="dv">2</span>)))</span>
-<span id="cb7-14"><a href="#cb7-14" aria-hidden="true" tabindex="-1"></a>    mae <span class="op">=</span> torch.mean(torch.<span class="bu">abs</span>(diff))</span>
-<span id="cb7-15"><a href="#cb7-15" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb7-16"><a href="#cb7-16" aria-hidden="true" tabindex="-1"></a>    silog <span class="op">=</span> torch.sqrt(</span>
-<span id="cb7-17"><a href="#cb7-17" aria-hidden="true" tabindex="-1"></a>        torch.<span class="bu">pow</span>(diff_log, <span class="dv">2</span>).mean() <span class="op">-</span> <span class="fl">0.5</span> <span class="op">*</span> torch.<span class="bu">pow</span>(diff_log.mean(), <span class="dv">2</span>)</span>
-<span id="cb7-18"><a href="#cb7-18" aria-hidden="true" tabindex="-1"></a>    )</span>
-<span id="cb7-19"><a href="#cb7-19" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb7-20"><a href="#cb7-20" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> {</span>
-<span id="cb7-21"><a href="#cb7-21" aria-hidden="true" tabindex="-1"></a>        <span class="st">&quot;d1&quot;</span>: d1.detach(),</span>
-<span id="cb7-22"><a href="#cb7-22" aria-hidden="true" tabindex="-1"></a>        <span class="st">&quot;abs_rel&quot;</span>: abs_rel.detach(),</span>
-<span id="cb7-23"><a href="#cb7-23" aria-hidden="true" tabindex="-1"></a>        <span class="st">&quot;rmse&quot;</span>: rmse.detach(),</span>
-<span id="cb7-24"><a href="#cb7-24" aria-hidden="true" tabindex="-1"></a>        <span class="st">&quot;mae&quot;</span>: mae.detach(),</span>
-<span id="cb7-25"><a href="#cb7-25" aria-hidden="true" tabindex="-1"></a>        <span class="st">&quot;silog&quot;</span>: silog.detach(),</span>
-<span id="cb7-26"><a href="#cb7-26" aria-hidden="true" tabindex="-1"></a>    }</span></code></pre></div>
-<p>Our loss function is SiLog. It might seem that when training on absolute depth, we should forget about invariance to scale and other techniques used for relative depth training. However, it turns out this is not entirely true, and we often still want to use a kind of "scale regularization", but to a lesser extent. The parameter λ=0.5 helps balance between global consistency and local accuracy.</p>
-<h4 id="step-8-define-hyperparameters">Step 8: Define Hyperparameters</h4>
-<div class="sourceCode" id="cb8"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>model_weights_path <span class="op">=</span> <span class="st">&quot;/kaggle/working/depth_anything_v2_vits.pth&quot;</span></span>
-<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>model_configs <span class="op">=</span> {</span>
-<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;vits&quot;</span>: {<span class="st">&quot;encoder&quot;</span>: <span class="st">&quot;vits&quot;</span>, <span class="st">&quot;features&quot;</span>: <span class="dv">64</span>, <span class="st">&quot;out_channels&quot;</span>: [<span class="dv">48</span>, <span class="dv">96</span>, <span class="dv">192</span>, <span class="dv">384</span>]},</span>
-<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;vitb&quot;</span>: {<span class="st">&quot;encoder&quot;</span>: <span class="st">&quot;vitb&quot;</span>, <span class="st">&quot;features&quot;</span>: <span class="dv">128</span>, <span class="st">&quot;out_channels&quot;</span>: [<span class="dv">96</span>, <span class="dv">192</span>, <span class="dv">384</span>, <span class="dv">768</span>]},</span>
-<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;vitl&quot;</span>: {<span class="st">&quot;encoder&quot;</span>: <span class="st">&quot;vitl&quot;</span>, <span class="st">&quot;features&quot;</span>: <span class="dv">256</span>, <span class="st">&quot;out_channels&quot;</span>: [<span class="dv">256</span>, <span class="dv">512</span>, <span class="dv">1024</span>, <span class="dv">1024</span>]},</span>
-<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;vitg&quot;</span>: {</span>
-<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a>        <span class="st">&quot;encoder&quot;</span>: <span class="st">&quot;vitg&quot;</span>,</span>
-<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a>        <span class="st">&quot;features&quot;</span>: <span class="dv">384</span>,</span>
-<span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a>        <span class="st">&quot;out_channels&quot;</span>: [<span class="dv">1536</span>, <span class="dv">1536</span>, <span class="dv">1536</span>, <span class="dv">1536</span>],</span>
-<span id="cb8-10"><a href="#cb8-10" aria-hidden="true" tabindex="-1"></a>    },</span>
-<span id="cb8-11"><a href="#cb8-11" aria-hidden="true" tabindex="-1"></a>}</span>
-<span id="cb8-12"><a href="#cb8-12" aria-hidden="true" tabindex="-1"></a>model_encoder <span class="op">=</span> <span class="st">&quot;vits&quot;</span></span>
-<span id="cb8-13"><a href="#cb8-13" aria-hidden="true" tabindex="-1"></a>max_depth <span class="op">=</span> <span class="dv">10</span></span>
-<span id="cb8-14"><a href="#cb8-14" aria-hidden="true" tabindex="-1"></a>batch_size <span class="op">=</span> <span class="dv">11</span></span>
-<span id="cb8-15"><a href="#cb8-15" aria-hidden="true" tabindex="-1"></a>lr <span class="op">=</span> <span class="fl">5e-6</span></span>
-<span id="cb8-16"><a href="#cb8-16" aria-hidden="true" tabindex="-1"></a>weight_decay <span class="op">=</span> <span class="fl">0.01</span></span>
-<span id="cb8-17"><a href="#cb8-17" aria-hidden="true" tabindex="-1"></a>num_epochs <span class="op">=</span> <span class="dv">10</span></span>
-<span id="cb8-18"><a href="#cb8-18" aria-hidden="true" tabindex="-1"></a>warmup_epochs <span class="op">=</span> <span class="fl">0.5</span></span>
-<span id="cb8-19"><a href="#cb8-19" aria-hidden="true" tabindex="-1"></a>scheduler_rate <span class="op">=</span> <span class="dv">1</span></span>
-<span id="cb8-20"><a href="#cb8-20" aria-hidden="true" tabindex="-1"></a>load_state <span class="op">=</span> <span class="va">False</span></span>
-<span id="cb8-21"><a href="#cb8-21" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb8-22"><a href="#cb8-22" aria-hidden="true" tabindex="-1"></a>state_path <span class="op">=</span> <span class="st">&quot;/kaggle/working/cp&quot;</span></span>
-<span id="cb8-23"><a href="#cb8-23" aria-hidden="true" tabindex="-1"></a>save_model_path <span class="op">=</span> <span class="st">&quot;/kaggle/working/model&quot;</span></span>
-<span id="cb8-24"><a href="#cb8-24" aria-hidden="true" tabindex="-1"></a>seed <span class="op">=</span> <span class="dv">42</span></span>
-<span id="cb8-25"><a href="#cb8-25" aria-hidden="true" tabindex="-1"></a>mixed_precision <span class="op">=</span> <span class="st">&quot;fp16&quot;</span></span></code></pre></div>
-<p>Pay attention to the parameter "<strong>max_depth</strong>". The last layer in our model is a sigmoid for each pixel, producing an output from 0 to 1. We simply multiply each pixel by "<strong>max_depth</strong>" to represent distances from 0 to "<strong>max_depth</strong>".</p>
-<h4 id="step-9-training-function">Step 9: Training Function</h4>
-<div class="sourceCode" id="cb9"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> train_fn():</span>
-<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>    set_seed(seed)</span>
-<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>    ddp_kwargs <span class="op">=</span> DistributedDataParallelKwargs(find_unused_parameters<span class="op">=</span><span class="va">True</span>)</span>
-<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a>    accelerator <span class="op">=</span> Accelerator(</span>
-<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a>        mixed_precision<span class="op">=</span>mixed_precision,</span>
-<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a>        kwargs_handlers<span class="op">=</span>[ddp_kwargs],</span>
-<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a>    )</span>
-<span id="cb9-9"><a href="#cb9-9" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb9-10"><a href="#cb9-10" aria-hidden="true" tabindex="-1"></a>    <span class="co"># in the paper they initialize decoder randomly and use only encoder pretrained weights. Then full fine-tune</span></span>
-<span id="cb9-11"><a href="#cb9-11" aria-hidden="true" tabindex="-1"></a>    <span class="co"># ViT-S encoder here</span></span>
-<span id="cb9-12"><a href="#cb9-12" aria-hidden="true" tabindex="-1"></a>    model <span class="op">=</span> DepthAnythingV2(<span class="op">**</span>{<span class="op">**</span>model_configs[model_encoder], <span class="st">&quot;max_depth&quot;</span>: max_depth})</span>
-<span id="cb9-13"><a href="#cb9-13" aria-hidden="true" tabindex="-1"></a>    model.load_state_dict(</span>
-<span id="cb9-14"><a href="#cb9-14" aria-hidden="true" tabindex="-1"></a>        {k: v <span class="cf">for</span> k, v <span class="kw">in</span> torch.load(model_weights_path).items() <span class="cf">if</span> <span class="st">&quot;pretrained&quot;</span> <span class="kw">in</span> k},</span>
-<span id="cb9-15"><a href="#cb9-15" aria-hidden="true" tabindex="-1"></a>        strict<span class="op">=</span><span class="va">False</span>,</span>
-<span id="cb9-16"><a href="#cb9-16" aria-hidden="true" tabindex="-1"></a>    )</span>
-<span id="cb9-17"><a href="#cb9-17" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb9-18"><a href="#cb9-18" aria-hidden="true" tabindex="-1"></a>    optim <span class="op">=</span> torch.optim.AdamW(</span>
-<span id="cb9-19"><a href="#cb9-19" aria-hidden="true" tabindex="-1"></a>        [</span>
-<span id="cb9-20"><a href="#cb9-20" aria-hidden="true" tabindex="-1"></a>            {</span>
-<span id="cb9-21"><a href="#cb9-21" aria-hidden="true" tabindex="-1"></a>                <span class="st">&quot;params&quot;</span>: [</span>
-<span id="cb9-22"><a href="#cb9-22" aria-hidden="true" tabindex="-1"></a>                    param</span>
-<span id="cb9-23"><a href="#cb9-23" aria-hidden="true" tabindex="-1"></a>                    <span class="cf">for</span> name, param <span class="kw">in</span> model.named_parameters()</span>
-<span id="cb9-24"><a href="#cb9-24" aria-hidden="true" tabindex="-1"></a>                    <span class="cf">if</span> <span class="st">&quot;pretrained&quot;</span> <span class="kw">in</span> name</span>
-<span id="cb9-25"><a href="#cb9-25" aria-hidden="true" tabindex="-1"></a>                ],</span>
-<span id="cb9-26"><a href="#cb9-26" aria-hidden="true" tabindex="-1"></a>                <span class="st">&quot;lr&quot;</span>: lr,</span>
-<span id="cb9-27"><a href="#cb9-27" aria-hidden="true" tabindex="-1"></a>            },</span>
-<span id="cb9-28"><a href="#cb9-28" aria-hidden="true" tabindex="-1"></a>            {</span>
-<span id="cb9-29"><a href="#cb9-29" aria-hidden="true" tabindex="-1"></a>                <span class="st">&quot;params&quot;</span>: [</span>
-<span id="cb9-30"><a href="#cb9-30" aria-hidden="true" tabindex="-1"></a>                    param</span>
-<span id="cb9-31"><a href="#cb9-31" aria-hidden="true" tabindex="-1"></a>                    <span class="cf">for</span> name, param <span class="kw">in</span> model.named_parameters()</span>
-<span id="cb9-32"><a href="#cb9-32" aria-hidden="true" tabindex="-1"></a>                    <span class="cf">if</span> <span class="st">&quot;pretrained&quot;</span> <span class="kw">not</span> <span class="kw">in</span> name</span>
-<span id="cb9-33"><a href="#cb9-33" aria-hidden="true" tabindex="-1"></a>                ],</span>
-<span id="cb9-34"><a href="#cb9-34" aria-hidden="true" tabindex="-1"></a>                <span class="st">&quot;lr&quot;</span>: lr <span class="op">*</span> <span class="dv">10</span>,</span>
-<span id="cb9-35"><a href="#cb9-35" aria-hidden="true" tabindex="-1"></a>            },</span>
-<span id="cb9-36"><a href="#cb9-36" aria-hidden="true" tabindex="-1"></a>        ],</span>
-<span id="cb9-37"><a href="#cb9-37" aria-hidden="true" tabindex="-1"></a>        lr<span class="op">=</span>lr,</span>
-<span id="cb9-38"><a href="#cb9-38" aria-hidden="true" tabindex="-1"></a>        weight_decay<span class="op">=</span>weight_decay,</span>
-<span id="cb9-39"><a href="#cb9-39" aria-hidden="true" tabindex="-1"></a>    )</span>
-<span id="cb9-40"><a href="#cb9-40" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb9-41"><a href="#cb9-41" aria-hidden="true" tabindex="-1"></a>    criterion <span class="op">=</span> SiLogLoss()  <span class="co"># author&#39;s loss</span></span>
-<span id="cb9-42"><a href="#cb9-42" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb9-43"><a href="#cb9-43" aria-hidden="true" tabindex="-1"></a>    train_dataloader, val_dataloader <span class="op">=</span> get_dataloaders(batch_size)</span>
-<span id="cb9-44"><a href="#cb9-44" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb9-45"><a href="#cb9-45" aria-hidden="true" tabindex="-1"></a>    scheduler <span class="op">=</span> transformers.get_cosine_schedule_with_warmup(</span>
-<span id="cb9-46"><a href="#cb9-46" aria-hidden="true" tabindex="-1"></a>        optim,</span>
-<span id="cb9-47"><a href="#cb9-47" aria-hidden="true" tabindex="-1"></a>        <span class="bu">len</span>(train_dataloader) <span class="op">*</span> warmup_epochs,</span>
-<span id="cb9-48"><a href="#cb9-48" aria-hidden="true" tabindex="-1"></a>        num_epochs <span class="op">*</span> scheduler_rate <span class="op">*</span> <span class="bu">len</span>(train_dataloader),</span>
-<span id="cb9-49"><a href="#cb9-49" aria-hidden="true" tabindex="-1"></a>    )</span>
-<span id="cb9-50"><a href="#cb9-50" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb9-51"><a href="#cb9-51" aria-hidden="true" tabindex="-1"></a>    model, optim, train_dataloader, val_dataloader, scheduler <span class="op">=</span> accelerator.prepare(</span>
-<span id="cb9-52"><a href="#cb9-52" aria-hidden="true" tabindex="-1"></a>        model, optim, train_dataloader, val_dataloader, scheduler</span>
-<span id="cb9-53"><a href="#cb9-53" aria-hidden="true" tabindex="-1"></a>    )</span>
-<span id="cb9-54"><a href="#cb9-54" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb9-55"><a href="#cb9-55" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> load_state:</span>
-<span id="cb9-56"><a href="#cb9-56" aria-hidden="true" tabindex="-1"></a>        accelerator.wait_for_everyone()</span>
-<span id="cb9-57"><a href="#cb9-57" aria-hidden="true" tabindex="-1"></a>        accelerator.load_state(state_path)</span>
-<span id="cb9-58"><a href="#cb9-58" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb9-59"><a href="#cb9-59" aria-hidden="true" tabindex="-1"></a>    best_val_absrel <span class="op">=</span> <span class="dv">1000</span></span>
-<span id="cb9-60"><a href="#cb9-60" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb9-61"><a href="#cb9-61" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> epoch <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">1</span>, num_epochs):</span>
-<span id="cb9-62"><a href="#cb9-62" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb9-63"><a href="#cb9-63" aria-hidden="true" tabindex="-1"></a>        model.train()</span>
-<span id="cb9-64"><a href="#cb9-64" aria-hidden="true" tabindex="-1"></a>        train_loss <span class="op">=</span> <span class="dv">0</span></span>
-<span id="cb9-65"><a href="#cb9-65" aria-hidden="true" tabindex="-1"></a>        <span class="cf">for</span> sample <span class="kw">in</span> tqdm(</span>
-<span id="cb9-66"><a href="#cb9-66" aria-hidden="true" tabindex="-1"></a>            train_dataloader, disable<span class="op">=</span><span class="kw">not</span> accelerator.is_local_main_process</span>
-<span id="cb9-67"><a href="#cb9-67" aria-hidden="true" tabindex="-1"></a>        ):</span>
-<span id="cb9-68"><a href="#cb9-68" aria-hidden="true" tabindex="-1"></a>            optim.zero_grad()</span>
-<span id="cb9-69"><a href="#cb9-69" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb9-70"><a href="#cb9-70" aria-hidden="true" tabindex="-1"></a>            img, depth <span class="op">=</span> sample[<span class="st">&quot;image&quot;</span>], sample[<span class="st">&quot;depth&quot;</span>]</span>
-<span id="cb9-71"><a href="#cb9-71" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb9-72"><a href="#cb9-72" aria-hidden="true" tabindex="-1"></a>            pred <span class="op">=</span> model(img)</span>
-<span id="cb9-73"><a href="#cb9-73" aria-hidden="true" tabindex="-1"></a>            <span class="co"># mask</span></span>
-<span id="cb9-74"><a href="#cb9-74" aria-hidden="true" tabindex="-1"></a>            loss <span class="op">=</span> criterion(pred, depth, (depth <span class="op">&lt;=</span> max_depth) <span class="op">&amp;</span> (depth <span class="op">&gt;=</span> <span class="fl">0.001</span>))</span>
-<span id="cb9-75"><a href="#cb9-75" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb9-76"><a href="#cb9-76" aria-hidden="true" tabindex="-1"></a>            accelerator.backward(loss)</span>
-<span id="cb9-77"><a href="#cb9-77" aria-hidden="true" tabindex="-1"></a>            optim.step()</span>
-<span id="cb9-78"><a href="#cb9-78" aria-hidden="true" tabindex="-1"></a>            scheduler.step()</span>
-<span id="cb9-79"><a href="#cb9-79" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb9-80"><a href="#cb9-80" aria-hidden="true" tabindex="-1"></a>            train_loss <span class="op">+=</span> loss.detach()</span>
-<span id="cb9-81"><a href="#cb9-81" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb9-82"><a href="#cb9-82" aria-hidden="true" tabindex="-1"></a>        train_loss <span class="op">/=</span> <span class="bu">len</span>(train_dataloader)</span>
-<span id="cb9-83"><a href="#cb9-83" aria-hidden="true" tabindex="-1"></a>        train_loss <span class="op">=</span> accelerator.<span class="bu">reduce</span>(train_loss, reduction<span class="op">=</span><span class="st">&quot;mean&quot;</span>).item()</span>
-<span id="cb9-84"><a href="#cb9-84" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb9-85"><a href="#cb9-85" aria-hidden="true" tabindex="-1"></a>        model.<span class="bu">eval</span>()</span>
-<span id="cb9-86"><a href="#cb9-86" aria-hidden="true" tabindex="-1"></a>        results <span class="op">=</span> {<span class="st">&quot;d1&quot;</span>: <span class="dv">0</span>, <span class="st">&quot;abs_rel&quot;</span>: <span class="dv">0</span>, <span class="st">&quot;rmse&quot;</span>: <span class="dv">0</span>, <span class="st">&quot;mae&quot;</span>: <span class="dv">0</span>, <span class="st">&quot;silog&quot;</span>: <span class="dv">0</span>}</span>
-<span id="cb9-87"><a href="#cb9-87" aria-hidden="true" tabindex="-1"></a>        <span class="cf">for</span> sample <span class="kw">in</span> tqdm(val_dataloader, disable<span class="op">=</span><span class="kw">not</span> accelerator.is_local_main_process):</span>
-<span id="cb9-88"><a href="#cb9-88" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb9-89"><a href="#cb9-89" aria-hidden="true" tabindex="-1"></a>            img, depth <span class="op">=</span> sample[<span class="st">&quot;image&quot;</span>].<span class="bu">float</span>(), sample[<span class="st">&quot;depth&quot;</span>][<span class="dv">0</span>]</span>
-<span id="cb9-90"><a href="#cb9-90" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb9-91"><a href="#cb9-91" aria-hidden="true" tabindex="-1"></a>            <span class="cf">with</span> torch.no_grad():</span>
-<span id="cb9-92"><a href="#cb9-92" aria-hidden="true" tabindex="-1"></a>                pred <span class="op">=</span> model(img)</span>
-<span id="cb9-93"><a href="#cb9-93" aria-hidden="true" tabindex="-1"></a>                <span class="co"># evaluate on the original resolution</span></span>
-<span id="cb9-94"><a href="#cb9-94" aria-hidden="true" tabindex="-1"></a>                pred <span class="op">=</span> F.interpolate(</span>
-<span id="cb9-95"><a href="#cb9-95" aria-hidden="true" tabindex="-1"></a>                    pred[:, <span class="va">None</span>], depth.shape[<span class="op">-</span><span class="dv">2</span>:], mode<span class="op">=</span><span class="st">&quot;bilinear&quot;</span>, align_corners<span class="op">=</span><span class="va">True</span></span>
-<span id="cb9-96"><a href="#cb9-96" aria-hidden="true" tabindex="-1"></a>                )[<span class="dv">0</span>, <span class="dv">0</span>]</span>
-<span id="cb9-97"><a href="#cb9-97" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb9-98"><a href="#cb9-98" aria-hidden="true" tabindex="-1"></a>            valid_mask <span class="op">=</span> (depth <span class="op">&lt;=</span> max_depth) <span class="op">&amp;</span> (depth <span class="op">&gt;=</span> <span class="fl">0.001</span>)</span>
-<span id="cb9-99"><a href="#cb9-99" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb9-100"><a href="#cb9-100" aria-hidden="true" tabindex="-1"></a>            cur_results <span class="op">=</span> eval_depth(pred[valid_mask], depth[valid_mask])</span>
-<span id="cb9-101"><a href="#cb9-101" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb9-102"><a href="#cb9-102" aria-hidden="true" tabindex="-1"></a>            <span class="cf">for</span> k <span class="kw">in</span> results.keys():</span>
-<span id="cb9-103"><a href="#cb9-103" aria-hidden="true" tabindex="-1"></a>                results[k] <span class="op">+=</span> cur_results[k]</span>
-<span id="cb9-104"><a href="#cb9-104" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb9-105"><a href="#cb9-105" aria-hidden="true" tabindex="-1"></a>        <span class="cf">for</span> k <span class="kw">in</span> results.keys():</span>
-<span id="cb9-106"><a href="#cb9-106" aria-hidden="true" tabindex="-1"></a>            results[k] <span class="op">=</span> results[k] <span class="op">/</span> <span class="bu">len</span>(val_dataloader)</span>
-<span id="cb9-107"><a href="#cb9-107" aria-hidden="true" tabindex="-1"></a>            results[k] <span class="op">=</span> <span class="bu">round</span>(accelerator.<span class="bu">reduce</span>(results[k], reduction<span class="op">=</span><span class="st">&quot;mean&quot;</span>).item(), <span class="dv">3</span>)</span>
-<span id="cb9-108"><a href="#cb9-108" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb9-109"><a href="#cb9-109" aria-hidden="true" tabindex="-1"></a>        accelerator.wait_for_everyone()</span>
-<span id="cb9-110"><a href="#cb9-110" aria-hidden="true" tabindex="-1"></a>        accelerator.save_state(state_path, safe_serialization<span class="op">=</span><span class="va">False</span>)</span>
-<span id="cb9-111"><a href="#cb9-111" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb9-112"><a href="#cb9-112" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> results[<span class="st">&quot;abs_rel&quot;</span>] <span class="op">&lt;</span> best_val_absrel:</span>
-<span id="cb9-113"><a href="#cb9-113" aria-hidden="true" tabindex="-1"></a>            best_val_absrel <span class="op">=</span> results[<span class="st">&quot;abs_rel&quot;</span>]</span>
-<span id="cb9-114"><a href="#cb9-114" aria-hidden="true" tabindex="-1"></a>            unwrapped_model <span class="op">=</span> accelerator.unwrap_model(model)</span>
-<span id="cb9-115"><a href="#cb9-115" aria-hidden="true" tabindex="-1"></a>            <span class="cf">if</span> accelerator.is_local_main_process:</span>
-<span id="cb9-116"><a href="#cb9-116" aria-hidden="true" tabindex="-1"></a>                torch.save(unwrapped_model.state_dict(), save_model_path)</span>
-<span id="cb9-117"><a href="#cb9-117" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb9-118"><a href="#cb9-118" aria-hidden="true" tabindex="-1"></a>        accelerator.<span class="bu">print</span>(</span>
-<span id="cb9-119"><a href="#cb9-119" aria-hidden="true" tabindex="-1"></a>            <span class="ss">f&quot;epoch_</span><span class="sc">{</span>epoch<span class="sc">}</span><span class="ss">,  train_loss = </span><span class="sc">{</span>train_loss<span class="sc">:.5f}</span><span class="ss">, val_metrics = </span><span class="sc">{</span>results<span class="sc">}</span><span class="ss">&quot;</span></span>
-<span id="cb9-120"><a href="#cb9-120" aria-hidden="true" tabindex="-1"></a>        )</span>
-<span id="cb9-121"><a href="#cb9-121" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb9-122"><a href="#cb9-122" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb9-123"><a href="#cb9-123" aria-hidden="true" tabindex="-1"></a><span class="co"># P.S. While testing one configuration, I encountered an error in which the loss turned into nan.</span></span>
-<span id="cb9-124"><a href="#cb9-124" aria-hidden="true" tabindex="-1"></a><span class="co"># This is fixed by adding a small epsilon to the predictions to prevent division by 0</span></span></code></pre></div>
-<p>In the paper, the authors randomly initialize the decoder and use only the encoder weights. They then fine-tune the entire model. Other notable points include:</p>
-<ul>
-<li>Using different learning rates for the decoder and encoder. The encoder’s learning rate is lower since we don't want to significantly alter the already excellent weights, unlike the randomly initialized decoder.</li>
-<li>The authors used a polynomial scheduler in the paper, while I used a cosine scheduler with warmup because I like it.</li>
-<li>In the mask, as mentioned earlier, we avoid the black holes in the depth maps by using the condition "<strong>depth &gt;= 0.001</strong>"</li>
-<li>During training cycles, we calculate the loss on resized depth maps. During validation, we upsample the predictions and compute metrics at the original resolution.</li>
-<li>And look how easily we can wrap custom PyTorch code for distributed computing using HF accelerate.</li>
-</ul>
-<h4 id="step-10-launch-the-training">Step 10: Launch the Training</h4>
-<div class="sourceCode" id="cb10"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="co"># You can run this code with 1 gpu. Just set num_processes=1</span></span>
-<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>notebook_launcher(train_fn, num_processes<span class="op">=</span><span class="dv">2</span>)</span></code></pre></div>
-<p>I believe we achieved our desired goal. The slight difference in performance can be attributed to the significant difference in dataset sizes (40k vs 400k). Keep in mind, we used the ViT-S encoder.</p>
-<p><img src="media/6a8b043bee0f62eaae71dad9.png" alt="image/png" /></p>
-<p>Let's show some results</p>
-<div class="sourceCode" id="cb11"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>model <span class="op">=</span> DepthAnythingV2(<span class="op">**</span>{<span class="op">**</span>model_configs[model_encoder], <span class="st">&quot;max_depth&quot;</span>: max_depth}).to(</span>
-<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;cuda&quot;</span></span>
-<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a>model.load_state_dict(torch.load(save_model_path))</span>
-<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a>num_images <span class="op">=</span> <span class="dv">10</span></span>
-<span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb11-8"><a href="#cb11-8" aria-hidden="true" tabindex="-1"></a>fig, axes <span class="op">=</span> plt.subplots(num_images, <span class="dv">3</span>, figsize<span class="op">=</span>(<span class="dv">15</span>, <span class="dv">5</span> <span class="op">*</span> num_images))</span>
-<span id="cb11-9"><a href="#cb11-9" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb11-10"><a href="#cb11-10" aria-hidden="true" tabindex="-1"></a>val_dataset <span class="op">=</span> NYU(val_paths, mode<span class="op">=</span><span class="st">&quot;val&quot;</span>)</span>
-<span id="cb11-11"><a href="#cb11-11" aria-hidden="true" tabindex="-1"></a>model.<span class="bu">eval</span>()</span>
-<span id="cb11-12"><a href="#cb11-12" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> i <span class="kw">in</span> <span class="bu">range</span>(num_images):</span>
-<span id="cb11-13"><a href="#cb11-13" aria-hidden="true" tabindex="-1"></a>    sample <span class="op">=</span> val_dataset[i]</span>
-<span id="cb11-14"><a href="#cb11-14" aria-hidden="true" tabindex="-1"></a>    img, depth <span class="op">=</span> sample[<span class="st">&quot;image&quot;</span>], sample[<span class="st">&quot;depth&quot;</span>]</span>
-<span id="cb11-15"><a href="#cb11-15" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb11-16"><a href="#cb11-16" aria-hidden="true" tabindex="-1"></a>    mean <span class="op">=</span> torch.tensor([<span class="fl">0.485</span>, <span class="fl">0.456</span>, <span class="fl">0.406</span>]).view(<span class="dv">3</span>, <span class="dv">1</span>, <span class="dv">1</span>)</span>
-<span id="cb11-17"><a href="#cb11-17" aria-hidden="true" tabindex="-1"></a>    std <span class="op">=</span> torch.tensor([<span class="fl">0.229</span>, <span class="fl">0.224</span>, <span class="fl">0.225</span>]).view(<span class="dv">3</span>, <span class="dv">1</span>, <span class="dv">1</span>)</span>
-<span id="cb11-18"><a href="#cb11-18" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb11-19"><a href="#cb11-19" aria-hidden="true" tabindex="-1"></a>    <span class="cf">with</span> torch.inference_mode():</span>
-<span id="cb11-20"><a href="#cb11-20" aria-hidden="true" tabindex="-1"></a>        pred <span class="op">=</span> model(img.unsqueeze(<span class="dv">0</span>).to(<span class="st">&quot;cuda&quot;</span>))</span>
-<span id="cb11-21"><a href="#cb11-21" aria-hidden="true" tabindex="-1"></a>        pred <span class="op">=</span> F.interpolate(</span>
-<span id="cb11-22"><a href="#cb11-22" aria-hidden="true" tabindex="-1"></a>            pred[:, <span class="va">None</span>], depth.shape[<span class="op">-</span><span class="dv">2</span>:], mode<span class="op">=</span><span class="st">&quot;bilinear&quot;</span>, align_corners<span class="op">=</span><span class="va">True</span></span>
-<span id="cb11-23"><a href="#cb11-23" aria-hidden="true" tabindex="-1"></a>        )[<span class="dv">0</span>, <span class="dv">0</span>]</span>
-<span id="cb11-24"><a href="#cb11-24" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb11-25"><a href="#cb11-25" aria-hidden="true" tabindex="-1"></a>    img <span class="op">=</span> img <span class="op">*</span> std <span class="op">+</span> mean</span>
-<span id="cb11-26"><a href="#cb11-26" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb11-27"><a href="#cb11-27" aria-hidden="true" tabindex="-1"></a>    axes[i, <span class="dv">0</span>].imshow(img.permute(<span class="dv">1</span>, <span class="dv">2</span>, <span class="dv">0</span>))</span>
-<span id="cb11-28"><a href="#cb11-28" aria-hidden="true" tabindex="-1"></a>    axes[i, <span class="dv">0</span>].set_title(<span class="st">&quot;Image&quot;</span>)</span>
-<span id="cb11-29"><a href="#cb11-29" aria-hidden="true" tabindex="-1"></a>    axes[i, <span class="dv">0</span>].axis(<span class="st">&quot;off&quot;</span>)</span>
-<span id="cb11-30"><a href="#cb11-30" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb11-31"><a href="#cb11-31" aria-hidden="true" tabindex="-1"></a>    max_depth <span class="op">=</span> <span class="bu">max</span>(depth.<span class="bu">max</span>(), pred.cpu().<span class="bu">max</span>())</span>
-<span id="cb11-32"><a href="#cb11-32" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb11-33"><a href="#cb11-33" aria-hidden="true" tabindex="-1"></a>    im1 <span class="op">=</span> axes[i, <span class="dv">1</span>].imshow(depth, cmap<span class="op">=</span><span class="st">&quot;viridis&quot;</span>, vmin<span class="op">=</span><span class="dv">0</span>, vmax<span class="op">=</span>max_depth)</span>
-<span id="cb11-34"><a href="#cb11-34" aria-hidden="true" tabindex="-1"></a>    axes[i, <span class="dv">1</span>].set_title(<span class="st">&quot;True Depth&quot;</span>)</span>
-<span id="cb11-35"><a href="#cb11-35" aria-hidden="true" tabindex="-1"></a>    axes[i, <span class="dv">1</span>].axis(<span class="st">&quot;off&quot;</span>)</span>
-<span id="cb11-36"><a href="#cb11-36" aria-hidden="true" tabindex="-1"></a>    fig.colorbar(im1, ax<span class="op">=</span>axes[i, <span class="dv">1</span>])</span>
-<span id="cb11-37"><a href="#cb11-37" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb11-38"><a href="#cb11-38" aria-hidden="true" tabindex="-1"></a>    im2 <span class="op">=</span> axes[i, <span class="dv">2</span>].imshow(pred.cpu(), cmap<span class="op">=</span><span class="st">&quot;viridis&quot;</span>, vmin<span class="op">=</span><span class="dv">0</span>, vmax<span class="op">=</span>max_depth)</span>
-<span id="cb11-39"><a href="#cb11-39" aria-hidden="true" tabindex="-1"></a>    axes[i, <span class="dv">2</span>].set_title(<span class="st">&quot;Predicted Depth&quot;</span>)</span>
-<span id="cb11-40"><a href="#cb11-40" aria-hidden="true" tabindex="-1"></a>    axes[i, <span class="dv">2</span>].axis(<span class="st">&quot;off&quot;</span>)</span>
-<span id="cb11-41"><a href="#cb11-41" aria-hidden="true" tabindex="-1"></a>    fig.colorbar(im2, ax<span class="op">=</span>axes[i, <span class="dv">2</span>])</span>
-<span id="cb11-42"><a href="#cb11-42" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb11-43"><a href="#cb11-43" aria-hidden="true" tabindex="-1"></a>plt.tight_layout()</span></code></pre></div>
-<p><img src="media/289d78555aef13ade1e8c11d.png" alt="image/png" /></p>
-<p>The images in the validation set are much cleaner and more accurate than those in the training set, which is why our predictions appear a bit blurry in comparison. Take another look at the training samples above.</p>
-<p>In general, the key takeaway is that the model’s quality heavily depends on the quality of the provided depth maps. Kudos to the authors of Depth Anything V2 for overcoming this limitation and producing very sharp depth maps. The only drawback is that they are relative.</p>
-<h2 id="references">References</h2>
-<ul>
-<li><a href="https://arxiv.org/abs/1907.01341">Towards Robust Monocular Depth Estimation: Mixing Datasets for Zero-shot Cross-dataset Transfer</a></li>
-<li><a href="https://arxiv.org/abs/2302.12288">ZoeDepth: Zero-shot Transfer by Combining Relative and Metric Depth</a></li>
-<li><a href="https://arxiv.org/abs/2103.13413">Vision Transformers for Dense Prediction</a></li>
-<li><a href="https://arxiv.org/abs/2401.10891">Depth Anything: Unleashing the Power of Large-Scale Unlabeled Data</a></li>
-<li><a href="https://arxiv.org/abs/2406.09414">Depth Anything V2</a></li>
-</ul>
-</main>
-<!-- lesson-nav -->
+<!-- /lesson-nav --><main><blockquote>
+<p><a href="README.html">Reading index</a> · <a href="https://github.com/huggingface/computer-vision-course/blob/8569c3cbd2f8960bcb55dec429015620e1a1b129/chapters/en/unit8/monocular_depth_estimation.mdx">Original</a> · <a href="https://github.com/huggingface/computer-vision-course/blob/8569c3cbd2f8960bcb55dec429015620e1a1b129/chapters/en/unit8/monocular_depth_estimation.mdx">Pinned source</a><br> Hugging Face Community Computer Vision Course · Johannes Kolbe and contributors · MIT · <a href="licenses/computer-vision-course-LICENSE.txt">LICENSE</a><br> Offline HTML with local figures and navigation.</p>
+</blockquote><p>Background · <a href="3d-measurements-stereo-vision.html">Stereo vision</a></p><p><a href="https://huggingface.co/learn/computer-vision-course/en/unit8/monocular_depth_estimation">Published article</a></p><article class="prose-doc prose relative mx-auto max-w-4xl break-words"><!---->		
+		
+		
+		
+		
+		
+		
+		
+		
+		
+		
+		
+		<!--s1j2te--><meta name="hf:doc:metadata" content='{"title":"Metric and Relative Monocular Depth Estimation: An Overview. Fine-Tuning Depth Anything V2 👐 📚","local":"metric-and-relative-monocular-depth-estimation-an-overview-fine-tuning-depth-anything-v2--","sections":[{"title":"Evolution of Models","local":"evolution-of-models","sections":[],"depth":2},{"title":"The Basics","local":"the-basics","sections":[],"depth":2},{"title":"Relative and Absolute (aka Metric) Depth Estimation: What’s the Point?","local":"relative-and-absolute-aka-metric-depth-estimation-whats-the-point","sections":[],"depth":2},{"title":"Scale and Shift Invariant Loss 😎","local":"scale-and-shift-invariant-loss-","sections":[],"depth":2},{"title":"Metrics","local":"metrics","sections":[{"title":"Important Considerations","local":"important-considerations","sections":[],"depth":3},{"title":"Four Methods of Calculating Metrics","local":"four-methods-of-calculating-metrics","sections":[],"depth":3}],"depth":2},{"title":"Depth Anything V2 Absolute Depth Estimation Fine-Tuning","local":"depth-anything-v2-absolute-depth-estimation-fine-tuning","sections":[{"title":"Key Ideas Behind Depth Anything V2","local":"key-ideas-behind-depth-anything-v2","sections":[],"depth":3},{"title":"Getting Started with Fine-Tuning","local":"getting-started-with-fine-tuning","sections":[{"title":"Step 1: Clone the Repository and Download Pre-trained Weights","local":"step-1-clone-the-repository-and-download-pre-trained-weights","sections":[],"depth":4},{"title":"Step 2: Import Required Modules","local":"step-2-import-required-modules","sections":[],"depth":4},{"title":"Step 3: Get All File Paths for Training and Validation","local":"step-3-get-all-file-paths-for-training-and-validation","sections":[],"depth":4},{"title":"Step 4: Define the PyTorch Dataset","local":"step-4-define-the-pytorch-dataset","sections":[],"depth":4},{"title":"Step 5: Data Visualization","local":"step-5-data-visualization","sections":[],"depth":4},{"title":"Step 6: Prepare Dataloaders","local":"step-6-prepare-dataloaders","sections":[],"depth":4},{"title":"Step 7: Metric Evaluation","local":"step-7-metric-evaluation","sections":[],"depth":4},{"title":"Step 8: Define Hyperparameters","local":"step-8-define-hyperparameters","sections":[],"depth":4},{"title":"Step 9: Training Function","local":"step-9-training-function","sections":[],"depth":4},{"title":"Step 10: Launch the Training","local":"step-10-launch-the-training","sections":[],"depth":4}],"depth":3}],"depth":2},{"title":"References","local":"references","sections":[],"depth":2}],"depth":1}'><!---->
+		 <!--[--><!--[0--><!--[--><!--[0--><!--[--><p></p> <div class="items-center shrink-0 min-w-[100px] max-sm:min-w-[50px] justify-end ml-auto flex" style="float: right; margin-left: 10px; display: inline-flex; position: relative; z-index: 10;"><div class="inline-flex rounded-md max-sm:rounded-sm"> </div> <!--[-1--><!--]--></div><!----> <!--[0--><h1 class="relative group"><a id="metric-and-relative-monocular-depth-estimation-an-overview-fine-tuning-depth-anything-v2--" class="header-link block pr-1.5 text-lg no-hover:hidden with-hover:absolute with-hover:p-1.5 with-hover:opacity-0 with-hover:group-hover:opacity-100 with-hover:right-full" href="#metric-and-relative-monocular-depth-estimation-an-overview-fine-tuning-depth-anything-v2--"><span><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" role="img" width="1em" height="1em" preserveaspectratio="xMidYMid meet" viewbox="0 0 256 256"><path d="M167.594 88.393a8.001 8.001 0 0 1 0 11.314l-67.882 67.882a8 8 0 1 1-11.314-11.315l67.882-67.881a8.003 8.003 0 0 1 11.314 0zm-28.287 84.86l-28.284 28.284a40 40 0 0 1-56.567-56.567l28.284-28.284a8 8 0 0 0-11.315-11.315l-28.284 28.284a56 56 0 0 0 79.196 79.197l28.285-28.285a8 8 0 1 0-11.315-11.314zM212.852 43.14a56.002 56.002 0 0 0-79.196 0l-28.284 28.284a8 8 0 1 0 11.314 11.314l28.284-28.284a40 40 0 0 1 56.568 56.567l-28.285 28.285a8 8 0 0 0 11.315 11.314l28.284-28.284a56.065 56.065 0 0 0 0-79.196z" fill="currentColor"></path></svg><!----></span></a> <span>Metric and Relative Monocular Depth Estimation: An Overview. Fine-Tuning Depth Anything V2 👐 📚</span></h1><!--]--><!----> <!--[1--><h2 class="relative group"><a id="evolution-of-models" class="header-link block pr-1.5 text-lg no-hover:hidden with-hover:absolute with-hover:p-1.5 with-hover:opacity-0 with-hover:group-hover:opacity-100 with-hover:right-full" href="#evolution-of-models"><span><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" role="img" width="1em" height="1em" preserveaspectratio="xMidYMid meet" viewbox="0 0 256 256"><path d="M167.594 88.393a8.001 8.001 0 0 1 0 11.314l-67.882 67.882a8 8 0 1 1-11.314-11.315l67.882-67.881a8.003 8.003 0 0 1 11.314 0zm-28.287 84.86l-28.284 28.284a40 40 0 0 1-56.567-56.567l28.284-28.284a8 8 0 0 0-11.315-11.315l-28.284 28.284a56 56 0 0 0 79.196 79.197l28.285-28.285a8 8 0 1 0-11.315-11.314zM212.852 43.14a56.002 56.002 0 0 0-79.196 0l-28.284 28.284a8 8 0 1 0 11.314 11.314l28.284-28.284a40 40 0 0 1 56.568 56.567l-28.285 28.285a8 8 0 0 0 11.315 11.314l28.284-28.284a56.065 56.065 0 0 0 0-79.196z" fill="currentColor"></path></svg><!----></span></a> <span>Evolution of Models</span></h2><!--]--><!----> <p>Over the past decade, monocular depth estimation models have undergone remarkable advancements. Let’s take a visual journey through this evolution.</p> <p>We started with basic models like this:</p> <p><img src="media/27815321d9d89b2d394fe343.png" alt="image/png"> Progressed to more sophisticated models:</p> <p><img src="media/cd9644e89867c34773bf2b50.png" alt="image/png"></p> <p>And now, we have the state-of-the-art model, Depth Anything V2:</p> <p><img src="media/168babd6eac405e8d5a1e153.png" alt="image/png"></p> <p>Impressive, isn’t it?</p> <p>Today, we will demystify how these models work and simplify complex concepts. Moreover, we will fine-tune our own model using a custom dataset. ”<em>But wait,</em>” you might ask, ”<em>why would we need to fine-tune a model on our own dataset when the latest model performs so well in any environment?</em>”</p> <p>This is where the nuances and specifics come into play, which is precisely the focus of this article. If you’re eager to explore the intricacies of monocular depth estimation, keep reading.</p> <!--[1--><h2 class="relative group"><a id="the-basics" class="header-link block pr-1.5 text-lg no-hover:hidden with-hover:absolute with-hover:p-1.5 with-hover:opacity-0 with-hover:group-hover:opacity-100 with-hover:right-full" href="#the-basics"><span><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" role="img" width="1em" height="1em" preserveaspectratio="xMidYMid meet" viewbox="0 0 256 256"><path d="M167.594 88.393a8.001 8.001 0 0 1 0 11.314l-67.882 67.882a8 8 0 1 1-11.314-11.315l67.882-67.881a8.003 8.003 0 0 1 11.314 0zm-28.287 84.86l-28.284 28.284a40 40 0 0 1-56.567-56.567l28.284-28.284a8 8 0 0 0-11.315-11.315l-28.284 28.284a56 56 0 0 0 79.196 79.197l28.285-28.285a8 8 0 1 0-11.315-11.314zM212.852 43.14a56.002 56.002 0 0 0-79.196 0l-28.284 28.284a8 8 0 1 0 11.314 11.314l28.284-28.284a40 40 0 0 1 56.568 56.567l-28.285 28.285a8 8 0 0 0 11.315 11.314l28.284-28.284a56.065 56.065 0 0 0 0-79.196z" fill="currentColor"></path></svg><!----></span></a> <span>The Basics</span></h2><!--]--><!----> <p>”<em>Okay, what exactly is depth?</em>” Typically, it’s a single-channel image where each pixel represents the distance from the camera or sensor to a point in space corresponding to that pixel. However, it turns out that these distances can be absolute or relative — what a twist!</p> <ul><li><strong>Absolute Depth</strong>: Each pixel value directly corresponds to a physical distance (e.g., in meters or centimeters).</li> <li><strong>Relative Depth</strong>: The pixel values indicate which points are closer or further away without referencing real-world units of measurement. Often the relative depth is inverted, i.e. the smaller the number, the farther the point is.</li></ul> <p>We’ll explore these concepts in more detail a bit later.</p> <p>”<em>Well, but what does monocular mean?</em>” It simply means that we need to estimate depth using just a single photo. What’s so challenging about that? Take a look at this:</p> <p><img src="media/78d3b5cc928f209ce58b3dcd.gif" alt="image/gif"></p> <p><img src="media/61b75357a7a4d43d80081f91.gif" alt="image/gif"></p> <p>As you can see, projecting a 3D space onto a 2D plane can create ambiguity due to perspective. To address this, there are precise mathematical methods for depth estimation using multiple images, such as Stereo Vision, Structure from Motion, and the broader field of Photogrammetry. Additionally, technologies like laser scanners (e.g., LiDAR) can be used for depth measurement.</p> <p><img src="media/0186dc2a066543403094b66e.png" alt="image/png"></p> <!--[1--><h2 class="relative group"><a id="relative-and-absolute-aka-metric-depth-estimation-whats-the-point" class="header-link block pr-1.5 text-lg no-hover:hidden with-hover:absolute with-hover:p-1.5 with-hover:opacity-0 with-hover:group-hover:opacity-100 with-hover:right-full" href="#relative-and-absolute-aka-metric-depth-estimation-whats-the-point"><span><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" role="img" width="1em" height="1em" preserveaspectratio="xMidYMid meet" viewbox="0 0 256 256"><path d="M167.594 88.393a8.001 8.001 0 0 1 0 11.314l-67.882 67.882a8 8 0 1 1-11.314-11.315l67.882-67.881a8.003 8.003 0 0 1 11.314 0zm-28.287 84.86l-28.284 28.284a40 40 0 0 1-56.567-56.567l28.284-28.284a8 8 0 0 0-11.315-11.315l-28.284 28.284a56 56 0 0 0 79.196 79.197l28.285-28.285a8 8 0 1 0-11.315-11.314zM212.852 43.14a56.002 56.002 0 0 0-79.196 0l-28.284 28.284a8 8 0 1 0 11.314 11.314l28.284-28.284a40 40 0 0 1 56.568 56.567l-28.285 28.285a8 8 0 0 0 11.315 11.314l28.284-28.284a56.065 56.065 0 0 0 0-79.196z" fill="currentColor"></path></svg><!----></span></a> <span>Relative and Absolute (aka Metric) Depth Estimation: What’s the Point?</span></h2><!--]--><!----> <p>Let’s explore some challenges that highlight the necessity of relative depth estimation. And to be more scientific, let’s refer to some papers.</p> <blockquote><p>The advantage of predicting metric depth is the practical utility for many downstream applications in computer vision and robotics, such as mapping, planning, navigation, object recognition, 3D reconstruction, and image editing. However, training a single metric depth estimation model across multiple datasets often deteriorates the performance, especially when the collection includes images with large differences in depth scale, e.g. indoor and outdoor images. As a result, current MDE models usually overfit to specific datasets and do not generalize well to other datasets.</p></blockquote> <p>Typically, the architecture for this image-to-image task is an encoder-decoder model, like a U-Net, with various modifications. Formally, this is a pixel-wise regression problem. Imagine how challenging it is for a neural network to accurately predict distances for each pixel, ranging from a few meters to several hundred meters. <br> This brings us to the idea of moving away from a universal model that predicts exact distances in all scenarios. Instead, let’s develop a model that approximately (relatively) predicts depth, capturing the shape and structure of the scene by indicating which objects are farther and which are closer relative to each other and to us. If precise distances are needed, we can fine-tune this relative model on a specific dataset, leveraging its existing understanding of the task.</p> <p><img src="media/c685bd6852b1cb8df542f02f.png" alt="image/png"></p> <p>There are even more details we have to pay attention to.</p> <blockquote><p>The model not only has to handle images taken with different cameras and camera settings but also has to learn to adjust for the large variations in the overall scale of the scenes.</p></blockquote> <p>Apart from different scales, as we mentioned earlier, a significant problem lies in the cameras themselves, which can have vastly different perspectives of the world.</p> <p><img src="media/fb5c044ab24e0a7a69afd375.png" alt="image/png"></p> <p>Notice how changes in focal length dramatically alter the perception of background distances!</p> <p>Lastly, many datasets lack absolute depth maps altogether and only have relative ones (for instance, due to the lack of camera calibration). Additionally, each method of obtaining depth has its own advantages, disadvantages, biases, and problems.</p> <p><img src="media/c497108a8046155e3d8630a7.png" alt="image/png"></p> <blockquote><p>We identify three major challenges. 1) Inherently different representations of depth: direct vs. inverse depth representations. 2) Scale ambiguity: for some data sources, depth is only given up to an unknown scale. 3) Shift ambiguity: some datasets provide disparity only up to an unknown scale and global disparity shift that is a function of the unknown baseline and a horizontal shift of the principal points due to post-processing</p></blockquote> <p><em>Disparity refers to the difference in the apparent position of an object when viewed from two different viewpoints, commonly used in stereo vision to estimate depth.</em></p> <p>In short, I hope I’ve convinced you that you can’t just take scattered depth maps from the internet and train a model with them using some pixel-wise MSE.</p> <p>But how do we equalize all these variations? How can we abstract as much as possible from the differences and extract commonalities from all these datasets — namely, the shape and structure of the scene, the proportional relationships between objects, indicating what is closer and what is farther away?</p> <!--[1--><h2 class="relative group"><a id="scale-and-shift-invariant-loss-" class="header-link block pr-1.5 text-lg no-hover:hidden with-hover:absolute with-hover:p-1.5 with-hover:opacity-0 with-hover:group-hover:opacity-100 with-hover:right-full" href="#scale-and-shift-invariant-loss-"><span><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" role="img" width="1em" height="1em" preserveaspectratio="xMidYMid meet" viewbox="0 0 256 256"><path d="M167.594 88.393a8.001 8.001 0 0 1 0 11.314l-67.882 67.882a8 8 0 1 1-11.314-11.315l67.882-67.881a8.003 8.003 0 0 1 11.314 0zm-28.287 84.86l-28.284 28.284a40 40 0 0 1-56.567-56.567l28.284-28.284a8 8 0 0 0-11.315-11.315l-28.284 28.284a56 56 0 0 0 79.196 79.197l28.285-28.285a8 8 0 1 0-11.315-11.314zM212.852 43.14a56.002 56.002 0 0 0-79.196 0l-28.284 28.284a8 8 0 1 0 11.314 11.314l28.284-28.284a40 40 0 0 1 56.568 56.567l-28.285 28.285a8 8 0 0 0 11.315 11.314l28.284-28.284a56.065 56.065 0 0 0 0-79.196z" fill="currentColor"></path></svg><!----></span></a> <span>Scale and Shift Invariant Loss 😎</span></h2><!--]--><!----> <p>Simply put, we need to perform some sort of normalization on all the depth maps we want to train on and evaluate metrics with. Here is an idea: we want to create a loss function that doesn’t consider the scale of the environment or the various shifts. The remaining task is to translate this idea into mathematical terms.</p> <blockquote><p>Concretely, the depth value is first transformed into the disparity space by<!----><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mo>=</mo><mfrac><mn>1</mn><mi>t</mi></mfrac></mrow><annotation encoding="application/x-tex"> d = \frac{1}{t} </annotation></semantics></math></span></span><!----> and then normalized to<!----><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn><mo>∼</mo><mn>1</mn></mrow><annotation encoding="application/x-tex"> 0 \sim 1 </annotation></semantics></math></span></span><!----> on each depth map. To enable multi-dataset joint training, we adopt the affine-invariant loss to ignore the unknown scale and shift of each sample:<!----><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mi mathvariant="script">L</mi><mn>1</mn></msub><mo>=</mo><mfrac><mn>1</mn><mrow><mi>H</mi><mi>W</mi></mrow></mfrac><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mrow><mi>H</mi><mi>W</mi></mrow></munderover><mi>ρ</mi><mo stretchy="false">(</mo><msubsup><mi>d</mi><mi>i</mi><mo>∗</mo></msubsup><mo separator="true">,</mo><msub><mi>d</mi><mi>i</mi></msub><mo stretchy="false">)</mo><mo separator="true">,</mo></mrow><annotation encoding="application/x-tex">\mathcal{L}_1 = \frac{1}{HW} \sum_{i=1}^{HW} \rho(d_i^*, d_i),</annotation></semantics></math></span></span></span><!----> where<!----><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi>d</mi><mi>i</mi><mo>∗</mo></msubsup></mrow><annotation encoding="application/x-tex"> d_i^* </annotation></semantics></math></span></span><!----> and<!----><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>d</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex"> d_i </annotation></semantics></math></span></span><!----> are the prediction and ground truth, respectively. And<!----><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ρ</mi></mrow><annotation encoding="application/x-tex"> \rho </annotation></semantics></math></span></span><!----> is the affine-invariant mean absolute error loss:<!----><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ρ</mi><mo stretchy="false">(</mo><msubsup><mi>d</mi><mi>i</mi><mo>∗</mo></msubsup><mo separator="true">,</mo><msub><mi>d</mi><mi>i</mi></msub><mo stretchy="false">)</mo><mo>=</mo><mrow><mo fence="true">∣</mo><msubsup><mover accent="true"><mi>d</mi><mo>^</mo></mover><mi>i</mi><mo>∗</mo></msubsup><mo>−</mo><msub><mover accent="true"><mi>d</mi><mo>^</mo></mover><mi>i</mi></msub><mo fence="true">∣</mo></mrow></mrow><annotation encoding="application/x-tex"> \rho(d_i^*, d_i) = \left| \hat{d}_i^* - \hat{d}_i \right| </annotation></semantics></math></span></span><!---->, where<!----><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mover accent="true"><mi>d</mi><mo>^</mo></mover><mi>i</mi><mo>∗</mo></msubsup></mrow><annotation encoding="application/x-tex"> \hat{d}_i^* </annotation></semantics></math></span></span><!----> and<!----><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mover accent="true"><mi>d</mi><mo>^</mo></mover><mi>i</mi></msub></mrow><annotation encoding="application/x-tex"> \hat{d}_i </annotation></semantics></math></span></span><!----> are the scaled and shifted versions of the prediction<!----><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi>d</mi><mi>i</mi><mo>∗</mo></msubsup></mrow><annotation encoding="application/x-tex"> d_i^* </annotation></semantics></math></span></span><!----> and ground truth<!----><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>d</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex"> d_i </annotation></semantics></math></span></span><!---->:<!----><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mover accent="true"><mi>d</mi><mo>^</mo></mover><mi>i</mi></msub><mo>=</mo><mfrac><mrow><msub><mi>d</mi><mi>i</mi></msub><mo>−</mo><mi>t</mi><mo stretchy="false">(</mo><mi>d</mi><mo stretchy="false">)</mo></mrow><mrow><mi>s</mi><mo stretchy="false">(</mo><mi>d</mi><mo stretchy="false">)</mo></mrow></mfrac><mo separator="true">,</mo></mrow><annotation encoding="application/x-tex">\hat{d}_i = \frac{d_i - t(d)}{s(d)},</annotation></semantics></math></span></span></span><!----> where<!----><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi><mo stretchy="false">(</mo><mi>d</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex"> t(d) </annotation></semantics></math></span></span><!----> and<!----><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi><mo stretchy="false">(</mo><mi>d</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex"> s(d) </annotation></semantics></math></span></span><!----> are used to align the prediction and ground truth to have zero translation and unit scale:<!----><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>t</mi><mo stretchy="false">(</mo><mi>d</mi><mo stretchy="false">)</mo><mo>=</mo><mrow><mi mathvariant="normal">m</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">d</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">n</mi></mrow><mo stretchy="false">(</mo><mi>d</mi><mo stretchy="false">)</mo><mo separator="true">,</mo><mspace width="1em"></mspace><mi>s</mi><mo stretchy="false">(</mo><mi>d</mi><mo stretchy="false">)</mo><mo>=</mo><mfrac><mn>1</mn><mrow><mi>H</mi><mi>W</mi></mrow></mfrac><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mrow><mi>H</mi><mi>W</mi></mrow></munderover><mrow><mo fence="true">∣</mo><msub><mi>d</mi><mi>i</mi></msub><mo>−</mo><mi>t</mi><mo stretchy="false">(</mo><mi>d</mi><mo stretchy="false">)</mo><mo fence="true">∣</mo></mrow><mi mathvariant="normal">.</mi></mrow><annotation encoding="application/x-tex">t(d) = \mathrm{median}(d), \quad s(d) = \frac{1}{HW} \sum_{i=1}^{HW} \left| d_i - t(d) \right|.</annotation></semantics></math></span></span></span><!----></p></blockquote> <p>In fact, there are many other methods and functions that help eliminate scale and shifts. There are also different additions to loss functions, such as gradient loss, which focuses not on the pixel values themselves but on how quickly they change (hence the name — gradient). You can read more about this in the <a href="https://arxiv.org/abs/1907.01341" rel="nofollow">MiDaS</a> paper, i’ll include a list of useful literature at the end. Let’s briefly discuss metrics before moving on to the most exciting part — fine-tuning on absolute depth using a custom dataset.</p> <!--[1--><h2 class="relative group"><a id="metrics" class="header-link block pr-1.5 text-lg no-hover:hidden with-hover:absolute with-hover:p-1.5 with-hover:opacity-0 with-hover:group-hover:opacity-100 with-hover:right-full" href="#metrics"><span><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" role="img" width="1em" height="1em" preserveaspectratio="xMidYMid meet" viewbox="0 0 256 256"><path d="M167.594 88.393a8.001 8.001 0 0 1 0 11.314l-67.882 67.882a8 8 0 1 1-11.314-11.315l67.882-67.881a8.003 8.003 0 0 1 11.314 0zm-28.287 84.86l-28.284 28.284a40 40 0 0 1-56.567-56.567l28.284-28.284a8 8 0 0 0-11.315-11.315l-28.284 28.284a56 56 0 0 0 79.196 79.197l28.285-28.285a8 8 0 1 0-11.315-11.314zM212.852 43.14a56.002 56.002 0 0 0-79.196 0l-28.284 28.284a8 8 0 1 0 11.314 11.314l28.284-28.284a40 40 0 0 1 56.568 56.567l-28.285 28.285a8 8 0 0 0 11.315 11.314l28.284-28.284a56.065 56.065 0 0 0 0-79.196z" fill="currentColor"></path></svg><!----></span></a> <span>Metrics</span></h2><!--]--><!----> <p>In depth estimation, several standard metrics are used to evaluate performance, including MAE (Mean Absolute Error), RMSE (Root Mean Square Error), and their logarithmic variations to smooth out large gaps in distance. Additionally, consider the following:</p> <ul><li><strong>Absolute Relative Error (AbsRel)</strong>: This metric is similar to MAE but expressed in percentage terms, measuring how much the predicted distances differ from the true ones on average in percentage terms. <br><!----><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mtext>AbsRel</mtext><mo>=</mo><mfrac><mn>1</mn><mi>N</mi></mfrac><msubsup><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>N</mi></msubsup><mfrac><mrow><mi mathvariant="normal">∣</mi><msub><mi>d</mi><mi>i</mi></msub><mo>−</mo><msub><mover accent="true"><mi>d</mi><mo>^</mo></mover><mi>i</mi></msub><mi mathvariant="normal">∣</mi></mrow><msub><mi>d</mi><mi>i</mi></msub></mfrac></mrow><annotation encoding="application/x-tex">\text{AbsRel} = \frac{1}{N} \sum_{i=1}^{N} \frac{|d_i - \hat{d}_i|}{d_i}</annotation></semantics></math></span></span><!----></li> <li><strong>Threshold Accuracy (<!----><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>δ</mi><mn>1</mn></msub></mrow><annotation encoding="application/x-tex">\delta_1</annotation></semantics></math></span></span><!---->)</strong>: This measures the percentage of predicted pixels that differ from the true pixels by no more than 25%. <br><!----><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>δ</mi><mn>1</mn></msub><mo>=</mo><mtext> proportion of predicted depths where </mtext><mi>max</mi><mo>⁡</mo><mrow><mo fence="true">(</mo><mfrac><msub><mi>d</mi><mi>i</mi></msub><msub><mover accent="true"><mi>d</mi><mo>^</mo></mover><mi>i</mi></msub></mfrac><mo separator="true">,</mo><mfrac><msub><mover accent="true"><mi>d</mi><mo>^</mo></mover><mi>i</mi></msub><msub><mi>d</mi><mi>i</mi></msub></mfrac><mo fence="true">)</mo></mrow><mo>&lt;</mo><mn>1.25</mn></mrow><annotation encoding="application/x-tex">\delta_1 = \text{ proportion of predicted depths where } \max\left(\frac{d_i}{\hat{d}_i}, \frac{\hat{d}_i}{d_i}\right) &lt; 1.25</annotation></semantics></math></span></span><!----></li></ul> <!--[2--><h3 class="relative group"><a id="important-considerations" class="header-link block pr-1.5 text-lg no-hover:hidden with-hover:absolute with-hover:p-1.5 with-hover:opacity-0 with-hover:group-hover:opacity-100 with-hover:right-full" href="#important-considerations"><span><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" role="img" width="1em" height="1em" preserveaspectratio="xMidYMid meet" viewbox="0 0 256 256"><path d="M167.594 88.393a8.001 8.001 0 0 1 0 11.314l-67.882 67.882a8 8 0 1 1-11.314-11.315l67.882-67.881a8.003 8.003 0 0 1 11.314 0zm-28.287 84.86l-28.284 28.284a40 40 0 0 1-56.567-56.567l28.284-28.284a8 8 0 0 0-11.315-11.315l-28.284 28.284a56 56 0 0 0 79.196 79.197l28.285-28.285a8 8 0 1 0-11.315-11.314zM212.852 43.14a56.002 56.002 0 0 0-79.196 0l-28.284 28.284a8 8 0 1 0 11.314 11.314l28.284-28.284a40 40 0 0 1 56.568 56.567l-28.285 28.285a8 8 0 0 0 11.315 11.314l28.284-28.284a56.065 56.065 0 0 0 0-79.196z" fill="currentColor"></path></svg><!----></span></a> <span>Important Considerations</span></h3><!--]--><!----> <blockquote><p>For all our models and baselines, we align predictions and ground truth in scale and shift for each image before measuring errors.</p></blockquote> <p>Indeed, if we are training to predict relative depth but want to measure quality on a dataset with absolute values, and we are not interested in fine-tuning on this dataset or in the absolute values, we can, similar to the loss function, exclude scale and shift from the calculations and standardize everything to a unified measure.</p> <!--[2--><h3 class="relative group"><a id="four-methods-of-calculating-metrics" class="header-link block pr-1.5 text-lg no-hover:hidden with-hover:absolute with-hover:p-1.5 with-hover:opacity-0 with-hover:group-hover:opacity-100 with-hover:right-full" href="#four-methods-of-calculating-metrics"><span><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" role="img" width="1em" height="1em" preserveaspectratio="xMidYMid meet" viewbox="0 0 256 256"><path d="M167.594 88.393a8.001 8.001 0 0 1 0 11.314l-67.882 67.882a8 8 0 1 1-11.314-11.315l67.882-67.881a8.003 8.003 0 0 1 11.314 0zm-28.287 84.86l-28.284 28.284a40 40 0 0 1-56.567-56.567l28.284-28.284a8 8 0 0 0-11.315-11.315l-28.284 28.284a56 56 0 0 0 79.196 79.197l28.285-28.285a8 8 0 1 0-11.315-11.314zM212.852 43.14a56.002 56.002 0 0 0-79.196 0l-28.284 28.284a8 8 0 1 0 11.314 11.314l28.284-28.284a40 40 0 0 1 56.568 56.567l-28.285 28.285a8 8 0 0 0 11.315 11.314l28.284-28.284a56.065 56.065 0 0 0 0-79.196z" fill="currentColor"></path></svg><!----></span></a> <span>Four Methods of Calculating Metrics</span></h3><!--]--><!----> <p>Understanding these methods helps avoid confusion when analyzing metrics in papers:</p> <ol><li><strong>Zero-shot Relative Depth Estimation</strong> <ul><li>Train to predict relative depth on one set of datasets and measure quality on others. Since the depth is relative, significantly different scales are not a concern, and metrics on other datasets usually remain high, similar to the test sets of the training datasets.</li></ul></li></ol> <p><img src="media/070afda8324606cd8728a300.png" alt="image/png"></p> <ol start="2"><li><strong>Zero-shot Absolute Depth Estimation</strong> <ul><li>Train a universal relative model, then fine-tune it on a good dataset for predicting absolute depth, and measure the quality of absolute depth predictions on a different dataset. Metrics in this case tend to be worse compared to the previous method, highlighting the challenge of predicting absolute depth well across different environments.</li></ul></li></ol> <p><img src="media/f78b7212a6badd24af7b202c.png" alt="image/png"></p> <ol start="3"><li><strong>Fine-tuned (In-domain) Absolute Depth Estimation</strong> <ul><li>Similar to the previous method, but now measure quality on the test set of the dataset used for fine-tuning absolute depth prediction. This is one of the most practical approaches.</li></ul></li></ol> <p><img src="media/1333e99377b7ec9a37190027.png" alt="image/png"></p> <ol start="4"><li><strong>Fine-tuned (In-domain) Relative Depth Estimation</strong> <ul><li>Train to predict relative depth and measure quality on the test set of the training datasets. This might not be the most precise name, but the idea is straightforward.</li></ul></li></ol> <!--[1--><h2 class="relative group"><a id="depth-anything-v2-absolute-depth-estimation-fine-tuning" class="header-link block pr-1.5 text-lg no-hover:hidden with-hover:absolute with-hover:p-1.5 with-hover:opacity-0 with-hover:group-hover:opacity-100 with-hover:right-full" href="#depth-anything-v2-absolute-depth-estimation-fine-tuning"><span><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" role="img" width="1em" height="1em" preserveaspectratio="xMidYMid meet" viewbox="0 0 256 256"><path d="M167.594 88.393a8.001 8.001 0 0 1 0 11.314l-67.882 67.882a8 8 0 1 1-11.314-11.315l67.882-67.881a8.003 8.003 0 0 1 11.314 0zm-28.287 84.86l-28.284 28.284a40 40 0 0 1-56.567-56.567l28.284-28.284a8 8 0 0 0-11.315-11.315l-28.284 28.284a56 56 0 0 0 79.196 79.197l28.285-28.285a8 8 0 1 0-11.315-11.314zM212.852 43.14a56.002 56.002 0 0 0-79.196 0l-28.284 28.284a8 8 0 1 0 11.314 11.314l28.284-28.284a40 40 0 0 1 56.568 56.567l-28.285 28.285a8 8 0 0 0 11.315 11.314l28.284-28.284a56.065 56.065 0 0 0 0-79.196z" fill="currentColor"></path></svg><!----></span></a> <span>Depth Anything V2 Absolute Depth Estimation Fine-Tuning</span></h2><!--]--><!----> <p>In this section, we will reproduce the results from the Depth Anything V2 paper by fine-tuning the model to predict absolute depth on the NYU-D dataset, aiming to achieve metrics similar to those shown in the last table from the previous section.</p> <!--[2--><h3 class="relative group"><a id="key-ideas-behind-depth-anything-v2" class="header-link block pr-1.5 text-lg no-hover:hidden with-hover:absolute with-hover:p-1.5 with-hover:opacity-0 with-hover:group-hover:opacity-100 with-hover:right-full" href="#key-ideas-behind-depth-anything-v2"><span><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" role="img" width="1em" height="1em" preserveaspectratio="xMidYMid meet" viewbox="0 0 256 256"><path d="M167.594 88.393a8.001 8.001 0 0 1 0 11.314l-67.882 67.882a8 8 0 1 1-11.314-11.315l67.882-67.881a8.003 8.003 0 0 1 11.314 0zm-28.287 84.86l-28.284 28.284a40 40 0 0 1-56.567-56.567l28.284-28.284a8 8 0 0 0-11.315-11.315l-28.284 28.284a56 56 0 0 0 79.196 79.197l28.285-28.285a8 8 0 1 0-11.315-11.314zM212.852 43.14a56.002 56.002 0 0 0-79.196 0l-28.284 28.284a8 8 0 1 0 11.314 11.314l28.284-28.284a40 40 0 0 1 56.568 56.567l-28.285 28.285a8 8 0 0 0 11.315 11.314l28.284-28.284a56.065 56.065 0 0 0 0-79.196z" fill="currentColor"></path></svg><!----></span></a> <span>Key Ideas Behind Depth Anything V2</span></h3><!--]--><!----> <p>Depth Anything V2 is a powerful model for depth estimation, achieving remarkable results due to several innovative concepts:</p> <ul><li><strong>Universal Training Method on Heterogeneous Data</strong>: This method, introduced in the MiDaS 2020 paper, enables robust training across various types of datasets.</li> <li><strong>DPT Architecture</strong>: The “Vision Transformers for Dense Prediction” paper presents this architecture, which is essentially a U-Net with a Vision Transformer (ViT) encoder and several modifications.</li></ul> <p><img src="media/a217a50809cf47458ce65569.png" alt="image/png"></p> <ul><li><strong>DINOv2 Encoder</strong>: This standard ViT, pre-trained using a self-supervised method on a massive dataset, serves as a powerful and versatile feature extractor. In recent years, CV researchers have aimed to create foundation models similar to GPT and BERT in NLP, and DINOv2 is a significant step in that direction.</li> <li><strong>Use of Synthetic Data</strong>: The training pipeline is very well described in the image below. This approach allowed the authors to achieve such clarity and accuracy in the depth maps. After all, if you think about it, the labels obtained from synthetic data are truly “ground truth.”</li></ul> <p><img src="media/0013f8da953b1f5affda0f64.png" alt="image/png"></p> <!--[2--><h3 class="relative group"><a id="getting-started-with-fine-tuning" class="header-link block pr-1.5 text-lg no-hover:hidden with-hover:absolute with-hover:p-1.5 with-hover:opacity-0 with-hover:group-hover:opacity-100 with-hover:right-full" href="#getting-started-with-fine-tuning"><span><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" role="img" width="1em" height="1em" preserveaspectratio="xMidYMid meet" viewbox="0 0 256 256"><path d="M167.594 88.393a8.001 8.001 0 0 1 0 11.314l-67.882 67.882a8 8 0 1 1-11.314-11.315l67.882-67.881a8.003 8.003 0 0 1 11.314 0zm-28.287 84.86l-28.284 28.284a40 40 0 0 1-56.567-56.567l28.284-28.284a8 8 0 0 0-11.315-11.315l-28.284 28.284a56 56 0 0 0 79.196 79.197l28.285-28.285a8 8 0 1 0-11.315-11.314zM212.852 43.14a56.002 56.002 0 0 0-79.196 0l-28.284 28.284a8 8 0 1 0 11.314 11.314l28.284-28.284a40 40 0 0 1 56.568 56.567l-28.285 28.285a8 8 0 0 0 11.315 11.314l28.284-28.284a56.065 56.065 0 0 0 0-79.196z" fill="currentColor"></path></svg><!----></span></a> <span>Getting Started with Fine-Tuning</span></h3><!--]--><!----> <p>Now, let’s dive into the code. If you don’t have access to a powerful GPU, I highly recommend using Kaggle over Colab. Kaggle offers several advantages:</p> <ul><li>Up to 30 hours of GPU usage per week</li> <li>No connection interruptions</li> <li>Very fast and convenient access to datasets</li> <li>The ability to use two GPUs simultaneously in one of the configurations, which will help you practice distributed training</li></ul> <p>You can jump straight into the code using this <a href="https://www.kaggle.com/code/amanattheedge/depth-anything-v2-metric-fine-tunning-on-nyu/notebook" rel="nofollow">notebook on Kaggle</a>.</p> <p>We’ll go through everything in detail here. To start, let’s download all the necessary modules from the authors’ repository and the checkpoint of the smallest model with the ViT-S encoder.</p> <!--[3--><h4 class="relative group"><a id="step-1-clone-the-repository-and-download-pre-trained-weights" class="header-link block pr-1.5 text-lg no-hover:hidden with-hover:absolute with-hover:p-1.5 with-hover:opacity-0 with-hover:group-hover:opacity-100 with-hover:right-full" href="#step-1-clone-the-repository-and-download-pre-trained-weights"><span><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" role="img" width="1em" height="1em" preserveaspectratio="xMidYMid meet" viewbox="0 0 256 256"><path d="M167.594 88.393a8.001 8.001 0 0 1 0 11.314l-67.882 67.882a8 8 0 1 1-11.314-11.315l67.882-67.881a8.003 8.003 0 0 1 11.314 0zm-28.287 84.86l-28.284 28.284a40 40 0 0 1-56.567-56.567l28.284-28.284a8 8 0 0 0-11.315-11.315l-28.284 28.284a56 56 0 0 0 79.196 79.197l28.285-28.285a8 8 0 1 0-11.315-11.314zM212.852 43.14a56.002 56.002 0 0 0-79.196 0l-28.284 28.284a8 8 0 1 0 11.314 11.314l28.284-28.284a40 40 0 0 1 56.568 56.567l-28.285 28.285a8 8 0 0 0 11.315 11.314l28.284-28.284a56.065 56.065 0 0 0 0-79.196z" fill="currentColor"></path></svg><!----></span></a> <span>Step 1: Clone the Repository and Download Pre-trained Weights</span></h4><!--]--><!----> <div class="code-block relative "><div class="absolute top-2.5 right-4"><!----></div> <pre class="language-bash "><!---->!git <span class="hljs-built_in">clone</span> https://github.com/DepthAnything/Depth-Anything-V2
+!wget -O depth_anything_v2_vits.pth https://huggingface.co/depth-anything/Depth-Anything-V2-Small/resolve/main/depth_anything_v2_vits.pth?download=<span class="hljs-literal">true</span><!----></pre></div><!----> <p>You can also download the dataset <a href="http://datasets.lids.mit.edu/fastdepth/data/" rel="nofollow">here</a></p> <!--[3--><h4 class="relative group"><a id="step-2-import-required-modules" class="header-link block pr-1.5 text-lg no-hover:hidden with-hover:absolute with-hover:p-1.5 with-hover:opacity-0 with-hover:group-hover:opacity-100 with-hover:right-full" href="#step-2-import-required-modules"><span><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" role="img" width="1em" height="1em" preserveaspectratio="xMidYMid meet" viewbox="0 0 256 256"><path d="M167.594 88.393a8.001 8.001 0 0 1 0 11.314l-67.882 67.882a8 8 0 1 1-11.314-11.315l67.882-67.881a8.003 8.003 0 0 1 11.314 0zm-28.287 84.86l-28.284 28.284a40 40 0 0 1-56.567-56.567l28.284-28.284a8 8 0 0 0-11.315-11.315l-28.284 28.284a56 56 0 0 0 79.196 79.197l28.285-28.285a8 8 0 1 0-11.315-11.314zM212.852 43.14a56.002 56.002 0 0 0-79.196 0l-28.284 28.284a8 8 0 1 0 11.314 11.314l28.284-28.284a40 40 0 0 1 56.568 56.567l-28.285 28.285a8 8 0 0 0 11.315 11.314l28.284-28.284a56.065 56.065 0 0 0 0-79.196z" fill="currentColor"></path></svg><!----></span></a> <span>Step 2: Import Required Modules</span></h4><!--]--><!----> <div class="code-block relative "><div class="absolute top-2.5 right-4"><!----></div> <pre class="language-python "><!----><span class="hljs-keyword">import</span> numpy <span class="hljs-keyword">as</span> np
+<span class="hljs-keyword">import</span> matplotlib.pyplot <span class="hljs-keyword">as</span> plt
+<span class="hljs-keyword">import</span> os
+<span class="hljs-keyword">from</span> tqdm <span class="hljs-keyword">import</span> tqdm
+<span class="hljs-keyword">import</span> cv2
+<span class="hljs-keyword">import</span> random
+<span class="hljs-keyword">import</span> h5py
+
+<span class="hljs-keyword">import</span> sys
+
+sys.path.append(<span class="hljs-string">"/kaggle/working/Depth-Anything-V2/metric_depth"</span>)
+
+<span class="hljs-keyword">from</span> accelerate <span class="hljs-keyword">import</span> Accelerator
+<span class="hljs-keyword">from</span> accelerate.utils <span class="hljs-keyword">import</span> set_seed
+<span class="hljs-keyword">from</span> accelerate <span class="hljs-keyword">import</span> notebook_launcher
+<span class="hljs-keyword">from</span> accelerate <span class="hljs-keyword">import</span> DistributedDataParallelKwargs
+
+<span class="hljs-keyword">import</span> transformers
+
+<span class="hljs-keyword">import</span> torch
+<span class="hljs-keyword">import</span> torchvision
+<span class="hljs-keyword">from</span> torchvision.transforms <span class="hljs-keyword">import</span> v2
+<span class="hljs-keyword">from</span> torchvision.transforms <span class="hljs-keyword">import</span> Compose
+<span class="hljs-keyword">import</span> torch.nn.functional <span class="hljs-keyword">as</span> F
+<span class="hljs-keyword">import</span> albumentations <span class="hljs-keyword">as</span> A
+
+<span class="hljs-keyword">from</span> depth_anything_v2.dpt <span class="hljs-keyword">import</span> DepthAnythingV2
+<span class="hljs-keyword">from</span> util.loss <span class="hljs-keyword">import</span> SiLogLoss
+<span class="hljs-keyword">from</span> dataset.transform <span class="hljs-keyword">import</span> Resize, NormalizeImage, PrepareForNet, Crop<!----></pre></div><!----> <!--[3--><h4 class="relative group"><a id="step-3-get-all-file-paths-for-training-and-validation" class="header-link block pr-1.5 text-lg no-hover:hidden with-hover:absolute with-hover:p-1.5 with-hover:opacity-0 with-hover:group-hover:opacity-100 with-hover:right-full" href="#step-3-get-all-file-paths-for-training-and-validation"><span><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" role="img" width="1em" height="1em" preserveaspectratio="xMidYMid meet" viewbox="0 0 256 256"><path d="M167.594 88.393a8.001 8.001 0 0 1 0 11.314l-67.882 67.882a8 8 0 1 1-11.314-11.315l67.882-67.881a8.003 8.003 0 0 1 11.314 0zm-28.287 84.86l-28.284 28.284a40 40 0 0 1-56.567-56.567l28.284-28.284a8 8 0 0 0-11.315-11.315l-28.284 28.284a56 56 0 0 0 79.196 79.197l28.285-28.285a8 8 0 1 0-11.315-11.314zM212.852 43.14a56.002 56.002 0 0 0-79.196 0l-28.284 28.284a8 8 0 1 0 11.314 11.314l28.284-28.284a40 40 0 0 1 56.568 56.567l-28.285 28.285a8 8 0 0 0 11.315 11.314l28.284-28.284a56.065 56.065 0 0 0 0-79.196z" fill="currentColor"></path></svg><!----></span></a> <span>Step 3: Get All File Paths for Training and Validation</span></h4><!--]--><!----> <div class="code-block relative "><div class="absolute top-2.5 right-4"><!----></div> <pre class="language-python "><!----><span class="hljs-keyword">def</span> <span class="hljs-title function_">get_all_files</span>(<span class="hljs-params">directory</span>):
+    all_files = []
+    <span class="hljs-keyword">for</span> root, dirs, files <span class="hljs-keyword">in</span> os.walk(directory):
+        <span class="hljs-keyword">for</span> file <span class="hljs-keyword">in</span> files:
+            all_files.append(os.path.join(root, file))
+    <span class="hljs-keyword">return</span> all_files
+
+
+train_paths = get_all_files(<span class="hljs-string">"/kaggle/input/nyu-depth-dataset-v2/nyudepthv2/train"</span>)
+val_paths = get_all_files(<span class="hljs-string">"/kaggle/input/nyu-depth-dataset-v2/nyudepthv2/val"</span>)<!----></pre></div><!----> <!--[3--><h4 class="relative group"><a id="step-4-define-the-pytorch-dataset" class="header-link block pr-1.5 text-lg no-hover:hidden with-hover:absolute with-hover:p-1.5 with-hover:opacity-0 with-hover:group-hover:opacity-100 with-hover:right-full" href="#step-4-define-the-pytorch-dataset"><span><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" role="img" width="1em" height="1em" preserveaspectratio="xMidYMid meet" viewbox="0 0 256 256"><path d="M167.594 88.393a8.001 8.001 0 0 1 0 11.314l-67.882 67.882a8 8 0 1 1-11.314-11.315l67.882-67.881a8.003 8.003 0 0 1 11.314 0zm-28.287 84.86l-28.284 28.284a40 40 0 0 1-56.567-56.567l28.284-28.284a8 8 0 0 0-11.315-11.315l-28.284 28.284a56 56 0 0 0 79.196 79.197l28.285-28.285a8 8 0 1 0-11.315-11.314zM212.852 43.14a56.002 56.002 0 0 0-79.196 0l-28.284 28.284a8 8 0 1 0 11.314 11.314l28.284-28.284a40 40 0 0 1 56.568 56.567l-28.285 28.285a8 8 0 0 0 11.315 11.314l28.284-28.284a56.065 56.065 0 0 0 0-79.196z" fill="currentColor"></path></svg><!----></span></a> <span>Step 4: Define the PyTorch Dataset</span></h4><!--]--><!----> <div class="code-block relative "><div class="absolute top-2.5 right-4"><!----></div> <pre class="language-python "><!----><span class="hljs-comment"># NYU Depth V2 40k. Original NYU is 400k</span>
+<span class="hljs-keyword">class</span> <span class="hljs-title class_">NYU</span>(torch.utils.data.Dataset):
+    <span class="hljs-keyword">def</span> <span class="hljs-title function_">__init__</span>(<span class="hljs-params">self, paths, mode, size=(<span class="hljs-params"><span class="hljs-number">518</span>, <span class="hljs-number">518</span></span>)</span>):
+
+        <span class="hljs-variable language_">self</span>.mode = mode  <span class="hljs-comment"># train or val</span>
+        <span class="hljs-variable language_">self</span>.size = size
+        <span class="hljs-variable language_">self</span>.paths = paths
+
+        net_w, net_h = size
+        <span class="hljs-comment"># author's transforms</span>
+        <span class="hljs-variable language_">self</span>.transform = Compose(
+            [
+                Resize(
+                    width=net_w,
+                    height=net_h,
+                    resize_target=<span class="hljs-literal">True</span> <span class="hljs-keyword">if</span> mode == <span class="hljs-string">"train"</span> <span class="hljs-keyword">else</span> <span class="hljs-literal">False</span>,
+                    keep_aspect_ratio=<span class="hljs-literal">True</span>,
+                    ensure_multiple_of=<span class="hljs-number">14</span>,
+                    resize_method=<span class="hljs-string">"lower_bound"</span>,
+                    image_interpolation_method=cv2.INTER_CUBIC,
+                ),
+                NormalizeImage(mean=[<span class="hljs-number">0.485</span>, <span class="hljs-number">0.456</span>, <span class="hljs-number">0.406</span>], std=[<span class="hljs-number">0.229</span>, <span class="hljs-number">0.224</span>, <span class="hljs-number">0.225</span>]),
+                PrepareForNet(),
+            ]
+            + ([Crop(size[<span class="hljs-number">0</span>])] <span class="hljs-keyword">if</span> <span class="hljs-variable language_">self</span>.mode == <span class="hljs-string">"train"</span> <span class="hljs-keyword">else</span> [])
+        )
+
+        <span class="hljs-comment"># only horizontal flip in the paper</span>
+        <span class="hljs-variable language_">self</span>.augs = A.Compose(
+            [
+                A.HorizontalFlip(),
+                A.ColorJitter(hue=<span class="hljs-number">0.1</span>, contrast=<span class="hljs-number">0.1</span>, brightness=<span class="hljs-number">0.1</span>, saturation=<span class="hljs-number">0.1</span>),
+                A.GaussNoise(var_limit=<span class="hljs-number">25</span>),
+            ]
+        )
+
+    <span class="hljs-keyword">def</span> <span class="hljs-title function_">__getitem__</span>(<span class="hljs-params">self, item</span>):
+        path = <span class="hljs-variable language_">self</span>.paths[item]
+        image, depth = <span class="hljs-variable language_">self</span>.h5_loader(path)
+
+        <span class="hljs-keyword">if</span> <span class="hljs-variable language_">self</span>.mode == <span class="hljs-string">"train"</span>:
+            augmented = <span class="hljs-variable language_">self</span>.augs(image=image, mask=depth)
+            image = augmented[<span class="hljs-string">"image"</span>] / <span class="hljs-number">255.0</span>
+            depth = augmented[<span class="hljs-string">"mask"</span>]
+        <span class="hljs-keyword">else</span>:
+            image = image / <span class="hljs-number">255.0</span>
+
+        sample = <span class="hljs-variable language_">self</span>.transform({<span class="hljs-string">"image"</span>: image, <span class="hljs-string">"depth"</span>: depth})
+
+        sample[<span class="hljs-string">"image"</span>] = torch.from_numpy(sample[<span class="hljs-string">"image"</span>])
+        sample[<span class="hljs-string">"depth"</span>] = torch.from_numpy(sample[<span class="hljs-string">"depth"</span>])
+
+        <span class="hljs-comment"># sometimes there are masks for valid depths in datasets because of noise e.t.c</span>
+        <span class="hljs-comment">#         sample['valid_mask'] = ...</span>
+
+        <span class="hljs-keyword">return</span> sample
+
+    <span class="hljs-keyword">def</span> <span class="hljs-title function_">__len__</span>(<span class="hljs-params">self</span>):
+        <span class="hljs-keyword">return</span> <span class="hljs-built_in">len</span>(<span class="hljs-variable language_">self</span>.paths)
+
+    <span class="hljs-keyword">def</span> <span class="hljs-title function_">h5_loader</span>(<span class="hljs-params">self, path</span>):
+        h5f = h5py.File(path, <span class="hljs-string">"r"</span>)
+        rgb = np.array(h5f[<span class="hljs-string">"rgb"</span>])
+        rgb = np.transpose(rgb, (<span class="hljs-number">1</span>, <span class="hljs-number">2</span>, <span class="hljs-number">0</span>))
+        depth = np.array(h5f[<span class="hljs-string">"depth"</span>])
+        <span class="hljs-keyword">return</span> rgb, depth<!----></pre></div><!----> <p>Here are a few points to note:</p> <ul><li>The original NYU-D dataset contains 407k samples, but we are using a subset of 40k. This will slightly impact the final model quality.</li> <li>The authors of the paper used only horizontal flips for data augmentation.</li> <li>Occasionally, some points in the depth maps may not be processed correctly, resulting in “bad pixels”. Some datasets include a mask that differentiates between valid and invalid pixels in addition to the image and depth map. This mask is necessary to exclude bad pixels from loss and metric calculations.</li></ul> <p><img src="media/007c1f76cc0a6c00a134687b.png" alt="image/png"></p> <ul><li>During training, we resize images so that the smaller side is 518 pixels and then crop them. For validation, we do not crop or resize the depth maps. Instead, we upsample the predicted depth maps and compute metrics at the original resolution.</li></ul> <!--[3--><h4 class="relative group"><a id="step-5-data-visualization" class="header-link block pr-1.5 text-lg no-hover:hidden with-hover:absolute with-hover:p-1.5 with-hover:opacity-0 with-hover:group-hover:opacity-100 with-hover:right-full" href="#step-5-data-visualization"><span><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" role="img" width="1em" height="1em" preserveaspectratio="xMidYMid meet" viewbox="0 0 256 256"><path d="M167.594 88.393a8.001 8.001 0 0 1 0 11.314l-67.882 67.882a8 8 0 1 1-11.314-11.315l67.882-67.881a8.003 8.003 0 0 1 11.314 0zm-28.287 84.86l-28.284 28.284a40 40 0 0 1-56.567-56.567l28.284-28.284a8 8 0 0 0-11.315-11.315l-28.284 28.284a56 56 0 0 0 79.196 79.197l28.285-28.285a8 8 0 1 0-11.315-11.314zM212.852 43.14a56.002 56.002 0 0 0-79.196 0l-28.284 28.284a8 8 0 1 0 11.314 11.314l28.284-28.284a40 40 0 0 1 56.568 56.567l-28.285 28.285a8 8 0 0 0 11.315 11.314l28.284-28.284a56.065 56.065 0 0 0 0-79.196z" fill="currentColor"></path></svg><!----></span></a> <span>Step 5: Data Visualization</span></h4><!--]--><!----> <div class="code-block relative "><div class="absolute top-2.5 right-4"><!----></div> <pre class="language-python "><!---->num_images = <span class="hljs-number">5</span>
+
+fig, axes = plt.subplots(num_images, <span class="hljs-number">2</span>, figsize=(<span class="hljs-number">10</span>, <span class="hljs-number">5</span> * num_images))
+
+train_set = NYU(train_paths, mode=<span class="hljs-string">"train"</span>)
+
+<span class="hljs-keyword">for</span> i <span class="hljs-keyword">in</span> <span class="hljs-built_in">range</span>(num_images):
+    sample = train_set[i * <span class="hljs-number">1000</span>]
+    img, depth = sample[<span class="hljs-string">"image"</span>].numpy(), sample[<span class="hljs-string">"depth"</span>].numpy()
+
+    mean = np.array([<span class="hljs-number">0.485</span>, <span class="hljs-number">0.456</span>, <span class="hljs-number">0.406</span>]).reshape((<span class="hljs-number">3</span>, <span class="hljs-number">1</span>, <span class="hljs-number">1</span>))
+    std = np.array([<span class="hljs-number">0.229</span>, <span class="hljs-number">0.224</span>, <span class="hljs-number">0.225</span>]).reshape((<span class="hljs-number">3</span>, <span class="hljs-number">1</span>, <span class="hljs-number">1</span>))
+    img = img * std + mean
+
+    axes[i, <span class="hljs-number">0</span>].imshow(np.transpose(img, (<span class="hljs-number">1</span>, <span class="hljs-number">2</span>, <span class="hljs-number">0</span>)))
+    axes[i, <span class="hljs-number">0</span>].set_title(<span class="hljs-string">"Image"</span>)
+    axes[i, <span class="hljs-number">0</span>].axis(<span class="hljs-string">"off"</span>)
+
+    im1 = axes[i, <span class="hljs-number">1</span>].imshow(depth, cmap=<span class="hljs-string">"viridis"</span>, vmin=<span class="hljs-number">0</span>)
+    axes[i, <span class="hljs-number">1</span>].set_title(<span class="hljs-string">"True Depth"</span>)
+    axes[i, <span class="hljs-number">1</span>].axis(<span class="hljs-string">"off"</span>)
+    fig.colorbar(im1, ax=axes[i, <span class="hljs-number">1</span>])
+
+plt.tight_layout()<!----></pre></div><!----> <p><img src="media/71193ef207577e67a047379f.png" alt="image/png"></p> <p>As you can see, the images are very blurry and noisy. Because of this, we won’t be able to get fine-grained depth maps seen in the previews of Depth Anything V2. In the black hole artifacts, the depth is 0, and we will use this fact later for masking these holes. Also, the dataset contains many nearly identical photos of the same location.</p> <!--[3--><h4 class="relative group"><a id="step-6-prepare-dataloaders" class="header-link block pr-1.5 text-lg no-hover:hidden with-hover:absolute with-hover:p-1.5 with-hover:opacity-0 with-hover:group-hover:opacity-100 with-hover:right-full" href="#step-6-prepare-dataloaders"><span><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" role="img" width="1em" height="1em" preserveaspectratio="xMidYMid meet" viewbox="0 0 256 256"><path d="M167.594 88.393a8.001 8.001 0 0 1 0 11.314l-67.882 67.882a8 8 0 1 1-11.314-11.315l67.882-67.881a8.003 8.003 0 0 1 11.314 0zm-28.287 84.86l-28.284 28.284a40 40 0 0 1-56.567-56.567l28.284-28.284a8 8 0 0 0-11.315-11.315l-28.284 28.284a56 56 0 0 0 79.196 79.197l28.285-28.285a8 8 0 1 0-11.315-11.314zM212.852 43.14a56.002 56.002 0 0 0-79.196 0l-28.284 28.284a8 8 0 1 0 11.314 11.314l28.284-28.284a40 40 0 0 1 56.568 56.567l-28.285 28.285a8 8 0 0 0 11.315 11.314l28.284-28.284a56.065 56.065 0 0 0 0-79.196z" fill="currentColor"></path></svg><!----></span></a> <span>Step 6: Prepare Dataloaders</span></h4><!--]--><!----> <div class="code-block relative "><div class="absolute top-2.5 right-4"><!----></div> <pre class="language-python "><!----><span class="hljs-keyword">def</span> <span class="hljs-title function_">get_dataloaders</span>(<span class="hljs-params">batch_size</span>):
+
+    train_dataset = NYU(train_paths, mode=<span class="hljs-string">"train"</span>)
+    val_dataset = NYU(val_paths, mode=<span class="hljs-string">"val"</span>)
+
+    train_dataloader = torch.utils.data.DataLoader(
+        train_dataset, batch_size=batch_size, shuffle=<span class="hljs-literal">True</span>, num_workers=<span class="hljs-number">4</span>, drop_last=<span class="hljs-literal">True</span>
+    )
+
+    val_dataloader = torch.utils.data.DataLoader(
+        val_dataset,
+        batch_size=<span class="hljs-number">1</span>,  <span class="hljs-comment"># for dynamic resolution evaluations without padding</span>
+        shuffle=<span class="hljs-literal">False</span>,
+        num_workers=<span class="hljs-number">4</span>,
+        drop_last=<span class="hljs-literal">True</span>,
+    )
+
+    <span class="hljs-keyword">return</span> train_dataloader, val_dataloader<!----></pre></div><!----> <!--[3--><h4 class="relative group"><a id="step-7-metric-evaluation" class="header-link block pr-1.5 text-lg no-hover:hidden with-hover:absolute with-hover:p-1.5 with-hover:opacity-0 with-hover:group-hover:opacity-100 with-hover:right-full" href="#step-7-metric-evaluation"><span><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" role="img" width="1em" height="1em" preserveaspectratio="xMidYMid meet" viewbox="0 0 256 256"><path d="M167.594 88.393a8.001 8.001 0 0 1 0 11.314l-67.882 67.882a8 8 0 1 1-11.314-11.315l67.882-67.881a8.003 8.003 0 0 1 11.314 0zm-28.287 84.86l-28.284 28.284a40 40 0 0 1-56.567-56.567l28.284-28.284a8 8 0 0 0-11.315-11.315l-28.284 28.284a56 56 0 0 0 79.196 79.197l28.285-28.285a8 8 0 1 0-11.315-11.314zM212.852 43.14a56.002 56.002 0 0 0-79.196 0l-28.284 28.284a8 8 0 1 0 11.314 11.314l28.284-28.284a40 40 0 0 1 56.568 56.567l-28.285 28.285a8 8 0 0 0 11.315 11.314l28.284-28.284a56.065 56.065 0 0 0 0-79.196z" fill="currentColor"></path></svg><!----></span></a> <span>Step 7: Metric Evaluation</span></h4><!--]--><!----> <div class="code-block relative "><div class="absolute top-2.5 right-4"><!----></div> <pre class="language-python "><!----><span class="hljs-keyword">def</span> <span class="hljs-title function_">eval_depth</span>(<span class="hljs-params">pred, target</span>):
+    <span class="hljs-keyword">assert</span> pred.shape == target.shape
+
+    thresh = torch.<span class="hljs-built_in">max</span>((target / pred), (pred / target))
+
+    d1 = torch.<span class="hljs-built_in">sum</span>(thresh &lt; <span class="hljs-number">1.25</span>).<span class="hljs-built_in">float</span>() / <span class="hljs-built_in">len</span>(thresh)
+
+    diff = pred - target
+    diff_log = torch.log(pred) - torch.log(target)
+
+    abs_rel = torch.mean(torch.<span class="hljs-built_in">abs</span>(diff) / target)
+
+    rmse = torch.sqrt(torch.mean(torch.<span class="hljs-built_in">pow</span>(diff, <span class="hljs-number">2</span>)))
+    mae = torch.mean(torch.<span class="hljs-built_in">abs</span>(diff))
+
+    silog = torch.sqrt(
+        torch.<span class="hljs-built_in">pow</span>(diff_log, <span class="hljs-number">2</span>).mean() - <span class="hljs-number">0.5</span> * torch.<span class="hljs-built_in">pow</span>(diff_log.mean(), <span class="hljs-number">2</span>)
+    )
+
+    <span class="hljs-keyword">return</span> {
+        <span class="hljs-string">"d1"</span>: d1.detach(),
+        <span class="hljs-string">"abs_rel"</span>: abs_rel.detach(),
+        <span class="hljs-string">"rmse"</span>: rmse.detach(),
+        <span class="hljs-string">"mae"</span>: mae.detach(),
+        <span class="hljs-string">"silog"</span>: silog.detach(),
+    }<!----></pre></div><!----> <p>Our loss function is SiLog. It might seem that when training on absolute depth, we should forget about invariance to scale and other techniques used for relative depth training. However, it turns out this is not entirely true, and we often still want to use a kind of “scale regularization”, but to a lesser extent. The parameter λ=0.5 helps balance between global consistency and local accuracy.</p> <!--[3--><h4 class="relative group"><a id="step-8-define-hyperparameters" class="header-link block pr-1.5 text-lg no-hover:hidden with-hover:absolute with-hover:p-1.5 with-hover:opacity-0 with-hover:group-hover:opacity-100 with-hover:right-full" href="#step-8-define-hyperparameters"><span><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" role="img" width="1em" height="1em" preserveaspectratio="xMidYMid meet" viewbox="0 0 256 256"><path d="M167.594 88.393a8.001 8.001 0 0 1 0 11.314l-67.882 67.882a8 8 0 1 1-11.314-11.315l67.882-67.881a8.003 8.003 0 0 1 11.314 0zm-28.287 84.86l-28.284 28.284a40 40 0 0 1-56.567-56.567l28.284-28.284a8 8 0 0 0-11.315-11.315l-28.284 28.284a56 56 0 0 0 79.196 79.197l28.285-28.285a8 8 0 1 0-11.315-11.314zM212.852 43.14a56.002 56.002 0 0 0-79.196 0l-28.284 28.284a8 8 0 1 0 11.314 11.314l28.284-28.284a40 40 0 0 1 56.568 56.567l-28.285 28.285a8 8 0 0 0 11.315 11.314l28.284-28.284a56.065 56.065 0 0 0 0-79.196z" fill="currentColor"></path></svg><!----></span></a> <span>Step 8: Define Hyperparameters</span></h4><!--]--><!----> <div class="code-block relative "><div class="absolute top-2.5 right-4"><!----></div> <pre class="language-python "><!---->model_weights_path = <span class="hljs-string">"/kaggle/working/depth_anything_v2_vits.pth"</span>
+model_configs = {
+    <span class="hljs-string">"vits"</span>: {<span class="hljs-string">"encoder"</span>: <span class="hljs-string">"vits"</span>, <span class="hljs-string">"features"</span>: <span class="hljs-number">64</span>, <span class="hljs-string">"out_channels"</span>: [<span class="hljs-number">48</span>, <span class="hljs-number">96</span>, <span class="hljs-number">192</span>, <span class="hljs-number">384</span>]},
+    <span class="hljs-string">"vitb"</span>: {<span class="hljs-string">"encoder"</span>: <span class="hljs-string">"vitb"</span>, <span class="hljs-string">"features"</span>: <span class="hljs-number">128</span>, <span class="hljs-string">"out_channels"</span>: [<span class="hljs-number">96</span>, <span class="hljs-number">192</span>, <span class="hljs-number">384</span>, <span class="hljs-number">768</span>]},
+    <span class="hljs-string">"vitl"</span>: {<span class="hljs-string">"encoder"</span>: <span class="hljs-string">"vitl"</span>, <span class="hljs-string">"features"</span>: <span class="hljs-number">256</span>, <span class="hljs-string">"out_channels"</span>: [<span class="hljs-number">256</span>, <span class="hljs-number">512</span>, <span class="hljs-number">1024</span>, <span class="hljs-number">1024</span>]},
+    <span class="hljs-string">"vitg"</span>: {
+        <span class="hljs-string">"encoder"</span>: <span class="hljs-string">"vitg"</span>,
+        <span class="hljs-string">"features"</span>: <span class="hljs-number">384</span>,
+        <span class="hljs-string">"out_channels"</span>: [<span class="hljs-number">1536</span>, <span class="hljs-number">1536</span>, <span class="hljs-number">1536</span>, <span class="hljs-number">1536</span>],
+    },
+}
+model_encoder = <span class="hljs-string">"vits"</span>
+max_depth = <span class="hljs-number">10</span>
+batch_size = <span class="hljs-number">11</span>
+lr = <span class="hljs-number">5e-6</span>
+weight_decay = <span class="hljs-number">0.01</span>
+num_epochs = <span class="hljs-number">10</span>
+warmup_epochs = <span class="hljs-number">0.5</span>
+scheduler_rate = <span class="hljs-number">1</span>
+load_state = <span class="hljs-literal">False</span>
+
+state_path = <span class="hljs-string">"/kaggle/working/cp"</span>
+save_model_path = <span class="hljs-string">"/kaggle/working/model"</span>
+seed = <span class="hljs-number">42</span>
+mixed_precision = <span class="hljs-string">"fp16"</span><!----></pre></div><!----> <p>Pay attention to the parameter ”<strong>max_depth</strong>”. The last layer in our model is a sigmoid for each pixel, producing an output from 0 to 1. We simply multiply each pixel by ”<strong>max_depth</strong>” to represent distances from 0 to ”<strong>max_depth</strong>“.</p> <!--[3--><h4 class="relative group"><a id="step-9-training-function" class="header-link block pr-1.5 text-lg no-hover:hidden with-hover:absolute with-hover:p-1.5 with-hover:opacity-0 with-hover:group-hover:opacity-100 with-hover:right-full" href="#step-9-training-function"><span><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" role="img" width="1em" height="1em" preserveaspectratio="xMidYMid meet" viewbox="0 0 256 256"><path d="M167.594 88.393a8.001 8.001 0 0 1 0 11.314l-67.882 67.882a8 8 0 1 1-11.314-11.315l67.882-67.881a8.003 8.003 0 0 1 11.314 0zm-28.287 84.86l-28.284 28.284a40 40 0 0 1-56.567-56.567l28.284-28.284a8 8 0 0 0-11.315-11.315l-28.284 28.284a56 56 0 0 0 79.196 79.197l28.285-28.285a8 8 0 1 0-11.315-11.314zM212.852 43.14a56.002 56.002 0 0 0-79.196 0l-28.284 28.284a8 8 0 1 0 11.314 11.314l28.284-28.284a40 40 0 0 1 56.568 56.567l-28.285 28.285a8 8 0 0 0 11.315 11.314l28.284-28.284a56.065 56.065 0 0 0 0-79.196z" fill="currentColor"></path></svg><!----></span></a> <span>Step 9: Training Function</span></h4><!--]--><!----> <div class="code-block relative "><div class="absolute top-2.5 right-4"><!----></div> <pre class="language-python "><!----><span class="hljs-keyword">def</span> <span class="hljs-title function_">train_fn</span>():
+
+    set_seed(seed)
+    ddp_kwargs = DistributedDataParallelKwargs(find_unused_parameters=<span class="hljs-literal">True</span>)
+    accelerator = Accelerator(
+        mixed_precision=mixed_precision,
+        kwargs_handlers=[ddp_kwargs],
+    )
+
+    <span class="hljs-comment"># in the paper they initialize decoder randomly and use only encoder pretrained weights. Then full fine-tune</span>
+    <span class="hljs-comment"># ViT-S encoder here</span>
+    model = DepthAnythingV2(**{**model_configs[model_encoder], <span class="hljs-string">"max_depth"</span>: max_depth})
+    model.load_state_dict(
+        {k: v <span class="hljs-keyword">for</span> k, v <span class="hljs-keyword">in</span> torch.load(model_weights_path).items() <span class="hljs-keyword">if</span> <span class="hljs-string">"pretrained"</span> <span class="hljs-keyword">in</span> k},
+        strict=<span class="hljs-literal">False</span>,
+    )
+
+    optim = torch.optim.AdamW(
+        [
+            {
+                <span class="hljs-string">"params"</span>: [
+                    param
+                    <span class="hljs-keyword">for</span> name, param <span class="hljs-keyword">in</span> model.named_parameters()
+                    <span class="hljs-keyword">if</span> <span class="hljs-string">"pretrained"</span> <span class="hljs-keyword">in</span> name
+                ],
+                <span class="hljs-string">"lr"</span>: lr,
+            },
+            {
+                <span class="hljs-string">"params"</span>: [
+                    param
+                    <span class="hljs-keyword">for</span> name, param <span class="hljs-keyword">in</span> model.named_parameters()
+                    <span class="hljs-keyword">if</span> <span class="hljs-string">"pretrained"</span> <span class="hljs-keyword">not</span> <span class="hljs-keyword">in</span> name
+                ],
+                <span class="hljs-string">"lr"</span>: lr * <span class="hljs-number">10</span>,
+            },
+        ],
+        lr=lr,
+        weight_decay=weight_decay,
+    )
+
+    criterion = SiLogLoss()  <span class="hljs-comment"># author's loss</span>
+
+    train_dataloader, val_dataloader = get_dataloaders(batch_size)
+
+    scheduler = transformers.get_cosine_schedule_with_warmup(
+        optim,
+        <span class="hljs-built_in">len</span>(train_dataloader) * warmup_epochs,
+        num_epochs * scheduler_rate * <span class="hljs-built_in">len</span>(train_dataloader),
+    )
+
+    model, optim, train_dataloader, val_dataloader, scheduler = accelerator.prepare(
+        model, optim, train_dataloader, val_dataloader, scheduler
+    )
+
+    <span class="hljs-keyword">if</span> load_state:
+        accelerator.wait_for_everyone()
+        accelerator.load_state(state_path)
+
+    best_val_absrel = <span class="hljs-number">1000</span>
+
+    <span class="hljs-keyword">for</span> epoch <span class="hljs-keyword">in</span> <span class="hljs-built_in">range</span>(<span class="hljs-number">1</span>, num_epochs):
+
+        model.train()
+        train_loss = <span class="hljs-number">0</span>
+        <span class="hljs-keyword">for</span> sample <span class="hljs-keyword">in</span> tqdm(
+            train_dataloader, disable=<span class="hljs-keyword">not</span> accelerator.is_local_main_process
+        ):
+            optim.zero_grad()
+
+            img, depth = sample[<span class="hljs-string">"image"</span>], sample[<span class="hljs-string">"depth"</span>]
+
+            pred = model(img)
+            <span class="hljs-comment"># mask</span>
+            loss = criterion(pred, depth, (depth &lt;= max_depth) &amp; (depth &gt;= <span class="hljs-number">0.001</span>))
+
+            accelerator.backward(loss)
+            optim.step()
+            scheduler.step()
+
+            train_loss += loss.detach()
+
+        train_loss /= <span class="hljs-built_in">len</span>(train_dataloader)
+        train_loss = accelerator.reduce(train_loss, reduction=<span class="hljs-string">"mean"</span>).item()
+
+        model.<span class="hljs-built_in">eval</span>()
+        results = {<span class="hljs-string">"d1"</span>: <span class="hljs-number">0</span>, <span class="hljs-string">"abs_rel"</span>: <span class="hljs-number">0</span>, <span class="hljs-string">"rmse"</span>: <span class="hljs-number">0</span>, <span class="hljs-string">"mae"</span>: <span class="hljs-number">0</span>, <span class="hljs-string">"silog"</span>: <span class="hljs-number">0</span>}
+        <span class="hljs-keyword">for</span> sample <span class="hljs-keyword">in</span> tqdm(val_dataloader, disable=<span class="hljs-keyword">not</span> accelerator.is_local_main_process):
+
+            img, depth = sample[<span class="hljs-string">"image"</span>].<span class="hljs-built_in">float</span>(), sample[<span class="hljs-string">"depth"</span>][<span class="hljs-number">0</span>]
+
+            <span class="hljs-keyword">with</span> torch.no_grad():
+                pred = model(img)
+                <span class="hljs-comment"># evaluate on the original resolution</span>
+                pred = F.interpolate(
+                    pred[:, <span class="hljs-literal">None</span>], depth.shape[-<span class="hljs-number">2</span>:], mode=<span class="hljs-string">"bilinear"</span>, align_corners=<span class="hljs-literal">True</span>
+                )[<span class="hljs-number">0</span>, <span class="hljs-number">0</span>]
+
+            valid_mask = (depth &lt;= max_depth) &amp; (depth &gt;= <span class="hljs-number">0.001</span>)
+
+            cur_results = eval_depth(pred[valid_mask], depth[valid_mask])
+
+            <span class="hljs-keyword">for</span> k <span class="hljs-keyword">in</span> results.keys():
+                results[k] += cur_results[k]
+
+        <span class="hljs-keyword">for</span> k <span class="hljs-keyword">in</span> results.keys():
+            results[k] = results[k] / <span class="hljs-built_in">len</span>(val_dataloader)
+            results[k] = <span class="hljs-built_in">round</span>(accelerator.reduce(results[k], reduction=<span class="hljs-string">"mean"</span>).item(), <span class="hljs-number">3</span>)
+
+        accelerator.wait_for_everyone()
+        accelerator.save_state(state_path, safe_serialization=<span class="hljs-literal">False</span>)
+
+        <span class="hljs-keyword">if</span> results[<span class="hljs-string">"abs_rel"</span>] &lt; best_val_absrel:
+            best_val_absrel = results[<span class="hljs-string">"abs_rel"</span>]
+            unwrapped_model = accelerator.unwrap_model(model)
+            <span class="hljs-keyword">if</span> accelerator.is_local_main_process:
+                torch.save(unwrapped_model.state_dict(), save_model_path)
+
+        accelerator.<span class="hljs-built_in">print</span>(
+            <span class="hljs-string">f"epoch_<span class="hljs-subst">{epoch}</span>,  train_loss = <span class="hljs-subst">{train_loss:<span class="hljs-number">.5</span>f}</span>, val_metrics = <span class="hljs-subst">{results}</span>"</span>
+        )
+
+
+<span class="hljs-comment"># P.S. While testing one configuration, I encountered an error in which the loss turned into nan.</span>
+<span class="hljs-comment"># This is fixed by adding a small epsilon to the predictions to prevent division by 0</span><!----></pre></div><!----> <p>In the paper, the authors randomly initialize the decoder and use only the encoder weights. They then fine-tune the entire model. Other notable points include:</p> <ul><li>Using different learning rates for the decoder and encoder. The encoder’s learning rate is lower since we don’t want to significantly alter the already excellent weights, unlike the randomly initialized decoder.</li> <li>The authors used a polynomial scheduler in the paper, while I used a cosine scheduler with warmup because I like it.</li> <li>In the mask, as mentioned earlier, we avoid the black holes in the depth maps by using the condition ”<strong>depth &gt;= 0.001</strong>”</li> <li>During training cycles, we calculate the loss on resized depth maps. During validation, we upsample the predictions and compute metrics at the original resolution.</li> <li>And look how easily we can wrap custom PyTorch code for distributed computing using HF accelerate.</li></ul> <!--[3--><h4 class="relative group"><a id="step-10-launch-the-training" class="header-link block pr-1.5 text-lg no-hover:hidden with-hover:absolute with-hover:p-1.5 with-hover:opacity-0 with-hover:group-hover:opacity-100 with-hover:right-full" href="#step-10-launch-the-training"><span><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" role="img" width="1em" height="1em" preserveaspectratio="xMidYMid meet" viewbox="0 0 256 256"><path d="M167.594 88.393a8.001 8.001 0 0 1 0 11.314l-67.882 67.882a8 8 0 1 1-11.314-11.315l67.882-67.881a8.003 8.003 0 0 1 11.314 0zm-28.287 84.86l-28.284 28.284a40 40 0 0 1-56.567-56.567l28.284-28.284a8 8 0 0 0-11.315-11.315l-28.284 28.284a56 56 0 0 0 79.196 79.197l28.285-28.285a8 8 0 1 0-11.315-11.314zM212.852 43.14a56.002 56.002 0 0 0-79.196 0l-28.284 28.284a8 8 0 1 0 11.314 11.314l28.284-28.284a40 40 0 0 1 56.568 56.567l-28.285 28.285a8 8 0 0 0 11.315 11.314l28.284-28.284a56.065 56.065 0 0 0 0-79.196z" fill="currentColor"></path></svg><!----></span></a> <span>Step 10: Launch the Training</span></h4><!--]--><!----> <div class="code-block relative "><div class="absolute top-2.5 right-4"><!----></div> <pre class="language-python "><!----><span class="hljs-comment"># You can run this code with 1 gpu. Just set num_processes=1</span>
+notebook_launcher(train_fn, num_processes=<span class="hljs-number">2</span>)<!----></pre></div><!----> <p>I believe we achieved our desired goal. The slight difference in performance can be attributed to the significant difference in dataset sizes (40k vs 400k). Keep in mind, we used the ViT-S encoder.</p> <p><img src="media/6a8b043bee0f62eaae71dad9.png" alt="image/png"></p> <p>Let’s show some results</p> <div class="code-block relative "><div class="absolute top-2.5 right-4"><!----></div> <pre class="language-python "><!---->model = DepthAnythingV2(**{**model_configs[model_encoder], <span class="hljs-string">"max_depth"</span>: max_depth}).to(
+    <span class="hljs-string">"cuda"</span>
+)
+model.load_state_dict(torch.load(save_model_path))
+
+num_images = <span class="hljs-number">10</span>
+
+fig, axes = plt.subplots(num_images, <span class="hljs-number">3</span>, figsize=(<span class="hljs-number">15</span>, <span class="hljs-number">5</span> * num_images))
+
+val_dataset = NYU(val_paths, mode=<span class="hljs-string">"val"</span>)
+model.<span class="hljs-built_in">eval</span>()
+<span class="hljs-keyword">for</span> i <span class="hljs-keyword">in</span> <span class="hljs-built_in">range</span>(num_images):
+    sample = val_dataset[i]
+    img, depth = sample[<span class="hljs-string">"image"</span>], sample[<span class="hljs-string">"depth"</span>]
+
+    mean = torch.tensor([<span class="hljs-number">0.485</span>, <span class="hljs-number">0.456</span>, <span class="hljs-number">0.406</span>]).view(<span class="hljs-number">3</span>, <span class="hljs-number">1</span>, <span class="hljs-number">1</span>)
+    std = torch.tensor([<span class="hljs-number">0.229</span>, <span class="hljs-number">0.224</span>, <span class="hljs-number">0.225</span>]).view(<span class="hljs-number">3</span>, <span class="hljs-number">1</span>, <span class="hljs-number">1</span>)
+
+    <span class="hljs-keyword">with</span> torch.inference_mode():
+        pred = model(img.unsqueeze(<span class="hljs-number">0</span>).to(<span class="hljs-string">"cuda"</span>))
+        pred = F.interpolate(
+            pred[:, <span class="hljs-literal">None</span>], depth.shape[-<span class="hljs-number">2</span>:], mode=<span class="hljs-string">"bilinear"</span>, align_corners=<span class="hljs-literal">True</span>
+        )[<span class="hljs-number">0</span>, <span class="hljs-number">0</span>]
+
+    img = img * std + mean
+
+    axes[i, <span class="hljs-number">0</span>].imshow(img.permute(<span class="hljs-number">1</span>, <span class="hljs-number">2</span>, <span class="hljs-number">0</span>))
+    axes[i, <span class="hljs-number">0</span>].set_title(<span class="hljs-string">"Image"</span>)
+    axes[i, <span class="hljs-number">0</span>].axis(<span class="hljs-string">"off"</span>)
+
+    max_depth = <span class="hljs-built_in">max</span>(depth.<span class="hljs-built_in">max</span>(), pred.cpu().<span class="hljs-built_in">max</span>())
+
+    im1 = axes[i, <span class="hljs-number">1</span>].imshow(depth, cmap=<span class="hljs-string">"viridis"</span>, vmin=<span class="hljs-number">0</span>, vmax=max_depth)
+    axes[i, <span class="hljs-number">1</span>].set_title(<span class="hljs-string">"True Depth"</span>)
+    axes[i, <span class="hljs-number">1</span>].axis(<span class="hljs-string">"off"</span>)
+    fig.colorbar(im1, ax=axes[i, <span class="hljs-number">1</span>])
+
+    im2 = axes[i, <span class="hljs-number">2</span>].imshow(pred.cpu(), cmap=<span class="hljs-string">"viridis"</span>, vmin=<span class="hljs-number">0</span>, vmax=max_depth)
+    axes[i, <span class="hljs-number">2</span>].set_title(<span class="hljs-string">"Predicted Depth"</span>)
+    axes[i, <span class="hljs-number">2</span>].axis(<span class="hljs-string">"off"</span>)
+    fig.colorbar(im2, ax=axes[i, <span class="hljs-number">2</span>])
+
+plt.tight_layout()<!----></pre></div><!----> <p><img src="media/289d78555aef13ade1e8c11d.png" alt="image/png"></p> <p>The images in the validation set are much cleaner and more accurate than those in the training set, which is why our predictions appear a bit blurry in comparison. Take another look at the training samples above.</p> <p>In general, the key takeaway is that the model’s quality heavily depends on the quality of the provided depth maps. Kudos to the authors of Depth Anything V2 for overcoming this limitation and producing very sharp depth maps. The only drawback is that they are relative.</p> <!--[1--><h2 class="relative group"><a id="references" class="header-link block pr-1.5 text-lg no-hover:hidden with-hover:absolute with-hover:p-1.5 with-hover:opacity-0 with-hover:group-hover:opacity-100 with-hover:right-full" href="#references"><span><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" role="img" width="1em" height="1em" preserveaspectratio="xMidYMid meet" viewbox="0 0 256 256"><path d="M167.594 88.393a8.001 8.001 0 0 1 0 11.314l-67.882 67.882a8 8 0 1 1-11.314-11.315l67.882-67.881a8.003 8.003 0 0 1 11.314 0zm-28.287 84.86l-28.284 28.284a40 40 0 0 1-56.567-56.567l28.284-28.284a8 8 0 0 0-11.315-11.315l-28.284 28.284a56 56 0 0 0 79.196 79.197l28.285-28.285a8 8 0 1 0-11.315-11.314zM212.852 43.14a56.002 56.002 0 0 0-79.196 0l-28.284 28.284a8 8 0 1 0 11.314 11.314l28.284-28.284a40 40 0 0 1 56.568 56.567l-28.285 28.285a8 8 0 0 0 11.315 11.314l28.284-28.284a56.065 56.065 0 0 0 0-79.196z" fill="currentColor"></path></svg><!----></span></a> <span>References</span></h2><!--]--><!----> <ul><li><a href="https://arxiv.org/abs/1907.01341" rel="nofollow">Towards Robust Monocular Depth Estimation: Mixing Datasets for Zero-shot Cross-dataset Transfer</a></li> <li><a href="https://arxiv.org/abs/2302.12288" rel="nofollow">ZoeDepth: Zero-shot Transfer by Combining Relative and Metric Depth</a></li> <li><a href="https://arxiv.org/abs/2103.13413" rel="nofollow">Vision Transformers for Dense Prediction</a></li> <li><a href="https://arxiv.org/abs/2401.10891" rel="nofollow">Depth Anything: Unleashing the Power of Large-Scale Unlabeled Data</a></li> <li><a href="https://arxiv.org/abs/2406.09414" rel="nofollow">Depth Anything V2</a></li></ul> <a class="!text-gray-400 !no-underline text-sm flex items-center not-prose mt-4" href="https://github.com/huggingface/computer-vision-course/blob/main/chapters/en/unit8/monocular_depth_estimation.mdx" target="_blank"><svg class="mr-1" xmlns="http://www.w3.org/2000/svg" fill="currentColor" focusable="false" role="img" width="1em" height="1em" preserveaspectratio="xMidYMid meet" viewbox="0 0 32 32"><path d="M31,16l-7,7l-1.41-1.41L28.17,16l-5.58-5.59L24,9l7,7z"></path><path d="M1,16l7-7l1.41,1.41L3.83,16l5.58,5.59L8,23l-7-7z"></path><path d="M12.419,25.484L17.639,6.552l1.932,0.518L14.351,26.002z"></path></svg><!----> <span><span class="underline">Update</span> on GitHub</span></a><!----> <p></p><!--]--><!----><!--]--><!--]--><!--]--> <!--[-1--><!--]--><!--]-->
+			
+			
+		
+<!----></article> </main><!-- lesson-nav -->
 <nav aria-label="Reading order" style="font:16px/1.6 system-ui;text-align:center;padding:16px 4px"><a href="README.html">Contents</a></nav>
-<!-- /lesson-nav -->
-</body></html>
+<!-- /lesson-nav --></body></html>

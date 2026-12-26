@@ -1,21 +1,21 @@
-<!doctype html><html lang="en" data-offline-render><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Optical Flow</title><style>
+<!doctype html><html lang="en" data-audited-render><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Optical Flow</title><style>
 body{max-width:860px;margin:auto;padding:20px;font:18px/1.65 system-ui,sans-serif;color:#182c40}
 a{color:#065987}img,video{max-width:100%;height:auto}pre,math[display=block],table{overflow:auto;display:block}
 pre{background:#f1f6fa;padding:15px;font:15px/1.5 monospace}
 th,td{padding:6px 12px;border:1px solid #bbb}table{border-collapse:collapse}
 summary{cursor:pointer;color:#065987}blockquote{margin:12px 0;padding:8px 18px;background:#eff6fa}
 h1,h2,h3{line-height:1.25}html{overflow-wrap:anywhere}iframe{width:100%;border:0;height:680px}
-</style></head><body>
+figcaption{font-size:.93em;color:#354c5d}figure{margin:1.5em auto}main p>img:only-child,figure img{display:block;margin:0 auto .5em}.related{font-size:.9em}math[display=block]{text-align:center;padding-block:.35em}pre{white-space:pre}.framework{font-weight:bold;margin-bottom:-.6em}code{overflow-wrap:anywhere}</style></head><body>
 <!-- lesson-nav -->
 <nav aria-label="Reading order" style="font:16px/1.6 system-ui;text-align:center;padding:16px 4px"><a href="README.html">Contents</a></nav>
 <!-- /lesson-nav -->
 <main><blockquote>
 <p><a href="README.html">Reading index</a> · <a href="https://github.com/opencv/opencv/blob/3b97711e5f3006badbf7a6bd03fc7fc9f192571b/doc/tutorials/others/optical_flow.markdown">Original</a> · <a href="https://github.com/opencv/opencv/blob/3b97711e5f3006badbf7a6bd03fc7fc9f192571b/doc/tutorials/others/optical_flow.markdown">Pinned source</a><br> OpenCV contributors · Apache-2.0 · <a href="licenses/opencv-LICENSE.txt">LICENSE</a> · <a href="licenses/opencv-COPYRIGHT.txt">COPYRIGHT</a><br> Markdown edition. Formatting and resource links converted for this collection.</p>
-</blockquote>
+<p class="related">Background reading · <a href="features-harris.html">Harris Corner Detection</a></p></blockquote>
 <hr />
 <h1 id="optical-flow">Optical Flow</h1>
 <h2 id="goal">Goal</h2>
-<p>In this chapter, - We will understand the concepts of optical flow and its estimation using Lucas-Kanade method. - We will use functions like <strong>cv.calcOpticalFlowPyrLK()</strong> to track feature points in a video. - We will create a dense optical flow field using the <strong>cv.calcOpticalFlowFarneback()</strong> method.</p>
+<p>In this chapter,</p><ul><li>We will understand the concepts of optical flow and its estimation using Lucas-Kanade method.</li><li>We will use functions like <strong>cv.calcOpticalFlowPyrLK()</strong> to track feature points in a video.</li><li>We will create a dense optical flow field using the <strong>cv.calcOpticalFlowFarneback()</strong> method.</li></ul>
 <h2 id="optical-flow-1">Optical Flow</h2>
 <p>Optical flow is the pattern of apparent motion of image objects between two consecutive frames caused by the movement of object or camera. It is 2D vector field where each vector is a displacement vector showing the movement of points from first frame to second. Consider the image below (Image Courtesy: <a href="http://en.wikipedia.org/wiki/Optical_flow">Wikipedia article on Optical Flow</a>).</p>
 <p><img src="media/98e1dc807cdfc448ff0cd4b7.jpg" alt="image" /></p>
@@ -67,7 +67,7 @@ u = \frac{dx}{dt} \; ; \; v = \frac{dy}{dt}
 <li><p><strong>Downloadable code</strong>: Click <a href="https://github.com/opencv/opencv/tree/5.x/samples/cpp/tutorial_code/video/optical_flow/optical_flow.cpp">here</a></p></li>
 <li><p><strong>Code at glance:</strong></p></li>
 </ul>
-<div class="sourceCode" id="cb1"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;iostream&gt;</span></span>
+<p class="framework">C++</p><div class="sourceCode" id="cb1"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;iostream&gt;</span></span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;opencv2/core.hpp&gt;</span></span>
 <span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;opencv2/highgui.hpp&gt;</span></span>
 <span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;opencv2/imgproc.hpp&gt;</span></span>
@@ -173,7 +173,7 @@ u = \frac{dx}{dt} \; ; \; v = \frac{dy}{dt}
 <li><p><strong>Downloadable code</strong>: Click <a href="https://github.com/opencv/opencv/tree/5.x/samples/python/tutorial_code/video/optical_flow/optical_flow.py">here</a></p></li>
 <li><p><strong>Code at glance:</strong></p></li>
 </ul>
-<div class="sourceCode" id="cb2"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<p class="framework">Python</p><div class="sourceCode" id="cb2"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
 <span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> cv2 <span class="im">as</span> cv</span>
 <span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> argparse</span>
 <span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a></span>
@@ -245,7 +245,7 @@ u = \frac{dx}{dt} \; ; \; v = \frac{dy}{dt}
 <li><p><strong>Downloadable code</strong>: Click <a href="https://github.com/opencv/opencv/tree/5.x/samples/java/tutorial_code/video/optical_flow/OpticalFlowDemo.java">here</a></p></li>
 <li><p><strong>Code at glance:</strong></p></li>
 </ul>
-<div class="sourceCode" id="cb3"><pre class="sourceCode java"><code class="sourceCode java"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="kw">import</span> <span class="im">java</span><span class="op">.</span><span class="im">util</span><span class="op">.</span><span class="im">ArrayList</span><span class="op">;</span></span>
+<p class="framework">Java</p><div class="sourceCode" id="cb3"><pre class="sourceCode java"><code class="sourceCode java"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="kw">import</span> <span class="im">java</span><span class="op">.</span><span class="im">util</span><span class="op">.</span><span class="im">ArrayList</span><span class="op">;</span></span>
 <span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="kw">import</span> <span class="im">java</span><span class="op">.</span><span class="im">util</span><span class="op">.</span><span class="im">Random</span><span class="op">;</span></span>
 <span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="kw">import</span> <span class="im">org</span><span class="op">.</span><span class="im">opencv</span><span class="op">.</span><span class="im">core</span><span class="op">.*;</span></span>
 <span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a><span class="kw">import</span> <span class="im">org</span><span class="op">.</span><span class="im">opencv</span><span class="op">.</span><span class="im">features</span><span class="op">.</span><span class="im">Features</span><span class="op">;</span></span>
@@ -352,7 +352,7 @@ u = \frac{dx}{dt} \; ; \; v = \frac{dy}{dt}
 <li><p><strong>Downloadable code</strong>: Click <a href="https://github.com/opencv/opencv/tree/5.x/samples/cpp/tutorial_code/video/optical_flow/optical_flow_dense.cpp">here</a></p></li>
 <li><p><strong>Code at glance:</strong></p></li>
 </ul>
-<div class="sourceCode" id="cb4"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;iostream&gt;</span></span>
+<p class="framework">C++</p><div class="sourceCode" id="cb4"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;iostream&gt;</span></span>
 <span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;opencv2/core.hpp&gt;</span></span>
 <span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;opencv2/highgui.hpp&gt;</span></span>
 <span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;opencv2/imgproc.hpp&gt;</span></span>
@@ -415,7 +415,7 @@ u = \frac{dx}{dt} \; ; \; v = \frac{dy}{dt}
 <li><p><strong>Downloadable code</strong>: Click <a href="https://github.com/opencv/opencv/tree/5.x/samples/python/tutorial_code/video/optical_flow/optical_flow_dense.py">here</a></p></li>
 <li><p><strong>Code at glance:</strong></p></li>
 </ul>
-<div class="sourceCode" id="cb5"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<p class="framework">Python</p><div class="sourceCode" id="cb5"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
 <span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> cv2 <span class="im">as</span> cv</span>
 <span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>cap <span class="op">=</span> cv.VideoCapture(cv.samples.findFile(<span class="st">&quot;vtest.avi&quot;</span>))</span>
 <span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>ret, frame1 <span class="op">=</span> cap.read()</span>
@@ -448,7 +448,7 @@ u = \frac{dx}{dt} \; ; \; v = \frac{dy}{dt}
 <li><p><strong>Downloadable code</strong>: Click <a href="https://github.com/opencv/opencv/tree/5.x/samples/java/tutorial_code/video/optical_flow/OpticalFlowDenseDemo.java">here</a></p></li>
 <li><p><strong>Code at glance:</strong></p></li>
 </ul>
-<div class="sourceCode" id="cb6"><pre class="sourceCode java"><code class="sourceCode java"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="kw">import</span> <span class="im">java</span><span class="op">.</span><span class="im">util</span><span class="op">.</span><span class="im">ArrayList</span><span class="op">;</span></span>
+<p class="framework">Java</p><div class="sourceCode" id="cb6"><pre class="sourceCode java"><code class="sourceCode java"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="kw">import</span> <span class="im">java</span><span class="op">.</span><span class="im">util</span><span class="op">.</span><span class="im">ArrayList</span><span class="op">;</span></span>
 <span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="kw">import</span> <span class="im">org</span><span class="op">.</span><span class="im">opencv</span><span class="op">.</span><span class="im">core</span><span class="op">.*;</span></span>
 <span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a><span class="kw">import</span> <span class="im">org</span><span class="op">.</span><span class="im">opencv</span><span class="op">.</span><span class="im">highgui</span><span class="op">.</span><span class="im">HighGui</span><span class="op">;</span></span>
 <span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a><span class="kw">import</span> <span class="im">org</span><span class="op">.</span><span class="im">opencv</span><span class="op">.</span><span class="im">imgproc</span><span class="op">.</span><span class="im">Imgproc</span><span class="op">;</span></span>
@@ -523,15 +523,15 @@ u = \frac{dx}{dt} \; ; \; v = \frac{dy}{dt}
 <p>See the result below:</p>
 <p><img src="media/1acaa110775fa06ad5f9b32a.jpg" alt="image" /></p>
 <p>When you process consecutive frames, the second image of one call is the first image of the next, so half of the polynomial expansion work is a repeat. Keep one cv::FarnebackOpticalFlow instance and set cv::OPTFLOW_FARNEBACK_REUSE_EXPANSION in its flags to skip the repeat. The result is the same; the instance holds about 28 bytes per pixel between calls. This applies to the CPU path only, not to UMat flow.</p>
-<div class="sourceCode" id="cb7"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>Ptr<span class="op">&lt;</span>FarnebackOpticalFlow<span class="op">&gt;</span> fb <span class="op">=</span> FarnebackOpticalFlow<span class="op">::</span>create<span class="op">(</span><span class="dv">3</span><span class="op">,</span> <span class="fl">0.5</span><span class="op">,</span> <span class="kw">false</span><span class="op">,</span> <span class="dv">15</span><span class="op">,</span> <span class="dv">3</span><span class="op">,</span> <span class="dv">5</span><span class="op">,</span> <span class="fl">1.2</span><span class="op">);</span></span>
+<p class="framework">C++</p><div class="sourceCode" id="cb7"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>Ptr<span class="op">&lt;</span>FarnebackOpticalFlow<span class="op">&gt;</span> fb <span class="op">=</span> FarnebackOpticalFlow<span class="op">::</span>create<span class="op">(</span><span class="dv">3</span><span class="op">,</span> <span class="fl">0.5</span><span class="op">,</span> <span class="kw">false</span><span class="op">,</span> <span class="dv">15</span><span class="op">,</span> <span class="dv">3</span><span class="op">,</span> <span class="dv">5</span><span class="op">,</span> <span class="fl">1.2</span><span class="op">);</span></span>
 <span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>fb<span class="op">-&gt;</span>setFlags<span class="op">(</span>OPTFLOW_FARNEBACK_REUSE_EXPANSION<span class="op">);</span></span>
 <span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a><span class="co">// in the loop, instead of calcOpticalFlowFarneback():</span></span>
 <span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>fb<span class="op">-&gt;</span>calc<span class="op">(</span>prvs<span class="op">,</span> next<span class="op">,</span> flow<span class="op">);</span></span></code></pre></div>
-<div class="sourceCode" id="cb8"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>fb <span class="op">=</span> cv.FarnebackOpticalFlow.create(<span class="dv">3</span>, <span class="fl">0.5</span>, <span class="va">False</span>, <span class="dv">15</span>, <span class="dv">3</span>, <span class="dv">5</span>, <span class="fl">1.2</span>)</span>
+<p class="framework">Python</p><div class="sourceCode" id="cb8"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>fb <span class="op">=</span> cv.FarnebackOpticalFlow.create(<span class="dv">3</span>, <span class="fl">0.5</span>, <span class="va">False</span>, <span class="dv">15</span>, <span class="dv">3</span>, <span class="dv">5</span>, <span class="fl">1.2</span>)</span>
 <span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>fb.setFlags(cv.OPTFLOW_FARNEBACK_REUSE_EXPANSION)</span>
 <span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a><span class="co"># in the loop, instead of cv.calcOpticalFlowFarneback():</span></span>
 <span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a>flow <span class="op">=</span> fb.calc(prvs, <span class="bu">next</span>, <span class="va">None</span>)</span></code></pre></div>
-<div class="sourceCode" id="cb9"><pre class="sourceCode java"><code class="sourceCode java"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>FarnebackOpticalFlow fb <span class="op">=</span> FarnebackOpticalFlow<span class="op">.</span><span class="fu">create</span><span class="op">(</span><span class="dv">3</span><span class="op">,</span> <span class="fl">0.5</span><span class="op">,</span> <span class="kw">false</span><span class="op">,</span> <span class="dv">15</span><span class="op">,</span> <span class="dv">3</span><span class="op">,</span> <span class="dv">5</span><span class="op">,</span> <span class="fl">1.2</span><span class="op">);</span></span>
+<p class="framework">Java</p><div class="sourceCode" id="cb9"><pre class="sourceCode java"><code class="sourceCode java"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>FarnebackOpticalFlow fb <span class="op">=</span> FarnebackOpticalFlow<span class="op">.</span><span class="fu">create</span><span class="op">(</span><span class="dv">3</span><span class="op">,</span> <span class="fl">0.5</span><span class="op">,</span> <span class="kw">false</span><span class="op">,</span> <span class="dv">15</span><span class="op">,</span> <span class="dv">3</span><span class="op">,</span> <span class="dv">5</span><span class="op">,</span> <span class="fl">1.2</span><span class="op">);</span></span>
 <span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>fb<span class="op">.</span><span class="fu">setFlags</span><span class="op">(</span>Video<span class="op">.</span><span class="fu">OPTFLOW_FARNEBACK_REUSE_EXPANSION</span><span class="op">);</span></span>
 <span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a><span class="co">// in the loop, instead of Video.calcOpticalFlowFarneback():</span></span>
 <span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>fb<span class="op">.</span><span class="fu">calc</span><span class="op">(</span>prvs<span class="op">,</span> next<span class="op">,</span> flow<span class="op">);</span></span></code></pre></div>

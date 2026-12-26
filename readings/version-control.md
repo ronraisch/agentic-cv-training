@@ -1,5 +1,5 @@
 <!-- reading-navigation -->
-[Contents](README.md)
+[Open full HTML edition](version-control.html) · [Contents](README.md)
 <!-- /reading-navigation -->
 
 > [Reading index](README.md) · [Original](https://missing.csail.mit.edu/2026/version-control/) · [Pinned source](https://github.com/missing-semester/missing-semester/blob/1d695c94ccafdce3f06d6b9dfe3e6f106097693a/_2026/version-control.md)<br>
@@ -432,5 +432,5 @@ class website](https://github.com/missing-semester/missing-semester).
        created.
 
 <!-- reading-navigation -->
-[Contents](README.md)
+[Open full HTML edition](version-control.html) · [Contents](README.md)
 <!-- /reading-navigation -->

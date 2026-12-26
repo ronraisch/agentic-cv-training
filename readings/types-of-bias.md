@@ -1,5 +1,5 @@
 <!-- reading-navigation -->
-[← Previous · Logistic regression](logistic-regression.md) · [Contents](README.md) · [Next · Hyperparameters and model validation →](hyperparameters-and-model-validation.md)
+[Open full HTML edition](types-of-bias.html) · [← Previous · Logistic regression](logistic-regression.md) · [Contents](README.md) · [Next · Hyperparameters and model validation →](hyperparameters-and-model-validation.md)
 <!-- /reading-navigation -->
 
 > [Reading index](README.md) · [Original](https://developers.google.com/machine-learning/crash-course/fairness/types-of-bias) · [Snapshot hash](checksums.json)<br>
@@ -186,5 +186,5 @@ Automation bias might explain why the admissions committee chose to use an ML mo
 - [Selection bias](https://developers.google.com/machine-learning/glossary#selection_bias)
 
 <!-- reading-navigation -->
-[← Previous · Logistic regression](logistic-regression.md) · [Contents](README.md) · [Next · Hyperparameters and model validation →](hyperparameters-and-model-validation.md)
+[Open full HTML edition](types-of-bias.html) · [← Previous · Logistic regression](logistic-regression.md) · [Contents](README.md) · [Next · Hyperparameters and model validation →](hyperparameters-and-model-validation.md)
 <!-- /reading-navigation -->

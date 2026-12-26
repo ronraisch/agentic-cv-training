@@ -1,5 +1,5 @@
 <!-- reading-navigation -->
-[← Previous · Neural networks and architectures](cs231n-neural-networks-1.md) · [Contents](README.md) · [Next · Image convolutions →](conv-layer.md)
+[Open full HTML edition](cs231n-neural-networks-3.html) · [← Previous · Neural networks and architectures](cs231n-neural-networks-1.md) · [Contents](README.md) · [Next · Image convolutions →](conv-layer.md)
 <!-- /reading-navigation -->
 
 > [Reading index](README.md) · [Original](https://github.com/cs231n/cs231n.github.io/blob/8ec57ccfc32379ae4b37c45de949af359673f92f/neural-networks-3.md) · [Pinned source](https://github.com/cs231n/cs231n.github.io/blob/8ec57ccfc32379ae4b37c45de949af359673f92f/neural-networks-3.md)<br>
@@ -431,5 +431,5 @@ To train a Neural Network:
 Architectures](http://arxiv.org/pdf/1206.5533v2.pdf) from Yoshua Bengio
 
 <!-- reading-navigation -->
-[← Previous · Neural networks and architectures](cs231n-neural-networks-1.md) · [Contents](README.md) · [Next · Image convolutions →](conv-layer.md)
+[Open full HTML edition](cs231n-neural-networks-3.html) · [← Previous · Neural networks and architectures](cs231n-neural-networks-1.md) · [Contents](README.md) · [Next · Image convolutions →](conv-layer.md)
 <!-- /reading-navigation -->

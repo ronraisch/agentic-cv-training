@@ -88,7 +88,7 @@ def check_or_render(check, root=ROOT):
             # The browser contents list follows the Markdown order even without Pandoc.
             groups = []
             for line in (root / "README.md").read_text().splitlines():
-                if line.startswith("## More from"):
+                if line == "## Reading offline":
                     break
                 if line.startswith("## "):
                     title = line[3:]
@@ -103,11 +103,17 @@ def check_or_render(check, root=ROOT):
                     groups.append(
                         f'<p><a href="{Path(file).stem}.html">{escape(title)}</a> · {score}</p>'
                     )
+                elif line.startswith("Try ["):
+                    groups.append(
+                        "<p>"
+                        + re.sub(r"\[([^]]+)\]\(([^)]+)\)", r'<a href="\2">\1</a>', escape(line))
+                        + "</p>"
+                    )
                 elif line.startswith("[Stage syllabus]"):
                     href = line.split("](")[1].split(")")[0]
                     groups.append(f'<p><a href="{href}">Stage syllabus</a></p>')
             expected = re.sub(
-                r'<h2 id="development">.*?(?=<h2 id="more-from-jay-alammar">)',
+                r'<h2 id="development">.*?(?=<h2 id="reading-offline">)',
                 lambda _: "\n".join(groups) + "\n",
                 expected,
                 flags=re.S,

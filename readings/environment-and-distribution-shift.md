@@ -1,5 +1,5 @@
 <!-- reading-navigation -->
-[Contents](README.md)
+[Open full HTML edition](environment-and-distribution-shift.html) · [Contents](README.md)
 <!-- /reading-navigation -->
 
 > [Reading index](README.md) · [Original](https://github.com/d2l-ai/d2l-en/blob/23d7a5aecceee57d1292c56e90cce307f183bb0a/chapter_linear-classification/environment-and-distribution-shift.md) · [Pinned source](https://github.com/d2l-ai/d2l-en/blob/23d7a5aecceee57d1292c56e90cce307f183bb0a/chapter_linear-classification/environment-and-distribution-shift.md)<br>
@@ -699,5 +699,5 @@ In some cases, the environment may remember automated actions and respond in sur
 [Discussions](https://discuss.d2l.ai/t/105)
 
 <!-- reading-navigation -->
-[Contents](README.md)
+[Open full HTML edition](environment-and-distribution-shift.html) · [Contents](README.md)
 <!-- /reading-navigation -->

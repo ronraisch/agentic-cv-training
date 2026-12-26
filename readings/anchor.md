@@ -1,5 +1,5 @@
 <!-- reading-navigation -->
-[Contents](README.md)
+[Open full HTML edition](anchor.html) · [Contents](README.md)
 <!-- /reading-navigation -->
 
 > [Reading index](README.md) · [Original](https://github.com/d2l-ai/d2l-en/blob/23d7a5aecceee57d1292c56e90cce307f183bb0a/chapter_computer-vision/anchor.md) · [Pinned source](https://github.com/d2l-ai/d2l-en/blob/23d7a5aecceee57d1292c56e90cce307f183bb0a/chapter_computer-vision/anchor.md)<br>
@@ -930,5 +930,5 @@ in the final output.
 [Discussions](https://discuss.d2l.ai/t/1603)
 
 <!-- reading-navigation -->
-[Contents](README.md)
+[Open full HTML edition](anchor.html) · [Contents](README.md)
 <!-- /reading-navigation -->

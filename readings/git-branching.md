@@ -1,5 +1,5 @@
 <!-- reading-navigation -->
-[← Previous · Pro Git · Recording changes](git-recording.md) · [Contents](README.md) · [Next · A visual introduction to NumPy →](visual-numpy.html)
+[Open full HTML edition](git-branching.html) · [← Previous · Pro Git · Recording changes](git-recording.md) · [Contents](README.md) · [Next · A visual introduction to NumPy →](visual-numpy.html)
 <!-- /reading-navigation -->
 
 > [Reading index](README.md) · [Original](https://git-scm.com/book/en/v2/Git-Branching-Basic-Branching-and-Merging) · [Snapshot hash](checksums.json)<br>
@@ -263,5 +263,5 @@ If you think it would be helpful to others looking at this merge in the future, 
 [prev](https://git-scm.com/book/en/v2/Git-Branching-Branches-in-a-Nutshell) \| [next](https://git-scm.com/book/en/v2/Git-Branching-Branch-Management)
 
 <!-- reading-navigation -->
-[← Previous · Pro Git · Recording changes](git-recording.md) · [Contents](README.md) · [Next · A visual introduction to NumPy →](visual-numpy.html)
+[Open full HTML edition](git-branching.html) · [← Previous · Pro Git · Recording changes](git-recording.md) · [Contents](README.md) · [Next · A visual introduction to NumPy →](visual-numpy.html)
 <!-- /reading-navigation -->

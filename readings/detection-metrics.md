@@ -1,5 +1,5 @@
 <!-- reading-navigation -->
-[← Previous · Classification metrics](metrics-classification.md) · [Contents](README.md) · [Next · Offline evaluation →](offline-evaluation.md)
+[Open full HTML edition](detection-metrics.html) · [← Previous · Classification metrics](metrics-classification.md) · [Contents](README.md) · [Next · Offline evaluation →](offline-evaluation.md)
 <!-- /reading-navigation -->
 
 > [Reading index](README.md) · [Original](https://github.com/rafaelpadilla/review_object_detection_metrics/blob/789d3cb56b4a0694b9ff401921d1c19b4df15e4a/README.md) · [Pinned source](https://github.com/rafaelpadilla/review_object_detection_metrics/blob/789d3cb56b4a0694b9ff401921d1c19b4df15e4a/README.md)<br>
@@ -339,5 +339,5 @@ If you plan to add new features, support other bounding box formats, create tuto
 It is also important that for each new feature, supporting other bounding box formats, and metrics, a pytest must be created.
 
 <!-- reading-navigation -->
-[← Previous · Classification metrics](metrics-classification.md) · [Contents](README.md) · [Next · Offline evaluation →](offline-evaluation.md)
+[Open full HTML edition](detection-metrics.html) · [← Previous · Classification metrics](metrics-classification.md) · [Contents](README.md) · [Next · Offline evaluation →](offline-evaluation.md)
 <!-- /reading-navigation -->

@@ -1,5 +1,5 @@
 <!-- reading-navigation -->
-[Contents](README.md)
+[Open full HTML edition](07-join.html) · [Contents](README.md)
 <!-- /reading-navigation -->
 
 > [Reading index](README.md) · [Original](https://github.com/swcarpentry/sql-novice-survey/blob/8d39edcaf7c3be01c705ebab273042ece2602cea/episodes/07-join.md) · [Pinned source](https://github.com/swcarpentry/sql-novice-survey/blob/8d39edcaf7c3be01c705ebab273042ece2602cea/episodes/07-join.md)<br>
@@ -402,5 +402,5 @@ A good visual explanation of joins can be [found here][joinref]
 - The most common join condition is matching keys.
 
 <!-- reading-navigation -->
-[Contents](README.md)
+[Open full HTML edition](07-join.html) · [Contents](README.md)
 <!-- /reading-navigation -->

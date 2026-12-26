@@ -1,5 +1,5 @@
 <!-- reading-navigation -->
-[← Previous · INT8 quantization, rounding and saturation](int8-grid.md) · [Contents](README.md)
+[Open full HTML edition](tinytorch-extensions.html) · [← Previous · INT8 quantization, rounding and saturation](int8-grid.md) · [Contents](README.md)
 <!-- /reading-navigation -->
 
 > [Reading index](README.md) · [Original](https://github.com/harvard-edge/cs249r_book/blob/2454307e28cac6e78189e0f48d5a18b1a91fe1d1/tinytorch/book/21_extensions.qmd) · [Pinned source](https://github.com/harvard-edge/cs249r_book/blob/2454307e28cac6e78189e0f48d5a18b1a91fe1d1/tinytorch/book/21_extensions.qmd)<br>
@@ -1324,5 +1324,5 @@ The central lesson of this chapter is the empirical invariant of systems enginee
 - **Dao et al.** (2022). "[FlashAttention: Fast and Memory-Efficient Exact Attention with IO-Awareness](https://arxiv.org/abs/2205.14135)." *NeurIPS*. IO-aware tiling algorithms for modern attention.
 
 <!-- reading-navigation -->
-[← Previous · INT8 quantization, rounding and saturation](int8-grid.md) · [Contents](README.md)
+[Open full HTML edition](tinytorch-extensions.html) · [← Previous · INT8 quantization, rounding and saturation](int8-grid.md) · [Contents](README.md)
 <!-- /reading-navigation -->

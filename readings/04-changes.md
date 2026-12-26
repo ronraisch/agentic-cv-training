@@ -1,5 +1,5 @@
 <!-- reading-navigation -->
-[Contents](README.md)
+[Open full HTML edition](04-changes.html) · [Contents](README.md)
 <!-- /reading-navigation -->
 
 > [Reading index](README.md) · [Original](https://github.com/swcarpentry/git-novice/blob/13568b4aa711cc24ee1373075d0b8a00abf0b453/episodes/04-changes.md) · [Pinned source](https://github.com/swcarpentry/git-novice/blob/13568b4aa711cc24ee1373075d0b8a00abf0b453/episodes/04-changes.md)<br>
@@ -828,5 +828,5 @@ $ git diff me.txt
 - Write a commit message that accurately describes your changes.
 
 <!-- reading-navigation -->
-[Contents](README.md)
+[Open full HTML edition](04-changes.html) · [Contents](README.md)
 <!-- /reading-navigation -->

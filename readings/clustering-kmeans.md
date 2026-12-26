@@ -1,5 +1,5 @@
 <!-- reading-navigation -->
-[← Previous · Gradient boosting](ensemble-gradient-boosting.md) · [Contents](README.md) · [Next · K-means in depth →](k-means.md)
+[Open full HTML edition](clustering-kmeans.html) · [← Previous · Gradient boosting](ensemble-gradient-boosting.md) · [Contents](README.md) · [Next · K-means in depth →](k-means.md)
 <!-- /reading-navigation -->
 
 > [Reading index](README.md) · [Original](https://inria.github.io/scikit-learn-mooc/python_scripts/clustering_kmeans.html) · [Pinned source](https://github.com/INRIA/scikit-learn-mooc/blob/f09e4c5e8a624611787fca45d16ba408036d06d3/jupyterlite/files/notebooks/clustering_kmeans.ipynb)<br>
@@ -637,5 +637,5 @@ assumptions** even after non-trivial preprocessing. We will see how to deal
 with more general cases later in this module.
 
 <!-- reading-navigation -->
-[← Previous · Gradient boosting](ensemble-gradient-boosting.md) · [Contents](README.md) · [Next · K-means in depth →](k-means.md)
+[Open full HTML edition](clustering-kmeans.html) · [← Previous · Gradient boosting](ensemble-gradient-boosting.md) · [Contents](README.md) · [Next · K-means in depth →](k-means.md)
 <!-- /reading-navigation -->

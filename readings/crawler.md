@@ -1,5 +1,5 @@
 <!-- reading-navigation -->
-[← Previous · Contingent: A Fully Dynamic Build System](contingent.md) · [Contents](README.md) · [Next · CS50 · HTTP and Django →](cs50-web-2020-3.md)
+[Open full HTML edition](crawler.html) · [← Previous · Contingent: A Fully Dynamic Build System](contingent.md) · [Contents](README.md) · [Next · CS50 · HTTP and Django →](cs50-web-2020-3.md)
 <!-- /reading-navigation -->
 
 > [Reading index](README.md) · [Original](https://github.com/aosabook/500lines/blob/fba689d101eb5600f5c8f4d7fd79912498e950e2/crawler/crawler.markdown) · [Pinned source](https://github.com/aosabook/500lines/blob/fba689d101eb5600f5c8f4d7fd79912498e950e2/crawler/crawler.markdown)<br>
@@ -1152,5 +1152,5 @@ Now that you know how asyncio coroutines work, you can largely forget the detail
 [^17]: Python 3.5's built-in coroutines are described in [PEP 492](https://www.python.org/dev/peps/pep-0492/), "Coroutines with async and await syntax."
 
 <!-- reading-navigation -->
-[← Previous · Contingent: A Fully Dynamic Build System](contingent.md) · [Contents](README.md) · [Next · CS50 · HTTP and Django →](cs50-web-2020-3.md)
+[Open full HTML edition](crawler.html) · [← Previous · Contingent: A Fully Dynamic Build System](contingent.md) · [Contents](README.md) · [Next · CS50 · HTTP and Django →](cs50-web-2020-3.md)
 <!-- /reading-navigation -->

@@ -1,5 +1,5 @@
 <!-- reading-navigation -->
-[Contents](README.md)
+[Open full HTML edition](uva-ae-cifar10.html) · [Contents](README.md)
 <!-- /reading-navigation -->
 
 > [Reading index](README.md) · [Original](https://github.com/phlippe/uvadlc_notebooks/blob/c7d9e18f42fee53bc8925f08ec2358371b1e9200/docs/tutorial_notebooks/tutorial9/AE_CIFAR10.ipynb) · [Pinned source](https://github.com/phlippe/uvadlc_notebooks/blob/c7d9e18f42fee53bc8925f08ec2358371b1e9200/docs/tutorial_notebooks/tutorial9/AE_CIFAR10.ipynb)<br>
@@ -890,5 +890,5 @@ In this tutorial, we have implemented our own autoencoder on small RGB images an
 ---
 
 <!-- reading-navigation -->
-[Contents](README.md)
+[Open full HTML edition](uva-ae-cifar10.html) · [Contents](README.md)
 <!-- /reading-navigation -->

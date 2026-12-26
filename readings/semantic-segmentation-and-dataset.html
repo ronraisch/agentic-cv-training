@@ -1,0 +1,310 @@
+<!doctype html><html lang="en" data-audited-render><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Semantic Segmentation and the Dataset</title><style>
+body{max-width:860px;margin:auto;padding:20px;font:18px/1.65 system-ui,sans-serif;color:#182c40}
+a{color:#065987}img,video{max-width:100%;height:auto}pre,math[display=block],table{overflow:auto;display:block}
+pre{background:#f1f6fa;padding:15px;font:15px/1.5 monospace}
+th,td{padding:6px 12px;border:1px solid #bbb}table{border-collapse:collapse}
+summary{cursor:pointer;color:#065987}blockquote{margin:12px 0;padding:8px 18px;background:#eff6fa}
+h1,h2,h3{line-height:1.25}html{overflow-wrap:anywhere}iframe{width:100%;border:0;height:680px}
+figcaption{font-size:.93em;color:#354c5d}figure{margin:1.5em auto}figure img{display:block;margin:0 auto .5em}.related{font-size:.9em}math[display=block]{text-align:center;padding-block:.35em}pre{white-space:pre}.framework{font-weight:bold;margin-bottom:-.6em}code{overflow-wrap:anywhere}</style></head><body><nav aria-label="Reading order"><a href="README.html">Reading index</a> · <a href="fcn.html">Continue to Fully Convolutional Networks →</a></nav><main><blockquote>
+<p><a href="README.html">Reading index</a> · <a href="https://github.com/d2l-ai/d2l-en/blob/23d7a5aecceee57d1292c56e90cce307f183bb0a/chapter_computer-vision/semantic-segmentation-and-dataset.md">Original</a> · <a href="https://github.com/d2l-ai/d2l-en/blob/23d7a5aecceee57d1292c56e90cce307f183bb0a/chapter_computer-vision/semantic-segmentation-and-dataset.md">Pinned source</a><br> Aston Zhang, Zachary C. Lipton, Mu Li and Alexander J. Smola · Dive into Deep Learning · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a> · sample code under modified MIT · <a href="licenses/d2l-en-LICENSE.txt">LICENSE</a> · <a href="licenses/d2l-en-LICENSE-SAMPLECODE.txt">LICENSE-SAMPLECODE</a> · <a href="licenses/d2l-en-LICENSE-SUMMARY.txt">LICENSE-SUMMARY</a><br> HTML edition. Formatting and resource links converted for this collection.</p>
+</blockquote><hr><h1 id="semantic-segmentation-and-the-dataset">Semantic Segmentation and the Dataset</h1>
+<p><a name="sec_semantic_segmentation"></a></p>
+<p>When discussing object detection tasks in <a href="bounding-box.html#sec_bbox">Object Detection and Bounding Boxes</a>–<a href="rcnn.html#sec_rcnn">Region-based CNNs (R-CNNs)</a>, rectangular bounding boxes are used to label and predict objects in images. This section will discuss the problem of <em>semantic segmentation</em>, which focuses on how to divide an image into regions belonging to different semantic classes. Different from object detection, semantic segmentation recognizes and understands what are in images in pixel level: its labeling and prediction of semantic regions are in pixel level. <a href="#fig_segmentation">fig segmentation</a> shows the labels of the dog, cat, and background of the image in semantic segmentation. Compared with in object detection, the pixel-level borders labeled in semantic segmentation are obviously more fine-grained.</p>
+<figure>
+<img src="media/51a7ffc55ff525e7fb7b2456.svg" alt="Labels of the dog, cat, and background of the image in semantic segmentation." />
+<figcaption>Labels of the dog, cat, and background of the image in semantic segmentation.</figcaption>
+</figure>
+<p><a name="fig_segmentation"></a></p>
+<h2 id="image-segmentation-and-instance-segmentation">Image Segmentation and Instance Segmentation</h2>
+<p>There are also two important tasks in the field of computer vision that are similar to semantic segmentation, namely image segmentation and instance segmentation. We will briefly distinguish them from semantic segmentation as follows.</p>
+<ul>
+<li><em>Image segmentation</em> divides an image into several constituent regions. The methods for this type of problem usually make use of the correlation between pixels in the image. It does not need label information about image pixels during training, and it cannot guarantee that the segmented regions will have the semantics that we hope to obtain during prediction. Taking the image in <a href="#fig_segmentation">fig segmentation</a> as input, image segmentation may divide the dog into two regions: one covers the mouth and eyes which are mainly black, and the other covers the rest of the body which is mainly yellow.</li>
+<li><em>Instance segmentation</em> is also called <em>simultaneous detection and segmentation</em>. It studies how to recognize the pixel-level regions of each object instance in an image. Different from semantic segmentation, instance segmentation needs to distinguish not only semantics, but also different object instances. For example, if there are two dogs in the image, instance segmentation needs to distinguish which of the two dogs a pixel belongs to.</li>
+</ul>
+<h2 id="the-pascal-voc2012-semantic-segmentation-dataset">The Pascal VOC2012 Semantic Segmentation Dataset</h2>
+<p><strong>On of the most important semantic segmentation dataset is <a href="http://host.robots.ox.ac.uk/pascal/VOC/voc2012/">Pascal VOC2012</a>.</strong> In the following, we will take a look at this dataset.</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co">#@tab mxnet</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="op">%</span>matplotlib inline</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> d2l <span class="im">import</span> mxnet <span class="im">as</span> d2l</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> mxnet <span class="im">import</span> gluon, image, np, npx</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> os</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>npx.set_np()</span></code></pre></div>
+<div class="sourceCode" id="cb2"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="co">#@tab pytorch</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="op">%</span>matplotlib inline</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> d2l <span class="im">import</span> torch <span class="im">as</span> d2l</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> torch</span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> torchvision</span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> os</span></code></pre></div>
+<p>The tar file of the dataset is about 2 GB, so it may take a while to download the file. The extracted dataset is located at <code>../data/VOCdevkit/VOC2012</code>.</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="co">#@tab all</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="co">#@save</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>d2l.DATA_HUB[<span class="st">&#39;voc2012&#39;</span>] <span class="op">=</span> (d2l.DATA_URL <span class="op">+</span> <span class="st">&#39;VOCtrainval_11-May-2012.tar&#39;</span>,</span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>                           <span class="st">&#39;4e443f8a2eca6b1dac8a6c57641b67dd40621a49&#39;</span>)</span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>voc_dir <span class="op">=</span> d2l.download_extract(<span class="st">&#39;voc2012&#39;</span>, <span class="st">&#39;VOCdevkit/VOC2012&#39;</span>)</span></code></pre></div>
+<p>After entering the path <code>../data/VOCdevkit/VOC2012</code>, we can see the different components of the dataset. The <code>ImageSets/Segmentation</code> path contains text files that specify training and test samples, while the <code>JPEGImages</code> and <code>SegmentationClass</code> paths store the input image and label for each example, respectively. The label here is also in the image format, with the same size as its labeled input image. Besides, pixels with the same color in any label image belong to the same semantic class. The following defines the <code>read_voc_images</code> function to <strong>read all the input images and labels into the memory</strong>.</p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="co">#@tab mxnet</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="co">#@save</span></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> read_voc_images(voc_dir, is_train<span class="op">=</span><span class="va">True</span>):</span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>    <span class="co">&quot;&quot;&quot;Read all VOC feature and label images.&quot;&quot;&quot;</span></span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>    txt_fname <span class="op">=</span> os.path.join(voc_dir, <span class="st">&#39;ImageSets&#39;</span>, <span class="st">&#39;Segmentation&#39;</span>,</span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>                             <span class="st">&#39;train.txt&#39;</span> <span class="cf">if</span> is_train <span class="cf">else</span> <span class="st">&#39;val.txt&#39;</span>)</span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>    <span class="cf">with</span> <span class="bu">open</span>(txt_fname, <span class="st">&#39;r&#39;</span>) <span class="im">as</span> f:</span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a>        images <span class="op">=</span> f.read().split()</span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a>    features, labels <span class="op">=</span> [], []</span>
+<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> i, fname <span class="kw">in</span> <span class="bu">enumerate</span>(images):</span>
+<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a>        features.append(image.imread(os.path.join(</span>
+<span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a>            voc_dir, <span class="st">&#39;JPEGImages&#39;</span>, <span class="ss">f&#39;</span><span class="sc">{</span>fname<span class="sc">}</span><span class="ss">.jpg&#39;</span>)))</span>
+<span id="cb4-13"><a href="#cb4-13" aria-hidden="true" tabindex="-1"></a>        labels.append(image.imread(os.path.join(</span>
+<span id="cb4-14"><a href="#cb4-14" aria-hidden="true" tabindex="-1"></a>            voc_dir, <span class="st">&#39;SegmentationClass&#39;</span>, <span class="ss">f&#39;</span><span class="sc">{</span>fname<span class="sc">}</span><span class="ss">.png&#39;</span>)))</span>
+<span id="cb4-15"><a href="#cb4-15" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> features, labels</span>
+<span id="cb4-16"><a href="#cb4-16" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-17"><a href="#cb4-17" aria-hidden="true" tabindex="-1"></a>train_features, train_labels <span class="op">=</span> read_voc_images(voc_dir, <span class="va">True</span>)</span></code></pre></div>
+<div class="sourceCode" id="cb5"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="co">#@tab pytorch</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="co">#@save</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> read_voc_images(voc_dir, is_train<span class="op">=</span><span class="va">True</span>):</span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>    <span class="co">&quot;&quot;&quot;Read all VOC feature and label images.&quot;&quot;&quot;</span></span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>    txt_fname <span class="op">=</span> os.path.join(voc_dir, <span class="st">&#39;ImageSets&#39;</span>, <span class="st">&#39;Segmentation&#39;</span>,</span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>                             <span class="st">&#39;train.txt&#39;</span> <span class="cf">if</span> is_train <span class="cf">else</span> <span class="st">&#39;val.txt&#39;</span>)</span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>    mode <span class="op">=</span> torchvision.io.image.ImageReadMode.RGB</span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>    <span class="cf">with</span> <span class="bu">open</span>(txt_fname, <span class="st">&#39;r&#39;</span>) <span class="im">as</span> f:</span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a>        images <span class="op">=</span> f.read().split()</span>
+<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a>    features, labels <span class="op">=</span> [], []</span>
+<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> i, fname <span class="kw">in</span> <span class="bu">enumerate</span>(images):</span>
+<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a>        features.append(torchvision.io.read_image(os.path.join(</span>
+<span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a>            voc_dir, <span class="st">&#39;JPEGImages&#39;</span>, <span class="ss">f&#39;</span><span class="sc">{</span>fname<span class="sc">}</span><span class="ss">.jpg&#39;</span>)))</span>
+<span id="cb5-14"><a href="#cb5-14" aria-hidden="true" tabindex="-1"></a>        labels.append(torchvision.io.read_image(os.path.join(</span>
+<span id="cb5-15"><a href="#cb5-15" aria-hidden="true" tabindex="-1"></a>            voc_dir, <span class="st">&#39;SegmentationClass&#39;</span> ,<span class="ss">f&#39;</span><span class="sc">{</span>fname<span class="sc">}</span><span class="ss">.png&#39;</span>), mode))</span>
+<span id="cb5-16"><a href="#cb5-16" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> features, labels</span>
+<span id="cb5-17"><a href="#cb5-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-18"><a href="#cb5-18" aria-hidden="true" tabindex="-1"></a>train_features, train_labels <span class="op">=</span> read_voc_images(voc_dir, <span class="va">True</span>)</span></code></pre></div>
+<p>We <strong>draw the first five input images and their labels</strong>. In the label images, white and black represent borders and background, respectively, while the other colors correspond to different classes.</p>
+<div class="sourceCode" id="cb6"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="co">#@tab mxnet</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>n <span class="op">=</span> <span class="dv">5</span></span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>imgs <span class="op">=</span> train_features[:n] <span class="op">+</span> train_labels[:n]</span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>d2l.show_images(imgs, <span class="dv">2</span>, n)<span class="op">;</span></span></code></pre></div>
+<div class="sourceCode" id="cb7"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="co">#@tab pytorch</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>n <span class="op">=</span> <span class="dv">5</span></span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>imgs <span class="op">=</span> train_features[:n] <span class="op">+</span> train_labels[:n]</span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>imgs <span class="op">=</span> [img.permute(<span class="dv">1</span>,<span class="dv">2</span>,<span class="dv">0</span>) <span class="cf">for</span> img <span class="kw">in</span> imgs]</span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>d2l.show_images(imgs, <span class="dv">2</span>, n)<span class="op">;</span></span></code></pre></div>
+<p>Next, we <strong>enumerate the RGB color values and class names</strong> for all the labels in this dataset.</p>
+<div class="sourceCode" id="cb8"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="co">#@tab all</span></span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a><span class="co">#@save</span></span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>VOC_COLORMAP <span class="op">=</span> [[<span class="dv">0</span>, <span class="dv">0</span>, <span class="dv">0</span>], [<span class="dv">128</span>, <span class="dv">0</span>, <span class="dv">0</span>], [<span class="dv">0</span>, <span class="dv">128</span>, <span class="dv">0</span>], [<span class="dv">128</span>, <span class="dv">128</span>, <span class="dv">0</span>],</span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a>                [<span class="dv">0</span>, <span class="dv">0</span>, <span class="dv">128</span>], [<span class="dv">128</span>, <span class="dv">0</span>, <span class="dv">128</span>], [<span class="dv">0</span>, <span class="dv">128</span>, <span class="dv">128</span>], [<span class="dv">128</span>, <span class="dv">128</span>, <span class="dv">128</span>],</span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a>                [<span class="dv">64</span>, <span class="dv">0</span>, <span class="dv">0</span>], [<span class="dv">192</span>, <span class="dv">0</span>, <span class="dv">0</span>], [<span class="dv">64</span>, <span class="dv">128</span>, <span class="dv">0</span>], [<span class="dv">192</span>, <span class="dv">128</span>, <span class="dv">0</span>],</span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a>                [<span class="dv">64</span>, <span class="dv">0</span>, <span class="dv">128</span>], [<span class="dv">192</span>, <span class="dv">0</span>, <span class="dv">128</span>], [<span class="dv">64</span>, <span class="dv">128</span>, <span class="dv">128</span>], [<span class="dv">192</span>, <span class="dv">128</span>, <span class="dv">128</span>],</span>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a>                [<span class="dv">0</span>, <span class="dv">64</span>, <span class="dv">0</span>], [<span class="dv">128</span>, <span class="dv">64</span>, <span class="dv">0</span>], [<span class="dv">0</span>, <span class="dv">192</span>, <span class="dv">0</span>], [<span class="dv">128</span>, <span class="dv">192</span>, <span class="dv">0</span>],</span>
+<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a>                [<span class="dv">0</span>, <span class="dv">64</span>, <span class="dv">128</span>]]</span>
+<span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-10"><a href="#cb8-10" aria-hidden="true" tabindex="-1"></a><span class="co">#@save</span></span>
+<span id="cb8-11"><a href="#cb8-11" aria-hidden="true" tabindex="-1"></a>VOC_CLASSES <span class="op">=</span> [<span class="st">&#39;background&#39;</span>, <span class="st">&#39;aeroplane&#39;</span>, <span class="st">&#39;bicycle&#39;</span>, <span class="st">&#39;bird&#39;</span>, <span class="st">&#39;boat&#39;</span>,</span>
+<span id="cb8-12"><a href="#cb8-12" aria-hidden="true" tabindex="-1"></a>               <span class="st">&#39;bottle&#39;</span>, <span class="st">&#39;bus&#39;</span>, <span class="st">&#39;car&#39;</span>, <span class="st">&#39;cat&#39;</span>, <span class="st">&#39;chair&#39;</span>, <span class="st">&#39;cow&#39;</span>,</span>
+<span id="cb8-13"><a href="#cb8-13" aria-hidden="true" tabindex="-1"></a>               <span class="st">&#39;diningtable&#39;</span>, <span class="st">&#39;dog&#39;</span>, <span class="st">&#39;horse&#39;</span>, <span class="st">&#39;motorbike&#39;</span>, <span class="st">&#39;person&#39;</span>,</span>
+<span id="cb8-14"><a href="#cb8-14" aria-hidden="true" tabindex="-1"></a>               <span class="st">&#39;potted plant&#39;</span>, <span class="st">&#39;sheep&#39;</span>, <span class="st">&#39;sofa&#39;</span>, <span class="st">&#39;train&#39;</span>, <span class="st">&#39;tv/monitor&#39;</span>]</span></code></pre></div>
+<p>With the two constants defined above, we can conveniently <strong>find the class index for each pixel in a label</strong>. We define the <code>voc_colormap2label</code> function to build the mapping from the above RGB color values to class indices, and the <code>voc_label_indices</code> function to map any RGB values to their class indices in this Pascal VOC2012 dataset.</p>
+<div class="sourceCode" id="cb9"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="co">#@tab mxnet</span></span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a><span class="co">#@save</span></span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> voc_colormap2label():</span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>    <span class="co">&quot;&quot;&quot;Build the mapping from RGB to class indices for VOC labels.&quot;&quot;&quot;</span></span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a>    colormap2label <span class="op">=</span> np.zeros(<span class="dv">256</span> <span class="op">**</span> <span class="dv">3</span>)</span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> i, colormap <span class="kw">in</span> <span class="bu">enumerate</span>(VOC_COLORMAP):</span>
+<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a>        colormap2label[</span>
+<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a>            (colormap[<span class="dv">0</span>] <span class="op">*</span> <span class="dv">256</span> <span class="op">+</span> colormap[<span class="dv">1</span>]) <span class="op">*</span> <span class="dv">256</span> <span class="op">+</span> colormap[<span class="dv">2</span>]] <span class="op">=</span> i</span>
+<span id="cb9-9"><a href="#cb9-9" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> colormap2label</span>
+<span id="cb9-10"><a href="#cb9-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-11"><a href="#cb9-11" aria-hidden="true" tabindex="-1"></a><span class="co">#@save</span></span>
+<span id="cb9-12"><a href="#cb9-12" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> voc_label_indices(colormap, colormap2label):</span>
+<span id="cb9-13"><a href="#cb9-13" aria-hidden="true" tabindex="-1"></a>    <span class="co">&quot;&quot;&quot;Map any RGB values in VOC labels to their class indices.&quot;&quot;&quot;</span></span>
+<span id="cb9-14"><a href="#cb9-14" aria-hidden="true" tabindex="-1"></a>    colormap <span class="op">=</span> colormap.astype(np.int32)</span>
+<span id="cb9-15"><a href="#cb9-15" aria-hidden="true" tabindex="-1"></a>    idx <span class="op">=</span> ((colormap[:, :, <span class="dv">0</span>] <span class="op">*</span> <span class="dv">256</span> <span class="op">+</span> colormap[:, :, <span class="dv">1</span>]) <span class="op">*</span> <span class="dv">256</span></span>
+<span id="cb9-16"><a href="#cb9-16" aria-hidden="true" tabindex="-1"></a>           <span class="op">+</span> colormap[:, :, <span class="dv">2</span>])</span>
+<span id="cb9-17"><a href="#cb9-17" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> colormap2label[idx]</span></code></pre></div>
+<div class="sourceCode" id="cb10"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="co">#@tab pytorch</span></span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a><span class="co">#@save</span></span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> voc_colormap2label():</span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a>    <span class="co">&quot;&quot;&quot;Build the mapping from RGB to class indices for VOC labels.&quot;&quot;&quot;</span></span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a>    colormap2label <span class="op">=</span> torch.zeros(<span class="dv">256</span> <span class="op">**</span> <span class="dv">3</span>, dtype<span class="op">=</span>torch.<span class="bu">long</span>)</span>
+<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> i, colormap <span class="kw">in</span> <span class="bu">enumerate</span>(VOC_COLORMAP):</span>
+<span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a>        colormap2label[</span>
+<span id="cb10-8"><a href="#cb10-8" aria-hidden="true" tabindex="-1"></a>            (colormap[<span class="dv">0</span>] <span class="op">*</span> <span class="dv">256</span> <span class="op">+</span> colormap[<span class="dv">1</span>]) <span class="op">*</span> <span class="dv">256</span> <span class="op">+</span> colormap[<span class="dv">2</span>]] <span class="op">=</span> i</span>
+<span id="cb10-9"><a href="#cb10-9" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> colormap2label</span>
+<span id="cb10-10"><a href="#cb10-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-11"><a href="#cb10-11" aria-hidden="true" tabindex="-1"></a><span class="co">#@save</span></span>
+<span id="cb10-12"><a href="#cb10-12" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> voc_label_indices(colormap, colormap2label):</span>
+<span id="cb10-13"><a href="#cb10-13" aria-hidden="true" tabindex="-1"></a>    <span class="co">&quot;&quot;&quot;Map any RGB values in VOC labels to their class indices.&quot;&quot;&quot;</span></span>
+<span id="cb10-14"><a href="#cb10-14" aria-hidden="true" tabindex="-1"></a>    colormap <span class="op">=</span> colormap.permute(<span class="dv">1</span>, <span class="dv">2</span>, <span class="dv">0</span>).numpy().astype(<span class="st">&#39;int32&#39;</span>)</span>
+<span id="cb10-15"><a href="#cb10-15" aria-hidden="true" tabindex="-1"></a>    idx <span class="op">=</span> ((colormap[:, :, <span class="dv">0</span>] <span class="op">*</span> <span class="dv">256</span> <span class="op">+</span> colormap[:, :, <span class="dv">1</span>]) <span class="op">*</span> <span class="dv">256</span></span>
+<span id="cb10-16"><a href="#cb10-16" aria-hidden="true" tabindex="-1"></a>           <span class="op">+</span> colormap[:, :, <span class="dv">2</span>])</span>
+<span id="cb10-17"><a href="#cb10-17" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> colormap2label[idx]</span></code></pre></div>
+<p><strong>For example</strong>, in the first example image, the class index for the front part of the airplane is 1, while the background index is 0.</p>
+<div class="sourceCode" id="cb11"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="co">#@tab all</span></span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>y <span class="op">=</span> voc_label_indices(train_labels[<span class="dv">0</span>], voc_colormap2label())</span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>y[<span class="dv">105</span>:<span class="dv">115</span>, <span class="dv">130</span>:<span class="dv">140</span>], VOC_CLASSES[<span class="dv">1</span>]</span></code></pre></div>
+<h3 id="data-preprocessing">Data Preprocessing</h3>
+<p>In previous experiments such as in <a href="https://github.com/d2l-ai/d2l-en/blob/23d7a5aecceee57d1292c56e90cce307f183bb0a/chapter_convolutional-modern/alexnet.md">alexnet ↗</a>–<a href="https://github.com/d2l-ai/d2l-en/blob/23d7a5aecceee57d1292c56e90cce307f183bb0a/chapter_convolutional-modern/googlenet.md">googlenet ↗</a>, images are rescaled to fit the model’s required input shape. However, in semantic segmentation, doing so requires rescaling the predicted pixel classes back to the original shape of the input image. Such rescaling may be inaccurate, especially for segmented regions with different classes. To avoid this issue, we crop the image to a <em>fixed</em> shape instead of rescaling. Specifically, <strong>using random cropping from image augmentation, we crop the same area of the input image and the label</strong>.</p>
+<div class="sourceCode" id="cb12"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="co">#@tab mxnet</span></span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a><span class="co">#@save</span></span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> voc_rand_crop(feature, label, height, width):</span>
+<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a>    <span class="co">&quot;&quot;&quot;Randomly crop both feature and label images.&quot;&quot;&quot;</span></span>
+<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a>    feature, rect <span class="op">=</span> image.random_crop(feature, (width, height))</span>
+<span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a>    label <span class="op">=</span> image.fixed_crop(label, <span class="op">*</span>rect)</span>
+<span id="cb12-7"><a href="#cb12-7" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> feature, label</span></code></pre></div>
+<div class="sourceCode" id="cb13"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="co">#@tab pytorch</span></span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a><span class="co">#@save</span></span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> voc_rand_crop(feature, label, height, width):</span>
+<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a>    <span class="co">&quot;&quot;&quot;Randomly crop both feature and label images.&quot;&quot;&quot;</span></span>
+<span id="cb13-5"><a href="#cb13-5" aria-hidden="true" tabindex="-1"></a>    rect <span class="op">=</span> torchvision.transforms.RandomCrop.get_params(</span>
+<span id="cb13-6"><a href="#cb13-6" aria-hidden="true" tabindex="-1"></a>        feature, (height, width))</span>
+<span id="cb13-7"><a href="#cb13-7" aria-hidden="true" tabindex="-1"></a>    feature <span class="op">=</span> torchvision.transforms.functional.crop(feature, <span class="op">*</span>rect)</span>
+<span id="cb13-8"><a href="#cb13-8" aria-hidden="true" tabindex="-1"></a>    label <span class="op">=</span> torchvision.transforms.functional.crop(label, <span class="op">*</span>rect)</span>
+<span id="cb13-9"><a href="#cb13-9" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> feature, label</span></code></pre></div>
+<div class="sourceCode" id="cb14"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="co">#@tab mxnet</span></span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a>imgs <span class="op">=</span> []</span>
+<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> _ <span class="kw">in</span> <span class="bu">range</span>(n):</span>
+<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a>    imgs <span class="op">+=</span> voc_rand_crop(train_features[<span class="dv">0</span>], train_labels[<span class="dv">0</span>], <span class="dv">200</span>, <span class="dv">300</span>)</span>
+<span id="cb14-5"><a href="#cb14-5" aria-hidden="true" tabindex="-1"></a>d2l.show_images(imgs[::<span class="dv">2</span>] <span class="op">+</span> imgs[<span class="dv">1</span>::<span class="dv">2</span>], <span class="dv">2</span>, n)<span class="op">;</span></span></code></pre></div>
+<div class="sourceCode" id="cb15"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="co">#@tab pytorch</span></span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a>imgs <span class="op">=</span> []</span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> _ <span class="kw">in</span> <span class="bu">range</span>(n):</span>
+<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a>    imgs <span class="op">+=</span> voc_rand_crop(train_features[<span class="dv">0</span>], train_labels[<span class="dv">0</span>], <span class="dv">200</span>, <span class="dv">300</span>)</span>
+<span id="cb15-5"><a href="#cb15-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb15-6"><a href="#cb15-6" aria-hidden="true" tabindex="-1"></a>imgs <span class="op">=</span> [img.permute(<span class="dv">1</span>, <span class="dv">2</span>, <span class="dv">0</span>) <span class="cf">for</span> img <span class="kw">in</span> imgs]</span>
+<span id="cb15-7"><a href="#cb15-7" aria-hidden="true" tabindex="-1"></a>d2l.show_images(imgs[::<span class="dv">2</span>] <span class="op">+</span> imgs[<span class="dv">1</span>::<span class="dv">2</span>], <span class="dv">2</span>, n)<span class="op">;</span></span></code></pre></div>
+<h3 id="custom-semantic-segmentation-dataset-class"><strong>Custom Semantic Segmentation Dataset Class</strong></h3>
+<p>We define a custom semantic segmentation dataset class <code>VOCSegDataset</code> by inheriting the <code>Dataset</code> class provided by high-level APIs. By implementing the <code>__getitem__</code> function, we can arbitrarily access the input image indexed as <code>idx</code> in the dataset and the class index of each pixel in this image. Since some images in the dataset have a smaller size than the output size of random cropping, these examples are filtered out by a custom <code>filter</code> function. In addition, we also define the <code>normalize_image</code> function to standardize the values of the three RGB channels of input images.</p>
+<div class="sourceCode" id="cb16"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="co">#@tab mxnet</span></span>
+<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a><span class="co">#@save</span></span>
+<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> VOCSegDataset(gluon.data.Dataset):</span>
+<span id="cb16-4"><a href="#cb16-4" aria-hidden="true" tabindex="-1"></a>    <span class="co">&quot;&quot;&quot;A customized dataset to load the VOC dataset.&quot;&quot;&quot;</span></span>
+<span id="cb16-5"><a href="#cb16-5" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> <span class="fu">__init__</span>(<span class="va">self</span>, is_train, crop_size, voc_dir):</span>
+<span id="cb16-6"><a href="#cb16-6" aria-hidden="true" tabindex="-1"></a>        <span class="va">self</span>.rgb_mean <span class="op">=</span> np.array([<span class="fl">0.485</span>, <span class="fl">0.456</span>, <span class="fl">0.406</span>])</span>
+<span id="cb16-7"><a href="#cb16-7" aria-hidden="true" tabindex="-1"></a>        <span class="va">self</span>.rgb_std <span class="op">=</span> np.array([<span class="fl">0.229</span>, <span class="fl">0.224</span>, <span class="fl">0.225</span>])</span>
+<span id="cb16-8"><a href="#cb16-8" aria-hidden="true" tabindex="-1"></a>        <span class="va">self</span>.crop_size <span class="op">=</span> crop_size</span>
+<span id="cb16-9"><a href="#cb16-9" aria-hidden="true" tabindex="-1"></a>        features, labels <span class="op">=</span> read_voc_images(voc_dir, is_train<span class="op">=</span>is_train)</span>
+<span id="cb16-10"><a href="#cb16-10" aria-hidden="true" tabindex="-1"></a>        <span class="va">self</span>.features <span class="op">=</span> [<span class="va">self</span>.normalize_image(feature)</span>
+<span id="cb16-11"><a href="#cb16-11" aria-hidden="true" tabindex="-1"></a>                         <span class="cf">for</span> feature <span class="kw">in</span> <span class="va">self</span>.<span class="bu">filter</span>(features)]</span>
+<span id="cb16-12"><a href="#cb16-12" aria-hidden="true" tabindex="-1"></a>        <span class="va">self</span>.labels <span class="op">=</span> <span class="va">self</span>.<span class="bu">filter</span>(labels)</span>
+<span id="cb16-13"><a href="#cb16-13" aria-hidden="true" tabindex="-1"></a>        <span class="va">self</span>.colormap2label <span class="op">=</span> voc_colormap2label()</span>
+<span id="cb16-14"><a href="#cb16-14" aria-hidden="true" tabindex="-1"></a>        <span class="bu">print</span>(<span class="st">&#39;read &#39;</span> <span class="op">+</span> <span class="bu">str</span>(<span class="bu">len</span>(<span class="va">self</span>.features)) <span class="op">+</span> <span class="st">&#39; examples&#39;</span>)</span>
+<span id="cb16-15"><a href="#cb16-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-16"><a href="#cb16-16" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> normalize_image(<span class="va">self</span>, img):</span>
+<span id="cb16-17"><a href="#cb16-17" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> (img.astype(<span class="st">&#39;float32&#39;</span>) <span class="op">/</span> <span class="dv">255</span> <span class="op">-</span> <span class="va">self</span>.rgb_mean) <span class="op">/</span> <span class="va">self</span>.rgb_std</span>
+<span id="cb16-18"><a href="#cb16-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-19"><a href="#cb16-19" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> <span class="bu">filter</span>(<span class="va">self</span>, imgs):</span>
+<span id="cb16-20"><a href="#cb16-20" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> [img <span class="cf">for</span> img <span class="kw">in</span> imgs <span class="cf">if</span> (</span>
+<span id="cb16-21"><a href="#cb16-21" aria-hidden="true" tabindex="-1"></a>            img.shape[<span class="dv">0</span>] <span class="op">&gt;=</span> <span class="va">self</span>.crop_size[<span class="dv">0</span>] <span class="kw">and</span></span>
+<span id="cb16-22"><a href="#cb16-22" aria-hidden="true" tabindex="-1"></a>            img.shape[<span class="dv">1</span>] <span class="op">&gt;=</span> <span class="va">self</span>.crop_size[<span class="dv">1</span>])]</span>
+<span id="cb16-23"><a href="#cb16-23" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-24"><a href="#cb16-24" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> <span class="fu">__getitem__</span>(<span class="va">self</span>, idx):</span>
+<span id="cb16-25"><a href="#cb16-25" aria-hidden="true" tabindex="-1"></a>        feature, label <span class="op">=</span> voc_rand_crop(<span class="va">self</span>.features[idx], <span class="va">self</span>.labels[idx],</span>
+<span id="cb16-26"><a href="#cb16-26" aria-hidden="true" tabindex="-1"></a>                                       <span class="op">*</span><span class="va">self</span>.crop_size)</span>
+<span id="cb16-27"><a href="#cb16-27" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> (feature.transpose(<span class="dv">2</span>, <span class="dv">0</span>, <span class="dv">1</span>),</span>
+<span id="cb16-28"><a href="#cb16-28" aria-hidden="true" tabindex="-1"></a>                voc_label_indices(label, <span class="va">self</span>.colormap2label))</span>
+<span id="cb16-29"><a href="#cb16-29" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-30"><a href="#cb16-30" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> <span class="fu">__len__</span>(<span class="va">self</span>):</span>
+<span id="cb16-31"><a href="#cb16-31" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="bu">len</span>(<span class="va">self</span>.features)</span></code></pre></div>
+<div class="sourceCode" id="cb17"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="co">#@tab pytorch</span></span>
+<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a><span class="co">#@save</span></span>
+<span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> VOCSegDataset(torch.utils.data.Dataset):</span>
+<span id="cb17-4"><a href="#cb17-4" aria-hidden="true" tabindex="-1"></a>    <span class="co">&quot;&quot;&quot;A customized dataset to load the VOC dataset.&quot;&quot;&quot;</span></span>
+<span id="cb17-5"><a href="#cb17-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb17-6"><a href="#cb17-6" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> <span class="fu">__init__</span>(<span class="va">self</span>, is_train, crop_size, voc_dir):</span>
+<span id="cb17-7"><a href="#cb17-7" aria-hidden="true" tabindex="-1"></a>        <span class="va">self</span>.transform <span class="op">=</span> torchvision.transforms.Normalize(</span>
+<span id="cb17-8"><a href="#cb17-8" aria-hidden="true" tabindex="-1"></a>            mean<span class="op">=</span>[<span class="fl">0.485</span>, <span class="fl">0.456</span>, <span class="fl">0.406</span>], std<span class="op">=</span>[<span class="fl">0.229</span>, <span class="fl">0.224</span>, <span class="fl">0.225</span>])</span>
+<span id="cb17-9"><a href="#cb17-9" aria-hidden="true" tabindex="-1"></a>        <span class="va">self</span>.crop_size <span class="op">=</span> crop_size</span>
+<span id="cb17-10"><a href="#cb17-10" aria-hidden="true" tabindex="-1"></a>        features, labels <span class="op">=</span> read_voc_images(voc_dir, is_train<span class="op">=</span>is_train)</span>
+<span id="cb17-11"><a href="#cb17-11" aria-hidden="true" tabindex="-1"></a>        <span class="va">self</span>.features <span class="op">=</span> [<span class="va">self</span>.normalize_image(feature)</span>
+<span id="cb17-12"><a href="#cb17-12" aria-hidden="true" tabindex="-1"></a>                         <span class="cf">for</span> feature <span class="kw">in</span> <span class="va">self</span>.<span class="bu">filter</span>(features)]</span>
+<span id="cb17-13"><a href="#cb17-13" aria-hidden="true" tabindex="-1"></a>        <span class="va">self</span>.labels <span class="op">=</span> <span class="va">self</span>.<span class="bu">filter</span>(labels)</span>
+<span id="cb17-14"><a href="#cb17-14" aria-hidden="true" tabindex="-1"></a>        <span class="va">self</span>.colormap2label <span class="op">=</span> voc_colormap2label()</span>
+<span id="cb17-15"><a href="#cb17-15" aria-hidden="true" tabindex="-1"></a>        <span class="bu">print</span>(<span class="st">&#39;read &#39;</span> <span class="op">+</span> <span class="bu">str</span>(<span class="bu">len</span>(<span class="va">self</span>.features)) <span class="op">+</span> <span class="st">&#39; examples&#39;</span>)</span>
+<span id="cb17-16"><a href="#cb17-16" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb17-17"><a href="#cb17-17" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> normalize_image(<span class="va">self</span>, img):</span>
+<span id="cb17-18"><a href="#cb17-18" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="va">self</span>.transform(img.<span class="bu">float</span>() <span class="op">/</span> <span class="dv">255</span>)</span>
+<span id="cb17-19"><a href="#cb17-19" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb17-20"><a href="#cb17-20" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> <span class="bu">filter</span>(<span class="va">self</span>, imgs):</span>
+<span id="cb17-21"><a href="#cb17-21" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> [img <span class="cf">for</span> img <span class="kw">in</span> imgs <span class="cf">if</span> (</span>
+<span id="cb17-22"><a href="#cb17-22" aria-hidden="true" tabindex="-1"></a>            img.shape[<span class="dv">1</span>] <span class="op">&gt;=</span> <span class="va">self</span>.crop_size[<span class="dv">0</span>] <span class="kw">and</span></span>
+<span id="cb17-23"><a href="#cb17-23" aria-hidden="true" tabindex="-1"></a>            img.shape[<span class="dv">2</span>] <span class="op">&gt;=</span> <span class="va">self</span>.crop_size[<span class="dv">1</span>])]</span>
+<span id="cb17-24"><a href="#cb17-24" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb17-25"><a href="#cb17-25" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> <span class="fu">__getitem__</span>(<span class="va">self</span>, idx):</span>
+<span id="cb17-26"><a href="#cb17-26" aria-hidden="true" tabindex="-1"></a>        feature, label <span class="op">=</span> voc_rand_crop(<span class="va">self</span>.features[idx], <span class="va">self</span>.labels[idx],</span>
+<span id="cb17-27"><a href="#cb17-27" aria-hidden="true" tabindex="-1"></a>                                       <span class="op">*</span><span class="va">self</span>.crop_size)</span>
+<span id="cb17-28"><a href="#cb17-28" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> (feature, voc_label_indices(label, <span class="va">self</span>.colormap2label))</span>
+<span id="cb17-29"><a href="#cb17-29" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb17-30"><a href="#cb17-30" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> <span class="fu">__len__</span>(<span class="va">self</span>):</span>
+<span id="cb17-31"><a href="#cb17-31" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="bu">len</span>(<span class="va">self</span>.features)</span></code></pre></div>
+<h3 id="reading-the-dataset"><strong>Reading the Dataset</strong></h3>
+<p>We use the custom <code>VOCSegDatase</code>t class to create instances of the training set and test set, respectively. Suppose that we specify that the output shape of randomly cropped images is <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>320</mn><mo>×</mo><mn>480</mn></mrow><annotation encoding="application/x-tex">320\times 480</annotation></semantics></math>. Below we can view the number of examples that are retained in the training set and test set.</p>
+<div class="sourceCode" id="cb18"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="co">#@tab all</span></span>
+<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a>crop_size <span class="op">=</span> (<span class="dv">320</span>, <span class="dv">480</span>)</span>
+<span id="cb18-3"><a href="#cb18-3" aria-hidden="true" tabindex="-1"></a>voc_train <span class="op">=</span> VOCSegDataset(<span class="va">True</span>, crop_size, voc_dir)</span>
+<span id="cb18-4"><a href="#cb18-4" aria-hidden="true" tabindex="-1"></a>voc_test <span class="op">=</span> VOCSegDataset(<span class="va">False</span>, crop_size, voc_dir)</span></code></pre></div>
+<p>Setting the batch size to 64, we define the data iterator for the training set. Let’s print the shape of the first minibatch. Different from in image classification or object detection, labels here are three-dimensional tensors.</p>
+<div class="sourceCode" id="cb19"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="co">#@tab mxnet</span></span>
+<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a>batch_size <span class="op">=</span> <span class="dv">64</span></span>
+<span id="cb19-3"><a href="#cb19-3" aria-hidden="true" tabindex="-1"></a>train_iter <span class="op">=</span> gluon.data.DataLoader(voc_train, batch_size, shuffle<span class="op">=</span><span class="va">True</span>,</span>
+<span id="cb19-4"><a href="#cb19-4" aria-hidden="true" tabindex="-1"></a>                                   last_batch<span class="op">=</span><span class="st">&#39;discard&#39;</span>,</span>
+<span id="cb19-5"><a href="#cb19-5" aria-hidden="true" tabindex="-1"></a>                                   num_workers<span class="op">=</span>d2l.get_dataloader_workers())</span>
+<span id="cb19-6"><a href="#cb19-6" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> X, Y <span class="kw">in</span> train_iter:</span>
+<span id="cb19-7"><a href="#cb19-7" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(X.shape)</span>
+<span id="cb19-8"><a href="#cb19-8" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(Y.shape)</span>
+<span id="cb19-9"><a href="#cb19-9" aria-hidden="true" tabindex="-1"></a>    <span class="cf">break</span></span></code></pre></div>
+<div class="sourceCode" id="cb20"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a><span class="co">#@tab pytorch</span></span>
+<span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a>batch_size <span class="op">=</span> <span class="dv">64</span></span>
+<span id="cb20-3"><a href="#cb20-3" aria-hidden="true" tabindex="-1"></a>train_iter <span class="op">=</span> torch.utils.data.DataLoader(voc_train, batch_size, shuffle<span class="op">=</span><span class="va">True</span>,</span>
+<span id="cb20-4"><a href="#cb20-4" aria-hidden="true" tabindex="-1"></a>                                    drop_last<span class="op">=</span><span class="va">True</span>,</span>
+<span id="cb20-5"><a href="#cb20-5" aria-hidden="true" tabindex="-1"></a>                                    num_workers<span class="op">=</span>d2l.get_dataloader_workers())</span>
+<span id="cb20-6"><a href="#cb20-6" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> X, Y <span class="kw">in</span> train_iter:</span>
+<span id="cb20-7"><a href="#cb20-7" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(X.shape)</span>
+<span id="cb20-8"><a href="#cb20-8" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(Y.shape)</span>
+<span id="cb20-9"><a href="#cb20-9" aria-hidden="true" tabindex="-1"></a>    <span class="cf">break</span></span></code></pre></div>
+<h3 id="putting-it-all-together"><strong>Putting It All Together</strong></h3>
+<p>Finally, we define the following <code>load_data_voc</code> function to download and read the Pascal VOC2012 semantic segmentation dataset. It returns data iterators for both the training and test datasets.</p>
+<div class="sourceCode" id="cb21"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a><span class="co">#@tab mxnet</span></span>
+<span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a><span class="co">#@save</span></span>
+<span id="cb21-3"><a href="#cb21-3" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> load_data_voc(batch_size, crop_size):</span>
+<span id="cb21-4"><a href="#cb21-4" aria-hidden="true" tabindex="-1"></a>    <span class="co">&quot;&quot;&quot;Load the VOC semantic segmentation dataset.&quot;&quot;&quot;</span></span>
+<span id="cb21-5"><a href="#cb21-5" aria-hidden="true" tabindex="-1"></a>    voc_dir <span class="op">=</span> d2l.download_extract(<span class="st">&#39;voc2012&#39;</span>, os.path.join(</span>
+<span id="cb21-6"><a href="#cb21-6" aria-hidden="true" tabindex="-1"></a>        <span class="st">&#39;VOCdevkit&#39;</span>, <span class="st">&#39;VOC2012&#39;</span>))</span>
+<span id="cb21-7"><a href="#cb21-7" aria-hidden="true" tabindex="-1"></a>    num_workers <span class="op">=</span> d2l.get_dataloader_workers()</span>
+<span id="cb21-8"><a href="#cb21-8" aria-hidden="true" tabindex="-1"></a>    train_iter <span class="op">=</span> gluon.data.DataLoader(</span>
+<span id="cb21-9"><a href="#cb21-9" aria-hidden="true" tabindex="-1"></a>        VOCSegDataset(<span class="va">True</span>, crop_size, voc_dir), batch_size,</span>
+<span id="cb21-10"><a href="#cb21-10" aria-hidden="true" tabindex="-1"></a>        shuffle<span class="op">=</span><span class="va">True</span>, last_batch<span class="op">=</span><span class="st">&#39;discard&#39;</span>, num_workers<span class="op">=</span>num_workers)</span>
+<span id="cb21-11"><a href="#cb21-11" aria-hidden="true" tabindex="-1"></a>    test_iter <span class="op">=</span> gluon.data.DataLoader(</span>
+<span id="cb21-12"><a href="#cb21-12" aria-hidden="true" tabindex="-1"></a>        VOCSegDataset(<span class="va">False</span>, crop_size, voc_dir), batch_size,</span>
+<span id="cb21-13"><a href="#cb21-13" aria-hidden="true" tabindex="-1"></a>        last_batch<span class="op">=</span><span class="st">&#39;discard&#39;</span>, num_workers<span class="op">=</span>num_workers)</span>
+<span id="cb21-14"><a href="#cb21-14" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> train_iter, test_iter</span></code></pre></div>
+<div class="sourceCode" id="cb22"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a><span class="co">#@tab pytorch</span></span>
+<span id="cb22-2"><a href="#cb22-2" aria-hidden="true" tabindex="-1"></a><span class="co">#@save</span></span>
+<span id="cb22-3"><a href="#cb22-3" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> load_data_voc(batch_size, crop_size):</span>
+<span id="cb22-4"><a href="#cb22-4" aria-hidden="true" tabindex="-1"></a>    <span class="co">&quot;&quot;&quot;Load the VOC semantic segmentation dataset.&quot;&quot;&quot;</span></span>
+<span id="cb22-5"><a href="#cb22-5" aria-hidden="true" tabindex="-1"></a>    voc_dir <span class="op">=</span> d2l.download_extract(<span class="st">&#39;voc2012&#39;</span>, os.path.join(</span>
+<span id="cb22-6"><a href="#cb22-6" aria-hidden="true" tabindex="-1"></a>        <span class="st">&#39;VOCdevkit&#39;</span>, <span class="st">&#39;VOC2012&#39;</span>))</span>
+<span id="cb22-7"><a href="#cb22-7" aria-hidden="true" tabindex="-1"></a>    num_workers <span class="op">=</span> d2l.get_dataloader_workers()</span>
+<span id="cb22-8"><a href="#cb22-8" aria-hidden="true" tabindex="-1"></a>    train_iter <span class="op">=</span> torch.utils.data.DataLoader(</span>
+<span id="cb22-9"><a href="#cb22-9" aria-hidden="true" tabindex="-1"></a>        VOCSegDataset(<span class="va">True</span>, crop_size, voc_dir), batch_size,</span>
+<span id="cb22-10"><a href="#cb22-10" aria-hidden="true" tabindex="-1"></a>        shuffle<span class="op">=</span><span class="va">True</span>, drop_last<span class="op">=</span><span class="va">True</span>, num_workers<span class="op">=</span>num_workers)</span>
+<span id="cb22-11"><a href="#cb22-11" aria-hidden="true" tabindex="-1"></a>    test_iter <span class="op">=</span> torch.utils.data.DataLoader(</span>
+<span id="cb22-12"><a href="#cb22-12" aria-hidden="true" tabindex="-1"></a>        VOCSegDataset(<span class="va">False</span>, crop_size, voc_dir), batch_size,</span>
+<span id="cb22-13"><a href="#cb22-13" aria-hidden="true" tabindex="-1"></a>        drop_last<span class="op">=</span><span class="va">True</span>, num_workers<span class="op">=</span>num_workers)</span>
+<span id="cb22-14"><a href="#cb22-14" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> train_iter, test_iter</span></code></pre></div>
+<h2 id="summary">Summary</h2>
+<ul>
+<li>Semantic segmentation recognizes and understands what are in an image in pixel level by dividing the image into regions belonging to different semantic classes.</li>
+<li>One of the most important semantic segmentation dataset is Pascal VOC2012.</li>
+<li>In semantic segmentation, since the input image and label correspond one-to-one on the pixel, the input image is randomly cropped to a fixed shape rather than rescaled.</li>
+</ul>
+<h2 id="exercises">Exercises</h2>
+<ol type="1">
+<li>How can semantic segmentation be applied in autonomous vehicles and medical image diagnostics? Can you think of other applications?</li>
+<li>Recall the descriptions of data augmentation in <a href="image-augmentation.html#sec_image_augmentation">Image Augmentation</a>. Which of the image augmentation methods used in image classification would be infeasible to be applied in semantic segmentation?</li>
+</ol>
+<p><strong>mxnet</strong></p>
+<p><a href="https://discuss.d2l.ai/t/375">Discussions</a></p>
+<p><strong>pytorch</strong></p>
+<p><a href="https://discuss.d2l.ai/t/1480">Discussions</a></p>
+</main><nav aria-label="Reading order"><a href="README.html">Reading index</a> · <a href="fcn.html">Continue to Fully Convolutional Networks →</a></nav></body></html>

@@ -1,5 +1,5 @@
 <!-- reading-navigation -->
-[Contents](README.md)
+[Open full HTML edition](async.html) · [Contents](README.md)
 <!-- /reading-navigation -->
 
 > [Reading index](README.md) · [Original](https://fastapi.tiangolo.com/async/) · [Pinned source](https://github.com/fastapi/fastapi/blob/551b3d4a53c4c55c08171acde9086630ae5310d2/docs/en/docs/async.md)<br>
@@ -454,5 +454,5 @@ Again, these are very technical details that would probably be useful if you cam
 Otherwise, you should be good with the guidelines from the section above: <a href="#in-a-hurry">In a hurry?</a>.
 
 <!-- reading-navigation -->
-[Contents](README.md)
+[Open full HTML edition](async.html) · [Contents](README.md)
 <!-- /reading-navigation -->

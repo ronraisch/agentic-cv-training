@@ -1,5 +1,5 @@
 <!-- reading-navigation -->
-[Contents](README.md)
+[Open full HTML edition](async-computation.html) · [Contents](README.md)
 <!-- /reading-navigation -->
 
 > [Reading index](README.md) · [Original](https://github.com/d2l-ai/d2l-en/blob/23d7a5aecceee57d1292c56e90cce307f183bb0a/chapter_computational-performance/async-computation.md) · [Pinned source](https://github.com/d2l-ai/d2l-en/blob/23d7a5aecceee57d1292c56e90cce307f183bb0a/chapter_computational-performance/async-computation.md)<br>
@@ -260,5 +260,5 @@ Assume that the durations of these three stages are $t_1, t_2$ and $t_3$, respec
 [Discussions](https://discuss.d2l.ai/t/2564)
 
 <!-- reading-navigation -->
-[Contents](README.md)
+[Open full HTML edition](async-computation.html) · [Contents](README.md)
 <!-- /reading-navigation -->

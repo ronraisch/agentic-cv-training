@@ -1,5 +1,5 @@
 <!-- reading-navigation -->
-[Contents](README.md)
+[Open full HTML edition](filtering.html) · [Contents](README.md)
 <!-- /reading-navigation -->
 
 > [Reading index](README.md) · [Original](https://github.com/opencv/opencv/blob/3b97711e5f3006badbf7a6bd03fc7fc9f192571b/doc/py_tutorials/py_imgproc/py_filtering/py_filtering.markdown) · [Pinned source](https://github.com/opencv/opencv/blob/3b97711e5f3006badbf7a6bd03fc7fc9f192571b/doc/py_tutorials/py_imgproc/py_filtering/py_filtering.markdown)<br>
@@ -184,5 +184,5 @@ Additional Resources
 1.  Details about the [bilateral filtering](http://people.csail.mit.edu/sparis/bf_course/)
 
 <!-- reading-navigation -->
-[Contents](README.md)
+[Open full HTML edition](filtering.html) · [Contents](README.md)
 <!-- /reading-navigation -->

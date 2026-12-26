@@ -1,5 +1,5 @@
 <!-- reading-navigation -->
-[Contents](README.md)
+[Open full HTML edition](vision-transformer.html) · [Contents](README.md)
 <!-- /reading-navigation -->
 
 > [Reading index](README.md) · [Original](https://github.com/d2l-ai/d2l-en/blob/23d7a5aecceee57d1292c56e90cce307f183bb0a/chapter_attention-mechanisms-and-transformers/vision-transformer.md) · [Pinned source](https://github.com/d2l-ai/d2l-en/blob/23d7a5aecceee57d1292c56e90cce307f183bb0a/chapter_attention-mechanisms-and-transformers/vision-transformer.md)<br>
@@ -420,5 +420,5 @@ beyond image classification with state-of-the-art results [`liu2021swin`].
 [Discussions](https://discuss.d2l.ai/t/18032)
 
 <!-- reading-navigation -->
-[Contents](README.md)
+[Open full HTML edition](vision-transformer.html) · [Contents](README.md)
 <!-- /reading-navigation -->

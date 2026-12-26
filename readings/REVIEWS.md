@@ -15,7 +15,7 @@ Three AI reviewers scored each reading independently. They examined the explanat
 | Implementation | 5 |
 | Limitations | 5 |
 
-The median of the three totals determines whether a reading clears the teaching threshold. The minimum is **88 out of 100**, or **90 for receptive fields**. Applying these thresholds to earlier scores moved 26 readings out of the selection. The current sequence includes **77** scored selections. A qualifying article can remain external when redistribution rights are unclear or key demonstrations depend on the live page.
+The median of the three totals determines whether a reading clears the teaching threshold. The minimum is **88 out of 100**, or **90 for receptive fields**. Applying these thresholds to earlier scores moved 26 readings out of the selection. The current sequence includes **74** scored selections. A qualifying article can remain external when redistribution rights are unclear or key demonstrations depend on the live page.
 
 ## Blind benchmark
 

@@ -1,4 +1,4 @@
-<!doctype html><html lang="en" data-offline-render><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Inference with Mask2Former</title><style>
+<!doctype html><html lang="en" data-notebook-render><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Inference with Mask2Former</title><style>
 body{max-width:860px;margin:auto;padding:20px;font:18px/1.65 system-ui,sans-serif;color:#182c40}
 a{color:#065987}img,video{max-width:100%;height:auto}pre,math[display=block],table{overflow:auto;display:block}
 pre{background:#f1f6fa;padding:15px;font:15px/1.5 monospace}
@@ -22,12 +22,12 @@ h1,h2,h3{line-height:1.25}html{overflow-wrap:anywhere}iframe{width:100%;border:0
 <h2 id="set-up-environment">Set-up environment</h2>
 <p>First, we install 🤗 Transformers. We install from Github here since the Mask2Former model is brand new at the time of writing.</p>
 <div class="sourceCode" id="cb1"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="op">!</span>pip install <span class="op">-</span>q git<span class="op">+</span>https:<span class="op">//</span>github.com<span class="op">/</span>huggingface<span class="op">/</span>transformers.git</span></code></pre></div>
-<pre class="text"><code>  Installing build dependencies ... [?25l[?25hdone
-  Getting requirements to build wheel ... [?25l[?25hdone
-  Preparing metadata (pyproject.toml) ... [?25l[?25hdone
-[2K     [90m━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━[0m [32m7.6/7.6 MB[0m [31m67.7 MB/s[0m eta [36m0:00:00[0m
-[2K     [90m━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━[0m [32m182.4/182.4 KB[0m [31m14.8 MB/s[0m eta [36m0:00:00[0m
-[?25h  Building wheel for transformers (pyproject.toml) ... [?25l[?25hdone</code></pre>
+<pre class="text"><code>  Installing build dependencies ... done
+  Getting requirements to build wheel ... done
+  Preparing metadata (pyproject.toml) ... done
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 7.6/7.6 MB 67.7 MB/s eta 0:00:00
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 182.4/182.4 KB 14.8 MB/s eta 0:00:00
+  Building wheel for transformers (pyproject.toml) ... done</code></pre>
 <h2 id="define-model">Define model</h2>
 <p>Next, we instantiate a Mask2Former model from the <a href="https://huggingface.co/models?other=mask2former">hub</a>, along with its image processor.</p>
 <p>Note that the authors open-sourced many checkpoints, trained on instance, semantic and panoptic segmentation datasets. Here we load a Mask2Former checkpoint trained on the COCO-panoptic dataset.</p>

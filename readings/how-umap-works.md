@@ -1,5 +1,5 @@
 <!-- reading-navigation -->
-[← Previous · Manifold learning](manifold-learning.md) · [Contents](README.md) · [Next · A visual and interactive guide to neural networks →](basics.html)
+[Open full HTML edition](how-umap-works.html) · [← Previous · Manifold learning](manifold-learning.md) · [Contents](README.md) · [Next · A visual and interactive guide to neural networks →](basics.html)
 <!-- /reading-navigation -->
 
 > [Reading index](README.md) · [Original](https://umap-learn.readthedocs.io/en/latest/how_umap_works.html) · [Pinned source](https://github.com/lmcinnes/umap/blob/9245cfe4c33f9f67a5873dea398ef116e2af05ec/doc/how_umap_works.rst)<br>
@@ -163,5 +163,5 @@ In optimizing the low dimensional embedding we can again take some shortcuts. We
 Putting all these pieces together we arrive at an algorithm that is fast and scalable, yet still built out of sound mathematical theory. Hopefully this introduction has helped provide some intuition for that underlying theory, and for how the UMAP algorithm works in practice.
 
 <!-- reading-navigation -->
-[← Previous · Manifold learning](manifold-learning.md) · [Contents](README.md) · [Next · A visual and interactive guide to neural networks →](basics.html)
+[Open full HTML edition](how-umap-works.html) · [← Previous · Manifold learning](manifold-learning.md) · [Contents](README.md) · [Next · A visual and interactive guide to neural networks →](basics.html)
 <!-- /reading-navigation -->

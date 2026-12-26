@@ -1,5 +1,5 @@
 <!-- reading-navigation -->
-[← Previous · Writing good code](writing-good-code.md) · [Contents](README.md) · [Next · A Web Crawler With asyncio Coroutines →](crawler.md)
+[Open full HTML edition](contingent.html) · [← Previous · Writing good code](writing-good-code.md) · [Contents](README.md) · [Next · A Web Crawler With asyncio Coroutines →](crawler.md)
 <!-- /reading-navigation -->
 
 > [Reading index](README.md) · [Original](https://github.com/aosabook/500lines/blob/fba689d101eb5600f5c8f4d7fd79912498e950e2/contingent/contingent.markdown) · [Pinned source](https://github.com/aosabook/500lines/blob/fba689d101eb5600f5c8f4d7fd79912498e950e2/contingent/contingent.markdown)<br>
@@ -1608,5 +1608,5 @@ the programmer manipulates the small and convenient moving parts
 of the Python programming language to make the operations happen.
 
 <!-- reading-navigation -->
-[← Previous · Writing good code](writing-good-code.md) · [Contents](README.md) · [Next · A Web Crawler With asyncio Coroutines →](crawler.md)
+[Open full HTML edition](contingent.html) · [← Previous · Writing good code](writing-good-code.md) · [Contents](README.md) · [Next · A Web Crawler With asyncio Coroutines →](crawler.md)
 <!-- /reading-navigation -->

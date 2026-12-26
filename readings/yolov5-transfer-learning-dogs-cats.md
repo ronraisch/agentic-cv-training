@@ -1,5 +1,5 @@
 <!-- reading-navigation -->
-[Contents](README.md)
+[Open full HTML edition](yolov5-transfer-learning-dogs-cats.html) · [Contents](README.md)
 <!-- /reading-navigation -->
 
 > [Reading index](README.md) · [Original](https://naokishibuya.github.io/blog/2022-05-10-yolov5-transfer-learning-dogs-cats/) · [Pinned source](https://github.com/naokishibuya/naokishibuya.github.io/blob/b971cafa81a87cab6c6530800126b8cdf33141db/blog/2022-05-10-yolov5-transfer-learning-dogs-cats/index.qmd)<br>
@@ -562,5 +562,5 @@ Enjoy YOLOv5 Transfer Learning!
 - [YOLOv5: Tips for Best Training Results](https://docs.ultralytics.com/tutorials/training-tips-best-results/)
 
 <!-- reading-navigation -->
-[Contents](README.md)
+[Open full HTML edition](yolov5-transfer-learning-dogs-cats.html) · [Contents](README.md)
 <!-- /reading-navigation -->

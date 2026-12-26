@@ -1,11 +1,11 @@
-<!doctype html><html lang="en" data-offline-render><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Fine tuning a VLM for Object Detection Grounding using TRL</title><style>
+<!doctype html><html lang="en" data-notebook-render><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Fine tuning a VLM for Object Detection Grounding using TRL</title><style>
 body{max-width:860px;margin:auto;padding:20px;font:18px/1.65 system-ui,sans-serif;color:#182c40}
 a{color:#065987}img,video{max-width:100%;height:auto}pre,math[display=block],table{overflow:auto;display:block}
 pre{background:#f1f6fa;padding:15px;font:15px/1.5 monospace}
 th,td{padding:6px 12px;border:1px solid #bbb}table{border-collapse:collapse}
 summary{cursor:pointer;color:#065987}blockquote{margin:12px 0;padding:8px 18px;background:#eff6fa}
 h1,h2,h3{line-height:1.25}html{overflow-wrap:anywhere}iframe{width:100%;border:0;height:680px}
-</style></head><body>
+.headerlink,.anchor-link{display:none}.sk-top-container{overflow:auto}.sk-top-container table{display:table}.sk-top-container th,.sk-top-container td{padding:3px 6px}.highlight .k,.highlight .kn,.highlight .kd{color:#007200;font-weight:bold}.highlight .s,.highlight .s1,.highlight .s2{color:#9a1010}.highlight .c1{color:#43677a}</style></head><body>
 <!-- lesson-nav -->
 <nav aria-label="Reading order" style="font:16px/1.6 system-ui;text-align:center;padding:16px 4px"><a href="README.html">Contents</a></nav>
 <!-- /lesson-nav -->
@@ -419,7 +419,68 @@ These functions are straightforward and self-explanatory.</p>
 <span id="cb45-8"><a href="#cb45-8" aria-hidden="true" tabindex="-1"></a>    eval_dataset<span class="op">=</span>val_dataset,</span>
 <span id="cb45-9"><a href="#cb45-9" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div>
 <div class="sourceCode" id="cb46"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb46-1"><a href="#cb46-1" aria-hidden="true" tabindex="-1"></a>trainer.train()</span></code></pre></div>
-<pre class="text"><code>&lt;IPython.core.display.HTML object&gt;</code></pre>
+
+    <div>
+      
+      <progress value='966' max='966' style='width:300px; height:20px; vertical-align: middle;'></progress>
+      [966/966 56:34, Epoch 2/2]
+    </div>
+    <table border="1" class="dataframe">
+  <thead>
+ <tr style="text-align: left;">
+      <th>Step</th>
+      <th>Training Loss</th>
+      <th>Validation Loss</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>100</td>
+      <td>1.221800</td>
+      <td>1.198265</td>
+    </tr>
+    <tr>
+      <td>200</td>
+      <td>0.696900</td>
+      <td>0.753060</td>
+    </tr>
+    <tr>
+      <td>300</td>
+      <td>0.696900</td>
+      <td>0.706802</td>
+    </tr>
+    <tr>
+      <td>400</td>
+      <td>0.613500</td>
+      <td>0.692123</td>
+    </tr>
+    <tr>
+      <td>500</td>
+      <td>0.630200</td>
+      <td>0.684660</td>
+    </tr>
+    <tr>
+      <td>600</td>
+      <td>0.571000</td>
+      <td>0.683989</td>
+    </tr>
+    <tr>
+      <td>700</td>
+      <td>0.594000</td>
+      <td>0.681234</td>
+    </tr>
+    <tr>
+      <td>800</td>
+      <td>0.592800</td>
+      <td>0.681370</td>
+    </tr>
+    <tr>
+      <td>900</td>
+      <td>0.634700</td>
+      <td>0.680017</td>
+    </tr>
+  </tbody>
+</table><p>
 <pre class="text"><code>TrainOutput(global_step=966, training_loss=0.7468393759697861, metrics={&#39;train_runtime&#39;: 3397.2228, &#39;train_samples_per_second&#39;: 2.274, &#39;train_steps_per_second&#39;: 0.284, &#39;total_flos&#39;: 1.194103737638568e+17, &#39;train_loss&#39;: 0.7468393759697861})</code></pre>
 <p>Let's save the trained model and results to the Hugging Face Hub.</p>
 <div class="sourceCode" id="cb49"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb49-1"><a href="#cb49-1" aria-hidden="true" tabindex="-1"></a>processor.save_pretrained(training_args.output_dir)</span>

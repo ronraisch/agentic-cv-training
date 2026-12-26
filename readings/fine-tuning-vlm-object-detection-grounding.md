@@ -1,5 +1,5 @@
 <!-- reading-navigation -->
-[Contents](README.md)
+[Open full HTML edition](fine-tuning-vlm-object-detection-grounding.html) · [Contents](README.md)
 <!-- /reading-navigation -->
 
 > [Reading index](README.md) · [Original](https://github.com/huggingface/cookbook/blob/b23df069425fe24cd9a38f8a86c5cb9e163917a0/notebooks/en/fine_tuning_vlm_object_detection_grounding.ipynb) · [Pinned source](https://github.com/huggingface/cookbook/blob/b23df069425fe24cd9a38f8a86c5cb9e163917a0/notebooks/en/fine_tuning_vlm_object_detection_grounding.ipynb)<br>
@@ -945,5 +945,5 @@ To further enhance your understanding and skills, check out these valuable resou
 Feel free to explore these to deepen your knowledge and keep pushing the boundaries!
 
 <!-- reading-navigation -->
-[Contents](README.md)
+[Open full HTML edition](fine-tuning-vlm-object-detection-grounding.html) · [Contents](README.md)
 <!-- /reading-navigation -->

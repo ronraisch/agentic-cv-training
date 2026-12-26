@@ -1,5 +1,5 @@
 <!-- reading-navigation -->
-[← Previous · Region-based CNNs](rcnn.md) · [Contents](README.md) · [Next · A PyTorch tutorial to object detection →](dl-ssd.md)
+[Open full HTML edition](yolo-version-1.html) · [← Previous · Region-based CNNs](rcnn.md) · [Contents](README.md) · [Next · A PyTorch tutorial to object detection →](dl-ssd.md)
 <!-- /reading-navigation -->
 
 > [Reading index](README.md) · [Original](https://naokishibuya.github.io/blog/2022-07-26-yolo-version-1/) · [Pinned source](https://github.com/naokishibuya/naokishibuya.github.io/blob/b971cafa81a87cab6c6530800126b8cdf33141db/blog/2022-07-26-yolo-version-1/index.qmd)<br>
@@ -328,5 +328,5 @@ As they said, YOLOv2 became "Better, Faster, Stronger".
   Joseph Redmon, Alexey Bochkovskiy
 
 <!-- reading-navigation -->
-[← Previous · Region-based CNNs](rcnn.md) · [Contents](README.md) · [Next · A PyTorch tutorial to object detection →](dl-ssd.md)
+[Open full HTML edition](yolo-version-1.html) · [← Previous · Region-based CNNs](rcnn.md) · [Contents](README.md) · [Next · A PyTorch tutorial to object detection →](dl-ssd.md)
 <!-- /reading-navigation -->

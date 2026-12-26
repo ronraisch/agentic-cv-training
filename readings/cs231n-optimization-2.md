@@ -1,5 +1,5 @@
 <!-- reading-navigation -->
-[← Previous · Optimization and gradient descent](cs231n-optimization-1.md) · [Contents](README.md) · [Next · Neural networks and architectures →](cs231n-neural-networks-1.md)
+[Open full HTML edition](cs231n-optimization-2.html) · [← Previous · Optimization and gradient descent](cs231n-optimization-1.md) · [Contents](README.md) · [Next · Neural networks and architectures →](cs231n-neural-networks-1.md)
 <!-- /reading-navigation -->
 
 > [Reading index](README.md) · [Original](https://github.com/cs231n/cs231n.github.io/blob/8ec57ccfc32379ae4b37c45de949af359673f92f/optimization-2.md) · [Pinned source](https://github.com/cs231n/cs231n.github.io/blob/8ec57ccfc32379ae4b37c45de949af359673f92f/optimization-2.md)<br>
@@ -349,5 +349,5 @@ In the next section we will start to define neural networks, and backpropagation
 - [Automatic differentiation in machine learning: a survey](http://arxiv.org/abs/1502.05767)
 
 <!-- reading-navigation -->
-[← Previous · Optimization and gradient descent](cs231n-optimization-1.md) · [Contents](README.md) · [Next · Neural networks and architectures →](cs231n-neural-networks-1.md)
+[Open full HTML edition](cs231n-optimization-2.html) · [← Previous · Optimization and gradient descent](cs231n-optimization-1.md) · [Contents](README.md) · [Next · Neural networks and architectures →](cs231n-neural-networks-1.md)
 <!-- /reading-navigation -->

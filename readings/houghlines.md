@@ -1,5 +1,5 @@
 <!-- reading-navigation -->
-[Contents](README.md)
+[Open full HTML edition](houghlines.html) · [Contents](README.md)
 <!-- /reading-navigation -->
 
 > [Reading index](README.md) · [Original](https://github.com/opencv/opencv/blob/3b97711e5f3006badbf7a6bd03fc7fc9f192571b/doc/py_tutorials/py_imgproc/py_houghlines/py_houghlines.markdown) · [Pinned source](https://github.com/opencv/opencv/blob/3b97711e5f3006badbf7a6bd03fc7fc9f192571b/doc/py_tutorials/py_imgproc/py_houghlines/py_houghlines.markdown)<br>
@@ -155,5 +155,5 @@ Additional Resources
 1.  [Hough Transform on Wikipedia](http://en.wikipedia.org/wiki/Hough_transform)
 
 <!-- reading-navigation -->
-[Contents](README.md)
+[Open full HTML edition](houghlines.html) · [Contents](README.md)
 <!-- /reading-navigation -->

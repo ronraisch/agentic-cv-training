@@ -1,5 +1,5 @@
 <!-- reading-navigation -->
-[← Previous · In Depth: Linear Regression](linear-regression-examples.md) · [Contents](README.md) · [Next · Maximum likelihood and regularization →](maximum-likelihood.md)
+[Open full HTML edition](regression-loss.html) · [← Previous · In Depth: Linear Regression](linear-regression-examples.md) · [Contents](README.md) · [Next · Maximum likelihood and regularization →](maximum-likelihood.md)
 <!-- /reading-navigation -->
 
 > [Reading index](README.md) · [Original](https://developers.google.com/machine-learning/crash-course/linear-regression/loss) · [Snapshot hash](checksums.json)<br>
@@ -142,5 +142,5 @@ The eight examples on the line incur a total loss of 0. However, although only t
 - [Prediction](https://developers.google.com/machine-learning/glossary#prediction)
 
 <!-- reading-navigation -->
-[← Previous · In Depth: Linear Regression](linear-regression-examples.md) · [Contents](README.md) · [Next · Maximum likelihood and regularization →](maximum-likelihood.md)
+[Open full HTML edition](regression-loss.html) · [← Previous · In Depth: Linear Regression](linear-regression-examples.md) · [Contents](README.md) · [Next · Maximum likelihood and regularization →](maximum-likelihood.md)
 <!-- /reading-navigation -->

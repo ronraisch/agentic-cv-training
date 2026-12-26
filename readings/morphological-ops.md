@@ -1,5 +1,5 @@
 <!-- reading-navigation -->
-[Contents](README.md)
+[Open full HTML edition](morphological-ops.html) · [Contents](README.md)
 <!-- /reading-navigation -->
 
 > [Reading index](README.md) · [Original](https://github.com/opencv/opencv/blob/3b97711e5f3006badbf7a6bd03fc7fc9f192571b/doc/py_tutorials/py_imgproc/py_morphological_ops/py_morphological_ops.markdown) · [Pinned source](https://github.com/opencv/opencv/blob/3b97711e5f3006badbf7a6bd03fc7fc9f192571b/doc/py_tutorials/py_imgproc/py_morphological_ops/py_morphological_ops.markdown)<br>
@@ -188,5 +188,5 @@ Additional Resources
 1.  [Morphological Operations](http://homepages.inf.ed.ac.uk/rbf/HIPR2/morops.htm) at HIPR2
 
 <!-- reading-navigation -->
-[Contents](README.md)
+[Open full HTML edition](morphological-ops.html) · [Contents](README.md)
 <!-- /reading-navigation -->

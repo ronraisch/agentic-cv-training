@@ -1,5 +1,5 @@
 <!-- reading-navigation -->
-[Contents](README.md) · [Next · Pipes and filters →](04-pipefilter.md)
+[Open full HTML edition](02-filedir.html) · [Contents](README.md) · [Next · Pipes and filters →](04-pipefilter.md)
 <!-- /reading-navigation -->
 
 > [Reading index](README.md) · [Original](https://github.com/swcarpentry/shell-novice/blob/d9a25b64b8e71ea4ddfb962eebb60659d2719625/episodes/02-filedir.md) · [Pinned source](https://github.com/swcarpentry/shell-novice/blob/d9a25b64b8e71ea4ddfb962eebb60659d2719625/episodes/02-filedir.md)<br>
@@ -941,5 +941,5 @@ and we will see it in many other tools as we go on.
 - `.` on its own means 'the current directory'; `..` means 'the directory above the current one'.
 
 <!-- reading-navigation -->
-[Contents](README.md) · [Next · Pipes and filters →](04-pipefilter.md)
+[Open full HTML edition](02-filedir.html) · [Contents](README.md) · [Next · Pipes and filters →](04-pipefilter.md)
 <!-- /reading-navigation -->

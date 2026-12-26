@@ -1,5 +1,5 @@
 <!-- reading-navigation -->
-[Contents](README.md)
+[Open full HTML edition](object-detection-mean-average-precision.html) · [Contents](README.md)
 <!-- /reading-navigation -->
 
 > [Reading index](README.md) · [Original](https://naokishibuya.github.io/blog/2022-05-27-object-detection-mean-average-precision/) · [Pinned source](https://github.com/naokishibuya/naokishibuya.github.io/blob/b971cafa81a87cab6c6530800126b8cdf33141db/blog/2022-05-27-object-detection-mean-average-precision/index.qmd)<br>
@@ -281,5 +281,5 @@ So, mAP gives a convenient single metric value incorporating precision and recal
   [Ren Jie Tan](https://medium.com/@renjietan)
 
 <!-- reading-navigation -->
-[Contents](README.md)
+[Open full HTML edition](object-detection-mean-average-precision.html) · [Contents](README.md)
 <!-- /reading-navigation -->

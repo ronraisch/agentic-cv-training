@@ -1,0 +1,930 @@
+{
+  "cs50-sql-0": {
+    "source": "https://cs50.harvard.edu/sql/notes/0/",
+    "source_sha256": "cfea69cd4b8e23ce5e706e60abdbb777f299deef057d61a65c359c0b526ffb2c",
+    "assets": {
+      "media/03857ec6bc8fcc28b446029e.jpg": {
+        "url": "https://cs50.harvard.edu/sql/notes/0/images/templeworkerstipends.jpg",
+        "sha256": "03857ec6bc8fcc28b446029e3313a56a0c6b8115a829a885c92f6606a8cf6a29"
+      },
+      "media/a9fec2cc2eac11aa9fcd72d5.jpg": {
+        "url": "https://cs50.harvard.edu/sql/notes/0/images/books.jpg",
+        "sha256": "a9fec2cc2eac11aa9fcd72d5d5e3c7099d404f5b68254609cd854f1916491bdc"
+      },
+      "media/98fb92bbc4a23d6378514787.jpg": {
+        "url": "https://cs50.harvard.edu/sql/notes/0/images/bookstable.jpg",
+        "sha256": "98fb92bbc4a23d63785147871555df574bfe88c29dc9380c890e764054cc3317"
+      }
+    },
+    "title": "Lecture 0",
+    "return_to": "cs50-sql-1.html"
+  },
+  "cs50-web-2020-0": {
+    "source": "https://cs50.harvard.edu/web/2020/notes/0/",
+    "source_sha256": "1bcba90d2843c167c8be2339bc4850fbe4eccccc09a25acad67bf28f354041c5",
+    "assets": {
+      "media/3edb7d0baccc964d1cc2d53b.png": {
+        "url": "https://cs50.harvard.edu/web/2020/notes/0/images/hello0.png",
+        "sha256": "3edb7d0baccc964d1cc2d53b861075abf7046c7fcd589e29b080b8dbb79f925a"
+      },
+      "media/98e0dbae95f5f50e99d1cb00.png": {
+        "url": "https://cs50.harvard.edu/web/2020/notes/0/images/dom.png",
+        "sha256": "98e0dbae95f5f50e99d1cb006dd3f2bd6ebe57736171919dc4de2ff383c3f2b7"
+      },
+      "media/0082b5767095a12341b25130.png": {
+        "url": "https://cs50.harvard.edu/web/2020/notes/0/images/elements.png",
+        "sha256": "0082b5767095a12341b2513080545accc06977ee5ab508d472f0121df5ae403c"
+      },
+      "media/51bc97b261711848ba498357.png": {
+        "url": "https://cs50.harvard.edu/web/2020/notes/0/images/form.png",
+        "sha256": "51bc97b261711848ba498357bda3871ed4425d5610580134be2c6e968dfe9820"
+      },
+      "media/2455b1631d3225f054666b23.png": {
+        "url": "https://cs50.harvard.edu/web/2020/notes/0/images/style0.png",
+        "sha256": "2455b1631d3225f054666b2398cdb15285dc8f9713e3d877e3bb9d11c2312045"
+      },
+      "media/b7e5da1998e29b89caee2430.png": {
+        "url": "https://cs50.harvard.edu/web/2020/notes/0/images/style1.png",
+        "sha256": "b7e5da1998e29b89caee2430d92b42a681d486efbb4322afa915c63b33c80ee3"
+      },
+      "media/56c9c2f46f0dfbcb47a97d2b.png": {
+        "url": "https://cs50.harvard.edu/web/2020/notes/0/images/table0.png",
+        "sha256": "56c9c2f46f0dfbcb47a97d2b28d78462adc89c4e4ea3388a28ab9229384e975d"
+      },
+      "media/c26a43a82f9469c5b15fe9ce.png": {
+        "url": "https://cs50.harvard.edu/web/2020/notes/0/images/table1.png",
+        "sha256": "c26a43a82f9469c5b15fe9ce8a0efccf4596c1dbe5cb3b2e8a190895e8baa0df"
+      },
+      "media/deaff593f5749a73e2c4e317.png": {
+        "url": "https://cs50.harvard.edu/web/2020/notes/0/images/selectors.png",
+        "sha256": "deaff593f5749a73e2c4e3176ffea60975d8a73691d02ad51ae9424bcf82b6da"
+      },
+      "media/0377aa68d4baf10c4ff8ab56.png": {
+        "url": "https://cs50.harvard.edu/web/2020/notes/0/images/selectors0.png",
+        "sha256": "0377aa68d4baf10c4ff8ab564dbd458d8e3749097e21a9c7973d30bf5c2da206"
+      },
+      "media/9524d895bcaf14fcc4e531d7.png": {
+        "url": "https://cs50.harvard.edu/web/2020/notes/0/images/selectors2.png",
+        "sha256": "9524d895bcaf14fcc4e531d71bedf1d3db8cfcad7745a9eadc4f8f5bdecdbc2a"
+      },
+      "media/a062df51408e9f4557f72e3f.gif": {
+        "url": "https://cs50.harvard.edu/web/2020/notes/0/images/buttons.gif",
+        "sha256": "a062df51408e9f4557f72e3ff1948aa3c0cc42a4ccbc5079fae4e1d8a57a7070"
+      },
+      "media/cf2a712e0ae79eee3018d648.png": {
+        "url": "https://cs50.harvard.edu/web/2020/notes/0/images/inherit.png",
+        "sha256": "cf2a712e0ae79eee3018d648940be1e9dc40e4beaef13acaa14a631f14f17c28"
+      },
+      "media/e0552e73b696206f95036048.png": {
+        "url": "https://cs50.harvard.edu/web/2020/notes/0/images/responsive0.gif",
+        "sha256": "e0552e73b696206f95036048726fc972149282eb38d4c8232b7924139014642f",
+        "role": "poster"
+      },
+      "media/b5882e4b53551e9d8f4d3b15-00.js": {
+        "url": "https://cs50.harvard.edu/web/2020/notes/0/images/responsive0.gif",
+        "sha256": "2fb73a70bfb3958bd3b09bcf38f03e8c4ffb346acf655214feb1ef3e32f30b38",
+        "role": "gzip-base64"
+      },
+      "media/b5882e4b53551e9d8f4d3b15-01.js": {
+        "url": "https://cs50.harvard.edu/web/2020/notes/0/images/responsive0.gif",
+        "sha256": "ad6517c4101d09e23dbd07dd3107b1a013f5959d5fb37d4a45d0c82d3e7a8675",
+        "role": "gzip-base64"
+      },
+      "media/b5882e4b53551e9d8f4d3b15-02.js": {
+        "url": "https://cs50.harvard.edu/web/2020/notes/0/images/responsive0.gif",
+        "sha256": "da5599c5fbde759071f29fd9b632cfce4e8de908cd69eb38950cd7b8d57ad989",
+        "role": "gzip-base64"
+      },
+      "media/b5882e4b53551e9d8f4d3b15-03.js": {
+        "url": "https://cs50.harvard.edu/web/2020/notes/0/images/responsive0.gif",
+        "sha256": "1a6ce3fe552a6359a914eabb6ba8d93b204f845275d82cc3d8419bed46378b52",
+        "role": "gzip-base64"
+      },
+      "media/b5882e4b53551e9d8f4d3b15-04.js": {
+        "url": "https://cs50.harvard.edu/web/2020/notes/0/images/responsive0.gif",
+        "sha256": "1cbb4c380243e2ab8d4ca9390ca38be373be48dad993c88753cdc09f110c8d32",
+        "role": "gzip-base64"
+      },
+      "media/b5882e4b53551e9d8f4d3b15-05.js": {
+        "url": "https://cs50.harvard.edu/web/2020/notes/0/images/responsive0.gif",
+        "sha256": "8c5fffadd44791646a5c63bb82b41092f9c07e4f0a943755748266bd7140785b",
+        "role": "gzip-base64"
+      },
+      "media/b5882e4b53551e9d8f4d3b15-06.js": {
+        "url": "https://cs50.harvard.edu/web/2020/notes/0/images/responsive0.gif",
+        "sha256": "319df771b7cfeb2d934b4505b9dab357fc539136f6e42592974f1befe8315d3a",
+        "role": "gzip-base64"
+      },
+      "media/b5882e4b53551e9d8f4d3b15-07.js": {
+        "url": "https://cs50.harvard.edu/web/2020/notes/0/images/responsive0.gif",
+        "sha256": "736d13b2f67cf855f9e96913512fa6ea365e6dc63d8ddf004e588f9b9be0e298",
+        "role": "gzip-base64"
+      },
+      "media/b5882e4b53551e9d8f4d3b15-08.js": {
+        "url": "https://cs50.harvard.edu/web/2020/notes/0/images/responsive0.gif",
+        "sha256": "79baca9810c4b0a61369cb15448ee81dc412016d99d2656df4b064fb0bc4d650",
+        "role": "gzip-base64"
+      },
+      "media/b5882e4b53551e9d8f4d3b15-09.js": {
+        "url": "https://cs50.harvard.edu/web/2020/notes/0/images/responsive0.gif",
+        "sha256": "9d9d09095757a7fd1cdf7ec8c2e42d710ed3b8bed700cc74116a5188fbd45fef",
+        "role": "gzip-base64"
+      },
+      "media/b5882e4b53551e9d8f4d3b15-10.js": {
+        "url": "https://cs50.harvard.edu/web/2020/notes/0/images/responsive0.gif",
+        "sha256": "c9fd63cc525bb9cb8ad1cc7d4ef6a973cb90684e9a81790c84d2ed71870c2323",
+        "role": "gzip-base64"
+      },
+      "media/b5882e4b53551e9d8f4d3b15-11.js": {
+        "url": "https://cs50.harvard.edu/web/2020/notes/0/images/responsive0.gif",
+        "sha256": "8c1c0d9ab5346819951aaf38e3d161dd57c470f548a04228ec130361e4262686",
+        "role": "gzip-base64"
+      },
+      "media/b5882e4b53551e9d8f4d3b15-12.js": {
+        "url": "https://cs50.harvard.edu/web/2020/notes/0/images/responsive0.gif",
+        "sha256": "f35b20d1df6b0192b54b4ae9c7345ed969c095f0c0779bad6c599a33994d462b",
+        "role": "gzip-base64"
+      },
+      "media/b5882e4b53551e9d8f4d3b15-13.js": {
+        "url": "https://cs50.harvard.edu/web/2020/notes/0/images/responsive0.gif",
+        "sha256": "73848bee17cc9e3a114ac39c55c9097ea647d750f53528684d24d1de8a6eebf4",
+        "role": "gzip-base64"
+      },
+      "media/b5882e4b53551e9d8f4d3b15-14.js": {
+        "url": "https://cs50.harvard.edu/web/2020/notes/0/images/responsive0.gif",
+        "sha256": "027a328ad2e13d6197cbe4043f8fb47759d93bb0459c8018cac18d2dd7e7164e",
+        "role": "gzip-base64"
+      },
+      "media/b5882e4b53551e9d8f4d3b15-15.js": {
+        "url": "https://cs50.harvard.edu/web/2020/notes/0/images/responsive0.gif",
+        "sha256": "4fd2446c1b043c1683975c9ea62eb523605c2c0c04806229fb366d3cc90bf7ca",
+        "role": "gzip-base64"
+      },
+      "media/703069ad5703a0b109e070db.png": {
+        "url": "https://cs50.harvard.edu/web/2020/notes/0/images/flexbox.gif",
+        "sha256": "703069ad5703a0b109e070dbcdc65782314cbe421039dab68c16fdf776cf1ebc",
+        "role": "poster"
+      },
+      "media/88891943d0d3f6a9bbc40816-00.js": {
+        "url": "https://cs50.harvard.edu/web/2020/notes/0/images/flexbox.gif",
+        "sha256": "e5f34236172d14c89a937e95fe5e7e1afd8e9ddd7890b77d23c26f264e372c87",
+        "role": "gzip-base64"
+      },
+      "media/88891943d0d3f6a9bbc40816-01.js": {
+        "url": "https://cs50.harvard.edu/web/2020/notes/0/images/flexbox.gif",
+        "sha256": "eedf55fdf5e61fd54234e8a7622a0cff0d08f1a2dcb884321dafaa008bb6b02e",
+        "role": "gzip-base64"
+      },
+      "media/88891943d0d3f6a9bbc40816-02.js": {
+        "url": "https://cs50.harvard.edu/web/2020/notes/0/images/flexbox.gif",
+        "sha256": "70f1b8f22c9de4d80e913ae412a8d2da1046d4dd968c66a4de204cf74d010746",
+        "role": "gzip-base64"
+      },
+      "media/88891943d0d3f6a9bbc40816-03.js": {
+        "url": "https://cs50.harvard.edu/web/2020/notes/0/images/flexbox.gif",
+        "sha256": "52b4a0de557df9df1323b72ad0cdd310d83722aa987eba630c0efaf279b9c004",
+        "role": "gzip-base64"
+      },
+      "media/88891943d0d3f6a9bbc40816-04.js": {
+        "url": "https://cs50.harvard.edu/web/2020/notes/0/images/flexbox.gif",
+        "sha256": "7524ff563f5ee93c435447a61983381974b01784b9d70eb3c9d1f988dd28af9e",
+        "role": "gzip-base64"
+      },
+      "media/88891943d0d3f6a9bbc40816-05.js": {
+        "url": "https://cs50.harvard.edu/web/2020/notes/0/images/flexbox.gif",
+        "sha256": "81c629e707ca4298768cf8d4bfd8d6ffc2a2b158b79f67790110c110c2c08b91",
+        "role": "gzip-base64"
+      },
+      "media/88891943d0d3f6a9bbc40816-06.js": {
+        "url": "https://cs50.harvard.edu/web/2020/notes/0/images/flexbox.gif",
+        "sha256": "f70d698f16c4956b64878583693f496a257a3c5be83e99698a060fe2b75de651",
+        "role": "gzip-base64"
+      },
+      "media/88891943d0d3f6a9bbc40816-07.js": {
+        "url": "https://cs50.harvard.edu/web/2020/notes/0/images/flexbox.gif",
+        "sha256": "1a650555c5528ef14cff1ebf0d7f56fdafeda36d3529cae7ec2e1688d7022c0c",
+        "role": "gzip-base64"
+      },
+      "media/88891943d0d3f6a9bbc40816-08.js": {
+        "url": "https://cs50.harvard.edu/web/2020/notes/0/images/flexbox.gif",
+        "sha256": "9e7867e95298fdbc804e9c30ff71a44667968a2480e8ad2e576a0850850c21f1",
+        "role": "gzip-base64"
+      },
+      "media/88891943d0d3f6a9bbc40816-09.js": {
+        "url": "https://cs50.harvard.edu/web/2020/notes/0/images/flexbox.gif",
+        "sha256": "ecc11a2b1215dde6eaeb9681db69774ad9d4aedfa9ea32598b571c2ad95d38af",
+        "role": "gzip-base64"
+      },
+      "media/88891943d0d3f6a9bbc40816-10.js": {
+        "url": "https://cs50.harvard.edu/web/2020/notes/0/images/flexbox.gif",
+        "sha256": "af413a560b37bf53fb0abe5a4e03ee6e4ceb06e7fec3f4b29d1d11da35fcce25",
+        "role": "gzip-base64"
+      },
+      "media/88891943d0d3f6a9bbc40816-11.js": {
+        "url": "https://cs50.harvard.edu/web/2020/notes/0/images/flexbox.gif",
+        "sha256": "bd726b71333df3d85a5517f4ecedc6a016bbb34786533bf218cf123f278624d9",
+        "role": "gzip-base64"
+      },
+      "media/88891943d0d3f6a9bbc40816-12.js": {
+        "url": "https://cs50.harvard.edu/web/2020/notes/0/images/flexbox.gif",
+        "sha256": "cd9a2740c7e4bc02a4aed84e3b4f6d4b3d8c8ca6468562e6294ba288876504c7",
+        "role": "gzip-base64"
+      },
+      "media/88891943d0d3f6a9bbc40816-13.js": {
+        "url": "https://cs50.harvard.edu/web/2020/notes/0/images/flexbox.gif",
+        "sha256": "0e4dbdafaafb0b9dca8c56bf551c241157c5e88b16c7fde9d46170ca1adb2823",
+        "role": "gzip-base64"
+      },
+      "media/88891943d0d3f6a9bbc40816-14.js": {
+        "url": "https://cs50.harvard.edu/web/2020/notes/0/images/flexbox.gif",
+        "sha256": "4223e3f55edc2febceb78c988bf54bc688abcb208d3cfaf326954dd3c49c541e",
+        "role": "gzip-base64"
+      },
+      "media/88891943d0d3f6a9bbc40816-15.js": {
+        "url": "https://cs50.harvard.edu/web/2020/notes/0/images/flexbox.gif",
+        "sha256": "4fdfbfe764902f7ac3b95905adc0724197d82be8062c2ecececd27a5dd086e8e",
+        "role": "gzip-base64"
+      },
+      "media/88891943d0d3f6a9bbc40816-16.js": {
+        "url": "https://cs50.harvard.edu/web/2020/notes/0/images/flexbox.gif",
+        "sha256": "e1447e0c2cd71d1af08db25b3552d75c1c9157f7b2fbcc1f8b40c95db3e2848b",
+        "role": "gzip-base64"
+      },
+      "media/88891943d0d3f6a9bbc40816-17.js": {
+        "url": "https://cs50.harvard.edu/web/2020/notes/0/images/flexbox.gif",
+        "sha256": "045ec46c82c1cf8800c666ab9e7513027c463745bffcc84653579d23451982bb",
+        "role": "gzip-base64"
+      },
+      "media/88891943d0d3f6a9bbc40816-18.js": {
+        "url": "https://cs50.harvard.edu/web/2020/notes/0/images/flexbox.gif",
+        "sha256": "f6ffc9edef09e1703495925851db113f73c9120f97de15d789b861beee21f3f2",
+        "role": "gzip-base64"
+      },
+      "media/88891943d0d3f6a9bbc40816-19.js": {
+        "url": "https://cs50.harvard.edu/web/2020/notes/0/images/flexbox.gif",
+        "sha256": "5e2faa1d7078544a425f360a3338c07233a79ab672df866faf788288c50934d1",
+        "role": "gzip-base64"
+      },
+      "media/88891943d0d3f6a9bbc40816-20.js": {
+        "url": "https://cs50.harvard.edu/web/2020/notes/0/images/flexbox.gif",
+        "sha256": "3996fba747dc0eae9a9b6a90b351dc1d8f796e48ccd737a2d7b3008b703bebd4",
+        "role": "gzip-base64"
+      },
+      "media/88891943d0d3f6a9bbc40816-21.js": {
+        "url": "https://cs50.harvard.edu/web/2020/notes/0/images/flexbox.gif",
+        "sha256": "17a861747462643acccca49d91aab4cd7e404cc278938ffba9571bb9b1c72ac5",
+        "role": "gzip-base64"
+      },
+      "media/e6cb8c870a0e83f477629e5e.png": {
+        "url": "https://cs50.harvard.edu/web/2020/notes/0/images/grid.gif",
+        "sha256": "e6cb8c870a0e83f477629e5ef2e316d4bbfef7ec126651c7145364102b6eb523",
+        "role": "poster"
+      },
+      "media/aaf5f5afea6772b1274e58a1-00.js": {
+        "url": "https://cs50.harvard.edu/web/2020/notes/0/images/grid.gif",
+        "sha256": "02d4f0670d74f5ad3d2aa3b6044b07860829298b09ec71490641a9d22c244202",
+        "role": "gzip-base64"
+      },
+      "media/aaf5f5afea6772b1274e58a1-01.js": {
+        "url": "https://cs50.harvard.edu/web/2020/notes/0/images/grid.gif",
+        "sha256": "2f593c175c06efc5128edbce7877254cbd97244e3ed70627e19583e21ae404bd",
+        "role": "gzip-base64"
+      },
+      "media/aaf5f5afea6772b1274e58a1-02.js": {
+        "url": "https://cs50.harvard.edu/web/2020/notes/0/images/grid.gif",
+        "sha256": "e62f55a69c96b69259b9ed104a20699b1edb7009795abcc1f4bb3400d824f6ba",
+        "role": "gzip-base64"
+      },
+      "media/aaf5f5afea6772b1274e58a1-03.js": {
+        "url": "https://cs50.harvard.edu/web/2020/notes/0/images/grid.gif",
+        "sha256": "035fee8923273630ca2f09ec3225d206b7a8ef8d6b769f24a610663bc826d279",
+        "role": "gzip-base64"
+      },
+      "media/aaf5f5afea6772b1274e58a1-04.js": {
+        "url": "https://cs50.harvard.edu/web/2020/notes/0/images/grid.gif",
+        "sha256": "d039ff7b78591df0183b41af04dadbe9fb6b40b4cf86d383ec1d14a4100e9276",
+        "role": "gzip-base64"
+      },
+      "media/aaf5f5afea6772b1274e58a1-05.js": {
+        "url": "https://cs50.harvard.edu/web/2020/notes/0/images/grid.gif",
+        "sha256": "14c9d64d22e8d286e1b059d6dacb0ecbac12b25cfee78f71e718891fc9ab9b25",
+        "role": "gzip-base64"
+      },
+      "media/aaf5f5afea6772b1274e58a1-06.js": {
+        "url": "https://cs50.harvard.edu/web/2020/notes/0/images/grid.gif",
+        "sha256": "c6b00d101b3fdf26715a2493e243546df87950b37309f7a56508a6e5dacbe891",
+        "role": "gzip-base64"
+      },
+      "media/aaf5f5afea6772b1274e58a1-07.js": {
+        "url": "https://cs50.harvard.edu/web/2020/notes/0/images/grid.gif",
+        "sha256": "540b0434a62fa6f20db42e3da7d78758ce82917993d5f07e24434b5ce836e24e",
+        "role": "gzip-base64"
+      },
+      "media/aaf5f5afea6772b1274e58a1-08.js": {
+        "url": "https://cs50.harvard.edu/web/2020/notes/0/images/grid.gif",
+        "sha256": "4bf2988c8afbf970285175655bdacee0668af2bb617be1b69365e426d8f4a436",
+        "role": "gzip-base64"
+      },
+      "media/aaf5f5afea6772b1274e58a1-09.js": {
+        "url": "https://cs50.harvard.edu/web/2020/notes/0/images/grid.gif",
+        "sha256": "1e6a01d5baacb1425808abdd09a80ed09110e48dad4025a5beb65e197eba21d6",
+        "role": "gzip-base64"
+      },
+      "media/fd1c043d7b148adfacb8dba9.png": {
+        "url": "https://cs50.harvard.edu/web/2020/notes/0/images/cols1.gif",
+        "sha256": "fd1c043d7b148adfacb8dba96ebc6d9df00004809c5e0ac5935c3b0cbefba875",
+        "role": "poster"
+      },
+      "media/000a674b54722254084f2fc7-00.js": {
+        "url": "https://cs50.harvard.edu/web/2020/notes/0/images/cols1.gif",
+        "sha256": "aa8545a5cb6151c2b00df03b08be0764f55e3140d28dc5ba7b1dfe65631247ed",
+        "role": "gzip-base64"
+      },
+      "media/000a674b54722254084f2fc7-01.js": {
+        "url": "https://cs50.harvard.edu/web/2020/notes/0/images/cols1.gif",
+        "sha256": "da4d3a17572c8ae05fa561762481dde8eb6592d2fd7ff9e1432b9aedb6878e6e",
+        "role": "gzip-base64"
+      },
+      "media/000a674b54722254084f2fc7-02.js": {
+        "url": "https://cs50.harvard.edu/web/2020/notes/0/images/cols1.gif",
+        "sha256": "81efe77e7e347fbb896441ba3a58af32c968596ab081f0e1af1116b9f75723a0",
+        "role": "gzip-base64"
+      },
+      "media/000a674b54722254084f2fc7-03.js": {
+        "url": "https://cs50.harvard.edu/web/2020/notes/0/images/cols1.gif",
+        "sha256": "2dc2e99f598212a08ca68dbe8f82655514f705a34546d11afd38c775e67b877b",
+        "role": "gzip-base64"
+      },
+      "media/000a674b54722254084f2fc7-04.js": {
+        "url": "https://cs50.harvard.edu/web/2020/notes/0/images/cols1.gif",
+        "sha256": "3fd6dc8270f3839e24782da2471058b9eb324371285654dcb8467e5b925509c9",
+        "role": "gzip-base64"
+      },
+      "media/000a674b54722254084f2fc7-05.js": {
+        "url": "https://cs50.harvard.edu/web/2020/notes/0/images/cols1.gif",
+        "sha256": "e932920f5013af4716a311434150160db2850a1bcf74c20dfe6223fb45e5a9cb",
+        "role": "gzip-base64"
+      },
+      "media/000a674b54722254084f2fc7-06.js": {
+        "url": "https://cs50.harvard.edu/web/2020/notes/0/images/cols1.gif",
+        "sha256": "879532bacc37d1c6c7f994ccb48b560c8e4a28b49fc76e5fbd1e92bfc984e22a",
+        "role": "gzip-base64"
+      },
+      "media/000a674b54722254084f2fc7-07.js": {
+        "url": "https://cs50.harvard.edu/web/2020/notes/0/images/cols1.gif",
+        "sha256": "8179839020b8a58bf1fdff061574fbd94cfa569be44fe2a63cb8745dac21ac36",
+        "role": "gzip-base64"
+      },
+      "media/000a674b54722254084f2fc7-08.js": {
+        "url": "https://cs50.harvard.edu/web/2020/notes/0/images/cols1.gif",
+        "sha256": "4f9c82864e30e705c97ab2826435c7417bfefac209b6023c66b31cdf9596c4a4",
+        "role": "gzip-base64"
+      },
+      "media/000a674b54722254084f2fc7-09.js": {
+        "url": "https://cs50.harvard.edu/web/2020/notes/0/images/cols1.gif",
+        "sha256": "e18c9bbcdb3304cfdfca40b50000cd4da6cfe41a601c18802d0e047a6c510965",
+        "role": "gzip-base64"
+      },
+      "media/000a674b54722254084f2fc7-10.js": {
+        "url": "https://cs50.harvard.edu/web/2020/notes/0/images/cols1.gif",
+        "sha256": "8c05911678fdcf532bf8e1e43fa5d11d6aa76a49ec23be03c71bf2315f5cdfc9",
+        "role": "gzip-base64"
+      },
+      "media/000a674b54722254084f2fc7-11.js": {
+        "url": "https://cs50.harvard.edu/web/2020/notes/0/images/cols1.gif",
+        "sha256": "ed9dbb95ab9edb1ec37610a3e597f04299548fbc74a7328b2910b5a02459a603",
+        "role": "gzip-base64"
+      },
+      "media/000a674b54722254084f2fc7-12.js": {
+        "url": "https://cs50.harvard.edu/web/2020/notes/0/images/cols1.gif",
+        "sha256": "856cbe94b65cfc22380c8d62aa4407cc2caa60fdf7a7a64f4ddbba8267408f22",
+        "role": "gzip-base64"
+      },
+      "media/000a674b54722254084f2fc7-13.js": {
+        "url": "https://cs50.harvard.edu/web/2020/notes/0/images/cols1.gif",
+        "sha256": "2a37a92e2b87d0c44d1df9767202bdd638a53a81598664b91ae77f106e716af1",
+        "role": "gzip-base64"
+      },
+      "media/000a674b54722254084f2fc7-14.js": {
+        "url": "https://cs50.harvard.edu/web/2020/notes/0/images/cols1.gif",
+        "sha256": "a31c872507434b30df21205194c83d4fcee6236a8a937864fe779e700fe025b4",
+        "role": "gzip-base64"
+      },
+      "media/000a674b54722254084f2fc7-15.js": {
+        "url": "https://cs50.harvard.edu/web/2020/notes/0/images/cols1.gif",
+        "sha256": "fcc0e0cfc4e0accdeeb25300f5e172817126abed8905798fc610536add0f2fba",
+        "role": "gzip-base64"
+      },
+      "media/000a674b54722254084f2fc7-16.js": {
+        "url": "https://cs50.harvard.edu/web/2020/notes/0/images/cols1.gif",
+        "sha256": "eb2f816460326934c127804be493eab029ead5804fa1de42f236db1608c08d14",
+        "role": "gzip-base64"
+      },
+      "media/000a674b54722254084f2fc7-17.js": {
+        "url": "https://cs50.harvard.edu/web/2020/notes/0/images/cols1.gif",
+        "sha256": "42bbd3082fd6a16990653347244e93dc8d16597952407f27febf98e6ab6ae090",
+        "role": "gzip-base64"
+      },
+      "media/000a674b54722254084f2fc7-18.js": {
+        "url": "https://cs50.harvard.edu/web/2020/notes/0/images/cols1.gif",
+        "sha256": "e90cd832a08ce1ae94f98484751c10f16343d6de298dab3b73c4bff45582fe6b",
+        "role": "gzip-base64"
+      },
+      "media/000a674b54722254084f2fc7-19.js": {
+        "url": "https://cs50.harvard.edu/web/2020/notes/0/images/cols1.gif",
+        "sha256": "bec38055098b7ffd02b755e217d8be1d66a41053d24e36fed8c29e04834f637b",
+        "role": "gzip-base64"
+      },
+      "media/72c5afca266f241836e66ad8.png": {
+        "url": "https://cs50.harvard.edu/web/2020/notes/0/images/cols2.gif",
+        "sha256": "72c5afca266f241836e66ad89744072d652c8a1c5153d8b997123487b35106b8",
+        "role": "poster"
+      },
+      "media/feb8ef7120929771a2c243e9-00.js": {
+        "url": "https://cs50.harvard.edu/web/2020/notes/0/images/cols2.gif",
+        "sha256": "8eeb99af33771b35a9bda280ee477c68c64c22a185de427e432d713501914c50",
+        "role": "gzip-base64"
+      },
+      "media/feb8ef7120929771a2c243e9-01.js": {
+        "url": "https://cs50.harvard.edu/web/2020/notes/0/images/cols2.gif",
+        "sha256": "b145694d655c20da316ae093d6aa8773bcbcbf2b908ad2c06645034825814027",
+        "role": "gzip-base64"
+      },
+      "media/feb8ef7120929771a2c243e9-02.js": {
+        "url": "https://cs50.harvard.edu/web/2020/notes/0/images/cols2.gif",
+        "sha256": "97f61ee04aa7a634a8dd8f63dae0b27c6c06ff60d48087a51348d5d9577e1087",
+        "role": "gzip-base64"
+      },
+      "media/feb8ef7120929771a2c243e9-03.js": {
+        "url": "https://cs50.harvard.edu/web/2020/notes/0/images/cols2.gif",
+        "sha256": "a8701b4cee8188d1362038f349c2e7e3440ed8b5251fab36b77c24d18f581cb1",
+        "role": "gzip-base64"
+      },
+      "media/feb8ef7120929771a2c243e9-04.js": {
+        "url": "https://cs50.harvard.edu/web/2020/notes/0/images/cols2.gif",
+        "sha256": "9a31eae704624692acec5c13d0b87f33708b2ccecf4e57b74278c7d8ff3d6fbf",
+        "role": "gzip-base64"
+      },
+      "media/feb8ef7120929771a2c243e9-05.js": {
+        "url": "https://cs50.harvard.edu/web/2020/notes/0/images/cols2.gif",
+        "sha256": "56cff22beb9d6d3d970ae9cfa2e023f6edbe1977d450a650a5b4a8bb1206f356",
+        "role": "gzip-base64"
+      },
+      "media/feb8ef7120929771a2c243e9-06.js": {
+        "url": "https://cs50.harvard.edu/web/2020/notes/0/images/cols2.gif",
+        "sha256": "a2edeb22b0208188a91514cc4a7553b17573e8b0b8870f06ce52dc3738c4aecb",
+        "role": "gzip-base64"
+      },
+      "media/feb8ef7120929771a2c243e9-07.js": {
+        "url": "https://cs50.harvard.edu/web/2020/notes/0/images/cols2.gif",
+        "sha256": "3b678ff3c74c6ff1f6b60ff344e98a684e838c0582417b4549e97dbcd63dd687",
+        "role": "gzip-base64"
+      },
+      "media/feb8ef7120929771a2c243e9-08.js": {
+        "url": "https://cs50.harvard.edu/web/2020/notes/0/images/cols2.gif",
+        "sha256": "cf49aef6eaf969652bd6e7dde57333066ee066ff498601a3f0f08ce965126450",
+        "role": "gzip-base64"
+      },
+      "media/feb8ef7120929771a2c243e9-09.js": {
+        "url": "https://cs50.harvard.edu/web/2020/notes/0/images/cols2.gif",
+        "sha256": "2e57ff6b94f558d07946c334216bb93a1f14008dc1fb65ac5975f07239e8af6e",
+        "role": "gzip-base64"
+      },
+      "media/feb8ef7120929771a2c243e9-10.js": {
+        "url": "https://cs50.harvard.edu/web/2020/notes/0/images/cols2.gif",
+        "sha256": "4aca8a3613252ae29cff264b1e1eb6eb42c1fe23f68ea59aadde3b9f0a0c995f",
+        "role": "gzip-base64"
+      },
+      "media/feb8ef7120929771a2c243e9-11.js": {
+        "url": "https://cs50.harvard.edu/web/2020/notes/0/images/cols2.gif",
+        "sha256": "812b1eba790736dd757ed3bc1fcd3408868d7a36e9b0d06985fc4020b1cfa10d",
+        "role": "gzip-base64"
+      },
+      "media/feb8ef7120929771a2c243e9-12.js": {
+        "url": "https://cs50.harvard.edu/web/2020/notes/0/images/cols2.gif",
+        "sha256": "192ffbfab81ca5d9d63b4a062e4a1db4b96c95e3cfa2e88282a0e935d57b014e",
+        "role": "gzip-base64"
+      },
+      "media/feb8ef7120929771a2c243e9-13.js": {
+        "url": "https://cs50.harvard.edu/web/2020/notes/0/images/cols2.gif",
+        "sha256": "1828c620cb13d05e49dc266cd7ca6b36c9e8327c2c5eed8d65f9378d3286e846",
+        "role": "gzip-base64"
+      }
+    },
+    "title": "Lecture 0",
+    "return_to": "cs50-web-2020-1.html",
+    "animations": {
+      "gif-b5882e4b53551e9d8f4d3b15": {
+        "url": "https://cs50.harvard.edu/web/2020/notes/0/images/responsive0.gif",
+        "sha256": "b5882e4b53551e9d8f4d3b152369176fcfdfcee3b462dfe3e0a15790297e8b22",
+        "poster": "media/e0552e73b696206f95036048.png",
+        "parts": [
+          "media/b5882e4b53551e9d8f4d3b15-00.js",
+          "media/b5882e4b53551e9d8f4d3b15-01.js",
+          "media/b5882e4b53551e9d8f4d3b15-02.js",
+          "media/b5882e4b53551e9d8f4d3b15-03.js",
+          "media/b5882e4b53551e9d8f4d3b15-04.js",
+          "media/b5882e4b53551e9d8f4d3b15-05.js",
+          "media/b5882e4b53551e9d8f4d3b15-06.js",
+          "media/b5882e4b53551e9d8f4d3b15-07.js",
+          "media/b5882e4b53551e9d8f4d3b15-08.js",
+          "media/b5882e4b53551e9d8f4d3b15-09.js",
+          "media/b5882e4b53551e9d8f4d3b15-10.js",
+          "media/b5882e4b53551e9d8f4d3b15-11.js",
+          "media/b5882e4b53551e9d8f4d3b15-12.js",
+          "media/b5882e4b53551e9d8f4d3b15-13.js",
+          "media/b5882e4b53551e9d8f4d3b15-14.js",
+          "media/b5882e4b53551e9d8f4d3b15-15.js"
+        ],
+        "frames": 847
+      },
+      "gif-88891943d0d3f6a9bbc40816": {
+        "url": "https://cs50.harvard.edu/web/2020/notes/0/images/flexbox.gif",
+        "sha256": "88891943d0d3f6a9bbc40816cea928bc66a7d8d2c213554182556f9c4d137ceb",
+        "poster": "media/703069ad5703a0b109e070db.png",
+        "parts": [
+          "media/88891943d0d3f6a9bbc40816-00.js",
+          "media/88891943d0d3f6a9bbc40816-01.js",
+          "media/88891943d0d3f6a9bbc40816-02.js",
+          "media/88891943d0d3f6a9bbc40816-03.js",
+          "media/88891943d0d3f6a9bbc40816-04.js",
+          "media/88891943d0d3f6a9bbc40816-05.js",
+          "media/88891943d0d3f6a9bbc40816-06.js",
+          "media/88891943d0d3f6a9bbc40816-07.js",
+          "media/88891943d0d3f6a9bbc40816-08.js",
+          "media/88891943d0d3f6a9bbc40816-09.js",
+          "media/88891943d0d3f6a9bbc40816-10.js",
+          "media/88891943d0d3f6a9bbc40816-11.js",
+          "media/88891943d0d3f6a9bbc40816-12.js",
+          "media/88891943d0d3f6a9bbc40816-13.js",
+          "media/88891943d0d3f6a9bbc40816-14.js",
+          "media/88891943d0d3f6a9bbc40816-15.js",
+          "media/88891943d0d3f6a9bbc40816-16.js",
+          "media/88891943d0d3f6a9bbc40816-17.js",
+          "media/88891943d0d3f6a9bbc40816-18.js",
+          "media/88891943d0d3f6a9bbc40816-19.js",
+          "media/88891943d0d3f6a9bbc40816-20.js",
+          "media/88891943d0d3f6a9bbc40816-21.js"
+        ],
+        "frames": 865
+      },
+      "gif-aaf5f5afea6772b1274e58a1": {
+        "url": "https://cs50.harvard.edu/web/2020/notes/0/images/grid.gif",
+        "sha256": "aaf5f5afea6772b1274e58a1e5f3e5f80c4452b3fabe40d72da0143ab07d4bd6",
+        "poster": "media/e6cb8c870a0e83f477629e5e.png",
+        "parts": [
+          "media/aaf5f5afea6772b1274e58a1-00.js",
+          "media/aaf5f5afea6772b1274e58a1-01.js",
+          "media/aaf5f5afea6772b1274e58a1-02.js",
+          "media/aaf5f5afea6772b1274e58a1-03.js",
+          "media/aaf5f5afea6772b1274e58a1-04.js",
+          "media/aaf5f5afea6772b1274e58a1-05.js",
+          "media/aaf5f5afea6772b1274e58a1-06.js",
+          "media/aaf5f5afea6772b1274e58a1-07.js",
+          "media/aaf5f5afea6772b1274e58a1-08.js",
+          "media/aaf5f5afea6772b1274e58a1-09.js"
+        ],
+        "frames": 370
+      },
+      "gif-000a674b54722254084f2fc7": {
+        "url": "https://cs50.harvard.edu/web/2020/notes/0/images/cols1.gif",
+        "sha256": "000a674b54722254084f2fc710a2beeaec3ae731267cc660341ebff0c49b437b",
+        "poster": "media/fd1c043d7b148adfacb8dba9.png",
+        "parts": [
+          "media/000a674b54722254084f2fc7-00.js",
+          "media/000a674b54722254084f2fc7-01.js",
+          "media/000a674b54722254084f2fc7-02.js",
+          "media/000a674b54722254084f2fc7-03.js",
+          "media/000a674b54722254084f2fc7-04.js",
+          "media/000a674b54722254084f2fc7-05.js",
+          "media/000a674b54722254084f2fc7-06.js",
+          "media/000a674b54722254084f2fc7-07.js",
+          "media/000a674b54722254084f2fc7-08.js",
+          "media/000a674b54722254084f2fc7-09.js",
+          "media/000a674b54722254084f2fc7-10.js",
+          "media/000a674b54722254084f2fc7-11.js",
+          "media/000a674b54722254084f2fc7-12.js",
+          "media/000a674b54722254084f2fc7-13.js",
+          "media/000a674b54722254084f2fc7-14.js",
+          "media/000a674b54722254084f2fc7-15.js",
+          "media/000a674b54722254084f2fc7-16.js",
+          "media/000a674b54722254084f2fc7-17.js",
+          "media/000a674b54722254084f2fc7-18.js",
+          "media/000a674b54722254084f2fc7-19.js"
+        ],
+        "frames": 498
+      },
+      "gif-feb8ef7120929771a2c243e9": {
+        "url": "https://cs50.harvard.edu/web/2020/notes/0/images/cols2.gif",
+        "sha256": "feb8ef7120929771a2c243e9fbda0284472bd8175f0e4be39a1348d56d73c171",
+        "poster": "media/72c5afca266f241836e66ad8.png",
+        "parts": [
+          "media/feb8ef7120929771a2c243e9-00.js",
+          "media/feb8ef7120929771a2c243e9-01.js",
+          "media/feb8ef7120929771a2c243e9-02.js",
+          "media/feb8ef7120929771a2c243e9-03.js",
+          "media/feb8ef7120929771a2c243e9-04.js",
+          "media/feb8ef7120929771a2c243e9-05.js",
+          "media/feb8ef7120929771a2c243e9-06.js",
+          "media/feb8ef7120929771a2c243e9-07.js",
+          "media/feb8ef7120929771a2c243e9-08.js",
+          "media/feb8ef7120929771a2c243e9-09.js",
+          "media/feb8ef7120929771a2c243e9-10.js",
+          "media/feb8ef7120929771a2c243e9-11.js",
+          "media/feb8ef7120929771a2c243e9-12.js",
+          "media/feb8ef7120929771a2c243e9-13.js"
+        ],
+        "frames": 454
+      }
+    }
+  },
+  "cs50-web-2020-2": {
+    "source": "https://cs50.harvard.edu/web/2020/notes/2/",
+    "source_sha256": "e848c976a8ca46413bd5e8cb5f5c817ae35c9b5bc72b5677418ea569885099d2",
+    "assets": {
+      "media/aa8ea906981dc0aa2c3d1954.png": {
+        "url": "https://cs50.harvard.edu/web/2020/notes/2/images/python.png",
+        "sha256": "aa8ea906981dc0aa2c3d1954abd3c7a59cf3bd555a91065b309b7e8d1ed9897a"
+      },
+      "media/e29fc34385de7d6818b8927e.png": {
+        "url": "https://cs50.harvard.edu/web/2020/notes/2/images/hello.png",
+        "sha256": "e29fc34385de7d6818b8927e75d16790f5b8fff42b172b7b49e5cb19912c23a9"
+      },
+      "media/4a19dd71c57bec2eafa49401.png": {
+        "url": "https://cs50.harvard.edu/web/2020/notes/2/images/cond.png",
+        "sha256": "4a19dd71c57bec2eafa494012df8472d3d258b05bb54ae3e82f0c202c63ff8f1"
+      },
+      "media/c7720955f01fb7ff96922e33.png": {
+        "url": "https://cs50.harvard.edu/web/2020/notes/2/images/list.png",
+        "sha256": "c7720955f01fb7ff96922e3386fb7d469ed71c6566cf74495ab39c21b2a8ef93"
+      },
+      "media/b58b5223e98c707999c76cee.png": {
+        "url": "https://cs50.harvard.edu/web/2020/notes/2/images/NameError.png",
+        "sha256": "b58b5223e98c707999c76ceeae86cbcac3eed49a4c779e7232d208b2108947ad"
+      },
+      "media/de9c72c4a016597d9a0b1997.png": {
+        "url": "https://cs50.harvard.edu/web/2020/notes/2/images/TypeError.png",
+        "sha256": "de9c72c4a016597d9a0b19975911cff0321c57bbd98a725f4c34fb9e1f62f82d"
+      },
+      "media/01b07694618e84b638c26007.png": {
+        "url": "https://cs50.harvard.edu/web/2020/notes/2/images/dividegood.png",
+        "sha256": "01b07694618e84b638c26007c8a822a22b846052a78cfdc96517dfde94c87dc5"
+      },
+      "media/f43bd2c98206545a76128cfd.png": {
+        "url": "https://cs50.harvard.edu/web/2020/notes/2/images/dividebad.png",
+        "sha256": "f43bd2c98206545a76128cfdf4d6a25f3a7d9a8039104ac0980ef4cf773d74e1"
+      },
+      "media/addd94dcd8cd8fb71c6d437d.png": {
+        "url": "https://cs50.harvard.edu/web/2020/notes/2/images/divide0.png",
+        "sha256": "addd94dcd8cd8fb71c6d437df10ac7e3bcb2aa2243611d33a12f1ac0541fa044"
+      },
+      "media/0c40f9f59a923e5e50c5b6e9.png": {
+        "url": "https://cs50.harvard.edu/web/2020/notes/2/images/valueError.png",
+        "sha256": "0c40f9f59a923e5e50c5b6e914911b4c6fc66b983d9c6cda90b079e890f4c587"
+      }
+    },
+    "title": "Lecture 2",
+    "return_to": "cs50-web-2020-3.html"
+  },
+  "git-repository": {
+    "source": "https://git-scm.com/book/en/v2/Git-Basics-Getting-a-Git-Repository",
+    "source_sha256": "4a709d97d362c3c85c566931e5b1fa4e3df15029c64e77ede6ac18155ea47730",
+    "assets": {},
+    "title": "2.1 Git Basics - Getting a Git Repository",
+    "return_to": "git-recording.html"
+  },
+  "git-branches": {
+    "source": "https://git-scm.com/book/en/v2/Git-Branching-Branches-in-a-Nutshell",
+    "source_sha256": "222e118e05ebad90cb511b87e7f40c8583bef4f46e79e552aa79ed49cacbba9a",
+    "assets": {
+      "media/c274f2b36855ba46ff0216be.png": {
+        "url": "https://git-scm.com/book/en/v2/images/commit-and-tree.png",
+        "sha256": "c274f2b36855ba46ff0216be954037fbe65a5d1f9f7bbde3d51e351e57dc24e7"
+      },
+      "media/8d338088b5a969499f04242b.png": {
+        "url": "https://git-scm.com/book/en/v2/images/commits-and-parents.png",
+        "sha256": "8d338088b5a969499f04242b9b1ebc0734fd4a0bd84f742ab4c3e76958d40c8b"
+      },
+      "media/0228d203fee54f62e4351a54.png": {
+        "url": "https://git-scm.com/book/en/v2/images/branch-and-history.png",
+        "sha256": "0228d203fee54f62e4351a5434657460929f3f9df3f261ae7c9fcb0ac4377256"
+      },
+      "media/643fc6060c73cce3efed7206.png": {
+        "url": "https://git-scm.com/book/en/v2/images/two-branches.png",
+        "sha256": "643fc6060c73cce3efed7206a5ae9492cf3872945b2bb31bbc974f3f555f0e02"
+      },
+      "media/b28f8ffdb0773b1c7d4fbca8.png": {
+        "url": "https://git-scm.com/book/en/v2/images/head-to-master.png",
+        "sha256": "b28f8ffdb0773b1c7d4fbca8903bc5cede8e4318d48cce649f349acc4c7de66c"
+      },
+      "media/38e066418800b9c0c8dd7e82.png": {
+        "url": "https://git-scm.com/book/en/v2/images/head-to-testing.png",
+        "sha256": "38e066418800b9c0c8dd7e82bef3f0bfc0ede09e87db010771e2d0e79593dc05"
+      },
+      "media/4c587eb0b35cfe1662e21834.png": {
+        "url": "https://git-scm.com/book/en/v2/images/advance-testing.png",
+        "sha256": "4c587eb0b35cfe1662e21834ff01e485da5b875236e5452a219601f199a8be29"
+      },
+      "media/d24a88b4aa639ebdff967357.png": {
+        "url": "https://git-scm.com/book/en/v2/images/checkout-master.png",
+        "sha256": "d24a88b4aa639ebdff96735730c94f35c93efaf6288ea29510dbd848a52327c7"
+      },
+      "media/fd98bcb7253b9baa6b5fa148.png": {
+        "url": "https://git-scm.com/book/en/v2/images/advance-master.png",
+        "sha256": "fd98bcb7253b9baa6b5fa14899d9ab31c99a3b3286ad0539c1da08a56c10cba9"
+      }
+    },
+    "title": "3.1 Git Branching - Branches in a Nutshell",
+    "return_to": "git-branching.html"
+  },
+  "linear-regression-google": {
+    "source": "https://developers.google.com/machine-learning/crash-course/linear-regression",
+    "source_sha256": "1b64459fab34be58fcdaf6ffd747b10fd69b22abb98a66544533980493ed5514",
+    "assets": {
+      "media/0bed8327299a26ed5a162fd1.png": {
+        "url": "https://developers.google.com/static/machine-learning/crash-course/linear-regression/images/car-data-points.png",
+        "sha256": "0bed8327299a26ed5a162fd175734a52c3203a9a7a2e78e43c0833afb1b7e3b3"
+      },
+      "media/73ee5537c5a58e3d84ea7fb1.png": {
+        "url": "https://developers.google.com/static/machine-learning/crash-course/linear-regression/images/car-data-points-with-model.png",
+        "sha256": "73ee5537c5a58e3d84ea7fb116cde89fcaef03626c22802e99f5fa47a460150c"
+      },
+      "media/a6c7a4e8f8234174ec187858.png": {
+        "url": "https://developers.google.com/static/machine-learning/crash-course/linear-regression/images/equation.png",
+        "sha256": "a6c7a4e8f8234174ec187858a5c6cb2091b4231a241fc47987a7609ccba50233"
+      },
+      "media/63d816d0f12d6b70ba8708d9.png": {
+        "url": "https://developers.google.com/static/machine-learning/crash-course/linear-regression/images/model-prediction.png",
+        "sha256": "63d816d0f12d6b70ba8708d9b4a89873ab8a3d294c3b41c8bb5bf117ee3a5654"
+      },
+      "media/cbad57e35a87e2774c9f3e7f.png": {
+        "url": "https://developers.google.com/static/machine-learning/crash-course/linear-regression/images/equation-multiple-features.png",
+        "sha256": "cbad57e35a87e2774c9f3e7f75cda418c8f7784a013cb2cadb31bf65b50c1b48"
+      },
+      "media/d5a9196ec69e14fbe7d26a6a.png": {
+        "url": "https://developers.google.com/static/machine-learning/crash-course/linear-regression/images/displacement.png",
+        "sha256": "d5a9196ec69e14fbe7d26a6a9ea467f513eed5d5efd396171045b513ebf1b716"
+      },
+      "media/56626f0406b8068e99b9e767.png": {
+        "url": "https://developers.google.com/static/machine-learning/crash-course/linear-regression/images/acceleration.png",
+        "sha256": "56626f0406b8068e99b9e767121cc9c5227bd9150ce25f6517aa84a9645144b9"
+      }
+    },
+    "title": "Linear regression",
+    "return_to": "regression-loss.html"
+  },
+  "statistics-d2l": {
+    "source": "https://d2l.ai/chapter_mdl-probability-statistics/mdl-statistics.html",
+    "source_sha256": "acd8e2a24f639c353f2fea4a75f1ce382199838b0b90b496dcf6ab1770c377cf",
+    "assets": {
+      "media/dab5fb4eff2d0252bc9c9c86.svg": {
+        "url": "https://d2l.ai/img/mdl-prob-sampling-distribution.svg",
+        "sha256": "dab5fb4eff2d0252bc9c9c869df6156b707566b86a3902a16b0d5251d4686af9"
+      },
+      "media/bfc95222dcd7b7d48e33a825.svg": {
+        "url": "https://d2l.ai/img/mdl-prob-stat-mse-triangle.svg",
+        "sha256": "bfc95222dcd7b7d48e33a82582d59303457ad0119550430d1db9aa6077f0fa67"
+      },
+      "media/328ca92c4c23c019309adc7b.svg": {
+        "url": "https://d2l.ai/img/mdl-prob-bias-variance-u-curve.svg",
+        "sha256": "328ca92c4c23c019309adc7baad1bdea7bcc57ace6ff952ac64c089b2a97da4b"
+      },
+      "media/8e42983650da21d2dcfb1290.svg": {
+        "url": "https://d2l.ai/img/outputs/chapter_mdl-probability-statistics/mdl-statistics-mdl-integral-calculus-monte-carlo-estimation-1-pytorch-1.svg",
+        "sha256": "8e42983650da21d2dcfb1290f8226d23affa1c4dfd6964c586333d1ce8903c54"
+      },
+      "media/54ccd86deaadba16a1f2531e.svg": {
+        "url": "https://d2l.ai/img/outputs/chapter_mdl-probability-statistics/mdl-statistics-mdl-integral-calculus-monte-carlo-estimation-1-tensorflow-1.svg",
+        "sha256": "54ccd86deaadba16a1f2531eae6d73a80342ce45e6abc307089b9f253927481f"
+      },
+      "media/c46fa05a3eff912ab06efed2.svg": {
+        "url": "https://d2l.ai/img/outputs/chapter_mdl-probability-statistics/mdl-statistics-mdl-integral-calculus-monte-carlo-estimation-1-jax-1.svg",
+        "sha256": "c46fa05a3eff912ab06efed25f7b5451720f32b9afc439327e59ae193b0df555"
+      },
+      "media/e3338e3319f6c89e001ecb76.svg": {
+        "url": "https://d2l.ai/img/outputs/chapter_mdl-probability-statistics/mdl-statistics-mdl-integral-calculus-monte-carlo-estimation-1-mxnet-1.svg",
+        "sha256": "e3338e3319f6c89e001ecb761cdbc907ac8b18ab8b1f5f21aeda037f04c18bf6"
+      },
+      "media/fd5f2fa6c8390e5c627e1eab.svg": {
+        "url": "https://d2l.ai/img/outputs/chapter_mdl-probability-statistics/mdl-statistics-mdl-statistics-the-permutation-test-2-pytorch-1.svg",
+        "sha256": "fd5f2fa6c8390e5c627e1eaba7158a2b3c6c5c68d386be0dde9c21825efa7be0"
+      },
+      "media/37e044ac8e3d67fa65f52f42.svg": {
+        "url": "https://d2l.ai/img/outputs/chapter_mdl-probability-statistics/mdl-statistics-mdl-statistics-the-permutation-test-2-tensorflow-1.svg",
+        "sha256": "37e044ac8e3d67fa65f52f4289f7336ab7bbb9bd45ca6748d7dc5de3b1d56684"
+      },
+      "media/b3467e9595b81eb2d829d051.svg": {
+        "url": "https://d2l.ai/img/outputs/chapter_mdl-probability-statistics/mdl-statistics-mdl-statistics-the-permutation-test-2-jax-1.svg",
+        "sha256": "b3467e9595b81eb2d829d051f791a4aca8c73beafd8a88b715922412d07ffc31"
+      },
+      "media/55bfdd3c305187f444475f0a.svg": {
+        "url": "https://d2l.ai/img/outputs/chapter_mdl-probability-statistics/mdl-statistics-mdl-statistics-the-permutation-test-2-mxnet-1.svg",
+        "sha256": "55bfdd3c305187f444475f0a70d8a76b3dcbcdfcb6b1c8019a019d83fce5f7c7"
+      },
+      "media/bc47e9a0355c0922cf11a052.svg": {
+        "url": "https://d2l.ai/img/mdl-prob-significance.svg",
+        "sha256": "bc47e9a0355c0922cf11a05278713e760840f36fed6de7ee6a0c93d11a437ccf"
+      },
+      "media/53c3de1c4508c5be251e4036.svg": {
+        "url": "https://d2l.ai/img/mdl-prob-type-i-ii-matrix.svg",
+        "sha256": "53c3de1c4508c5be251e4036186a3ab100429e73e3f8a7eadecf90a77d66035f"
+      },
+      "media/c5477bedc4a470894ce31192.svg": {
+        "url": "https://d2l.ai/img/mdl-prob-power.svg",
+        "sha256": "c5477bedc4a470894ce311928137f3073b28ed87d533bdd038bc48da19deba74"
+      },
+      "media/ff5d08d3e2f29a37fca8fcbf.svg": {
+        "url": "https://d2l.ai/img/mdl-prob-coverage.svg",
+        "sha256": "ff5d08d3e2f29a37fca8fcbf3d997b40c409b860b37f5e1b2d552144a653ebb3"
+      },
+      "media/44ad0992ffedf1812ab56556.svg": {
+        "url": "https://d2l.ai/img/mdl-prob-bootstrap.svg",
+        "sha256": "44ad0992ffedf1812ab5655633b4018ae69e4ebd218449e647e6ac7b2ab41d46"
+      }
+    },
+    "title": "24.5 Statistics",
+    "return_to": "maximum-likelihood.html"
+  },
+  "what-is-machine-learning": {
+    "source": "https://jakevdp.github.io/PythonDataScienceHandbook/05.01-what-is-machine-learning.html",
+    "source_sha256": "adf9f40c4dfd6300ba43df72f10a47ac972a46b2f483aa3a151a14daea0a9489",
+    "assets": {
+      "media/5c90d47a99e1f2051b9939b8.png": {
+        "url": "https://jakevdp.github.io/PythonDataScienceHandbook/figures/05.01-classification-1.png",
+        "sha256": "5c90d47a99e1f2051b9939b8c012fd526117714a833f0ddd53cae127fc3809eb"
+      },
+      "media/7efa13306f037b08592c370e.png": {
+        "url": "https://jakevdp.github.io/PythonDataScienceHandbook/figures/05.01-classification-2.png",
+        "sha256": "7efa13306f037b08592c370e61d2f7a8ff5985b53a101e4751c6467b7172ff49"
+      },
+      "media/ff0e82b931c9e1b6e97eef59.png": {
+        "url": "https://jakevdp.github.io/PythonDataScienceHandbook/figures/05.01-classification-3.png",
+        "sha256": "ff0e82b931c9e1b6e97eef594feff9af0ee1cc39ba048fa4104c543c27fccb22"
+      },
+      "media/b71a01c9acfe232507346843.png": {
+        "url": "https://jakevdp.github.io/PythonDataScienceHandbook/figures/05.01-regression-1.png",
+        "sha256": "b71a01c9acfe23250734684349c971a40e5034835a7c7f7fdc0154f7f660b774"
+      },
+      "media/b1fe68e0745fe9ffbbea9f55.png": {
+        "url": "https://jakevdp.github.io/PythonDataScienceHandbook/figures/05.01-regression-2.png",
+        "sha256": "b1fe68e0745fe9ffbbea9f559326c839e259667a6cb432da78d02e8ff32082aa"
+      },
+      "media/98d38eacc1fe836ac97184bd.png": {
+        "url": "https://jakevdp.github.io/PythonDataScienceHandbook/figures/05.01-regression-3.png",
+        "sha256": "98d38eacc1fe836ac97184bd460a4c4e4a81dc8f3e9a5ab3c24e6437ba4585dc"
+      },
+      "media/b1826b377065a64b97dc5d90.png": {
+        "url": "https://jakevdp.github.io/PythonDataScienceHandbook/figures/05.01-regression-4.png",
+        "sha256": "b1826b377065a64b97dc5d908f921c035ae3c0fe457bdc32009a13fe6f19d1be"
+      },
+      "media/9aa8a2533180330a55cab060.png": {
+        "url": "https://jakevdp.github.io/PythonDataScienceHandbook/figures/05.01-clustering-1.png",
+        "sha256": "9aa8a2533180330a55cab0600a5ae84bbb8a4fd33b9ba768e6ed14fa4f07c0b3"
+      },
+      "media/70ee6de6c04a7e2bbb64fe0a.png": {
+        "url": "https://jakevdp.github.io/PythonDataScienceHandbook/figures/05.01-clustering-2.png",
+        "sha256": "70ee6de6c04a7e2bbb64fe0a19b153a22f6ade64da3c01ae500d846fc109ad99"
+      },
+      "media/fb8e705498e34147720f9511.png": {
+        "url": "https://jakevdp.github.io/PythonDataScienceHandbook/figures/05.01-dimesionality-1.png",
+        "sha256": "fb8e705498e34147720f9511a67d86fbff7219e6e47de59eef22fd6902abe569"
+      },
+      "media/2c5946665086f2536bc377e8.png": {
+        "url": "https://jakevdp.github.io/PythonDataScienceHandbook/figures/05.01-dimesionality-2.png",
+        "sha256": "2c5946665086f2536bc377e85261bb10e7f56a38d75500277e041032fc0f971a"
+      }
+    },
+    "title": "What Is Machine Learning?",
+    "return_to": "introducing-sklearn.html"
+  },
+  "git-what": {
+    "source": "https://git-scm.com/book/en/v2/Getting-Started-What-is-Git%3F",
+    "source_sha256": "626e169cc0259a8b2f8866b7e749e89f480cae50b9532f9e0735b7fe3ce21e98",
+    "assets": {
+      "media/8b7abe2a6306356c523e0974.png": {
+        "url": "https://git-scm.com/book/en/v2/images/deltas.png",
+        "sha256": "8b7abe2a6306356c523e0974fb13d10b9dc42f394f228b232cd8c91d8152dc04"
+      },
+      "media/49b04420af83677cd718e361.png": {
+        "url": "https://git-scm.com/book/en/v2/images/snapshots.png",
+        "sha256": "49b04420af83677cd718e36191bf5026b42e2d237f006682e657cf0a679de03f"
+      },
+      "media/cd064d113ee97934227314be.png": {
+        "url": "https://git-scm.com/book/en/v2/images/areas.png",
+        "sha256": "cd064d113ee97934227314be598dec899882a45584ac0353270ff6fa0da1e7d2"
+      }
+    },
+    "title": "1.3 Getting Started - What is Git?",
+    "return_to": "git-branches.html"
+  },
+  "fairness-google": {
+    "title": "Fairness",
+    "source": "https://developers.google.com/machine-learning/crash-course/fairness",
+    "source_sha256": "4ad79718ae500f82b644ce3fe2a1c3875f672bb2cbbac7ed6222afac973e6341",
+    "assets": {},
+    "return_to": "types-of-bias.html",
+    "youtube": {
+      "NIwexiIjASA": "Machine Learning Crash Course: Fairness"
+    }
+  }
+}

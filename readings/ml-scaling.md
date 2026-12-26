@@ -1,5 +1,5 @@
 <!-- reading-navigation -->
-[← Previous · Exploring tabular data](01-tabular-data-exploration.md) · [Contents](README.md) · [Next · In Depth: Linear Regression →](linear-regression-examples.md)
+[Open full HTML edition](ml-scaling.html) · [← Previous · Exploring tabular data](01-tabular-data-exploration.md) · [Contents](README.md) · [Next · In Depth: Linear Regression →](linear-regression-examples.md)
 <!-- /reading-navigation -->
 
 > [Original](https://scikit-learn.org/stable/auto_examples/preprocessing/plot_scaling_importance.html) · The scikit-learn developers · [BSD 3-Clause](licenses/ml-scaling.txt)<br>
@@ -250,5 +250,5 @@ If the variables in lower scales were not predictive, one may experience a decre
 Last but not least, we observe that one achieves a lower log-loss by means of the scaling step.
 
 <!-- reading-navigation -->
-[← Previous · Exploring tabular data](01-tabular-data-exploration.md) · [Contents](README.md) · [Next · In Depth: Linear Regression →](linear-regression-examples.md)
+[Open full HTML edition](ml-scaling.html) · [← Previous · Exploring tabular data](01-tabular-data-exploration.md) · [Contents](README.md) · [Next · In Depth: Linear Regression →](linear-regression-examples.md)
 <!-- /reading-navigation -->

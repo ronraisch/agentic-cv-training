@@ -1,5 +1,5 @@
 <!-- reading-navigation -->
-[← Previous · Linear classification](cs231n-linear-classify.html) · [Contents](README.md) · [Next · Backpropagation and computational graphs →](cs231n-optimization-2.md)
+[Open full HTML edition](cs231n-optimization-1.html) · [← Previous · Linear classification](cs231n-linear-classify.html) · [Contents](README.md) · [Next · Backpropagation and computational graphs →](cs231n-optimization-2.md)
 <!-- /reading-navigation -->
 
 > [Reading index](README.md) · [Original](https://github.com/cs231n/cs231n.github.io/blob/8ec57ccfc32379ae4b37c45de949af359673f92f/optimization-1.md) · [Pinned source](https://github.com/cs231n/cs231n.github.io/blob/8ec57ccfc32379ae4b37c45de949af359673f92f/optimization-1.md)<br>
@@ -361,5 +361,5 @@ In this section,
 **Coming up:** The core takeaway from this section is that the ability to compute the gradient of a loss function with respect to its weights (and have some intuitive understanding of it) is the most important skill needed to design, train and understand neural networks. In the next section we will develop proficiency in computing the gradient analytically using the chain rule, otherwise also referred to as **backpropagation**. This will allow us to efficiently optimize relatively arbitrary loss functions that express all kinds of Neural Networks, including Convolutional Neural Networks.
 
 <!-- reading-navigation -->
-[← Previous · Linear classification](cs231n-linear-classify.html) · [Contents](README.md) · [Next · Backpropagation and computational graphs →](cs231n-optimization-2.md)
+[Open full HTML edition](cs231n-optimization-1.html) · [← Previous · Linear classification](cs231n-linear-classify.html) · [Contents](README.md) · [Next · Backpropagation and computational graphs →](cs231n-optimization-2.md)
 <!-- /reading-navigation -->

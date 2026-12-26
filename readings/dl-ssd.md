@@ -1,5 +1,5 @@
 <!-- reading-navigation -->
-[← Previous · YOLO: You Look Only Once (The 1st Version)](yolo-version-1.md) · [Contents](README.md) · [Next · Object Detection: Non-Maximum Suppression (NMS) →](object-detection-non-maximum-suppression.md)
+[Open full HTML edition](dl-ssd.html) · [← Previous · YOLO: You Look Only Once (The 1st Version)](yolo-version-1.md) · [Contents](README.md) · [Next · Object Detection: Non-Maximum Suppression (NMS) →](object-detection-non-maximum-suppression.md)
 <!-- /reading-navigation -->
 
 > [Original](https://github.com/sgrvinod/a-PyTorch-Tutorial-to-Object-Detection/blob/5d5b75968c3cf1ffd2718bf828a7560b7ee8e8b5/README.md) · Sagar Vinodababu · [MIT](licenses/dl-ssd.txt)<br>
@@ -1020,5 +1020,5 @@ __Sorry, but I gotta ask... _[what's in the boooox?!](https://cnet4.cbsistatic.c
 Ha.
 
 <!-- reading-navigation -->
-[← Previous · YOLO: You Look Only Once (The 1st Version)](yolo-version-1.md) · [Contents](README.md) · [Next · Object Detection: Non-Maximum Suppression (NMS) →](object-detection-non-maximum-suppression.md)
+[Open full HTML edition](dl-ssd.html) · [← Previous · YOLO: You Look Only Once (The 1st Version)](yolo-version-1.md) · [Contents](README.md) · [Next · Object Detection: Non-Maximum Suppression (NMS) →](object-detection-non-maximum-suppression.md)
 <!-- /reading-navigation -->

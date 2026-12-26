@@ -1,53 +1,88 @@
-<!doctype html><html lang="en" data-offline-render><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>CLIP: Learning Transferable Visual Models From Natural Language Supervision (2021)</title><style>
-body{max-width:860px;margin:auto;padding:20px;font:18px/1.65 system-ui,sans-serif;color:#182c40}
-a{color:#065987}img,video{max-width:100%;height:auto}pre,math[display=block],table{overflow:auto;display:block}
-pre{background:#f1f6fa;padding:15px;font:15px/1.5 monospace}
-th,td{padding:6px 12px;border:1px solid #bbb}table{border-collapse:collapse}
-summary{cursor:pointer;color:#065987}blockquote{margin:12px 0;padding:8px 18px;background:#eff6fa}
-h1,h2,h3{line-height:1.25}html{overflow-wrap:anywhere}iframe{width:100%;border:0;height:680px}
-</style></head><body>
-<!-- lesson-nav -->
+<!doctype html><html lang="en" data-reviewed><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>CLIP: Learning Transferable Visual Models From Natural Language Supervision (2021)</title><style>body{max-width:860px;margin:auto;padding:20px;font:18px/1.6 system-ui,sans-serif;color:#182c40;overflow-wrap:anywhere}a,summary{color:#065987}img,video,svg{max-width:100%;height:auto}figure{margin:1.5em auto;text-align:center}figcaption{font-size:.91em}pre,table,math[display=block]{display:block;overflow:auto}pre{background:#f2f6fa;color:#132d46;font:15px/1.5 monospace;padding:14px}th,td{border:1px solid #bbb;padding:5px 10px}table{border-collapse:collapse}summary{cursor:pointer;font-weight:600}details,blockquote,.challenge,.callout,.admonition,.tabbed-block{padding:8px 15px;margin:12px 0;background:#eff6fa}h1,h2,h3{line-height:1.25}iframe{width:100%;aspect-ratio:16/9;height:auto;border:0}pre span{color:inherit!important}.kw,.cf{font-weight:bold}.co{font-style:italic}.headerlink,.anchor-link,.katex-html,.sr-only,.visually-hidden{display:none}.katex-mathml{position:static!important}.output{background:#f6f6f2}</style></head><body><!-- lesson-nav -->
 <nav aria-label="Reading order" style="font:16px/1.6 system-ui;text-align:center;padding:16px 4px"><a href="README.html">Contents</a></nav>
-<!-- /lesson-nav -->
-<main><blockquote>
-<p><a href="README.html">Reading index</a> · <a href="https://naokishibuya.github.io/blog/2023-08-13-clip-2103/">Original</a> · <a href="https://github.com/naokishibuya/naokishibuya.github.io/blob/b971cafa81a87cab6c6530800126b8cdf33141db/blog/2023-08-13-clip-2103/index.qmd">Pinned source</a><br> Naoki Shibuya · <a href="https://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC 4.0</a> · code under MIT unless otherwise stated · <a href="licenses/naokishibuya.github.io-LICENSE.txt">LICENSE</a><br> Markdown edition. Formatting and resource links converted for this collection.</p>
-</blockquote>
-<hr />
-<h1 id="clip-learning-transferable-visual-models-from-natural-language-supervision-2021">CLIP: Learning Transferable Visual Models From Natural Language Supervision (2021)</h1>
-<p>Bridging the Gap Between Vision and Language - A Look at OpenAI's CLIP Model</p>
-<img src="media/111609193925e08f5a887831.png" alt="CLIP: Learning Transferable Visual Models From Natural Language Supervision"/>
+<!-- /lesson-nav --><main><blockquote>
+<p><a href="README.html">Reading index</a> · <a href="https://naokishibuya.github.io/blog/2023-08-13-clip-2103/">Original</a> · <a href="https://github.com/naokishibuya/naokishibuya.github.io/blob/b971cafa81a87cab6c6530800126b8cdf33141db/blog/2023-08-13-clip-2103/index.qmd">Pinned source</a><br> Naoki Shibuya · <a href="https://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC 4.0</a> · code under MIT unless otherwise stated · <a href="licenses/naokishibuya.github.io-LICENSE.txt">LICENSE</a><br> Offline HTML with local figures and navigation.</p>
+</blockquote><p><a href="https://naokishibuya.github.io/blog/2023-08-13-clip-2103/">Published article</a></p><article class="content" id="quarto-document-content">
 
-<p>Deep learning vision models traditionally relied on vast collections of labeled images, each tailored to recognize objects in a specific category or class. OpenAI's approach, using images and natural language, offers an alternative that doesn't necessitate such tailored examples. They developed a CLIP model that can recognize objects without needing individual training sets for each new object. Moreover, generative models like OpenAI's DALLE-E and Stability AI's Stable Diffusion integrate CLIP to encode input texts for text-to-image generation. It showcases the power of combining natural language processing with computer vision.</p>
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">CLIP: Learning Transferable Visual Models From Natural Language Supervision (2021)</h1>
+<p class="subtitle lead">Bridging the Gap Between Vision and Language - A Look at OpenAI’s CLIP Model</p>
+  <div class="quarto-categories">
+    <div class="quarto-category">Language Models</div>
+    <div class="quarto-category">Vision Transformer</div>
+  </div>
+  </div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+    <div>
+    <div class="quarto-title-meta-heading">Published</div>
+    <div class="quarto-title-meta-contents">
+      <p class="date">August 13, 2023</p>
+    </div>
+  </div>
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<p><img src="media/111609193925e08f5a887831.png" alt="CLIP: Learning Transferable Visual Models From Natural Language Supervision"></p>
+<p>Deep learning vision models traditionally relied on vast collections of labeled images, each tailored to recognize objects in a specific category or class. OpenAI’s approach, using images and natural language, offers an alternative that doesn’t necessitate such tailored examples. They developed a CLIP model that can recognize objects without needing individual training sets for each new object. Moreover, generative models like OpenAI’s DALLE-E and Stability AI’s Stable Diffusion integrate CLIP to encode input texts for text-to-image generation. It showcases the power of combining natural language processing with computer vision.</p>
 <p>This article will examine how CLIP works and what it brings to computer vision.</p>
-<h2 id="teaching-computers-to-recognize-objects">Teaching Computers to Recognize Objects</h2>
-<h3 id="the-traditional-approach">The Traditional Approach</h3>
-<p>Traditionally, when we teach computers to recognize things like cats, dogs, horses, or other objects, we give them a massive collection of images with labels specifying what's in each image. This method works well for those specified items, but what happens when we want the computer to recognize something new? It can become quite a challenge!</p>
-<p>Imagine you're learning to identify different types of fruit, and all you have are images of apples, bananas, and oranges. If someone suddenly shows you a pineapple, you might be stumped! The same thing happens with computer vision models. They won't be able to recognize a zebra if we train them only on cats, dogs, and horses.</p>
-<h3 id="a-new-approach">A New Approach</h3>
-<p>In the old way of doing things, if we wanted the computer to recognize a zebra, we'd have to collect many images of zebras and tell our vision model, "These are zebras." That takes a lot of time and effort. Even worse, we need that for every new object we want our model to recognize.</p>
+<section id="teaching-computers-to-recognize-objects" class="level2">
+<h2 class="anchored"><span class="header-section-number">1</span> Teaching Computers to Recognize Objects</h2>
+<section id="the-traditional-approach" class="level3">
+<h3 class="anchored"><span class="header-section-number">1.1</span> The Traditional Approach</h3>
+<p>Traditionally, when we teach computers to recognize things like cats, dogs, horses, or other objects, we give them a massive collection of images with labels specifying what’s in each image. This method works well for those specified items, but what happens when we want the computer to recognize something new? It can become quite a challenge!</p>
+<p>Imagine you’re learning to identify different types of fruit, and all you have are images of apples, bananas, and oranges. If someone suddenly shows you a pineapple, you might be stumped! The same thing happens with computer vision models. They won’t be able to recognize a zebra if we train them only on cats, dogs, and horses.</p>
+</section>
+<section id="a-new-approach" class="level3">
+<h3 class="anchored"><span class="header-section-number">1.2</span> A New Approach</h3>
+<p>In the old way of doing things, if we wanted the computer to recognize a zebra, we’d have to collect many images of zebras and tell our vision model, “These are zebras.” That takes a lot of time and effort. Even worse, we need that for every new object we want our model to recognize.</p>
 <p>Researchers at OpenAI came up with an alternative approach.</p>
-<p>What if we give a vision model images and texts describing those images? This way, the computer can start understanding what things look like and how we talk about them. This new method uses a massive collection of images and sentences from the internet. The computer's job is to match the correct sentence with the right images. Once the computer learns this matching game, it can recognize new things without additional images and labels.</p>
+<p>What if we give a vision model images and texts describing those images? This way, the computer can start understanding what things look like and how we talk about them. This new method uses a massive collection of images and sentences from the internet. The computer’s job is to match the correct sentence with the right images. Once the computer learns this matching game, it can recognize new things without additional images and labels.</p>
 <p>In other words, it obtains <strong>zero-shot learning</strong> capability.</p>
-<h3 id="zero-shot-learning-with-language-supervision">Zero-Shot Learning with Language Supervision</h3>
+</section>
+<section id="zero-shot-learning-with-language-supervision" class="level3">
+<h3 class="anchored"><span class="header-section-number">1.3</span> Zero-Shot Learning with Language Supervision</h3>
 <p>Zero-shot learning means a model can infer or classify objects or concepts it has never explicitly seen during training. It can generalize from the knowledge it has gained, identifying new objects or situations without direct prior experience.</p>
 <p>OpenAI researchers pre-trained a neural network called <strong>CLIP</strong> (<strong>C</strong>ontrastive <strong>L</strong>anguage-<strong>I</strong>mage <strong>P</strong>re-training) on datasets of (image, text) pairs. The objective is to predict which caption goes with which image so that the model learns image representations. The approach uses natural language supervision instead of human-annotated labels, enabling the model to generalize to many tasks without fine-tuning.</p>
 <p>So, how did OpenAI train the CLIP model to have zero-shot capabilities using natural language as supervision?</p>
-<h2 id="the-structure-of-clip">The Structure of CLIP</h2>
-<h3 id="overall-approach">Overall Approach</h3>
-<p>The real innovation of OpenAI's CLIP model lies in its structure, which seamlessly integrates both images and texts into a common understanding. It does this by utilizing three key components:</p>
+</section>
+</section>
+<section id="the-structure-of-clip" class="level2">
+<h2 class="anchored"><span class="header-section-number">2</span> The Structure of CLIP</h2>
+<section id="overall-approach" class="level3">
+<h3 class="anchored"><span class="header-section-number">2.1</span> Overall Approach</h3>
+<p>The real innovation of OpenAI’s CLIP model lies in its structure, which seamlessly integrates both images and texts into a common understanding. It does this by utilizing three key components:</p>
 <ul>
 <li>Image Encoder</li>
 <li>Text Encoder</li>
 <li>Shared Embedding Space</li>
 </ul>
-<p>OpenAI's CLIP model simultaneously trains an image encoder and a text encoder to accurately predict the correct pairings of (image, text) within a shared embedding space, bridging the gap between visual understanding and natural language comprehension.</p>
+<p>OpenAI’s CLIP model simultaneously trains an image encoder and a text encoder to accurately predict the correct pairings of (image, text) within a shared embedding space, bridging the gap between visual understanding and natural language comprehension.</p>
 <p>The figure below explains the overall approach of CLIP:</p>
-<p><img src="media/1b4eea8e9a8ad215b7d67be5.png" alt="Figure 1 (1) of the paper" /></p>
-<p><a href="https://arxiv.org/abs/2103.00020">the paper</a></p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="media/1b4eea8e9a8ad215b7d67be5.png" class="img-fluid figure-img"></p>
+<figcaption>Figure 1 (1) of <a href="https://arxiv.org/abs/2103.00020" target="_blank">the paper</a></figcaption>
+</figure>
+</div>
 <p>As you can see in the figure, there are N images and N texts to match in the training batch. CLIP predicts which of the N x N possible (image, text) parings within the batch occurred.</p>
 <p>For the image encoder, they experimented with modified versions of ResNet-50 or Vision Transformer. They experimented with a modified version of the Transformer architecture for the text encoder.</p>
 <p>A shared embedding space for image and text is crucial because it allows the model to understand and relate visual information with natural language descriptions.</p>
-<h3 id="contrastive-language-image-pre-training">Contrastive Language Image Pre-training</h3>
+</section>
+<section id="contrastive-language-image-pre-training" class="level3">
+<h3 class="anchored"><span class="header-section-number">2.2</span> Contrastive Language Image Pre-training</h3>
 <p>By mapping both images and texts into the same mathematical space, CLIP can perform two critical tasks:</p>
 <ul>
 <li>maximize the cosine similarity of the image and text embeddings of the N real pairs in the batch</li>
@@ -56,33 +91,35 @@ h1,h2,h3{line-height:1.25}html{overflow-wrap:anywhere}iframe{width:100%;border:0
 <p>We refer to learning the above two objectives as contrastive learning since it emphasizes understanding the differences (or contrasts) between things. By maximizing the similarity between correct image-text pairs and minimizing the similarity between incorrect ones, the model learns to associate specific visual features with corresponding descriptive language.</p>
 <p>That shared understanding enables it to generalize and perform zero-shot learning, provided it can understand the texts and match them with corresponding images (and vice versa).</p>
 <p>They used 400 million (image, text) pairs from the internet and trained a neural network to predict which caption goes with which image. This large and diverse dataset allowed the model to learn from many examples, building a comprehensive understanding of visual and textual information.</p>
-<p>The resulting model performs well on various downstream tasks, showcasing the power of the CLIP model in handling complex recognition challenges without needing individual training sets for each new object."</p>
-<h3 id="loss-calculation">Loss Calculation</h3>
-<p>Below is the pseudo-code of the CLIP's core logic:</p>
-<div class="sourceCode" id="cb1"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co"># image_encoder - ResNet or Vision Transformer</span></span>
-<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="co"># text_encoder - CBOW or Text Transformer</span></span>
-<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="co"># I[n, h, w, c] - minibatch of aligned images</span></span>
-<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="co"># T[n, l] - minibatch of aligned texts</span></span>
-<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="co"># W_i[d_i, d_e] - learned proj of image to embed</span></span>
-<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="co"># W_t[d_t, d_e] - learned proj of text to embed</span></span>
-<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="co"># t - learned temperature parameter</span></span>
-<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a><span class="co"># extract feature representations of each modality</span></span>
-<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>I_f <span class="op">=</span> image_encoder(I) <span class="co">#[n, d_i]</span></span>
-<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>T_f <span class="op">=</span> text_encoder(T)  <span class="co">#[n, d_t]</span></span>
-<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a><span class="co"># joint multimodal embedding [n, d_e]</span></span>
-<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>I_e <span class="op">=</span> l2_normalize(np.dot(I_f, W_i), axis<span class="op">=</span><span class="dv">1</span>)</span>
-<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a>T_e <span class="op">=</span> l2_normalize(np.dot(T_f, W_t), axis<span class="op">=</span><span class="dv">1</span>)</span>
-<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a><span class="co"># scaled pairwise cosine similarities [n, n]</span></span>
-<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a>logits <span class="op">=</span> np.dot(I_e, T_e.T) <span class="op">*</span> np.exp(t)</span>
-<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a><span class="co"># symmetric loss function</span></span>
-<span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a>labels <span class="op">=</span> np.arange(n)</span>
-<span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a>loss_i <span class="op">=</span> cross_entropy_loss(logits, labels, axis<span class="op">=</span><span class="dv">0</span>)</span>
-<span id="cb1-23"><a href="#cb1-23" aria-hidden="true" tabindex="-1"></a>loss_t <span class="op">=</span> cross_entropy_loss(logits, labels, axis<span class="op">=</span><span class="dv">1</span>)</span>
-<span id="cb1-24"><a href="#cb1-24" aria-hidden="true" tabindex="-1"></a>loss <span class="op">=</span> (loss_i <span class="op">+</span> loss_t)<span class="op">/</span><span class="dv">2</span></span></code></pre></div>
+<p>The resulting model performs well on various downstream tasks, showcasing the power of the CLIP model in handling complex recognition challenges without needing individual training sets for each new object.”</p>
+</section>
+<section id="loss-calculation" class="level3">
+<h3 class="anchored"><span class="header-section-number">2.3</span> Loss Calculation</h3>
+<p>Below is the pseudo-code of the CLIP’s core logic:</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" tabindex="-1"></a><span class="co"># image_encoder - ResNet or Vision Transformer</span></span>
+<span id="cb1-2"><a href="#cb1-2" tabindex="-1"></a><span class="co"># text_encoder - CBOW or Text Transformer</span></span>
+<span id="cb1-3"><a href="#cb1-3" tabindex="-1"></a><span class="co"># I[n, h, w, c] - minibatch of aligned images</span></span>
+<span id="cb1-4"><a href="#cb1-4" tabindex="-1"></a><span class="co"># T[n, l] - minibatch of aligned texts</span></span>
+<span id="cb1-5"><a href="#cb1-5" tabindex="-1"></a><span class="co"># W_i[d_i, d_e] - learned proj of image to embed</span></span>
+<span id="cb1-6"><a href="#cb1-6" tabindex="-1"></a><span class="co"># W_t[d_t, d_e] - learned proj of text to embed</span></span>
+<span id="cb1-7"><a href="#cb1-7" tabindex="-1"></a><span class="co"># t - learned temperature parameter</span></span>
+<span id="cb1-8"><a href="#cb1-8" tabindex="-1"></a></span>
+<span id="cb1-9"><a href="#cb1-9" tabindex="-1"></a><span class="co"># extract feature representations of each modality</span></span>
+<span id="cb1-10"><a href="#cb1-10" tabindex="-1"></a>I_f <span class="op">=</span> image_encoder(I) <span class="co">#[n, d_i]</span></span>
+<span id="cb1-11"><a href="#cb1-11" tabindex="-1"></a>T_f <span class="op">=</span> text_encoder(T)  <span class="co">#[n, d_t]</span></span>
+<span id="cb1-12"><a href="#cb1-12" tabindex="-1"></a></span>
+<span id="cb1-13"><a href="#cb1-13" tabindex="-1"></a><span class="co"># joint multimodal embedding [n, d_e]</span></span>
+<span id="cb1-14"><a href="#cb1-14" tabindex="-1"></a>I_e <span class="op">=</span> l2_normalize(np.dot(I_f, W_i), axis<span class="op">=</span><span class="dv">1</span>)</span>
+<span id="cb1-15"><a href="#cb1-15" tabindex="-1"></a>T_e <span class="op">=</span> l2_normalize(np.dot(T_f, W_t), axis<span class="op">=</span><span class="dv">1</span>)</span>
+<span id="cb1-16"><a href="#cb1-16" tabindex="-1"></a></span>
+<span id="cb1-17"><a href="#cb1-17" tabindex="-1"></a><span class="co"># scaled pairwise cosine similarities [n, n]</span></span>
+<span id="cb1-18"><a href="#cb1-18" tabindex="-1"></a>logits <span class="op">=</span> np.dot(I_e, T_e.T) <span class="op">*</span> np.exp(t)</span>
+<span id="cb1-19"><a href="#cb1-19" tabindex="-1"></a></span>
+<span id="cb1-20"><a href="#cb1-20" tabindex="-1"></a><span class="co"># symmetric loss function</span></span>
+<span id="cb1-21"><a href="#cb1-21" tabindex="-1"></a>labels <span class="op">=</span> np.arange(n)</span>
+<span id="cb1-22"><a href="#cb1-22" tabindex="-1"></a>loss_i <span class="op">=</span> cross_entropy_loss(logits, labels, axis<span class="op">=</span><span class="dv">0</span>)</span>
+<span id="cb1-23"><a href="#cb1-23" tabindex="-1"></a>loss_t <span class="op">=</span> cross_entropy_loss(logits, labels, axis<span class="op">=</span><span class="dv">1</span>)</span>
+<span id="cb1-24"><a href="#cb1-24" tabindex="-1"></a>loss <span class="op">=</span> (loss_i <span class="op">+</span> loss_t)<span class="op">/</span><span class="dv">2</span></span></code></pre></div>
 <p>The comments at the top describe the various components involved:</p>
 <ul>
 <li><code>I</code>: A batch of images.</li>
@@ -105,7 +142,7 @@ h1,h2,h3{line-height:1.25}html{overflow-wrap:anywhere}iframe{width:100%;border:0
 <ul>
 <li><code>logits = np.dot(I_e, T_e.T) * np.exp(t)</code>: Pairwise similarities between all images and texts in the batch.</li>
 </ul>
-<p><code>np.exp(t)</code> deserves some explanation. Let's put <code>T = np.exp(t)</code> and call it a temperature parameter. <code>T</code> scales the logits and affects the results of the softmax operation.</p>
+<p><code>np.exp(t)</code> deserves some explanation. Let’s put <code>T = np.exp(t)</code> and call it a temperature parameter. <code>T</code> scales the logits and affects the results of the softmax operation.</p>
 <ul>
 <li>If <code>t</code> is positive, <code>T &gt; 1</code>. The resulting probability distribution by <code>softmax(logits)</code> will be softer (more uniform).</li>
 <li>If <code>t</code> is negative, <code>T &lt; 1</code>. The resulting probability distribution by <code>softmax(logits)</code> will be sharper (more peaked).</li>
@@ -120,35 +157,56 @@ h1,h2,h3{line-height:1.25}html{overflow-wrap:anywhere}iframe{width:100%;border:0
 <li><code>loss_t = cross_entropy_loss(logits, labels, axis=1)</code>: Loss for the text alignment.</li>
 <li><code>loss = (loss_i + loss_t)/2</code>: The final symmetric loss function averages the loss over both modalities.</li>
 </ul>
-<p>So, minimizing the cross-entropy losses ensures maximizing the similarity of real pairs (as we maximize the logits for them) and minimizing the similarity of incorrect pairings (as we minimize the logits for them). It's the essence of contrastive learning in the CLIP model.</p>
+<p>So, minimizing the cross-entropy losses ensures maximizing the similarity of real pairs (as we maximize the logits for them) and minimizing the similarity of incorrect pairings (as we minimize the logits for them). It’s the essence of contrastive learning in the CLIP model.</p>
 <p>In summary, CLIP takes a batch of images and texts, encodes them, projects them into a shared embedding space, and then minimizes the dual loss to understand the correlations between images and texts. CLIP uses this understanding to perform tasks like zero-shot learning, where the model can recognize new objects based on the relationships it has learned.</p>
-<h3 id="zero-shot-classifier-testing">Zero-shot Classifier Testing</h3>
+</section>
+<section id="zero-shot-classifier-testing" class="level3">
+<h3 class="anchored"><span class="header-section-number">2.4</span> Zero-shot Classifier Testing</h3>
 <p>After pre-training, the OpenAI researchers created a zero-shot classifier by embedding the label descriptions from the test dataset, as demonstrated in the following image:</p>
-<p><img src="media/c2c62b01f4fbc691b2b3d1a9.png" alt="Figure 1 (2) and (3) of the paper" /></p>
-<p><a href="https://arxiv.org/abs/2103.00020">the paper</a></p>
-<p>So, in the zero-shot classification setup, the labels of the target dataset (i.e., the classes you want to classify the images into) are expressed in natural language. They use the text encoder of CLIP to embed these descriptions into the shared embedding space. Also, the image encoder of CLIP embeds the images from the test dataset into the shared embedding space. The model measures each test image's similarity to the target classes' embedded descriptions by computing the cosine similarity between the image's embedding and the embeddings of the text descriptions.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="media/c2c62b01f4fbc691b2b3d1a9.png" class="img-fluid figure-img"></p>
+<figcaption>Figure 1 (2) and (3) of <a href="https://arxiv.org/abs/2103.00020" target="_blank">the paper</a></figcaption>
+</figure>
+</div>
+<p>So, in the zero-shot classification setup, the labels of the target dataset (i.e., the classes you want to classify the images into) are expressed in natural language. They use the text encoder of CLIP to embed these descriptions into the shared embedding space. Also, the image encoder of CLIP embeds the images from the test dataset into the shared embedding space. The model measures each test image’s similarity to the target classes’ embedded descriptions by computing the cosine similarity between the image’s embedding and the embeddings of the text descriptions.</p>
 <p>This approach has the advantage of not needing to fine-tune the model for specific classification tasks. Since it can understand the relationships between images and texts, it can generalize to new tasks without requiring task-specific training data. It allows the model to recognize new objects as long as it can understand the text descriptions and match them with corresponding images, and vice versa. CLIP selects the predicted class for each image by the similarity between the text and the image in the shared embedding space.</p>
 <p>OpenAI benchmarked the zero-shot transfer performance of CLIP on over 30 existing datasets, finding the model competitive with prior task-specific supervised models.</p>
 <p>The below figure shows that a 63 million parameter transformer language model, which already uses twice the compute of its ResNet-50 image encoder, learns to recognize ImageNet classes three times slower than a much simpler baseline that predicts a bag-of-words encoding of the same text.</p>
-<p><img src="media/7b116290eb75c36d59245810.png" alt="Figure 2 of the paper" /></p>
-<p><a href="https://arxiv.org/abs/2103.00020">the paper</a></p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="media/7b116290eb75c36d59245810.png" class="img-fluid figure-img"></p>
+<figcaption>Figure 2 of <a href="https://arxiv.org/abs/2103.00020" target="_blank">the paper</a></figcaption>
+</figure>
+</div>
 <p>The below figure shows that zero-shot CLIP is more robust to distribution shift than ResNet 101.</p>
-<p><img src="media/2952323bb9df96aae6c2bf46.png" alt="Figure 13 (right) of the paper" /></p>
-<p><a href="https://arxiv.org/abs/2103.00020">the paper</a></p>
-<p>Zero-shot CLIP performs well on ImageNet and other datasets, while ResNet 101 only performs on par with ImageNet and much worse on other datasets. Therefore, the zero-shot capabilities of CLIP provide a significant advantage over traditional models like ResNet 101. While ResNet 101 may perform well on specific tasks such as ImageNet classification, its performance may degrade on other datasets or tasks that it was not explicitly trained for. In contrast, CLIP's zero-shot learning ability allows it to generalize across various tasks and datasets without needing specific training for each one.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="media/2952323bb9df96aae6c2bf46.png" class="img-fluid figure-img"></p>
+<figcaption>Figure 13 (right) of <a href="https://arxiv.org/abs/2103.00020" target="_blank">the paper</a></figcaption>
+</figure>
+</div>
+<p>Zero-shot CLIP performs well on ImageNet and other datasets, while ResNet 101 only performs on par with ImageNet and much worse on other datasets. Therefore, the zero-shot capabilities of CLIP provide a significant advantage over traditional models like ResNet 101. While ResNet 101 may perform well on specific tasks such as ImageNet classification, its performance may degrade on other datasets or tasks that it was not explicitly trained for. In contrast, CLIP’s zero-shot learning ability allows it to generalize across various tasks and datasets without needing specific training for each one.</p>
 <p>The comparison between zero-shot CLIP and ResNet 101 highlights the importance of models that can adapt and perform across various domains without requiring task-specific training, opening new possibilities in AI research and applications.</p>
-<h2 id="conclusion">Conclusion</h2>
-<p>The OpenAI's CLIP model represents an advancement in computer vision, enabling more adaptable object recognition through zero-shot learning.</p>
+</section>
+</section>
+<section id="conclusion" class="level2">
+<h2 class="anchored"><span class="header-section-number">3</span> Conclusion</h2>
+<p>The OpenAI’s CLIP model represents an advancement in computer vision, enabling more adaptable object recognition through zero-shot learning.</p>
 <p>This generalization capability makes CLIP a more versatile and robust model, suitable for a wide range of applications beyond just image classification. Integrating CLIP in models like DALL-E and Stable Diffusion for text-to-image synthesis is a testament to its flexibility and potential in bridging the gap between language and vision.</p>
-<h2 id="references">References</h2>
+</section>
+<section id="references" class="level2">
+<h2 class="anchored"><span class="header-section-number">4</span> References</h2>
 <ul>
-<li><a href="https://arxiv.org/abs/2103.00020">Learning Transferable Visual Models From Natural Language Supervision</a><br />
-Alec Radford, Jong Wook Kim, Chris Hallacy, Aditya Ramesh, Gabriel Goh, Sandhini Agarwal, Girish Sastry, Amanda Askell, Pamela Mishkin, Jack Clark, Gretchen Krueger, Ilya Sutskever<br />
-OpenAI<br />
-<a href="https://github.com/OpenAI/CLIP">GitHub</a></li>
+<li><a href="https://arxiv.org/abs/2103.00020" target="_blank">Learning Transferable Visual Models From Natural Language Supervision</a><br>
+Alec Radford, Jong Wook Kim, Chris Hallacy, Aditya Ramesh, Gabriel Goh, Sandhini Agarwal, Girish Sastry, Amanda Askell, Pamela Mishkin, Jack Clark, Gretchen Krueger, Ilya Sutskever<br>
+OpenAI<br>
+<a href="https://github.com/OpenAI/CLIP" target="_blank">GitHub</a></li>
 </ul>
-</main>
-<!-- lesson-nav -->
+
+
+</section>
+
+</article> </main><!-- lesson-nav -->
 <nav aria-label="Reading order" style="font:16px/1.6 system-ui;text-align:center;padding:16px 4px"><a href="README.html">Contents</a></nav>
-<!-- /lesson-nav -->
-</body></html>
+<!-- /lesson-nav --></body></html>

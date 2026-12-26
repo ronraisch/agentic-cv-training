@@ -1,260 +1,324 @@
-<!doctype html><html lang="en" data-offline-render><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Semi-supervised image classification using contrastive pretraining with SimCLR</title><style>
-body{max-width:860px;margin:auto;padding:20px;font:18px/1.65 system-ui,sans-serif;color:#182c40}
-a{color:#065987}img,video{max-width:100%;height:auto}pre,math[display=block],table{overflow:auto;display:block}
-pre{background:#f1f6fa;padding:15px;font:15px/1.5 monospace}
-th,td{padding:6px 12px;border:1px solid #bbb}table{border-collapse:collapse}
-summary{cursor:pointer;color:#065987}blockquote{margin:12px 0;padding:8px 18px;background:#eff6fa}
-h1,h2,h3{line-height:1.25}html{overflow-wrap:anywhere}iframe{width:100%;border:0;height:680px}
-</style></head><body>
-<!-- lesson-nav -->
+<!doctype html><html lang="en" data-reviewed><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Semi-supervised image classification using contrastive pretraining with SimCLR</title><style>body{max-width:860px;margin:auto;padding:20px;font:18px/1.6 system-ui,sans-serif;color:#182c40;overflow-wrap:anywhere}a,summary{color:#065987}img,video,svg{max-width:100%;height:auto}figure{margin:1.5em auto;text-align:center}figcaption{font-size:.91em}pre,table,math[display=block]{display:block;overflow:auto}pre{background:#f2f6fa;color:#132d46;font:15px/1.5 monospace;padding:14px}th,td{border:1px solid #bbb;padding:5px 10px}table{border-collapse:collapse}summary{cursor:pointer;font-weight:600}details,blockquote,.challenge,.callout,.admonition,.tabbed-block{padding:8px 15px;margin:12px 0;background:#eff6fa}h1,h2,h3{line-height:1.25}iframe{width:100%;aspect-ratio:16/9;height:auto;border:0}pre span{color:inherit!important}.kw,.cf{font-weight:bold}.co{font-style:italic}.headerlink,.anchor-link,.katex-html,.sr-only,.visually-hidden{display:none}.katex-mathml{position:static!important}.output{background:#f6f6f2}</style></head><body><!-- lesson-nav -->
 <nav aria-label="Reading order" style="font:16px/1.6 system-ui;text-align:center;padding:16px 4px"><a href="object-detection-non-maximum-suppression.html">← Previous · Object Detection: Non-Maximum Suppression (NMS)</a> · <a href="README.html">Contents</a> · <a href="uva-simclr.html">Next · Self-supervised contrastive learning with SimCLR →</a></nav>
-<!-- /lesson-nav -->
-<main><blockquote>
-<p><a href="README.html">Reading index</a> · <a href="https://keras.io/examples/vision/semisupervised_simclr/">Original</a> · <a href="https://github.com/keras-team/keras-io/blob/7efe982e0ff7b1463a04a31eed19fce3e87515ee/examples/vision/md/semisupervised_simclr.md">Pinned source</a><br> András Béres · Apache-2.0 · <a href="licenses/keras-examples-LICENSE.txt">LICENSE</a><br> Markdown edition. Formatting and resource links converted for this collection.</p>
-</blockquote>
-<hr />
-<h1 id="semi-supervised-image-classification-using-contrastive-pretraining-with-simclr">Semi-supervised image classification using contrastive pretraining with SimCLR</h1>
-<p><strong>Author:</strong> <a href="https://www.linkedin.com/in/andras-beres-789190210">András Béres</a><br> <strong>Date created:</strong> 2021/04/24<br> <strong>Last modified:</strong> 2024/03/04<br> <strong>Description:</strong> Contrastive pretraining with SimCLR for semi-supervised image classification on the STL-10 dataset.</p>
-<p><img class="k-inline-icon" src="media/cfee1354feec8bc270d55809.ico"/> <a href="https://colab.research.google.com/github/keras-team/keras-io/blob/master/examples/vision/ipynb/semisupervised_simclr.ipynb"><strong>View in Colab</strong></a> <span class="k-dot">•</span><img class="k-inline-icon" src="media/2ee43237d196100210f1786e.ico"/> <a href="https://github.com/keras-team/keras-io/blob/master/examples/vision/semisupervised_simclr.py"><strong>GitHub source</strong></a></p>
-<hr />
+<!-- /lesson-nav --><main><blockquote>
+<p><a href="README.html">Reading index</a> · <a href="https://keras.io/examples/vision/semisupervised_simclr/">Original</a> · <a href="https://github.com/keras-team/keras-io/blob/7efe982e0ff7b1463a04a31eed19fce3e87515ee/examples/vision/md/semisupervised_simclr.md">Pinned source</a><br> András Béres · Apache-2.0 · <a href="licenses/keras-examples-LICENSE.txt">LICENSE</a><br> Offline HTML with local figures and navigation.</p>
+</blockquote><p><a href="https://keras.io/examples/vision/semisupervised_simclr/">Published article</a></p><article class="k-content">
+    <div class="k-location-slug">
+      <span class="k-location-slug-pointer">►</span> 
+          <a href="https://keras.io/examples/">Code examples</a> /
+        
+          <a href="https://keras.io/examples/vision/">Computer Vision</a> /
+         Semi-supervised image classification using contrastive pretraining with SimCLR
+    </div>
+    <h1 id="semisupervised-image-classification-using-contrastive-pretraining-with-simclr">Semi-supervised image classification using contrastive pretraining with SimCLR</h1>
+<p><strong>Author:</strong> <a href="https://www.linkedin.com/in/andras-beres-789190210">András Béres</a><br>
+<strong>Date created:</strong> 2021/04/24<br>
+<strong>Last modified:</strong> 2024/03/04<br>
+<strong>Description:</strong> Contrastive pretraining with SimCLR for semi-supervised image classification on the STL-10 dataset.</p>
+<div class="example_version_banner keras_3">ⓘ This example uses Keras 3</div>
+<p><img class="k-inline-icon" src="media/cfee1354feec8bc270d55809.ico"> <a href="https://colab.research.google.com/github/keras-team/keras-io/blob/master/examples/vision/ipynb/semisupervised_simclr.ipynb"><strong>View in Colab</strong></a>  <span class="k-dot">•</span><img class="k-inline-icon" src="media/2ee43237d196100210f1786e.ico"> <a href="https://github.com/keras-team/keras-io/blob/master/examples/vision/semisupervised_simclr.py"><strong>GitHub source</strong></a></p>
+<hr>
 <h2 id="introduction">Introduction</h2>
-<h3 id="semi-supervised-learning">Semi-supervised learning</h3>
-<p>Semi-supervised learning is a machine learning paradigm that deals with <strong>partially labeled datasets</strong>. When applying deep learning in the real world, one usually has to gather a large dataset to make it work well. However, while the cost of labeling scales linearly with the dataset size (labeling each example takes a constant time), model performance only scales <a href="https://arxiv.org/abs/2001.08361">sublinearly</a> with it. This means that labeling more and more samples becomes less and less cost-efficient, while gathering unlabeled data is generally cheap, as it is usually readily available in large quantities.</p>
-<p>Semi-supervised learning offers to solve this problem by only requiring a partially labeled dataset, and by being label-efficient by utilizing the unlabeled examples for learning as well.</p>
-<p>In this example, we will pretrain an encoder with contrastive learning on the <a href="https://ai.stanford.edu/~acoates/stl10/">STL-10</a> semi-supervised dataset using no labels at all, and then fine-tune it using only its labeled subset.</p>
+<h3 id="semisupervised-learning">Semi-supervised learning</h3>
+<p>Semi-supervised learning is a machine learning paradigm that deals with
+<strong>partially labeled datasets</strong>. When applying deep learning in the real world,
+one usually has to gather a large dataset to make it work well. However, while
+the cost of labeling scales linearly with the dataset size (labeling each
+example takes a constant time), model performance only scales
+<a href="https://arxiv.org/abs/2001.08361">sublinearly</a> with it. This means that
+labeling more and more samples becomes less and less cost-efficient, while
+gathering unlabeled data is generally cheap, as it is usually readily available
+in large quantities.</p>
+<p>Semi-supervised learning offers to solve this problem by only requiring a
+partially labeled dataset, and by being label-efficient by utilizing the
+unlabeled examples for learning as well.</p>
+<p>In this example, we will pretrain an encoder with contrastive learning on the
+<a href="https://ai.stanford.edu/~acoates/stl10/">STL-10</a> semi-supervised dataset using
+no labels at all, and then fine-tune it using only its labeled subset.</p>
 <h3 id="contrastive-learning">Contrastive learning</h3>
-<p>On the highest level, the main idea behind contrastive learning is to <strong>learn representations that are invariant to image augmentations</strong> in a self-supervised manner. One problem with this objective is that it has a trivial degenerate solution: the case where the representations are constant, and do not depend at all on the input images.</p>
-<p>Contrastive learning avoids this trap by modifying the objective in the following way: it pulls representations of augmented versions/views of the same image closer to each other (contracting positives), while simultaneously pushing different images away from each other (contrasting negatives) in representation space.</p>
-<p>One such contrastive approach is <a href="https://arxiv.org/abs/2002.05709">SimCLR</a>, which essentially identifies the core components needed to optimize this objective, and can achieve high performance by scaling this simple approach.</p>
-<p>Another approach is <a href="https://arxiv.org/abs/2011.10566">SimSiam</a> (<a href="https://keras.io/examples/vision/simsiam/">Keras example</a>), whose main difference from SimCLR is that the former does not use any negatives in its loss. Therefore, it does not explicitly prevent the trivial solution, and, instead, avoids it implicitly by architecture design (asymmetric encoding paths using a predictor network and batch normalization (BatchNorm) are applied in the final layers).</p>
-<p>For further reading about SimCLR, check out <a href="https://ai.googleblog.com/2020/04/advancing-self-supervised-and-semi.html">the official Google AI blog post</a>, and for an overview of self-supervised learning across both vision and language check out <a href="https://ai.facebook.com/blog/self-supervised-learning-the-dark-matter-of-intelligence/">this blog post</a>.</p>
-<hr />
+<p>On the highest level, the main idea behind contrastive learning is to <strong>learn
+representations that are invariant to image augmentations</strong> in a self-supervised
+manner. One problem with this objective is that it has a trivial degenerate
+solution: the case where the representations are constant, and do not depend at all on the
+input images.</p>
+<p>Contrastive learning avoids this trap by modifying the objective in the
+following way: it pulls representations of augmented versions/views of the same
+image closer to each other (contracting positives), while simultaneously pushing
+different images away from each other (contrasting negatives) in representation
+space.</p>
+<p>One such contrastive approach is <a href="https://arxiv.org/abs/2002.05709">SimCLR</a>,
+which essentially identifies the core components needed to optimize this
+objective, and can achieve high performance by scaling this simple approach.</p>
+<p>Another approach is <a href="https://arxiv.org/abs/2011.10566">SimSiam</a>
+(<a href="https://keras.io/examples/vision/simsiam/">Keras example</a>),
+whose main difference from
+SimCLR is that the former does not use any negatives in its loss. Therefore, it does not
+explicitly prevent the trivial solution, and, instead, avoids it implicitly by
+architecture design (asymmetric encoding paths using a predictor network and
+batch normalization (BatchNorm) are applied in the final layers).</p>
+<p>For further reading about SimCLR, check out
+<a href="https://ai.googleblog.com/2020/04/advancing-self-supervised-and-semi.html">the official Google AI blog post</a>,
+and for an overview of self-supervised learning across both vision and language
+check out
+<a href="https://ai.facebook.com/blog/self-supervised-learning-the-dark-matter-of-intelligence/">this blog post</a>.</p>
+<hr>
 <h2 id="setup">Setup</h2>
-<div class="sourceCode" id="cb1"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> os</span>
-<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>os.environ[<span class="st">&quot;KERAS_BACKEND&quot;</span>] <span class="op">=</span> <span class="st">&quot;tensorflow&quot;</span></span>
-<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="co"># Make sure we are able to handle large datasets</span></span>
-<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> resource</span>
-<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>low, high <span class="op">=</span> resource.getrlimit(resource.RLIMIT_NOFILE)</span>
-<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>resource.setrlimit(resource.RLIMIT_NOFILE, (high, high))</span>
-<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> math</span>
-<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> matplotlib.pyplot <span class="im">as</span> plt</span>
-<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> tensorflow <span class="im">as</span> tf</span>
-<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> tensorflow_datasets <span class="im">as</span> tfds</span>
-<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> keras</span>
-<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> keras <span class="im">import</span> ops</span>
-<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> keras <span class="im">import</span> layers</span></code></pre></div>
-<hr />
+<div class="codehilite"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
+
+<span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="p">[</span><span class="s2">"KERAS_BACKEND"</span><span class="p">]</span> <span class="o">=</span> <span class="s2">"tensorflow"</span>
+
+
+<span class="c1"># Make sure we are able to handle large datasets</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">resource</span>
+
+<span class="n">low</span><span class="p">,</span> <span class="n">high</span> <span class="o">=</span> <span class="n">resource</span><span class="o">.</span><span class="n">getrlimit</span><span class="p">(</span><span class="n">resource</span><span class="o">.</span><span class="n">RLIMIT_NOFILE</span><span class="p">)</span>
+<span class="n">resource</span><span class="o">.</span><span class="n">setrlimit</span><span class="p">(</span><span class="n">resource</span><span class="o">.</span><span class="n">RLIMIT_NOFILE</span><span class="p">,</span> <span class="p">(</span><span class="n">high</span><span class="p">,</span> <span class="n">high</span><span class="p">))</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">math</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">matplotlib.pyplot</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">plt</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">tensorflow</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">tf</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">tensorflow_datasets</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">tfds</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">keras</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">keras</span><span class="w"> </span><span class="kn">import</span> <span class="n">ops</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">keras</span><span class="w"> </span><span class="kn">import</span> <span class="n">layers</span>
+</code></pre></div>
+
+<hr>
 <h2 id="hyperparameter-setup">Hyperparameter setup</h2>
-<div class="sourceCode" id="cb2"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Dataset hyperparameters</span></span>
-<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>unlabeled_dataset_size <span class="op">=</span> <span class="dv">100000</span></span>
-<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>labeled_dataset_size <span class="op">=</span> <span class="dv">5000</span></span>
-<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>image_channels <span class="op">=</span> <span class="dv">3</span></span>
-<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a><span class="co"># Algorithm hyperparameters</span></span>
-<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>num_epochs <span class="op">=</span> <span class="dv">20</span></span>
-<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>batch_size <span class="op">=</span> <span class="dv">525</span>  <span class="co"># Corresponds to 200 steps per epoch</span></span>
-<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>width <span class="op">=</span> <span class="dv">128</span></span>
-<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a>temperature <span class="op">=</span> <span class="fl">0.1</span></span>
-<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a><span class="co"># Stronger augmentations for contrastive, weaker ones for supervised training</span></span>
-<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a>contrastive_augmentation <span class="op">=</span> {<span class="st">&quot;min_area&quot;</span>: <span class="fl">0.25</span>, <span class="st">&quot;brightness&quot;</span>: <span class="fl">0.6</span>, <span class="st">&quot;jitter&quot;</span>: <span class="fl">0.2</span>}</span>
-<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a>classification_augmentation <span class="op">=</span> {</span>
-<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;min_area&quot;</span>: <span class="fl">0.75</span>,</span>
-<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;brightness&quot;</span>: <span class="fl">0.3</span>,</span>
-<span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;jitter&quot;</span>: <span class="fl">0.1</span>,</span>
-<span id="cb2-17"><a href="#cb2-17" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div>
-<hr />
+<div class="codehilite"><pre><span></span><code><span class="c1"># Dataset hyperparameters</span>
+<span class="n">unlabeled_dataset_size</span> <span class="o">=</span> <span class="mi">100000</span>
+<span class="n">labeled_dataset_size</span> <span class="o">=</span> <span class="mi">5000</span>
+<span class="n">image_channels</span> <span class="o">=</span> <span class="mi">3</span>
+
+<span class="c1"># Algorithm hyperparameters</span>
+<span class="n">num_epochs</span> <span class="o">=</span> <span class="mi">20</span>
+<span class="n">batch_size</span> <span class="o">=</span> <span class="mi">525</span>  <span class="c1"># Corresponds to 200 steps per epoch</span>
+<span class="n">width</span> <span class="o">=</span> <span class="mi">128</span>
+<span class="n">temperature</span> <span class="o">=</span> <span class="mf">0.1</span>
+<span class="c1"># Stronger augmentations for contrastive, weaker ones for supervised training</span>
+<span class="n">contrastive_augmentation</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"min_area"</span><span class="p">:</span> <span class="mf">0.25</span><span class="p">,</span> <span class="s2">"brightness"</span><span class="p">:</span> <span class="mf">0.6</span><span class="p">,</span> <span class="s2">"jitter"</span><span class="p">:</span> <span class="mf">0.2</span><span class="p">}</span>
+<span class="n">classification_augmentation</span> <span class="o">=</span> <span class="p">{</span>
+    <span class="s2">"min_area"</span><span class="p">:</span> <span class="mf">0.75</span><span class="p">,</span>
+    <span class="s2">"brightness"</span><span class="p">:</span> <span class="mf">0.3</span><span class="p">,</span>
+    <span class="s2">"jitter"</span><span class="p">:</span> <span class="mf">0.1</span><span class="p">,</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<hr>
 <h2 id="dataset">Dataset</h2>
-<p>During training we will simultaneously load a large batch of unlabeled images along with a smaller batch of labeled images.</p>
-<div class="sourceCode" id="cb3"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> prepare_dataset():</span>
-<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Labeled and unlabeled samples are loaded synchronously</span></span>
-<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>    <span class="co"># with batch sizes selected accordingly</span></span>
-<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>    steps_per_epoch <span class="op">=</span> (unlabeled_dataset_size <span class="op">+</span> labeled_dataset_size) <span class="op">//</span> batch_size</span>
-<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>    unlabeled_batch_size <span class="op">=</span> unlabeled_dataset_size <span class="op">//</span> steps_per_epoch</span>
-<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>    labeled_batch_size <span class="op">=</span> labeled_dataset_size <span class="op">//</span> steps_per_epoch</span>
-<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(</span>
-<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>        <span class="ss">f&quot;batch size is </span><span class="sc">{</span>unlabeled_batch_size<span class="sc">}</span><span class="ss"> (unlabeled) + </span><span class="sc">{</span>labeled_batch_size<span class="sc">}</span><span class="ss"> (labeled)&quot;</span></span>
-<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a>    )</span>
-<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Turning off shuffle to lower resource usage</span></span>
-<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a>    unlabeled_train_dataset <span class="op">=</span> (</span>
-<span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a>        tfds.load(<span class="st">&quot;stl10&quot;</span>, split<span class="op">=</span><span class="st">&quot;unlabelled&quot;</span>, as_supervised<span class="op">=</span><span class="va">True</span>, shuffle_files<span class="op">=</span><span class="va">False</span>)</span>
-<span id="cb3-15"><a href="#cb3-15" aria-hidden="true" tabindex="-1"></a>        .shuffle(buffer_size<span class="op">=</span><span class="dv">10</span> <span class="op">*</span> unlabeled_batch_size)</span>
-<span id="cb3-16"><a href="#cb3-16" aria-hidden="true" tabindex="-1"></a>        .batch(unlabeled_batch_size)</span>
-<span id="cb3-17"><a href="#cb3-17" aria-hidden="true" tabindex="-1"></a>    )</span>
-<span id="cb3-18"><a href="#cb3-18" aria-hidden="true" tabindex="-1"></a>    labeled_train_dataset <span class="op">=</span> (</span>
-<span id="cb3-19"><a href="#cb3-19" aria-hidden="true" tabindex="-1"></a>        tfds.load(<span class="st">&quot;stl10&quot;</span>, split<span class="op">=</span><span class="st">&quot;train&quot;</span>, as_supervised<span class="op">=</span><span class="va">True</span>, shuffle_files<span class="op">=</span><span class="va">False</span>)</span>
-<span id="cb3-20"><a href="#cb3-20" aria-hidden="true" tabindex="-1"></a>        .shuffle(buffer_size<span class="op">=</span><span class="dv">10</span> <span class="op">*</span> labeled_batch_size)</span>
-<span id="cb3-21"><a href="#cb3-21" aria-hidden="true" tabindex="-1"></a>        .batch(labeled_batch_size)</span>
-<span id="cb3-22"><a href="#cb3-22" aria-hidden="true" tabindex="-1"></a>    )</span>
-<span id="cb3-23"><a href="#cb3-23" aria-hidden="true" tabindex="-1"></a>    test_dataset <span class="op">=</span> (</span>
-<span id="cb3-24"><a href="#cb3-24" aria-hidden="true" tabindex="-1"></a>        tfds.load(<span class="st">&quot;stl10&quot;</span>, split<span class="op">=</span><span class="st">&quot;test&quot;</span>, as_supervised<span class="op">=</span><span class="va">True</span>)</span>
-<span id="cb3-25"><a href="#cb3-25" aria-hidden="true" tabindex="-1"></a>        .batch(batch_size)</span>
-<span id="cb3-26"><a href="#cb3-26" aria-hidden="true" tabindex="-1"></a>        .prefetch(buffer_size<span class="op">=</span>tf.data.AUTOTUNE)</span>
-<span id="cb3-27"><a href="#cb3-27" aria-hidden="true" tabindex="-1"></a>    )</span>
-<span id="cb3-28"><a href="#cb3-28" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-29"><a href="#cb3-29" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Labeled and unlabeled datasets are zipped together</span></span>
-<span id="cb3-30"><a href="#cb3-30" aria-hidden="true" tabindex="-1"></a>    train_dataset <span class="op">=</span> tf.data.Dataset.<span class="bu">zip</span>(</span>
-<span id="cb3-31"><a href="#cb3-31" aria-hidden="true" tabindex="-1"></a>        (unlabeled_train_dataset, labeled_train_dataset)</span>
-<span id="cb3-32"><a href="#cb3-32" aria-hidden="true" tabindex="-1"></a>    ).prefetch(buffer_size<span class="op">=</span>tf.data.AUTOTUNE)</span>
-<span id="cb3-33"><a href="#cb3-33" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-34"><a href="#cb3-34" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> train_dataset, labeled_train_dataset, test_dataset</span>
-<span id="cb3-35"><a href="#cb3-35" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-36"><a href="#cb3-36" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-37"><a href="#cb3-37" aria-hidden="true" tabindex="-1"></a><span class="co"># Load STL10 dataset</span></span>
-<span id="cb3-38"><a href="#cb3-38" aria-hidden="true" tabindex="-1"></a>train_dataset, labeled_train_dataset, test_dataset <span class="op">=</span> prepare_dataset()</span></code></pre></div>
-<pre><code>batch size is 500 (unlabeled) + 25 (labeled)
-</code></pre>
-<hr />
+<p>During training we will simultaneously load a large batch of unlabeled images along with a
+smaller batch of labeled images.</p>
+<div class="codehilite"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">prepare_dataset</span><span class="p">():</span>
+    <span class="c1"># Labeled and unlabeled samples are loaded synchronously</span>
+    <span class="c1"># with batch sizes selected accordingly</span>
+    <span class="n">steps_per_epoch</span> <span class="o">=</span> <span class="p">(</span><span class="n">unlabeled_dataset_size</span> <span class="o">+</span> <span class="n">labeled_dataset_size</span><span class="p">)</span> <span class="o">//</span> <span class="n">batch_size</span>
+    <span class="n">unlabeled_batch_size</span> <span class="o">=</span> <span class="n">unlabeled_dataset_size</span> <span class="o">//</span> <span class="n">steps_per_epoch</span>
+    <span class="n">labeled_batch_size</span> <span class="o">=</span> <span class="n">labeled_dataset_size</span> <span class="o">//</span> <span class="n">steps_per_epoch</span>
+    <span class="nb">print</span><span class="p">(</span>
+        <span class="sa">f</span><span class="s2">"batch size is </span><span class="si">{</span><span class="n">unlabeled_batch_size</span><span class="si">}</span><span class="s2"> (unlabeled) + </span><span class="si">{</span><span class="n">labeled_batch_size</span><span class="si">}</span><span class="s2"> (labeled)"</span>
+    <span class="p">)</span>
+
+    <span class="c1"># Turning off shuffle to lower resource usage</span>
+    <span class="n">unlabeled_train_dataset</span> <span class="o">=</span> <span class="p">(</span>
+        <span class="n">tfds</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="s2">"stl10"</span><span class="p">,</span> <span class="n">split</span><span class="o">=</span><span class="s2">"unlabelled"</span><span class="p">,</span> <span class="n">as_supervised</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">shuffle_files</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+        <span class="o">.</span><span class="n">shuffle</span><span class="p">(</span><span class="n">buffer_size</span><span class="o">=</span><span class="mi">10</span> <span class="o">*</span> <span class="n">unlabeled_batch_size</span><span class="p">)</span>
+        <span class="o">.</span><span class="n">batch</span><span class="p">(</span><span class="n">unlabeled_batch_size</span><span class="p">)</span>
+    <span class="p">)</span>
+    <span class="n">labeled_train_dataset</span> <span class="o">=</span> <span class="p">(</span>
+        <span class="n">tfds</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="s2">"stl10"</span><span class="p">,</span> <span class="n">split</span><span class="o">=</span><span class="s2">"train"</span><span class="p">,</span> <span class="n">as_supervised</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">shuffle_files</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+        <span class="o">.</span><span class="n">shuffle</span><span class="p">(</span><span class="n">buffer_size</span><span class="o">=</span><span class="mi">10</span> <span class="o">*</span> <span class="n">labeled_batch_size</span><span class="p">)</span>
+        <span class="o">.</span><span class="n">batch</span><span class="p">(</span><span class="n">labeled_batch_size</span><span class="p">)</span>
+    <span class="p">)</span>
+    <span class="n">test_dataset</span> <span class="o">=</span> <span class="p">(</span>
+        <span class="n">tfds</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="s2">"stl10"</span><span class="p">,</span> <span class="n">split</span><span class="o">=</span><span class="s2">"test"</span><span class="p">,</span> <span class="n">as_supervised</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+        <span class="o">.</span><span class="n">batch</span><span class="p">(</span><span class="n">batch_size</span><span class="p">)</span>
+        <span class="o">.</span><span class="n">prefetch</span><span class="p">(</span><span class="n">buffer_size</span><span class="o">=</span><span class="n">tf</span><span class="o">.</span><span class="n">data</span><span class="o">.</span><span class="n">AUTOTUNE</span><span class="p">)</span>
+    <span class="p">)</span>
+
+    <span class="c1"># Labeled and unlabeled datasets are zipped together</span>
+    <span class="n">train_dataset</span> <span class="o">=</span> <span class="n">tf</span><span class="o">.</span><span class="n">data</span><span class="o">.</span><span class="n">Dataset</span><span class="o">.</span><span class="n">zip</span><span class="p">(</span>
+        <span class="p">(</span><span class="n">unlabeled_train_dataset</span><span class="p">,</span> <span class="n">labeled_train_dataset</span><span class="p">)</span>
+    <span class="p">)</span><span class="o">.</span><span class="n">prefetch</span><span class="p">(</span><span class="n">buffer_size</span><span class="o">=</span><span class="n">tf</span><span class="o">.</span><span class="n">data</span><span class="o">.</span><span class="n">AUTOTUNE</span><span class="p">)</span>
+
+    <span class="k">return</span> <span class="n">train_dataset</span><span class="p">,</span> <span class="n">labeled_train_dataset</span><span class="p">,</span> <span class="n">test_dataset</span>
+
+
+<span class="c1"># Load STL10 dataset</span>
+<span class="n">train_dataset</span><span class="p">,</span> <span class="n">labeled_train_dataset</span><span class="p">,</span> <span class="n">test_dataset</span> <span class="o">=</span> <span class="n">prepare_dataset</span><span class="p">()</span>
+</code></pre></div>
+
+<div class="k-default-codeblock">
+
+<div class="codehilite"><pre><span></span><code>batch size is 500 (unlabeled) + 25 (labeled)
+</code></pre></div>
+
+
+</div>
+<hr>
 <h2 id="image-augmentations">Image augmentations</h2>
-<p>The two most important image augmentations for contrastive learning are the following:</p>
+<p>The two most important image augmentations for contrastive learning are the
+following:</p>
 <ul>
-<li>Cropping: forces the model to encode different parts of the same image similarly, we implement it with the <a href="https://keras.io/api/layers/preprocessing_layers/image_augmentation/random_translation/">RandomTranslation</a> and <a href="https://keras.io/api/layers/preprocessing_layers/image_augmentation/random_zoom/">RandomZoom</a> layers</li>
-<li>Color jitter: prevents a trivial color histogram-based solution to the task by distorting color histograms. A principled way to implement that is by affine transformations in color space.</li>
+<li>Cropping: forces the model to encode different parts of the same image
+similarly, we implement it with the
+<a href="https://keras.io/api/layers/preprocessing_layers/image_augmentation/random_translation/">RandomTranslation</a>
+and
+<a href="https://keras.io/api/layers/preprocessing_layers/image_augmentation/random_zoom/">RandomZoom</a>
+layers</li>
+<li>Color jitter: prevents a trivial color histogram-based solution to the task by
+distorting color histograms. A principled way to implement that is by affine
+transformations in color space.</li>
 </ul>
-<p>In this example we use random horizontal flips as well. Stronger augmentations are applied for contrastive learning, along with weaker ones for supervised classification to avoid overfitting on the few labeled examples.</p>
-<p>We implement random color jitter as a custom preprocessing layer. Using preprocessing layers for data augmentation has the following two advantages:</p>
+<p>In this example we use random horizontal flips as well. Stronger augmentations
+are applied for contrastive learning, along with weaker ones for supervised
+classification to avoid overfitting on the few labeled examples.</p>
+<p>We implement random color jitter as a custom preprocessing layer. Using
+preprocessing layers for data augmentation has the following two advantages:</p>
 <ul>
-<li>The data augmentation will run on GPU in batches, so the training will not be bottlenecked by the data pipeline in environments with constrained CPU resources (such as a Colab Notebook, or a personal machine)</li>
-<li>Deployment is easier as the data preprocessing pipeline is encapsulated in the model, and does not have to be reimplemented when deploying it</li>
+<li>The data augmentation will run on GPU in batches, so the training will not be
+bottlenecked by the data pipeline in environments with constrained CPU
+resources (such as a Colab Notebook, or a personal machine)</li>
+<li>Deployment is easier as the data preprocessing pipeline is encapsulated in the
+model, and does not have to be reimplemented when deploying it</li>
 </ul>
-<div class="sourceCode" id="cb5"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="co"># Distorts the color distibutions of images</span></span>
-<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> RandomColorAffine(layers.Layer):</span>
-<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> <span class="fu">__init__</span>(<span class="va">self</span>, brightness<span class="op">=</span><span class="dv">0</span>, jitter<span class="op">=</span><span class="dv">0</span>, <span class="op">**</span>kwargs):</span>
-<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>        <span class="bu">super</span>().<span class="fu">__init__</span>(<span class="op">**</span>kwargs)</span>
-<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>        <span class="va">self</span>.seed_generator <span class="op">=</span> keras.random.SeedGenerator(<span class="dv">1337</span>)</span>
-<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>        <span class="va">self</span>.brightness <span class="op">=</span> brightness</span>
-<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a>        <span class="va">self</span>.jitter <span class="op">=</span> jitter</span>
-<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> get_config(<span class="va">self</span>):</span>
-<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a>        config <span class="op">=</span> <span class="bu">super</span>().get_config()</span>
-<span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a>        config.update({<span class="st">&quot;brightness&quot;</span>: <span class="va">self</span>.brightness, <span class="st">&quot;jitter&quot;</span>: <span class="va">self</span>.jitter})</span>
-<span id="cb5-14"><a href="#cb5-14" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> config</span>
-<span id="cb5-15"><a href="#cb5-15" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-16"><a href="#cb5-16" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> call(<span class="va">self</span>, images, training<span class="op">=</span><span class="va">True</span>):</span>
-<span id="cb5-17"><a href="#cb5-17" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> training:</span>
-<span id="cb5-18"><a href="#cb5-18" aria-hidden="true" tabindex="-1"></a>            batch_size <span class="op">=</span> ops.shape(images)[<span class="dv">0</span>]</span>
-<span id="cb5-19"><a href="#cb5-19" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-20"><a href="#cb5-20" aria-hidden="true" tabindex="-1"></a>            <span class="co"># Same for all colors</span></span>
-<span id="cb5-21"><a href="#cb5-21" aria-hidden="true" tabindex="-1"></a>            brightness_scales <span class="op">=</span> <span class="dv">1</span> <span class="op">+</span> keras.random.uniform(</span>
-<span id="cb5-22"><a href="#cb5-22" aria-hidden="true" tabindex="-1"></a>                (batch_size, <span class="dv">1</span>, <span class="dv">1</span>, <span class="dv">1</span>),</span>
-<span id="cb5-23"><a href="#cb5-23" aria-hidden="true" tabindex="-1"></a>                minval<span class="op">=-</span><span class="va">self</span>.brightness,</span>
-<span id="cb5-24"><a href="#cb5-24" aria-hidden="true" tabindex="-1"></a>                maxval<span class="op">=</span><span class="va">self</span>.brightness,</span>
-<span id="cb5-25"><a href="#cb5-25" aria-hidden="true" tabindex="-1"></a>                seed<span class="op">=</span><span class="va">self</span>.seed_generator,</span>
-<span id="cb5-26"><a href="#cb5-26" aria-hidden="true" tabindex="-1"></a>            )</span>
-<span id="cb5-27"><a href="#cb5-27" aria-hidden="true" tabindex="-1"></a>            <span class="co"># Different for all colors</span></span>
-<span id="cb5-28"><a href="#cb5-28" aria-hidden="true" tabindex="-1"></a>            jitter_matrices <span class="op">=</span> keras.random.uniform(</span>
-<span id="cb5-29"><a href="#cb5-29" aria-hidden="true" tabindex="-1"></a>                (batch_size, <span class="dv">1</span>, <span class="dv">3</span>, <span class="dv">3</span>), </span>
-<span id="cb5-30"><a href="#cb5-30" aria-hidden="true" tabindex="-1"></a>                minval<span class="op">=-</span><span class="va">self</span>.jitter, </span>
-<span id="cb5-31"><a href="#cb5-31" aria-hidden="true" tabindex="-1"></a>                maxval<span class="op">=</span><span class="va">self</span>.jitter,</span>
-<span id="cb5-32"><a href="#cb5-32" aria-hidden="true" tabindex="-1"></a>                seed<span class="op">=</span><span class="va">self</span>.seed_generator,</span>
-<span id="cb5-33"><a href="#cb5-33" aria-hidden="true" tabindex="-1"></a>            )</span>
-<span id="cb5-34"><a href="#cb5-34" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-35"><a href="#cb5-35" aria-hidden="true" tabindex="-1"></a>            color_transforms <span class="op">=</span> (</span>
-<span id="cb5-36"><a href="#cb5-36" aria-hidden="true" tabindex="-1"></a>                ops.tile(ops.expand_dims(ops.eye(<span class="dv">3</span>), axis<span class="op">=</span><span class="dv">0</span>), (batch_size, <span class="dv">1</span>, <span class="dv">1</span>, <span class="dv">1</span>))</span>
-<span id="cb5-37"><a href="#cb5-37" aria-hidden="true" tabindex="-1"></a>                <span class="op">*</span> brightness_scales</span>
-<span id="cb5-38"><a href="#cb5-38" aria-hidden="true" tabindex="-1"></a>                <span class="op">+</span> jitter_matrices</span>
-<span id="cb5-39"><a href="#cb5-39" aria-hidden="true" tabindex="-1"></a>            )</span>
-<span id="cb5-40"><a href="#cb5-40" aria-hidden="true" tabindex="-1"></a>            images <span class="op">=</span> ops.clip(ops.matmul(images, color_transforms), <span class="dv">0</span>, <span class="dv">1</span>)</span>
-<span id="cb5-41"><a href="#cb5-41" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> images</span>
-<span id="cb5-42"><a href="#cb5-42" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-43"><a href="#cb5-43" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-44"><a href="#cb5-44" aria-hidden="true" tabindex="-1"></a><span class="co"># Image augmentation module</span></span>
-<span id="cb5-45"><a href="#cb5-45" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> get_augmenter(min_area, brightness, jitter):</span>
-<span id="cb5-46"><a href="#cb5-46" aria-hidden="true" tabindex="-1"></a>    zoom_factor <span class="op">=</span> <span class="fl">1.0</span> <span class="op">-</span> math.sqrt(min_area)</span>
-<span id="cb5-47"><a href="#cb5-47" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> keras.Sequential(</span>
-<span id="cb5-48"><a href="#cb5-48" aria-hidden="true" tabindex="-1"></a>        [</span>
-<span id="cb5-49"><a href="#cb5-49" aria-hidden="true" tabindex="-1"></a>            layers.Rescaling(<span class="dv">1</span> <span class="op">/</span> <span class="dv">255</span>),</span>
-<span id="cb5-50"><a href="#cb5-50" aria-hidden="true" tabindex="-1"></a>            layers.RandomFlip(<span class="st">&quot;horizontal&quot;</span>),</span>
-<span id="cb5-51"><a href="#cb5-51" aria-hidden="true" tabindex="-1"></a>            layers.RandomTranslation(zoom_factor <span class="op">/</span> <span class="dv">2</span>, zoom_factor <span class="op">/</span> <span class="dv">2</span>),</span>
-<span id="cb5-52"><a href="#cb5-52" aria-hidden="true" tabindex="-1"></a>            layers.RandomZoom((<span class="op">-</span>zoom_factor, <span class="fl">0.0</span>), (<span class="op">-</span>zoom_factor, <span class="fl">0.0</span>)),</span>
-<span id="cb5-53"><a href="#cb5-53" aria-hidden="true" tabindex="-1"></a>            RandomColorAffine(brightness, jitter),</span>
-<span id="cb5-54"><a href="#cb5-54" aria-hidden="true" tabindex="-1"></a>        ]</span>
-<span id="cb5-55"><a href="#cb5-55" aria-hidden="true" tabindex="-1"></a>    )</span>
-<span id="cb5-56"><a href="#cb5-56" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-57"><a href="#cb5-57" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-58"><a href="#cb5-58" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> visualize_augmentations(num_images):</span>
-<span id="cb5-59"><a href="#cb5-59" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Sample a batch from a dataset</span></span>
-<span id="cb5-60"><a href="#cb5-60" aria-hidden="true" tabindex="-1"></a>    images <span class="op">=</span> <span class="bu">next</span>(<span class="bu">iter</span>(train_dataset))[<span class="dv">0</span>][<span class="dv">0</span>][:num_images]</span>
-<span id="cb5-61"><a href="#cb5-61" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-62"><a href="#cb5-62" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Apply augmentations</span></span>
-<span id="cb5-63"><a href="#cb5-63" aria-hidden="true" tabindex="-1"></a>    augmented_images <span class="op">=</span> <span class="bu">zip</span>(</span>
-<span id="cb5-64"><a href="#cb5-64" aria-hidden="true" tabindex="-1"></a>        images,</span>
-<span id="cb5-65"><a href="#cb5-65" aria-hidden="true" tabindex="-1"></a>        get_augmenter(<span class="op">**</span>classification_augmentation)(images),</span>
-<span id="cb5-66"><a href="#cb5-66" aria-hidden="true" tabindex="-1"></a>        get_augmenter(<span class="op">**</span>contrastive_augmentation)(images),</span>
-<span id="cb5-67"><a href="#cb5-67" aria-hidden="true" tabindex="-1"></a>        get_augmenter(<span class="op">**</span>contrastive_augmentation)(images),</span>
-<span id="cb5-68"><a href="#cb5-68" aria-hidden="true" tabindex="-1"></a>    )</span>
-<span id="cb5-69"><a href="#cb5-69" aria-hidden="true" tabindex="-1"></a>    row_titles <span class="op">=</span> [</span>
-<span id="cb5-70"><a href="#cb5-70" aria-hidden="true" tabindex="-1"></a>        <span class="st">&quot;Original:&quot;</span>,</span>
-<span id="cb5-71"><a href="#cb5-71" aria-hidden="true" tabindex="-1"></a>        <span class="st">&quot;Weakly augmented:&quot;</span>,</span>
-<span id="cb5-72"><a href="#cb5-72" aria-hidden="true" tabindex="-1"></a>        <span class="st">&quot;Strongly augmented:&quot;</span>,</span>
-<span id="cb5-73"><a href="#cb5-73" aria-hidden="true" tabindex="-1"></a>        <span class="st">&quot;Strongly augmented:&quot;</span>,</span>
-<span id="cb5-74"><a href="#cb5-74" aria-hidden="true" tabindex="-1"></a>    ]</span>
-<span id="cb5-75"><a href="#cb5-75" aria-hidden="true" tabindex="-1"></a>    plt.figure(figsize<span class="op">=</span>(num_images <span class="op">*</span> <span class="fl">2.2</span>, <span class="dv">4</span> <span class="op">*</span> <span class="fl">2.2</span>), dpi<span class="op">=</span><span class="dv">100</span>)</span>
-<span id="cb5-76"><a href="#cb5-76" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> column, image_row <span class="kw">in</span> <span class="bu">enumerate</span>(augmented_images):</span>
-<span id="cb5-77"><a href="#cb5-77" aria-hidden="true" tabindex="-1"></a>        <span class="cf">for</span> row, image <span class="kw">in</span> <span class="bu">enumerate</span>(image_row):</span>
-<span id="cb5-78"><a href="#cb5-78" aria-hidden="true" tabindex="-1"></a>            plt.subplot(<span class="dv">4</span>, num_images, row <span class="op">*</span> num_images <span class="op">+</span> column <span class="op">+</span> <span class="dv">1</span>)</span>
-<span id="cb5-79"><a href="#cb5-79" aria-hidden="true" tabindex="-1"></a>            plt.imshow(image)</span>
-<span id="cb5-80"><a href="#cb5-80" aria-hidden="true" tabindex="-1"></a>            <span class="cf">if</span> column <span class="op">==</span> <span class="dv">0</span>:</span>
-<span id="cb5-81"><a href="#cb5-81" aria-hidden="true" tabindex="-1"></a>                plt.title(row_titles[row], loc<span class="op">=</span><span class="st">&quot;left&quot;</span>)</span>
-<span id="cb5-82"><a href="#cb5-82" aria-hidden="true" tabindex="-1"></a>            plt.axis(<span class="st">&quot;off&quot;</span>)</span>
-<span id="cb5-83"><a href="#cb5-83" aria-hidden="true" tabindex="-1"></a>    plt.tight_layout()</span>
-<span id="cb5-84"><a href="#cb5-84" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-85"><a href="#cb5-85" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-86"><a href="#cb5-86" aria-hidden="true" tabindex="-1"></a>visualize_augmentations(num_images<span class="op">=</span><span class="dv">8</span>)</span></code></pre></div>
-<p><img src="media/412a565ae60ee22c528897b7.png" alt="png" /></p>
-<hr />
+<div class="codehilite"><pre><span></span><code><span class="c1"># Distorts the color distibutions of images</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">RandomColorAffine</span><span class="p">(</span><span class="n">layers</span><span class="o">.</span><span class="n">Layer</span><span class="p">):</span>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">brightness</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">jitter</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">):</span>
+        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span><span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
+
+        <span class="bp">self</span><span class="o">.</span><span class="n">seed_generator</span> <span class="o">=</span> <span class="n">keras</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">SeedGenerator</span><span class="p">(</span><span class="mi">1337</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">brightness</span> <span class="o">=</span> <span class="n">brightness</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">jitter</span> <span class="o">=</span> <span class="n">jitter</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">get_config</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="n">config</span> <span class="o">=</span> <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="n">get_config</span><span class="p">()</span>
+        <span class="n">config</span><span class="o">.</span><span class="n">update</span><span class="p">({</span><span class="s2">"brightness"</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">brightness</span><span class="p">,</span> <span class="s2">"jitter"</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">jitter</span><span class="p">})</span>
+        <span class="k">return</span> <span class="n">config</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">call</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">images</span><span class="p">,</span> <span class="n">training</span><span class="o">=</span><span class="kc">True</span><span class="p">):</span>
+        <span class="k">if</span> <span class="n">training</span><span class="p">:</span>
+            <span class="n">batch_size</span> <span class="o">=</span> <span class="n">ops</span><span class="o">.</span><span class="n">shape</span><span class="p">(</span><span class="n">images</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span>
+
+            <span class="c1"># Same for all colors</span>
+            <span class="n">brightness_scales</span> <span class="o">=</span> <span class="mi">1</span> <span class="o">+</span> <span class="n">keras</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">uniform</span><span class="p">(</span>
+                <span class="p">(</span><span class="n">batch_size</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">),</span>
+                <span class="n">minval</span><span class="o">=-</span><span class="bp">self</span><span class="o">.</span><span class="n">brightness</span><span class="p">,</span>
+                <span class="n">maxval</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">brightness</span><span class="p">,</span>
+                <span class="n">seed</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">seed_generator</span><span class="p">,</span>
+            <span class="p">)</span>
+            <span class="c1"># Different for all colors</span>
+            <span class="n">jitter_matrices</span> <span class="o">=</span> <span class="n">keras</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">uniform</span><span class="p">(</span>
+                <span class="p">(</span><span class="n">batch_size</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">3</span><span class="p">),</span> 
+                <span class="n">minval</span><span class="o">=-</span><span class="bp">self</span><span class="o">.</span><span class="n">jitter</span><span class="p">,</span> 
+                <span class="n">maxval</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">jitter</span><span class="p">,</span>
+                <span class="n">seed</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">seed_generator</span><span class="p">,</span>
+            <span class="p">)</span>
+
+            <span class="n">color_transforms</span> <span class="o">=</span> <span class="p">(</span>
+                <span class="n">ops</span><span class="o">.</span><span class="n">tile</span><span class="p">(</span><span class="n">ops</span><span class="o">.</span><span class="n">expand_dims</span><span class="p">(</span><span class="n">ops</span><span class="o">.</span><span class="n">eye</span><span class="p">(</span><span class="mi">3</span><span class="p">),</span> <span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">),</span> <span class="p">(</span><span class="n">batch_size</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">))</span>
+                <span class="o">*</span> <span class="n">brightness_scales</span>
+                <span class="o">+</span> <span class="n">jitter_matrices</span>
+            <span class="p">)</span>
+            <span class="n">images</span> <span class="o">=</span> <span class="n">ops</span><span class="o">.</span><span class="n">clip</span><span class="p">(</span><span class="n">ops</span><span class="o">.</span><span class="n">matmul</span><span class="p">(</span><span class="n">images</span><span class="p">,</span> <span class="n">color_transforms</span><span class="p">),</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">images</span>
+
+
+<span class="c1"># Image augmentation module</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">get_augmenter</span><span class="p">(</span><span class="n">min_area</span><span class="p">,</span> <span class="n">brightness</span><span class="p">,</span> <span class="n">jitter</span><span class="p">):</span>
+    <span class="n">zoom_factor</span> <span class="o">=</span> <span class="mf">1.0</span> <span class="o">-</span> <span class="n">math</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">min_area</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">keras</span><span class="o">.</span><span class="n">Sequential</span><span class="p">(</span>
+        <span class="p">[</span>
+            <span class="n">layers</span><span class="o">.</span><span class="n">Rescaling</span><span class="p">(</span><span class="mi">1</span> <span class="o">/</span> <span class="mi">255</span><span class="p">),</span>
+            <span class="n">layers</span><span class="o">.</span><span class="n">RandomFlip</span><span class="p">(</span><span class="s2">"horizontal"</span><span class="p">),</span>
+            <span class="n">layers</span><span class="o">.</span><span class="n">RandomTranslation</span><span class="p">(</span><span class="n">zoom_factor</span> <span class="o">/</span> <span class="mi">2</span><span class="p">,</span> <span class="n">zoom_factor</span> <span class="o">/</span> <span class="mi">2</span><span class="p">),</span>
+            <span class="n">layers</span><span class="o">.</span><span class="n">RandomZoom</span><span class="p">((</span><span class="o">-</span><span class="n">zoom_factor</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">),</span> <span class="p">(</span><span class="o">-</span><span class="n">zoom_factor</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">)),</span>
+            <span class="n">RandomColorAffine</span><span class="p">(</span><span class="n">brightness</span><span class="p">,</span> <span class="n">jitter</span><span class="p">),</span>
+        <span class="p">]</span>
+    <span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">visualize_augmentations</span><span class="p">(</span><span class="n">num_images</span><span class="p">):</span>
+    <span class="c1"># Sample a batch from a dataset</span>
+    <span class="n">images</span> <span class="o">=</span> <span class="nb">next</span><span class="p">(</span><span class="nb">iter</span><span class="p">(</span><span class="n">train_dataset</span><span class="p">))[</span><span class="mi">0</span><span class="p">][</span><span class="mi">0</span><span class="p">][:</span><span class="n">num_images</span><span class="p">]</span>
+
+    <span class="c1"># Apply augmentations</span>
+    <span class="n">augmented_images</span> <span class="o">=</span> <span class="nb">zip</span><span class="p">(</span>
+        <span class="n">images</span><span class="p">,</span>
+        <span class="n">get_augmenter</span><span class="p">(</span><span class="o">**</span><span class="n">classification_augmentation</span><span class="p">)(</span><span class="n">images</span><span class="p">),</span>
+        <span class="n">get_augmenter</span><span class="p">(</span><span class="o">**</span><span class="n">contrastive_augmentation</span><span class="p">)(</span><span class="n">images</span><span class="p">),</span>
+        <span class="n">get_augmenter</span><span class="p">(</span><span class="o">**</span><span class="n">contrastive_augmentation</span><span class="p">)(</span><span class="n">images</span><span class="p">),</span>
+    <span class="p">)</span>
+    <span class="n">row_titles</span> <span class="o">=</span> <span class="p">[</span>
+        <span class="s2">"Original:"</span><span class="p">,</span>
+        <span class="s2">"Weakly augmented:"</span><span class="p">,</span>
+        <span class="s2">"Strongly augmented:"</span><span class="p">,</span>
+        <span class="s2">"Strongly augmented:"</span><span class="p">,</span>
+    <span class="p">]</span>
+    <span class="n">plt</span><span class="o">.</span><span class="n">figure</span><span class="p">(</span><span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="n">num_images</span> <span class="o">*</span> <span class="mf">2.2</span><span class="p">,</span> <span class="mi">4</span> <span class="o">*</span> <span class="mf">2.2</span><span class="p">),</span> <span class="n">dpi</span><span class="o">=</span><span class="mi">100</span><span class="p">)</span>
+    <span class="k">for</span> <span class="n">column</span><span class="p">,</span> <span class="n">image_row</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">augmented_images</span><span class="p">):</span>
+        <span class="k">for</span> <span class="n">row</span><span class="p">,</span> <span class="n">image</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">image_row</span><span class="p">):</span>
+            <span class="n">plt</span><span class="o">.</span><span class="n">subplot</span><span class="p">(</span><span class="mi">4</span><span class="p">,</span> <span class="n">num_images</span><span class="p">,</span> <span class="n">row</span> <span class="o">*</span> <span class="n">num_images</span> <span class="o">+</span> <span class="n">column</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span>
+            <span class="n">plt</span><span class="o">.</span><span class="n">imshow</span><span class="p">(</span><span class="n">image</span><span class="p">)</span>
+            <span class="k">if</span> <span class="n">column</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+                <span class="n">plt</span><span class="o">.</span><span class="n">title</span><span class="p">(</span><span class="n">row_titles</span><span class="p">[</span><span class="n">row</span><span class="p">],</span> <span class="n">loc</span><span class="o">=</span><span class="s2">"left"</span><span class="p">)</span>
+            <span class="n">plt</span><span class="o">.</span><span class="n">axis</span><span class="p">(</span><span class="s2">"off"</span><span class="p">)</span>
+    <span class="n">plt</span><span class="o">.</span><span class="n">tight_layout</span><span class="p">()</span>
+
+
+<span class="n">visualize_augmentations</span><span class="p">(</span><span class="n">num_images</span><span class="o">=</span><span class="mi">8</span><span class="p">)</span>
+</code></pre></div>
+
+<p><img alt="png" src="media/412a565ae60ee22c528897b7.png"></p>
+<hr>
 <h2 id="encoder-architecture">Encoder architecture</h2>
-<div class="sourceCode" id="cb6"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="co"># Define the encoder architecture</span></span>
-<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> get_encoder():</span>
-<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> keras.Sequential(</span>
-<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>        [</span>
-<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>            layers.Conv2D(width, kernel_size<span class="op">=</span><span class="dv">3</span>, strides<span class="op">=</span><span class="dv">2</span>, activation<span class="op">=</span><span class="st">&quot;relu&quot;</span>),</span>
-<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a>            layers.Conv2D(width, kernel_size<span class="op">=</span><span class="dv">3</span>, strides<span class="op">=</span><span class="dv">2</span>, activation<span class="op">=</span><span class="st">&quot;relu&quot;</span>),</span>
-<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a>            layers.Conv2D(width, kernel_size<span class="op">=</span><span class="dv">3</span>, strides<span class="op">=</span><span class="dv">2</span>, activation<span class="op">=</span><span class="st">&quot;relu&quot;</span>),</span>
-<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a>            layers.Conv2D(width, kernel_size<span class="op">=</span><span class="dv">3</span>, strides<span class="op">=</span><span class="dv">2</span>, activation<span class="op">=</span><span class="st">&quot;relu&quot;</span>),</span>
-<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a>            layers.Flatten(),</span>
-<span id="cb6-11"><a href="#cb6-11" aria-hidden="true" tabindex="-1"></a>            layers.Dense(width, activation<span class="op">=</span><span class="st">&quot;relu&quot;</span>),</span>
-<span id="cb6-12"><a href="#cb6-12" aria-hidden="true" tabindex="-1"></a>        ],</span>
-<span id="cb6-13"><a href="#cb6-13" aria-hidden="true" tabindex="-1"></a>        name<span class="op">=</span><span class="st">&quot;encoder&quot;</span>,</span>
-<span id="cb6-14"><a href="#cb6-14" aria-hidden="true" tabindex="-1"></a>    )</span></code></pre></div>
-<hr />
+<div class="codehilite"><pre><span></span><code><span class="c1"># Define the encoder architecture</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">get_encoder</span><span class="p">():</span>
+    <span class="k">return</span> <span class="n">keras</span><span class="o">.</span><span class="n">Sequential</span><span class="p">(</span>
+        <span class="p">[</span>
+            <span class="n">layers</span><span class="o">.</span><span class="n">Conv2D</span><span class="p">(</span><span class="n">width</span><span class="p">,</span> <span class="n">kernel_size</span><span class="o">=</span><span class="mi">3</span><span class="p">,</span> <span class="n">strides</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">activation</span><span class="o">=</span><span class="s2">"relu"</span><span class="p">),</span>
+            <span class="n">layers</span><span class="o">.</span><span class="n">Conv2D</span><span class="p">(</span><span class="n">width</span><span class="p">,</span> <span class="n">kernel_size</span><span class="o">=</span><span class="mi">3</span><span class="p">,</span> <span class="n">strides</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">activation</span><span class="o">=</span><span class="s2">"relu"</span><span class="p">),</span>
+            <span class="n">layers</span><span class="o">.</span><span class="n">Conv2D</span><span class="p">(</span><span class="n">width</span><span class="p">,</span> <span class="n">kernel_size</span><span class="o">=</span><span class="mi">3</span><span class="p">,</span> <span class="n">strides</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">activation</span><span class="o">=</span><span class="s2">"relu"</span><span class="p">),</span>
+            <span class="n">layers</span><span class="o">.</span><span class="n">Conv2D</span><span class="p">(</span><span class="n">width</span><span class="p">,</span> <span class="n">kernel_size</span><span class="o">=</span><span class="mi">3</span><span class="p">,</span> <span class="n">strides</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">activation</span><span class="o">=</span><span class="s2">"relu"</span><span class="p">),</span>
+            <span class="n">layers</span><span class="o">.</span><span class="n">Flatten</span><span class="p">(),</span>
+            <span class="n">layers</span><span class="o">.</span><span class="n">Dense</span><span class="p">(</span><span class="n">width</span><span class="p">,</span> <span class="n">activation</span><span class="o">=</span><span class="s2">"relu"</span><span class="p">),</span>
+        <span class="p">],</span>
+        <span class="n">name</span><span class="o">=</span><span class="s2">"encoder"</span><span class="p">,</span>
+    <span class="p">)</span>
+</code></pre></div>
+
+<hr>
 <h2 id="supervised-baseline-model">Supervised baseline model</h2>
 <p>A baseline supervised model is trained using random initialization.</p>
-<div class="sourceCode" id="cb7"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Baseline supervised training with random initialization</span></span>
-<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>baseline_model <span class="op">=</span> keras.Sequential(</span>
-<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>    [</span>
-<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>        get_augmenter(<span class="op">**</span>classification_augmentation),</span>
-<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>        get_encoder(),</span>
-<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>        layers.Dense(<span class="dv">10</span>),</span>
-<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a>    ],</span>
-<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a>    name<span class="op">=</span><span class="st">&quot;baseline_model&quot;</span>,</span>
-<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb7-10"><a href="#cb7-10" aria-hidden="true" tabindex="-1"></a>baseline_model.<span class="bu">compile</span>(</span>
-<span id="cb7-11"><a href="#cb7-11" aria-hidden="true" tabindex="-1"></a>    optimizer<span class="op">=</span>keras.optimizers.Adam(),</span>
-<span id="cb7-12"><a href="#cb7-12" aria-hidden="true" tabindex="-1"></a>    loss<span class="op">=</span>keras.losses.SparseCategoricalCrossentropy(from_logits<span class="op">=</span><span class="va">True</span>),</span>
-<span id="cb7-13"><a href="#cb7-13" aria-hidden="true" tabindex="-1"></a>    metrics<span class="op">=</span>[keras.metrics.SparseCategoricalAccuracy(name<span class="op">=</span><span class="st">&quot;acc&quot;</span>)],</span>
-<span id="cb7-14"><a href="#cb7-14" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb7-15"><a href="#cb7-15" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb7-16"><a href="#cb7-16" aria-hidden="true" tabindex="-1"></a>baseline_history <span class="op">=</span> baseline_model.fit(</span>
-<span id="cb7-17"><a href="#cb7-17" aria-hidden="true" tabindex="-1"></a>    labeled_train_dataset, epochs<span class="op">=</span>num_epochs, validation_data<span class="op">=</span>test_dataset</span>
-<span id="cb7-18"><a href="#cb7-18" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb7-19"><a href="#cb7-19" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb7-20"><a href="#cb7-20" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(</span>
-<span id="cb7-21"><a href="#cb7-21" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;Maximal validation accuracy: </span><span class="sc">{:.2f}</span><span class="st">%&quot;</span>.<span class="bu">format</span>(</span>
-<span id="cb7-22"><a href="#cb7-22" aria-hidden="true" tabindex="-1"></a>        <span class="bu">max</span>(baseline_history.history[<span class="st">&quot;val_acc&quot;</span>]) <span class="op">*</span> <span class="dv">100</span></span>
-<span id="cb7-23"><a href="#cb7-23" aria-hidden="true" tabindex="-1"></a>    )</span>
-<span id="cb7-24"><a href="#cb7-24" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div>
-<pre><code>Epoch 1/20
+<div class="codehilite"><pre><span></span><code><span class="c1"># Baseline supervised training with random initialization</span>
+<span class="n">baseline_model</span> <span class="o">=</span> <span class="n">keras</span><span class="o">.</span><span class="n">Sequential</span><span class="p">(</span>
+    <span class="p">[</span>
+        <span class="n">get_augmenter</span><span class="p">(</span><span class="o">**</span><span class="n">classification_augmentation</span><span class="p">),</span>
+        <span class="n">get_encoder</span><span class="p">(),</span>
+        <span class="n">layers</span><span class="o">.</span><span class="n">Dense</span><span class="p">(</span><span class="mi">10</span><span class="p">),</span>
+    <span class="p">],</span>
+    <span class="n">name</span><span class="o">=</span><span class="s2">"baseline_model"</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="n">baseline_model</span><span class="o">.</span><span class="n">compile</span><span class="p">(</span>
+    <span class="n">optimizer</span><span class="o">=</span><span class="n">keras</span><span class="o">.</span><span class="n">optimizers</span><span class="o">.</span><span class="n">Adam</span><span class="p">(),</span>
+    <span class="n">loss</span><span class="o">=</span><span class="n">keras</span><span class="o">.</span><span class="n">losses</span><span class="o">.</span><span class="n">SparseCategoricalCrossentropy</span><span class="p">(</span><span class="n">from_logits</span><span class="o">=</span><span class="kc">True</span><span class="p">),</span>
+    <span class="n">metrics</span><span class="o">=</span><span class="p">[</span><span class="n">keras</span><span class="o">.</span><span class="n">metrics</span><span class="o">.</span><span class="n">SparseCategoricalAccuracy</span><span class="p">(</span><span class="n">name</span><span class="o">=</span><span class="s2">"acc"</span><span class="p">)],</span>
+<span class="p">)</span>
+
+<span class="n">baseline_history</span> <span class="o">=</span> <span class="n">baseline_model</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span>
+    <span class="n">labeled_train_dataset</span><span class="p">,</span> <span class="n">epochs</span><span class="o">=</span><span class="n">num_epochs</span><span class="p">,</span> <span class="n">validation_data</span><span class="o">=</span><span class="n">test_dataset</span>
+<span class="p">)</span>
+
+<span class="nb">print</span><span class="p">(</span>
+    <span class="s2">"Maximal validation accuracy: </span><span class="si">{:.2f}</span><span class="s2">%"</span><span class="o">.</span><span class="n">format</span><span class="p">(</span>
+        <span class="nb">max</span><span class="p">(</span><span class="n">baseline_history</span><span class="o">.</span><span class="n">history</span><span class="p">[</span><span class="s2">"val_acc"</span><span class="p">])</span> <span class="o">*</span> <span class="mi">100</span>
+    <span class="p">)</span>
+<span class="p">)</span>
+</code></pre></div>
+
+<div class="k-default-codeblock">
+
+<div class="codehilite"><pre><span></span><code>Epoch 1/20
  200/200 ━━━━━━━━━━━━━━━━━━━━ 9s 25ms/step - acc: 0.2031 - loss: 2.1576 - val_acc: 0.3234 - val_loss: 1.7719
 Epoch 2/20
  200/200 ━━━━━━━━━━━━━━━━━━━━ 4s 17ms/step - acc: 0.3476 - loss: 1.7792 - val_acc: 0.4042 - val_loss: 1.5626
@@ -295,219 +359,244 @@ Epoch 19/20
 Epoch 20/20
  200/200 ━━━━━━━━━━━━━━━━━━━━ 4s 17ms/step - acc: 0.6824 - loss: 0.8863 - val_acc: 0.5969 - val_loss: 1.2035
 Maximal validation accuracy: 59.90%
-</code></pre>
-<hr />
-<h2 id="self-supervised-model-for-contrastive-pretraining">Self-supervised model for contrastive pretraining</h2>
-<p>We pretrain an encoder on unlabeled images with a contrastive loss. A nonlinear projection head is attached to the top of the encoder, as it improves the quality of representations of the encoder.</p>
-<p>We use the InfoNCE/NT-Xent/N-pairs loss, which can be interpreted in the following way:</p>
-<ol type="1">
+</code></pre></div>
+
+
+</div>
+<hr>
+<h2 id="selfsupervised-model-for-contrastive-pretraining">Self-supervised model for contrastive pretraining</h2>
+<p>We pretrain an encoder on unlabeled images with a contrastive loss.
+A nonlinear projection head is attached to the top of the encoder, as it
+improves the quality of representations of the encoder.</p>
+<p>We use the InfoNCE/NT-Xent/N-pairs loss, which can be interpreted in the
+following way:</p>
+<ol>
 <li>We treat each image in the batch as if it had its own class.</li>
 <li>Then, we have two examples (a pair of augmented views) for each "class".</li>
-<li>Each view's representation is compared to every possible pair's one (for both augmented versions).</li>
-<li>We use the temperature-scaled cosine similarity of compared representations as logits.</li>
+<li>Each view's representation is compared to every possible pair's one (for both
+  augmented versions).</li>
+<li>We use the temperature-scaled cosine similarity of compared representations as
+  logits.</li>
 <li>Finally, we use categorical cross-entropy as the "classification" loss</li>
 </ol>
 <p>The following two metrics are used for monitoring the pretraining performance:</p>
 <ul>
-<li><a href="https://arxiv.org/abs/2002.05709">Contrastive accuracy (SimCLR Table 5)</a>: Self-supervised metric, the ratio of cases in which the representation of an image is more similar to its differently augmented version's one, than to the representation of any other image in the current batch. Self-supervised metrics can be used for hyperparameter tuning even in the case when there are no labeled examples.</li>
-<li><a href="https://arxiv.org/abs/1603.08511">Linear probing accuracy</a>: Linear probing is a popular metric to evaluate self-supervised classifiers. It is computed as the accuracy of a logistic regression classifier trained on top of the encoder's features. In our case, this is done by training a single dense layer on top of the frozen encoder. Note that contrary to traditional approach where the classifier is trained after the pretraining phase, in this example we train it during pretraining. This might slightly decrease its accuracy, but that way we can monitor its value during training, which helps with experimentation and debugging.</li>
+<li><a href="https://arxiv.org/abs/2002.05709">Contrastive accuracy (SimCLR Table 5)</a>:
+Self-supervised metric, the ratio of cases in which the representation of an
+image is more similar to its differently augmented version's one, than to the
+representation of any other image in the current batch. Self-supervised
+metrics can be used for hyperparameter tuning even in the case when there are
+no labeled examples.</li>
+<li><a href="https://arxiv.org/abs/1603.08511">Linear probing accuracy</a>: Linear probing is
+a popular metric to evaluate self-supervised classifiers. It is computed as
+the accuracy of a logistic regression classifier trained on top of the
+encoder's features. In our case, this is done by training a single dense layer
+on top of the frozen encoder. Note that contrary to traditional approach where
+the classifier is trained after the pretraining phase, in this example we
+train it during pretraining. This might slightly decrease its accuracy, but
+that way we can monitor its value during training, which helps with
+experimentation and debugging.</li>
 </ul>
-<p>Another widely used supervised metric is the <a href="https://arxiv.org/abs/1805.01978">KNN accuracy</a>, which is the accuracy of a KNN classifier trained on top of the encoder's features, which is not implemented in this example.</p>
-<div class="sourceCode" id="cb9"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a><span class="co"># Define the contrastive model with model-subclassing</span></span>
-<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> ContrastiveModel(keras.Model):</span>
-<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> <span class="fu">__init__</span>(<span class="va">self</span>):</span>
-<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a>        <span class="bu">super</span>().<span class="fu">__init__</span>()</span>
-<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a>        <span class="va">self</span>.temperature <span class="op">=</span> temperature</span>
-<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a>        <span class="va">self</span>.contrastive_augmenter <span class="op">=</span> get_augmenter(<span class="op">**</span>contrastive_augmentation)</span>
-<span id="cb9-9"><a href="#cb9-9" aria-hidden="true" tabindex="-1"></a>        <span class="va">self</span>.classification_augmenter <span class="op">=</span> get_augmenter(<span class="op">**</span>classification_augmentation)</span>
-<span id="cb9-10"><a href="#cb9-10" aria-hidden="true" tabindex="-1"></a>        <span class="va">self</span>.encoder <span class="op">=</span> get_encoder()</span>
-<span id="cb9-11"><a href="#cb9-11" aria-hidden="true" tabindex="-1"></a>        <span class="co"># Non-linear MLP as projection head</span></span>
-<span id="cb9-12"><a href="#cb9-12" aria-hidden="true" tabindex="-1"></a>        <span class="va">self</span>.projection_head <span class="op">=</span> keras.Sequential(</span>
-<span id="cb9-13"><a href="#cb9-13" aria-hidden="true" tabindex="-1"></a>            [</span>
-<span id="cb9-14"><a href="#cb9-14" aria-hidden="true" tabindex="-1"></a>                keras.Input(shape<span class="op">=</span>(width,)),</span>
-<span id="cb9-15"><a href="#cb9-15" aria-hidden="true" tabindex="-1"></a>                layers.Dense(width, activation<span class="op">=</span><span class="st">&quot;relu&quot;</span>),</span>
-<span id="cb9-16"><a href="#cb9-16" aria-hidden="true" tabindex="-1"></a>                layers.Dense(width),</span>
-<span id="cb9-17"><a href="#cb9-17" aria-hidden="true" tabindex="-1"></a>            ],</span>
-<span id="cb9-18"><a href="#cb9-18" aria-hidden="true" tabindex="-1"></a>            name<span class="op">=</span><span class="st">&quot;projection_head&quot;</span>,</span>
-<span id="cb9-19"><a href="#cb9-19" aria-hidden="true" tabindex="-1"></a>        )</span>
-<span id="cb9-20"><a href="#cb9-20" aria-hidden="true" tabindex="-1"></a>        <span class="co"># Single dense layer for linear probing</span></span>
-<span id="cb9-21"><a href="#cb9-21" aria-hidden="true" tabindex="-1"></a>        <span class="va">self</span>.linear_probe <span class="op">=</span> keras.Sequential(</span>
-<span id="cb9-22"><a href="#cb9-22" aria-hidden="true" tabindex="-1"></a>            [layers.Input(shape<span class="op">=</span>(width,)), layers.Dense(<span class="dv">10</span>)],</span>
-<span id="cb9-23"><a href="#cb9-23" aria-hidden="true" tabindex="-1"></a>            name<span class="op">=</span><span class="st">&quot;linear_probe&quot;</span>,</span>
-<span id="cb9-24"><a href="#cb9-24" aria-hidden="true" tabindex="-1"></a>        )</span>
-<span id="cb9-25"><a href="#cb9-25" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb9-26"><a href="#cb9-26" aria-hidden="true" tabindex="-1"></a>        <span class="va">self</span>.encoder.summary()</span>
-<span id="cb9-27"><a href="#cb9-27" aria-hidden="true" tabindex="-1"></a>        <span class="va">self</span>.projection_head.summary()</span>
-<span id="cb9-28"><a href="#cb9-28" aria-hidden="true" tabindex="-1"></a>        <span class="va">self</span>.linear_probe.summary()</span>
-<span id="cb9-29"><a href="#cb9-29" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb9-30"><a href="#cb9-30" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> <span class="bu">compile</span>(<span class="va">self</span>, contrastive_optimizer, probe_optimizer, <span class="op">**</span>kwargs):</span>
-<span id="cb9-31"><a href="#cb9-31" aria-hidden="true" tabindex="-1"></a>        <span class="bu">super</span>().<span class="bu">compile</span>(<span class="op">**</span>kwargs)</span>
-<span id="cb9-32"><a href="#cb9-32" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb9-33"><a href="#cb9-33" aria-hidden="true" tabindex="-1"></a>        <span class="va">self</span>.contrastive_optimizer <span class="op">=</span> contrastive_optimizer</span>
-<span id="cb9-34"><a href="#cb9-34" aria-hidden="true" tabindex="-1"></a>        <span class="va">self</span>.probe_optimizer <span class="op">=</span> probe_optimizer</span>
-<span id="cb9-35"><a href="#cb9-35" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb9-36"><a href="#cb9-36" aria-hidden="true" tabindex="-1"></a>        <span class="co"># self.contrastive_loss will be defined as a method</span></span>
-<span id="cb9-37"><a href="#cb9-37" aria-hidden="true" tabindex="-1"></a>        <span class="va">self</span>.probe_loss <span class="op">=</span> keras.losses.SparseCategoricalCrossentropy(from_logits<span class="op">=</span><span class="va">True</span>)</span>
-<span id="cb9-38"><a href="#cb9-38" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb9-39"><a href="#cb9-39" aria-hidden="true" tabindex="-1"></a>        <span class="va">self</span>.contrastive_loss_tracker <span class="op">=</span> keras.metrics.Mean(name<span class="op">=</span><span class="st">&quot;c_loss&quot;</span>)</span>
-<span id="cb9-40"><a href="#cb9-40" aria-hidden="true" tabindex="-1"></a>        <span class="va">self</span>.contrastive_accuracy <span class="op">=</span> keras.metrics.SparseCategoricalAccuracy(</span>
-<span id="cb9-41"><a href="#cb9-41" aria-hidden="true" tabindex="-1"></a>            name<span class="op">=</span><span class="st">&quot;c_acc&quot;</span></span>
-<span id="cb9-42"><a href="#cb9-42" aria-hidden="true" tabindex="-1"></a>        )</span>
-<span id="cb9-43"><a href="#cb9-43" aria-hidden="true" tabindex="-1"></a>        <span class="va">self</span>.probe_loss_tracker <span class="op">=</span> keras.metrics.Mean(name<span class="op">=</span><span class="st">&quot;p_loss&quot;</span>)</span>
-<span id="cb9-44"><a href="#cb9-44" aria-hidden="true" tabindex="-1"></a>        <span class="va">self</span>.probe_accuracy <span class="op">=</span> keras.metrics.SparseCategoricalAccuracy(name<span class="op">=</span><span class="st">&quot;p_acc&quot;</span>)</span>
-<span id="cb9-45"><a href="#cb9-45" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb9-46"><a href="#cb9-46" aria-hidden="true" tabindex="-1"></a>    <span class="at">@property</span></span>
-<span id="cb9-47"><a href="#cb9-47" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> metrics(<span class="va">self</span>):</span>
-<span id="cb9-48"><a href="#cb9-48" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> [</span>
-<span id="cb9-49"><a href="#cb9-49" aria-hidden="true" tabindex="-1"></a>            <span class="va">self</span>.contrastive_loss_tracker,</span>
-<span id="cb9-50"><a href="#cb9-50" aria-hidden="true" tabindex="-1"></a>            <span class="va">self</span>.contrastive_accuracy,</span>
-<span id="cb9-51"><a href="#cb9-51" aria-hidden="true" tabindex="-1"></a>            <span class="va">self</span>.probe_loss_tracker,</span>
-<span id="cb9-52"><a href="#cb9-52" aria-hidden="true" tabindex="-1"></a>            <span class="va">self</span>.probe_accuracy,</span>
-<span id="cb9-53"><a href="#cb9-53" aria-hidden="true" tabindex="-1"></a>        ]</span>
-<span id="cb9-54"><a href="#cb9-54" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb9-55"><a href="#cb9-55" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> contrastive_loss(<span class="va">self</span>, projections_1, projections_2):</span>
-<span id="cb9-56"><a href="#cb9-56" aria-hidden="true" tabindex="-1"></a>        <span class="co"># InfoNCE loss (information noise-contrastive estimation)</span></span>
-<span id="cb9-57"><a href="#cb9-57" aria-hidden="true" tabindex="-1"></a>        <span class="co"># NT-Xent loss (normalized temperature-scaled cross entropy)</span></span>
-<span id="cb9-58"><a href="#cb9-58" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb9-59"><a href="#cb9-59" aria-hidden="true" tabindex="-1"></a>        <span class="co"># Cosine similarity: the dot product of the l2-normalized feature vectors</span></span>
-<span id="cb9-60"><a href="#cb9-60" aria-hidden="true" tabindex="-1"></a>        projections_1 <span class="op">=</span> ops.normalize(projections_1, axis<span class="op">=</span><span class="dv">1</span>)</span>
-<span id="cb9-61"><a href="#cb9-61" aria-hidden="true" tabindex="-1"></a>        projections_2 <span class="op">=</span> ops.normalize(projections_2, axis<span class="op">=</span><span class="dv">1</span>)</span>
-<span id="cb9-62"><a href="#cb9-62" aria-hidden="true" tabindex="-1"></a>        similarities <span class="op">=</span> (</span>
-<span id="cb9-63"><a href="#cb9-63" aria-hidden="true" tabindex="-1"></a>            ops.matmul(projections_1, ops.transpose(projections_2)) <span class="op">/</span> <span class="va">self</span>.temperature</span>
-<span id="cb9-64"><a href="#cb9-64" aria-hidden="true" tabindex="-1"></a>        )</span>
-<span id="cb9-65"><a href="#cb9-65" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb9-66"><a href="#cb9-66" aria-hidden="true" tabindex="-1"></a>        <span class="co"># The similarity between the representations of two augmented views of the</span></span>
-<span id="cb9-67"><a href="#cb9-67" aria-hidden="true" tabindex="-1"></a>        <span class="co"># same image should be higher than their similarity with other views</span></span>
-<span id="cb9-68"><a href="#cb9-68" aria-hidden="true" tabindex="-1"></a>        batch_size <span class="op">=</span> ops.shape(projections_1)[<span class="dv">0</span>]</span>
-<span id="cb9-69"><a href="#cb9-69" aria-hidden="true" tabindex="-1"></a>        contrastive_labels <span class="op">=</span> ops.arange(batch_size)</span>
-<span id="cb9-70"><a href="#cb9-70" aria-hidden="true" tabindex="-1"></a>        <span class="va">self</span>.contrastive_accuracy.update_state(contrastive_labels, similarities)</span>
-<span id="cb9-71"><a href="#cb9-71" aria-hidden="true" tabindex="-1"></a>        <span class="va">self</span>.contrastive_accuracy.update_state(</span>
-<span id="cb9-72"><a href="#cb9-72" aria-hidden="true" tabindex="-1"></a>            contrastive_labels, ops.transpose(similarities)</span>
-<span id="cb9-73"><a href="#cb9-73" aria-hidden="true" tabindex="-1"></a>        )</span>
-<span id="cb9-74"><a href="#cb9-74" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb9-75"><a href="#cb9-75" aria-hidden="true" tabindex="-1"></a>        <span class="co"># The temperature-scaled similarities are used as logits for cross-entropy</span></span>
-<span id="cb9-76"><a href="#cb9-76" aria-hidden="true" tabindex="-1"></a>        <span class="co"># a symmetrized version of the loss is used here</span></span>
-<span id="cb9-77"><a href="#cb9-77" aria-hidden="true" tabindex="-1"></a>        loss_1_2 <span class="op">=</span> keras.losses.sparse_categorical_crossentropy(</span>
-<span id="cb9-78"><a href="#cb9-78" aria-hidden="true" tabindex="-1"></a>            contrastive_labels, similarities, from_logits<span class="op">=</span><span class="va">True</span></span>
-<span id="cb9-79"><a href="#cb9-79" aria-hidden="true" tabindex="-1"></a>        )</span>
-<span id="cb9-80"><a href="#cb9-80" aria-hidden="true" tabindex="-1"></a>        loss_2_1 <span class="op">=</span> keras.losses.sparse_categorical_crossentropy(</span>
-<span id="cb9-81"><a href="#cb9-81" aria-hidden="true" tabindex="-1"></a>            contrastive_labels, ops.transpose(similarities), from_logits<span class="op">=</span><span class="va">True</span></span>
-<span id="cb9-82"><a href="#cb9-82" aria-hidden="true" tabindex="-1"></a>        )</span>
-<span id="cb9-83"><a href="#cb9-83" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> (loss_1_2 <span class="op">+</span> loss_2_1) <span class="op">/</span> <span class="dv">2</span></span>
-<span id="cb9-84"><a href="#cb9-84" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb9-85"><a href="#cb9-85" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> train_step(<span class="va">self</span>, data):</span>
-<span id="cb9-86"><a href="#cb9-86" aria-hidden="true" tabindex="-1"></a>        (unlabeled_images, _), (labeled_images, labels) <span class="op">=</span> data</span>
-<span id="cb9-87"><a href="#cb9-87" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb9-88"><a href="#cb9-88" aria-hidden="true" tabindex="-1"></a>        <span class="co"># Both labeled and unlabeled images are used, without labels</span></span>
-<span id="cb9-89"><a href="#cb9-89" aria-hidden="true" tabindex="-1"></a>        images <span class="op">=</span> ops.concatenate((unlabeled_images, labeled_images), axis<span class="op">=</span><span class="dv">0</span>)</span>
-<span id="cb9-90"><a href="#cb9-90" aria-hidden="true" tabindex="-1"></a>        <span class="co"># Each image is augmented twice, differently</span></span>
-<span id="cb9-91"><a href="#cb9-91" aria-hidden="true" tabindex="-1"></a>        augmented_images_1 <span class="op">=</span> <span class="va">self</span>.contrastive_augmenter(images, training<span class="op">=</span><span class="va">True</span>)</span>
-<span id="cb9-92"><a href="#cb9-92" aria-hidden="true" tabindex="-1"></a>        augmented_images_2 <span class="op">=</span> <span class="va">self</span>.contrastive_augmenter(images, training<span class="op">=</span><span class="va">True</span>)</span>
-<span id="cb9-93"><a href="#cb9-93" aria-hidden="true" tabindex="-1"></a>        <span class="cf">with</span> tf.GradientTape() <span class="im">as</span> tape:</span>
-<span id="cb9-94"><a href="#cb9-94" aria-hidden="true" tabindex="-1"></a>            features_1 <span class="op">=</span> <span class="va">self</span>.encoder(augmented_images_1, training<span class="op">=</span><span class="va">True</span>)</span>
-<span id="cb9-95"><a href="#cb9-95" aria-hidden="true" tabindex="-1"></a>            features_2 <span class="op">=</span> <span class="va">self</span>.encoder(augmented_images_2, training<span class="op">=</span><span class="va">True</span>)</span>
-<span id="cb9-96"><a href="#cb9-96" aria-hidden="true" tabindex="-1"></a>            <span class="co"># The representations are passed through a projection mlp</span></span>
-<span id="cb9-97"><a href="#cb9-97" aria-hidden="true" tabindex="-1"></a>            projections_1 <span class="op">=</span> <span class="va">self</span>.projection_head(features_1, training<span class="op">=</span><span class="va">True</span>)</span>
-<span id="cb9-98"><a href="#cb9-98" aria-hidden="true" tabindex="-1"></a>            projections_2 <span class="op">=</span> <span class="va">self</span>.projection_head(features_2, training<span class="op">=</span><span class="va">True</span>)</span>
-<span id="cb9-99"><a href="#cb9-99" aria-hidden="true" tabindex="-1"></a>            contrastive_loss <span class="op">=</span> <span class="va">self</span>.contrastive_loss(projections_1, projections_2)</span>
-<span id="cb9-100"><a href="#cb9-100" aria-hidden="true" tabindex="-1"></a>        gradients <span class="op">=</span> tape.gradient(</span>
-<span id="cb9-101"><a href="#cb9-101" aria-hidden="true" tabindex="-1"></a>            contrastive_loss,</span>
-<span id="cb9-102"><a href="#cb9-102" aria-hidden="true" tabindex="-1"></a>            <span class="va">self</span>.encoder.trainable_weights <span class="op">+</span> <span class="va">self</span>.projection_head.trainable_weights,</span>
-<span id="cb9-103"><a href="#cb9-103" aria-hidden="true" tabindex="-1"></a>        )</span>
-<span id="cb9-104"><a href="#cb9-104" aria-hidden="true" tabindex="-1"></a>        <span class="va">self</span>.contrastive_optimizer.apply_gradients(</span>
-<span id="cb9-105"><a href="#cb9-105" aria-hidden="true" tabindex="-1"></a>            <span class="bu">zip</span>(</span>
-<span id="cb9-106"><a href="#cb9-106" aria-hidden="true" tabindex="-1"></a>                gradients,</span>
-<span id="cb9-107"><a href="#cb9-107" aria-hidden="true" tabindex="-1"></a>                <span class="va">self</span>.encoder.trainable_weights <span class="op">+</span> <span class="va">self</span>.projection_head.trainable_weights,</span>
-<span id="cb9-108"><a href="#cb9-108" aria-hidden="true" tabindex="-1"></a>            )</span>
-<span id="cb9-109"><a href="#cb9-109" aria-hidden="true" tabindex="-1"></a>        )</span>
-<span id="cb9-110"><a href="#cb9-110" aria-hidden="true" tabindex="-1"></a>        <span class="va">self</span>.contrastive_loss_tracker.update_state(contrastive_loss)</span>
-<span id="cb9-111"><a href="#cb9-111" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb9-112"><a href="#cb9-112" aria-hidden="true" tabindex="-1"></a>        <span class="co"># Labels are only used in evalutation for an on-the-fly logistic regression</span></span>
-<span id="cb9-113"><a href="#cb9-113" aria-hidden="true" tabindex="-1"></a>        preprocessed_images <span class="op">=</span> <span class="va">self</span>.classification_augmenter(</span>
-<span id="cb9-114"><a href="#cb9-114" aria-hidden="true" tabindex="-1"></a>            labeled_images, training<span class="op">=</span><span class="va">True</span></span>
-<span id="cb9-115"><a href="#cb9-115" aria-hidden="true" tabindex="-1"></a>        )</span>
-<span id="cb9-116"><a href="#cb9-116" aria-hidden="true" tabindex="-1"></a>        <span class="cf">with</span> tf.GradientTape() <span class="im">as</span> tape:</span>
-<span id="cb9-117"><a href="#cb9-117" aria-hidden="true" tabindex="-1"></a>            <span class="co"># the encoder is used in inference mode here to avoid regularization</span></span>
-<span id="cb9-118"><a href="#cb9-118" aria-hidden="true" tabindex="-1"></a>            <span class="co"># and updating the batch normalization paramers if they are used</span></span>
-<span id="cb9-119"><a href="#cb9-119" aria-hidden="true" tabindex="-1"></a>            features <span class="op">=</span> <span class="va">self</span>.encoder(preprocessed_images, training<span class="op">=</span><span class="va">False</span>)</span>
-<span id="cb9-120"><a href="#cb9-120" aria-hidden="true" tabindex="-1"></a>            class_logits <span class="op">=</span> <span class="va">self</span>.linear_probe(features, training<span class="op">=</span><span class="va">True</span>)</span>
-<span id="cb9-121"><a href="#cb9-121" aria-hidden="true" tabindex="-1"></a>            probe_loss <span class="op">=</span> <span class="va">self</span>.probe_loss(labels, class_logits)</span>
-<span id="cb9-122"><a href="#cb9-122" aria-hidden="true" tabindex="-1"></a>        gradients <span class="op">=</span> tape.gradient(probe_loss, <span class="va">self</span>.linear_probe.trainable_weights)</span>
-<span id="cb9-123"><a href="#cb9-123" aria-hidden="true" tabindex="-1"></a>        <span class="va">self</span>.probe_optimizer.apply_gradients(</span>
-<span id="cb9-124"><a href="#cb9-124" aria-hidden="true" tabindex="-1"></a>            <span class="bu">zip</span>(gradients, <span class="va">self</span>.linear_probe.trainable_weights)</span>
-<span id="cb9-125"><a href="#cb9-125" aria-hidden="true" tabindex="-1"></a>        )</span>
-<span id="cb9-126"><a href="#cb9-126" aria-hidden="true" tabindex="-1"></a>        <span class="va">self</span>.probe_loss_tracker.update_state(probe_loss)</span>
-<span id="cb9-127"><a href="#cb9-127" aria-hidden="true" tabindex="-1"></a>        <span class="va">self</span>.probe_accuracy.update_state(labels, class_logits)</span>
-<span id="cb9-128"><a href="#cb9-128" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb9-129"><a href="#cb9-129" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> {m.name: m.result() <span class="cf">for</span> m <span class="kw">in</span> <span class="va">self</span>.metrics}</span>
-<span id="cb9-130"><a href="#cb9-130" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb9-131"><a href="#cb9-131" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> test_step(<span class="va">self</span>, data):</span>
-<span id="cb9-132"><a href="#cb9-132" aria-hidden="true" tabindex="-1"></a>        labeled_images, labels <span class="op">=</span> data</span>
-<span id="cb9-133"><a href="#cb9-133" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb9-134"><a href="#cb9-134" aria-hidden="true" tabindex="-1"></a>        <span class="co"># For testing the components are used with a training=False flag</span></span>
-<span id="cb9-135"><a href="#cb9-135" aria-hidden="true" tabindex="-1"></a>        preprocessed_images <span class="op">=</span> <span class="va">self</span>.classification_augmenter(</span>
-<span id="cb9-136"><a href="#cb9-136" aria-hidden="true" tabindex="-1"></a>            labeled_images, training<span class="op">=</span><span class="va">False</span></span>
-<span id="cb9-137"><a href="#cb9-137" aria-hidden="true" tabindex="-1"></a>        )</span>
-<span id="cb9-138"><a href="#cb9-138" aria-hidden="true" tabindex="-1"></a>        features <span class="op">=</span> <span class="va">self</span>.encoder(preprocessed_images, training<span class="op">=</span><span class="va">False</span>)</span>
-<span id="cb9-139"><a href="#cb9-139" aria-hidden="true" tabindex="-1"></a>        class_logits <span class="op">=</span> <span class="va">self</span>.linear_probe(features, training<span class="op">=</span><span class="va">False</span>)</span>
-<span id="cb9-140"><a href="#cb9-140" aria-hidden="true" tabindex="-1"></a>        probe_loss <span class="op">=</span> <span class="va">self</span>.probe_loss(labels, class_logits)</span>
-<span id="cb9-141"><a href="#cb9-141" aria-hidden="true" tabindex="-1"></a>        <span class="va">self</span>.probe_loss_tracker.update_state(probe_loss)</span>
-<span id="cb9-142"><a href="#cb9-142" aria-hidden="true" tabindex="-1"></a>        <span class="va">self</span>.probe_accuracy.update_state(labels, class_logits)</span>
-<span id="cb9-143"><a href="#cb9-143" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb9-144"><a href="#cb9-144" aria-hidden="true" tabindex="-1"></a>        <span class="co"># Only the probe metrics are logged at test time</span></span>
-<span id="cb9-145"><a href="#cb9-145" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> {m.name: m.result() <span class="cf">for</span> m <span class="kw">in</span> <span class="va">self</span>.metrics[<span class="dv">2</span>:]}</span>
-<span id="cb9-146"><a href="#cb9-146" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb9-147"><a href="#cb9-147" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb9-148"><a href="#cb9-148" aria-hidden="true" tabindex="-1"></a><span class="co"># Contrastive pretraining</span></span>
-<span id="cb9-149"><a href="#cb9-149" aria-hidden="true" tabindex="-1"></a>pretraining_model <span class="op">=</span> ContrastiveModel()</span>
-<span id="cb9-150"><a href="#cb9-150" aria-hidden="true" tabindex="-1"></a>pretraining_model.<span class="bu">compile</span>(</span>
-<span id="cb9-151"><a href="#cb9-151" aria-hidden="true" tabindex="-1"></a>    contrastive_optimizer<span class="op">=</span>keras.optimizers.Adam(),</span>
-<span id="cb9-152"><a href="#cb9-152" aria-hidden="true" tabindex="-1"></a>    probe_optimizer<span class="op">=</span>keras.optimizers.Adam(),</span>
-<span id="cb9-153"><a href="#cb9-153" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb9-154"><a href="#cb9-154" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb9-155"><a href="#cb9-155" aria-hidden="true" tabindex="-1"></a>pretraining_history <span class="op">=</span> pretraining_model.fit(</span>
-<span id="cb9-156"><a href="#cb9-156" aria-hidden="true" tabindex="-1"></a>    train_dataset, epochs<span class="op">=</span>num_epochs, validation_data<span class="op">=</span>test_dataset</span>
-<span id="cb9-157"><a href="#cb9-157" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb9-158"><a href="#cb9-158" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(</span>
-<span id="cb9-159"><a href="#cb9-159" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;Maximal validation accuracy: </span><span class="sc">{:.2f}</span><span class="st">%&quot;</span>.<span class="bu">format</span>(</span>
-<span id="cb9-160"><a href="#cb9-160" aria-hidden="true" tabindex="-1"></a>        <span class="bu">max</span>(pretraining_history.history[<span class="st">&quot;val_p_acc&quot;</span>]) <span class="op">*</span> <span class="dv">100</span></span>
-<span id="cb9-161"><a href="#cb9-161" aria-hidden="true" tabindex="-1"></a>    )</span>
-<span id="cb9-162"><a href="#cb9-162" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div>
+<p>Another widely used supervised metric is the
+<a href="https://arxiv.org/abs/1805.01978">KNN accuracy</a>, which is the accuracy of a KNN
+classifier trained on top of the encoder's features, which is not implemented in
+this example.</p>
+<div class="codehilite"><pre><span></span><code><span class="c1"># Define the contrastive model with model-subclassing</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">ContrastiveModel</span><span class="p">(</span><span class="n">keras</span><span class="o">.</span><span class="n">Model</span><span class="p">):</span>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">()</span>
+
+        <span class="bp">self</span><span class="o">.</span><span class="n">temperature</span> <span class="o">=</span> <span class="n">temperature</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">contrastive_augmenter</span> <span class="o">=</span> <span class="n">get_augmenter</span><span class="p">(</span><span class="o">**</span><span class="n">contrastive_augmentation</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">classification_augmenter</span> <span class="o">=</span> <span class="n">get_augmenter</span><span class="p">(</span><span class="o">**</span><span class="n">classification_augmentation</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">encoder</span> <span class="o">=</span> <span class="n">get_encoder</span><span class="p">()</span>
+        <span class="c1"># Non-linear MLP as projection head</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">projection_head</span> <span class="o">=</span> <span class="n">keras</span><span class="o">.</span><span class="n">Sequential</span><span class="p">(</span>
+            <span class="p">[</span>
+                <span class="n">keras</span><span class="o">.</span><span class="n">Input</span><span class="p">(</span><span class="n">shape</span><span class="o">=</span><span class="p">(</span><span class="n">width</span><span class="p">,)),</span>
+                <span class="n">layers</span><span class="o">.</span><span class="n">Dense</span><span class="p">(</span><span class="n">width</span><span class="p">,</span> <span class="n">activation</span><span class="o">=</span><span class="s2">"relu"</span><span class="p">),</span>
+                <span class="n">layers</span><span class="o">.</span><span class="n">Dense</span><span class="p">(</span><span class="n">width</span><span class="p">),</span>
+            <span class="p">],</span>
+            <span class="n">name</span><span class="o">=</span><span class="s2">"projection_head"</span><span class="p">,</span>
+        <span class="p">)</span>
+        <span class="c1"># Single dense layer for linear probing</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">linear_probe</span> <span class="o">=</span> <span class="n">keras</span><span class="o">.</span><span class="n">Sequential</span><span class="p">(</span>
+            <span class="p">[</span><span class="n">layers</span><span class="o">.</span><span class="n">Input</span><span class="p">(</span><span class="n">shape</span><span class="o">=</span><span class="p">(</span><span class="n">width</span><span class="p">,)),</span> <span class="n">layers</span><span class="o">.</span><span class="n">Dense</span><span class="p">(</span><span class="mi">10</span><span class="p">)],</span>
+            <span class="n">name</span><span class="o">=</span><span class="s2">"linear_probe"</span><span class="p">,</span>
+        <span class="p">)</span>
+
+        <span class="bp">self</span><span class="o">.</span><span class="n">encoder</span><span class="o">.</span><span class="n">summary</span><span class="p">()</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">projection_head</span><span class="o">.</span><span class="n">summary</span><span class="p">()</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">linear_probe</span><span class="o">.</span><span class="n">summary</span><span class="p">()</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">compile</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">contrastive_optimizer</span><span class="p">,</span> <span class="n">probe_optimizer</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">):</span>
+        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="n">compile</span><span class="p">(</span><span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
+
+        <span class="bp">self</span><span class="o">.</span><span class="n">contrastive_optimizer</span> <span class="o">=</span> <span class="n">contrastive_optimizer</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">probe_optimizer</span> <span class="o">=</span> <span class="n">probe_optimizer</span>
+
+        <span class="c1"># self.contrastive_loss will be defined as a method</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">probe_loss</span> <span class="o">=</span> <span class="n">keras</span><span class="o">.</span><span class="n">losses</span><span class="o">.</span><span class="n">SparseCategoricalCrossentropy</span><span class="p">(</span><span class="n">from_logits</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+
+        <span class="bp">self</span><span class="o">.</span><span class="n">contrastive_loss_tracker</span> <span class="o">=</span> <span class="n">keras</span><span class="o">.</span><span class="n">metrics</span><span class="o">.</span><span class="n">Mean</span><span class="p">(</span><span class="n">name</span><span class="o">=</span><span class="s2">"c_loss"</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">contrastive_accuracy</span> <span class="o">=</span> <span class="n">keras</span><span class="o">.</span><span class="n">metrics</span><span class="o">.</span><span class="n">SparseCategoricalAccuracy</span><span class="p">(</span>
+            <span class="n">name</span><span class="o">=</span><span class="s2">"c_acc"</span>
+        <span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">probe_loss_tracker</span> <span class="o">=</span> <span class="n">keras</span><span class="o">.</span><span class="n">metrics</span><span class="o">.</span><span class="n">Mean</span><span class="p">(</span><span class="n">name</span><span class="o">=</span><span class="s2">"p_loss"</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">probe_accuracy</span> <span class="o">=</span> <span class="n">keras</span><span class="o">.</span><span class="n">metrics</span><span class="o">.</span><span class="n">SparseCategoricalAccuracy</span><span class="p">(</span><span class="n">name</span><span class="o">=</span><span class="s2">"p_acc"</span><span class="p">)</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">metrics</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="k">return</span> <span class="p">[</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">contrastive_loss_tracker</span><span class="p">,</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">contrastive_accuracy</span><span class="p">,</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">probe_loss_tracker</span><span class="p">,</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">probe_accuracy</span><span class="p">,</span>
+        <span class="p">]</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">contrastive_loss</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">projections_1</span><span class="p">,</span> <span class="n">projections_2</span><span class="p">):</span>
+        <span class="c1"># InfoNCE loss (information noise-contrastive estimation)</span>
+        <span class="c1"># NT-Xent loss (normalized temperature-scaled cross entropy)</span>
+
+        <span class="c1"># Cosine similarity: the dot product of the l2-normalized feature vectors</span>
+        <span class="n">projections_1</span> <span class="o">=</span> <span class="n">ops</span><span class="o">.</span><span class="n">normalize</span><span class="p">(</span><span class="n">projections_1</span><span class="p">,</span> <span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+        <span class="n">projections_2</span> <span class="o">=</span> <span class="n">ops</span><span class="o">.</span><span class="n">normalize</span><span class="p">(</span><span class="n">projections_2</span><span class="p">,</span> <span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+        <span class="n">similarities</span> <span class="o">=</span> <span class="p">(</span>
+            <span class="n">ops</span><span class="o">.</span><span class="n">matmul</span><span class="p">(</span><span class="n">projections_1</span><span class="p">,</span> <span class="n">ops</span><span class="o">.</span><span class="n">transpose</span><span class="p">(</span><span class="n">projections_2</span><span class="p">))</span> <span class="o">/</span> <span class="bp">self</span><span class="o">.</span><span class="n">temperature</span>
+        <span class="p">)</span>
+
+        <span class="c1"># The similarity between the representations of two augmented views of the</span>
+        <span class="c1"># same image should be higher than their similarity with other views</span>
+        <span class="n">batch_size</span> <span class="o">=</span> <span class="n">ops</span><span class="o">.</span><span class="n">shape</span><span class="p">(</span><span class="n">projections_1</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span>
+        <span class="n">contrastive_labels</span> <span class="o">=</span> <span class="n">ops</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="n">batch_size</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">contrastive_accuracy</span><span class="o">.</span><span class="n">update_state</span><span class="p">(</span><span class="n">contrastive_labels</span><span class="p">,</span> <span class="n">similarities</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">contrastive_accuracy</span><span class="o">.</span><span class="n">update_state</span><span class="p">(</span>
+            <span class="n">contrastive_labels</span><span class="p">,</span> <span class="n">ops</span><span class="o">.</span><span class="n">transpose</span><span class="p">(</span><span class="n">similarities</span><span class="p">)</span>
+        <span class="p">)</span>
+
+        <span class="c1"># The temperature-scaled similarities are used as logits for cross-entropy</span>
+        <span class="c1"># a symmetrized version of the loss is used here</span>
+        <span class="n">loss_1_2</span> <span class="o">=</span> <span class="n">keras</span><span class="o">.</span><span class="n">losses</span><span class="o">.</span><span class="n">sparse_categorical_crossentropy</span><span class="p">(</span>
+            <span class="n">contrastive_labels</span><span class="p">,</span> <span class="n">similarities</span><span class="p">,</span> <span class="n">from_logits</span><span class="o">=</span><span class="kc">True</span>
+        <span class="p">)</span>
+        <span class="n">loss_2_1</span> <span class="o">=</span> <span class="n">keras</span><span class="o">.</span><span class="n">losses</span><span class="o">.</span><span class="n">sparse_categorical_crossentropy</span><span class="p">(</span>
+            <span class="n">contrastive_labels</span><span class="p">,</span> <span class="n">ops</span><span class="o">.</span><span class="n">transpose</span><span class="p">(</span><span class="n">similarities</span><span class="p">),</span> <span class="n">from_logits</span><span class="o">=</span><span class="kc">True</span>
+        <span class="p">)</span>
+        <span class="k">return</span> <span class="p">(</span><span class="n">loss_1_2</span> <span class="o">+</span> <span class="n">loss_2_1</span><span class="p">)</span> <span class="o">/</span> <span class="mi">2</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">train_step</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">data</span><span class="p">):</span>
+        <span class="p">(</span><span class="n">unlabeled_images</span><span class="p">,</span> <span class="n">_</span><span class="p">),</span> <span class="p">(</span><span class="n">labeled_images</span><span class="p">,</span> <span class="n">labels</span><span class="p">)</span> <span class="o">=</span> <span class="n">data</span>
+
+        <span class="c1"># Both labeled and unlabeled images are used, without labels</span>
+        <span class="n">images</span> <span class="o">=</span> <span class="n">ops</span><span class="o">.</span><span class="n">concatenate</span><span class="p">((</span><span class="n">unlabeled_images</span><span class="p">,</span> <span class="n">labeled_images</span><span class="p">),</span> <span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
+        <span class="c1"># Each image is augmented twice, differently</span>
+        <span class="n">augmented_images_1</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">contrastive_augmenter</span><span class="p">(</span><span class="n">images</span><span class="p">,</span> <span class="n">training</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+        <span class="n">augmented_images_2</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">contrastive_augmenter</span><span class="p">(</span><span class="n">images</span><span class="p">,</span> <span class="n">training</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+        <span class="k">with</span> <span class="n">tf</span><span class="o">.</span><span class="n">GradientTape</span><span class="p">()</span> <span class="k">as</span> <span class="n">tape</span><span class="p">:</span>
+            <span class="n">features_1</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">encoder</span><span class="p">(</span><span class="n">augmented_images_1</span><span class="p">,</span> <span class="n">training</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+            <span class="n">features_2</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">encoder</span><span class="p">(</span><span class="n">augmented_images_2</span><span class="p">,</span> <span class="n">training</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+            <span class="c1"># The representations are passed through a projection mlp</span>
+            <span class="n">projections_1</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">projection_head</span><span class="p">(</span><span class="n">features_1</span><span class="p">,</span> <span class="n">training</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+            <span class="n">projections_2</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">projection_head</span><span class="p">(</span><span class="n">features_2</span><span class="p">,</span> <span class="n">training</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+            <span class="n">contrastive_loss</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">contrastive_loss</span><span class="p">(</span><span class="n">projections_1</span><span class="p">,</span> <span class="n">projections_2</span><span class="p">)</span>
+        <span class="n">gradients</span> <span class="o">=</span> <span class="n">tape</span><span class="o">.</span><span class="n">gradient</span><span class="p">(</span>
+            <span class="n">contrastive_loss</span><span class="p">,</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">encoder</span><span class="o">.</span><span class="n">trainable_weights</span> <span class="o">+</span> <span class="bp">self</span><span class="o">.</span><span class="n">projection_head</span><span class="o">.</span><span class="n">trainable_weights</span><span class="p">,</span>
+        <span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">contrastive_optimizer</span><span class="o">.</span><span class="n">apply_gradients</span><span class="p">(</span>
+            <span class="nb">zip</span><span class="p">(</span>
+                <span class="n">gradients</span><span class="p">,</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">encoder</span><span class="o">.</span><span class="n">trainable_weights</span> <span class="o">+</span> <span class="bp">self</span><span class="o">.</span><span class="n">projection_head</span><span class="o">.</span><span class="n">trainable_weights</span><span class="p">,</span>
+            <span class="p">)</span>
+        <span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">contrastive_loss_tracker</span><span class="o">.</span><span class="n">update_state</span><span class="p">(</span><span class="n">contrastive_loss</span><span class="p">)</span>
+
+        <span class="c1"># Labels are only used in evalutation for an on-the-fly logistic regression</span>
+        <span class="n">preprocessed_images</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">classification_augmenter</span><span class="p">(</span>
+            <span class="n">labeled_images</span><span class="p">,</span> <span class="n">training</span><span class="o">=</span><span class="kc">True</span>
+        <span class="p">)</span>
+        <span class="k">with</span> <span class="n">tf</span><span class="o">.</span><span class="n">GradientTape</span><span class="p">()</span> <span class="k">as</span> <span class="n">tape</span><span class="p">:</span>
+            <span class="c1"># the encoder is used in inference mode here to avoid regularization</span>
+            <span class="c1"># and updating the batch normalization paramers if they are used</span>
+            <span class="n">features</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">encoder</span><span class="p">(</span><span class="n">preprocessed_images</span><span class="p">,</span> <span class="n">training</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+            <span class="n">class_logits</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">linear_probe</span><span class="p">(</span><span class="n">features</span><span class="p">,</span> <span class="n">training</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+            <span class="n">probe_loss</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">probe_loss</span><span class="p">(</span><span class="n">labels</span><span class="p">,</span> <span class="n">class_logits</span><span class="p">)</span>
+        <span class="n">gradients</span> <span class="o">=</span> <span class="n">tape</span><span class="o">.</span><span class="n">gradient</span><span class="p">(</span><span class="n">probe_loss</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">linear_probe</span><span class="o">.</span><span class="n">trainable_weights</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">probe_optimizer</span><span class="o">.</span><span class="n">apply_gradients</span><span class="p">(</span>
+            <span class="nb">zip</span><span class="p">(</span><span class="n">gradients</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">linear_probe</span><span class="o">.</span><span class="n">trainable_weights</span><span class="p">)</span>
+        <span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">probe_loss_tracker</span><span class="o">.</span><span class="n">update_state</span><span class="p">(</span><span class="n">probe_loss</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">probe_accuracy</span><span class="o">.</span><span class="n">update_state</span><span class="p">(</span><span class="n">labels</span><span class="p">,</span> <span class="n">class_logits</span><span class="p">)</span>
+
+        <span class="k">return</span> <span class="p">{</span><span class="n">m</span><span class="o">.</span><span class="n">name</span><span class="p">:</span> <span class="n">m</span><span class="o">.</span><span class="n">result</span><span class="p">()</span> <span class="k">for</span> <span class="n">m</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">metrics</span><span class="p">}</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">test_step</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">data</span><span class="p">):</span>
+        <span class="n">labeled_images</span><span class="p">,</span> <span class="n">labels</span> <span class="o">=</span> <span class="n">data</span>
+
+        <span class="c1"># For testing the components are used with a training=False flag</span>
+        <span class="n">preprocessed_images</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">classification_augmenter</span><span class="p">(</span>
+            <span class="n">labeled_images</span><span class="p">,</span> <span class="n">training</span><span class="o">=</span><span class="kc">False</span>
+        <span class="p">)</span>
+        <span class="n">features</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">encoder</span><span class="p">(</span><span class="n">preprocessed_images</span><span class="p">,</span> <span class="n">training</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+        <span class="n">class_logits</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">linear_probe</span><span class="p">(</span><span class="n">features</span><span class="p">,</span> <span class="n">training</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+        <span class="n">probe_loss</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">probe_loss</span><span class="p">(</span><span class="n">labels</span><span class="p">,</span> <span class="n">class_logits</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">probe_loss_tracker</span><span class="o">.</span><span class="n">update_state</span><span class="p">(</span><span class="n">probe_loss</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">probe_accuracy</span><span class="o">.</span><span class="n">update_state</span><span class="p">(</span><span class="n">labels</span><span class="p">,</span> <span class="n">class_logits</span><span class="p">)</span>
+
+        <span class="c1"># Only the probe metrics are logged at test time</span>
+        <span class="k">return</span> <span class="p">{</span><span class="n">m</span><span class="o">.</span><span class="n">name</span><span class="p">:</span> <span class="n">m</span><span class="o">.</span><span class="n">result</span><span class="p">()</span> <span class="k">for</span> <span class="n">m</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">metrics</span><span class="p">[</span><span class="mi">2</span><span class="p">:]}</span>
+
+
+<span class="c1"># Contrastive pretraining</span>
+<span class="n">pretraining_model</span> <span class="o">=</span> <span class="n">ContrastiveModel</span><span class="p">()</span>
+<span class="n">pretraining_model</span><span class="o">.</span><span class="n">compile</span><span class="p">(</span>
+    <span class="n">contrastive_optimizer</span><span class="o">=</span><span class="n">keras</span><span class="o">.</span><span class="n">optimizers</span><span class="o">.</span><span class="n">Adam</span><span class="p">(),</span>
+    <span class="n">probe_optimizer</span><span class="o">=</span><span class="n">keras</span><span class="o">.</span><span class="n">optimizers</span><span class="o">.</span><span class="n">Adam</span><span class="p">(),</span>
+<span class="p">)</span>
+
+<span class="n">pretraining_history</span> <span class="o">=</span> <span class="n">pretraining_model</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span>
+    <span class="n">train_dataset</span><span class="p">,</span> <span class="n">epochs</span><span class="o">=</span><span class="n">num_epochs</span><span class="p">,</span> <span class="n">validation_data</span><span class="o">=</span><span class="n">test_dataset</span>
+<span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span>
+    <span class="s2">"Maximal validation accuracy: </span><span class="si">{:.2f}</span><span class="s2">%"</span><span class="o">.</span><span class="n">format</span><span class="p">(</span>
+        <span class="nb">max</span><span class="p">(</span><span class="n">pretraining_history</span><span class="o">.</span><span class="n">history</span><span class="p">[</span><span class="s2">"val_p_acc"</span><span class="p">])</span> <span class="o">*</span> <span class="mi">100</span>
+    <span class="p">)</span>
+<span class="p">)</span>
+</code></pre></div>
+
 <pre style="white-space:pre;overflow-x:auto;line-height:normal;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="font-weight: bold">Model: "encoder"</span>
 </pre>
 
 <pre style="white-space:pre;overflow-x:auto;line-height:normal;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace">┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━┓
 ┃<span style="font-weight: bold"> Layer (type)                    </span>┃<span style="font-weight: bold"> Output Shape              </span>┃<span style="font-weight: bold">    Param # </span>┃
 ┡━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━┩
-│ conv2d_4 (<span style="color: #0087ff; text-decoration-color: #0087ff">Conv2D</span>)               │ ?                         │          <span style="color: #00af00; text-decoration-color: #00af00">0</span> │
+│ conv2d_4 (<span>Conv2D</span>)               │ ?                         │          <span>0</span> │
 │                                 │                           │  (unbuilt) │
 ├─────────────────────────────────┼───────────────────────────┼────────────┤
-│ conv2d_5 (<span style="color: #0087ff; text-decoration-color: #0087ff">Conv2D</span>)               │ ?                         │          <span style="color: #00af00; text-decoration-color: #00af00">0</span> │
+│ conv2d_5 (<span>Conv2D</span>)               │ ?                         │          <span>0</span> │
 │                                 │                           │  (unbuilt) │
 ├─────────────────────────────────┼───────────────────────────┼────────────┤
-│ conv2d_6 (<span style="color: #0087ff; text-decoration-color: #0087ff">Conv2D</span>)               │ ?                         │          <span style="color: #00af00; text-decoration-color: #00af00">0</span> │
+│ conv2d_6 (<span>Conv2D</span>)               │ ?                         │          <span>0</span> │
 │                                 │                           │  (unbuilt) │
 ├─────────────────────────────────┼───────────────────────────┼────────────┤
-│ conv2d_7 (<span style="color: #0087ff; text-decoration-color: #0087ff">Conv2D</span>)               │ ?                         │          <span style="color: #00af00; text-decoration-color: #00af00">0</span> │
+│ conv2d_7 (<span>Conv2D</span>)               │ ?                         │          <span>0</span> │
 │                                 │                           │  (unbuilt) │
 ├─────────────────────────────────┼───────────────────────────┼────────────┤
-│ flatten_1 (<span style="color: #0087ff; text-decoration-color: #0087ff">Flatten</span>)             │ ?                         │          <span style="color: #00af00; text-decoration-color: #00af00">0</span> │
+│ flatten_1 (<span>Flatten</span>)             │ ?                         │          <span>0</span> │
 │                                 │                           │  (unbuilt) │
 ├─────────────────────────────────┼───────────────────────────┼────────────┤
-│ dense_2 (<span style="color: #0087ff; text-decoration-color: #0087ff">Dense</span>)                 │ ?                         │          <span style="color: #00af00; text-decoration-color: #00af00">0</span> │
+│ dense_2 (<span>Dense</span>)                 │ ?                         │          <span>0</span> │
 │                                 │                           │  (unbuilt) │
 └─────────────────────────────────┴───────────────────────────┴────────────┘
 </pre>
 
-<pre style="white-space:pre;overflow-x:auto;line-height:normal;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="font-weight: bold"> Total params: </span><span style="color: #00af00; text-decoration-color: #00af00">0</span> (0.00 B)
+<pre style="white-space:pre;overflow-x:auto;line-height:normal;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="font-weight: bold"> Total params: </span><span>0</span> (0.00 B)
 </pre>
 
-<pre style="white-space:pre;overflow-x:auto;line-height:normal;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="font-weight: bold"> Trainable params: </span><span style="color: #00af00; text-decoration-color: #00af00">0</span> (0.00 B)
+<pre style="white-space:pre;overflow-x:auto;line-height:normal;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="font-weight: bold"> Trainable params: </span><span>0</span> (0.00 B)
 </pre>
 
-<pre style="white-space:pre;overflow-x:auto;line-height:normal;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="font-weight: bold"> Non-trainable params: </span><span style="color: #00af00; text-decoration-color: #00af00">0</span> (0.00 B)
+<pre style="white-space:pre;overflow-x:auto;line-height:normal;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="font-weight: bold"> Non-trainable params: </span><span>0</span> (0.00 B)
 </pre>
 
 <pre style="white-space:pre;overflow-x:auto;line-height:normal;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="font-weight: bold">Model: "projection_head"</span>
@@ -516,19 +605,19 @@ Maximal validation accuracy: 59.90%
 <pre style="white-space:pre;overflow-x:auto;line-height:normal;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace">┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━┓
 ┃<span style="font-weight: bold"> Layer (type)                    </span>┃<span style="font-weight: bold"> Output Shape              </span>┃<span style="font-weight: bold">    Param # </span>┃
 ┡━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━┩
-│ dense_3 (<span style="color: #0087ff; text-decoration-color: #0087ff">Dense</span>)                 │ (<span style="color: #00d7ff; text-decoration-color: #00d7ff">None</span>, <span style="color: #00af00; text-decoration-color: #00af00">128</span>)               │     <span style="color: #00af00; text-decoration-color: #00af00">16,512</span> │
+│ dense_3 (<span>Dense</span>)                 │ (<span>None</span>, <span>128</span>)               │     <span>16,512</span> │
 ├─────────────────────────────────┼───────────────────────────┼────────────┤
-│ dense_4 (<span style="color: #0087ff; text-decoration-color: #0087ff">Dense</span>)                 │ (<span style="color: #00d7ff; text-decoration-color: #00d7ff">None</span>, <span style="color: #00af00; text-decoration-color: #00af00">128</span>)               │     <span style="color: #00af00; text-decoration-color: #00af00">16,512</span> │
+│ dense_4 (<span>Dense</span>)                 │ (<span>None</span>, <span>128</span>)               │     <span>16,512</span> │
 └─────────────────────────────────┴───────────────────────────┴────────────┘
 </pre>
 
-<pre style="white-space:pre;overflow-x:auto;line-height:normal;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="font-weight: bold"> Total params: </span><span style="color: #00af00; text-decoration-color: #00af00">33,024</span> (129.00 KB)
+<pre style="white-space:pre;overflow-x:auto;line-height:normal;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="font-weight: bold"> Total params: </span><span>33,024</span> (129.00 KB)
 </pre>
 
-<pre style="white-space:pre;overflow-x:auto;line-height:normal;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="font-weight: bold"> Trainable params: </span><span style="color: #00af00; text-decoration-color: #00af00">33,024</span> (129.00 KB)
+<pre style="white-space:pre;overflow-x:auto;line-height:normal;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="font-weight: bold"> Trainable params: </span><span>33,024</span> (129.00 KB)
 </pre>
 
-<pre style="white-space:pre;overflow-x:auto;line-height:normal;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="font-weight: bold"> Non-trainable params: </span><span style="color: #00af00; text-decoration-color: #00af00">0</span> (0.00 B)
+<pre style="white-space:pre;overflow-x:auto;line-height:normal;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="font-weight: bold"> Non-trainable params: </span><span>0</span> (0.00 B)
 </pre>
 
 <pre style="white-space:pre;overflow-x:auto;line-height:normal;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="font-weight: bold">Model: "linear_probe"</span>
@@ -537,20 +626,22 @@ Maximal validation accuracy: 59.90%
 <pre style="white-space:pre;overflow-x:auto;line-height:normal;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace">┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━┓
 ┃<span style="font-weight: bold"> Layer (type)                    </span>┃<span style="font-weight: bold"> Output Shape              </span>┃<span style="font-weight: bold">    Param # </span>┃
 ┡━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━┩
-│ dense_5 (<span style="color: #0087ff; text-decoration-color: #0087ff">Dense</span>)                 │ (<span style="color: #00d7ff; text-decoration-color: #00d7ff">None</span>, <span style="color: #00af00; text-decoration-color: #00af00">10</span>)                │      <span style="color: #00af00; text-decoration-color: #00af00">1,290</span> │
+│ dense_5 (<span>Dense</span>)                 │ (<span>None</span>, <span>10</span>)                │      <span>1,290</span> │
 └─────────────────────────────────┴───────────────────────────┴────────────┘
 </pre>
 
-<pre style="white-space:pre;overflow-x:auto;line-height:normal;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="font-weight: bold"> Total params: </span><span style="color: #00af00; text-decoration-color: #00af00">1,290</span> (5.04 KB)
+<pre style="white-space:pre;overflow-x:auto;line-height:normal;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="font-weight: bold"> Total params: </span><span>1,290</span> (5.04 KB)
 </pre>
 
-<pre style="white-space:pre;overflow-x:auto;line-height:normal;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="font-weight: bold"> Trainable params: </span><span style="color: #00af00; text-decoration-color: #00af00">1,290</span> (5.04 KB)
+<pre style="white-space:pre;overflow-x:auto;line-height:normal;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="font-weight: bold"> Trainable params: </span><span>1,290</span> (5.04 KB)
 </pre>
 
-<pre style="white-space:pre;overflow-x:auto;line-height:normal;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="font-weight: bold"> Non-trainable params: </span><span style="color: #00af00; text-decoration-color: #00af00">0</span> (0.00 B)
+<pre style="white-space:pre;overflow-x:auto;line-height:normal;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="font-weight: bold"> Non-trainable params: </span><span>0</span> (0.00 B)
 </pre>
 
-<pre><code>Epoch 1/20
+<div class="k-default-codeblock">
+
+<div class="codehilite"><pre><span></span><code>Epoch 1/20
  200/200 ━━━━━━━━━━━━━━━━━━━━ 34s 134ms/step - c_acc: 0.0880 - c_loss: 5.2606 - p_acc: 0.1326 - p_loss: 2.2726 - val_c_acc: 0.0000e+00 - val_c_loss: 0.0000e+00 - val_p_acc: 0.2579 - val_p_loss: 2.0671
 Epoch 2/20
  200/200 ━━━━━━━━━━━━━━━━━━━━ 29s 139ms/step - c_acc: 0.2808 - c_loss: 3.6233 - p_acc: 0.2956 - p_loss: 2.0228 - val_c_acc: 0.0000e+00 - val_c_loss: 0.0000e+00 - val_p_acc: 0.3440 - val_p_loss: 1.9242
@@ -591,34 +682,42 @@ Epoch 19/20
 Epoch 20/20
  200/200 ━━━━━━━━━━━━━━━━━━━━ 29s 140ms/step - c_acc: 0.7806 - c_loss: 1.3733 - p_acc: 0.5836 - p_loss: 1.1442 - val_c_acc: 0.0000e+00 - val_c_loss: 0.0000e+00 - val_p_acc: 0.5640 - val_p_loss: 1.2172
 Maximal validation accuracy: 56.65%
-</code></pre>
-<hr />
+</code></pre></div>
+
+
+</div>
+<hr>
 <h2 id="supervised-finetuning-of-the-pretrained-encoder">Supervised finetuning of the pretrained encoder</h2>
-<p>We then finetune the encoder on the labeled examples, by attaching a single randomly initalized fully connected classification layer on its top.</p>
-<div class="sourceCode" id="cb11"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Supervised finetuning of the pretrained encoder</span></span>
-<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>finetuning_model <span class="op">=</span> keras.Sequential(</span>
-<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>    [</span>
-<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a>        get_augmenter(<span class="op">**</span>classification_augmentation),</span>
-<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a>        pretraining_model.encoder,</span>
-<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a>        layers.Dense(<span class="dv">10</span>),</span>
-<span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a>    ],</span>
-<span id="cb11-8"><a href="#cb11-8" aria-hidden="true" tabindex="-1"></a>    name<span class="op">=</span><span class="st">&quot;finetuning_model&quot;</span>,</span>
-<span id="cb11-9"><a href="#cb11-9" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb11-10"><a href="#cb11-10" aria-hidden="true" tabindex="-1"></a>finetuning_model.<span class="bu">compile</span>(</span>
-<span id="cb11-11"><a href="#cb11-11" aria-hidden="true" tabindex="-1"></a>    optimizer<span class="op">=</span>keras.optimizers.Adam(),</span>
-<span id="cb11-12"><a href="#cb11-12" aria-hidden="true" tabindex="-1"></a>    loss<span class="op">=</span>keras.losses.SparseCategoricalCrossentropy(from_logits<span class="op">=</span><span class="va">True</span>),</span>
-<span id="cb11-13"><a href="#cb11-13" aria-hidden="true" tabindex="-1"></a>    metrics<span class="op">=</span>[keras.metrics.SparseCategoricalAccuracy(name<span class="op">=</span><span class="st">&quot;acc&quot;</span>)],</span>
-<span id="cb11-14"><a href="#cb11-14" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb11-15"><a href="#cb11-15" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb11-16"><a href="#cb11-16" aria-hidden="true" tabindex="-1"></a>finetuning_history <span class="op">=</span> finetuning_model.fit(</span>
-<span id="cb11-17"><a href="#cb11-17" aria-hidden="true" tabindex="-1"></a>    labeled_train_dataset, epochs<span class="op">=</span>num_epochs, validation_data<span class="op">=</span>test_dataset</span>
-<span id="cb11-18"><a href="#cb11-18" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb11-19"><a href="#cb11-19" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(</span>
-<span id="cb11-20"><a href="#cb11-20" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;Maximal validation accuracy: </span><span class="sc">{:.2f}</span><span class="st">%&quot;</span>.<span class="bu">format</span>(</span>
-<span id="cb11-21"><a href="#cb11-21" aria-hidden="true" tabindex="-1"></a>        <span class="bu">max</span>(finetuning_history.history[<span class="st">&quot;val_acc&quot;</span>]) <span class="op">*</span> <span class="dv">100</span></span>
-<span id="cb11-22"><a href="#cb11-22" aria-hidden="true" tabindex="-1"></a>    )</span>
-<span id="cb11-23"><a href="#cb11-23" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div>
-<pre><code>Epoch 1/20
+<p>We then finetune the encoder on the labeled examples, by attaching
+a single randomly initalized fully connected classification layer on its top.</p>
+<div class="codehilite"><pre><span></span><code><span class="c1"># Supervised finetuning of the pretrained encoder</span>
+<span class="n">finetuning_model</span> <span class="o">=</span> <span class="n">keras</span><span class="o">.</span><span class="n">Sequential</span><span class="p">(</span>
+    <span class="p">[</span>
+        <span class="n">get_augmenter</span><span class="p">(</span><span class="o">**</span><span class="n">classification_augmentation</span><span class="p">),</span>
+        <span class="n">pretraining_model</span><span class="o">.</span><span class="n">encoder</span><span class="p">,</span>
+        <span class="n">layers</span><span class="o">.</span><span class="n">Dense</span><span class="p">(</span><span class="mi">10</span><span class="p">),</span>
+    <span class="p">],</span>
+    <span class="n">name</span><span class="o">=</span><span class="s2">"finetuning_model"</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="n">finetuning_model</span><span class="o">.</span><span class="n">compile</span><span class="p">(</span>
+    <span class="n">optimizer</span><span class="o">=</span><span class="n">keras</span><span class="o">.</span><span class="n">optimizers</span><span class="o">.</span><span class="n">Adam</span><span class="p">(),</span>
+    <span class="n">loss</span><span class="o">=</span><span class="n">keras</span><span class="o">.</span><span class="n">losses</span><span class="o">.</span><span class="n">SparseCategoricalCrossentropy</span><span class="p">(</span><span class="n">from_logits</span><span class="o">=</span><span class="kc">True</span><span class="p">),</span>
+    <span class="n">metrics</span><span class="o">=</span><span class="p">[</span><span class="n">keras</span><span class="o">.</span><span class="n">metrics</span><span class="o">.</span><span class="n">SparseCategoricalAccuracy</span><span class="p">(</span><span class="n">name</span><span class="o">=</span><span class="s2">"acc"</span><span class="p">)],</span>
+<span class="p">)</span>
+
+<span class="n">finetuning_history</span> <span class="o">=</span> <span class="n">finetuning_model</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span>
+    <span class="n">labeled_train_dataset</span><span class="p">,</span> <span class="n">epochs</span><span class="o">=</span><span class="n">num_epochs</span><span class="p">,</span> <span class="n">validation_data</span><span class="o">=</span><span class="n">test_dataset</span>
+<span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span>
+    <span class="s2">"Maximal validation accuracy: </span><span class="si">{:.2f}</span><span class="s2">%"</span><span class="o">.</span><span class="n">format</span><span class="p">(</span>
+        <span class="nb">max</span><span class="p">(</span><span class="n">finetuning_history</span><span class="o">.</span><span class="n">history</span><span class="p">[</span><span class="s2">"val_acc"</span><span class="p">])</span> <span class="o">*</span> <span class="mi">100</span>
+    <span class="p">)</span>
+<span class="p">)</span>
+</code></pre></div>
+
+<div class="k-default-codeblock">
+
+<div class="codehilite"><pre><span></span><code>Epoch 1/20
  200/200 ━━━━━━━━━━━━━━━━━━━━ 5s 18ms/step - acc: 0.2104 - loss: 2.0930 - val_acc: 0.4017 - val_loss: 1.5433
 Epoch 2/20
  200/200 ━━━━━━━━━━━━━━━━━━━━ 4s 17ms/step - acc: 0.4037 - loss: 1.5791 - val_acc: 0.4544 - val_loss: 1.4250
@@ -659,69 +758,128 @@ Epoch 19/20
 Epoch 20/20
  200/200 ━━━━━━━━━━━━━━━━━━━━ 3s 17ms/step - acc: 0.7800 - loss: 0.6234 - val_acc: 0.6409 - val_loss: 1.0998
 Maximal validation accuracy: 65.32%
-</code></pre>
-<hr />
+</code></pre></div>
+
+
+</div>
+<hr>
 <h2 id="comparison-against-the-baseline">Comparison against the baseline</h2>
-<div class="sourceCode" id="cb13"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a><span class="co"># The classification accuracies of the baseline and the pretraining + finetuning process:</span></span>
-<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> plot_training_curves(pretraining_history, finetuning_history, baseline_history):</span>
-<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> metric_key, metric_name <span class="kw">in</span> <span class="bu">zip</span>([<span class="st">&quot;acc&quot;</span>, <span class="st">&quot;loss&quot;</span>], [<span class="st">&quot;accuracy&quot;</span>, <span class="st">&quot;loss&quot;</span>]):</span>
-<span id="cb13-5"><a href="#cb13-5" aria-hidden="true" tabindex="-1"></a>        plt.figure(figsize<span class="op">=</span>(<span class="dv">8</span>, <span class="dv">5</span>), dpi<span class="op">=</span><span class="dv">100</span>)</span>
-<span id="cb13-6"><a href="#cb13-6" aria-hidden="true" tabindex="-1"></a>        plt.plot(</span>
-<span id="cb13-7"><a href="#cb13-7" aria-hidden="true" tabindex="-1"></a>            baseline_history.history[<span class="ss">f&quot;val_</span><span class="sc">{</span>metric_key<span class="sc">}</span><span class="ss">&quot;</span>],</span>
-<span id="cb13-8"><a href="#cb13-8" aria-hidden="true" tabindex="-1"></a>            label<span class="op">=</span><span class="st">&quot;supervised baseline&quot;</span>,</span>
-<span id="cb13-9"><a href="#cb13-9" aria-hidden="true" tabindex="-1"></a>        )</span>
-<span id="cb13-10"><a href="#cb13-10" aria-hidden="true" tabindex="-1"></a>        plt.plot(</span>
-<span id="cb13-11"><a href="#cb13-11" aria-hidden="true" tabindex="-1"></a>            pretraining_history.history[<span class="ss">f&quot;val_p_</span><span class="sc">{</span>metric_key<span class="sc">}</span><span class="ss">&quot;</span>],</span>
-<span id="cb13-12"><a href="#cb13-12" aria-hidden="true" tabindex="-1"></a>            label<span class="op">=</span><span class="st">&quot;self-supervised pretraining&quot;</span>,</span>
-<span id="cb13-13"><a href="#cb13-13" aria-hidden="true" tabindex="-1"></a>        )</span>
-<span id="cb13-14"><a href="#cb13-14" aria-hidden="true" tabindex="-1"></a>        plt.plot(</span>
-<span id="cb13-15"><a href="#cb13-15" aria-hidden="true" tabindex="-1"></a>            finetuning_history.history[<span class="ss">f&quot;val_</span><span class="sc">{</span>metric_key<span class="sc">}</span><span class="ss">&quot;</span>],</span>
-<span id="cb13-16"><a href="#cb13-16" aria-hidden="true" tabindex="-1"></a>            label<span class="op">=</span><span class="st">&quot;supervised finetuning&quot;</span>,</span>
-<span id="cb13-17"><a href="#cb13-17" aria-hidden="true" tabindex="-1"></a>        )</span>
-<span id="cb13-18"><a href="#cb13-18" aria-hidden="true" tabindex="-1"></a>        plt.legend()</span>
-<span id="cb13-19"><a href="#cb13-19" aria-hidden="true" tabindex="-1"></a>        plt.title(<span class="ss">f&quot;Classification </span><span class="sc">{</span>metric_name<span class="sc">}</span><span class="ss"> during training&quot;</span>)</span>
-<span id="cb13-20"><a href="#cb13-20" aria-hidden="true" tabindex="-1"></a>        plt.xlabel(<span class="st">&quot;epochs&quot;</span>)</span>
-<span id="cb13-21"><a href="#cb13-21" aria-hidden="true" tabindex="-1"></a>        plt.ylabel(<span class="ss">f&quot;validation </span><span class="sc">{</span>metric_name<span class="sc">}</span><span class="ss">&quot;</span>)</span>
-<span id="cb13-22"><a href="#cb13-22" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb13-23"><a href="#cb13-23" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb13-24"><a href="#cb13-24" aria-hidden="true" tabindex="-1"></a>plot_training_curves(pretraining_history, finetuning_history, baseline_history)</span></code></pre></div>
-<p><img src="media/cfe5e373e02aa45c103a0e0c.png" alt="png" /></p>
-<p><img src="media/97e63ff0c5daba0e3b184733.png" alt="png" /></p>
-<p>By comparing the training curves, we can see that when using contrastive pretraining, a higher validation accuracy can be reached, paired with a lower validation loss, which means that the pretrained network was able to generalize better when seeing only a small amount of labeled examples.</p>
-<hr />
+<div class="codehilite"><pre><span></span><code><span class="c1"># The classification accuracies of the baseline and the pretraining + finetuning process:</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">plot_training_curves</span><span class="p">(</span><span class="n">pretraining_history</span><span class="p">,</span> <span class="n">finetuning_history</span><span class="p">,</span> <span class="n">baseline_history</span><span class="p">):</span>
+    <span class="k">for</span> <span class="n">metric_key</span><span class="p">,</span> <span class="n">metric_name</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">([</span><span class="s2">"acc"</span><span class="p">,</span> <span class="s2">"loss"</span><span class="p">],</span> <span class="p">[</span><span class="s2">"accuracy"</span><span class="p">,</span> <span class="s2">"loss"</span><span class="p">]):</span>
+        <span class="n">plt</span><span class="o">.</span><span class="n">figure</span><span class="p">(</span><span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">8</span><span class="p">,</span> <span class="mi">5</span><span class="p">),</span> <span class="n">dpi</span><span class="o">=</span><span class="mi">100</span><span class="p">)</span>
+        <span class="n">plt</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span>
+            <span class="n">baseline_history</span><span class="o">.</span><span class="n">history</span><span class="p">[</span><span class="sa">f</span><span class="s2">"val_</span><span class="si">{</span><span class="n">metric_key</span><span class="si">}</span><span class="s2">"</span><span class="p">],</span>
+            <span class="n">label</span><span class="o">=</span><span class="s2">"supervised baseline"</span><span class="p">,</span>
+        <span class="p">)</span>
+        <span class="n">plt</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span>
+            <span class="n">pretraining_history</span><span class="o">.</span><span class="n">history</span><span class="p">[</span><span class="sa">f</span><span class="s2">"val_p_</span><span class="si">{</span><span class="n">metric_key</span><span class="si">}</span><span class="s2">"</span><span class="p">],</span>
+            <span class="n">label</span><span class="o">=</span><span class="s2">"self-supervised pretraining"</span><span class="p">,</span>
+        <span class="p">)</span>
+        <span class="n">plt</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span>
+            <span class="n">finetuning_history</span><span class="o">.</span><span class="n">history</span><span class="p">[</span><span class="sa">f</span><span class="s2">"val_</span><span class="si">{</span><span class="n">metric_key</span><span class="si">}</span><span class="s2">"</span><span class="p">],</span>
+            <span class="n">label</span><span class="o">=</span><span class="s2">"supervised finetuning"</span><span class="p">,</span>
+        <span class="p">)</span>
+        <span class="n">plt</span><span class="o">.</span><span class="n">legend</span><span class="p">()</span>
+        <span class="n">plt</span><span class="o">.</span><span class="n">title</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Classification </span><span class="si">{</span><span class="n">metric_name</span><span class="si">}</span><span class="s2"> during training"</span><span class="p">)</span>
+        <span class="n">plt</span><span class="o">.</span><span class="n">xlabel</span><span class="p">(</span><span class="s2">"epochs"</span><span class="p">)</span>
+        <span class="n">plt</span><span class="o">.</span><span class="n">ylabel</span><span class="p">(</span><span class="sa">f</span><span class="s2">"validation </span><span class="si">{</span><span class="n">metric_name</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+
+
+<span class="n">plot_training_curves</span><span class="p">(</span><span class="n">pretraining_history</span><span class="p">,</span> <span class="n">finetuning_history</span><span class="p">,</span> <span class="n">baseline_history</span><span class="p">)</span>
+</code></pre></div>
+
+<p><img alt="png" src="media/cfe5e373e02aa45c103a0e0c.png"></p>
+<p><img alt="png" src="media/97e63ff0c5daba0e3b184733.png"></p>
+<p>By comparing the training curves, we can see that when using contrastive
+pretraining, a higher validation accuracy can be reached, paired with a lower
+validation loss, which means that the pretrained network was able to generalize
+better when seeing only a small amount of labeled examples.</p>
+<hr>
 <h2 id="improving-further">Improving further</h2>
 <h3 id="architecture">Architecture</h3>
-<p>The experiment in the original paper demonstrated that increasing the width and depth of the models improves performance at a higher rate than for supervised learning. Also, using a <a href="https://keras.io/api/applications/resnet/#resnet50-function">ResNet-50</a> encoder is quite standard in the literature. However keep in mind, that more powerful models will not only increase training time but will also require more memory and will limit the maximal batch size you can use.</p>
-<p>It has <a href="https://arxiv.org/abs/1905.09272">been</a> <a href="https://arxiv.org/abs/1911.05722">reported</a> that the usage of BatchNorm layers could sometimes degrade performance, as it introduces an intra-batch dependency between samples, which is why I did not have used them in this example. In my experiments however, using BatchNorm, especially in the projection head, improves performance.</p>
+<p>The experiment in the original paper demonstrated that increasing the width and depth of the
+models improves performance at a higher rate than for supervised learning. Also,
+using a <a href="https://keras.io/api/applications/resnet/#resnet50-function">ResNet-50</a>
+encoder is quite standard in the literature. However keep in mind, that more
+powerful models will not only increase training time but will also require more
+memory and will limit the maximal batch size you can use.</p>
+<p>It has <a href="https://arxiv.org/abs/1905.09272">been</a>
+<a href="https://arxiv.org/abs/1911.05722">reported</a> that the usage of BatchNorm layers
+could sometimes degrade performance, as it introduces an intra-batch dependency
+between samples, which is why I did not have used them in this example. In my
+experiments however, using BatchNorm, especially in the projection head,
+improves performance.</p>
 <h3 id="hyperparameters">Hyperparameters</h3>
-<p>The hyperparameters used in this example have been tuned manually for this task and architecture. Therefore, without changing them, only marginal gains can be expected from further hyperparameter tuning.</p>
-<p>However for a different task or model architecture these would need tuning, so here are my notes on the most important ones:</p>
+<p>The hyperparameters used in this example have been tuned manually for this task and
+architecture. Therefore, without changing them, only marginal gains can be expected
+from further hyperparameter tuning.</p>
+<p>However for a different task or model architecture these would need tuning, so
+here are my notes on the most important ones:</p>
 <ul>
-<li><strong>Batch size</strong>: since the objective can be interpreted as a classification over a batch of images (loosely speaking), the batch size is actually a more important hyperparameter than usual. The higher, the better.</li>
-<li><strong>Temperature</strong>: the temperature defines the "softness" of the softmax distribution that is used in the cross-entropy loss, and is an important hyperparameter. Lower values generally lead to a higher contrastive accuracy. A recent trick (in <a href="https://arxiv.org/abs/2102.05918">ALIGN</a>) is to learn the temperature's value as well (which can be done by defining it as a tf.Variable, and applying gradients on it). Even though this provides a good baseline value, in my experiments the learned temperature was somewhat lower than optimal, as it is optimized with respect to the contrastive loss, which is not a perfect proxy for representation quality.</li>
-<li><strong>Image augmentation strength</strong>: during pretraining stronger augmentations increase the difficulty of the task, however after a point too strong augmentations will degrade performance. During finetuning stronger augmentations reduce overfitting while in my experience too strong augmentations decrease the performance gains from pretraining. The whole data augmentation pipeline can be seen as an important hyperparameter of the algorithm, implementations of other custom image augmentation layers in Keras can be found in <a href="https://github.com/beresandras/image-augmentation-layers-keras">this repository</a>.</li>
-<li><strong>Learning rate schedule</strong>: a constant schedule is used here, but it is quite common in the literature to use a <a href="https://www.tensorflow.org/api_docs/python/tf/keras/experimental/CosineDecay">cosine decay schedule</a>, which can further improve performance.</li>
-<li><strong>Optimizer</strong>: Adam is used in this example, as it provides good performance with default parameters. SGD with momentum requires more tuning, however it could slightly increase performance.</li>
+<li><strong>Batch size</strong>: since the objective can be interpreted as a classification
+over a batch of images (loosely speaking), the batch size is actually a more
+important hyperparameter than usual. The higher, the better.</li>
+<li><strong>Temperature</strong>: the temperature defines the "softness" of the softmax
+distribution that is used in the cross-entropy loss, and is an important
+hyperparameter. Lower values generally lead to a higher contrastive accuracy.
+A recent trick (in <a href="https://arxiv.org/abs/2102.05918">ALIGN</a>) is to learn
+the temperature's value as well (which can be done by defining it as a
+tf.Variable, and applying gradients on it). Even though this provides a good baseline
+value, in my experiments the learned temperature was somewhat lower
+than optimal, as it is optimized with respect to the contrastive loss, which is not a
+perfect proxy for representation quality.</li>
+<li><strong>Image augmentation strength</strong>: during pretraining stronger augmentations
+increase the difficulty of the task, however after a point too strong
+augmentations will degrade performance. During finetuning stronger
+augmentations reduce overfitting while in my experience too strong
+augmentations decrease the performance gains from pretraining. The whole data
+augmentation pipeline can be seen as an important hyperparameter of the
+algorithm, implementations of other custom image augmentation layers in Keras
+can be found in
+<a href="https://github.com/beresandras/image-augmentation-layers-keras">this repository</a>.</li>
+<li><strong>Learning rate schedule</strong>: a constant schedule is used here, but it is
+quite common in the literature to use a
+<a href="https://www.tensorflow.org/api_docs/python/tf/keras/experimental/CosineDecay">cosine decay schedule</a>,
+which can further improve performance.</li>
+<li><strong>Optimizer</strong>: Adam is used in this example, as it provides good performance
+with default parameters. SGD with momentum requires more tuning, however it
+could slightly increase performance.</li>
 </ul>
-<hr />
+<hr>
 <h2 id="related-works">Related works</h2>
 <p>Other instance-level (image-level) contrastive learning methods:</p>
 <ul>
-<li><a href="https://arxiv.org/abs/1911.05722">MoCo</a> (<a href="https://arxiv.org/abs/2003.04297">v2</a>, <a href="https://arxiv.org/abs/2104.02057">v3</a>): uses a momentum-encoder as well, whose weights are an exponential moving average of the target encoder</li>
-<li><a href="https://arxiv.org/abs/2006.09882">SwAV</a>: uses clustering instead of pairwise comparison</li>
-<li><a href="https://arxiv.org/abs/2103.03230">BarlowTwins</a>: uses a cross correlation-based objective instead of pairwise comparison</li>
+<li><a href="https://arxiv.org/abs/1911.05722">MoCo</a>
+(<a href="https://arxiv.org/abs/2003.04297">v2</a>,
+<a href="https://arxiv.org/abs/2104.02057">v3</a>): uses a momentum-encoder as well,
+whose weights are an exponential moving average of the target encoder</li>
+<li><a href="https://arxiv.org/abs/2006.09882">SwAV</a>: uses clustering instead of pairwise
+comparison</li>
+<li><a href="https://arxiv.org/abs/2103.03230">BarlowTwins</a>: uses a cross
+correlation-based objective instead of pairwise comparison</li>
 </ul>
-<p>Keras implementations of <strong>MoCo</strong> and <strong>BarlowTwins</strong> can be found in <a href="https://github.com/beresandras/contrastive-classification-keras">this repository</a>, which includes a Colab notebook.</p>
-<p>There is also a new line of works, which optimize a similar objective, but without the use of any negatives:</p>
+<p>Keras implementations of <strong>MoCo</strong> and <strong>BarlowTwins</strong> can be found in
+<a href="https://github.com/beresandras/contrastive-classification-keras">this repository</a>,
+which includes a Colab notebook.</p>
+<p>There is also a new line of works, which optimize a similar objective, but
+without the use of any negatives:</p>
 <ul>
 <li><a href="https://arxiv.org/abs/2006.07733">BYOL</a>: momentum-encoder + no negatives</li>
-<li><a href="https://arxiv.org/abs/2011.10566">SimSiam</a> (<a href="https://keras.io/examples/vision/simsiam/">Keras example</a>): no momentum-encoder + no negatives</li>
+<li><a href="https://arxiv.org/abs/2011.10566">SimSiam</a>
+(<a href="https://keras.io/examples/vision/simsiam/">Keras example</a>):
+no momentum-encoder + no negatives</li>
 </ul>
-<p>In my experience, these methods are more brittle (they can collapse to a constant representation, I could not get them to work using this encoder architecture). Even though they are generally more dependent on the <a href="https://generallyintelligent.ai/understanding-self-supervised-contrastive-learning.html">model</a> <a href="https://arxiv.org/abs/2010.10241">architecture</a>, they can improve performance at smaller batch sizes.</p>
-<p>You can use the trained model hosted on <a href="https://huggingface.co/keras-io/semi-supervised-classification-simclr">Hugging Face Hub</a> and try the demo on <a href="https://huggingface.co/spaces/keras-io/semi-supervised-classification">Hugging Face Spaces</a>.</p>
-</main>
-<!-- lesson-nav -->
+<p>In my experience, these methods are more brittle (they can collapse to a constant
+representation, I could not get them to work using this encoder architecture).
+Even though they are generally more dependent on the
+<a href="https://generallyintelligent.ai/understanding-self-supervised-contrastive-learning.html">model</a>
+<a href="https://arxiv.org/abs/2010.10241">architecture</a>, they can improve
+performance at smaller batch sizes.</p>
+<p>You can use the trained model hosted on <a href="https://huggingface.co/keras-io/semi-supervised-classification-simclr">Hugging Face Hub</a>
+and try the demo on <a href="https://huggingface.co/spaces/keras-io/semi-supervised-classification">Hugging Face Spaces</a>.</p>
+  </article>
+  
+  </main><!-- lesson-nav -->
 <nav aria-label="Reading order" style="font:16px/1.6 system-ui;text-align:center;padding:16px 4px"><a href="object-detection-non-maximum-suppression.html">← Previous · Object Detection: Non-Maximum Suppression (NMS)</a> · <a href="README.html">Contents</a> · <a href="uva-simclr.html">Next · Self-supervised contrastive learning with SimCLR →</a></nav>
-<!-- /lesson-nav -->
-</body></html>
+<!-- /lesson-nav --></body></html>

@@ -1,5 +1,5 @@
 <!-- reading-navigation -->
-[← Previous · Knowledge distillation](knowledge-distillation.md) · [Contents](README.md) · [Next · Extending TinyTorch — LoRA and compilation →](tinytorch-extensions.md)
+[Open full HTML edition](int8-grid.html) · [← Previous · Knowledge distillation](knowledge-distillation.md) · [Contents](README.md) · [Next · Extending TinyTorch — LoRA and compilation →](tinytorch-extensions.md)
 <!-- /reading-navigation -->
 
 > [Reading index](README.md) · [Original](https://github.com/harvard-edge/cs249r_book/blob/2454307e28cac6e78189e0f48d5a18b1a91fe1d1/tinytorch/book/15_quantization.qmd) · [Pinned source](https://github.com/harvard-edge/cs249r_book/blob/2454307e28cac6e78189e0f48d5a18b1a91fe1d1/tinytorch/book/15_quantization.qmd)<br>
@@ -773,5 +773,5 @@ Three diagnostic principles guide empirical quantization. When a quantized model
 - **Gholami et al.** (2021). "[A survey of quantization methods for efficient neural network inference](https://arxiv.org/abs/2103.13630)." *arXiv*. The wider design space, from uniform grids to mixed precision.
 
 <!-- reading-navigation -->
-[← Previous · Knowledge distillation](knowledge-distillation.md) · [Contents](README.md) · [Next · Extending TinyTorch — LoRA and compilation →](tinytorch-extensions.md)
+[Open full HTML edition](int8-grid.html) · [← Previous · Knowledge distillation](knowledge-distillation.md) · [Contents](README.md) · [Next · Extending TinyTorch — LoRA and compilation →](tinytorch-extensions.md)
 <!-- /reading-navigation -->

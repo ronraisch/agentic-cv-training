@@ -1,5 +1,5 @@
 <!-- reading-navigation -->
-[Contents](README.md)
+[Open full HTML edition](temporal-convolutional-networks.html) · [Contents](README.md)
 <!-- /reading-navigation -->
 
 > [Reading index](README.md) · [Original](https://naokishibuya.github.io/blog/2021-09-13-temporal-convolutional-networks/) · [Pinned source](https://github.com/naokishibuya/naokishibuya.github.io/blob/b971cafa81a87cab6c6530800126b8cdf33141db/blog/2021-09-13-temporal-convolutional-networks/index.qmd)<br>
@@ -216,5 +216,5 @@ They provided the source code in their <a href="https://github.com/locuslab/TCN"
   Kaiming He, Xiangyu Zhang, Shaoqing Ren, Jian Sun
 
 <!-- reading-navigation -->
-[Contents](README.md)
+[Open full HTML edition](temporal-convolutional-networks.html) · [Contents](README.md)
 <!-- /reading-navigation -->

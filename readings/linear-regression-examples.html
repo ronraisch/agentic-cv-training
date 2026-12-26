@@ -1,11 +1,11 @@
-<!doctype html><html lang="en" data-offline-render><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>In Depth: Linear Regression</title><style>
+<!doctype html><html lang="en" data-notebook-render><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>In Depth: Linear Regression</title><style>
 body{max-width:860px;margin:auto;padding:20px;font:18px/1.65 system-ui,sans-serif;color:#182c40}
 a{color:#065987}img,video{max-width:100%;height:auto}pre,math[display=block],table{overflow:auto;display:block}
 pre{background:#f1f6fa;padding:15px;font:15px/1.5 monospace}
 th,td{padding:6px 12px;border:1px solid #bbb}table{border-collapse:collapse}
 summary{cursor:pointer;color:#065987}blockquote{margin:12px 0;padding:8px 18px;background:#eff6fa}
 h1,h2,h3{line-height:1.25}html{overflow-wrap:anywhere}iframe{width:100%;border:0;height:680px}
-</style></head><body>
+.headerlink,.anchor-link{display:none}.sk-top-container{overflow:auto}.sk-top-container table{display:table}.sk-top-container th,.sk-top-container td{padding:3px 6px}.highlight .k,.highlight .kn,.highlight .kd{color:#007200;font-weight:bold}.highlight .s,.highlight .s1,.highlight .s2{color:#9a1010}.highlight .c1{color:#43677a}</style></head><body>
 <!-- lesson-nav -->
 <nav aria-label="Reading order" style="font:16px/1.6 system-ui;text-align:center;padding:16px 4px"><a href="ml-scaling.html">← Previous · Importance of Feature Scaling</a> · <a href="README.html">Contents</a> · <a href="regression-loss.html">Next · Linear regression · Loss →</a></nav>
 <!-- /lesson-nav -->
@@ -109,7 +109,7 @@ y = a_0 + a_1 x + a_2 x^2 + a_3 x^3 + \cdots
 <p>Our linear model, through the use of 7th-order polynomial basis functions, can provide an excellent fit to this non-linear data!</p>
 <h3 id="gaussian-basis-functions">Gaussian basis functions</h3>
 <p>Of course, other basis functions are possible. For example, one useful pattern is to fit a model that is not a sum of polynomial bases, but a sum of Gaussian bases. The result might look something like the following figure:</p>
-<p><img src="media/2e5d04f6ffa3d240d9c53c23.png" /> <a href="#Gaussian-Basis">figure source in Appendix</a></p>
+<p><img src="media/2e5d04f6ffa3d240d9c53c23.png" /> <a href="https://github.com/jakevdp/PythonDataScienceHandbook/blob/d66231454ef753818dc9213c9b5942e067266966/notebooks_v1/06.00-Figure-Code.ipynb#Gaussian-Basis">figure source in Appendix</a></p>
 <p>The shaded regions in the plot are the scaled basis functions, and when added together they reproduce the smooth curve through the data. These Gaussian basis functions are not built into Scikit-Learn, but we can write a custom transformer that will create them, as shown here and illustrated in the following figure (Scikit-Learn transformers are implemented as Python classes; reading Scikit-Learn's source is a good way to see how they can be created):</p>
 <div class="sourceCode" id="cb12"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.base <span class="im">import</span> BaseEstimator, TransformerMixin</span>
 <span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a></span>
@@ -248,21 +248,133 @@ P = \alpha\sum_{n=1}^N |\theta_n|
 <div class="sourceCode" id="cb25"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a>daily[<span class="st">&#39;annual&#39;</span>] <span class="op">=</span> (daily.index <span class="op">-</span> daily.index[<span class="dv">0</span>]).days <span class="op">/</span> <span class="fl">365.</span></span></code></pre></div>
 <p>Now our data is in order, and we can take a look at it:</p>
 <div class="sourceCode" id="cb26"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb26-1"><a href="#cb26-1" aria-hidden="true" tabindex="-1"></a>daily.head()</span></code></pre></div>
-<pre class="text"><code>             Total  Mon  Tue  Wed  Thu  Fri  Sat  Sun  holiday  daylight_hrs  \
-Date                                                                           
-2012-10-03  3521.0  0.0  0.0  1.0  0.0  0.0  0.0  0.0      0.0     11.277359   
-2012-10-04  3475.0  0.0  0.0  0.0  1.0  0.0  0.0  0.0      0.0     11.219142   
-2012-10-05  3148.0  0.0  0.0  0.0  0.0  1.0  0.0  0.0      0.0     11.161038   
-2012-10-06  2006.0  0.0  0.0  0.0  0.0  0.0  1.0  0.0      0.0     11.103056   
-2012-10-07  2142.0  0.0  0.0  0.0  0.0  0.0  0.0  1.0      0.0     11.045208   
-
-            PRCP  Temp (C)  dry day    annual  
-Date                                           
-2012-10-03   0.0     13.35      1.0  0.000000  
-2012-10-04   0.0     13.60      1.0  0.002740  
-2012-10-05   0.0     15.30      1.0  0.005479  
-2012-10-06   0.0     15.85      1.0  0.008219  
-2012-10-07   0.0     15.85      1.0  0.010959  </code></pre>
+<div>
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>Total</th>
+      <th>Mon</th>
+      <th>Tue</th>
+      <th>Wed</th>
+      <th>Thu</th>
+      <th>Fri</th>
+      <th>Sat</th>
+      <th>Sun</th>
+      <th>holiday</th>
+      <th>daylight_hrs</th>
+      <th>PRCP</th>
+      <th>Temp (C)</th>
+      <th>dry day</th>
+      <th>annual</th>
+    </tr>
+    <tr>
+      <th>Date</th>
+      <th></th>
+      <th></th>
+      <th></th>
+      <th></th>
+      <th></th>
+      <th></th>
+      <th></th>
+      <th></th>
+      <th></th>
+      <th></th>
+      <th></th>
+      <th></th>
+      <th></th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>2012-10-03</th>
+      <td>3521.0</td>
+      <td>0.0</td>
+      <td>0.0</td>
+      <td>1.0</td>
+      <td>0.0</td>
+      <td>0.0</td>
+      <td>0.0</td>
+      <td>0.0</td>
+      <td>0.0</td>
+      <td>11.277359</td>
+      <td>0.0</td>
+      <td>13.35</td>
+      <td>1.0</td>
+      <td>0.000000</td>
+    </tr>
+    <tr>
+      <th>2012-10-04</th>
+      <td>3475.0</td>
+      <td>0.0</td>
+      <td>0.0</td>
+      <td>0.0</td>
+      <td>1.0</td>
+      <td>0.0</td>
+      <td>0.0</td>
+      <td>0.0</td>
+      <td>0.0</td>
+      <td>11.219142</td>
+      <td>0.0</td>
+      <td>13.60</td>
+      <td>1.0</td>
+      <td>0.002740</td>
+    </tr>
+    <tr>
+      <th>2012-10-05</th>
+      <td>3148.0</td>
+      <td>0.0</td>
+      <td>0.0</td>
+      <td>0.0</td>
+      <td>0.0</td>
+      <td>1.0</td>
+      <td>0.0</td>
+      <td>0.0</td>
+      <td>0.0</td>
+      <td>11.161038</td>
+      <td>0.0</td>
+      <td>15.30</td>
+      <td>1.0</td>
+      <td>0.005479</td>
+    </tr>
+    <tr>
+      <th>2012-10-06</th>
+      <td>2006.0</td>
+      <td>0.0</td>
+      <td>0.0</td>
+      <td>0.0</td>
+      <td>0.0</td>
+      <td>0.0</td>
+      <td>1.0</td>
+      <td>0.0</td>
+      <td>0.0</td>
+      <td>11.103056</td>
+      <td>0.0</td>
+      <td>15.85</td>
+      <td>1.0</td>
+      <td>0.008219</td>
+    </tr>
+    <tr>
+      <th>2012-10-07</th>
+      <td>2142.0</td>
+      <td>0.0</td>
+      <td>0.0</td>
+      <td>0.0</td>
+      <td>0.0</td>
+      <td>0.0</td>
+      <td>0.0</td>
+      <td>1.0</td>
+      <td>0.0</td>
+      <td>11.045208</td>
+      <td>0.0</td>
+      <td>15.85</td>
+      <td>1.0</td>
+      <td>0.010959</td>
+    </tr>
+  </tbody>
+</table>
+</div>
 <p>With this in place, we can choose the columns to use, and fit a linear regression model to our data. We will set <code>fit_intercept = False</code>, because the daily flags essentially operate as their own day-specific intercepts:</p>
 <div class="sourceCode" id="cb28"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb28-1"><a href="#cb28-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Drop any rows with null values</span></span>
 <span id="cb28-2"><a href="#cb28-2" aria-hidden="true" tabindex="-1"></a>daily.dropna(axis<span class="op">=</span><span class="dv">0</span>, how<span class="op">=</span><span class="st">&#39;any&#39;</span>, inplace<span class="op">=</span><span class="va">True</span>)</span>

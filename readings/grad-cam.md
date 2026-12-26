@@ -1,5 +1,5 @@
 <!-- reading-navigation -->
-[Contents](README.md)
+[Open full HTML edition](grad-cam.html) · [Contents](README.md)
 <!-- /reading-navigation -->
 
 > [Reading index](README.md) · [Original](https://keras.io/examples/vision/grad_cam/) · [Pinned source](https://github.com/keras-team/keras-io/blob/7efe982e0ff7b1463a04a31eed19fce3e87515ee/examples/vision/md/grad_cam.md)<br>
@@ -286,5 +286,5 @@ save_and_display_gradcam(img_path, heatmap)
 - [Chapter 10: Interpreting what ConvNets learn](https://deeplearningwithpython.io/chapters/chapter10_interpreting-what-convnets-learn)
 
 <!-- reading-navigation -->
-[Contents](README.md)
+[Open full HTML edition](grad-cam.html) · [Contents](README.md)
 <!-- /reading-navigation -->

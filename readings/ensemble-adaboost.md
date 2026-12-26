@@ -1,5 +1,5 @@
 <!-- reading-navigation -->
-[← Previous · Random forests](random-forests.md) · [Contents](README.md) · [Next · Gradient boosting →](ensemble-gradient-boosting.md)
+[Open full HTML edition](ensemble-adaboost.html) · [← Previous · Random forests](random-forests.md) · [Contents](README.md) · [Next · Gradient boosting →](ensemble-gradient-boosting.md)
 <!-- /reading-navigation -->
 
 > [Reading index](README.md) · [Original](https://inria.github.io/scikit-learn-mooc/python_scripts/ensemble_adaboost.html) · [Pinned source](https://github.com/INRIA/scikit-learn-mooc/blob/f09e4c5e8a624611787fca45d16ba408036d06d3/jupyterlite/files/notebooks/ensemble_adaboost.ipynb)<br>
@@ -926,5 +926,5 @@ gradient-boosting decision tree (GBDT) algorithm, which we will discuss in the
 next unit.
 
 <!-- reading-navigation -->
-[← Previous · Random forests](random-forests.md) · [Contents](README.md) · [Next · Gradient boosting →](ensemble-gradient-boosting.md)
+[Open full HTML edition](ensemble-adaboost.html) · [← Previous · Random forests](random-forests.md) · [Contents](README.md) · [Next · Gradient boosting →](ensemble-gradient-boosting.md)
 <!-- /reading-navigation -->

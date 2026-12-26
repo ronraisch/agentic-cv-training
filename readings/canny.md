@@ -1,5 +1,5 @@
 <!-- reading-navigation -->
-[Contents](README.md)
+[Open full HTML edition](canny.html) · [Contents](README.md)
 <!-- /reading-navigation -->
 
 > [Reading index](README.md) · [Original](https://github.com/opencv/opencv/blob/3b97711e5f3006badbf7a6bd03fc7fc9f192571b/doc/py_tutorials/py_imgproc/py_canny/py_canny.markdown) · [Pinned source](https://github.com/opencv/opencv/blob/3b97711e5f3006badbf7a6bd03fc7fc9f192571b/doc/py_tutorials/py_imgproc/py_canny/py_canny.markdown)<br>
@@ -132,5 +132,5 @@ Exercises
     using two trackbars. This way, you can understand the effect of threshold values.
 
 <!-- reading-navigation -->
-[Contents](README.md)
+[Open full HTML edition](canny.html) · [Contents](README.md)
 <!-- /reading-navigation -->

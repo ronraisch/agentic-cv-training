@@ -1,5 +1,5 @@
 <!-- reading-navigation -->
-[Contents](README.md)
+[Open full HTML edition](02-numerical-pipeline-introduction.html) · [Contents](README.md)
 <!-- /reading-navigation -->
 
 > [Reading index](README.md) · [Original](https://inria.github.io/scikit-learn-mooc/python_scripts/02_numerical_pipeline_introduction.html) · [Pinned source](https://github.com/INRIA/scikit-learn-mooc/blob/f09e4c5e8a624611787fca45d16ba408036d06d3/jupyterlite/files/notebooks/02_numerical_pipeline_introduction.ipynb)<br>
@@ -582,5 +582,5 @@ In this notebook we:
 * introduced the jargon for estimator, predictor and model.
 
 <!-- reading-navigation -->
-[Contents](README.md)
+[Open full HTML edition](02-numerical-pipeline-introduction.html) · [Contents](README.md)
 <!-- /reading-navigation -->

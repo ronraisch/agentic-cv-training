@@ -1,5 +1,5 @@
 <!-- reading-navigation -->
-[Contents](README.md)
+[Open full HTML edition](epipolar-geometry.html) · [Contents](README.md)
 <!-- /reading-navigation -->
 
 > [Reading index](README.md) · [Original](https://github.com/opencv/opencv/blob/3b97711e5f3006badbf7a6bd03fc7fc9f192571b/doc/py_tutorials/py_calib3d/py_epipolar_geometry/py_epipolar_geometry.markdown) · [Pinned source](https://github.com/opencv/opencv/blob/3b97711e5f3006badbf7a6bd03fc7fc9f192571b/doc/py_tutorials/py_calib3d/py_epipolar_geometry/py_epipolar_geometry.markdown)<br>
@@ -187,5 +187,5 @@ Exercises
     discussion](http://answers.opencv.org/question/18125/epilines-not-correct/).
 
 <!-- reading-navigation -->
-[Contents](README.md)
+[Open full HTML edition](epipolar-geometry.html) · [Contents](README.md)
 <!-- /reading-navigation -->

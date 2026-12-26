@@ -1,5 +1,5 @@
 <!-- reading-navigation -->
-[Contents](README.md)
+[Open full HTML edition](tutorial-svd.html) · [Contents](README.md)
 <!-- /reading-navigation -->
 
 > [Reading index](README.md) · [Original](https://github.com/numpy/numpy-tutorials/blob/c1df81b77f71cc60e1ff7cd0c75f340238179e07/content/tutorial-svd.md) · [Pinned source](https://github.com/numpy/numpy-tutorials/blob/c1df81b77f71cc60e1ff7cd0c75f340238179e07/content/tutorial-svd.md)<br>
@@ -411,5 +411,5 @@ terms of the norm of the difference. For more information, see *G. H. Golub and 
 -  [A matlab, R, IDL, NumPy/SciPy dictionary](http://mathesaurus.sf.net/)
 
 <!-- reading-navigation -->
-[Contents](README.md)
+[Open full HTML edition](tutorial-svd.html) · [Contents](README.md)
 <!-- /reading-navigation -->

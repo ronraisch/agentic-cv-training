@@ -1,17 +1,17 @@
-<!doctype html><html lang="en" data-offline-render><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Tutorial 5: Inception, ResNet and DenseNet</title><style>
+<!doctype html><html lang="en" data-notebook-render><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Tutorial 5: Inception, ResNet and DenseNet</title><style>
 body{max-width:860px;margin:auto;padding:20px;font:18px/1.65 system-ui,sans-serif;color:#182c40}
 a{color:#065987}img,video{max-width:100%;height:auto}pre,math[display=block],table{overflow:auto;display:block}
 pre{background:#f1f6fa;padding:15px;font:15px/1.5 monospace}
 th,td{padding:6px 12px;border:1px solid #bbb}table{border-collapse:collapse}
 summary{cursor:pointer;color:#065987}blockquote{margin:12px 0;padding:8px 18px;background:#eff6fa}
 h1,h2,h3{line-height:1.25}html{overflow-wrap:anywhere}iframe{width:100%;border:0;height:680px}
-</style></head><body>
+.headerlink,.anchor-link{display:none}.sk-top-container{overflow:auto}.sk-top-container table{display:table}.sk-top-container th,.sk-top-container td{padding:3px 6px}.highlight .k,.highlight .kn,.highlight .kd{color:#007200;font-weight:bold}.highlight .s,.highlight .s1,.highlight .s2{color:#9a1010}.highlight .c1{color:#43677a}</style></head><body>
 <!-- lesson-nav -->
 <nav aria-label="Reading order" style="font:16px/1.6 system-ui;text-align:center;padding:16px 4px"><a href="resnet.html">← Previous · Residual networks</a> · <a href="README.html">Contents</a> · <a href="image-classification-efficientnet-fine-tuning.html">Next · Image classification via fine-tuning with EfficientNet →</a></nav>
 <!-- /lesson-nav -->
 <main><blockquote>
 <p><a href="README.html">Reading index</a> · <a href="https://github.com/phlippe/uvadlc_notebooks/blob/c7d9e18f42fee53bc8925f08ec2358371b1e9200/docs/tutorial_notebooks/tutorial5/Inception_ResNet_DenseNet.ipynb">Original</a> · <a href="https://github.com/phlippe/uvadlc_notebooks/blob/c7d9e18f42fee53bc8925f08ec2358371b1e9200/docs/tutorial_notebooks/tutorial5/Inception_ResNet_DenseNet.ipynb">Pinned source</a><br> Phillip Lippe · University of Amsterdam · MIT · <a href="licenses/uvadlc_notebooks-LICENSE.md.txt">LICENSE.md</a><br> Markdown edition. Formatting and resource links converted for this collection.</p>
-</blockquote>
+<p>Background reading · <a href="https://uvadlc-notebooks.readthedocs.io/en/latest/tutorial_notebooks/tutorial4/Optimization_and_Initialization.html">Tutorial 4 · Optimization and initialization (online)</a></p></blockquote>
 <hr />
 <h1 id="tutorial-5-inception-resnet-and-densenet">Tutorial 5: Inception, ResNet and DenseNet</h1>
 <p><img src="media/569c787bb342fa88dfe77905.svg" alt="Status" /></p>
@@ -851,7 +851,12 @@ I1109 15:33:10.538130 139927971620672 accelerator_connector.py:385] LOCAL_RANK: 
 <span id="cb66-4"><a href="#cb66-4" aria-hidden="true" tabindex="-1"></a>th {font<span class="op">-</span>size: <span class="dv">120</span><span class="op">%;</span>}</span>
 <span id="cb66-5"><a href="#cb66-5" aria-hidden="true" tabindex="-1"></a>td {font<span class="op">-</span>size: <span class="dv">120</span><span class="op">%;</span>}</span>
 <span id="cb66-6"><a href="#cb66-6" aria-hidden="true" tabindex="-1"></a><span class="op">&lt;/</span>style<span class="op">&gt;</span></span></code></pre></div>
-<pre class="text"><code>&lt;IPython.core.display.HTML object&gt;</code></pre>
+<!-- Some HTML code to increase font size in the following table -->
+<style>
+th {font-size: 120%;}
+td {font-size: 120%;}
+</style>
+
 <div class="sourceCode" id="cb68"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb68-1"><a href="#cb68-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> tabulate</span>
 <span id="cb68-2"><a href="#cb68-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> IPython.display <span class="im">import</span> display, HTML</span>
 <span id="cb68-3"><a href="#cb68-3" aria-hidden="true" tabindex="-1"></a>all_models <span class="op">=</span> [</span>
@@ -866,7 +871,17 @@ I1109 15:33:10.538130 139927971620672 accelerator_connector.py:385] LOCAL_RANK: 
 <span id="cb68-12"><a href="#cb68-12" aria-hidden="true" tabindex="-1"></a>          <span class="st">&quot;</span><span class="sc">{:,}</span><span class="st">&quot;</span>.<span class="bu">format</span>(<span class="bu">sum</span>([np.prod(p.shape) <span class="cf">for</span> p <span class="kw">in</span> model.parameters()]))]</span>
 <span id="cb68-13"><a href="#cb68-13" aria-hidden="true" tabindex="-1"></a>         <span class="cf">for</span> model_name, model_results, model <span class="kw">in</span> all_models]</span>
 <span id="cb68-14"><a href="#cb68-14" aria-hidden="true" tabindex="-1"></a>display(HTML(tabulate.tabulate(table, tablefmt<span class="op">=</span><span class="st">&#39;html&#39;</span>, headers<span class="op">=</span>[<span class="st">&quot;Model&quot;</span>, <span class="st">&quot;Val Accuracy&quot;</span>, <span class="st">&quot;Test Accuracy&quot;</span>, <span class="st">&quot;Num Parameters&quot;</span>])))</span></code></pre></div>
-<pre class="text"><code>&lt;IPython.core.display.HTML object&gt;</code></pre>
+<table>
+<thead>
+<tr><th>Model       </th><th>Val Accuracy  </th><th>Test Accuracy  </th><th>Num Parameters  </th></tr>
+</thead>
+<tbody>
+<tr><td>GoogleNet   </td><td>90.40%        </td><td>89.70%         </td><td>260,650         </td></tr>
+<tr><td>ResNet      </td><td>91.84%        </td><td>91.06%         </td><td>272,378         </td></tr>
+<tr><td>ResNetPreAct</td><td>91.80%        </td><td>91.07%         </td><td>272,250         </td></tr>
+<tr><td>DenseNet    </td><td>90.72%        </td><td>90.23%         </td><td>239,146         </td></tr>
+</tbody>
+</table>
 <p>First of all, we see that all models are performing reasonably well. Simple models as you have implemented them in the practical achieve considerably lower performance, which is beside the lower number of parameters also attributed to the architecture design choice. GoogleNet is the model to obtain the lowest performance on the validation and test set, although it is very close to DenseNet. A proper hyperparameter search over all the channel sizes in GoogleNet would likely improve the accuracy of the model to a similar level, but this is also expensive given a large number of hyperparameters. ResNet outperforms both DenseNet and GoogleNet by more than 1% on the validation set, while there is a minor difference between both versions, original and pre-activation. We can conclude that for shallow networks, the place of the activation function does not seem to be crucial, although papers have reported the contrary for very deep networks (e.g. <a href="https://arxiv.org/abs/1603.05027">He et al.</a>).</p>
 <p>In general, we can conclude that ResNet is a simple, but powerful architecture. If we would apply the models on more complex tasks with larger images and more layers inside the networks, we would likely see a bigger gap between GoogleNet and skip-connection architectures like ResNet and DenseNet. A comparison with deeper models on CIFAR10 can be for example found <a href="https://github.com/kuangliu/pytorch-cifar">here</a>. Interestingly, DenseNet outperforms the original ResNet on their setup but comes closely behind the Pre-Activation ResNet. The best model, a Dual Path Network (<a href="https://arxiv.org/abs/1707.01629">Chen et. al</a>), is actually a combination of ResNet and DenseNet showing that both offer different advantages.</p>
 <h3 id="which-model-should-i-choose-for-my-task">Which model should I choose for my task?</h3>

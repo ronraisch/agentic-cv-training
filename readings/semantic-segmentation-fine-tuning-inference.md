@@ -1,5 +1,5 @@
 <!-- reading-navigation -->
-[Contents](README.md)
+[Open full HTML edition](semantic-segmentation-fine-tuning-inference.html) · [Contents](README.md)
 <!-- /reading-navigation -->
 
 > [Reading index](README.md) · [Original](https://github.com/huggingface/cookbook/blob/b23df069425fe24cd9a38f8a86c5cb9e163917a0/notebooks/en/semantic_segmentation_fine_tuning_inference.ipynb) · [Pinned source](https://github.com/huggingface/cookbook/blob/b23df069425fe24cd9a38f8a86c5cb9e163917a0/notebooks/en/semantic_segmentation_fine_tuning_inference.ipynb)<br>
@@ -763,5 +763,5 @@ In this guide, we successfully fine-tuned a semantic segmentation model on a cus
 I hope this guide provides you with the tools and knowledge to confidently fine-tune and deploy your own models! 🚀
 
 <!-- reading-navigation -->
-[Contents](README.md)
+[Open full HTML edition](semantic-segmentation-fine-tuning-inference.html) · [Contents](README.md)
 <!-- /reading-navigation -->

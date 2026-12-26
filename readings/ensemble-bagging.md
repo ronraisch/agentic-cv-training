@@ -1,5 +1,5 @@
 <!-- reading-navigation -->
-[← Previous · Decision trees for classification](trees-classification.md) · [Contents](README.md) · [Next · Random forests →](random-forests.md)
+[Open full HTML edition](ensemble-bagging.html) · [← Previous · Decision trees for classification](trees-classification.md) · [Contents](README.md) · [Next · Random forests →](random-forests.md)
 <!-- /reading-navigation -->
 
 > [Reading index](README.md) · [Original](https://inria.github.io/scikit-learn-mooc/python_scripts/ensemble_bagging.html) · [Pinned source](https://github.com/INRIA/scikit-learn-mooc/blob/f09e4c5e8a624611787fca45d16ba408036d06d3/jupyterlite/files/notebooks/ensemble_bagging.ipynb)<br>
@@ -485,5 +485,5 @@ article on
 bootstrapping](https://en.wikipedia.org/wiki/Bootstrapping_(statistics)).
 
 <!-- reading-navigation -->
-[← Previous · Decision trees for classification](trees-classification.md) · [Contents](README.md) · [Next · Random forests →](random-forests.md)
+[Open full HTML edition](ensemble-bagging.html) · [← Previous · Decision trees for classification](trees-classification.md) · [Contents](README.md) · [Next · Random forests →](random-forests.md)
 <!-- /reading-navigation -->

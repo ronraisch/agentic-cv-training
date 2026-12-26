@@ -1,5 +1,5 @@
 <!-- reading-navigation -->
-[← Previous · Pipes and filters](04-pipefilter.md) · [Contents](README.md) · [Next · Basic branching and merging →](git-branching.md)
+[Open full HTML edition](git-recording.html) · [← Previous · Pipes and filters](04-pipefilter.md) · [Contents](README.md) · [Next · Basic branching and merging →](git-branching.md)
 <!-- /reading-navigation -->
 
 > [Original](https://git-scm.com/book/en/v2/Git-Basics-Recording-Changes-to-the-Repository) · Scott Chacon and Ben Straub · [CC BY-NC-SA 3.0](licenses/git-recording.txt)<br>
@@ -507,5 +507,5 @@ $ git add README
 Git figures out that it’s a rename implicitly, so it doesn’t matter if you rename a file that way or with the `mv` command. The only real difference is that `git mv` is one command instead of three — it’s a convenience function. More importantly, you can use any tool you like to rename a file, and address the `add`/`rm` later, before you commit.
 
 <!-- reading-navigation -->
-[← Previous · Pipes and filters](04-pipefilter.md) · [Contents](README.md) · [Next · Basic branching and merging →](git-branching.md)
+[Open full HTML edition](git-recording.html) · [← Previous · Pipes and filters](04-pipefilter.md) · [Contents](README.md) · [Next · Basic branching and merging →](git-branching.md)
 <!-- /reading-navigation -->

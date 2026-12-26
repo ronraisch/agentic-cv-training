@@ -1,5 +1,5 @@
 <!-- reading-navigation -->
-[← Previous · Offline evaluation](offline-evaluation.md) · [Contents](README.md) · [Next · Bagging →](ensemble-bagging.md)
+[Open full HTML edition](trees-classification.html) · [← Previous · Offline evaluation](offline-evaluation.md) · [Contents](README.md) · [Next · Bagging →](ensemble-bagging.md)
 <!-- /reading-navigation -->
 
 > [Reading index](README.md) · [Original](https://inria.github.io/scikit-learn-mooc/python_scripts/trees_classification.html) · [Pinned source](https://github.com/INRIA/scikit-learn-mooc/blob/f09e4c5e8a624611787fca45d16ba408036d06d3/jupyterlite/files/notebooks/trees_classification.ipynb)<br>
@@ -728,5 +728,5 @@ In the next exercise, you will increase the tree depth to get an intuition on
 how such a parameter affects the space partitioning.
 
 <!-- reading-navigation -->
-[← Previous · Offline evaluation](offline-evaluation.md) · [Contents](README.md) · [Next · Bagging →](ensemble-bagging.md)
+[Open full HTML edition](trees-classification.html) · [← Previous · Offline evaluation](offline-evaluation.md) · [Contents](README.md) · [Next · Bagging →](ensemble-bagging.md)
 <!-- /reading-navigation -->

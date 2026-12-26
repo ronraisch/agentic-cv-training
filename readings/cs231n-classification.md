@@ -1,5 +1,5 @@
 <!-- reading-navigation -->
-[← Previous · Cross-validation with groups](cross-validation-grouping.md) · [Contents](README.md) · [Next · Naive Bayes →](naive-bayes.md)
+[Open full HTML edition](cs231n-classification.html) · [← Previous · Cross-validation with groups](cross-validation-grouping.md) · [Contents](README.md) · [Next · Naive Bayes →](naive-bayes.md)
 <!-- /reading-navigation -->
 
 > [Reading index](README.md) · [Original](https://github.com/cs231n/cs231n.github.io/blob/8ec57ccfc32379ae4b37c45de949af359673f92f/classification.md) · [Pinned source](https://github.com/cs231n/cs231n.github.io/blob/8ec57ccfc32379ae4b37c45de949af359673f92f/classification.md)<br>
@@ -296,5 +296,5 @@ Here are some (optional) links you may find interesting for further reading:
 - [Recognizing and Learning Object Categories](https://people.csail.mit.edu/torralba/shortCourseRLOC/index.html), a short course of object categorization at ICCV 2005.
 
 <!-- reading-navigation -->
-[← Previous · Cross-validation with groups](cross-validation-grouping.md) · [Contents](README.md) · [Next · Naive Bayes →](naive-bayes.md)
+[Open full HTML edition](cs231n-classification.html) · [← Previous · Cross-validation with groups](cross-validation-grouping.md) · [Contents](README.md) · [Next · Naive Bayes →](naive-bayes.md)
 <!-- /reading-navigation -->

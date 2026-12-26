@@ -1,5 +1,5 @@
 <!-- reading-navigation -->
-[← Previous · Why build a network this way?](architecture-choices.md) · [Contents](README.md) · [Next · Inception, ResNet and DenseNet →](uva-inception-resnet-densenet.md)
+[Open full HTML edition](resnet.html) · [← Previous · Why build a network this way?](architecture-choices.md) · [Contents](README.md) · [Next · Inception, ResNet and DenseNet →](uva-inception-resnet-densenet.md)
 <!-- /reading-navigation -->
 
 > [Reading index](README.md) · [Original](https://github.com/d2l-ai/d2l-en/blob/23d7a5aecceee57d1292c56e90cce307f183bb0a/chapter_convolutional-modern/resnet.md) · [Pinned source](https://github.com/d2l-ai/d2l-en/blob/23d7a5aecceee57d1292c56e90cce307f183bb0a/chapter_convolutional-modern/resnet.md)<br>
@@ -747,5 +747,5 @@ A common feature of the designs we have discussed so far is that the network des
 [Discussions](https://discuss.d2l.ai/t/18006)
 
 <!-- reading-navigation -->
-[← Previous · Why build a network this way?](architecture-choices.md) · [Contents](README.md) · [Next · Inception, ResNet and DenseNet →](uva-inception-resnet-densenet.md)
+[Open full HTML edition](resnet.html) · [← Previous · Why build a network this way?](architecture-choices.md) · [Contents](README.md) · [Next · Inception, ResNet and DenseNet →](uva-inception-resnet-densenet.md)
 <!-- /reading-navigation -->

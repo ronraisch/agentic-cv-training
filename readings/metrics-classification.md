@@ -1,5 +1,5 @@
 <!-- reading-navigation -->
-[← Previous · Support vector machines](support-vector-machines.md) · [Contents](README.md) · [Next · A Comparative Analysis of Object Detection Metrics with a Companion Open-Source Toolkit →](detection-metrics.md)
+[Open full HTML edition](metrics-classification.html) · [← Previous · Support vector machines](support-vector-machines.md) · [Contents](README.md) · [Next · A Comparative Analysis of Object Detection Metrics with a Companion Open-Source Toolkit →](detection-metrics.md)
 <!-- /reading-navigation -->
 
 > [Reading index](README.md) · [Original](https://inria.github.io/scikit-learn-mooc/python_scripts/metrics_classification.html) · [Pinned source](https://github.com/INRIA/scikit-learn-mooc/blob/f09e4c5e8a624611787fca45d16ba408036d06d3/jupyterlite/files/notebooks/metrics_classification.ipynb)<br>
@@ -811,5 +811,5 @@ _ = fig.suptitle("PR and ROC curves")
 ![](media/95bc5b5092ec82cf470d26f1.png)
 
 <!-- reading-navigation -->
-[← Previous · Support vector machines](support-vector-machines.md) · [Contents](README.md) · [Next · A Comparative Analysis of Object Detection Metrics with a Companion Open-Source Toolkit →](detection-metrics.md)
+[Open full HTML edition](metrics-classification.html) · [← Previous · Support vector machines](support-vector-machines.md) · [Contents](README.md) · [Next · A Comparative Analysis of Object Detection Metrics with a Companion Open-Source Toolkit →](detection-metrics.md)
 <!-- /reading-navigation -->

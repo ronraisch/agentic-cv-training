@@ -1,5 +1,5 @@
 <!-- reading-navigation -->
-[Contents](README.md)
+[Open full HTML edition](tutorial-inference-with-mask2former.html) · [Contents](README.md)
 <!-- /reading-navigation -->
 
 > [Reading index](README.md) · [Original](https://github.com/NielsRogge/Transformers-Tutorials/blob/be5b7d64998abf7adf2f943f22053437cd10f7b1/Mask2Former/Inference_with_Mask2Former.ipynb) · [Pinned source](https://github.com/NielsRogge/Transformers-Tutorials/blob/be5b7d64998abf7adf2f943f22053437cd10f7b1/Mask2Former/Inference_with_Mask2Former.ipynb)<br>
@@ -615,5 +615,5 @@ Visualizing mask for: remote
 ```
 
 <!-- reading-navigation -->
-[Contents](README.md)
+[Open full HTML edition](tutorial-inference-with-mask2former.html) · [Contents](README.md)
 <!-- /reading-navigation -->
