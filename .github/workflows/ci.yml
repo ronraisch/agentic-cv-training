@@ -3,6 +3,18 @@ on: [push, pull_request]
 permissions:
   contents: read
 jobs:
+  reading-interactions:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - name: Exercise quizzes, animations and demos offline
+        run: |
+          # The H.264 tutorials need the runner's full Chrome codec support.
+          export CHROMIUM="$(command -v google-chrome)"
+          test -x "$CHROMIUM"
+          uv run --no-project --with playwright==1.55.0 --with pillow==11.3.0 python tools/check_reading_interactions.py
   reading-formulas:
     runs-on: ubuntu-24.04
     timeout-minutes: 20

@@ -592,8 +592,7 @@ Updating files: 100% (248/248), done.
 <li>Replicate the simplest version of the model possible.</li>
 <li>If I get stuck, look up other examples.</li>
 </ol>
-<p><img src="media/468e4cb0663031eead43e23a.webp" alt="Animation preview" /></p>
-<p><a href="media/56e9e258b5e52a4c7bf60883.webm">Play the animation offline</a></p>
+<video controls muted loop playsinline preload="metadata" poster="media/468e4cb0663031eead43e23a.webp" src="media/56e9e258b5e52a4c7bf60883.webm"><a href="media/56e9e258b5e52a4c7bf60883.webm">Play the animation offline</a></video>
 <p><em>Turning the four equations from the ViT paper into editable LaTeX/markdown using <a href="https://mathpix.com/">mathpix.com</a>.</em></p>
 <p>We've already gone through the first few steps above (and if you haven't read the full paper yet, I'd encourage you to give it a go) but what we'll be focusing on next is step 5: replicating the simplest version of the model possible.</p>
 <p>This is why we're starting with ViT-Base.</p>
@@ -776,8 +775,7 @@ Patch size: 16 pixels x 16 pixels
 <p><strong>Hybrid Architecture.</strong> As an alternative to raw image patches, the input sequence can be formed from feature maps of a CNN (LeCun et al., 1989). In this hybrid model, the patch embedding projection <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>𝐄</mi><annotation encoding="application/x-tex">\mathbf{E}</annotation></semantics></math> (Eq. 1) is applied to patches extracted from a <strong>CNN feature map</strong>. As a special case, the patches can have spatial size <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>×</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">1 \times 1</annotation></semantics></math>, which means that the <strong>input sequence is obtained by simply flattening the spatial dimensions of the feature map and projecting to the Transformer dimension</strong>. The classification input embedding and position embeddings are added as described above.</p>
 </blockquote>
 <p>The "<strong>feature map</strong>" they're referring to are the weights/activations produced by a convolutional layer passing over a given image.</p>
-<p><img src="media/c40b32565965276c432441d3.webp" alt="Animation preview" /></p>
-<p><a href="media/7695e846c8c5e4485e1854f2.webm">Play the animation offline</a></p>
+<video controls muted loop playsinline preload="metadata" poster="media/c40b32565965276c432441d3.webp" src="media/7695e846c8c5e4485e1854f2.webm"><a href="media/7695e846c8c5e4485e1854f2.webm">Play the animation offline</a></video>
 <p><em>By setting the <code>kernel_size</code> and <code>stride</code> parameters of a <a href="https://pytorch.org/docs/stable/generated/torch.nn.Conv2d.html"><code>torch.nn.Conv2d()</code></a> layer equal to the <code>patch_size</code>, we can effectively get a layer that splits our image into patches and creates a learnable embedding (referred to as a "Linear Projection" in the ViT paper) of each patch.</em></p>
 <p>Remember our ideal input and output shapes for the patch embedding layer?</p>
 <ul>
@@ -1324,8 +1322,7 @@ Patch and position embedding shape: torch.Size([1, 197, 768])
 <p><img src="media/471183a3586a5b7a25d88d80.webp" alt="mapping equation 1 from the vision transformer paper to pytorch code" /></p>
 <p><em>Mapping equation 1 from the ViT paper to our PyTorch code. This is the essence of paper replicating, taking a research paper and turning it into usable code.</em></p>
 <p>Now we've got a way to encode our images and pass them to the Transformer Encoder in Figure 1 of the ViT paper.</p>
-<p><img src="media/4d48b8f8e726aa971ba19a3b.webp" alt="Animation preview" /></p>
-<p><a href="media/287cad093eea22863b344169.webm">Play the animation offline</a></p>
+<video controls muted loop playsinline preload="metadata" poster="media/4d48b8f8e726aa971ba19a3b.webp" src="media/287cad093eea22863b344169.webm"><a href="media/287cad093eea22863b344169.webm">Play the animation offline</a></video>
 <p><em>Animating the entire ViT workflow: from patch embeddings to transformer encoder to MLP head.</em></p>
 <p>From a code perspective, creating the patch embedding is probably the largest section of replicating the ViT paper.</p>
 <p>Many of the other parts of the ViT paper such as the Multi-Head Attention and Norm layers can be created using existing PyTorch layers.</p>
