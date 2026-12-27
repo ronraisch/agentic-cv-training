@@ -8419,8 +8419,8 @@
     "title": "Full Stack Open · GitHub Actions and deployment",
     "source": "https://github.com/fullstack-hy2020/fullstack-hy2020.github.io/blob/9c24482abcf387699d0f36bcdff5811dbe2ce5a7/src/content/11/en/part11b.md",
     "section": "Part 11 B and C, complete chapters",
-    "reading": "ci-deployment.md",
-    "status": "selected",
+    "reading": null,
+    "status": "retired",
     "median": 93,
     "passes_rubric": true,
     "reviews": [
@@ -8936,6 +8936,671 @@
         "fit": true,
         "skim": "Build both distributions, create credentials, upload and install from a separate index.",
         "evidence": "Workflow and index screenshots connect Hatch artifacts to a public listing. The transcript shows already-existing files. Installing into the editable environment and checking pip list cannot confirm a fresh index install."
+      }
+    ]
+  },
+  {
+    "title": "Hands-On GitLab CI/CD",
+    "source": "https://agfianf.github.io/blog/2025/04/13/hands-on-gitlab-cicd/",
+    "section": "Complete FastAPI and GitLab walkthrough",
+    "reading": null,
+    "status": "candidate",
+    "median": 85,
+    "passes_rubric": false,
+    "reviews": [
+      {
+        "id": 9,
+        "reviewer": "A",
+        "components": [
+          17,
+          19,
+          14,
+          8,
+          10,
+          9,
+          4,
+          2
+        ],
+        "score": 83,
+        "fit": true,
+        "skim": "A tag starts the runner, which pushes the image and connects by SSH. The API host pulls it and serves HTTP. Three green jobs lead to Swagger showing the matching version.",
+        "evidence": "A release tag ties make test, Docker Hub, SSH deployment and the displayed API version v0.0.23 together. The example uses docker::24.0.5-dind and when: always for build and deploy, so the shown rules do not enforce a passing test gate. World-writable Docker socket permissions are unsafe. No failed-release walkthrough."
+      },
+      {
+        "id": 9,
+        "reviewer": "B",
+        "components": [
+          17,
+          19,
+          14,
+          9,
+          10,
+          9,
+          4,
+          3
+        ],
+        "score": 85,
+        "fit": true,
+        "skim": "A tag starts GitLab tests, build and deploy. The runner pushes to Docker Hub and instructs the VM over SSH to pull and run FastAPI on port 80. The docs version matches the tag.",
+        "evidence": "The architecture diagram, deployment log and live docs connect v0.0.23 to the tagged Todo API. The explanation of why the Docker CLI needs a daemon is particularly helpful. The final YAML uses docker::24.0.5-dind and when: always on tagged build and deploy jobs, so preceding test failures need not prevent release."
+      },
+      {
+        "id": 9,
+        "reviewer": "C",
+        "components": [
+          18,
+          20,
+          15,
+          9,
+          10,
+          9,
+          4,
+          3
+        ],
+        "score": 88,
+        "fit": true,
+        "skim": "A tag triggers a runner to test, publish to Docker Hub and deploy over SSH. The target pulls the image and Swagger shows the matching version.",
+        "evidence": "The diagram separates the runner, registry and VM. A tagged run, pull log and Swagger v0.0.23 connect the release to its running API. The printed docker::24.0.5-dind service is malformed and when: always on tag builds and deployments fails to enforce successful prior checks. No failed release walkthrough."
+      }
+    ]
+  },
+  {
+    "title": "Building a Secure CI/CD Pipeline",
+    "source": "https://dghostninja.github.io/posts/CI-CD/",
+    "section": "Flask to Render",
+    "reading": null,
+    "status": "candidate",
+    "median": 61,
+    "passes_rubric": false,
+    "reviews": [
+      {
+        "id": 114,
+        "reviewer": "A",
+        "components": [
+          13,
+          8,
+          12,
+          7,
+          8,
+          7,
+          3,
+          2
+        ],
+        "score": 60,
+        "fit": true,
+        "skim": "A security finding and report precede an image push, successful Render logs and a storefront. The trigger linking those screens is unclear.",
+        "evidence": "Flask security checks lead to a report, image push, Render POST, logs and a live storefront. The snippets omit stage assignments, report artifact transfer and registry authentication. No demonstrated failure gate or link from the displayed release to an image digest."
+      },
+      {
+        "id": 114,
+        "reviewer": "B",
+        "components": [
+          13,
+          9,
+          12,
+          8,
+          9,
+          7,
+          3,
+          2
+        ],
+        "score": 63,
+        "fit": true,
+        "skim": "Scan and report, push an image, deploy on Render and see a storefront. The screenshots leave the release trigger unclear.",
+        "evidence": "The Flask storefront, scanner findings, GitLab graph and Render log show an actual outcome. The article explains the purpose of each scan but omits job stage assignments, artifact transfer to the report script and the Render image configuration. The assertion that insecure releases are prevented is unsupported. Useful as a conceptual overview."
+      },
+      {
+        "id": 114,
+        "reviewer": "C",
+        "components": [
+          14,
+          10,
+          12,
+          7,
+          8,
+          6,
+          2,
+          2
+        ],
+        "score": 61,
+        "fit": true,
+        "skim": "A security scan flags a query, GitLab reports, builds and deploys, then Render logs and a storefront appear.",
+        "evidence": "The audit finding, pipeline graph, Render logs and storefront illustrate a Flask deployment. The job fragments omit stage assignments, artifact transfer and an explicit blocking policy. Triggering Render does not demonstrate which image ran or verify a response. Fits as an overview only."
+      }
+    ]
+  },
+  {
+    "title": "AI Singapore · GitLab CI and FastAPI deployment",
+    "source": "https://aisingapore.github.io/ml-project-cookiecutter-gcp/guide-for-user/10-cicd/",
+    "section": "CI/CD and deployment chapters",
+    "reading": null,
+    "status": "candidate",
+    "median": 72,
+    "passes_rubric": false,
+    "reviews": [
+      {
+        "id": 74,
+        "reviewer": "A",
+        "components": [
+          16,
+          11,
+          12,
+          10,
+          7,
+          8,
+          4,
+          4
+        ],
+        "score": 72,
+        "fit": true,
+        "skim": "Branches merge into master. Testing, building and tagging are followed by model artifacts, a local API, a container and GKE. The pictures leave the release handoff unexplained.",
+        "evidence": "Pylint and pytest precede Kaniko builds. The GitLab retag rule requires both a tag and a branch variable unavailable in tag pipelines. The manual GKE example uses a separate 0.1.0 build, port forwarding and a concrete review prediction POST. The final remote response is missing."
+      },
+      {
+        "id": 74,
+        "reviewer": "B",
+        "components": [
+          16,
+          11,
+          11,
+          9,
+          7,
+          8,
+          4,
+          4
+        ],
+        "score": 70,
+        "fit": true,
+        "skim": "Merge a branch, test, build and tag. A model run and FastAPI docs appear before GKE, but the relationship between the build and cluster is invisible.",
+        "evidence": "The branch diagram explains merges. Pylint and pytest precede Kaniko image builds, and manual GKE service forwarding leads to a concrete review prediction request. The deployment chapter builds 0.1.0 separately without mapping the CI hash to a manifest. Automated deployment is explicitly future work. The retag rule requires both a tag and branch variable, and the documented lint threshold differs from the script."
+      },
+      {
+        "id": 74,
+        "reviewer": "C",
+        "components": [
+          17,
+          11,
+          12,
+          10,
+          7,
+          8,
+          4,
+          4
+        ],
+        "score": 73,
+        "fit": true,
+        "skim": "Branches merge into master. Testing and builds lead into tagging. A model artifact feeds a FastAPI service, packaged for GKE.",
+        "evidence": "Tests precede image builds. GitLab deploys docs automatically. The second lesson manually pushes fastapi-server:0.1.0, applies GKE manifests and posts reviews via port forwarding. The branch diagram and local docs are visible, but no GKE response is shown. The tag rule requires both tag and branch variables. Fits with a manual release step."
+      }
+    ],
+    "sources": [
+      "https://aisingapore.github.io/ml-project-cookiecutter-gcp/guide-for-user/10-cicd/",
+      "https://aisingapore.github.io/ml-project-cookiecutter-gcp/guide-for-user/08-deployment/"
+    ]
+  },
+  {
+    "title": "DTU · Python CI, Cloud Run and API tests",
+    "source": "https://skaftenicki.github.io/dtu_mlops/dev/s5_continuous_integration/github_actions/",
+    "section": "GitHub Actions, Cloud Run and functional testing sections",
+    "reading": null,
+    "status": "candidate",
+    "median": 86,
+    "passes_rubric": false,
+    "reviews": [
+      {
+        "id": 138,
+        "reviewer": "A",
+        "components": [
+          18,
+          15,
+          12,
+          14,
+          6,
+          9,
+          5,
+          5
+        ],
+        "score": 84,
+        "fit": true,
+        "skim": "A pull request triggers tests on a runner. Merge controls, Cloud Run settings and metrics illustrate the path from integration to delivery. The functional test is not visible.",
+        "evidence": "PR checks and branch protection explain integration. Cloud Build pushes and deploys a container, then the reader checks the Cloud Run URL. Port and memory failures have remedies. The trigger is assumed or assigned as an exercise. No explicit binding to passing Actions checks. TestClient checks the app in process, not the deployed URL."
+      },
+      {
+        "id": 138,
+        "reviewer": "B",
+        "components": [
+          18,
+          16,
+          12,
+          13,
+          8,
+          9,
+          5,
+          5
+        ],
+        "score": 86,
+        "fit": true,
+        "skim": "A pull request triggers tests and merge checks. Cloud Run exposes a service URL, with a diagram linking integration to delivery. Functional testing is a heading only.",
+        "evidence": "Annotated workflow structure and merge checks explain CI. Manual deployment leads to a Cloud Build build/push/deploy recipe, with port troubleshooting and a visible Cloud Run URL. The separate GitHub checks are not explicitly wired to gate the build trigger. FastAPI TestClient checks status and body in process, leaving the public endpoint to be checked separately."
+      },
+      {
+        "id": 138,
+        "reviewer": "C",
+        "components": [
+          18,
+          17,
+          13,
+          13,
+          8,
+          9,
+          5,
+          5
+        ],
+        "score": 88,
+        "fit": true,
+        "skim": "Events select jobs, runners and commands. Checks control merging. A container goes to Cloud Run, where a service URL appears. The testing heading suggests verifying behavior.",
+        "evidence": "An annotated workflow and blocked merge show how required checks work. Cloud Build adds deployment after build and push, then asks the reader to change the app and inspect the service URL. Trigger setup relies on prior work. TestClient checks status and JSON in process, including lifespan handling, without verifying the remote revision."
+      }
+    ],
+    "sources": [
+      "https://skaftenicki.github.io/dtu_mlops/dev/s5_continuous_integration/github_actions/",
+      "https://skaftenicki.github.io/dtu_mlops/dev/s7_deployment/cloud_deployment/",
+      "https://skaftenicki.github.io/dtu_mlops/dev/s7_deployment/testing_apis/"
+    ]
+  },
+  {
+    "title": "Production GenAI MLOps Platform",
+    "source": "https://github.com/TechySan031/Production-GenAI-MLOps-Platform",
+    "section": "Overview, architecture, screenshots, CI/CD, Azure architecture, CI and CD workflows",
+    "reading": null,
+    "status": "candidate",
+    "median": 87,
+    "passes_rubric": false,
+    "reviews": [
+      {
+        "id": 261,
+        "reviewer": "A",
+        "components": [
+          17,
+          18,
+          13,
+          13,
+          9,
+          8,
+          4,
+          5
+        ],
+        "score": 87,
+        "fit": true,
+        "skim": "Parallel CI jobs feed a registry build, staging, smoke tests and a production approval branch. The cloud diagram and health dashboards show where the running service is observed.",
+        "evidence": "The diagram traces checks to staging, a halt branch and production readiness. CD checks CI success, checks out the tested SHA and promotes one image through staging smoke tests to production. Approval depends on environment settings. The diagram says 75% coverage, ci.yml enforces 70%. One Azure screenshot (azure-container-app.png) returned HTML. No worked failed promotion is shown."
+      },
+      {
+        "id": 261,
+        "reviewer": "B",
+        "components": [
+          17,
+          18,
+          13,
+          13,
+          10,
+          8,
+          4,
+          4
+        ],
+        "score": 87,
+        "fit": true,
+        "skim": "Checks feed evaluation, image publication, staging smoke tests and production approval or failure. The Azure diagram shows both environments pulling from a registry, and dashboards show readiness.",
+        "evidence": "Successful CI on main triggers CD using the tested commit. Both deployments use the same image reference. Staging smoke tests precede promotion, and production readiness polling fails on timeout. Approval requires environment configuration. Coverage is 70% in CI versus 75% in the diagram. One Azure screenshot (azure-container-app.png) contained HTML, but the second activity log, Actions and readiness dashboards were visible."
+      },
+      {
+        "id": 261,
+        "reviewer": "C",
+        "components": [
+          18,
+          19,
+          14,
+          13,
+          10,
+          8,
+          4,
+          5
+        ],
+        "score": 91,
+        "fit": true,
+        "skim": "Quality checks and evaluation gate the image push. Staging smoke tests precede approval, production and health checks. Azure connects runtime, registry and monitoring.",
+        "evidence": "The diagram shows where staging failures stop promotion. Successful CI selects the tested SHA, CD promotes one image through staging smoke tests and production approval, and the readiness loop exits unsuccessfully after 24 failed attempts. The diagram claims 75% coverage while YAML enforces 70%. Azure setup is assumed. The first Azure screenshot returned HTML 503. The activity log and dashboards were visible."
+      }
+    ]
+  },
+  {
+    "title": "Breast Cancer MLOps",
+    "source": "https://github.com/Pragyan127/Breast_Cancer_MLOps",
+    "section": "README and ci.yml",
+    "reading": null,
+    "status": "candidate",
+    "median": 88,
+    "passes_rubric": true,
+    "reviews": [
+      {
+        "id": 264,
+        "reviewer": "A",
+        "components": [
+          18,
+          17,
+          13,
+          13,
+          8,
+          9,
+          4,
+          5
+        ],
+        "score": 87,
+        "fit": true,
+        "skim": "Train and evaluate a model, fail the quality gate or publish a container to ECR for AWS Lambda. Prediction forms and an API response show the result.",
+        "evidence": "Model comparisons motivate numeric gates. Pytest precedes a local /health probe. Enabled main pushes rebuild an image, push a SHA tag and wait for Lambda to update. Deployment screenshots demonstrate predictions, but CI never probes the remote URL. The example curl omits required fields and the initial Lambda image setup is left implicit. The teardown and drift limitations are explicit."
+      },
+      {
+        "id": 264,
+        "reviewer": "B",
+        "components": [
+          18,
+          16,
+          13,
+          13,
+          9,
+          9,
+          5,
+          5
+        ],
+        "score": 88,
+        "fit": true,
+        "skim": "Model evaluation gates the Docker build and smoke test. Success leads to ECR and Lambda, failure stops CI. Screenshots show experiment scores and prediction results.",
+        "evidence": "Fixed-recall experiments motivate explicit gate thresholds. Pytest precedes Docker and a local health request. Main pushes with deployment enabled rebuild the image for ECR and wait for Lambda to update. The workflow does not probe the deployed URL. Historical screenshots show prediction results after deployment. The README says every push runs CI but the workflow restricts pushes to main. The example POST omits required fields, and the hosted demo was retired."
+      },
+      {
+        "id": 264,
+        "reviewer": "C",
+        "components": [
+          19,
+          17,
+          14,
+          13,
+          9,
+          9,
+          5,
+          5
+        ],
+        "score": 91,
+        "fit": true,
+        "skim": "Training and evaluation feed a quality gate that either stops CI or releases a Docker image via ECR to Lambda. Swagger and the UI show results.",
+        "evidence": "The gate diagram and measured comparisons motivate stopping a release. Pytest precedes a local container health check. An enabled main push rebuilds for ECR and waits for Lambda to update. Deployed UI and Swagger responses document verification separately. CI never probes the remote URL. The curl example omits required features and the workflow limits pushes to main despite broader wording. The public instance has been removed."
+      }
+    ]
+  },
+  {
+    "title": "GitLab CI/CD for a FastAPI vision service",
+    "source": "https://github.com/SepehrMortazavi/cell_segmentation_platfoarm/blob/8ebcad5c0d2b2c847e40178c84d1a4fb1e2a4d9b/README.md",
+    "section": "GitLab first pipeline, basic and needs-based pipeline architecture, Cell Segmentation Platform introduction, architecture, screenshots, deployment paths, server deployment and complete GitLab CI configuration",
+    "reading": "ci-deployment.md",
+    "status": "selected",
+    "median": 90,
+    "passes_rubric": true,
+    "reviews": [
+      {
+        "id": 210,
+        "reviewer": "A",
+        "components": [
+          18,
+          18,
+          13,
+          13,
+          9,
+          9,
+          4,
+          4
+        ],
+        "score": 88,
+        "fit": true,
+        "skim": "Create the file and inspect successful jobs. Whole stages wait together, while needs splits two independent paths. Ingress reaches the UI, inference and stored results. The segmentation screen shows the effect of submitting an image.",
+        "evidence": "The runnable starter illustrates scheduling with placeholder commands. Comparing stage barriers with needs explains why two builds can follow mocked Python tests. The real jobs pass version tags to Helm and probe health and segmentation. These probes can be skipped or fail without failing verify. The university runner and protected settings are needed, and no successful probe log is shown."
+      },
+      {
+        "id": 210,
+        "reviewer": "B",
+        "components": [
+          19,
+          18,
+          13,
+          14,
+          9,
+          9,
+          5,
+          5
+        ],
+        "score": 92,
+        "fit": true,
+        "skim": "Create a GitLab workflow and inspect a passing job. Compare whole-stage waits with independent build-test-deploy chains. The server diagram leads from browser to app and model, but the release workflow needs text.",
+        "evidence": "A simulated 20-second delay motivates the comparison of stage barriers and needs. The applied example switches to pytest before parallel Kaniko builds, then Helm receives both image tags. Content-based tagging avoids a 6.8 GB pull. The final health and segmentation probes run inside the cluster and tolerate errors with || true. A successful verify job alone does not prove health. The server path assumes a lab cluster and prepared base image."
+      },
+      {
+        "id": 210,
+        "reviewer": "C",
+        "components": [
+          19,
+          18,
+          13,
+          13,
+          9,
+          9,
+          4,
+          5
+        ],
+        "score": 90,
+        "fit": true,
+        "skim": "Create YAML, inspect stage results and logs, compare stage barriers with independent needs chains, then check the Helm deployment serving the UI.",
+        "evidence": "The GitLab example deliberately delays one job. Paired graphs explain how needs removes unnecessary waits. In the real pipeline pytest gates parallel Kaniko builds, then Helm consumes both tags. The content hash avoids a 6.8 GB pull. Health and segment requests are diagnostic only, with errors suppressed. The public mirror lacks a demonstrated GitLab deployment run and the server requires a private cluster."
+      }
+    ],
+    "sources": [
+      "https://github.com/SepehrMortazavi/cell_segmentation_platfoarm/blob/8ebcad5c0d2b2c847e40178c84d1a4fb1e2a4d9b/README.md",
+      "https://docs.gitlab.com/ci/quick_start/",
+      "https://docs.gitlab.com/ci/pipelines/pipeline_architectures/",
+      "https://github.com/SepehrMortazavi/cell_segmentation_platfoarm/blob/8ebcad5c0d2b2c847e40178c84d1a4fb1e2a4d9b/.gitlab-ci.yml"
+    ]
+  },
+  {
+    "title": "Finding Lane Lines on the Road",
+    "source": "https://github.com/naokishibuya/car-finding-lane-lines/blob/master/README.md",
+    "section": "Build a first lane detection pipeline from image to marked road, explaining design choices and failures",
+    "reading": null,
+    "status": "calibration",
+    "median": 99,
+    "passes_rubric": true,
+    "reviews": [
+      {
+        "id": 0,
+        "reviewer": "A",
+        "components": [
+          20,
+          20,
+          15,
+          14,
+          10,
+          10,
+          5,
+          5
+        ],
+        "score": 99,
+        "fit": true,
+        "skim": "Repeated roads show yellow lost under RGB selection, recovered by HSL. Blur and trace edges, isolate the road trapezoid, turn red segments into two extended lines.",
+        "evidence": "Tree shade hides yellow in RGB. Comparing HSV and HSL motivates the mask. The same ten scenes show the effect of cropping and length-weighted extrapolation. Steep grades break the fixed crop and curves break the straight-line assumption. No guard for Hough returning None."
+      },
+      {
+        "id": 0,
+        "reviewer": "B",
+        "components": [
+          20,
+          20,
+          15,
+          14,
+          10,
+          10,
+          5,
+          5
+        ],
+        "score": 99,
+        "fit": true,
+        "skim": "Compare color spaces on the same roads, blur and detect edges, restrict them to a trapezoid and turn short segments into two red lines.",
+        "evidence": "The same shaded lane markings disappear under RGB filtering and return with HLS. Repeated grids show the transition from edges to sparse segments to paired overlays. Fixed geometry explains limitations on grades and curves. There is no guard for a missing Hough result. Lane prose was exposed with the guide before the visual pass."
+      },
+      {
+        "id": 0,
+        "reviewer": "C",
+        "components": [
+          20,
+          20,
+          15,
+          14,
+          10,
+          10,
+          5,
+          5
+        ],
+        "score": 99,
+        "fit": true,
+        "skim": "Compare RGB and HSL masks on the same roads, smooth and trace edges, remove objects outside the trapezoid and extend red segments into lane boundaries.",
+        "evidence": "Tree shade hides yellow markings in the RGB masks. The same roads show improved selection, cropped edges, fragmented Hough detections and paired red overlays. Length weighting and ROI assumptions explain the fit and its limits on curves and grades. No guard for Hough returning None. Video playback unverified."
+      }
+    ]
+  },
+  {
+    "title": "FastAPI",
+    "source": "https://blog.jetbrains.com/pycharm/2024/09/how-to-use-fastapi-for-machine-learning/",
+    "section": "Serve ML predictions from Python with FastAPI",
+    "reading": null,
+    "status": "calibration",
+    "median": 78,
+    "passes_rubric": false,
+    "reviews": [
+      {
+        "id": 4,
+        "reviewer": "A",
+        "components": [
+          18,
+          8,
+          14,
+          12,
+          7,
+          10,
+          5,
+          4
+        ],
+        "score": 78,
+        "fit": true,
+        "skim": "Set up a project, train a model and query it. Move setup to startup, then accept digit images and retrain in the background. Screens illustrate IDE steps and responses.",
+        "evidence": "Valid and incomplete penguin requests demonstrate validation. Startup training avoids repeated work and slow uploads motivate background fitting. Screens show results. The multipart closing delimiter is malformed and async alone does not make synchronous prediction nonblocking."
+      },
+      {
+        "id": 4,
+        "reviewer": "B",
+        "components": [
+          19,
+          8,
+          14,
+          11,
+          7,
+          10,
+          5,
+          4
+        ],
+        "score": 78,
+        "fit": true,
+        "skim": "Set up a model, request a prediction with query parameters, then manage lifespan, upload images and retrain. IDE screenshots show edits and tests.",
+        "evidence": "A valid penguin request and a missing measurement exercise different branches. Slow retraining motivates background work. Screenshots illustrate client results without showing task scheduling. Async functions can still block on synchronous prediction, and the background example changes the route from upload-images to upload-image."
+      },
+      {
+        "id": 4,
+        "reviewer": "C",
+        "components": [
+          18,
+          8,
+          14,
+          11,
+          8,
+          10,
+          5,
+          5
+        ],
+        "score": 79,
+        "fit": true,
+        "skim": "Set up the app and dependencies, test query values against success and error responses, move model setup into lifespan, then handle images and retraining.",
+        "evidence": "The screenshots compare Adelie with invalid input when flipper length is omitted. Training costs and races motivate startup initialization. Moving clf and le into lifespan without updating the earlier handler leaves names out of scope at the instructed retest. No diagram shows request flow."
+      }
+    ]
+  },
+  {
+    "title": "Basic Linux commands",
+    "source": "https://scicomp.aalto.fi/triton/tut/gpu/#monitoring-efficient-use-of-gpus",
+    "section": "Basic Linux file commands for researchers",
+    "reading": null,
+    "status": "calibration",
+    "median": 72,
+    "passes_rubric": false,
+    "reviews": [
+      {
+        "id": 12,
+        "reviewer": "A",
+        "components": [
+          16,
+          7,
+          12,
+          14,
+          4,
+          8,
+          5,
+          5
+        ],
+        "score": 71,
+        "fit": false,
+        "skim": "The single heading promises to check GPU efficiency. No graphic or subheading suggests a metric or a remedy.",
+        "evidence": "Both job reports show 10% GPU use and 15114 MB. The discussion connects CPU saturation to data loading and warns that extra cores require parallel code. The example CPU is only 63.28% utilized, so it does not demonstrate saturation. No file commands."
+      },
+      {
+        "id": 12,
+        "reviewer": "B",
+        "components": [
+          17,
+          7,
+          13,
+          14,
+          4,
+          8,
+          5,
+          5
+        ],
+        "score": 73,
+        "fit": false,
+        "skim": "Only a heading on GPU efficiency. No method visible.",
+        "evidence": "Both reports show 10% GPU use. The CPU bottleneck is a conditional diagnosis, not demonstrated by the sample at 63.28% CPU efficiency. Parallel loading and limited CPUs per GPU constrain the remedy. This teaches job monitoring, with no file operations."
+      },
+      {
+        "id": 12,
+        "reviewer": "C",
+        "components": [
+          17,
+          6,
+          13,
+          14,
+          4,
+          8,
+          5,
+          5
+        ],
+        "score": 72,
+        "fit": false,
+        "skim": "The title identifies GPU efficiency monitoring. No graphics or subheadings show what to measure.",
+        "evidence": "Two accounting outputs show 10% GPU use and 15114 MB. The text motivates checking CPU saturation before allocating more CPUs and explains when extra cores cannot help. No before/after measurement or Linux file operations."
       }
     ]
   }

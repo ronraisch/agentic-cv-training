@@ -17111,64 +17111,64 @@
     ]
   },
   "ci-deployment.md": {
-    "title": "Full Stack Open · GitHub Actions and deployment",
-    "source": "https://github.com/fullstack-hy2020/fullstack-hy2020.github.io/blob/9c24482abcf387699d0f36bcdff5811dbe2ce5a7/src/content/11/en/part11b.md",
+    "title": "GitLab CI/CD for a FastAPI vision service",
+    "source": "https://github.com/SepehrMortazavi/cell_segmentation_platfoarm/blob/8ebcad5c0d2b2c847e40178c84d1a4fb1e2a4d9b/README.md",
     "selected": true,
-    "median": 93,
+    "median": 90,
     "reviews": [
       {
-        "id": 36,
+        "id": 210,
         "reviewer": "A",
         "components": [
-          20,
+          18,
+          18,
           13,
-          15,
+          13,
+          9,
+          9,
+          4,
+          4
+        ],
+        "score": 88,
+        "fit": true,
+        "skim": "Create the file and inspect successful jobs. Whole stages wait together, while needs splits two independent paths. Ingress reaches the UI, inference and stored results. The segmentation screen shows the effect of submitting an image.",
+        "evidence": "The runnable starter illustrates scheduling with placeholder commands. Comparing stage barriers with needs explains why two builds can follow mocked Python tests. The real jobs pass version tags to Helm and probe health and segmentation. These probes can be skipped or fail without failing verify. The university runner and protected settings are needed, and no successful probe log is shown."
+      },
+      {
+        "id": 210,
+        "reviewer": "B",
+        "components": [
+          19,
+          18,
+          13,
           14,
           9,
-          10,
-          5,
-          5
-        ],
-        "score": 91,
-        "fit": true,
-        "skim": "Fix failing lint and tests, add end-to-end checks, then automate deployment on Fly or Render and inspect a failed health check.",
-        "evidence": "Failing and repaired workflow runs lead to end-to-end checks. A wrong port explains why passing tests and a started process still need HTTP health checks. A broken release tests retention of the working version. Some configuration is left to exercises."
-      },
-      {
-        "id": 36,
-        "components": [
-          20,
-          16,
-          15,
-          13,
           9,
-          10,
           5,
           5
         ],
+        "score": 92,
         "fit": true,
-        "evidence": "The same app moves from failed tests through repair to automatic deployment. Breaking /health tests whether the prior release stays live. Logs show the outcomes. Fly setup relies partly on linked instructions.",
-        "reviewer": "B",
-        "score": 93,
-        "skim": "Repair failing lint and test runs, deploy automatically, then compare successful and failed health checks."
+        "skim": "Create a GitLab workflow and inspect a passing job. Compare whole-stage waits with independent build-test-deploy chains. The server diagram leads from browser to app and model, but the release workflow needs text.",
+        "evidence": "A simulated 20-second delay motivates the comparison of stage barriers and needs. The applied example switches to pytest before parallel Kaniko builds, then Helm receives both image tags. Content-based tagging avoids a 6.8 GB pull. The final health and segmentation probes run inside the cluster and tolerate errors with || true. A successful verify job alone does not prove health. The server path assumes a lab cluster and prepared base image."
       },
       {
-        "id": 36,
+        "id": 210,
         "reviewer": "C",
         "components": [
-          20,
-          16,
-          15,
-          14,
+          19,
+          18,
+          13,
+          13,
           9,
-          10,
-          5,
+          9,
+          4,
           5
         ],
-        "score": 94,
+        "score": 90,
         "fit": true,
-        "skim": "Break and repair lint and tests, deploy automatically to Fly or Render and verify health.",
-        "evidence": "Learners repair failing checks, add browser tests and automate releases. A deliberately broken /health route tests whether the previous version stays live. Screenshots show status changes and logs. Some provider configuration relies on linked docs."
+        "skim": "Create YAML, inspect stage results and logs, compare stage barriers with independent needs chains, then check the Helm deployment serving the UI.",
+        "evidence": "The GitLab example deliberately delays one job. Paired graphs explain how needs removes unnecessary waits. In the real pipeline pytest gates parallel Kaniko builds, then Helm consumes both tags. The content hash avoids a 6.8 GB pull. Health and segment requests are diagnostic only, with errors suppressed. The public mirror lacks a demonstrated GitLab deployment run and the server requires a private cluster."
       }
     ]
   },

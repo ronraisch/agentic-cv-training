@@ -7,10 +7,10 @@ All three remaining topics now have an assigned offline reading. The scores are 
 | Topic | Offline reading | Median | Originals |
 |---|---|---:|---|
 | Build and distribute a Python package | [Python Packaging Guide](packaging-path.html) | 91 | [Distribution files](https://www.pyopensci.org/python-package-guide/package-structure-code/python-package-distribution-files-sdist-wheel.html) · [Create](https://www.pyopensci.org/python-package-guide/tutorials/create-python-package.html) · [Publish](https://www.pyopensci.org/python-package-guide/tutorials/publish-pypi.html) |
-| From passing CI checks to a deployed service | [Full Stack Open](ci-deployment.md) | 93 | [GitHub Actions](https://github.com/fullstack-hy2020/fullstack-hy2020.github.io/blob/9c24482abcf387699d0f36bcdff5811dbe2ce5a7/src/content/11/en/part11b.md) · [Deployment](https://github.com/fullstack-hy2020/fullstack-hy2020.github.io/blob/9c24482abcf387699d0f36bcdff5811dbe2ce5a7/src/content/11/en/part11c.md) |
+| From passing CI checks to a deployed service | [GitLab CI/CD for a FastAPI vision service](ci-deployment.md) | 90 | [First pipeline](https://docs.gitlab.com/ci/quick_start/) · [Architecture](https://docs.gitlab.com/ci/pipelines/pipeline_architectures/) · [FastAPI project](https://github.com/SepehrMortazavi/cell_segmentation_platfoarm/blob/8ebcad5c0d2b2c847e40178c84d1a4fb1e2a4d9b/README.md) · [YAML](https://github.com/SepehrMortazavi/cell_segmentation_platfoarm/blob/8ebcad5c0d2b2c847e40178c84d1a4fb1e2a4d9b/.gitlab-ci.yml) |
 | Choose a face verification threshold | [Deep face recognition](face-verification.md) | 97 | [Krasser’s notebook](https://github.com/krasserm/face-recognition/blob/363e4ec0f700e74b2ea7abceba289390d29dd43f/face-recognition.ipynb) |
 
-The packaging path was reviewed as a unit. The Helsinki example uses a JavaScript service and historical tool versions. Krasser selects and reports the threshold on the same pairs, so the reported accuracy is a tuning result.
+The packaging path was reviewed as a unit. The CI/CD score covers the GitLab tutorials and the FastAPI deployment example together. Krasser selects and reports the threshold on the same pairs, so the reported accuracy is a tuning result.
 
 ## Earlier candidates
 

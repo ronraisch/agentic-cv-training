@@ -21,7 +21,7 @@ Use the median of three totals. The cutoff is 88, raised to 90 for receptive fie
 
 ## Review of published alternatives
 
-The same three calibrated reviewers assessed the original sources independently. The three accepted readings appear under Qualified assignments. This table records the rejected alternatives. The packaging score applies to the complete three-chapter path. The separate scores below show how each chapter fared on its own. Full Stack Open includes [Part 11 B](https://github.com/fullstack-hy2020/fullstack-hy2020.github.io/blob/9c24482abcf387699d0f36bcdff5811dbe2ce5a7/src/content/11/en/part11b.md) and [Part 11 C](https://github.com/fullstack-hy2020/fullstack-hy2020.github.io/blob/9c24482abcf387699d0f36bcdff5811dbe2ce5a7/src/content/11/en/part11c.md).
+The same three calibrated reviewers assessed the original sources independently. The three accepted readings appear under Qualified assignments. This table records the rejected alternatives. The packaging score applies to the complete three-chapter path. The separate scores below show how each chapter fared on its own.
 
 | Source | A / B / C | Median | Gates missed |
 |---|---|---:|---|
@@ -31,6 +31,23 @@ The same three calibrated reviewers assessed the original sources independently.
 | [Create a pure Python package](https://www.pyopensci.org/python-package-guide/tutorials/create-python-package.html) | 91 / 88 / 87 | 88 | visuals |
 | [Learn about building a Python package](https://www.pyopensci.org/python-package-guide/package-structure-code/python-package-distribution-files-sdist-wheel.html) | 81 / 88 / 87 | 87 | total |
 | [Publish your Python package to PyPI](https://www.pyopensci.org/python-package-guide/tutorials/publish-pypi.html) | 82 / 78 / 82 | 82 | total, visuals |
+
+## Python CI/CD review
+
+Three fresh reviewers scored the lane walkthrough at 99 each, the text-heavy API tutorial at 78, 78 and 79, and the GPU page at 71, 73 and 72. All three rejected the GPU page for teaching Linux file commands. The [individual reviews](source-reviews.json) record the calibration and seven candidate paths.
+
+The selected reading pairs GitLab’s first pipeline and dependency diagrams with Mortazavi’s FastAPI project and its pipeline file. Both image builds require the Python tests to pass. The diagnostic job tolerates failed probes. The Lambda alternative also cleared the rubric. GitLab was the preferred platform.
+
+| Alternative | A / B / C | Median | Gates missed or disposition |
+|---|---|---:|---|
+| [Hands-On GitLab CI/CD](https://agfianf.github.io/blog/2025/04/13/hands-on-gitlab-cicd/) | 83 / 85 / 88 | 85 | total, rigor |
+| [Building a Secure CI/CD Pipeline](https://dghostninja.github.io/posts/CI-CD/) | 60 / 63 / 61 | 61 | total, intuition, visuals, rigor |
+| [AI Singapore · GitLab CI and FastAPI deployment](https://aisingapore.github.io/ml-project-cookiecutter-gcp/guide-for-user/10-cicd/) | 72 / 70 / 73 | 72 | total, visuals, rigor, visual sequence |
+| [DTU · Python CI, Cloud Run and API tests](https://skaftenicki.github.io/dtu_mlops/dev/s5_continuous_integration/github_actions/) | 84 / 86 / 88 | 86 | total |
+| [Production GenAI MLOps Platform](https://github.com/TechySan031/Production-GenAI-MLOps-Platform) | 87 / 87 / 91 | 87 | total |
+| [Breast Cancer MLOps](https://github.com/Pragyan127/Breast_Cancer_MLOps) | 87 / 88 / 91 | 88 | Pass · alternate platform |
+
+The [previous reading](https://github.com/ronraisch/agentic-cv-training/blob/cd922f815e40cef6ba68cb06b75c6fe75dd86733/readings/ci-deployment.md) used a JavaScript application and is retired.
 
 ## Technical caveats
 
@@ -137,7 +154,7 @@ In *The Illustrated Transformer*, the current token need not get the largest att
 | [May the best explanation win](https://github.com/jacobgil/pytorch-grad-cam/blob/1be7f1c9622aae430c970921377eea569b159100/tutorials/CAM%20Metrics%20And%20Tuning%20Tutorial.ipynb) | 99 / 99 / 100 | 99 | Pass |
 | [Grad-CAM class activation visualization](https://keras.io/examples/vision/grad_cam/) | 91 / 93 / 93 | 93 | Pass |
 | [Python Packaging Guide · build, create and publish](https://www.pyopensci.org/python-package-guide/package-structure-code/python-package-distribution-files-sdist-wheel.html) | 88 / 91 / 92 | 91 | Pass |
-| [Full Stack Open · GitHub Actions and deployment](https://github.com/fullstack-hy2020/fullstack-hy2020.github.io/blob/9c24482abcf387699d0f36bcdff5811dbe2ce5a7/src/content/11/en/part11b.md) | 91 / 93 / 94 | 93 | Pass |
+| [GitLab CI/CD for a FastAPI vision service](https://github.com/SepehrMortazavi/cell_segmentation_platfoarm/blob/8ebcad5c0d2b2c847e40178c84d1a4fb1e2a4d9b/README.md) | 88 / 92 / 90 | 90 | Pass |
 | [Deep face recognition with Keras, Dlib and OpenCV](https://github.com/krasserm/face-recognition/blob/363e4ec0f700e74b2ea7abceba289390d29dd43f/face-recognition.ipynb) | 97 / 97 / 98 | 97 | Pass |
 
 ## Instructor assignments below the cutoff (5)

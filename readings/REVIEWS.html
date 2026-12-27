@@ -57,7 +57,7 @@ h1,h2,h3{line-height:1.25}html{overflow-wrap:anywhere}iframe{width:100%;border:0
 </tbody>
 </table>
 <h2 id="review-of-published-alternatives">Review of published alternatives</h2>
-<p>The same three calibrated reviewers assessed the original sources independently. The three accepted readings appear under Qualified assignments. This table records the rejected alternatives. The packaging score applies to the complete three-chapter path. The separate scores below show how each chapter fared on its own. Full Stack Open includes <a href="https://github.com/fullstack-hy2020/fullstack-hy2020.github.io/blob/9c24482abcf387699d0f36bcdff5811dbe2ce5a7/src/content/11/en/part11b.md">Part 11 B</a> and <a href="https://github.com/fullstack-hy2020/fullstack-hy2020.github.io/blob/9c24482abcf387699d0f36bcdff5811dbe2ce5a7/src/content/11/en/part11c.md">Part 11 C</a>.</p>
+<p>The same three calibrated reviewers assessed the original sources independently. The three accepted readings appear under Qualified assignments. This table records the rejected alternatives. The packaging score applies to the complete three-chapter path. The separate scores below show how each chapter fared on its own.</p>
 <table>
 <thead>
 <tr class="header">
@@ -106,6 +106,58 @@ h1,h2,h3{line-height:1.25}html{overflow-wrap:anywhere}iframe{width:100%;border:0
 </tr>
 </tbody>
 </table>
+<h2 id="python-cicd-review">Python CI/CD review</h2>
+<p>Three fresh reviewers scored the lane walkthrough at 99 each, the text-heavy API tutorial at 78, 78 and 79, and the GPU page at 71, 73 and 72. All three rejected the GPU page for teaching Linux file commands. The <a href="source-reviews.json">individual reviews</a> record the calibration and seven candidate paths.</p>
+<p>The selected reading pairs GitLab’s first pipeline and dependency diagrams with Mortazavi’s FastAPI project and its pipeline file. Both image builds require the Python tests to pass. The diagnostic job tolerates failed probes. The Lambda alternative also cleared the rubric. GitLab was the preferred platform.</p>
+<table>
+<thead>
+<tr class="header">
+<th>Alternative</th>
+<th>A / B / C</th>
+<th style="text-align: right;">Median</th>
+<th>Gates missed or disposition</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><a href="https://agfianf.github.io/blog/2025/04/13/hands-on-gitlab-cicd/">Hands-On GitLab CI/CD</a></td>
+<td>83 / 85 / 88</td>
+<td style="text-align: right;">85</td>
+<td>total, rigor</td>
+</tr>
+<tr class="even">
+<td><a href="https://dghostninja.github.io/posts/CI-CD/">Building a Secure CI/CD Pipeline</a></td>
+<td>60 / 63 / 61</td>
+<td style="text-align: right;">61</td>
+<td>total, intuition, visuals, rigor</td>
+</tr>
+<tr class="odd">
+<td><a href="https://aisingapore.github.io/ml-project-cookiecutter-gcp/guide-for-user/10-cicd/">AI Singapore · GitLab CI and FastAPI deployment</a></td>
+<td>72 / 70 / 73</td>
+<td style="text-align: right;">72</td>
+<td>total, visuals, rigor, visual sequence</td>
+</tr>
+<tr class="even">
+<td><a href="https://skaftenicki.github.io/dtu_mlops/dev/s5_continuous_integration/github_actions/">DTU · Python CI, Cloud Run and API tests</a></td>
+<td>84 / 86 / 88</td>
+<td style="text-align: right;">86</td>
+<td>total</td>
+</tr>
+<tr class="odd">
+<td><a href="https://github.com/TechySan031/Production-GenAI-MLOps-Platform">Production GenAI MLOps Platform</a></td>
+<td>87 / 87 / 91</td>
+<td style="text-align: right;">87</td>
+<td>total</td>
+</tr>
+<tr class="even">
+<td><a href="https://github.com/Pragyan127/Breast_Cancer_MLOps">Breast Cancer MLOps</a></td>
+<td>87 / 88 / 91</td>
+<td style="text-align: right;">88</td>
+<td>Pass · alternate platform</td>
+</tr>
+</tbody>
+</table>
+<p>The <a href="https://github.com/ronraisch/agentic-cv-training/blob/cd922f815e40cef6ba68cb06b75c6fe75dd86733/readings/ci-deployment.md">previous reading</a> used a JavaScript application and is retired.</p>
 <h2 id="technical-caveats">Technical caveats</h2>
 <p>In <em>The Illustrated Transformer</em>, the current token need not get the largest attention weight. For a one-hot target, cross-entropy is the negative logarithm of the target probability. TinyTorch’s loop-fusion example estimates memory traffic savings separately from measured runtime. In the regression lesson, a signed residual can be negative, while absolute and squared losses are nonnegative.</p>
 <h2 id="blind-calibration-3">Blind calibration (3)</h2>
@@ -685,9 +737,9 @@ h1,h2,h3{line-height:1.25}html{overflow-wrap:anywhere}iframe{width:100%;border:0
 <td>Pass</td>
 </tr>
 <tr class="even">
-<td><a href="https://github.com/fullstack-hy2020/fullstack-hy2020.github.io/blob/9c24482abcf387699d0f36bcdff5811dbe2ce5a7/src/content/11/en/part11b.md">Full Stack Open · GitHub Actions and deployment</a></td>
-<td>91 / 93 / 94</td>
-<td style="text-align: right;">93</td>
+<td><a href="https://github.com/SepehrMortazavi/cell_segmentation_platfoarm/blob/8ebcad5c0d2b2c847e40178c84d1a4fb1e2a4d9b/README.md">GitLab CI/CD for a FastAPI vision service</a></td>
+<td>88 / 92 / 90</td>
+<td style="text-align: right;">90</td>
 <td>Pass</td>
 </tr>
 <tr class="odd">

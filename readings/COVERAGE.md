@@ -12,7 +12,7 @@ The middle column points to scored readings and required course material. See [r
 | Python, modularity and data contracts | [NumPy](visual-numpy.md), [packaging](packaging-path.html) | [The rendering project](../docs/syllabi/development.md) |
 | Readable code and verification | [Writing good code](writing-good-code.md), [Build a dependency graph](contingent.md) | [Team review practices](../docs/reading/good-code.md) |
 | Advanced Python and concurrency | [Function decorators](contingent.md), [async crawler](crawler.md) | [Typing and the timing decorator exercise](../docs/reading/python-tools.md) |
-| Services, HTTP and integration | [FastAPI and SQLite](fastapi-ml.html), [requests exercise](research-api.html#requests), [CI through deployment](ci-deployment.md) | [CI/CD and service deployment](../docs/reading/development-interfaces.md) |
+| Services, HTTP and integration | [FastAPI and SQLite](fastapi-ml.html), [requests exercise](research-api.html#requests), [GitLab CI/CD for FastAPI](ci-deployment.md) | [CI/CD and service deployment](../docs/reading/development-interfaces.md) |
 | Working with coding agents | [Dictionary](ai-coding-dictionary.md), [Matt Pocock skills](matt-pocock-skills.md) | [Team practice](../docs/reference/SKILLS_STAGE1.md) |
 
 ## Computer vision

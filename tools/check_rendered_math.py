@@ -61,10 +61,12 @@ OFFLINE = r"""async () => {
     if (!rect.width || !rect.height || !n.checkVisibility({visibilityProperty:true,opacityProperty:true}))
       errors.push('invisible ' + n.outerHTML.slice(0,175));
   }
-  // Two GitHub Actions secrets on a command line can resemble inline TeX.
-  // Mask only that syntax in fenced code after checking the rendered equations.
-  for (const code of document.querySelectorAll('pre > code')) {
-    const stripped = code.textContent.replace(/\$\{\{\s*secrets\.[A-Za-z_][A-Za-z_0-9]*\s*\}\}/g, 'SECRET');
+  // Shell variables and command substitutions in CI examples can look like
+  // dollar-delimited math. Only mask code tokens, never surrounding prose.
+  for (const code of document.querySelectorAll('code')) {
+    const stripped = code.textContent
+      .replace(/\$\{\{\s*secrets\.[A-Za-z_][A-Za-z_0-9]*\s*\}\}/g, 'SECRET')
+      .replace(/\$\{[A-Z_][A-Z_0-9]*\}|\$[A-Z_][A-Z_0-9]*\b(?!\$)/g, 'VAR');
     if (stripped !== code.textContent) code.textContent = stripped;
   }
   for (const line of document.body.innerText.split('\n'))

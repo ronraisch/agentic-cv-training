@@ -40,7 +40,7 @@ Try [the offline FastAPI exercise with Python requests](research-api.html#reques
 
 ### Continuous integration and deployment
 
-- [Full Stack Open · GitHub Actions and deployment](ci-deployment.md) · 93 · [Source](https://github.com/fullstack-hy2020/fullstack-hy2020.github.io/blob/9c24482abcf387699d0f36bcdff5811dbe2ce5a7/src/content/11/en/part11b.md)
+- [GitLab CI/CD for a FastAPI vision service](ci-deployment.md) · 90 · [Source](https://github.com/SepehrMortazavi/cell_segmentation_platfoarm/blob/8ebcad5c0d2b2c847e40178c84d1a4fb1e2a4d9b/README.md)
 
 ### Working with coding agents
 
