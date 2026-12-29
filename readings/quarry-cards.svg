@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 148" role="img" aria-label="A blue bus, a blue dump truck and a yellow dump truck">
+<defs>
+<g id="wheels" fill="#142f40"><circle cx="51" cy="88" r="14"/><circle cx="137" cy="88" r="14"/></g>
+<g id="truck"><path d="M20 34H132L122 70H44Z M32 74H130V42H158L176 65V87H32Z"/><path fill="white" d="M138 49H154L166 64H138Z"/><use href="#wheels"/></g>
+</defs>
+<rect width="600" height="148" rx="10" fill="#edf4fa"/>
+<path stroke="white" stroke-width="6" d="M200 0V148M400 0V148"/>
+<rect x="21" y="32" width="155" height="56" rx="9" fill="#176dc2"/>
+<path stroke="white" stroke-width="17" stroke-dasharray="21 6" d="M31 51H166"/>
+<use href="#wheels"/><use href="#truck" x="200" fill="#176dc2"/><use href="#truck" x="400" fill="#efba0a"/>
+<g fill="#142f40" font-family="sans-serif" font-weight="bold" font-size="20" text-anchor="middle">
+<text x="100" y="130">A · Frame 42</text><text x="300" y="130">B · Frame 41</text><text x="500" y="130">C · Frame 42</text>
+</g></svg>

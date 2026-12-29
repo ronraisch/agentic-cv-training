@@ -6,7 +6,7 @@ Every reading in this list is part of the syllabus. The number is the median of 
 
 [Development](#development) · [Computer vision](#computer-vision) · [Machine learning](#machine-learning) · [Deep learning](#deep-learning)
 
-See [coverage and remaining gaps](COVERAGE.md) for topics that still need the course notes. The [missing materials list](MISSING.md) records candidates and scores for the remaining topics. The [review log](REVIEWS.md) includes all three scores, the evidence and the candidates that didn’t qualify.
+See [coverage and remaining gaps](COVERAGE.md) for topics that still need the course notes. The [missing materials list](MISSING.md) records resolved gaps, rejected candidates and instructor exceptions. The [review log](REVIEWS.md) includes all three scores, the evidence and the candidates that didn’t qualify.
 
 ## Development
 
@@ -95,6 +95,9 @@ Recommended first (optional) · 3Blue1Brown · [Fourier transforms](intuition/fo
 - [In Depth: Linear Regression](linear-regression-examples.md) · 98 · [Source](https://github.com/jakevdp/PythonDataScienceHandbook/blob/d66231454ef753818dc9213c9b5942e067266966/notebooks_v1/05.06-Linear-Regression.ipynb)
 - [Maximum likelihood and regularization](maximum-likelihood.md) · 95 · [Source](https://d2l.ai/chapter_appendix-mathematics-for-deep-learning/maximum-likelihood.html)
 - [Logistic regression](logistic-regression.md) · 93 · [Source](https://inria.github.io/scikit-learn-mooc/python_scripts/logistic_regression.html)
+
+Try [checking the penguin boundary](logistic-regression.html). The article drops a minus sign. For nonzero coef1, use x1 = −(coef0 × x0 + intercept) / coef1. On the line 2x0 + 4x1 − 8 = 0, setting x0 to 2 gives x1 = 1. Substitute it back to check.
+
 - [Fairness · from identifying bias to counterfactual fairness](fairness-course.html) · 96 · [Source](https://developers.google.com/machine-learning/crash-course/fairness)
 - [Hyperparameters and model validation](hyperparameters-and-model-validation.md) · 99 · [Source](https://github.com/jakevdp/PythonDataScienceHandbook/blob/d66231454ef753818dc9213c9b5942e067266966/notebooks_v1/05.03-Hyperparameters-and-Model-Validation.ipynb)
 
@@ -104,6 +107,8 @@ Recommended first (optional) · 3Blue1Brown · [Fourier transforms](intuition/fo
 - [Naive Bayes](naive-bayes.md) · 93 · [Source](https://github.com/jakevdp/PythonDataScienceHandbook/blob/d66231454ef753818dc9213c9b5942e067266966/notebooks_v1/05.05-Naive-Bayes.ipynb)
 - [Support vector machines](support-vector-machines.md) · 98 · [Source](https://github.com/jakevdp/PythonDataScienceHandbook/blob/d66231454ef753818dc9213c9b5942e067266966/notebooks_v1/05.07-Support-Vector-Machines.ipynb)
 - [Classification metrics](metrics-classification.md) · 100 · [Source](https://inria.github.io/scikit-learn-mooc/python_scripts/metrics_classification.html)
+Try [matching two boxes to one truck](../docs/reading/ml-metrics.html#detection-and-segmentation) first. Predict which box gets credit when the overlap cutoff rises from 0.50 to 0.75. Can average precision change while final precision and recall stay the same? Use the toolkit below to look up benchmark conventions. Watch for a reversed comparison in its cat example. Raising the IoU cutoff from 0.50 to 0.75 lowers all-point AP from 89.58% to 50.97%.
+
 - [A Comparative Analysis of Object Detection Metrics with a Companion Open-Source Toolkit](detection-metrics.md) · 91 · [Source](https://github.com/rafaelpadilla/review_object_detection_metrics/blob/789d3cb56b4a0694b9ff401921d1c19b4df15e4a/README.md)
 - [Offline evaluation](offline-evaluation.md) · 96 · [Source](https://github.com/pinecone-io/examples/blob/22ceec40536f29bbe192625493b6ad2474d0a423/learn/experimental/algos-and-libraries/offline-evaluation/offline-evaluation.ipynb)
 
@@ -112,6 +117,9 @@ Recommended first (optional) · 3Blue1Brown · [Fourier transforms](intuition/fo
 - [Decision trees for classification](trees-classification.md) · 93 · [Source](https://inria.github.io/scikit-learn-mooc/python_scripts/trees_classification.html)
 - [Bagging](ensemble-bagging.md) · 98 · [Source](https://inria.github.io/scikit-learn-mooc/python_scripts/ensemble_bagging.html)
 - [Random forests](random-forests.md) · 95 · [Source](https://github.com/jakevdp/PythonDataScienceHandbook/blob/d66231454ef753818dc9213c9b5942e067266966/notebooks_v1/05.08-Random-Forests.ipynb)
+
+Try [tracing one split in a forest](random-forests.html). In a standard random forest classifier, each tree gets a bootstrap sample of rows. At each split, the tree draws a random subset of features and looks for the best split among them.
+
 - [Adaptive Boosting (AdaBoost)](ensemble-adaboost.md) · 95 · [Source](https://inria.github.io/scikit-learn-mooc/python_scripts/ensemble_adaboost.html)
 - [Gradient boosting](ensemble-gradient-boosting.md) · 95 · [Source](https://inria.github.io/scikit-learn-mooc/python_scripts/ensemble_gradient_boosting.html)
 
@@ -119,6 +127,9 @@ Recommended first (optional) · 3Blue1Brown · [Fourier transforms](intuition/fo
 
 - [K-means in scikit-learn](clustering-kmeans.md) · 94 · [Source](https://inria.github.io/scikit-learn-mooc/python_scripts/clustering_kmeans.html)
 - [K-means in depth](k-means.md) · 97 · [Source](https://github.com/jakevdp/PythonDataScienceHandbook/blob/d66231454ef753818dc9213c9b5942e067266966/notebooks_v1/05.11-K-Means.ipynb)
+
+Try [counting bytes for the 16-color image](k-means.html). The million-fold reduction describes the number of possible colors. For 1,024 pixels, raw RGB takes 3,072 bytes. Packed four-bit indices take 512 bytes plus 48 for the palette. That saves a factor of about 5.5 before headers or file compression.
+
 - [Demo of HDBSCAN clustering algorithm](ml-hdbscan.md) · 98 · [Source](https://scikit-learn.org/stable/auto_examples/cluster/plot_hdbscan.html)
 - [Dimensionality reduction](dimred-intuitions.md) · 100 · [Source](https://inria.github.io/scikit-learn-mooc/python_scripts/dimred_intuitions.html)
 - [Principal component analysis](principal-component-analysis.md) · 95 · [Source](https://github.com/jakevdp/PythonDataScienceHandbook/blob/d66231454ef753818dc9213c9b5942e067266966/notebooks_v1/05.09-Principal-Component-Analysis.ipynb)
@@ -149,6 +160,9 @@ Recommended first (optional) · 3Blue1Brown · Start with [Neural networks](intu
 Try [one 5×5 filter versus two 3×3 filters](../docs/reading/dl-cnns.md#pixel-paths) alongside the Distill reading. Move one bright pixel from the corner to the centre and predict which output changes.
 
 - [From fully connected layers to convolutions](why-conv.html) · 85 · [Source](https://github.com/d2l-ai/d2l-en/blob/23d7a5aecceee57d1292c56e90cce307f183bb0a/chapter_convolutional-neural-networks/why-conv.md)
+
+Try [shifting Waldo](why-conv.html) one pixel to the right. Away from the edges, a stride-one convolution shifts its output by one pixel too. This is equivariance. Invariance would mean the output stayed the same.
+
 - [Image convolutions](conv-layer.md) · 94 · [Source](https://github.com/d2l-ai/d2l-en/blob/23d7a5aecceee57d1292c56e90cce307f183bb0a/chapter_convolutional-neural-networks/conv-layer.md)
 - [Padding and stride](padding-and-strides.md) · 94 · [Source](https://github.com/d2l-ai/d2l-en/blob/23d7a5aecceee57d1292c56e90cce307f183bb0a/chapter_convolutional-neural-networks/padding-and-strides.md)
 - [Pooling](pooling.html) · 91 · [Source](https://github.com/d2l-ai/d2l-en/blob/23d7a5aecceee57d1292c56e90cce307f183bb0a/chapter_convolutional-neural-networks/pooling.md)
@@ -198,6 +212,8 @@ Recommended first (optional) · 3Blue1Brown · Read [Transformers](intuition/gpt
 ### Vision-language models and retrieval
 
 - [HNSW Lab](hnsw-lab.html) · 94 · [Source](https://github.com/sushantlokhande14/hnsw-lab)
+
+Try [the optional exercise on tracing a wrong answer from search to image to generator](retrieval-check.html).
 
 ### Adaptation and inference
 

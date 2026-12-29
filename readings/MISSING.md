@@ -2,7 +2,7 @@
 
 [Assigned readings](README.md) · [Syllabus coverage](COVERAGE.md) · [Review history](REVIEWS.md)
 
-All three remaining topics now have an assigned offline reading. The scores are medians of three independent reviews. [Review results](REVIEWS.md) · [Individual evidence](source-reviews.json)
+Packaging, deployment and face verification now have assigned offline readings. The scores are medians of three independent reviews. [Review results](REVIEWS.md) · [Individual evidence](source-reviews.json)
 
 | Topic | Offline reading | Median | Originals |
 |---|---|---:|---|
@@ -33,7 +33,7 @@ The [environment guide](../docs/reading/development-foundations.md) covers depen
 |---|---:|---|
 | [Cross-validation with groups](https://inria.github.io/scikit-learn-mooc/python_scripts/cross_validation_grouping.html) | 91 | The visual sequence scored 7/10 against a minimum of 8. [The three-camera split](../docs/reading/ml-bias-validation.md#what-the-split-knows-about-the-deployment) shows the leakage and tests for shared cameras. |
 | [Explainable AI cheat sheet and video](https://jalammar.github.io/explainable-ai/) | 61 | The short video introduction relies on an online player. The two offline attribution readings above cover the hands-on objective. |
-| [Evaluating multimodal RAG](https://github.com/run-llama/llama_index/blob/84453fa82764fb8053e4ab9e32d68be486f1230d/docs/examples/evaluation/multi_modal/multi_modal_rag_evaluation.ipynb) | 87 | [Retrieval notes](../docs/reading/dl-retrieval.md#locating-the-source-of-a-retrieval-error) cover evaluation and failure analysis. A dedicated multimodal example still needs a stronger visual explanation. |
+| [Evaluating multimodal RAG](https://github.com/run-llama/llama_index/blob/84453fa82764fb8053e4ab9e32d68be486f1230d/docs/examples/evaluation/multi_modal/multi_modal_rag_evaluation.ipynb) | 87 | [Retrieval notes](../docs/reading/dl-retrieval.md#locating-the-source-of-a-retrieval-error) cover evaluation and failure analysis. Optional course exercise · [Trace a wrong answer from search to image to generator](retrieval-check.md). The original notebook remains excluded. |
 
 ## Instructor assignments below the selection criteria
 

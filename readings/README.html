@@ -13,7 +13,7 @@ h1,h2,h3{line-height:1.25}html{overflow-wrap:anywhere}iframe{width:100%;border:0
 <p><strong>Offline:</strong> Open <a href="README.html">README.html</a> in a browser from your local copy of the repository. GitHub displays HTML as source. The browser version keeps the interactive lessons, diagrams and navigation together. See the <a href="source-catalog.html">comparison sheets and original articles</a> and <a href="FIDELITY.html">verification limits</a>.</p>
 <p>Every reading in this list is part of the syllabus. The number is the median of three reviews out of 100. The selection threshold is 88, or 90 for receptive fields and the architecture lesson. Five instructor assignments fall below those criteria. See <a href="MISSING.html#instructor-assignments-below-the-selection-criteria">their scores and reasons for keeping them</a>. Source links open the original material online. Optional background appears inside individual readings.</p>
 <p><a href="#development">Development</a> · <a href="#computer-vision">Computer vision</a> · <a href="#machine-learning">Machine learning</a> · <a href="#deep-learning">Deep learning</a></p>
-<p>See <a href="COVERAGE.html">coverage and remaining gaps</a> for topics that still need the course notes. The <a href="MISSING.html">missing materials list</a> records candidates and scores for the remaining topics. The <a href="REVIEWS.html">review log</a> includes all three scores, the evidence and the candidates that didn’t qualify.</p>
+<p>See <a href="COVERAGE.html">coverage and remaining gaps</a> for topics that still need the course notes. The <a href="MISSING.html">missing materials list</a> records resolved gaps, rejected candidates and instructor exceptions. The <a href="REVIEWS.html">review log</a> includes all three scores, the evidence and the candidates that didn’t qualify.</p>
 <h2 id="development">Development</h2>
 <p><a href="../docs/syllabi/development.md">Stage syllabus</a></p>
 <h3>Git for collaboration</h3>
@@ -68,6 +68,7 @@ h1,h2,h3{line-height:1.25}html{overflow-wrap:anywhere}iframe{width:100%;border:0
 <p><a href="linear-regression-examples.html">In Depth: Linear Regression</a> · 98 · <a href="https://github.com/jakevdp/PythonDataScienceHandbook/blob/d66231454ef753818dc9213c9b5942e067266966/notebooks_v1/05.06-Linear-Regression.ipynb">Source</a></p>
 <p><a href="maximum-likelihood.html">Maximum likelihood and regularization</a> · 95 · <a href="https://d2l.ai/chapter_appendix-mathematics-for-deep-learning/maximum-likelihood.html">Source</a></p>
 <p><a href="logistic-regression.html">Logistic regression</a> · 93 · <a href="https://inria.github.io/scikit-learn-mooc/python_scripts/logistic_regression.html">Source</a></p>
+<p>Try <a href="logistic-regression.html">checking the penguin boundary</a>. The article drops a minus sign. For nonzero coef1, use x1 = −(coef0 × x0 + intercept) / coef1. On the line 2x0 + 4x1 − 8 = 0, setting x0 to 2 gives x1 = 1. Substitute it back to check.</p>
 <p><a href="fairness-course.html">Fairness · from identifying bias to counterfactual fairness</a> · 96 · <a href="https://developers.google.com/machine-learning/crash-course/fairness">Source</a></p>
 <p><a href="hyperparameters-and-model-validation.html">Hyperparameters and model validation</a> · 99 · <a href="https://github.com/jakevdp/PythonDataScienceHandbook/blob/d66231454ef753818dc9213c9b5942e067266966/notebooks_v1/05.03-Hyperparameters-and-Model-Validation.ipynb">Source</a></p>
 <h3>Classification and evaluation</h3>
@@ -75,17 +76,20 @@ h1,h2,h3{line-height:1.25}html{overflow-wrap:anywhere}iframe{width:100%;border:0
 <p><a href="naive-bayes.html">Naive Bayes</a> · 93 · <a href="https://github.com/jakevdp/PythonDataScienceHandbook/blob/d66231454ef753818dc9213c9b5942e067266966/notebooks_v1/05.05-Naive-Bayes.ipynb">Source</a></p>
 <p><a href="support-vector-machines.html">Support vector machines</a> · 98 · <a href="https://github.com/jakevdp/PythonDataScienceHandbook/blob/d66231454ef753818dc9213c9b5942e067266966/notebooks_v1/05.07-Support-Vector-Machines.ipynb">Source</a></p>
 <p><a href="metrics-classification.html">Classification metrics</a> · 100 · <a href="https://inria.github.io/scikit-learn-mooc/python_scripts/metrics_classification.html">Source</a></p>
+<p>Try <a href="../docs/reading/ml-metrics.html#detection-and-segmentation">matching two boxes to one truck</a> first. Predict which box gets credit when the overlap cutoff rises from 0.50 to 0.75. Can average precision change while final precision and recall stay the same? Use the toolkit below to look up benchmark conventions. Watch for a reversed comparison in its cat example. Raising the IoU cutoff from 0.50 to 0.75 lowers all-point AP from 89.58% to 50.97%.</p>
 <p><a href="detection-metrics.html">A Comparative Analysis of Object Detection Metrics with a Companion Open-Source Toolkit</a> · 91 · <a href="https://github.com/rafaelpadilla/review_object_detection_metrics/blob/789d3cb56b4a0694b9ff401921d1c19b4df15e4a/README.md">Source</a></p>
 <p><a href="offline-evaluation.html">Offline evaluation</a> · 96 · <a href="https://github.com/pinecone-io/examples/blob/22ceec40536f29bbe192625493b6ad2474d0a423/learn/experimental/algos-and-libraries/offline-evaluation/offline-evaluation.ipynb">Source</a></p>
 <h3>Trees and ensembles</h3>
 <p><a href="trees-classification.html">Decision trees for classification</a> · 93 · <a href="https://inria.github.io/scikit-learn-mooc/python_scripts/trees_classification.html">Source</a></p>
 <p><a href="ensemble-bagging.html">Bagging</a> · 98 · <a href="https://inria.github.io/scikit-learn-mooc/python_scripts/ensemble_bagging.html">Source</a></p>
 <p><a href="random-forests.html">Random forests</a> · 95 · <a href="https://github.com/jakevdp/PythonDataScienceHandbook/blob/d66231454ef753818dc9213c9b5942e067266966/notebooks_v1/05.08-Random-Forests.ipynb">Source</a></p>
+<p>Try <a href="random-forests.html">tracing one split in a forest</a>. In a standard random forest classifier, each tree gets a bootstrap sample of rows. At each split, the tree draws a random subset of features and looks for the best split among them.</p>
 <p><a href="ensemble-adaboost.html">Adaptive Boosting (AdaBoost)</a> · 95 · <a href="https://inria.github.io/scikit-learn-mooc/python_scripts/ensemble_adaboost.html">Source</a></p>
 <p><a href="ensemble-gradient-boosting.html">Gradient boosting</a> · 95 · <a href="https://inria.github.io/scikit-learn-mooc/python_scripts/ensemble_gradient_boosting.html">Source</a></p>
 <h3>Clustering and dimensionality reduction</h3>
 <p><a href="clustering-kmeans.html">K-means in scikit-learn</a> · 94 · <a href="https://inria.github.io/scikit-learn-mooc/python_scripts/clustering_kmeans.html">Source</a></p>
 <p><a href="k-means.html">K-means in depth</a> · 97 · <a href="https://github.com/jakevdp/PythonDataScienceHandbook/blob/d66231454ef753818dc9213c9b5942e067266966/notebooks_v1/05.11-K-Means.ipynb">Source</a></p>
+<p>Try <a href="k-means.html">counting bytes for the 16-color image</a>. The million-fold reduction describes the number of possible colors. For 1,024 pixels, raw RGB takes 3,072 bytes. Packed four-bit indices take 512 bytes plus 48 for the palette. That saves a factor of about 5.5 before headers or file compression.</p>
 <p><a href="ml-hdbscan.html">Demo of HDBSCAN clustering algorithm</a> · 98 · <a href="https://scikit-learn.org/stable/auto_examples/cluster/plot_hdbscan.html">Source</a></p>
 <p><a href="dimred-intuitions.html">Dimensionality reduction</a> · 100 · <a href="https://inria.github.io/scikit-learn-mooc/python_scripts/dimred_intuitions.html">Source</a></p>
 <p><a href="principal-component-analysis.html">Principal component analysis</a> · 95 · <a href="https://github.com/jakevdp/PythonDataScienceHandbook/blob/d66231454ef753818dc9213c9b5942e067266966/notebooks_v1/05.09-Principal-Component-Analysis.ipynb">Source</a></p>
@@ -108,6 +112,7 @@ h1,h2,h3{line-height:1.25}html{overflow-wrap:anywhere}iframe{width:100%;border:0
 <h3>CNNs, feature maps and transfer</h3>
 <p>Try <a href="../docs/reading/dl-cnns.md#pixel-paths">one 5×5 filter versus two 3×3 filters</a> alongside the Distill reading. Move one bright pixel from the corner to the centre and predict which output changes.</p>
 <p><a href="why-conv.html">From fully connected layers to convolutions</a> · 85 · <a href="https://github.com/d2l-ai/d2l-en/blob/23d7a5aecceee57d1292c56e90cce307f183bb0a/chapter_convolutional-neural-networks/why-conv.md">Source</a></p>
+<p>Try <a href="why-conv.html">shifting Waldo</a> one pixel to the right. Away from the edges, a stride-one convolution shifts its output by one pixel too. This is equivariance. Invariance would mean the output stayed the same.</p>
 <p><a href="conv-layer.html">Image convolutions</a> · 94 · <a href="https://github.com/d2l-ai/d2l-en/blob/23d7a5aecceee57d1292c56e90cce307f183bb0a/chapter_convolutional-neural-networks/conv-layer.md">Source</a></p>
 <p><a href="padding-and-strides.html">Padding and stride</a> · 94 · <a href="https://github.com/d2l-ai/d2l-en/blob/23d7a5aecceee57d1292c56e90cce307f183bb0a/chapter_convolutional-neural-networks/padding-and-strides.md">Source</a></p>
 <p><a href="pooling.html">Pooling</a> · 91 · <a href="https://github.com/d2l-ai/d2l-en/blob/23d7a5aecceee57d1292c56e90cce307f183bb0a/chapter_convolutional-neural-networks/pooling.md">Source</a></p>
@@ -144,6 +149,7 @@ h1,h2,h3{line-height:1.25}html{overflow-wrap:anywhere}iframe{width:100%;border:0
 <p><a href="visionbook/3d_learning.html">MIT · Learning 3D</a> · 92 · <a href="https://visionbook.mit.edu/3d_learning.html">Source</a></p>
 <h3>Vision-language models and retrieval</h3>
 <p><a href="hnsw-lab.html">HNSW Lab</a> · 94 · <a href="https://github.com/sushantlokhande14/hnsw-lab">Source</a></p>
+<p>Try <a href="retrieval-check.html">the optional exercise on tracing a wrong answer from search to image to generator</a>.</p>
 <h3>Adaptation and inference</h3>
 <p><a href="knowledge-distillation.html">Knowledge distillation</a> · 96 · <a href="https://docs.pytorch.org/tutorials/beginner/knowledge_distillation_tutorial.html">Source</a></p>
 <p><a href="int8-grid.html">INT8 quantization, rounding and saturation</a> · 99 · <a href="https://github.com/harvard-edge/cs249r_book/blob/2454307e28cac6e78189e0f48d5a18b1a91fe1d1/tinytorch/book/15_quantization.qmd">Source</a></p>
