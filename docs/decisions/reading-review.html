@@ -1,0 +1,2845 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  /><title>Reading desk · Research training</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #f6f7f9;
+      color: #172c39;
+      font: 15px/1.5 system-ui;
+    }
+    button,
+    input,
+    select,
+    textarea {
+      font: inherit;
+      color: inherit;
+      padding: 9px 12px;
+      border: 1px solid #cbd5dc;
+      border-radius: 8px;
+      background: white;
+      max-width: 100%;
+    }
+    button,
+    summary,
+    label:has(input) {
+      cursor: pointer;
+    }
+    button:hover,
+    button[aria-pressed="true"],
+    label:has(:checked) {
+      background: #e0f4ef;
+      border-color: #14806f;
+      color: #125f53;
+    }
+    button:disabled {
+      opacity: 0.5;
+      cursor: default;
+    }
+    button.primary {
+      background: #116d60;
+      color: white;
+      border-color: #116d60;
+    }
+    header {
+      background: #102d3a;
+      color: white;
+      padding: 15px 3%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    header strong {
+      font-size: 19px;
+    }
+    header button,
+    header input {
+      background: #22414f;
+      border-color: #496371;
+      color: white;
+    }
+    header input {
+      width: 155px;
+    }
+    input::placeholder {
+      color: #72848c;
+    }
+    header input::placeholder {
+      color: #d4e1e6;
+    }
+    .row,
+    footer {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .layout {
+      display: grid;
+      grid-template-columns: 310px minmax(0, 1fr);
+      max-width: 1540px;
+      margin: auto;
+    }
+    aside {
+      background: white;
+      border-right: 1px solid #dde4ea;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    #filters {
+      padding: 18px;
+      display: grid;
+      gap: 9px;
+      border-bottom: 1px solid #dee6eb;
+    }
+    progress {
+      width: 100%;
+      height: 7px;
+      accent-color: #168471;
+    }
+    #list {
+      overflow: auto;
+      padding: 0 10px 30px;
+    }
+    #list button {
+      display: flex;
+      gap: 9px;
+      border: 0;
+      text-align: left;
+      width: 100%;
+      padding: 10px;
+      font-size: 14px;
+    }
+    #list button:not(:hover, :focus, [aria-pressed="true"]) {
+      background: transparent;
+    }
+    #list button[aria-pressed="true"] {
+      box-shadow: inset 3px 0 #168471;
+      font-weight: 650;
+    }
+    #list small {
+      min-width: 23px;
+    }
+    small,
+    .sub {
+      font-size: 13px;
+      color: #526875;
+    }
+    h4,
+    .eyebrow {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 1.3px;
+      color: #436671;
+      font-weight: 750;
+      margin: 17px 8px 6px;
+    }
+    main {
+      max-width: 1000px;
+      width: 100%;
+      margin: auto;
+      margin-top: 0;
+      padding: 28px 5% 70px;
+      min-width: 0;
+      overflow-wrap: anywhere;
+    }
+    h1 {
+      font: 600 clamp(26px, 3vw, 38px) / 1.15 Georgia;
+      margin: 13px 0;
+    }
+    h2 {
+      font-size: 17px;
+      margin: 23px 0 10px;
+    }
+    p {
+      margin: 7px 0 12px;
+    }
+    .goal {
+      font-size: 18px;
+      color: #315968;
+    }
+    .card,
+    details {
+      background: white;
+      padding: 16px;
+      border: 1px solid #dce3e9;
+      border-radius: 12px;
+      margin: 10px 0;
+    }
+    summary {
+      font-weight: 600;
+    }
+    a {
+      color: #08695f;
+      text-decoration-thickness: 1px;
+      text-underline-offset: 3px;
+    }
+    a:hover {
+      text-decoration-thickness: 2px;
+    }
+    .note {
+      border-left: 3px solid #d19b38;
+      background: #fff5dc;
+      padding: 12px 15px;
+      border-radius: 4px;
+      margin: 12px 0;
+    }
+    .peer {
+      background: #e9edff;
+      white-space: pre-wrap;
+      padding: 12px;
+    }
+    .options label {
+      flex: 1;
+      min-width: 110px;
+      text-align: center;
+      padding: 11px;
+      border: 1px solid #cbd5dc;
+      border-radius: 8px;
+      background: white;
+    }
+    .options label:has(:checked),
+    .card:has(:checked) {
+      background: #e8f7f2;
+      border-color: #12826f;
+    }
+    input {
+      accent-color: #116d60;
+    }
+    .card label {
+      display: block;
+      padding-top: 9px;
+      border-top: 1px solid #dce3e9;
+      margin-top: 12px;
+    }
+    textarea {
+      width: 100%;
+      resize: vertical;
+    }
+    footer {
+      justify-content: space-between;
+      margin-top: 15px;
+    }
+    .spaced {
+      justify-content: space-between;
+    }
+    #status {
+      color: #cce8e4;
+      font-size: 13px;
+    }
+    .tag {
+      font-size: 12px;
+      background: #e6edf1;
+      color: #385464;
+      border-radius: 5px;
+      padding: 4px 8px;
+    }
+    dialog {
+      border: 0;
+      border-radius: 14px;
+      max-width: min(92vw, 510px);
+    }
+    dialog::backdrop {
+      background: #102d3a88;
+    }
+    #mobile {
+      display: none;
+    }
+    @media (max-width: 760px) {
+      .layout {
+        display: block;
+      }
+      aside {
+        height: auto;
+        position: static;
+      }
+      #list {
+        max-height: 230px;
+      }
+      #mobile {
+        display: block;
+      }
+      aside:not(.open) #list,
+      aside:not(.open) .filter {
+        display: none;
+      }
+      header button,
+      header input {
+        font-size: 13px;
+        padding: 7px;
+      }
+      main {
+        padding: 20px 15px;
+      }
+      #filters {
+        padding: 12px;
+      }
+      #filters select {
+        width: 100%;
+      }
+    }
+  </style>
+  <header>
+    <strong>Reading desk</strong>
+    <div class="row">
+      <span id="status" role="status"></span
+      ><input id="who" aria-label="Your name" placeholder="Your name" /><button
+        id="export"
+      >
+        Export mine</button
+      ><button id="share">Compare or restore</button>
+    </div>
+  </header>
+  <dialog id="dialog">
+    <h2>Share a review</h2>
+    <p>
+      Your answers stay in this browser on this computer. Export your JSON file
+      and send it to the other reviewer. Git does not sync your answers.
+    </p>
+    <p>
+      Compare opens their file read-only beside your answers until you reload.
+      Restore replaces your answers from a backup after confirmation.
+    </p>
+    <div class="row">
+      <button id="compare" class="primary">Compare a file</button
+      ><button id="restore">Restore mine</button
+      ><button id="close">Close</button>
+    </div>
+  </dialog>
+  <input type="file" hidden id="file" accept=".json" />
+  <div class="layout">
+    <aside>
+      <div id="filters">
+        <div class="row spaced">
+          <strong id="progress"></strong><button id="mobile">Browse</button>
+        </div>
+        <progress max="100" id="meter" aria-label="Review progress"></progress
+        ><input
+          class="filter"
+          id="q"
+          type="search"
+          placeholder="Find a reading or source"
+          aria-label="Search"
+        /><select class="filter" id="stage" aria-label="Stage">
+          <option value="">All stages</option></select
+        ><select class="filter" id="mode" aria-label="Filter">
+          <option value="">All readings</option>
+          <option value="a">Compare alternatives</option>
+          <option value="n">New topics</option>
+          <option value="f">Owner feedback</option>
+          <option value="o">Needs a decision</option>
+          <option value="d">Decided</option>
+          <option value="x">Different choices</option>
+          <option value="p">Peer reviewed</option>
+        </select>
+        <div class="row spaced">
+          <small id="count"></small><button id="clear">Reset filters</button>
+        </div>
+      </div>
+      <div id="list"></div>
+    </aside>
+    <main id="main"></main>
+  </div>
+  <script>
+    const data = [
+      {
+        i: 1,
+        t: "Visualizing Git Concepts with D3",
+        s: "Development",
+        g: "Git for collaboration",
+        u: "https://onlywei.github.io/explain-git-with-d3/",
+        p: "../../readings/visual-git.html",
+        score: 91,
+        why: "Keep with a guided exercise. The commit sandbox visibly pairs a terminal with a local commit graph, and `master` and `HEAD` labels on the initial node. A learner can predict that a commit adds a child and moves the branch pointer, then use the simulation to check it. The screenshot confirms the initial graph and controls render offline, but I did not execute a command. The six separate histories give focused practice, at the cost of hiding how the working tree and staging interact. The original text calls branches “tags” and overstates merge/pull behavior. The local course note correctly qualifies both, but a student may encounter the incorrect claim first. Move the correction next to the branch sentence, and add a before/after prediction plus a real staged-file exercise.",
+        test: "Inspect live sandbox and check divergent merge and push behavior.",
+        k: "inspect",
+        scope: "",
+        alts: [
+          [
+            "Learn Git Branching",
+            "https://learngitbranching.js.org/",
+            "Try this for goal-oriented interactive levels.",
+          ],
+        ],
+        note: "",
+        goal: "Predict whether a merge adds a commit or just moves a branch.",
+        reason:
+          "The simulator skips staging. Compare it with a guided exercise if branch movement is hard to follow.",
+      },
+      {
+        i: 2,
+        t: "A visual introduction to NumPy",
+        s: "Development",
+        g: "Python and arrays",
+        u: "https://jalammar.github.io/visual-numpy/",
+        p: "../../readings/visual-numpy.html",
+        score: 92,
+        why: "Array diagrams show indexing, aggregation, dot product and batch-by-sequence-by-embedding shapes.",
+        test: "Try reshaping a new image batch and predict its dimensions.",
+        k: "keep",
+        scope: "",
+        alts: [],
+        note: "",
+        goal: "Trace an image batch through slicing, reshaping and aggregation.",
+        reason:
+          "Array diagrams show indexing, aggregation, dot product and batch-by-sequence-by-embedding shapes.",
+      },
+      {
+        i: 3,
+        t: "A gentle visual introduction to pandas",
+        s: "Development",
+        g: "Python and arrays",
+        u: "https://jalammar.github.io/gentle-visual-intro-to-data-analysis-python-pandas/",
+        p: "../../readings/gentle-visual-intro-to-data-analysis-python-pandas.html",
+        score: 91,
+        why: "Music table diagrams show filtering, dropna and derived plays per listener.",
+        test: "Ask when dropping versus filling missing rows changes conclusions.",
+        k: "keep",
+        scope: "",
+        alts: [],
+        note: "",
+        goal: "Choose what to do with missing rows before comparing groups.",
+        reason:
+          "Music table diagrams show filtering, dropna and derived plays per listener.",
+      },
+      {
+        i: 4,
+        t: "Broadcasting arrays",
+        s: "Development",
+        g: "Python and arrays",
+        u: "https://github.com/jakevdp/PythonDataScienceHandbook/blob/d66231454ef753818dc9213c9b5942e067266966/notebooks_v1/02.05-Computation-on-arrays-broadcasting.ipynb",
+        p: "../../readings/computation-on-arrays-broadcasting.html",
+        score: 98,
+        why: "Shape diagrams compare scalar, row, and column broadcasting; text pads shapes left.",
+        test: "Try incompatible (2,3) and (2,) shapes and explain failure.",
+        k: "keep",
+        scope: "",
+        alts: [],
+        note: "",
+        goal: "Predict the output shape and spot incompatible dimensions.",
+        reason:
+          "Shape diagrams compare scalar, row, and column broadcasting; text pads shapes left.",
+      },
+      {
+        i: 5,
+        t: "Writing good code",
+        s: "Development",
+        g: "Code design, decorators and concurrency",
+        u: "https://github.com/ronraisch/agentic-cv-training/blob/f72832e320109c67bd1ff294fc13d75916575ddf/docs/reading/good-code.md",
+        p: "../../readings/writing-good-code.html",
+        score: 94,
+        why: "Pixel grid contrasts six inclusive pixels with two from an exclusive stop; 0.50 tests the threshold boundary.",
+        test: "Trace a saved crop through its consumer and check both conventions.",
+        k: "keep",
+        scope: "",
+        alts: [],
+        note: "",
+        goal: "Catch a crop or threshold error by checking its downstream use.",
+        reason:
+          "Pixel grid contrasts six inclusive pixels with two from an exclusive stop; 0.50 tests the threshold boundary.",
+      },
+      {
+        i: 6,
+        t: "Contingent: A Fully Dynamic Build System",
+        s: "Development",
+        g: "Code design, decorators and concurrency",
+        u: "https://aosabook.org/en/500L/contingent-a-fully-dynamic-build-system.html",
+        p: "../../readings/contingent.html",
+        score: 94,
+        why: "Dependency graphs show source files feeding generated HTML and titles; wrapper records dynamic task edges.",
+        test: "Check whether a trainee can trace invalidation after a title dependency changes.",
+        k: "scope",
+        scope:
+          "Read “The Problem: Building Document Systems”, “Build Systems and Consistency”, “Linking Tasks to Make a Graph” and “Learning Connections”. Skip the detailed implementation on first pass.",
+        alts: [],
+        note: "",
+        goal: "Identify which outputs need rebuilding after a dependency changes.",
+        reason:
+          "Read “The Problem: Building Document Systems”, “Build Systems and Consistency”, “Linking Tasks to Make a Graph” and “Learning Connections”. Skip the detailed implementation on first pass.",
+      },
+      {
+        i: 7,
+        t: "A Web Crawler With asyncio Coroutines",
+        s: "Development",
+        g: "Code design, decorators and concurrency",
+        u: "https://aosabook.org/en/500L/a-web-crawler-with-asyncio-coroutines.html",
+        p: "../../readings/crawler.html",
+        score: 91,
+        why: "Frame and coroutine diagrams accompany a crawler evolving from callbacks to futures.",
+        test: "Check transfer to modern async syntax and explain cancellation or concurrency limits.",
+        k: "scope",
+        scope:
+          "Read “The Task”, “Async”, “Programming With Callbacks”, “Coroutines” and “Coordinating Coroutines”. Skip CPython internals in “How Python Generators Work” on first pass.",
+        alts: [],
+        note: "",
+        goal: "Explain how another request progresses while one waits for I/O.",
+        reason:
+          "Read “The Task”, “Async”, “Programming With Callbacks”, “Coroutines” and “Coordinating Coroutines”. Skip CPython internals in “How Python Generators Work” on first pass.",
+      },
+      {
+        i: 8,
+        t: "Python Packaging Guide · build, create and publish",
+        s: "Development",
+        g: "Packaging Python projects",
+        u: "https://www.pyopensci.org/python-package-guide/package-structure-code/python-package-distribution-files-sdist-wheel.html",
+        p: "../../readings/packaging-path.html",
+        score: 91,
+        why: "Build workflow diagram connects package metadata, distribution files, TestPyPI and installation.",
+        test: "Check a fresh environment installs the built distribution without editable sources.",
+        k: "scope",
+        scope:
+          "Read “What is building a Python package?”, “What is a source distribution (sdist)”, “What is a Python wheel (whl):”, “Step 4: Check out the metadata in your pyproject.toml file” and “Step 5: Install your package locally”. Skip “Publish your Python package to PyPI” until publication is needed.",
+        alts: [],
+        note: "",
+        goal: "Choose the artifact a teammate can install on a clean machine.",
+        reason:
+          "Read “What is building a Python package?”, “What is a source distribution (sdist)”, “What is a Python wheel (whl):”, “Step 4: Check out the metadata in your pyproject.toml file” and “Step 5: Install your package locally”. Skip “Publish your Python package to PyPI” until publication is needed.",
+      },
+      {
+        i: 9,
+        t: "Plugging AI Models into Endpoints",
+        s: "Development",
+        g: "FastAPI and SQLite",
+        u: "https://blog.yanlincs.com/ai-system/ai-api-server/#plugging-ai-models-into-endpoints",
+        p: "../../readings/fastapi-ml.html",
+        score: 86,
+        why: "Diagram traces image request to classifier and label probabilities; code preprocesses and runs ResNet.",
+        test: "Check error handling and thread offloading under concurrent requests.",
+        k: "scope",
+        scope:
+          "Read “Loading a Pre-trained PyTorch Model”, “Wrapping the Model in an Endpoint”, “Loading the Model Once at Startup” and “Async Endpoints”. Defer “Protecting and Tracking the Endpoints” implementation details.",
+        alts: [],
+        note: "",
+        goal: "Follow one image from an HTTP request to a model response.",
+        reason:
+          "Read “Loading a Pre-trained PyTorch Model”, “Wrapping the Model in an Endpoint”, “Loading the Model Once at Startup” and “Async Endpoints”. Defer “Protecting and Tracking the Endpoints” implementation details.",
+      },
+      {
+        i: 10,
+        t: "GitLab CI/CD for a FastAPI vision service",
+        s: "Development",
+        g: "Continuous integration and deployment",
+        u: "https://github.com/SepehrMortazavi/cell_segmentation_platfoarm/blob/8ebcad5c0d2b2c847e40178c84d1a4fb1e2a4d9b/README.md",
+        p: "../../readings/ci-deployment.html",
+        score: 90,
+        why: "Architecture diagram links ingress, app, model and database; pipeline verification tolerates probe errors.",
+        test: "Ask what independently proves the deployed endpoint works after a green job.",
+        k: "scope",
+        scope:
+          "Read “Create a .gitlab-ci.yml file”, “View the status of your pipeline and jobs”, “Pipeline architecture” and “How the CI/CD Pipeline Works”. Skip “Manual Helm Deployment” until deploying.",
+        alts: [],
+        note: "",
+        goal: "Explain how a tested build reaches a running service.",
+        reason:
+          "Read “Create a .gitlab-ci.yml file”, “View the status of your pipeline and jobs”, “Pipeline architecture” and “How the CI/CD Pipeline Works”. Skip “Manual Helm Deployment” until deploying.",
+      },
+      {
+        i: 11,
+        t: "AI Coding Dictionary",
+        s: "Development",
+        g: "Working with coding agents",
+        u: "https://github.com/mattpocock/dictionary-of-ai-coding/tree/8a56b8ae80dd184f83a958e898516bff52653633",
+        p: "../../readings/ai-coding-dictionary.html",
+        score: 57,
+        why: "Keep as a reference, add a short scenario. Sections 1–6 provide concise course-written definitions and links to pinned originals. Optional terms are collapsed. There is no visual or worked program to inspect. A newcomer can distinguish a model proposing a tool call from the harness executing it, but the page does not make them trace the flow or test whether an instruction actually entered context. Add a small labeled prompt → harness → tool → result → model example, followed by a question asking what evidence demonstrates the file was read. The direct OMP wording is useful locally.",
+        test: "Inspect the full dictionary for a worked agent workflow.",
+        k: "inspect",
+        scope: "",
+        alts: [
+          [
+            "Anthropic guide to skills, prompts and tools",
+            "https://claude.com/resources/articles/skills-explained",
+            "This offers a more connected comparison of concepts but is Claude-specific and lacks the local glossary’s breadth and offline availability.",
+          ],
+        ],
+        note: "",
+        goal: "Distinguish the model’s request from the tool the harness executes.",
+        reason:
+          "A glossary helps with vocabulary. Try a worked example for the first encounter with tools.",
+      },
+      {
+        i: 12,
+        t: "Matt Pocock’s skills for coding agents",
+        s: "Development",
+        g: "Working with coding agents",
+        u: "https://github.com/mattpocock/skills/tree/688f28b1fffc493a91d0d92f4a41ec1a8a853194",
+        p: "../../readings/matt-pocock-skills.html",
+        score: 64,
+        why: "Retain as a reference, make the first reading much shorter. The Getting started flow maps ideas to implementation and review, and individual sections such as Diagnosing Bugs contain extensive upstream instructions. The page has no diagrams. The flow could teach that a spec produces bounded tickets and that implementation and review are distinct checks, but the roughly 93,000 rendered text characters make the path hard to retrieve. Put one small task example above the full catalog: inspect the installed skill, trigger it, observe the actual instructions, and verify a resulting artifact. Link the longer individual reference sections from that path. Crucially the page is a snapshot and says to read the real `SKILL.md`. Exact installed behavior and activation were not tested, and a rendered skill is not proof the harness loaded it.",
+        test: "Check a complete example of selecting and applying a skill.",
+        k: "inspect",
+        scope: "",
+        alts: [
+          [
+            "Anthropic’s skill anatomy article",
+            "https://www.anthropic.com/research/equipping-agents-for-the-real-world-with-agent-skills",
+            "This explains discovery and progressive loading with a concrete PDF example and is better for the initial mental model, but is platform-specific and does not replace team skills or their authoritative files.",
+          ],
+        ],
+        note: "",
+        goal: "Choose a skill for a task and verify that the agent used it.",
+        reason:
+          "A long skill catalog makes a poor first walkthrough. Keep it for reference.",
+      },
+      {
+        i: 13,
+        t: "Introduction to Digital Images",
+        s: "Computer vision",
+        g: "How a computer represents an image",
+        u: "https://web.stanford.edu/class/cs101/image-1-introduction.html",
+        p: "../../readings/image-basics.html",
+        score: 89,
+        why: "Flower zoom and coordinate grids connect pixels to RGB triples; sliders are described.",
+        test: "Try matching orange and explain additive light versus pigment.",
+        k: "keep",
+        scope: "",
+        alts: [],
+        note: "",
+        goal: "Explain how pixel values and channels represent a scene.",
+        reason:
+          "Flower zoom and coordinate grids connect pixels to RGB triples; sliders are described.",
+      },
+      {
+        i: 14,
+        t: "Vision tasks · what goes in and what comes out",
+        s: "Computer vision",
+        g: "How a computer represents an image",
+        u: "https://d2l.ai/chapter_computer-vision/bounding-box.html",
+        p: "../../readings/vision-tasks.html",
+        score: 97,
+        why: "Dog and cat photograph and semantic overlay support a comparison of labels, boxes, masks and keypoints.",
+        test: "For two touching dogs, choose semantic or instance masks for per-dog area.",
+        k: "keep",
+        scope: "",
+        alts: [],
+        note: "",
+        goal: "Choose an output format for a particular vision task.",
+        reason:
+          "Dog and cat photograph and semantic overlay support a comparison of labels, boxes, masks and keypoints.",
+      },
+      {
+        i: 15,
+        t: "Filtering images, gradients and convolution",
+        s: "Computer vision",
+        g: "Pixels and filters",
+        u: "https://github.com/scikit-image/skimage-tutorials/blob/26e2d4d27113a86b9dd99dc7e559ab25aa782436/lectures/solutions/1_image_filters.ipynb",
+        p: "../../readings/1-image-filters.html",
+        score: 96,
+        why: "Step signal and image comparisons show smoothing and edge response; correlation differs from convolution.",
+        test: "Choose mean or median for impulse noise and compare edges.",
+        k: "keep",
+        scope: "",
+        alts: [
+          [
+            "Boston University slides 5–14",
+            "https://www.cs.bu.edu/fac/betke/cs585/open/2024-cs585-template-matching-ncc-pyramids-Jan30.pdf#page=5",
+            "Add a constant brightness offset without clipping. Squared differences change while mean-centered normalized correlation stays fixed for nonconstant patches.",
+          ],
+        ],
+        note: "",
+        goal: "Predict how a filter responds to an edge or a brightness change.",
+        reason:
+          "The current lesson covers filtering. Add a brightness example if the team uses template matching.",
+      },
+      {
+        i: 16,
+        t: "MIT · Fourier analysis",
+        s: "Computer vision",
+        g: "Pixels and filters",
+        u: "https://visionbook.mit.edu/image_processing_fourier.html",
+        p: "../../readings/visionbook/image_processing_fourier.html",
+        score: 95,
+        why: "Phase/amplitude image comparisons and sinusoidal diagrams connect frequency representations to results.",
+        test: "Check a numerical filtering example and circular-boundary limitation.",
+        k: "scope",
+        scope:
+          "Read “16.3 Fourier Series”, “16.5.3 Visualizing the Fourier Transform” and “16.9 Fourier Analysis as an Image Representation”; “16.10 Fourier Analysis of Linear Filters” is optional, as is the detailed transform derivation.",
+        alts: [],
+        note: "",
+        goal: "Connect a frequency component to a pattern in an image.",
+        reason:
+          "Read “16.3 Fourier Series”, “16.5.3 Visualizing the Fourier Transform” and “16.9 Fourier Analysis as an Image Representation”; “16.10 Fourier Analysis of Linear Filters” is optional, as is the detailed transform derivation.",
+      },
+      {
+        i: 17,
+        t: "An Interactive Guide to the Fourier Transform",
+        s: "Computer vision",
+        g: "Pixels and filters",
+        u: "https://betterexplained.com/articles/an-interactive-guide-to-the-fourier-transform/",
+        p: "../../readings/interactive-fourier.html",
+        score: 97,
+        why: "Smoothie recipe and rotating-circle diagrams connect components to amplitude and phase; four-sample spike is developed.",
+        test: "Check the frequency units and normalization before applying to sampled data.",
+        k: "scope",
+        scope:
+          "Read “From Smoothie to Recipe”, “Think With Circles, Not Just Sinusoids”, “Making A Spike In Time” and “Discovering The Full Transform”. Skip the appendices initially.",
+        alts: [],
+        note: "",
+        goal: "Reconstruct a signal from a few rotating components.",
+        reason:
+          "Read “From Smoothie to Recipe”, “Think With Circles, Not Just Sinusoids”, “Making A Spike In Time” and “Discovering The Full Transform”. Skip the appendices initially.",
+      },
+      {
+        i: 18,
+        t: "Image thresholding",
+        s: "Computer vision",
+        g: "Pixels and filters",
+        u: "https://github.com/opencv/opencv/blob/3b97711e5f3006badbf7a6bd03fc7fc9f192571b/doc/py_tutorials/py_imgproc/py_thresholding/py_thresholding.markdown",
+        p: "../../readings/thresholding.html",
+        score: 100,
+        why: "Sudoku comparison shows global versus adaptive thresholds under uneven light; Otsu minimizes within-class variance.",
+        test: "Ask what happens when foreground and background histograms overlap.",
+        k: "keep",
+        scope: "",
+        alts: [
+          [
+            "HIPR2 adaptive thresholding",
+            "https://homepages.inf.ed.ac.uk/rbf/HIPR2/adpthrsh.htm",
+            "Predict the failure when the window fits entirely inside a thick stroke. Which window change would you try?.",
+          ],
+        ],
+        note: "OpenCV is useful but library-specific. Prefer HIPR2 for the concept.",
+        goal: "Choose a threshold for an image with uneven lighting.",
+        reason: "Use the earlier feedback above to decide which parts to keep.",
+      },
+      {
+        i: 19,
+        t: "Morphological filtering",
+        s: "Computer vision",
+        g: "Pixels and filters",
+        u: "https://scikit-image.org/docs/stable/auto_examples/applications/plot_morphology.html",
+        p: "../../readings/morphological-filtering.html",
+        score: 94,
+        why: "Phantom comparisons show closing repairing a crack and convex hull enclosing an added grain.",
+        test: "Predict how footprint size changes the result on a new mask.",
+        k: "keep",
+        scope: "",
+        alts: [],
+        note: "",
+        goal: "Remove isolated noise without erasing a narrow feature.",
+        reason:
+          "Phantom comparisons show closing repairing a crack and convex hull enclosing an added grain.",
+      },
+      {
+        i: 20,
+        t: "Hough lines, intuitively",
+        s: "Computer vision",
+        g: "Edges and line detection",
+        u: "https://github.com/ronraisch/agentic-cv-training/blob/offline-textbook/readings/hough-lines.md",
+        p: "../../readings/hough-lines.html",
+        score: 100,
+        why: "Three collinear pixels map to crossing parameter curves; accumulator examples compare bin sizes.",
+        test: "Test whether the interactive controls reproduce the stated 58-degree peak.",
+        k: "keep",
+        scope: "",
+        alts: [],
+        note: "",
+        goal: "Explain why a line produces a peak in voting space.",
+        reason:
+          "Three collinear pixels map to crossing parameter curves; accumulator examples compare bin sizes.",
+      },
+      {
+        i: 21,
+        t: "Finding Lane Lines on the Road",
+        s: "Computer vision",
+        g: "Edges and line detection",
+        u: "https://github.com/naokishibuya/car-finding-lane-lines/blob/master/README.md",
+        p: "../../readings/finding-lane-lines-on-the-road.html",
+        score: 99,
+        why: "Road frames show color filtering, edge masks and fitted lane lines; steep-road limitation is noted.",
+        test: "Check failure on curved lanes and test region-of-interest assumptions.",
+        k: "scope",
+        scope:
+          "Read “Color Selection”, “Canny Edge Detection”, “Region of Interest Selection”, “Hough Transform Line Detection” and “Averaging and Extrapolating Lines”. Skip setup and “Video Clips” initially.",
+        alts: [],
+        note: "",
+        goal: "Find the first failed stage when a lane detector misses a curve.",
+        reason:
+          "Read “Color Selection”, “Canny Edge Detection”, “Region of Interest Selection”, “Hough Transform Line Detection” and “Averaging and Extrapolating Lines”. Skip setup and “Video Clips” initially.",
+      },
+      {
+        i: 22,
+        t: "Multiple View Geometry — Part 1: Basics and Two View Geometry",
+        s: "Computer vision",
+        g: "Cameras, warping and motion",
+        u: "https://www.robots.ox.ac.uk/~az/tutorials/cvpr03_part1.pdf",
+        p: "../../readings/part1-basics-and-two-view-geometry.html",
+        score: 86,
+        why: "Camera-plane diagrams illustrate homography and epipolar geometry; F maps a point to a line.",
+        test: "Check whether a novice can validate correspondences on independently selected points.",
+        k: "scope",
+        scope:
+          "Read “Imaging and camera geometry”, “Plane projective transformations”, “Images of Planes”, “Epipolar geometry” and “Algebraic representation of epipolar geometry”. Defer detailed camera-pose derivation.",
+        alts: [
+          [
+            "Stereo matching",
+            "../../readings/visionbook/3d_scene_understanding_stereo.html#stereo-matching",
+            "On a repeated pattern, can two matches satisfy the same epipolar constraint? Check a separate point and an occlusion.",
+          ],
+          [
+            "Princeton stereo lecture",
+            "https://www.cs.princeton.edu/courses/archive/fall16/cos429/notes/cos429_f16_lecture14_3d_stereo.pdf#page=11",
+            "A repeated window can lie on the correct line. An occluded window may have no counterpart. Check an independent point and left–right consistency.",
+          ],
+        ],
+        note: "",
+        goal: "Use an epipolar line to narrow a search for a match.",
+        reason:
+          "The slides leave much of the geometry to the reader. Compare an example with repeated textures and occlusions.",
+      },
+      {
+        i: 23,
+        t: "Multiple View Geometry — Part 2: Reconstruction and Estimation",
+        s: "Computer vision",
+        g: "Cameras, warping and motion",
+        u: "https://www.robots.ox.ac.uk/~az/tutorials/cvpr03_part1.pdf",
+        p: "../../readings/part2-reconstruction-and-estimation.html",
+        score: 90,
+        why: "Paired hallway images show point matches and diagrams illustrate triangulation; RANSAC handles outliers.",
+        test: "Check a numerical held-out correspondence and degeneracy case.",
+        k: "scope",
+        scope:
+          "Read “Triangulation”, “Automatic Computation of the fundamental matrix”, “Robust line estimation - RANSAC” and “Algorithm summary – RANSAC robust F estimation”. Defer “Optimal Estimation of Reconstruction (2-views)” and seven-point algebra.",
+        alts: [],
+        note: "",
+        goal: "Test a fitted camera relationship on independent points.",
+        reason:
+          "Read “Triangulation”, “Automatic Computation of the fundamental matrix”, “Robust line estimation - RANSAC” and “Algorithm summary – RANSAC robust F estimation”. Defer “Optimal Estimation of Reconstruction (2-views)” and seven-point algebra.",
+      },
+      {
+        i: 24,
+        t: "MIT · Optical flow estimation",
+        s: "Computer vision",
+        g: "Cameras, warping and motion",
+        u: "https://visionbook.mit.edu/optical_flow.html",
+        p: "../../readings/visionbook/optical_flow.html",
+        score: 95,
+        why: "Frame, derivative and flow plots contrast gradient and multiscale estimates; barber-pole diagram shows ambiguity.",
+        test: "Test flow on occlusion and independently checked points.",
+        k: "keep",
+        scope: "",
+        alts: [],
+        note: "",
+        goal: "Identify motion estimates that fail at an occlusion.",
+        reason:
+          "Frame, derivative and flow plots contrast gradient and multiscale estimates; barber-pole diagram shows ambiguity.",
+      },
+      {
+        i: 25,
+        t: "What is machine learning? Examples, features and labels",
+        s: "Machine learning",
+        g: "Datasets, regression and validation",
+        u: "https://developers.google.com/machine-learning/intro-to-ml/what-is-ml",
+        p: "../../readings/ml-introduction.html",
+        score: 99,
+        why: "Weather feature-label table and training diagram distinguish prediction from evaluation.",
+        test: "For a new station, identify unlabeled features and a genuinely held-out target.",
+        k: "keep",
+        scope: "",
+        alts: [],
+        note: "",
+        goal: "Describe what a model learns and how to test it on new examples.",
+        reason:
+          "Weather feature-label table and training diagram distinguish prediction from evaluation.",
+      },
+      {
+        i: 26,
+        t: "Introducing scikit-learn",
+        s: "Machine learning",
+        g: "Datasets, regression and validation",
+        u: "https://jakevdp.github.io/PythonDataScienceHandbook/05.02-introducing-scikit-learn.html",
+        p: "../../readings/introducing-sklearn.html",
+        score: 94,
+        why: "Iris scatterplots, fitted regression and digit images accompany fit/predict examples.",
+        test: "Check a new dataset’s sample-by-feature shape and held-out evaluation.",
+        k: "scope",
+        scope:
+          "Read “Data Representation in Scikit-Learn,” “Scikit-Learn's Estimator API,” “Supervised learning example: Simple linear regression,” and “Supervised learning example: Iris classification”. Skip the clustering and digits applications on a first pass.",
+        alts: [],
+        note: "",
+        goal: "Separate fitting, prediction and evaluation on a held-out set.",
+        reason:
+          "Read “Data Representation in Scikit-Learn,” “Scikit-Learn's Estimator API,” “Supervised learning example: Simple linear regression,” and “Supervised learning example: Iris classification”. Skip the clustering and digits applications on a first pass.",
+      },
+      {
+        i: 27,
+        t: "Exploring tabular data",
+        s: "Machine learning",
+        g: "Datasets, regression and validation",
+        u: "https://inria.github.io/scikit-learn-mooc/python_scripts/01_tabular_data_exploration.html",
+        p: "../../readings/01-tabular-data-exploration.html",
+        score: 97,
+        why: "Income age-hours scatterplots expose overlapping classes and hand-drawn threshold rules.",
+        test: "Test rule errors across groups rather than infer fairness from counts alone.",
+        k: "keep",
+        scope: "",
+        alts: [],
+        note: "",
+        goal: "Find a misleading feature before fitting a model.",
+        reason:
+          "Income age-hours scatterplots expose overlapping classes and hand-drawn threshold rules.",
+      },
+      {
+        i: 28,
+        t: "Importance of Feature Scaling",
+        s: "Machine learning",
+        g: "Datasets, regression and validation",
+        u: "https://scikit-learn.org/stable/auto_examples/preprocessing/plot_scaling_importance.html",
+        p: "../../readings/ml-scaling.html",
+        score: 100,
+        why: "Paired KNN boundaries and PCA plots show scaling changes dominant features and predictions.",
+        test: "Fit scaling only on training data and compare held-out performance.",
+        k: "keep",
+        scope: "",
+        alts: [
+          [
+            "Data Science, chapter 5",
+            "https://datasciencebook.ca/classification1.html",
+            "Read section 5.7.1. Predict which neighbors change after converting units.",
+          ],
+        ],
+        note: "The original is shallow. The replacement is strong but long. Try section 5.7.1.",
+        goal: "Predict when changing units changes the nearest neighbors.",
+        reason: "Use the earlier feedback above to decide which parts to keep.",
+      },
+      {
+        i: 29,
+        t: "Linear regression · from loss to gradient descent and the quiz",
+        s: "Machine learning",
+        g: "Datasets, regression and validation",
+        u: "https://developers.google.com/machine-learning/crash-course/linear-regression",
+        p: "../../readings/regression-course.html",
+        score: 97,
+        why: "Loss surface and fluctuating curve accompany worked gradient updates from weight 0 to 1.2.",
+        test: "Calculate a new step and check whether its learning rate reduces loss.",
+        k: "keep",
+        scope: "",
+        alts: [],
+        note: "",
+        goal: "Explain what a regression loss measures.",
+        reason:
+          "Loss surface and fluctuating curve accompany worked gradient updates from weight 0 to 1.2.",
+      },
+      {
+        i: 30,
+        t: "Gradient descent · from one weight to many",
+        s: "Machine learning",
+        g: "Datasets, regression and validation",
+        u: "https://classic.d2l.ai/chapter_optimization/gd.html",
+        p: "../../readings/gradient-descent.html",
+        score: 100,
+        why: "Quadratic and contour plots trace descent while a wavy function shows a poor local minimum.",
+        test: "Try another learning rate and determine whether steps converge or diverge.",
+        k: "keep",
+        scope: "",
+        alts: [],
+        note: "",
+        goal: "Predict the effect of a larger learning rate.",
+        reason:
+          "Quadratic and contour plots trace descent while a wavy function shows a poor local minimum.",
+      },
+      {
+        i: 31,
+        t: "In Depth: Linear Regression",
+        s: "Machine learning",
+        g: "Datasets, regression and validation",
+        u: "https://github.com/jakevdp/PythonDataScienceHandbook/blob/d66231454ef753818dc9213c9b5942e067266966/notebooks_v1/05.06-Linear-Regression.ipynb",
+        p: "../../readings/linear-regression-examples.html",
+        score: 98,
+        why: "Plots compare ordinary fit, Gaussian basis functions and lasso coefficients; code fits a polynomial sine example.",
+        test: "Check held-out generalization when choosing regularization strength.",
+        k: "scope",
+        scope:
+          "Read “Simple Linear Regression,” “Basis Function Regression,” and “Regularization,” including “Ridge regression (L2 Regularization)” and “Lasso regression (L1 regularization)”. Skip “Example: Predicting Bicycle Traffic” initially.",
+        alts: [],
+        note: "",
+        goal: "Choose regularization for a curve that fits training noise.",
+        reason:
+          "Read “Simple Linear Regression,” “Basis Function Regression,” and “Regularization,” including “Ridge regression (L2 Regularization)” and “Lasso regression (L1 regularization)”. Skip “Example: Predicting Bicycle Traffic” initially.",
+      },
+      {
+        i: 32,
+        t: "Maximum likelihood and regularization",
+        s: "Machine learning",
+        g: "Datasets, regression and validation",
+        u: "https://d2l.ai/chapter_appendix-mathematics-for-deep-learning/maximum-likelihood.html",
+        p: "../../readings/maximum-likelihood.html",
+        score: 95,
+        why: "Coin likelihood curves compare 9/13 and 90/130; MAP plot shows a prior pulling the optimum.",
+        test: "Compute a new coin estimate and check assumptions behind its uncertainty.",
+        k: "keep",
+        scope: "",
+        alts: [],
+        note: "",
+        goal: "Explain how a prior changes a fitted estimate.",
+        reason:
+          "Coin likelihood curves compare 9/13 and 90/130; MAP plot shows a prior pulling the optimum.",
+      },
+      {
+        i: 33,
+        t: "Logistic regression",
+        s: "Machine learning",
+        g: "Datasets, regression and validation",
+        u: "https://inria.github.io/scikit-learn-mooc/python_scripts/logistic_regression.html",
+        p: "../../readings/logistic-regression.html",
+        score: 93,
+        why: "Correct and adapt before relying on the worked example. In “Linear models for classification,” the decision-boundary figure shows blue Adelie points left of a rising boundary and red Chinstrap points mostly right. `(45, 17)` lands in the red region, consistent with the displayed Chinstrap prediction and probability 0.8285. The rearranged equation is wrong: from `coef0*x0 + coef1*x1 + intercept = 0`, the slope must be `-coef0/coef1`, not `coef0/coef1`. For example, coefficients 2 and 1 with intercept 0 give `x1=-2*x0`, so `(1,-2)` satisfies the original equation. The printed positive slope does not. The coefficients in the pipeline are for standardized inputs, so a raw-mm boundary also needs the scaler transformation. The local Markdown and HTML share this error. The earlier upstream check found the same sign error. The CSV at `../datasets/penguins_classification.csv` is absent at the expected repository path. Fitting and the stated 1.000 accuracy could not be rerun, and system Python lacked sklearn. Supply an approved local data path and reproducible instructions, then validate the code and graph with a fresh sample.",
+        test: "Check the full derivation and correct it before using the decision-boundary example.",
+        k: "inspect",
+        scope: "",
+        alts: [
+          [
+            "Google’s logistic regression module",
+            "https://developers.google.com/machine-learning/crash-course/logistic-regression",
+            "This gives a clearer probability, loss and regularization sequence.",
+          ],
+          [
+            "Multiclass boundaries",
+            "https://scikit-learn.org/stable/auto_examples/linear_model/plot_logistic_multinomial.html",
+            "Which regions change when one-vs-rest replaces multinomial training?.",
+          ],
+          [
+            "Tufts · probability and decision regions",
+            "https://www.cs.tufts.edu/comp/135/2020f/slides/day09_logistic_regression.pdf#page=9",
+            "Compare the binary boundary with the probability surface.",
+          ],
+        ],
+        note: "",
+        goal: "Turn a predicted probability into a decision boundary.",
+        reason:
+          "The printed boundary drops a minus sign. Check the probability plot before using the derivation.",
+      },
+      {
+        i: 34,
+        t: "Fairness · from identifying bias to counterfactual fairness",
+        s: "Machine learning",
+        g: "Datasets, regression and validation",
+        u: "https://developers.google.com/machine-learning/crash-course/fairness",
+        p: "../../readings/fairness-course.html",
+        score: 96,
+        why: "Candidate diagrams compare groups and identical-qualification counterfactuals; text names incompatible fairness metrics.",
+        test: "Apply the metric choice to a new admissions context and justify the tradeoff.",
+        k: "keep",
+        scope: "",
+        alts: [
+          [
+            "Evidently, drift versus outliers",
+            "https://www.evidentlyai.com/ml-in-production/data-drift",
+            "A change in the share of night images can shift the distribution without any individually unusual image. Check labeled performance by slice.",
+          ],
+        ],
+        note: "",
+        goal: "Find a subgroup where an aggregate metric hides failures.",
+        reason:
+          "Fairness and drift require different checks. Consider adding a shift example separately.",
+      },
+      {
+        i: 35,
+        t: "Hyperparameters and model validation",
+        s: "Machine learning",
+        g: "Datasets, regression and validation",
+        u: "https://github.com/jakevdp/PythonDataScienceHandbook/blob/d66231454ef753818dc9213c9b5942e067266966/notebooks_v1/05.03-Hyperparameters-and-Model-Validation.ipynb",
+        p: "../../readings/hyperparameters-and-model-validation.html",
+        score: 99,
+        why: "Keep the diagrams but modernize and qualify the runnable notebook. The validation-curve schematic has a rising blue training score and a red validation score that peaks then falls: selecting near the red peak can balance underfit and overfit, rather than choosing the highest training score. The image is schematic, not a guarantee that measured curves are ordered or monotonic. “Validation curves in Scikit-Learn” imports `sklearn.learning_curve`, and “Grid Search” uses `sklearn.grid_search` and `LinearRegression(normalize=...)`. These are historical API forms, and the page also contains notebook magic and `hold=True`. Modernize imports and estimator options, specify parameter names by keyword, reserve a final untouched test set, and rerun the displayed figures with recorded package versions. Python could not import sklearn here and the approved `uv` command was blocked reading its cache, so the fitted degree and plotted numbers are unverified. Local rendering retains historical source code. Do not infer conversion caused the obsolete APIs.",
+        test: "Check this overgeneralization and the legacy imports before adoption.",
+        k: "inspect",
+        scope: "",
+        alts: [
+          [
+            "scikit-learn’s cross-validation guide",
+            "https://scikit-learn.org/stable/modules/cross_validation.html",
+            "This is a stronger current reference for holdout, folds and split assumptions, but is denser and less beginner-friendly than this illustrated narrative.",
+          ],
+          [
+            "Cross-validation split diagrams",
+            "https://scikit-learn.org/stable/auto_examples/model_selection/plot_cv_indices.html",
+            "With ten photos per person, choose a split for unseen people before deciding whether more photos would help.",
+          ],
+          [
+            "learning curves",
+            "https://scikit-learn.org/stable/auto_examples/model_selection/plot_learning_curve.html",
+            "With ten photos per person, choose a split for unseen people before deciding whether more photos would help.",
+          ],
+        ],
+        note: "",
+        goal: "Choose a validation split that reflects deployment.",
+        reason:
+          "The diagrams still help. The code uses older APIs and needs a grouped split example.",
+      },
+      {
+        i: 36,
+        t: "Image classification and nearest neighbors",
+        s: "Machine learning",
+        g: "Classification and evaluation",
+        u: "https://github.com/cs231n/cs231n.github.io/blob/8ec57ccfc32379ae4b37c45de949af359673f92f/classification.md",
+        p: "../../readings/cs231n-classification.html",
+        score: 97,
+        why: "Pixel subtraction totals 456 and 1-NN versus 5-NN regions show the effect of k.",
+        test: "Use validation data to choose k and distance for a new image set.",
+        k: "keep",
+        scope: "",
+        alts: [],
+        note: "",
+        goal: "Explain which image features determine the nearest match.",
+        reason:
+          "Pixel subtraction totals 456 and 1-NN versus 5-NN regions show the effect of k.",
+      },
+      {
+        i: 37,
+        t: "Naive Bayes",
+        s: "Machine learning",
+        g: "Classification and evaluation",
+        u: "https://github.com/jakevdp/PythonDataScienceHandbook/blob/d66231454ef753818dc9213c9b5942e067266966/notebooks_v1/05.05-Naive-Bayes.ipynb",
+        p: "../../readings/naive-bayes.html",
+        score: 93,
+        why: "Gaussian cluster plots and a text-classification confusion matrix connect assumptions to predictions.",
+        test: "Check whether the intended task needs more detail on dependencies and probability calibration.",
+        k: "scope",
+        scope:
+          "Read “Bayesian Classification,” “Gaussian Naive Bayes,” “Multinomial Naive Bayes,” and “When to Use Naive Bayes”; “Example: Classifying Text” is optional application.",
+        alts: [
+          [
+            "LDA and QDA ellipsoids",
+            "https://scikit-learn.org/stable/auto_examples/classification/plot_lda_qda.html",
+            "Unequal covariances can justify a quadratic boundary. Check held-out error before adding flexibility.",
+          ],
+        ],
+        note: "",
+        goal: "Spot two correlated signals that may count the same evidence twice.",
+        reason:
+          "Compare a shared covariance with a separate covariance for each class.",
+      },
+      {
+        i: 38,
+        t: "Support vector machines",
+        s: "Machine learning",
+        g: "Classification and evaluation",
+        u: "https://github.com/jakevdp/PythonDataScienceHandbook/blob/d66231454ef753818dc9213c9b5942e067266966/notebooks_v1/05.07-Support-Vector-Machines.ipynb",
+        p: "../../readings/support-vector-machines.html",
+        score: 98,
+        why: "Margin plots and concentric classes illustrate linear and kernel SVMs; the face example uses legacy imports.",
+        test: "Verify the runnable environment and transfer C and kernel choices to new data.",
+        k: "scope",
+        scope:
+          "Read “Motivating Support Vector Machines,” “Support Vector Machines: Maximizing the Margin,” “Beyond linear boundaries: Kernel SVM,” and “Tuning the SVM: Softening Margins”. Skip “Example: Face Recognition” initially.",
+        alts: [],
+        note: "",
+        goal: "Predict how an outlier affects a maximum-margin boundary.",
+        reason:
+          "Read “Motivating Support Vector Machines,” “Support Vector Machines: Maximizing the Margin,” “Beyond linear boundaries: Kernel SVM,” and “Tuning the SVM: Softening Margins”. Skip “Example: Face Recognition” initially.",
+      },
+      {
+        i: 39,
+        t: "Classification metrics",
+        s: "Machine learning",
+        g: "Classification and evaluation",
+        u: "https://inria.github.io/scikit-learn-mooc/python_scripts/metrics_classification.html",
+        p: "../../readings/metrics-classification.html",
+        score: 100,
+        why: "Blood-donation confusion matrix and PR/ROC plots expose imbalance and threshold tradeoffs.",
+        test: "Choose an operating threshold using the costs of errors in a new task.",
+        k: "keep",
+        scope: "",
+        alts: [
+          [
+            "Reliability diagrams and histograms",
+            "https://scikit-learn.org/stable/modules/calibration.html#calibration-curves",
+            "For a bin averaging 0.8 with 60 positives out of 100, identify overconfidence and check bin support.",
+          ],
+        ],
+        note: "",
+        goal: "Choose a metric given the cost of false alarms and misses.",
+        reason:
+          "A classifier can rank cases correctly and still overstate confidence. Look for a reliability diagram.",
+      },
+      {
+        i: 40,
+        t: "A Comparative Analysis of Object Detection Metrics with a Companion Open-Source Toolkit",
+        s: "Machine learning",
+        g: "Classification and evaluation",
+        u: "https://github.com/rafaelpadilla/review_object_detection_metrics/blob/789d3cb56b4a0694b9ff401921d1c19b4df15e4a/README.md",
+        p: "../../readings/detection-metrics.html",
+        score: 91,
+        why: "Twelve cat images with predicted and ground-truth boxes lead to precision-recall plots.",
+        test: "Work through duplicate matches and compare AP at two IoU thresholds.",
+        k: "keep",
+        scope: "",
+        alts: [
+          [
+            "TIDE",
+            "https://dbolya.com/tide/paper.pdf",
+            "Start with Figure 1 on page 5. Distinguish a duplicate from a poorly localized box.",
+          ],
+        ],
+        note: "The toolkit focuses on benchmark conventions. TIDE is strong but long. Try Figure 1 plus the local truck example. Preserve AP and PR.",
+        goal: "Explain how duplicate detections change precision and recall.",
+        reason: "Use the earlier feedback above to decide which parts to keep.",
+      },
+      {
+        i: 41,
+        t: "Offline evaluation",
+        s: "Machine learning",
+        g: "Classification and evaluation",
+        u: "https://github.com/pinecone-io/examples/blob/22ceec40536f29bbe192625493b6ad2474d0a423/learn/experimental/algos-and-libraries/offline-evaluation/offline-evaluation.ipynb",
+        p: "../../readings/offline-evaluation.html",
+        score: 96,
+        why: "Cat search rankings and graded relevance diagrams support recall, precision and NDCG calculations.",
+        test: "Compute MRR for a new set of queries and check the no-relevant-result case.",
+        k: "keep",
+        scope: "",
+        alts: [],
+        note: "",
+        goal: "Decide whether an offline estimate predicts deployed performance.",
+        reason:
+          "Cat search rankings and graded relevance diagrams support recall, precision and NDCG calculations.",
+      },
+      {
+        i: 42,
+        t: "Decision trees for classification",
+        s: "Machine learning",
+        g: "Trees and ensembles",
+        u: "https://inria.github.io/scikit-learn-mooc/python_scripts/trees_classification.html",
+        p: "../../readings/trees-classification.html",
+        score: 93,
+        why: "A one-split penguin tree compares boundaries with logistic regression and reports 0.78 accuracy.",
+        test: "Pair with a depth comparison to show how added splits change generalization.",
+        k: "scope",
+        scope:
+          "Read “Build a classification decision tree” through its penguin split, leaf probabilities and evaluation. There are no further HTML heading boundaries. Skip installation and dataset setup once understood.",
+        alts: [
+          [
+            "Pruning curves",
+            "https://scikit-learn.org/stable/auto_examples/tree/plot_cost_complexity_pruning.html",
+            "Choose a smaller tree using validation data. Reserve a fresh test set for the final estimate.",
+          ],
+        ],
+        note: "",
+        goal: "Read class probabilities from a decision tree leaf.",
+        reason:
+          "The shallow tree illustrates underfitting. A pruning curve adds a decision about tree size.",
+      },
+      {
+        i: 43,
+        t: "Bagging",
+        s: "Machine learning",
+        g: "Trees and ensembles",
+        u: "https://inria.github.io/scikit-learn-mooc/python_scripts/ensemble_bagging.html",
+        p: "../../readings/ensemble-bagging.html",
+        score: 98,
+        why: "Resampled datasets and individual tree curves lead to an averaged ensemble prediction.",
+        test: "Apply bootstrap aggregation to a new unstable estimator and compare held-out errors.",
+        k: "keep",
+        scope: "",
+        alts: [],
+        note: "",
+        goal: "Explain why averaging helps when models make different errors.",
+        reason:
+          "Resampled datasets and individual tree curves lead to an averaged ensemble prediction.",
+      },
+      {
+        i: 44,
+        t: "Random forests",
+        s: "Machine learning",
+        g: "Trees and ensembles",
+        u: "https://github.com/jakevdp/PythonDataScienceHandbook/blob/d66231454ef753818dc9213c9b5942e067266966/notebooks_v1/05.08-Random-Forests.ipynb",
+        p: "../../readings/random-forests.html",
+        score: 95,
+        why: "Keep, with a forest-specific correction and a held-out exercise. In “Decision trees and over-fitting,” the plotted colored rectangles make the teachback tangible: one tree partitions feature space into axis-aligned regions and fits isolated points with little rectangles. The forest panel smooths the patchwork, but does not itself show why individual trees differ. Ask the trainee to trace a point through two trees and explain how bootstrap samples and per-split feature selection reduce correlation. The source conflates a bagged collection of randomized trees with a random forest. Its `BaggingClassifier(tree, ... Max_samples=0.8)` is a useful bridge, but does not demonstrate random feature selection at each split. Add a short note and a paired `RandomForestClassifier` experiment, reporting held-out predictions rather than the training boundary alone.",
+        test: "Check whether feature subsampling is explained and distinguish it from ordinary bagging.",
+        k: "inspect",
+        scope: "",
+        alts: [
+          [
+            "scikit-learn ensemble guide",
+            "https://scikit-learn.org/stable/modules/ensemble.html",
+            "This is a better implementation reference because it explains bootstrap, `max_features`, and probability averaging.",
+          ],
+          [
+            "Cornell on bagging and forests",
+            "https://www.cs.cornell.edu/courses/cs4780/2017sp/lectures/lecturenote18.html",
+            "When a dominant predictor wins every split, how might feature sampling change agreement between trees?.",
+          ],
+          [
+            "implementation reference",
+            "https://scikit-learn.org/stable/modules/ensemble.html#forest",
+            "When a dominant predictor wins every split, how might feature sampling change agreement between trees?.",
+          ],
+        ],
+        note: "",
+        goal: "Explain how sampling features changes agreement between trees.",
+        reason:
+          "The example shows bagging but leaves feature sampling at each split unclear.",
+      },
+      {
+        i: 45,
+        t: "Adaptive Boosting (AdaBoost)",
+        s: "Machine learning",
+        g: "Trees and ensembles",
+        u: "https://inria.github.io/scikit-learn-mooc/python_scripts/ensemble_adaboost.html",
+        p: "../../readings/ensemble-adaboost.html",
+        score: 95,
+        why: "Penguin plots show misclassified samples and changed boundaries across boosting rounds.",
+        test: "Explain how the next learner and final vote change for a new misclassified example.",
+        k: "keep",
+        scope: "",
+        alts: [],
+        note: "",
+        goal: "Identify which examples receive more weight after a mistake.",
+        reason:
+          "Penguin plots show misclassified samples and changed boundaries across boosting rounds.",
+      },
+      {
+        i: 46,
+        t: "Gradient boosting",
+        s: "Machine learning",
+        g: "Trees and ensembles",
+        u: "https://inria.github.io/scikit-learn-mooc/python_scripts/ensemble_gradient_boosting.html",
+        p: "../../readings/ensemble-gradient-boosting.html",
+        score: 95,
+        why: "Residual plots follow a sample at x=-0.454 to a corrected prediction of -0.417.",
+        test: "Predict how a further tree changes residuals on a different sample.",
+        k: "keep",
+        scope: "",
+        alts: [
+          [
+            "Stacking predictors",
+            "https://scikit-learn.org/stable/auto_examples/ensemble/plot_stack_predictors.html",
+            "Trace one training row. Its prediction for the second stage must come from a fit that excluded it. The diagram alone cannot verify the split.",
+          ],
+        ],
+        note: "",
+        goal: "Trace how the next tree corrects a previous prediction.",
+        reason:
+          "Stacking needs its own example of predictions made on unseen rows.",
+      },
+      {
+        i: 47,
+        t: "K-means in scikit-learn",
+        s: "Machine learning",
+        g: "Clustering and dimensionality reduction",
+        u: "https://inria.github.io/scikit-learn-mooc/python_scripts/clustering_kmeans.html",
+        p: "../../readings/clustering-kmeans.html",
+        score: 94,
+        why: "Penguin clusters, an inertia elbow and silhouette plots compare feature choices and cluster counts.",
+        test: "Choose scaling and k for new data and check whether the clusters are interpretable.",
+        k: "keep",
+        scope: "",
+        alts: [],
+        note: "",
+        goal: "Choose a cluster count and check sensitivity to initialization.",
+        reason:
+          "Penguin clusters, an inertia elbow and silhouette plots compare feature choices and cluster counts.",
+      },
+      {
+        i: 48,
+        t: "K-means in depth",
+        s: "Machine learning",
+        g: "Clustering and dimensionality reduction",
+        u: "https://github.com/jakevdp/PythonDataScienceHandbook/blob/d66231454ef753818dc9213c9b5942e067266966/notebooks_v1/05.11-K-Means.ipynb",
+        p: "../../readings/k-means.html",
+        score: 97,
+        why: "Keep the intuition, qualify the evaluation and compression claims. In “The globally optimal result may not be achieved,” two scatterplots show the same clouds assigned differently under different initialization. A trainee can explain nearest-centroid reassignment, then averaging, and why another start can settle differently. In “Example 1,” the 0.7935 digit accuracy uses true labels to name each cluster and measures the same data, so it is a descriptive in-sample clustering comparison, not a label-free estimate of generalization. The later t-SNE result has the same caveat. In “color compression,” the claim of a million-fold compression compares possible colors (2²⁴ versus 16), not actual file sizes: for 8-bit RGB, 4-bit indices suggest roughly 6:1 before palette and storage overhead. Revise the claim and ask for measured bytes, reconstruction quality, and a held-out cluster-label mapping.",
+        test: "Check the claimed million-fold image compression and whether digit evaluation uses independent labels.",
+        k: "inspect",
+        scope: "",
+        alts: [
+          [
+            "scikit-learn assumptions example",
+            "https://scikit-learn.org/stable/auto_examples/cluster/plot_kmeans_assumptions.html",
+            "This is better for comparing anisotropic and unequal-variance data and initialization sensitivity.",
+          ],
+          [
+            "Vector quantization",
+            "https://scikit-learn.org/stable/auto_examples/cluster/plot_face_compress.html",
+            "Which details disappear first? Calculate the storage needed for indices and the palette separately.",
+          ],
+        ],
+        note: "",
+        goal: "Compare a smaller color palette with the actual bytes saved.",
+        reason:
+          "The text confuses palette size with file size. Check index storage and palette overhead separately.",
+      },
+      {
+        i: 49,
+        t: "Demo of HDBSCAN clustering algorithm",
+        s: "Machine learning",
+        g: "Clustering and dimensionality reduction",
+        u: "https://scikit-learn.org/stable/auto_examples/cluster/plot_hdbscan.html",
+        p: "../../readings/ml-hdbscan.html",
+        score: 98,
+        why: "Synthetic cluster plots compare DBSCAN epsilon choices and HDBSCAN size settings across varied densities.",
+        test: "Choose minimum cluster size on new data and inspect points marked as noise.",
+        k: "keep",
+        scope: "",
+        alts: [
+          [
+            "Clustering comparison grid",
+            "https://scikit-learn.org/stable/auto_examples/cluster/plot_cluster_comparison.html",
+            "Compare spectral clustering and hierarchical linkage with K-means. Change neighborhood connectivity before trusting a partition.",
+          ],
+        ],
+        note: "",
+        goal: "Recognize when density makes some points appear to be noise.",
+        reason:
+          "Compare methods on the same shapes before choosing a clustering assumption.",
+      },
+      {
+        i: 50,
+        t: "Dimensionality reduction",
+        s: "Machine learning",
+        g: "Clustering and dimensionality reduction",
+        u: "https://inria.github.io/scikit-learn-mooc/python_scripts/dimred_intuitions.html",
+        p: "../../readings/dimred-intuitions.html",
+        score: 100,
+        why: "Penguin projection and reconstruction plots contrast PCA perpendicular errors with regression vertical errors.",
+        test: "Use reconstruction error and scaling to decide how many dimensions to retain on new data.",
+        k: "keep",
+        scope: "",
+        alts: [],
+        note: "",
+        goal: "Choose which information a projection should preserve.",
+        reason:
+          "Penguin projection and reconstruction plots contrast PCA perpendicular errors with regression vertical errors.",
+      },
+      {
+        i: 51,
+        t: "Principal component analysis",
+        s: "Machine learning",
+        g: "Clustering and dimensionality reduction",
+        u: "https://github.com/jakevdp/PythonDataScienceHandbook/blob/d66231454ef753818dc9213c9b5942e067266966/notebooks_v1/05.09-Principal-Component-Analysis.ipynb",
+        p: "../../readings/principal-component-analysis.html",
+        score: 95,
+        why: "Scatter projections, digit reconstructions and eigenfaces show PCA applications; the example imports RandomizedPCA.",
+        test: "Adapt the legacy estimator and choose components for a new reconstruction task.",
+        k: "scope",
+        scope:
+          "Read “Introducing Principal Component Analysis,” “PCA as dimensionality reduction,” “What do the components mean?” and “Choosing the number of components”. Skip “PCA as Noise Filtering” and “Example: Eigenfaces” initially.",
+        alts: [],
+        note: "",
+        goal: "Explain what reconstruction loses when a component is removed.",
+        reason:
+          "Read “Introducing Principal Component Analysis,” “PCA as dimensionality reduction,” “What do the components mean?” and “Choosing the number of components”. Skip “PCA as Noise Filtering” and “Example: Eigenfaces” initially.",
+      },
+      {
+        i: 52,
+        t: "Manifold learning",
+        s: "Machine learning",
+        g: "Clustering and dimensionality reduction",
+        u: "https://github.com/jakevdp/PythonDataScienceHandbook/blob/d66231454ef753818dc9213c9b5942e067266966/notebooks_v1/05.10-Manifold-Learning.ipynb",
+        p: "../../readings/manifold-learning.html",
+        score: 97,
+        why: "HELLO point clouds and distance matrices motivate recovering nonlinear structure.",
+        test: "Check neighborhood sensitivity and whether the face dataset is locally available.",
+        k: "scope",
+        scope:
+          "Read “Manifold Learning: ‘HELLO’,” “Multidimensional Scaling (MDS),” “Nonlinear Embeddings: Where MDS Fails,” “Nonlinear Manifolds: Locally Linear Embedding,” and “Some Thoughts on Manifold Methods”. Skip face and digits applications initially.",
+        alts: [],
+        note: "",
+        goal: "Compare distances before and after unfolding a curved surface.",
+        reason:
+          "Read “Manifold Learning: ‘HELLO’,” “Multidimensional Scaling (MDS),” “Nonlinear Embeddings: Where MDS Fails,” “Nonlinear Manifolds: Locally Linear Embedding,” and “Some Thoughts on Manifold Methods”. Skip face and digits applications initially.",
+      },
+      {
+        i: 53,
+        t: "How UMAP Works",
+        s: "Machine learning",
+        g: "Clustering and dimensionality reduction",
+        u: "https://umap-learn.readthedocs.io/en/latest/how_umap_works.html",
+        p: "../../readings/how-umap-works.html",
+        score: 91,
+        why: "Noisy sine diagrams progress from open balls to weighted neighbor graphs.",
+        test: "Connect the topology discussion to selecting neighbors and interpreting a new embedding.",
+        k: "scope",
+        scope:
+          "Read “Topological Data Analysis and Simplicial Complexes,” “Adapting to Real World Data,” “Finding a Low Dimensional Representation,” and “The UMAP Algorithm”. Skip detailed topology derivations on first pass.",
+        alts: [],
+        note: "",
+        goal: "Decide which apparent clusters deserve a second check.",
+        reason:
+          "Read “Topological Data Analysis and Simplicial Complexes,” “Adapting to Real World Data,” “Finding a Low Dimensional Representation,” and “The UMAP Algorithm”. Skip detailed topology derivations on first pass.",
+      },
+      {
+        i: 54,
+        t: "A visual and interactive guide to neural networks",
+        s: "Deep learning",
+        g: "Training a neural network",
+        u: "https://jalammar.github.io/visual-interactive-guide-basics-neural-networks/",
+        p: "../../readings/basics.html",
+        score: 97,
+        why: "Keep as optional first intuition, with a probability and depth caveat. In “Train Your Dragon,” the graph’s yellow residuals and the table connect slope to error: at slope 0.18 the three prices yield MSE 2057.734, matching the displayed 2,058 after rounding. In “Classification,” independently computing softmax([2, 4]) gives [0.1192, 0.8808], so the printed [0.11, 0.88] truncates the first entry and does not sum to one at that precision. Correct it to [0.12, 0.88], and say these are model probabilities, not necessarily calibrated confidence. The text mostly teaches a linear unit and optimization rather than how stacked nonlinear hidden layers create a richer function: add an explicit bridge.",
+        test: "Test the interactive controls and whether a novice can transfer training to a new case.",
+        k: "inspect",
+        scope: "",
+        alts: [
+          [
+            "3Blue1Brown’s neural-network introduction",
+            "https://www.3blue1brown.com/lessons/neural-networks/",
+            "This is better for showing layers, digit representations, and why nonlinearity matters.",
+          ],
+        ],
+        note: "",
+        goal: "Connect a weight update to a change in prediction error.",
+        reason:
+          "Keep the interactive controls for training. The softmax example truncates probabilities and needs a rounding fix.",
+      },
+      {
+        i: 55,
+        t: "Feedforward networks and activations",
+        s: "Deep learning",
+        g: "Training a neural network",
+        u: "https://jalammar.github.io/feedforward-neural-networks-visual-interactive/",
+        p: "../../readings/feedforward.html",
+        score: 92,
+        why: "Titanic network diagram maps age and sex through weights and sigmoid; text explicitly defers training.",
+        test: "Use a new input to calculate a prediction and pair with a training explanation.",
+        k: "scope",
+        scope:
+          "Read “Sigmoid,” “Sigmoid Visualization,” “Prediction Calculation,” “ReLU,” and “ReLU Visualization”; “Closing” is optional.",
+        alts: [],
+        note: "",
+        goal: "Trace a new input through a weighted sum and an activation.",
+        reason:
+          "Read “Sigmoid,” “Sigmoid Visualization,” “Prediction Calculation,” “ReLU,” and “ReLU Visualization”; “Closing” is optional.",
+      },
+      {
+        i: 56,
+        t: "PyTorch · A 60 Minute Blitz",
+        s: "Deep learning",
+        g: "Training a neural network",
+        u: "https://docs.pytorch.org/tutorials/beginner/deep_learning_60min_blitz.html",
+        p: "../../readings/pytorch-blitz.html",
+        score: 92,
+        why: "Autograd graph and convolution architecture accompany a CIFAR-10 classifier tutorial.",
+        test: "Verify the full training and evaluation path with locally available inputs.",
+        k: "scope",
+        scope:
+          "Read “Tensors,” “A Gentle Introduction to torch.autograd,” “Neural Networks,” and “Training a Classifier” through “5. Test the network on the test data”. Skip optional vector calculus and multi-GPU sections initially.",
+        alts: [],
+        note: "",
+        goal: "Check a gradient and verify a prediction after reloading weights.",
+        reason:
+          "Read “Tensors,” “A Gentle Introduction to torch.autograd,” “Neural Networks,” and “Training a Classifier” through “5. Test the network on the test data”. Skip optional vector calculus and multi-GPU sections initially.",
+      },
+      {
+        i: 57,
+        t: "Linear classification",
+        s: "Deep learning",
+        g: "Training a neural network",
+        u: "https://github.com/cs231n/cs231n.github.io/blob/8ec57ccfc32379ae4b37c45de949af359673f92f/linear-classify.md",
+        p: "../../readings/cs231n-linear-classify.html",
+        score: 96,
+        why: "Matrix score diagrams and a worked hinge-versus-softmax example connect pixels to class losses.",
+        test: "Calculate scores and regularized loss for a new small input.",
+        k: "keep",
+        scope: "",
+        alts: [],
+        note: "",
+        goal: "Explain why a linear score can miss a visual pattern.",
+        reason:
+          "Matrix score diagrams and a worked hinge-versus-softmax example connect pixels to class losses.",
+      },
+      {
+        i: 58,
+        t: "Optimization and gradient descent",
+        s: "Deep learning",
+        g: "Training a neural network",
+        u: "https://github.com/cs231n/cs231n.github.io/blob/8ec57ccfc32379ae4b37c45de949af359673f92f/optimization-1.md",
+        p: "../../readings/cs231n-optimization-1.html",
+        score: 98,
+        why: "Loss surfaces contrast random search and gradient steps; finite-difference code perturbs each weight.",
+        test: "Check an analytic gradient on a new small loss and select a learning rate.",
+        k: "keep",
+        scope: "",
+        alts: [],
+        note: "",
+        goal: "Diagnose a training run from the shape of its loss curve.",
+        reason:
+          "Loss surfaces contrast random search and gradient steps; finite-difference code perturbs each weight.",
+      },
+      {
+        i: 59,
+        t: "Backpropagation and computational graphs",
+        s: "Deep learning",
+        g: "Training a neural network",
+        u: "https://github.com/cs231n/cs231n.github.io/blob/8ec57ccfc32379ae4b37c45de949af359673f92f/optimization-2.md",
+        p: "../../readings/cs231n-optimization-2.html",
+        score: 97,
+        why: "Computation graphs annotate forward values and backward derivatives for (x+y)z.",
+        test: "Trace gradients through a new fork and sum contributions from both paths.",
+        k: "keep",
+        scope: "",
+        alts: [],
+        note: "",
+        goal: "Trace a gradient back through a computation graph.",
+        reason:
+          "Computation graphs annotate forward values and backward derivatives for (x+y)z.",
+      },
+      {
+        i: 60,
+        t: "Neural networks and architectures",
+        s: "Deep learning",
+        g: "Training a neural network",
+        u: "https://github.com/cs231n/cs231n.github.io/blob/8ec57ccfc32379ae4b37c45de949af359673f92f/neural-networks-1.md",
+        p: "../../readings/cs231n-neural-networks-1.html",
+        score: 94,
+        why: "Activation curves, network diagrams and decision regions illustrate architectures and capacity.",
+        test: "Qualify the blanket “never use sigmoid” advice for output-layer tasks.",
+        k: "scope",
+        scope:
+          "Read “Quick intro”, “Commonly used activation functions”, “Layer-wise organization”, “Example feed-forward computation”, and “Setting number of layers and their sizes”. Skip “Biological motivation and connections” and “Additional References” on a first pass.",
+        alts: [],
+        note: "",
+        goal: "Explain what an extra nonlinear layer makes possible.",
+        reason:
+          "Read “Quick intro”, “Commonly used activation functions”, “Layer-wise organization”, “Example feed-forward computation”, and “Setting number of layers and their sizes”. Skip “Biological motivation and connections” and “Additional References” on a first pass.",
+      },
+      {
+        i: 61,
+        t: "Setting up the data, weights, regularization and loss",
+        s: "Deep learning",
+        g: "Training a neural network",
+        u: "https://cs231n.github.io/neural-networks-2/",
+        p: "../../readings/cs231n-neural-networks-2.html",
+        score: 94,
+        why: "Retain as reference, correct whitening and modernize practical advice. In “Data Preprocessing,” the original six-panel scatter diagram teaches centering, rotation/decorrelation, and rescaling to an approximately round cloud. The code comment says to divide by eigenvalues, but its code correctly divides by their square roots: variance 4 requires division by 2 to reach unit variance. Fix prose and caption, and note epsilon makes the result approximate. In the added “Loss functions” illustration, scores 3 and 2 give hinge loss 0 and cross-entropy log(1+e⁻¹) = 0.31326. I checked both numerically. The added initialization note’s 100 × 0.02 / 2 = 1 is also consistent with its stated assumptions. The inherited blanket recommendation to convert regression to classification and generic dropout defaults are too broad. Frame them as problem-dependent choices.",
+        test: "Inspect the rendered interactive diagrams and test their numeric examples.",
+        k: "inspect",
+        scope: "",
+        alts: [
+          [
+            "Berkeley’s initialization and normalization notebook",
+            "https://eecs189.org/fa26/resources/assets/lectures/lec14/lec14.html",
+            "This is a better executable bridge to current PyTorch and train/eval behavior, but covers less of regularization and loss.",
+          ],
+        ],
+        note: "",
+        goal: "Check how initialization affects signal scale across layers.",
+        reason:
+          "The whitening comment conflicts with the code. Divide by the square root of the variance.",
+      },
+      {
+        i: 62,
+        t: "Batch, layer and group normalization",
+        s: "Deep learning",
+        g: "Training a neural network",
+        u: "https://nn.labml.ai/normalization/batch_norm/index.html",
+        p: "../../readings/normalization.html",
+        score: 100,
+        why: "Keep the course experiment. Improve the visual evidence and implementation caveats. In “Which numbers decide whether 3 is large?”, the tinted cells identify the reduction set: BatchNorm shares channel statistics across both images, LayerNorm across A, and two-group GroupNorm across A’s first two channels. Recalculating the supplied values gives BatchNorm 1.000 at baseline and −0.728 after B increases by 8. LayerNorm −0.816 and GroupNorm 0.000 remain unchanged. The text correctly distinguishes saved running statistics in evaluation from `no_grad()`. Add a simple static tensor-axis diagram near the three cards and explicitly tie the claim to default tracked BatchNorm. The inherited LabML text calling LayerNorm “for each batch” is misleading and should be annotated as per sample.",
+        test: "Inspect the rendered experiment and verify training versus evaluation outputs.",
+        k: "inspect",
+        scope: "",
+        alts: [
+          [
+            "PyTorch GroupNorm documentation",
+            "https://docs.pytorch.org/docs/stable/generated/torch.nn.GroupNorm.html",
+            "This is a better authoritative implementation reference for group dimensions, biased variance and train/eval semantics.",
+          ],
+        ],
+        note: "",
+        goal: "Predict which normalized outputs change when another image changes.",
+        reason:
+          "The local experiment shows the effect of a second image. Use the reference to check evaluation behavior.",
+      },
+      {
+        i: 63,
+        t: "Monitoring and improving training",
+        s: "Deep learning",
+        g: "Training a neural network",
+        u: "https://github.com/cs231n/cs231n.github.io/blob/8ec57ccfc32379ae4b37c45de949af359673f92f/neural-networks-3.md",
+        p: "../../readings/cs231n-neural-networks-3.html",
+        score: 97,
+        why: "Loss curves contrast learning rates and validation curves show overfitting; optimizer paths compare updates.",
+        test: "Diagnose a new training curve and choose the next check.",
+        k: "keep",
+        scope: "",
+        alts: [],
+        note: "",
+        goal: "Choose the next diagnostic when training stops improving.",
+        reason:
+          "Loss curves contrast learning rates and validation curves show overfitting; optimizer paths compare updates.",
+      },
+      {
+        i: 64,
+        t: "From fully connected layers to convolutions",
+        s: "Deep learning",
+        g: "CNNs, feature maps and transfer",
+        u: "https://github.com/d2l-ai/d2l-en/blob/23d7a5aecceee57d1292c56e90cce307f183bb0a/chapter_convolutional-neural-networks/why-conv.md",
+        p: "../../readings/why-conv.html",
+        score: 85,
+        why: "The Waldo crowd and its faded, highlighted counterpart make a local detector's purpose visible: find the same small pattern at different positions. They do not themselves show the kernel moving or weight reuse. In Translation Invariance / Locality / Convolutions, the derivation usefully reduces a dense fourth-order weight tensor to shared local weights, but repeatedly calls the spatial feature map translation *invariant*. A shifted input generally shifts the feature map (equivariance). Invariance requires an aggregation/readout and finite-image borders complicate even equivariance. This wording is present in the source, not just the local conversion. With valid cross-correlation, [1,0,-1] applied to [0,1,0,0,0] gives [0,1,0] and moving the impulse right gives [-1,0,1]. Shifting a localized input shifts its response, not necessarily leaving the full response unchanged. The left edge clips part of the first response. Keep the derivation, add a moving small-grid example and distinguish equivariance from classification invariance at the first occurrence.",
+        test: "Clarify equivariance versus invariance and work through a small kernel calculation.",
+        k: "inspect",
+        scope: "",
+        alts: [
+          [
+            "Stanford convolution tutorial",
+            "https://deeplearning.stanford.edu/tutorial/supervised/ConvolutionalNeuralNetwork/",
+            "This gives a more explicit filter-to-feature-map treatment and backpropagation, but is substantially more mathematical and less welcoming.",
+          ],
+        ],
+        note: "",
+        goal: "Predict where a feature moves when the input shifts.",
+        reason:
+          "A shifted input usually shifts the feature map. Clarify this before discussing invariant predictions.",
+      },
+      {
+        i: 65,
+        t: "Image convolutions",
+        s: "Deep learning",
+        g: "CNNs, feature maps and transfer",
+        u: "https://github.com/d2l-ai/d2l-en/blob/23d7a5aecceee57d1292c56e90cce307f183bb0a/chapter_convolutional-neural-networks/conv-layer.md",
+        p: "../../readings/conv-layer.html",
+        score: 94,
+        why: "Kernel correlation computes 19; sheet shows oriented sensors and responses.",
+        test: "Can trainee predict a new edge response?",
+        k: "keep",
+        scope: "",
+        alts: [],
+        note: "",
+        goal: "Calculate a filter response on a small patch.",
+        reason:
+          "Kernel correlation computes 19; sheet shows oriented sensors and responses.",
+      },
+      {
+        i: 66,
+        t: "Padding and stride",
+        s: "Deep learning",
+        g: "CNNs, feature maps and transfer",
+        u: "https://github.com/d2l-ai/d2l-en/blob/23d7a5aecceee57d1292c56e90cce307f183bb0a/chapter_convolutional-neural-networks/padding-and-strides.md",
+        p: "../../readings/padding-and-strides.html",
+        score: 94,
+        why: "Diagrams compare pixel utilization, padded correlation and strided output.",
+        test: "Can trainee calculate shape for an asymmetric kernel and stride?",
+        k: "keep",
+        scope: "",
+        alts: [],
+        note: "",
+        goal: "Predict the output size and which borders contribute.",
+        reason:
+          "Diagrams compare pixel utilization, padded correlation and strided output.",
+      },
+      {
+        i: 67,
+        t: "Pooling",
+        s: "Deep learning",
+        g: "CNNs, feature maps and transfer",
+        u: "https://github.com/d2l-ai/d2l-en/blob/23d7a5aecceee57d1292c56e90cce307f183bb0a/chapter_convolutional-neural-networks/pooling.md",
+        p: "../../readings/pooling.html",
+        score: 91,
+        why: "The 3×3 grid maps to 2×2 max output 4, 5, 7, 8.",
+        test: "Can trainee contrast average pooling on the same grid?",
+        k: "keep",
+        scope: "",
+        alts: [],
+        note: "",
+        goal: "Explain what pooling discards.",
+        reason: "The 3×3 grid maps to 2×2 max output 4, 5, 7, 8.",
+      },
+      {
+        i: 68,
+        t: "Computing receptive fields of convolutional neural networks",
+        s: "Deep learning",
+        g: "CNNs, feature maps and transfer",
+        u: "https://distill.pub/2019/computing-receptive-fields/",
+        p: "../../readings/receptive-fields.html",
+        score: 100,
+        why: "The network accuracy-versus-field-size scatter shows a relationship among chosen architectures, with bubble area encoding computation. It cannot establish that a larger field causes better accuracy. The interactive kernel/stride diagrams in Computing receptive field size teach which input positions can influence an output, while region and arbitrary computation graphs cover alignment and branching. Independently evaluating two 3-wide, stride-2 layers yields field widths 3 then 7, with an input jump of 4. Padding affects the actual image pixels at borders. I executed that arithmetic, but did not exhaustively operate every interactive control. The local edition adds an offline exercise and localization. The dense recurrence and effective-versus-theoretical distinction are source material. Retain as a reference, precede the derivation with the 3→7 trace and ask the trainee to compare center and padded border.",
+        test: "Inspect interactive SVG controls and their successive states.",
+        k: "inspect",
+        scope: "",
+        alts: [
+          [
+            "Receptive field arithmetic",
+            "https://nikasa1889.github.io/2017/04/07/A-guide-to-receptive-field-arithmetic-for-Convolutional-Neural-Networks/",
+            "This puts field size, jump and center in a compact concrete worked diagram.",
+          ],
+        ],
+        note: "",
+        goal: "Trace one output back to the input pixels that can affect it.",
+        reason:
+          "The full derivation covers branches. Try a short two-layer example first.",
+      },
+      {
+        i: 69,
+        t: "Masked convolutions and receptive fields",
+        s: "Deep learning",
+        g: "CNNs, feature maps and transfer",
+        u: "https://uvadlc-notebooks.readthedocs.io/en/latest/tutorial_notebooks/tutorial12/Autoregressive_Image_Modeling.html#Masked-autoregressive-convolutions",
+        p: "../../readings/visual-receptive-field.html",
+        score: 95,
+        why: "In Masked autoregressive convolutions and Vertical and horizontal convolution stacks, the mask and blind-spot figures convey that predictions must exclude the current and future pixels, yet stacking ordinary masked kernels can leave legal upper-right history inaccessible. The dual stacks restore that history without letting the horizontal stream feed back into the vertical one. A row-major 3×3 mask excludes the center and every location below or to its right on the current row. The three pixels immediately above remain eligible. This was checked directly against the ordering, not by executing the notebook's PyTorch example. The local page is an excerpt of the UvA notebook, not a general receptive-field introduction. Setup and previous definitions implicit in the excerpt create a local conversion/context problem. Add a short prerequisite and a labeled 3×3 allowed/forbidden example, and label this as PixelCNN-specific after the general receptive-field reading.",
+        test: "Inspect mask and receptive-field graphics.",
+        k: "inspect",
+        scope: "",
+        alts: [
+          [
+            "PixelCNN explained",
+            "https://bjlkeng.io/posts/pixelcnn/",
+            "This better connects mask A/B, RGB ordering and generation, but loses the notebook's direct gradient visualization and still assumes neural-network fluency.",
+          ],
+        ],
+        note: "",
+        goal: "Find a blind spot in a masked convolution.",
+        reason:
+          "The excerpt assumes PixelCNN knowledge. Check whether learners need masked convolutions at this stage.",
+      },
+      {
+        i: 70,
+        t: "Convolutional networks",
+        s: "Deep learning",
+        g: "CNNs, feature maps and transfer",
+        u: "https://github.com/cs231n/cs231n.github.io/blob/8ec57ccfc32379ae4b37c45de949af359673f92f/convolutional-networks.md",
+        p: "../../readings/cs231n-convolutional-networks.html",
+        score: 96,
+        why: "Sheet shows feature volumes and max pooling; article contrasts three 3×3 layers with one 7×7.",
+        test: "Can trainee estimate parameters for a new architecture?",
+        k: "keep",
+        scope: "",
+        alts: [],
+        note: "",
+        goal: "Track spatial resolution and channels across a CNN.",
+        reason:
+          "Sheet shows feature volumes and max pooling; article contrasts three 3×3 layers with one 7×7.",
+      },
+      {
+        i: 71,
+        t: "Why build a network this way?",
+        s: "Deep learning",
+        g: "CNNs, feature maps and transfer",
+        u: "https://github.com/ronraisch/agentic-cv-training/blob/f72832e320109c67bd1ff294fc13d75916575ddf/readings/architecture-choices.md",
+        p: "../../readings/architecture-choices.html",
+        score: 98,
+        why: "Diagrams contrast identity and correction routes, detector pipelines, and FPN scales.",
+        test: "Can trainee diagnose a new small-object detector tradeoff?",
+        k: "keep",
+        scope: "",
+        alts: [],
+        note: "",
+        goal: "Explain which design choice limits small-object detection.",
+        reason:
+          "Diagrams contrast identity and correction routes, detector pipelines, and FPN scales.",
+      },
+      {
+        i: 72,
+        t: "MIT · Convolutional neural networks",
+        s: "Deep learning",
+        g: "CNNs, feature maps and transfer",
+        u: "https://visionbook.mit.edu/convolutional_neural_nets.html",
+        p: "../../readings/visionbook/convolutional_neural_nets.html",
+        score: 95,
+        why: "Sheet shows patch classification and feature-map networks; sample contrasts dilated blur kernels.",
+        test: "Can trainee predict what dilation changes for a new signal?",
+        k: "keep",
+        scope: "",
+        alts: [],
+        note: "",
+        goal: "Compare how two convolutional architectures extract features.",
+        reason:
+          "Sheet shows patch classification and feature-map networks; sample contrasts dilated blur kernels.",
+      },
+      {
+        i: 73,
+        t: "Residual networks",
+        s: "Deep learning",
+        g: "CNNs, feature maps and transfer",
+        u: "https://github.com/d2l-ai/d2l-en/blob/23d7a5aecceee57d1292c56e90cce307f183bb0a/chapter_convolutional-modern/resnet.md",
+        p: "../../readings/resnet.html",
+        score: 97,
+        why: "Diagrams compare direct and residual mappings and show 1×1 projection.",
+        test: "Can trainee decide when a skip needs projection?",
+        k: "keep",
+        scope: "",
+        alts: [],
+        note: "",
+        goal: "Trace information through a residual connection.",
+        reason:
+          "Diagrams compare direct and residual mappings and show 1×1 projection.",
+      },
+      {
+        i: 74,
+        t: "Inception, ResNet and DenseNet",
+        s: "Deep learning",
+        g: "CNNs, feature maps and transfer",
+        u: "https://github.com/phlippe/uvadlc_notebooks/blob/c7d9e18f42fee53bc8925f08ec2358371b1e9200/docs/tutorial_notebooks/tutorial5/Inception_ResNet_DenseNet.ipynb",
+        p: "../../readings/uva-inception-resnet-densenet.html",
+        score: 94,
+        why: "Sheet shows TensorBoard loss and accuracy curves; tutorial compares Inception, ResNet and DenseNet.",
+        test: "Check whether architecture diagrams explain the branches.",
+        k: "scope",
+        scope:
+          "Read “Inception”, “ResNet”, “DenseNet”, and “Conclusion and Comparison”. Skip “PyTorch Lightning” and the three “Tensorboard log” sections on a first pass.",
+        alts: [],
+        note: "",
+        goal: "Compare residual addition with concatenation.",
+        reason:
+          "Read “Inception”, “ResNet”, “DenseNet”, and “Conclusion and Comparison”. Skip “PyTorch Lightning” and the three “Tensorboard log” sections on a first pass.",
+      },
+      {
+        i: 75,
+        t: "Image classification via fine-tuning with EfficientNet",
+        s: "Deep learning",
+        g: "CNNs, feature maps and transfer",
+        u: "https://keras.io/examples/vision/image_classification_efficientnet_fine_tuning/",
+        p: "../../readings/image-classification-efficientnet-fine-tuning.html",
+        score: 92,
+        why: "Dog breed examples accompany scratch, transfer and fine-tuning accuracy plots.",
+        test: "Can trainee choose which layers to unfreeze on a new dataset?",
+        k: "keep",
+        scope: "",
+        alts: [],
+        note: "",
+        goal: "Choose which layers to freeze on a small dataset.",
+        reason:
+          "Dog breed examples accompany scratch, transfer and fine-tuning accuracy plots.",
+      },
+      {
+        i: 76,
+        t: "Grad-CAM class activation visualization",
+        s: "Deep learning",
+        g: "Interpreting predictions",
+        u: "https://keras.io/examples/vision/grad_cam/",
+        p: "../../readings/grad-cam.html",
+        score: 93,
+        why: "Heatmaps contrast dog and cat classes in the same image.",
+        test: "Check whether class heatmaps are validated beyond visual plausibility.",
+        k: "scope",
+        scope:
+          "Read “The Grad-CAM algorithm”, “Let's test-drive it”, “Create a superimposed visualization”, and “Let's try another image”. Skim “Setup” and “Configurable parameters”.",
+        alts: [],
+        note: "",
+        goal: "Identify the region associated with a class prediction.",
+        reason:
+          "Read “The Grad-CAM algorithm”, “Let's test-drive it”, “Create a superimposed visualization”, and “Let's try another image”. Skim “Setup” and “Configurable parameters”.",
+      },
+      {
+        i: 77,
+        t: "May the best explanation win",
+        s: "Deep learning",
+        g: "Interpreting predictions",
+        u: "https://github.com/jacobgil/pytorch-grad-cam/blob/1be7f1c9622aae430c970921377eea569b159100/tutorials/CAM%20Metrics%20And%20Tuning%20Tutorial.ipynb",
+        p: "../../readings/cam-metrics.html",
+        score: 99,
+        why: "Bear perturbation images and saliency comparisons accompany ROAR and sanity checks.",
+        test: "Can trainee choose a metric and diagnose perturbation artifacts?",
+        k: "keep",
+        scope: "",
+        alts: [],
+        note: "",
+        goal: "Test whether masking that region really changes the prediction.",
+        reason:
+          "Bear perturbation images and saliency comparisons accompany ROAR and sanity checks.",
+      },
+      {
+        i: 78,
+        t: "Sequence-to-sequence translation and attention",
+        s: "Deep learning",
+        g: "Attention and vision transformers",
+        u: "https://jalammar.github.io/visualizing-neural-machine-translation-mechanics-of-seq2seq-models-with-attention/",
+        p: "../../readings/attention.html",
+        score: 93,
+        why: "The green input-vector visualization and source/target alignment heatmap show that different output words can attend to different input positions. Bright cells are weights, not proof of causal explanation. Looking under the hood introduces the recurrent encoder and decoder. Let’s Pay Attention Now resolves the fixed-context bottleneck. For a simple check, encoder values [1,3] weighted [0.25,0.75] give context 2.5. Weights sum to one. This is an independent toy calculation, not a reproduction of a figure's learned values. The historical 2018 RNN attention framing belongs to the source. Local media/navigation is the conversion. Add a numerical weighting example and explicitly contrast encoder–decoder attention with modern transformer self-attention. Verify video playback in the target offline environment, which I did not do.",
+        test: "Inspect animations and controls to reconstruct attention.",
+        k: "inspect",
+        scope: "",
+        alts: [
+          [
+            "PyTorch's seq2seq tutorial",
+            "https://docs.pytorch.org/tutorials/intermediate/seq2seq_translation_tutorial",
+            "This is better for tracing tensors and implementing Bahdanau attention, but is longer and requires dependencies and data, whereas this reading is quicker visual intuition.",
+          ],
+        ],
+        note: "",
+        goal: "Explain why different output words attend to different inputs.",
+        reason:
+          "This explains recurrent attention. Decide whether a separate implementation walkthrough helps.",
+      },
+      {
+        i: 79,
+        t: "The Illustrated Transformer",
+        s: "Deep learning",
+        g: "Attention and vision transformers",
+        u: "https://jalammar.github.io/illustrated-transformer/",
+        p: "../../readings/illustrated-transformer.html",
+        score: 97,
+        why: "Sheet shows Q/K/V projections, encoder stack and output probabilities.",
+        test: "Can trainee trace attention on a new short sequence?",
+        k: "keep",
+        scope: "",
+        alts: [],
+        note: "",
+        goal: "Distinguish self-attention from a fixed sentence representation.",
+        reason:
+          "Sheet shows Q/K/V projections, encoder stack and output probabilities.",
+      },
+      {
+        i: 80,
+        t: "Replicating a vision transformer in PyTorch",
+        s: "Deep learning",
+        g: "Attention and vision transformers",
+        u: "https://github.com/mrdbourke/pytorch-deep-learning/blob/a16552001d963d078390d5bbdfc321e7e7c94bd1/08_pytorch_paper_replicating.ipynb",
+        p: "../../readings/dl-vit.html",
+        score: 96,
+        why: "Sheet shows image patches and transformer encoder; headings progress through PyTorch replication.",
+        test: "Check whether the lengthy implementation explains transfer to a new image size.",
+        k: "scope",
+        scope:
+          "Read “3. Replicating the ViT paper: an overview”, “4. Equation 1: Split data into patches and creating the class, position and patch embedding”, “5. Equation 2: Multi-Head Attention (MSA)”, and “7. Create the Transformer Encoder”. Skip the training, custom-image and full paper-replication workflow on a first pass.",
+        alts: [],
+        note: "",
+        goal: "Calculate how many tokens an image produces.",
+        reason:
+          "Read “3. Replicating the ViT paper: an overview”, “4. Equation 1: Split data into patches and creating the class, position and patch embedding”, “5. Equation 2: Multi-Head Attention (MSA)”, and “7. Create the Transformer Encoder”. Skip the training, custom-image and full paper-replication workflow on a first pass.",
+      },
+      {
+        i: 81,
+        t: "Investigating Vision Transformer representations",
+        s: "Deep learning",
+        g: "Attention and vision transformers",
+        u: "https://keras.io/examples/vision/probing_vits/",
+        p: "../../readings/probing-vits.html",
+        score: 93,
+        why: "Sheet shows a toucan attention map and positional embedding plot.",
+        test: "Can a trainee distinguish attention visualization from causal evidence?",
+        k: "scope",
+        scope:
+          "Read “Method I: Mean attention distance”, “Method II: Attention Rollout”, and “Method III: Attention heatmaps”, including their “Inspecting the plots” subsections. Skip implementation setup and Methods IV–V initially.",
+        alts: [],
+        note: "",
+        goal: "Decide what an attention map can establish.",
+        reason:
+          "Read “Method I: Mean attention distance”, “Method II: Attention Rollout”, and “Method III: Attention heatmaps”, including their “Inspecting the plots” subsections. Skip implementation setup and Methods IV–V initially.",
+      },
+      {
+        i: 82,
+        t: "Region-based CNNs",
+        s: "Deep learning",
+        g: "Detection and localization",
+        u: "https://github.com/d2l-ai/d2l-en/blob/23d7a5aecceee57d1292c56e90cce307f183bb0a/chapter_computer-vision/rcnn.md",
+        p: "../../readings/rcnn.html",
+        score: 92,
+        why: "Pipeline diagrams show shared features, ROI pooling and region proposals.",
+        test: "Can trainee identify duplicated work in a new detector pipeline?",
+        k: "keep",
+        scope: "",
+        alts: [],
+        note: "",
+        goal: "Explain how a region proposal becomes a labeled box.",
+        reason:
+          "Pipeline diagrams show shared features, ROI pooling and region proposals.",
+      },
+      {
+        i: 83,
+        t: "YOLO: You Look Only Once (The 1st Version)",
+        s: "Deep learning",
+        g: "Detection and localization",
+        u: "https://naokishibuya.github.io/blog/2022-07-26-yolo-version-1/",
+        p: "../../readings/yolo-version-1.html",
+        score: 97,
+        why: "Dog grid, per-cell box vector and output detections illustrate YOLO v1.",
+        test: "Can trainee assign a new object centre and identify the grid limitation?",
+        k: "keep",
+        scope: "",
+        alts: [],
+        note: "",
+        goal: "Trace a one-stage prediction from an image to boxes.",
+        reason:
+          "Dog grid, per-cell box vector and output detections illustrate YOLO v1.",
+      },
+      {
+        i: 84,
+        t: "A PyTorch tutorial to object detection",
+        s: "Deep learning",
+        g: "Detection and localization",
+        u: "https://github.com/sgrvinod/a-PyTorch-Tutorial-to-Object-Detection/blob/5d5b75968c3cf1ffd2718bf828a7560b7ee8e8b5/README.md",
+        p: "../../readings/dl-ssd.html",
+        score: 97,
+        why: "Sheet shows centre-size coordinates, 8,732 prior predictions and detections.",
+        test: "Check if the long implementation supports a transferable SSD matching decision.",
+        k: "scope",
+        scope:
+          "Read “Overview”, “Boundary coordinates”, “Center-Size coordinates”, “Jaccard Index”, “Priors”, “Matching predictions to ground truths”, and “Processing predictions”. Skip “Implementation”, “Training”, and dataset download on a first pass.",
+        alts: [],
+        note: "",
+        goal: "Match default boxes to targets at different scales.",
+        reason:
+          "Read “Overview”, “Boundary coordinates”, “Center-Size coordinates”, “Jaccard Index”, “Priors”, “Matching predictions to ground truths”, and “Processing predictions”. Skip “Implementation”, “Training”, and dataset download on a first pass.",
+      },
+      {
+        i: 85,
+        t: "Object Detection: Non-Maximum Suppression (NMS)",
+        s: "Deep learning",
+        g: "Detection and localization",
+        u: "https://naokishibuya.github.io/blog/2022-06-01-object-detection-non-maximum-suppression/",
+        p: "../../readings/object-detection-non-maximum-suppression.html",
+        score: 98,
+        why: "Overlapping dog boxes become one after suppression; article introduces IoU and class handling.",
+        test: "Can trainee apply threshold and score ordering to a new set of boxes?",
+        k: "keep",
+        scope: "",
+        alts: [],
+        note: "",
+        goal: "Predict which neighboring detections survive suppression.",
+        reason:
+          "Overlapping dog boxes become one after suppression; article introduces IoU and class handling.",
+      },
+      {
+        i: 97,
+        t: "DETR · one-to-one matching",
+        s: "Deep learning",
+        g: "Detection and localization",
+        u: "../reading/dl-detection-head.md",
+        p: "../reading/dl-detection-head.md",
+        score: null,
+        why: "Explain how set prediction handles duplicate proposals. Introduce DETR before assigning matching.",
+        test: "Which team task needs this decision?",
+        k: "proposal",
+        scope: "",
+        alts: [
+          [
+            "DETR matching",
+            "https://tursunboev.com/posts/2023-04-20-hungarian-matching-detr/",
+            "After DETR, try a cost matrix with rows [1, 2] and [2, 9]. Greedy matching costs 10. The optimal assignment costs 4.",
+          ],
+        ],
+        note: "Good concise supplement only next to DETR. Unsuitable as the introduction to object detection.",
+        goal: "Explain why each DETR target needs a unique match.",
+        reason: "Use the earlier feedback above to decide which parts to keep.",
+      },
+      {
+        i: 86,
+        t: "Semi-supervised image classification using contrastive pretraining with SimCLR",
+        s: "Deep learning",
+        g: "Self-supervision and segmentation",
+        u: "https://keras.io/examples/vision/semisupervised_simclr/",
+        p: "../../readings/semisupervised-simclr.html",
+        score: 93,
+        why: "Augmented image pairs and baseline versus pretraining accuracy curves are shown.",
+        test: "Can trainee choose augmentations that preserve the relevant label?",
+        k: "keep",
+        scope: "",
+        alts: [],
+        note: "",
+        goal: "Decide when unlabeled examples might reinforce a mistake.",
+        reason:
+          "Augmented image pairs and baseline versus pretraining accuracy curves are shown.",
+      },
+      {
+        i: 87,
+        t: "Self-supervised contrastive learning with SimCLR",
+        s: "Deep learning",
+        g: "Self-supervision and segmentation",
+        u: "https://github.com/phlippe/uvadlc_notebooks/blob/c7d9e18f42fee53bc8925f08ec2358371b1e9200/docs/tutorial_notebooks/tutorial17/SimCLR.ipynb",
+        p: "../../readings/uva-simclr.html",
+        score: 98,
+        why: "STL10 contrastive workflow and TensorBoard learning curves appear in the sample and sheet.",
+        test: "Inspect whether positive and negative pair formation is visually explained.",
+        k: "scope",
+        scope:
+          "Read “SimCLR”, “Data Augmentation for Contrastive Learning”, and “Logistic Regression”. Skim “SimCLR implementation”, “Training”, and “Baseline” for the experimental procedure.",
+        alts: [
+          [
+            "Triplet mining",
+            "https://omoindrot.github.io/triplet-loss",
+            "At positive distance 0.4 and margin 0.2, a negative at 0.5 is semi-hard and contributes 0.1. Keep mining separate from verification in 88.",
+          ],
+        ],
+        note: "",
+        goal: "Choose an augmentation that preserves identity.",
+        reason:
+          "SimCLR and triplet mining use different training objectives. Add the mining example only if needed.",
+      },
+      {
+        i: 88,
+        t: "Deep face recognition with Keras, Dlib and OpenCV",
+        s: "Deep learning",
+        g: "Self-supervision and segmentation",
+        u: "https://github.com/krasserm/face-recognition/blob/363e4ec0f700e74b2ea7abceba289390d29dd43f/face-recognition.ipynb",
+        p: "../../readings/face-verification.html",
+        score: 97,
+        why: "Face crops, distance histograms and embedding clusters illustrate verification.",
+        test: "Evaluate threshold on independent pairs; the sampled note says reported accuracy uses tuning pairs.",
+        k: "scope",
+        scope:
+          "Read “Face alignment”, “Embedding vectors”, “Distance threshold”, and “Dataset visualization”. Skip “Environment setup” and detailed training code on a first pass.",
+        alts: [
+          [
+            "Threshold tuning",
+            "https://nayandas69.github.io/faceverify/tutorials/threshold-tuning.html",
+            "Which error becomes more frequent when you tighten the acceptance rule?.",
+          ],
+        ],
+        note: "Feedback on the old library-heavy tutorial. Verify the version before applying it to this assignment.",
+        goal: "Set a verification threshold and test it on independent pairs.",
+        reason:
+          "The example selects and reports a threshold on the same pairs. Ask how to evaluate on independent pairs.",
+      },
+      {
+        i: 89,
+        t: "Transposed convolution",
+        s: "Deep learning",
+        g: "Self-supervision and segmentation",
+        u: "https://github.com/d2l-ai/d2l-en/blob/23d7a5aecceee57d1292c56e90cce307f183bb0a/chapter_computer-vision/transposed-conv.md",
+        p: "../../readings/transposed-conv.html",
+        score: 96,
+        why: "Diagrams sum intermediate 2×2 kernel contributions and contrast stride 2.",
+        test: "Can trainee compute a new output and explain overlap?",
+        k: "keep",
+        scope: "",
+        alts: [
+          [
+            "Distill, uneven overlap",
+            "https://distill.pub/2016/deconv-checkerboard/",
+            "With stride 2 and kernel width 3, adjacent interior outputs receive different numbers of contributions. Compare with resizing before convolution.",
+          ],
+        ],
+        note: "Distill is excellent for deconvolution. Decide whether this team needs that topic at all.",
+        goal: "Predict where uneven overlap creates visible artifacts.",
+        reason: "Use the earlier feedback above to decide which parts to keep.",
+      },
+      {
+        i: 99,
+        t: "Video super-resolution",
+        s: "Deep learning",
+        g: "OCR and image generation",
+        u: "../reading/dl-feature-maps.md",
+        p: "../reading/dl-feature-maps.md",
+        score: null,
+        why: "Possible team extension. Compare adjacent frames for recoverable detail, motion, occlusion and flicker. The linked chapter only supplies background.",
+        test: "Which team task needs this decision?",
+        k: "proposal",
+        scope: "",
+        alts: [
+          [
+            "BasicVSR · project and video comparisons",
+            "https://ckkelvinchan.github.io/projects/BasicVSR/",
+            "Look for temporal consistency and alignment failures. Research demonstration, not a general introduction.",
+          ],
+        ],
+        note: "Team interest in temporal evidence across frames. Decide separately from transposed convolution.",
+        goal: "Distinguish detail supported by nearby frames from invented texture.",
+        reason: "Use the earlier feedback above to decide which parts to keep.",
+      },
+      {
+        i: 90,
+        t: "Sequence Modeling with CTC — handwritten text and alignment",
+        s: "Deep learning",
+        g: "OCR and image generation",
+        u: "https://distill.pub/2017/ctc/",
+        p: "../../readings/sequence-modeling-with-ctc.html",
+        score: 99,
+        why: "The collapse diagram's arrows make the order of operations teachable: merge adjacent repeats first, then delete blanks. Executed a small independent implementation: `aa → a`, `a_blank_a → aa`, and `hee_blank_l_blank_lloo → hello`. In Alignment, the lattice explains why the training probability sums valid paths. Inference distinguishes the highest-probability path from the highest-probability output. The diagram alone cannot teach the full dynamic program or make CTC suitable for non-monotonic translation. This is source reasoning. The local wrapper reports an offline demo. Keep it, add the repeat/blank counterexample immediately below the demo and ask students to compare greedy decoding with summed path probabilities.",
+        test: "Exercise the interactive CTC control to verify its behavior.",
+        k: "inspect",
+        scope: "",
+        alts: [
+          [
+            "CMU's CTC and beam-search lab",
+            "https://deeplearning.cs.cmu.edu/S26/documents/labs/lab_9/S26%20Lab%209%20CTC%20loss%2C%20Beam%20search.pdf",
+            "This offers a structured applied follow-up and decoding practice, but its slide format is longer and less self-contained than the original.",
+          ],
+        ],
+        note: "",
+        goal: "Explain when a blank preserves a repeated character.",
+        reason:
+          "The existing animation covers repeated tokens. A decoding exercise can explain why a greedy path can lose.",
+      },
+      {
+        i: 91,
+        t: "The Illustrated Stable Diffusion",
+        s: "Deep learning",
+        g: "OCR and image generation",
+        u: "https://jalammar.github.io/illustrated-stable-diffusion/",
+        p: "../../readings/illustrated-stable-diffusion.html",
+        score: 94,
+        why: "Diagrams connect text encoding, latent noising and U-Net noise prediction.",
+        test: "Can trainee explain how conditioning changes a new denoising step?",
+        k: "keep",
+        scope: "",
+        alts: [],
+        note: "",
+        goal: "Trace how text conditions a denoising step.",
+        reason:
+          "Diagrams connect text encoding, latent noising and U-Net noise prediction.",
+      },
+      {
+        i: 92,
+        t: "MIT · Learning 3D",
+        s: "Deep learning",
+        g: "OCR and image generation",
+        u: "https://visionbook.mit.edu/3d_learning.html",
+        p: "../../readings/visionbook/3d_learning.html",
+        score: 92,
+        why: "Depth cues, calibrated pixel-to-point mapping and two-view projection appear in figures.",
+        test: "Can trainee explain ambiguity in monocular depth for a new scene?",
+        k: "keep",
+        scope: "",
+        alts: [],
+        note: "",
+        goal: "Identify depth ambiguities in a single view.",
+        reason:
+          "Depth cues, calibrated pixel-to-point mapping and two-view projection appear in figures.",
+      },
+      {
+        i: 98,
+        t: "RAG · from a question to grounded generation",
+        s: "Deep learning",
+        g: "Vision-language models and retrieval",
+        u: "../reading/dl-retrieval.md",
+        p: "../reading/dl-retrieval.md",
+        score: null,
+        why: "Trace indexing, retrieval, augmentation and generation. Distinguish missing evidence from a wrong answer despite good evidence.",
+        test: "Which team task needs this decision?",
+        k: "proposal",
+        scope: "",
+        alts: [
+          [
+            "Pinecone · RAG overview",
+            "https://www.pinecone.io/learn/retrieval-augmented-generation/",
+            "Start here for the overall workflow. Skip product setup.",
+          ],
+          [
+            "AWS · What is RAG?",
+            "https://aws.amazon.com/what-is/retrieval-augmented-generation/",
+            "Compare the explanation of indexing and retrieval. Skip vendor services.",
+          ],
+          [
+            "ViDoRe v3 pipeline comparisons",
+            "https://huggingface.co/blog/antoineedy/vidore-v3-pipeline-framework-and-leaderboard",
+            "Advanced comparison of visual retrieval pipelines. Use after the general introduction.",
+          ],
+          [
+            "Loud and Clear, Figure 1",
+            "https://arxiv.org/html/2610.21318v1",
+            "Optional failure case. A correct page can still reach the generator at an unreadable resolution.",
+          ],
+          [
+            "ColPali · previous lead",
+            "https://huggingface.co/blog/manu/colpali",
+            "Historical comparison only.",
+          ],
+        ],
+        note: "ColPali felt dated. Loud and Clear is too specialized as a first reading. Start with general RAG, then decide whether to add visual evaluation.",
+        goal: "Trace a wrong answer through retrieval, context and generation.",
+        reason: "Use the earlier feedback above to decide which parts to keep.",
+      },
+      {
+        i: 100,
+        t: "Open-vocabulary localization",
+        s: "Deep learning",
+        g: "Vision-language models and retrieval",
+        u: "../reading/dl-vision-language.md",
+        p: "../reading/dl-vision-language.md",
+        score: null,
+        why: "Check whether a text query identifies a region rather than just a related image.",
+        test: "Which team task needs this decision?",
+        k: "proposal",
+        scope: "",
+        alts: [
+          [
+            "Zero-shot detection",
+            "https://huggingface.co/docs/transformers/tasks/zero_shot_object_detection",
+            "Compare text and image prompts. Skip framework setup.",
+          ],
+        ],
+        note: "",
+        goal: "Check whether a text query identifies the right region in an image.",
+        reason:
+          "This is a proposed addition. Check whether the course notes already cover the goal.",
+      },
+      {
+        i: 93,
+        t: "HNSW Lab",
+        s: "Deep learning",
+        g: "Vision-language models and retrieval",
+        u: "https://github.com/sushantlokhande14/hnsw-lab",
+        p: "../../readings/hnsw-lab.html",
+        score: 94,
+        why: "The stacked planes show sparse upper layers descending to a dense base. Query, explored nodes and result colors connect graph traversal with distance computations. Controls expose M, ef and k, and the metrics show recall and work saved against brute force. The screenshot shows a live 400-point run with four layers and 30 hops, but these random results cannot establish typical production performance. The page's introductory claim that vector search does not scan data overgeneralizes: exact vector search can scan all vectors. HNSW is one approximate index. Replace that sentence, add an explicit sequence to hold the dataset/query fixed while varying ef, and define recall@k as overlap with exact top-k divided by k.",
+        test: "Run the interactive search and inspect its graph states.",
+        k: "inspect",
+        scope: "",
+        alts: [
+          [
+            "HNSW interactive visualization",
+            "https://jaskamalkainth.github.io/blog_posts/experiments/hnsw-simul/?embed=1",
+            "This is a stronger first lesson because it steps forward/back, explains entry points, and compares to exact search, with construction and query parameters separately named.",
+          ],
+          [
+            "HNSW simulator",
+            "https://jaskamalkainth.github.io/blog_posts/experiments/hnsw-simul/",
+            "Keep the graph fixed and change search width. Compare recall and distance counts with the local lab.",
+          ],
+        ],
+        note: "",
+        goal: "Compare recall and work at two search widths.",
+        reason:
+          "The lab overgeneralizes graph search to all vector search. Compare a fixed query against exact neighbors.",
+      },
+      {
+        i: 94,
+        t: "Knowledge distillation",
+        s: "Deep learning",
+        g: "Adaptation and inference",
+        u: "https://docs.pytorch.org/tutorials/beginner/knowledge_distillation_tutorial.html",
+        p: "../../readings/knowledge-distillation.html",
+        score: 96,
+        why: "Teacher/student diagrams contrast logits, cosine and intermediate losses on CIFAR-10.",
+        test: "Can trainee choose a distillation target when feature shapes differ?",
+        k: "keep",
+        scope: "",
+        alts: [],
+        note: "",
+        goal: "Choose what knowledge a smaller model should imitate.",
+        reason:
+          "Teacher/student diagrams contrast logits, cosine and intermediate losses on CIFAR-10.",
+      },
+      {
+        i: 95,
+        t: "INT8 quantization, rounding and saturation",
+        s: "Deep learning",
+        g: "Adaptation and inference",
+        u: "https://github.com/harvard-edge/cs249r_book/blob/2454307e28cac6e78189e0f48d5a18b1a91fe1d1/tinytorch/book/15_quantization.qmd",
+        p: "../../readings/int8-grid.html",
+        score: 99,
+        why: "Figures contrast rounding and clipping and show scale, zero point and INT32 accumulation.",
+        test: "Can trainee quantify saturation for a new calibration range?",
+        k: "keep",
+        scope: "",
+        alts: [],
+        note: "",
+        goal: "Predict which values clip when the quantization range changes.",
+        reason:
+          "Figures contrast rounding and clipping and show scale, zero point and INT32 accumulation.",
+      },
+      {
+        i: 96,
+        t: "Extending TinyTorch — LoRA and compilation",
+        s: "Deep learning",
+        g: "Adaptation and inference",
+        u: "https://github.com/harvard-edge/cs249r_book/blob/2454307e28cac6e78189e0f48d5a18b1a91fe1d1/tinytorch/book/21_extensions.qmd",
+        p: "../../readings/tinytorch-extensions.html",
+        score: 89,
+        why: "Diagram decomposes frozen weights plus trainable low-rank adapters; other figures show execution extensions.",
+        test: "Check whether a trainee can implement and validate LoRA independently of the framework stack.",
+        k: "scope",
+        scope:
+          "Read “The Extension Contract and Starter Template”, “Extension 1: Parameter-Efficient Fine-Tuning (LoRA)”, “Extension 4: Graph Capture and Fusion Compiler”, and “Evaluating an Extension: From Micro-benchmarks to End-to-End Milestones”. Skip hardware-specific Extensions 5–8 initially.",
+        alts: [],
+        note: "",
+        goal: "Estimate how many weights a low-rank adapter trains.",
+        reason:
+          "Read “The Extension Contract and Starter Template”, “Extension 1: Parameter-Efficient Fine-Tuning (LoRA)”, “Extension 4: Graph Capture and Fusion Compiler”, and “Evaluating an Extension: From Micro-benchmarks to End-to-End Milestones”. Skip hardware-specific Extensions 5–8 initially.",
+      },
+    ];
+    const $ = (id) => document.getElementById(id),
+      esc = (x) =>
+        String(x ?? "")
+          .replaceAll("&", "&amp;")
+          .replaceAll("<", "&lt;")
+          .replaceAll('"', "&quot;"),
+      link = (n, u) =>
+        '<a target="_blank" rel="noopener" href="' +
+        esc(u) +
+        '">' +
+        esc(n) +
+        " ↗</a>";
+    const key = "research-reading-v1",
+      topics = ["Core", "Optional", "Omit"],
+      edits = [
+        "Ready as is",
+        "Offline repair",
+        "Focus on sections",
+        "Expand",
+        "Combine",
+        "Multiple edits",
+      ];
+    const sources = (r) => [
+      r.score ? "Current reading" : "Course notes",
+      ...r.alts.map((a) => a[0]),
+      "Combine sources",
+      "Find another source",
+    ];
+    let state = { name: "", rows: {} },
+      peer = null,
+      current = 1,
+      filtered = [],
+      restore = false,
+      storage = true;
+    function valid(v) {
+      if (
+        !v ||
+        typeof v.name !== "string" ||
+        !v.rows ||
+        typeof v.rows !== "object" ||
+        Array.isArray(v.rows)
+      )
+        return false;
+      return Object.entries(v.rows).every(([id, x]) => {
+        const r = data.find((r) => String(r.i) === id);
+        return (
+          r &&
+          (!v.titles || v.titles[id] === r.t) &&
+          x &&
+          typeof x === "object" &&
+          Object.entries(x).every(
+            ([k, s]) =>
+              typeof s === "string" &&
+              ["topic", "pick", "edit", "notes"].includes(k) &&
+              (!s ||
+                k === "notes" ||
+                { topic: topics, pick: sources(r), edit: edits }[k].includes(
+                  s,
+                )),
+          )
+        );
+      });
+    }
+    try {
+      const v = JSON.parse(localStorage.getItem(key));
+      if (v) {
+        if (!valid(v)) throw Error();
+        state = v;
+        current = data.find((r) => r.i === v.last)?.i || 1;
+      }
+    } catch {
+      storage = false;
+    }
+    function save() {
+      state.last = current;
+      try {
+        if (!storage) throw Error();
+        localStorage.setItem(key, JSON.stringify(state));
+        $("status").textContent = "Saved on this device";
+      } catch {
+        $("status").textContent = "Not saved · export a copy";
+      }
+    }
+    $("status").textContent = storage
+      ? "Local only"
+      : "Not saved · export a copy";
+    $("who").value = state.name;
+    $("who").oninput = (e) => {
+      state.name = e.target.value;
+      save();
+    };
+    const done = (x) =>
+      !!x &&
+      (x.topic === "Omit" ||
+        !!(
+          x.topic &&
+          x.pick &&
+          x.pick !== "Find another source" &&
+          x.edit &&
+          (x.pick !== "Combine sources" || x.notes?.trim())
+        ));
+    const different = (x, y) =>
+      done(x) &&
+      done(y) &&
+      ["topic", "pick", "edit"].some((k) => (x[k] || "") !== (y[k] || ""));
+    function matches(r) {
+      const x = state.rows[r.i],
+        y = peer?.rows[r.i];
+      return (
+        (!$("stage").value || r.s === $("stage").value) &&
+        [r.t, r.g, r.goal, ...r.alts.flat(), x?.notes]
+          .join(" ")
+          .toLowerCase()
+          .includes($("q").value.trim().toLowerCase()) &&
+        {
+          "": true,
+          a: r.alts.length,
+          n: !r.score,
+          f: r.note,
+          o: !done(x),
+          d: done(x),
+          x: different(x, y),
+          p: done(y),
+        }[$("mode").value]
+      );
+    }
+    function sidebar() {
+      let n = data.filter((r) => done(state.rows[r.i])).length;
+      $("progress").textContent = n + " of 100 decided";
+      $("meter").value = n;
+      $("count").textContent =
+        filtered.length + " shown" + (peer ? " · with " + peer.name : "");
+      let group = "";
+      $("list").innerHTML = filtered
+        .map((r) => {
+          const x = state.rows[r.i],
+            y = peer?.rows[r.i],
+            heading = group !== r.g ? "<h4>" + esc(r.g) + "</h4>" : "";
+          group = r.g;
+          return (
+            heading +
+            '<button data-id="' +
+            r.i +
+            '" aria-pressed="' +
+            (r.i === current) +
+            '"><small>' +
+            (different(x, y) ? "≠" : done(x) ? "✓" : r.score ? r.i : "+") +
+            "</small><span>" +
+            esc(r.t) +
+            (r.alts.length
+              ? " <small>· " + r.alts.length + " links</small>"
+              : "") +
+            "</span></button>"
+          );
+        })
+        .join("");
+    }
+    function choose(k, v, x, label = v) {
+      return (
+        '<label><input type=radio name="' +
+        k +
+        '" value="' +
+        esc(v) +
+        '" ' +
+        (x[k] === v ? "checked" : "") +
+        "> " +
+        esc(label) +
+        "</label>"
+      );
+    }
+    function show() {
+      sidebar();
+      const r = filtered.find((r) => r.i === current);
+      if (!r) {
+        $("main").innerHTML =
+          "<h1>No matching readings</h1><p>Reset the filters or load a colleague’s export to compare decisions.</p>";
+        return;
+      }
+      const x = state.rows[current] || {},
+        y = peer?.rows[current],
+        pos = filtered.indexOf(r),
+        s = sources(r);
+      const card = (n, u, w, j) =>
+        '<div class=card><div class="row spaced"><b>' +
+        link(n, u) +
+        "</b>" +
+        (j === 0 && r.score ? link("Offline copy", r.p) : "") +
+        "</div><p>" +
+        esc(w) +
+        "</p>" +
+        choose("pick", s[j], x, j ? "Choose this source" : "Keep this source") +
+        "</div>";
+      $("main").innerHTML =
+        '<div class="row spaced"><small>' +
+        esc(r.s) +
+        "　/　" +
+        esc(r.g) +
+        "</small><span class=tag>" +
+        (r.score ? "Reading " + current : "New topic") +
+        "</span></div><h1>" +
+        esc(r.t) +
+        "</h1><p class=goal>" +
+        esc(r.goal) +
+        "</p>" +
+        (r.note
+          ? "<div class=note><b>Earlier feedback from Nir</b><br>" +
+            esc(r.note) +
+            "</div>"
+          : "") +
+        (peer
+          ? "<div class=peer><b>" +
+            esc(peer.name) +
+            " · read only</b><br>" +
+            esc(
+              y
+                ? [y.topic, y.pick, y.edit, y.notes].filter(Boolean).join(" · ")
+                : "No feedback yet",
+            ) +
+            "</div>"
+          : "") +
+        '<h2>1　Does the team need this topic?</h2><div class="row options">' +
+        topics.map((t) => choose("topic", t, x)).join("") +
+        "</div>" +
+        (x.topic === "Omit"
+          ? ""
+          : "<h2>2　Which reading best teaches this skill?</h2><p class=sub>Open the links and skim the figures first. Some links cover just one part of the lesson.</p>" +
+            card(
+              r.score ? "Original article" : "Related course notes",
+              r.u,
+              r.reason,
+              0,
+            ) +
+            "<details><summary>Evidence and suggested sections" +
+            (r.score ? " · original median " + r.score + "/100" : "") +
+            "</summary><p>" +
+            esc(r.reason === r.why ? "Terra reviewed the illustrations and text samples." : r.score ? "Terra review · " + r.why : r.why) +
+            "</p><p>" +
+            esc(r.scope && r.scope !== r.reason ? r.scope : r.test) +
+            "</p><small>Scores refer to the original assignment. All changes need a human decision.</small></details>" +
+            r.alts.map(([n, u, w], i) => card(n, u, w, i + 1)).join("") +
+            '<div class="row options">' +
+            s
+              .slice(-2)
+              .map((t) => choose("pick", t, x))
+              .join("") +
+            "</div>" +
+            (x.pick === "Find another source"
+              ? ""
+              : '<h2>3　What needs editing?</h2><div class="row options">' +
+                edits.map((t) => choose("edit", t, x)).join("") +
+                "</div>")) +
+        '<h2><label for=notes>Reviewer notes</label></h2><textarea dir=auto id=notes rows=3 placeholder="Why this choice? If combining sources, list the sections to keep.">' +
+        esc(x.notes) +
+        "</textarea><small id=hint></small><footer><button id=prev " +
+        (!pos ? "disabled" : "") +
+        ">← Previous</button><button id=undo>Clear this decision</button><button id=next class=primary>Next pending →</button></footer>";
+      function hint() {
+        $("hint").textContent = done(x)
+          ? "Decision recorded"
+          : x.pick === "Find another source"
+            ? "Open request · describe what the replacement should teach."
+            : x.pick === "Combine sources" && !x.notes?.trim()
+              ? "Name the sources in your notes."
+              : "Draft · choose a topic, source and editing plan, or omit the topic.";
+      }
+      hint();
+      $("notes").oninput = (e) => {
+        x.notes = e.target.value;
+        state.rows[current] = x;
+        save();
+        hint();
+        sidebar();
+      };
+      $("main").onchange = (e) => {
+        const k = e.target.name;
+        if (!k) return;
+        x[k] = e.target.value;
+        if (x.topic === "Omit") {
+          delete x.pick;
+          delete x.edit;
+        }
+        if (k === "pick") delete x.edit;
+        state.rows[current] = x;
+        save();
+        show();
+        document
+          .querySelector("input[name=" + k + "]:checked")
+          ?.focus({ preventScroll: true });
+      };
+      $("undo").onclick = () => {
+        if (confirm("Clear your answers for this reading?")) {
+          delete state.rows[current];
+          save();
+          show();
+        }
+      };
+      $("prev").onclick = () => go(filtered[pos - 1].i);
+      $("next").onclick = () => {
+        let next = filtered
+          .slice(pos + 1)
+          .concat(filtered.slice(0, pos))
+          .find((z) => matches(z) && !done(state.rows[z.i]));
+        if (next) go(next.i);
+        else
+          alert(
+            "No other pending readings in this view. Reset filters to see all readings.",
+          );
+      };
+    }
+    function go(i) {
+      current = i;
+      filtered = data.filter(r => r.i === i || matches(r));
+      document.querySelector("aside").classList.remove("open");
+      save();
+      show();
+      window.scrollTo(0, 0);
+      $("list")
+        .querySelector("[aria-pressed=true]")
+        ?.scrollIntoView({ block: "nearest" });
+    }
+    function filter() {
+      filtered = data.filter(matches);
+      if (!filtered.some((r) => r.i === current)) current = filtered[0]?.i;
+      show();
+      $("list").scrollTop = 0;
+    }
+    for (const s of new Set(data.map((r) => r.s)))
+      $("stage").add(new Option(s, s));
+    for (const k of ["stage", "mode", "q"]) $(k).oninput = filter;
+    $("clear").onclick = () => {
+      $("stage").value = $("mode").value = $("q").value = "";
+      filter();
+    };
+    $("mobile").onclick = () =>
+      document.querySelector("aside").classList.toggle("open");
+    $("list").onclick = (e) => {
+      let b = e.target.closest("button");
+      if (b) go(+b.dataset.id);
+    };
+    $("export").onclick = () => {
+      if (!state.name.trim()) {
+        alert("Enter your name before exporting.");
+        return $("who").focus();
+      }
+      let a = document.createElement("a");
+      a.href = URL.createObjectURL(
+        new Blob(
+          [
+            JSON.stringify(
+              {
+                ...state,
+                titles: Object.fromEntries(data.map((x) => [x.i, x.t])),
+              },
+              null,
+              2,
+            ),
+          ],
+          { type: "application/json" },
+        ),
+      );
+      a.download = "readings-" + state.name + ".json";
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    };
+    $("share").onclick = () => $("dialog").showModal();
+    $("close").onclick = () => $("dialog").close();
+    for (const k of ["restore", "compare"])
+      $(k).onclick = () => {
+        restore = k === "restore";
+        $("dialog").close();
+        $("file").click();
+      };
+    $("file").onchange = async (e) => {
+      try {
+        const v = JSON.parse(await e.target.files[0].text());
+        if (!valid(v) || !v.titles) throw Error();
+        if (restore) {
+          if (
+            !confirm(
+              "Replace your local decisions with the export from " +
+                v.name +
+                "?",
+            )
+          )
+            return;
+          state = v;
+          $("who").value = v.name;
+          save();
+        } else peer = v;
+        filter();
+      } catch {
+        alert("Cannot read this review. Check the file and reading titles.");
+      } finally {
+        e.target.value = "";
+      }
+    };
+    filter();
+  </script>
+</html>
