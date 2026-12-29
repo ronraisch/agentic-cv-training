@@ -16,6 +16,7 @@ jobs:
           test -x "$CHROMIUM"
           uv run --no-project --with playwright==1.55.0 --with pillow==11.3.0 python tools/check_reading_interactions.py
           uv run --no-project --with playwright==1.55.0 python tools/check_reading_wiki.py
+          uv run --no-project --with playwright==1.55.0 python tools/check_reading_desk.py
   reading-formulas:
     runs-on: ubuntu-24.04
     timeout-minutes: 20

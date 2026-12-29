@@ -290,8 +290,14 @@
       }
     }
   </style>
+  <link rel="stylesheet" href="astra-desk.css" />
   <header>
-    <strong>Reading desk</strong>
+    <div class="row">
+      <strong>Reading desk</strong
+      ><button id="course" class="course-link" aria-pressed="false">
+        Astra · Course review
+      </button>
+    </div>
     <div class="row">
       <span id="status" role="status"></span
       ><input id="who" aria-label="Your name" placeholder="Your name" /><button
@@ -309,7 +315,9 @@
     </p>
     <p>
       Compare opens their file read-only beside your answers until you reload.
-      Restore replaces your answers from a backup after confirmation.
+      Restore replaces your answers and drafts after confirmation. Exports
+      include drafts in a separate section. Compare only shows answers, never
+      drafts.
     </p>
     <div class="row">
       <button id="compare" class="primary">Compare a file</button
@@ -340,9 +348,20 @@
           <option value="f">Owner feedback</option>
           <option value="o">Needs a decision</option>
           <option value="d">Decided</option>
+          <option value="draft">Unconfirmed drafts</option>
+          <optgroup id="proposal-filters" label="Astra recommends">
+            <option value="joint">Discuss together</option>
+            <option value="facts">Check numerical claims</option>
+            <option value="Core">Core reading</option>
+            <option value="Optional">Optional reading</option>
+            <option value="Omit">Omit reading</option>
+          </optgroup>
           <option value="x">Different choices</option>
           <option value="p">Peer reviewed</option>
         </select>
+        <label class="hide-advice"
+          ><input id="blind" type="checkbox" /> Hide Astra suggestions</label
+        >
         <div class="row spaced">
           <small id="count"></small><button id="clear">Reset filters</button>
         </div>
@@ -351,6 +370,232 @@
     </aside>
     <main id="main"></main>
   </div>
+  <template id="course-overview">
+    <section class="overview">
+      <div class="lede">
+        <div class="row spaced">
+          <span class="signature">Astra · Curriculum review</span>
+          <button data-return>Return to review</button>
+        </div>
+        <h1>Plan the reading around the next experiment</h1>
+        <p class="goal">
+          Keep the four stages. Give trainees a question before they read, then
+          ask for one result that could change their mind. Make the long
+          tutorials available when the first attempt exposes a gap.
+        </p>
+        <p id="totals"></p>
+        <a href="curriculum-review.md" target="_blank" rel="noopener"
+          >Full review and evidence ↗</a
+        >
+      </div>
+      <h2>What to resolve together first</h2>
+      <p>
+        Try three choices before splitting up the list. Which geometry checks
+        belong to both teams (23)? How short can the detection example be (40)?
+        Does video restoration justify a team extension (99)?
+      </p>
+      <div class="row action-row">
+        <button class="primary" data-batch="joint">Discuss 3 readings →</button>
+        <button data-batch="facts">Check 6 numerical claims →</button>
+      </div>
+      <div class="finding">
+        <h3>Correct</h3>
+        <p>
+          Check the missing minus sign in
+          <button class="jump" data-open="33">logistic regression</button>, the
+          claimed ROC AUC floor in
+          <button class="jump" data-open="39">classification metrics</button>,
+          the baseline in
+          <button class="jump" data-open="88">face verification</button> and the
+          storage claim in <button class="jump" data-open="48">K-means</button>.
+          Also check the rounding in
+          <button class="jump" data-open="54">softmax</button> and the
+          denominator in <button class="jump" data-open="61">whitening</button>.
+        </p>
+      </div>
+      <div class="finding">
+        <h3>Reorder</h3>
+        <p>
+          Show the image axes before the polygon editor. Freeze IDs and fallback
+          reasons during CV. Teach
+          <button class="jump" data-open="35">grouped validation</button> before
+          scoring a plate, then revisit
+          <button class="jump" data-open="40">duplicate matching</button> before
+          the oriented detector.
+        </p>
+      </div>
+      <div class="finding">
+        <h3>Shorten</h3>
+        <p>
+          Use one worked detector queue and two IoU thresholds. Keep the full
+          toolkit for lookup. Prefer the
+          <button class="jump" data-open="71">architecture experiment</button>
+          over three complete CNN surveys. Use
+          <button class="jump" data-open="80">ViT</button> for patch counts and
+          position, with paper replication as an extension.
+        </p>
+      </div>
+      <div class="finding">
+        <h3>Protect</h3>
+        <p>
+          Reserve time for the cloud mask decision, an independent label audit,
+          temporal sampling, recovery after redelivery and clean notebook
+          replay. These have substantial practical consequences and few
+          dedicated entries in this list.
+        </p>
+      </div>
+      <div class="finding">
+        <h3>Choose by team</h3>
+        <p>
+          Keep depth and independent correspondence checks for both teams. Add a
+          decoder artifact example for mask work or a
+          <button class="jump" data-open="99">
+            video restoration comparison
+          </button>
+          if temporal detail matters. Retain the ordinary-camera clip baseline
+          in both paths.
+        </p>
+      </div>
+      <h2>A proposed first pass</h2>
+      <p>
+        Assume university programming experience. Check indexing, coordinates,
+        conditional probability and slopes with a small example. A trainee who
+        can solve a fresh example can skip familiar pages. Core means a selected
+        passage. Optional and Omit apply to the reading, not the underlying
+        syllabus requirement.
+      </p>
+      <div id="course-route"></div>
+      <h2>Where the current budget is tight</h2>
+      <div class="timing">
+        <p>
+          <b>16–26 h of DL study</b>Reading the 43 assigned DL pages straight
+          through could use roughly 12 hours at 200 words per minute, before
+          derivations. The proposed route leaves room for the missing
+          connections.
+        </p>
+        <p>
+          <b>7 h + 1 h for clouds</b>The index covers proposal work and
+          revision. Provisionally set aside another 4–8 active hours for the
+          baseline, evaluation and presentation. Measure active analysis
+          separately from unattended training.
+        </p>
+        <p>
+          <b>12 h + 2 h for stripes and boxes</b>Write the comparison table
+          before training. Changing the optimizer and the schedule together only
+          tests the combined recipe.
+        </p>
+        <p>
+          <b>40 min left for other reviews</b>Eight 45-minute discussions and
+          two 40-minute handovers nearly fill the eight contact hours. Decide
+          when to review projects and skills.
+        </p>
+      </div>
+      <p>
+        Reading minutes are planning estimates within existing work or study.
+        They exclude implementation and videos. They are not measured completion
+        times. See the
+        <a href="../TRAINING_INDEX.md" target="_blank" rel="noopener"
+          >stage estimates</a
+        >
+        and
+        <a href="../training/EXERCISE_INDEX.md" target="_blank" rel="noopener"
+          >exercise budget</a
+        >.
+      </p>
+      <h2>What needs a place in the route?</h2>
+      <ol class="lab-chain">
+        <li>
+          <b>Manual development.</b> Reserve the skills exercise until after the
+          manual Python review. Trace the
+          <a href="../reading/python-tools.md" target="_blank" rel="noopener"
+            >timing decorator</a
+          >
+          on a lazy result, then save and reopen one annotation.
+        </li>
+        <li>
+          <b>Alignment.</b> Check a roof point and a road point away from those
+          used to fit the warp. Try a repeated window and an occlusion in
+          <a
+            href="../reading/cv-geometry.md#checking-dense-matches"
+            target="_blank"
+            rel="noopener"
+            >dense matching</a
+          >.
+        </li>
+        <li>
+          <b>Research design.</b> Write the prediction time, eligible examples,
+          split group and denominator before opening results. Use the
+          <a href="../lessons/03-metrics-ml.md" target="_blank" rel="noopener"
+            >four-plate example</a
+          >
+          and compare the same groups.
+        </li>
+        <li>
+          <b>Model families.</b> Keep sketches of recurrent state and the four
+          generative families. Clarify that implementation is optional.
+          Introduce
+          <button class="jump" data-open="97">DETR matching</button> after
+          attention and dense prediction.
+        </li>
+        <li>
+          <b>Clouds.</b> Pair the
+          <a
+            href="../reading/dl-segmentation-head.md"
+            target="_blank"
+            rel="noopener"
+            >mask decoder</a
+          >
+          with the
+          <a
+            href="../../labs/research/04-clouds.md"
+            target="_blank"
+            rel="noopener"
+            >proposal</a
+          >. Compare two masks that save the same work but hide different
+          objects.
+        </li>
+        <li>
+          <b>Retrieval.</b> Teach
+          <button class="jump" data-open="98">RAG</button> with the local
+          example first. Keep the correct record at rank one but truncate the
+          evidence in the prompt. What stays fixed?
+        </li>
+        <li>
+          <b>Video.</b> Run the
+          <a href="../lessons/07-open-models.md" target="_blank" rel="noopener"
+            >one-hour probe</a
+          >
+          first. Shift the sample times and reverse the same frames. Sketch the
+          recurrent state before choosing a clip representation.
+        </li>
+        <li>
+          <b>Delivery.</b> Split scenes before pseudo-labeling and audit misses
+          independently. Reopen a result after a
+          <a
+            href="../../labs/research/05b-rabbitmq-sam3-detector.md"
+            target="_blank"
+            rel="noopener"
+            >worker restart</a
+          >. Hand a peer the
+          <a
+            href="../../labs/research/06-handover.md"
+            target="_blank"
+            rel="noopener"
+            >clip notebook</a
+          >
+          and compare timestamps and predictions with the service.
+        </li>
+      </ol>
+      <p class="sub">
+        Astra reviewed curriculum fit and sampled local materials. No scores or
+        syllabus entries changed. Open a reading to give your own answer or fill
+        a draft. Manual choices save as you work. A filled draft needs
+        confirmation.
+      </p>
+      <button class="primary" data-return>Return to review</button>
+    </section>
+  </template>
+  <script src="astra-recommendations.js"></script>
   <script>
     const data = [
       {
@@ -2478,22 +2723,152 @@
       filtered = [],
       restore = false,
       storage = true;
+    const recommendations = new Map(
+      (window.astraRecommendations || []).map((a) => [a.id, a]),
+    );
+    const adviceFor = (id) =>
+      $("blind").checked ? null : recommendations.get(id);
+    const feedback = (r) => recommendations.get(r.i)?.prior || r.note;
+    const decision = (x) =>
+      esc([x.topic, x.pick, x.edit].filter(Boolean).join(" · "));
+    const course = $("course");
+    const batches = { joint: [23, 40, 99], facts: [33, 39, 48, 54, 61, 88] };
+    let routePosition = null;
+    const draftFor = (id) => state.drafts?.[id];
+    const duration = (minutes) =>
+      [
+        Math.floor(minutes / 60) ? Math.floor(minutes / 60) + " h" : "",
+        minutes % 60 ? (minutes % 60) + " min" : "",
+      ]
+        .filter(Boolean)
+        .join(" ");
+    function suggestion(r) {
+      const a = adviceFor(r.i);
+      if (!a) return "";
+      return `<section class="advice" aria-label="Astra recommendation">
+        <span class="signature">Astra · Curriculum fit</span>
+        <h2 class="decision">${decision(a)}</h2>
+        <p class="placement">${esc(a.when)}${a.minutes ? " · " + duration(a.minutes) : ""} · ${link("Course context", a.lab)}</p>
+        <p>${esc(a.why)}</p><p><b>Plan</b> · ${esc(a.notes)}</p>
+        <p class="probe"><b>Try a fresh case</b> · ${esc(a.check)}</p>
+        ${draftFor(r.i) ? "" : '<div class="row spaced"><small>Review and edit the draft before confirming. Your saved answers stay in place.</small><button id="fill">Fill recommendation</button></div>'}
+      </section>`;
+    }
+    function draftPanel(saved) {
+      return `<section class="proposal-draft" aria-label="Unconfirmed draft">
+        <b class="draft-alert">Astra draft · awaiting your review</b>
+        <p>Check the choices and notes below. Only a confirmed draft becomes your answer.</p>
+        ${saved ? `<details><summary>Your previous answers are still saved</summary><p>${decision(saved)}<br>${esc(saved.notes)}</p></details>` : ""}
+        <div class="row"><button id="discard">Discard draft</button><button id="review-notes">Review notes ↓</button></div>
+      </section>`;
+    }
+    function rememberView(fragment) {
+      try {
+        history.replaceState(null, "", "#" + fragment);
+      } catch {
+        /* Some file viewers restrict navigation. */
+      }
+    }
+    function routeStats(rows) {
+      const counts = topics.map(
+        (t) => rows.filter((a) => a.topic === t).length,
+      );
+      return `${counts[0]} core · ${counts[1]} optional · ${counts[2]} to omit · ${duration(rows.reduce((n, a) => n + a.minutes, 0))}`;
+    }
+    function overview(resume = false) {
+      if (!recommendations.size) return;
+      course.setAttribute("aria-pressed", "true");
+      rememberView("course");
+      sidebar();
+      $("main").onchange = null;
+      $("main").replaceChildren($("course-overview").content.cloneNode(true));
+      const rows = [...recommendations.values()];
+      $("totals").textContent = routeStats(rows) + " of selected reading";
+      const stages = new Map(data.map((r) => [r.i, r.s]));
+      for (const stage of new Set(stages.values())) {
+        const items = rows.filter((a) => stages.get(a.id) === stage);
+        let group = "";
+        const buttons = items
+          .map((a) => {
+            const heading =
+              group === a.block ? "" : "<h3>" + esc(a.block) + "</h3>";
+            group = a.block;
+            return (
+              heading +
+              `<button data-open="${a.id}" data-kind="${a.topic}"><small>${a.id}</small>
+            <span>${esc(a.title)}<small>${esc(a.when)}</small></span>
+            <small>${a.minutes ? duration(a.minutes) : a.topic}</small></button>`
+            );
+          })
+          .join("");
+        $("course-route").insertAdjacentHTML(
+          "beforeend",
+          `<details class="order-list"><summary><b>${esc(stage)}</b><small>${routeStats(items)}</small></summary><div class="path">${buttons}</div></details>`,
+        );
+      }
+      for (const b of $("main").querySelectorAll("[data-open]"))
+        b.onclick = () => {
+          routePosition = {
+            top: window.scrollY,
+            open: Array.from(
+              document.querySelectorAll(".order-list"),
+              (d) => d.open,
+            ),
+          };
+          go(+b.dataset.open);
+        };
+      for (const b of $("main").querySelectorAll("[data-batch]"))
+        b.onclick = () => {
+          const mode = b.dataset.batch;
+          resetFilters();
+          $("blind").checked = false;
+          $("proposal-filters").disabled = false;
+          $("mode").value = mode;
+          routePosition = null;
+          go(batches[mode][0]);
+        };
+      for (const b of $("main").querySelectorAll("[data-return]"))
+        b.onclick = returnToReview;
+      if (resume && routePosition) {
+        document
+          .querySelectorAll(".order-list")
+          .forEach((d, i) => (d.open = routePosition.open[i]));
+        window.scrollTo(0, routePosition.top);
+      } else window.scrollTo(0, 0);
+      routePosition = null;
+    }
+    function returnToReview() {
+      go(current || data.find((r) => r.i === state.last)?.i || 1);
+    }
+    course.onclick = () =>
+      course.getAttribute("aria-pressed") === "true"
+        ? returnToReview()
+        : overview();
+    if (!recommendations.size) {
+      course.hidden = true;
+      $("blind").parentElement.hidden = true;
+      $("proposal-filters").disabled = true;
+    }
+
     function valid(v) {
-      if (
-        !v ||
-        typeof v.name !== "string" ||
-        !v.rows ||
-        typeof v.rows !== "object" ||
-        Array.isArray(v.rows)
-      )
+      return (
+        v &&
+        typeof v.name === "string" &&
+        validRows(v.rows, v.titles) &&
+        (v.drafts === undefined || validRows(v.drafts, v.titles))
+      );
+    }
+    function validRows(rows, titles) {
+      if (!rows || typeof rows !== "object" || Array.isArray(rows))
         return false;
-      return Object.entries(v.rows).every(([id, x]) => {
+      return Object.entries(rows).every(([id, x]) => {
         const r = data.find((r) => String(r.i) === id);
         return (
           r &&
-          (!v.titles || v.titles[id] === r.t) &&
+          (!titles || titles[id] === r.t) &&
           x &&
           typeof x === "object" &&
+          !Array.isArray(x) &&
           Object.entries(x).every(
             ([k, s]) =>
               typeof s === "string" &&
@@ -2550,11 +2925,25 @@
       done(y) &&
       ["topic", "pick", "edit"].some((k) => (x[k] || "") !== (y[k] || ""));
     function matches(r) {
+      const a = adviceFor(r.i);
       const x = state.rows[r.i],
         y = peer?.rows[r.i];
       return (
         (!$("stage").value || r.s === $("stage").value) &&
-        [r.t, r.g, r.goal, ...r.alts.flat(), x?.notes]
+        [
+          r.t,
+          r.g,
+          r.goal,
+          ...r.alts.flat(),
+          x?.notes,
+          draftFor(r.i)?.notes,
+          feedback(r),
+          a?.when,
+          a?.why,
+          a?.notes,
+          a?.check,
+          a?.block,
+        ]
           .join(" ")
           .toLowerCase()
           .includes($("q").value.trim().toLowerCase()) &&
@@ -2562,7 +2951,11 @@
           "": true,
           a: r.alts.length,
           n: !r.score,
-          f: r.note,
+          f: feedback(r),
+          draft: draftFor(r.i),
+          [a?.topic]: true,
+          joint: batches.joint.includes(r.i),
+          facts: batches.facts.includes(r.i),
           o: !done(x),
           d: done(x),
           x: different(x, y),
@@ -2588,11 +2981,19 @@
             '<button data-id="' +
             r.i +
             '" aria-pressed="' +
-            (r.i === current) +
+            (r.i === current &&
+              course.getAttribute("aria-pressed") !== "true") +
             '"><small>' +
             (different(x, y) ? "≠" : done(x) ? "✓" : r.score ? r.i : "+") +
             "</small><span>" +
             esc(r.t) +
+            (adviceFor(r.i) || draftFor(r.i)
+              ? '<small class="' +
+                (draftFor(r.i) ? "pending" : "") +
+                '">' +
+                esc(adviceFor(r.i)?.topic || "Unconfirmed") +
+                "</small>"
+              : "") +
             (r.alts.length
               ? " <small>· " + r.alts.length + " links</small>"
               : "") +
@@ -2615,6 +3016,8 @@
       );
     }
     function show() {
+      course.setAttribute("aria-pressed", "false");
+      $("main").onchange = null;
       sidebar();
       const r = filtered.find((r) => r.i === current);
       if (!r) {
@@ -2622,7 +3025,11 @@
           "<h1>No matching readings</h1><p>Reset the filters or load a colleague’s export to compare decisions.</p>";
         return;
       }
-      const x = state.rows[current] || {},
+      rememberView("reading-" + current);
+      const saved = state.rows[current],
+        draft = draftFor(current);
+      const answers = draft ? state.drafts : state.rows;
+      const x = draft || saved || {},
         y = peer?.rows[current],
         pos = filtered.indexOf(r),
         s = sources(r);
@@ -2630,7 +3037,11 @@
         '<div class=card><div class="row spaced"><b>' +
         link(n, u) +
         "</b>" +
-        (j === 0 && r.score ? link("Offline copy", r.p) : "") +
+        (j === 0 && r.score
+          ? link("Offline copy", r.p)
+          : s[j] === "Learn Git Branching"
+            ? link("Offline game", "../../readings/learn-git/index.html")
+            : "") +
         "</div><p>" +
         esc(w) +
         "</p>" +
@@ -2648,9 +3059,9 @@
         "</h1><p class=goal>" +
         esc(r.goal) +
         "</p>" +
-        (r.note
+        (feedback(r)
           ? "<div class=note><b>Earlier feedback from Nir</b><br>" +
-            esc(r.note) +
+            esc(feedback(r)) +
             "</div>"
           : "") +
         (peer
@@ -2664,11 +3075,16 @@
             ) +
             "</div>"
           : "") +
-        '<h2>1　Does the team need this topic?</h2><div class="row options">' +
+        suggestion(r) +
+        (draft ? draftPanel(saved) : "") +
+        '<h2>1　Where does this reading fit?</h2><p class="sub">Choose Omit to skip this assignment. If the topic still matters, note where to cover it.</p><div class="row options">' +
         topics.map((t) => choose("topic", t, x)).join("") +
         "</div>" +
         (x.topic === "Omit"
-          ? ""
+          ? '<p class="row">' +
+            link(r.score ? "Offline copy" : "Course notes", r.p) +
+            (r.score ? link("Original article", r.u) : "") +
+            "</p>"
           : "<h2>2　Which reading best teaches this skill?</h2><p class=sub>Open the links and skim the figures first. Some links cover just one part of the lesson.</p>" +
             card(
               r.score ? "Original article" : "Related course notes",
@@ -2679,7 +3095,13 @@
             "<details><summary>Evidence and suggested sections" +
             (r.score ? " · original median " + r.score + "/100" : "") +
             "</summary><p>" +
-            esc(r.reason === r.why ? "Terra reviewed the illustrations and text samples." : r.score ? "Terra review · " + r.why : r.why) +
+            esc(
+              r.reason === r.why
+                ? "Terra reviewed the illustrations and text samples."
+                : r.score
+                  ? "Terra review · " + r.why
+                  : r.why,
+            ) +
             "</p><p>" +
             esc(r.scope && r.scope !== r.reason ? r.scope : r.test) +
             "</p><small>Scores refer to the original assignment. All changes need a human decision.</small></details>" +
@@ -2699,10 +3121,24 @@
         esc(x.notes) +
         "</textarea><small id=hint></small><footer><button id=prev " +
         (!pos ? "disabled" : "") +
-        ">← Previous</button><button id=undo>Clear this decision</button><button id=next class=primary>Next pending →</button></footer>";
+        ">← Previous</button>" +
+        (draft
+          ? '<button class="commit-draft" id="accept">' +
+            (saved ? "Replace my saved answers" : "Confirm decision") +
+            "</button>"
+          : "<button id=undo>Clear this decision</button>") +
+        "<button id=next class=primary>Next pending →</button></footer>" +
+        (routePosition
+          ? '<button id="back-route">← Back to course review</button>'
+          : "");
+      if ($("back-route")) $("back-route").onclick = () => overview(true);
       function hint() {
+        $("hint").classList.toggle("unconfirmed", !!draft);
+        if (draft) $("accept").disabled = !done(x);
         $("hint").textContent = done(x)
-          ? "Decision recorded"
+          ? draft
+            ? "Draft only · confirm to record your decision."
+            : "Decision recorded"
           : x.pick === "Find another source"
             ? "Open request · describe what the replacement should teach."
             : x.pick === "Combine sources" && !x.notes?.trim()
@@ -2712,7 +3148,7 @@
       hint();
       $("notes").oninput = (e) => {
         x.notes = e.target.value;
-        state.rows[current] = x;
+        answers[current] = x;
         save();
         hint();
         sidebar();
@@ -2726,26 +3162,67 @@
           delete x.edit;
         }
         if (k === "pick") delete x.edit;
-        state.rows[current] = x;
+        answers[current] = x;
         save();
         show();
         document
           .querySelector("input[name=" + k + "]:checked")
           ?.focus({ preventScroll: true });
       };
-      $("undo").onclick = () => {
-        if (confirm("Clear your answers for this reading?")) {
-          delete state.rows[current];
+      if ($("fill"))
+        $("fill").onclick = () => {
+          const { topic, pick, edit, notes } = adviceFor(current);
+          state.drafts ??= {};
+          state.drafts[current] =
+            topic === "Omit" ? { topic, notes } : { topic, pick, edit, notes };
           save();
           show();
-        }
-      };
+          $("main")
+            .querySelector(".proposal-draft")
+            .scrollIntoView({ block: "start" });
+        };
+      if (draft) {
+        $("review-notes").onclick = () => $("notes").focus();
+        $("discard").onclick = () => {
+          if (
+            !confirm(
+              "Discard this draft and any edits to it? Your saved answers will stay.",
+            )
+          )
+            return;
+          delete state.drafts[current];
+          save();
+          show();
+        };
+        $("accept").onclick = () => {
+          if (
+            !done(x) ||
+            (saved &&
+              !confirm(
+                "Replace your previous answers and notes for this reading with the draft?",
+              ))
+          )
+            return;
+          state.rows[current] = { ...x };
+          delete state.drafts[current];
+          save();
+          show();
+          $("hint").scrollIntoView({ block: "center" });
+        };
+      } else
+        $("undo").onclick = () => {
+          if (confirm("Clear your answers for this reading?")) {
+            delete state.rows[current];
+            save();
+            show();
+          }
+        };
       $("prev").onclick = () => go(filtered[pos - 1].i);
       $("next").onclick = () => {
         let next = filtered
           .slice(pos + 1)
           .concat(filtered.slice(0, pos))
-          .find((z) => matches(z) && !done(state.rows[z.i]));
+          .find((z) => matches(z) && (draftFor(z.i) || !done(state.rows[z.i])));
         if (next) go(next.i);
         else
           alert(
@@ -2755,7 +3232,8 @@
     }
     function go(i) {
       current = i;
-      filtered = data.filter(r => r.i === i || matches(r));
+      if (!data.some((r) => r.i === i && matches(r))) resetFilters();
+      filtered = data.filter((r) => r.i === i || matches(r));
       document.querySelector("aside").classList.remove("open");
       save();
       show();
@@ -2773,8 +3251,17 @@
     for (const s of new Set(data.map((r) => r.s)))
       $("stage").add(new Option(s, s));
     for (const k of ["stage", "mode", "q"]) $(k).oninput = filter;
-    $("clear").onclick = () => {
+    function resetFilters() {
       $("stage").value = $("mode").value = $("q").value = "";
+    }
+    $("blind").onchange = () => {
+      $("proposal-filters").disabled = $("blind").checked;
+      if ($("proposal-filters").querySelector("option:checked"))
+        $("mode").value = "";
+      filter();
+    };
+    $("clear").onclick = () => {
+      resetFilters();
       filter();
     };
     $("mobile").onclick = () =>
@@ -2823,13 +3310,15 @@
         if (restore) {
           if (
             !confirm(
-              "Replace your local decisions with the export from " +
+              "Replace your local decisions and drafts with the export from " +
                 v.name +
                 "?",
             )
           )
             return;
           state = v;
+          current = data.find((r) => r.i === v.last)?.i || current;
+          resetFilters();
           $("who").value = v.name;
           save();
         } else peer = v;
@@ -2840,6 +3329,12 @@
         e.target.value = "";
       }
     };
-    filter();
+    const initial = location.hash.slice(1);
+    const requested = data.find((r) => "reading-" + r.i === initial);
+    if (requested) current = requested.i;
+    if (initial === "course" && recommendations.size) {
+      filtered = data.slice();
+      overview();
+    } else filter();
   </script>
 </html>

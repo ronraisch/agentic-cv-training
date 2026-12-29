@@ -1,5 +1,7 @@
 # Next reading comparisons
 
+Start with [Astra’s course review](reading-review.html#course) for the proposed order and all 100 recommendations. The [curriculum review](curriculum-review.md) explains timing, coverage gaps and claims to check. A filled recommendation stays a draft until you confirm it.
+
 After human selection, follow the [offline publishing guide](offline-reading-wiki.md).
 
 Open the [review desk](reading-review.html) in a browser from your checkout. Use **Export mine** to share your decisions. **Compare or restore → Compare a file** displays a second review without replacing yours. Keep exports outside Git. For supporting evidence see the [initial screen](terra-screen.md), [16 closer inspections](terra-depth.md) and [29 section recommendations](terra-scope.md).
