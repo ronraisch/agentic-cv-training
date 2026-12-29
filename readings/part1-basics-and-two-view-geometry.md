@@ -1,5 +1,6 @@
 <!-- reading-navigation -->
 [← Previous · Finding Lane Lines on the Road](finding-lane-lines-on-the-road.md) · [Contents](README.md) · [Next · Multiple View Geometry — Part 2: Reconstruction and Estimation →](part2-reconstruction-and-estimation.md)
+> Recommended first · [Read the illustrated walkthrough](part1-basics-and-two-view-geometry.html)
 <!-- /reading-navigation -->
 
 > [Original](https://www.robots.ox.ac.uk/~az/tutorials/cvpr03_part1.pdf) · Andrew Zisserman and Marc Pollefeys · CVPR 2003 · Supplied Markdown edition, part 1 of 2.

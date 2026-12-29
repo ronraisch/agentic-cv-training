@@ -17,6 +17,31 @@ h1,h2,h3{line-height:1.25}html{overflow-wrap:anywhere}iframe{width:100%;border:0
 """
 
 
+def filter_article(html: str) -> str:
+    """Keep the worked results and remove notebook display metadata."""
+    html = re.sub(
+        r'<pre class="text"><code>(?:interactive\(children=|\[?&lt;matplotlib\.|LogisticRegression\(\)).*?</code></pre>',
+        "",
+        html,
+        flags=re.S,
+    )
+    return (
+        html.replace("Try thinking about it before running the cells below.", "Predict the sign before looking at the plot.")
+        .replace(
+            "(Execute the following cell, but don't try to read it; its purpose is to generate an example.)",
+            "Move the window across the square one pixel at a time. Count how many white pixels it covers at each step.",
+        )
+        .replace(
+            "We are actually going to be using the pattern of plotting multiple images side by side quite often, so we are going to make the following helper function:",
+            "In the side-by-side comparisons below, follow the same edge from the original image to the filtered one.",
+        )
+        .replace("Commutativity and assortativity of filters", "Commutativity and associativity of filters")
+        .replace("Let's go to back to basics", "Let's go back to basics")
+        .replace("Look up the documentation of <code>scipy.ndimage.convolve</code>. Apply the same convolution, but using a different <code>mode=</code> keyword argument to avoid the edge effects we see here.", "At a constant gray border, compare padding with zeros to reflecting the image. Which preserves the original intensity? In <code>scipy.ndimage.convolve</code>, the boundary rule is called <code>mode</code>.")
+        .replace("<code>scikit-image</code> also provides more sophisticated denoising filters:", "Compare the original, the median filter and total variation denoising. Look at the smooth areas and the rims of the coins separately.")
+    )
+
+
 def generate(path):
     name = path.stem
     if name.startswith("mit-"):
@@ -46,6 +71,9 @@ def generate(path):
         link = f'<p><a href="{demo.name}">Open the interactive figures offline</a></p>'
         html = html.replace("</h1>", "</h1>" + link, 1)
     style = STYLE
+    if name == "1-image-filters":
+        html = filter_article(html)
+        style += "main:has(#show-python:not(:checked)) div.sourceCode{display:none}"
     if name in {"part1-basics-and-two-view-geometry", "part2-reconstruction-and-estimation"}:
         style += "@font-face{font-family:GeometryMath;src:url('visuals/DejaVuMathTeXGyre.ttf')}math{font-family:GeometryMath,math}"
     font = (

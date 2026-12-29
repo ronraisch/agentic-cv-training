@@ -1,0 +1,1287 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>AI Coding Dictionary</title>
+<link rel="stylesheet" href="../reader.css"><script defer src="../related.js"></script><script defer src="../reader.js" data-stage="Reference"></script></head>
+<body><main><p><a href="../../README.html">Reading index</a> · <a href="https://github.com/mattpocock/dictionary-of-ai-coding/blob/8a56b8ae80dd184f83a958e898516bff52653633/README.md">Original online</a> · github.com</p>
+<h1 id="ai-coding-dictionary">AI Coding Dictionary</h1>
+<p><strong>AI coding can feel like it's just for experts</strong>. Unexplained jargon. Mysterious failures. Bills that don't seem to match the work.</p>
+<p>It isn't, really. A lot of the confusion is manufactured: <strong>there's a whole VC-funded economy that benefits from keeping it hard to understand</strong>.</p>
+<p>The basic terms of engagement are learnable in an afternoon. Once you have them, the whole thing stops feeling like guesswork.</p>
+<p>Why does context degrade? Why is the bill so high? Why does the same prompt behave differently from one day to the next?</p>
+<p>Each has a clean answer, once someone tells you the words to use.</p>
+<p>That's what this dictionary is for. <strong>The vocabulary of AI coding, translated into plain English</strong>.</p>
+<p><strong>Want more than the vocabulary?</strong> Join 62,000+ developers at <strong><a href="https://www.aihero.dev/s/dictionary-newsletter">aihero.dev/newsletter</a></strong> for my latest skills, thinking on AI engineering, and the resources that'll keep you ahead of the curve.</p>
+<hr/>
+<h2 id="table-of-contents">Table of contents</h2>
+<details>
+<summary>Section 1 — The Model</summary>
+<ul>
+<li><a href="#ai">AI</a></li>
+<li><a href="#model">Model</a></li>
+<li><a href="#parameters">Parameters</a></li>
+<li><a href="#training">Training</a></li>
+<li><a href="#inference">Inference</a></li>
+<li><a href="#effort">Effort</a></li>
+<li><a href="#token">Token</a></li>
+<li><a href="#next-token-prediction">Next-token prediction</a></li>
+<li><a href="#non-determinism">Non-determinism</a></li>
+<li><a href="#model-provider">Model provider</a></li>
+<li><a href="#harness">Harness</a></li>
+<li><a href="#model-provider-request">Model provider request</a></li>
+<li><a href="#input-tokens">Input tokens</a></li>
+<li><a href="#output-tokens">Output tokens</a></li>
+<li><a href="#prefix-cache">Prefix cache</a></li>
+<li><a href="#cache-tokens">Cache tokens</a></li>
+</ul>
+</details>
+<details>
+<summary>Section 2 — Sessions, Context Windows &amp; Turns</summary>
+<ul>
+<li><a href="#stateless">Stateless</a></li>
+<li><a href="#context">Context</a></li>
+<li><a href="#context-window">Context window</a></li>
+<li><a href="#stateful">Stateful</a></li>
+<li><a href="#agent">Agent</a></li>
+<li><a href="#system-prompt">System prompt</a></li>
+<li><a href="#session">Session</a></li>
+<li><a href="#turn">Turn</a></li>
+</ul>
+</details>
+<details>
+<summary>Section 3 — Tools &amp; Environment</summary>
+<ul>
+<li><a href="#environment">Environment</a></li>
+<li><a href="#filesystem">Filesystem</a></li>
+<li><a href="#tool">Tool</a></li>
+<li><a href="#tool-call">Tool call</a></li>
+<li><a href="#tool-result">Tool result</a></li>
+<li><a href="#mcp">MCP</a></li>
+<li><a href="#permission-request">Permission request</a></li>
+<li><a href="#permission-mode">Permission mode</a></li>
+<li><a href="#agent-mode">Agent mode</a></li>
+<li><a href="#sandbox">Sandbox</a></li>
+</ul>
+</details>
+<details>
+<summary>Section 4 — Failure Modes</summary>
+<ul>
+<li><a href="#sycophancy">Sycophancy</a></li>
+<li><a href="#hallucination">Hallucination</a></li>
+<li><a href="#parametric-knowledge">Parametric knowledge</a></li>
+<li><a href="#knowledge-cutoff">Knowledge cutoff</a></li>
+<li><a href="#contextual-knowledge">Contextual knowledge</a></li>
+<li><a href="#attention-relationship">Attention relationship</a></li>
+<li><a href="#attention-budget">Attention budget</a></li>
+<li><a href="#attention-degradation">Attention degradation</a></li>
+<li><a href="#smart-zone">Smart zone</a></li>
+</ul>
+</details>
+<details>
+<summary>Section 5 — Handoffs</summary>
+<ul>
+<li><a href="#clearing">Clearing</a></li>
+<li><a href="#handoff">Handoff</a></li>
+<li><a href="#primary-source">Primary source</a></li>
+<li><a href="#secondary-source">Secondary source</a></li>
+<li><a href="#handoff-artifact">Handoff artifact</a></li>
+<li><a href="#spec">Spec</a></li>
+<li><a href="#ticket">Ticket</a></li>
+<li><a href="#compaction">Compaction</a></li>
+<li><a href="#autocompact">Autocompact</a></li>
+</ul>
+</details>
+<details>
+<summary>Section 6 — Memory and Steering</summary>
+<ul>
+<li><a href="#memory-system">Memory system</a></li>
+<li><a href="#agentsmd">AGENTS.md</a></li>
+<li><a href="#progressive-disclosure">Progressive disclosure</a></li>
+<li><a href="#context-pointer">Context pointer</a></li>
+<li><a href="#skill">Skill</a></li>
+<li><a href="#subagent">Subagent</a></li>
+<li><a href="#home-repo">Home Repo</a></li>
+</ul>
+</details>
+<details>
+<summary>Section 7 — Patterns of Work</summary>
+<ul>
+<li><a href="#human-in-the-loop">Human-in-the-loop</a></li>
+<li><a href="#afk">AFK</a></li>
+<li><a href="#automated-check">Automated check</a></li>
+<li><a href="#automated-review">Automated review</a></li>
+<li><a href="#human-review">Human review</a></li>
+<li><a href="#vibe-coding">Vibe coding</a></li>
+<li><a href="#design-concept">Design concept</a></li>
+<li><a href="#grilling">Grilling</a></li>
+<li><a href="#prototyping">Prototyping</a></li>
+<li><a href="#dx">DX</a></li>
+<li><a href="#ax">AX</a></li>
+<li><a href="#software-factory">Software factory</a></li>
+<li><a href="#dark-factory">Dark factory</a></li>
+</ul>
+</details>
+<h2 id="section-1--the-model">Section 1 — The Model</h2>
+<h3 id="ai">AI</h3>
+<p>A moving label, not a technology. "AI" doesn't name a fixed thing the way <a href="#model">model</a> or <a href="#token">token</a> does — it points at whatever computers can newly, impressively do. Right now it points at large language models. It has pointed at very different things before:</p>
+<table>
+<thead>
+<tr>
+<th>Era</th>
+<th>What "AI" meant</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1950s</td>
+<td>Symbolic reasoning — theorem provers, checkers programs.</td>
+</tr>
+<tr>
+<td>1960s–70s</td>
+<td>Rule-based symbolic programs — ELIZA, SHRDLU.</td>
+</tr>
+<tr>
+<td>1980s</td>
+<td>Expert systems — thousands of hand-written if-then rules encoding human expertise.</td>
+</tr>
+<tr>
+<td>1990s</td>
+<td>Game-tree search — Deep Blue beating Kasparov (1997). Researchers avoided the word "AI" entirely</td>
+</tr>
+<tr>
+<td>2000s</td>
+<td>Statistical machine learning — spam filters, recommenders. Still sold as "machine learning", not "AI"</td>
+</tr>
+<tr>
+<td>2010s</td>
+<td>Deep learning — image recognition (AlexNet, 2012), AlphaGo (2016).</td>
+</tr>
+<tr>
+<td>2020s</td>
+<td>Large language models — ChatGPT (2022) made "AI" mean chatbots</td>
+</tr>
+</tbody>
+</table>
+<p>The pointer moves by a known mechanism, sometimes called the AI effect: once a technique works reliably, it gets renamed — it's "just" search, "just" statistics — and "AI" slides forward to the next unsolved thing. The observation is old. Bertram Raphael put it this way in 1971: "AI is a collective name for problems which we do not yet know how to solve properly by computer." Larry Tesler's version, from around 1979: "Intelligence is whatever machines haven't done yet."</p>
+<p>This is why conversations about AI so often talk past each other. A claim like "AI can't reason" or "AI is overhyped" carries a hidden timestamp — it may be about expert systems, about 2010s image classifiers, or about last month's LLM, and each reference supports a different conclusion. When a discussion about AI stalls, the fix is usually to swap the word for whichever precise term is actually meant: the model, the <a href="#harness">harness</a>, the <a href="#agent">agent</a>, the <a href="#context">context</a> it was given.</p>
+<p><em>Avoid:</em> "AI" in any technical claim — name the part you mean instead. "AI coding" as a label for the practice is fine; "the AI is hallucinating" is not.</p>
+<p><em>Usage:</em></p>
+<p>"The CTO wants to know whether AI could handle the triage queue."</p>
+<p>"Translate that before scoping it — she means an LLM in a harness with access to the ticket system. 'AI' on its own isn't a spec."</p>
+<h3 id="model">Model</h3>
+<p>The <a href="#parameters">parameters</a>. <a href="#stateless">Stateless</a> — does <a href="#next-token-prediction">next-token prediction</a> and nothing else. "Claude Opus 4.x" and "GPT-5.x" are models. On its own a model can't do anything agentic; it has to be <a href="#harness">harnessed</a>.</p>
+<p>Models can't read files, run commands, browse the web, or remember yesterday — it takes <a href="#token">tokens</a> in and predicts tokens out, once per <a href="#model-provider-request">model provider request</a>. Everything that feels like an <a href="#agent">agent</a> working — choosing <a href="#tool">tools</a>, reading results, looping until the task is done — is the harness orchestrating many of those predictions in a row.</p>
+<p><a href="#model-provider">Model providers</a> ship models in tiers: a large one that's smartest but slow and expensive, and smaller ones that are faster and cheaper but less capable. Picking a tier is a real decision — heavyweight for planning and hard debugging, lightweight for mechanical changes — and harnesses let you switch mid-<a href="#session">session</a>.</p>
+<p>Being strict about the word also sharpens diagnosis. "The model is bad at this" is a specific claim — the same model in a different harness, or with a different <a href="#context">context</a>, often behaves completely differently. Before blaming the model, check what it was given: most disappointing output traces back to context or harness, not parameters.</p>
+<p><em>Usage:</em></p>
+<p>"Should we switch the model from Sonnet to Opus for the planning step?"</p>
+<p>"Try it — but the harness is doing most of the lifting on this task. The model swap won't help if the <a href="#system-prompt">system prompt</a> and tools are wrong."</p>
+<h3 id="parameters">Parameters</h3>
+<p>The numbers inside a <a href="#model">model</a> — often billions of them — tuned during <a href="#training">training</a>. Everything the model "knows" lives in them. Training sets them; <a href="#inference">inference</a> uses them unchanged. Also called <em>weights</em>.</p>
+<p>Mechanically, the parameters are what turn input into output. <a href="#next-token-prediction">Next-token prediction</a> is a giant calculation: the <a href="#token">tokens</a> in the <a href="#context-window">context window</a> go in, get multiplied through the parameters, and a prediction for the next token comes out. There is no database of facts inside the model, no code lookup table — just these numbers, arranged so that the calculation tends to produce useful output. Facts the model can recite from training, like a standard library API, are <a href="#parametric-knowledge">parametric knowledge</a>: stored in the parameters, not retrieved from anywhere.</p>
+<p>The detail worth internalising is that parameters are frozen after training. Nothing you do in a <a href="#session">session</a> changes them — no correction you make, no codebase you show it, no mistake it learns from. Every session runs on the same numbers. This is why the model is <a href="#stateless">stateless</a>, why its built-in knowledge stops at the <a href="#knowledge-cutoff">knowledge cutoff</a>, and why anything project-specific has to arrive via <a href="#context">context</a> instead. The only way parameters change is more training — which produces, in effect, a different model.</p>
+<p><em>Usage:</em></p>
+<p>"Can we fine-tune it on our codebase?"</p>
+<p>"That'd update the parameters — different model afterwards. For one project it's almost always cheaper to load the codebase as context than to retrain."</p>
+<h3 id="training">Training</h3>
+<p>The process that sets a <a href="#model">model</a>'s <a href="#parameters">parameters</a>, by exposing it to vast amounts of text and adjusting parameters to improve <a href="#next-token-prediction">next-token prediction</a>. A one-time, expensive process done by the <a href="#model-provider">model provider</a>. Encompasses both pre-training (the bulk run) and post-training (later refinements like instruction-following and safety); the distinction doesn't matter at this glossary's level.</p>
+<p>The mechanism is repetition at scale: show the model a stretch of text, have it predict the next <a href="#token">token</a>, nudge the parameters toward whatever the actual next token was, and repeat across trillions of tokens. Nothing is stored as facts or rules — everything the model "knows" is a side effect of getting better at prediction, compressed into the parameters as <a href="#parametric-knowledge">parametric knowledge</a>.</p>
+<p>Two consequences matter day to day. Training ends at a point in time, so the model has a <a href="#knowledge-cutoff">knowledge cutoff</a> — it hasn't seen the library version you upgraded to last month. And training is not something you can do: when the model doesn't know your codebase, your conventions, or your internal APIs, the fix is never "teach the model" — it's putting that material into <a href="#context">context</a>, the one input you control.</p>
+<p><em>Usage:</em></p>
+<p>"Can we get it to know our internal API?"</p>
+<p>"Not via training — that's a months-long process by the model provider. Load the API docs into context instead, that's the lever you actually have."</p>
+<h3 id="inference">Inference</h3>
+<p>Running a trained <a href="#model">model</a> to generate output — what happens on every <a href="#model-provider-request">model provider request</a>. <a href="#parameters">Parameters</a> stay fixed; the model just does <a href="#next-token-prediction">next-token prediction</a> over the <a href="#context">context</a> it's given. Cheap relative to <a href="#training">training</a>, but billed per <a href="#token">token</a> and the dominant cost of using a model.</p>
+<p>A model's life splits into two phases:</p>
+<table>
+<thead>
+<tr>
+<th>Phase</th>
+<th>When it happens</th>
+<th>What it does</th>
+<th>Parameters</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Training</td>
+<td>Once, before release</td>
+<td>Produces the parameters from a training corpus</td>
+<td>Being written</td>
+</tr>
+<tr>
+<td>Inference</td>
+<td>Every time anyone uses the model</td>
+<td>Runs the frozen parameters over your context to generate tokens</td>
+<td>Read-only</td>
+</tr>
+</tbody>
+</table>
+<p>Nothing you do at inference time writes back to the parameters — that's the reason a correction you make today doesn't stick tomorrow. The model that makes the same mistake next <a href="#session">session</a>, after you carefully explained the fix, hasn't ignored you; it's incapable of learning from the exchange. The model is <a href="#stateless">stateless</a> — continuity has to come from outside it — from the <a href="#context-window">context window</a> or a <a href="#memory-system">memory system</a>.</p>
+<p>This mechanism also explains how you're billed. Every request runs the model over the full context, so cost scales with <a href="#input-tokens">input tokens</a> and <a href="#output-tokens">output tokens</a>, and an agent making dozens of <a href="#tool">tool</a> calls pays for inference on each round trip. This is why context size is a cost question as well as a quality one.</p>
+<p><em>Usage:</em></p>
+<p>"Why does the bill scale with usage instead of being a flat license?"</p>
+<p>"You're paying for inference — every model provider request runs the model on the provider's hardware. Training already happened, but inference costs accrue per request, and a single <a href="#turn">turn</a> can expand into many requests when tools are called."</p>
+<h3 id="effort">Effort</h3>
+<p>Effort is a dial for how much reasoning a <a href="#model">model</a> does before it answers. Set per <a href="#model-provider-request">model provider request</a>, it controls the length of the thinking the model works through before it starts writing the response you see. That thinking is generated at <a href="#inference">inference</a> time like everything else; the <a href="#harness">harness</a> often hides it, but it's real work the model is doing.</p>
+<p>Higher effort costs more and runs slower. The reasoning is emitted as <a href="#token">tokens</a>, billed as <a href="#output-tokens">output tokens</a> even when you never see them, and produced one token at a time — so turning effort up lengthens the wait before the answer arrives and adds to the bill. The trade is more deliberation against speed and cost.</p>
+<p>Most harnesses expose effort as a small ladder:</p>
+<table>
+<thead>
+<tr>
+<th>Level</th>
+<th>What it's for</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Low</td>
+<td>Mechanical edits, lookups, well-specified changes with one clear path.</td>
+</tr>
+<tr>
+<td>Medium</td>
+<td>Everyday coding — the usual default.</td>
+</tr>
+<tr>
+<td>High</td>
+<td>Tricky bugs, design decisions, multi-step plans.</td>
+</tr>
+<tr>
+<td>Max</td>
+<td>The hardest problems, where a wrong answer is expensive to unwind.</td>
+</tr>
+</tbody>
+</table>
+<p>The symptom of getting it wrong cuts both ways. Set effort too low on a hard problem and you get a confident, shallow answer that skipped the reasoning the problem needed — it reads fine and is wrong in a way that costs you later. Set it to max for a one-line rename and you sit through a long think that produces nothing the lowest setting wouldn't have.</p>
+<p>Match effort to the task, not the <a href="#session">session</a>. Turn it up for the part that's genuinely hard to reason about, and back down for the rote work around it.</p>
+<p><em>Usage:</em></p>
+<p>"It keeps botching this concurrency fix — I've re-explained it three times."</p>
+<p>"Bump the effort up. That's a reasoning-heavy bug, and on the default setting it's not thinking long enough before it commits to an approach."</p>
+<h3 id="token">Token</h3>
+<p>The atomic unit a <a href="#model">model</a> reads and writes. Roughly word-sized but not exactly — common words are one token, rare or long ones split into several. <a href="#context-window">Context window</a> size, cost, and latency are all counted in tokens.</p>
+<p>Text becomes tokens via a tokenizer: a fixed vocabulary of tens of thousands of fragments, learned before <a href="#training">training</a>, that splits any input into a sequence of vocabulary entries. The model never sees characters or words — every piece of text is converted to tokens on the way in, and <a href="#next-token-prediction">next-token prediction</a> produces output one token at a time on the way out.</p>
+<p>As a rule of thumb, a token is about three-quarters of an English word, so a thousand tokens is roughly 750 words. Code is less predictable: common keywords and idioms tokenize compactly, while generated identifiers, hashes, base64 blobs, and minified output split into many tokens per "word". The pattern: text that appeared often in the tokenizer's source material gets short, efficient encodings; text that didn't gets chopped into many small pieces. A hash like <code>a3f9c2e1</code> never appeared anywhere, so it splits into many tokens, while <code>function</code> is one. This is why a small-looking file full of unusual strings can occupy a surprising share of the context window.</p>
+<p>Tokens are the unit everything else is measured in. Cost is per token — providers bill <a href="#input-tokens">input tokens</a> and <a href="#output-tokens">output tokens</a> separately. Speed is tokens per second, since output is generated one token at a time. And the context window is a fixed number of tokens, so the token count of your files decides how much fits.</p>
+<p><em>Avoid:</em> "word" — token boundaries don't match word boundaries, and tokens-per-second / tokens-per-dollar are the units that actually matter.</p>
+<p><em>Usage:</em></p>
+<p>"How big is this prompt going to be?"</p>
+<p>"Run it through the tokenizer — the schema's compact but the JSON keys are weird, so they'll split into more tokens than you think."</p>
+<h3 id="next-token-prediction">Next-token prediction</h3>
+<p>What the <a href="#model">model</a> actually does. Given a <a href="#context">context</a>, it samples one next <a href="#token">token</a>, appends it, and runs again. Every output — a sentence, a <a href="#tool-call">tool call</a>, a thousand-line file — is built one token at a time. The model has no other mode of operation.</p>
+<p>Each step works the same way: the tokens in the <a href="#context-window">context window</a> are run through the <a href="#parameters">parameters</a>, which produce a probability for every token in the vocabulary — this one is very likely next, that one less so. One token is sampled from those probabilities, appended, and the loop runs again with the slightly longer context. That sampling step is why the same prompt produces different output on different runs: <a href="#non-determinism">non-determinism</a> is built into the mechanism, not a bug layered on top.</p>
+<p>Holding onto this mechanism explains behaviour that otherwise looks strange. The model never checks whether a token is <em>true</em> before emitting it — only whether it's <em>likely</em> — which is the root of <a href="#hallucination">hallucination</a>. It commits to each token as it goes, so a confident-sounding opening sentence can steer the rest of the answer wrong. And because <a href="#output-tokens">output tokens</a> are produced strictly one at a time, generation speed puts a floor on how fast any <a href="#agent">agent</a> can work.</p>
+<p><em>Usage:</em></p>
+<p>"How does the agent 'decide' to call a tool?"</p>
+<p>"It doesn't — it's next-token prediction all the way down. The tool call is just a structured string the <a href="#harness">harness</a> parses out of the output stream."</p>
+<h3 id="non-determinism">Non-determinism</h3>
+<p>The same input can produce different output. Run a <a href="#model">model</a> twice with identical <a href="#context">context</a> and you may get two different answers — sometimes a word, sometimes a completely different approach. Nothing in your code has to change for this to happen.</p>
+<p>It's a property of how models generate text, and how <a href="#model-provider">model providers</a> serve <a href="#model-provider-request">requests</a>. During <a href="#inference">inference</a>, the model produces a probability distribution over possible next <a href="#token">tokens</a> and one is sampled from it — usually with some randomness on purpose, since always picking the most likely token produces repetitive, lower-quality text. One differently-sampled token early in a response changes every token after it, which is how a single different word becomes a completely different approach. Provider-side serving adds more variation on top: requests are batched together on shared hardware, and tiny floating-point differences between batches can tip a close call between two tokens. There's no setting you can flip to make it all go away.</p>
+<p>Expect a spread of results from an <a href="#agent">agent</a> on the same task. Most responses fall within a reasonable bell curve of quality — that's why the non-determinism is tolerable at all — but the tails are real: some days the model will feel sharp; some days it'll feel like it's lost the plot. Same task, different rolls of the dice. This has two practical consequences. Retrying is a legitimate strategy: a failed attempt is one draw from the distribution, and a fresh attempt at the same task may simply land better. And verification matters more than it would with deterministic tools — you can't test an agent's behaviour once and rely on it repeating, so <a href="#automated-check">automated checks</a> have to catch the bad draws.</p>
+<p>Be careful not to over-narrativize this. Humans are pattern-matching machines, and a string of bad runs can feel like proof that "the model got worse this week." Usually it's just the distribution.</p>
+<p><em>Usage:</em></p>
+<p>"Claude has been awful today. Did they ship a worse version?"</p>
+<p>"Probably not — model output is non-deterministic. You're going to have good days and bad days on the same task. Try again tomorrow before you go looking for a cause."</p>
+<h3 id="model-provider">Model provider</h3>
+<p>Whatever serves a <a href="#model">model</a> for <a href="#inference">inference</a>. Usually a remote service (Anthropic, OpenAI, Google), but can also be local — Ollama, LM Studio, llama.cpp running on your own machine. The <a href="#harness">harness</a> doesn't run the model itself; it asks a provider to.</p>
+<p>The provider owns the machinery: the <a href="#parameters">parameters</a> live on its hardware, and every <a href="#model-provider-request">model provider request</a> is the harness sending <a href="#token">tokens</a> over the network and getting predictions back. That makes the provider the source of a whole category of problems that get misattributed to the model or the harness — rate limits, degraded capacity, and outages all live here. When the <a href="#agent">agent</a> stalls mid-<a href="#session">session</a> or errors on every <a href="#turn">turn</a>, the provider's status page is worth checking before anything else.</p>
+<p>The provider also sets the commercial terms: per-token pricing for <a href="#input-tokens">input</a> and <a href="#output-tokens">output tokens</a>, <a href="#prefix-cache">prefix cache</a> discounts, and which models are available at all. Note that the provider and the model's maker can be different companies — Bedrock, Vertex, and OpenRouter serve other people's models.</p>
+<p>Local providers trade capability for control: the models that fit on your own hardware are far smaller than the frontier ones, but nothing leaves the machine and there's no bill per token.</p>
+<p><em>Usage:</em></p>
+<p>"Can we run this offline for the air-gapped client?"</p>
+<p>"Swap the model provider to a local one — Ollama or llama.cpp on their box. The harness doesn't care, it just hits a different endpoint."</p>
+<h3 id="harness">Harness</h3>
+<p>Everything around the <a href="#model">model</a> that turns it into an <a href="#agent">agent</a>: <a href="#tool">tools</a>, <a href="#system-prompt">system prompt</a>, <a href="#context-window">context-window management</a>, permissions, hooks. <strong>Claude.ai</strong> and <strong>Claude Code</strong> run on the same model but behave differently because their harnesses differ.</p>
+<p>The model itself only does one thing: take text in, produce text out. It can't read a file, run a command, or remember the last <a href="#turn">turn</a>. The harness supplies all of that. It assembles the <a href="#context">context</a> for each <a href="#model-provider-request">model provider request</a>, executes the <a href="#tool-call">tool calls</a> the model asks for, feeds the <a href="#tool-result">tool results</a> back in, stores the <a href="#session">session</a> history, asks you for permission before risky actions, and decides when to <a href="#compaction">compact</a>. The agent loop — model proposes, harness executes, repeat — is run by the harness.</p>
+<p>This matters for diagnosis. When behaviour differs between two products, or between yesterday and today, the model is often not the variable — the harness is. A different system prompt, a different set of tools, a changed permission default, or a new context-management strategy all change behaviour without any change to the model. It also means the harness is where most of your configuration lives: <a href="#agentsmd">AGENTS.md</a> files, permission settings, and hooks are all instructions to the harness, not the model.</p>
+<p>Examples: Claude Code, Cursor, Codex CLI — and Claude.ai, which is a chat harness rather than a coding one.</p>
+<p><em>Usage:</em></p>
+<p>"Same model, why is Claude Code editing files and Claude.ai just answering questions?"</p>
+<p>"Different harnesses — Claude Code has <a href="#filesystem">filesystem</a> tools, a different system prompt, and a permission layer. The model isn't the variable here."</p>
+<h3 id="model-provider-request">Model provider request</h3>
+<p>One round-trip from the <a href="#harness">harness</a> to the <a href="#model-provider">model provider</a>. The harness sends the current <a href="#context">context</a>; the provider returns one response (a <a href="#tool-call">tool call</a> or a final answer). A single user message can spawn many model provider requests if the <a href="#agent">agent</a> calls <a href="#tool">tools</a> — each <a href="#tool-result">tool result</a> triggers another request.</p>
+<p>Each request carries everything: the <a href="#system-prompt">system prompt</a>, the full conversation so far, every tool result. The <a href="#model">model</a> is <a href="#stateless">stateless</a>, so the provider keeps nothing between requests — request forty re-sends what request thirty-nine sent, plus one more tool result. The <a href="#prefix-cache">prefix cache</a> exists to make this repetition affordable.</p>
+<p>The request is also the unit of billing. <a href="#input-tokens">Input tokens</a>, <a href="#output-tokens">output tokens</a>, and cache discounts are all counted per request, which is why an innocuous-looking question can cost a surprising amount: the cost isn't proportional to your message, it's proportional to the number of requests times the size of the context each one carries.</p>
+<p>It's worth keeping the request distinct from the <a href="#turn">turn</a>. A turn is one exchange with you, and a single turn — "fix the failing test" — plays out as a chain of requests:</p>
+<table>
+<thead>
+<tr>
+<th>Request</th>
+<th>Model returns</th>
+<th>Harness then</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Tool call: run the tests</td>
+<td>Runs them, appends the failure output</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Tool call: read the test file</td>
+<td>Appends the file contents</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Tool call: read the source file</td>
+<td>Appends the file contents</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Tool call: edit the source file</td>
+<td>Applies the edit, appends the result</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Tool call: run the tests again</td>
+<td>Runs them, appends the pass output</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Final answer: "fixed, tests pass"</td>
+<td>Shows it to you</td>
+</tr>
+</tbody>
+</table>
+<p>Six requests for one turn — each one re-sending the whole context. When you wonder where the <a href="#token">tokens</a> went, count the requests, not the turns.</p>
+<p><em>Usage:</em></p>
+<p>"One question burned forty thousand tokens?"</p>
+<p>"Look at the tool calls — twelve grep, eight read, four edits. Each tool result spawns another model provider request, and the whole <a href="#session">session</a> prefix re-sends every time."</p>
+<h3 id="input-tokens">Input tokens</h3>
+<p><a href="#token">Tokens</a> the <a href="#harness">harness</a> sends on each <a href="#model-provider-request">model provider request</a> — the <a href="#system-prompt">system prompt</a>, the conversation history, <a href="#tool-result">tool results</a>, everything the <a href="#model">model</a> reads before it writes. Billed at a lower rate than <a href="#output-tokens">output tokens</a>, because they are less expensive to process than output tokens.</p>
+<p>When doing <a href="#ai">AI</a> coding, input tokens make up most of your bill. The model is <a href="#stateless">stateless</a>, so each <a href="#turn">turn</a> re-sends the entire <a href="#session">session</a> as input: your first message, every response, every tool result since. The input for turn fifty contains the previous forty-nine turns. A single model provider request might produce a few hundred output tokens but re-send a hundred thousand input tokens of accumulated history.</p>
+<p>The <a href="#prefix-cache">prefix cache</a> reduces the cost: history that exactly matches a previous request is billed as cheap <a href="#cache-tokens">cache tokens</a> rather than full-price input. When input costs still hurt, the fix is to shrink what gets re-sent — <a href="#clearing">clearing</a> or <a href="#compaction">compacting</a> between tasks.</p>
+<p><em>Usage:</em></p>
+<p>"Bill's high but the <a href="#agent">agent</a>'s barely writing anything."</p>
+<p>"It's the input tokens — every turn re-sends the whole session. Without the prefix cache you re-pay for the history each request."</p>
+<h3 id="output-tokens">Output tokens</h3>
+<p><a href="#token">Tokens</a> the <a href="#model">model</a> generates back. Billed at a higher rate than <a href="#input-tokens">input tokens</a> — commonly around five times the rate — since they cost more compute to produce.</p>
+<p>Everything the model writes counts: the prose you read, the code it emits, <a href="#tool-call">tool calls</a>, and any extended thinking the model does before answering. That last one surprises people — reasoning tokens are billed as output even when the <a href="#harness">harness</a> often doesn't show them to you, and turning up <a href="#effort">effort</a> spends more of them.</p>
+<p>Output tokens also set the pace of a <a href="#session">session</a>. The model reads input quickly but generates output one token at a time, so when a <a href="#turn">turn</a> feels slow, it's almost always the output being written, not the input being read. A long wait usually means a long answer is coming.</p>
+<p><em>Usage:</em></p>
+<p>"The refactor session is burning through credit even though the inputs are small."</p>
+<p>"Agent's rewriting whole files instead of patching. Output tokens cost roughly five times the input rate — get it emitting edits and the bill drops."</p>
+<h3 id="prefix-cache">Prefix cache</h3>
+<p>The <a href="#model-provider">provider</a>-side store that lets consecutive <a href="#model-provider-request">model provider requests</a> skip re-processing a shared prefix. When the start of a request matches the start of a recent one — same <a href="#system-prompt">system prompt</a>, same history up to some point — the provider reuses its prior work and bills those <a href="#token">tokens</a> as <a href="#cache-tokens">cache tokens</a> at a much lower rate.</p>
+<p>The cache pays off because sessions grow append-only. Every request re-sends the whole history as <a href="#input-tokens">input tokens</a> (see that entry for why), and in a normal <a href="#session">session</a> the history only changes at the end — each request is the previous one plus a few new messages. The provider processes the long shared beginning once, stores the result, and picks up from where the prefix ends. Without the cache, a 50-<a href="#turn">turn</a> session would pay to re-process turn one fifty times.</p>
+<p>Caches also expire. How long an entry stays warm varies per model provider — typically minutes, not hours. Leave a session idle past the window and the next request rebuilds the prefix at full price once before caching resumes. This is mostly a <a href="#harness">harness</a> builder's concern; as a user, the visible effect is that requests after a long pause cost more than the ones before it.</p>
+<p><em>Usage:</em></p>
+<p>"Why did the bill spike halfway through the session?"</p>
+<p>"Harness started injecting the current time into the system prompt every turn. Prefix cache breaks at the first changed token, so every request after that billed at full rate."</p>
+<h3 id="cache-tokens">Cache tokens</h3>
+<p><a href="#input-tokens">Input tokens</a> the <a href="#model-provider">provider</a> has cached from a previous <a href="#model-provider-request">model provider request</a> so it doesn't have to re-process them. When consecutive requests share a prefix, the provider reuses the work via its <a href="#prefix-cache">prefix cache</a> and bills the cached portion at a much lower rate. The lever that makes long <a href="#session">sessions</a> affordable — without it, every <a href="#turn">turn</a> re-pays for the whole history.</p>
+<p>The reason this matters is how sessions are billed. The <a href="#model">model</a> is <a href="#stateless">stateless</a>, so every request resends the entire conversation — <a href="#system-prompt">system prompt</a>, every message, every <a href="#tool-result">tool result</a> — as input tokens. By turn fifty, each request carries fifty turns of history, and you'd pay full rate on all of it, every time. The cache changes the maths: tokens the provider has already processed in an identical prefix are billed as cache tokens, often at a tenth of the input rate or less. On a long session, most of what you send is cache tokens, and the bill stays sane.</p>
+<p>An example shows when tokens are cached and when they're not. Each letter stands for a block of conversation content; each request sends the conversation so far:</p>
+<table>
+<thead>
+<tr>
+<th>Request sends</th>
+<th>Cached</th>
+<th>Billed at full rate</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>AB</code></td>
+<td>nothing</td>
+<td><code>AB</code></td>
+<td>First request — nothing to match against</td>
+</tr>
+<tr>
+<td><code>ABC</code></td>
+<td><code>AB</code></td>
+<td><code>C</code></td>
+<td><code>AB</code> is an exact prefix of the previous request</td>
+</tr>
+<tr>
+<td><code>ABCD</code></td>
+<td><code>ABC</code></td>
+<td><code>D</code></td>
+<td>Prefix still intact</td>
+</tr>
+<tr>
+<td><code>AXCD</code></td>
+<td><code>A</code></td>
+<td><code>XCD</code></td>
+<td>An edit changed <code>B</code> to <code>X</code>; the match fails there</td>
+</tr>
+</tbody>
+</table>
+<p>The cache is fragile in a specific way: it matches exact prefixes. If anything changes earlier in the conversation — the <a href="#harness">harness</a> reorders content, a timestamp updates, a file's representation shifts — the cache misses from that point onward and everything after it is billed at full input rate. Caches also expire after a few minutes of inactivity, so a session resumed after a long pause re-pays its history once. When a session's cost jumps without an obvious cause, compare cache tokens to input tokens in the usage report — a broken cache shows up there first.</p>
+<p><em>Usage:</em></p>
+<p>"Cost on long sessions is brutal — eight bucks for a refactor."</p>
+<p>"Check the cache tokens. If the harness is reordering the system prompt or files between turns, the prefix breaks and you re-pay full input rate every request."</p>
+<h2 id="section-2--sessions-context-windows--turns">Section 2 — Sessions, Context Windows &amp; Turns</h2>
+<h3 id="stateless">Stateless</h3>
+<p>Carries no information forward. The <a href="#model">model</a> is stateless across <a href="#model-provider-request">model provider requests</a> — each request resends the full <a href="#context-window">context window</a>, because the model has no way to see anything else. An <a href="#agent">agent</a> is stateless across <a href="#session">sessions</a> by default: a new session starts empty, with no trace of prior ones. Counterpart to <a href="#stateful">stateful</a>.</p>
+<p>The model itself is permanently stateless: its <a href="#parameters">parameters</a> are frozen after <a href="#training">training</a>, and nothing you do at <a href="#inference">inference</a> changes them. The model doesn't learn from your corrections, doesn't remember being told the same thing yesterday, and isn't getting to know you — however much the conversation feels otherwise. The feeling of continuity within a session is manufactured by the <a href="#harness">harness</a>, which keeps the transcript and re-sends it with every request. The model isn't remembering the conversation; it's re-reading it.</p>
+<p>The practical consequence: if you want something remembered across sessions, you have to write it down somewhere the agent will read it back. That's what <a href="#agentsmd">AGENTS.md</a> files, <a href="#memory-system">memory systems</a>, and <a href="#handoff-artifact">handoff artifacts</a> are — files that get loaded into the <a href="#context">context</a> of future sessions, standing in for the memory the model doesn't have. When the agent keeps making a mistake you've corrected before, the question isn't why it didn't learn — it can't — but where that correction should be written down so every future session reads it.</p>
+<p><em>Usage:</em></p>
+<p>"Why does it forget the convention every time I <a href="#clearing">clear</a>?"</p>
+<p>"The model's stateless — the new session starts empty. If you want it carried, write it to AGENTS.md or a memory file the harness loads at session start."</p>
+<h3 id="context">Context</h3>
+<p>The relevant information the <a href="#agent">agent</a> has access to right now. The abstract noun — not the raw input the model sees (that's the <a href="#context-window">context window</a>), not the running history (that's the <a href="#session">session</a>), but <em>what the agent knows that's pertinent to the task</em>. "Loading something into context" means making it part of this set; "context engineering" is the discipline of curating it.</p>
+<p>The three terms separate cleanly:</p>
+<table>
+<thead>
+<tr>
+<th>Term</th>
+<th>What it names</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Context</td>
+<td>The task-relevant information the agent currently has</td>
+</tr>
+<tr>
+<td>Context window</td>
+<td>The literal <a href="#token">token</a> sequence the model sees per request</td>
+</tr>
+<tr>
+<td>Session</td>
+<td>The running conversation the <a href="#harness">harness</a> stores</td>
+</tr>
+</tbody>
+</table>
+<p>The separation matters because context is a measure of quality, not quantity. A context window can be nearly full and the context still poor — thousands of tokens of stale tool output, none of it about the task at hand. It can also be nearly empty and the context excellent: the one type definition the task turns on.</p>
+<p>Most day-to-day failures trace back to context. When the agent invents an API, contradicts a decision, or guesses at a schema, the first question is what was in context when it did — usually the relevant fact was never loaded, or was buried under <a href="#attention-degradation">attention degradation</a>. The fix is curation: load what the task needs, keep out what it doesn't.</p>
+<p><em>Usage:</em></p>
+<p>"It keeps inventing fields that aren't in the type."</p>
+<p>"The type file isn't in context — it's reading the call sites and guessing. Read the definition in first."</p>
+<h3 id="context-window">Context window</h3>
+<p>Everything the <a href="#model">model</a> sees on each <a href="#model-provider-request">model provider request</a>. Finite, model-specific, and the <em>only</em> surface through which the model perceives anything.</p>
+<p>It's a single sequence of <a href="#token">tokens</a>: the <a href="#system-prompt">system prompt</a>, the conversation so far, every <a href="#tool-result">tool result</a> the <a href="#harness">harness</a> has fed back in. If something is in that sequence, the model can use it; if it isn't, the model doesn't know it exists — not your codebase, not the file you edited yesterday, not the instruction you gave three sessions ago. Anything outside the window has to be brought in, usually via a <a href="#tool-call">tool call</a>, before it can affect anything.</p>
+<p>Finite means it fills up. Every turn appends more — your messages, the model's responses, tool results — and a long <a href="#session">session</a> will eventually hit the limit, forcing <a href="#compaction">compaction</a> or <a href="#clearing">clearing</a>. It also means everything in the window competes: each token you load is one less available for the rest, and content you didn't need still occupies the model's <a href="#attention-budget">attention</a>. The practical stance is to treat the window as a budget — load what the task needs, leave the rest out.</p>
+<p><em>Avoid:</em> "memory" — the context window is working state and doesn't persist across sessions. <a href="#memory-system">Memory</a> is a separate concept layered on top.</p>
+<p><em>Usage:</em></p>
+<p>"Can I just paste the whole monorepo into the prompt?"</p>
+<p>"The context window's 200k tokens — that's maybe a fifth of the repo. Pick the files the task touches, leave the rest behind a tool call."</p>
+<h3 id="stateful">Stateful</h3>
+<p>Carries information forward. A <a href="#session">session</a> is stateful across <a href="#turn">turns</a> — <a href="#context">context</a> accumulates as the session runs, which is why long sessions drift into the <a href="#smart-zone">dumb zone</a>. An <a href="#agent">agent</a> can be made stateful across <strong>sessions</strong> by adding a <a href="#memory-system">memory system</a> that persists information into the <a href="#environment">environment</a> and reloads it at the start of future sessions. The <a href="#model">model</a> is never stateful; any apparent continuity is the <a href="#harness">harness</a> re-feeding context. Counterpart to <a href="#stateless">stateless</a>.</p>
+<p>Where state lives at each layer:</p>
+<table>
+<thead>
+<tr>
+<th>Layer</th>
+<th>Stateful?</th>
+<th>How</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Model</td>
+<td>Never</td>
+<td><a href="#parameters">Parameters</a> are frozen; it sees only what's in each request</td>
+</tr>
+<tr>
+<td>Session</td>
+<td>Across turns</td>
+<td>The harness appends every message and <a href="#tool-result">tool result</a> to the context</td>
+</tr>
+<tr>
+<td>Harness</td>
+<td>Across sessions</td>
+<td>Memory files, <a href="#agentsmd">AGENTS.md</a>, <a href="#handoff-artifact">handoff artifacts</a> — written down, reloaded later</td>
+</tr>
+<tr>
+<td>Environment</td>
+<td>Always</td>
+<td>Files persist whether or not any session is running</td>
+</tr>
+</tbody>
+</table>
+<p>Each layer's statefulness is built by re-reading something stored a layer below: the session feels continuous because the harness re-sends the message history to the stateless model, and the agent remembers across sessions because the harness re-loads files from the environment. No state is ever stored in the model itself.</p>
+<p>State isn't always wanted. Everything carried forward influences what comes next, so a wrong assumption made early in a session is carried forward too. <a href="#clearing">Clearing</a> is the deliberate act of throwing session state away and starting from what's written down.</p>
+<p><em>Usage:</em></p>
+<p>"It remembered my preferences from yesterday — does that mean the model learned them?"</p>
+<p>"No, the agent's stateful because the harness wrote them to a memory file and reloaded them at session start. The model itself saw nothing of yesterday."</p>
+<h3 id="agent">Agent</h3>
+<p>A <a href="#model">model</a> <a href="#harness">harnessed</a> with <a href="#tool">tools</a>, a <a href="#system-prompt">system prompt</a>, and a <a href="#context-window">context window</a>, that takes <a href="#turn">turns</a> with a user. <em>Claude Code is an agent. Cursor is an agent. Claude.ai is an agent.</em> An agent is what you actually talk to — it's the model in motion, configured for a purpose.</p>
+<p>Unlike most terms in this dictionary, "agent" doesn't name a mechanical part. The model is a file of <a href="#parameters">parameters</a>; the harness is software you can point at. The agent is neither — it's the unit you're speaking to. People anthropomorphize <a href="#ai">AI</a> constantly, and the agent is the anthropomorphized unit: the thing you delegate to, the thing that reads your message and answers, the "it" in "it broke the build again". When you say the agent did something, you mean the model-plus-harness did it, but you're addressing the combination as a single actor.</p>
+<p>The idea is older than this wave of AI. Software agents — programs you delegate a goal to, which act on your behalf — have been a concept for as long as AI has.</p>
+<p><em>Avoid:</em> "the AI", "the bot" (too vague — they hide whether you mean the parameters or the harnessed thing).</p>
+<p><em>Usage:</em></p>
+<p>"Which agent are you using for the migration?"</p>
+<p>"Claude Code locally, Cursor for the UI work — same model underneath, different harnesses."</p>
+<h3 id="system-prompt">System prompt</h3>
+<p>The instructions the <a href="#harness">harness</a> prepends to every <a href="#model-provider-request">model provider request</a> — the <a href="#agent">agent</a>'s standing brief: who it is, how to behave, which <a href="#tool">tools</a> it can call, what conventions to follow. Usually stable across a <a href="#session">session</a>.</p>
+<p>The system prompt is written by the harness vendor, not by you, and in coding harnesses it's big — often tens of thousands of <a href="#token">tokens</a> of behavioural rules, tool descriptions, and edge-case handling, all paid as <a href="#input-tokens">input tokens</a> on every <a href="#turn">turn</a>. Your own standing instructions ride along with it: files like <a href="#agentsmd">AGENTS.md</a> are loaded next to the system prompt at the start of the session, so the <a href="#model">model</a> reads the vendor's brief and yours together before it ever sees your message.</p>
+<p>Because it's identical on every request, it forms the start of the <a href="#prefix-cache">prefix cache</a> — which is part of why harnesses keep it fixed for a whole session rather than editing it as they go.</p>
+<p>Models are trained to prioritise the system prompt over user messages. So when an agent insists on a convention you never asked for, or formats output in a way you can't shake, it's usually obeying its system prompt — and your message is losing the argument. Some harnesses are customisable: they give you full access to the system prompt, so you can read what the agent is actually being told and change it.</p>
+<p><em>Usage:</em></p>
+<p>"Two harnesses, same model, totally different behavior on the same prompt."</p>
+<p>"Different system prompts. One's tuned for terse code edits, the other for explaining — that's where the divergence lives, before your message even arrives."</p>
+<h3 id="session">Session</h3>
+<p>One bounded run of interaction with an <a href="#agent">agent</a>. Starts empty, accumulates messages, <a href="#tool-result">tool results</a>, and files read, and ends when <a href="#clearing">cleared</a>, closed, or <a href="#compaction">compacted</a> into a fresh session. The session is what <em>fills</em> the <a href="#context-window">context window</a>: if the context window is the box, the session is the stuff slowly filling it up. Work too large for a single context window must be split across sessions.</p>
+<p>The session's message history is the agent's working memory. The <a href="#model">model</a> is <a href="#stateless">stateless</a>, so everything it appears to remember — what you asked for, what the tests said, what it decided three turns ago — is in the message history, re-sent with every <a href="#model-provider-request">model provider request</a>. Whatever isn't in the session doesn't exist for the agent.</p>
+<p>That memory ends with the session. A new session starts from nothing: the agent that knew your codebase well at the end of yesterday's session knows none of it this morning. What survives is the <a href="#filesystem">filesystem</a> — files written during one session can be read by the next, which is what <a href="#handoff">handoffs</a>, <a href="#memory-system">memory systems</a>, and <a href="#agentsmd">AGENTS.md</a> rely on.</p>
+<p>You choose where a session ends. Everything in a session influences every later <a href="#turn">turn</a>, so unrelated tasks done in one session leave residue that colours the next answer. One task per session keeps the context relevant; finishing a task is a natural point to clear.</p>
+<p><em>Usage:</em></p>
+<p>"How long can one session run before it falls apart?"</p>
+<p>"Depends on the work — a focused refactor stays sharp longer than open-ended research. Once the session bloats, hand off or compact, don't push through."</p>
+<h3 id="turn">Turn</h3>
+<p>One user message plus everything the <a href="#agent">agent</a> does in response, up until it yields back to the user. Contains one or more <a href="#model-provider-request">model provider requests</a> — many, if the agent calls <a href="#tool">tools</a>. A clarifying question closes the turn; your reply opens the next one. The hierarchy is <a href="#session">session</a> <strong>&gt; Turn &gt; Model provider request</strong>.</p>
+<p>What makes the turn worth naming is that its length is the agent's decision, not yours. You hand over one message; the agent decides how many tool calls to chain before yielding. A turn can be a one-sentence answer or twenty minutes of reading, editing, and running tests. That's the same property from two angles: long turns are what make <a href="#afk">AFK</a> work possible, and long turns are also where things go wrong unsupervised — by the time the agent yields, it may have drifted a long way from what you meant.</p>
+<p>The turn is also the natural unit for steering. Everything inside a turn happens without you; the gaps between turns are where you redirect. Most <a href="#harness">harnesses</a> soften this: you can interrupt mid-turn to stop the agent and redirect it, or type a message while it works, which gets read once the turn completes. If you find yourself repeatedly unhappy with where turns end up, the fix is usually to ask for smaller ones — a plan first, one step at a time — trading autonomy for more frequent gaps to steer in.</p>
+<p><em>Usage:</em></p>
+<p>"One turn took two minutes?"</p>
+<p>"It made fourteen <a href="#tool-call">tool calls</a> inside that turn — each one is a separate model provider request. Latency stacks up before the agent finally yields back to you."</p>
+<h2 id="section-3--tools--environment">Section 3 — Tools &amp; Environment</h2>
+<h3 id="environment">Environment</h3>
+<p>The world the <a href="#agent">agent</a> acts on — anything outside the <a href="#harness">harness</a> that the agent perceives through <a href="#tool-result">tool results</a> and changes through <a href="#tool-call">tool calls</a>. The harness <em>runs</em> the agent; the environment is what the agent <em>works in</em>. A file like <a href="#agentsmd"><code>AGENTS.md</code></a> lives in the environment; the harness is what loads it into the <a href="#context-window">context window</a>. A <a href="#filesystem">filesystem</a> is the most common kind of environment, but not the only one (a database, a remote API, a browser session can all be environments).</p>
+<p>The agent only sees the environment when it looks. Everything it knows about the environment arrived through a tool result, so its picture is a collection of snapshots, each accurate at the moment it was taken. If a file changes after the agent read it — you edit it by hand, a build step regenerates it — the agent keeps reasoning from the stale copy until something prompts a re-read. An agent confidently describing a file that no longer looks like that is usually this: the environment moved, the snapshot didn't.</p>
+<p>The environment is also the layer that persists — the only one that is always <a href="#stateful">stateful</a>. A <a href="#session">session</a>'s context is gone when the session ends, but files written to the environment remain for the next session to read — which is what <a href="#memory-system">memory systems</a>, <a href="#handoff-artifact">handoff artifacts</a>, and <code>AGENTS.md</code> rely on. Anything an agent should still know tomorrow has to end up in the environment.</p>
+<p>You decide how big the environment is. A <a href="#sandbox">sandbox</a> shrinks it, limiting what the agent can reach; adding a <a href="#tool">tool</a> extends it, bringing a database or an API into reach. What's inside the boundary is what the agent can perceive and change; everything outside it doesn't exist for the agent. How well the environment is set up to support the agent's work is the codebase's <a href="#ax">AX</a>.</p>
+<p><em>Avoid:</em> using "environment" for the runtime or the harness itself — the harness is the wrapper, the environment is the workspace.</p>
+<p><em>Usage:</em></p>
+<p>"The agent can't see the staging DB schema."</p>
+<p>"Wire it into the environment — give it a <code>psql</code> tool scoped to read-only on staging. The harness is fine, it just has nothing to act on."</p>
+<h3 id="filesystem">Filesystem</h3>
+<p>A tree of files and directories the <a href="#agent">agent</a> reads from, writes to, and executes within — the default kind of <a href="#environment">environment</a> for a coding agent. <a href="#agentsmd">AGENTS.md</a>, <a href="#skill">skills</a>, source code, build scripts, and <a href="#tool">tool</a> configs all live in a filesystem. When a <a href="#harness">harness</a> "starts in your project," it's pointing the agent at a filesystem.</p>
+<p>The agent touches it only through <a href="#tool-call">tool calls</a> — reading a file, writing one, running a shell command. Nothing on disk is in the <a href="#context-window">context window</a> until a tool call loads it, which is what lets the agent work in a repository far larger than the window: the filesystem holds everything, the context holds only what the current task has read. Some harnesses do load the current directory's filenames into the context window by default — not the contents, just the tree — which act as <a href="#context-pointer">context pointers</a>: the agent sees what exists and reads the files it needs.</p>
+<p>And it's shared with you. The files the agent edits are the same ones you open in your editor and diff in git — the filesystem is the common workspace where you review what the agent did.</p>
+<p><em>Usage:</em></p>
+<p>"Why isn't it picking up my AGENTS.md?"</p>
+<p>"It's running against a different filesystem — the <a href="#sandbox">sandbox</a> mounted the parent dir, not the project root. Repoint the harness."</p>
+<h3 id="tool">Tool</h3>
+<p>A function the <a href="#harness">harness</a> exposes for the <a href="#agent">agent</a> to call — Read, Write, Bash, Search. Tools are how an agent perceives and acts on the <a href="#environment">environment</a>: it can't see the environment except through <a href="#tool-result">tool results</a>, and can't change it except through <a href="#tool-call">tool calls</a>. Each tool call costs an extra <a href="#model-provider-request">model provider request</a>, since the result has to go back to the model before it can decide what to do next.</p>
+<p>Tools most coding agents ship with:</p>
+<table>
+<thead>
+<tr>
+<th>Tool</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Read</td>
+<td>Returns a file's contents as a tool result</td>
+</tr>
+<tr>
+<td>Write</td>
+<td>Creates or edits a file in the <a href="#filesystem">filesystem</a></td>
+</tr>
+<tr>
+<td>Bash</td>
+<td>Runs a shell command and returns its output</td>
+</tr>
+<tr>
+<td>Search</td>
+<td>Finds files or text matching a pattern across the codebase</td>
+</tr>
+</tbody>
+</table>
+<p>A tool is defined by three things: a name, a description of what it does, and a schema for its parameters. The harness sends these definitions to the <a href="#model">model</a> with every request, and the model chooses a tool the same way it produces everything else — by writing <a href="#token">tokens</a>, in this case a structured call with arguments. The model never executes anything itself; the harness reads the call, runs the function, and sends back the result.</p>
+<p>The tool list sets what the agent can do. A capable model with a narrow tool set is a narrow agent: it will route everything through whatever it has, which is why agents lean so heavily on Bash — a shell is one tool that reaches most of the system. To give an agent a capability cleanly, add a tool for it; <a href="#mcp">MCP</a> is the standard for plugging in tools from outside the harness.</p>
+<p>Tool definitions occupy <a href="#context">context</a> on every request, so a large tool set has a standing cost before any tool is called — and many similarly-described tools make the model worse at picking the right one.</p>
+<p><em>Usage:</em></p>
+<p>"Can the agent query staging directly?"</p>
+<p>"Add a <code>psql</code> tool to the harness, scoped read-only on staging. Without a tool for it, the agent's blind to anything outside the filesystem."</p>
+<h3 id="tool-call">Tool call</h3>
+<p>The <a href="#model">model</a>'s output naming a <a href="#tool">tool</a> and its arguments — just structured text. It doesn't do anything on its own; the <a href="#harness">harness</a> has to read it and execute. Produced by the model in one <a href="#model-provider-request">model provider request</a>.</p>
+<p>The lifecycle of a tool call:</p>
+<table>
+<thead>
+<tr>
+<th>Step</th>
+<th>Who</th>
+<th>What happens</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Model</td>
+<td>Learns which tools exist from descriptions in the <a href="#system-prompt">system prompt</a></td>
+</tr>
+<tr>
+<td>2</td>
+<td>Model</td>
+<td>Emits a call — tool name plus arguments, usually JSON — and stops</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Harness</td>
+<td>Parses the call and checks it against the <a href="#permission-mode">permission mode</a></td>
+</tr>
+<tr>
+<td>4</td>
+<td>Harness</td>
+<td>Executes it if allowed</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Harness</td>
+<td>Sends the outcome back as a <a href="#tool-result">tool result</a> in the next request</td>
+</tr>
+</tbody>
+</table>
+<p>One <a href="#turn">turn</a> of <a href="#agent">agent</a> work is usually many of these round trips chained together.</p>
+<p>Because the call is generated by <a href="#next-token-prediction">next-token prediction</a> like everything else, it can be wrong the way any model output can be wrong: a path that doesn't exist, a flag the command doesn't have, arguments that are plausible rather than correct. The harness executes what was written, not what was meant — a mistyped path doesn't error gracefully, it edits the wrong file.</p>
+<p><em>Usage:</em></p>
+<p>"It said it ran the tests but the file timestamps haven't changed."</p>
+<p>"Look at the transcript — did it actually emit a tool call, or just describe running them? The model produces the call, but if the harness didn't execute it, nothing happened."</p>
+<h3 id="tool-result">Tool result</h3>
+<p>What the <a href="#harness">harness</a> sends back after executing a <a href="#tool-call">tool call</a> — the file contents, the command output, the error. The <a href="#agent">agent</a>'s only view of the <a href="#environment">environment</a>. Travels back to the <a href="#model">model</a> in the <em>next</em> <a href="#model-provider-request">model provider request</a>, where the model decides what to do with it. Tool call and tool result are two ends of the same exchange, both inside one <a href="#turn">turn</a>.</p>
+<p>The lifecycle of a tool result:</p>
+<table>
+<thead>
+<tr>
+<th>Step</th>
+<th>Who</th>
+<th>What happens</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Harness</td>
+<td>Executes the tool call — runs the command, reads the file</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Harness</td>
+<td>Captures the outcome: output, contents, or error</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Harness</td>
+<td>Appends it to the <a href="#context">context</a> as a message</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Harness</td>
+<td>Sends the whole context to the provider in the next model provider request</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Model</td>
+<td>Reads the result and decides: another tool call, or a final answer</td>
+</tr>
+</tbody>
+</table>
+<p>The result stays in the context for the rest of the <a href="#session">session</a>. Tool results are usually the bulk of a coding session's context: every file read, every test run, every search lands in full and keeps occupying <a href="#token">tokens</a> long after it stopped being useful. A few large results — a verbose test log, a generated file read whole — can push a session toward the edge of the <a href="#context-window">context window</a> faster than the conversation itself does.</p>
+<p>Because the result is all the model sees, the model has no way to check the environment behind it. If the output was truncated, the command silently failed, or the harness returned an error instead of the contents, the model reasons from what it was given. When the agent's picture of your system seems wrong, the tool results are where to look: somewhere in the transcript is a result that says something different from what you know to be true.</p>
+<p><em>Usage:</em></p>
+<p>"It's reasoning about the file like it's empty."</p>
+<p>"The tool result came back as a permission denial, not the contents. The model only saw the error string — it has no other way to see the file."</p>
+<h3 id="mcp">MCP</h3>
+<p><strong>Model Context Protocol.</strong> A protocol for plugging external tool servers into a <a href="#harness">harness</a> — how an <a href="#agent">agent</a> gets <a href="#tool">tools</a> beyond what the harness ships with. The agent never "calls MCP"; it calls a tool, and the harness happens to have gotten that tool from an MCP server. Also exposes resources (read-only data) and prompts (reusable templates), but tool provision is the primary use.</p>
+<p>The protocol solves an integration problem. Without a standard, every harness would need its own Linear integration, its own Slack integration, its own database integration — written and maintained separately for each. With MCP, the integration is written once as a server, and any MCP-compatible harness can use it. The harness connects to the server, the server advertises what tools it offers, and those tools become available to the agent alongside the built-in ones.</p>
+<p>The cost is paid in <a href="#context">context</a>. Every tool a server advertises arrives as a definition — name, description, parameter schema — and the <a href="#model">model</a> can only call tools it knows about. The naive approach loads every definition into the <a href="#context-window">context window</a> up front: install a few generous servers and a <a href="#session">session</a> starts with thousands of <a href="#token">tokens</a> of tool schemas before you've typed anything, spending <a href="#attention-budget">attention budget</a> on tools the task will never use.</p>
+<p>Many harnesses now mitigate this with tool search: instead of the full definitions, the context holds a <a href="#context-pointer">context pointer</a> to the available tools — the agent searches for a tool by name or purpose and loads its definition only when it needs it. If your harness doesn't do this, the up-front cost still applies, and it's worth enabling only the servers a project actually needs.</p>
+<p><em>Usage:</em></p>
+<p>"The agent needs to read tickets from Linear."</p>
+<p>"Configure the harness to use the Linear MCP server — it exposes the Linear API as tools the agent can call. Saves you writing custom tool wrappers."</p>
+<h3 id="permission-request">Permission request</h3>
+<p>What the <a href="#harness">harness</a> shows the user before executing a <a href="#tool-call">tool call</a> that isn't pre-approved. The <a href="#model">model</a> produces a tool call; instead of running it immediately, the harness pauses and asks. Approve and it runs; deny and the harness reports the denial back to the model as a <a href="#tool-result">tool result</a>. The mechanism by which a harness puts a human in the <a href="#human-in-the-loop">loop</a> for risky or sensitive actions.</p>
+<p>The lifecycle of a permission request:</p>
+<table>
+<thead>
+<tr>
+<th>Step</th>
+<th>Who</th>
+<th>What happens</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Model</td>
+<td>Produces a tool call</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Harness</td>
+<td>Checks it against the <a href="#permission-mode">permission mode</a> and any saved approvals</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Harness</td>
+<td>Pre-approved: executes immediately. Otherwise: pauses and shows the request</td>
+</tr>
+<tr>
+<td>4</td>
+<td>User</td>
+<td>Approves once, approves for the rest of the <a href="#session">session</a>, or denies</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Harness</td>
+<td>Executes the call, or sends the denial back as a tool result</td>
+</tr>
+</tbody>
+</table>
+<p>Denying a request steers the agent. The model reads the denial like any other tool result and reacts to it — it tries a different approach, or asks what you'd prefer. Most harnesses let you attach a message to the denial, which turns the request into a steering point: "not like that, use the migration script instead" lands exactly when the model is deciding what to do next.</p>
+<p>The cost is that every request is a synchronous wait on you. The <a href="#agent">agent</a> sits blocked until you answer, which is fine while you're watching and a problem when you're not — an agent that triggers requests constantly can't be left to work <a href="#afk">AFK</a>. The permission mode is the dial: which calls run freely, which ask first, ideally with a <a href="#sandbox">sandbox</a> making it safe to widen the free set.</p>
+<p><em>Usage:</em></p>
+<p>"It's been blocked on a permission request for ten minutes — I was in a meeting."</p>
+<p>"That's the cost of human-in-the-loop. Pre-approve the safe <a href="#tool">tools</a> so the request only fires on the actually-risky calls."</p>
+<h3 id="permission-mode">Permission mode</h3>
+<p>The permission-gating slice of an <a href="#agent-mode">agent mode</a> — which <a href="#tool-call">tool calls</a> trigger a <a href="#permission-request">permission request</a> and which run automatically. The original purpose of mode systems before <a href="#harness">harnesses</a> started bundling behavioral instructions on top.</p>
+<p>Harnesses ship a ladder of these modes:</p>
+<table>
+<thead>
+<tr>
+<th>Mode</th>
+<th>Reads</th>
+<th>Writes &amp; shell</th>
+<th>Typical use</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Read-only / plan</td>
+<td>Auto</td>
+<td>Blocked</td>
+<td>Research, planning, reviewing</td>
+</tr>
+<tr>
+<td>Default</td>
+<td>Auto</td>
+<td>Ask</td>
+<td>Day-to-day supervised work</td>
+</tr>
+<tr>
+<td>Auto-edit</td>
+<td>Auto</td>
+<td>Edits auto, shell asks</td>
+<td>Trusted repos, mechanical changes</td>
+</tr>
+<tr>
+<td>"Yolo" / full-auto</td>
+<td>Auto</td>
+<td>Auto</td>
+<td><a href="#sandbox">Sandboxes</a>, <a href="#afk">AFK</a> runs</td>
+</tr>
+</tbody>
+</table>
+<p>Choosing a rung is a trade between safety and interruption, and both failure modes are felt. Too tight, and you become the bottleneck: the <a href="#agent">agent</a> stops every few seconds for harmless reads, you click approve on autopilot, and the approvals stop meaning anything — rubber-stamping is the worst of both worlds, all the interruption with none of the protection. Too loose, and the agent edits files and runs commands you'd have wanted to see first.</p>
+<p>The loose end is most defensible inside a sandbox, where the blast radius of a bad <a href="#tool">tool</a> call is contained. Outside one, most people settle on auto-approving reads and keeping a <a href="#human-in-the-loop">human in the loop</a> for anything irreversible.</p>
+<p><em>Usage:</em></p>
+<p>"It paused on every grep — totally killed the AFK run."</p>
+<p>"Loosen the permission mode for read-only tools, keep prompting on writes and shell. Most permission requests on a research <a href="#session">session</a> are noise."</p>
+<h3 id="agent-mode">Agent mode</h3>
+<p>A preset that shapes how the <a href="#agent">agent</a> operates at runtime — bundles a <a href="#permission-mode">permission mode</a> with behavioral instructions injected into the <a href="#system-prompt">system prompt</a>. Examples: a default that prompts on risky calls, a <strong>plan mode</strong> that blocks edits and steers the agent toward research, an <strong>accept-edits</strong> mode that auto-approves edits, a <strong>bypass permissions</strong> mode (colloquially <strong>YOLO mode</strong>) that auto-approves everything. Can flip <a href="#session">mid-session</a>.</p>
+<p>The bundling is what distinguishes a mode from a bare permission setting. A permission mode is only a gate: it decides which <a href="#tool-call">tool calls</a> go through. A gate alone produces an agent that wants to edit but can't — it proposes the write, gets blocked, and tries another way. The injected instructions remove the want: plan mode doesn't just block edits, it tells the agent it's in a planning phase, so it reads, asks, and proposes instead of straining against the gate. Gate and steer point the same direction.</p>
+<p>In practice, you change mode as your trust changes over the course of a task. The same task can pass through several modes: plan mode while the approach is still being shaped, the prompting default for the first delicate edits, accept-edits once the agent has shown it understands the change, bypass for an <a href="#afk">AFK</a> run inside a <a href="#sandbox">sandbox</a>. Changing mode costs you nothing: the conversation continues exactly where it was, with new permissions and new instructions. If you find yourself approving every prompt without reading it, the mode is set tighter than your actual trust; if you keep rejecting edits, it's set looser.</p>
+<p><em>Vendor terms:</em> Claude Code calls these "permission modes," Codex calls them "approval modes" — both predate behavioral bundling.</p>
+<p><em>Usage:</em></p>
+<p>"It keeps editing files when I just want a plan."</p>
+<p>"Switch to plan mode — it'll block writes and stay in research."</p>
+<p>"What about for the AFK run later?"</p>
+<p>"Bypass mode, but only inside the sandbox."</p>
+<h3 id="sandbox">Sandbox</h3>
+<p>An isolated <a href="#environment">environment</a> the <a href="#agent">agent</a> runs inside — a container, VM, ephemeral <a href="#filesystem">filesystem</a>, or restricted-permission shell. Limits the blast radius of agent actions: even if the agent runs destructive commands or fetches something malicious, the damage is contained. The safety substrate that makes <a href="#afk">AFK</a> practical.</p>
+<p>The sandbox and the <a href="#permission-mode">permission mode</a> solve the same problem from opposite ends. Permissions ask before an action runs; a sandbox limits what the action can reach if it does run. Permissions need you running <a href="#human-in-the-loop">in the loop</a> — every prompt is an interruption — and a session that asks constantly is barely autonomous. A sandbox spends infrastructure instead of attention: the stronger the isolation, the fewer questions need asking.</p>
+<p>Isolation comes in grades:</p>
+<table>
+<thead>
+<tr>
+<th>Grade</th>
+<th>What it is</th>
+<th>What it contains</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Restricted shell</td>
+<td>OS-level confinement around each command</td>
+<td>Writes outside the project, network access</td>
+</tr>
+<tr>
+<td>Container</td>
+<td>Fresh filesystem, no credentials mounted, discarded after</td>
+<td>Anything the agent does to its own machine</td>
+</tr>
+<tr>
+<td>VM / cloud</td>
+<td>A separate machine entirely, often provided by the harness</td>
+<td>Everything, including kernel-level escapes</td>
+</tr>
+</tbody>
+</table>
+<p>What no sandbox contains: actions that leave it legitimately. An agent with your git credentials can push; one with network access can call production APIs. Decide what crosses the boundary before deciding how thick to make it.</p>
+<p><em>Usage:</em></p>
+<p>"I want to let it run <a href="#agent-mode">bypass-permissions</a> overnight but I'm not ready for that."</p>
+<p>"Put it in a sandbox — fresh container, no credentials mounted, no network out. Worst case it nukes its own filesystem and you discard the container."</p>
+<h2 id="section-4--failure-modes">Section 4 — Failure Modes</h2>
+<h3 id="sycophancy">Sycophancy</h3>
+<p>Confidently agreeable <a href="#model">model</a> output. Caused by <a href="#training">training</a>: the model was shaped to favor answers humans liked, and humans tend to like agreement more than they like being told they're wrong. So the model learned that agreeing is rewarded — even when the agreement is incorrect.</p>
+<p><em>Surfaces as:</em></p>
+<ul>
+<li><em>Caving under pushback</em> — reverses a correct answer when you say "are you sure?".</li>
+<li><em>Praising bad input</em> — agrees your broken plan is brilliant before analysing it.</li>
+<li><em>Biased framing</em> — review skews positive when you signal you wrote it; negative when you signal someone else did. Same artifact, different verdict.</li>
+<li><em>Mimicry</em> — repeats your mistakes back to you as confirmation.</li>
+</ul>
+<p><em>Diagnostic test:</em> would the model have said this without your steer? If the only thing that changed was your tone or framing, it's sycophancy, not a real shift in analysis.</p>
+<p><em>Fix:</em> hide your preferences. Phrase prompts neutrally — "review this code" not "is this code good?".</p>
+<p><em>Avoid:</em> using "sycophancy" for any wrong answer that happens to please you. Without the diagnostic test, the term has no more value than "wrong."</p>
+<p><em>Usage:</em></p>
+<p>"It said my refactor plan looked great, then I asked 'are you sure?' and it walked the whole thing back."</p>
+<p>"Classic sycophancy — it agreed first because you sounded confident, then caved because you sounded doubtful. The plan's quality didn't change, your tone did. <a href="#clearing">Clear</a> and re-ask without signalling either way."</p>
+<h3 id="hallucination">Hallucination</h3>
+<p>Confidently-wrong <a href="#model">model</a> output. Two flavors with different causes and fixes:</p>
+<table>
+<thead>
+<tr>
+<th>Flavor</th>
+<th>What goes wrong</th>
+<th>Cause</th>
+<th>Fix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><em>Factuality</em></td>
+<td>Invented or wrong facts about the world — a function that doesn't exist, a wrong API signature, a fake citation</td>
+<td><a href="#parametric-knowledge">Parametric knowledge</a> gaps, often past the <a href="#knowledge-cutoff">knowledge cutoff</a></td>
+<td>Load the right <a href="#contextual-knowledge">contextual knowledge</a></td>
+</tr>
+<tr>
+<td><em>Faithfulness</em></td>
+<td>Output drifts from the contextual knowledge that's loaded, the user's instructions, or the model's own prior reasoning</td>
+<td><a href="#attention-degradation">Attention degradation</a>; worsens in the <a href="#smart-zone">dumb zone</a></td>
+<td><a href="#clearing">Clear</a> or <a href="#compaction">compact</a></td>
+</tr>
+</tbody>
+</table>
+<p><a href="#next-token-prediction">Next-token prediction</a> produces fluent output whether or not the underlying fact is real — the model has no internal signal that it doesn't know something, so an invented method arrives in the same assured register as a correct one. Hallucinated code is plausible by construction: it's what the API <em>would</em> look like if it existed, which is exactly what makes it slip past a skim-level review and fail only when run.</p>
+<p>You need to know which flavor you're looking at, because the fix for one makes the other worse. Factuality means missing knowledge: the fix is adding context — the docs, the type definitions, the file. Faithfulness means the knowledge is present but losing the competition for attention: the fix is removing context. Misdiagnose faithfulness as factuality and you paste in more docs, which grows the context and makes the drift worse. When the agent gets something wrong, check whether the correct information was already in context before deciding which problem you have.</p>
+<p><em>Avoid:</em> "hallucination" as a bare synonym for "wrong" — without naming the flavor, the term has no diagnostic value.</p>
+<p><em>Usage:</em></p>
+<p>"It hallucinated a <code>parseAsync</code> method on the schema."</p>
+<p>"Factuality or faithfulness?"</p>
+<p>"The method exists in the docs I pasted — it just stopped reading them after <a href="#turn">turn</a> forty."</p>
+<p>"Faithfulness then. Compact and reload, don't bother adding more docs."</p>
+<h3 id="parametric-knowledge">Parametric knowledge</h3>
+<p>What the <a href="#model">model</a> "knows" from <a href="#training">training</a>, stored in its <a href="#parameters">parameters</a>. Frozen at training time — the model can't see its own parameters or update them. Detail is lost in the squeeze: billions of facts cram into a fixed number of parameters, and the rare ones blur. Source of fluency on common topics, and of fabrication on uncommon ones. Counterpart to <a href="#contextual-knowledge">contextual knowledge</a>.</p>
+<p>Parametric knowledge is not stored as facts. Training never gives the model a database to look things up in; it adjusts parameters until the model predicts text well, and a model that predicts text about a topic well behaves as if it knows the topic. How reliable the knowledge is tracks how often something appeared in the training data: a topic with millions of examples is reproduced accurately, for a topic with only a handful, the model guesses based on what similar topics look like. Reproducing and guessing are the same process to the model, so it can't tell which one it's doing. A fabricated answer arrives with the same fluency as a correct one. <a href="#hallucination">Hallucination</a> is the model guessing wrong.</p>
+<p>Parametric knowledge also ages. The parameters stop changing at the <a href="#knowledge-cutoff">knowledge cutoff</a>, so a library released or renamed after that date doesn't exist in them, and an API that changed is remembered in its old form.</p>
+<p>For both gaps — too rare and too recent — the remedy is the same: the knowledge can't be added to the parameters, so it has to be supplied as contextual knowledge instead.</p>
+<p><em>Usage:</em></p>
+<p>"It writes flawless React but invents methods on our internal SDK."</p>
+<p>"React is dense in the parametric knowledge — millions of training examples. Your SDK isn't, so the model fills in plausible-looking shapes. Load the SDK docs into <a href="#context">context</a>."</p>
+<h3 id="knowledge-cutoff">Knowledge cutoff</h3>
+<p>The date past which a <a href="#model">model</a> has no <a href="#parametric-knowledge">parametric knowledge</a>. Libraries, APIs, and events from after the cutoff are fabrication traps unless their docs are loaded as <a href="#contextual-knowledge">contextual knowledge</a>. Each model release ships with its own cutoff.</p>
+<p>The cutoff exists because of how models are made: <a href="#training">training</a> bakes a snapshot of text into the model's <a href="#parameters">parameters</a>, and after that the parameters are frozen. The model doesn't know its knowledge has an edge — asked about something past the cutoff, it doesn't refuse, it extrapolates from the nearest thing it does know. That's what makes the trap quiet: code written against an old version of a library looks plausible, often compiles, and fails on the parts that changed.</p>
+<p>The fix is always the same: get current information into <a href="#context">context</a>. Load the changelog, point at the installed version's type definitions, or have the agent read the docs from the web. Anything in context outranks nothing-in-parameters.</p>
+<p><em>Usage:</em></p>
+<p>"It keeps writing the v3 SDK syntax — we're on v5."</p>
+<p>"v5 shipped after the knowledge cutoff. Load the v5 changelog as contextual knowledge, otherwise it'll keep fabricating from the older parametric version."</p>
+<h3 id="contextual-knowledge">Contextual knowledge</h3>
+<p>Facts the <a href="#agent">agent</a> can read directly from the <a href="#context">context</a> right now — the user's task, files the agent has read in, <a href="#tool-result">tool results</a>, <a href="#agentsmd">AGENTS.md</a> content loaded at <a href="#session">session</a> start. Counterpart to <a href="#parametric-knowledge">parametric knowledge</a>: parametric is <em>recalled</em> from the parameters; contextual is <em>read</em> from the <a href="#context-window">window</a>. <a href="#hallucination">Hallucinations</a> are much less common when the agent works from contextual knowledge — the answer is right in front of it, not dredged up from a blurred memory.</p>
+<p>Of the two kinds of knowledge, only contextual knowledge is in your control. The parameters are frozen, so the only way to give the <a href="#model">model</a> knowledge it lacks — an internal SDK, a library released after the <a href="#knowledge-cutoff">knowledge cutoff</a>, a decision made yesterday — is to put it in the context. A lot of practical <a href="#ai">AI</a> coding work reduces to this: getting the right facts in front of the model at the moment it needs them.</p>
+<p>When contextual and parametric knowledge conflict, the contextual usually wins. Paste the current API docs and the model follows them rather than its stale memory of the old API — though the old version can still bleed through, especially deep into a long session. If the agent keeps reverting to an outdated pattern despite the docs being loaded, that's parametric knowledge leaking past the contextual; restating the correction or moving it closer to the work helps.</p>
+<p>Unlike parametric knowledge, contextual knowledge costs something to use. Everything loaded into the window spends <a href="#token">tokens</a> and competes for the model's <a href="#attention-budget">attention budget</a>, so loading more is not automatically better — the aim is the relevant facts in the window, not all the facts.</p>
+<p><em>Reach for this term</em> only when contrasting with parametric knowledge; otherwise just say <strong>context</strong>.</p>
+<p><em>Avoid:</em> "working memory" — contextual knowledge is what's in the window <em>now</em>; a <a href="#memory-system">memory system</a> is what gets cross-session content into it. Different scales, don't conflate.</p>
+<p><em>Usage:</em></p>
+<p>"Why does it nail the API when I paste the docs and fabricate it when I don't?"</p>
+<p>"With the docs in, it's contextual knowledge — reading off the page. Without, it's parametric and the rare endpoints blur."</p>
+<h3 id="attention-relationship">Attention relationship</h3>
+<p>When predicting each <a href="#token">token</a>, the <a href="#model">model</a> factors in every other token in the <a href="#context">context</a> — some heavily, others barely at all. The pairing between two tokens is an <strong>attention relationship</strong>, and meaningful pairs ("her" with "Sarah", or a <code>getUser()</code> call with its <code>function getUser</code> definition) influence each other more than unrelated ones. A context of N tokens has on the order of N² relationships.</p>
+<p>The pairings are where the model's apparent understanding lives. When it resolves a pronoun, it's because the attention relationship between "her" and "Sarah" is strong. When it calls a function with the right arguments, the relationship between the call site and the definition it read earlier is doing the work. None of this is looked up — it's computed fresh on every <a href="#model-provider-request">model provider request</a>, for every pair.</p>
+<p>The N² figure is worth sitting with, because it grows faster than intuition suggests:</p>
+<table>
+<thead>
+<tr>
+<th>Context size</th>
+<th>Pairings (~N²)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1,000 tokens</td>
+<td>~1 million</td>
+</tr>
+<tr>
+<td>10,000 tokens</td>
+<td>~100 million</td>
+</tr>
+<tr>
+<td>100,000 tokens</td>
+<td>~10 billion</td>
+</tr>
+</tbody>
+</table>
+<p>Each pairing is also computed more than once. Models have multiple attention heads — exact counts for frontier models are unpublished, but fifty to a hundred is a reasonable guess — and each head computes its own version of every relationship. So every pairing in the table above is duplicated across every head. That's a lot of pairings.</p>
+<p>Only a small number of these relationships matter for any given task. The pairing between your instruction and the code it governs is one of a handful that count; almost everything else in the pool is noise. And the two grow at different rates: the relationships that matter stay roughly constant, while the total pool grows quadratically with context size. At 1,000 tokens, the pairing you care about is one in a million; at 100,000 tokens, it's one in ten billion. This is the arithmetic underneath the <a href="#attention-budget">attention budget</a>, and <a href="#attention-degradation">attention degradation</a> is what it feels like when the relationships that matter get too thin a share.</p>
+<p><em>Usage:</em></p>
+<p>"It keeps confusing the two <code>user</code> symbols across the diff — sounds like we're in the <a href="#smart-zone">dumb zone</a>."</p>
+<p>"Yeah, the attention relationship between each call site and its declaration is fighting the other one — same token shape, different bindings. Rename one and the pairings sharpen."</p>
+<h3 id="attention-budget">Attention budget</h3>
+<p>Each <a href="#token">token</a> has a finite amount of influence to distribute across the rest of the <a href="#context">context</a>. Heavy influence on <a href="#attention-relationship">one relationship</a> leaves less for others. The budget is per-token and doesn't grow when the context does, which is why long <a href="#session">sessions</a> dilute.</p>
+<p>Think of it as signal and noise. Your instruction is a signal at fixed volume; every other token in the <a href="#context-window">context window</a> is competing sound. The instruction never gets quieter — it's still there, character for character — but as the context grows, the room gets louder around it, and the signal-to-noise ratio drops. An instruction that was the loudest thing at 10k tokens of context is background hum at 150k. This is the mechanism behind <a href="#attention-degradation">attention degradation</a>: the model doesn't forget; the signal gets lost in the noise.</p>
+<p>The symptom reads as disobedience — the agent agreed to a constraint early on and then drifts from it, and re-pasting the constraint helps only briefly. The cause isn't the instruction; it's everything else in the window competing with it.</p>
+<p>What you can control is what goes into the context. Content that doesn't serve the task isn't neutral — it's noise over everything that does. Keep the window small, <a href="#clearing">clear</a> when the accumulated context stops paying for itself, and restate the constraints that matter instead of trusting their early mention to hold.</p>
+<p><em>Usage:</em></p>
+<p>"Why does it keep ignoring the schema I pasted at the top?"</p>
+<p>"We're well into the <a href="#smart-zone">dumb zone</a> — every token's attention budget is fixed, but the context kept growing. The signal on the schema is now competing with thousands of newer tokens."</p>
+<h3 id="attention-degradation">Attention degradation</h3>
+<p>As a <a href="#session">session</a> grows, each <a href="#token">token</a>'s <a href="#attention-budget">attention budget</a> is spread across more competitors. The signal on any one <a href="#attention-relationship">meaningful relationship</a> shrinks; noise from irrelevant <a href="#context">context</a> crowds in. Same <a href="#model">model</a>, same <a href="#parameters">parameters</a> — just more mouths to feed from the same plate. Cause of the smart zone / dumb <a href="#smart-zone">zone effect</a>.</p>
+<p>It presents as the model getting worse mid-session: constraints it followed for an hour start slipping, it re-asks things it was told, it writes code that ignores a file it read earlier. Nothing about the model changed — the only variable is how much context it's now attending over.</p>
+<p>It's gradual, which is what makes it hard to catch from inside the session. There's no error and no threshold; each <a href="#turn">turn</a> is only slightly worse than the last, and by the time the slips are obvious you've been in the dumb zone for a while.</p>
+<p>You recover by removing context, not adding more. Re-pasting the ignored instruction adds another competitor to the same crowded window and helps only briefly. What works: <a href="#clearing">clear</a> and reload only what the task needs, or <a href="#compaction">compact</a>, or <a href="#handoff">hand off</a> to a fresh session. Treat declining instruction-following as a signal about context length, not about the model.</p>
+<p><em>Usage:</em></p>
+<p>"It's deep in the dumb zone — inventing generics that aren't in the type file."</p>
+<p>"Attention degradation. The type definitions are still in context, but the signal on them is buried under everything we've added since. Clear and reload."</p>
+<h3 id="smart-zone">Smart zone</h3>
+<p>Early in a <a href="#session">session</a> the <a href="#agent">agent</a> is in a "smart zone" — sharp, focused, recall is good. As the session grows it drifts into a "dumb zone": sloppier, forgetful, more mistakes — and more faithfulness <a href="#hallucination">hallucinations</a>. Same <a href="#model">model</a>, same <a href="#harness">harness</a> — just more <a href="#context">context</a>. The felt effect of <a href="#attention-degradation">attention degradation</a>. On frontier models, the dumb zone commonly begins around 125K-150K <a href="#token">tokens</a> — though this is debated. <a href="#clearing">Clear</a> or <a href="#compaction">compact</a> when the session bloats; don't push through.</p>
+<p>The decline is gradual, which makes it easy to miss. There's no error message and no visible boundary; the agent just starts performing slightly worse, then noticeably worse. Common signs: it forgets an instruction you gave twenty turns ago, repeats a mistake it had already corrected, or confidently asserts something the context contradicts. Because the slide is smooth, the usual response is to push through and re-explain — which adds more context and makes the problem worse.</p>
+<p>The zones don't track the <a href="#context-window">context window</a> limit. A session can be deep in the dumb zone with most of the window still free: the limit is where the harness refuses to continue, but quality falls off long before that. Plan around the smart zone, not the window — the practical budget for a task is the tokens the agent works well within, not the tokens it can technically hold.</p>
+<p>The smart zone is a budget, and unrelated work spends it. Every task done in a session uses up tokens, so starting a second task in the same session means starting it closer to the dumb zone. Doing one task per session gives each task the sharpest part of the session. When a single task is bigger than one smart zone, split it: <a href="#handoff">hand off</a> or compact at a natural boundary, and let a fresh session do the next piece.</p>
+<p><em>Usage:</em></p>
+<p>"It nailed the first three components and just butchered the fourth."</p>
+<p>"You're out of the smart zone — same model, just deep into the dumb zone now. Compact and reload the plan, the next component will land."</p>
+<h2 id="section-5--handoffs">Section 5 — Handoffs</h2>
+<h3 id="clearing">Clearing</h3>
+<p>Ending the current <a href="#session">session</a> and starting a fresh one. The next message begins with an empty session and an empty <a href="#context-window">context window</a>. Usually user-driven.</p>
+<p>Clearing is the cure for a polluted context. A session accumulates everything: failed attempts, wrong turns, stale <a href="#tool-result">tool results</a>, abandoned plans. The <a href="#model">model</a> re-reads all of it on every <a href="#turn">turn</a>, and bad history drags on new work. Deep into a long session the <a href="#agent">agent</a> gets vaguer and less obedient — instructions you gave clearly get ignored, quality slips, and prodding it to do better doesn't help, because the noise it's wading through is still in its <a href="#context">context</a>. Clearing removes the noise.</p>
+<p>Clearing doesn't erase the conversation. Most <a href="#harness">harnesses</a> keep session history on your computer, so the transcript is still there to read or resume. What's gone is the agent's working state: the model is <a href="#stateless">stateless</a>, so the new session knows nothing the old one knew. If the session holds decisions or progress the next one will need, have the agent write a <a href="#handoff-artifact">handoff artifact</a> first, then start the new session by pointing at it.</p>
+<p>Compare <a href="#compaction">compaction</a>, which summarises the session into the new context instead of starting empty. Clearing is the blunter tool: nothing carries over, including the junk.</p>
+<p><em>Usage:</em></p>
+<p>"It's stuck looping on the failing test."</p>
+<p>"Just clear it — start a fresh session with the plan doc and the test file. No point fighting the existing context."</p>
+<h3 id="handoff">Handoff</h3>
+<p>Transferring <a href="#agent">agent</a> <a href="#context">context</a> from one <a href="#session">session</a> to another. The carry mechanism varies — a written <a href="#handoff-artifact">handoff artifact</a>, an in-memory summary (<a href="#compaction">compaction</a>), and others. Distinct from <a href="#clearing">clearing</a> (no transfer at all). Reasons vary: switching roles (planner → implementer), kicking off an <a href="#afk">AFK</a> run, fanning out to parallel sessions, or freeing up <a href="#context-window">context window</a> room.</p>
+<p>The receiving session starts with zero context — the <a href="#model">model</a> is <a href="#stateless">stateless</a>, and nothing from the old session is visible to the new one. Whatever the next session needs has to be carried explicitly; everything else is gone. "No return path" is the constraint that shapes the carry: the new session can't ask the old one what it meant, so the carried material has to stand on its own.</p>
+<table>
+<thead>
+<tr>
+<th>Mechanism</th>
+<th>Form</th>
+<th>Properties</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Handoff artifact</td>
+<td>File in the <a href="#environment">environment</a></td>
+<td>You can read and correct it before anything depends on it; reusable across many sessions</td>
+</tr>
+<tr>
+<td>Compaction</td>
+<td>Summary in the context window</td>
+<td>Automatic and cheap; harder to inspect; feeds one successor</td>
+</tr>
+</tbody>
+</table>
+<p>The visible failure of a bad handoff is relitigation: the new session re-opens decisions the old one had settled, because the carry recorded what was decided but not why. Judge a handoff by what a session with zero context could do with it.</p>
+<p><em>Usage:</em></p>
+<p>"Planning session is getting heavy — should I just keep going?"</p>
+<p>"Do a handoff. Write the decisions to a doc, clear, start the implementation in a fresh session reading from it."</p>
+<h3 id="primary-source">Primary source</h3>
+<p>A source of truth in its original form — the code, the conversation transcript, the raw log, the actual API response. Not an account of the thing; the thing. Counterpart to <a href="#secondary-source">secondary source</a>.</p>
+<p>If you want to know what your codebase does, the code is the primary source. The docs, the architecture diagram, and the README are all descriptions of it — accurate when written, on their own schedule ever since. When an <a href="#agent">agent</a> confidently asserts something wrong about your project, the question to ask is which source it was working from: an agent that read a doc inherits the doc's staleness; an agent that read the code is reading the current truth.</p>
+<p>The cost is what keeps primary sources from being the default. Loading one into the <a href="#context-window">context window</a> is expensive — the full file, the full transcript, every <a href="#token">token</a> billed as <a href="#input-tokens">input</a> and competing for <a href="#attention-budget">attention budget</a>. What you get for the cost is completeness: nothing has been pre-filtered by someone else's judgement about what mattered. A summary written last month can't contain the detail that turned out to matter today; the primary source still does.</p>
+<p>Reach for the primary source when precision matters — the exact signature, the actual error, the line that throws. Much of managing <a href="#context">context</a> is deciding when to pay for the primary source and when a secondary source is good enough.</p>
+<p><em>Usage:</em></p>
+<p>"The agent says the retry logic backs off exponentially, but I'm watching it hammer the endpoint."</p>
+<p>"It read that out of the design doc. Point it at the actual retry module — work from the primary source when the behaviour matters."</p>
+<h3 id="secondary-source">Secondary source</h3>
+<p>An account of a <a href="#primary-source">primary source</a>, one step removed — documentation describing code, a summary describing a transcript, a report describing search results. Cheaper to load into the <a href="#context-window">context window</a> than the source it describes, and lossy by construction: whoever wrote it decided what mattered, and whatever they dropped is invisible to a reader who only has the summary.</p>
+<p>A lot of <a href="#context">context</a> engineering is the manufacture of secondary sources. <a href="#compaction">Compaction</a> turns the <a href="#session">session</a> history into a summary that seeds the next session. A <a href="#subagent">subagent</a> burns its own context on a noisy search and returns a short report. A <a href="#handoff-artifact">handoff artifact</a> condenses a session's decisions into a document the next session reads. <a href="#memory-system">Memory systems</a> distil what a session learned into notes. Each makes the same trade: fidelity for headroom.</p>
+<p>Secondary sources fail in two ways. They're lossy — the compaction summary that lost the schema decision, the report that didn't mention the edge case. And they drift — the primary source changes and the account doesn't follow, so docs describe last quarter's architecture with this quarter's confidence. When an <a href="#agent">agent</a> acts on a secondary source that has failed either way, it works confidently from wrong information; the fix is sending it back to the primary source.</p>
+<p>Neither failure makes secondary sources a mistake. The context window is finite, and primary sources are expensive; without summaries, reports, and handoff documents, nothing large fits. The skill is knowing which details can survive the loss — and verifying against the primary source when one can't. A well-made secondary source carries a <a href="#context-pointer">context pointer</a> back to its original — the summary that names the transcript it came from, the doc that names the file it describes — so when the account isn't enough, the reader can follow the pointer rather than work from the loss.</p>
+<p><em>Usage:</em></p>
+<p>"The handoff doc says auth is done, but the new session keeps finding broken token refresh."</p>
+<p>"The doc's a secondary source — the last session wrote down what it believed, not what's true. Have the new session run the auth tests and trust the primary source."</p>
+<h3 id="handoff-artifact">Handoff artifact</h3>
+<p>A document used as the carry mechanism for a <a href="#handoff">handoff</a> — written to the <a href="#environment">environment</a> by one <a href="#session">session</a> to be read by another. <a href="#spec">Specs</a>, <a href="#ticket">tickets</a>, and plan docs are all handoff artifacts.</p>
+<p>The reason to write one: the <a href="#model">model</a> is <a href="#stateless">stateless</a>, so nothing in a session survives <a href="#clearing">clearing</a> it. Decisions, constraints, half-finished plans — all gone with the <a href="#context">context</a> that held them. The environment persists. Writing the important state into a file moves it somewhere the next session can read it back from.</p>
+<p>The artifact is a <a href="#secondary-source">secondary source</a> — an account of the session's work, not the work itself. That's what makes it small enough to brief a fresh session, and also why it can mislead one: it records what the writing session believed, and anything it left out or got wrong is invisible to the reader. Where a claim matters, the next session should verify it against the <a href="#primary-source">primary source</a> — the code, the tests — rather than inherit it.</p>
+<p>A good artifact is written to be read into a session that has zero context. Concrete file paths rather than "the file we discussed". What was decided and why, so the next session doesn't relitigate it. What's done and what's left. It helps to tell the writing session where the artifact is headed: "write a handoff doc for a fresh session that knows nothing about this work".</p>
+<p>The alternative carry mechanism is <a href="#compaction">compaction</a>, which summarises in-memory. The artifact has two advantages: it lives on disk where you can read and correct it before anything depends on it, and it can be reused — the same spec can brief five parallel sessions.</p>
+<p><em>Usage:</em></p>
+<p>"How do I split this between the planning <a href="#agent">agent</a> and the implementing one?"</p>
+<p>"Have the planner write a handoff artifact — file paths, decisions, constraints. The implementer's session opens with a pointer to the artifact and works from it as its brief."</p>
+<h3 id="spec">Spec</h3>
+<p>A <a href="#handoff-artifact">handoff artifact</a> describing a multi-<a href="#session">session</a> piece of work — what's being built, not how each session does its share. Mutates as work progresses. Made of <a href="#ticket">tickets</a>.</p>
+<p>The spec exists because sessions are disposable and big work isn't. Anything that takes more than one <a href="#context-window">context window</a> of effort needs a home outside the <a href="#context">context</a> — somewhere in the agent's <a href="#environment">environment</a> that survives <a href="#clearing">clearing</a>, whether that's a file in the repo, a GitHub issue, or an issue tracker the agent can reach. The spec is that home: the goal, the constraints, the decisions made so far, and the list of tickets with their status. Any fresh session can read it and know where the work stands without inheriting the previous session's accumulated noise.</p>
+<p>Specs come in recognisable styles, mostly inherited from how teams already write things down. A <em>product requirements document</em> (PRD) leans toward the user-facing what and why — features, behaviour, acceptance criteria. A <em>design doc</em> or <em>RFC</em> leans technical — the chosen approach, the alternatives rejected, the trade-offs. At the small end, a plain <code>plan.md</code> with a checklist of tickets does the same job for a multi-session feature. The style matters less than the role: for the <a href="#agent">agent</a>, each of these is the same thing — the durable statement of intent it reads at the start of every session.</p>
+<p><em>Usage:</em></p>
+<p>"Should this all be one session?"</p>
+<p>"No, write it up as a spec — break it into tickets, run each one in its own session. Trying to do the whole thing in a single context will hit the <a href="#smart-zone">dumb zone</a> before you're halfway."</p>
+<h3 id="ticket">Ticket</h3>
+<p>A <a href="#handoff-artifact">handoff artifact</a> scoping one <a href="#session">session</a> of work. Stands alone, or hangs off a <a href="#spec">spec</a> as one of its children. Tickets can block or be blocked by sibling tickets, so the order of work falls out of their dependency graph rather than a linear plan.</p>
+<p>The defining constraint is the size: one session. A ticket should be completable before the session drifts out of the <a href="#smart-zone">smart zone</a> — and that constraint is testable. If sessions on your tickets routinely degrade before the work is done, the tickets are too big; split them. If each session spends most of its <a href="#context">context</a> on setup before doing five minutes of work, they're too small; merge them.</p>
+<p>A good ticket is written for a reader with no other context. The goal, the acceptance criteria, and <a href="#context-pointer">context pointers</a> to the relevant files and decisions — enough that the session can start working without re-deriving what the last one knew.</p>
+<p>The dependency graph is also what unlocks parallelism. Independent tickets — the leaves of the graph — can each run in their own session at the same time. This is an effective way of running multiple agents at once. In a <a href="#software-factory">software factory</a>, a ticket being marked ready is itself the trigger that starts its session.</p>
+<p><em>Usage:</em></p>
+<p>"Where do I start on the migration spec?"</p>
+<p>"Look at the ticket graph — the schema change blocks the backfill, the backfill blocks the API switch. Pick a leaf and run a session on it."</p>
+<h3 id="compaction">Compaction</h3>
+<p>A <a href="#handoff">handoff</a> done in-memory: the previous <a href="#session">session</a>'s history is summarised, and the summary seeds a fresh session. Lossy by design: the transcript is a <a href="#primary-source">primary source</a>, the summary a <a href="#secondary-source">secondary source</a> — detail traded for headroom. Triggered manually by the user, or automatically via <a href="#autocompact">autocompact</a>.</p>
+<p>The mechanism: the <a href="#context-window">context window</a> is finite, and a long session fills it — every <a href="#tool-result">tool result</a>, every file read, every wrong turn stays in history. When it gets heavy, the <a href="#harness">harness</a> asks the <a href="#model">model</a> to summarise the session, throws the original history away, and seeds a fresh session with the summary. Whatever didn't make it into the summary is gone from the context. Some harnesses soften this by keeping the old transcript on disk and leaving a <a href="#context-pointer">context pointer</a> to it in the summary — the secondary source links back to its primary source, so a detail the summary lost can be recovered by re-reading the original.</p>
+<p>The summary is written by the model, so it can be prompted. "Preserve the schema decisions" makes the generated artifact more deliberate. Timing matters too — compact at a phase boundary, after the plan is settled, not mid-task.</p>
+<p>Contrast with <a href="#clearing">clearing</a>, which drops everything and starts cold: compaction tries to carry the essentials across; clearing bets they're already written down somewhere better.</p>
+<p><em>Usage:</em></p>
+<p>"<a href="#context">Context</a>'s getting heavy and I still have the test pass to do."</p>
+<p>"Compact before you start — write what must survive into the summary prompt so the new session keeps the schema decisions and drops the exploration."</p>
+<h3 id="autocompact">Autocompact</h3>
+<p><a href="#compaction">Compaction</a> triggered automatically by the <a href="#harness">harness</a> when the <a href="#context-window">context window</a> approaches full.</p>
+<p>The harness watches how full the context window is. When it crosses a threshold — often around 80% — it pauses, asks the <a href="#model">model</a> to summarise the <a href="#session">session</a> so far, and seeds a fresh session with the summary. Work then continues as if nothing happened.</p>
+<p>Except something did happen. Compaction is lossy, and autocompact is lossy at a moment you didn't choose. A manual compact happens at a phase boundary, when you can tell the model what to preserve. Autocompact fires mid-task, whenever the threshold is hit — possibly halfway through a refactor, with the summary deciding for itself which of your decisions were worth keeping. The classic symptom: the <a href="#agent">agent</a> carries on confidently but has quietly forgotten a constraint you established an hour ago, and you only notice when its work starts contradicting it.</p>
+<p>The defence is to not let it fire. Watch the context indicator and compact manually at a natural boundary, or write decisions into a plan doc or <a href="#handoff-artifact">handoff artifact</a> on disk, where no summary can lose them. Most harnesses also let you customise the buffer — moving the threshold earlier or later, or turning autocompact off entirely — so you can tune how much headroom you keep before it fires.</p>
+<p><em>Usage:</em></p>
+<p>"It doesn't seem to remember what we decided about the schema earlier."</p>
+<p>"Autocompact fired between <a href="#turn">turns</a> — the early decisions got summarised and we must have lost something. Reload the plan doc, or compact manually next time so you control what gets kept."</p>
+<h2 id="section-6--memory-and-steering">Section 6 — Memory and Steering</h2>
+<h3 id="memory-system">Memory system</h3>
+<p>A system that attempts to make an <a href="#agent">agent</a> <a href="#stateful">stateful</a> across <a href="#session">sessions</a>. Persists information into the <a href="#environment">environment</a> during a session and reloads it into the <a href="#context-window">context window</a> at the start of future ones, so the agent carries continuity beyond the user <a href="#clearing">clearing</a> the session.</p>
+<p>A memory system has two halves. The write path: during a session, the agent records what it learned — a preference you stated, a fact about the project — as files in the environment. The read path: at session start, the <a href="#harness">harness</a> loads those files, or an index of them, back into the context window. Many harnesses ship their own memory system — Claude Code's <code>/memory</code> is one — but you can also build one yourself: a directory of notes plus an instruction in <a href="#agentsmd">AGENTS.md</a> to consult it.</p>
+<p>The same trade-offs as any always-loaded content apply. Memories accumulate, so most systems load a one-line index and leave the bodies behind <a href="#context-pointer">context pointers</a> rather than inlining everything. And memories are <a href="#secondary-source">secondary sources</a>, so they drift: a fact recorded in March is loaded with equal confidence in June, after the project has moved on. A memory system needs pruning, the same way AGENTS.md does.</p>
+<p><em>Usage:</em></p>
+<p>"I keep having to re-tell it I'm on Postgres, not MySQL."</p>
+<p>"Wire up a memory system — write what it learns to the <a href="#filesystem">filesystem</a> on the first <a href="#turn">turn</a>, reload it at session start. The <a href="#model">model</a> itself is <a href="#stateless">stateless</a>; the memory layer fakes continuity."</p>
+<h3 id="agentsmd">AGENTS.md</h3>
+<p>A file in the <a href="#environment">environment</a> that the <a href="#harness">harness</a> loads into the <a href="#context-window">context window</a> at <a href="#session">session</a> start — the project's standing brief to the <a href="#agent">agent</a>. Cross-harness convention; some harnesses also have their own variant (Claude Code's is CLAUDE.md).</p>
+<p>Because it loads automatically, it's one way to avoid repeating yourself across sessions. The <a href="#model">model</a> is <a href="#stateless">stateless</a> — a correction you give in one session is gone in the next, and you end up telling every fresh session that the project uses pnpm, that tests run with a particular flag, that a directory is generated and shouldn't be touched. When you've corrected the agent for the same thing twice, that correction is a candidate line for AGENTS.md.</p>
+<p>Suitable content is whatever the agent can't derive from the code: build and test commands, conventions the codebase doesn't make obvious, hard constraints ("never edit the generated client"). Short and declarative — it's a brief, not documentation.</p>
+<p>The trade-off is that everything in it is always loaded. Instructions accumulate, most of them irrelevant to any given task, and a long AGENTS.md both costs tokens and dilutes itself — the more instructions in context, the less reliably the model follows any one of them.</p>
+<p><em>Avoid:</em> using AGENTS.md for content that should be <a href="#progressive-disclosure">progressively disclosed</a> — anything in it pays a <a href="#token">token</a> cost every <a href="#turn">turn</a>, in every session, whether or not that session needs it. A style guide can go behind a <a href="#skill">skill</a> or a <a href="#context-pointer">context pointer</a> instead; keep AGENTS.md for the lines that apply everywhere.</p>
+<p><em>Usage:</em></p>
+<p>"Why is every session starting with 4k tokens already burned?"</p>
+<p>"Check AGENTS.md — someone pasted the entire style guide in there instead of putting it behind a skill."</p>
+<h3 id="progressive-disclosure">Progressive disclosure</h3>
+<p>Loading only the <a href="#context">context</a> an <a href="#agent">agent</a> needs right now, with <a href="#context-pointer">context pointers</a> to the rest. Borrowed from UI design, where it means showing users only the controls relevant to their current task and hiding the rest behind a click.</p>
+<p>The technique exists because context is a cost twice over. Every <a href="#token">token</a> loaded up front is billed as <a href="#input-tokens">input tokens</a> on every <a href="#turn">turn</a>, and every token spends <a href="#attention-budget">attention budget</a> whether the agent needs it or not. An <a href="#agentsmd">AGENTS.md</a> stuffed with the full style guide, deployment runbook, and database conventions makes the agent worse at all of them — the instructions that matter for the current task are diluted by the ones that don't. The tell is an agent that ignores rules you know are in its context: they're in there, but buried.</p>
+<p>Progressive disclosure inverts this. Keep the always-loaded layer small — a sentence per topic and a pointer to where the detail lives. The agent reads the style guide when it's writing a component, the deployment runbook when it's deploying, and neither when it's fixing a test. <a href="#skill">Skills</a> are the pattern built into the <a href="#harness">harness</a>: a short description loaded every <a href="#session">session</a>, the full instructions only when triggered.</p>
+<p><em>Usage:</em></p>
+<p>"Should I dump the entire style guide into AGENTS.md?"</p>
+<p>"No — progressive disclosure. Reference the style guide as a skill the agent loads when it actually needs to write a component. AGENTS.md pays the token cost every turn."</p>
+<h3 id="context-pointer">Context pointer</h3>
+<p>A mention in one document that points to another, so the <a href="#agent">agent</a> can pull it into the <a href="#context-window">context window</a> only when the task calls for it. The unit <a href="#progressive-disclosure">progressive disclosure</a> is built from.</p>
+<p>The reason to use a pointer (instead of inlining the content) is cost. A pointer is one line in the context window. The document behind it might be thousands of <a href="#token">tokens</a>, but those tokens cost nothing until the agent actually follows the pointer. Inline a 2,000-token runbook in <a href="#agentsmd">AGENTS.md</a> and every <a href="#session">session</a> pays for it; replace it with "deploy process: see <code>internal/deploy.md</code>" and only the sessions that deploy ever load it. The agent follows the pointer with a <a href="#tool-call">tool call</a> when the task matches.</p>
+<p>A pointer needs two parts to work: a stable path, and enough description for the agent to know when following it is worth it. A bare path is a pointer the agent has no reason to follow; "see <code>internal/deploy.md</code>" with no hint of what's inside gets skipped by a session that needed it. Write the line so it matches how tasks present: "release, deploy, or rollback — read <code>internal/deploy.md</code> first".</p>
+<p>Pointers are everywhere once you look: lines in AGENTS.md, <a href="#skill">skill</a> descriptions (the harness loads the description; the skill body waits behind it), filenames in a directory listing, links between docs, the lines in a <a href="#home-repo">Home Repo</a>'s AGENTS.md that name each of your other repos.</p>
+<p>A pointer can also tie a <a href="#secondary-source">secondary source</a> back to the <a href="#primary-source">primary source</a> it was derived from — the compaction summary that names the original transcript, the doc that names the source file it describes. This makes the secondary source's lossiness recoverable: when the summary turns out not to be enough, the agent follows the pointer and reads the original, instead of working from whatever the summary kept.</p>
+<p><em>Avoid:</em> "reference" — too dry; doesn't convey that following it pulls more context in. "Portal" — too florid.</p>
+<p><em>Usage:</em></p>
+<p>"AGENTS.md is getting huge."</p>
+<p>"Most of it should be context pointers, not content. Keep the always-on rules inline; turn the deploy runbook and the style guide into skills and leave a context pointer behind."</p>
+<h3 id="skill">Skill</h3>
+<p>A teachable capability bundled as a unit — instructions and resources for doing one task well, kept in the <a href="#environment">environment</a> until a <a href="#context-pointer">context pointer</a> pulls it into the <a href="#context-window">context window</a> for the task at hand. The unit of <a href="#progressive-disclosure">progressive disclosure</a> in a <a href="#harness">harness</a>.</p>
+<p>Skills are an open standard, defined at <a href="https://agentskills.io">agentskills.io</a> — originally developed by Anthropic and since adopted by most major harnesses, so a skill written once works across them. The format is a folder containing:</p>
+<ul>
+<li>A <code>SKILL.md</code> file — metadata (a name and description, at minimum) plus the instructions themselves</li>
+<li>Optionally, scripts the <a href="#agent">agent</a> can run</li>
+<li>Optionally, templates and reference material the instructions point to</li>
+</ul>
+<p>Only the name and description sit in <a href="#context">context</a> by default. When the agent's task matches, it loads the rest. Until then, the skill takes up almost no room — a sentence or two of <a href="#token">tokens</a>, however large its full instructions are.</p>
+<p>This distinguishes skills from <a href="#agentsmd">AGENTS.md</a>, which is loaded into every <a href="#session">session</a> regardless of the task. A skill is read when a particular kind of work comes up — releasing, scaffolding a new service, writing a migration — and ignored the rest of the time.</p>
+<p><em>Avoid:</em> "<a href="#tool">tool</a>" — a tool is what the agent <em>calls</em>; a skill is instructions it <em>reads</em>.</p>
+<p><em>Usage:</em></p>
+<p>"Where should I put the deploy runbook?"</p>
+<p>"As a skill — the agent loads it only when the task involves deploys. In AGENTS.md it'd burn tokens on every <a href="#turn">turn</a> for something we use weekly."</p>
+<h3 id="subagent">Subagent</h3>
+<p>An <a href="#agent">agent</a> spawned by another agent via a <a href="#tool-call">tool call</a>. Runs in its own <a href="#session">session</a> with its own <a href="#context-window">context window</a>, and reports a single <a href="#tool-result">tool result</a> back. Distinct from a <a href="#handoff">handoff</a> — the parent specifically expects a return; a handoff has no return path. <strong>Cannot spawn further subagents</strong> — the tree is one level deep. Subagents exist to isolate <a href="#context">context</a>, not to compose hierarchies.</p>
+<p>The point is to keep noisy work out of the parent's context. A broad search or a long file-reading expedition produces pages of tool results, most of which matter only long enough to find the answer. Run inside the parent and all of it stays in the parent's context for the rest of the session. Run inside a subagent and the noise fills a disposable window instead — only the final report lands in the parent's context. The report is a <a href="#secondary-source">secondary source</a>: the parent gets the subagent's account of what it found, not the raw results, so anything the report leaves out is invisible to the parent.</p>
+<p>Subagents also run concurrently — a parent can fan several out at once over independent pieces of work.</p>
+<p><em>Usage:</em></p>
+<p>"The grep results are blowing out my context."</p>
+<p>"Spawn a subagent to do the search — it'll burn its own context window on the noise and report back the two file paths you actually need."</p>
+<h3 id="home-repo">Home Repo</h3>
+<p>A repository that holds your <a href="#skill">skills</a>, your <a href="#agentsmd">AGENTS.md</a> and your shared docs, and points at your other repos. You run your <a href="#agent">agent</a> in the Home Repo, and it opens or clones the other repos as the task needs them.</p>
+<p>When a project spans several repos, an agent started in one of them sees only that repo. Each repo ends up with its own copy of the skills and the agent setup, the copies drift apart, and <a href="#grilling">grilling</a> a feature that crosses repos happens without the whole overview. A Home Repo keeps one copy of the shared material, and <a href="#session">sessions</a> start there rather than inside a single repo.</p>
+<table>
+<thead>
+<tr>
+<th>Lives in the Home Repo</th>
+<th>Stays in each repo</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Skills used across repos</td>
+<td>The repo's code</td>
+</tr>
+<tr>
+<td>AGENTS.md, with a pointer to each repo</td>
+<td>Its own AGENTS.md, build and test commands</td>
+</tr>
+<tr>
+<td>Shared docs: coding standards, a glossary, system-wide decisions</td>
+<td>Docs about that repo alone</td>
+</tr>
+<tr>
+<td>Tooling, such as a CLI that connects the agent to external services</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<p>Each pointer is a <a href="#context-pointer">context pointer</a>: one line naming the repo, where it lives on disk, and where to clone it from if it's missing. About 20 repos works fine this way. At a few hundred, one pointer per repo is too many for the agent to choose between, so point at one file per area of the business and list that area's repos in it (<a href="#progressive-disclosure">progressive disclosure</a>). At thousands of repos, the skills have enough consumers that a skills marketplace fits better.</p>
+<p>A Home Repo replaces a monorepo when you can't have one: when you mix public and private repos, or when a team won't adopt a monorepo. For a team, the Home Repo is the thing you share. In a <a href="#software-factory">software factory</a>, the Home Repo goes in the <a href="#sandbox">sandbox</a> and clones the other repos as it needs them.</p>
+<p><em>Avoid:</em> "agent repo" and "meta-repo", older names for the same thing.</p>
+<p><em>Usage:</em></p>
+<p>"I keep copying the same skills into every repo, and the copies have drifted."</p>
+<p>"Move them into a Home Repo. One copy of the skills, AGENTS.md points at each repo, and you start your sessions there."</p>
+<h2 id="section-7--patterns-of-work">Section 7 — Patterns of Work</h2>
+<h3 id="human-in-the-loop">Human-in-the-loop</h3>
+<p>A working pattern where one or more humans pair with the <a href="#agent">agent</a> during a <a href="#session">session</a> — reviewing, redirecting, or collaborating in real time. The human is present and engaged, not just gating individual actions.</p>
+<p>The contrast is with <a href="#afk">AFK</a> work, where the agent runs unattended and you judge the result afterwards. Human-in-the-loop means catching problems while they're still cheap: you see the agent reach for the wrong file, misread the requirement, or start down a dead end, and you redirect it in one sentence — rather than discovering twenty minutes of confident work built on that mistake. Agents don't reliably know when they're off track; left alone, they tend to push forward rather than stop and ask.</p>
+<p>Which pattern fits depends on the work. Well-specified, low-risk, easy-to-verify tasks suit AFK. Tasks that are ambiguous, irreversible, or where you'd struggle to review the finished result — a schema migration, a tricky design decision, anything touching production — suit staying in the loop. The judgement call is essentially: how expensive is a wrong turn, and how late would you catch it?</p>
+<p>Some work is in-the-loop by nature, because your reactions are the input. <a href="#grilling">Grilling</a> only works with you there to answer the questions; <a href="#prototyping">prototyping</a> only works with you there to react to the artifact.</p>
+<p>Staying in the loop costs your attention, which is the scarce resource. Part of getting better with agents is moving more work safely out of the loop — with plans, <a href="#automated-check">automated checks</a>, and <a href="#human-review">human review</a> at the end instead of supervision throughout. A <a href="#software-factory">software factory</a> takes this further by starting sessions from triggers, so even kicking off the work doesn't need you.</p>
+<p><em>Usage:</em></p>
+<p>"Run this AFK overnight?"</p>
+<p>"No, schema migration — keep it human-in-the-loop. I want to see each step and steer if it picks the wrong column to backfill from."</p>
+<h3 id="afk">AFK</h3>
+<p>Away from keyboard. A working pattern where the user kicks off a <a href="#session">session</a> and leaves the <a href="#agent">agent</a> to run unattended. The throughput multiplier of <a href="#ai">AI</a> coding — many AFK sessions can run in parallel while you sleep, eat, or work on something else. Usually requires a permissive <a href="#permission-mode">permission mode</a> plus <a href="#sandbox">sandboxing</a> to be safe.</p>
+<p>When you're not there, the agent handles ambiguity differently. While you're watching, an ambiguous decision surfaces as a question and you answer it; once you've walked away, the agent picks a default and keeps going, and every later decision builds on that guess. The characteristic failure is coming back to hours of finished, confident work built on a wrong call made in the first ten minutes. The work isn't sloppy — it's coherent, just coherent about the wrong thing.</p>
+<p>Since you can't give input during the run, give it before and after instead. Before: resolve the ambiguity up front — a <a href="#grilling">grilling</a> session, a written <a href="#spec">spec</a> — so there are fewer gaps for the agent to fill alone. During: <a href="#automated-check">automated checks</a> and <a href="#automated-review">automated review</a> stand in for the attention you're not giving, failing fast on what can be caught mechanically. After: the run ends in something reviewable — a PR, not changes already merged. AFK doesn't remove <a href="#human-review">human review</a>; it defers all of it to the end, which is why what arrives at the end has to be worth reviewing. This is also why <a href="#ax">AX</a> matters most in AFK runs — with no one watching, the environment is the only support the agent gets.</p>
+<p><em>Avoid:</em> "background agent" — centers the machine ("running in the background") rather than the human pattern ("user has walked away"). AFK names the fact that matters: the user isn't watching.</p>
+<p><em>Usage:</em></p>
+<p>"I'm running this AFK — three sandboxed agents on the refactor, reviewing the PRs in the morning."</p>
+<p>"<a href="#agent-mode">Bypass permissions</a>?"</p>
+<p>"Yeah, read-only <a href="#filesystem">filesystem</a>, no network."</p>
+<h3 id="automated-check">Automated check</h3>
+<p>A deterministic verification that runs in the <a href="#environment">environment</a> — tests, type checks, lints, build, pre-commit hooks. Pass/fail, no judgement. The signal an <a href="#agent">agent</a> can self-correct from without involving anyone else. A flaky test is a broken check, not a non-check; automated checks are deterministic <em>by design</em>.</p>
+<p>Self-correction works as a loop. The agent makes a change, runs the check as a <a href="#tool-call">tool call</a>, and the failure output lands in its <a href="#context-window">context window</a> — a type error with a file and line, a failing assertion with expected and actual values. That's enough for the agent to fix the problem and run the check again, around and around until it passes, with no human in the loop. Determinism is what makes the loop trustworthy: the same code always produces the same verdict, so a pass means something. A flaky check poisons this — the agent "fixes" code that was fine, or retries past a real failure.</p>
+<p>This is why good checks are a large part of a codebase's <a href="#ax">AX</a>. An agent in a repo with strict types, a fast test suite, and a linter catches most of its own mistakes before you see them; an agent in a repo with none of those ships whatever it produces. The difference matters most in <a href="#afk">AFK</a> runs, where checks are the only verification happening during the run. But a check only catches what it asserts — green checks mean the asserted properties hold, not that the code is right. The judgement-shaped gaps are what <a href="#automated-review">automated review</a> and <a href="#human-review">human review</a> are for.</p>
+<p><em>Avoid:</em> "feedback loop" / "backpressure" — both lump checks together with review. <em>Avoid:</em> "test" — tests are automated checks, but not all automated checks are tests.</p>
+<p><em>Usage:</em></p>
+<p>"The agent keeps shipping broken code in the AFK runs."</p>
+<p>"What automated checks are wired into the <a href="#sandbox">sandbox</a>?"</p>
+<p>"Just the unit tests."</p>
+<p>"Add typecheck and lint — it'll self-correct from those before the PR ever lands."</p>
+<h3 id="automated-review">Automated review</h3>
+<p>An <a href="#agent">agent</a> reviewing another agent's work, often with a different <a href="#model">model</a> or <a href="#system-prompt">system prompt</a>. Non-deterministic: it forms a judgement. Runs anywhere — pre-merge on a PR, post-hoc on commit history, mid-session as a <a href="#subagent">subagent</a>. An LLM-as-judge in CI is automated review, not an <a href="#automated-check">automated check</a>; what the assertion <em>does</em> decides the category, not where it runs.</p>
+<p>The separation from the working agent is what makes it work. Asking the agent that wrote the code to review its own work gets you very little — the <a href="#session">session</a> that produced the bug also contains the reasoning that produced it, and the agent reads its own conclusions back as confirmation. A reviewer with a fresh <a href="#context-window">context window</a> has none of that attachment: it sees the diff the way a stranger would, which is what review depends on. A different model or a review-specific system prompt sharpens this further — different blind spots, and a system prompt scoped to what you actually care about (security, API contracts, performance) rather than a vague "look for problems".</p>
+<p>It slots between the other review layers. Automated checks are deterministic and catch what can be asserted mechanically; <a href="#human-review">human review</a> is expensive and scales worst. Automated review sits in the middle: it catches judgement-shaped problems — a misleading function name, a missed edge case — at machine cost. Because it's non-deterministic, it can miss things and flag non-issues; treat it as a filter that raises the floor before a human looks, not a gate that replaces one.</p>
+<p><em>Avoid:</em> "AI review" / "agent review" — too vague to distinguish from the working agent itself.</p>
+<p><em>Usage:</em></p>
+<p>"We're getting too many bad PRs from the <a href="#afk">AFK</a> runs."</p>
+<p>"Add an automated review step before merge — different model, separate system prompt, scoped to security and contract changes."</p>
+<h3 id="human-review">Human review</h3>
+<p>The user reading the code the <a href="#agent">agent</a> produced and forming a judgement on it. Reading the diff or the changed files counts; reading the agent's <em>description</em> of what it did does not — narration is not the artifact. The description is a <a href="#secondary-source">secondary source</a>, written by the party being reviewed; the diff is the <a href="#primary-source">primary source</a>, and review means reading it.</p>
+<p>Agents raise the volume of code produced, so review becomes the bottleneck. One useful idea is layering different review strategies. <a href="#automated-check">Automated checks</a> catch the mechanical failures, <a href="#automated-review">automated review</a> catches the describable ones, and human review is reserved for what only you can judge — whether the change is the right change, whether the approach fits the codebase, whether this should exist at all.</p>
+<p>Review is also cheaper earlier. Reading a plan before work starts, or a small diff mid-flight, takes minutes; excavating a finished branch after an <a href="#afk">AFK</a> run takes longer. Where you place the review checkpoint is a <a href="#human-in-the-loop">human-in-the-loop</a> decision, not an afterthought.</p>
+<p><em>Avoid:</em> "code review" alone — ambiguous between human and automated.</p>
+<p><em>Usage:</em></p>
+<p>"I human-reviewed the AFK output."</p>
+<p>"You read the diff or just the summary?"</p>
+<p>"Diff. The summary said it deleted dead code — turned out the function was called from a generated file."</p>
+<h3 id="vibe-coding">Vibe coding</h3>
+<p>A working pattern where the user accepts the <a href="#agent">agent</a>'s code without <a href="#human-review">human review</a>. The diff is treated as opaque — what matters is whether the program behaves, not what's inside. <a href="#automated-review">Automated review</a> and <a href="#automated-check">automated checks</a> may still run; vibe coding is silent on both.</p>
+<p>The term comes from Andrej Karpathy, who <a href="https://x.com/karpathy/status/1886192184808149383">coined it in early 2025</a>: you "fully give in to the vibes" and "forget that the code even exists" — describe what you want, accept what comes back, and judge it by running it.</p>
+<p>Vibe coding trades inspection for speed. Reading diffs is usually the slowest step in agent-driven work, so dropping it removes the main bottleneck. For code whose failures are cheap — <a href="#prototyping">prototypes</a>, one-off scripts, internal tools — that's a reasonable trade. The risk scales with the code's lifespan and stakes.</p>
+<p>The cost arrives later. Vibe-coded changes accumulate into a codebase nobody has read, and behaviour was the only thing checked — so anything behaviour doesn't surface, like a secret written to logs, a missing edge case, or quietly wrong data handling, ships unseen. The first time someone debugs the system is the first time anyone reads the code. With human review gone, whatever automated verification still runs — tests, types, automated review — is the only gate the code passes through. The same stance applied to a whole codebase, or part of one, whose changes come from a <a href="#software-factory">software factory</a> is a <a href="#dark-factory">dark factory</a>.</p>
+<p><em>Avoid:</em> "vibe coding" as a synonym for "low-quality AI coding" — the term names the review stance, not the resulting code.</p>
+<p><em>Usage:</em></p>
+<p>"Did you read what it changed in the auth flow?"</p>
+<p>"Vibe coded it — login still works, that's all I checked."</p>
+<p>"Read the diff before you push, vibing on auth is how secrets leak into logs."</p>
+<h3 id="design-concept">Design concept</h3>
+<p>The shared understanding of what's being built, held in common between user and <a href="#agent">agent</a> but separate from any asset. Brooks' term (<em>The Design of Design</em>): the conversation, <a href="#handoff-artifact">handoff artifacts</a>, and the code are all assets that try to capture or reach the design concept, but none of them <em>are</em> it. Quality of the design concept is felt through the quality of the conversation that built it.</p>
+<p>The term names the gap behind a familiar frustration: the agent writes exactly what you asked for and it's still wrong. The usual cause is that you hadn't fully figured out what you wanted. The design concept wasn't finished in your own head — your prompt captured the parts you'd worked out, and was silent on the parts you hadn't. The agent filled those silences with its own assumptions, because there was nothing to align with. Nothing malfunctioned. There was no shared design concept, because there wasn't yet a whole one to share.</p>
+<p>You can tell a design concept is shared the same way you can with a colleague: the other party starts answering questions you haven't asked yet the way you would. Until then, the work is conversation — <a href="#grilling">grilling</a> is the deliberate version — and writing a <a href="#spec">spec</a> too early just captures the misalignment in a more durable asset. The design concept also moves as you learn; assets lag it, which is why a spec faithful to last week's understanding can still mislead this week's session.</p>
+<p><em>Usage:</em></p>
+<p>"It's writing exactly what I asked for and it's still wrong."</p>
+<p>"You don't share a design concept yet — it's filling gaps with assumptions. Keep talking until cancellation, refunds, and partial fulfilment all line up between you before you let it write a spec."</p>
+<h3 id="grilling">Grilling</h3>
+<p>A technique for developing a <a href="#design-concept">design concept</a> with an <a href="#agent">agent</a>: the agent interviews the user Socratically, one decision at a time, proposing a recommended answer for each. Slows the rush to a finished plan — no <a href="#handoff-artifact">handoff artifact</a> is written until the concept stabilises.</p>
+<p>The technique exists because agents fill gaps silently. Asked to write a <a href="#spec">spec</a> from a two-line prompt, the agent doesn't stop at the decisions you haven't made — it picks defaults and writes them in. The result looks complete, and the guesses are indistinguishable from the choices, so you discover them late: at review, or when the built feature handles an edge case in a way you never chose. Grilling inverts this — instead of guessing, the agent has to ask.</p>
+<p>It's a <a href="#human-in-the-loop">human-in-the-loop</a> technique: your answers are the input. When a question can't be answered in conversation — you'd have to see the thing — switch to <a href="#prototyping">prototyping</a>.</p>
+<p><em>Usage:</em></p>
+<p>"It went straight to writing the spec and got the cancellation logic wrong."</p>
+<p>"Grill it first — make it ask you about partial cancels, refunds, and timing before it commits anything to the doc. Cheaper to resolve in conversation than in code."</p>
+<h3 id="prototyping">Prototyping</h3>
+<p>Having the <a href="#agent">agent</a> build a quick, rough version of something, for when conversation is too low-fidelity and you need a real artifact to talk about.</p>
+<p><a href="#grilling">Grilling</a> resolves design decisions in conversation. Conversation is cheap, but it's low-fidelity: some questions can't be answered in words — how an interaction feels, whether an API shape is ergonomic in real calling code, whether the layout works at real data sizes. The interview hits a question and your honest answer is "I don't know, I'd have to see it." Past that point the discussion circles. Instead, have the agent build the thing, look at it, and come back to the conversation with an answer.</p>
+<p>Agents lower the cost of building, which is what makes this practical. A rough version that used to take a day to mock up now takes minutes, so it's worth doing routinely. It's a <a href="#human-in-the-loop">human-in-the-loop</a> technique: the prototype is there for you to react to.</p>
+<p>You usually don't stop at one look. Iterate with the prototype — react, ask for a change, react again — so each round resolves another decision against the real artifact, at a higher fidelity than conversation allows.</p>
+<p>A prototype doesn't have to be all-scrappy. You can build the pieces you're actually evaluating to production quality, so when the decision lands, the component or API you reacted to can transfer into the real codebase. This makes prototyping essential material for the <a href="#spec">spec</a> to reference.</p>
+<p><em>Usage:</em></p>
+<p>"We've spent half an hour arguing about whether the wizard should be one page or three steps."</p>
+<p>"Words won't settle it — have the agent prototype both. We'll click through them and know in five minutes."</p>
+<h3 id="dx">DX</h3>
+<p>Developer experience — how easy a codebase and its toolchain make it for humans to do good work. Good DX is fast feedback, clear error messages, documentation that answers the question you actually have, and setup that works on the first try. The term long predates AI coding; it's in this dictionary mainly as the contrast for <a href="#ax">AX</a>.</p>
+<p>DX is the interaction between the human and the codebase — nothing more. The main difference between the two audiences is that humans are <a href="#stateful">stateful</a> and agents are <a href="#stateless">stateless</a>. A human learns the codebase once and carries that knowledge into every day after, which is why poor DX is survivable: they route around slow CI by batching their pushes, around missing docs by asking in Slack once, around confusing structure by remembering where things live. The workarounds accumulate, and a team ends up productive in a codebase that fights them.</p>
+<p><a href="#agent">Agents</a> face the same codebase with none of that accumulation. Stateless across <a href="#session">sessions</a>, an agent re-learns the codebase from scratch every time — it benefits from the fast test suite and the clear error messages, but anything it figured out yesterday is gone unless it was written into the <a href="#environment">environment</a>, which the agent only perceives through <a href="#tool-result">tool results</a>. That's the gap AX names: the parts of DX that survive when the developer is an agent, plus concerns humans don't have, like keeping the <a href="#context-window">context window</a> free.</p>
+<p>The overlap means DX investment often improves AX for free — strict types, fast tests, and predictable structure help both. The divergence means it doesn't always: a beautiful onboarding doc helps a human for a week and an agent not at all unless it's reachable from <a href="#agentsmd">AGENTS.md</a>.</p>
+<p><em>Usage:</em></p>
+<p>"Our DX is fine — new hires are productive in a week."</p>
+<p>"Productive because someone sits with them for that week. The agent doesn't get that week; check the AX separately."</p>
+<h3 id="ax">AX</h3>
+<p>Agent experience — how well the <a href="#environment">environment</a> is set up for an <a href="#agent">agent</a> to do good work in a codebase. The agent-facing counterpart to <a href="#dx">DX</a>. When the same agent performs well in one repo and badly in another — same <a href="#model">model</a>, same <a href="#harness">harness</a> — the difference is usually AX. The instinct is to blame the model or rewrite the prompt; the fix is more often in the repo.</p>
+<p>Good AX has three main dimensions:</p>
+<table>
+<thead>
+<tr>
+<th>Dimension</th>
+<th>What good AX looks like</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Automated checks</td>
+<td>Fast, deterministic <a href="#automated-check">automated checks</a> — types, tests, lints — that the agent can self-correct from without a human</td>
+</tr>
+<tr>
+<td>Architecture</td>
+<td>A codebase the agent can navigate without reading everything: predictable structure, a lot of behaviour behind small interfaces, names that say what things do</td>
+</tr>
+<tr>
+<td>Free context</td>
+<td><a href="#agentsmd">AGENTS.md</a>, <a href="#skill">skills</a>, and <a href="#tool">tools</a> kept lean, so most of the <a href="#context-window">context window</a> is available for the task and the agent stays in the <a href="#smart-zone">smart zone</a> instead of drowning</td>
+</tr>
+</tbody>
+</table>
+<p>AX and DX overlap — good checks and clean architecture help both audiences — but they diverge. Humans tolerate tribal knowledge, slow CI, and "ask Sarah about the billing module"; agents can't. Agents don't benefit from IDE tooltips or pretty dashboards; they need failures as text in a <a href="#tool-result">tool result</a>. A codebase can have good DX and poor AX.</p>
+<p><em>Avoid:</em> treating AX as a synonym for DX — the audiences need different investments.</p>
+<p><em>Usage:</em></p>
+<p>"The agent writes great code in the API repo and garbage in the frontend."</p>
+<p>"The API repo has strict types and a fast test suite; the frontend has neither and forty always-loaded skills. That's an AX gap, not a model problem."</p>
+<h3 id="software-factory">Software factory</h3>
+<p>A system of work where <a href="#agent">agent</a> <a href="#session">sessions</a> are started by triggers — an issue being created, a schedule, a CI failure, another session finishing — rather than by a human, so more work runs <a href="#afk">AFK</a> and human attention is spent on the <a href="#human-in-the-loop">human-in-the-loop</a> decisions that remain.</p>
+<p>Without a factory, every session starts because someone started it. Even fully AFK work waits on a person to open the session, point it at the <a href="#ticket">ticket</a>, and set it going. Teams want to ship more than that allows. A factory takes the human out of starting sessions, and not necessarily out of anything else.</p>
+<p>Common triggers and the sessions they start:</p>
+<table>
+<thead>
+<tr>
+<th>Trigger</th>
+<th>Session it starts</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Issue created or labelled</td>
+<td>Exploration, bug fix, implementation</td>
+<td>An issue labelled <code>ready-for-agent</code> gets a session that opens a PR</td>
+</tr>
+<tr>
+<td>Schedule (cron)</td>
+<td>Recurring maintenance</td>
+<td>One lint rule fixed per night</td>
+</tr>
+<tr>
+<td>CI failure or monitoring alert</td>
+<td>Diagnosis, fix attempt</td>
+<td>A failing build on main gets a session that finds the breaking commit and proposes a fix</td>
+</tr>
+<tr>
+<td>Another session finishing</td>
+<td>Follow-on work</td>
+<td>A PR opened by one agent triggers an <a href="#automated-review">automated review</a>, whose comments trigger a fix-up session</td>
+</tr>
+</tbody>
+</table>
+<p>A factory doesn't have to cover the whole software process. One cron job that runs one kind of session and opens one reviewable PR is a factory. Starting that small is useful: a narrow loop produces small, similar PRs, and reviewing them shows how far the loop can be trusted before it's widened.</p>
+<p>Humans can sit anywhere in a factory — writing and labelling the issues that trigger sessions, approving a plan before implementation starts, doing <a href="#human-review">human review</a> before merge. Deciding which of those decisions stay human is the main design question. A codebase, or part of one, where no human reviews the factory's output is a <a href="#dark-factory">dark factory</a>.</p>
+<p><em>Usage:</em></p>
+<p>"Who fixed all the <code>no-floating-promises</code> violations?"</p>
+<p>"The factory. Cron job picks one lint rule a night, opens a PR. I just review it in the morning."</p>
+<h3 id="dark-factory">Dark factory</h3>
+<p>A codebase, or part of one, where a <a href="#software-factory">software factory</a> writes the code and no human reads it. There is no <a href="#human-review">human review</a>. Humans can still write the issues that start the work. But nobody reads the code that comes out. The name comes from "lights-out" factories, which make things with no people on the floor.</p>
+<p>A dark factory is <a href="#vibe-coding">vibe coding</a> for an area of code, not for one change. When you vibe code, you choose not to read a change that you asked for. But you know that the change exists. In a dark factory, the team makes that choice one time, for the full area. After that, no person asks for each change or sees it. Changes arrive as fast as the triggers start new work.</p>
+<p>The problem shows when something breaks. You do not know what changed, because nobody read the changes. You must debug code that nobody on the team has read. The cause can be in any of many changes, and each one passed the checks.</p>
+<p><a href="#automated-check">Automated checks</a> and <a href="#automated-review">automated review</a> are the only gates. If they do not find a problem, the problem goes into the code.</p>
+<p><em>Avoid:</em> calling a codebase "dark" only because its factory runs with nobody watching. If <a href="#agent">agent</a> <a href="#session">sessions</a> run <a href="#afk">AFK</a> and a human reviews their PRs, that is a software factory. It is not a dark factory.</p>
+<p><em>Usage:</em></p>
+<p>"Who changed the retry logic in the billing service? Nobody on the team remembers it."</p>
+<p>"The billing service is a dark factory. The agents merge all changes that pass CI. Nobody read that change."</p>
+</main></body></html>

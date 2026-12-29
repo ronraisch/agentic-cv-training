@@ -1,5 +1,6 @@
 <!-- reading-navigation -->
 [← Previous · Multiple View Geometry — Part 1: Basics and Two View Geometry](part1-basics-and-two-view-geometry.md) · [Contents](README.md) · [Next · MIT · Optical flow estimation →](mit-flow.md)
+> Recommended first · [Read the illustrated walkthrough](part2-reconstruction-and-estimation.html)
 <!-- /reading-navigation -->
 
 > [Original](https://www.robots.ox.ac.uk/~az/tutorials/cvpr03_part1.pdf) · Andrew Zisserman and Marc Pollefeys · CVPR 2003 · Supplied Markdown edition, part 2 of 2.

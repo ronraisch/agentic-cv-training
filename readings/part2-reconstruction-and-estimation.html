@@ -5,7 +5,7 @@ pre{background:#f1f6fa;padding:15px;font:15px/1.5 monospace}
 th,td{padding:6px 12px;border:1px solid #bbb}table{border-collapse:collapse}
 summary{cursor:pointer;color:#065987}blockquote{margin:12px 0;padding:8px 18px;background:#eff6fa}
 h1,h2,h3{line-height:1.25}html{overflow-wrap:anywhere}iframe{width:100%;border:0;height:680px}
-@font-face{font-family:GeometryMath;src:url('visuals/DejaVuMathTeXGyre.ttf')}math{font-family:GeometryMath,math}</style></head><body>
+@font-face{font-family:GeometryMath;src:url('visuals/DejaVuMathTeXGyre.ttf')}math{font-family:GeometryMath,math}</style><!-- wiki --><link rel="stylesheet" href="wiki/reader.css"><script defer src="wiki/related.js"></script><script defer src="wiki/reader.js" data-stage="Computer vision" data-title="Multiple View Geometry — Part 2: Reconstruction and Estimation" data-root="" data-goal="Test whether a match supports a trustworthy depth estimate."></script><!-- /wiki --></head><body>
 <!-- lesson-nav -->
 <nav aria-label="Reading order" style="font:16px/1.6 system-ui;text-align:center;padding:16px 4px"><a href="part1-basics-and-two-view-geometry.html">← Previous · Multiple View Geometry — Part 1: Basics and Two View Geometry</a> · <a href="README.html">Contents</a> · <a href="visionbook/optical_flow.html">Next · MIT · Optical flow estimation →</a></nav>
 <!-- /lesson-nav -->
@@ -19,7 +19,9 @@ h1,h2,h3{line-height:1.25}html{overflow-wrap:anywhere}iframe{width:100%;border:0
 <li>triangulation</li>
 <li>computing the fundamental matrix</li>
 </ul>
-<h1 id="reconstruction-from-two-views">Reconstruction from Two Views</h1>
+<h1 id="reconstruction-from-two-views">Reconstruction from Two Views</h1><!-- walkthrough -->
+<p>Start with a scale ambiguity. Imagine doubling the distance between cameras and doubling every scene coordinate relative to the first camera. The projected images stay the same. To report depth in meters in the example below, we supply the physical baseline and camera calibration.</p>
+<!-- /walkthrough -->
 <p>Camera centres <strong>not</strong> coincident</p>
 <h2 id="reconstruction-from-two-views-1">Reconstruction from two views</h2>
 <p><img src="images/p2-two-view.png" alt="Two cameras viewing a 3D object" /></p>
@@ -61,7 +63,14 @@ h1,h2,h3{line-height:1.25}html{overflow-wrap:anywhere}iframe{width:100%;border:0
 <p>where P and P′ are up to a projective ambiguity</p></li>
 <li><p>Compute the 3D structure <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>𝐗</mi><mi>i</mi></msub><annotation encoding="application/x-tex">\mathbf{X}_i</annotation></semantics></math> from the cameras P, P′ and point correspondences <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>𝐱</mi><mi>i</mi></msub><mo>↔</mo><mi>𝐱</mi><msub><mi>′</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">\mathbf{x}_i \leftrightarrow \mathbf{x}&#39;_i</annotation></semantics></math> (<strong>triangulation</strong>)</p></li>
 </ol>
-<h1 id="triangulation">Triangulation</h1>
+<h1 id="triangulation">Triangulation</h1><!-- walkthrough -->
+<h3>When can you trust the depth?</h3>
+<p>Return to the <a href="part1-basics-and-two-view-geometry.html">two cameras</a>. Once you choose a matching pixel in the right view, you have a second ray. Their intersection gives a 3D point. With noisy pixels the rays can miss, so check how closely the estimate projects back onto both observations.</p>
+<h2>Turn a shift into a distance</h2>
+<p>For this rectified pair, the horizontal shift in pixels (disparity) is <strong>d = fB/Z</strong>. Moving the camera by B changes the horizontal coordinate from fX/Z to f(X − B)/Z. Subtract the two projections and X cancels. With focal length 240 pixels, baseline 0.2 m and disparity 12 pixels, the depth is 240 × 0.2 / 12 = 4 m.</p>
+<iframe src="visuals/stereo-lab.html#depth" title="Triangulation with adjustable correspondence error" style="width:100%;height:570px;border:0"></iframe>
+<p>Move the right match one pixel to the right. The measured shift falls to 11 pixels and the estimate rises to 4.36 m. At 12 m the true shift is only 4 pixels. Losing that same pixel now gives 16 m. Small parallax makes depth fragile.</p>
+<!-- /walkthrough -->
 <h2 id="corresponding-points">Corresponding points</h2>
 <p><strong>Corresponding points</strong> are images of the same scene point</p>
 <p><img src="images/p2-corresponding-points.png" alt="The same scene point marked in two images" /></p>
@@ -139,7 +148,9 @@ x(\mathbf{p}^{2\top}\mathbf{X}) - y(\mathbf{p}^{1\top}\mathbf{X}) &amp;= 0
 <p>where P and P′ are up to a projective ambiguity</p></li>
 <li><p>Compute the 3D structure <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>𝐗</mi><mi>i</mi></msub><annotation encoding="application/x-tex">\mathbf{X}_i</annotation></semantics></math> from the cameras P, P′ and point correspondences <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>𝐱</mi><mi>i</mi></msub><mo>↔</mo><mi>𝐱</mi><msub><mi>′</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">\mathbf{x}_i \leftrightarrow \mathbf{x}&#39;_i</annotation></semantics></math> (<strong>triangulation</strong>)</p></li>
 </ol>
-<h1 id="computing-the-fundamental-matrix">Computing the fundamental matrix</h1>
+<h1 id="computing-the-fundamental-matrix">Computing the fundamental matrix</h1><!-- walkthrough -->
+<p>So far the camera relationship was known. Now work backwards. Each pair of matching image points constrains F. Follow how the equations accumulate, then check why the fitted matrix must have rank two.</p>
+<!-- /walkthrough -->
 <h2 id="f-computation--various-options">F computation – various options</h2>
 <ul>
 <li>Linear method (given 8 or more point correspondences)</li>
@@ -221,7 +232,11 @@ x&#39;xf_1 + x&#39;yf_2 + x&#39;f_3 + y&#39;xf_4 + y&#39;yf_5 + y&#39;f_6 + xf_7
 <li><p>Condition <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>det</mo><mi>𝙵</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\det\mathtt{F} = 0</annotation></semantics></math> gives cubic equation in <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>λ</mi><annotation encoding="application/x-tex">\lambda</annotation></semantics></math> and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>μ</mi><annotation encoding="application/x-tex">\mu</annotation></semantics></math></p></li>
 <li><p>Either one or three real solutions for ratio <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>λ</mi><mo>:</mo><mi>μ</mi></mrow><annotation encoding="application/x-tex">\lambda : \mu</annotation></semantics></math></p></li>
 </ol>
-<h1 id="automatic-computation-of-the-fundamental-matrix">Automatic Computation of the fundamental matrix</h1>
+<h1 id="automatic-computation-of-the-fundamental-matrix">Automatic Computation of the fundamental matrix</h1><!-- walkthrough -->
+<h2>What if both rays agree on the wrong window?</h2>
+<p>A repeated facade can give a convincing intersection on the correct row. An occluded point may have no match at all. Leave it unmatched when evidence is weak. Check left-to-right and right-to-left matches, then inspect a separate point at a different depth.</p>
+<p>For an unknown pair, RANSAC fits a candidate geometry from a small sample, counts consistent matches and repeats. Refit on the consensus and test on independent points. A wall of repeated windows can support the same wrong shift, so inspect the image content as well as the residuals. In the corridor example below, look for features that repeat at regular intervals. Which of them would you trust as independent checks?</p>
+<!-- /walkthrough -->
 <h2 id="first-image">First image</h2>
 <p><img src="images/p2-first-image.png" alt="First image of a corridor" /></p>
 <h2 id="second-image">Second image</h2>

@@ -5,7 +5,7 @@ pre{background:#f1f6fa;padding:15px;font:15px/1.5 monospace}
 th,td{padding:6px 12px;border:1px solid #bbb}table{border-collapse:collapse}
 summary{cursor:pointer;color:#065987}blockquote{margin:12px 0;padding:8px 18px;background:#eff6fa}
 h1,h2,h3{line-height:1.25}html{overflow-wrap:anywhere}iframe{width:100%;border:0;height:680px}
-</style><link rel="stylesheet" href="visuals/math.css"></head><body>
+main:has(#show-python:not(:checked)) div.sourceCode{display:none}</style><link rel="stylesheet" href="visuals/math.css"><!-- wiki --><link rel="stylesheet" href="wiki/reader.css"><script defer src="wiki/related.js"></script><script defer src="wiki/reader.js" data-stage="Computer vision" data-title="Filtering images, gradients and convolution" data-root="" data-goal="Predict what smoothing will remove and which edges will survive."></script><!-- /wiki --></head><body>
 <!-- lesson-nav -->
 <nav aria-label="Reading order" style="font:16px/1.6 system-ui;text-align:center;padding:16px 4px"><a href="vision-tasks.html">← Previous · Vision tasks · what goes in and what comes out</a> · <a href="README.html">Contents</a> · <a href="visionbook/image_processing_fourier.html">Next · MIT · Fourier analysis →</a></nav>
 <!-- /lesson-nav -->
@@ -15,16 +15,22 @@ h1,h2,h3{line-height:1.25}html{overflow-wrap:anywhere}iframe{width:100%;border:0
 <hr />
 <div class="sourceCode" id="cb1"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="op">%</span>matplotlib inline</span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="op">%</span>config InlineBackend.figure_format <span class="op">=</span> <span class="st">&#39;retina&#39;</span></span></code></pre></div>
-<h1 id="image-filtering">Image filtering</h1>
+<h1 id="image-filtering">Image filtering</h1><!-- walkthrough -->
+<p>Imagine scanning a dark wall until you reach a bright window. Three neighboring pixel values are 10, 10 and 100. What should replace the middle pixel? That depends on whether you want a smoother wall or a map of the window frame.</p>
+<p>Follow the plots and work through the questions on paper. All the results are already here. To check the implementation, turn on the Python examples or open the <a href="1-image-filters.md">notebook transcript</a>.</p>
+<label><input type="checkbox" id="show-python"> Show Python examples throughout the article</label>
+<!-- /walkthrough -->
 <h2 id="image-filtering-theory">Image filtering theory</h2>
 <p>Filtering is one of the most basic and common image operations in image processing. You can filter an image to remove noise or to enhance features; the filtered image could be the desired result or just a preprocessing step. Regardless, filtering is an important topic to understand.</p>
-<h3 id="local-filtering">Local filtering</h3>
+<h3 id="local-filtering">Local filtering</h3><!-- walkthrough -->
+<p>Start with the three values above. Their mean is 40. Slide one step to the right, over 10, 100 and 100, and the answer becomes 70. The sharp jump now passes through two intermediate shades. Watch what happens to that transition as the next plots widen the averaging window.</p>
+<!-- /walkthrough -->
 <div class="sourceCode" id="cb2"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> matplotlib.pyplot <span class="im">as</span> plt</span>
 <span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
 <span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>plt.rcParams[<span class="st">&#39;image.cmap&#39;</span>] <span class="op">=</span> <span class="st">&#39;gray&#39;</span></span></code></pre></div>
 <p>The "local" in local filtering simply means that a pixel is adjusted by values in some surrounding neighborhood. These surrounding elements are identified or weighted based on a "footprint", "structuring element", or "kernel".</p>
-<p>Let's go to back to basics and look at a 1D step-signal</p>
+<p>Let's go back to basics and look at a 1D step-signal</p>
 <div class="sourceCode" id="cb3"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>step_signal <span class="op">=</span> np.zeros(<span class="dv">100</span>)</span>
 <span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>step_signal[<span class="dv">50</span>:] <span class="op">=</span> <span class="dv">1</span></span>
 <span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>fig, ax <span class="op">=</span> plt.subplots()</span>
@@ -101,7 +107,7 @@ h1,h2,h3{line-height:1.25}html{overflow-wrap:anywhere}iframe{width:100%;border:0
 <span id="cb13-18"><a href="#cb13-18" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb13-19"><a href="#cb13-19" aria-hidden="true" tabindex="-1"></a>interact(convolve_demo(noisy_signal, mean_kernel3),</span>
 <span id="cb13-20"><a href="#cb13-20" aria-hidden="true" tabindex="-1"></a>         i<span class="op">=</span>i_slider)<span class="op">;</span></span></code></pre></div>
-<pre class="text"><code>interactive(children=(IntSlider(value=0, description=&#39;i&#39;, max=97), Output()), _dom_classes=(&#39;widget-interact&#39;,…</code></pre>
+
 <p>The advantage of convolution is that it's just as easy to take the average of 11 points as 3:</p>
 <div class="sourceCode" id="cb15"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a>mean_kernel11 <span class="op">=</span> np.full((<span class="dv">11</span>,), <span class="dv">1</span><span class="op">/</span><span class="dv">11</span>)</span>
 <span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a>smooth_signal11 <span class="op">=</span> np.convolve(noisy_signal, mean_kernel11,</span>
@@ -114,7 +120,7 @@ h1,h2,h3{line-height:1.25}html{overflow-wrap:anywhere}iframe{width:100%;border:0
 <span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb16-4"><a href="#cb16-4" aria-hidden="true" tabindex="-1"></a>interact(convolve_demo(noisy_signal, mean_kernel11),</span>
 <span id="cb16-5"><a href="#cb16-5" aria-hidden="true" tabindex="-1"></a>         i<span class="op">=</span>i_slider)<span class="op">;</span></span></code></pre></div>
-<pre class="text"><code>interactive(children=(IntSlider(value=0, description=&#39;i&#39;, max=89), Output()), _dom_classes=(&#39;widget-interact&#39;,…</code></pre>
+
 <p>Of course, to take the mean of 11 values, we have to move further and further away from the edges, and this starts to be noticeable. You can use <code>mode='same'</code> to pad the edges of the array and compute a result of the same size as the input:</p>
 <div class="sourceCode" id="cb18"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a>smooth_signal3same <span class="op">=</span> np.convolve(noisy_signal, mean_kernel3,</span>
 <span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a>                                 mode<span class="op">=</span><span class="st">&#39;same&#39;</span>)</span>
@@ -157,23 +163,25 @@ h1,h2,h3{line-height:1.25}html{overflow-wrap:anywhere}iframe{width:100%;border:0
 <span id="cb19-24"><a href="#cb19-24" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb19-25"><a href="#cb19-25" aria-hidden="true" tabindex="-1"></a>interact(convolve_demo_same(noisy_signal, mean_kernel11),</span>
 <span id="cb19-26"><a href="#cb19-26" aria-hidden="true" tabindex="-1"></a>         i<span class="op">=</span>i_slider)<span class="op">;</span></span></code></pre></div>
-<pre class="text"><code>interactive(children=(IntSlider(value=0, description=&#39;i&#39;, max=99), Output()), _dom_classes=(&#39;widget-interact&#39;,…</code></pre>
-<p><strong>Exercise</strong> Look up the documentation of <code>scipy.ndimage.convolve</code>. Apply the same convolution, but using a different <code>mode=</code> keyword argument to avoid the edge effects we see here.</p>
+
+<p><strong>Exercise</strong> At a constant gray border, compare padding with zeros to reflecting the image. Which preserves the original intensity? In <code>scipy.ndimage.convolve</code>, the boundary rule is called <code>mode</code>.</p>
 <div class="sourceCode" id="cb21"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> scipy <span class="im">import</span> ndimage <span class="im">as</span> ndi</span>
 <span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb21-3"><a href="#cb21-3" aria-hidden="true" tabindex="-1"></a>smooth_ndi <span class="op">=</span> ndi.convolve(noisy_signal, mean_kernel11,</span>
 <span id="cb21-4"><a href="#cb21-4" aria-hidden="true" tabindex="-1"></a>                          mode<span class="op">=</span><span class="st">&#39;reflect&#39;</span>)</span>
 <span id="cb21-5"><a href="#cb21-5" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb21-6"><a href="#cb21-6" aria-hidden="true" tabindex="-1"></a>plt.plot(smooth_ndi)</span></code></pre></div>
-<pre class="text"><code>[&lt;matplotlib.lines.Line2D at 0x137544f7160&gt;]</code></pre>
+
 <p><img src="media/74a2b846d607872fbcccc0b4.png" /></p>
-<h4 id="a-difference-filter">A difference filter</h4>
+<h4 id="a-difference-filter">A difference filter</h4><!-- walkthrough -->
+<p>Try subtracting the left neighbor from the right one. On our patch you get 100 − 10 = 90. Inside the wall you get 10 − 10 = 0. Add 20 to every value. What changes? When you compare with the convolution below, pay attention to the sign. Using the weights in their written order is cross-correlation. Convolution flips them first.</p>
+<!-- /walkthrough -->
 <p>Let's look again at our simplest signal, the step signal from before:</p>
 <div class="sourceCode" id="cb23"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a>fig, ax <span class="op">=</span> plt.subplots()</span>
 <span id="cb23-2"><a href="#cb23-2" aria-hidden="true" tabindex="-1"></a>ax.plot(step_signal)</span>
 <span id="cb23-3"><a href="#cb23-3" aria-hidden="true" tabindex="-1"></a>ax.margins(y<span class="op">=</span><span class="fl">0.1</span>) </span></code></pre></div>
 <p><img src="media/74feec97423ab5463a006c39.png" /></p>
-<p><strong>Exercise:</strong> Can you predict what a convolution with the kernel <code>[-1, 0, 1]</code> does? Try thinking about it before running the cells below.</p>
+<p><strong>Exercise:</strong> Can you predict what a convolution with the kernel <code>[-1, 0, 1]</code> does? Predict the sign before looking at the plot.</p>
 <div class="sourceCode" id="cb24"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a>result_corr <span class="op">=</span> np.correlate(step_signal, np.array([<span class="op">-</span><span class="dv">1</span>, <span class="dv">0</span>, <span class="dv">1</span>]),</span>
 <span id="cb24-2"><a href="#cb24-2" aria-hidden="true" tabindex="-1"></a>                           mode<span class="op">=</span><span class="st">&#39;valid&#39;</span>)</span></code></pre></div>
 <div class="sourceCode" id="cb25"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a>result_conv <span class="op">=</span> np.convolve(step_signal, np.array([<span class="op">-</span><span class="dv">1</span>, <span class="dv">0</span>, <span class="dv">1</span>]),</span>
@@ -188,7 +196,7 @@ h1,h2,h3{line-height:1.25}html{overflow-wrap:anywhere}iframe{width:100%;border:0
 <p><img src="media/2b1b651dd31a243e902430a1.png" /></p>
 <p>(For technical signal processing reasons, convolutions actually occur "back to front" between the input array and the kernel. Correlations occur in the signal order, so we'll use correlate from now on.)</p>
 <p>Whenever neighboring values are close, the filter response is close to 0. Right at the boundary of a step, we're subtracting a small value from a large value and and get a spike in the response. This spike "identifies" our edge.</p>
-<h4 id="commutativity-and-assortativity-of-filters">Commutativity and assortativity of filters</h4>
+<h4 id="commutativity-and-assortativity-of-filters">Commutativity and associativity of filters</h4>
 <p>What if we try the same trick with our noisy signal?</p>
 <div class="sourceCode" id="cb27"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb27-1"><a href="#cb27-1" aria-hidden="true" tabindex="-1"></a>noisy_change <span class="op">=</span> np.correlate(noisy_signal, np.array([<span class="op">-</span><span class="dv">1</span>, <span class="dv">0</span>, <span class="dv">1</span>]))</span>
 <span id="cb27-2"><a href="#cb27-2" aria-hidden="true" tabindex="-1"></a>fig, ax <span class="op">=</span> plt.subplots()</span>
@@ -213,7 +221,7 @@ h1,h2,h3{line-height:1.25}html{overflow-wrap:anywhere}iframe{width:100%;border:0
 <span id="cb30-7"><a href="#cb30-7" aria-hidden="true" tabindex="-1"></a>ax.hlines([<span class="op">-</span><span class="fl">0.5</span>, <span class="fl">0.5</span>], <span class="dv">0</span>, <span class="dv">100</span>, linewidth<span class="op">=</span><span class="fl">0.5</span>, color<span class="op">=</span><span class="st">&#39;gray&#39;</span>)<span class="op">;</span></span></code></pre></div>
 <p><img src="media/449dd322c8472e29752da280.png" /></p>
 <p><strong>Exercise:</strong> The Gaussian filter with variance <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>σ</mi><mn>2</mn></msup><annotation encoding="application/x-tex">\sigma^2</annotation></semantics></math> is given by:</p>
-<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>k</mi><mi>i</mi></msub><mo>=</mo><mfrac><mn>1</mn><mrow><msqrt><mrow><mn>2</mn><mi>π</mi></mrow></msqrt><mi>σ</mi></mrow></mfrac><mo>exp</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>−</mi><mfrac><msup><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>x</mi><mi>i</mi></msub><mo>−</mo><msub><mi>x</mi><mn>0</mn></msub><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup><mrow><mn>2</mn><msup><mi>σ</mi><mn>2</mn></msup></mrow></mfrac><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>k</mi><mi>i</mi></msub><mo>=</mo><mfrac><mn>1</mn><mrow><msqrt><mrow><mn>2</mn><mi>π</mi></mrow></msqrt><mi>σ</mi></mrow></mfrac><mrow><mi mathvariant="normal">exp</mi><mo>&#8289;</mo></mrow><mrow><mo stretchy="true" form="prefix">(</mo><mi>−</mi><mfrac><mrow><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mi>i</mi></msub><mo>−</mo><msub><mi>x</mi><mn>0</mn></msub><msup><mo stretchy="false" form="postfix">)</mo><mn>2</mn></msup></mrow><mrow><mn>2</mn><msup><mi>σ</mi><mn>2</mn></msup></mrow></mfrac><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">
 k_i = \frac{1}{\sqrt{2\pi}\sigma}\exp{\left(-\frac{(x_i - x_0)^2}{2\sigma^2}\right)}
 </annotation></semantics></math></p>
 <ol type="1">
@@ -240,7 +248,7 @@ k_i = \frac{1}{\sqrt{2\pi}\sigma}\exp{\left(-\frac{(x_i - x_0)^2}{2\sigma^2}\rig
 <span id="cb31-17"><a href="#cb31-17" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb31-18"><a href="#cb31-18" aria-hidden="true" tabindex="-1"></a>plt.plot(noisy_signal)</span>
 <span id="cb31-19"><a href="#cb31-19" aria-hidden="true" tabindex="-1"></a>plt.plot(smooth_diff)</span></code></pre></div>
-<pre class="text"><code>[&lt;matplotlib.lines.Line2D at 0x137455eef40&gt;]</code></pre>
+
 <p><img src="media/4f1041364c2970f4a52a6876.png" /></p>
 <h2 id="local-filtering-of-images">Local filtering of images</h2>
 <p>Now let's apply all this knowledge to 2D images instead of a 1D signal. Let's start with an incredibly simple image:</p>
@@ -261,7 +269,9 @@ k_i = \frac{1}{\sqrt{2\pi}\sigma}\exp{\left(-\frac{(x_i - x_0)^2}{2\sigma^2}\rig
 <div class="sourceCode" id="cb36"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb36-1"><a href="#cb36-1" aria-hidden="true" tabindex="-1"></a>fig, ax <span class="op">=</span> plt.subplots()</span>
 <span id="cb36-2"><a href="#cb36-2" aria-hidden="true" tabindex="-1"></a>ax.imshow(bright_square)<span class="op">;</span></span></code></pre></div>
 <p><img src="media/b4b1eb3934935acecdac39e7.png" /></p>
-<h3 id="the-mean-filter">The mean filter</h3>
+<h3 id="the-mean-filter">The mean filter</h3><!-- walkthrough -->
+<p>Picture a 3 × 3 window straddling the corner of the white square. If four values are 1 and the other five are 0, the new center is 4/9. Move one column farther into the square. If six pixels are white, the response rises to 6/9. Look for these fractions in the output.</p>
+<!-- /walkthrough -->
 <p>For our first example of a filter, consider the following filtering array, which we'll call a "mean kernel". For each pixel, a kernel defines which neighboring pixels to consider when filtering, and how much to weight those pixels.</p>
 <div class="sourceCode" id="cb37"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb37-1"><a href="#cb37-1" aria-hidden="true" tabindex="-1"></a>mean_kernel <span class="op">=</span> np.full((<span class="dv">3</span>, <span class="dv">3</span>), <span class="dv">1</span><span class="op">/</span><span class="dv">9</span>)</span>
 <span id="cb37-2"><a href="#cb37-2" aria-hidden="true" tabindex="-1"></a></span>
@@ -305,7 +315,7 @@ k_i = \frac{1}{\sqrt{2\pi}\sigma}\exp{\left(-\frac{(x_i - x_0)^2}{2\sigma^2}\rig
 <li>The intensity of the region near the bright pixel increased.</li>
 </ol>
 <p>Let's see a convolution in action.</p>
-<p>(Execute the following cell, but don't try to read it; its purpose is to generate an example.)</p>
+<p>Move the window across the square one pixel at a time. Count how many white pixels it covers at each step.</p>
 <div class="sourceCode" id="cb41"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb41-1"><a href="#cb41-1" aria-hidden="true" tabindex="-1"></a><span class="co">#--------------------------------------------------------------------------</span></span>
 <span id="cb41-2"><a href="#cb41-2" aria-hidden="true" tabindex="-1"></a><span class="co">#  Convolution Demo</span></span>
 <span id="cb41-3"><a href="#cb41-3" aria-hidden="true" tabindex="-1"></a><span class="co">#--------------------------------------------------------------------------</span></span>
@@ -379,7 +389,7 @@ k_i = \frac{1}{\sqrt{2\pi}\sigma}\exp{\left(-\frac{(x_i - x_0)^2}{2\sigma^2}\rig
 <span id="cb41-71"><a href="#cb41-71" aria-hidden="true" tabindex="-1"></a>        slices.append(<span class="bu">slice</span>(<span class="bu">max</span>(i <span class="op">-</span> size, i_min), <span class="bu">min</span>(i <span class="op">+</span> size <span class="op">+</span> <span class="dv">1</span>, i_max)))</span>
 <span id="cb41-72"><a href="#cb41-72" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="bu">tuple</span>(slices)</span></code></pre></div>
 <div class="sourceCode" id="cb42"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb42-1"><a href="#cb42-1" aria-hidden="true" tabindex="-1"></a>mean_filter_interactive_demo(bright_square)</span></code></pre></div>
-<pre class="text"><code>interactive(children=(IntSlider(value=0, description=&#39;i_step&#39;, max=48), Output()), _dom_classes=(&#39;widget-inter…</code></pre>
+
 <p>Incidentally, the above filtering is the exact same principle behind the <em>convolutional neural networks</em>, or CNNs, that you might have heard much about over the past few years. The only difference is that while above, the simple mean kernel is used, in CNNs, the values inside the kernel are <em>learned</em> to find a specific feature, or accomplish a specific task. Time permitting, we'll demonstrate this in an exercise at the end of the notebook.</p>
 <p>Slight aside:</p>
 <div class="sourceCode" id="cb44"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb44-1"><a href="#cb44-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(np.<span class="bu">sum</span>(mean_kernel))</span></code></pre></div>
@@ -396,7 +406,7 @@ k_i = \frac{1}{\sqrt{2\pi}\sigma}\exp{\left(-\frac{(x_i - x_0)^2}{2\sigma^2}\rig
 <span id="cb46-7"><a href="#cb46-7" aria-hidden="true" tabindex="-1"></a>ax1.imshow(pixelated) <span class="op">;</span></span></code></pre></div>
 <p><img src="media/186a79faec0e68ea113083c5.png" /></p>
 <p>Here we use a step of 10, giving us every tenth column and every tenth row of the original image. You can see the highly pixelated result on the right.</p>
-<p>We are actually going to be using the pattern of plotting multiple images side by side quite often, so we are going to make the following helper function:</p>
+<p>In the side-by-side comparisons below, follow the same edge from the original image to the filtered one.</p>
 <div class="sourceCode" id="cb47"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb47-1"><a href="#cb47-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> skimage <span class="im">import</span> img_as_float</span>
 <span id="cb47-2"><a href="#cb47-2" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb47-3"><a href="#cb47-3" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> imshow_all(<span class="op">*</span>images, titles<span class="op">=</span><span class="va">None</span>):</span>
@@ -452,7 +462,7 @@ k_i = \frac{1}{\sqrt{2\pi}\sigma}\exp{\left(-\frac{(x_i - x_0)^2}{2\sigma^2}\rig
 <p><img src="media/4ee3540d40e3808080ee606c.png" /></p>
 <p>(Above, we've tweaked the size of the structuring element used for the mean filter and the standard deviation of the Gaussian filter to produce an approximately equal amount of smoothing in the two results.)</p>
 <p>Incidentally, for reference, let's have a look at what the Gaussian filter actually looks like. Technically, the value of the kernel at a pixel that is <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>r</mi><annotation encoding="application/x-tex">r</annotation></semantics></math> rows and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>c</mi><annotation encoding="application/x-tex">c</annotation></semantics></math> cols from the center is:</p>
-<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>k</mi><mrow><mi>r</mi><mo>,</mo><mi>c</mi></mrow></msub><mo>=</mo><mfrac><mn>1</mn><mrow><mn>2</mn><mi>π</mi><msup><mi>σ</mi><mn>2</mn></msup></mrow></mfrac><mo>exp</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>−</mi><mfrac><mrow><msup><mi>r</mi><mn>2</mn></msup><mo>+</mo><msup><mi>c</mi><mn>2</mn></msup></mrow><mrow><mn>2</mn><msup><mi>σ</mi><mn>2</mn></msup></mrow></mfrac><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>k</mi><mrow><mi>r</mi><mo>,</mo><mi>c</mi></mrow></msub><mo>=</mo><mfrac><mn>1</mn><mrow><mn>2</mn><mi>π</mi><msup><mi>σ</mi><mn>2</mn></msup></mrow></mfrac><mrow><mi mathvariant="normal">exp</mi><mo>&#8289;</mo></mrow><mrow><mo stretchy="true" form="prefix">(</mo><mi>−</mi><mfrac><mrow><msup><mi>r</mi><mn>2</mn></msup><mo>+</mo><msup><mi>c</mi><mn>2</mn></msup></mrow><mrow><mn>2</mn><msup><mi>σ</mi><mn>2</mn></msup></mrow></mfrac><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">
 k_{r, c} = \frac{1}{2\pi \sigma^2} \exp{\left(-\frac{r^2 + c^2}{2\sigma^2}\right)}
 </annotation></semantics></math></p>
 <p>Practically speaking, this value is pretty close to zero for values more than <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>4</mn><mi>σ</mi></mrow><annotation encoding="application/x-tex">4\sigma</annotation></semantics></math> away from the center, so practical Gaussian filters are truncated at about <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>4</mn><mi>σ</mi></mrow><annotation encoding="application/x-tex">4\sigma</annotation></semantics></math>:</p>
@@ -474,7 +484,7 @@ k_{r, c} = \frac{1}{2\pi \sigma^2} \exp{\left(-\frac{r^2 + c^2}{2\sigma^2}\right
 <p><img src="media/ad750da061a203e1f7482598.png" /></p>
 <div class="sourceCode" id="cb55"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb55-1"><a href="#cb55-1" aria-hidden="true" tabindex="-1"></a>profile <span class="op">=</span> kernel[:, kernel.shape[<span class="dv">1</span>] <span class="op">//</span> <span class="dv">2</span>]</span>
 <span id="cb55-2"><a href="#cb55-2" aria-hidden="true" tabindex="-1"></a>plt.plot(profile)</span></code></pre></div>
-<pre class="text"><code>[&lt;matplotlib.lines.Line2D at 0x137454d3220&gt;]</code></pre>
+
 <p><img src="media/cccec8a29b6991383d006b9c.png" /></p>
 <h3 id="basic-edge-filtering">Basic edge filtering</h3>
 <p>For images, edges are boundaries between light and dark values. The detection of edges can be useful on its own, or it can be used as preliminary step in other algorithms (which we'll see later).</p>
@@ -504,9 +514,11 @@ k_{r, c} = \frac{1}{2\pi \sigma^2} \exp{\left(-\frac{r^2 + c^2}{2\sigma^2}\right
 <span id="cb58-5"><a href="#cb58-5" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb58-6"><a href="#cb58-6" aria-hidden="true" tabindex="-1"></a>gradient_mag <span class="op">=</span> np.sqrt(gradient_vertical<span class="op">**</span><span class="dv">2</span> <span class="op">+</span> gradient_horizontal<span class="op">**</span><span class="dv">2</span>)</span>
 <span id="cb58-7"><a href="#cb58-7" aria-hidden="true" tabindex="-1"></a>plt.imshow(gradient_mag)</span></code></pre></div>
-<pre class="text"><code>&lt;matplotlib.image.AxesImage at 0x13745822940&gt;</code></pre>
+
 <p><img src="media/275460cc6cfc1d1e2c3d6208.png" /></p>
-<h3 id="sobel-edge-filter">Sobel edge filter</h3>
+<h3 id="sobel-edge-filter">Sobel edge filter</h3><!-- walkthrough -->
+<p>Look for the dark middle of the bright square. A bright interior can have almost no local change. The two directional responses tell you which way brightness rises. Combining them into a magnitude lets you see boundaries in multiple directions.</p>
+<!-- /walkthrough -->
 <p>The Sobel filter, the most commonly used edge filter, should look pretty similar to what you developed above. Take a look at the vertical and horizontal components of the Sobel kernel to see how they differ from your earlier implementation:</p>
 <ul>
 <li><a href="http://scikit-image.org/docs/dev/api/skimage.filters.html#skimage.filters.sobel_v">http://scikit-image.org/docs/dev/api/skimage.filters.html#skimage.filters.sobel_v</a></li>
@@ -552,13 +564,15 @@ k_{r, c} = \frac{1}{2\pi \sigma^2} \exp{\left(-\frac{r^2 + c^2}{2\sigma^2}\right
 <span id="cb70-2"><a href="#cb70-2" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb70-3"><a href="#cb70-3" aria-hidden="true" tabindex="-1"></a>clf <span class="op">=</span> LogisticRegression()</span>
 <span id="cb70-4"><a href="#cb70-4" aria-hidden="true" tabindex="-1"></a>clf.fit(X, y)</span></code></pre></div>
-<pre class="text"><code>LogisticRegression()</code></pre>
+
 <div class="sourceCode" id="cb72"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb72-1"><a href="#cb72-1" aria-hidden="true" tabindex="-1"></a>clf.coef_.reshape((<span class="dv">3</span>, <span class="dv">3</span>))</span></code></pre></div>
 <pre class="text"><code>array([[-2.35e+01, -4.48e+01, -2.36e+01],
        [-4.27e-02, -2.48e-01,  2.20e-01],
        [ 2.34e+01,  4.51e+01,  2.37e+01]])</code></pre>
 <hr />
-<h2 id="denoising-filters">Denoising filters</h2>
+<h2 id="denoising-filters">Denoising filters</h2><!-- walkthrough -->
+<p>Compare the learned weights just above. The top row is negative, the bottom row is positive and the middle row is close to zero. That pattern resembles a directional derivative. Now ask what happens when only one pixel is unusually bright. For [10, 10, 255], the mean jumps to about 92 but the median stays at 10.</p>
+<!-- /walkthrough -->
 <p>At this point, we make a distinction. The earlier filters were implemented as a <em>linear dot-product</em> of values in the filter kernel and values in the image. The following kernels implement an <em>arbitrary</em> function of the local image neighborhood. Denoising filters in particular are filters that preserve the sharpness of edges in the image.</p>
 <p>As you can see from our earlier examples, mean and Gaussian filters smooth an image rather uniformly, including the edges of objects in an image. When denoising, however, you typically want to preserve features and just remove noise. The distinction between noise and features can, of course, be highly situation-dependent and subjective.</p>
 <h3 id="median-filter">Median Filter</h3>
@@ -579,7 +593,7 @@ k_{r, c} = \frac{1}{2\pi \sigma^2} \exp{\left(-\frac{r^2 + c^2}{2\sigma^2}\right
 <p><img src="media/ef4fdae639f8d3a07c1c3b0d.png" /></p>
 <p>Notice how the edges of coins are preserved after using the median filter.</p>
 <h2 id="further-reading">Further reading</h2>
-<p><code>scikit-image</code> also provides more sophisticated denoising filters:</p>
+<p>Compare the original, the median filter and total variation denoising. Look at the smooth areas and the rims of the coins separately.</p>
 <div class="sourceCode" id="cb76"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb76-1"><a href="#cb76-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> skimage.restoration <span class="im">import</span> denoise_tv_bregman</span>
 <span id="cb76-2"><a href="#cb76-2" aria-hidden="true" tabindex="-1"></a>denoised <span class="op">=</span> denoise_tv_bregman(image, <span class="dv">4</span>)</span>
 <span id="cb76-3"><a href="#cb76-3" aria-hidden="true" tabindex="-1"></a>d <span class="op">=</span> disk(<span class="dv">4</span>)</span>

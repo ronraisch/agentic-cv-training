@@ -1,0 +1,112 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Denoising a picture</title>
+<link rel="stylesheet" href="../reader.css"><script defer src="../related.js"></script><script defer src="../reader.js" data-stage="Reference"></script></head>
+<body><main><p><a href="../../README.html">Reading index</a> · <a href="https://scikit-image.org/docs/stable/auto_examples/filters/plot_denoise.html">Original online</a> · scikit-image.org</p>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p><a href="https://scikit-image.org/docs/stable/auto_examples/filters/plot_denoise.html#sphx-glr-download-auto-examples-filters-plot-denoise-py"><span>Go to the end</span></a>
+to download the full example code or to run this example in your browser via Binder.</p>
+</div>
+<section id="denoising-a-picture">
+<span id="sphx-glr-auto-examples-filters-plot-denoise-py"></span><h1>Denoising a picture</h1>
+<p>In this example, we denoise a noisy version of a picture using the total
+variation, bilateral, and wavelet denoising filters.</p>
+<p>Total variation and bilateral algorithms typically produce “posterized” images
+with flat domains separated by sharp edges. It is possible to change the degree
+of posterization by controlling the tradeoff between denoising and faithfulness
+to the original image.</p>
+<section id="total-variation-filter">
+<h2>Total variation filter</h2>
+<p>The result of this filter is an image that has a minimal total variation norm,
+while being as close to the initial image as possible. The total variation is
+the L1 norm of the gradient of the image.</p>
+</section>
+<section id="bilateral-filter">
+<h2>Bilateral filter</h2>
+<p>A bilateral filter is an edge-preserving and noise reducing filter. It averages
+pixels based on their spatial closeness and radiometric similarity.</p>
+</section>
+<section id="wavelet-denoising-filter">
+<h2>Wavelet denoising filter</h2>
+<p>A wavelet denoising filter relies on the wavelet representation of the image.
+The noise is represented by small values in the wavelet domain which are set to
+0.</p>
+<p>In color images, wavelet denoising is typically done in the <a href="https://en.wikipedia.org/wiki/YCbCr">YCbCr color
+space</a> as denoising in separate color channels may lead to more apparent
+noise.</p>
+<img alt="Noisy, TV, Bilateral, Wavelet denoising, Original, (more) TV, (more) Bilateral, Wavelet denoising in YCbCr colorspace" class="sphx-glr-single-img" src="denoise_001.png"/><div class="sphx-glr-script-out highlight-none"><div class="highlight"><pre><span></span>Estimated Gaussian noise standard deviation = 0.14929759463389966
+Clipping input data to the valid range for imshow with RGB data ([0..1] for floats or [0..255] for integers). Got range [-0.016962532825683302..0.8523955318764047].
+</pre></div>
+</div>
+<div class="line-block">
+<div class="line"><br/></div>
+</div>
+<div class="highlight-Python"><div class="highlight"><pre><span></span><span class="kn">import</span><span> </span><span>matplotlib.pyplot</span><span> </span><span class="k">as</span><span> </span><span>plt</span>
+
+<span class="kn">from</span><span> </span><span>skimage.restoration</span><span> </span><span class="kn">import</span> <span>(</span>
+    <a href="https://scikit-image.org/docs/stable/api/skimage.restoration.html#skimage.restoration.denoise_tv_chambolle" title="skimage.restoration.denoise_tv_chambolle"><span>denoise_tv_chambolle</span></a><span>,</span>
+    <a href="https://scikit-image.org/docs/stable/api/skimage.restoration.html#skimage.restoration.denoise_bilateral" title="skimage.restoration.denoise_bilateral"><span>denoise_bilateral</span></a><span>,</span>
+    <a href="https://scikit-image.org/docs/stable/api/skimage.restoration.html#skimage.restoration.denoise_wavelet" title="skimage.restoration.denoise_wavelet"><span>denoise_wavelet</span></a><span>,</span>
+    <a href="https://scikit-image.org/docs/stable/api/skimage.restoration.html#skimage.restoration.estimate_sigma" title="skimage.restoration.estimate_sigma"><span>estimate_sigma</span></a><span>,</span>
+<span>)</span>
+<span class="kn">from</span><span> </span><span>skimage</span><span> </span><span class="kn">import</span> <span>data</span><span>,</span> <span>img_as_float</span>
+<span class="kn">from</span><span> </span><span>skimage.util</span><span> </span><span class="kn">import</span> <a href="https://scikit-image.org/docs/stable/api/skimage.util.html#skimage.util.random_noise" title="skimage.util.random_noise"><span>random_noise</span></a>
+
+
+<a href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="numpy.ndarray"><span>original</span></a> <span>=</span> <span>img_as_float</span><span>(</span><a href="https://scikit-image.org/docs/stable/api/skimage.data.html#skimage.data.chelsea" title="skimage.data.chelsea"><span>data</span><span>.</span><span>chelsea</span></a><span>()[</span><span class="mi">100</span><span>:</span><span class="mi">250</span><span>,</span> <span class="mi">50</span><span>:</span><span class="mi">300</span><span>])</span>
+
+<a href="https://docs.python.org/3/library/functions.html#float" title="builtins.float"><span>sigma</span></a> <span>=</span> <span class="mf">0.155</span>
+<a href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="numpy.ndarray"><span>noisy</span></a> <span>=</span> <a href="https://scikit-image.org/docs/stable/api/skimage.util.html#skimage.util.random_noise" title="skimage.util.random_noise"><span>random_noise</span></a><span>(</span><a href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="numpy.ndarray"><span>original</span></a><span>,</span> <span>var</span><span>=</span><a href="https://docs.python.org/3/library/functions.html#float" title="builtins.float"><span>sigma</span></a><span>**</span><span class="mi">2</span><span>)</span>
+
+<a href="https://matplotlib.org/stable/api/_as_gen/matplotlib.figure.Figure.html#matplotlib.figure.Figure" title="matplotlib.figure.Figure"><span>fig</span></a><span>,</span> <a href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="numpy.ndarray"><span>ax</span></a> <span>=</span> <a href="https://matplotlib.org/stable/api/_as_gen/matplotlib.pyplot.subplots.html#matplotlib.pyplot.subplots" title="matplotlib.pyplot.subplots"><span>plt</span><span>.</span><span>subplots</span></a><span>(</span><span>nrows</span><span>=</span><span class="mi">2</span><span>,</span> <span>ncols</span><span>=</span><span class="mi">4</span><span>,</span> <span>figsize</span><span>=</span><span>(</span><span class="mi">8</span><span>,</span> <span class="mi">5</span><span>),</span> <span>sharex</span><span>=</span><span class="kc">True</span><span>,</span> <span>sharey</span><span>=</span><span class="kc">True</span><span>)</span>
+
+<span>plt</span><span>.</span><span>gray</span><span>()</span>
+
+<span class="c1"># Estimate the average noise standard deviation across color channels.</span>
+<a href="https://numpy.org/doc/stable/reference/arrays.scalars.html#numpy.float64" title="numpy.float64"><span>sigma_est</span></a> <span>=</span> <a href="https://scikit-image.org/docs/stable/api/skimage.restoration.html#skimage.restoration.estimate_sigma" title="skimage.restoration.estimate_sigma"><span>estimate_sigma</span></a><span>(</span><a href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="numpy.ndarray"><span>noisy</span></a><span>,</span> <span>channel_axis</span><span>=-</span><span class="mi">1</span><span>,</span> <span>average_sigmas</span><span>=</span><span class="kc">True</span><span>)</span>
+<span class="c1"># Due to clipping in random_noise, the estimate will be a bit smaller than the</span>
+<span class="c1"># specified sigma.</span>
+<span class="nb">print</span><span>(</span><span class="sa">f</span><span class="s1">'Estimated Gaussian noise standard deviation = </span><span class="si">{</span><a href="https://numpy.org/doc/stable/reference/arrays.scalars.html#numpy.float64" title="numpy.float64"><span>sigma_est</span></a><span class="si">}</span><span class="s1">'</span><span>)</span>
+
+<a href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="numpy.ndarray"><span>ax</span></a><span>[</span><span class="mi">0</span><span>,</span> <span class="mi">0</span><span>]</span><span>.</span><span>imshow</span><span>(</span><a href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="numpy.ndarray"><span>noisy</span></a><span>)</span>
+<a href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="numpy.ndarray"><span>ax</span></a><span>[</span><span class="mi">0</span><span>,</span> <span class="mi">0</span><span>]</span><span>.</span><span>axis</span><span>(</span><span class="s1">'off'</span><span>)</span>
+<a href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="numpy.ndarray"><span>ax</span></a><span>[</span><span class="mi">0</span><span>,</span> <span class="mi">0</span><span>]</span><span>.</span><span>set_title</span><span>(</span><span class="s1">'Noisy'</span><span>)</span>
+<a href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="numpy.ndarray"><span>ax</span></a><span>[</span><span class="mi">0</span><span>,</span> <span class="mi">1</span><span>]</span><span>.</span><span>imshow</span><span>(</span><a href="https://scikit-image.org/docs/stable/api/skimage.restoration.html#skimage.restoration.denoise_tv_chambolle" title="skimage.restoration.denoise_tv_chambolle"><span>denoise_tv_chambolle</span></a><span>(</span><a href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="numpy.ndarray"><span>noisy</span></a><span>,</span> <span>weight</span><span>=</span><span class="mf">0.1</span><span>,</span> <span>channel_axis</span><span>=-</span><span class="mi">1</span><span>))</span>
+<a href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="numpy.ndarray"><span>ax</span></a><span>[</span><span class="mi">0</span><span>,</span> <span class="mi">1</span><span>]</span><span>.</span><span>axis</span><span>(</span><span class="s1">'off'</span><span>)</span>
+<a href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="numpy.ndarray"><span>ax</span></a><span>[</span><span class="mi">0</span><span>,</span> <span class="mi">1</span><span>]</span><span>.</span><span>set_title</span><span>(</span><span class="s1">'TV'</span><span>)</span>
+<a href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="numpy.ndarray"><span>ax</span></a><span>[</span><span class="mi">0</span><span>,</span> <span class="mi">2</span><span>]</span><span>.</span><span>imshow</span><span>(</span>
+    <a href="https://scikit-image.org/docs/stable/api/skimage.restoration.html#skimage.restoration.denoise_bilateral" title="skimage.restoration.denoise_bilateral"><span>denoise_bilateral</span></a><span>(</span><a href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="numpy.ndarray"><span>noisy</span></a><span>,</span> <span>sigma_color</span><span>=</span><span class="mf">0.05</span><span>,</span> <span>sigma_spatial</span><span>=</span><span class="mi">15</span><span>,</span> <span>channel_axis</span><span>=-</span><span class="mi">1</span><span>)</span>
+<span>)</span>
+<a href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="numpy.ndarray"><span>ax</span></a><span>[</span><span class="mi">0</span><span>,</span> <span class="mi">2</span><span>]</span><span>.</span><span>axis</span><span>(</span><span class="s1">'off'</span><span>)</span>
+<a href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="numpy.ndarray"><span>ax</span></a><span>[</span><span class="mi">0</span><span>,</span> <span class="mi">2</span><span>]</span><span>.</span><span>set_title</span><span>(</span><span class="s1">'Bilateral'</span><span>)</span>
+<a href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="numpy.ndarray"><span>ax</span></a><span>[</span><span class="mi">0</span><span>,</span> <span class="mi">3</span><span>]</span><span>.</span><span>imshow</span><span>(</span><a href="https://scikit-image.org/docs/stable/api/skimage.restoration.html#skimage.restoration.denoise_wavelet" title="skimage.restoration.denoise_wavelet"><span>denoise_wavelet</span></a><span>(</span><a href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="numpy.ndarray"><span>noisy</span></a><span>,</span> <span>channel_axis</span><span>=-</span><span class="mi">1</span><span>,</span> <span>rescale_sigma</span><span>=</span><span class="kc">True</span><span>))</span>
+<a href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="numpy.ndarray"><span>ax</span></a><span>[</span><span class="mi">0</span><span>,</span> <span class="mi">3</span><span>]</span><span>.</span><span>axis</span><span>(</span><span class="s1">'off'</span><span>)</span>
+<a href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="numpy.ndarray"><span>ax</span></a><span>[</span><span class="mi">0</span><span>,</span> <span class="mi">3</span><span>]</span><span>.</span><span>set_title</span><span>(</span><span class="s1">'Wavelet denoising'</span><span>)</span>
+
+<a href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="numpy.ndarray"><span>ax</span></a><span>[</span><span class="mi">1</span><span>,</span> <span class="mi">1</span><span>]</span><span>.</span><span>imshow</span><span>(</span><a href="https://scikit-image.org/docs/stable/api/skimage.restoration.html#skimage.restoration.denoise_tv_chambolle" title="skimage.restoration.denoise_tv_chambolle"><span>denoise_tv_chambolle</span></a><span>(</span><a href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="numpy.ndarray"><span>noisy</span></a><span>,</span> <span>weight</span><span>=</span><span class="mf">0.2</span><span>,</span> <span>channel_axis</span><span>=-</span><span class="mi">1</span><span>))</span>
+<a href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="numpy.ndarray"><span>ax</span></a><span>[</span><span class="mi">1</span><span>,</span> <span class="mi">1</span><span>]</span><span>.</span><span>axis</span><span>(</span><span class="s1">'off'</span><span>)</span>
+<a href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="numpy.ndarray"><span>ax</span></a><span>[</span><span class="mi">1</span><span>,</span> <span class="mi">1</span><span>]</span><span>.</span><span>set_title</span><span>(</span><span class="s1">'(more) TV'</span><span>)</span>
+<a href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="numpy.ndarray"><span>ax</span></a><span>[</span><span class="mi">1</span><span>,</span> <span class="mi">2</span><span>]</span><span>.</span><span>imshow</span><span>(</span>
+    <a href="https://scikit-image.org/docs/stable/api/skimage.restoration.html#skimage.restoration.denoise_bilateral" title="skimage.restoration.denoise_bilateral"><span>denoise_bilateral</span></a><span>(</span><a href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="numpy.ndarray"><span>noisy</span></a><span>,</span> <span>sigma_color</span><span>=</span><span class="mf">0.1</span><span>,</span> <span>sigma_spatial</span><span>=</span><span class="mi">15</span><span>,</span> <span>channel_axis</span><span>=-</span><span class="mi">1</span><span>)</span>
+<span>)</span>
+<a href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="numpy.ndarray"><span>ax</span></a><span>[</span><span class="mi">1</span><span>,</span> <span class="mi">2</span><span>]</span><span>.</span><span>axis</span><span>(</span><span class="s1">'off'</span><span>)</span>
+<a href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="numpy.ndarray"><span>ax</span></a><span>[</span><span class="mi">1</span><span>,</span> <span class="mi">2</span><span>]</span><span>.</span><span>set_title</span><span>(</span><span class="s1">'(more) Bilateral'</span><span>)</span>
+<a href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="numpy.ndarray"><span>ax</span></a><span>[</span><span class="mi">1</span><span>,</span> <span class="mi">3</span><span>]</span><span>.</span><span>imshow</span><span>(</span>
+    <a href="https://scikit-image.org/docs/stable/api/skimage.restoration.html#skimage.restoration.denoise_wavelet" title="skimage.restoration.denoise_wavelet"><span>denoise_wavelet</span></a><span>(</span><a href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="numpy.ndarray"><span>noisy</span></a><span>,</span> <span>channel_axis</span><span>=-</span><span class="mi">1</span><span>,</span> <span>convert2ycbcr</span><span>=</span><span class="kc">True</span><span>,</span> <span>rescale_sigma</span><span>=</span><span class="kc">True</span><span>)</span>
+<span>)</span>
+<a href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="numpy.ndarray"><span>ax</span></a><span>[</span><span class="mi">1</span><span>,</span> <span class="mi">3</span><span>]</span><span>.</span><span>axis</span><span>(</span><span class="s1">'off'</span><span>)</span>
+<a href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="numpy.ndarray"><span>ax</span></a><span>[</span><span class="mi">1</span><span>,</span> <span class="mi">3</span><span>]</span><span>.</span><span>set_title</span><span>(</span><span class="s1">'Wavelet denoising</span><span class="se">\n</span><span class="s1">in YCbCr colorspace'</span><span>)</span>
+<a href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="numpy.ndarray"><span>ax</span></a><span>[</span><span class="mi">1</span><span>,</span> <span class="mi">0</span><span>]</span><span>.</span><span>imshow</span><span>(</span><a href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="numpy.ndarray"><span>original</span></a><span>)</span>
+<a href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="numpy.ndarray"><span>ax</span></a><span>[</span><span class="mi">1</span><span>,</span> <span class="mi">0</span><span>]</span><span>.</span><span>axis</span><span>(</span><span class="s1">'off'</span><span>)</span>
+<a href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="numpy.ndarray"><span>ax</span></a><span>[</span><span class="mi">1</span><span>,</span> <span class="mi">0</span><span>]</span><span>.</span><span>set_title</span><span>(</span><span class="s1">'Original'</span><span>)</span>
+
+<a href="https://matplotlib.org/stable/api/_as_gen/matplotlib.figure.Figure.tight_layout.html#matplotlib.figure.Figure.tight_layout" title="matplotlib.figure.Figure.tight_layout"><span>fig</span><span>.</span><span>tight_layout</span></a><span>()</span>
+
+<a href="https://matplotlib.org/stable/api/_as_gen/matplotlib.pyplot.show.html#matplotlib.pyplot.show" title="matplotlib.pyplot.show"><span>plt</span><span>.</span><span>show</span></a><span>()</span>
+</pre></div>
+</div>
+<p class="sphx-glr-timing"><strong>Total running time of the script:</strong> (0 minutes 6.486 seconds)</p>
+
+<p><a href="https://sphinx-gallery.github.io">Gallery generated by Sphinx-Gallery</a></p>
+</section>
+</section>
+</main></body></html>

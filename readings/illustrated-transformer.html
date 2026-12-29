@@ -4,7 +4,7 @@
 <link rel="stylesheet" href="neural/bootstrap.min.css">
 <link rel="stylesheet" href="neural/bootstrap-theme.min.css">
 <link rel="stylesheet" href="neural/style.css">
-<style>.online, .credit{font:15px/1.55 system-ui;text-align:center;margin:12px auto 24px} iframe,video{max-width:100%} video{height:auto}</style></head>
+<style>.online, .credit{font:15px/1.55 system-ui;text-align:center;margin:12px auto 24px} iframe,video{max-width:100%} video{height:auto}</style><!-- wiki --><link rel="stylesheet" href="wiki/reader.css"><script defer src="wiki/related.js"></script><script defer src="wiki/reader.js" data-stage="Deep learning" data-title="The Illustrated Transformer" data-root="" data-goal="Trace how queries and keys determine the mix of values that updates one token."></script><!-- /wiki --></head>
 <body><!-- lesson-nav -->
 <nav aria-label="Reading order" style="font:16px/1.6 system-ui;text-align:center;padding:16px 4px"><a href="attention.html">← Previous · Sequence-to-sequence translation and attention</a> · <a href="README.html">Contents</a> · <a href="dl-vit.html">Next · Replicating a vision transformer in PyTorch →</a></nav><aside style="background:#e6f6fb;color:#162c40;padding:14px;text-align:center">Recommended first for intuition (optional) · 3Blue1Brown · <a href="intuition/gpt.html">Transformers</a> · <a href="intuition/attention.html">Attention</a> · <a href="intuition/mlp.html">MLPs in transformers</a></aside>
 <!-- /lesson-nav -->
@@ -40,11 +40,8 @@
 
 <p><strong>2025 Update</strong>: We’ve built a <a href="https://bit.ly/4aRnn7Z">free short course</a> that brings the contents of this post up-to-date with animations:</p>
 
-<div style="text-align:center">
-<iframe width="560" height="315" src="https://www.youtube.com/embed/k1ILy23t89E?si=UEqgMCVxYfMBkEtj" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" style="
- width: 100%;
- max-width: 560px;" allowfullscreen=""></iframe><div class="online"><a href="https://www.youtube.com/watch?v=k1ILy23t89E">Learn how ChatGPT and DeepSeek models work: How Transformer LLMs Work [Free Course]</a> · YouTube (online)</div>
-</div>
+<p><strong>Try it offline.</strong> Follow one word through the <a href="#self-attention-in-detail">self-attention diagrams</a>. Which numbers set its attention weights? Which vectors do those weights combine?</p>
+<p class="online">Optional video · Search YouTube for <a href="https://www.youtube.com/watch?v=k1ILy23t89E">Learn how ChatGPT and DeepSeek models work: How Transformer LLMs Work [Free Course]</a> when you have a connection.</p>
 <h2 id="a-high-level-look">A High-Level Look</h2>
 <p>Let’s begin by looking at the model as a single black box. In a machine translation application, it would take a sentence in one language, and output its translation in another.</p>
 

@@ -4,7 +4,7 @@
 <link rel="stylesheet" href="neural/bootstrap.min.css">
 <link rel="stylesheet" href="neural/bootstrap-theme.min.css">
 <link rel="stylesheet" href="neural/style.css">
-<style>.online, .credit{font:15px/1.55 system-ui;text-align:center;margin:12px auto 24px} iframe,video{max-width:100%} video{height:auto}</style></head>
+<style>.online, .credit{font:15px/1.55 system-ui;text-align:center;margin:12px auto 24px} iframe,video{max-width:100%} video{height:auto}</style><!-- wiki --><link rel="stylesheet" href="wiki/reader.css"><script defer src="wiki/related.js"></script><script defer src="wiki/reader.js" data-stage="Deep learning" data-title="The Illustrated Stable Diffusion" data-root="" data-goal="Follow a text prompt through repeated denoising steps to the final decoded image."></script><!-- /wiki --></head>
 <body><!-- lesson-nav -->
 <nav aria-label="Reading order" style="font:16px/1.6 system-ui;text-align:center;padding:16px 4px"><a href="sequence-modeling-with-ctc.html">← Previous · Sequence Modeling with CTC — handwritten text and alignment</a> · <a href="README.html">Contents</a> · <a href="visionbook/3d_learning.html">Next · MIT · Learning 3D →</a></nav>
 <!-- /lesson-nav -->
@@ -21,9 +21,8 @@
 
 <p>AI image generation is the most recent AI capability blowing people’s minds (mine included). The ability to create striking visuals from text descriptions has a magical quality to it and points clearly to a shift in how humans create art. The release of <a href="https://stability.ai/blog/stable-diffusion-public-release">Stable Diffusion</a> is a clear milestone in this development because it made a high-performance model available to the masses (performance in terms of image quality, as well as speed and relatively low resource/memory requirements).</p>
 
-<iframe width="560" height="315" src="https://www.youtube.com/embed/MXmacOUJUaw" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" style="
- width: 100%;
- max-width: 560px;" allowfullscreen=""></iframe><div class="online"><a href="https://www.youtube.com/watch?v=MXmacOUJUaw">AI Art Explained: How AI Generates Images (Stable Diffusion, Midjourney, and DALLE)</a> · YouTube (online)</div>
+<p><strong>Try it offline.</strong> In the <a href="#the-components-of-stable-diffusion">component diagrams</a>, trace a prompt to the generated image. Which component runs repeatedly, and which one turns the final latent into pixels?</p>
+<p class="online">Optional video · Search YouTube for <a href="https://www.youtube.com/watch?v=MXmacOUJUaw">AI Art Explained: How AI Generates Images (Stable Diffusion, Midjourney, and DALLE)</a> when you have a connection.</p>
 
 <p>After experimenting with AI image generation, you may start to wonder how it works.</p>
 

@@ -1,6 +1,7 @@
 """Generate the reading links above and below each article from readings/README.md."""
 
 import argparse
+import json
 import re
 from html import escape
 from pathlib import Path
@@ -10,7 +11,7 @@ START = "<!-- reading-navigation -->"
 END = "<!-- /reading-navigation -->"
 BLOCK = re.compile(rf"(?:\n\n)?^{START}\n[^\n]*(?:\n> Recommended first[^\n]*)?\n{END}\n(?:\n)?", re.M)
 ENTRY = re.compile(
-    r"^- \[([^\]]+)\]\(([\w.-]+\.(?:md|html))\) · (\d+) · \[Source\]\((https://[^)\s]+)\)$", re.M
+    r"^- \[([^\]]+)\]\(([\w.-]+\.(?:md|html))\) · \[Source\]\((https://[^)\s]+)\)$", re.M
 )
 
 
@@ -30,7 +31,23 @@ INTUITION = {
 }
 
 
-def intro(stem, browser):
+def insert_walkthroughs(page: Path, html: str, guide: str) -> str:
+    """Place each addition after its named heading, keeping the article visible."""
+    sections = re.split(r"<!-- after ([a-z0-9-]+) -->", guide)
+    if sections[0].strip() or len(sections) == 1:
+        raise ValueError(f"Expected a heading target in the guide for {page}")
+    for anchor, content in zip(sections[1::2], sections[2::2], strict=True):
+        heading = rf'<h[1-6] id="{re.escape(anchor)}">.*?</h[1-6]>'
+        addition = f"<!-- walkthrough -->\n{content.strip()}\n<!-- /walkthrough -->"
+        html, count = re.subn(heading, lambda match: match[0] + addition, html)
+        if count != 1:
+            raise ValueError(f"Expected one heading at {page}#{anchor}")
+    return html
+
+
+def intro(stem, browser, root=ROOT):
+    if not browser and (root / "guides" / f"{stem}.html.inc").exists():
+        return f"\n> Recommended first · [Read the illustrated walkthrough]({stem}.html)"
     links = []
     for slug in INTUITION.get(stem, []):
         title = {"gpt": "Transformers", "mlp": "MLPs in transformers"}.get(
@@ -49,6 +66,44 @@ def intro(stem, browser):
 def strip_navigation(text):
     body = BLOCK.sub("", text)
     return body.rstrip("\n") + "\n" if body != text else text
+
+
+def wiki_headers(root: Path, listing: str, paths: dict[str, str]) -> dict[str, str]:
+    """Resolve each assignment once, including nested browser editions."""
+    catalog = root / "wiki/pages.json"
+    if not catalog.exists():
+        return {}
+    goals: dict[str, str] = json.loads(catalog.read_text())
+    headers: dict[str, str] = {}
+    stage = "Reading index"
+    for line in listing.splitlines():
+        if line.startswith("## "):
+            stage = line[3:]
+        entry = ENTRY.fullmatch(line)
+        if not entry:
+            continue
+        stem = paths[entry[2]].removesuffix(".html")
+        if stem not in goals:
+            raise ValueError(f"Missing wiki objective for {stem}")
+        goal = goals.pop(stem)
+        if not goal.strip() or not (root / f"{stem}.html").is_file():
+            raise ValueError(f"Missing reading or objective for {stem}")
+        headers[stem] = wiki_header(stage, goal, entry[1], "../" * stem.count("/"))
+    if goals:
+        raise ValueError(f"Wiki entries outside the reading list: {sorted(goals)}")
+    headers["README"] = wiki_header("Reading index", "")
+    return headers
+
+
+def wiki_header(stage: str, goal: str, title: str = "", prefix: str = "") -> str:
+    return (
+        '<!-- wiki -->'
+        f'<link rel="stylesheet" href="{prefix}wiki/reader.css">'
+        f'<script defer src="{prefix}wiki/related.js"></script>'
+        f'<script defer src="{prefix}wiki/reader.js" data-stage="{escape(stage)}" '
+        f'data-title="{escape(title)}" data-root="{prefix}" '
+        f'data-goal="{escape(goal)}"></script><!-- /wiki -->'
+    )
 
 
 def check_or_render(check, root=ROOT):
@@ -76,8 +131,8 @@ def check_or_render(check, root=ROOT):
     entries = ENTRY.findall(listing)
     for line in listing.splitlines():
         if line.startswith("- [") and not ENTRY.fullmatch(line):
-            raise ValueError(f"Reading needs a score and source: {line}")
-    titles = {name: title for title, name, _, _ in entries}
+            raise ValueError(f"Reading needs a title, local file and source: {line}")
+    titles = {name: title for title, name, _ in entries}
     if len({Path(n).stem for n in titles}) != len(entries):
         raise ValueError("A reading appears twice in readings/README.md")
     sequence = list(titles)
@@ -96,6 +151,8 @@ def check_or_render(check, root=ROOT):
     def browser_path(name):
         stem = Path(name).stem
         return next((dest for dest, chapter in chapters.items() if chapter == stem), stem + ".html")
+
+    headers = wiki_headers(root, listing, {name: browser_path(name) for name in sequence})
 
     def neighbors(name, browser):
         ordered = [Path(n).stem for n in sequence]
@@ -140,10 +197,32 @@ def check_or_render(check, root=ROOT):
         expected, count = re.subn(
             r"<!-- lesson-nav -->.*?<!-- /lesson-nav -->", lambda m: block, text, flags=re.S
         )
-        note = intro(stem, True)
+        note = intro(stem, True, root)
         if chapter:
             note = note.replace('href="intuition/', 'href="../intuition/')
         expected = expected.replace(block, block.replace("</nav>", "</nav>" + note), 1)
+        guide = root / "guides" / f"{page.name}.inc"
+        if guide.exists():
+            # Remove previously generated additions before inserting the current ones.
+            expected = re.sub(
+                r"<!-- walkthrough -->.*?<!-- /walkthrough -->", "", expected, flags=re.S
+            )
+            content = guide.read_text().strip()
+            if stem == "visual-git":
+                insert = f'<!-- walkthrough --><div class="container">{content}</div><!-- /walkthrough -->'
+                expected = expected.replace(block, block + insert, 1)
+            elif stem != "ml-scaling":
+                expected = insert_walkthroughs(page, expected, content)
+            else:
+                if expected.count("<main>") != 1 or expected.count("</main>") != 1:
+                    raise ValueError(f"Expected one reference article in {page}")
+                opening = (
+                    f"<!-- walkthrough -->{content}<details>"
+                    "<summary>Open the original reference</summary><!-- /walkthrough -->"
+                )
+                closing = "<!-- walkthrough --></details><!-- /walkthrough -->"
+                expected = expected.replace("<main>", "<main>" + opening, 1)
+                expected = expected.replace("</main>", closing + "</main>", 1)
         if page.name == "README.html":
             # The browser contents list follows the Markdown order even without Pandoc.
             groups = []
@@ -158,9 +237,9 @@ def check_or_render(check, root=ROOT):
                 elif line.startswith("### "):
                     groups.append(f"<h3>{escape(line[4:])}</h3>")
                 elif item := ENTRY.fullmatch(line):
-                    title, file, score, source = item.groups()
+                    title, file, source = item.groups()
                     groups.append(
-                        f'<p><a href="{browser_path(file)}">{escape(title)}</a> · {score} · <a href="{escape(source)}">Source</a></p>'
+                        f'<p><a href="{browser_path(file)}">{escape(title)}</a> · <a href="{escape(source)}">Source</a></p>'
                     )
                 elif line.startswith(("Try [", "Recommended first", "The MIT readings")):
                     groups.append(
@@ -177,12 +256,22 @@ def check_or_render(check, root=ROOT):
                 expected,
                 flags=re.S,
             )
+        expected = re.sub(r"<!-- wiki -->.*?<!-- /wiki -->", "", expected, flags=re.S)
+        key = page.relative_to(root).with_suffix("").as_posix()
+        if key in headers:
+            # Some valid HTML exports omit the optional closing head tag.
+            boundary = "</head>" if "</head>" in expected else "<body"
+            if boundary not in expected:
+                raise ValueError(f"Missing head boundary in {page}")
+            expected = expected.replace(boundary, headers.pop(key) + boundary, 1)
         if count != 2:
             raise ValueError(page)
         if expected != text:
             stale.append(page.name)
             if not check:
                 page.write_text(expected)
+    if headers:
+        raise ValueError(f"Missing browser pages with lesson navigation: {sorted(headers)}")
     for page in sorted(root.glob("*.md")):
         text = page.read_bytes().decode()
         if (
@@ -197,7 +286,7 @@ def check_or_render(check, root=ROOT):
             pairs.insert(0, ("Open full HTML edition", companion.name))
         links = [f"[{caption}]({target})" for caption, target in pairs]
         block = START + "\n" + " · ".join(links) + "\n" + END + "\n"
-        first = block.replace("\n" + END, intro(page.stem, False) + "\n" + END)
+        first = block.replace("\n" + END, intro(page.stem, False, root) + "\n" + END)
         expected = first + "\n" + strip_navigation(text) + "\n" + block
         if text != expected:
             stale.append(page.name)

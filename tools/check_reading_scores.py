@@ -50,7 +50,7 @@ def check():
         raise SystemExit("Run without -O to enable assertions")
     reviews = load("assessments.json")
     checks = load("checksums.json")
-    selected = {}
+    selected: set[str] = set()
     supplied = {
         "part1-basics-and-two-view-geometry.md",
         "part2-reconstruction-and-estimation.md",
@@ -131,17 +131,16 @@ def check():
                 score >= (90 if name in {"receptive-fields.md", lesson} else 88)
                 and name in eligible
             ), name
-            selected[name] = score
+            selected.add(name)
     listing = (ROOT / "README.md").read_text()
     # Existing references explicitly assigned outside candidate selection.
-    for name in ASSIGNED:
-        selected[name] = reviews[name]["median"]
-    links = [(k, v) for _, k, v, _ in ENTRY.findall(listing)]
-    links = [
-        (Path(k).stem + ".md" if k.endswith(".html") and Path(k).stem + ".md" in selected else k, v)
-        for k, v in links
-    ]
-    assert len(links) == len(selected) and dict((k, int(v)) for k, v in links) == selected
+    assert ASSIGNED <= reviews.keys()
+    selected.update(ASSIGNED)
+    links = []
+    for _, file, _ in ENTRY.findall(listing):
+        markdown = str(Path(file).with_suffix(".md"))
+        links.append(markdown if file.endswith(".html") and markdown in selected else file)
+    assert len(links) == len(selected) and set(links) == selected
     for name in supplied:
         # A standalone "=" or "+" inside a matrix equation used to split the
         # formula into a Markdown heading or list, leaving raw TeX in the HTML.

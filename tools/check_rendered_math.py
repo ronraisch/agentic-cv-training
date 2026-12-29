@@ -61,6 +61,12 @@ OFFLINE = r"""async () => {
     if (!rect.width || !rect.height || !n.checkVisibility({visibilityProperty:true,opacityProperty:true}))
       errors.push('invisible ' + n.outerHTML.slice(0,175));
   }
+  // These Sphinx tokens are literal Python, including Matplotlib plot labels
+  // and the scikit-learn metadata routing sentinel. Keep checking prose.
+  for (const token of all("dt.sig .default_value, .highlight pre .s1")) {
+    if (token.textContent === "'$UNCHANGED$'" || token.closest("pre"))
+      token.textContent = token.textContent.replaceAll("$", "DOLLAR");
+  }
   // Shell variables and command substitutions in CI examples can look like
   // dollar-delimited math. Only mask code tokens, never surrounding prose.
   for (const code of document.querySelectorAll('code')) {

@@ -6,6 +6,14 @@
 
 Matt Pocock’s dictionary gives you a shared vocabulary for working with coding agents. Read the required terms before moving on to the skills. The explanations below are written for this course and work offline. Each term links to Matt Pocock’s original entry for further reading.
 
+## Does the model know what is in your repository?
+
+Ask “What image size does this project use?” In this example the model first sees your question and the project instructions. The harness can run a file tool on its behalf.
+
+![The harness passes a file result into the next model call](visuals/context-loop.svg)
+
+Cover the right box. Could you justify the answer 224 yet? The request to read a file tells you what the model wanted. The returned line tells you what the file contains. To check what reaches the network, follow the value through preprocessing and inspect one input tensor. A runtime override could change it.
+
 ## Section 1 — The Model
 
 - **Harness.** The program around the model that manages turns, supplies tools, loads project instructions and runs tool calls. OMP is the harness in this course. The model proposes a file edit through a tool and the harness applies it. [Original entry](https://github.com/mattpocock/dictionary-of-ai-coding/blob/8a56b8ae80dd184f83a958e898516bff52653633/README.md#harness)

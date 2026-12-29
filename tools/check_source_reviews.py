@@ -77,12 +77,12 @@ def check():
                     raise ValueError(f"Invalid assignment exception for {url}")
             elif not eligible:
                 raise ValueError(f"Reading failed the rubric for {url}")
-            expected[file] = (score, url)
+            expected[file] = url
             key = file if file in editions else str(Path(file).with_suffix(".md"))
             if editions[key]["reviews"] != panel or editions[key]["median"] != score:
                 raise ValueError(f"Course assessment differs from the panel for {url}")
     if len(entries) != len(expected) or expected != {
-        file: (int(score), url) for _, file, score, url in entries
+        file: url for _, file, url in entries
     }:
         raise ValueError("Syllabus and reviewed sources differ")
     print(f"Verified {len(records)} records and {len(entries)} assignments.")

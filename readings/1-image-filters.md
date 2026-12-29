@@ -1,5 +1,6 @@
 <!-- reading-navigation -->
 [← Previous · Vision tasks · what goes in and what comes out](vision-tasks.html) · [Contents](README.md) · [Next · MIT · Fourier analysis →](mit-fourier.md)
+> Recommended first · [Read the illustrated walkthrough](1-image-filters.html)
 <!-- /reading-navigation -->
 
 > [Reading index](README.md) · [Original](https://github.com/scikit-image/skimage-tutorials/blob/26e2d4d27113a86b9dd99dc7e559ab25aa782436/lectures/solutions/1_image_filters.ipynb) · [Pinned source](https://github.com/scikit-image/skimage-tutorials/blob/26e2d4d27113a86b9dd99dc7e559ab25aa782436/lectures/solutions/1_image_filters.ipynb)<br>

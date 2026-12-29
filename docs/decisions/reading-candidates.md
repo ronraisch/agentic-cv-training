@@ -1,5 +1,7 @@
 # Next reading comparisons
 
+After human selection, follow the [offline publishing guide](offline-reading-wiki.md).
+
 Open the [review desk](reading-review.html) in a browser from your checkout. Use **Export mine** to share your decisions. **Compare or restore → Compare a file** displays a second review without replacing yours. Keep exports outside Git. For supporting evidence see the [initial screen](terra-screen.md), [16 closer inspections](terra-depth.md) and [29 section recommendations](terra-scope.md).
 
 The course owner reviewed the first four leads on 2026-12-29. These decisions guide scope. Keep candidates outside the [assigned sequence](../../readings/README.md) pending [blind review](../../.agents/skills/review-readings/SKILL.md) and offline checks. A useful reference can remain a reference when a different reading teaches the research decision.
@@ -11,7 +13,25 @@ The course owner reviewed the first four leads on 2026-12-29. These decisions gu
 | Separate duplicate detections from localization errors | [Toolkit](../../readings/detection-metrics.html) and [truck example](../reading/ml-metrics.html#detection-and-segmentation) | [TIDE](https://dbolya.com/tide/paper.pdf), error definitions and illustrated cases | Two boxes cover one target. Change the IoU cutoff, then remove a duplicate. Which change affects AP and why? Keep the PR calculation in the core. |
 | Separate failed visual retrieval from unsupported generation | [Retrieval exercise](../../readings/retrieval-check.md) | [ColPali](https://huggingface.co/blog/manu/colpali), visual document retrieval and evaluation only | Rank the correct page, then swap the image supplied to the generator. Explain why MRR stays fixed. The generation diagnosis still needs separate coverage. |
 
-## Human decisions and next edits
+## Nir’s first exported decisions
+
+These seven core choices supersede the earlier comparisons below. Scores still describe the original sources. No new panel score was assigned.
+
+| Reading | Choice and scope |
+|---|---|
+| 1 | Start with [Learn Git Branching](../../readings/learn-git/index.html). Retain the D3 sandbox as extra practice. |
+| 11 | Keep the [dictionary](../../readings/ai-coding-dictionary.html) and trace one tool result across two calls. |
+| 12 | Keep [Pocock’s skills](../../readings/matt-pocock-skills.html) as a short team-guided exercise. Check current recommendations online when possible. |
+| 15 | Keep the full [filtering lesson](../../readings/1-image-filters.html) in order. Make Python optional and show the numerical results alongside the figures. |
+| 18 | Keep [OpenCV thresholding](../../readings/thresholding.html) unchanged. |
+| 22 | Keep the [geometry foundation](../../readings/part1-basics-and-two-view-geometry.html) and carry the same camera rig into [reconstruction](../../readings/part2-reconstruction-and-estimation.html). The second part has no separate vote. |
+| 28 | Keep the [scikit-learn plots](../../readings/ml-scaling.html) and explain distances before any implementation. |
+
+### Check after the first revision
+
+The first draft hid the original lessons inside collapsed references. Nir approved the short scaling example and requested the full filtering and geometry readings. Keep new explanations beside the relevant figures. In offline Chromium, all 32 filtering figures and 35 and 21 geometry figures appeared in their original order. The filtering plots trace smoothing through edge detection and denoising. The geometry drawings show the rays but cannot alone explain the effect of a one-pixel error. The embedded control now accompanies triangulation and gives 4.36 m and 16 m for the two worked examples.
+
+## Earlier human comparisons
 
 - **Thresholding.** Keep HIPR2 for the concept. Ask the reader to predict what happens to a thick stroke before changing the neighborhood. Keep the OpenCV examples for practice.
 - **Feature scaling.** Strong explanation, long chapter. Start with section 5.7.1, Centering and scaling. Use the earlier distance example only if the reader needs a refresher. End when they can predict which neighbors change after switching units.
@@ -68,3 +88,12 @@ Open the [decision sheet](reading-review.html) locally. Decide whether the team 
 - **RAG.** The course owner wants a general explanation first. Try [Pinecone](https://www.pinecone.io/learn/retrieval-augmented-generation/) or [AWS](https://aws.amazon.com/what-is/retrieval-augmented-generation/). Loud and Clear is too specialized for that role. Its citation count was not verified.
 - **DETR.** The matching article is concise and useful immediately after DETR. Keep the object detection introduction separate.
 - **Transposed convolution.** The owner liked Distill but may skip the topic. Evaluate [BasicVSR](https://ckkelvinchan.github.io/projects/BasicVSR/) separately for the team's interest in video super-resolution. Look for details supported by neighboring frames and temporal inconsistencies.
+
+## Offline rendering checks
+
+Compared with the original PR at `a5b40e8`, 84 of the 96 assignments have identical text tokens outside scripts and styles, and the same counts of figures, math, tables, headings and controls. This comparison covers the stored HTML. Use [the browser checks](offline-reading-wiki.md#test-the-release) for the live controls.
+
+- The Git, dictionary, skills, filtering, geometry and scaling edits follow the decisions above. Nine notebook outputs in filtering were widget representations, object display strings or an estimator echo. The numerical examples and plots remain visible. The longer skill instructions are an [archived reference](../../readings/wiki/references/skills-snapshot.html).
+- The introduction to machine learning, attention, Transformer and diffusion readings replace five network players with optional links and local activities. A sixth player was in an extra explainability page. The HNSW simulation displays the replay speed in steps per frame.
+- On an illustrations-only pass, the wine plots showed a change of neighbors but could not tell the reader which statistics to reuse. The worked example explains why to fit on training data. The PCA notebook's parameter table now opens help for the selected setting. Follow [n_components](../../readings/wiki/references/pca.html#param-n_components) to check the default, then compare the fitted estimator returned by `fit` with the projected samples returned by `transform`.
+- In the [metrics guide](../../readings/detection-metrics.html#a-practical-example), all 17 original contents links now reach a heading. In the [Fourier chapter](../../readings/visionbook/image_processing_fourier.html), margin captions follow their figures at narrow widths. Use the book link above the title to search the full text.

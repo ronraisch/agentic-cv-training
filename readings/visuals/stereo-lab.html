@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  /><title>Stereo lab</title>
+  <style>
+    body {
+      background: #102c41;
+      color: white;
+      font: 15px system-ui;
+      margin: 0;
+      padding: 12px;
+      border-radius: 14px;
+    }
+    canvas {
+      width: 100%;
+      display: block;
+      max-height: 325px;
+      object-fit: contain;
+    }
+    label {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      margin: 7px 0;
+    }
+    input {
+      flex: 1;
+      min-width: 30px;
+      accent-color: #64ecd4;
+    }
+    button {
+      padding: 7px 12px;
+      background: #abf5e3;
+      color: #103048;
+      border: 0;
+      border-radius: 6px;
+    }
+    output {
+      display: block;
+      color: #ffd382;
+      margin: 8px 0;
+    }
+    span {
+      width: 64px;
+    }
+  </style>
+  <canvas
+    width="1500"
+    height="650"
+    aria-label="Orbit view of rays from two cameras and their projections on two image sensors"
+  ></canvas>
+  <button id="play">Move point</button>
+  <button id="reset">Reset</button>
+  <label
+    >Depth
+    <input
+      type="range"
+      id="z"
+      min="2"
+      max="12"
+      step=".1"
+      value="4" /><span></span
+  ></label>
+  <label
+    >Baseline
+    <input
+      type="range"
+      id="b"
+      min=".1"
+      max=".4"
+      step=".1"
+      value=".2" /><span></span
+  ></label>
+  <label
+    >Orbit
+    <input type="range" id="angle" min="-65" max="65" value="31" /><span></span
+  ></label>
+  <label id="error"
+    >Right match
+    <input type="range" id="offset" min="-2" max="2" value="0" /><span></span
+  ></label>
+  <output></output>
+  <script>
+    const el = (id) => document.getElementById(id),
+      c = document.querySelector("canvas").getContext("2d");
+    c.scale(2, 2);
+    c.font = "18px system-ui";
+    c.lineWidth = 2;
+    el("error").hidden =
+      window.self !== window.top && location.hash !== "#depth";
+    if (el("error").hidden) el("error").style.display = "none";
+    const teal = "#64ecd4",
+      gold = "#ffd382",
+      white = "#eef9ff";
+    function line(a, b, color) {
+      c.strokeStyle = color;
+      c.beginPath();
+      c.moveTo(...a);
+      c.lineTo(...b);
+      c.stroke();
+    }
+    function dot([x, y], color) {
+      c.fillStyle = color;
+      c.beginPath();
+      c.arc(x, y, 5, 0, 7);
+      c.fill();
+    }
+    function label(s, [x, y], color = white) {
+      c.fillStyle = color;
+      c.fillText(s, x, y);
+    }
+    function draw() {
+      const [z, b, angle, e] = ["z", "b", "angle", "offset"].map((id, i) => {
+        const input = el(id);
+        input.nextElementSibling.textContent =
+          input.value + [" m", " m", "°", " px"][i];
+        return +input.value;
+      });
+      const d = (240 * b) / z,
+        measured = d - e,
+        estimate = measured > 0 ? (240 * b) / measured : null;
+      const a = (angle * Math.PI) / 180;
+      // Perspective orbit around the midpoint of the working volume.
+      function project(x, y, t) {
+        const u = (x - b / 2) * Math.cos(a) - (t - 5) * Math.sin(a),
+          v = (t - 5) * Math.cos(a) + (x - b / 2) * Math.sin(a);
+        const scale = 405 / (18 + v * 0.75 - y * 0.66);
+        return [365 + scale * u, 125 - scale * (v * 0.66 + y * 0.75)];
+      }
+      c.clearRect(0, 0, 750, 325);
+      for (let i = 0; i <= 12; i++)
+        line(project(-4, 0, i), project(4, 0, i), "#28465a");
+      for (let i = -4; i <= 4; i++)
+        line(project(i, 0, 0), project(i, 0, 12), "#28465a");
+      const point = project(0.08 * z, 0, z),
+        L = project(0, 0, 0),
+        R = project(b, 0, 0);
+      line(L, point, teal);
+      line(R, point, gold);
+      dot(point, white);
+      dot(L, teal);
+      dot(R, gold);
+      label("L", [L[0] - 21, L[1] + 8], teal);
+      label("R", [R[0] + 9, R[1] + 8], gold);
+      label("P", [point[0] + 9, point[1]]);
+      if (e && estimate) {
+        const q = project(0.08 * estimate, 0, estimate);
+        line(R, q, "#ff90ab");
+        line(L, q, teal);
+        dot(q, "#ff90ab");
+      }
+      for (const [x, u, name, color] of [
+        [12, 19.2, "Left", teal],
+        [387, 19.2 - d, "Right", gold],
+      ]) {
+        c.fillStyle = "#071f30";
+        c.fillRect(x, 235, 350, 85);
+        label(name, [x + 10, 257], color);
+        line([x + 10, 284], [x + 340, 284], "#7591a4");
+        line([x + 175, 263], [x + 175, 305], "#7591a4");
+        dot([x + 175 + u * 5, 284], color);
+        if (e && x === 387) dot([x + 175 + (u + e) * 5, 284], "#ff90ab");
+      }
+      document.querySelector("output").textContent =
+        "Disparity " +
+        d.toFixed(2) +
+        " px · Measured " +
+        measured.toFixed(2) +
+        " px · Depth " +
+        (estimate ? estimate.toFixed(2) + " m" : "unresolved");
+    }
+    let frame = 0;
+    function pause() {
+      cancelAnimationFrame(frame);
+      frame = 0;
+      el("play").textContent = "Move point";
+    }
+    el("play").onclick = () => {
+      if (frame) return pause();
+      const start = performance.now(),
+        phase = Math.acos((7 - el("z").value) / 5);
+      el("play").textContent = "Pause";
+      function tick(now) {
+        el("z").value = 7 - 5 * Math.cos(phase + (now - start) / 2200);
+        draw();
+        frame = requestAnimationFrame(tick);
+      }
+      frame = requestAnimationFrame(tick);
+    };
+    el("reset").onclick = () => {
+      pause();
+      document
+        .querySelectorAll("input")
+        .forEach((i) => (i.value = i.defaultValue));
+      draw();
+    };
+    document.oninput = (e) => {
+      if (e.target.id === "z") pause();
+      draw();
+    };
+    draw();
+  </script>
+</html>

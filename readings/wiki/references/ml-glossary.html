@@ -1,0 +1,1492 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Machine learning glossary</title>
+<link rel="stylesheet" href="../reader.css"><script defer src="../related.js"></script><script defer src="../reader.js" data-stage="Reference"></script></head>
+<body><main><p><a href="../../README.html">Reading index</a> · <a href="https://developers.google.com/machine-learning/glossary">Google Machine Learning Glossary</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></p>
+<h1>Machine learning glossary</h1>
+<p>These are the terms linked from the course. Use Sections to look up a term. In the loss equations, the examples are numbered from 1 through <em>n</em>.</p>
+<h2 id="accuracy"> accuracy</h2>
+
+<p>The number of correct classification <a href="#prediction"><strong>predictions</strong></a> divided
+by the total number of predictions. That is:</p>
+<div>
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mtext mathvariant="normal">Accuracy</mtext><mo>=</mo><mfrac><mtext mathvariant="normal">correct predictions</mtext><mrow><mtext mathvariant="normal">correct predictions + incorrect predictions </mtext><mspace width="0.333em"></mspace></mrow></mfrac></mrow><annotation encoding="application/x-tex">\text{Accuracy} =
+\frac{\text{correct predictions}}
+     {\text{correct predictions + incorrect predictions }}</annotation></semantics></math>
+</div>
+<p>For example, a model that made 40 correct predictions and 10 incorrect
+predictions would have an accuracy of:</p>
+<div>
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mtext mathvariant="normal">Accuracy</mtext><mo>=</mo><mfrac><mtext mathvariant="normal">40</mtext><mtext mathvariant="normal">40 + 10</mtext></mfrac><mo>=</mo><mtext mathvariant="normal">80%</mtext></mrow><annotation encoding="application/x-tex">\text{Accuracy} =
+\frac{\text{40}} {\text{40 + 10}} =
+\text{80\%}</annotation></semantics></math>
+</div>
+<p><a href="https://developers.google.com/machine-learning/glossary#binary_classification"><strong>Binary classification</strong></a> provides specific names
+for the different categories of <em>correct predictions</em> and
+<em>incorrect predictions</em>. So, the accuracy formula for binary classification
+is as follows:</p>
+<div>
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mtext mathvariant="normal">Accuracy</mtext><mo>=</mo><mfrac><mrow><mtext mathvariant="normal">TP</mtext><mo>+</mo><mtext mathvariant="normal">TN</mtext></mrow><mrow><mtext mathvariant="normal">TP</mtext><mo>+</mo><mtext mathvariant="normal">TN</mtext><mo>+</mo><mtext mathvariant="normal">FP</mtext><mo>+</mo><mtext mathvariant="normal">FN</mtext></mrow></mfrac></mrow><annotation encoding="application/x-tex">\text{Accuracy} = \frac{\text{TP} + \text{TN}}
+                         {\text{TP} + \text{TN} + \text{FP} + \text{FN}}</annotation></semantics></math>
+</div>
+<p>where:</p>
+<ul>
+<li>TP is the number of <a href="https://developers.google.com/machine-learning/glossary#TP"><strong>true positives</strong></a> (correct predictions).</li>
+<li>TN is the number of <a href="https://developers.google.com/machine-learning/glossary#TN"><strong>true negatives</strong></a> (correct predictions).</li>
+<li>FP is the number of <a href="https://developers.google.com/machine-learning/glossary#FP"><strong>false positives</strong></a> (incorrect predictions).</li>
+<li>FN is the number of <a href="https://developers.google.com/machine-learning/glossary#FN"><strong>false negatives</strong></a> (incorrect predictions).</li>
+</ul>
+<p>Compare and contrast accuracy with
+<a href="#precision"><strong>precision</strong></a> and
+<a href="#recall"><strong>recall</strong></a>.</p>
+<section>
+<h4 id="click-the-icon-for-details-about-accuracy-and-class-imbalanced-datasets.">
+Click the icon for details about accuracy and class-imbalanced datasets.
+</h4>
+<div>
+<p>
+Although a valuable metric for some situations, accuracy is highly
+misleading for others. Notably, accuracy is usually a poor metric
+for evaluating classification models that process
+<a href="https://developers.google.com/machine-learning/glossary#class_imbalanced_data_set"><b>class-imbalanced datasets</b></a>.
+</p>
+<p>
+For example, suppose snow falls only 25 days per century in a certain
+subtropical city. Since days without snow (the negative class) vastly
+outnumber days with snow (the positive class), the snow dataset for
+this city is class-imbalanced.
+Imagine a <a href="https://developers.google.com/machine-learning/glossary#binary-classification"><b>binary classification</b></a>
+model that is supposed to predict either snow or no snow each day but
+simply predicts "no snow" every day.
+This model is highly accurate but has no predictive power.
+The following table summarizes the results for a century of predictions:
+</p>
+<table>
+<tr><th>Category</th> <th>Number</th> </tr>
+<tr><td>TP</td> <td>0</td> </tr>
+<tr><td>TN</td> <td>36499</td> </tr>
+<tr><td>FP</td> <td>0</td> </tr>
+<tr><td>FN</td> <td>25</td> </tr>
+</table>
+<p>The accuracy of this model is therefore:</p>
+<div></div><pre>accuracy = (TP + TN) / (TP + TN + FP + FN)
+accuracy = (0 + 36499) / (0 + 36499 + 0 + 25) = 0.9993 = 99.93%</pre>
+<p>Although 99.93% accuracy seems like a very impressive percentage, the model
+actually has no predictive power.</p>
+<p>
+<a href="#precision"><b>Precision</b></a> and
+<a href="#recall"><b>recall</b></a> are usually more useful metrics
+than <b>accuracy</b> for evaluating models trained on class-imbalanced datasets.
+</p>
+</div>
+<hr/>
+</section>
+<p>See <a href="https://developers.google.com/machine-learning/crash-course/classification/accuracy-precision-recall">Classification: Accuracy, recall, precision and related
+metrics</a>
+in Machine Learning Crash Course for more information.</p>
+<p><a></a>
+</p>
+<h2 id="automation-bias"><span id="automation_bias"></span> automation bias </h2>
+
+<p>When a human decision maker favors recommendations made by an automated
+decision-making system over information made without automation, even
+when the automated decision-making system makes errors.</p>
+<p>See <a href="https://developers.google.com/machine-learning/crash-course/fairness/types-of-bias">Fairness: Types of
+bias</a>
+in Machine Learning Crash Course for more information.</p>
+<p><a></a>
+</p>
+<h2 id="batch-size"> batch size</h2>
+
+<p>The number of <a href="#example"><strong>examples</strong></a> in a <a href="https://developers.google.com/machine-learning/glossary#batch"><strong>batch</strong></a>.
+For instance, if the batch size is 100, then the model processes
+100 examples per <a href="#iteration"><strong>iteration</strong></a>.</p>
+<p>The following are popular batch size strategies:</p>
+<ul>
+<li><a href="#stochastic-gradient-descent-sgd"><strong>Stochastic Gradient Descent (SGD)</strong></a>, in which the batch size is 1.</li>
+<li>Full batch, in which the batch size is the number of examples in the entire
+<a href="https://developers.google.com/machine-learning/glossary#training_set"><strong>training set</strong></a>. For instance, if the training set
+contains a million examples, then the batch size would be a million
+examples. Full batch is usually an inefficient strategy.</li>
+<li><a href="#mini-batch"><strong>mini-batch</strong></a> in which the batch size is usually between
+10 and 1000. Mini-batch is usually the most efficient strategy.</li>
+</ul>
+<p>See the following for more information:</p>
+<ul>
+<li><a href="https://developers.google.com/machine-learning/crash-course/production-ml-systems/static-vs-dynamic-inference">Production ML systems: Static versus dynamic
+inference</a>
+in Machine Learning Crash Course.</li>
+<li><a href="https://developers.google.com/machine-learning/guides/deep-learning-tuning-playbook">Deep Learning Tuning
+Playbook</a>.</li>
+</ul>
+<p><a></a>
+</p>
+<h2 id="bias-ethicsfairness"> bias (ethics/fairness)</h2>
+
+<p>
+1. Stereotyping, prejudice or favoritism towards some things, people,
+or groups over others. These biases can affect collection and
+interpretation of data, the design of a system, and how users interact
+with a system. Forms of this type of bias include:
+</p>
+<ul>
+<li><a href="#automation-bias"><strong>automation bias</strong></a></li>
+<li><a href="#confirmation-bias"><strong>confirmation bias</strong></a></li>
+<li><a href="#confirmation-bias"><strong>experimenter's bias</strong></a></li>
+<li><a href="#group-attribution-bias"><strong>group attribution bias</strong></a></li>
+<li><a href="#implicit-bias"><strong>implicit bias</strong></a></li>
+<li><a href="#in-group-bias"><strong>in-group bias</strong></a></li>
+<li><a href="#out-group-homogeneity-bias"><strong>out-group homogeneity bias</strong></a></li>
+</ul>
+<p>
+2. Systematic error introduced by a sampling or reporting procedure.
+Forms of this type of bias include:
+</p>
+<ul>
+<li><a href="#selection-bias"><strong>coverage bias</strong></a></li>
+<li><a href="#selection-bias"><strong>non-response bias</strong></a></li>
+<li><a href="#participation-bias"><strong>participation bias</strong></a></li>
+<li><a href="#reporting-bias"><strong>reporting bias</strong></a></li>
+<li><a href="#selection-bias"><strong>sampling bias</strong></a></li>
+<li><a href="#selection-bias"><strong>selection bias</strong></a></li>
+</ul>
+<p>Not to be confused with the <a href="https://developers.google.com/machine-learning/glossary#bias"><strong>bias term</strong></a> in machine learning models
+or <a href="https://developers.google.com/machine-learning/glossary#prediction_bias"><strong>prediction bias</strong></a>.</p>
+<p>See <a href="https://developers.google.com/machine-learning/crash-course/fairness/types-of-bias">Fairness: Types of
+bias</a> in
+Machine Learning Crash Course for more information.</p>
+<p><a></a>
+</p>
+<h2 id="bias-math-or-bias-term"> bias (math) or bias term</h2>
+
+<p>An intercept or offset from an origin. Bias is a parameter in
+machine learning models, which is symbolized by either of the
+following:</p>
+<ul>
+<li><i>b</i></li>
+<li><i>w<sub>0</sub></i></li>
+</ul>
+<p>For example, bias is the <em>b</em> in the following formula:</p>
+<div>
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>y</mi><mo>′</mo></msup><mo>=</mo><mi>b</mi><mo>+</mo><msub><mi>w</mi><mn>1</mn></msub><msub><mi>x</mi><mn>1</mn></msub><mo>+</mo><msub><mi>w</mi><mn>2</mn></msub><msub><mi>x</mi><mn>2</mn></msub><mo>+</mo><mi>…</mi><msub><mi>w</mi><mi>n</mi></msub><msub><mi>x</mi><mi>n</mi></msub></mrow><annotation encoding="application/x-tex">y&#39; = b + w_1x_1 + w_2x_2 + … w_nx_n</annotation></semantics></math>
+</div>
+<p>In a simple two-dimensional line, bias just means "y-intercept."
+For example, the bias of the line in the following illustration is 2.</p>
+<p>
+<img alt="The plot of a line with a slope of 0.5 and a bias (y-intercept) of 2." src="gloss-bias.png"/>
+</p>
+<p>Bias exists because not all models start from the origin (0,0). For example,
+suppose an amusement park costs 2 Euros to enter and an additional
+0.5 Euro for every hour a customer stays. Therefore, a model mapping the
+total cost has a bias of 2 because the lowest cost is 2 Euros.</p>
+<p>Bias is not to be confused with <a href="https://developers.google.com/machine-learning/glossary#bias_ethics"><strong>bias in ethics and fairness</strong></a>
+or <a href="https://developers.google.com/machine-learning/glossary#prediction_bias"><strong>prediction bias</strong></a>.</p>
+<p>See <a href="https://developers.google.com/machine-learning/crash-course/linear-regression">Linear Regression</a>
+in Machine Learning Crash Course for more information.</p>
+<p><a></a>
+</p>
+<h2 id="classification-model"> classification model</h2>
+
+<p>A <a href="#model"><strong>model</strong></a> whose prediction is a <a href="https://developers.google.com/machine-learning/glossary#class"><strong>class</strong></a>.
+For example, the following are all classification models:</p>
+<ul>
+<li>A model that predicts an input sentence's language (French? Spanish?
+Italian?).</li>
+<li>A model that predicts tree species (Maple? Oak? Baobab?).</li>
+<li>A model that predicts the positive or negative class for a particular
+medical condition.</li>
+</ul>
+<p>In contrast, <a href="https://developers.google.com/machine-learning/glossary#regression_model"><strong>regression models</strong></a> predict numbers
+rather than classes.</p>
+<p>Two common types of classification models are:</p>
+<ul>
+<li><a href="https://developers.google.com/machine-learning/glossary#binary-classification"><strong>binary classification</strong></a></li>
+<li><a href="https://developers.google.com/machine-learning/glossary#multi-class"><strong>multi-class classification</strong></a></li>
+</ul>
+<p><a></a>
+<a></a>
+</p>
+<h2 id="clustering">clustering</h2>
+
+<p>Grouping related <a href="#example"><strong>examples</strong></a>, particularly during
+<a href="https://developers.google.com/machine-learning/glossary#unsupervised_machine_learning"><strong>unsupervised learning</strong></a>. Once all the
+examples are grouped, a human can optionally supply meaning to each cluster.</p>
+<p>Many clustering algorithms exist. For example, the <a href="https://developers.google.com/machine-learning/glossary#k-means"><strong>k-means</strong></a>
+algorithm clusters examples based on their proximity to a
+<a href="https://developers.google.com/machine-learning/glossary#centroid"><strong>centroid</strong></a>, as in the following diagram:</p>
+<p>
+<img alt="A two-dimensional graph in which the x-axis is labeled tree width,
+          and the y-axis is labeled tree height. The graph contains two
+          centroids and several dozen data points. The data points are
+          categorized based on their proximity. That is, the data points
+          closest to one centroid are categorized as cluster 1, while those
+          closest to the other centroid are categorized as cluster 2." src="gloss-Cluster.svg"/>
+</p>
+<p>A human researcher could then review the clusters and, for example,
+label cluster 1 as "dwarf trees" and cluster 2 as "full-size trees."</p>
+<p>As another example, consider a clustering algorithm based on an
+example's distance from a center point, illustrated as follows:</p>
+<p>
+<img alt="Dozens of data points are arranged in concentric circles, almost
+          like holes around the center of a dart board. The innermost ring
+          of data points is categorized as cluster 1, the middle ring
+          is categorized as cluster 2, and the outermost ring as
+          cluster 3." src="gloss-RingCluster.svg"/>
+</p>
+<p>See the <a href="https://developers.google.com/machine-learning/clustering">Clustering course</a>
+for more information.</p>
+<p><a></a>
+</p>
+<h2 id="confirmation-bias"><span id="confirmation_bias"></span> confirmation bias </h2>
+
+<p>The tendency to search for, interpret, favor, and recall information in a
+way that confirms one's pre-existing beliefs or hypotheses.
+Machine learning developers may inadvertently collect or label
+data in ways that influence an outcome supporting their existing
+beliefs. Confirmation bias is a form of <a href="#implicit-bias"><strong>implicit bias</strong></a>.</p>
+<p><strong>Experimenter's bias</strong> is a form of confirmation bias in which
+an experimenter continues training models until a pre-existing
+hypothesis is confirmed.</p>
+<p><a></a>
+</p>
+<h2 id="convergence"> convergence</h2>
+
+<p>A state reached when <a href="#loss"><strong>loss</strong></a> values change very little or
+not at all with each <a href="#iteration"><strong>iteration</strong></a>. For example, the following
+<a href="https://developers.google.com/machine-learning/glossary#loss_curve"><strong>loss curve</strong></a> suggests convergence at around 700 iterations:</p>
+<p>
+<img alt="Cartesian plot. X-axis is loss. Y-axis is the number of training
+          iterations. Loss is very high during first few iterations, but
+          drops sharply. After about 100 iterations, loss is still
+          descending but far more gradually. After about 700 iterations,
+          loss stays flat." src="gloss-Convergence.png"/>
+</p>
+<p>A model <strong>converges</strong> when additional training won't
+improve the model.</p>
+<p>In <a href="https://developers.google.com/machine-learning/glossary#deep_model"><strong>deep learning</strong></a>, loss values sometimes stay constant or
+nearly so for many iterations before finally descending. During a long period
+of constant loss values, you may temporarily get a false sense of convergence.</p>
+<p>See also <a href="https://developers.google.com/machine-learning/glossary#early_stopping"><strong>early stopping</strong></a>.</p>
+<p>See <a href="https://developers.google.com/machine-learning/crash-course/linear-regression/gradient-descent#model_convergence_and_loss_curves">Model convergence and loss
+curves</a>
+in Machine Learning Crash Course for more information.</p>
+<p><a></a>
+</p>
+<h2 id="convex-function"> convex function</h2>
+<p>A function in which the region above the graph of the function is a
+<a href="https://developers.google.com/machine-learning/glossary#convex_set"><strong>convex set</strong></a>. The prototypical convex function is
+shaped something like the letter <strong>U</strong>. For example, the following
+are all convex functions:</p>
+<p>
+<img alt="U-shaped curves, each with a single minimum point." src="gloss-convex_functions.png"/>
+</p>
+<p>In contrast, the following function is not convex. Notice how the
+region above the graph is not a convex set:</p>
+<p>
+<img alt="A W-shaped curve with two different local minimum points." src="gloss-nonconvex_function.svg"/>
+</p>
+<p>A <strong>strictly convex function</strong> has exactly one local minimum point, which
+is also the global minimum point. The classic U-shaped functions are
+strictly convex functions. However, some convex functions
+(for example, straight lines) are not U-shaped.</p>
+<section>
+<h4 id="click-the-icon-for-a-deeper-look-at-the-math.">
+Click the icon for a deeper look at the math.
+</h4>
+<div>
+<p>
+A lot of the common <a href="https://developers.google.com/machine-learning/glossary#loss-function">loss functions</a>, including the
+following, are convex functions:
+</p>
+<ul>
+<li><a href="https://developers.google.com/machine-learning/glossary#L2_loss"><b>L<sub>2</sub> loss</b></a></li>
+<li><a href="https://developers.google.com/machine-learning/glossary#Log_Loss"><b>Log Loss</b></a></li>
+<li><a href="https://developers.google.com/machine-learning/glossary#L1_regularization"><b>L<sub>1</sub> regularization</b></a></li>
+<li><a href="https://developers.google.com/machine-learning/glossary#L2_regularization"><b>L<sub>2</sub> regularization</b></a></li>
+</ul>
+<p>
+Many variations of <a href="https://developers.google.com/machine-learning/glossary#gradient_descent"><b>gradient descent</b></a>
+are guaranteed to find a point close to the minimum of a
+strictly convex function. Similarly, many variations of
+<a href="#stochastic-gradient-descent-sgd"><b>stochastic gradient descent</b></a> have a high probability
+(though, not a guarantee) of finding a point close to the minimum of a
+strictly convex function.
+</p>
+<p>
+The sum of two convex functions (for example,
+L<sub>2</sub> loss + L<sub>1</sub> regularization) is a convex function.
+</p>
+<p>
+<a href="https://developers.google.com/machine-learning/glossary#deep_model"><b>Deep models</b></a> are never convex functions.
+Remarkably, algorithms designed for
+<a href="https://developers.google.com/machine-learning/glossary#convex_optimization"><b>convex optimization</b></a> tend to find
+reasonably good solutions on deep networks anyway, even though
+those solutions are not guaranteed to be a global minimum.
+</p>
+</div>
+<hr/>
+</section>
+<p>See <a href="https://developers.google.com/machine-learning/crash-course/linear-regression/gradient-descent#convergence_and_convex_functions">Convergence and convex
+functions</a>
+in Machine Learning Crash Course for more information.</p>
+<p><a></a>
+</p>
+<h2 id="demographic-parity"> demographic parity</h2>
+
+<p>A <a href="https://developers.google.com/machine-learning/glossary#fairness_metric"><strong>fairness metric</strong></a> that is satisfied if
+the results of a model's classification are not dependent on a
+given <a href="https://developers.google.com/machine-learning/glossary#sensitive_attribute"><strong>sensitive attribute</strong></a>.</p>
+<p>For example, if both Lilliputians and Brobdingnagians apply to
+Glubbdubdrib University, demographic parity is achieved if the percentage
+of Lilliputians admitted is the same as the percentage of Brobdingnagians
+admitted, irrespective of whether one group is on average more qualified
+than the other.</p>
+<p>Contrast with <a href="https://developers.google.com/machine-learning/glossary#equalized_odds"><strong>equalized odds</strong></a> and
+<a href="https://developers.google.com/machine-learning/glossary#equality_of_opportunity"><strong>equality of opportunity</strong></a>, which permit
+classification results in aggregate to depend on sensitive attributes,
+but don't permit classification results for certain specified
+<a href="https://developers.google.com/machine-learning/glossary#ground_truth"><strong>ground truth</strong></a> labels to depend on sensitive attributes. See
+<a href="http://research.google.com/bigpicture/attacking-discrimination-in-ml/">"Attacking
+discrimination with smarter machine learning"</a> for a visualization
+exploring the tradeoffs when optimizing for demographic parity.</p>
+<p>See <a href="https://developers.google.com/machine-learning/crash-course/fairness/demographic-parity">Fairness: demographic
+parity</a>
+in Machine Learning Crash Course for more information.</p>
+<p><a></a>
+</p>
+<h2 id="epoch"> epoch</h2>
+
+<p>A full training pass over the entire <a href="https://developers.google.com/machine-learning/glossary#training_set"><strong>training set</strong></a>
+such that each <a href="#example"><strong>example</strong></a> has been processed once.</p>
+<p>An epoch represents <code>N</code>/<a href="https://developers.google.com/machine-learning/glossary#batch_size"><strong>batch size</strong></a>
+training <a href="#iteration"><strong>iterations</strong></a>, where <code>N</code> is the
+total number of examples.</p>
+<p>For instance, suppose the following:</p>
+<ul>
+<li>The dataset consists of 1,000 examples.</li>
+<li>The batch size is 50 examples.</li>
+</ul>
+<p>Therefore, a single epoch requires 20 iterations:</p>
+<div></div><pre>
+1 epoch = (N/batch size) = (1,000 / 50) = 20 iterations
+</pre>
+<p>See <a href="https://developers.google.com/machine-learning/crash-course/linear-regression/hyperparameters">Linear regression:
+Hyperparameters</a>
+in Machine Learning Crash Course for more information.</p>
+<p><a></a>
+</p>
+<h2 id="example"> example</h2>
+
+<p>The values of one row of <a href="#feature"><strong>features</strong></a> and possibly
+a <a href="#label"><strong>label</strong></a>. Examples in
+<a href="https://developers.google.com/machine-learning/glossary#supervised_machine_learning"><strong>supervised learning</strong></a> fall into two
+general categories:</p>
+<ul>
+<li>A <a href="https://developers.google.com/machine-learning/glossary#labeled_example"><strong>labeled example</strong></a> consists of one or more features
+and a label. Labeled examples are used during training.</li>
+<li>An <a href="https://developers.google.com/machine-learning/glossary#unlabeled_example"><strong>unlabeled example</strong></a> consists of one or
+more features but no label. Unlabeled examples are used during inference.</li>
+</ul>
+<p>For instance, suppose you are training a model to determine the influence
+of weather conditions on student test scores. Here are three labeled examples:</p>
+<table>
+<tr><th colspan="3">Features</th> <th>Label</th></tr>
+<tr><th>Temperature</th> <th>Humidity</th>
+<th>Pressure</th> <th>Test score</th></tr>
+<tr><td>15</td> <td>47</td> <td>998</td> <td>Good</td></tr>
+<tr><td>19</td> <td>34</td> <td>1020</td> <td>Excellent</td></tr>
+<tr><td>18</td> <td>92</td> <td>1012</td> <td>Poor</td></tr>
+</table>
+<p>Here are three unlabeled examples:</p>
+<table>
+<tr><th>Temperature</th> <th>Humidity</th>
+<th>Pressure</th> <th> </th></tr>
+<tr><td>12</td> <td>62</td> <td>1014</td> <td> </td></tr>
+<tr><td>21</td> <td>47</td> <td>1017</td> <td> </td></tr>
+<tr><td>19</td> <td>41</td> <td>1021</td> <td> </td></tr>
+</table>
+<p>The row of a <a href="https://developers.google.com/machine-learning/glossary#dataset"><strong>dataset</strong></a> is typically the raw source for an example.
+That is, an example typically consists of a subset of the columns in
+the dataset. Furthermore, the features in an example can also include
+<a href="https://developers.google.com/machine-learning/glossary#synthetic_feature"><strong>synthetic features</strong></a>, such as
+<a href="https://developers.google.com/machine-learning/glossary#feature_cross"><strong>feature crosses</strong></a>.</p>
+<p>See <a href="https://developers.google.com/machine-learning/intro-to-ml/supervised">Supervised Learning</a> in
+the Introduction to Machine Learning course for more information.</p>
+<p><a></a>
+</p>
+<h2 id="feature"> feature</h2>
+
+<p>An input variable to a machine learning model. An <a href="#example"><strong>example</strong></a>
+consists of one or more features. For instance, suppose you are training a
+model to determine the influence of weather conditions on student test scores.
+The following table shows three examples, each of which contains
+three features and one label:</p>
+<table>
+<tr><th colspan="3">Features</th> <th>Label</th></tr>
+<tr><th>Temperature</th> <th>Humidity</th> <th>Pressure</th>
+<th>Test score </th></tr>
+<tr><td>15</td> <td>47</td> <td>998</td> <td>92</td></tr>
+<tr><td>19</td> <td>34</td> <td>1020</td> <td>84</td></tr>
+<tr><td>18</td> <td>92</td> <td>1012</td> <td>87</td></tr>
+</table>
+<p>Contrast with <a href="#label"><strong>label</strong></a>.</p>
+<p>See <a href="https://developers.google.com/machine-learning/intro-to-ml/supervised">Supervised Learning</a>
+in the Introduction to Machine Learning course for more information.</p>
+<p><a></a>
+</p>
+<h2 id="generalization"> generalization</h2>
+
+<p>A <a href="#model"><strong>model's</strong></a> ability to make correct predictions on new,
+previously unseen data. A model that can generalize is the opposite
+of a model that is <a href="https://developers.google.com/machine-learning/glossary#overfitting"><strong>overfitting</strong></a>.</p>
+<section>
+<h4 id="click-the-icon-for-additional-notes._5">
+Click the icon for additional notes.
+</h4>
+<div>
+<p>
+You train a model on the examples in the training set. Consequently, the
+model learns the peculiarities of the data in the training set. Generalization
+essentially asks whether your model can make good predictions on examples
+that are <i>not</i> in the training set.
+</p>
+<p>
+To encourage generalization,
+<a href="https://developers.google.com/machine-learning/glossary#regularization"><b>regularization</b></a> helps a model train
+less exactly to the peculiarities of the data in the training set.
+</p>
+</div>
+<hr/>
+</section>
+<p>See <a href="https://developers.google.com/machine-learning/crash-course/overfitting/generalization">Generalization</a>
+in Machine Learning Crash Course for more information.</p>
+<p><a></a>
+</p>
+<h2 id="generative-ai"> generative AI</h2>
+
+<p>An emerging transformative field with no formal definition.
+That said, most experts agree that generative AI models can
+create ("generate") content that is all of the following:</p>
+<ul>
+<li>complex</li>
+<li>coherent</li>
+<li>original</li>
+</ul>
+<p>Examples of generative AI include:</p>
+<ul>
+<li><a href="https://developers.google.com/machine-learning/glossary#large-language-model"><strong>Large language models</strong></a>, which can generate
+sophisticated original text and answer questions.</li>
+<li>Image generation model, which can produce unique images.</li>
+<li>Audio and music generation models, which can compose original music or
+generate realistic speech.</li>
+<li>Video generation models, which can generate original videos.</li>
+</ul>
+<p>Some earlier technologies, including <a href="https://developers.google.com/machine-learning/glossary#Long_Short-Term_Memory"><strong>LSTMs</strong></a>
+and <a href="https://developers.google.com/machine-learning/glossary#recurrent_neural_network"><strong>RNNs</strong></a>, can also generate original and
+coherent content. Some experts view these earlier technologies as
+generative AI, while others feel that true generative AI requires more complex
+output than those earlier technologies can produce.</p>
+<p>Contrast with <a href="https://developers.google.com/machine-learning/glossary#predictive-ML"><strong>predictive ML</strong></a>.</p>
+<p><a></a>
+</p>
+<h2 id="gradient-descent"> gradient descent</h2>
+
+<p>A mathematical technique to minimize <a href="#loss"><strong>loss</strong></a>.
+Gradient descent iteratively adjusts
+<a href="#weight"><strong>weights</strong></a> and <a href="https://developers.google.com/machine-learning/glossary#bias"><strong>biases</strong></a>,
+gradually finding the best combination to minimize loss.</p>
+<p>Gradient descent is older—much, much older—than machine learning.</p>
+<p>See the <a href="https://developers.google.com/machine-learning/crash-course/linear-regression/gradient-descent">Linear regression: Gradient
+descent</a>
+in Machine Learning Crash Course for more information.</p>
+<p><a></a>
+</p>
+<h2 id="group-attribution-bias"><span id="group_attribution_bias"></span> group attribution bias </h2>
+
+<p>Assuming that what is true for an individual is also true for everyone
+in that group. The effects of group attribution bias can be exacerbated
+if a <a href="https://developers.google.com/machine-learning/glossary#convenience_sampling"><strong>convenience sampling</strong></a>
+is used for data collection. In a non-representative sample, attributions
+may be made that don't reflect reality.</p>
+<p>See also <a href="#out-group-homogeneity-bias"><strong>out-group homogeneity bias</strong></a>
+and <a href="#in-group-bias"><strong>in-group bias</strong></a>. Also, see
+<a href="https://developers.google.com/machine-learning/crash-course/fairness/types-of-bias">Fairness: Types of bias</a>
+in Machine Learning Crash Course for more information.</p>
+<p><a></a>
+</p>
+<h2 id="historical-bias"> historical bias</h2>
+
+<p>A type of <a href="https://developers.google.com/machine-learning/glossary#bias_ethics"><strong>bias</strong></a> that already exists in the world and has
+made its way into a dataset. These biases have a tendency to reflect existing
+cultural stereotypes, demographic inequalities, and prejudices against certain
+social groups.</p>
+<p>For example, consider a <a href="https://developers.google.com/machine-learning/glossary#classification_model"><strong>classification model</strong></a> that
+predicts whether or not a loan applicant will default on their loan, which was
+trained on historical loan-default data from the 1980s from local banks in two
+different communities. If past applicants from Community A were six times more
+likely to default on their loans than applicants from Community B, the model
+might learn a historical bias resulting in the model being less likely to
+approve loans in Community A, even if the historical conditions that resulted
+in that community's higher default rates were no longer relevant.</p>
+<p>See <a href="https://developers.google.com/machine-learning/crash-course/fairness/types-of-bias">Fairness: Types of
+bias</a>
+in Machine Learning Crash Course for more information.</p>
+<p><a></a>
+</p>
+<h2 id="hyperparameter"> hyperparameter</h2>
+
+<p>The variables that you or a hyperparameter tuning service
+
+adjust during successive runs of training a model. For example,
+<a href="https://developers.google.com/machine-learning/glossary#learning_rate"><strong>learning rate</strong></a> is a hyperparameter. You could
+set the learning rate to 0.01 before one training session. If you
+determine that 0.01 is too high, you could perhaps set the learning
+rate to 0.003 for the next training session.</p>
+<p>In contrast, <a href="#parameter"><strong>parameters</strong></a> are the various
+<a href="#weight"><strong>weights</strong></a> and <a href="https://developers.google.com/machine-learning/glossary#bias"><strong>bias</strong></a> that the model
+<em>learns</em> during training.</p>
+<p>See <a href="https://developers.google.com/machine-learning/crash-course/linear-regression/hyperparameters">Linear regression:
+Hyperparameters</a>
+in Machine Learning Crash Course for more information.</p>
+<p><a></a>
+</p>
+<h2 id="implicit-bias"><span id="implicit_bias"></span> implicit bias </h2>
+
+<p>Automatically making an association or assumption based on one's mind
+models and memories. Implicit bias can affect the following:</p>
+<ul>
+<li>How data is collected and classified.</li>
+<li>How machine learning systems are designed and developed.</li>
+</ul>
+<p>For example, when building a <a href="#classification-model"><strong>classification model</strong></a>
+to identify wedding photos, an engineer may use the presence of a white dress
+in a photo as a feature. However, white dresses have been customary only during
+certain eras and in certain cultures.</p>
+<p>See also <a href="#confirmation-bias"><strong>confirmation bias</strong></a>.</p>
+<p><a></a>
+</p>
+<h2 id="incompatibility-of-fairness-metrics"> incompatibility of fairness metrics</h2>
+
+<p>The idea that some notions of fairness are mutually incompatible and
+cannot be satisfied simultaneously. As a result, there is no single
+universal <a href="https://developers.google.com/machine-learning/glossary#fairness_metric"><strong>metric</strong></a> for quantifying fairness
+that can be applied to all ML problems.</p>
+<p>While this may seem discouraging, incompatibility of fairness metrics
+doesn't imply that fairness efforts are fruitless. Instead, it suggests
+that fairness must be defined contextually for a given ML problem, with
+the goal of preventing harms specific to its use cases.</p>
+<p>See <a href="https://arxiv.org/pdf/1609.07236.pdf">"On the
+(im)possibility of fairness"</a> for a more detailed discussion of the
+incompatibility of fairness metrics.</p>
+<p><a></a>
+</p>
+<h2 id="inference"> inference</h2>
+
+<p>In traditional machine learning, the process of making predictions by
+applying a trained model to <a href="https://developers.google.com/machine-learning/glossary#unlabeled_example"><strong>unlabeled examples</strong></a>.
+See <a href="https://developers.google.com/machine-learning/intro-to-ml/supervised">Supervised Learning</a>
+in the Intro to ML course to learn more.</p>
+<p>In <a href="https://developers.google.com/machine-learning/glossary#large-language-model"><strong>large language models</strong></a>, inference is the
+process of using a trained model to generate a <a href="https://developers.google.com/machine-learning/glossary#response"><strong>response</strong></a>
+to an input <a href="https://developers.google.com/machine-learning/glossary#prompt"><strong>prompt</strong></a>.</p>
+<p>Inference has a somewhat different meaning in statistics. See the
+<a href="https://wikipedia.org/wiki/Statistical_inference">
+Wikipedia article on statistical inference</a> for details.</p>
+<p><a></a>
+</p>
+<h2 id="in-group-bias"><span id="in-group_bias"></span> in-group bias </h2>
+
+<p>Showing partiality to one's own group or own characteristics.
+If testers or raters consist of the machine learning developer's friends,
+family, or colleagues, then in-group bias may invalidate product testing
+or the dataset.</p>
+<p>In-group bias is a form of
+<a href="#group-attribution-bias"><strong>group attribution bias</strong></a>.
+See also <a href="#out-group-homogeneity-bias"><strong>out-group homogeneity bias</strong></a>.</p>
+<p>See <a href="https://developers.google.com/machine-learning/crash-course/fairness/types-of-bias">Fairness: Types of
+bias</a> in
+Machine Learning Crash Course for more information.</p>
+<p><a></a>
+</p>
+<h2 id="iteration"> iteration</h2>
+
+<p>A single update of a <a href="#model"><strong>model's</strong></a> parameters—the model's
+<a href="#weight"><strong>weights</strong></a> and <a href="https://developers.google.com/machine-learning/glossary#bias"><strong>biases</strong></a>—during
+<a href="#training"><strong>training</strong></a>. The <a href="https://developers.google.com/machine-learning/glossary#batch_size"><strong>batch size</strong></a> determines
+how many examples the model processes in a single iteration. For instance,
+if the batch size is 20, then the model processes 20 examples before
+adjusting the parameters.</p>
+<p>When training a <a href="https://developers.google.com/machine-learning/glossary#neural_network"><strong>neural network</strong></a>, a single iteration
+involves the following two passes:</p>
+<ol>
+<li>A forward pass to evaluate loss on a single batch.</li>
+<li>A backward pass (<a href="https://developers.google.com/machine-learning/glossary#backpropagation"><strong>backpropagation</strong></a>) to adjust the
+model's parameters based on the loss and the learning rate.</li>
+</ol>
+<p>See <a href="https://developers.google.com/machine-learning/crash-course/linear-regression/gradient-descent">Gradient
+descent</a>
+in Machine Learning Crash Course for more information.</p>
+<p><a></a>
+</p>
+<h2 id="l1-loss"> L<sub>1</sub> loss</h2>
+
+<p>A <a href="https://developers.google.com/machine-learning/glossary#loss-function"><strong>loss function</strong></a> that calculates the absolute value
+of the difference between actual <a href="#label"><strong>label</strong></a> values and
+the values that a <a href="#model"><strong>model</strong></a> predicts. For example, here's the
+calculation of L<sub>1</sub> loss for a <a href="https://developers.google.com/machine-learning/glossary#batch"><strong>batch</strong></a> of five
+<a href="#example"><strong>examples</strong></a>:</p>
+<table>
+<tr><th>Actual value of example</th> <th>Model's predicted value</th>
+<th>Absolute value of delta</th></tr>
+<tr><td>7</td> <td>6</td> <td>1</td> </tr>
+<tr><td>5</td> <td>4</td> <td>1</td> </tr>
+<tr><td>8</td> <td>11</td> <td>3</td> </tr>
+<tr><td>4</td> <td>6</td> <td>2</td> </tr>
+<tr><td>9</td> <td>8</td> <td>1</td> </tr>
+<tr><th colspan="2"> </th> <th>8 = L<sub>1</sub> loss</th> </tr>
+</table>
+<p>L<sub>1</sub> loss is less sensitive to <a href="#outliers"><strong>outliers</strong></a>
+than <a href="https://developers.google.com/machine-learning/glossary#squared_loss"><strong>L<sub>2</sub> loss</strong></a>.</p>
+<p>The <a href="https://developers.google.com/machine-learning/glossary#MAE"><strong>Mean Absolute Error</strong></a> is the average
+L<sub>1</sub> loss per example.</p>
+<section>
+<h4 id="click-the-icon-to-see-the-formal-math.">
+Click the icon to see the formal math.
+</h4>
+<div>
+<p>
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>L</mi><mn>1</mn></msub><mi>l</mi><mi>o</mi><mi>s</mi><mi>s</mi><mo>=</mo><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></munderover><mo stretchy="false" form="prefix">|</mo><msub><mi>y</mi><mi>i</mi></msub><mo>−</mo><msub><mover><mi>y</mi><mo accent="true">̂</mo></mover><mi>i</mi></msub><mo stretchy="false" form="prefix">|</mo></mrow><annotation encoding="application/x-tex">L_1 loss = \sum_{i=1}^n | y_i - \hat{y}_i |</annotation></semantics></math>
+</p>
+
+where:
+
+<ul>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math> is the number of examples.</li>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>y</mi><annotation encoding="application/x-tex">y</annotation></semantics></math> is the actual value of the label.</li>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mover><mi>y</mi><mo accent="true">̂</mo></mover><annotation encoding="application/x-tex">\hat{y}</annotation></semantics></math> is the value that the model predicts for <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>y</mi><annotation encoding="application/x-tex">y</annotation></semantics></math>.</li>
+</ul>
+</div>
+<hr/>
+</section>
+<p>See
+<a href="https://developers.google.com/machine-learning/crash-course/linear-regression/loss">Linear regression: Loss</a>
+in Machine Learning Crash Course for more information.</p>
+<p><a></a>
+</p>
+<h2 id="l2-loss"> L<sub>2</sub> loss</h2>
+
+<p>A <a href="https://developers.google.com/machine-learning/glossary#loss-function"><strong>loss function</strong></a> that calculates the square
+of the difference between actual <a href="#label"><strong>label</strong></a> values and
+the values that a <a href="#model"><strong>model</strong></a> predicts. For example, here's the
+calculation of L<sub>2</sub> loss for a <a href="https://developers.google.com/machine-learning/glossary#batch"><strong>batch</strong></a> of five
+<a href="#example"><strong>examples</strong></a>:</p>
+<table>
+<tr><th>Actual value of example</th> <th>Model's predicted value</th>
+<th>Square of delta</th></tr>
+<tr><td>7</td> <td>6</td> <td>1</td> </tr>
+<tr><td>5</td> <td>4</td> <td>1</td> </tr>
+<tr><td>8</td> <td>11</td> <td>9</td> </tr>
+<tr><td>4</td> <td>6</td> <td>4</td> </tr>
+<tr><td>9</td> <td>8</td> <td>1</td> </tr>
+<tr><th colspan="2"> </th> <th>16 = L<sub>2</sub> loss</th> </tr>
+</table>
+<p>Due to squaring, L<sub>2</sub> loss amplifies the influence of
+<a href="#outliers"><strong>outliers</strong></a>.
+That is, L<sub>2</sub> loss reacts more strongly to bad predictions than
+<a href="https://developers.google.com/machine-learning/glossary#L1_loss"><strong>L<sub>1</sub> loss</strong></a>. For example, the L<sub>1</sub> loss
+for the preceding batch would be 8 rather than 16. Notice that a single
+outlier accounts for 9 of the 16.</p>
+<p><a href="https://developers.google.com/machine-learning/glossary#regression_model"><strong>Regression models</strong></a> typically use L<sub>2</sub> loss
+as the loss function.</p>
+<p>The <a href="https://developers.google.com/machine-learning/glossary#MSE"><strong>Mean Squared Error</strong></a> is the average
+L<sub>2</sub> loss per example.
+<strong>Squared loss</strong> is another name for L<sub>2</sub> loss.</p>
+<section>
+<h4 id="click-the-icon-to-see-the-formal-math._1">
+Click the icon to see the formal math.
+</h4>
+<div>
+<p>
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>L</mi><mn>2</mn></msub><mi>l</mi><mi>o</mi><mi>s</mi><mi>s</mi><mo>=</mo><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></munderover><msup><mrow><mo stretchy="false" form="prefix">(</mo><msub><mi>y</mi><mi>i</mi></msub><mo>−</mo><msub><mover><mi>y</mi><mo accent="true">̂</mo></mover><mi>i</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">L_2 loss = \sum_{i=1}^n {(y_i - \hat{y}_i)}^2</annotation></semantics></math>
+</p>
+
+where:
+
+<ul>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math> is the number of examples.</li>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>y</mi><annotation encoding="application/x-tex">y</annotation></semantics></math> is the actual value of the label.</li>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mover><mi>y</mi><mo accent="true">̂</mo></mover><annotation encoding="application/x-tex">\hat{y}</annotation></semantics></math> is the value that the model predicts for <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>y</mi><annotation encoding="application/x-tex">y</annotation></semantics></math>.</li>
+</ul>
+</div>
+<hr/>
+</section>
+<p>See <a href="https://developers.google.com/machine-learning/crash-course/logistic-regression/loss-regularization">Logistic regression: Loss and
+regularization</a>
+in Machine Learning Crash Course for more information.</p>
+<p><a></a>
+</p>
+<h2 id="label"> label</h2>
+
+<p>In <a href="https://developers.google.com/machine-learning/glossary#supervised_machine_learning"><strong>supervised machine learning</strong></a>, the
+"answer" or "result" portion of an <a href="#example"><strong>example</strong></a>.</p>
+<p>Each <a href="https://developers.google.com/machine-learning/glossary#labeled_example"><strong>labeled example</strong></a> consists of one or more
+<a href="#feature"><strong>features</strong></a> and a label. For example, in a spam
+detection dataset, the label would probably be either "spam" or
+"not spam." In a rainfall dataset, the label might be the amount of
+rain that fell during a certain period.</p>
+<p>See <a href="https://developers.google.com/machine-learning/intro-to-ml/supervised">Supervised Learning</a>
+in Introduction to Machine Learning for more information.</p>
+<p><a></a>
+</p>
+<h2 id="labeled-example"> labeled example</h2>
+
+<p>An example that contains one or more <a href="#feature"><strong>features</strong></a> and a
+<a href="#label"><strong>label</strong></a>. For example, the following table shows three
+labeled examples from a house valuation model, each with three features
+and one label:</p>
+<table>
+<tr><th>Number of bedrooms</th> <th>Number of bathrooms</th>
+<th>House age</th> <th>House price (label)</th></tr>
+<tr><td>3</td> <td>2</td> <td>15</td> <td>$345,000</td></tr>
+<tr><td>2</td> <td>1</td> <td>72</td> <td>$179,000</td></tr>
+<tr><td>4</td> <td>2</td> <td>34</td> <td>$392,000</td></tr>
+</table>
+<p>In <a href="https://developers.google.com/machine-learning/glossary#supervised_machine_learning"><strong>supervised machine learning</strong></a>,
+models train on labeled examples and make predictions on
+<a href="https://developers.google.com/machine-learning/glossary#unlabeled_example"><strong>unlabeled examples</strong></a>.</p>
+<p>Contrast labeled example with unlabeled examples.</p>
+<p>See <a href="https://developers.google.com/machine-learning/intro-to-ml/supervised">Supervised Learning</a>
+in Introduction to Machine Learning for more information.</p>
+<p><a></a>
+</p>
+<h2 id="learning-rate"> learning rate</h2>
+
+<p>A floating-point number that tells the <a href="https://developers.google.com/machine-learning/glossary#gradient_descent"><strong>gradient descent</strong></a>
+algorithm how strongly to adjust weights and biases on each
+<a href="#iteration"><strong>iteration</strong></a>. For example, a learning rate of 0.3 would
+adjust weights and biases three times more powerfully than a learning rate
+of 0.1.</p>
+<p>Learning rate is a key <a href="#hyperparameter"><strong>hyperparameter</strong></a>. If you set
+the learning rate too low, training will take too long. If
+you set the learning rate too high, gradient descent often has trouble
+reaching <a href="#convergence"><strong>convergence</strong></a>.</p>
+<section>
+<h4 id="click-the-icon-for-a-more-mathematical-explanation.">
+Click the icon for a more mathematical explanation.
+</h4>
+<div>
+<p>
+During each iteration, the
+<a href="https://developers.google.com/machine-learning/glossary#gradient_descent"><b>gradient descent</b></a>
+algorithm multiplies the
+learning rate by the gradient. The resulting product is called the
+<b>gradient step</b>.
+</p>
+</div>
+<hr/>
+</section>
+<p>See <a href="https://developers.google.com/machine-learning/crash-course/linear-regression/hyperparameters">Linear regression:
+Hyperparameters</a>
+in Machine Learning Crash Course for more information.</p>
+<p><a></a>
+</p>
+<h2 id="linear-regression"> linear regression</h2>
+
+<p>A type of machine learning model in which both of the following are true:</p>
+<ul>
+<li>The model is a <a href="https://developers.google.com/machine-learning/glossary#linear_model"><strong>linear model</strong></a>.</li>
+<li>The prediction is a floating-point value. (This is the
+<a href="https://developers.google.com/machine-learning/glossary#regression_model"><strong>regression</strong></a> part of <em>linear regression</em>.)</li>
+</ul>
+<p>Contrast linear regression with <a href="https://developers.google.com/machine-learning/glossary#logistic_regression"><strong>logistic regression</strong></a>.
+Also, contrast regression with <a href="https://developers.google.com/machine-learning/glossary#classification_model"><strong>classification</strong></a>.</p>
+<p>See <a href="https://developers.google.com/machine-learning/crash-course/linear-regression">Linear regression</a>
+in Machine Learning Crash Course for more information.</p>
+<p><a></a>
+</p>
+<h2 id="log-loss"> Log Loss</h2>
+
+<p>The <a href="https://developers.google.com/machine-learning/glossary#loss-function"><strong>loss function</strong></a> used in binary
+<a href="https://developers.google.com/machine-learning/glossary#logistic_regression"><strong>logistic regression</strong></a>.</p>
+<section>
+<h4 id="click-the-icon-to-see-the-math._1">
+Click the icon to see the math.
+</h4>
+<div>
+<p>
+The following formula calculates Log Loss:
+</p>
+<div>
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mtext mathvariant="normal">Log Loss</mtext><mo>=</mo><munder><mo>∑</mo><mrow><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo>,</mo><mi>y</mi><mo stretchy="false" form="postfix">)</mo><mo>∈</mo><mi>D</mi></mrow></munder><mo>−</mo><mi>y</mi><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><msup><mi>y</mi><mo>′</mo></msup><mo stretchy="false" form="postfix">)</mo><mo>−</mo><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>y</mi><mo stretchy="false" form="postfix">)</mo><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><msup><mi>y</mi><mo>′</mo></msup><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\text{Log Loss} = \sum_{(x,y)\in D} -y\log(y&#39;) - (1 - y)\log(1 - y&#39;)</annotation></semantics></math>
+</div>
+
+where:
+
+<ul>
+<li>
+  <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo>,</mo><mi>y</mi><mo stretchy="false" form="postfix">)</mo><mo>∈</mo><mi>D</mi></mrow><annotation encoding="application/x-tex">(x,y)\in D</annotation></semantics></math> is the dataset containing many labeled
+  examples, which are <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo>,</mo><mi>y</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(x,y)</annotation></semantics></math> pairs.
+  </li>
+<li>
+    <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>y</mi><annotation encoding="application/x-tex">y</annotation></semantics></math> is the label in a labeled example. Since this is logistic regression,
+    every value of <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>y</mi><annotation encoding="application/x-tex">y</annotation></semantics></math> must either be 0 or 1.
+  </li>
+<li>
+    <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>y</mi><mo>′</mo></msup><annotation encoding="application/x-tex">y&#39;</annotation></semantics></math> is the predicted value (somewhere between 0 and 1, exclusive),
+    given the set of features in <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math>.
+  </li>
+</ul>
+</div>
+<hr/>
+</section>
+<p>See <a href="https://developers.google.com/machine-learning/crash-course/logistic-regression/loss-regularization">Logistic regression: Loss and regularization</a>
+in Machine Learning Crash Course for more information.</p>
+<p><a></a>
+</p>
+<h2 id="loss"> loss</h2>
+
+<p>During the <a href="#training"><strong>training</strong></a> of a
+<a href="https://developers.google.com/machine-learning/glossary#supervised_machine_learning"><strong>supervised model</strong></a>, a measure of how far a
+model's <a href="#prediction"><strong>prediction</strong></a> is from its <a href="#label"><strong>label</strong></a>.</p>
+<p>A <a href="https://developers.google.com/machine-learning/glossary#loss-function"><strong>loss function</strong></a> calculates the loss.</p>
+<p>See <a href="https://developers.google.com/machine-learning/crash-course/linear-regression/loss">Linear regression: Loss</a>
+in Machine Learning Crash Course for more information.</p>
+<p><a></a>
+</p>
+<h2 id="loss-curve"> loss curve</h2>
+
+<p>A plot of <a href="#loss"><strong>loss</strong></a> as a function of the number of training
+<a href="#iteration"><strong>iterations</strong></a>. The following plot shows a typical loss
+curve:</p>
+<p>
+<img alt="A Cartesian graph of loss versus training iterations, showing a
+          rapid drop in loss for the initial iterations, followed by a gradual
+          drop, and then a flat slope during the final iterations." src="gloss-LossCurveSmooth.png"/>
+</p>
+<p>Loss curves can help you determine when your model is
+<a href="#convergence"><strong>converging</strong></a> or <a href="https://developers.google.com/machine-learning/glossary#overfitting"><strong>overfitting</strong></a>.</p>
+<p>Loss curves can plot all of the following types of loss:</p>
+<ul>
+<li><a href="https://developers.google.com/machine-learning/glossary#training-loss"><strong>training loss</strong></a></li>
+<li><a href="https://developers.google.com/machine-learning/glossary#validation-loss"><strong>validation loss</strong></a></li>
+<li><a href="https://developers.google.com/machine-learning/glossary#test-loss"><strong>test loss</strong></a></li>
+</ul>
+<p>See also <a href="https://developers.google.com/machine-learning/glossary#generalization_curve"><strong>generalization curve</strong></a>.</p>
+<p>See <a href="https://developers.google.com/machine-learning/crash-course/overfitting/interpreting-loss-curves">Overfitting: Interpreting loss curves</a>
+in Machine Learning Crash Course for more information.</p>
+<p><a></a>
+</p>
+<h2 id="mean-absolute-error-mae"> Mean Absolute Error (MAE)</h2>
+
+<p>The average loss per example when <a href="https://developers.google.com/machine-learning/glossary#L1_loss"><strong>L<sub>1</sub> loss</strong></a> is
+used. Calculate Mean Absolute Error as follows:</p>
+<ol>
+<li>Calculate the L<sub>1</sub> loss for a batch.</li>
+<li>Divide the L<sub>1</sub> loss by the number of examples in the batch.</li>
+</ol>
+<section>
+<h4 id="click-the-icon-to-see-the-formal-math._2">
+Click the icon to see the formal math.
+</h4>
+<div>
+<p>
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mtext mathvariant="normal">Mean Absolute Error</mtext><mo>=</mo><mfrac><mn>1</mn><mi>n</mi></mfrac><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></munderover><mo stretchy="false" form="prefix">|</mo><msub><mi>y</mi><mi>i</mi></msub><mo>−</mo><msub><mover><mi>y</mi><mo accent="true">̂</mo></mover><mi>i</mi></msub><mo stretchy="false" form="prefix">|</mo></mrow><annotation encoding="application/x-tex">\text{Mean Absolute Error} = \frac{1}{n}\sum_{i=1}^n | y_i - \hat{y}_i |</annotation></semantics></math>
+</p>
+<p>where:</p>
+<ul>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math> is the number of examples.</li>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>y</mi><annotation encoding="application/x-tex">y</annotation></semantics></math> is the actual value of the label.</li>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mover><mi>y</mi><mo accent="true">̂</mo></mover><annotation encoding="application/x-tex">\hat{y}</annotation></semantics></math> is the value that the model predicts for <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>y</mi><annotation encoding="application/x-tex">y</annotation></semantics></math>.</li>
+</ul>
+</div>
+<hr/>
+</section>
+<p>For example, consider the calculation of L<sub>1</sub> loss on the
+following batch of five examples:</p>
+<table>
+<tr><th>Actual value of example</th> <th>Model's predicted value</th>
+<th>Loss (difference between actual and predicted)</th></tr>
+<tr><td>7</td> <td>6</td> <td>1</td> </tr>
+<tr><td>5</td> <td>4</td> <td>1</td> </tr>
+<tr><td>8</td> <td>11</td> <td>3</td> </tr>
+<tr><td>4</td> <td>6</td> <td>2</td> </tr>
+<tr><td>9</td> <td>8</td> <td>1</td> </tr>
+<tr><th colspan="2"> </th> <th>8 = L<sub>1</sub> loss</th> </tr>
+</table>
+<p>So, L<sub>1</sub> loss is 8 and the number of examples is 5.
+Therefore, the Mean Absolute Error is:</p>
+<div></div><pre>Mean Absolute Error = L<sub>1</sub> loss / Number of Examples
+Mean Absolute Error = 8/5 = 1.6</pre>
+<p>Contrast Mean Absolute Error with <a href="https://developers.google.com/machine-learning/glossary#MSE"><strong>Mean Squared Error</strong></a> and
+<a href="https://developers.google.com/machine-learning/glossary#RMSE"><strong>Root Mean Squared Error</strong></a>.</p>
+<p><a></a>
+</p>
+<h2 id="mean-squared-error-mse"> Mean Squared Error (MSE)</h2>
+
+<p>The average loss per example when <a href="https://developers.google.com/machine-learning/glossary#L2_loss"><strong>L<sub>2</sub> loss</strong></a> is
+used. Calculate Mean Squared Error as follows:</p>
+<ol>
+<li>Calculate the L<sub>2</sub> loss for a batch.</li>
+<li>Divide the L<sub>2</sub> loss by the number of examples in the batch.</li>
+</ol>
+<section>
+<h4 id="click-the-icon-to-see-the-formal-math._3">
+Click the icon to see the formal math.
+</h4>
+<div>
+
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mtext mathvariant="normal">Mean Squared Error</mtext><mo>=</mo><mfrac><mn>1</mn><mi>n</mi></mfrac><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></munderover><msup><mrow><mo stretchy="false" form="prefix">(</mo><msub><mi>y</mi><mi>i</mi></msub><mo>−</mo><msub><mover><mi>y</mi><mo accent="true">̂</mo></mover><mi>i</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">\text{Mean Squared Error} = \frac{1}{n}\sum_{i=1}^n {(y_i - \hat{y}_i)}^2</annotation></semantics></math>
+
+where:
+
+<ul>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math> is the number of examples.</li>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>y</mi><annotation encoding="application/x-tex">y</annotation></semantics></math> is the actual value of the label.</li>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mover><mi>y</mi><mo accent="true">̂</mo></mover><annotation encoding="application/x-tex">\hat{y}</annotation></semantics></math> is the model's prediction for <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>y</mi><annotation encoding="application/x-tex">y</annotation></semantics></math>.</li>
+</ul>
+</div>
+<hr/>
+</section>
+<p>For example, consider the loss on the following batch of five examples:</p>
+<table>
+<tr><th>Actual value</th> <th>Model's prediction</th>
+<th>Loss</th> <th>Squared loss</th></tr>
+<tr><td>7</td> <td>6</td> <td>1</td> <td>1</td></tr>
+<tr><td>5</td> <td>4</td> <td>1</td> <td>1</td></tr>
+<tr><td>8</td> <td>11</td> <td>3</td> <td>9</td></tr>
+<tr><td>4</td> <td>6</td> <td>2</td> <td>4</td></tr>
+<tr><td>9</td> <td>8</td> <td>1</td> <td>1</td></tr>
+<tr><th colspan="3"> </th> <th>16 = L<sub>2</sub> loss</th></tr>
+</table>
+<p>Therefore, the Mean Squared Error is:</p>
+<div></div><pre>Mean Squared Error = L<sub>2</sub> loss / Number of Examples
+Mean Squared Error = 16/5 = 3.2</pre>
+<p>Mean Squared Error is a popular training <a href="https://developers.google.com/machine-learning/glossary#optimizer"><strong>optimizer</strong></a>,
+particularly for <a href="https://developers.google.com/machine-learning/glossary#linear_regression"><strong>linear regression</strong></a>.</p>
+<p>Contrast Mean Squared Error with
+<a href="https://developers.google.com/machine-learning/glossary#MAE"><strong>Mean Absolute Error</strong></a> and
+<a href="https://developers.google.com/machine-learning/glossary#RMSE"><strong>Root Mean Squared Error</strong></a>.</p>
+<p><a href="https://developers.google.com/machine-learning/glossary#TensorFlow_Playground"><strong>TensorFlow Playground</strong></a> uses Mean Squared Error
+to calculate loss values.</p>
+<section>
+<h4 id="click-the-icon-to-see-more-details-about-outliers.">
+Click the icon to see more details about outliers.
+</h4>
+<div>
+<p>
+<a href="#outliers"><b>Outliers</b></a> strongly influence Mean Squared Error.
+For example, a loss of 1 is a squared loss of 1, but a loss of 3 is a
+squared loss of 9. In the preceding table, the example with a loss of 3
+accounts for ~56% of the Mean Squared Error, while each of the examples
+with a loss of 1 accounts for only 6% of the Mean Squared Error.
+</p>
+<p>Outliers don't influence Mean Absolute Error as strongly as
+Mean Squared Error. For example, a loss of 3 accounts for only ~38% of the
+Mean Absolute Error.</p>
+<p><a href="https://developers.google.com/machine-learning/glossary#clipping"><b>Clipping</b></a> is one way to prevent extreme
+outliers from damaging your model's predictive ability.</p>
+</div>
+<hr/>
+</section>
+<p><a></a>
+</p>
+<h2 id="mini-batch"> mini-batch</h2>
+
+<p>A small, randomly selected subset of a <a href="https://developers.google.com/machine-learning/glossary#batch"><strong>batch</strong></a> processed in one
+<a href="#iteration"><strong>iteration</strong></a>.
+The <a href="https://developers.google.com/machine-learning/glossary#batch_size"><strong>batch size</strong></a> of a mini-batch is usually
+between 10 and 1,000 examples.</p>
+<p>For example, suppose the entire training set (the full batch)
+consists of 1,000 examples. Further suppose that you set the
+<a href="https://developers.google.com/machine-learning/glossary#batch_size"><strong>batch size</strong></a> of each mini-batch to 20. Therefore, each
+iteration determines the loss on a random 20 of the 1,000 examples and then
+adjusts the <a href="#weight"><strong>weights</strong></a> and <a href="https://developers.google.com/machine-learning/glossary#bias"><strong>biases</strong></a> accordingly.</p>
+<p>It is much more efficient to calculate the loss on a mini-batch than the
+loss on all the examples in the full batch.</p>
+<p>See <a href="https://developers.google.com/machine-learning/crash-course/linear-regression/hyperparameters#batch_size">Linear regression:
+Hyperparameters</a>
+in Machine Learning Crash Course for more information.</p>
+<p><a></a>
+</p>
+<h2 id="mini-batch-stochastic-gradient-descent"> mini-batch stochastic gradient descent</h2>
+<p>A <a href="https://developers.google.com/machine-learning/glossary#gradient_descent"><strong>gradient descent</strong></a> algorithm that uses
+<a href="#mini-batch"><strong>mini-batches</strong></a>. In other words, mini-batch stochastic
+gradient descent estimates the gradient based on a small subset of the
+training data. Regular <a href="#stochastic-gradient-descent-sgd"><strong>stochastic gradient descent</strong></a> uses a
+mini-batch of size 1.</p>
+<p><a></a>
+</p>
+<h2 id="model"> model</h2>
+
+<p>In general, any mathematical construct that processes input data and returns
+output. Phrased differently, a model is the set of parameters and structure
+needed for a system to make predictions.
+In <a href="https://developers.google.com/machine-learning/glossary#supervised_machine_learning"><strong>supervised machine learning</strong></a>,
+a model takes an <a href="#example"><strong>example</strong></a> as input and infers a
+<a href="#prediction"><strong>prediction</strong></a> as output. Within supervised machine learning,
+models differ somewhat. For example:</p>
+<ul>
+<li>A linear regression model consists of a set of <a href="#weight"><strong>weights</strong></a>
+and a <a href="https://developers.google.com/machine-learning/glossary#bias"><strong>bias</strong></a>.</li>
+<li>A <a href="#neural-network"><strong>neural network</strong></a> model consists of:
+<ul>
+<li>A set of <a href="https://developers.google.com/machine-learning/glossary#hidden_layer"><strong>hidden layers</strong></a>, each containing one or
+more <a href="https://developers.google.com/machine-learning/glossary#neuron"><strong>neurons</strong></a>.</li>
+<li>The weights and bias associated with each neuron.</li>
+</ul></li>
+<li>A <a href="https://developers.google.com/machine-learning/glossary#decision-tree"><strong>decision tree</strong></a> model consists of:
+<ul>
+<li>The shape of the tree; that is, the pattern in which the conditions
+and leaves are connected.</li>
+<li>The conditions and leaves.</li>
+</ul></li>
+</ul>
+<p>You can save, restore, or make copies of a model.</p>
+<p><a href="https://developers.google.com/machine-learning/glossary#unsupervised_machine_learning"><strong>Unsupervised machine learning</strong></a> also
+generates models, typically a function that can map an input example to
+the most appropriate <a href="#clustering"><strong>cluster</strong></a>.</p>
+<section>
+<h4 id="click-the-icon-to-compare-algebraic-and-programming-functions-to-ml-models.">
+Click the icon to compare algebraic and programming functions to ML models.
+</h4>
+<div>
+<p>An algebraic function such as the following is a model:</p>
+<div></div><pre>  f(x, y) = 3x -5xy + y<sup>2</sup> + 17</pre>
+<p>The preceding function maps input values (<tt>x</tt> and <tt>y</tt>) to
+output.</p>
+<p>Similarly, a programming function like the following is also a model:</p>
+<div></div><pre>def half_of_greater(x, y):
+  if (x &gt; y):
+    return(x / 2)
+  else
+    return(y / 2)</pre>
+<p>A caller passes arguments to the preceding Python function, and the
+Python function generates output (via the <tt>return</tt> statement).</p>
+<p>Although a <a href="https://developers.google.com/machine-learning/glossary#deep_neural_network"><b>deep neural network</b></a>
+has a very different mathematical structure than an algebraic or programming
+function, a deep neural network still takes input (an example) and returns
+output (a prediction).</p>
+<p>A human programmer codes a programming function manually. In contrast,
+a machine learning model gradually learns the optimal parameters
+during automated training.</p>
+</div>
+<hr/>
+</section>
+<p><a></a>
+</p>
+<h2 id="neural-network"> neural network</h2>
+
+<p>A <a href="#model"><strong>model</strong></a> containing at least one
+<a href="https://developers.google.com/machine-learning/glossary#hidden_layer"><strong>hidden layer</strong></a>.
+A <a href="https://developers.google.com/machine-learning/glossary#deep_neural_network"><strong>deep neural network</strong></a> is a type of neural network
+containing more than one hidden layer. For example, the following diagram
+shows a deep neural network containing two hidden layers.</p>
+<p>
+<img alt="A neural network with an input layer, two hidden layers, and an
+          output layer." src="gloss-NeuralNetwork.png"/>
+</p>
+<p>Each neuron in a neural network connects to all of the nodes in the next layer.
+For example, in the preceding diagram, notice that each of the three neurons
+in the first hidden layer separately connect to both of the two neurons in the
+second hidden layer.</p>
+<p>Neural networks implemented on computers are sometimes called
+<strong>artificial neural networks</strong> to differentiate them from
+neural networks found in brains and other nervous systems.</p>
+<p>Some neural networks can mimic extremely complex nonlinear relationships
+between different features and the label.</p>
+<p>See also <a href="https://developers.google.com/machine-learning/glossary#convolutional_neural_network"><strong>convolutional neural network</strong></a> and
+<a href="https://developers.google.com/machine-learning/glossary#recurrent_neural_network"><strong>recurrent neural network</strong></a>.</p>
+<p>See <a href="https://developers.google.com/machine-learning/crash-course/neural-networks">Neural networks</a>
+in Machine Learning Crash Course for more information.</p>
+<p><a></a>
+</p>
+<h2 id="out-group-homogeneity-bias"><span id="out-group_homogeneity_bias"></span> out-group homogeneity bias </h2>
+
+<p>The tendency to see out-group members as more alike than in-group members
+when comparing attitudes, values, personality traits, and other
+characteristics. <strong>In-group</strong> refers to people you interact with regularly;
+<strong>out-group</strong> refers to people you don't interact with regularly. If you
+create a dataset by asking people to provide attributes about
+out-groups, those attributes may be less nuanced and more stereotyped
+than attributes that participants list for people in their in-group.</p>
+<p>For example, Lilliputians might describe the houses of other Lilliputians
+in great detail, citing small differences in architectural styles, windows,
+doors, and sizes. However, the same Lilliputians might simply declare that
+Brobdingnagians all live in identical houses.</p>
+<p>Out-group homogeneity bias is a form of
+<a href="#group-attribution-bias"><strong>group attribution bias</strong></a>.</p>
+<p>See also <a href="#in-group-bias"><strong>in-group bias</strong></a>.</p>
+<p><a></a>
+</p>
+<h2 id="outliers"> outliers</h2>
+<p>Values distant from most other values. In machine learning, any of the
+following are outliers:</p>
+<ul>
+<li>Input data whose values are more than roughly 3 standard deviations
+from the mean.</li>
+<li><a href="#weight"><strong>Weights</strong></a> with high absolute values.</li>
+<li>Predicted values relatively far away from the actual values.</li>
+</ul>
+<p>For example, suppose that <code>widget-price</code> is a feature of a certain model.
+Assume that the mean <code>widget-price</code> is 7 Euros with a standard deviation
+of 1 Euro. Examples containing a <code>widget-price</code> of 12 Euros or 2 Euros
+would therefore be considered outliers because each of those prices is
+five standard deviations from the mean.</p>
+<p>Outliers are often caused by typos or other input mistakes. In other cases,
+outliers aren't mistakes; after all, values five standard deviations away
+from the mean are rare but hardly impossible.</p>
+<p>Outliers often cause problems in model training. <a href="https://developers.google.com/machine-learning/glossary#clipping"><strong>Clipping</strong></a>
+is one way of managing outliers.</p>
+<p>See <a href="https://developers.google.com/machine-learning/crash-course/numerical-data">Working with numerical data</a>
+in Machine Learning Crash Course for more information.</p>
+<p><a></a>
+</p>
+<h2 id="parameter"> parameter</h2>
+
+<p>The <a href="#weight"><strong>weights</strong></a> and <a href="https://developers.google.com/machine-learning/glossary#bias"><strong>biases</strong></a> that a model learns during
+<a href="#training"><strong>training</strong></a>. For example, in a
+<a href="https://developers.google.com/machine-learning/glossary#linear_regression"><strong>linear regression</strong></a> model, the parameters consist of
+the bias (<em>b</em>) and all the weights (<i>w<sub>1</sub></i>, <i>w<sub>2</sub></i>,
+and so on) in the following formula:</p>
+<div>
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>y</mi><mo>′</mo></msup><mo>=</mo><mi>b</mi><mo>+</mo><msub><mi>w</mi><mn>1</mn></msub><msub><mi>x</mi><mn>1</mn></msub><mo>+</mo><msub><mi>w</mi><mn>2</mn></msub><msub><mi>x</mi><mn>2</mn></msub><mo>+</mo><mi>…</mi><msub><mi>w</mi><mi>n</mi></msub><msub><mi>x</mi><mi>n</mi></msub></mrow><annotation encoding="application/x-tex">y&#39; = b + w_1x_1 + w_2x_2 + … w_nx_n</annotation></semantics></math>
+</div>
+<p>In contrast, <a href="#hyperparameter"><strong>hyperparameters</strong></a> are the values that
+<em>you</em> (or a hyperparameter tuning service) supply to the model.
+For example, <a href="https://developers.google.com/machine-learning/glossary#learning_rate"><strong>learning rate</strong></a> is a hyperparameter.</p>
+<p><a></a>
+</p>
+<h2 id="participation-bias"><span id="participation_bias"></span> participation bias</h2>
+
+<p>Synonym for non-response bias. See <a href="#selection-bias"><strong>selection bias</strong></a>.</p>
+<p><a></a>
+</p>
+<h2 id="policy"> policy</h2>
+<p>In reinforcement learning, an <a href="https://developers.google.com/machine-learning/glossary#agent"><strong>agent's</strong></a> probabilistic mapping
+from <a href="https://developers.google.com/machine-learning/glossary#state"><strong>states</strong></a> to <a href="https://developers.google.com/machine-learning/glossary#action"><strong>actions</strong></a>.</p>
+<p><a></a>
+</p>
+<h2 id="precision"> precision</h2>
+
+<p>A metric for <a href="https://developers.google.com/machine-learning/glossary#classification_model"><strong>classification models</strong></a> that answers
+the following question:</p>
+<blockquote>
+<p>When the model predicted the <a href="https://developers.google.com/machine-learning/glossary#positive_class"><strong>positive class</strong></a>,
+what percentage of the predictions were correct?</p>
+</blockquote>
+<p>Here is the formula:</p>
+<div>
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mtext mathvariant="normal">Precision</mtext><mo>=</mo><mfrac><mtext mathvariant="normal">true positives</mtext><mrow><mtext mathvariant="normal">true positives</mtext><mo>+</mo><mtext mathvariant="normal">false positives</mtext></mrow></mfrac></mrow><annotation encoding="application/x-tex">\text{Precision} =
+\frac{\text{true positives}} {\text{true positives} + \text{false positives}}</annotation></semantics></math>
+</div>
+<p>where:</p>
+<ul>
+<li>true positive means the model <em>correctly</em> predicted the positive class.</li>
+<li>false positive means the model <em>mistakenly</em> predicted the positive class.</li>
+</ul>
+<p>For example, suppose a model made 200 positive predictions.
+Of these 200 positive predictions:</p>
+<ul>
+<li>150 were true positives.</li>
+<li>50 were false positives.</li>
+</ul>
+<p>In this case:</p>
+<div>
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mtext mathvariant="normal">Precision</mtext><mo>=</mo><mfrac><mtext mathvariant="normal">150</mtext><mrow><mtext mathvariant="normal">150</mtext><mo>+</mo><mtext mathvariant="normal">50</mtext></mrow></mfrac><mo>=</mo><mn>0.75</mn></mrow><annotation encoding="application/x-tex">\text{Precision} =
+\frac{\text{150}} {\text{150} + \text{50}} = 0.75</annotation></semantics></math>
+</div>
+<p>Contrast with <a href="#accuracy"><strong>accuracy</strong></a> and <a href="#recall"><strong>recall</strong></a>.</p>
+<p>See <a href="https://developers.google.com/machine-learning/crash-course/classification/accuracy-precision-recall">Classification: Accuracy, recall, precision and related
+metrics</a>
+in Machine Learning Crash Course for more information.</p>
+<p><a></a>
+</p>
+<h2 id="prediction"> prediction</h2>
+
+<p>A model's output. For example:</p>
+<ul>
+<li>The prediction of a binary classification model is either the positive
+class or the negative class.</li>
+<li>The prediction of a multi-class classification model is one class.</li>
+<li>The prediction of a linear regression model is a number.</li>
+</ul>
+<p><a></a>
+</p>
+<h2 id="recall"> recall</h2>
+
+<p>A metric for <a href="https://developers.google.com/machine-learning/glossary#classification_model"><strong>classification models</strong></a> that answers
+the following question:</p>
+<blockquote>
+<p>When <a href="https://developers.google.com/machine-learning/glossary#ground_truth"><strong>ground truth</strong></a> was the
+<a href="https://developers.google.com/machine-learning/glossary#positive_class"><strong>positive class</strong></a>, what percentage of predictions did
+the model correctly identify as the positive class?</p>
+</blockquote>
+<p>Here is the formula:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mtext mathvariant="normal">Recall</mtext><mo>=</mo><mfrac><mtext mathvariant="normal">true positives</mtext><mrow><mtext mathvariant="normal">true positives</mtext><mo>+</mo><mtext mathvariant="normal">false negatives</mtext></mrow></mfrac></mrow><annotation encoding="application/x-tex">\text{Recall} =
+\frac{\text{true positives}} {\text{true positives} + \text{false negatives}}</annotation></semantics></math></p>
+<p>where:</p>
+<ul>
+<li>true positive means the model <em>correctly</em> predicted the positive class.</li>
+<li>false negative means that the model <em>mistakenly</em> predicted the
+<a href="https://developers.google.com/machine-learning/glossary#negative_class"><strong>negative class</strong></a>.</li>
+</ul>
+<p>For instance, suppose your model made 200 predictions on examples for which
+ground truth was the positive class. Of these 200 predictions:</p>
+<ul>
+<li>180 were true positives.</li>
+<li>20 were false negatives.</li>
+</ul>
+<p>In this case:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mtext mathvariant="normal">Recall</mtext><mo>=</mo><mfrac><mtext mathvariant="normal">180</mtext><mrow><mtext mathvariant="normal">180</mtext><mo>+</mo><mtext mathvariant="normal">20</mtext></mrow></mfrac><mo>=</mo><mn>0.9</mn></mrow><annotation encoding="application/x-tex">\text{Recall} =
+\frac{\text{180}} {\text{180} + \text{20}} = 0.9</annotation></semantics></math></p>
+<section>
+<h4 id="click-the-icon-for-notes-about-class-imbalanced-datasets.">
+Click the icon for notes about class-imbalanced datasets.
+</h4>
+<div>
+<p>
+Recall is particularly useful for determining the predictive power of
+classification models in which the positive class is rare. For example, consider
+a <a href="https://developers.google.com/machine-learning/glossary#class_imbalanced_data_set"><b>class-imbalanced dataset</b></a>
+in which the positive class for a certain disease occurs in only 10 patients
+out of a million. Suppose your model makes five million predictions that yield
+the following outcomes:
+</p>
+<ul>
+<li>30 True Positives</li>
+<li>20 False Negatives</li>
+<li>4,999,000 True Negatives</li>
+<li>950 False Positives</li>
+</ul>
+<p>The recall of this model is therefore:</p>
+<div></div><pre>recall = TP / (TP + FN)
+recall = 30 / (30 + 20) = 0.6 = 60%</pre>
+
+By contrast, the <a href="#accuracy"><b>accuracy</b></a> of this model is:
+
+<div></div><pre>accuracy = (TP + TN) / (TP + TN + FP + FN)
+accuracy = (30 + 4,999,000) / (30 + 4,999,000 + 950 + 20) = 99.98%</pre>
+<p>
+That high value of accuracy looks impressive but is essentially meaningless.
+Recall is a much more useful metric for class-imbalanced datasets than accuracy.
+</p>
+</div>
+<hr/>
+</section>
+<p>See <a href="https://developers.google.com/machine-learning/crash-course/classification/accuracy-precision-recall">Classification: Accuracy, recall, precision and related
+metrics</a>
+for more information.</p>
+<p><a></a>
+</p>
+<h2 id="regression-model"> regression model</h2>
+
+<p>Informally, a model that generates a numerical prediction. (In contrast,
+a <a href="https://developers.google.com/machine-learning/glossary#classification_model"><strong>classification model</strong></a> generates a class
+prediction.) For example, the following are all regression models:</p>
+<ul>
+<li>A model that predicts a certain house's value in Euros, such as 423,000.</li>
+<li>A model that predicts a certain tree's life expectancy in years,
+such as 23.2.</li>
+<li>A model that predicts the amount of rain in inches that will fall in a
+certain city over the next six hours, such as 0.18.</li>
+</ul>
+<p>Two common types of regression models are:</p>
+<ul>
+<li><a href="https://developers.google.com/machine-learning/glossary#linear_regression"><strong>Linear regression</strong></a>, which finds the line that best
+fits label values to features.</li>
+<li><a href="https://developers.google.com/machine-learning/glossary#logistic_regression"><strong>Logistic regression</strong></a>, which generates a
+probability between 0.0 and 1.0 that a system typically then maps to a class
+prediction.</li>
+</ul>
+<p>Not every model that outputs numerical predictions is a regression model.
+In some cases, a numeric prediction is really just a classification model
+that happens to have numeric class names. For example, a model that predicts
+a numeric postal code is a classification model, not a regression model.</p>
+<p><a></a>
+</p>
+<h2 id="reinforcement-learning-rl"> reinforcement learning (RL)</h2>
+<p>A family of algorithms that learn an optimal <a href="#policy"><strong>policy</strong></a>, whose goal
+is to maximize <a href="https://developers.google.com/machine-learning/glossary#return"><strong>return</strong></a> when interacting with
+an <a href="https://developers.google.com/machine-learning/glossary#environment"><strong>environment</strong></a>.
+For example, the ultimate reward of most games is victory.
+Reinforcement learning systems can become expert at playing complex
+games by evaluating sequences of previous game moves that ultimately
+led to wins and sequences that ultimately led to losses.</p>
+<p><a></a>
+</p>
+<h2 id="reporting-bias"><span id="reporting_bias"></span> reporting bias </h2>
+
+<p>The fact that the frequency with which people write about actions,
+outcomes, or properties is not a reflection of their real-world
+frequencies or the degree to which a property is characteristic
+of a class of individuals. Reporting bias can influence the composition
+of data that machine learning systems learn from.</p>
+<p>For example, in books, the word <em>laughed</em> is more prevalent than
+<em>breathed</em>. A machine learning model that estimates the relative frequency of
+laughing and breathing from a book corpus would probably determine
+that laughing is more common than breathing.</p>
+<p>See <a href="https://developers.google.com/machine-learning/crash-course/fairness/types-of-bias">Fairness: Types of bias</a>
+in Machine Learning Crash Course for more information.</p>
+<p><a></a>
+</p>
+<h2 id="reward"> reward</h2>
+<p>In reinforcement learning, the numerical result of taking an
+<a href="https://developers.google.com/machine-learning/glossary#action"><strong>action</strong></a> in a <a href="https://developers.google.com/machine-learning/glossary#state"><strong>state</strong></a>, as defined by
+the <a href="https://developers.google.com/machine-learning/glossary#environment"><strong>environment</strong></a>.</p>
+<p><a></a>
+</p>
+<h2 id="root-mean-squared-error-rmse"> Root Mean Squared Error (RMSE)</h2>
+
+<p>The square root of the <a href="https://developers.google.com/machine-learning/glossary#MSE"><strong>Mean Squared Error</strong></a>.</p>
+<p><a></a>
+</p>
+<h2 id="selection-bias"><span id="selection_bias"></span> selection bias </h2>
+
+<p>Errors in conclusions drawn from sampled data due to a selection process
+that generates systematic differences between samples observed in the data
+and those not observed. The following forms of selection bias exist:</p>
+<ul>
+<li><strong>coverage bias</strong>: The population represented in the dataset doesn't
+match the population that the machine learning model is making
+predictions about.</li>
+<li><strong>sampling bias</strong>: Data is not collected randomly from the target group.</li>
+<li><strong>non-response bias</strong> (also called <strong>participation bias</strong>): Users from
+certain groups opt-out of surveys at different rates than users from
+other groups.</li>
+</ul>
+<p>For example, suppose you are creating a machine learning model that predicts
+people's enjoyment of a movie. To collect training data,
+you hand out a survey to everyone in the front row of a theater
+showing the movie. Offhand, this may sound like a reasonable way
+to gather a dataset; however, this form of data collection may
+introduce the following forms of selection bias:</p>
+<ul>
+<li>coverage bias: By sampling from a population who chose to see
+the movie, your model's predictions may not generalize to people
+who did not already express that level of interest in the movie.</li>
+<li>sampling bias: Rather than randomly sampling from the
+intended population (all the people at the movie), you sampled only
+the people in the front row. It is possible that the people sitting
+in the front row were more interested in the movie than those in
+other rows.</li>
+<li>non-response bias: In general, people with strong opinions tend
+to respond to optional surveys more frequently than people with mild
+opinions. Since the movie survey is optional, the responses
+are more likely to form a
+<a href="https://wikipedia.org/wiki/Multimodal_distribution">bimodal distribution</a>
+than a normal (bell-shaped) distribution.</li>
+</ul>
+<p><a></a>
+</p>
+<h2 id="stochastic-gradient-descent-sgd"><span id="SGD"></span> stochastic gradient descent (SGD)</h2>
+
+<p>A <a href="https://developers.google.com/machine-learning/glossary#gradient_descent"><strong>gradient descent</strong></a> algorithm in which the
+<a href="https://developers.google.com/machine-learning/glossary#batch_size"><strong>batch size</strong></a> is one. In other words, SGD trains on
+a single example chosen uniformly at
+random from a <a href="https://developers.google.com/machine-learning/glossary#training_set"><strong>training set</strong></a>.</p>
+<p>See <a href="https://developers.google.com/machine-learning/crash-course/linear-regression/hyperparameters">Linear regression: Hyperparameters</a>
+in Machine Learning Crash Course for more information.</p>
+<p><a></a>
+</p>
+<h2 id="supervised-machine-learning"> supervised machine learning</h2>
+
+<p>Training a <a href="#model"><strong>model</strong></a> from <a href="#feature"><strong>features</strong></a> and their
+corresponding <a href="#label"><strong>labels</strong></a>. Supervised machine learning is analogous
+to learning a subject by studying a set of questions and their
+corresponding answers. After mastering the mapping between questions and
+answers, a student can then provide answers to new (never-before-seen)
+questions on the same topic.</p>
+<p>Compare with
+<a href="https://developers.google.com/machine-learning/glossary#unsupervised_machine_learning"><strong>unsupervised machine learning</strong></a>.</p>
+<p>See <a href="https://developers.google.com/machine-learning/intro-to-ml/supervised">Supervised Learning</a>
+in the Introduction to ML course for more information.</p>
+<p><a></a>
+</p>
+<h2 id="training"> training</h2>
+
+<p>The process of determining the ideal <a href="#parameter"><strong>parameters</strong></a> (weights and
+biases) comprising a <a href="#model"><strong>model</strong></a>. During training, a system reads in
+<a href="#example"><strong>examples</strong></a> and gradually adjusts parameters. Training uses each
+example anywhere from a few times to billions of times.</p>
+<p>See <a href="https://developers.google.com/machine-learning/intro-to-ml/supervised">Supervised Learning</a>
+in the Introduction to ML course for more information.</p>
+<p><a></a>
+</p>
+<h2 id="unsupervised-machine-learning"> unsupervised machine learning</h2>
+
+<p>Training a <a href="#model"><strong>model</strong></a> to find patterns in a dataset, typically an
+unlabeled dataset.</p>
+<p>The most common use of unsupervised machine learning is to
+<a href="#clustering"><strong>cluster</strong></a> data
+into groups of similar examples. For example, an unsupervised machine
+learning algorithm can cluster songs based on various properties
+of the music. The resulting clusters can become an input to other machine
+learning algorithms (for example, to a music recommendation service).
+Clustering can help when useful labels are scarce or absent.
+For example, in domains such as anti-abuse and fraud, clusters can help
+humans better understand the data.</p>
+<p>Contrast with <a href="https://developers.google.com/machine-learning/glossary#supervised_machine_learning"><strong>supervised machine learning</strong></a>.</p>
+<section>
+<h4 id="click-the-icon-for-additional-notes._14">
+Click the icon for additional notes.
+</h4>
+<div>
+<p>
+Another example of unsupervised machine learning is
+<a href="https://wikipedia.org/wiki/Principal_component_analysis">principal component analysis (PCA)</a>.
+For example, applying PCA on a
+dataset containing the contents of millions of shopping carts might reveal
+that shopping carts containing lemons frequently also contain antacids.
+</p>
+</div>
+<hr/>
+</section>
+<p>See <a href="https://developers.google.com/machine-learning/intro-to-ml/what-is-ml">What is Machine Learning?</a>
+in the Introduction to ML course for more information.</p>
+<p><a></a>
+</p>
+<h2 id="weight"> weight</h2>
+
+<p>A value that a model multiplies by another value.
+<a href="#training"><strong>Training</strong></a> is the process of determining a model's ideal weights;
+<a href="#inference"><strong>inference</strong></a> is the process of using those learned weights to
+make predictions.</p>
+<section>
+<h4 id="click-the-icon-to-see-an-example-of-weights-in-a-linear-model.">
+Click the icon to see an example of weights in a linear model.
+</h4>
+<div>
+<p>
+Imagine a <a href="https://developers.google.com/machine-learning/glossary#linear_model"><b>linear model</b></a> with two features.
+Suppose that training determines the following weights (and
+<a href="https://developers.google.com/machine-learning/glossary#bias">bias</a>):
+</p>
+<ul>
+<li>The bias, b, has a value of 2.2</li>
+<li>The weight, w<sub>1</sub> associated with one feature is 1.5.</li>
+<li>The weight, w<sub>2</sub> associated with the other feature is 0.4.</li>
+</ul>
+<p>Now imagine an <a href="#example">example</a> with the following feature
+values:</p>
+<ul>
+<li>The value of one feature, x<sub>1</sub>, is 6.</li>
+<li>The value of the other feature, x<sub>2</sub>, is 10.</li>
+</ul>
+<p>This linear model uses the following formula to generate a prediction,
+y':</p>
+<div>
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>y</mi><mo>′</mo></msup><mo>=</mo><mi>b</mi><mo>+</mo><msub><mi>w</mi><mn>1</mn></msub><msub><mi>x</mi><mn>1</mn></msub><mo>+</mo><msub><mi>w</mi><mn>2</mn></msub><msub><mi>x</mi><mn>2</mn></msub></mrow><annotation encoding="application/x-tex">y&#39; = b + w_1x_1 + w_2x_2</annotation></semantics></math>
+</div>
+<p>Therefore, the prediction is:</p>
+<div>
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>y</mi><mo>′</mo></msup><mo>=</mo><mn>2.2</mn><mo>+</mo><mo stretchy="false" form="prefix">(</mo><mn>1.5</mn><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="prefix">(</mo><mn>6</mn><mo stretchy="false" form="postfix">)</mo><mo>+</mo><mo stretchy="false" form="prefix">(</mo><mn>0.4</mn><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="prefix">(</mo><mn>10</mn><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>15.2</mn></mrow><annotation encoding="application/x-tex">y&#39; = 2.2 + (1.5)(6) + (0.4)(10) = 15.2</annotation></semantics></math>
+</div>
+<p>If a weight is 0, then the corresponding feature doesn't contribute to
+the model. For example, if w<sub>1</sub> is 0, then the value of x<sub>1</sub>
+is irrelevant.</p>
+</div>
+<hr/>
+</section>
+<p>See <a href="https://developers.google.com/machine-learning/crash-course/linear-regression">Linear regression</a>
+in Machine Learning Crash Course for more information.</p>
+<p><a></a>
+</p>
+</main></body></html>

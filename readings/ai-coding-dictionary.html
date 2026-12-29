@@ -5,12 +5,16 @@ pre{background:#f1f6fa;padding:15px;font:15px/1.5 monospace}
 th,td{padding:6px 12px;border:1px solid #bbb}table{border-collapse:collapse}
 summary{cursor:pointer;color:#065987}blockquote{margin:12px 0;padding:8px 18px;background:#eff6fa}
 h1,h2,h3{line-height:1.25}html{overflow-wrap:anywhere}iframe{width:100%;border:0;height:680px}
-</style></head><body>
+</style><!-- wiki --><link rel="stylesheet" href="wiki/reader.css"><script defer src="wiki/related.js"></script><script defer src="wiki/reader.js" data-stage="Development" data-title="AI Coding Dictionary" data-root="" data-goal="Trace the evidence a model receives before it answers a question."></script><!-- /wiki --></head><body>
 <!-- lesson-nav -->
 <nav aria-label="Reading order" style="font:16px/1.6 system-ui;text-align:center;padding:16px 4px"><a href="ci-deployment.html">← Previous · GitLab CI/CD for a FastAPI vision service</a> · <a href="README.html">Contents</a> · <a href="matt-pocock-skills.html">Next · Matt Pocock’s skills for coding agents →</a></nav>
 <!-- /lesson-nav -->
 <main><h1 id="ai-coding-dictionary">AI Coding Dictionary</h1>
 <p>Matt Pocock’s dictionary gives you a shared vocabulary for working with coding agents. Read the required terms before moving on to the skills. The explanations below are written for this course and work offline. Each term links to Matt Pocock’s original entry for further reading.</p>
+<h2 id="does-the-model-know-what-is-in-your-repository">Does the model know what is in your repository?</h2>
+<p>Ask “What image size does this project use?” In this example the model first sees your question and the project instructions. The harness can run a file tool on its behalf.</p>
+<p><img src="visuals/context-loop.svg" alt="The harness passes a file result into the next model call" /></p>
+<p>Cover the right box. Could you justify the answer 224 yet? The request to read a file tells you what the model wanted. The returned line tells you what the file contains. To check what reaches the network, follow the value through preprocessing and inspect one input tensor. A runtime override could change it.</p>
 <h2 id="section-1--the-model">Section 1 — The Model</h2>
 <ul>
 <li><strong>Harness.</strong> The program around the model that manages turns, supplies tools, loads project instructions and runs tool calls. OMP is the harness in this course. The model proposes a file edit through a tool and the harness applies it. <a href="https://github.com/mattpocock/dictionary-of-ai-coding/blob/8a56b8ae80dd184f83a958e898516bff52653633/README.md#harness">Original entry</a></li>

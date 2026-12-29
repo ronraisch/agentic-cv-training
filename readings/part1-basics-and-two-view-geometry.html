@@ -5,7 +5,7 @@ pre{background:#f1f6fa;padding:15px;font:15px/1.5 monospace}
 th,td{padding:6px 12px;border:1px solid #bbb}table{border-collapse:collapse}
 summary{cursor:pointer;color:#065987}blockquote{margin:12px 0;padding:8px 18px;background:#eff6fa}
 h1,h2,h3{line-height:1.25}html{overflow-wrap:anywhere}iframe{width:100%;border:0;height:680px}
-@font-face{font-family:GeometryMath;src:url('visuals/DejaVuMathTeXGyre.ttf')}math{font-family:GeometryMath,math}</style></head><body>
+@font-face{font-family:GeometryMath;src:url('visuals/DejaVuMathTeXGyre.ttf')}math{font-family:GeometryMath,math}</style><!-- wiki --><link rel="stylesheet" href="wiki/reader.css"><script defer src="wiki/related.js"></script><script defer src="wiki/reader.js" data-stage="Computer vision" data-title="Multiple View Geometry — Part 1: Basics and Two View Geometry" data-root="" data-goal="Use one image point to narrow the search in the other view."></script><!-- /wiki --></head><body>
 <!-- lesson-nav -->
 <nav aria-label="Reading order" style="font:16px/1.6 system-ui;text-align:center;padding:16px 4px"><a href="finding-lane-lines-on-the-road.html">← Previous · Finding Lane Lines on the Road</a> · <a href="README.html">Contents</a> · <a href="part2-reconstruction-and-estimation.html">Next · Multiple View Geometry — Part 2: Reconstruction and Estimation →</a></nav>
 <!-- /lesson-nav -->
@@ -72,7 +72,11 @@ h1,h2,h3{line-height:1.25}html{overflow-wrap:anywhere}iframe{width:100%;border:0
 <li>projective cameras, affine cameras</li>
 <li>2 view geometry: homographies, epipolar geometry</li>
 </ul>
-<h1 id="camera-geometry">Camera geometry</h1>
+<h1 id="camera-geometry">Camera geometry</h1><!-- walkthrough -->
+<h3>Where could this point appear in the other camera?</h3>
+<p>Imagine two cameras looking straight down a road, mounted side by side. A small reflector lights up one pixel on the left. You know its direction, but a nearby reflector and a more distant one on the same ray produce exactly that pixel.</p>
+<p>As you read the projection equations, try doubling all three coordinates of a point in the camera frame. Both ratios X/Z and Y/Z stay fixed. Even a perfectly calibrated camera loses that scale in a single view.</p>
+<!-- /walkthrough -->
 <h2 id="imaging-and-camera-geometry">Imaging and camera geometry</h2>
 <ul>
 <li>perspective projection</li>
@@ -143,7 +147,9 @@ x = \frac{\mathrm{X}}{\mathrm{Z}} \qquad y = \frac{\mathrm{Y}}{\mathrm{Z}}
 <li>An affine camera has 8 degrees of freedom.</li>
 <li>It models weak-perspective and para-perspective.</li>
 </ul>
-<h1 id="planar-transformations-for-image-transfer">Planar transformations for image transfer</h1>
+<h1 id="planar-transformations-for-image-transfer">Planar transformations for image transfer</h1><!-- walkthrough -->
+<p>Watch the flat surfaces in the next examples. Four corresponding points in general position determine a homography. Try a fifth point on the plane, then a closer object. If the camera translated, the closer object can shift differently. That extra displacement is parallax.</p>
+<!-- /walkthrough -->
 <h2 id="plane-projective-transformations">Plane projective transformations</h2>
 <p><img src="images/p1-plane-to-image.png" alt="A world plane π imaged by a camera with centre C" /></p>
 <p>Choose the world coordinate system such that the plane of the points has zero z coordinate. Then the <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3</mn><mo>×</mo><mn>4</mn></mrow><annotation encoding="application/x-tex">3\times4</annotation></semantics></math> matrix <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>𝙿</mi><annotation encoding="application/x-tex">\mathtt{P}</annotation></semantics></math> reduces to</p>
@@ -267,7 +273,13 @@ y&#39;\,(h_{31}x + h_{32}y + h_{33}) &amp;= h_{21}x + h_{22}y + h_{23}
 <li>A point in one view "generates" an <strong>epipolar line</strong> in the other view</li>
 <li>The corresponding point lies on this line</li>
 </ul>
-<h2 id="epipolar-line">Epipolar line</h2>
+<h2 id="epipolar-line">Epipolar line</h2><!-- walkthrough -->
+<h3>One pixel gives a ray</h3>
+<p>Start the animation. The point moves along the left ray. Watch the left image stay fixed while the right projection slides. Both camera centers and the point define a plane. Where that plane cuts the right image you get an <strong>epipolar line</strong>. It limits the search to one line. It cannot tell you which of several similar reflectors is yours.</p>
+<iframe src="visuals/stereo-lab.html" title="Two camera projections and the epipolar line" style="width:100%;height:570px;border:0"></iframe>
+<p>These cameras have parallel axes and aligned image rows. For a general pair the line can tilt. Rectification warps the images to align corresponding rows. A single planar warp can align a flat sign, yet miss a closer pole because the two depths create different shifts.</p>
+<p><strong>Try it.</strong> Pause the point and double the baseline from 0.2 to 0.4 m. Which image changes? The right camera moves, so its projection shifts twice as far from the left projection.</p>
+<!-- /walkthrough -->
 <p><img src="images/p1-epipolar-line.png" alt="A point in one image and its epipolar line in the other" /></p>
 <p><strong>Epipolar constraint</strong></p>
 <ul>
@@ -354,7 +366,9 @@ l_1 x_1 + l_2 x_2 + l_3 x_3 = 0
 <li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mrow><mo stretchy="true" form="prefix">[</mo><mi>𝐯</mi><mo stretchy="true" form="postfix">]</mo></mrow><mo>×</mo></msub><annotation encoding="application/x-tex">[\mathbf{v}]_\times</annotation></semantics></math> is a <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3</mn><mo>×</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">3\times3</annotation></semantics></math> skew-symmetric matrix of rank 2.</li>
 <li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>𝐯</mi><annotation encoding="application/x-tex">\mathbf{v}</annotation></semantics></math> is the null-vector of <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mrow><mo stretchy="true" form="prefix">[</mo><mi>𝐯</mi><mo stretchy="true" form="postfix">]</mo></mrow><mo>×</mo></msub><annotation encoding="application/x-tex">[\mathbf{v}]_\times</annotation></semantics></math>, since <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>𝐯</mi><mo>×</mo><mi>𝐯</mi><mo>=</mo><msub><mrow><mo stretchy="true" form="prefix">[</mo><mi>𝐯</mi><mo stretchy="true" form="postfix">]</mo></mrow><mo>×</mo></msub><mi>𝐯</mi><mo>=</mo><mn>𝟎</mn></mrow><annotation encoding="application/x-tex">\mathbf{v}\times\mathbf{v} = [\mathbf{v}]_\times\mathbf{v} = \mathbf{0}</annotation></semantics></math>.</li>
 </ul>
-<h2 id="algebraic-representation-of-epipolar-geometry">Algebraic representation of epipolar geometry</h2>
+<h2 id="algebraic-representation-of-epipolar-geometry">Algebraic representation of epipolar geometry</h2><!-- walkthrough -->
+<p>Connect the drawing to the algebra. Multiplying the first image point by F gives a line in the second image. A proposed match must lie on that line in an ideal pair. In <a href="part2-reconstruction-and-estimation.html#triangulation">Part 2</a> you will see how a single pixel along that line can change the depth.</p>
+<!-- /walkthrough -->
 <p>We know that the epipolar geometry defines a mapping</p>
 <p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><munder><munder><mi>𝐱</mi><mo accent="true">⏟</mo></munder><mtext mathvariant="normal">point in first image</mtext></munder><mspace width="0.278em"></mspace><mo>→</mo><mspace width="0.278em"></mspace><munder><munder><mrow><mi>𝐥</mi><mi>′</mi></mrow><mo accent="true">⏟</mo></munder><mtext mathvariant="normal">epipolar line in second image</mtext></munder></mrow><annotation encoding="application/x-tex">
 \underbrace{\mathbf{x}}_{\text{point in first image}} \;\rightarrow\; \underbrace{\mathbf{l}&#39;}_{\text{epipolar line in second image}}

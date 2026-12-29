@@ -1,5 +1,6 @@
 <!-- reading-navigation -->
 [Open full HTML edition](ml-scaling.html) · [← Previous · Exploring tabular data](01-tabular-data-exploration.md) · [Contents](README.md) · [Next · Linear regression · from loss to gradient descent and the quiz →](regression-course.html)
+> Recommended first · [Read the illustrated walkthrough](ml-scaling.html)
 <!-- /reading-navigation -->
 
 > [Original](https://scikit-learn.org/stable/auto_examples/preprocessing/plot_scaling_importance.html) · The scikit-learn developers · [BSD 3-Clause](licenses/ml-scaling.txt)<br>

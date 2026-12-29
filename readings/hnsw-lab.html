@@ -297,7 +297,7 @@ a:hover {
   }
 }
 </style>
-  </head>
+  <!-- wiki --><link rel="stylesheet" href="wiki/reader.css"><script defer src="wiki/related.js"></script><script defer src="wiki/reader.js" data-stage="Deep learning" data-title="HNSW Lab" data-root="" data-goal="Keep the query fixed and compare search recall with the number of distances evaluated at different search widths."></script><!-- /wiki --></head>
   <body><!-- lesson-nav -->
 <nav aria-label="Reading order" style="font:16px/1.6 system-ui;text-align:center;padding:16px 4px"><a href="visionbook/3d_learning.html">← Previous · MIT · Learning 3D</a> · <a href="README.html">Contents</a> · <a href="knowledge-distillation.html">Next · Knowledge distillation →</a></nav>
 <!-- /lesson-nav -->
@@ -340,7 +340,7 @@ a:hover {
             <input id="k" type="range" min="1" max="20" step="1" value="5" />
           </label>
           <label>
-            <span>replay speed</span>
+            <span>replay speed <output id="speedOut" for="speed"></output> steps/frame</span>
             <input id="speed" type="range" min="1" max="12" step="1" value="2" />
           </label>
         </div>
@@ -942,7 +942,9 @@ a:hover {
     els.MOut.textContent = els.M.value;
     els.efOut.textContent = els.ef.value;
     els.kOut.textContent = els.k.value;
+    document.getElementById("speedOut").value = els.speed.value;
   };
+  els.speed.addEventListener("input", syncLabels);
   [els.n, els.M].forEach(
     (el) => el.addEventListener("input", () => {
       syncLabels();
