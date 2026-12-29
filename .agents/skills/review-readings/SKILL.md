@@ -5,6 +5,8 @@ description: Select and score prospective trainee readings with three independen
 
 # Review a reading
 
+First check the [shared reviewer registry](../../../docs/decisions/reading-reviewers.md). Register new configurations before testing. Only qualification trials may use pending reviewers. Prefer local models, then economical hosted models. Record the actual reviewer ID for every response outside the blind prompt.
+
 Use the same pinned article, section limits and trainee goal for all three reviewers.
 Run these commands from the repository root.
 

@@ -61,3 +61,34 @@ def test_blind_assignments_and_advanced_gate(tmp_path):
         (tmp_path / f"{key}.json").write_text(json.dumps(row))
     assert score(tmp_path)["passes_rubric"]
     assert not score(tmp_path, advanced=True)["passes_rubric"]
+
+
+def test_qualification_rejects_duplicate_or_misaligned_articles():
+    from compare_reading_runs import ranks, unique_keys, validate_run
+
+    row = panel([[20, 20, 15, 15, 10, 10, 5, 5]] * 3)[0]
+    assignments = {"a": {"source": "first"}, "b": {"source": "second"}}
+    first = dict(row, source="first")
+    second = dict(row, source="second", evidence="A different example.")
+    validate_run(assignments, {"b": second, "a": first})
+    assert ranks([7, 4, 7, 8]) == [2.5, 1, 2.5, 4]
+    with pytest.raises(ValueError, match="Duplicate"):
+        unique_keys([("a", first), ("a", second)])
+    with pytest.raises(ValueError, match="Missing"):
+        validate_run(assignments, {"a": first})
+    with pytest.raises(ValueError, match="Wrong source"):
+        validate_run(assignments, {"a": second, "b": first})
+    with pytest.raises(ValueError, match="Repeated"):
+        validate_run(assignments, {"a": first, "b": dict(first, source="second")})
+
+
+def test_partial_extract_and_rendered_controls_require_review():
+    from check_review_extract import issues
+
+    first = "<article><h1>Start</h1></article>"
+    second = "<article><h2>Train <em>and</em> evaluate</h2><img><canvas></canvas></article>"
+    assert not issues(first, "Start", 0)
+    findings = issues(first + second, "Start", 0)
+    assert len(findings) == 4
+    assert "Train and evaluate" in findings[0]
+    assert len(issues(first + second, "Start. Train and evaluate", 1)) == 2

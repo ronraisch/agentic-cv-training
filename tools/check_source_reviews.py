@@ -11,19 +11,23 @@ LIMITS = (20, 20, 15, 15, 10, 10, 5, 5)
 FLOORS = {0: 16, 1: 16, 3: 12, 4: 8}
 
 
+def validate_review(row):
+    parts = row["components"]
+    if len(parts) != len(LIMITS) or any(
+        type(n) is not int or not 0 <= n <= cap for n, cap in zip(parts, LIMITS, strict=True)
+    ):
+        raise ValueError("Invalid dimension scores")
+    if row["score"] != sum(parts) or type(row["fit"]) is not bool:
+        raise ValueError("Invalid total or topic fit")
+    if not row["skim"].strip() or not row["evidence"].strip():
+        raise ValueError("Both visual and full-reading evidence are required")
+
+
 def evaluate(panel):
     if [r["reviewer"] for r in panel] != ["A", "B", "C"]:
         raise ValueError("Expected exactly three independent reviewers")
     for row in panel:
-        parts = row["components"]
-        if len(parts) != len(LIMITS) or any(
-            type(n) is not int or not 0 <= n <= cap for n, cap in zip(parts, LIMITS, strict=True)
-        ):
-            raise ValueError("Invalid dimension scores")
-        if row["score"] != sum(parts) or type(row["fit"]) is not bool:
-            raise ValueError("Invalid total or topic fit")
-        if not row["skim"].strip() or not row["evidence"].strip():
-            raise ValueError("Both visual and full-reading evidence are required")
+        validate_review(row)
     total = median(row["score"] for row in panel)
     eligible = (
         total >= 88

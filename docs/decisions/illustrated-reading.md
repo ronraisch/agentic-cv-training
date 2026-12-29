@@ -53,6 +53,21 @@ Give integer points in the following order. Award full marks when the stated obj
 7. Application /5. Full when the reader can use the steps on a new input or reproduce a working result.
 8. Limits /5. Full for explicit failures or grounded limitations, 3–4 for specific caveats, 0–2 if mostly absent.
 
+### Transfer pilot
+
+Use these replacements only for experiments with `prepare --transfer`. See the [review improvement workflow](../../.agents/skills/improve-reading-review/SKILL.md).
+
+3. Narrative /15. If setup and API listings repeatedly interrupt the reasoning and readers must piece the decision together across code blocks, cap at 10. Cite the interruption separately from any transfer problem. Full for an evolving example that makes each next step necessary. 12–14 for a connected progression from first working result through variations. At most 9 for disconnected lists.
+7. Application /5. Name a new input and explain how a trainee would make the decision in a different project. Give 5 for a portable rule with checkable consequences, 3–4 if adaptation requires filling a small gap, 1–2 if the reader must reverse engineer framework calls or replace an unexplained specialist stack, 0 if only copying the recipe is possible. Cite the dependency and what it obscures. Age, code volume and niche tools alone carry no penalty. Ignore online links and offline packaging during scoring.
+
+### Research pilot
+
+Test transfer to an unfamiliar research decision. Ignore API names and benchmark labels for a moment. State the mechanism, predict what changes when an assumption breaks, and identify what observation would distinguish two explanations. Cite what the source actually teaches for each step. Keep your own inferences separate. For a research goal, set fit false if a newcomer could only run the recipe, reproduce an effect or report a metric without using the result to diagnose the stated problem. Keep a good reference eligible for a reference goal. Do not deduct again for topic mismatch or for using a named library.
+
+### Evidence pilot
+
+Before assigning points, trace one concrete input through a choice to an observed result. Name the figure or table that supports it and one missing step. Match each component to the closest stated anchor before summing. Score what the article teaches independently of the requested topic. A mismatch changes fit only. Give a reason tied to the assigned decision for the fit verdict. Ignore how earlier articles scored.
+
 ### Selection after all reviews arrive
 
 Require medians of at least 16 intuition, 16 visual, 12 rigor, 8 skim and an overall median of 88. Independently require direct relevance to the assigned learning goal and an offline path. Do not adjust scores to obtain a pass or rejection.
