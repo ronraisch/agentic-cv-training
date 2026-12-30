@@ -1,0 +1,3 @@
+<!-- after-title -->
+<aside class="first-pass"><strong>Read the spectrum.</strong> Start in <a href="#visualizing-the-fourier-transform">16.5.3</a>. In <a href="#fig-phaseoramp">Figure 16.14</a> predict which image you will recognize after the swap. Use <a href="#fig-phasevsamp">Figure 16.15</a> to challenge your rule.
+<p>Return to the <a href="../../docs/reading/cv-filtering.html#pyramids-and-sampling">alternating stripes</a>. Keeping every other column can give solid black or solid white. Which frequencies should you suppress before shrinking the image? Save the long derivations and FFT filtering for later.</p></aside>

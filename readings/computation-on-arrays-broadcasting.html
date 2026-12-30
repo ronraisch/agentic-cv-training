@@ -23,7 +23,11 @@ h1,h2,h3{line-height:1.25}html{overflow-wrap:anywhere}iframe{width:100%;border:0
 
 <p>&lt; <a href="https://github.com/jakevdp/PythonDataScienceHandbook/blob/d66231454ef753818dc9213c9b5942e067266966/notebooks_v1/02.04-Computation-on-arrays-aggregates.ipynb">Aggregations: Min, Max, and Everything In Between</a> | <a href="https://github.com/jakevdp/PythonDataScienceHandbook/blob/d66231454ef753818dc9213c9b5942e067266966/notebooks_v1/Index.ipynb">Contents</a> | <a href="https://github.com/jakevdp/PythonDataScienceHandbook/blob/d66231454ef753818dc9213c9b5942e067266966/notebooks_v1/02.06-Boolean-Arrays-and-Masks.ipynb">Comparisons, Masks, and Boolean Logic</a> &gt;</p>
 <p><a href="https://colab.research.google.com/github/jakevdp/PythonDataScienceHandbook/blob/master/notebooks/02.05-Computation-on-arrays-broadcasting.ipynb"><img align="left" src="media/a590b05e22690c59d120ad56.svg" alt="Open in Colab" title="Open and Execute in Google Colaboratory"></a></p>
-<h1 id="computation-on-arrays-broadcasting">Computation on Arrays: Broadcasting</h1>
+<h1 id="computation-on-arrays-broadcasting">Computation on Arrays: Broadcasting</h1><!-- walkthrough -->
+<aside class="first-pass"><strong>Move a polygon into a crop.</strong> Use the <a href="#rules-of-broadcasting">three rules</a> and <a href="#centering-an-array">centering example</a>. The surface plot is optional.
+<p>Store four (x, y) vertices as rows of a (4, 2) array. Subtract the crop origin (10, 20) from every row. Where does (13, 24) land?</p>
+<details><summary>Check the shape and one vertex</summary><p>The length-two origin aligns with the last axis. You get four pairs, including (3, 4). A (4, 1) offset would also run, but it would shift both coordinates in each row by the same amount. Check a value as well as the shape.</p></details></aside>
+<!-- /walkthrough -->
 <p>We saw in the previous section how NumPy's universal functions can be used to <em>vectorize</em> operations and thereby remove slow Python loops. Another means of vectorizing operations is to use NumPy's <em>broadcasting</em> functionality. Broadcasting is simply a set of rules for applying binary ufuncs (e.g., addition, subtraction, multiplication, etc.) on arrays of different sizes.</p>
 <h2 id="introducing-broadcasting">Introducing Broadcasting</h2>
 <p>Recall that for arrays of the same size, binary operations are performed on an element-by-element basis:</p>

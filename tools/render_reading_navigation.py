@@ -33,6 +33,12 @@ INTUITION = {
 
 def insert_walkthroughs(page: Path, html: str, guide: str) -> str:
     """Place each addition after its named heading, keeping the article visible."""
+    if guide.startswith("<!-- after-title -->"):
+        content = guide.removeprefix("<!-- after-title -->").strip()
+        if not content or "</h1>" not in html:
+            raise ValueError(f"Missing title or first-pass guide for {page}")
+        addition = f"<!-- walkthrough -->\n{content}\n<!-- /walkthrough -->"
+        return html.replace("</h1>", "</h1>" + addition, 1)
     sections = re.split(r"<!-- after ([a-z0-9-]+) -->", guide)
     if sections[0].strip() or len(sections) == 1:
         raise ValueError(f"Expected a heading target in the guide for {page}")
@@ -45,9 +51,9 @@ def insert_walkthroughs(page: Path, html: str, guide: str) -> str:
     return html
 
 
-def intro(stem, browser, root=ROOT):
+def intro(stem, browser, root=ROOT, companion=None):
     if not browser and (root / "guides" / f"{stem}.html.inc").exists():
-        return f"\n> Recommended first · [Read the illustrated walkthrough]({stem}.html)"
+        return f"\n> Recommended first · [Read the illustrated walkthrough]({companion or stem + '.html'})"
     links = []
     for slug in INTUITION.get(stem, []):
         title = {"gpt": "Transformers", "mlp": "MLPs in transformers"}.get(
@@ -91,6 +97,10 @@ def wiki_headers(root: Path, listing: str, paths: dict[str, str]) -> dict[str, s
         headers[stem] = wiki_header(stage, goal, entry[1], "../" * stem.count("/"))
     if goals:
         raise ValueError(f"Wiki entries outside the reading list: {sorted(goals)}")
+    # Keep retired copies readable from the editorial desk without sequencing them.
+    for stem in ("contingent", "crawler"):
+        if stem not in headers and (root / f"{stem}.html").is_file():
+            headers[stem] = wiki_header("Archive", "Historical reference outside the reading route.")
     headers["README"] = wiki_header("Reading index", "")
     return headers
 
@@ -201,7 +211,7 @@ def check_or_render(check, root=ROOT):
         if chapter:
             note = note.replace('href="intuition/', 'href="../intuition/')
         expected = expected.replace(block, block.replace("</nav>", "</nav>" + note), 1)
-        guide = root / "guides" / f"{page.name}.inc"
+        guide = root / "guides" / f"{chapter or page.stem}.html.inc"
         if guide.exists():
             # Remove previously generated additions before inserting the current ones.
             expected = re.sub(
@@ -211,7 +221,7 @@ def check_or_render(check, root=ROOT):
             if stem == "visual-git":
                 insert = f'<!-- walkthrough --><div class="container">{content}</div><!-- /walkthrough -->'
                 expected = expected.replace(block, block + insert, 1)
-            elif stem != "ml-scaling":
+            elif stem not in {"ml-scaling", "packaging-path"}:
                 expected = insert_walkthroughs(page, expected, content)
             else:
                 if expected.count("<main>") != 1 or expected.count("</main>") != 1:
@@ -286,7 +296,7 @@ def check_or_render(check, root=ROOT):
             pairs.insert(0, ("Open full HTML edition", companion.name))
         links = [f"[{caption}]({target})" for caption, target in pairs]
         block = START + "\n" + " · ".join(links) + "\n" + END + "\n"
-        first = block.replace("\n" + END, intro(page.stem, False, root) + "\n" + END)
+        first = block.replace("\n" + END, intro(page.stem, False, root, browser_path(page.name)) + "\n" + END)
         expected = first + "\n" + strip_navigation(text) + "\n" + block
         if text != expected:
             stale.append(page.name)

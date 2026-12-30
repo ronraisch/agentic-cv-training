@@ -1,5 +1,6 @@
 <!-- reading-navigation -->
 [← Previous · Plugging AI Models into Endpoints](fastapi-ml.html) · [Contents](README.md) · [Next · AI Coding Dictionary →](ai-coding-dictionary.md)
+> Recommended first · [Read the illustrated walkthrough](ci-deployment.html)
 <!-- /reading-navigation -->
 
 # GitLab CI/CD for a FastAPI vision service

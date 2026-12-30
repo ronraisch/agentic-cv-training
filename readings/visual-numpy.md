@@ -1,5 +1,6 @@
 <!-- reading-navigation -->
 [Open full HTML edition](visual-numpy.html) · [← Previous · Visualizing Git Concepts with D3](visual-git.html) · [Contents](README.md) · [Next · A gentle visual introduction to pandas →](gentle-visual-intro-to-data-analysis-python-pandas.html)
+> Recommended first · [Read the illustrated walkthrough](visual-numpy.html)
 <!-- /reading-navigation -->
 
 > [Reading index](README.md) · [Original](https://jalammar.github.io/visual-numpy/) · [Pinned source](https://github.com/jalammar/jalammar.github.io/blob/e4dbd4bb1cd3f05375d842b6c12f69ff37b01475/_posts/2019-06-26-visual-numpy.md)<br>

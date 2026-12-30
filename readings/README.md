@@ -25,18 +25,18 @@ Try [Learn Git Branching offline](learn-git/index.html) first. Complete the firs
 ### Code design, decorators and concurrency
 
 - [Writing good code](writing-good-code.md) · [Source](https://github.com/ronraisch/agentic-cv-training/blob/f72832e320109c67bd1ff294fc13d75916575ddf/docs/reading/good-code.md)
-- [Contingent: A Fully Dynamic Build System](contingent.md) · [Source](https://aosabook.org/en/500L/contingent-a-fully-dynamic-build-system.html)
-- [A Web Crawler With asyncio Coroutines](crawler.md) · [Source](https://aosabook.org/en/500L/a-web-crawler-with-asyncio-coroutines.html)
+
+Try [the timing decorator](../docs/reading/python-tools.html#decorators-and-descriptors) with a cached image. Replace its bytes under the same name. Then compare [two requests with async and await](../docs/reading/python-tools.html#two-requests) before building the service.
 
 ### Packaging Python projects
 
 - [Python Packaging Guide · build, create and publish](packaging-path.html) · [Source](https://www.pyopensci.org/python-package-guide/package-structure-code/python-package-distribution-files-sdist-wheel.html)
 
-### FastAPI and SQLite
+### FastAPI and the first model service
 
 - [Plugging AI Models into Endpoints](fastapi-ml.html) · [Source](https://blog.yanlincs.com/ai-system/ai-api-server/#plugging-ai-models-into-endpoints)
 
-Try [the offline FastAPI exercise with Python requests](research-api.html#requests) after the article.
+Try [the offline FastAPI exercise with Python requests](research-api.html#requests) before tracing the endpoint.
 
 ### Continuous integration and deployment
 
@@ -67,7 +67,7 @@ Recommended first (optional) · 3Blue1Brown · [Fourier transforms](intuition/fo
 
 - [Filtering images, gradients and convolution](1-image-filters.md) · [Source](https://github.com/scikit-image/skimage-tutorials/blob/26e2d4d27113a86b9dd99dc7e559ab25aa782436/lectures/solutions/1_image_filters.ipynb)
 - [MIT · Fourier analysis](mit-fourier.md) · [Source](https://visionbook.mit.edu/image_processing_fourier.html)
-- [An Interactive Guide to the Fourier Transform](interactive-fourier.html) · [Source](https://betterexplained.com/articles/an-interactive-guide-to-the-fourier-transform/)
+- [An Interactive Guide to the Fourier Transform (optional)](interactive-fourier.html) · [Source](https://betterexplained.com/articles/an-interactive-guide-to-the-fourier-transform/)
 - [Image thresholding](thresholding.md) · [Source](https://github.com/opencv/opencv/blob/3b97711e5f3006badbf7a6bd03fc7fc9f192571b/doc/py_tutorials/py_imgproc/py_thresholding/py_thresholding.markdown)
 - [Morphological filtering](morphological-filtering.html) · [Source](https://scikit-image.org/docs/stable/auto_examples/applications/plot_morphology.html)
 

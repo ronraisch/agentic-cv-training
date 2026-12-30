@@ -256,10 +256,29 @@ def demos(page, name):
             outputs.add(loc("#result").inner_text())
         assert len(outputs) == 5
     if name == "vision-tasks":
-        for i, b in enumerate(loc("#choices button").all()):
-            b.click()
-            assert loc("#mask").is_visible() == (i == 3)
-            assert loc("#answer").inner_text()
+        expected = {
+            "input", "classes", "boxes", "mask", "eyes", "single", "instances", "ocr",
+            "depth", "flow", "register", "track", "retrieve", "vqa",
+        }
+        for button in loc("#choices button").all():
+            key = button.get_attribute("data-output")
+            expected.remove(key)
+            button.click()
+            assert loc("#choices button[aria-pressed=true]").count() == 1
+            assert loc("#mask").is_visible() == (key == "mask")
+            assert loc("#task-photo").is_visible() == (key != "mask")
+            if key not in {"mask", "input"}:
+                assert loc(f"#task-photo #{key}").is_visible(), key
+            assert button.inner_text() in loc("#answer").inner_text()
+        assert not expected
+        loc('#choices button[data-output="input"]').click()
+        assert not loc("#extra [data-active]").count()
+    if name == "packaging-path":
+        original = loc("main > details").last
+        assert not original.evaluate("d => d.open")
+        loc('a[href="#p13-python-wheel"]').first.click()
+        assert loc("#p13-python-wheel").is_visible()
+        assert loc("main article").count() == 3
     if name == "normalization":
         loc("#try").click()
         assert loc("#delta").input_value() == "8"

@@ -236,7 +236,7 @@
   },
   "contingent.md": {
     "title": "Contingent: A Fully Dynamic Build System",
-    "selected": true,
+    "selected": false,
     "median": 94,
     "reviews": [
       {
@@ -297,7 +297,7 @@
   },
   "crawler.md": {
     "title": "A Web Crawler With asyncio Coroutines",
-    "selected": true,
+    "selected": false,
     "median": 91,
     "reviews": [
       {

@@ -15,6 +15,20 @@ The course owner reviewed the first four leads on 2026-12-29. These decisions gu
 | Separate duplicate detections from localization errors | [Toolkit](../../readings/detection-metrics.html) and [truck example](../reading/ml-metrics.html#detection-and-segmentation) | [TIDE](https://dbolya.com/tide/paper.pdf), error definitions and illustrated cases | Two boxes cover one target. Change the IoU cutoff, then remove a duplicate. Which change affects AP and why? Keep the PR calculation in the core. |
 | Separate failed visual retrieval from unsupported generation | [Retrieval exercise](../../readings/retrieval-check.md) | [ColPali](https://huggingface.co/blog/manu/colpali), visual document retrieval and evaluation only | Rank the correct page, then swap the image supplied to the generator. Explain why MRR stays fixed. The generation diagnosis still needs separate coverage. |
 
+## Second export
+
+On 30 December Nir returned 20 entries, including the same seven decisions as before. Nineteen are complete. Reading 7 is a request for a replacement. Keep the JSON private and use the original desk IDs even when the sequence changes.
+
+- **2, 4, 5 and 13** now have guided stops for indexing, offsets, the parser and pixel coordinates. The other sections remain available.
+- **6 and 7** left the sequence. Keep the [timer and cache](../reading/python-tools.md#decorators-and-descriptors). Use the [two-request exercise](../reading/python-tools.html#two-requests) while choosing a modern asyncio source. The two historical copies remain accessible from the desk. Their original panel scores apply only to those copies.
+- **8** now opens with a [short uv guide](../../readings/packaging-path.html). All three original chapters remain expandable. **9 and 10** connect the endpoint, startup and pipeline examples to the [manual deployment](../../labs/research/01b-sam2-service.md).
+- **14** shows [thirteen tasks](../../readings/vision-tasks.html) and the input. Two eye markers convey sparse samples of the flow. In the registration view the arrows reverse. The relative depth colors alone cannot tell a viewer that the distances are hypothetical, so the figure and caption label them explicitly.
+- **16, 17 and 19** now point to the phase figures, optional spike exercise and plate gap example. Preserve the full explanations and figures.
+
+### Async candidates for decision 7
+
+Start with the [local timeline](../reading/python-tools.html#two-requests). Compare [FastAPI’s illustrated example](https://fastapi.tiangolo.com/async/#concurrent-burgers) for the intuition and [Q-Hung’s tutorial](https://butchiso.com/en/blog/2026-03-27-asyncio-in-python/) from Coroutine through TaskGroup for syntax. Use [Python’s reference](https://docs.python.org/3.11/library/asyncio-task.html#task-groups) to check failure semantics. Ask what happens to B if A raises before B finishes. These external leads are unscored. The [reviewer register](reading-reviewers.md) has no approved panel yet.
+
 ## Nir’s first exported decisions
 
 These seven core choices supersede the earlier comparisons below. Scores still describe the original sources. No new panel score was assigned.

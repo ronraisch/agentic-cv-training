@@ -61,7 +61,7 @@ In *The Illustrated Transformer*, the current token need not get the largest att
 | [JetBrains · How to Use FastAPI for Machine Learning](https://blog.jetbrains.com/pycharm/2024/09/how-to-use-fastapi-for-machine-learning/) | 79 / 81 / 78 | 79 | total, visuals, visual sequence |
 | [Aalto · Monitoring efficient use of GPUs](https://scicomp.aalto.fi/triton/tut/gpu/#monitoring-efficient-use-of-gpus) | 73 / 74 / 73 | 73 | total, topic fit, visuals, visual sequence |
 
-## Qualified assignments (91)
+## Qualified assignments (89)
 
 | Source | A / B / C | Median | Gates missed |
 |---|---|---:|---|
@@ -70,8 +70,6 @@ In *The Illustrated Transformer*, the current token need not get the largest att
 | [A gentle visual introduction to pandas](https://jalammar.github.io/gentle-visual-intro-to-data-analysis-python-pandas/) | 91 / 92 / 91 | 91 | Pass |
 | [Broadcasting arrays](https://github.com/jakevdp/PythonDataScienceHandbook/blob/d66231454ef753818dc9213c9b5942e067266966/notebooks_v1/02.05-Computation-on-arrays-broadcasting.ipynb) | 98 / 99 / 96 | 98 | Pass |
 | [Writing good code](https://github.com/ronraisch/agentic-cv-training/blob/f72832e320109c67bd1ff294fc13d75916575ddf/docs/reading/good-code.md) | 96 / 89 / 94 | 94 | Pass |
-| [Contingent: A Fully Dynamic Build System](https://aosabook.org/en/500L/contingent-a-fully-dynamic-build-system.html) | 94 / 96 / 94 | 94 | Pass |
-| [A Web Crawler With asyncio Coroutines](https://aosabook.org/en/500L/a-web-crawler-with-asyncio-coroutines.html) | 91 / 92 / 91 | 91 | Pass |
 | [Introduction to Digital Images](https://web.stanford.edu/class/cs101/image-1-introduction.html) | 93 / 84 / 89 | 89 | Pass |
 | [Vision tasks · what goes in and what comes out](https://d2l.ai/chapter_computer-vision/bounding-box.html) | 97 / 100 / 96 | 97 | Pass |
 | [Filtering images, gradients and convolution](https://github.com/scikit-image/skimage-tutorials/blob/26e2d4d27113a86b9dd99dc7e559ab25aa782436/lectures/solutions/1_image_filters.ipynb) | 99 / 93 / 96 | 96 | Pass |
@@ -167,10 +165,12 @@ In *The Illustrated Transformer*, the current token need not get the largest att
 | [Multiple View Geometry — Part 1: Basics and Two View Geometry](https://www.robots.ox.ac.uk/~az/tutorials/cvpr03_part1.pdf) | 85 / 87 / 86 | 86 | total |
 | [From fully connected layers to convolutions](https://github.com/d2l-ai/d2l-en/blob/23d7a5aecceee57d1292c56e90cce307f183bb0a/chapter_convolutional-neural-networks/why-conv.md) | 85 / 83 / 87 | 85 | total, visuals |
 
-## Removed from the sequence (3)
+## Removed from the sequence (5)
 
 | Source | A / B / C | Median | Gates missed |
 |---|---|---:|---|
+| [Contingent: A Fully Dynamic Build System](https://aosabook.org/en/500L/contingent-a-fully-dynamic-build-system.html) | 94 / 96 / 94 | 94 | Pass |
+| [A Web Crawler With asyncio Coroutines](https://aosabook.org/en/500L/a-web-crawler-with-asyncio-coroutines.html) | 91 / 92 / 91 | 91 | Pass |
 | [Cross-validation with groups](https://inria.github.io/scikit-learn-mooc/python_scripts/cross_validation_grouping.html) | 90 / 93 / 91 | 91 | visual sequence |
 | [Explainable AI cheat sheet and video](https://jalammar.github.io/explainable-ai/) | 59 / 61 / 69 | 61 | total, intuition, visuals |
 | [Evaluating multimodal RAG](https://github.com/run-llama/llama_index/blob/84453fa82764fb8053e4ab9e32d68be486f1230d/docs/examples/evaluation/multi_modal/multi_modal_rag_evaluation.ipynb) | 87 / 87 / 89 | 87 | total, visuals |

@@ -8,7 +8,10 @@ h1,h2,h3{line-height:1.25}html{overflow-wrap:anywhere}iframe{width:100%;border:0
 img{display:block;margin:auto}</style><script defer src="visionbook/mathjax.js"></script><!-- wiki --><link rel="stylesheet" href="wiki/reader.css"><script defer src="wiki/related.js"></script><script defer src="wiki/reader.js" data-stage="Computer vision" data-title="Morphological filtering" data-root="" data-goal="Choose a neighborhood operation that closes a crack without merging nearby objects."></script><!-- /wiki --><body><!-- lesson-nav -->
 <nav aria-label="Reading order" style="font:16px/1.6 system-ui;text-align:center;padding:16px 4px"><a href="thresholding.html">← Previous · Image thresholding</a> · <a href="README.html">Contents</a> · <a href="hough-lines.html">Next · Hough lines, intuitively →</a></nav>
 <!-- /lesson-nav --><a href="https://scikit-image.org/docs/stable/auto_examples/applications/plot_morphology.html">Original · scikit-image contributors</a><section class="sphx-glr-example-title" id="morphological-filtering">
-<span id="sphx-glr-auto-examples-applications-plot-morphology-py"></span><h1>Morphological Filtering</h1>
+<span id="sphx-glr-auto-examples-applications-plot-morphology-py"></span><h1>Morphological Filtering</h1><!-- walkthrough -->
+<aside class="first-pass"><strong>Repair a plate edge.</strong> Read from <a href="#erosion">erosion</a> through <a href="#closing">closing</a>. Use a horizontal window of three pixels and zeros beyond each end. What happens to the middle gap in <code>00111011100</code>?
+<details><summary>Check both steps</summary><p>Dilation gives <code>01111111110</code>. Erosion then gives <code>00111111100</code>. If the gap separates two letters, the same repair can damage the text. Check both regions in the <a href="../docs/lessons/02-classical-cv.md#when-a-bolt-wins-the-edge-detector">plate example</a>. Top hats, skeletons and convex hulls are optional.</p></details></aside>
+<!-- /walkthrough -->
 <p>Morphological image processing is a collection of non-linear operations related
 to the shape or morphology of features in an image, such as boundaries,
 skeletons, etc. In any given technique, we probe an image with a small shape or

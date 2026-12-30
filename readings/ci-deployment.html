@@ -9,7 +9,10 @@ h1,h2,h3{line-height:1.25}html{overflow-wrap:anywhere}iframe{width:100%;border:0
 <!-- lesson-nav -->
 <nav aria-label="Reading order" style="font:16px/1.6 system-ui;text-align:center;padding:16px 4px"><a href="fastapi-ml.html">← Previous · Plugging AI Models into Endpoints</a> · <a href="README.html">Contents</a> · <a href="ai-coding-dictionary.html">Next · AI Coding Dictionary →</a></nav>
 <!-- /lesson-nav -->
-<main><h1 id="gitlab-cicd-for-a-fastapi-vision-service">GitLab CI/CD for a FastAPI vision service</h1>
+<main><h1 id="gitlab-cicd-for-a-fastapi-vision-service">GitLab CI/CD for a FastAPI vision service</h1><!-- walkthrough -->
+<aside class="first-pass"><strong>Which image answered your request?</strong> After deploying SAM2 by hand, follow the <a href="#create-a-gitlab-ciyml-file">job definition</a> and <a href="#basic-pipelines">pipeline diagram</a>. Use the <a href="../labs/research/01b-sam2-service.md#3-add-the-first-gitlab-pipeline-by-hand">manual OpenShift lab</a> for the deployment steps. The longer platform and Helm example is optional.
+<p>Make one visible change. Follow the commit through the build log, the pushed image digest and the running pod’s image ID. Compare the same image manifest for the target platform. If the revision matches but the service still returns yesterday’s answer, check which pods the Service selects and send a new request through the Route.</p></aside>
+<!-- /walkthrough -->
 <blockquote>
 <p><a href="https://docs.gitlab.com/ci/quick_start/">First pipeline</a> · <a href="https://docs.gitlab.com/ci/pipelines/pipeline_architectures/">Pipeline architecture</a> · <a href="https://github.com/SepehrMortazavi/cell_segmentation_platfoarm/blob/8ebcad5c0d2b2c847e40178c84d1a4fb1e2a4d9b/README.md">Cell Segmentation Platform</a> · <a href="https://github.com/SepehrMortazavi/cell_segmentation_platfoarm/blob/8ebcad5c0d2b2c847e40178c84d1a4fb1e2a4d9b/.gitlab-ci.yml">Pipeline YAML</a></p>
 <p>The first two readings are by GitLab and contributors, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>. The project and configuration are by Sepehr Mortazavi, <a href="licenses/cell-segmentation.txt">MIT license</a>. This offline edition combines selected sections, adjusts formatting and links, and renders the original diagrams locally.</p>

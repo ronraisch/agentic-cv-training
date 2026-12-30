@@ -13,7 +13,10 @@ h1,h2,h3{line-height:1.25}html{overflow-wrap:anywhere}iframe{width:100%;border:0
 <p><a href="https://web.stanford.edu/class/cs101/image-1-introduction.html">Original</a> · Nick Parlante, Stanford CS101 · <a href="licenses/image-basics.txt">CC BY-SA 3.0 US</a><br> Offline edition with local images and RGB sliders. We corrected two number typos in the RGB examples. Here “any color” means a color within the display’s RGB range.</p>
 </blockquote>
 <hr />
-<h1 id="image-1-introduction-to-digital-images">Image-1 Introduction to Digital Images</h1>
+<h1 id="image-1-introduction-to-digital-images">Image-1 Introduction to Digital Images</h1><!-- walkthrough -->
+<aside class="first-pass"><strong>Keep track of one pixel.</strong> Use the <a href="#zoom-in---pixels">zoom</a>, <a href="#xy-grid-of-pixels">X/Y grid</a> and <a href="#rgb-explorer">RGB explorer</a>. Save the color history for later. A red pixel at (5, 3) is in array row 3, column 5. Crop from (2, 1) without resizing. Which entry now holds the same RGB values?
+<details><summary>Check your coordinates</summary><p>Subtract the origin to get (3, 2). Read row 2, column 3. A red pixel that turns blue at that location suggests a channel-order mistake.</p></details></aside>
+<!-- /walkthrough -->
 <p>In this section we'll look at how digital images work. (Hat tip to Mark Guzdial and Barbara Ericson for promoting the <a href="http://coweb.cc.gatech.edu/mediaComp-teach">media computation</a> idea of using images, sounds etc. to introduce computing.)</p>
 <h2 id="digital-images">Digital Images</h2>
 <ul>

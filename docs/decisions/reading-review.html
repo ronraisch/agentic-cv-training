@@ -388,6 +388,14 @@
           >Full review and evidence ↗</a
         >
       </div>
+      <div class="finding">
+        <h3>30 Dec · Nir</h3>
+        <p>Nir recorded 19 decisions. One source request remains open.
+        <button class="jump" data-open="7">Compare modern asyncio options</button>
+        or try the updated <button class="jump" data-open="8">uv guide</button>
+        and <button class="jump" data-open="14">vision task switcher</button>.
+        Your own answers stay separate.</p>
+      </div>
       <h2>What to resolve together first</h2>
       <p>
         Try three choices before splitting up the list. Which geometry checks
@@ -711,7 +719,7 @@
         note: "",
         goal: "Identify which outputs need rebuilding after a dependency changes.",
         reason:
-          "Read “The Problem: Building Document Systems”, “Build Systems and Consistency”, “Linking Tasks to Make a Graph” and “Learning Connections”. Skip the detailed implementation on first pass.",
+          "Archived after human review. Keep the decorator and cache exercise in Python tools.",
       },
       {
         i: 7,
@@ -726,11 +734,15 @@
         k: "scope",
         scope:
           "Read “The Task”, “Async”, “Programming With Callbacks”, “Coroutines” and “Coordinating Coroutines”. Skip CPython internals in “How Python Generators Work” on first pass.",
-        alts: [],
+        alts: [
+          ["Two requests · local Python 3.11+ example", "../reading/python-tools.html#two-requests", "Compare two waits on one timeline and run TaskGroup without a network. Check the failure path."],
+          ["FastAPI · concurrent burgers", "https://fastapi.tiangolo.com/async/#concurrent-burgers", "Compare concurrent and parallel service in the illustrated example. Pair it with the local code for cancellation."],
+          ["Understanding asyncio in Python · Q-Hung", "https://butchiso.com/en/blog/2026-03-27-asyncio-in-python/", "Read Coroutine through TaskGroup. Stop before Semaphore on the first pass. More code and fewer diagrams."],
+          ["Python · task groups", "https://docs.python.org/3.11/library/asyncio-task.html#task-groups", "Check the exit and cancellation rules here. Use this as a precise reference."],
+        ],
         note: "",
         goal: "Explain how another request progresses while one waits for I/O.",
-        reason:
-          "Read “The Task”, “Async”, “Programming With Callbacks”, “Coroutines” and “Coordinating Coroutines”. Skip CPython internals in “How Python Generators Work” on first pass.",
+        reason: "Historical reference, removed from the first pass. Compare the shorter modern options below.",
       },
       {
         i: 8,
@@ -748,8 +760,7 @@
         alts: [],
         note: "",
         goal: "Choose the artifact a teammate can install on a clean machine.",
-        reason:
-          "Read “What is building a Python package?”, “What is a source distribution (sdist)”, “What is a Python wheel (whl):”, “Step 4: Check out the metadata in your pyproject.toml file” and “Step 5: Install your package locally”. Skip “Publish your Python package to PyPI” until publication is needed.",
+        reason: "Start with the short offline uv guide. The full original chapters are available at the bottom.",
       },
       {
         i: 9,
@@ -767,8 +778,7 @@
         alts: [],
         note: "",
         goal: "Follow one image from an HTTP request to a model response.",
-        reason:
-          "Read “Loading a Pre-trained PyTorch Model”, “Wrapping the Model in an Endpoint”, “Loading the Model Once at Startup” and “Async Endpoints”. Defer “Protecting and Tracking the Endpoints” implementation details.",
+        reason: "Trace the local request and model startup into SAM2. Keep database authentication for reference.",
       },
       {
         i: 10,
@@ -786,8 +796,7 @@
         alts: [],
         note: "",
         goal: "Explain how a tested build reaches a running service.",
-        reason:
-          "Read “Create a .gitlab-ci.yml file”, “View the status of your pipeline and jobs”, “Pipeline architecture” and “How the CI/CD Pipeline Works”. Skip “Manual Helm Deployment” until deploying.",
+        reason: "After manual deployment, trace the pipeline digest to a fresh service response.",
       },
       {
         i: 11,
@@ -870,8 +879,7 @@
         alts: [],
         note: "",
         goal: "Choose an output format for a particular vision task.",
-        reason:
-          "Dog and cat photograph and semantic overlay support a comparison of labels, boxes, masks and keypoints.",
+        reason: "Try the updated offline switcher. Compare the information needed for flow, alignment and tracking.",
       },
       {
         i: 15,
@@ -932,8 +940,7 @@
         alts: [],
         note: "",
         goal: "Reconstruct a signal from a few rotating components.",
-        reason:
-          "Read “From Smoothie to Recipe”, “Think With Circles, Not Just Sinusoids”, “Making A Spike In Time” and “Discovering The Full Transform”. Skip the appendices initially.",
+        reason: "Optional first pass. Try a shifted spike or the 3Blue1Brown introduction, then revisit the MIT phase figures.",
       },
       {
         i: 18,

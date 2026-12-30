@@ -19,15 +19,16 @@ window.astraRecommendations = [
     "id": 8,
     "title": "Python Packaging Guide · build, create and publish",
     "block": "Manual Python and a shared revision",
-    "topic": "Optional",
+    "topic": "Core",
     "pick": "Current reading",
     "edit": "Focus on sections",
-    "minutes": 0,
-    "when": "If a package works only in the checkout",
+    "minutes": 15,
+    "when": "Before installing the first local package",
     "lab": "../setup/GETTING_STARTED_INTERNAL.md#stage-1-prepare-for-development",
-    "why": "The wheel diagram helps diagnose installation issues. Publishing a distribution is outside the first assignment and can distract from selecting the correct interpreter.",
-    "notes": "Use the wheel, pyproject.toml and local install sections on demand. Start from the approved environment and leave public publishing out of the exercise.",
-    "check": "The package imports from the project root but fails from another folder. Which interpreter and import path would you inspect?"
+    "why": "A package can work from the checkout but fail in a clean consumer. The shorter uv walkthrough tests that distinction without asking trainees to upload anything.",
+    "notes": "Start with the wheel diagram, metadata and isolated install. Use the full pyOpenSci chapters for reference. Discuss the Artifactory upload URL only when planning a release.",
+    "check": "The package imports from the project root but fails from another folder. Which interpreter and import path would you inspect?",
+    "prior": "Core. Shorten the guide around wheels, metadata and local installation with uv. Keep publication optional and show how a PyPI-compatible Artifactory endpoint works."
   },
   {
     "id": 5,
@@ -41,7 +42,8 @@ window.astraRecommendations = [
     "lab": "../../labs/research/01-python-manual.md",
     "why": "The six-pixel crop that becomes two shows why callers need one boundary convention. The same principle separates malformed XML, invalid geometry and drawing in the manual capstone.",
     "notes": "Keep the crop, named rules and small refactor examples. Trace one valid shape and one malformed shape through the hand-written code, then reopen the saved drawing.",
-    "check": "If only the XML syntax changes, which parts of the renderer should stay untouched and how would you check?"
+    "check": "If only the XML syntax changes, which parts of the renderer should stay untouched and how would you check?",
+    "prior": "Use the crop and small refactors. Trace valid and malformed XML, then reopen the drawing."
   },
   {
     "id": 11,
@@ -85,7 +87,8 @@ window.astraRecommendations = [
     "lab": "../../labs/research/01-polygons.md",
     "why": "The indexing, transpose and image diagrams help a programmer translate the editor’s pixel coordinates into array axes. A square example can conceal a swap.",
     "notes": "Use indexing, matrix aggregation, transpose and image channels. Pair the diagrams with one nonsquare crop and check whether editing a slice changes its parent. Leave the language example for later.",
-    "check": "In an image with shape (3, 7, 3), where do you read the RGB triple for x = 5 and y = 1?"
+    "check": "In an image with shape (3, 7, 3), where do you read the RGB triple for x = 5 and y = 1?",
+    "prior": "Keep indexing, matrix aggregation, transposition and image channels. Defer language examples."
   },
   {
     "id": 4,
@@ -99,7 +102,8 @@ window.astraRecommendations = [
     "lab": "../../labs/research/01-polygons.md",
     "why": "The shape diagrams explain why one offset can move every vertex and why a plausible shape can still pair values with the wrong axis.",
     "notes": "Use the three broadcasting rules and centering example. Transfer them to a four-by-two vertex array and a two-value crop origin. Save surface plotting for later.",
-    "check": "What changes if the offset has shape (4, 1) instead of (2,) when added to four (x, y) pairs?"
+    "check": "What changes if the offset has shape (4, 1) instead of (2,) when added to four (x, y) pairs?",
+    "prior": "Apply the three broadcasting rules and centering to four vertices and a crop origin. Leave the surface plot for later."
   },
   {
     "id": 3,
@@ -127,7 +131,8 @@ window.astraRecommendations = [
     "lab": "../../labs/research/01-polygons.md",
     "why": "A dynamic document builder spends most of its effort on graph machinery. A cached crop with a changed input tests the relevant dependency question closer to the labeling work.",
     "notes": "Omit the build-system chapter from the first route. Keep cache invalidation and the timing decorator in Python tools, including the same filename with replaced bytes.",
-    "check": "A crop changes under the same filename. Which cache key would go stale and which calls does a timer inside the cache miss?"
+    "check": "A crop changes under the same filename. Which cache key would go stale and which calls does a timer inside the cache miss?",
+    "prior": "Omit Contingent from the sequence. Keep the timing decorator and cache invalidation with a changed file."
   },
   {
     "id": 9,
@@ -141,21 +146,23 @@ window.astraRecommendations = [
     "lab": "../../labs/research/01b-sam2-service.md",
     "why": "The image-to-class example shows model loading and request handling. SAM2 adds a prompt, mask coordinates and an annotation that must survive a fresh read.",
     "notes": "Combine the endpoint and startup sections with the local FastAPI exercise and the course request trace. Use approved local assets. Follow one invalid prompt and one accepted mask through reload. Defer database authentication and streaming.",
-    "check": "A health check passes but the mask reopens shifted. At which two boundaries would you compare coordinates?"
+    "check": "A health check passes but the mask reopens shifted. At which two boundaries would you compare coordinates?",
+    "prior": "Pair model startup and endpoints with the local request example. Check a rejected prompt and a saved mask after reopening."
   },
   {
     "id": 7,
     "title": "A Web Crawler With asyncio Coroutines",
     "block": "The first service and pipeline",
-    "topic": "Optional",
-    "pick": "Current reading",
+    "topic": "Core",
+    "pick": "Two requests · local Python 3.11+ example",
     "edit": "Focus on sections",
-    "minutes": 0,
-    "when": "If overlapping requests are hard to explain",
-    "lab": "../../labs/research/01b-sam2-service.md",
-    "why": "The crawler’s queue and suspended requests illustrate waiting well. A long reconstruction of generators does little to explain why one expensive model call blocks another.",
-    "notes": "Teach waiting versus computation first with the bounded reads in Python tools. Use The Task, Async and Coordinating Coroutines for a second explanation. Skip generator internals on the first pass.",
-    "check": "If the bottleneck moves from waiting for files to a long Python loop, what would happen to the benefit of overlapping requests?"
+    "minutes": 10,
+    "when": "Before choosing how to handle concurrent requests",
+    "lab": "../reading/python-tools.md#two-requests",
+    "why": "A pair of overlapping waits gets to the scheduling decision quickly. The crawler takes a long detour through generator internals. The local example also shows what happens if a request fails.",
+    "notes": "Use the local timeline and TaskGroup example. Compare sequential awaits, then change one request to fail. Use the FastAPI illustrated example for waiting versus computing and the Python documentation to check cancellation.",
+    "check": "If the bottleneck moves from waiting for files to a long Python loop, what would happen to the benefit of overlapping requests?",
+    "prior": "Open request. Async is core. Replace the long historical crawler with modern Python essentials. Review the new course example and compare the alternatives below."
   },
   {
     "id": 10,
@@ -169,7 +176,8 @@ window.astraRecommendations = [
     "lab": "../../labs/research/01b-sam2-service.md",
     "why": "The runner and job diagrams help trace a build. The example’s Helm path differs from the required OpenShift deployment and can hide the distinction between a successful job and working inference.",
     "notes": "Combine the GitLab job and pipeline sections with the SAM2 lab’s manual pipeline steps. Trace one commit to a pushed digest, running workload and fresh request. Keep the trainee responsible for writing and diagnosing the configuration.",
-    "check": "The deploy job passed but the service still shows yesterday’s behavior. Which two image digests would you compare?"
+    "check": "The deploy job passed but the service still shows yesterday’s behavior. Which two image digests would you compare?",
+    "prior": "Combine GitLab pipelines with the manual SAM2 lab. Trace a commit, digest, deployment and fresh response."
   },
   {
     "id": 13,
@@ -183,7 +191,8 @@ window.astraRecommendations = [
     "lab": "../../labs/research/02-classical-cv.md#task-1-rectify-a-plate-before-recognition",
     "why": "The pixel grid and RGB controls give newcomers a shared coordinate convention. This will already help during SAM2 integration, before formal CV study.",
     "notes": "Use the zoom, X/Y grid and RGB explorer. Have the trainee locate the same pixel in the array, the original frame and a crop. Leave color history for interested readers.",
-    "check": "A red marker appears blue at the correct location. Which channel assumption would you test before changing the coordinates?"
+    "check": "A red marker appears blue at the correct location. Which channel assumption would you test before changing the coordinates?",
+    "prior": "Use zoom, the coordinate grid and RGB controls. Locate one pixel before and after a crop."
   },
   {
     "id": 14,
@@ -195,9 +204,10 @@ window.astraRecommendations = [
     "minutes": 10,
     "when": "Preview at polygon setup, revisit before detection",
     "lab": "../../labs/research/02-classical-cv.md#task-1-rectify-a-plate-before-recognition",
-    "why": "Switching the output on one photograph exposes the difference between a box, a class mask and an object identity. That distinction matters when a user saves a proposed annotation.",
-    "notes": "Keep the switchable photograph and the two-dog example. Ask which data must survive reload for an oriented box and for two individual masks.",
-    "check": "Can a single foreground mask give separate areas for two touching dogs without any additional information?"
+    "why": "The same shelter photograph now illustrates thirteen tasks. The extra inputs show exactly when a second frame, question or gallery becomes necessary.",
+    "notes": "Compare labels, boxes, masks and keypoints, then choose one task that requires a second input. Compare the displacement in optical flow with the inverse shift for registration.",
+    "check": "Can a single foreground mask give separate areas for two touching dogs without any additional information?",
+    "prior": "Extend the image switcher to the other vision tasks. Keep the original visual examples."
   },
   {
     "id": 15,
@@ -226,7 +236,8 @@ window.astraRecommendations = [
     "lab": "../../labs/research/02-classical-cv.md#task-1-rectify-a-plate-before-recognition",
     "why": "Moving a spike helps if a trainee has never seen a signal as a sum of cycles. A second mandatory introduction would repeat the intuition already offered before the MIT chapter.",
     "notes": "Offer the spike controls or the existing 3Blue1Brown introduction. Move from one shifted spike to the phase comparison in the MIT chapter and leave the appendices optional.",
-    "check": "If you shift the spike without changing its shape, which information must change to locate it again?"
+    "check": "If you shift the spike without changing its shape, which information must change to locate it again?",
+    "prior": "Optional. Compare a shifted spike with the MIT phase figures. Leave appendices for later."
   },
   {
     "id": 16,
@@ -240,7 +251,8 @@ window.astraRecommendations = [
     "lab": "../../labs/research/02-classical-cv.md#task-1-rectify-a-plate-before-recognition",
     "why": "The magnitude and phase swap gives an image-specific reason to study frequency. A full transform derivation and filter implementation would crowd out the two geometry tasks.",
     "notes": "Keep section 16.5.3 and figures 16.14 and 16.15 in 16.9. Connect them to the stripe downsampling example in CV filtering. Leave FFT filtering and the long derivations optional.",
-    "check": "Swap two photographs’ Fourier phases. Which image supplies the recognizable layout, and what periodic detail can the magnitude preserve?"
+    "check": "Swap two photographs’ Fourier phases. Which image supplies the recognizable layout, and what periodic detail can the magnitude preserve?",
+    "prior": "Keep section 16.5.3 and Figures 16.14–15. Connect them to stripe sampling. FFT filtering and long derivations stay optional."
   },
   {
     "id": 18,
@@ -269,7 +281,8 @@ window.astraRecommendations = [
     "lab": "../../labs/research/02-classical-cv.md#task-1-rectify-a-plate-before-recognition",
     "why": "The opening and closing pairs make the effect of footprint size tangible. A repair that helps the outer frame can also merge characters.",
     "notes": "Use erosion through closing, then the one-row gap in the classical CV lesson. Leave top hats, skeletons and the convex hull available for reference.",
-    "check": "The border gap and the space between two letters are both two pixels wide. What risk does closing introduce?"
+    "check": "The border gap and the space between two letters are both two pixels wide. What risk does closing introduce?",
+    "prior": "Read erosion through closing, then trace the one-row gap. Keep the remaining operations for lookup."
   },
   {
     "id": 20,

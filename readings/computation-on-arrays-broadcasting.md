@@ -1,5 +1,6 @@
 <!-- reading-navigation -->
 [Open full HTML edition](computation-on-arrays-broadcasting.html) · [← Previous · A gentle visual introduction to pandas](gentle-visual-intro-to-data-analysis-python-pandas.html) · [Contents](README.md) · [Next · Writing good code →](writing-good-code.md)
+> Recommended first · [Read the illustrated walkthrough](computation-on-arrays-broadcasting.html)
 <!-- /reading-navigation -->
 
 > [Reading index](README.md) · [Original](https://github.com/jakevdp/PythonDataScienceHandbook/blob/d66231454ef753818dc9213c9b5942e067266966/notebooks_v1/02.05-Computation-on-arrays-broadcasting.ipynb) · [Pinned source](https://github.com/jakevdp/PythonDataScienceHandbook/blob/d66231454ef753818dc9213c9b5942e067266966/notebooks_v1/02.05-Computation-on-arrays-broadcasting.ipynb)<br>

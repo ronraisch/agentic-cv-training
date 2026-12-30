@@ -17,6 +17,8 @@ You ask for three images. The log contains only two timings. Did the third reque
 
 - [Waiting for a file can overlap with another read](#concurrency-starts-with-the-bottleneck)
 
+- [Try two requests with asyncio](#two-requests)
+
 - [A full queue slows the producer. A failed task needs a result](#queues-and-failure)
 
 - [Compare end-to-end time on identical outputs](#making-a-concurrency-comparison-useful)
@@ -159,6 +161,51 @@ Four independent reads each spend 20 ms waiting, followed by 2 ms of Python work
 | 4 | 0–20 ms | 26–28 ms |
 
 The global interpreter lock (GIL) limits simultaneous execution of Python bytecode in a conventional CPython interpreter. A blocking read can release that lock while the thread waits.
+
+<a name="two-requests"></a>
+
+### Can two requests share one wait?
+
+Imagine the labeling app asks a service for frames A and B. Each request waits 20 ms for a reply and needs 2 ms of Python work to check it. If B can start immediately, when can you draw both results?
+
+![Sequential waits finish at 44 ms. Overlapping waits finish together at 20 ms, then the two checks finish at 22 and 24 ms.](assets/two-requests.svg)
+
+One event loop. The blue waits overlap. The orange checks take turns. These are illustrative times with no scheduling overhead.
+
+Calling an `async def` function creates a coroutine. To run it, await it or schedule it as a task. An event loop gives each ready task a turn. When A awaits a reply that isn't ready, the loop can run B. If you await A to completion before starting B, the waits still add up.
+
+Try this offline in a Python 3.11+ script. The sleep stands in for a network wait. The check in the picture is omitted so you can see exactly which parts overlap.
+
+```python
+import asyncio
+
+async def fetch(frame: str) -> str:
+    await asyncio.sleep(0.020)
+    return frame
+
+async def main() -> None:
+    async with asyncio.TaskGroup() as group:
+        a = group.create_task(fetch("A"))
+        b = group.create_task(fetch("B"))
+    print(a.result(), b.result())
+
+asyncio.run(main())
+```
+
+Leaving the group waits for both tasks. You see `A B` because the print statement chooses that order, even if B finishes first. Try replacing the group and print with `print(await fetch("A"), await fetch("B"))`. Same output. Which schedule did you just choose?
+
+<details>
+<summary>What could delay B or prevent it from finishing?</summary>
+
+The replacement starts B after A returns. In the diagram that takes 44 ms instead of 24 ms. A blocking call such as `time.sleep` inside a task also holds up the loop. For blocking I/O, use an async client or move the call to a thread with `asyncio.to_thread`. Wrapping a CPU-heavy model call in `async def` still occupies the loop while it runs.
+
+Make A raise `ValueError` before the sleep. The group cancels unfinished siblings and reports the failure at exit as an exception group. Use `finally` for cleanup. Let cancellation propagate. Decide whether the caller needs both frames or can use a partial result.
+
+</details>
+
+For a large batch, use a bounded queue and a fixed number of workers. A task group manages lifetimes. It does not cap the number of requests. Compare the [illustrated waiting example](https://fastapi.tiangolo.com/async/#concurrent-burgers) and the [Python task group reference](https://docs.python.org/3.11/library/asyncio-task.html#task-groups) when online.
+
+### Which work should run in a worker?
 
 Concurrency means tasks can make progress over overlapping time; parallelism means work executes simultaneously. In a standard GIL-enabled CPython build, multiple threads do not usually accelerate CPU-heavy Python bytecode. They can overlap blocking I/O. Native numerical code may release the GIL and run its own threads, so a Python thread benchmark does not characterize every NumPy workload. Separate processes have independent interpreters and can parallelize Python computation, but require startup, serialization and data-transfer costs.
 

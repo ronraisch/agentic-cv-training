@@ -1,0 +1,2 @@
+<!-- after-title -->
+<aside class="first-pass"><strong>Try one shift.</strong> <a href="#make-spike">Make a spike</a> and <a href="#shift-spike">shift it one sample</a>, or try the <a href="intuition/fourier-transforms.html">3Blue1Brown introduction</a>. Compare (4, 0, 0, 0) with (0, 4, 0, 0). The component magnitudes stay fixed. Which phases change? Return to the <a href="visionbook/image_processing_fourier.html#fig-phaseoramp">image swap</a> before the appendices.</aside>

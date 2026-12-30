@@ -8,11 +8,13 @@ h1,h2,h3{line-height:1.25}html{overflow-wrap:anywhere}iframe{width:100%;border:0
 aside,article nav{background:#eff6fa;padding:1em}figcaption{text-align:center;font-size:16px}img{display:block;margin:auto}pre{white-space:pre}h2{margin-top:2em}</style><!-- wiki --><link rel="stylesheet" href="wiki/reader.css"><script defer src="wiki/related.js"></script><script defer src="wiki/reader.js" data-stage="Development" data-title="Plugging AI Models into Endpoints" data-root="" data-goal="Follow an image upload through preprocessing and inference to the response a client receives."></script><!-- /wiki --></head><body><!-- lesson-nav -->
 <nav aria-label="Reading order" style="font:16px/1.6 system-ui;text-align:center;padding:16px 4px"><a href="packaging-path.html">← Previous · Python Packaging Guide · build, create and publish</a> · <a href="README.html">Contents</a> · <a href="ci-deployment.html">Next · GitLab CI/CD for a FastAPI vision service →</a></nav>
 <!-- /lesson-nav -->
-<aside><a href="https://blog.yanlincs.com/ai-system/ai-api-server/#plugging-ai-models-into-endpoints">Original by Yan Lin</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a> · Local formatting and images.<p>Start with <a href="#plugging-ai-models-into-endpoints">the classification endpoint</a>. Follow the image from the request to the prediction. Then read <a href="#dynamic-api-keys-with-a-database">the SQLite example</a> and <a href="#logging-each-request">request logging</a>. Which rows should survive a server restart?</p>
-<p>The article uses pretrained weights that need to be cached before going offline. Run the <a href="research-api.html">local FastAPI and requests exercise</a> without downloading any weights.</p></aside>
+<aside><a href="https://blog.yanlincs.com/ai-system/ai-api-server/#plugging-ai-models-into-endpoints">Original by Yan Lin</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a> · Local formatting and images. Use cached, approved weights for the lab. The request exercise runs without them.</aside>
 <article>
     <header class="post-header">
-        <h1>Implementing AI-enabled API Servers</h1>
+        <h1>Implementing AI-enabled API Servers</h1><!-- walkthrough -->
+<aside class="first-pass"><strong>From a click to a saved mask.</strong> Try the <a href="research-api.html#requests">local request</a>, then follow the <a href="#wrapping-the-model-in-an-endpoint">endpoint</a> and <a href="#loading-the-model-once-at-startup">startup</a> sections. Use the approved local checkpoint in the <a href="../labs/research/01b-sam2-service.md">SAM2 lab</a>. Leave downloads, database authentication and streaming for reference.
+<p>Trace the <a href="../docs/reading/development-interfaces.html#requests-are-explicit-interfaces">6 × 4 image</a>. Reject (1, 4) without changing a saved label. Send (4, 1), check that the returned mask aligns with the original frame, accept it and reopen the annotation. What could still be wrong after an HTTP 200?</p></aside>
+<!-- /walkthrough -->
         <time datetime="2026-04-25">April 25, 2026</time>
     </header>
 

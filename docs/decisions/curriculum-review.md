@@ -1,6 +1,6 @@
 # Which readings earn time in the first pass?
 
-Astra’s editorial review for Nir and Ron · 29 December 2026
+Astra’s editorial review for Nir and Ron · 29 December 2026 · Updated 30 December after Nir’s second export
 
 Open the [course review](reading-review.html#course) from your checkout. Expand a stage for the proposed order, then open any title to see the choice, timing, reason, sections, exercise link and a question to try. The sidebar keeps the existing syllabus order. The numbers are stable reading IDs.
 
@@ -31,15 +31,17 @@ The [training index](../TRAINING_INDEX.md) and [exercise index](../training/EXER
 
 | Stage | Work + revisions | Study | Viewing | Core / optional / omit | Selected reading |
 |---|---:|---:|---:|---:|---:|
-| Development | 62 + 8 h | 10–14 h | 3–5 h | 9 / 2 / 1 | 3 h 05 |
+| Development | 62 + 8 h | 10–14 h | 3–5 h | 11 / 0 / 1 | 3 h 30 |
 | Computer vision | 21 + 4 h | 12–18 h | 8–12 h | 10 / 2 / 0 | 4 h 50 |
 | Machine learning | 27 + 4 h | 14–22 h | 3–5 h | 22 / 6 / 1 | 6 h 20 |
 | Deep learning | 86 + 10 h | 16–26 h | 18–28 h | 31 / 15 / 1 | 8 h 03 |
-| Total | 196 + 26 h | 52–80 h | 32–50 h | 72 / 25 / 3 | 22 h 18 |
+| Total | 196 + 26 h | 52–80 h | 32–50 h | 74 / 23 / 3 | 22 h 43 |
+
+After the [second export](reading-candidates.md#second-export), allow 10 minutes for the new async exercise and 15 minutes for the shortened packaging guide. The desk keeps the historical source IDs for comparison.
 
 Treat the minutes as a first estimate within existing study or lab blocks. They cover the desk selections. Leave time for the local chapters, papers, drawings, derivations, debugging and mentor questions. Count the previews of 13 and 14 once. The 20 minutes for 11 and 12 sit inside the [75-minute skills block](../reference/SKILLS_STAGE1.md). Reading 100 sits inside [two hours of open-model study](../lessons/07-open-models.md). The one-hour probe belongs to video work.
 
-**What looks overrepresented?** I counted visible English word-like tokens on the 96 offline pages at their initial state in Chromium. I used the main text or body, excluding code blocks, tables, navigation, math containers, sidebars, SVG and controls. This rough measure misses interactive steps and collapsed material. It gives about 32k, 24k, 62k and 147k tokens by stage. Three development chapters (6–8) account for 61% of that stage. Five DL readings (70, 72, 80, 84, 96) account for 30% of DL. At an illustrative 200 words per minute, DL prose alone could occupy about 12 of the 16–26 study hours. Use these concentrations to choose where to focus. The counts cannot predict learning time or savings.
+**What looks overrepresented?** I counted visible English word-like tokens on the original 96 offline pages at their initial state in Chromium. I used the main text or body, excluding code blocks, tables, navigation, math containers, sidebars, SVG and controls. This rough measure misses interactive steps and collapsed material. It gives about 32k, 24k, 62k and 147k tokens by stage. Before the second export, three development chapters (6–8) accounted for 61% of that stage. Five DL readings (70, 72, 80, 84, 96) account for 30% of DL. At an illustrative 200 words per minute, DL prose alone could occupy about 12 of the 16–26 study hours. Use these concentrations to choose where to focus. The counts cannot predict learning time or savings.
 
 **Where is the schedule exposed?**
 
@@ -102,7 +104,7 @@ Offer uneven decoder overlap (89) when masks show artifacts. For the video team,
 
 Choose **Hide Astra suggestions** for an independent pass. Check topic relevance, the source and its figures, then edits. **Fill recommendation** creates an editable draft for one reading. Confirm it at the bottom or discard it. Prior answers remain in place until you confirm replacement. A manual decision saves as you go. **Find another source** stays open. Export includes separate drafts so you can resume. Compare reads only the other reviewer’s answers. Exchange JSON directly and keep it out of Git.
 
-The [100 proposals](astra-recommendations.js) cover 96 existing assignments and four proposed topics. They use the local materials, sampled rendered examples, previous human feedback and [source comparisons](reading-candidates.md). They do not certify external replacements or change student pages, grades or human decisions. Resolve disagreements before [offline publication](offline-reading-wiki.md). Pilot the route with a newcomer and an experienced researcher. Log active time, waits, hints, one saved result reopened by its consumer and an unseen example. Review the estimates after the first run.
+The [100 proposals](astra-recommendations.js) cover the 96 original assignments and four proposed topics. They use the local materials, sampled rendered examples, previous human feedback and [source comparisons](reading-candidates.md). They do not certify external replacements or change student pages, grades or human decisions. Resolve disagreements before [offline publication](offline-reading-wiki.md). Pilot the route with a newcomer and an experienced researcher. Log active time, waits, hints, one saved result reopened by its consumer and an unseen example. Review the estimates after the first run.
 
 Run the [desk check](../../tools/check_reading_desk.py) with cached Playwright and Chromium available. Set `CHROMIUM` to the local executable if needed.
 

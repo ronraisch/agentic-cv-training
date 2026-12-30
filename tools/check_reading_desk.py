@@ -83,7 +83,9 @@ def check_choices(page: Page) -> None:
     page.select_option("#mode", "draft")
     assert page.locator("#list button").count() == 100
     page.select_option("#mode", "Core")
-    assert page.locator("#list button").count() == 72
+    expected = page.evaluate("astraRecommendations.filter(a => a.topic === 'Core').map(a => a.id)")
+    visible = page.locator("#list button").evaluate_all("rows => rows.map(r => +r.dataset.id)")
+    assert sorted(visible) == sorted(expected)
     page.check("#blind")
     assert page.locator(".advice, #fill").count() == 0
     assert page.locator("#list button").count() == 100

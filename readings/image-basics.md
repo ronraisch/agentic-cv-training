@@ -1,5 +1,6 @@
 <!-- reading-navigation -->
 [← Previous · Matt Pocock’s skills for coding agents](matt-pocock-skills.md) · [Contents](README.md) · [Next · Vision tasks · what goes in and what comes out →](vision-tasks.html)
+> Recommended first · [Read the illustrated walkthrough](image-basics.html)
 <!-- /reading-navigation -->
 
 > [Original](https://web.stanford.edu/class/cs101/image-1-introduction.html) · Nick Parlante, Stanford CS101 · [CC BY-SA 3.0 US](licenses/image-basics.txt)<br>

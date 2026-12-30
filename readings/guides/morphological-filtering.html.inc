@@ -1,0 +1,3 @@
+<!-- after-title -->
+<aside class="first-pass"><strong>Repair a plate edge.</strong> Read from <a href="#erosion">erosion</a> through <a href="#closing">closing</a>. Use a horizontal window of three pixels and zeros beyond each end. What happens to the middle gap in <code>00111011100</code>?
+<details><summary>Check both steps</summary><p>Dilation gives <code>01111111110</code>. Erosion then gives <code>00111111100</code>. If the gap separates two letters, the same repair can damage the text. Check both regions in the <a href="../docs/lessons/02-classical-cv.md#when-a-bolt-wins-the-edge-detector">plate example</a>. Top hats, skeletons and convex hulls are optional.</p></details></aside>

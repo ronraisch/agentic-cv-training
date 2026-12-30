@@ -524,7 +524,7 @@
     "source": "https://aosabook.org/en/500L/contingent-a-fully-dynamic-build-system.html",
     "section": "contingent.html",
     "reading": "contingent.md",
-    "status": "selected",
+    "status": "retired",
     "median": 94,
     "passes_rubric": true,
     "reviews": [
@@ -589,7 +589,7 @@
     "source": "https://aosabook.org/en/500L/a-web-crawler-with-asyncio-coroutines.html",
     "section": "crawler.html",
     "reading": "crawler.md",
-    "status": "selected",
+    "status": "withheld",
     "median": 91,
     "passes_rubric": true,
     "reviews": [
