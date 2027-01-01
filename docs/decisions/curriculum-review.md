@@ -10,7 +10,7 @@ Open the [course review](reading-review.html#course) from your checkout. Expand 
 
 1. **Which results must everyone be able to defend?** Keep a saved annotation, a defensible warp or refusal, a paired comparison, a trained model failure and a clean replay common to both teams. Allow different examples and optional depth. Start with readings 23, 40 and 99 to test the boundary.
 2. **How much can fit before the first model experiment?** Try the architecture experiment and one traced example per detector family. Leave the long implementations open for reference. Measure the stripe and oriented detection work, and schedule the cloud baseline explicitly.
-3. **What needs correction before assignment?** Resolve the numerical cases below. A source can earn a place while a specific claim still needs a correction. Keep the full articles and pictures available when recommending a narrower first pass.
+3. **What needs correction before assignment?** Verify the corrected local examples below. A source can earn a place while a specific claim still needs a correction. Keep the full articles and pictures available when recommending a narrower first pass.
 
 ## Who can start?
 
@@ -76,7 +76,7 @@ Build one row per motion decision before scaling. Fit transforms inside training
 
 Use [the syllabus](../syllabi/deep.md) to connect the stripe notebook, receptive fields and the architecture experiment. Draw a residual block and one alternative. Trace two-stage proposals, a dense head, suppression and an oriented failure. Separate confidence, NMS overlap and evaluation IoU. Teach attention before the [DETR cost matrix](../reading/dl-detection-head.md#set-detection). Its two assignments cost 10 and 4. The short matching blog belongs here as a supplement. Omit PixelCNN masks (69) from the common assignment.
 
-Resolve one wording conflict. The [Torch lesson](../lessons/04-torch.md) calls generative modeling optional. The syllabus asks for sketches of each family. Keep the roles of an autoencoder, VAE, GAN and diffusion model, and a drawing of [recurrent state](../reading/dl-sequences.md). Leave full gate derivations and generative implementations optional. Keep [metric versus relative depth](../reading/dl-3d.md) common.
+The [Torch lesson](../lessons/04-torch.md) and syllabus now ask for sketches of each family. Keep the roles of an autoencoder, VAE, GAN and diffusion model, and a drawing of [recurrent state](../reading/dl-sequences.md). Leave full gate derivations and generative implementations optional. Keep [metric versus relative depth](../reading/dl-3d.md) common.
 
 The largest gaps are connections between readings and decisions already present in the labs. Add these short prompts to the route before commissioning more surveys.
 
@@ -93,15 +93,15 @@ Offer uneven decoder overlap (89) when masks show artifacts. For the video team,
 
 The [penguin boundary](../../readings/logistic-regression.md) is corrected in both editions. For 2z₀ + z₁ = 0 at z₀ = 1, z₁ must be −2. The fitted example checks the same sign and the return to millimetres against the original plot.
 
-## Check these claims before publishing
+## Corrections in the local editions
 
-| Reading | Independent check | Recommended action |
+| Reading | Independent check | What to verify in the local copy |
 |---|---|---|
 | [39 · ROC AUC](../../readings/metrics-classification.md) | Give the only positive score 0.1 and the only negative 0.9. Zero pairs are ordered correctly. | Describe 0.5 as chance and 0 as the reversed perfect ranking. |
-| [48 · K-means](../../readings/k-means.md) | 1,000 RGB pixels need 3,000 raw bytes. Packed 4-bit indices plus 16 RGB entries need 500 + 48 bytes before headers. | Remove the million-fold file-size claim before reusing the example. |
+| [48 · K-means](../../readings/k-means.md) | 1,000 RGB pixels need 3,000 raw bytes. Packed 4-bit indices plus 16 RGB entries need 500 + 48 bytes before headers. | The factor of 1,048,576 applies to the palette. The byte ratio here is about 5.47. |
 | [54 · Softmax](../../readings/basics.html) | Logits 2 and 4 give 0.1192 and 0.8808. | Round to 0.12 and 0.88 and distinguish the output from observed reliability. |
 | [61 · Whitening](../../readings/cs231n-neural-networks-2.html) | A centered component with variance 9 has unit variance after dividing by 3. | Align prose and code comment with the square-root denominator, including the stabilizer. |
-| [88 · Verification](../../readings/face-verification.md) | Always predicting different identities gets 4,500/4,950 ≈ 90.9%. | Correct 89%. Label accuracy at the F1-selected threshold as validation and test once on independent identities for the unseen-person claim. |
+| [88 · Verification](../../readings/face-verification.md) | Always predicting different identities gets 4,500/4,950 ≈ 90.9%. | The baseline is 90.9%. The reported accuracy uses the validation pairs that set the threshold. Reserve new identities for testing. |
 
 ## How to use the review
 

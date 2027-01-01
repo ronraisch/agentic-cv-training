@@ -27,7 +27,8 @@ Start with the [illustrated readings for this stage](../../readings/README.md#co
 
 ## Practical work
 
-- [LPR rectification and two-image stitching](../../labs/research/02-classical-cv.md)
+1. [Straighten a plate](../../labs/research/02-classical-cv.md#task-1-rectify-a-plate-before-recognition). Keep the original IDs, including detector misses. Save both crops when available, the settings, elapsed time and why you fell back to the original. In [Machine Learning](ml.md) you’ll compare the same cases, including failures.
+2. [Stitch two images](../../labs/research/02-classical-cv.md#task-2-stitch-two-images-from-one-flight). Hold back points on the road and a rooftop when fitting the warp. If only the road lines up, how could depth explain the error? Both teams should [check dense matches](../reading/cv-geometry.md#checking-dense-matches) on independent points. Try repeated windows, parallax and an occluded point. Show an example where you would refuse the stitch.
 
 Companion lesson: [Classical CV lesson](../lessons/02-classical-cv.md).
 

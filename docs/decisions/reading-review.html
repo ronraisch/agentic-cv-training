@@ -410,12 +410,12 @@
       </p>
       <div class="row action-row">
         <button class="primary" data-batch="joint">Discuss 3 readings →</button>
-        <button data-batch="facts">Check 5 numerical claims →</button>
+        <button data-batch="facts">Verify 5 local corrections →</button>
       </div>
       <div class="finding">
-        <h3>Correct</h3>
+        <h3>Check the corrected examples</h3>
         <p>
-          Check the claimed ROC AUC floor in
+          Check the reversed ranking in
           <button class="jump" data-open="39">classification metrics</button>,
           the baseline in
           <button class="jump" data-open="88">face verification</button> and the
@@ -480,7 +480,7 @@
       <h2>Where the current budget is tight</h2>
       <div class="timing">
         <p>
-          <b>16–26 h of DL study</b>Reading the 43 assigned DL pages straight
+          <b>16–26 h of DL study</b>Reading the original DL selection straight
           through could use roughly 12 hours at 200 words per minute, before
           derivations. The proposed route leaves room for the missing
           connections.
@@ -3117,6 +3117,11 @@
                 : "No feedback yet",
             ) +
             "</div>"
+          : "") +
+        (batches.facts.includes(r.i)
+          ? '<p class="sub"><strong>Corrected local edition.</strong> ' +
+            link("Check the worked example", r.p) +
+            ' · The source card and reviewer comments below describe the earlier version.</p>'
           : "") +
         suggestion(r) +
         (draft ? draftPanel(saved) : "") +

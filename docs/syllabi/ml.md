@@ -27,7 +27,15 @@ Start with the [illustrated readings for this stage](../../readings/README.md#ma
 
 ## Practical work
 
-- [LPR evaluation, tracklets and rescoring](../../labs/research/03-evaluation-ml.md)
+1. Before you [compare plate recognition](../../labs/research/03-evaluation-ml.md#task-1-did-plate-rectification-help), read about [grouped validation](../reading/ml-bias-validation.md). Keep related frames together. Agree on eligible IDs and how to count misses before looking at the results. Compare the same plates with and without correction. Does your conclusion change if you leave one scene out?
+2. [Classify motion](../../labs/research/03-evaluation-ml.md#task-2-classify-tracklet-motion). Make one row per decision using only observations available at that time. Fit scaling on each training fold. Compare against a simple rule on held-out groups.
+3. [Rescore the same detections](../../labs/research/03-evaluation-ml.md#task-3-rescore-frozen-detections). Try the [truck queue](../lessons/03-metrics-ml.md#detection-rescoring) before opening a metrics toolkit. Keep the training labels fixed. Match predictions again in each new score order and compare the precision–recall curves and average precision.
+
+### What if the best box comes second?
+
+Before [oriented detection](../../labs/research/04-oriented-detection.md), take [one truck and two predictions](../reading/ml-metrics.md#one-object-can-produce-two-detections). In descending score order their overlaps with the truck are 0.60 and 0.85. Keep both boxes. Which one gets credit when evaluation requires an intersection over union (IoU) of 0.50? What changes at 0.75?
+
+At 0.50 the first box matches and the second is a duplicate. At 0.75 the first misses and the second matches. You still find one truck, but precision at the first correct result falls from 1 to ½. You changed the evaluation rule while keeping confidence filtering and duplicate suppression fixed.
 
 Companion lesson: [Evaluation and ML lesson](../lessons/03-metrics-ml.md).
 

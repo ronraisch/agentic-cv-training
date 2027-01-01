@@ -514,8 +514,8 @@ ax[1].set_title('16-color Image', size=16);
 ![](media/3ee0edd30fbe0a98c266606b.png)
 
 Some detail is certainly lost in the rightmost panel, but the overall image is still easily recognizable.
-This image on the right achieves a compression factor of around 1 million!
-While this is an interesting application of *k*-means, there are certainly better way to compress information in images.
+The palette shrank from 2²⁴ possible colors to 16, a factor of 1,048,576. How many bytes would you save? For 1,000 pixels, raw RGB takes 3,000 bytes. Packing two 4-bit indices per byte takes 500 bytes, plus 48 bytes for 16 RGB entries. That makes 548 bytes, about 5.47 times smaller before headers. Actual file sizes depend on the encoding.
+While this is an interesting application of *k*-means, there are other ways to compress information in images.
 But the example shows the power of thinking outside of the box with unsupervised methods like *k*-means.
 
 <!--NAVIGATION-->

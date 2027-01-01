@@ -22,9 +22,9 @@ Before the first detector experiment, use the [PyTorch Blitz](../../readings/pyt
 
 ## Explain the architecture before training it
 
-Start with [Why build a network this way?](../../readings/architecture-choices.md) after learning convolution and backpropagation. Run the [local experiment](../../readings/architecture/experiment.py) and draw a ResNet block. Explain how a signal and a gradient travel through it. Then draw an Inception or MobileNetV2 block without the diagram. Predict what changes in compute, memory and information flow if you remove one operation.
+Use one experiment for your first pass. Keep the longer CNN surveys for questions that come up while you draw. Start with [Why build a network this way?](../../readings/architecture-choices.md) after learning convolution and backpropagation. Run the [local experiment](../../readings/architecture/experiment.py) and draw a ResNet block. Explain how a signal and a gradient travel through it. Then draw an Inception or MobileNetV2 block without the diagram. Predict what changes in compute, memory and information flow if you remove one operation.
 
-For detection, sketch the dog and cat example. Trace where proposals come from and which work repeats in R-CNN, Fast R-CNN and Faster R-CNN. Compare that with the prediction grids in YOLO and [SSD](../../readings/dl-ssd.md). Add FPN and then a BiFPN return path to the drawing. For each change, name a failure it could fix and a measurement that would change your mind.
+Before the first run, repeat the [two-box calculation](ml.md#what-if-the-best-box-comes-second) with the scores reversed. For detection, sketch the dog and cat example. Trace where proposals come from and which work repeats in R-CNN, Fast R-CNN and Faster R-CNN. Compare that with the prediction grids in YOLO and [SSD](../../readings/dl-ssd.md). Add FPN and then a BiFPN return path to the drawing. For each change, name a failure it could fix and a measurement that would change your mind.
 
 ## Topics and local reading
 
@@ -37,12 +37,12 @@ Start with the [illustrated readings for this stage](../../readings/README.md#de
 | Topic | Reading in this repository | Apply and explain |
 |---|---|---|
 | Classification, loss and training | [Neural networks, backpropagation, optimization and reliable training](../reading/dl-training.md); [Learning paradigms, probability, estimation and linear models](../reading/ml-foundations.md) | Follow CS231n lectures 1–4: linear classifiers, regularization, optimization, neural nets and backprop. |
-| CNNs, training practice and architectures | [CNNs, receptive fields and efficient architecture families](../reading/dl-cnns.md); [Neural networks, backpropagation, optimization and reliable training](../reading/dl-training.md) · [Architecture tradeoffs](../../readings/architecture-choices.md) · [MIT · Convolutional neural networks](../../readings/mit-cnn.md) · [Masked convolutions and receptive fields](../../readings/visual-receptive-field.html) | Lectures 5–6: convolution, receptive fields, normalization, initialization and efficient architectures. |
+| CNNs, training practice and architectures | [CNNs, receptive fields and efficient architecture families](../reading/dl-cnns.md); [Neural networks, backpropagation, optimization and reliable training](../reading/dl-training.md) · [Architecture tradeoffs](../../readings/architecture-choices.md) · [MIT · Convolutional neural networks](../../readings/mit-cnn.md) · [Computing receptive fields](../../readings/receptive-fields.html) | Lectures 5–6: convolution, receptive fields, normalization, initialization and efficient architectures. |
 | Feature maps and transfer | [Feature maps: what the backbone keeps](../reading/dl-feature-maps.md) · [Grad-CAM](../../readings/grad-cam.html) · [May the best explanation win](../../readings/cam-metrics.md) | Build a heatmap, then explain why hiding important pixels can increase confidence. Compare two ways to replace the hidden pixels. Read a spatial tensor, compare strides and choose a feature layer for transfer. |
 | Detection and segmentation survey | [Detection, segmentation, OCR and the retained paper families](../reading/dl-detection.md) · [SSD and anchor matching](../../readings/dl-ssd.md) | Lecture 9 and wider families, including two-stage and single-stage detection, OCR and face embeddings. |
 | Sequences | [RNNs, LSTMs, temporal models and video understanding](../reading/dl-sequences.md) | Explain recurrent state and temporal context for video. |
-| Transformers and ViT | [The Transformer: from translation to self-attention](../reading/dl-attention.md); [Vision Transformers: from image patches to features](../reading/dl-vit.md) · [Build a ViT in PyTorch](../../readings/dl-vit.md) | Trace translation through encoder and decoder, then turn image patches into contextualized features. |
-| Task heads on visual embeddings | [Classification heads on CNN and Transformer embeddings](../reading/dl-classification-head.md); [Detection heads: dense CNNs and DETR-style decoders](../reading/dl-detection-head.md); [Segmentation heads: feature grids, skip connections and mask queries](../reading/dl-segmentation-head.md) | Follow CNN maps or patch tokens through pooling, box prediction or mask decoding. |
+| Transformers and ViT | [The Transformer: from translation to self-attention](../reading/dl-attention.md); [Vision Transformers: from image patches to features](../reading/dl-vit.md) · [Build a ViT in PyTorch](../../readings/dl-vit.md) | Trace translation through encoder and decoder. A 224 × 224 image gives 196 non-overlapping 16 × 16 patches. What changes when you halve the patch width? Explain where position enters the model. Full paper replication is optional. |
+| Task heads on visual embeddings | [Classification heads on CNN and Transformer embeddings](../reading/dl-classification-head.md); [Detection heads: dense CNNs and DETR-style decoders](../reading/dl-detection-head.md); [Segmentation heads: feature grids, skip connections and mask queries](../reading/dl-segmentation-head.md) | Follow CNN maps or patch tokens through pooling, box prediction or mask decoding. After attention and dense prediction, compare the two possible [DETR assignments](../reading/dl-detection-head.md#set-detection). |
 | Architecture and training intuition | [Deep learning intuition: find the bottleneck](../reading/dl-intuition.md) | Diagnose missing training signal, anchor assignment, query limits and architecture trade-offs. |
 | Self-supervision and embeddings | [Face verification thresholds](../../readings/face-verification.md) · [Self-supervision, contrastive learning, DINO and transferable embeddings](../reading/dl-self-supervision.md) | Lecture 12: contrastive/triplet objectives, teacher/student learning and DINO encoders. |
 | Generative models and depth | [Autoencoders, VAEs, GANs and diffusion](../reading/dl-generative.md); [Depth maps and optional camera pose](../reading/dl-3d.md) · [MIT · Learning 3D](../../readings/mit-depth.md) | Describe how each model generates a sample. Distinguish relative and metric depth. Camera pose is optional. |
@@ -51,11 +51,20 @@ Start with the [illustrated readings for this stage](../../readings/README.md#de
 
 ## Practical work
 
-- [YOLO11 oriented detection and experiments](../../labs/research/04-oriented-detection.md)
-- [Cloud segmentation research project](../../labs/research/04-clouds.md)
+- [YOLO11 oriented detection and experiments](../../labs/research/04-oriented-detection.md). Reuse the baseline and change one training setting at a time. If both optimizer and schedule change, what can you attribute to either one?
+- [Cloud segmentation research project](../../labs/research/04-clouds.md). Two masks hide the same area but only one hides a vehicle. Which mistake costs more? Agree on the treatment of thin cloud before choosing a threshold. Schedule the baseline run, evaluation and presentation with your mentor.
 - [Ordinary-camera video](../../labs/research/05-video.md), including the [open-model probe](../lessons/07-open-models.md#one-hour-intuition-probe-not-three-deployments) before the baseline
 - [RabbitMQ/SAM3 and detector training](../../labs/research/05b-rabbitmq-sam3-detector.md)
 - [Operational handover](../../labs/research/06-handover.md)
+
+### What should you check before handing over?
+
+- In the [RAG example](../reading/dl-retrieval.md#rag), keep the right record at rank one and cut its sensor field out of the prompt. Explain why mean reciprocal rank stays the same even though the answer loses its evidence.
+- In the [video lab](../../labs/research/05-video.md), a road appears from 4.25 to 4.75 seconds. Would sampling at whole seconds catch it? Shift the samples by half a second. Then reverse those same frames. Which questions depend on order?
+- Before [detector training](../../labs/research/05b-rabbitmq-sam3-detector.md), split by scene and inspect an independent sample for missing and spurious labels. Stop the worker after it saves a result but before it acknowledges the message. Check that redelivery leaves one durable result.
+- At [handover](../../labs/research/06-handover.md), have a peer reload the saved model in a clean process. Compare timestamps and predictions with the service, then try a new clip.
+
+Both teams should explain [relative and metric depth](../reading/dl-3d.md) and [check dense correspondences](../reading/cv-geometry.md#checking-dense-matches). Pick an extension if it helps your project. For masks, compare decoder artifacts along a straight edge. For video restoration, keep the target frame fixed, remove a neighboring frame and look for flicker or invented detail near occlusions.
 
 Companion lessons: [Training and inference](../lessons/04-torch.md) · [Cloud segmentation](../lessons/05-clouds.md) · [Video](../lessons/06-video.md) · [Open models](../lessons/07-open-models.md).
 

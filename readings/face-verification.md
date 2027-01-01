@@ -252,7 +252,7 @@ plt.legend();
 
 ![Notebook figure 26.0](face-verification/output-26-0.png)
 
-The face verification accuracy at $`\tau`$ = 0.58 is 95.6%. This is not bad given a baseline of 89% for a classifier that always predicts *different identity* (there are 450 pos. pairs and 4500 neg. pairs) but since nn4.small2.v1 is a relatively small model it is still less than what can be achieved by state-of-the-art models (> 99%).
+The face verification accuracy at $`\tau`$ = 0.58 is 95.6%. Always predicting *different identity* already gets 4,500 of 4,950 pairs right (90.9%) and misses all 450 genuine pairs. We picked the threshold that maximized F1 on these same pairs, so treat 95.6% as a validation result. To estimate performance on new people, split by identity before making pairs. Choose the threshold on validation identities, freeze it, then count false accepts and false rejects once on separate test identities.
 
 The following two histograms show the distance distributions of positive and negative pairs and the location of the decision boundary. There is a clear separation of these distributions which explains the discriminative performance of the network. One can also spot some strong outliers in the positive pairs class but these are not further analyzed here.
 

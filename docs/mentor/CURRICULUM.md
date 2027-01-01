@@ -8,9 +8,17 @@ Use this page to schedule the work, see what a trainee should bring to a meeting
 
 Use the [exercise index](../training/EXERCISE_INDEX.md#assignments-in-order) for the complete assignment order and its [time budget](../training/EXERCISE_INDEX.md#time-budget) for scheduling. Count study, viewing, corrections and active work once each. Schedule around readiness and record unattended compute separately.
 
+### What needs its own time slot?
+
+The [cloud project](../../labs/research/04-clouds.md) has seven hours for the proposal and one for revisions. For the first trainee, provisionally allow another **4–8 active hours** to run a prepared baseline, evaluate it and present the results. That would bring the working estimate to **330–380 active hours**. Revisit it after the first run. Track unattended training separately.
+
+The 74 hours set aside for video, queued labeling and handover include corrections. Protect the sampling comparison, independent label audit, restart test and peer replay before adding another architecture survey.
+
 ## Mentor availability
 
 Schedule the [two mentor conversations for each part](READING_AND_SESSIONS.md#two-conversations-for-each-part) around trainee readiness. Reserve four hours separately for mentor preparation. Use the [lab readiness prompts](READING_AND_SESSIONS.md#first-pass-readiness-by-lab) and [mentor conversation topics in each syllabus](../TRAINING_INDEX.md).
+
+Eight 45-minute conversations and the two [handover windows](../../labs/research/06-handover.md) take 7 hours 20 minutes together. Decide where the skills demonstration and project reviews fit. Reserve extra attendance if they need more than the remaining 40 minutes.
 
 Help the trainee get access to their [Stage 0 workspace](../../labs/research/00-installations.md). Start mentor questions and code review with [Stage 1 · Development](../syllabi/development.md).
 

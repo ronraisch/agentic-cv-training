@@ -29,8 +29,8 @@ Once you've finished [Stage 0 workspace setup](../../labs/research/00-installati
 
 1. [Prepare Python, the debugger and the local model connection](../setup/GETTING_STARTED_INTERNAL.md#stage-1-prepare-for-development).
 2. [Draw pandas with Python](../../labs/research/01-python-manual.md) and review your code with your mentor.
-3. [Practice the Matt Pocock skills](../reference/SKILLS_STAGE1.md).
-4. [Add polygons and oriented boxes](../../labs/research/01-polygons.md).
+3. After the manual review, [practice the Matt Pocock skills](../reference/SKILLS_STAGE1.md).
+4. Check the [image axes](../../readings/image-basics.html) first. In an image 3 rows high and 7 columns wide, point to pixel (x = 5, y = 1). Look up row 1, column 5 in the array. Now [add polygons and oriented boxes](../../labs/research/01-polygons.md). Save one edit and reopen it in the tool that uses the labels. Does the corner land on the same pixel?
 5. [Build and deploy the first SAM2 service by hand](../../labs/research/01b-sam2-service.md).
 
 Companion lesson: [Development in a research monorepo](../lessons/01-development.md). After SAM2, start [classical CV](cv.md).
