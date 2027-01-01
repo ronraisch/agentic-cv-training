@@ -35,6 +35,30 @@ def readiness_file(tmp_path, mutate=None):
     return path
 
 
+def test_course_template_requires_one_self_hosted_agent() -> None:
+    records = preflight.readiness_checks(ROOT / "templates/readiness.csv")
+    agent = next(row for row in records if row["name"] == "coding_agent_self_hosted")
+    assert agent["status"] == "BLOCKED"
+    assert "NOT_INSTALLED" in agent["detail"]
+
+
+def test_legacy_agent_evidence_keeps_its_report_id(tmp_path: Path) -> None:
+    path = readiness_file(tmp_path)
+    path.write_text(path.read_text().replace("coding_agent_self_hosted", "omp_local_llm_qwen_3_8"))
+    records = preflight.readiness_checks(path)
+    assert any(row["name"] == "omp_local_llm_qwen_3_8" for row in records)
+    assert preflight.summarize(records) == ("RECORDED", 0)
+
+
+def test_duplicate_agent_evidence_is_ambiguous(tmp_path: Path) -> None:
+    def add_legacy_row(rows: list[dict[str, str]]) -> None:
+        agent = next(row for row in rows if row["component"] == "coding_agent_self_hosted")
+        rows.append({**agent, "component": "omp_local_llm_qwen_3_8"})
+
+    path = readiness_file(tmp_path, add_legacy_row)
+    assert preflight.summarize(preflight.readiness_checks(path)) == ("FAIL", 1)
+
+
 def test_record_presence_does_not_claim_executed_checks(tmp_path):
     records = preflight.readiness_checks(readiness_file(tmp_path))
     assert len(records) == len(preflight.REQUIRED_COMPONENTS)

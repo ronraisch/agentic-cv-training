@@ -47,7 +47,7 @@ page aloud and revise the parts you wrote that you wouldn't say to a new teammat
 - Use the [exercise index](docs/training/EXERCISE_INDEX.md) for assignment order, deliverables
   and hours. Put commands, model names, data formats and acceptance checks in the exercise or
   reference that needs them. Describe the work in ordinary language on overview pages.
-- Keep [Stage 0](labs/research/00-installations.md) to installing VS Code and OMP and connecting
+- Keep [Stage 0](labs/research/00-installations.md) to installing VS Code and one approved coding agent (OMP or Claude Code) and connecting
   to the trainee's OpenShift devbox. Put Python, the model connection, skills practice and
   anything a mentor might ask the trainee to show in [Development](docs/syllabi/development.md)
   or the later stage where it is taught.

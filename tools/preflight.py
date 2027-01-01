@@ -11,10 +11,12 @@ import sys
 
 
 ROOT = Path(__file__).resolve().parents[1]
+CODING_AGENT = "coding_agent_self_hosted"
+LEGACY_AGENT = "omp_local_llm_qwen_3_8"
 REQUIRED_COMPONENTS = (
     "teaching_system", "python_uv_lock", "frontend_lock", "model_weights_and_caches",
     "internal_agent_skills_mcp", "artifactory_openshift", "nfs_pvc", "confluence_access",
-    "matt_pocock_skills", "personal_openshift_pod", "omp_local_llm_qwen_3_8",
+    "matt_pocock_skills", "personal_openshift_pod", CODING_AGENT,
 )
 REQUIRED_COLUMNS = {
     "component", "owner", "status", "version_or_commit", "checksum", "smoke_evidence",
@@ -124,8 +126,12 @@ def readiness_checks(path, *, output=None):
                 if same_file(output, evidence):
                     raise ValueError("Output must not overwrite a smoke evidence file")
 
+    # Existing checklists keep their report IDs. Never let stale evidence override a new row.
+    if CODING_AGENT in rows and LEGACY_AGENT in rows:
+        return [check("readiness_records", "FAIL", "Keep only one coding agent readiness record.")]
     checks = []
-    for name in REQUIRED_COMPONENTS:
+    for component in REQUIRED_COMPONENTS:
+        name = LEGACY_AGENT if component == CODING_AGENT and LEGACY_AGENT in rows else component
         row = rows.get(name)
         if row is None:
             checks.append(check(name, "BLOCKED", "Required readiness record is missing."))

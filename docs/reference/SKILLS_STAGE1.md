@@ -8,14 +8,14 @@ Start with the [AI Coding Dictionary](../../readings/ai-coding-dictionary.md) an
 A skill supplies instructions, not tools, permissions, dependencies or proof that code works.
 
 Start after the [Python exercise review](../../labs/research/01-python-manual.md#submit-and-demonstrate).
-Run the activation experiment with [OMP connected to the team model](../setup/GETTING_STARTED_INTERNAL.md#omp-and-the-local-llm) in your devbox.
+Run the activation experiment with [your chosen coding agent connected to the team model](../setup/GETTING_STARTED_INTERNAL.md#coding-agent-and-model) in your devbox.
 If skill discovery or tool calling fails, record the blocker.
 
 ## Scope and time
 
 Within the existing six-hour workspace and Development preparation allocation, reserve about 75 minutes for installation, catalog
 orientation and one activation experiment. A 30-minute mentor teach-back stays inside an existing meeting
-after the manual Python review and OMP setup. Spread deeper practice across the existing agent-work, skills,
+after the manual Python review and agent setup. Spread deeper practice across the existing agent-work, skills,
 review and research assignments; do not add another course or require reading every full skill.
 
 1. Skim **names and descriptions** of the entire pinned collection in the [catalog](MATT_POCOCK_CATALOG.md).

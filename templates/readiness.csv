@@ -9,4 +9,4 @@ nfs_pvc,mentor,UNVERIFIED,,,,,,local_persistence_only
 confluence_access,mentor,UNVERIFIED,,,,,,mentor_guided_read
 matt_pocock_skills,mentor,NOT_INSTALLED,,,,,,approved_complete_internal_bundle
 personal_openshift_pod,mentor,UNVERIFIED,,,,,,mentor_guided_remote_connection
-omp_local_llm_qwen_3_8,mentor,NOT_INSTALLED,,,,,,BLOCKED_until_internal_route_and_workspace_tools_verified
+coding_agent_self_hosted,mentor,NOT_INSTALLED,,,,,,BLOCKED_until_internal_route_and_workspace_tools_verified

@@ -12,11 +12,11 @@ computer and run your code in the devbox.
 2. Ask for your OpenShift namespace and deploy a workspace from the team's **devbox** template.
 3. Connect VS Code using the team's remote connection instructions. Open a terminal in VS Code
    to check that you're in your workspace on the pod.
-4. Install the approved version of OMP, the team's coding assistant, on your devbox. Follow
-   the team's install instructions and check that it opens there.
+4. Choose **OMP** or **Claude Code**. Ask your team for the approved installer for your
+   choice, install it in the devbox and check that it opens. You only need one.
 
 See [what to ask your team for](../../docs/setup/GETTING_STARTED_INTERNAL.md#stage-0-set-up-your-workspace).
-When VS Code connects and OMP opens, start [Stage 1 · Development](../../docs/syllabi/development.md#practical-work).
+When VS Code connects and your coding agent opens, start [Stage 1 · Development](../../docs/syllabi/development.md#practical-work).
 
 <!-- trainee-navigation -->
 [← Previous — Chapter index](../../docs/reading/chapter-index.md) · [Next → — Development syllabus](../../docs/syllabi/development.md)

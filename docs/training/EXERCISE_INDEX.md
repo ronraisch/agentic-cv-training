@@ -17,7 +17,7 @@ to one decimal place and calculate totals from hours.
 
 | Assignment, in order | Work (h) | Corrections (h) | Total (workdays) | What you deliver |
 |---|---:|---:|---:|---|
-| [Workspace setup](../../labs/research/00-installations.md) + [Development preparation](../setup/GETTING_STARTED_INTERNAL.md#stage-1-prepare-for-development) and [skills practice](../reference/SKILLS_STAGE1.md) | 6 | 0 | 6 h (0.8–0.9 days) | VS Code connected to your devbox, OMP installed, Python and the model connection checked, selected skills demonstrated |
+| [Workspace setup](../../labs/research/00-installations.md) + [Development preparation](../setup/GETTING_STARTED_INTERNAL.md#stage-1-prepare-for-development) and [skills practice](../reference/SKILLS_STAGE1.md) | 6 | 0 | 6 h (0.8–0.9 days) | VS Code connected to your devbox, OMP or Claude Code installed, Python and the model connection checked, selected skills demonstrated |
 | [Manual Python capstone](../../labs/research/01-python-manual.md) | 22 | 2 | 24 h (3.0–3.4 days) | XML shape parser and panda drawing; modularity |
 | [Labeling application](../../labs/research/01-polygons.md) | 20 | 4 | 24 h (3.0–3.4 days) | Polygon and oriented box editing, persistence and consumer checks |
 | [First SAM2 service + GitLab CI/CD](../../labs/research/01b-sam2-service.md) | 14 | 2 | 16 h (2.0–2.3 days) | Manual Docker/image/push, Deployment/Service/Route and build/push/deploy pipeline |
