@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 620 250" font-family="system-ui" font-size="20" fill="#153753">
+<title>Both clips have mean height 1. Their final states differ by 0.75. The filter remembers recency, which alone cannot prove motion.</title>
+<text x="10" y="28" fill="#087267" font-weight="bold">Opening state</text>
+<text x="310" y="28" fill="#bd531e" font-weight="bold">Closing state</text>
+<text x="8" y="74">frame 1</text>
+<rect x="180" y="41" width="0.0" height="16" fill="#087267"/><text x="540" y="56" fill="#087267">0</text>
+<rect x="180" y="65" width="252.0" height="16" fill="#bd531e"/><text x="540" y="80" fill="#bd531e">1</text>
+<text x="8" y="134">frame 2</text>
+<rect x="180" y="101" width="126.0" height="16" fill="#087267"/><text x="540" y="116" fill="#087267">0.5</text>
+<rect x="180" y="125" width="252.0" height="16" fill="#bd531e"/><text x="540" y="140" fill="#bd531e">1</text>
+<text x="8" y="194">frame 3</text>
+<rect x="180" y="161" width="315.0" height="16" fill="#087267"/><text x="540" y="176" fill="#087267">1.25</text>
+<rect x="180" y="185" width="126.0" height="16" fill="#bd531e"/><text x="540" y="200" fill="#bd531e">0.5</text>
+<path d="M180 36V215" stroke="#77909e"/></svg>

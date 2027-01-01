@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 620 370" font-family="system-ui" font-size="20" fill="#153753">
+<title>At η = 1.5 the sign flips but the distance halves. At 2 the model alternates forever. Beyond 2 the distance grows.</title>
+<text x="10" y="28" fill="#087267" font-weight="bold">Error after one step</text>
+<text x="310" y="28" fill="#bd531e" font-weight="bold">After two</text>
+<text x="8" y="74">η = 0.5</text>
+<rect x="313.3333333333333" y="41" width="36.666666666666664" height="16" fill="#087267"/><text x="540" y="56" fill="#087267">-1.5</text>
+<rect x="331.6666666666667" y="65" width="18.333333333333332" height="16" fill="#bd531e"/><text x="540" y="80" fill="#bd531e">-0.75</text>
+<text x="8" y="134">η = 1</text>
+<rect x="350" y="101" width="0.0" height="16" fill="#087267"/><text x="540" y="116" fill="#087267">0</text>
+<rect x="350" y="125" width="0.0" height="16" fill="#bd531e"/><text x="540" y="140" fill="#bd531e">0</text>
+<text x="8" y="194">η = 1.5</text>
+<rect x="350" y="161" width="36.666666666666664" height="16" fill="#087267"/><text x="540" y="176" fill="#087267">1.5</text>
+<rect x="331.6666666666667" y="185" width="18.333333333333332" height="16" fill="#bd531e"/><text x="540" y="200" fill="#bd531e">-0.75</text>
+<text x="8" y="254">η = 2</text>
+<rect x="350" y="221" width="73.33333333333333" height="16" fill="#087267"/><text x="540" y="236" fill="#087267">3</text>
+<rect x="276.6666666666667" y="245" width="73.33333333333333" height="16" fill="#bd531e"/><text x="540" y="260" fill="#bd531e">-3</text>
+<text x="8" y="314">η = 2.5</text>
+<rect x="350" y="281" width="110.0" height="16" fill="#087267"/><text x="540" y="296" fill="#087267">4.5</text>
+<rect x="185.0" y="305" width="165.0" height="16" fill="#bd531e"/><text x="540" y="320" fill="#bd531e">-6.75</text>
+<path d="M350 36V335" stroke="#77909e"/></svg>

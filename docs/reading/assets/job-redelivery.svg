@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 272" role="img" font-family="DejaVu Sans, sans-serif"><title>Job J commits before the worker crashes. The broker retries J. Its unique key keeps a single result and the second worker acknowledges it.</title>
+<rect x="0" y="0" width="720" height="272" rx="12" fill="#f2f6fa" stroke="none" stroke-width="2"/>
+<text x="96" y="34" fill="#142e45" font-size="20" font-weight="600" text-anchor="middle">Job J</text>
+<text x="265" y="34" fill="#142e45" font-size="20" font-weight="600" text-anchor="middle">Database</text>
+<text x="437" y="34" fill="#142e45" font-size="20" font-weight="600" text-anchor="middle">Results</text>
+<text x="607" y="34" fill="#142e45" font-size="20" font-weight="600" text-anchor="middle">Broker</text>
+<rect x="20" y="64" width="167" height="58" rx="9" fill="#ffffff" stroke="none" stroke-width="2"/>
+<text x="103.5" y="100.35" fill="#142e45" font-size="21" font-weight="600" text-anchor="middle">Attempt 1</text>
+<rect x="191" y="64" width="167" height="58" rx="9" fill="#d8defd" stroke="none" stroke-width="2"/>
+<text x="274.5" y="100.35" fill="#142e45" font-size="21" font-weight="600" text-anchor="middle">Commit J</text>
+<rect x="362" y="64" width="167" height="58" rx="9" fill="#c2efdf" stroke="none" stroke-width="2"/>
+<text x="445.5" y="100.35" fill="#142e45" font-size="21" font-weight="600" text-anchor="middle">1 row</text>
+<rect x="533" y="64" width="167" height="58" rx="9" fill="#ffdbcd" stroke="none" stroke-width="2"/>
+<text x="616.5" y="100.35" fill="#142e45" font-size="21" font-weight="600" text-anchor="middle">No ACK</text>
+<rect x="20" y="164" width="167" height="58" rx="9" fill="#ffffff" stroke="none" stroke-width="2"/>
+<text x="103.5" y="200.35" fill="#142e45" font-size="21" font-weight="600" text-anchor="middle">Retry J</text>
+<rect x="191" y="164" width="167" height="58" rx="9" fill="#d8defd" stroke="none" stroke-width="2"/>
+<text x="274.5" y="200.35" fill="#142e45" font-size="21" font-weight="600" text-anchor="middle">Key exists</text>
+<rect x="362" y="164" width="167" height="58" rx="9" fill="#c2efdf" stroke="none" stroke-width="2"/>
+<text x="445.5" y="200.35" fill="#142e45" font-size="21" font-weight="600" text-anchor="middle">1 row</text>
+<rect x="533" y="164" width="167" height="58" rx="9" fill="#c2efdf" stroke="none" stroke-width="2"/>
+<text x="616.5" y="200.35" fill="#142e45" font-size="21" font-weight="600" text-anchor="middle">ACK</text>
+<text x="360" y="149" fill="#bc4029" font-size="19" font-weight="600" text-anchor="middle">Worker crashes after commit    ·    broker retries</text>
+<text x="360" y="249" fill="#007765" font-size="19" font-weight="600" text-anchor="middle">Same key, same saved result</text>
+</svg>

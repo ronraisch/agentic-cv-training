@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 570" font-family="system-ui" font-size="21"><title>Trace where the training signal comes from. Only the GAN here trains a separate real-versus-generated classifier.</title>
+<rect x="4" y="12" width="590" height="98" fill="#ecf4f8"/><text x="23" y="47" font-weight="bold" fill="#00665c">Autoencoder · copy a visible stroke</text><text x="23" y="84" fill="#153753">pixels → compact code → reconstructed pixels</text>
+<rect x="4" y="124" width="590" height="98" fill="#ecf4f8"/><text x="23" y="159" font-weight="bold" fill="#00665c">VAE · sample a plausible code</text><text x="23" y="196" fill="#153753">pixels → mean and spread → sample → pixels</text>
+<rect x="4" y="236" width="590" height="98" fill="#ecf4f8"/><text x="23" y="271" font-weight="bold" fill="#00665c">GAN · train with a two-way decision</text><text x="23" y="308" fill="#153753">noise → generator → fake image</text>
+<rect x="4" y="348" width="590" height="98" fill="#ecf4f8"/><text x="23" y="383" font-weight="bold" fill="#00665c">Discriminator · compare both sources</text><text x="23" y="420" fill="#153753">real or generated image → score → feedback</text>
+<rect x="4" y="460" width="590" height="98" fill="#ecf4f8"/><text x="23" y="495" font-weight="bold" fill="#00665c">Diffusion · practice reversing corruption</text><text x="23" y="532" fill="#153753">noisy stroke + noise level → estimated noise</text>
+</svg>

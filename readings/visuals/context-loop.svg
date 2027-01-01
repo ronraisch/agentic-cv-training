@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 350" role="img" aria-labelledby="title">
+<title id="title">Two model calls. The harness runs a file read between them. Only the returned text enters the second call.</title>
+<defs><marker id="arrow" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#08756b"/></marker></defs>
+<rect width="700" height="350" rx="16" fill="#eef4f6"/>
+<g font-family="system-ui" font-size="17" fill="#16374b">
+<text x="26" y="35" font-weight="bold">Harness · manages both calls</text>
+<g fill="white" stroke="#83a7b9"><rect x="26" y="55" width="310" height="112" rx="10"/><rect x="364" y="55" width="310" height="112" rx="10"/><rect x="157" y="238" width="386" height="90" rx="10"/></g>
+<text x="45" y="84" font-weight="bold">1 · Model sees</text><text x="45" y="117">Instructions + your question</text><text x="45" y="144">“What is the image size?”</text>
+<text x="382" y="84" font-weight="bold">3 · Model sees</text><text x="382" y="117">Prior context + returned line</text><text x="382" y="144">“The config specifies 224.”</text>
+<text x="182" y="270" font-weight="bold">2 · File tool reads config.yaml</text><text x="182" y="301">image_size: 224</text>
+<g stroke="#08756b" stroke-width="3" fill="none" marker-end="url(#arrow)"><path d="M180 167V234"/><path d="M520 238V170"/></g>
+<text x="194" y="208">Request</text><text x="530" y="208">Result</text></g></svg>

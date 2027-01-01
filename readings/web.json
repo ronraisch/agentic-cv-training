@@ -1,0 +1,11 @@
+[
+  {
+    "file": "receptive-fields.md",
+    "url": "https://distill.pub/2019/computing-receptive-fields/",
+    "by": "André Araujo, Wade Norris and Jack Sim",
+    "title": "Computing Receptive Fields of Convolutional Neural Networks",
+    "format": "rf",
+    "license": "https://creativecommons.org/licenses/by/4.0/",
+    "snapshot": "9d4e3122fad321b57b21ccbe3722196b2f7c63169a157e7992f5f23dde1c1abe.html"
+  }
+]

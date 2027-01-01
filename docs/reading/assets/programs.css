@@ -1,0 +1,6 @@
+.program img {width:min(100%, 500px)}
+.run-trace:not(:empty) {border-left:4px solid #137961;padding: .7rem 1rem;margin:1.45rem 0;background:#f2f8fa}
+.run-trace label {display:inline-block; margin:0 1.2em .6em 0;max-width:100%}
+.run-trace select {max-width:100%;margin:.25rem 0}
+.run-trace output {display:block;white-space:pre-wrap;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;color:#075951;font-weight:600}
+.run-trace button {margin-top:.7rem;font-size:.9em}

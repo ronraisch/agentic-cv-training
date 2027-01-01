@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 237" role="img" font-family="DejaVu Sans, sans-serif"><title>Undo ten pixels of top padding, divide by two, then add the crop origin. Moving right by eight input pixels moves the frame point by four.</title>
+<rect x="0" y="0" width="720" height="237" rx="12" fill="#f2f6fa" stroke="none" stroke-width="2"/>
+<text x="99" y="46" fill="#142e45" font-size="21" font-weight="600" text-anchor="middle">Input</text>
+<text x="273" y="46" fill="#142e45" font-size="21" font-weight="600" text-anchor="middle">− (0, 10)</text>
+<text x="443" y="46" fill="#142e45" font-size="21" font-weight="600" text-anchor="middle">÷ 2</text>
+<text x="615" y="46" fill="#142e45" font-size="21" font-weight="600" text-anchor="middle">+ (100, 50)</text>
+<rect x="18" y="71" width="168" height="60" rx="9" fill="#d8defd" stroke="none" stroke-width="2"/>
+<text x="102.0" y="108.35" fill="#142e45" font-size="21" font-weight="600" text-anchor="middle">(20, 20)</text>
+<rect x="190" y="71" width="168" height="60" rx="9" fill="#ffffff" stroke="none" stroke-width="2"/>
+<text x="274.0" y="108.35" fill="#142e45" font-size="21" font-weight="600" text-anchor="middle">(20, 10)</text>
+<rect x="362" y="71" width="168" height="60" rx="9" fill="#ffffff" stroke="none" stroke-width="2"/>
+<text x="446.0" y="108.35" fill="#142e45" font-size="21" font-weight="600" text-anchor="middle">(10, 5)</text>
+<rect x="534" y="71" width="168" height="60" rx="9" fill="#c2efdf" stroke="none" stroke-width="2"/>
+<text x="618.0" y="108.35" fill="#142e45" font-size="21" font-weight="600" text-anchor="middle">(110, 55)</text>
+<rect x="18" y="135" width="168" height="60" rx="9" fill="#d8defd" stroke="none" stroke-width="2"/>
+<text x="102.0" y="172.35" fill="#142e45" font-size="21" font-weight="600" text-anchor="middle">(28, 20)</text>
+<rect x="190" y="135" width="168" height="60" rx="9" fill="#ffffff" stroke="none" stroke-width="2"/>
+<text x="274.0" y="172.35" fill="#142e45" font-size="21" font-weight="600" text-anchor="middle">(28, 10)</text>
+<rect x="362" y="135" width="168" height="60" rx="9" fill="#ffffff" stroke="none" stroke-width="2"/>
+<text x="446.0" y="172.35" fill="#142e45" font-size="21" font-weight="600" text-anchor="middle">(14, 5)</text>
+<rect x="534" y="135" width="168" height="60" rx="9" fill="#c2efdf" stroke="none" stroke-width="2"/>
+<text x="618.0" y="172.35" fill="#142e45" font-size="21" font-weight="600" text-anchor="middle">(114, 55)</text>
+</svg>

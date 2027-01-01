@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="440" height="280" viewBox="0 0 440 280" font-family="system-ui,sans-serif" font-size="16" fill="#173354"><title>Projection along brightness leaves the two shapes at each lighting level on the same coordinate.</title><rect width="440" height="280" rx="12" fill="#f2f6fb"/><text x="220" y="24" text-anchor="middle" fill="#174577" font-weight="650">Centered brightness and shape</text>
+<line x1="112" y1="43" x2="112" y2="214" stroke="#98aabd" stroke-width="2"/>
+<line x1="16" y1="129" x2="208" y2="129" stroke="#98aabd" stroke-width="2"/>
+<circle cx="40" cy="105" r="6" fill="#007568"/>
+<circle cx="40" cy="153" r="6" fill="#007568"/>
+<circle cx="184" cy="105" r="6" fill="#007568"/>
+<circle cx="184" cy="153" r="6" fill="#007568"/>
+<text x="112" y="235" text-anchor="middle" fill="#174577" font-weight="650">Four distinct crops</text>
+<line x1="327" y1="43" x2="327" y2="214" stroke="#98aabd" stroke-width="2"/>
+<line x1="231" y1="129" x2="423" y2="129" stroke="#98aabd" stroke-width="2"/>
+<line x1="234" y1="129" x2="420" y2="129" stroke="#174577" stroke-width="4"/>
+<line x1="255" y1="105" x2="255" y2="129" stroke="#ab4426" stroke-width="2"/>
+<circle cx="255" cy="105" r="6" fill="#007568"/>
+<line x1="255" y1="153" x2="255" y2="129" stroke="#ab4426" stroke-width="2"/>
+<circle cx="255" cy="153" r="6" fill="#007568"/>
+<rect x="250" y="124" width="10" height="10" rx="3" fill="#174577"/>
+<line x1="399" y1="105" x2="399" y2="129" stroke="#ab4426" stroke-width="2"/>
+<circle cx="399" cy="105" r="6" fill="#007568"/>
+<line x1="399" y1="153" x2="399" y2="129" stroke="#ab4426" stroke-width="2"/>
+<circle cx="399" cy="153" r="6" fill="#007568"/>
+<rect x="394" y="124" width="10" height="10" rx="3" fill="#174577"/>
+<text x="327" y="235" text-anchor="middle" fill="#174577" font-weight="650">Two stored values</text>
+<text x="220" y="264" text-anchor="middle" fill="#174577" font-weight="450">Horizontal = brightness   •   Vertical = shape</text>
+</svg>

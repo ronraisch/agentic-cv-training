@@ -1,0 +1,9 @@
+Stanford CS101 · Nick Parlante
+https://web.stanford.edu/class/cs101/image-1-introduction.html
+https://web.stanford.edu/class/cs101/image-rgb-explorer.html
+Course licensing statement: https://web.stanford.edu/class/cs101/
+Creative Commons Attribution-ShareAlike 3.0 United States
+https://creativecommons.org/licenses/by-sa/3.0/us/
+The Markdown conversion, offline assets and native slider adaptation are
+distributed under the same license. The course page identifies its library
+JavaScript as Apache licensed. No external JavaScript libraries are bundled.

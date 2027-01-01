@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="440" height="235" viewBox="0 0 440 235" font-family="system-ui,sans-serif" font-size="16" fill="#173354"><title>Two contained boxes cover 12 and 17 of the same 20 width units, at equal height.</title><rect width="440" height="235" rx="12" fill="#f2f6fb"/><text x="220" y="25" text-anchor="middle" fill="#174577" font-weight="650">One truck, two candidate boxes</text>
+<rect x="140" y="52" width="200" height="52" rx="3" fill="#c6d7e8"/>
+<rect x="140" y="52" width="120" height="52" rx="3" fill="#007568"/>
+<text x="71" y="83" text-anchor="middle" fill="#174577" font-weight="650">Score .90</text>
+<text x="200.0" y="84" text-anchor="middle" fill="white" font-weight="650">12 of 20</text>
+<text x="234" y="126" text-anchor="middle" fill="#174577" font-weight="450">IoU = 0.6</text>
+<rect x="140" y="144" width="200" height="52" rx="3" fill="#c6d7e8"/>
+<rect x="140" y="144" width="170" height="52" rx="3" fill="#007568"/>
+<text x="71" y="175" text-anchor="middle" fill="#174577" font-weight="650">Score .80</text>
+<text x="225.0" y="176" text-anchor="middle" fill="white" font-weight="650">17 of 20</text>
+<text x="234" y="218" text-anchor="middle" fill="#174577" font-weight="450">IoU = 0.85</text>
+</svg>

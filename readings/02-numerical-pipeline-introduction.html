@@ -1,0 +1,367 @@
+<!doctype html><html lang="en" data-notebook-render><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>First model with scikit-learn</title><style>
+body{max-width:860px;margin:auto;padding:20px;font:18px/1.65 system-ui,sans-serif;color:#182c40}
+a{color:#065987}img,video{max-width:100%;height:auto}pre,math[display=block],table{overflow:auto;display:block}
+pre{background:#f1f6fa;padding:15px;font:15px/1.5 monospace}
+th,td{padding:6px 12px;border:1px solid #bbb}table{border-collapse:collapse}
+summary{cursor:pointer;color:#065987}blockquote{margin:12px 0;padding:8px 18px;background:#eff6fa}
+h1,h2,h3{line-height:1.25}html{overflow-wrap:anywhere}iframe{width:100%;border:0;height:680px}
+.headerlink,.anchor-link{display:none}.sk-top-container{overflow:auto}.sk-top-container table{display:table}.sk-top-container th,.sk-top-container td{padding:3px 6px}.highlight .k,.highlight .kn,.highlight .kd{color:#007200;font-weight:bold}.highlight .s,.highlight .s1,.highlight .s2{color:#9a1010}.highlight .c1{color:#43677a}</style></head><body>
+<!-- lesson-nav -->
+<nav aria-label="Reading order" style="font:16px/1.6 system-ui;text-align:center;padding:16px 4px"><a href="README.html">Contents</a></nav>
+<!-- /lesson-nav -->
+<main><blockquote>
+<p><a href="README.html">Reading index</a> · <a href="https://inria.github.io/scikit-learn-mooc/python_scripts/02_numerical_pipeline_introduction.html">Original</a> · <a href="https://github.com/INRIA/scikit-learn-mooc/blob/f09e4c5e8a624611787fca45d16ba408036d06d3/jupyterlite/files/notebooks/02_numerical_pipeline_introduction.ipynb">Pinned source</a><br> The scikit-learn MOOC developers · <a href="https://doi.org/10.5281/zenodo.7220306">DOI</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> · <a href="https://github.com/INRIA/scikit-learn-mooc/blob/3335e11/LICENSE">license</a><br> Markdown edition. Formatting and resource links converted for this collection.</p>
+<p>Background reading · <a href="01-tabular-data-exploration.html">First look at our dataset</a></p></blockquote>
+<hr />
+<h1 id="first-model-with-scikit-learn">First model with scikit-learn</h1>
+<p>In this notebook, we present how to build predictive models on tabular datasets, with only numerical features.</p>
+<p>In particular we highlight:</p>
+<ul>
+<li>the scikit-learn API: <code>.fit(X, y)</code>/<code>.predict(X)</code>/<code>.score(X, y)</code>;</li>
+<li>how to evaluate the generalization performance of a model with a train-test split.</li>
+</ul>
+<p>Here API stands for "Application Programming Interface" and refers to a set of conventions to build self-consistent software. Notice that you can visit the Glossary for more info on technical jargon.</p>
+<h2 id="loading-the-dataset-with-pandas">Loading the dataset with Pandas</h2>
+<p>We use the "adult_census" dataset described in the previous notebook. For more details about the dataset see <a href="http://www.openml.org/d/1590">http://www.openml.org/d/1590</a>.</p>
+<p>Numerical data is the most natural type of data used in machine learning and can (almost) directly be fed into predictive models. Here we load a subset of the original data with only the numerical columns.</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> pandas <span class="im">as</span> pd</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>adult_census <span class="op">=</span> pd.read_csv(<span class="st">&quot;../datasets/adult-census-numeric.csv&quot;</span>)</span></code></pre></div>
+<p>Let's have a look at the first records of this dataframe:</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>adult_census</span></code></pre></div>
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>age</th>
+      <th>capital-gain</th>
+      <th>capital-loss</th>
+      <th>hours-per-week</th>
+      <th>class</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>0</th>
+      <td>41</td>
+      <td>0</td>
+      <td>0</td>
+      <td>92</td>
+      <td>&lt;=50K</td>
+    </tr>
+    <tr>
+      <th>1</th>
+      <td>48</td>
+      <td>0</td>
+      <td>0</td>
+      <td>40</td>
+      <td>&lt;=50K</td>
+    </tr>
+    <tr>
+      <th>2</th>
+      <td>60</td>
+      <td>0</td>
+      <td>0</td>
+      <td>25</td>
+      <td>&lt;=50K</td>
+    </tr>
+    <tr>
+      <th>3</th>
+      <td>37</td>
+      <td>0</td>
+      <td>0</td>
+      <td>45</td>
+      <td>&lt;=50K</td>
+    </tr>
+    <tr>
+      <th>4</th>
+      <td>73</td>
+      <td>3273</td>
+      <td>0</td>
+      <td>40</td>
+      <td>&lt;=50K</td>
+    </tr>
+    <tr>
+      <th>...</th>
+      <td>...</td>
+      <td>...</td>
+      <td>...</td>
+      <td>...</td>
+      <td>...</td>
+    </tr>
+    <tr>
+      <th>39068</th>
+      <td>45</td>
+      <td>0</td>
+      <td>0</td>
+      <td>40</td>
+      <td>&lt;=50K</td>
+    </tr>
+    <tr>
+      <th>39069</th>
+      <td>47</td>
+      <td>0</td>
+      <td>0</td>
+      <td>60</td>
+      <td>&lt;=50K</td>
+    </tr>
+    <tr>
+      <th>39070</th>
+      <td>29</td>
+      <td>0</td>
+      <td>1485</td>
+      <td>60</td>
+      <td>&gt;50K</td>
+    </tr>
+    <tr>
+      <th>39071</th>
+      <td>29</td>
+      <td>0</td>
+      <td>0</td>
+      <td>40</td>
+      <td>&lt;=50K</td>
+    </tr>
+    <tr>
+      <th>39072</th>
+      <td>46</td>
+      <td>15024</td>
+      <td>0</td>
+      <td>55</td>
+      <td>&gt;50K</td>
+    </tr>
+  </tbody>
+</table>
+<p>39073 rows × 5 columns</p>
+
+<p>We see that this CSV file contains all information: the target that we would like to predict (i.e. <code>"class"</code>) and the data that we want to use to train our predictive model (i.e. the remaining columns). The first step is to separate columns to get on one side the target and on the other side the data.</p>
+<h2 id="separate-the-data-and-the-target">Separate the data and the target</h2>
+<div class="sourceCode" id="cb3"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>target_name <span class="op">=</span> <span class="st">&quot;class&quot;</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>target <span class="op">=</span> adult_census[target_name]</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>target</span></code></pre></div>
+<pre class="text"><code>0         &lt;=50K
+1         &lt;=50K
+2         &lt;=50K
+3         &lt;=50K
+4         &lt;=50K
+          ...  
+39068     &lt;=50K
+39069     &lt;=50K
+39070      &gt;50K
+39071     &lt;=50K
+39072      &gt;50K
+Name: class, Length: 39073, dtype: str</code></pre>
+<div class="sourceCode" id="cb5"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>data <span class="op">=</span> adult_census.drop(columns<span class="op">=</span>[target_name])</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>data</span></code></pre></div>
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>age</th>
+      <th>capital-gain</th>
+      <th>capital-loss</th>
+      <th>hours-per-week</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>0</th>
+      <td>41</td>
+      <td>0</td>
+      <td>0</td>
+      <td>92</td>
+    </tr>
+    <tr>
+      <th>1</th>
+      <td>48</td>
+      <td>0</td>
+      <td>0</td>
+      <td>40</td>
+    </tr>
+    <tr>
+      <th>2</th>
+      <td>60</td>
+      <td>0</td>
+      <td>0</td>
+      <td>25</td>
+    </tr>
+    <tr>
+      <th>3</th>
+      <td>37</td>
+      <td>0</td>
+      <td>0</td>
+      <td>45</td>
+    </tr>
+    <tr>
+      <th>4</th>
+      <td>73</td>
+      <td>3273</td>
+      <td>0</td>
+      <td>40</td>
+    </tr>
+    <tr>
+      <th>...</th>
+      <td>...</td>
+      <td>...</td>
+      <td>...</td>
+      <td>...</td>
+    </tr>
+    <tr>
+      <th>39068</th>
+      <td>45</td>
+      <td>0</td>
+      <td>0</td>
+      <td>40</td>
+    </tr>
+    <tr>
+      <th>39069</th>
+      <td>47</td>
+      <td>0</td>
+      <td>0</td>
+      <td>60</td>
+    </tr>
+    <tr>
+      <th>39070</th>
+      <td>29</td>
+      <td>0</td>
+      <td>1485</td>
+      <td>60</td>
+    </tr>
+    <tr>
+      <th>39071</th>
+      <td>29</td>
+      <td>0</td>
+      <td>0</td>
+      <td>40</td>
+    </tr>
+    <tr>
+      <th>39072</th>
+      <td>46</td>
+      <td>15024</td>
+      <td>0</td>
+      <td>55</td>
+    </tr>
+  </tbody>
+</table>
+<p>39073 rows × 4 columns</p>
+
+<p>We can now focus on the variables, also denominated features, that we later use to build our predictive model. In addition, we can also check how many samples are available in our dataset.</p>
+<div class="sourceCode" id="cb6"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>data.columns</span></code></pre></div>
+<pre class="text"><code>Index([&#39;age&#39;, &#39;capital-gain&#39;, &#39;capital-loss&#39;, &#39;hours-per-week&#39;], dtype=&#39;str&#39;)</code></pre>
+<div class="sourceCode" id="cb8"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(</span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>    <span class="ss">f&quot;The dataset contains </span><span class="sc">{</span>data<span class="sc">.</span>shape[<span class="dv">0</span>]<span class="sc">}</span><span class="ss"> samples and &quot;</span></span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>    <span class="ss">f&quot;</span><span class="sc">{</span>data<span class="sc">.</span>shape[<span class="dv">1</span>]<span class="sc">}</span><span class="ss"> features&quot;</span></span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div>
+<pre class="text"><code>The dataset contains 39073 samples and 4 features</code></pre>
+<h2 id="fit-a-model-and-make-predictions">Fit a model and make predictions</h2>
+<p>We now build a classification model using the "K-nearest neighbors" strategy. To predict the target of a new sample, a k-nearest neighbors takes into account its <code>k</code> closest samples in the training set and predicts the majority target of these samples.</p>
+<div class="admonition caution alert alert-warning">
+<p class="first admonition-title" style="font-weight: bold;">Caution!</p>
+<p class="last">We use a K-nearest neighbors here. However, be aware that it is seldom useful
+in practice. We use it because it is an intuitive algorithm. In the next
+notebook, we will introduce better models.</p>
+</div>
+
+<p>The <code>fit</code> method is called to train the model from the input (features) and target data.</p>
+<div class="sourceCode" id="cb10"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.neighbors <span class="im">import</span> KNeighborsClassifier</span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>model <span class="op">=</span> KNeighborsClassifier()</span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a>_ <span class="op">=</span> model.fit(data, target)</span></code></pre></div>
+<p>Learning can be represented as follows:</p>
+<p><img src="media/1ca742d7446bbac56f55a109.svg" alt="Predictor fit diagram" /></p>
+<p>In scikit-learn an object that has a <code>fit</code> method is called an <strong>estimator</strong>. If the estimator additionally has :</p>
+<ul>
+<li>a <code>predict</code> method, it is called a <strong>predictor</strong>. Examples of predictors are classifiers or regressors.</li>
+<li>a <code>transform</code> method, it is called a <strong>transformer</strong>. Examples of transformers are scalers or encoders. We will see more about transformers in the next notebook.</li>
+</ul>
+<p>The method <code>fit</code> is composed of two elements: (i) a <strong>learning algorithm</strong> and (ii) some <strong>model states</strong>. The learning algorithm takes the training data and training target as input and sets the model states. These model states are later used to either predict or transform data as explained above. See the glossary for more detailed definitions.</p>
+<p>Both the learning algorithm and the type of model states are specific to each type of model.</p>
+<div class="admonition note alert alert-info">
+<p class="first admonition-title" style="font-weight: bold;">Note</p>
+<p class="last">Here and later, we use the name <tt class="docutils literal">data</tt> and <tt class="docutils literal">target</tt> to be explicit. In
+scikit-learn documentation, <tt class="docutils literal">data</tt> is commonly named <tt class="docutils literal">X</tt> and <tt class="docutils literal">target</tt> is
+commonly called <tt class="docutils literal">y</tt>.</p>
+</div>
+
+<p>Let's use our model to make some predictions using the same dataset.</p>
+<div class="sourceCode" id="cb11"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>target_predicted <span class="op">=</span> model.predict(data)</span></code></pre></div>
+<p>We can illustrate the prediction mechanism as follows:</p>
+<p><img src="media/fd06ffe2fca74105bf79e0d1.svg" alt="Predictor predict diagram" /></p>
+<p>To predict, a model uses a <strong>prediction function</strong> that uses the input data together with the model states. As for the learning algorithm and the model states, the prediction function is specific for each type of model.</p>
+<p>Let's now have a look at the computed predictions. For the sake of simplicity, we look at the five first predicted targets.</p>
+<div class="sourceCode" id="cb12"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a>target_predicted[:<span class="dv">5</span>]</span></code></pre></div>
+<pre class="text"><code>array([&#39; &gt;50K&#39;, &#39; &lt;=50K&#39;, &#39; &lt;=50K&#39;, &#39; &lt;=50K&#39;, &#39; &lt;=50K&#39;], dtype=object)</code></pre>
+<p>Indeed, we can compare these predictions to the actual data...</p>
+<div class="sourceCode" id="cb14"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a>target[:<span class="dv">5</span>]</span></code></pre></div>
+<pre class="text"><code>0     &lt;=50K
+1     &lt;=50K
+2     &lt;=50K
+3     &lt;=50K
+4     &lt;=50K
+Name: class, dtype: str</code></pre>
+<p>...and we could even check if the predictions agree with the real targets:</p>
+<div class="sourceCode" id="cb16"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a>target[:<span class="dv">5</span>] <span class="op">==</span> target_predicted[:<span class="dv">5</span>]</span></code></pre></div>
+<pre class="text"><code>0    False
+1     True
+2     True
+3     True
+4     True
+Name: class, dtype: bool</code></pre>
+<div class="sourceCode" id="cb18"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(</span>
+<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;Number of correct prediction: &quot;</span></span>
+<span id="cb18-3"><a href="#cb18-3" aria-hidden="true" tabindex="-1"></a>    <span class="ss">f&quot;</span><span class="sc">{</span>(target[:<span class="dv">5</span>] <span class="op">==</span> target_predicted[:<span class="dv">5</span>])<span class="sc">.</span><span class="bu">sum</span>()<span class="sc">}</span><span class="ss"> / 5&quot;</span></span>
+<span id="cb18-4"><a href="#cb18-4" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div>
+<pre class="text"><code>Number of correct prediction: 4 / 5</code></pre>
+<p>Here, we see that our model makes a mistake when predicting for the first sample.</p>
+<p>To get a better assessment, we can compute the average success rate.</p>
+<div class="sourceCode" id="cb20"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a>(target <span class="op">==</span> target_predicted).mean()</span></code></pre></div>
+<pre class="text"><code>np.float64(0.8242776341719346)</code></pre>
+<p>This result means that the model makes a correct prediction for approximately 82 samples out of 100. Note that we used the same data to train and evaluate our model. Can this evaluation be trusted or is it too good to be true?</p>
+<h2 id="train-test-data-split">Train-test data split</h2>
+<p>When building a machine learning model, it is important to evaluate the trained model on data that was not used to fit it, as <strong>generalization</strong> is more than memorization (meaning we want a rule that generalizes to new data, without comparing to data we memorized). It is harder to conclude on never-seen instances than on already seen ones.</p>
+<p>Correct evaluation is easily done by leaving out a subset of the data when training the model and using it afterwards for model evaluation. The data used to fit a model is called training data while the data used to assess a model is called testing data.</p>
+<p>We can load more data, which was actually left-out from the original data set.</p>
+<div class="sourceCode" id="cb22"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a>adult_census_test <span class="op">=</span> pd.read_csv(<span class="st">&quot;../datasets/adult-census-numeric-test.csv&quot;</span>)</span></code></pre></div>
+<p>From this new data, we separate our input features and the target to predict, as in the beginning of this notebook.</p>
+<div class="sourceCode" id="cb23"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a>target_test <span class="op">=</span> adult_census_test[target_name]</span>
+<span id="cb23-2"><a href="#cb23-2" aria-hidden="true" tabindex="-1"></a>data_test <span class="op">=</span> adult_census_test.drop(columns<span class="op">=</span>[target_name])</span></code></pre></div>
+<p>We can check the number of features and samples available in this new set.</p>
+<div class="sourceCode" id="cb24"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(</span>
+<span id="cb24-2"><a href="#cb24-2" aria-hidden="true" tabindex="-1"></a>    <span class="ss">f&quot;The testing dataset contains </span><span class="sc">{</span>data_test<span class="sc">.</span>shape[<span class="dv">0</span>]<span class="sc">}</span><span class="ss"> samples and &quot;</span></span>
+<span id="cb24-3"><a href="#cb24-3" aria-hidden="true" tabindex="-1"></a>    <span class="ss">f&quot;</span><span class="sc">{</span>data_test<span class="sc">.</span>shape[<span class="dv">1</span>]<span class="sc">}</span><span class="ss"> features&quot;</span></span>
+<span id="cb24-4"><a href="#cb24-4" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div>
+<pre class="text"><code>The testing dataset contains 9769 samples and 4 features</code></pre>
+<p>Instead of computing the prediction and manually computing the average success rate, we can use the method <code>score</code>. When dealing with classifiers this method returns their performance metric.</p>
+<div class="sourceCode" id="cb26"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb26-1"><a href="#cb26-1" aria-hidden="true" tabindex="-1"></a>accuracy <span class="op">=</span> model.score(data_test, target_test)</span>
+<span id="cb26-2"><a href="#cb26-2" aria-hidden="true" tabindex="-1"></a>model_name <span class="op">=</span> model.__class__.<span class="va">__name__</span></span>
+<span id="cb26-3"><a href="#cb26-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb26-4"><a href="#cb26-4" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f&quot;The test accuracy using a </span><span class="sc">{</span>model_name<span class="sc">}</span><span class="ss"> is </span><span class="sc">{</span>accuracy<span class="sc">:.3f}</span><span class="ss">&quot;</span>)</span></code></pre></div>
+<pre class="text"><code>The test accuracy using a KNeighborsClassifier is 0.804</code></pre>
+<p>We use the generic term <strong>model</strong> for objects whose goodness of fit can be measured using the <code>score</code> method. Let's check the underlying mechanism when calling <code>score</code>:</p>
+<p><img src="media/df6d93fb0a2fec090df97af8.svg" alt="Predictor score diagram" /></p>
+<p>To compute the score, the predictor first computes the predictions (using the <code>predict</code> method) and then uses a scoring function to compare the true target <code>y</code> and the predictions. Finally, the score is returned.</p>
+<p>If we compare with the accuracy obtained by wrongly evaluating the model on the training set, we find that this evaluation was indeed optimistic compared to the score obtained on a held-out test set.</p>
+<p>It shows the importance to always testing the generalization performance of predictive models on a different set than the one used to train these models. We will discuss later in more detail how predictive models should be evaluated.</p>
+<div class="admonition note alert alert-info">
+<p class="first admonition-title" style="font-weight: bold;">Note</p>
+<p class="last">In this MOOC, we refer to <strong>generalization performance</strong> of a model when
+referring to the test score or test error obtained by comparing the prediction
+of a model and the true targets. Equivalent terms for <strong>generalization
+performance</strong> are predictive performance and statistical performance. We refer
+to <strong>computational performance</strong> of a predictive model when assessing the
+computational costs of training a predictive model or using it to make
+predictions.</p>
+</div>
+
+<h2 id="notebook-recap">Notebook Recap</h2>
+<p>In this notebook we:</p>
+<ul>
+<li>fitted a <strong>k-nearest neighbors</strong> model on a training dataset;</li>
+<li>evaluated its generalization performance on the testing data;</li>
+<li>introduced the scikit-learn API <code>.fit(X, y)</code> (to train a model), <code>.predict(X)</code> (to make predictions) and <code>.score(X, y)</code> (to evaluate a model);</li>
+<li>introduced the jargon for estimator, predictor and model.</li>
+</ul>
+</main>
+<!-- lesson-nav -->
+<nav aria-label="Reading order" style="font:16px/1.6 system-ui;text-align:center;padding:16px 4px"><a href="README.html">Contents</a></nav>
+<!-- /lesson-nav -->
+</body></html>

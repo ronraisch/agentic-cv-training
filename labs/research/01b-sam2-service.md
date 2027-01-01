@@ -10,7 +10,7 @@
 
 Use the assigned Remote Sensing workspace and OpenShift teaching namespace. The mentor provides approved model files, image/registry paths, a test image and access. Confirm the checkpoint is readable and agree on one prompt with a known expected response shape. Trace one request from image to persisted annotation. If you get stuck, use the [worked example](../../docs/reference/WORKED_EXAMPLES.md#rectangle-and-service).
 
-Review [HTTP and service boundaries](../../docs/reading/development-interfaces.md#trace-one-image-from-request-to-response).
+Try the [local FastAPI example](../../readings/research-api.html) first. Review [HTTP and service boundaries](../../docs/reading/development-interfaces.md#trace-one-image-from-request-to-response).
 
 ## Goal
 

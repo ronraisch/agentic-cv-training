@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 460 230" font-family="system-ui,sans-serif" font-size="19">
+<title>The same last coordinate (12, 21) includes six pixels under inclusive bounds and two under exclusive bounds.</title>
+<text x="9" y="28" text-anchor="start" font-weight="700" fill="#153651">Last pixel included</text>
+<text x="59" y="62" text-anchor="start" font-weight="500" fill="#153651">10</text>
+<rect x="47" y="74" width="50" height="50" rx="5" fill="#c3efdf"/>
+<text x="72.0" y="106.0" text-anchor="middle" font-weight="700" fill="#153651">✓</text>
+<rect x="47" y="129" width="50" height="50" rx="5" fill="#c3efdf"/>
+<text x="72.0" y="161.0" text-anchor="middle" font-weight="700" fill="#153651">✓</text>
+<text x="114" y="62" text-anchor="start" font-weight="500" fill="#153651">11</text>
+<rect x="102" y="74" width="50" height="50" rx="5" fill="#c3efdf"/>
+<text x="127.0" y="106.0" text-anchor="middle" font-weight="700" fill="#153651">✓</text>
+<rect x="102" y="129" width="50" height="50" rx="5" fill="#c3efdf"/>
+<text x="127.0" y="161.0" text-anchor="middle" font-weight="700" fill="#153651">✓</text>
+<text x="169" y="62" text-anchor="start" font-weight="500" fill="#153651">12</text>
+<rect x="157" y="74" width="50" height="50" rx="5" fill="#c3efdf"/>
+<text x="182.0" y="106.0" text-anchor="middle" font-weight="700" fill="#153651">✓</text>
+<rect x="157" y="129" width="50" height="50" rx="5" fill="#c3efdf"/>
+<text x="182.0" y="161.0" text-anchor="middle" font-weight="700" fill="#153651">✓</text>
+<text x="10" y="106" text-anchor="start" font-weight="500" fill="#153651">20</text>
+<text x="10" y="161" text-anchor="start" font-weight="500" fill="#153651">21</text>
+<text x="48" y="213" text-anchor="start" font-weight="700" fill="#066655">3 × 2 = 6 px²</text>
+<text x="239" y="28" text-anchor="start" font-weight="700" fill="#153651">Stop before it</text>
+<text x="289" y="62" text-anchor="start" font-weight="500" fill="#153651">10</text>
+<rect x="277" y="74" width="50" height="50" rx="5" fill="#c3efdf"/>
+<text x="302.0" y="106.0" text-anchor="middle" font-weight="700" fill="#153651">✓</text>
+<rect x="277" y="129" width="50" height="50" rx="5" fill="#edf2f7"/>
+<text x="302.0" y="161.0" text-anchor="middle" font-weight="700" fill="#153651">–</text>
+<text x="344" y="62" text-anchor="start" font-weight="500" fill="#153651">11</text>
+<rect x="332" y="74" width="50" height="50" rx="5" fill="#c3efdf"/>
+<text x="357.0" y="106.0" text-anchor="middle" font-weight="700" fill="#153651">✓</text>
+<rect x="332" y="129" width="50" height="50" rx="5" fill="#edf2f7"/>
+<text x="357.0" y="161.0" text-anchor="middle" font-weight="700" fill="#153651">–</text>
+<text x="399" y="62" text-anchor="start" font-weight="500" fill="#153651">12</text>
+<rect x="387" y="74" width="50" height="50" rx="5" fill="#edf2f7"/>
+<text x="412.0" y="106.0" text-anchor="middle" font-weight="700" fill="#153651">–</text>
+<rect x="387" y="129" width="50" height="50" rx="5" fill="#edf2f7"/>
+<text x="412.0" y="161.0" text-anchor="middle" font-weight="700" fill="#153651">–</text>
+<text x="240" y="106" text-anchor="start" font-weight="500" fill="#153651">20</text>
+<text x="240" y="161" text-anchor="start" font-weight="500" fill="#153651">21</text>
+<text x="278" y="213" text-anchor="start" font-weight="700" fill="#984300">2 × 1 = 2 px²</text>
+</svg>

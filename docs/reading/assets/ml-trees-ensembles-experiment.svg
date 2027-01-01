@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="440" height="230" viewBox="0 0 440 230" font-family="system-ui,sans-serif" font-size="16" fill="#173354"><title>The box at .6 gains weight first. The box at .4 gains weight next.</title><rect width="440" height="230" rx="12" fill="#f2f6fb"/><text x="220" y="24" text-anchor="middle" fill="#174577" font-weight="650">Box scores in increasing order</text>
+<text x="126" y="51" text-anchor="middle" fill="#174577" font-weight="450">.2</text>
+<text x="126" y="75" text-anchor="middle" fill="#ab4426" font-weight="650">−</text>
+<circle cx="126" cy="104" r="11.0" fill="#174577"/>
+<circle cx="126" cy="152" r="8.520563361656318" fill="#174577"/>
+<circle cx="126" cy="200" r="6.736096792653739" fill="#174577"/>
+<text x="180" y="51" text-anchor="middle" fill="#174577" font-weight="450">.3</text>
+<text x="180" y="75" text-anchor="middle" fill="#ab4426" font-weight="650">−</text>
+<circle cx="180" cy="104" r="11.0" fill="#174577"/>
+<circle cx="180" cy="152" r="8.520563361656318" fill="#174577"/>
+<circle cx="180" cy="200" r="6.736096792653739" fill="#174577"/>
+<text x="234" y="51" text-anchor="middle" fill="#174577" font-weight="450">.4</text>
+<text x="234" y="75" text-anchor="middle" fill="#007568" font-weight="650">+</text>
+<circle cx="234" cy="104" r="11.0" fill="#174577"/>
+<circle cx="234" cy="152" r="8.520563361656318" fill="#174577"/>
+<circle cx="234" cy="200" r="19.05255888325765" fill="#ab4426"/>
+<text x="288" y="51" text-anchor="middle" fill="#174577" font-weight="450">.6</text>
+<text x="288" y="75" text-anchor="middle" fill="#ab4426" font-weight="650">−</text>
+<circle cx="288" cy="104" r="11.0" fill="#174577"/>
+<circle cx="288" cy="152" r="19.05255888325765" fill="#ab4426"/>
+<circle cx="288" cy="200" r="15.062370331392069" fill="#174577"/>
+<text x="342" y="51" text-anchor="middle" fill="#174577" font-weight="450">.7</text>
+<text x="342" y="75" text-anchor="middle" fill="#007568" font-weight="650">+</text>
+<circle cx="342" cy="104" r="11.0" fill="#174577"/>
+<circle cx="342" cy="152" r="8.520563361656318" fill="#174577"/>
+<circle cx="342" cy="200" r="6.736096792653739" fill="#174577"/>
+<text x="396" y="51" text-anchor="middle" fill="#174577" font-weight="450">.9</text>
+<text x="396" y="75" text-anchor="middle" fill="#007568" font-weight="650">+</text>
+<circle cx="396" cy="104" r="11.0" fill="#174577"/>
+<circle cx="396" cy="152" r="8.520563361656318" fill="#174577"/>
+<circle cx="396" cy="200" r="6.736096792653739" fill="#174577"/>
+<text x="14" y="109" text-anchor="start" fill="#174577" font-weight="650">Start</text>
+<text x="14" y="157" text-anchor="start" fill="#174577" font-weight="650">After .35</text>
+<text x="14" y="205" text-anchor="start" fill="#174577" font-weight="650">After .65</text>
+</svg>

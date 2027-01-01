@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="440" height="226" viewBox="0 0 440 226" font-family="system-ui,sans-serif" font-size="16" fill="#173354"><title>Each tree recognizes two of four trucks. The majority recognizes three, but misses the mixer.</title><rect width="440" height="226" rx="12" fill="#f2f6fb"/><text x="220" y="25" text-anchor="middle" fill="#174577" font-weight="650">Three votes on each of four truck crops</text>
+<text x="139" y="58" text-anchor="middle" fill="#174577" font-weight="450">Flatbed</text>
+<rect x="113" y="72" width="52" height="27" rx="3" fill="#007568"/>
+<text x="139" y="92" text-anchor="middle" fill="white" font-weight="650">+</text>
+<rect x="113" y="108" width="52" height="27" rx="3" fill="#007568"/>
+<text x="139" y="128" text-anchor="middle" fill="white" font-weight="650">+</text>
+<rect x="113" y="144" width="52" height="27" rx="3" fill="#ab4426"/>
+<text x="139" y="164" text-anchor="middle" fill="white" font-weight="650">−</text>
+<rect x="113" y="180" width="52" height="27" rx="3" fill="#007568"/>
+<text x="139" y="200" text-anchor="middle" fill="white" font-weight="650">+</text>
+<text x="220" y="58" text-anchor="middle" fill="#174577" font-weight="450">Pickup</text>
+<rect x="194" y="72" width="52" height="27" rx="3" fill="#007568"/>
+<text x="220" y="92" text-anchor="middle" fill="white" font-weight="650">+</text>
+<rect x="194" y="108" width="52" height="27" rx="3" fill="#ab4426"/>
+<text x="220" y="128" text-anchor="middle" fill="white" font-weight="650">−</text>
+<rect x="194" y="144" width="52" height="27" rx="3" fill="#007568"/>
+<text x="220" y="164" text-anchor="middle" fill="white" font-weight="650">+</text>
+<rect x="194" y="180" width="52" height="27" rx="3" fill="#007568"/>
+<text x="220" y="200" text-anchor="middle" fill="white" font-weight="650">+</text>
+<text x="301" y="58" text-anchor="middle" fill="#174577" font-weight="450">Crane</text>
+<rect x="275" y="72" width="52" height="27" rx="3" fill="#ab4426"/>
+<text x="301" y="92" text-anchor="middle" fill="white" font-weight="650">−</text>
+<rect x="275" y="108" width="52" height="27" rx="3" fill="#007568"/>
+<text x="301" y="128" text-anchor="middle" fill="white" font-weight="650">+</text>
+<rect x="275" y="144" width="52" height="27" rx="3" fill="#007568"/>
+<text x="301" y="164" text-anchor="middle" fill="white" font-weight="650">+</text>
+<rect x="275" y="180" width="52" height="27" rx="3" fill="#007568"/>
+<text x="301" y="200" text-anchor="middle" fill="white" font-weight="650">+</text>
+<text x="382" y="58" text-anchor="middle" fill="#174577" font-weight="450">Mixer</text>
+<rect x="356" y="72" width="52" height="27" rx="3" fill="#ab4426"/>
+<text x="382" y="92" text-anchor="middle" fill="white" font-weight="650">−</text>
+<rect x="356" y="108" width="52" height="27" rx="3" fill="#ab4426"/>
+<text x="382" y="128" text-anchor="middle" fill="white" font-weight="650">−</text>
+<rect x="356" y="144" width="52" height="27" rx="3" fill="#ab4426"/>
+<text x="382" y="164" text-anchor="middle" fill="white" font-weight="650">−</text>
+<rect x="356" y="180" width="52" height="27" rx="3" fill="#ab4426"/>
+<text x="382" y="200" text-anchor="middle" fill="white" font-weight="650">−</text>
+<text x="17" y="92" text-anchor="start" fill="#174577" font-weight="650">Tree A</text>
+<text x="17" y="128" text-anchor="start" fill="#174577" font-weight="650">Tree B</text>
+<text x="17" y="164" text-anchor="start" fill="#174577" font-weight="650">Tree C</text>
+<text x="17" y="200" text-anchor="start" fill="#174577" font-weight="650">Majority</text>
+</svg>

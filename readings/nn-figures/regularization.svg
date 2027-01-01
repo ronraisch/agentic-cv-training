@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 730 384" role="img" aria-labelledby="title desc"><title id="title">Same prediction, different costs</title><desc id="desc">Two equal input values. Both pairs of weights produce the same prediction and equal L1 penalties. The even split halves the L2 squared penalty.</desc><rect width="730" height="384" rx="14" fill="#f4f8fa"/><g font-family="Arial,Helvetica,sans-serif">
+<text x="26" y="40" font-size="26" fill="#132f42" font-weight="700" text-anchor="start">Two ways to make exactly the same prediction</text>
+<text x="26" y="75" font-size="20" fill="#466073" font-weight="400" text-anchor="start">Input x = (1, 1)     ·     Prediction = w₁ + w₂     ·     No bias</text>
+<text x="31" y="126" font-size="21" fill="#466073" font-weight="700" text-anchor="start">Weights</text>
+<text x="326" y="126" font-size="21" fill="#466073" font-weight="700" text-anchor="start">Output</text>
+<text x="463" y="126" font-size="21" fill="#466073" font-weight="700" text-anchor="start">∑|w|</text>
+<text x="604" y="126" font-size="21" fill="#466073" font-weight="700" text-anchor="start">∑w²</text>
+<rect x="28" y="145" width="256" height="72" rx="5" fill="#e1ebf0"/>
+<rect x="33" y="150" width="244" height="29" rx="5" fill="#007d75"/>
+<text x="44" y="172" font-size="20" fill="white" font-weight="700" text-anchor="start">4</text>
+<text x="44" y="205" font-size="20" fill="#466073" font-weight="700" text-anchor="start">0</text>
+<text x="363" y="189" font-size="29" fill="#132f42" font-weight="700" text-anchor="middle">4</text>
+<text x="500" y="189" font-size="29" fill="#132f42" font-weight="700" text-anchor="middle">4</text>
+<text x="644" y="189" font-size="29" fill="#b35017" font-weight="700" text-anchor="middle">16</text>
+<rect x="28" y="229" width="256" height="72" rx="5" fill="#e1ebf0"/>
+<rect x="33" y="234" width="122" height="29" rx="5" fill="#007d75"/>
+<text x="44" y="256" font-size="20" fill="white" font-weight="700" text-anchor="start">2</text>
+<rect x="33" y="267" width="122" height="29" rx="5" fill="#6143b7"/>
+<text x="44" y="289" font-size="20" fill="white" font-weight="700" text-anchor="start">2</text>
+<text x="363" y="273" font-size="29" fill="#132f42" font-weight="700" text-anchor="middle">4</text>
+<text x="500" y="273" font-size="29" fill="#132f42" font-weight="700" text-anchor="middle">4</text>
+<text x="644" y="273" font-size="29" fill="#b35017" font-weight="700" text-anchor="middle">8</text>
+<polyline points="26.00,316.00 700.00,316.00" stroke="#cbd7de" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" fill="none" stroke-dasharray="none"/>
+<text x="28" y="354" font-size="21" fill="#132f42" font-weight="700" text-anchor="start">L1 ties. Squaring the weights makes one big weight cost more.</text>
+</g></svg>

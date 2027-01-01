@@ -1,10 +1,12 @@
 # Deep learning intuition: find the bottleneck
 
 <!-- trainee-navigation -->
-[← Previous — Segmentation heads: feature grids, skip connections and mask queries](dl-segmentation-head.md) · [Next → — Detection, segmentation, OCR and the retained paper families](dl-detection.md)
+[← Previous — Segmentation heads: feature grids, skip connections and mask queries](dl-segmentation-head.md) · [Next → — Self-supervision, contrastive learning, DINO and transferable embeddings](dl-self-supervision.md)
 <!-- /trainee-navigation -->
 
 [Chapter index](chapter-index.md) · [Source coverage](sources.md)
+
+**Why would shrinking the anchors help when the model already sees every pixel?** A car occupies an 8 × 8 square. An anchor is a reference box the model can learn to adjust. Suppose this trainer assigns a positive target only when overlap reaches 0.5. Check whether the trainer ever asks for the car.
 
 You train a detector on aerial tiles. The loss comes down, the validation score looks respectable, and the model still misses most small trucks. A larger model might help. Before changing it, follow one missed truck through the system. Was it visible after resizing? Did it get a positive training assignment? Could the model emit enough boxes for that tile? Did a usable box disappear at the score threshold? Each answer points to a different experiment.
 
@@ -15,11 +17,13 @@ You train a detector on aerial tiles. The loss comes down, the validation score 
 
 - [Anchors: check who gets taught to predict the box](#anchors-and-matching)
 
-- [Queries: count how many answers the model can emit](#query-budget)
+- [Even a centered 12-pixel anchor can miss the cutoff](#worked-dl-intuition)
+
+- [With one box per query, 100 queries can cover at most 100 of 140 objects](#query-budget)
 
 - [What changes when you turn a knob?](#architecture-knobs)
 
-- [Make an experiment that can change your mind](#make-a-diagnostic-experiment)
+- [Compare spare slots and missing positives before retraining](#make-a-diagnostic-experiment)
 
 - [Further reading](#sources)
 
@@ -32,7 +36,7 @@ You train a detector on aerial tiles. The loss comes down, the validation score 
 | Question | How learning or prediction can fail | What to look at |
 | --- | --- | --- |
 | Is the answer visible? | Resize, blur, crop or occlusion removes the distinguishing detail. | Draw labels on the actual model input, including augmented examples. |
-| Does the model keep it? | Pooling, coarse grids or a narrow feature bottleneck discard evidence the head needs. | Compare a frozen head on a fine and coarse feature map using the same images. |
+| Does the model keep it? | Pooling, coarse grids or a narrow feature bottleneck discard evidence the head needs. | Freeze the backbone. Train a separate small head on each grid with the same images and budget. |
 | Does the loss ask for it? | Missing labels, weak assignments or overwhelming background give the wrong or infrequent training signal. | Count positives and ignored targets per object and look at their assigned boxes. |
 | Can the model learn the mapping? | Optimization is unstable, or the model lacks sufficient capacity or context. | Try to fit a small, clean batch. Log per-loss terms and gradient or parameter updates. |
 | Can the system return the answer? | Query capacity, candidate limits, thresholding or suppression remove otherwise usable predictions. | Compare raw outputs, decoded candidates and the final output on the same images. |
@@ -49,11 +53,45 @@ Imagine an 8 × 24 truck and a centered 24 × 24 anchor. The truck is fully insi
 
 Plot the best candidate IoU and the number of positives per object after preprocessing. Split the plot by size and aspect ratio, and inspect the objects with zero positives. Then compare one change, such as adding a finer feature level, modifying anchor shapes or changing the assignment rule. Check how many positives the change adds and what happens to validation recall and false positives. A bigger anchor set can make the problem worse if it mostly adds redundant candidates.
 
+<a name="worked-dl-intuition"></a>
+
+## Even a centered 12-pixel anchor can miss the cutoff
+
+Center both squares on the same point. The smaller square lies inside the larger, so intersection over union is the squared ratio of their side lengths. A larger reference box can cover every car pixel and still be a poor match.
+
+![Centered IoU — 4 px → 0.25 / 8 px → 1 / 10 px → 0.64 / 12 px → 0.4444 / 16 px → 0.25](assets/probe-intuition.svg)
+
+Only the 8 and 10 pixel anchors clear 0.5 here. Move the 8-pixel anchor three pixels sideways. It now overlaps by 5 of the 11 columns in the union. Even a perfect size match fails this cutoff unless the matcher forces a positive.
+
+```python
+sizes = [4, 8, 10, 12, 16]
+rows = [((min(a,8)/max(a,8))**2,) for a in sizes]
+assert [a for a,(v,) in zip(sizes,rows) if v >= .5] == [8,10]
+print(rows)
+```
+
+Log the actual positive assignments by object size before retraining. If small objects already receive targets, changing anchor sizes tests a different hypothesis. Inspect the next stage instead.
+
 <a name="query-budget"></a>
 
-## Queries: count how many answers the model can emit
+## With one box per query, 100 queries can cover at most 100 of 140 objects
 
 In standard DETR-style set prediction, each final object query emits at most one detection and can be matched to at most one labeled object. With 100 output queries and 140 valid objects in one tile, even a perfect set of outputs can recover at most 100/140, or about 71%, before filtering. For a validation slice with object counts nᵢ, add the smaller of nᵢ and the query count for each image, then divide by the total number of objects to get a dataset-level recall ceiling. Use the actual maximum returned by the system if top-k or a downstream cap is lower.
+
+Try adding twenty slots without changing the image. Which misses could still be caused by the query limit alone?
+
+![Each square is one object. Increasing query count from 100 to 120 reduces unavoidable misses from 40 to 20.](assets/query-ceiling.svg)
+
+Both panels show the same 140 objects. Red counts unavoidable misses. The count alone cannot tell us which particular objects will be missed.
+
+Now add a second tile with just ten objects. Can its spare slots help the crowded tile?
+
+<details>
+<summary>Predict overall recall with 100 slots per tile</summary>
+
+The two tiles can contribute at most 100 and 10 matches. That gives 110/150 ≈ 73.3% across objects. Averaging the two recall percentages gives 85.7%, which weights tiles equally. Pooling all 200 slots would incorrectly suggest perfect recall.
+
+</details>
 
 First plot object counts per model input. Then count useful predictions before filtering. If many sparse tiles are missed while most query slots go unused, a larger query budget has a weaker case. Look at feature resolution, matching, query initialization or training instead. If dense tiles routinely hit the ceiling, compare more queries with tiling. More queries increase decoder work and may change the balance between matched and unmatched slots. Tiling changes object scale and context and adds merge work. Evaluate both with scene-level splits and a size- and density-stratified recall report.
 
@@ -73,7 +111,9 @@ Keep three dimensions distinct when reading a config: **feature width** is how m
 
 <a name="make-a-diagnostic-experiment"></a>
 
-## Make an experiment that can change your mind
+## Compare spare slots and missing positives before retraining
+
+Suppose only 19 of 100 slots contain confident detections on a tile with 40 labeled targets. There is space for all 40, but low confidence might hide good boxes. Remove the score cutoff for diagnosis and match the raw boxes. If 39 objects now match, check scores and calibration first. If only 19 match, inspect feature resolution and training assignments. Make the decision on a development set and reserve untouched scenes for the final comparison.
 
 - **Start with a known batch.** Pick a few clear, fully labeled examples, turn off strong augmentation and inspect the transformed labels. Try to overfit those examples and view the decoded outputs. Failure is a reason to check loss targets, gradients and model constraints. Success only shows the system can fit those inputs.
 
@@ -111,5 +151,5 @@ The count alone is below the hard limit. Inspect the missing objects at input re
 - [DETR](https://arxiv.org/abs/2005.12872) for set prediction, [EfficientNet](https://arxiv.org/abs/1905.11946) for studying depth, width and resolution together, and [Roboflow's illustrated small-object tiling guide](https://roboflow.com/blog/detect-small-objects) for the mechanics of slicing and merging.
 
 <!-- trainee-navigation -->
-[← Previous — Segmentation heads: feature grids, skip connections and mask queries](dl-segmentation-head.md) · [Next → — Detection, segmentation, OCR and the retained paper families](dl-detection.md)
+[← Previous — Segmentation heads: feature grids, skip connections and mask queries](dl-segmentation-head.md) · [Next → — Self-supervision, contrastive learning, DINO and transferable embeddings](dl-self-supervision.md)
 <!-- /trainee-navigation -->

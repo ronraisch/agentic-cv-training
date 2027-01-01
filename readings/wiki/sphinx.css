@@ -1,0 +1,137 @@
+/* Sphinx API references nest every parameter and method inside the class
+   definition. Keep descriptions aligned instead of stacking default indents. */
+.wiki main.sphinx :is(dl.py, dl.field-list, dl.simple) > dd,
+.wiki main.sphinx dl.field-list > dd > dl > dd {
+  margin-inline-start: 0;
+}
+
+.wiki main.sphinx dt.sig {
+  padding: 0.8em 1em;
+  border-inline-start: 3px solid var(--teal);
+  background: var(--soft);
+  font:
+    0.9em/1.7 ui-monospace,
+    Menlo,
+    Consolas,
+    monospace;
+}
+.wiki main.sphinx dl.method {
+  margin-block-start: 2.3em;
+}
+.wiki main.sphinx .sig-name {
+  font-weight: 700;
+  color: var(--teal);
+}
+.wiki main.sphinx .sig-param {
+  display: inline-block;
+  max-width: 100%;
+  font-style: normal;
+}
+.wiki main.sphinx .sig :is(.sig-prename, .default_value, .property) {
+  color: var(--muted);
+}
+.wiki main.sphinx .sig .viewcode-link {
+  margin-inline-start: 0.7em;
+  font: 0.83em var(--sans);
+}
+
+.wiki main.sphinx :is(dl.field-list > dt, .rubric) {
+  margin: 1.5em 0 0.55em;
+  font: 650 1.07em/1.3 var(--sans);
+}
+.wiki main.sphinx :is(dl.class, dl.function) > dd > .rubric,
+.wiki
+  main.sphinx
+  :is(dl.class, dl.function)
+  > dd
+  > :is(dl.field-list, dl.simple)
+  > dt {
+  font-size: 1.32em;
+}
+.wiki main.sphinx dl.field-list > dd > ul.simple {
+  padding-inline-start: 1.2em;
+}
+.wiki main.sphinx dl.field-list > dd > ul.simple > li > p > strong:first-child {
+  color: var(--teal);
+  font:
+    600 0.93em ui-monospace,
+    Menlo,
+    Consolas,
+    monospace;
+}
+.wiki main.sphinx dl.field-list > dd > dl > dt {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.3em 0.8em;
+  margin: 0.9em 0 0.25em;
+  padding-top: 0.9em;
+  border-top: 1px solid var(--line);
+  font:
+    600 0.93em/1.5 ui-monospace,
+    Menlo,
+    Consolas,
+    monospace;
+  color: var(--teal);
+}
+.wiki main.sphinx dl.field-list .classifier {
+  font: 400 0.96em/1.45 var(--sans);
+  color: var(--muted);
+}
+.wiki main.sphinx dl.field-list dd > p:first-child,
+.wiki main.sphinx dl.simple dd > p:first-child {
+  margin-top: 0.2em;
+}
+.wiki
+  main.sphinx
+  :is(.versionadded, .versionchanged, .versionremoved, .sphx-glr-timing) {
+  font-size: 0.85em;
+  color: var(--muted);
+}
+.wiki main.sphinx .admonition {
+  background: var(--soft);
+  padding: 0.8em 1em;
+  border-inline-start: 3px solid var(--line);
+  font-size: 0.93em;
+  margin-block: 1.4em;
+}
+.wiki main.sphinx .admonition-title {
+  margin-top: 0;
+  font-weight: 650;
+}
+.wiki main.sphinx .admonition > :last-child,
+.wiki main.sphinx .admonition dd:last-child > :last-child {
+  margin-bottom: 0;
+}
+
+/* Distinguish Python prompts, results and comments using theme colors. */
+.wiki main.sphinx .highlight :is(.gp, .kn, .k, .kc) {
+  color: var(--teal);
+  font-weight: 600;
+}
+.wiki main.sphinx .highlight :is(.go, .c1, .sd) {
+  color: var(--muted);
+}
+.wiki main.sphinx .highlight .c1 {
+  font-style: italic;
+}
+.wiki main.sphinx .highlight :is(.s1, .s2, .mi, .mf) {
+  color: #90451e;
+}
+.wiki[data-theme="dark"] main.sphinx .highlight :is(.s1, .s2, .mi, .mf) {
+  color: #f4bf83;
+}
+.wiki main.sphinx .sphx-glr-script-out pre {
+  white-space: pre-wrap;
+  font-size: 0.79em;
+  border-inline-start: 3px solid var(--teal);
+}
+.wiki main.sphinx img.sphx-glr-single-img {
+  display: block;
+  margin: 1.5em auto;
+}
+.wiki main.sphinx .sphx-glr-thumbcontainer p {
+  margin-block: 0;
+  padding-block: 0.5em;
+  border-bottom: 1px solid var(--line);
+}

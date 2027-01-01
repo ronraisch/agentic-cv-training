@@ -1,0 +1,154 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="440" height="282" viewBox="0 0 440 282" font-family="system-ui,sans-serif" font-size="16" fill="#173354"><title>Three cameras each have twelve clips. The mixed split shares all cameras, while the grouped split shares none.</title><rect width="440" height="282" rx="12" fill="#f2f6fb"/><text x="220" y="24" text-anchor="middle" fill="#174577" font-weight="650">T = train     •     V = validation</text>
+<text x="220" y="52" text-anchor="middle" fill="#174577" font-weight="650">Mixed clips</text>
+<text x="26" y="79" text-anchor="middle" fill="#174577" font-weight="450">A</text>
+<rect x="44" y="62" width="28" height="24" rx="3" fill="#ab4426"/>
+<text x="58" y="80" text-anchor="middle" fill="white" font-weight="650">V</text>
+<rect x="75" y="62" width="28" height="24" rx="3" fill="#174577"/>
+<text x="89" y="80" text-anchor="middle" fill="white" font-weight="650">T</text>
+<rect x="106" y="62" width="28" height="24" rx="3" fill="#174577"/>
+<text x="120" y="80" text-anchor="middle" fill="white" font-weight="650">T</text>
+<rect x="137" y="62" width="28" height="24" rx="3" fill="#ab4426"/>
+<text x="151" y="80" text-anchor="middle" fill="white" font-weight="650">V</text>
+<rect x="168" y="62" width="28" height="24" rx="3" fill="#174577"/>
+<text x="182" y="80" text-anchor="middle" fill="white" font-weight="650">T</text>
+<rect x="199" y="62" width="28" height="24" rx="3" fill="#174577"/>
+<text x="213" y="80" text-anchor="middle" fill="white" font-weight="650">T</text>
+<rect x="230" y="62" width="28" height="24" rx="3" fill="#ab4426"/>
+<text x="244" y="80" text-anchor="middle" fill="white" font-weight="650">V</text>
+<rect x="261" y="62" width="28" height="24" rx="3" fill="#174577"/>
+<text x="275" y="80" text-anchor="middle" fill="white" font-weight="650">T</text>
+<rect x="292" y="62" width="28" height="24" rx="3" fill="#174577"/>
+<text x="306" y="80" text-anchor="middle" fill="white" font-weight="650">T</text>
+<rect x="323" y="62" width="28" height="24" rx="3" fill="#ab4426"/>
+<text x="337" y="80" text-anchor="middle" fill="white" font-weight="650">V</text>
+<rect x="354" y="62" width="28" height="24" rx="3" fill="#174577"/>
+<text x="368" y="80" text-anchor="middle" fill="white" font-weight="650">T</text>
+<rect x="385" y="62" width="28" height="24" rx="3" fill="#174577"/>
+<text x="399" y="80" text-anchor="middle" fill="white" font-weight="650">T</text>
+<text x="26" y="107" text-anchor="middle" fill="#174577" font-weight="450">B</text>
+<rect x="44" y="90" width="28" height="24" rx="3" fill="#174577"/>
+<text x="58" y="108" text-anchor="middle" fill="white" font-weight="650">T</text>
+<rect x="75" y="90" width="28" height="24" rx="3" fill="#174577"/>
+<text x="89" y="108" text-anchor="middle" fill="white" font-weight="650">T</text>
+<rect x="106" y="90" width="28" height="24" rx="3" fill="#ab4426"/>
+<text x="120" y="108" text-anchor="middle" fill="white" font-weight="650">V</text>
+<rect x="137" y="90" width="28" height="24" rx="3" fill="#174577"/>
+<text x="151" y="108" text-anchor="middle" fill="white" font-weight="650">T</text>
+<rect x="168" y="90" width="28" height="24" rx="3" fill="#174577"/>
+<text x="182" y="108" text-anchor="middle" fill="white" font-weight="650">T</text>
+<rect x="199" y="90" width="28" height="24" rx="3" fill="#ab4426"/>
+<text x="213" y="108" text-anchor="middle" fill="white" font-weight="650">V</text>
+<rect x="230" y="90" width="28" height="24" rx="3" fill="#174577"/>
+<text x="244" y="108" text-anchor="middle" fill="white" font-weight="650">T</text>
+<rect x="261" y="90" width="28" height="24" rx="3" fill="#174577"/>
+<text x="275" y="108" text-anchor="middle" fill="white" font-weight="650">T</text>
+<rect x="292" y="90" width="28" height="24" rx="3" fill="#ab4426"/>
+<text x="306" y="108" text-anchor="middle" fill="white" font-weight="650">V</text>
+<rect x="323" y="90" width="28" height="24" rx="3" fill="#174577"/>
+<text x="337" y="108" text-anchor="middle" fill="white" font-weight="650">T</text>
+<rect x="354" y="90" width="28" height="24" rx="3" fill="#174577"/>
+<text x="368" y="108" text-anchor="middle" fill="white" font-weight="650">T</text>
+<rect x="385" y="90" width="28" height="24" rx="3" fill="#ab4426"/>
+<text x="399" y="108" text-anchor="middle" fill="white" font-weight="650">V</text>
+<text x="26" y="135" text-anchor="middle" fill="#174577" font-weight="450">C</text>
+<rect x="44" y="118" width="28" height="24" rx="3" fill="#174577"/>
+<text x="58" y="136" text-anchor="middle" fill="white" font-weight="650">T</text>
+<rect x="75" y="118" width="28" height="24" rx="3" fill="#ab4426"/>
+<text x="89" y="136" text-anchor="middle" fill="white" font-weight="650">V</text>
+<rect x="106" y="118" width="28" height="24" rx="3" fill="#174577"/>
+<text x="120" y="136" text-anchor="middle" fill="white" font-weight="650">T</text>
+<rect x="137" y="118" width="28" height="24" rx="3" fill="#174577"/>
+<text x="151" y="136" text-anchor="middle" fill="white" font-weight="650">T</text>
+<rect x="168" y="118" width="28" height="24" rx="3" fill="#ab4426"/>
+<text x="182" y="136" text-anchor="middle" fill="white" font-weight="650">V</text>
+<rect x="199" y="118" width="28" height="24" rx="3" fill="#174577"/>
+<text x="213" y="136" text-anchor="middle" fill="white" font-weight="650">T</text>
+<rect x="230" y="118" width="28" height="24" rx="3" fill="#174577"/>
+<text x="244" y="136" text-anchor="middle" fill="white" font-weight="650">T</text>
+<rect x="261" y="118" width="28" height="24" rx="3" fill="#ab4426"/>
+<text x="275" y="136" text-anchor="middle" fill="white" font-weight="650">V</text>
+<rect x="292" y="118" width="28" height="24" rx="3" fill="#174577"/>
+<text x="306" y="136" text-anchor="middle" fill="white" font-weight="650">T</text>
+<rect x="323" y="118" width="28" height="24" rx="3" fill="#174577"/>
+<text x="337" y="136" text-anchor="middle" fill="white" font-weight="650">T</text>
+<rect x="354" y="118" width="28" height="24" rx="3" fill="#ab4426"/>
+<text x="368" y="136" text-anchor="middle" fill="white" font-weight="650">V</text>
+<rect x="385" y="118" width="28" height="24" rx="3" fill="#174577"/>
+<text x="399" y="136" text-anchor="middle" fill="white" font-weight="650">T</text>
+<text x="220" y="176" text-anchor="middle" fill="#174577" font-weight="650">Hold out C</text>
+<text x="26" y="203" text-anchor="middle" fill="#174577" font-weight="450">A</text>
+<rect x="44" y="186" width="28" height="24" rx="3" fill="#174577"/>
+<text x="58" y="204" text-anchor="middle" fill="white" font-weight="650">T</text>
+<rect x="75" y="186" width="28" height="24" rx="3" fill="#174577"/>
+<text x="89" y="204" text-anchor="middle" fill="white" font-weight="650">T</text>
+<rect x="106" y="186" width="28" height="24" rx="3" fill="#174577"/>
+<text x="120" y="204" text-anchor="middle" fill="white" font-weight="650">T</text>
+<rect x="137" y="186" width="28" height="24" rx="3" fill="#174577"/>
+<text x="151" y="204" text-anchor="middle" fill="white" font-weight="650">T</text>
+<rect x="168" y="186" width="28" height="24" rx="3" fill="#174577"/>
+<text x="182" y="204" text-anchor="middle" fill="white" font-weight="650">T</text>
+<rect x="199" y="186" width="28" height="24" rx="3" fill="#174577"/>
+<text x="213" y="204" text-anchor="middle" fill="white" font-weight="650">T</text>
+<rect x="230" y="186" width="28" height="24" rx="3" fill="#174577"/>
+<text x="244" y="204" text-anchor="middle" fill="white" font-weight="650">T</text>
+<rect x="261" y="186" width="28" height="24" rx="3" fill="#174577"/>
+<text x="275" y="204" text-anchor="middle" fill="white" font-weight="650">T</text>
+<rect x="292" y="186" width="28" height="24" rx="3" fill="#174577"/>
+<text x="306" y="204" text-anchor="middle" fill="white" font-weight="650">T</text>
+<rect x="323" y="186" width="28" height="24" rx="3" fill="#174577"/>
+<text x="337" y="204" text-anchor="middle" fill="white" font-weight="650">T</text>
+<rect x="354" y="186" width="28" height="24" rx="3" fill="#174577"/>
+<text x="368" y="204" text-anchor="middle" fill="white" font-weight="650">T</text>
+<rect x="385" y="186" width="28" height="24" rx="3" fill="#174577"/>
+<text x="399" y="204" text-anchor="middle" fill="white" font-weight="650">T</text>
+<text x="26" y="231" text-anchor="middle" fill="#174577" font-weight="450">B</text>
+<rect x="44" y="214" width="28" height="24" rx="3" fill="#174577"/>
+<text x="58" y="232" text-anchor="middle" fill="white" font-weight="650">T</text>
+<rect x="75" y="214" width="28" height="24" rx="3" fill="#174577"/>
+<text x="89" y="232" text-anchor="middle" fill="white" font-weight="650">T</text>
+<rect x="106" y="214" width="28" height="24" rx="3" fill="#174577"/>
+<text x="120" y="232" text-anchor="middle" fill="white" font-weight="650">T</text>
+<rect x="137" y="214" width="28" height="24" rx="3" fill="#174577"/>
+<text x="151" y="232" text-anchor="middle" fill="white" font-weight="650">T</text>
+<rect x="168" y="214" width="28" height="24" rx="3" fill="#174577"/>
+<text x="182" y="232" text-anchor="middle" fill="white" font-weight="650">T</text>
+<rect x="199" y="214" width="28" height="24" rx="3" fill="#174577"/>
+<text x="213" y="232" text-anchor="middle" fill="white" font-weight="650">T</text>
+<rect x="230" y="214" width="28" height="24" rx="3" fill="#174577"/>
+<text x="244" y="232" text-anchor="middle" fill="white" font-weight="650">T</text>
+<rect x="261" y="214" width="28" height="24" rx="3" fill="#174577"/>
+<text x="275" y="232" text-anchor="middle" fill="white" font-weight="650">T</text>
+<rect x="292" y="214" width="28" height="24" rx="3" fill="#174577"/>
+<text x="306" y="232" text-anchor="middle" fill="white" font-weight="650">T</text>
+<rect x="323" y="214" width="28" height="24" rx="3" fill="#174577"/>
+<text x="337" y="232" text-anchor="middle" fill="white" font-weight="650">T</text>
+<rect x="354" y="214" width="28" height="24" rx="3" fill="#174577"/>
+<text x="368" y="232" text-anchor="middle" fill="white" font-weight="650">T</text>
+<rect x="385" y="214" width="28" height="24" rx="3" fill="#174577"/>
+<text x="399" y="232" text-anchor="middle" fill="white" font-weight="650">T</text>
+<text x="26" y="259" text-anchor="middle" fill="#174577" font-weight="450">C</text>
+<rect x="44" y="242" width="28" height="24" rx="3" fill="#ab4426"/>
+<text x="58" y="260" text-anchor="middle" fill="white" font-weight="650">V</text>
+<rect x="75" y="242" width="28" height="24" rx="3" fill="#ab4426"/>
+<text x="89" y="260" text-anchor="middle" fill="white" font-weight="650">V</text>
+<rect x="106" y="242" width="28" height="24" rx="3" fill="#ab4426"/>
+<text x="120" y="260" text-anchor="middle" fill="white" font-weight="650">V</text>
+<rect x="137" y="242" width="28" height="24" rx="3" fill="#ab4426"/>
+<text x="151" y="260" text-anchor="middle" fill="white" font-weight="650">V</text>
+<rect x="168" y="242" width="28" height="24" rx="3" fill="#ab4426"/>
+<text x="182" y="260" text-anchor="middle" fill="white" font-weight="650">V</text>
+<rect x="199" y="242" width="28" height="24" rx="3" fill="#ab4426"/>
+<text x="213" y="260" text-anchor="middle" fill="white" font-weight="650">V</text>
+<rect x="230" y="242" width="28" height="24" rx="3" fill="#ab4426"/>
+<text x="244" y="260" text-anchor="middle" fill="white" font-weight="650">V</text>
+<rect x="261" y="242" width="28" height="24" rx="3" fill="#ab4426"/>
+<text x="275" y="260" text-anchor="middle" fill="white" font-weight="650">V</text>
+<rect x="292" y="242" width="28" height="24" rx="3" fill="#ab4426"/>
+<text x="306" y="260" text-anchor="middle" fill="white" font-weight="650">V</text>
+<rect x="323" y="242" width="28" height="24" rx="3" fill="#ab4426"/>
+<text x="337" y="260" text-anchor="middle" fill="white" font-weight="650">V</text>
+<rect x="354" y="242" width="28" height="24" rx="3" fill="#ab4426"/>
+<text x="368" y="260" text-anchor="middle" fill="white" font-weight="650">V</text>
+<rect x="385" y="242" width="28" height="24" rx="3" fill="#ab4426"/>
+<text x="399" y="260" text-anchor="middle" fill="white" font-weight="650">V</text>
+</svg>

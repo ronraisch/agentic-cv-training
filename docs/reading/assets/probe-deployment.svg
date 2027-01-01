@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" font-family="system-ui" font-size="20" viewBox="0 0 620 320">
+<text x="10" y="68" fill="#16354c">B = 1</text>
+<rect x="107" y="48" width="0.0" height="29" fill="#b6481d" stroke="none" stroke-width="2"/>
+<rect x="107.0" y="48" width="35.0" height="29" fill="#097469" stroke="none" stroke-width="2"/>
+<text x="155.0" y="68" fill="#16354c">10 ms</text>
+<text x="10" y="116" fill="#16354c">B = 2</text>
+<rect x="107" y="96" width="17.5" height="29" fill="#b6481d" stroke="none" stroke-width="2"/>
+<rect x="124.5" y="96" width="42.0" height="29" fill="#097469" stroke="none" stroke-width="2"/>
+<text x="179.5" y="116" fill="#16354c">17 ms</text>
+<text x="10" y="164" fill="#16354c">B = 4</text>
+<rect x="107" y="144" width="52.5" height="29" fill="#b6481d" stroke="none" stroke-width="2"/>
+<rect x="159.5" y="144" width="56.0" height="29" fill="#097469" stroke="none" stroke-width="2"/>
+<text x="228.5" y="164" fill="#16354c">31 ms</text>
+<text x="10" y="212" fill="#16354c">B = 8</text>
+<rect x="107" y="192" width="122.5" height="29" fill="#b6481d" stroke="none" stroke-width="2"/>
+<rect x="229.5" y="192" width="84.0" height="29" fill="#097469" stroke="none" stroke-width="2"/>
+<text x="326.5" y="212" fill="#16354c">59 ms</text>
+<text x="10" y="260" fill="#16354c">B = 16</text>
+<rect x="107" y="240" width="262.5" height="29" fill="#b6481d" stroke="none" stroke-width="2"/>
+<rect x="369.5" y="240" width="140.0" height="29" fill="#097469" stroke="none" stroke-width="2"/>
+<text x="522.5" y="260" fill="#16354c">115 ms</text>
+<rect x="281" y="32" width="2" height="250" fill="#16354c" stroke="none" stroke-width="2"/>
+<text x="228" y="25" fill="#16354c">50 ms limit</text>
+<text x="30" y="305" fill="#b6481d">Waiting to fill</text>
+<text x="312" y="305" fill="#097469">Running the batch</text>
+</svg>

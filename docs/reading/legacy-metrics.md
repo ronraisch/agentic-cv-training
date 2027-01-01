@@ -75,7 +75,7 @@ For one, with accuracy, we’re assigning an equal cost of false positives and f
 
 In addition, think about an unbalanced setting. Here, it’s easy to see that accuracy does not reflect the performance of your model.
 
-But using accuracy has, perhaps, a large problem beneath the surface. Typically, we train a model to output a probability for each class. For simplicity, let’s assume we’re in a binary classification setting and our model outputs probabilities $p$ and $1-p$. By mapping these probabilities to a 0-1 classification using some predefined threshold, we are actually introducing a “bias” to our model’s outputs. Who decided that $p>0.5$ means that the sample should be predicted positive?
+But using accuracy has, perhaps, a large problem beneath the surface. Typically, we train a model to output a probability for each class. For simplicity, let’s assume we’re in a binary classification setting and our model outputs probabilities $`p`$ and $`1-p`$. By mapping these probabilities to a 0-1 classification using some predefined threshold, we are actually introducing a “bias” to our model’s outputs. Who decided that $`p>0.5`$ means that the sample should be predicted positive?
 
 Depending on your problem and the meaning of this classification, we will use a different threshold to make the decision. For example, for a decision to perform invasive surgery, you will require a much higher probability for your classification. Or you might even have three different decisions although there are only two classes (sick vs. healthy): "go home and don't worry" vs. "run another test because the one we have is inconclusive" vs. "operate immediately".
 
@@ -97,7 +97,7 @@ False Negative: the sample is positive and the model said it was negative.
 
 The weight of the false positives and false negatives depends on the task at hand. Think about scenarios where one error type is more important than the other.
 
-We can then easily see that accuracy is defined as: $ACC=\frac{TP+TN}{FP+FN+TP+TN}$
+We can then easily see that accuracy is defined as: $`ACC=\frac{TP+TN}{FP+FN+TP+TN}`$
 
 The confusion matrix can be used to define various other metrics such as False Positive Rate and False Negative Rates. We’ll come back to these later on.
 
@@ -107,7 +107,7 @@ Building on the confusion matrix, we just saw, two of the most commonly-used met
 
 Formally, precision can be defined as:
 
-$Precision=\frac{True Positive}{True Positive + False Positive}=\frac{True Positive}{Predicted Positive}$
+$`Precision=\frac{True Positive}{True Positive + False Positive}=\frac{True Positive}{Predicted Positive}`$
 
 In words, precision is pretty much saying “of all the samples that I predicted to be positive positive, how many are actually positive?”
 
@@ -121,7 +121,7 @@ Next up we have Recall. Recall is trying to answer the following question: “Wh
 
 Formally, this is defined as:
 
-$Recall=\frac{True Positive}{True Positive + False Negative}=\frac{True Positive}{Positive}$
+$`Recall=\frac{True Positive}{True Positive + False Negative}=\frac{True Positive}{Positive}`$
 
 Recall is super important when we want to make sure that we’re able to capture all of the positive samples in our test data — for example, when tackling some sort of disease classification task.
 
@@ -135,7 +135,7 @@ As you may have noticed, precision and recall have an inverse relationship — a
 
 Formally the F-score is defined as:
 
-${F}_{1}=\frac{2\cdot Precision\cdot Recall}{Recall+Precision}$
+$`{F}_{1}=\frac{2\cdot Precision\cdot Recall}{Recall+Precision}`$
 
 We can also view the F-score as the harmonic mean of precision and recall.
 
@@ -149,9 +149,9 @@ One advantage of F-score over accuracy is that it is much more suitable when fac
 
 There are some edge cases that make F-score a bit dangerous if you aren’t paying attention. For example, The F-score gives a larger weight to lower scores. Consider the following two binary classification scenarios:
 
-When $Precision=100\%$ and $Recall=0\%$, we get ${F}_{1 }=0\%$ rather than $50\%$.
+When $`Precision=100\%`$ and $`Recall=0\%`$, we get $`{F}_{1 }=0\%`$ rather than $`50\%`$.
 
-Consider two models. Model A obtains $P=R=80\%$ while Model B obtained $P=60\%$ and $R=100\%$. Here, Model A will obtain an F-score of $80\%$ while Model B will obtain a score of $75$%. However, it is not entirely clear which of the two models is preferable.
+Consider two models. Model A obtains $`P=R=80\%`$ while Model B obtained $`P=60\%`$ and $`R=100\%`$. Here, Model A will obtain an F-score of $`80\%`$ while Model B will obtain a score of $`75`$%. However, it is not entirely clear which of the two models is preferable.
 
 The following paper provides a nice overview of some other drawbacks of the F-score measure: ​​[https://adamyedidia.files.wordpress.com/2014/11/f_score.pdf](ml-metrics.md)
 
@@ -165,9 +165,9 @@ The precision-recall (PR) curve shows the tradeoff between precision and recall 
 
 Using the PR curve, we can compute the average precision, which is the weighted mean of precisions achieved at each threshold, with the increase in recall from the previous threshold used as the weight:
 
-$AP=\sum _{n}^{}({R}_{n}-{R}_{n-1}){P}_{n}$
+$`AP=\sum _{n}^{}({R}_{n}-{R}_{n-1}){P}_{n}`$
 
-where ${R}_{n}$ and ${P}_{n}$ denote the precision and recall at the $n$-th threshold, respectively.
+where $`{R}_{n}`$ and $`{P}_{n}`$ denote the precision and recall at the $`n`$-th threshold, respectively.
 
 Note that PR curves are used in the binary classification setting. Extending this to a multi-class setting would require you to binarize the output. One option would also be creating a separate PR curve for each class.
 
@@ -189,9 +189,9 @@ Consider the following statement: “precision-recall curve is considered better
 
 Is this correct? No! The PR curve plots the following parameters:
 
-$Precision=\frac{True Positive}{True Positive + False Positive}$
+$`Precision=\frac{True Positive}{True Positive + False Positive}`$
 
-$Recall=\frac{True Positive}{True Positive + False Negative}$
+$`Recall=\frac{True Positive}{True Positive + False Negative}`$
 
 Notice how True Negatives (TN) are absent from the equation?
 
@@ -223,11 +223,11 @@ Class C: 1 TP and 1 FP
 
 Class D: 1 TP and 1 FP
 
-We can see that here we have $P{r}_{A}=P{r}_{C}=P{r}_{D}=0.5$ and $P{r}_{B}=0.1$.
+We can see that here we have $`P{r}_{A}=P{r}_{C}=P{r}_{D}=0.5`$ and $`P{r}_{B}=0.1`$.
 
-A macro-average will compute: $Pr=\frac{0.5+0.1+0.5+0.5}{4}=0.4$
+A macro-average will compute: $`Pr=\frac{0.5+0.1+0.5+0.5}{4}=0.4`$
 
-A micro-average will compute $Pr=\frac{1+10+1+1}{2+100+2+2}=0.123$
+A micro-average will compute $`Pr=\frac{1+10+1+1}{2+100+2+2}=0.123`$
 
 These are quite different values for precision. Intuitively, in the macro-average the "good" precision (0.5) of classes A, C and D is contributing to maintain a "decent" overall precision (0.4).
 
@@ -237,13 +237,13 @@ The micro-average will adequately capture this class imbalance, and bring the ov
 
 For computational reasons, it may sometimes be more convenient to compute class averages and then macro-average them. If class imbalance is known to be an issue, there are several ways around it. One is to report not only the macro-average, but also its standard deviation (for 3 or more classes). Another is to compute a weighted macro-average, in which each class contribution to the average is weighted by the relative number of examples available for it. In the above scenario, we obtain:
 
-$P{r}_{macro-mean}=0.25\cdot 0.5+0.25\cdot 0.1+0.25\cdot 0.5+0.25\cdot 0.5=0.4$
+$`P{r}_{macro-mean}=0.25\cdot 0.5+0.25\cdot 0.1+0.25\cdot 0.5+0.25\cdot 0.5=0.4`$
 
-$P{r}_{macro-std}=0.173$
+$`P{r}_{macro-std}=0.173`$
 
-$P{r}_{macro-weighted}=0.0189\cdot 0.5+0.943\cdot 0.1+0.0189\cdot 0.5+0.0189\cdot 0.5$
+$`P{r}_{macro-weighted}=0.0189\cdot 0.5+0.943\cdot 0.1+0.0189\cdot 0.5+0.0189\cdot 0.5`$
 
-$=0.009+0.094+0.009+0.009=0.123$
+$`=0.009+0.094+0.009+0.009=0.123`$
 
 The large standard deviation (0.173) already tells us that the 0.4 average does not stem from a uniform precision among classes, but it might be just easier to compute the weighted macro-average, which in essence is another way of computing the micro-average.
 
@@ -291,7 +291,7 @@ The median absolute error is a metric that is robust to outliers - a single supe
 
 [https://scikit-learn.org/stable/modules/generated/sklearn.metrics.r2_score.html#sklearn.metrics.r2_score](ml-metrics.md)
 
-The ${R}^{2}$ metric is a metric normalizing the
+The $`{R}^{2}`$ metric is a metric normalizing the
 
 ## Ranking
 

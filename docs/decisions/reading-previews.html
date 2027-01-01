@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reading previews · Editorial desk</title>
+<style>
+@font-face{font-family:Course;src:url(../../readings/intuition/Sans.woff2)}
+:root{color-scheme:dark;background:#0e1e26;color:#e6f1f3;font:18px/1.65 Course,system-ui,sans-serif}
+body{max-width:720px;margin:auto;padding:2rem 5vw 40vh}
+a,small{color:#79dcc9} article{padding:24px 0 48px;border-top:1px solid #43616e;scroll-margin:16px}
+h1,h2{line-height:1.2} h3{margin-bottom:0} figure,details,pre{margin:1rem 0;padding:1rem;background:#172f3a;border-radius:12px;overflow:auto}
+svg{width:100%;max-width:600px;display:block;margin:auto} button,select,summary{cursor:pointer;color:inherit;font:inherit}button,select{background:#214b54;border:1px solid #65989b;border-radius:8px;padding:.4rem .7rem;max-width:100%}output{display:block;color:#a4efe1;margin-top:.65em}input{accent-color:#79dcc9;max-width:100%} pre{font-size:.84em}
+</style>
+<header><small>EDITORIAL DESK · OFFLINE DRAFTS</small><h1>Try one decision before choosing a reading</h1>
+<p>These short course examples are drafts for discussion. Assess the linked publications separately in the <a href="reading-review.html#handoff">review desk</a>.</p></header>
+<article id="svm"><small>38 · SUPPORT VECTOR MACHINES</small>
+<h2>Can a straight line separate the centre from both ends?</h2>
+<p>Mark −2 and 2 positive and 0 negative. Any single threshold on the number line gets at least one wrong. Lift each point to (x, x²). The points now sit at (−2, 4), (0, 0) and (2, 4). A horizontal line halfway up separates them.</p>
+<figure><svg viewBox="0 0 340 154" role="img" aria-label="The two positives sit at height four, the negative at zero. The margin boundary is at height two.">
+<path d="M20 132H322M165 12V140" stroke="#7897a7"/><path d="M35 20 Q165 244 295 20" fill="none" stroke="#7099ae" stroke-width="2"/>
+<path d="M20 76H322" stroke="#ffcb80" stroke-dasharray="5 4"/><g fill="#72deca"><circle cx="35" cy="20" r="6"/><circle cx="295" cy="20" r="6"/></g><rect x="159" y="126" width="12" height="12" fill="#ffc37e"/><text x="24" y="69" fill="white" font-size="11">x² = 2</text><circle id="dot" r="5" fill="white" stroke="#222"/></svg>
+<label>Try x <input id="point" type="range" min="-2" max="2" value="1" step=".1"></label><output id="margin"></output></figure>
+<p>In the lifted space a hard-margin SVM minimizes ½‖w‖² with yᵢ(w·φ(xᵢ) + b) ≥ 1. Here w = (0, ½) and b = −1. Each labelled point just meets that constraint. If labels overlap, slack variables let us trade violations against margin width.</p>
+<p>In the dual, the prediction score is Σᵢ αᵢ yᵢ K(xᵢ, x) + b. Only points with nonzero αᵢ contribute. For this lift, K(x,z) = xz + (xz)². Check K(2,−2) = 12 against (2,4)·(−2,4). The kernel computes the same inner product without constructing either vector. The polynomial kernel in the external example uses a different lift.</p>
+<a href="reading-review.html#reading-38">Compare SVM readings</a></article>
+<article id="boost"><small>46 · BOOSTED TREES</small><h2>Which leaf gets the next split?</h2>
+<p>One tree already has a shallow left leaf and two deeper right leaves. Suppose we have budget for just one more split. Each number below is the estimated reduction in the training objective after the split penalty.</p>
+<figure><svg viewBox="0 0 300 118" role="img" aria-label="A shallow leaf with gain two and deeper leaves with gains nine and one"><path d="M48 60L140 10 210 60 150 104M210 60L264 104" fill="none" stroke="#89b4cb" stroke-width="2"/><g fill="#82eace"><circle cx="48" cy="60" r="14"/><circle cx="150" cy="104" r="14"/><circle cx="264" cy="104" r="14"/></g><g font-size="13" text-anchor="middle"><text x="48" y="65">2</text><text x="150" y="109">9</text><text x="264" y="109">1</text></g></svg>
+<label>Priority <select id="policy"><option>Shallowest first</option><option>Largest gain first</option></select></label><output id="leaf"></output></figure>
+<p>LightGBM grows trees leaf by leaf. XGBoost offers depthwise and loss-guided policies with compatible tree methods. Both can use histograms to evaluate candidate thresholds. If a bin groups 1.1 and 1.2 together, no cut inside that bin can distinguish them. Growth order and binning answer different questions.</p>
+<p>Hold the training groups, validation clips and leaf budget fixed. Compare the score on new clips and runtime. If a very deep branch helps only one recording, inspect its sample count before increasing model capacity.</p>
+<a href="reading-review.html#reading-46">Return to gradient boosting</a></article>
+<article id="density"><small>49 · DENSITY CLUSTERING</small><h2>Which points belong together when you do not know the number of groups?</h2>
+<p>Suppose each point is the time in seconds of a detection. Short bursts may represent visits. An isolated detection might be noise. Start with three neighbours including the point itself. Change the radius and watch the point at 2 seconds.</p>
+<figure><svg viewBox="0 0 370 80" id="cloud" role="img" aria-label="Detections at zero, one, two, six, seven, eight and thirteen seconds"></svg>
+<label>Radius <input type="range" id="radius" min="1" max="5" value="1"></label><output id="clusters"></output></figure>
+<p>A core point has enough nearby observations. A border point is near a core point but lacks enough neighbours of its own. DBSCAN links chains of adjacent core points and attaches border points. A border point alone cannot bridge two groups. At radius 4 the gap closes. At 5 the last detection becomes a border point.</p>
+<p>Now imagine a sparse second visit. A radius large enough to connect it might merge nearby visits elsewhere. HDBSCAN examines how groups persist across density levels. Compare the <a href="../../readings/ml-hdbscan.html">local plots</a> and check which observations become noise. The two methods use different controls.</p>
+<a href="reading-review.html#reading-49">Return to clustering</a></article>
+<article id="projection"><small>50 + 51 · ONE READING PATH</small><h2>Which axis would you discard?</h2>
+<p>Start with the <a href="../../readings/dimred-intuitions.html">projection diagrams</a>. Each point below represents a crop. Its horizontal position records a brightness offset and its height measures an edge response. Keep one feature. Try reconstructing the measurements, then try predicting the label.</p>
+<figure><svg viewBox="0 0 330 120" role="img" aria-label="Both classes have identical horizontal positions but different heights"><path d="M15 60H315 M165 12V108" stroke="#698a9a"/><g id="points"></g></svg>
+<label>View <select id="axis"><option>Both measurements</option><option>Keep brightness</option><option>Keep edge response</option></select></label><output id="projection-result"></output></figure>
+<p>Each class has x = −6, −2, 2, 6. The upper class has y = 1, 2, 2, 1 and the lower class has the opposite values. With centred, unscaled inputs the covariance is diagonal. Its variances are 20 and 2.5. The first principal component explains 20/22.5 ≈ 89% of the variance and loses all class separation. Use the <a href="../../readings/principal-component-analysis.html#choosing-the-number-of-components">cumulative variance curve</a> to choose a reconstruction budget.</p>
+<p>With labels, Fisher’s linear discriminant seeks a direction with large separation of class means relative to within-class spread. Here the means differ only vertically. The rule y &gt; 0 separates this toy sample. A supervised feature selector could instead rank the original columns and keep just one.</p>
+<details><summary>What if we weight features by importance?</summary><p>Give y four times the weight before PCA. Its variance becomes 4² × 2.5 = 40. This changes the metric and flips the first component. Standardizing each weighted column afterwards would undo that positive scaling. A label-derived weight must be learned inside each training fold. Compare unweighted PCA, weighted PCA and LDA on unseen camera groups. Keep the final test set out of all three choices.</p></details>
+<a href="reading-review.html#reading-50">Review the combined lesson</a></article>
+<article id="cnn"><small>65 · IMAGE CONVOLUTIONS</small><h2>How does one filter find an edge in two places?</h2>
+<p>Read each row as brightness values. Slide the same two weights [−1, +1] across the row. At each position subtract the left pixel from the right. A large positive result marks a dark-to-light transition.</p>
+<figure><label>Move the edge <input id="edge" type="range" min="1" max="5" value="2"></label><output id="pixels"></output></figure>
+<p>The output keeps the location of each response. A second filter with reversed weights detects the opposite transition. A CNN learns filters by adjusting their weights to reduce prediction error. Each filter looks across the input channels and produces one map. A nonlinearity such as ReLU keeps positive responses. Later layers can combine nearby oriented edges into corners and shapes.</p>
+<p>Try moving the edge one pixel at a time while keeping only every second response. Which edge vanishes? This is why a larger stride can change what the network sees. Continue with <a href="../../readings/padding-and-strides.html">padding and stride</a>.</p>
+<a href="reading-review.html#reading-65">Compare the CNN introductions</a></article>
+<article id="rag"><small>98 · RETRIEVAL-AUGMENTED GENERATION</small><h2>Why did the assistant name the wrong sensor?</h2>
+<p>A catalog contains “Crop C. Captured by sensor 2.” We want a cited answer to “Which sensor captured C?” Split records into passages, save the record ID with each passage, then build a searchable index. Retrieve a handful of passages for the question. A reranker can change their order. The generator sees only what we put into its prompt.</p>
+<figure><label>Change one stage <select id="fault"><option>Complete record</option><option>Retrieval misses C</option><option>Context cuts off the fact</option><option>Generator ignores evidence</option></select></label><output id="trace"></output></figure>
+<p>These are scripted traces. Inspect the retrieved text before inspecting the answer. If the record never entered the shortlist, reranking that list cannot recover it. If it did arrive, compare it with the prompt before changing the search model. For a claim that contradicts the supplied record, check the citation and require the answer to be supported or withheld.</p>
+<p>For three queries the first relevant results occur at ranks 1, 2 and nowhere. Mean reciprocal rank is (1 + ½ + 0)/3 = 0.5. Changing only the generated answer leaves that number unchanged. Try the <a href="../reading/dl-retrieval.html#worked-dl-retrieval">ranking exercise</a> and the <a href="../reading/dl-retrieval.html#rag">catalog example</a>. For a page with a table, compare indexing the page image and its extracted text on the same questions. Check whether the cell linking C to 2 survived.</p>
+<a href="reading-review.html#reading-98">Review the general RAG introduction</a></article>
+<script>
+const el = id => document.getElementById(id);
+function bind(id, draw) {
+  const input = el(id);
+  const update = () => draw(input.tagName === "SELECT" ? input.selectedIndex : Number(input.value));
+  input.addEventListener("input", update);
+  update();
+}
+bind("point", x => {
+  el("dot").setAttribute("cx",165+65*x);
+  el("dot").setAttribute("cy",132-28*x*x);
+  el("margin").textContent = "x = "+x+" · score = "+(x*x/2-1).toFixed(3);
+});
+bind("policy", i => el("leaf").textContent = i ? "Split the deeper leaf with gain 9." : "Split the shallow leaf with gain 2.");
+bind("radius", r => {
+  const xs = [0,1,2,6,7,8,13];
+  const near = (a,b) => Math.abs(a-b)<=r;
+  const core = xs.filter(x=>xs.filter(y=>near(x,y)).length>=3);
+  const groups = core.filter((x,i)=>!i || !near(x,core[i-1])).length;
+  el("cloud").innerHTML = xs.map(x=>{
+    const kind=core.includes(x)?"core":core.some(y=>near(x,y))?"border":"noise";
+    return '<g transform="translate('+(23+x*25)+' 27)"><circle r="8" fill="'+({core:"#79dcc9",border:"#ffc37e",noise:"#98aabc"})[kind]+'"/><text y="-14" fill="white" text-anchor="middle" font-size="11">'+x+'</text><text y="'+(x%2?39:22)+'" fill="white" text-anchor="middle" font-size="10">'+kind+'</text></g>';
+  }).join("");
+  el("clusters").textContent = r+" s · "+groups+" group"+(groups===1?"":"s");
+});
+bind("axis", i => {
+  el("points").innerHTML = [-1,1].map(c=>[-6,-2,2,6].map((x,k)=>{
+    const a=165+(i===2?0:x*22), b=60-(i===1?0:c*[1,2,2,1][k]*20);
+    return c<0?'<circle cx="'+a+'" cy="'+b+'" r="9" fill="#ffa959"/>':'<rect x="'+(a-5)+'" y="'+(b-5)+'" width="10" height="10" fill="#0e1e26" stroke="#79dcc9" stroke-width="2"/>';
+  }).join("")).join("");
+  el("projection-result").textContent=["Squares and circles have different heights.","Each square overlaps a circle. The labels are lost.","The two classes still separate. Points within each class overlap."][i];
+});
+bind("edge", n=>{
+  const p=Array.from({length:6},(_,i)=>i<n?1:8),m=p.slice(1).map((v,i)=>v-p[i]);
+  el("pixels").innerText="Input   "+p.join("   ")+"\nResponses   "+m.join("   ")+"\nStride 2   "+m.filter((v,i)=>i%2===0).join("   ");
+});
+bind("fault",i=>{
+  const record="17 · Crop C. Captured by sensor 2.";
+  el("trace").innerText="Retrieved → "+(i===1?"19 · Crop D":record)+"\nPrompt → "+(i===1?"19 · Crop D":i===2?"17 · Crop C.":record)+"\nAnswer → "+["Sensor 2 [17]","Insufficient evidence","Insufficient evidence","Sensor 1 [17] · unsupported"][i];
+});
+</script></html>

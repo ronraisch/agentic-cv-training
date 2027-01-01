@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 450"><title>Where does a second box cost you work?</title><defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#153049"/></marker></defs>
+<rect x="0" y="0" width="840" height="450" rx="18" fill="#f5f8fc"/>
+<text x="26" y="39" text-anchor="start" font-family="Arial,sans-serif" font-size="24" font-weight="700" fill="#153049">Where does a second box cost you work?</text>
+<text x="24" y="103" text-anchor="start" font-family="Arial,sans-serif" font-size="20" font-weight="700" fill="#153049">R-CNN</text>
+<rect x="181" y="73" width="194" height="46" rx="10" fill="#fee0ce"/>
+<text x="278" y="102" text-anchor="middle" font-family="Arial,sans-serif" font-size="19" font-weight="600" fill="#153049">Crop each box</text>
+<path d="M375 96 h22" stroke="#153049" stroke-width="3" fill="none" marker-end="url(#arrow)"/>
+<rect x="401" y="73" width="194" height="46" rx="10" fill="#fee0ce"/>
+<text x="498" y="102" text-anchor="middle" font-family="Arial,sans-serif" font-size="19" font-weight="600" fill="#153049">CNN per crop</text>
+<path d="M595 96 h22" stroke="#153049" stroke-width="3" fill="none" marker-end="url(#arrow)"/>
+<rect x="621" y="73" width="194" height="46" rx="10" fill="#fee0ce"/>
+<text x="718" y="102" text-anchor="middle" font-family="Arial,sans-serif" font-size="19" font-weight="600" fill="#153049">Class + box</text>
+<text x="24" y="167" text-anchor="start" font-family="Arial,sans-serif" font-size="20" font-weight="700" fill="#153049">Fast R-CNN</text>
+<rect x="181" y="137" width="194" height="46" rx="10" fill="#c5ede4"/>
+<text x="278" y="166" text-anchor="middle" font-family="Arial,sans-serif" font-size="19" font-weight="600" fill="#153049">CNN once</text>
+<path d="M375 160 h22" stroke="#153049" stroke-width="3" fill="none" marker-end="url(#arrow)"/>
+<rect x="401" y="137" width="194" height="46" rx="10" fill="#fee0ce"/>
+<text x="498" y="166" text-anchor="middle" font-family="Arial,sans-serif" font-size="19" font-weight="600" fill="#153049">Pool each RoI</text>
+<path d="M595 160 h22" stroke="#153049" stroke-width="3" fill="none" marker-end="url(#arrow)"/>
+<rect x="621" y="137" width="194" height="46" rx="10" fill="#fee0ce"/>
+<text x="718" y="166" text-anchor="middle" font-family="Arial,sans-serif" font-size="19" font-weight="600" fill="#153049">Class + box</text>
+<text x="24" y="231" text-anchor="start" font-family="Arial,sans-serif" font-size="20" font-weight="700" fill="#153049">Faster R-CNN</text>
+<rect x="181" y="201" width="194" height="46" rx="10" fill="#c5ede4"/>
+<text x="278" y="230" text-anchor="middle" font-family="Arial,sans-serif" font-size="19" font-weight="600" fill="#153049">CNN once</text>
+<path d="M375 224 h22" stroke="#153049" stroke-width="3" fill="none" marker-end="url(#arrow)"/>
+<rect x="401" y="201" width="194" height="46" rx="10" fill="#c5ede4"/>
+<text x="498" y="230" text-anchor="middle" font-family="Arial,sans-serif" font-size="19" font-weight="600" fill="#153049">Learn proposals</text>
+<path d="M595 224 h22" stroke="#153049" stroke-width="3" fill="none" marker-end="url(#arrow)"/>
+<rect x="621" y="201" width="194" height="46" rx="10" fill="#fee0ce"/>
+<text x="718" y="230" text-anchor="middle" font-family="Arial,sans-serif" font-size="19" font-weight="600" fill="#153049">Pool + predict</text>
+<text x="24" y="295" text-anchor="start" font-family="Arial,sans-serif" font-size="20" font-weight="700" fill="#153049">YOLO v1</text>
+<rect x="181" y="265" width="194" height="46" rx="10" fill="#c5ede4"/>
+<text x="278" y="294" text-anchor="middle" font-family="Arial,sans-serif" font-size="19" font-weight="600" fill="#153049">CNN once</text>
+<path d="M375 288 h22" stroke="#153049" stroke-width="3" fill="none" marker-end="url(#arrow)"/>
+<rect x="401" y="265" width="194" height="46" rx="10" fill="#c5ede4"/>
+<text x="498" y="294" text-anchor="middle" font-family="Arial,sans-serif" font-size="19" font-weight="600" fill="#153049">Grid predictions</text>
+<path d="M595 288 h22" stroke="#153049" stroke-width="3" fill="none" marker-end="url(#arrow)"/>
+<rect x="621" y="265" width="194" height="46" rx="10" fill="#c5ede4"/>
+<text x="718" y="294" text-anchor="middle" font-family="Arial,sans-serif" font-size="19" font-weight="600" fill="#153049">Filter overlaps</text>
+<text x="24" y="359" text-anchor="start" font-family="Arial,sans-serif" font-size="20" font-weight="700" fill="#153049">SSD</text>
+<rect x="181" y="329" width="194" height="46" rx="10" fill="#c5ede4"/>
+<text x="278" y="358" text-anchor="middle" font-family="Arial,sans-serif" font-size="19" font-weight="600" fill="#153049">CNN once</text>
+<path d="M375 352 h22" stroke="#153049" stroke-width="3" fill="none" marker-end="url(#arrow)"/>
+<rect x="401" y="329" width="194" height="46" rx="10" fill="#c5ede4"/>
+<text x="498" y="358" text-anchor="middle" font-family="Arial,sans-serif" font-size="19" font-weight="600" fill="#153049">Several grids</text>
+<path d="M595 352 h22" stroke="#153049" stroke-width="3" fill="none" marker-end="url(#arrow)"/>
+<rect x="621" y="329" width="194" height="46" rx="10" fill="#c5ede4"/>
+<text x="718" y="358" text-anchor="middle" font-family="Arial,sans-serif" font-size="19" font-weight="600" fill="#153049">Filter overlaps</text>
+<text x="420" y="417" text-anchor="middle" font-family="Arial,sans-serif" font-size="19" font-weight="600" fill="#153049">Peach repeats per region. Green is shared or processed as a set.</text>
+</svg>

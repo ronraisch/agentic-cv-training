@@ -10,16 +10,20 @@ Learn how to tell whether a change actually helped. You'll compare results befor
 after the image change you made in Computer Vision, train small models and look at the
 examples they get wrong.
 
+Start with [examples, features and labels](../../readings/ml-introduction.html). Work through [Google’s regression exercises and quiz](../../readings/regression-course.html) before [gradient descent in one and several dimensions](../../readings/gradient-descent.html). Later, use [Google’s fairness cases](../../readings/fairness-course.html) to decide who might be missing from your evaluation.
+
 ## Topics and local reading
+
+Start with the [illustrated readings for this stage](../../readings/README.md#machine-learning). The table below links each topic to the course notes and exercises.
 
 | Topic | Reading in this repository | Apply and explain |
 |---|---|---|
-| Paradigms, estimation and linear models | [Learning paradigms, probability, estimation and linear models](../reading/ml-foundations.md) | Explain MLE/MAP, linear/polynomial/logistic regression, regularization and dimensionality. |
+| Paradigms, estimation and linear models | [Learning paradigms, probability, estimation and linear models](../reading/ml-foundations.md) · [Introducing scikit-learn](../../readings/introducing-sklearn.md) · [Feature scaling](../../readings/ml-scaling.md) · [Maximum likelihood and regularization](../../readings/maximum-likelihood.md) | Explain MLE/MAP, linear/polynomial/logistic regression, regularization and dimensionality. |
 | Bias, validation and shift | [Bias, variance, dataset shift and trustworthy validation](../reading/ml-bias-validation.md) | Distinguish statistical bias and human/data biases; design grouped splits, bootstrap/CV and drift audits. |
 | Evaluation across task types | [Classification, detection, regression, ranking and selective prediction](../reading/ml-metrics.md) | Compute classification/detection, regression, calibration and mean reciprocal rank (MRR). |
 | Generative classifiers, neighbors and SVM | [Naive Bayes, Gaussian discriminants, KNN and kernels](../reading/ml-generative-neighbors.md) | Explain Gaussian discriminants, Naive Bayes, KNN, kernel regression and margin/kernel choices. |
 | Trees and ensembles | [Trees, forests, AdaBoost, gradient boosting and model combination](../reading/ml-trees-ensembles.md) | Compare trees, forests, bagging, AdaBoost, gradient boosting, XGBoost/LightGBM, voting and stacking. |
-| Unsupervised learning and visualization | [PCA, clustering, t-SNE and UMAP](../reading/ml-unsupervised.md); [NumPy, Pandas, data contracts and visual exploration](../reading/arrays-data.md) | Use PCA, K-means, hierarchical/DBSCAN/spectral clustering, t-SNE/UMAP and clear plots. |
+| Unsupervised learning and visualization | [PCA, clustering, t-SNE and UMAP](../reading/ml-unsupervised.md); [NumPy, Pandas, data contracts and visual exploration](../reading/arrays-data.md) · [HDBSCAN](../../readings/ml-hdbscan.md) | Use PCA, K-means, hierarchical/DBSCAN/spectral clustering, t-SNE/UMAP and clear plots. |
 
 ## Practical work
 

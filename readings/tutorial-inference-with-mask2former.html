@@ -1,0 +1,271 @@
+<!doctype html><html lang="en" data-notebook-render><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Inference with Mask2Former</title><style>
+body{max-width:860px;margin:auto;padding:20px;font:18px/1.65 system-ui,sans-serif;color:#182c40}
+a{color:#065987}img,video{max-width:100%;height:auto}pre,math[display=block],table{overflow:auto;display:block}
+pre{background:#f1f6fa;padding:15px;font:15px/1.5 monospace}
+th,td{padding:6px 12px;border:1px solid #bbb}table{border-collapse:collapse}
+summary{cursor:pointer;color:#065987}blockquote{margin:12px 0;padding:8px 18px;background:#eff6fa}
+h1,h2,h3{line-height:1.25}html{overflow-wrap:anywhere}iframe{width:100%;border:0;height:680px}
+</style></head><body>
+<!-- lesson-nav -->
+<nav aria-label="Reading order" style="font:16px/1.6 system-ui;text-align:center;padding:16px 4px"><a href="README.html">Contents</a></nav>
+<!-- /lesson-nav -->
+<main><blockquote>
+<p><a href="README.html">Reading index</a> · <a href="https://github.com/NielsRogge/Transformers-Tutorials/blob/be5b7d64998abf7adf2f943f22053437cd10f7b1/Mask2Former/Inference_with_Mask2Former.ipynb">Original</a> · <a href="https://github.com/NielsRogge/Transformers-Tutorials/blob/be5b7d64998abf7adf2f943f22053437cd10f7b1/Mask2Former/Inference_with_Mask2Former.ipynb">Pinned source</a><br> Niels Rogge · MIT · <a href="licenses/Transformers-Tutorials-LICENSE.txt">LICENSE</a><br> Markdown edition. Formatting and resource links converted for this collection.</p>
+</blockquote>
+<hr />
+<p><a href="https://colab.research.google.com/github/NielsRogge/Transformers-Tutorials/blob/master/Mask2Former/Inference_with_Mask2Former.ipynb" target="_parent"><img src="media/a590b05e22690c59d120ad56.svg" alt="Open In Colab"/></a></p>
+<h1 id="inference-with-mask2former">Inference with Mask2Former</h1>
+<p><a href="https://huggingface.co/docs/transformers/main/en/model_doc/mask2former">Mask2Former</a> is a very nice new model from Meta AI, capable of solving any type of image segmentation (whether it's instance, semantic or panoptic segmentation) using the same architecture. The model improves upon <a href="https://huggingface.co/docs/transformers/model_doc/detr">DETR</a> and <a href="https://huggingface.co/docs/transformers/model_doc/maskformer">MaskFormer</a> by incorporating masked attention in its Transformer decoder.</p>
+<img src="media/68035dee0f17c1423908671a.jpg" alt="drawing" width="500"/>
+
+<p>In this notebook, we'll illustrate inference with this model (i.e. making predictions on a new image) for panoptic, semantic and instance segmentation.</p>
+<h2 id="set-up-environment">Set-up environment</h2>
+<p>First, we install 🤗 Transformers. We install from Github here since the Mask2Former model is brand new at the time of writing.</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="op">!</span>pip install <span class="op">-</span>q git<span class="op">+</span>https:<span class="op">//</span>github.com<span class="op">/</span>huggingface<span class="op">/</span>transformers.git</span></code></pre></div>
+<pre class="text"><code>  Installing build dependencies ... done
+  Getting requirements to build wheel ... done
+  Preparing metadata (pyproject.toml) ... done
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 7.6/7.6 MB 67.7 MB/s eta 0:00:00
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 182.4/182.4 KB 14.8 MB/s eta 0:00:00
+  Building wheel for transformers (pyproject.toml) ... done</code></pre>
+<h2 id="define-model">Define model</h2>
+<p>Next, we instantiate a Mask2Former model from the <a href="https://huggingface.co/models?other=mask2former">hub</a>, along with its image processor.</p>
+<p>Note that the authors open-sourced many checkpoints, trained on instance, semantic and panoptic segmentation datasets. Here we load a Mask2Former checkpoint trained on the COCO-panoptic dataset.</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> transformers <span class="im">import</span> AutoImageProcessor, Mask2FormerForUniversalSegmentation</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>processor <span class="op">=</span> AutoImageProcessor.from_pretrained(<span class="st">&quot;facebook/mask2former-swin-base-coco-panoptic&quot;</span>)</span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>model <span class="op">=</span> Mask2FormerForUniversalSegmentation.from_pretrained(<span class="st">&quot;facebook/mask2former-swin-base-coco-panoptic&quot;</span>)</span></code></pre></div>
+<pre class="text"><code>Downloading:   0%|          | 0.00/537 [00:00&lt;?, ?B/s]</code></pre>
+<pre class="text"><code>Downloading:   0%|          | 0.00/9.12k [00:00&lt;?, ?B/s]</code></pre>
+<pre class="text"><code>Downloading:   0%|          | 0.00/432M [00:00&lt;?, ?B/s]</code></pre>
+<h2 id="load-image">Load image</h2>
+<p>I usually run inference on the cats image. It's part of the COCO dataset 🐈.</p>
+<div class="sourceCode" id="cb7"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> PIL <span class="im">import</span> Image</span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> requests</span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>url <span class="op">=</span> <span class="st">&#39;http://images.cocodataset.org/val2017/000000039769.jpg&#39;</span></span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>image <span class="op">=</span> Image.<span class="bu">open</span>(requests.get(url, stream<span class="op">=</span><span class="va">True</span>).raw)</span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>image</span></code></pre></div>
+<p><img src="media/cf6f3c4befa148732c7453e0.png" /></p>
+<p>We prepare the image for the model using the image processor.</p>
+<div class="sourceCode" id="cb8"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>inputs <span class="op">=</span> processor(images<span class="op">=</span>image, return_tensors<span class="op">=</span><span class="st">&quot;pt&quot;</span>)</span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> k,v <span class="kw">in</span> inputs.items():</span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>  <span class="bu">print</span>(k,v.shape)</span></code></pre></div>
+<pre class="text"><code>pixel_values torch.Size([1, 3, 384, 384])
+pixel_mask torch.Size([1, 384, 384])</code></pre>
+<h2 id="forward-pass">Forward pass</h2>
+<p>Next, we can forward the <code>pixel_values</code> and <code>pixel_mask</code> through the model. We use the <code>torch.no_grad()</code> context manager as we don't need gradients to be computed (this is only useful when training a model). This will save us a lot of memory.</p>
+<div class="sourceCode" id="cb10"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> torch</span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a><span class="cf">with</span> torch.no_grad():</span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a>  outputs <span class="op">=</span> model(<span class="op">**</span>inputs)</span></code></pre></div>
+<h2 id="visualize">Visualize</h2>
+<p>For visualization, we can postprocess the outputs of the model. In case of panoptic segmentation, the model predicts 2 things per image: 1) a segmentation map 2) a corresponding segments_info (which contains more information regarding the segments in the segmentation map).</p>
+<div class="sourceCode" id="cb11"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="co"># you can pass them to processor for postprocessing</span></span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>results <span class="op">=</span> processor.post_process_panoptic_segmentation(outputs, target_sizes<span class="op">=</span>[image.size[::<span class="op">-</span><span class="dv">1</span>]])[<span class="dv">0</span>]</span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(results.keys())</span></code></pre></div>
+<pre class="text"><code>`label_ids_to_fuse` unset. No instance will be fused.</code></pre>
+<pre class="text"><code>dict_keys([&#39;segmentation&#39;, &#39;segments_info&#39;])</code></pre>
+<div class="sourceCode" id="cb14"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> segment <span class="kw">in</span> results[<span class="st">&#39;segments_info&#39;</span>]:</span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a>  <span class="bu">print</span>(segment)</span></code></pre></div>
+<pre class="text"><code>{&#39;id&#39;: 1, &#39;label_id&#39;: 15, &#39;was_fused&#39;: False, &#39;score&#39;: 0.998756}
+{&#39;id&#39;: 2, &#39;label_id&#39;: 15, &#39;was_fused&#39;: False, &#39;score&#39;: 0.997873}
+{&#39;id&#39;: 3, &#39;label_id&#39;: 65, &#39;was_fused&#39;: False, &#39;score&#39;: 0.997116}
+{&#39;id&#39;: 4, &#39;label_id&#39;: 65, &#39;was_fused&#39;: False, &#39;score&#39;: 0.974273}
+{&#39;id&#39;: 5, &#39;label_id&#39;: 57, &#39;was_fused&#39;: False, &#39;score&#39;: 0.956032}</code></pre>
+<p>In this case, the model has recognized 5 different segments in the image.</p>
+<div class="sourceCode" id="cb16"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a>segment_to_label <span class="op">=</span> {segment[<span class="st">&#39;id&#39;</span>]: segment[<span class="st">&#39;label_id&#39;</span>] <span class="cf">for</span> segment <span class="kw">in</span> results[<span class="st">&quot;segments_info&quot;</span>]}</span>
+<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(segment_to_label)</span></code></pre></div>
+<pre class="text"><code>{1: 15, 2: 15, 3: 65, 4: 65, 5: 57}</code></pre>
+<p>Let's visualize the binary mask of the first segment:</p>
+<div class="sourceCode" id="cb18"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb18-3"><a href="#cb18-3" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> get_mask(segment_id):</span>
+<span id="cb18-4"><a href="#cb18-4" aria-hidden="true" tabindex="-1"></a>  <span class="bu">print</span>(<span class="st">&quot;Visualizing mask for:&quot;</span>, model.config.id2label[segment_to_label[segment_id]])</span>
+<span id="cb18-5"><a href="#cb18-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb18-6"><a href="#cb18-6" aria-hidden="true" tabindex="-1"></a>  mask <span class="op">=</span> (results[<span class="st">&#39;segmentation&#39;</span>].numpy() <span class="op">==</span> segment_id)</span>
+<span id="cb18-7"><a href="#cb18-7" aria-hidden="true" tabindex="-1"></a>  visual_mask <span class="op">=</span> (mask <span class="op">*</span> <span class="dv">255</span>).astype(np.uint8)</span>
+<span id="cb18-8"><a href="#cb18-8" aria-hidden="true" tabindex="-1"></a>  visual_mask <span class="op">=</span> Image.fromarray(visual_mask)</span>
+<span id="cb18-9"><a href="#cb18-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb18-10"><a href="#cb18-10" aria-hidden="true" tabindex="-1"></a>  <span class="cf">return</span> visual_mask</span>
+<span id="cb18-11"><a href="#cb18-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb18-12"><a href="#cb18-12" aria-hidden="true" tabindex="-1"></a><span class="co"># note: segment with id == 0 means &quot;background&quot;,</span></span>
+<span id="cb18-13"><a href="#cb18-13" aria-hidden="true" tabindex="-1"></a><span class="co"># so we visualize segment with id == 1 here</span></span>
+<span id="cb18-14"><a href="#cb18-14" aria-hidden="true" tabindex="-1"></a>get_mask(segment_id<span class="op">=</span><span class="dv">1</span>)</span></code></pre></div>
+<pre class="text"><code>Visualizing mask for: cat</code></pre>
+<p><img src="media/de63e09ac1525e5bd47a0044.png" /></p>
+<p>We can create a single visualization for all segments:</p>
+<div class="sourceCode" id="cb20"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> collections <span class="im">import</span> defaultdict</span>
+<span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> matplotlib.pyplot <span class="im">as</span> plt</span>
+<span id="cb20-3"><a href="#cb20-3" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> matplotlib.patches <span class="im">as</span> mpatches</span>
+<span id="cb20-4"><a href="#cb20-4" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> matplotlib <span class="im">import</span> cm</span>
+<span id="cb20-5"><a href="#cb20-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb20-6"><a href="#cb20-6" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> draw_panoptic_segmentation(segmentation, segments_info):</span>
+<span id="cb20-7"><a href="#cb20-7" aria-hidden="true" tabindex="-1"></a>    <span class="co"># get the used color map</span></span>
+<span id="cb20-8"><a href="#cb20-8" aria-hidden="true" tabindex="-1"></a>    viridis <span class="op">=</span> cm.get_cmap(<span class="st">&#39;viridis&#39;</span>, torch.<span class="bu">max</span>(segmentation))</span>
+<span id="cb20-9"><a href="#cb20-9" aria-hidden="true" tabindex="-1"></a>    fig, ax <span class="op">=</span> plt.subplots()</span>
+<span id="cb20-10"><a href="#cb20-10" aria-hidden="true" tabindex="-1"></a>    ax.imshow(segmentation)</span>
+<span id="cb20-11"><a href="#cb20-11" aria-hidden="true" tabindex="-1"></a>    instances_counter <span class="op">=</span> defaultdict(<span class="bu">int</span>)</span>
+<span id="cb20-12"><a href="#cb20-12" aria-hidden="true" tabindex="-1"></a>    handles <span class="op">=</span> []</span>
+<span id="cb20-13"><a href="#cb20-13" aria-hidden="true" tabindex="-1"></a>    <span class="co"># for each segment, draw its legend</span></span>
+<span id="cb20-14"><a href="#cb20-14" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> segment <span class="kw">in</span> segments_info:</span>
+<span id="cb20-15"><a href="#cb20-15" aria-hidden="true" tabindex="-1"></a>        segment_id <span class="op">=</span> segment[<span class="st">&#39;id&#39;</span>]</span>
+<span id="cb20-16"><a href="#cb20-16" aria-hidden="true" tabindex="-1"></a>        segment_label_id <span class="op">=</span> segment[<span class="st">&#39;label_id&#39;</span>]</span>
+<span id="cb20-17"><a href="#cb20-17" aria-hidden="true" tabindex="-1"></a>        segment_label <span class="op">=</span> model.config.id2label[segment_label_id]</span>
+<span id="cb20-18"><a href="#cb20-18" aria-hidden="true" tabindex="-1"></a>        label <span class="op">=</span> <span class="ss">f&quot;</span><span class="sc">{</span>segment_label<span class="sc">}</span><span class="ss">-</span><span class="sc">{</span>instances_counter[segment_label_id]<span class="sc">}</span><span class="ss">&quot;</span></span>
+<span id="cb20-19"><a href="#cb20-19" aria-hidden="true" tabindex="-1"></a>        instances_counter[segment_label_id] <span class="op">+=</span> <span class="dv">1</span></span>
+<span id="cb20-20"><a href="#cb20-20" aria-hidden="true" tabindex="-1"></a>        color <span class="op">=</span> viridis(segment_id)</span>
+<span id="cb20-21"><a href="#cb20-21" aria-hidden="true" tabindex="-1"></a>        handles.append(mpatches.Patch(color<span class="op">=</span>color, label<span class="op">=</span>label))</span>
+<span id="cb20-22"><a href="#cb20-22" aria-hidden="true" tabindex="-1"></a>        </span>
+<span id="cb20-23"><a href="#cb20-23" aria-hidden="true" tabindex="-1"></a>    ax.legend(handles<span class="op">=</span>handles)</span>
+<span id="cb20-24"><a href="#cb20-24" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb20-25"><a href="#cb20-25" aria-hidden="true" tabindex="-1"></a>draw_panoptic_segmentation(<span class="op">**</span>results)</span></code></pre></div>
+<p><img src="media/46f27247dfeee85b76a060b0.png" /></p>
+<p>Here, we can see that the model is capable of detecting the individual cats and remotes in the image. Semantic segmentation on the other hand would just create a single mask for the "cat" category.</p>
+<h2 id="inference-semantic-segmentation">Inference (semantic segmentation)</h2>
+<p>We can do the same as above, but with a checkpoint fine-tuned on a semantic segmentation dataset (in this case, CityScapes).</p>
+<div class="sourceCode" id="cb21"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> transformers <span class="im">import</span> AutoImageProcessor, Mask2FormerForUniversalSegmentation</span>
+<span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb21-3"><a href="#cb21-3" aria-hidden="true" tabindex="-1"></a>processor <span class="op">=</span> AutoImageProcessor.from_pretrained(<span class="st">&quot;facebook/mask2former-swin-small-cityscapes-semantic&quot;</span>)</span>
+<span id="cb21-4"><a href="#cb21-4" aria-hidden="true" tabindex="-1"></a>model <span class="op">=</span> Mask2FormerForUniversalSegmentation.from_pretrained(<span class="st">&quot;facebook/mask2former-swin-small-cityscapes-semantic&quot;</span>)</span></code></pre></div>
+<pre class="text"><code>Downloading:   0%|          | 0.00/536 [00:00&lt;?, ?B/s]</code></pre>
+<pre class="text"><code>Downloading:   0%|          | 0.00/77.3k [00:00&lt;?, ?B/s]</code></pre>
+<pre class="text"><code>Downloading:   0%|          | 0.00/276M [00:00&lt;?, ?B/s]</code></pre>
+<p>Let's load an image from the CityScapes dataset.</p>
+<div class="sourceCode" id="cb25"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> PIL <span class="im">import</span> Image</span>
+<span id="cb25-2"><a href="#cb25-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> requests</span>
+<span id="cb25-3"><a href="#cb25-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb25-4"><a href="#cb25-4" aria-hidden="true" tabindex="-1"></a>url <span class="op">=</span> <span class="st">&#39;https://cdn-media.huggingface.co/Inference-API/Sample-results-on-the-Cityscapes-dataset-The-above-images-show-how-our-method-can-handle.png&#39;</span></span>
+<span id="cb25-5"><a href="#cb25-5" aria-hidden="true" tabindex="-1"></a>image <span class="op">=</span> Image.<span class="bu">open</span>(requests.get(url, stream<span class="op">=</span><span class="va">True</span>).raw)</span>
+<span id="cb25-6"><a href="#cb25-6" aria-hidden="true" tabindex="-1"></a>image</span></code></pre></div>
+<p><img src="media/385badbcde1ce2992baefcea.png" /></p>
+<div class="sourceCode" id="cb26"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb26-1"><a href="#cb26-1" aria-hidden="true" tabindex="-1"></a>inputs <span class="op">=</span> processor(images<span class="op">=</span>image, return_tensors<span class="op">=</span><span class="st">&quot;pt&quot;</span>)</span>
+<span id="cb26-2"><a href="#cb26-2" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> k,v <span class="kw">in</span> inputs.items():</span>
+<span id="cb26-3"><a href="#cb26-3" aria-hidden="true" tabindex="-1"></a>  <span class="bu">print</span>(k,v.shape)</span></code></pre></div>
+<pre class="text"><code>pixel_values torch.Size([1, 3, 384, 384])
+pixel_mask torch.Size([1, 384, 384])</code></pre>
+<div class="sourceCode" id="cb28"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb28-1"><a href="#cb28-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> torch</span>
+<span id="cb28-2"><a href="#cb28-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb28-3"><a href="#cb28-3" aria-hidden="true" tabindex="-1"></a><span class="co"># forward pass</span></span>
+<span id="cb28-4"><a href="#cb28-4" aria-hidden="true" tabindex="-1"></a><span class="cf">with</span> torch.no_grad():</span>
+<span id="cb28-5"><a href="#cb28-5" aria-hidden="true" tabindex="-1"></a>  outputs <span class="op">=</span> model(<span class="op">**</span>inputs)</span></code></pre></div>
+<div class="sourceCode" id="cb29"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb29-1"><a href="#cb29-1" aria-hidden="true" tabindex="-1"></a><span class="co"># you can pass them to processor for postprocessing</span></span>
+<span id="cb29-2"><a href="#cb29-2" aria-hidden="true" tabindex="-1"></a>predicted_map <span class="op">=</span> processor.post_process_semantic_segmentation(outputs, target_sizes<span class="op">=</span>[image.size[::<span class="op">-</span><span class="dv">1</span>]])[<span class="dv">0</span>]</span>
+<span id="cb29-3"><a href="#cb29-3" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(predicted_map.shape)</span></code></pre></div>
+<pre class="text"><code>torch.Size([338, 676])</code></pre>
+<p>We can draw the semantic segmentation map (with one label per pixel) over the image:</p>
+<div class="sourceCode" id="cb31"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb31-1"><a href="#cb31-1" aria-hidden="true" tabindex="-1"></a><span class="co"># generate random color palette, which maps each class to a RGB value</span></span>
+<span id="cb31-2"><a href="#cb31-2" aria-hidden="true" tabindex="-1"></a>color_palette <span class="op">=</span> [<span class="bu">list</span>(np.random.choice(<span class="bu">range</span>(<span class="dv">256</span>), size<span class="op">=</span><span class="dv">3</span>)) <span class="cf">for</span> _ <span class="kw">in</span> <span class="bu">range</span>(<span class="bu">len</span>(model.config.id2label))]</span>
+<span id="cb31-3"><a href="#cb31-3" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(color_palette)</span></code></pre></div>
+<pre class="text"><code>[[194, 131, 19], [8, 173, 172], [161, 129, 38], [139, 103, 18], [42, 23, 224], [210, 252, 132], [117, 203, 202], [182, 144, 101], [23, 162, 63], [11, 12, 193], [234, 162, 142], [17, 205, 254], [186, 59, 235], [91, 65, 83], [23, 146, 236], [222, 224, 240], [147, 233, 35], [241, 211, 153], [77, 59, 114]]</code></pre>
+<div class="sourceCode" id="cb33"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb33-1"><a href="#cb33-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> torch <span class="im">import</span> nn</span>
+<span id="cb33-2"><a href="#cb33-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb33-3"><a href="#cb33-3" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> matplotlib.pyplot <span class="im">as</span> plt</span>
+<span id="cb33-4"><a href="#cb33-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb33-5"><a href="#cb33-5" aria-hidden="true" tabindex="-1"></a>seg <span class="op">=</span> predicted_map</span>
+<span id="cb33-6"><a href="#cb33-6" aria-hidden="true" tabindex="-1"></a>color_seg <span class="op">=</span> np.zeros((seg.shape[<span class="dv">0</span>], seg.shape[<span class="dv">1</span>], <span class="dv">3</span>), dtype<span class="op">=</span>np.uint8) <span class="co"># height, width, 3</span></span>
+<span id="cb33-7"><a href="#cb33-7" aria-hidden="true" tabindex="-1"></a>palette <span class="op">=</span> np.array(color_palette)</span>
+<span id="cb33-8"><a href="#cb33-8" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> label, color <span class="kw">in</span> <span class="bu">enumerate</span>(palette):</span>
+<span id="cb33-9"><a href="#cb33-9" aria-hidden="true" tabindex="-1"></a>    color_seg[seg <span class="op">==</span> label, :] <span class="op">=</span> color</span>
+<span id="cb33-10"><a href="#cb33-10" aria-hidden="true" tabindex="-1"></a><span class="co"># Convert to BGR</span></span>
+<span id="cb33-11"><a href="#cb33-11" aria-hidden="true" tabindex="-1"></a>color_seg <span class="op">=</span> color_seg[..., ::<span class="op">-</span><span class="dv">1</span>]</span>
+<span id="cb33-12"><a href="#cb33-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb33-13"><a href="#cb33-13" aria-hidden="true" tabindex="-1"></a><span class="co"># Show image + mask</span></span>
+<span id="cb33-14"><a href="#cb33-14" aria-hidden="true" tabindex="-1"></a>img <span class="op">=</span> np.array(image) <span class="op">*</span> <span class="fl">0.5</span> <span class="op">+</span> color_seg <span class="op">*</span> <span class="fl">0.5</span></span>
+<span id="cb33-15"><a href="#cb33-15" aria-hidden="true" tabindex="-1"></a>img <span class="op">=</span> img.astype(np.uint8)</span>
+<span id="cb33-16"><a href="#cb33-16" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb33-17"><a href="#cb33-17" aria-hidden="true" tabindex="-1"></a>plt.figure(figsize<span class="op">=</span>(<span class="dv">15</span>, <span class="dv">10</span>))</span>
+<span id="cb33-18"><a href="#cb33-18" aria-hidden="true" tabindex="-1"></a>plt.imshow(img)</span>
+<span id="cb33-19"><a href="#cb33-19" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code></pre></div>
+<p><img src="media/f8fc0fff991ea20e40631ca1.png" /></p>
+<h2 id="inference-instance-segmentation">Inference (instance segmentation)</h2>
+<p>Inference for instance segmentation is very similar.</p>
+<div class="sourceCode" id="cb34"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb34-1"><a href="#cb34-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> transformers <span class="im">import</span> AutoImageProcessor, Mask2FormerForUniversalSegmentation</span>
+<span id="cb34-2"><a href="#cb34-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb34-3"><a href="#cb34-3" aria-hidden="true" tabindex="-1"></a>processor <span class="op">=</span> AutoImageProcessor.from_pretrained(<span class="st">&quot;facebook/mask2former-swin-large-coco-instance&quot;</span>)</span>
+<span id="cb34-4"><a href="#cb34-4" aria-hidden="true" tabindex="-1"></a>model <span class="op">=</span> Mask2FormerForUniversalSegmentation.from_pretrained(<span class="st">&quot;facebook/mask2former-swin-large-coco-instance&quot;</span>)</span></code></pre></div>
+<pre class="text"><code>Downloading:   0%|          | 0.00/536 [00:00&lt;?, ?B/s]</code></pre>
+<pre class="text"><code>Downloading:   0%|          | 0.00/79.8k [00:00&lt;?, ?B/s]</code></pre>
+<pre class="text"><code>Downloading:   0%|          | 0.00/866M [00:00&lt;?, ?B/s]</code></pre>
+<div class="sourceCode" id="cb38"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb38-1"><a href="#cb38-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> PIL <span class="im">import</span> Image</span>
+<span id="cb38-2"><a href="#cb38-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> requests</span>
+<span id="cb38-3"><a href="#cb38-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb38-4"><a href="#cb38-4" aria-hidden="true" tabindex="-1"></a>url <span class="op">=</span> <span class="st">&#39;http://images.cocodataset.org/val2017/000000039769.jpg&#39;</span></span>
+<span id="cb38-5"><a href="#cb38-5" aria-hidden="true" tabindex="-1"></a>image <span class="op">=</span> Image.<span class="bu">open</span>(requests.get(url, stream<span class="op">=</span><span class="va">True</span>).raw)</span>
+<span id="cb38-6"><a href="#cb38-6" aria-hidden="true" tabindex="-1"></a>image</span></code></pre></div>
+<p><img src="media/cf6f3c4befa148732c7453e0.png" /></p>
+<div class="sourceCode" id="cb39"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb39-1"><a href="#cb39-1" aria-hidden="true" tabindex="-1"></a>inputs <span class="op">=</span> processor(images<span class="op">=</span>image, return_tensors<span class="op">=</span><span class="st">&quot;pt&quot;</span>)</span>
+<span id="cb39-2"><a href="#cb39-2" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> k,v <span class="kw">in</span> inputs.items():</span>
+<span id="cb39-3"><a href="#cb39-3" aria-hidden="true" tabindex="-1"></a>  <span class="bu">print</span>(k,v.shape)</span></code></pre></div>
+<pre class="text"><code>pixel_values torch.Size([1, 3, 384, 384])
+pixel_mask torch.Size([1, 384, 384])</code></pre>
+<div class="sourceCode" id="cb41"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb41-1"><a href="#cb41-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> torch</span>
+<span id="cb41-2"><a href="#cb41-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb41-3"><a href="#cb41-3" aria-hidden="true" tabindex="-1"></a><span class="co"># forward pass</span></span>
+<span id="cb41-4"><a href="#cb41-4" aria-hidden="true" tabindex="-1"></a><span class="cf">with</span> torch.no_grad():</span>
+<span id="cb41-5"><a href="#cb41-5" aria-hidden="true" tabindex="-1"></a>  outputs <span class="op">=</span> model(<span class="op">**</span>inputs)</span></code></pre></div>
+<div class="sourceCode" id="cb42"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb42-1"><a href="#cb42-1" aria-hidden="true" tabindex="-1"></a>outputs.keys()</span></code></pre></div>
+<pre class="text"><code>odict_keys([&#39;class_queries_logits&#39;, &#39;masks_queries_logits&#39;, &#39;auxiliary_logits&#39;, &#39;encoder_last_hidden_state&#39;, &#39;pixel_decoder_last_hidden_state&#39;, &#39;transformer_decoder_last_hidden_state&#39;])</code></pre>
+<div class="sourceCode" id="cb44"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb44-1"><a href="#cb44-1" aria-hidden="true" tabindex="-1"></a>torch.where(outputs.class_queries_logits.argmax(<span class="op">-</span><span class="dv">1</span>) <span class="op">==</span> <span class="dv">65</span>)</span></code></pre></div>
+<pre class="text"><code>(tensor([0, 0]), tensor([160, 189]))</code></pre>
+<div class="sourceCode" id="cb46"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb46-1"><a href="#cb46-1" aria-hidden="true" tabindex="-1"></a>outputs.masks_queries_logits[:,<span class="dv">160</span>,:,:]</span></code></pre></div>
+<pre class="text"><code>tensor([[[-57.3604, -52.2746, -55.8455,  ..., -39.2038, -39.7636, -34.8473],
+         [-52.4945, -44.0748, -46.1515,  ..., -36.1673, -37.7079, -36.1623],
+         [-47.0700, -43.9511, -46.3370,  ..., -36.8733, -37.5107, -33.8299],
+         ...,
+         [-42.7252, -33.3796, -30.8705,  ..., -27.8720, -29.3124, -32.5045],
+         [-42.6496, -35.6148, -31.9487,  ..., -28.3470, -30.6528, -41.5679],
+         [-48.2212, -46.5961, -43.7919,  ..., -30.5302, -33.8670, -28.0399]]])</code></pre>
+<div class="sourceCode" id="cb48"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb48-1"><a href="#cb48-1" aria-hidden="true" tabindex="-1"></a><span class="co"># you can pass them to processor for postprocessing</span></span>
+<span id="cb48-2"><a href="#cb48-2" aria-hidden="true" tabindex="-1"></a>results <span class="op">=</span> processor.post_process_instance_segmentation(outputs, target_sizes<span class="op">=</span>[image.size[::<span class="op">-</span><span class="dv">1</span>]], threshold<span class="op">=</span><span class="fl">0.9</span>)[<span class="dv">0</span>]</span>
+<span id="cb48-3"><a href="#cb48-3" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(results.keys())</span></code></pre></div>
+<pre class="text"><code>dict_keys([&#39;segmentation&#39;, &#39;segments_info&#39;])</code></pre>
+<div class="sourceCode" id="cb50"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb50-1"><a href="#cb50-1" aria-hidden="true" tabindex="-1"></a>results[<span class="st">&#39;segmentation&#39;</span>]</span></code></pre></div>
+<pre class="text"><code>tensor([[2, 2, 2,  ..., 2, 2, 2],
+        [2, 2, 2,  ..., 2, 2, 2],
+        [2, 2, 2,  ..., 2, 2, 2],
+        ...,
+        [2, 2, 2,  ..., 2, 2, 2],
+        [2, 2, 2,  ..., 2, 2, 2],
+        [2, 2, 2,  ..., 2, 2, 2]], dtype=torch.int32)</code></pre>
+<div class="sourceCode" id="cb52"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb52-1"><a href="#cb52-1" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> segment <span class="kw">in</span> results[<span class="st">&#39;segments_info&#39;</span>]:</span>
+<span id="cb52-2"><a href="#cb52-2" aria-hidden="true" tabindex="-1"></a>  <span class="bu">print</span>(segment)</span></code></pre></div>
+<pre class="text"><code>{&#39;id&#39;: 1, &#39;label_id&#39;: 15, &#39;was_fused&#39;: False, &#39;score&#39;: 0.990473}
+{&#39;id&#39;: 2, &#39;label_id&#39;: 57, &#39;was_fused&#39;: False, &#39;score&#39;: 0.963791}
+{&#39;id&#39;: 3, &#39;label_id&#39;: 15, &#39;was_fused&#39;: False, &#39;score&#39;: 0.995871}
+{&#39;id&#39;: 4, &#39;label_id&#39;: 65, &#39;was_fused&#39;: False, &#39;score&#39;: 0.968681}
+{&#39;id&#39;: 5, &#39;label_id&#39;: 65, &#39;was_fused&#39;: False, &#39;score&#39;: 0.996843}</code></pre>
+<div class="sourceCode" id="cb54"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb54-1"><a href="#cb54-1" aria-hidden="true" tabindex="-1"></a>segment_to_label <span class="op">=</span> {segment[<span class="st">&#39;id&#39;</span>]: segment[<span class="st">&#39;label_id&#39;</span>] <span class="cf">for</span> segment <span class="kw">in</span> results[<span class="st">&quot;segments_info&quot;</span>]}</span>
+<span id="cb54-2"><a href="#cb54-2" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(segment_to_label)</span></code></pre></div>
+<pre class="text"><code>{1: 15, 2: 57, 3: 15, 4: 65, 5: 65}</code></pre>
+<div class="sourceCode" id="cb56"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb56-1"><a href="#cb56-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb56-2"><a href="#cb56-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb56-3"><a href="#cb56-3" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> get_mask(segment_id):</span>
+<span id="cb56-4"><a href="#cb56-4" aria-hidden="true" tabindex="-1"></a>  <span class="bu">print</span>(<span class="st">&quot;Visualizing mask for:&quot;</span>, model.config.id2label[segment_to_label[segment_id]])</span>
+<span id="cb56-5"><a href="#cb56-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb56-6"><a href="#cb56-6" aria-hidden="true" tabindex="-1"></a>  mask <span class="op">=</span> (results[<span class="st">&#39;segmentation&#39;</span>].numpy() <span class="op">==</span> segment_id)</span>
+<span id="cb56-7"><a href="#cb56-7" aria-hidden="true" tabindex="-1"></a>  visual_mask <span class="op">=</span> (mask <span class="op">*</span> <span class="dv">255</span>).astype(np.uint8)</span>
+<span id="cb56-8"><a href="#cb56-8" aria-hidden="true" tabindex="-1"></a>  visual_mask <span class="op">=</span> Image.fromarray(visual_mask)</span>
+<span id="cb56-9"><a href="#cb56-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb56-10"><a href="#cb56-10" aria-hidden="true" tabindex="-1"></a>  <span class="cf">return</span> visual_mask</span>
+<span id="cb56-11"><a href="#cb56-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb56-12"><a href="#cb56-12" aria-hidden="true" tabindex="-1"></a><span class="co"># note: segment with id == 0 means &quot;background&quot;,</span></span>
+<span id="cb56-13"><a href="#cb56-13" aria-hidden="true" tabindex="-1"></a><span class="co"># so we visualize segment with id == 1 here</span></span>
+<span id="cb56-14"><a href="#cb56-14" aria-hidden="true" tabindex="-1"></a>get_mask(segment_id<span class="op">=</span><span class="dv">1</span>)</span></code></pre></div>
+<pre class="text"><code>Visualizing mask for: cat</code></pre>
+<p><img src="media/3b1adcc8bb9328935449b19c.png" /></p>
+<div class="sourceCode" id="cb58"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb58-1"><a href="#cb58-1" aria-hidden="true" tabindex="-1"></a>get_mask(segment_id<span class="op">=</span><span class="dv">2</span>)</span></code></pre></div>
+<pre class="text"><code>Visualizing mask for: sofa</code></pre>
+<p><img src="media/d042c58222756e9958b9895c.png" /></p>
+<div class="sourceCode" id="cb60"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb60-1"><a href="#cb60-1" aria-hidden="true" tabindex="-1"></a>get_mask(segment_id<span class="op">=</span><span class="dv">3</span>)</span></code></pre></div>
+<pre class="text"><code>Visualizing mask for: cat</code></pre>
+<p><img src="media/16199471824a0e10672ab2dd.png" /></p>
+<div class="sourceCode" id="cb62"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb62-1"><a href="#cb62-1" aria-hidden="true" tabindex="-1"></a>get_mask(segment_id<span class="op">=</span><span class="dv">4</span>)</span></code></pre></div>
+<pre class="text"><code>Visualizing mask for: remote</code></pre>
+<p><img src="media/00ca7437ab295b3453217b2b.png" /></p>
+<div class="sourceCode" id="cb64"><pre class="sourceCode python"><code class="sourceCode python"></code></pre></div>
+</main>
+<!-- lesson-nav -->
+<nav aria-label="Reading order" style="font:16px/1.6 system-ui;text-align:center;padding:16px 4px"><a href="README.html">Contents</a></nav>
+<!-- /lesson-nav -->
+</body></html>

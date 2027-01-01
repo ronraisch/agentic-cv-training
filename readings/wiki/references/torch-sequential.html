@@ -1,0 +1,146 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Sequential</title>
+<link rel="stylesheet" href="../reader.css"><script defer src="../related.js"></script><script defer src="../reader.js" data-stage="Reference"></script></head>
+<body><main><p><a href="../../README.html">Reading index</a> · <a href="https://docs.pytorch.org/docs/2.16/generated/torch.nn.Sequential.html">Original online</a> · docs.pytorch.org</p>
+<section id="sequential">
+<h1>Sequential</h1>
+<dl class="py class">
+<dt class="sig sig-object py" id="torch.nn.Sequential">
+<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">torch.nn.</span></span><span class="sig-name descname"><span class="pre">Sequential</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">args</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="https://docs.pytorch.org/docs/2.16/generated/torch.nn.Module.html#torch.nn.Module" title="torch.nn.modules.module.Module"><span class="pre">Module</span></a></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/nn/modules/container.py#L59"><span class="viewcode-link"><span class="pre">[source]</span></span></a></dt>
+<dt class="sig sig-object py">
+<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">torch.nn.</span></span><span class="sig-name descname"><span class="pre">Sequential</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">arg</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/library/collections.html#collections.OrderedDict" title="(in Python v3.15)"><span class="pre">OrderedDict</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference internal" href="https://docs.pytorch.org/docs/2.16/generated/torch.nn.Module.html#torch.nn.Module" title="torch.nn.modules.module.Module"><span class="pre">Module</span></a><span class="p"><span class="pre">]</span></span></span></em><span class="sig-paren">)</span></dt>
+<dd><p>A sequential container.</p>
+<p>Modules will be added to it in the order they are passed in the
+constructor. Alternatively, an <code class="docutils literal notranslate"><span class="pre">OrderedDict</span></code> of modules can be
+passed in. The <code class="docutils literal notranslate"><span class="pre">forward()</span></code> method of <code class="docutils literal notranslate"><span class="pre">Sequential</span></code> accepts any
+input and forwards it to the first module it contains. It then
+“chains” outputs to inputs sequentially for each subsequent module,
+finally returning the output of the last module.</p>
+<p>The value a <code class="docutils literal notranslate"><span class="pre">Sequential</span></code> provides over manually calling a sequence
+of modules is that it allows treating the whole container as a
+single module, such that performing a transformation on the
+<code class="docutils literal notranslate"><span class="pre">Sequential</span></code> applies to each of the modules it stores (which are
+each a registered submodule of the <code class="docutils literal notranslate"><span class="pre">Sequential</span></code>).</p>
+<p>What’s the difference between a <code class="docutils literal notranslate"><span class="pre">Sequential</span></code> and a
+<a class="reference internal" href="https://docs.pytorch.org/docs/2.16/generated/torch.nn.ModuleList.html#torch.nn.ModuleList" title="torch.nn.ModuleList"><code class="xref py py-class docutils literal notranslate"><span class="pre">torch.nn.ModuleList</span></code></a>? A <code class="docutils literal notranslate"><span class="pre">ModuleList</span></code> is exactly what it
+sounds like–a list for storing <code class="docutils literal notranslate"><span class="pre">Module</span></code> s! On the other hand,
+the layers in a <code class="docutils literal notranslate"><span class="pre">Sequential</span></code> are connected in a cascading way.</p>
+<p>Example:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span class="c1"># Using Sequential to create a small model. When `model` is run,</span>
+<span class="c1"># input will first be passed to `Conv2d(1,20,5)`. The output of</span>
+<span class="c1"># `Conv2d(1,20,5)` will be used as the input to the first</span>
+<span class="c1"># `ReLU`; the output of the first `ReLU` will become the input</span>
+<span class="c1"># for `Conv2d(20,64,5)`. Finally, the output of</span>
+<span class="c1"># `Conv2d(20,64,5)` will be used as input to the second `ReLU`</span>
+<span class="n">model</span> <span class="o">=</span> <span class="n">nn</span><span class="o">.</span><span class="n">Sequential</span><span class="p">(</span>
+    <span class="n">nn</span><span class="o">.</span><span class="n">Conv2d</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">20</span><span class="p">,</span> <span class="mi">5</span><span class="p">),</span> <span class="n">nn</span><span class="o">.</span><span class="n">ReLU</span><span class="p">(),</span> <span class="n">nn</span><span class="o">.</span><span class="n">Conv2d</span><span class="p">(</span><span class="mi">20</span><span class="p">,</span> <span class="mi">64</span><span class="p">,</span> <span class="mi">5</span><span class="p">),</span> <span class="n">nn</span><span class="o">.</span><span class="n">ReLU</span><span class="p">()</span>
+<span class="p">)</span>
+
+<span class="c1"># Using Sequential with OrderedDict. This is functionally the</span>
+<span class="c1"># same as the above code</span>
+<span class="n">model</span> <span class="o">=</span> <span class="n">nn</span><span class="o">.</span><span class="n">Sequential</span><span class="p">(</span>
+    <span class="n">OrderedDict</span><span class="p">(</span>
+        <span class="p">[</span>
+            <span class="p">(</span><span class="s2">"conv1"</span><span class="p">,</span> <span class="n">nn</span><span class="o">.</span><span class="n">Conv2d</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">20</span><span class="p">,</span> <span class="mi">5</span><span class="p">)),</span>
+            <span class="p">(</span><span class="s2">"relu1"</span><span class="p">,</span> <span class="n">nn</span><span class="o">.</span><span class="n">ReLU</span><span class="p">()),</span>
+            <span class="p">(</span><span class="s2">"conv2"</span><span class="p">,</span> <span class="n">nn</span><span class="o">.</span><span class="n">Conv2d</span><span class="p">(</span><span class="mi">20</span><span class="p">,</span> <span class="mi">64</span><span class="p">,</span> <span class="mi">5</span><span class="p">)),</span>
+            <span class="p">(</span><span class="s2">"relu2"</span><span class="p">,</span> <span class="n">nn</span><span class="o">.</span><span class="n">ReLU</span><span class="p">()),</span>
+        <span class="p">]</span>
+    <span class="p">)</span>
+<span class="p">)</span>
+</pre></div>
+</div>
+<dl class="py method">
+<dt class="sig sig-object py" data-toc="append" id="torch.nn.Sequential.append">
+<span class="sig-name descname"><span class="pre">append</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">module</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/nn/modules/container.py#L262"><span class="viewcode-link"><span class="pre">[source]</span></span></a></dt>
+<dd><p>Append a given module to the end.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>module</strong> (<a class="reference internal" href="https://docs.pytorch.org/docs/2.16/generated/torch.nn.Module.html#torch.nn.Module" title="torch.nn.Module"><em>nn.Module</em></a>) – module to append</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Self" title="(in Python v3.15)"><em>Self</em></a></p>
+</dd>
+</dl>
+<p>Example:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">torch.nn</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">nn</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">n</span> <span class="o">=</span> <span class="n">nn</span><span class="o">.</span><span class="n">Sequential</span><span class="p">(</span><span class="n">nn</span><span class="o">.</span><span class="n">Linear</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">),</span> <span class="n">nn</span><span class="o">.</span><span class="n">Linear</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">))</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">n</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">nn</span><span class="o">.</span><span class="n">Linear</span><span class="p">(</span><span class="mi">3</span><span class="p">,</span> <span class="mi">4</span><span class="p">))</span>
+<span class="go">Sequential(</span>
+<span class="go">    (0): Linear(in_features=1, out_features=2, bias=True)</span>
+<span class="go">    (1): Linear(in_features=2, out_features=3, bias=True)</span>
+<span class="go">    (2): Linear(in_features=3, out_features=4, bias=True)</span>
+<span class="go">)</span>
+</pre></div>
+</div>
+</dd></dl>
+<dl class="py method">
+<dt class="sig sig-object py" data-toc="extend" id="torch.nn.Sequential.extend">
+<span class="sig-name descname"><span class="pre">extend</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">sequential</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/nn/modules/container.py#L315"><span class="viewcode-link"><span class="pre">[source]</span></span></a></dt>
+<dd><p>Extends the current Sequential container with layers from another Sequential container.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>sequential</strong> (<a class="reference internal" href="#torch.nn.Sequential" title="torch.nn.Sequential"><em>Sequential</em></a>) – A Sequential container whose layers will be added to the current container.</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p>Self</p>
+</dd>
+</dl>
+<p>Example:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">torch.nn</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">nn</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">n</span> <span class="o">=</span> <span class="n">nn</span><span class="o">.</span><span class="n">Sequential</span><span class="p">(</span><span class="n">nn</span><span class="o">.</span><span class="n">Linear</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">),</span> <span class="n">nn</span><span class="o">.</span><span class="n">Linear</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">))</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">other</span> <span class="o">=</span> <span class="n">nn</span><span class="o">.</span><span class="n">Sequential</span><span class="p">(</span><span class="n">nn</span><span class="o">.</span><span class="n">Linear</span><span class="p">(</span><span class="mi">3</span><span class="p">,</span> <span class="mi">4</span><span class="p">),</span> <span class="n">nn</span><span class="o">.</span><span class="n">Linear</span><span class="p">(</span><span class="mi">4</span><span class="p">,</span> <span class="mi">5</span><span class="p">))</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">n</span><span class="o">.</span><span class="n">extend</span><span class="p">(</span><span class="n">other</span><span class="p">)</span> <span class="c1"># or `n + other`</span>
+<span class="go">Sequential(</span>
+<span class="go">    (0): Linear(in_features=1, out_features=2, bias=True)</span>
+<span class="go">    (1): Linear(in_features=2, out_features=3, bias=True)</span>
+<span class="go">    (2): Linear(in_features=3, out_features=4, bias=True)</span>
+<span class="go">    (3): Linear(in_features=4, out_features=5, bias=True)</span>
+<span class="go">)</span>
+</pre></div>
+</div>
+</dd></dl>
+<dl class="py method">
+<dt class="sig sig-object py" data-toc="forward" id="torch.nn.Sequential.forward">
+<span class="sig-name descname"><span class="pre">forward</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">input</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/nn/modules/container.py#L254"><span class="viewcode-link"><span class="pre">[source]</span></span></a></dt>
+<dd><p>Runs the forward pass.</p>
+</dd></dl>
+<dl class="py method">
+<dt class="sig sig-object py" data-toc="insert" id="torch.nn.Sequential.insert">
+<span class="sig-name descname"><span class="pre">insert</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">index</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">module</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/nn/modules/container.py#L283"><span class="viewcode-link"><span class="pre">[source]</span></span></a></dt>
+<dd><p>Inserts a module into the Sequential container at the specified index.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>index</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a>) – The index to insert the module.</p></li>
+<li><p><strong>module</strong> (<a class="reference internal" href="https://docs.pytorch.org/docs/2.16/generated/torch.nn.Module.html#torch.nn.Module" title="torch.nn.Module"><em>Module</em></a>) – The module to be inserted.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Self" title="(in Python v3.15)"><em>Self</em></a></p>
+</dd>
+</dl>
+<p>Example:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">torch.nn</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">nn</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">n</span> <span class="o">=</span> <span class="n">nn</span><span class="o">.</span><span class="n">Sequential</span><span class="p">(</span><span class="n">nn</span><span class="o">.</span><span class="n">Linear</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">),</span> <span class="n">nn</span><span class="o">.</span><span class="n">Linear</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">))</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">n</span><span class="o">.</span><span class="n">insert</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">nn</span><span class="o">.</span><span class="n">Linear</span><span class="p">(</span><span class="mi">3</span><span class="p">,</span> <span class="mi">4</span><span class="p">))</span>
+<span class="go">Sequential(</span>
+<span class="go">    (0): Linear(in_features=3, out_features=4, bias=True)</span>
+<span class="go">    (1): Linear(in_features=1, out_features=2, bias=True)</span>
+<span class="go">    (2): Linear(in_features=2, out_features=3, bias=True)</span>
+<span class="go">)</span>
+</pre></div>
+</div>
+</dd></dl>
+<dl class="py method">
+<dt class="sig sig-object py" data-toc="pop" id="torch.nn.Sequential.pop">
+<span class="sig-name descname"><span class="pre">pop</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">key</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/nn/modules/container.py#L181"><span class="viewcode-link"><span class="pre">[source]</span></span></a></dt>
+<dd><p>Pop <code class="docutils literal notranslate"><span class="pre">key</span></code> from self.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference internal" href="https://docs.pytorch.org/docs/2.16/generated/torch.nn.Module.html#torch.nn.Module" title="torch.nn.modules.module.Module"><em>Module</em></a></p>
+</dd>
+</dl>
+</dd></dl>
+</dd></dl>
+</section>
+</main></body></html>

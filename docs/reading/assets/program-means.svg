@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 460 305" font-family="system-ui,sans-serif" font-size="19">
+<title>Columns A, B, C have means 2, 20, 200. Centering leaves opposite values within each column.</title>
+<text x="144" y="21" text-anchor="middle" font-weight="700" fill="#153651">A</text>
+<rect x="90" y="33" width="108" height="40" rx="5" fill="#deebff"/>
+<text x="144.0" y="60.0" text-anchor="middle" font-weight="700" fill="#153651">1</text>
+<rect x="90" y="79" width="108" height="40" rx="5" fill="#deebff"/>
+<text x="144.0" y="106.0" text-anchor="middle" font-weight="700" fill="#153651">3</text>
+<rect x="90" y="139" width="108" height="40" rx="5" fill="#ffe1bc"/>
+<text x="144.0" y="166.0" text-anchor="middle" font-weight="700" fill="#153651">2</text>
+<rect x="90" y="211" width="108" height="40" rx="5" fill="#c3efdf"/>
+<text x="144.0" y="238.0" text-anchor="middle" font-weight="700" fill="#153651">-1</text>
+<rect x="90" y="257" width="108" height="40" rx="5" fill="#c3efdf"/>
+<text x="144.0" y="284.0" text-anchor="middle" font-weight="700" fill="#153651">1</text>
+<text x="266" y="21" text-anchor="middle" font-weight="700" fill="#153651">B</text>
+<rect x="212" y="33" width="108" height="40" rx="5" fill="#deebff"/>
+<text x="266.0" y="60.0" text-anchor="middle" font-weight="700" fill="#153651">10</text>
+<rect x="212" y="79" width="108" height="40" rx="5" fill="#deebff"/>
+<text x="266.0" y="106.0" text-anchor="middle" font-weight="700" fill="#153651">30</text>
+<rect x="212" y="139" width="108" height="40" rx="5" fill="#ffe1bc"/>
+<text x="266.0" y="166.0" text-anchor="middle" font-weight="700" fill="#153651">20</text>
+<rect x="212" y="211" width="108" height="40" rx="5" fill="#c3efdf"/>
+<text x="266.0" y="238.0" text-anchor="middle" font-weight="700" fill="#153651">-10</text>
+<rect x="212" y="257" width="108" height="40" rx="5" fill="#c3efdf"/>
+<text x="266.0" y="284.0" text-anchor="middle" font-weight="700" fill="#153651">10</text>
+<text x="388" y="21" text-anchor="middle" font-weight="700" fill="#153651">C</text>
+<rect x="334" y="33" width="108" height="40" rx="5" fill="#deebff"/>
+<text x="388.0" y="60.0" text-anchor="middle" font-weight="700" fill="#153651">100</text>
+<rect x="334" y="79" width="108" height="40" rx="5" fill="#deebff"/>
+<text x="388.0" y="106.0" text-anchor="middle" font-weight="700" fill="#153651">300</text>
+<rect x="334" y="139" width="108" height="40" rx="5" fill="#ffe1bc"/>
+<text x="388.0" y="166.0" text-anchor="middle" font-weight="700" fill="#153651">200</text>
+<rect x="334" y="211" width="108" height="40" rx="5" fill="#c3efdf"/>
+<text x="388.0" y="238.0" text-anchor="middle" font-weight="700" fill="#153651">-100</text>
+<rect x="334" y="257" width="108" height="40" rx="5" fill="#c3efdf"/>
+<text x="388.0" y="284.0" text-anchor="middle" font-weight="700" fill="#153651">100</text>
+<text x="12" y="60" text-anchor="start" font-weight="700" fill="#153651">101</text>
+<text x="12" y="106" text-anchor="start" font-weight="700" fill="#153651">102</text>
+<text x="12" y="166" text-anchor="start" font-weight="700" fill="#153651">Mean</text>
+<text x="12" y="238" text-anchor="start" font-weight="700" fill="#153651">101</text>
+<text x="12" y="284" text-anchor="start" font-weight="700" fill="#153651">102</text>
+<path d="M8 128 L442 128" stroke="#153651" stroke-width="3"/>
+<text x="12" y="204" text-anchor="start" font-weight="700" fill="#066655">Centered</text>
+</svg>

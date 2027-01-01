@@ -1,0 +1,2 @@
+<!-- after-title -->
+<aside class="first-pass"><strong>Follow one image.</strong> Start with <a href="#matrix-indexing">indexing</a>, <a href="#matrix-aggregation">aggregation</a> and <a href="#transposing-and-reshaping">transpose</a>. Jump to <a href="#images">image channels</a>. For an RGB array of shape (3, 7, 3), find the three values at x = 5, y = 1. Which two axes would you swap to turn rows into columns? Save the language example for later.</aside>

@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Writing good code</title>
 <link rel="stylesheet" href="style.css">
-</head>
+<link rel="stylesheet" href="assets/programs.css"><script defer src="assets/programs.js"></script></head>
 <body>
 <header>
 <nav aria-label="Training navigation"><a href="index.html">All training</a><a href="development.html">Stage syllabus</a><a href="sources.html">Source coverage</a></nav>
@@ -15,31 +15,32 @@
 
 </header>
 <main>
-<p>A teammate reviewing a change should be able to predict what the code does, find where a rule belongs, and check that changing it preserves the rest of the behavior. The same applies to a coding agent working with a limited slice of the repository. Start with names and contracts, then use tests and automated checks to verify the behavior that matters.</p>
+<p>A teammate draws a box around six pixels. The preview shows all six, but the exported crop contains only two. Where would you look first? The two functions can have equally readable names and still disagree about what the last coordinate means.</p>
 
+<figure class="program"><img src="assets/program-box.svg" alt="The same last coordinate (12, 21) includes six pixels under inclusive bounds and two under exclusive bounds."><figcaption>Both readers receive (10, 20, 12, 21). The right reader drops the last row and column. To keep all six pixels it needs an exclusive stop of (13, 22).</figcaption></figure>
+<p>Keep that bug in mind while reading the examples. Look for two kinds of decisions. Some belong to the file format, like whether the last pixel counts. Others belong to the product, like which scores deserve to appear. Both can get duplicated when preview and export evolve separately.</p>
 <details>
 <summary>Jump to a concept</summary>
 <ul>
-<li><a href="#clean-code-fundamentals">Clean-code fundamentals and the original talks</a></li>
-<li><a href="#make-the-contract-visible">Make the contract visible</a></li>
-<li><a href="#hide-complexity-behind-a-small-interface">Hide complexity behind a small interface</a></li>
-<li><a href="#test-the-behavior-that-could-break">Test the behavior that could break</a></li>
-<li><a href="#software-fundamentals-in-the-age-of-ai">Software fundamentals in the age of AI</a></li>
+<li><a href="#clean-code-fundamentals">A change is easier to review when each rule has a home</a></li>
+<li><a href="#make-the-contract-visible">Count the pixels before naming the box coordinates</a></li>
+<li><a href="#hide-complexity-behind-a-small-interface">Convert inclusive endpoints once, where the file enters</a></li>
+<li><a href="#test-the-behavior-that-could-break">A test at exactly 0.50 catches a one-character regression</a></li>
+<li><a href="#software-fundamentals-in-the-age-of-ai">Review an agent’s change through the caller and the saved result</a></li>
 </ul>
 </details>
 
-<h2 id="clean-code-fundamentals">Clean-code fundamentals and the original talks</h2>
-<p>The original training outline pairs two Uncle Bob talks with the shape-rendering exercise. Use them as the starting point for studying readable code and disciplined improvement. The explanations below apply clean-code principles to this course's Python work. <a href="https://youtu.be/7EmboKQH8lM">First original talk</a> · <a href="https://youtu.be/2a_ytyt9sf8">Second original talk</a></p>
-<p>Code is read whenever someone diagnoses a bug, changes a requirement or reviews an implementation. Each unclear name, hidden dependency and duplicated rule adds a question the reader must answer before making a safe change. Good coding practice reduces that investigation. You should be able to follow a normal input through the program and identify where a change belongs.</p>
-
+<h2 id="clean-code-fundamentals">A change is easier to review when each rule has a home</h2>
+<p>The original Uncle Bob talks accompany the shape-rendering exercise. You can work through this review with just the code on this page. <a href="https://youtu.be/7EmboKQH8lM">First original talk</a> · <a href="https://youtu.be/2a_ytyt9sf8">Second original talk</a></p>
+<p>Imagine reviewing <code>crop(a, b)</code>. You need to find both callers before you can even guess which argument holds coordinates. Changing it to <code>crop(image, box)</code> settles that question. The endpoint convention remains invisible. Good names narrow the search, and the interface must settle the rest.</p>
 <h3>Choose names that explain intent</h3>
 <p>A name should help the reader predict what a value means or what a function does. Compare <code>d</code>, <code>elapsed_time</code> and <code>elapsed_seconds</code>. The last name answers both the meaning and unit questions. Use the same word for the same concept throughout a feature, so a saved annotation does not become a label, record and object without an explained distinction.</p>
 <p>Verbs help describe actions, such as <code>load_annotations</code> and <code>save_render</code>. Predicates such as <code>is_inside_image</code> suggest a Boolean answer. A vague name such as <code>process_data</code> often signals that the function's responsibility needs more thought. Rename after understanding its callers, then follow those callers to check that the new name fits every use.</p>
 
 <h3>Give each function a coherent job</h3>
-<p>A function has a coherent job when its steps serve one purpose at a consistent level of detail. A top-level rendering operation might load shapes, draw them and save the image. Each of those steps can have a meaningful contract. Mixing that overview with XML attribute extraction and pixel arithmetic makes the reader switch between workflow and implementation details.</p>
-<p>Extract a function when the name explains a meaningful operation, the operation has its own assumptions, or callers need to reuse it. Keep closely related calculations together when splitting them would force the reader to jump between files to understand one formula. Small functions work well when their boundaries explain the program. Function length alone gives little evidence about those boundaries.</p>
-<p>Ask what you would need to explain in a function's docstring. If it loads a file, repairs missing values, updates a global cache and draws an image, several independently changing decisions are bundled together. Identify which caller needs each operation before choosing the new boundaries.</p>
+<p>Does <code>render_file</code> do too much if it loads shapes, draws them and saves an image? Count the decisions it makes. It can coordinate all three steps while leaving XML attribute names to the reader and pixel arithmetic to the drawing code.</p>
+<p>Try extracting just the <code>+ 1</code> from the crop fix into <code>increment</code>. Can a caller tell which endpoints need it? Now imagine calling <code>inclusive_box_to_exclusive</code> instead. Its name tells you when to apply it and its implementation keeps both axes together.</p>
+<p>A docstring is the short description inside a function, where callers look up its promises. If yours has to explain file access, missing-value repair, a global cache and drawing, check which callers actually need each job.</p>
 
 <h3>Make arguments and side effects predictable</h3>
 <p>A call such as <code>render(shapes, True, False)</code> makes the reader look up two flags. Named arguments such as <code>render(shapes, antialias=True, show_labels=False)</code> expose their meaning. When a flag selects substantially different jobs, consider separate operations with names that describe each job. Several arguments that always travel together may represent a domain object, such as an image's dimensions, but first check whether the same concept already exists in the code.</p>
@@ -65,6 +66,10 @@ def export_accepts(score):
     return score &gt;= 0.5
 </code></pre>
 <p>The team agrees that preview and export should show the same accepted detections. Someone lowers the preview threshold to <code>0.3</code> to inspect weaker predictions and forgets the exporter. A detection scored <code>0.4</code> now appears in the UI and disappears from the exported dataset. Each function can pass its own tests while the user's complete workflow loses a record.</p>
+
+<div class="run-trace" data-trace="score"></div><p>Try a score of 0.50 and then 0.49. A test using only high-confidence detections can pass even while the two policies disagree. Which interval of scores exposes the disagreement?</p>
+<details><summary>Check both boundaries</summary><p>At 0.30 the preview starts keeping detections. At 0.50 the exporter catches up. They disagree for <code>0.30 &lt;= score &lt; 0.50</code>. Testing 0.29 and 0.50 alone would miss every disagreement.</p></details>
+<p>In the next function, <code>score: float</code> describes a decimal input and <code>-&gt; bool</code> a true or false result. Python’s <code>assert</code> stops a normal test run if its condition is false. Use explicit errors for invalid user input because optimized Python can skip assertions.</p>
 <p>First make the policy explicit. If both consumers must agree, load one threshold for the run and pass it to the shared selection operation. If users need different thresholds, give each setting a purpose-specific name and show the difference in the workflow. Naming a constant <code>THRESHOLD</code> in two files still leaves two independently editable copies.</p>
 <pre><code class="language-python">def accepts_detection(score: float, minimum_score: float) -&gt; bool:
     return score &gt;= minimum_score
@@ -91,7 +96,7 @@ stored_status = "completed"
 status = JobStatus(stored_status)
 assert status == JobStatus.COMPLETED
 </code></pre>
-<p>The enum gives Python callers a shared vocabulary, and constructing it at the input boundary rejects unknown values. A frontend in another language also needs the same API schema and a contract check. Trace a value through the writer, saved record, API response and reader before renaming it. If older records contain a previous spelling, define how the reader or a migration handles them. Changing the constant alone leaves those records behind.</p>
+<p>This example uses Python 3.11 or later. Try replacing the stored value with <code>"complete"</code>. Building <code>JobStatus</code> raises <code>ValueError</code> before a retry can begin. The enum gives Python callers a shared vocabulary, and constructing it at the input boundary rejects unknown values. A frontend in another language also needs the same API schema and a contract check. Trace a value through the writer, saved record, API response and reader before renaming it. If older records contain a previous spelling, define how the reader or a migration handles them. Changing the constant alone leaves those records behind.</p>
 <p>This repository already defines concrete meanings for annotation labels and saved records. Consult those definitions before inventing another representation. <a href="../DATA_FORMATS.md">Local data and artifact contracts</a></p>
 
 <h3>See how mixed responsibilities spread a change</h3>
@@ -111,7 +116,7 @@ assert status == JobStatus.COMPLETED
 <p>Modularity depends on these contracts and dependency directions. Moving a large function into five files still leaves it coupled if every file reads the same mutable globals or imports the HTTP request object. Follow one proposed change through the imports and arguments. A storage change should have a clear place to start, and its effects on callers should be visible in the contract.</p>
 
 <h3>Review a change across the whole workflow</h3>
-<p>The failures above are representative examples of repository maintenance. To catch the threshold mismatch, submit a detection scored between the old and new thresholds, inspect the preview, export it and reload the exported record. To catch the status mismatch, finish a job and read its persisted status through the dashboard's API. To check a modularity improvement, run the same application behavior through the existing entry point and the new batch caller.</p>
+<p>A teammate says “the new batch importer works.” Which three records would you open? Try a score of 0.40 through both paths under the shared 0.30 rule. Check the preview, the reloaded export and the dashboard’s job record. A missing detection points you toward selection or storage. A permanently pending job calls for comparing the stored status with the spelling the dashboard expects.</p>
 <p>During review, ask which files must change together, which stored values must remain readable and which consumer will reveal a disagreement. These questions turn “clean up the code” into a specific improvement with observable results.</p>
 
 <h3>Use comments and errors to preserve meaning</h3>
@@ -132,7 +137,7 @@ assert status == JobStatus.COMPLETED
 <li>What valid boundary case and failure case would you run after the next refactoring?</li>
 </ul>
 
-<h2 id="make-the-contract-visible">Make the contract visible</h2>
+<h2 id="make-the-contract-visible">Count the pixels before naming the box coordinates</h2>
 <p>Suppose a detection report needs the area of a bounding box. The first version makes the reader decode four positions in a tuple. The second version names the positions and states the coordinate convention and units at the function boundary. Both compute the same area for a valid box.</p>
 <pre><code class="language-python">def area(b):
     return (b[2] - b[0]) * (b[3] - b[1])
@@ -150,7 +155,7 @@ assert status == JobStatus.COMPLETED
 <p>For <code>(10, 20, 13, 22)</code>, the box covers columns 10 through 12 and rows 20 through 21, so the area is 6 square pixels. Including both upper bounds would give 12. The signature expects four integers, and the docstring gives their order and meaning. Validate external coordinates where they enter the program so the area calculation can assume the bounds are ordered.</p>
 <p>Use names for domain meaning, such as <code>width_px</code> and <code>min_score</code>. Use docstrings for assumptions callers need, such as coordinate order, units, raised errors and output shape. Use comments for the reason behind a choice, such as a compatibility constraint that explains an otherwise surprising conversion.</p>
 
-<h2 id="hide-complexity-behind-a-small-interface">Hide complexity behind a small interface</h2>
+<h2 id="hide-complexity-behind-a-small-interface">Convert inclusive endpoints once, where the file enters</h2>
 <p>In the shape renderer, parsing interprets the input format, validation checks the values, and drawing uses validated geometry. A renderer that accepts shapes can work with an XML reader today and another format later. If drawing code reads XML attributes directly, adding a new input format also requires changing how the renderer works.</p>
 
 <h3>Convert a bounding box at the input boundary</h3>
@@ -172,12 +177,23 @@ assert status == JobStatus.COMPLETED
 <tr><td><code>(12, 20, 10, 21)</code></td><td><code>ValueError</code></td><td>A reversed bound produces an actionable error. The caller can add the record's ID.</td></tr>
 </tbody>
 </table>
+
+<h3>Test the file convention against a real slice</h3><p>Run the two functions above first. Give each pixel a distinct value so a correct area at the wrong location also fails. Python slices include the start and exclude the stop. The outer list holds rows, so y comes first. Read <code>[100 * y + x for x in range(15)]</code> as “make a row by letting x run from 0 through 14.” The outer loop repeats this for each y. The last area check adds the lengths of all cropped rows.</p><pre><code class="language-python">image = [[100 * y + x for x in range(15)] for y in range(23)]
+box = inclusive_box_to_exclusive((10, 20, 12, 21))
+left, top, right, bottom = box
+crop = [row[left:right] for row in image[top:bottom]]
+print(crop)
+assert crop == [[2010, 2011, 2012], [2110, 2111, 2112]]
+assert box_area_px2(box) == sum(map(len, crop)) == 6
+assert box_area_px2(inclusive_box_to_exclusive((0, 0, 0, 0))) == 1</code></pre>
+<pre><code>[[2010, 2011, 2012], [2110, 2111, 2112]]</code></pre>
+<p>The first cell, 2010, identifies row 20 and column 10. Now shift the input box one column right. The area check still passes. The exact crop check catches the shift. In a real test suite keep both expectations alongside the input that justified them.</p>
 <p>The cropper and <code>box_area_px2</code> both take the converted box. When a new reader is added, verify an output from one of those consumers as well as the converted tuple. Derive the expected output by counting pixels by hand so the check can catch an error shared across the implementation.</p>
 
 <p>A <strong>deep module</strong>, in John Ousterhout's terminology, handles substantial work behind a simple interface. For example, an image loader can expose <code>load_rgb_image(path)</code> and handle decoding and color conversion internally. Its contract tells callers what array they receive and how a failed read is reported. Callers can use that contract without studying the decoder or coordinating each step themselves. A helper that just forwards the same arguments to a decoder adds a step for the reader while hiding little.</p>
 <p>Trace one valid input and one malformed input through the capstone. Identify where each gets interpreted, where invalid geometry is rejected, and which code would change if the input format changed. Try the same reasoning with the existing interactive example. <a href="../playgrounds/design-patterns.html">Code design playground</a></p>
 
-<h2 id="test-the-behavior-that-could-break">Test the behavior that could break</h2>
+<h2 id="test-the-behavior-that-could-break">A test at exactly 0.50 catches a one-character regression</h2>
 <p>Suppose a detector should keep scores of at least <code>0.5</code>. This rule includes the boundary value itself.</p>
 <pre><code class="language-python">def keep_detection(score: float) -&gt; bool:
     return score &gt;= 0.5
@@ -187,19 +203,21 @@ assert not keep_detection(0.49)
 assert keep_detection(0.50)
 assert keep_detection(0.51)
 </code></pre>
+
+<table><tr><th>Score</th><th>At least 0.50</th><th>Above 0.50</th></tr><tr><td>0.49</td><td>Drop</td><td>Drop</td></tr><tr><td>0.50</td><td><strong>Keep</strong></td><td><strong>Drop</strong></td></tr><tr><td>0.51</td><td>Keep</td><td>Keep</td></tr></table>
 <p>Either of the outer cases executes the return line and contributes to <strong>line coverage</strong>. Both would still pass if someone changed <code>&gt;=</code> to <code>&gt;</code>. The assertion for <code>0.50</code> checks the specific behavior that would regress.</p>
 <p><strong>Mutation testing</strong> temporarily makes small code changes like this and reruns the tests. If an assertion fails, the tests detected that mutation. If the suite still passes, investigate whether a behavior is missing from the tests or the mutation is equivalent under the module's contract. Repeated test runs take time, so try it on a focused module first. An agent can propose a test for a surviving mutation, and a reviewer can check that its expected result matches the intended behavior.</p>
 <p>Try the same reasoning on the box converter. Changing <code>x_max &lt; x_min</code> to <code>x_max &lt;= x_min</code> still rejects reversed coordinates and still accepts the larger valid box. The one-pixel case catches the regression because equal endpoints are valid in the source format.</p>
 <section class="self-check">
 <h3>Self-check</h3>
-<p>Suppose a mutation raises the threshold to <code>0.6</code>. Which assertions would fail? Would line coverage change?</p>
+<p>Suppose a mutation raises the threshold to <code>0.6</code>. Which assertions would fail? Would line coverage change? Evaluate each assertion independently. A single script would stop at the first failure.</p>
 <details>
 <summary>Show answer</summary>
 <p>The assertions for <code>0.50</code> and <code>0.51</code> would fail. The assertion for <code>0.49</code> would still pass. The return line is executed in either version, so line coverage is the same when all cases run.</p>
 </details>
 </section>
 
-<h2 id="software-fundamentals-in-the-age-of-ai">Software fundamentals in the age of AI</h2>
+<h2 id="software-fundamentals-in-the-age-of-ai">Review an agent’s change through the caller and the saved result</h2>
 <p>Matt Pocock talks with Robert C. Martin (Uncle Bob) about keeping software understandable as coding agents make changes. <a href="https://www.youtube.com/watch?v=zcLPGC-tvgk">Watch Uncle Bob on Software Fundamentals in the Age of AI</a></p>
 
 <h3>Give agents code they can reason about</h3>

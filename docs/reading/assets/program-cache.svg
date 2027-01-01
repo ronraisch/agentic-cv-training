@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 460 182" font-family="system-ui,sans-serif" font-size="19">
+<title>Timer outside sees miss, miss, hit. Timer inside sees only two misses.</title>
+<text x="5" y="37" text-anchor="start" font-weight="700" fill="#153651">Requests</text>
+<rect x="166" y="10" width="90" height="40" rx="5" fill="#deebff"/>
+<text x="211.0" y="37.0" text-anchor="middle" font-weight="700" fill="#153651">A</text>
+<rect x="262" y="10" width="90" height="40" rx="5" fill="#deebff"/>
+<text x="307.0" y="37.0" text-anchor="middle" font-weight="700" fill="#153651">B</text>
+<rect x="358" y="10" width="90" height="40" rx="5" fill="#deebff"/>
+<text x="403.0" y="37.0" text-anchor="middle" font-weight="700" fill="#153651">A</text>
+<text x="5" y="97" text-anchor="start" font-weight="700" fill="#153651">Timer outside</text>
+<rect x="166" y="70" width="90" height="40" rx="5" fill="#ffe1bc"/>
+<text x="211.0" y="97.0" text-anchor="middle" font-weight="700" fill="#153651">miss</text>
+<rect x="262" y="70" width="90" height="40" rx="5" fill="#ffe1bc"/>
+<text x="307.0" y="97.0" text-anchor="middle" font-weight="700" fill="#153651">miss</text>
+<rect x="358" y="70" width="90" height="40" rx="5" fill="#c3efdf"/>
+<text x="403.0" y="97.0" text-anchor="middle" font-weight="700" fill="#153651">hit</text>
+<text x="5" y="157" text-anchor="start" font-weight="700" fill="#153651">Timer inside</text>
+<rect x="166" y="130" width="90" height="40" rx="5" fill="#ffe1bc"/>
+<text x="211.0" y="157.0" text-anchor="middle" font-weight="700" fill="#153651">miss</text>
+<rect x="262" y="130" width="90" height="40" rx="5" fill="#ffe1bc"/>
+<text x="307.0" y="157.0" text-anchor="middle" font-weight="700" fill="#153651">miss</text>
+<rect x="358" y="130" width="90" height="40" rx="5" fill="#edf2f7"/>
+<text x="403.0" y="157.0" text-anchor="middle" font-weight="700" fill="#153651">—</text>
+</svg>

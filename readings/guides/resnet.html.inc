@@ -1,0 +1,4 @@
+<!-- after-title -->
+<aside class="first-pass"><strong>Which part of a block changes the shape?</strong>
+<p>Draw the two paths in <a href="#residual-blocks">a residual block</a>. If one halves the image width and doubles the channels, the other needs a compatible projection before addition. Try the 1 × 1 example. Save the training run and ResNeXt for a second pass.</p>
+<p>Compare <a href="architecture-choices.html#which-computation-should-you-make-cheap">MobileNetV2 and Inception</a>. MobileNetV2 expands the channels, filters each channel separately and projects back to a narrow output. Its shortcut requires matching shapes. Inception processes the same input along parallel paths and concatenates channels. Which design would you test if the intermediate feature map exceeded the memory budget? Check peak memory as well as parameter count.</p></aside>

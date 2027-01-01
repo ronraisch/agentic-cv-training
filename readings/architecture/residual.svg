@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 362"><title>One activation  /  where can the signal travel?</title><defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#153049"/></marker></defs>
+<rect x="0" y="0" width="840" height="362" rx="18" fill="#f5f8fc"/>
+<text x="26" y="39" text-anchor="start" font-family="Arial,sans-serif" font-size="24" font-weight="700" fill="#153049">One activation  /  where can the signal travel?</text>
+<rect x="22" y="164" width="112" height="58" rx="10" fill="#dce8fb"/>
+<text x="78.0" y="201" text-anchor="middle" font-family="Arial,sans-serif" font-size="22" font-weight="700" fill="#153049">x = 10</text>
+<rect x="232" y="164" width="262" height="58" rx="10" fill="#ffe1cc"/>
+<text x="363.0" y="201" text-anchor="middle" font-family="Arial,sans-serif" font-size="22" font-weight="700" fill="#153049">F(x) = −0.2x = −2</text>
+<rect x="576" y="164" width="60" height="58" rx="10" fill="#c6efe5"/>
+<text x="606.0" y="201" text-anchor="middle" font-family="Arial,sans-serif" font-size="22" font-weight="700" fill="#153049">+</text>
+<rect x="700" y="164" width="118" height="58" rx="10" fill="#c6efe5"/>
+<text x="759.0" y="201" text-anchor="middle" font-family="Arial,sans-serif" font-size="22" font-weight="700" fill="#153049">y = 8</text>
+<path d="M134 193 H228" stroke="#153049" stroke-width="3" fill="none" marker-end="url(#arrow)"/>
+<path d="M494 193 H572" stroke="#153049" stroke-width="3" fill="none" marker-end="url(#arrow)"/>
+<path d="M636 193 H696" stroke="#153049" stroke-width="3" fill="none" marker-end="url(#arrow)"/>
+<path d="M178 193 V102 H606 V160" stroke="#153049" stroke-width="3" fill="none" marker-end="url(#arrow)"/>
+<text x="395" y="86" text-anchor="middle" font-family="Arial,sans-serif" font-size="22" font-weight="700" fill="#00685f">Identity carries 10</text>
+<text x="365" y="252" text-anchor="middle" font-family="Arial,sans-serif" font-size="20" font-weight="700" fill="#a43b19">Correction carries −2</text>
+<rect x="35" y="277" width="770" height="62" rx="10" fill="#e2ebf6"/>
+<text x="420" y="315" text-anchor="middle" font-family="Arial,sans-serif" font-size="20" font-weight="600" fill="#153049">Increase x by 1     →     skip adds 1     +     branch adds −0.2     =     +0.8</text>
+</svg>

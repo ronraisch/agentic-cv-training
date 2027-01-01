@@ -1,0 +1,30 @@
+<!doctype html><html lang="en" data-offline-render><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Matt Pocock’s skills for coding agents</title><style>
+body{max-width:860px;margin:auto;padding:20px;font:18px/1.65 system-ui,sans-serif;color:#182c40}
+a{color:#065987}img,video{max-width:100%;height:auto}pre,math[display=block],table{overflow:auto;display:block}
+pre{background:#f1f6fa;padding:15px;font:15px/1.5 monospace}
+th,td{padding:6px 12px;border:1px solid #bbb}table{border-collapse:collapse}
+summary{cursor:pointer;color:#065987}blockquote{margin:12px 0;padding:8px 18px;background:#eff6fa}
+h1,h2,h3{line-height:1.25}html{overflow-wrap:anywhere}iframe{width:100%;border:0;height:680px}
+</style><!-- wiki --><link rel="stylesheet" href="wiki/reader.css"><script defer src="wiki/related.js"></script><script defer src="wiki/reader.js" data-stage="Development" data-title="Matt Pocock’s skills for coding agents" data-root="" data-goal="Choose one skill with your team lead and verify that it ran."></script><!-- /wiki --></head><body>
+<!-- lesson-nav -->
+<nav aria-label="Reading order" style="font:16px/1.6 system-ui;text-align:center;padding:16px 4px"><a href="ai-coding-dictionary.html">← Previous · AI Coding Dictionary</a> · <a href="README.html">Contents</a> · <a href="image-basics.html">Next · Introduction to Digital Images →</a></nav>
+<!-- /lesson-nav -->
+<main><h1 id="matt-pococks-skills-for-coding-agents">Matt Pocock’s skills for coding agents</h1>
+<h2 id="which-skill-should-i-use-today">Which skill should I use today?</h2>
+<p>Ask your team lead which skills apply to your current assignment and which version the team uses. When online, browse <a href="https://github.com/mattpocock/skills">Matt Pocock’s current skills</a> and the <a href="https://www.aihero.dev/skills">short AI Hero guides</a>. These practices change. Check the current guidance against the installed skill before relying on a saved example.</p>
+<h2 id="start-with-one-decision">Start with one decision</h2>
+<p>Suppose a crop loses the last column of pixels. What would you ask the agent to do first?</p>
+<ul>
+<li><strong>If the expected crop is unclear</strong>, try <code>grill-with-docs</code> to find the boundary convention and agree on a concrete example.</li>
+<li><strong>If you know the expected result</strong>, try <code>diagnosing-bugs</code> to reproduce the failure and locate the first wrong coordinate.</li>
+<li><strong>Once you understand the failure</strong>, use <code>tdd</code> to write a failing check, correct the implementation and verify that the check now passes.</li>
+</ul>
+<h2 id="verify-the-result">Verify the result</h2>
+<p>Offline, open the installed skill’s <code>SKILL.md</code> and follow the <a href="../docs/reference/SKILLS_STAGE1.md">team practice</a>. Check the tool trace for the instructions actually loaded. Show your lead the failing input and the corrected crop. If the skill is missing or differs from your team’s guidance, confirm the current workflow before continuing.</p>
+<p>Compare the <a href="wiki/references/skills-snapshot.html">archived skill instructions</a> with your installed version if a step has changed.</p>
+<p><a href="https://www.aihero.dev/skills">AI Hero skills catalog</a> · <a href="https://github.com/mattpocock/skills/blob/688f28b1fffc493a91d0d92f4a41ec1a8a853194/README.md">Upstream source</a> · <a href="licenses/matt-pocock-skills-MIT.txt">MIT license</a> · <a href="../docs/reference/SKILLS_STAGE1.md">Team practice</a></p>
+</main>
+<!-- lesson-nav -->
+<nav aria-label="Reading order" style="font:16px/1.6 system-ui;text-align:center;padding:16px 4px"><a href="ai-coding-dictionary.html">← Previous · AI Coding Dictionary</a> · <a href="README.html">Contents</a> · <a href="image-basics.html">Next · Introduction to Digital Images →</a></nav>
+<!-- /lesson-nav -->
+</body></html>

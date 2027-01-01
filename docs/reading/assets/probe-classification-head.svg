@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 620 370" font-family="system-ui" font-size="20" fill="#153753">
+<title>The car score crosses the constant background score. Doubling the whole vector (0.8, 1) also flips the winner, from 0.6 versus 1 to 2.2 versus 2.</title>
+<text x="10" y="28" fill="#087267" font-weight="bold">Car logit</text>
+<text x="310" y="28" fill="#bd531e" font-weight="bold">Background logit</text>
+<text x="8" y="74">t = 0</text>
+<rect x="295.0" y="41" width="55.0" height="16" fill="#087267"/><text x="540" y="56" fill="#087267">-1</text>
+<rect x="350" y="65" width="55.0" height="16" fill="#bd531e"/><text x="540" y="80" fill="#bd531e">1</text>
+<text x="8" y="134">t = 0.5</text>
+<rect x="350" y="101" width="0.0" height="16" fill="#087267"/><text x="540" y="116" fill="#087267">0</text>
+<rect x="350" y="125" width="55.0" height="16" fill="#bd531e"/><text x="540" y="140" fill="#bd531e">1</text>
+<text x="8" y="194">t = 1</text>
+<rect x="350" y="161" width="55.0" height="16" fill="#087267"/><text x="540" y="176" fill="#087267">1</text>
+<rect x="350" y="185" width="55.0" height="16" fill="#bd531e"/><text x="540" y="200" fill="#bd531e">1</text>
+<text x="8" y="254">t = 1.5</text>
+<rect x="350" y="221" width="110.0" height="16" fill="#087267"/><text x="540" y="236" fill="#087267">2</text>
+<rect x="350" y="245" width="55.0" height="16" fill="#bd531e"/><text x="540" y="260" fill="#bd531e">1</text>
+<text x="8" y="314">t = 2</text>
+<rect x="350" y="281" width="165.0" height="16" fill="#087267"/><text x="540" y="296" fill="#087267">3</text>
+<rect x="350" y="305" width="55.0" height="16" fill="#bd531e"/><text x="540" y="320" fill="#bd531e">1</text>
+<path d="M350 36V335" stroke="#77909e"/></svg>

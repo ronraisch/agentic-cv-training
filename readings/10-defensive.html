@@ -1,0 +1,622 @@
+<!doctype html><html lang="en" data-reviewed><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Defensive Programming</title><style>body{max-width:860px;margin:auto;padding:20px;font:18px/1.6 system-ui,sans-serif;color:#182c40;overflow-wrap:anywhere}a,summary{color:#065987}img,video,svg{max-width:100%;height:auto}figure{margin:1.5em auto;text-align:center}figcaption{font-size:.91em}pre,table,math[display=block]{display:block;overflow:auto}pre{background:#f2f6fa;color:#132d46;font:15px/1.5 monospace;padding:14px}th,td{border:1px solid #bbb;padding:5px 10px}table{border-collapse:collapse}summary{cursor:pointer;font-weight:600}details,blockquote,.challenge,.callout,.admonition,.tabbed-block{padding:8px 15px;margin:12px 0;background:#eff6fa}h1,h2,h3{line-height:1.25}iframe{width:100%;aspect-ratio:16/9;height:auto;border:0}pre span{color:inherit!important}.kw,.cf{font-weight:bold}.co{font-style:italic}.headerlink,.anchor-link,.katex-html,.sr-only,.visually-hidden{display:none}.katex-mathml{position:static!important}.output{background:#f6f6f2}</style></head><body><!-- lesson-nav -->
+<nav aria-label="Reading order" style="font:16px/1.6 system-ui;text-align:center;padding:16px 4px"><a href="README.html">Contents</a></nav>
+<!-- /lesson-nav --><main><blockquote>
+<p><a href="README.html">Reading index</a> · <a href="https://github.com/swcarpentry/python-novice-inflammation/blob/c3708dae3c6db02d0a6b59c8edd8548737413aa2/episodes/10-defensive.md">Original</a> · <a href="https://github.com/swcarpentry/python-novice-inflammation/blob/c3708dae3c6db02d0a6b59c8edd8548737413aa2/episodes/10-defensive.md">Pinned source</a><br> Software Carpentry · The Carpentries lesson contributors · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> · code under MIT · <a href="licenses/python-novice-inflammation-LICENSE.md.txt">LICENSE.md</a><br> Offline HTML with local figures and navigation.</p>
+</blockquote><p>Background · <a href="08-func.html">Creating functions</a></p><p><a href="https://swcarpentry.github.io/python-novice-inflammation/10-defensive.html">Published article</a></p><article id="main-content" class="main-content"><div class="container lesson-content">
+        <h1>Defensive Programming</h1>
+        <p>Last updated on 2026-05-20 |
+
+        <a href="https://github.com/swcarpentry/python-novice-inflammation/edit/main/episodes/10-defensive.md" class="external-link">Edit this page <i></i></a></p>
+
+
+
+        <div class="text-end">
+          
+        </div>
+
+        
+
+<div class="overview card">
+<h2 class="card-header">Overview</h2>
+<div class="row g-0">
+<div class="col-md-4">
+<div class="card-body">
+<div class="inner">
+<h3 class="card-title">Questions</h3>
+<ul><li>How can I make my programs more reliable?</li>
+</ul></div>
+</div>
+</div>
+<div class="col-md-8">
+<div class="card-body">
+<div class="inner bordered">
+<h3 class="card-title">Objectives</h3>
+<ul><li>Explain what an assertion is.</li>
+<li>Add assertions that check the program’s state is correct.</li>
+<li>Correctly add precondition and postcondition assertions to
+functions.</li>
+<li>Explain what test-driven development is, and use it when creating
+new functions.</li>
+<li>Explain why variables should be initialized using actual data values
+rather than arbitrary constants.</li>
+</ul></div>
+</div>
+</div>
+</div>
+</div>
+<p>Our previous lessons have introduced the basic tools of programming:
+variables and lists, file I/O, loops, conditionals, and functions. What
+they <em>haven’t</em> done is show us how to tell whether a program is
+getting the right answer, and how to tell if it’s <em>still</em> getting
+the right answer as we make changes to it.</p>
+<p>To achieve that, we need to:</p>
+<ul><li>Write programs that check their own operation.</li>
+<li>Write and run tests for widely-used functions.</li>
+<li>Make sure we know what “correct” actually means.</li>
+</ul><p>The good news is, doing these things will speed up our programming,
+not slow it down. As in real carpentry — the kind done with lumber — the
+time saved by measuring carefully before cutting a piece of wood is much
+greater than the time that measuring takes.</p>
+<section><h2 class="section-heading" id="assertions">Assertions</h2>
+<hr class="half-width"><p>The first step toward getting the right answers from our programs is
+to assume that mistakes <em>will</em> happen and to guard against them.
+This is called <a href="https://swcarpentry.github.io/python-novice-inflammation/reference.html#defensive-programming">defensive
+programming</a>, and the most common way to do it is to add <a href="https://swcarpentry.github.io/python-novice-inflammation/reference.html#assertion">assertions</a> to our code so that it
+checks itself as it runs. An assertion is simply a statement that
+something must be true at a certain point in a program. When Python sees
+one, it evaluates the assertion’s condition. If it’s true, Python does
+nothing, but if it’s false, Python halts the program immediately and
+prints the error message if one is provided. For example, this piece of
+code halts as soon as the loop encounters a value that isn’t
+positive:</p>
+<div class="codewrapper sourceCode" id="cb1">
+<h3 class="code-label">PYTHON<i></i><i></i>
+</h3>
+<pre class="sourceCode python" tabindex="0"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" tabindex="-1" aria-label="code-block-1-1"></a>numbers <span class="op">=</span> [<span class="fl">1.5</span>, <span class="fl">2.3</span>, <span class="fl">0.7</span>, <span class="op">-</span><span class="fl">0.001</span>, <span class="fl">4.4</span>]</span>
+<span id="cb1-2"><a href="#cb1-2" tabindex="-1" aria-label="code-block-1-2"></a>total <span class="op">=</span> <span class="fl">0.0</span></span>
+<span id="cb1-3"><a href="#cb1-3" tabindex="-1" aria-label="code-block-1-3"></a><span class="cf">for</span> num <span class="kw">in</span> numbers:</span>
+<span id="cb1-4"><a href="#cb1-4" tabindex="-1" aria-label="code-block-1-4"></a>    <span class="cf">assert</span> num <span class="op">&gt;</span> <span class="fl">0.0</span>, <span class="st">'Data should only contain positive values'</span></span>
+<span id="cb1-5"><a href="#cb1-5" tabindex="-1" aria-label="code-block-1-5"></a>    total <span class="op">+=</span> num</span>
+<span id="cb1-6"><a href="#cb1-6" tabindex="-1" aria-label="code-block-1-6"></a><span class="bu">print</span>(<span class="st">'total is:'</span>, total)</span></code></pre>
+</div>
+<div class="codewrapper">
+<h3 class="code-label">ERROR<i></i><i></i>
+</h3>
+<pre class="error" tabindex="0"><code>---------------------------------------------------------------------------
+AssertionError                            Traceback (most recent call last)
+&lt;ipython-input-19-33d87ea29ae4&gt; in &lt;module&gt;()
+      2 total = 0.0
+      3 for num in numbers:
+----&gt; 4     assert num &gt; 0.0, 'Data should only contain positive values'
+      5     total += num
+      6 print('total is:', total)
+
+AssertionError: Data should only contain positive values</code></pre>
+</div>
+<p>Programs like the Firefox browser are full of assertions: 10-20% of
+the code they contain are there to check that the other 80–90% are
+working correctly. Broadly speaking, assertions fall into three
+categories:</p>
+<ul><li><p>A <a href="https://swcarpentry.github.io/python-novice-inflammation/reference.html#precondition">precondition</a> is
+something that must be true at the start of a function in order for it
+to work correctly.</p></li>
+<li><p>A <a href="https://swcarpentry.github.io/python-novice-inflammation/reference.html#postcondition">postcondition</a> is
+something that the function guarantees is true when it
+finishes.</p></li>
+<li><p>An <a href="https://swcarpentry.github.io/python-novice-inflammation/reference.html#invariant">invariant</a> is something
+that is always true at a particular point inside a piece of
+code.</p></li>
+</ul><p>For example, suppose we are representing rectangles using a <a href="https://swcarpentry.github.io/python-novice-inflammation/reference.html#tuple">tuple</a> of four coordinates
+<code>(x0, y0, x1, y1)</code>, representing the lower left and upper
+right corners of the rectangle. In order to do some calculations, we
+need to normalize the rectangle so that the lower left corner is at the
+origin and the longest side is 1.0 units long. This function does that,
+but checks that its input is correctly formatted and that its result
+makes sense:</p>
+<div class="codewrapper sourceCode" id="cb3">
+<h3 class="code-label">PYTHON<i></i><i></i>
+</h3>
+<pre class="sourceCode python" tabindex="0"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" tabindex="-1" aria-label="code-block-3-1"></a><span class="kw">def</span> normalize_rectangle(rect):</span>
+<span id="cb3-2"><a href="#cb3-2" tabindex="-1" aria-label="code-block-3-2"></a>    <span class="co">"""Normalizes a rectangle so that it is at the origin and 1.0 units long on its longest axis.</span></span>
+<span id="cb3-3"><a href="#cb3-3" tabindex="-1" aria-label="code-block-3-3"></a><span class="co">    Input should be of the format (x0, y0, x1, y1).</span></span>
+<span id="cb3-4"><a href="#cb3-4" tabindex="-1" aria-label="code-block-3-4"></a><span class="co">    (x0, y0) and (x1, y1) define the lower left and upper right corners</span></span>
+<span id="cb3-5"><a href="#cb3-5" tabindex="-1" aria-label="code-block-3-5"></a><span class="co">    of the rectangle, respectively."""</span></span>
+<span id="cb3-6"><a href="#cb3-6" tabindex="-1" aria-label="code-block-3-6"></a>    <span class="cf">assert</span> <span class="bu">len</span>(rect) <span class="op">==</span> <span class="dv">4</span>, <span class="st">'Rectangles must contain 4 coordinates'</span></span>
+<span id="cb3-7"><a href="#cb3-7" tabindex="-1" aria-label="code-block-3-7"></a>    x0, y0, x1, y1 <span class="op">=</span> rect</span>
+<span id="cb3-8"><a href="#cb3-8" tabindex="-1" aria-label="code-block-3-8"></a>    <span class="cf">assert</span> x0 <span class="op">&lt;</span> x1, <span class="st">'Invalid X coordinates'</span></span>
+<span id="cb3-9"><a href="#cb3-9" tabindex="-1" aria-label="code-block-3-9"></a>    <span class="cf">assert</span> y0 <span class="op">&lt;</span> y1, <span class="st">'Invalid Y coordinates'</span></span>
+<span id="cb3-10"><a href="#cb3-10" tabindex="-1" aria-label="code-block-3-10"></a></span>
+<span id="cb3-11"><a href="#cb3-11" tabindex="-1" aria-label="code-block-3-11"></a>    dx <span class="op">=</span> x1 <span class="op">-</span> x0</span>
+<span id="cb3-12"><a href="#cb3-12" tabindex="-1" aria-label="code-block-3-12"></a>    dy <span class="op">=</span> y1 <span class="op">-</span> y0</span>
+<span id="cb3-13"><a href="#cb3-13" tabindex="-1" aria-label="code-block-3-13"></a>    <span class="cf">if</span> dx <span class="op">&gt;</span> dy:</span>
+<span id="cb3-14"><a href="#cb3-14" tabindex="-1" aria-label="code-block-3-14"></a>        scaled <span class="op">=</span> dx <span class="op">/</span> dy</span>
+<span id="cb3-15"><a href="#cb3-15" tabindex="-1" aria-label="code-block-3-15"></a>        upper_x, upper_y <span class="op">=</span> <span class="fl">1.0</span>, scaled</span>
+<span id="cb3-16"><a href="#cb3-16" tabindex="-1" aria-label="code-block-3-16"></a>    <span class="cf">else</span>:</span>
+<span id="cb3-17"><a href="#cb3-17" tabindex="-1" aria-label="code-block-3-17"></a>        scaled <span class="op">=</span> dx <span class="op">/</span> dy</span>
+<span id="cb3-18"><a href="#cb3-18" tabindex="-1" aria-label="code-block-3-18"></a>        upper_x, upper_y <span class="op">=</span> scaled, <span class="fl">1.0</span></span>
+<span id="cb3-19"><a href="#cb3-19" tabindex="-1" aria-label="code-block-3-19"></a></span>
+<span id="cb3-20"><a href="#cb3-20" tabindex="-1" aria-label="code-block-3-20"></a>    <span class="cf">assert</span> <span class="dv">0</span> <span class="op">&lt;</span> upper_x <span class="op">&lt;=</span> <span class="fl">1.0</span>, <span class="st">'Calculated upper X coordinate invalid'</span></span>
+<span id="cb3-21"><a href="#cb3-21" tabindex="-1" aria-label="code-block-3-21"></a>    <span class="cf">assert</span> <span class="dv">0</span> <span class="op">&lt;</span> upper_y <span class="op">&lt;=</span> <span class="fl">1.0</span>, <span class="st">'Calculated upper Y coordinate invalid'</span></span>
+<span id="cb3-22"><a href="#cb3-22" tabindex="-1" aria-label="code-block-3-22"></a></span>
+<span id="cb3-23"><a href="#cb3-23" tabindex="-1" aria-label="code-block-3-23"></a>    <span class="cf">return</span> (<span class="dv">0</span>, <span class="dv">0</span>, upper_x, upper_y)</span></code></pre>
+</div>
+<p>The preconditions on lines 6, 8, and 9 catch invalid inputs:</p>
+<div class="codewrapper sourceCode" id="cb4">
+<h3 class="code-label">PYTHON<i></i><i></i>
+</h3>
+<pre class="sourceCode python" tabindex="0"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" tabindex="-1" aria-label="code-block-4-1"></a><span class="bu">print</span>(normalize_rectangle( (<span class="fl">0.0</span>, <span class="fl">1.0</span>, <span class="fl">2.0</span>) )) <span class="co"># missing the fourth coordinate</span></span></code></pre>
+</div>
+<div class="codewrapper">
+<h3 class="code-label">ERROR<i></i><i></i>
+</h3>
+<pre class="error" tabindex="0"><code>---------------------------------------------------------------------------
+AssertionError                            Traceback (most recent call last)
+&lt;ipython-input-2-1b9cd8e18a1f&gt; in &lt;module&gt;
+----&gt; 1 print(normalize_rectangle( (0.0, 1.0, 2.0) )) # missing the fourth coordinate
+
+&lt;ipython-input-1-c94cf5b065b9&gt; in normalize_rectangle(rect)
+      4     (x0, y0) and (x1, y1) define the lower left and upper right corners
+      5     of the rectangle, respectively."""
+----&gt; 6     assert len(rect) == 4, 'Rectangles must contain 4 coordinates'
+      7     x0, y0, x1, y1 = rect
+      8     assert x0 &lt; x1, 'Invalid X coordinates'
+
+AssertionError: Rectangles must contain 4 coordinates</code></pre>
+</div>
+<div class="codewrapper sourceCode" id="cb6">
+<h3 class="code-label">PYTHON<i></i><i></i>
+</h3>
+<pre class="sourceCode python" tabindex="0"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" tabindex="-1" aria-label="code-block-6-1"></a><span class="bu">print</span>(normalize_rectangle( (<span class="fl">4.0</span>, <span class="fl">2.0</span>, <span class="fl">1.0</span>, <span class="fl">5.0</span>) )) <span class="co"># X axis inverted</span></span></code></pre>
+</div>
+<div class="codewrapper">
+<h3 class="code-label">ERROR<i></i><i></i>
+</h3>
+<pre class="error" tabindex="0"><code>---------------------------------------------------------------------------
+AssertionError                            Traceback (most recent call last)
+&lt;ipython-input-3-325036405532&gt; in &lt;module&gt;
+----&gt; 1 print(normalize_rectangle( (4.0, 2.0, 1.0, 5.0) )) # X axis inverted
+
+&lt;ipython-input-1-c94cf5b065b9&gt; in normalize_rectangle(rect)
+      6     assert len(rect) == 4, 'Rectangles must contain 4 coordinates'
+      7     x0, y0, x1, y1 = rect
+----&gt; 8     assert x0 &lt; x1, 'Invalid X coordinates'
+      9     assert y0 &lt; y1, 'Invalid Y coordinates'
+     10
+
+AssertionError: Invalid X coordinates</code></pre>
+</div>
+<p>The post-conditions on lines 20 and 21 help us catch bugs by telling
+us when our calculations might have been incorrect. For example, if we
+normalize a rectangle that is taller than it is wide everything seems
+OK:</p>
+<div class="codewrapper sourceCode" id="cb8">
+<h3 class="code-label">PYTHON<i></i><i></i>
+</h3>
+<pre class="sourceCode python" tabindex="0"><code class="sourceCode python"><span id="cb8-1"><a href="#cb8-1" tabindex="-1" aria-label="code-block-8-1"></a><span class="bu">print</span>(normalize_rectangle( (<span class="fl">0.0</span>, <span class="fl">0.0</span>, <span class="fl">1.0</span>, <span class="fl">5.0</span>) ))</span></code></pre>
+</div>
+<div class="codewrapper">
+<h3 class="code-label">OUTPUT<i></i><i></i>
+</h3>
+<pre class="output" tabindex="0"><code>(0, 0, 0.2, 1.0)</code></pre>
+</div>
+<p>but if we normalize one that’s wider than it is tall, the assertion
+is triggered:</p>
+<div class="codewrapper sourceCode" id="cb10">
+<h3 class="code-label">PYTHON<i></i><i></i>
+</h3>
+<pre class="sourceCode python" tabindex="0"><code class="sourceCode python"><span id="cb10-1"><a href="#cb10-1" tabindex="-1" aria-label="code-block-10-1"></a><span class="bu">print</span>(normalize_rectangle( (<span class="fl">0.0</span>, <span class="fl">0.0</span>, <span class="fl">5.0</span>, <span class="fl">1.0</span>) ))</span></code></pre>
+</div>
+<div class="codewrapper">
+<h3 class="code-label">ERROR<i></i><i></i>
+</h3>
+<pre class="error" tabindex="0"><code>---------------------------------------------------------------------------
+AssertionError                            Traceback (most recent call last)
+&lt;ipython-input-5-8d4a48f1d068&gt; in &lt;module&gt;
+----&gt; 1 print(normalize_rectangle( (0.0, 0.0, 5.0, 1.0) ))
+
+&lt;ipython-input-1-c94cf5b065b9&gt; in normalize_rectangle(rect)
+     19
+     20     assert 0 &lt; upper_x &lt;= 1.0, 'Calculated upper X coordinate invalid'
+---&gt; 21     assert 0 &lt; upper_y &lt;= 1.0, 'Calculated upper Y coordinate invalid'
+     22
+     23     return (0, 0, upper_x, upper_y)
+
+AssertionError: Calculated upper Y coordinate invalid</code></pre>
+</div>
+<p>Re-reading our function, we realize that line 14 should divide
+<code>dy</code> by <code>dx</code> rather than <code>dx</code> by
+<code>dy</code>. In a Jupyter notebook, you can display line numbers by
+typing <kbd>Ctrl</kbd>+<kbd>M</kbd> followed by <kbd>L</kbd>. If we had
+left out the assertion at the end of the function, we would have created
+and returned something that had the right shape as a valid answer, but
+wasn’t. Detecting and debugging that would almost certainly have taken
+more time in the long run than writing the assertion.</p>
+<p>But assertions aren’t just about catching errors: they also help
+people understand programs. Each assertion gives the person reading the
+program a chance to check (consciously or otherwise) that their
+understanding matches what the code is doing.</p>
+<p>Most good programmers follow two rules when adding assertions to
+their code. The first is, <em>fail early, fail often</em>. The greater
+the distance between when and where an error occurs and when it’s
+noticed, the harder the error will be to debug, so good code catches
+mistakes as early as possible.</p>
+<p>The second rule is, <em>turn bugs into assertions or tests</em>.
+Whenever you fix a bug, write an assertion that catches the mistake
+should you make it again. If you made a mistake in a piece of code, the
+odds are good that you have made other mistakes nearby, or will make the
+same mistake (or a related one) the next time you change it. Writing
+assertions to check that you haven’t <a href="https://swcarpentry.github.io/python-novice-inflammation/reference.html#regression">regressed</a> (i.e., haven’t
+re-introduced an old problem) can save a lot of time in the long run,
+and helps to warn people who are reading the code (including your future
+self) that this bit is tricky.</p>
+</section><section><h2 class="section-heading" id="test-driven-development">Test-Driven Development</h2>
+<hr class="half-width"><p>An assertion checks that something is true at a particular point in
+the program. The next step is to check the overall behavior of a piece
+of code, i.e., to make sure that it produces the right output when it’s
+given a particular input. For example, suppose we need to find where two
+or more time series overlap. The range of each time series is
+represented as a pair of numbers, which are the time the interval
+started and ended. The output is the largest range that they all
+include:</p>
+<figure><img src="media/72ea5f247535471bb8e96385.svg" alt="Graph showing three number lines and, at the bottom, the interval that they overlap." class="figure mx-auto d-block"></figure><p>Most novice programmers would solve this problem like this:</p>
+<ol style="list-style-type: decimal"><li>Write a function <code>range_overlap</code>.</li>
+<li>Call it interactively on two or three different inputs.</li>
+<li>If it produces the wrong answer, fix the function and re-run that
+test.</li>
+</ol><p>This clearly works — after all, thousands of scientists are doing it
+right now — but there’s a better way:</p>
+<ol style="list-style-type: decimal"><li>Write a short function for each test.</li>
+<li>Write a <code>range_overlap</code> function that should pass those
+tests.</li>
+<li>If <code>range_overlap</code> produces any wrong answers, fix it and
+re-run the test functions.</li>
+</ol><p>Writing the tests <em>before</em> writing the function they exercise
+is called <a href="https://swcarpentry.github.io/python-novice-inflammation/reference.html#test-driven-development">test-driven
+development</a> (TDD). Its advocates believe it produces better code
+faster because:</p>
+<ol style="list-style-type: decimal"><li>If people write tests after writing the thing to be tested, they are
+subject to confirmation bias, i.e., they subconsciously write tests to
+show that their code is correct, rather than to find errors.</li>
+<li>Writing tests helps programmers figure out what the function is
+actually supposed to do.</li>
+</ol><p>We start by defining an empty function
+<code>range_overlap</code>:</p>
+<div class="codewrapper sourceCode" id="cb12">
+<h3 class="code-label">PYTHON<i></i><i></i>
+</h3>
+<pre class="sourceCode python" tabindex="0"><code class="sourceCode python"><span id="cb12-1"><a href="#cb12-1" tabindex="-1" aria-label="code-block-12-1"></a><span class="kw">def</span> range_overlap(ranges):</span>
+<span id="cb12-2"><a href="#cb12-2" tabindex="-1" aria-label="code-block-12-2"></a>    <span class="cf">pass</span></span></code></pre>
+</div>
+<p>Here are three test statements for <code>range_overlap</code>:</p>
+<div class="codewrapper sourceCode" id="cb13">
+<h3 class="code-label">PYTHON<i></i><i></i>
+</h3>
+<pre class="sourceCode python" tabindex="0"><code class="sourceCode python"><span id="cb13-1"><a href="#cb13-1" tabindex="-1" aria-label="code-block-13-1"></a><span class="cf">assert</span> range_overlap([ (<span class="fl">0.0</span>, <span class="fl">1.0</span>) ]) <span class="op">==</span> (<span class="fl">0.0</span>, <span class="fl">1.0</span>)</span>
+<span id="cb13-2"><a href="#cb13-2" tabindex="-1" aria-label="code-block-13-2"></a><span class="cf">assert</span> range_overlap([ (<span class="fl">2.0</span>, <span class="fl">3.0</span>), (<span class="fl">2.0</span>, <span class="fl">4.0</span>) ]) <span class="op">==</span> (<span class="fl">2.0</span>, <span class="fl">3.0</span>)</span>
+<span id="cb13-3"><a href="#cb13-3" tabindex="-1" aria-label="code-block-13-3"></a><span class="cf">assert</span> range_overlap([ (<span class="fl">0.0</span>, <span class="fl">1.0</span>), (<span class="fl">0.0</span>, <span class="fl">2.0</span>), (<span class="op">-</span><span class="fl">1.0</span>, <span class="fl">1.0</span>) ]) <span class="op">==</span> (<span class="fl">0.0</span>, <span class="fl">1.0</span>)</span></code></pre>
+</div>
+<div class="codewrapper">
+<h3 class="code-label">ERROR<i></i><i></i>
+</h3>
+<pre class="error" tabindex="0"><code>---------------------------------------------------------------------------
+AssertionError                            Traceback (most recent call last)
+&lt;ipython-input-25-d8be150fbef6&gt; in &lt;module&gt;()
+----&gt; 1 assert range_overlap([ (0.0, 1.0) ]) == (0.0, 1.0)
+      2 assert range_overlap([ (2.0, 3.0), (2.0, 4.0) ]) == (2.0, 3.0)
+      3 assert range_overlap([ (0.0, 1.0), (0.0, 2.0), (-1.0, 1.0) ]) == (0.0, 1.0)
+
+AssertionError:</code></pre>
+</div>
+<p>The error is actually reassuring: we haven’t implemented any logic
+into <code>range_overlap</code> yet, so if the tests passed, it would
+indicate that we’ve written an entirely ineffective test.</p>
+<p>And as a bonus of writing these tests, we’ve implicitly defined what
+our input and output look like: we expect a list of pairs as input, and
+produce a single pair as output.</p>
+<p>Something important is missing, though. We don’t have any tests for
+the case where the ranges don’t overlap at all:</p>
+<div class="codewrapper sourceCode" id="cb15">
+<h3 class="code-label">PYTHON<i></i><i></i>
+</h3>
+<pre class="sourceCode python" tabindex="0"><code class="sourceCode python"><span id="cb15-1"><a href="#cb15-1" tabindex="-1" aria-label="code-block-15-1"></a><span class="cf">assert</span> range_overlap([ (<span class="fl">0.0</span>, <span class="fl">1.0</span>), (<span class="fl">5.0</span>, <span class="fl">6.0</span>) ]) <span class="op">==</span> ???</span></code></pre>
+</div>
+<p>What should <code>range_overlap</code> do in this case: fail with an
+error message, produce a special value like <code>(0.0, 0.0)</code> to
+signal that there’s no overlap, or something else? Any actual
+implementation of the function will do one of these things; writing the
+tests first helps us figure out which is best <em>before</em> we’re
+emotionally invested in whatever we happened to write before we realized
+there was an issue.</p>
+<p>And what about this case?</p>
+<div class="codewrapper sourceCode" id="cb16">
+<h3 class="code-label">PYTHON<i></i><i></i>
+</h3>
+<pre class="sourceCode python" tabindex="0"><code class="sourceCode python"><span id="cb16-1"><a href="#cb16-1" tabindex="-1" aria-label="code-block-16-1"></a><span class="cf">assert</span> range_overlap([ (<span class="fl">0.0</span>, <span class="fl">1.0</span>), (<span class="fl">1.0</span>, <span class="fl">2.0</span>) ]) <span class="op">==</span> ???</span></code></pre>
+</div>
+<p>Do two segments that touch at their endpoints overlap or not?
+Mathematicians usually say “yes”, but engineers usually say “no”. The
+best answer is “whatever is most useful in the rest of our program”, but
+again, any actual implementation of <code>range_overlap</code> is going
+to do <em>something</em>, and whatever it is ought to be consistent with
+what it does when there’s no overlap at all.</p>
+<p>Since we’re planning to use the range this function returns as the X
+axis in a time series chart, we decide that:</p>
+<ol style="list-style-type: decimal"><li>every overlap has to have non-zero width, and</li>
+<li>we will return the special value <code>None</code> when there’s no
+overlap.</li>
+</ol><p><code>None</code> is built into Python, and means “nothing here”.
+(Other languages often call the equivalent value <code>null</code> or
+<code>nil</code>). With that decision made, we can finish writing our
+last two tests:</p>
+<div class="codewrapper sourceCode" id="cb17">
+<h3 class="code-label">PYTHON<i></i><i></i>
+</h3>
+<pre class="sourceCode python" tabindex="0"><code class="sourceCode python"><span id="cb17-1"><a href="#cb17-1" tabindex="-1" aria-label="code-block-17-1"></a><span class="cf">assert</span> range_overlap([ (<span class="fl">0.0</span>, <span class="fl">1.0</span>), (<span class="fl">5.0</span>, <span class="fl">6.0</span>) ]) <span class="op">==</span> <span class="va">None</span></span>
+<span id="cb17-2"><a href="#cb17-2" tabindex="-1" aria-label="code-block-17-2"></a><span class="cf">assert</span> range_overlap([ (<span class="fl">0.0</span>, <span class="fl">1.0</span>), (<span class="fl">1.0</span>, <span class="fl">2.0</span>) ]) <span class="op">==</span> <span class="va">None</span></span></code></pre>
+</div>
+<div class="codewrapper">
+<h3 class="code-label">ERROR<i></i><i></i>
+</h3>
+<pre class="error" tabindex="0"><code>---------------------------------------------------------------------------
+AssertionError                            Traceback (most recent call last)
+&lt;ipython-input-26-d877ef460ba2&gt; in &lt;module&gt;()
+----&gt; 1 assert range_overlap([ (0.0, 1.0), (5.0, 6.0) ]) == None
+      2 assert range_overlap([ (0.0, 1.0), (1.0, 2.0) ]) == None
+
+AssertionError:</code></pre>
+</div>
+<p>Again, we get an error because we haven’t written our function, but
+we’re now ready to do so:</p>
+<div class="codewrapper sourceCode" id="cb19">
+<h3 class="code-label">PYTHON<i></i><i></i>
+</h3>
+<pre class="sourceCode python" tabindex="0"><code class="sourceCode python"><span id="cb19-1"><a href="#cb19-1" tabindex="-1" aria-label="code-block-19-1"></a><span class="kw">def</span> range_overlap(ranges):</span>
+<span id="cb19-2"><a href="#cb19-2" tabindex="-1" aria-label="code-block-19-2"></a>    <span class="co">"""Return common overlap among a set of [left, right] ranges."""</span></span>
+<span id="cb19-3"><a href="#cb19-3" tabindex="-1" aria-label="code-block-19-3"></a>    max_left <span class="op">=</span> <span class="fl">0.0</span></span>
+<span id="cb19-4"><a href="#cb19-4" tabindex="-1" aria-label="code-block-19-4"></a>    min_right <span class="op">=</span> <span class="fl">1.0</span></span>
+<span id="cb19-5"><a href="#cb19-5" tabindex="-1" aria-label="code-block-19-5"></a>    <span class="cf">for</span> (left, right) <span class="kw">in</span> ranges:</span>
+<span id="cb19-6"><a href="#cb19-6" tabindex="-1" aria-label="code-block-19-6"></a>        max_left <span class="op">=</span> <span class="bu">max</span>(max_left, left)</span>
+<span id="cb19-7"><a href="#cb19-7" tabindex="-1" aria-label="code-block-19-7"></a>        min_right <span class="op">=</span> <span class="bu">min</span>(min_right, right)</span>
+<span id="cb19-8"><a href="#cb19-8" tabindex="-1" aria-label="code-block-19-8"></a>    <span class="cf">return</span> (max_left, min_right)</span></code></pre>
+</div>
+<p>Take a moment to think about why we calculate the left endpoint of
+the overlap as the maximum of the input left endpoints, and the overlap
+right endpoint as the minimum of the input right endpoints. We’d now
+like to re-run our tests, but they’re scattered across three different
+cells. To make running them easier, let’s put them all in a
+function:</p>
+<div class="codewrapper sourceCode" id="cb20">
+<h3 class="code-label">PYTHON<i></i><i></i>
+</h3>
+<pre class="sourceCode python" tabindex="0"><code class="sourceCode python"><span id="cb20-1"><a href="#cb20-1" tabindex="-1" aria-label="code-block-20-1"></a><span class="kw">def</span> test_range_overlap():</span>
+<span id="cb20-2"><a href="#cb20-2" tabindex="-1" aria-label="code-block-20-2"></a>    <span class="cf">assert</span> range_overlap([ (<span class="fl">0.0</span>, <span class="fl">1.0</span>) ]) <span class="op">==</span> (<span class="fl">0.0</span>, <span class="fl">1.0</span>)</span>
+<span id="cb20-3"><a href="#cb20-3" tabindex="-1" aria-label="code-block-20-3"></a>    <span class="cf">assert</span> range_overlap([ (<span class="fl">2.0</span>, <span class="fl">3.0</span>), (<span class="fl">2.0</span>, <span class="fl">4.0</span>) ]) <span class="op">==</span> (<span class="fl">2.0</span>, <span class="fl">3.0</span>)</span>
+<span id="cb20-4"><a href="#cb20-4" tabindex="-1" aria-label="code-block-20-4"></a>    <span class="cf">assert</span> range_overlap([ (<span class="fl">0.0</span>, <span class="fl">1.0</span>), (<span class="fl">0.0</span>, <span class="fl">2.0</span>), (<span class="op">-</span><span class="fl">1.0</span>, <span class="fl">1.0</span>) ]) <span class="op">==</span> (<span class="fl">0.0</span>, <span class="fl">1.0</span>)</span>
+<span id="cb20-5"><a href="#cb20-5" tabindex="-1" aria-label="code-block-20-5"></a>    <span class="cf">assert</span> range_overlap([ (<span class="fl">0.0</span>, <span class="fl">1.0</span>), (<span class="fl">5.0</span>, <span class="fl">6.0</span>) ]) <span class="op">==</span> <span class="va">None</span></span>
+<span id="cb20-6"><a href="#cb20-6" tabindex="-1" aria-label="code-block-20-6"></a>    <span class="cf">assert</span> range_overlap([ (<span class="fl">0.0</span>, <span class="fl">1.0</span>), (<span class="fl">1.0</span>, <span class="fl">2.0</span>) ]) <span class="op">==</span> <span class="va">None</span></span></code></pre>
+</div>
+<p>We can now test <code>range_overlap</code> with a single function
+call:</p>
+<div class="codewrapper sourceCode" id="cb21">
+<h3 class="code-label">PYTHON<i></i><i></i>
+</h3>
+<pre class="sourceCode python" tabindex="0"><code class="sourceCode python"><span id="cb21-1"><a href="#cb21-1" tabindex="-1" aria-label="code-block-21-1"></a>test_range_overlap()</span></code></pre>
+</div>
+<div class="codewrapper">
+<h3 class="code-label">ERROR<i></i><i></i>
+</h3>
+<pre class="error" tabindex="0"><code>---------------------------------------------------------------------------
+AssertionError                            Traceback (most recent call last)
+Cell , line 1
+----&gt; 1 test_range_overlap()
+
+Cell , line 3, in test_range_overlap()
+      1 def test_range_overlap():
+      2     assert range_overlap([ (0.0, 1.0) ]) == (0.0, 1.0)
+----&gt; 3     assert range_overlap([ (2.0, 3.0), (2.0, 4.0) ]) == (2.0, 3.0)
+      4     assert range_overlap([ (0.0, 1.0), (0.0, 2.0), (-1.0, 1.0) ]) == (0.0, 1.0)
+      5     assert range_overlap([ (0.0, 1.0), (5.0, 6.0) ]) == None
+
+AssertionError: </code></pre>
+</div>
+<p>The test that was supposed to produce a simple range fails, so we
+know something is wrong with our function. We <em>don’t</em> know
+whether the other tests passed or failed because Python halted the
+program as soon as it spotted the first error. Still, some information
+is better than none, and if we trace the behavior of the function with
+that input, we realize that we’re initializing <code>max_left</code> and
+<code>min_right</code> to 0.0 and 1.0 respectively, regardless of the
+input values. This violates another important rule of programming:
+<em>always initialize from data</em>.</p>
+<p>We can update our function so that it initializes
+<code>max_left</code> and <code>min_right</code> from the input data
+itself.</p>
+<div class="codewrapper sourceCode" id="cb23">
+<h3 class="code-label">PYTHON<i></i><i></i>
+</h3>
+<pre class="sourceCode python" tabindex="0"><code class="sourceCode python"><span id="cb23-1"><a href="#cb23-1" tabindex="-1" aria-label="code-block-23-1"></a><span class="kw">def</span> range_overlap(ranges):</span>
+<span id="cb23-2"><a href="#cb23-2" tabindex="-1" aria-label="code-block-23-2"></a>    <span class="co">"""Return common overlap among a set of [left, right] ranges."""</span></span>
+<span id="cb23-3"><a href="#cb23-3" tabindex="-1" aria-label="code-block-23-3"></a>    max_left, min_right <span class="op">=</span> ranges[<span class="dv">0</span>]</span>
+<span id="cb23-4"><a href="#cb23-4" tabindex="-1" aria-label="code-block-23-4"></a>    <span class="cf">for</span> (left, right) <span class="kw">in</span> ranges:</span>
+<span id="cb23-5"><a href="#cb23-5" tabindex="-1" aria-label="code-block-23-5"></a>        max_left <span class="op">=</span> <span class="bu">max</span>(max_left, left)</span>
+<span id="cb23-6"><a href="#cb23-6" tabindex="-1" aria-label="code-block-23-6"></a>        min_right <span class="op">=</span> <span class="bu">min</span>(min_right, right)</span>
+<span id="cb23-7"><a href="#cb23-7" tabindex="-1" aria-label="code-block-23-7"></a>    <span class="cf">return</span> (max_left, min_right)</span></code></pre>
+</div>
+<p>Re-running our tests we see that we now pass the second test, but
+fail one of the non-overlapping cases.</p>
+<div class="codewrapper sourceCode" id="cb24">
+<h3 class="code-label">PYTHON<i></i><i></i>
+</h3>
+<pre class="sourceCode python" tabindex="0"><code class="sourceCode python"><span id="cb24-1"><a href="#cb24-1" tabindex="-1" aria-label="code-block-24-1"></a>test_range_overlap()</span></code></pre>
+</div>
+<div class="codewrapper">
+<h3 class="code-label">ERROR<i></i><i></i>
+</h3>
+<pre class="error" tabindex="0"><code>---------------------------------------------------------------------------
+AssertionError                            Traceback (most recent call last)
+Cell , line 1
+----&gt; 1 test_range_overlap()
+
+Cell , line 5, in test_range_overlap()
+      3 assert range_overlap([ (2.0, 3.0), (2.0, 4.0) ]) == (2.0, 3.0)
+      4 assert range_overlap([ (0.0, 1.0), (0.0, 2.0), (-1.0, 1.0) ]) == (0.0, 1.0)
+----&gt; 5 assert range_overlap([ (0.0, 1.0), (5.0, 6.0) ]) == None
+      6 assert range_overlap([ (0.0, 1.0), (1.0, 2.0) ]) == None
+
+AssertionError: </code></pre>
+</div>
+<p>It turns out that for our current implementation of the
+<code>range_overlap</code> function we never handled the case where
+there is no overlap. This shows up when <code>max_left</code> is either
+equal to or greater than <code>min_right</code>, which isn’t an actual
+range. We can edit our function one last time to catch this behaviour
+and return <code>None</code>.</p>
+<div class="codewrapper sourceCode" id="cb26">
+<h3 class="code-label">PYTHON<i></i><i></i>
+</h3>
+<pre class="sourceCode python" tabindex="0"><code class="sourceCode python"><span id="cb26-1"><a href="#cb26-1" tabindex="-1" aria-label="code-block-26-1"></a><span class="kw">def</span> range_overlap(ranges):</span>
+<span id="cb26-2"><a href="#cb26-2" tabindex="-1" aria-label="code-block-26-2"></a>    <span class="co">"""Return common overlap among a set of [left, right] ranges."""</span></span>
+<span id="cb26-3"><a href="#cb26-3" tabindex="-1" aria-label="code-block-26-3"></a>    max_left, min_right <span class="op">=</span> ranges[<span class="dv">0</span>]</span>
+<span id="cb26-4"><a href="#cb26-4" tabindex="-1" aria-label="code-block-26-4"></a>    <span class="cf">for</span> (left, right) <span class="kw">in</span> ranges:</span>
+<span id="cb26-5"><a href="#cb26-5" tabindex="-1" aria-label="code-block-26-5"></a>        max_left <span class="op">=</span> <span class="bu">max</span>(max_left, left)</span>
+<span id="cb26-6"><a href="#cb26-6" tabindex="-1" aria-label="code-block-26-6"></a>        min_right <span class="op">=</span> <span class="bu">min</span>(min_right, right)</span>
+<span id="cb26-7"><a href="#cb26-7" tabindex="-1" aria-label="code-block-26-7"></a>    <span class="cf">if</span> max_left <span class="op">&gt;=</span> min_right:</span>
+<span id="cb26-8"><a href="#cb26-8" tabindex="-1" aria-label="code-block-26-8"></a>        overlap <span class="op">=</span> <span class="va">None</span></span>
+<span id="cb26-9"><a href="#cb26-9" tabindex="-1" aria-label="code-block-26-9"></a>    <span class="cf">else</span>:</span>
+<span id="cb26-10"><a href="#cb26-10" tabindex="-1" aria-label="code-block-26-10"></a>        overlap <span class="op">=</span> (max_left, min_right)</span>
+<span id="cb26-11"><a href="#cb26-11" tabindex="-1" aria-label="code-block-26-11"></a>    <span class="cf">return</span> overlap</span></code></pre>
+</div>
+<div class="codewrapper sourceCode" id="cb27">
+<h3 class="code-label">PYTHON<i></i><i></i>
+</h3>
+<pre class="sourceCode python" tabindex="0"><code class="sourceCode python"><span id="cb27-1"><a href="#cb27-1" tabindex="-1" aria-label="code-block-27-1"></a>test_range_overlap()</span></code></pre>
+</div>
+<p>We get no output from <code>test_range_overlap()</code>, which means
+all the tests passed.</p>
+<div id="pre--and-post-conditions" class="callout challenge">
+<div class="callout-square">
+<i class="callout-icon"></i>
+</div>
+<span class="callout-header">Challenge</span>
+<div id="pre--and-post-conditions" class="callout-inner">
+<h3 class="callout-title">Pre- and Post-Conditions</h3>
+<div class="callout-content">
+<p>Suppose you are writing a function called <code>average</code> that
+calculates the average of the numbers in a NumPy array. What
+pre-conditions and post-conditions would you write for it? Compare your
+answer to your neighbor’s: can you think of a function that will pass
+your tests but not his/hers or vice versa?</p>
+</div>
+</div>
+</div>
+<div id="accordionSolution1" class="accordion challenge-accordion accordion-flush">
+<details class="accordion-item">
+<summary class="accordion-button solution-button collapsed" type="button" aria-expanded="false" aria-controls="collapseSolution1">
+  <h4 class="accordion-header" id="headingSolution1"> Show me the solution </h4>
+</summary>
+<div id="collapseSolution1" class="accordion-collapse collapse" aria-labelledby="headingSolution1">
+<div class="accordion-body">
+<div class="codewrapper sourceCode" id="cb28">
+<h3 class="code-label">PYTHON<i></i><i></i>
+</h3>
+<pre class="sourceCode python" tabindex="0"><code class="sourceCode python"><span id="cb28-1"><a href="#cb28-1" tabindex="-1" aria-label="code-block-28-1"></a><span class="co"># a possible pre-condition:</span></span>
+<span id="cb28-2"><a href="#cb28-2" tabindex="-1" aria-label="code-block-28-2"></a><span class="cf">assert</span> <span class="bu">len</span>(input_array) <span class="op">&gt;</span> <span class="dv">0</span>, <span class="st">'Array length must be non-zero'</span></span>
+<span id="cb28-3"><a href="#cb28-3" tabindex="-1" aria-label="code-block-28-3"></a><span class="co"># a possible post-condition:</span></span>
+<span id="cb28-4"><a href="#cb28-4" tabindex="-1" aria-label="code-block-28-4"></a><span class="cf">assert</span> numpy.<span class="bu">min</span>(input_array) <span class="op">&lt;=</span> average <span class="op">&lt;=</span> numpy.<span class="bu">max</span>(input_array),</span>
+<span id="cb28-5"><a href="#cb28-5" tabindex="-1" aria-label="code-block-28-5"></a><span class="co">'Average should be between min and max of input values (inclusive)'</span></span></code></pre>
+</div>
+</div>
+</div>
+</details>
+</div>
+<div id="testing-assertions" class="callout challenge">
+<div class="callout-square">
+<i class="callout-icon"></i>
+</div>
+<span class="callout-header">Challenge</span>
+<div id="testing-assertions" class="callout-inner">
+<h3 class="callout-title">Testing Assertions</h3>
+<div class="callout-content">
+<p>Given a sequence of a number of cars, the function
+<code>get_total_cars</code> returns the total number of cars.</p>
+<div class="codewrapper sourceCode" id="cb29">
+<h3 class="code-label">PYTHON<i></i><i></i>
+</h3>
+<pre class="sourceCode python" tabindex="0"><code class="sourceCode python"><span id="cb29-1"><a href="#cb29-1" tabindex="-1" aria-label="code-block-29-1"></a>get_total_cars([<span class="dv">1</span>, <span class="dv">2</span>, <span class="dv">3</span>, <span class="dv">4</span>])</span></code></pre>
+</div>
+<div class="codewrapper">
+<h3 class="code-label">OUTPUT<i></i><i></i>
+</h3>
+<pre class="output" tabindex="0"><code><span><span class="fl">10</span></span></code></pre>
+</div>
+<div class="codewrapper sourceCode" id="cb31">
+<h3 class="code-label">PYTHON<i></i><i></i>
+</h3>
+<pre class="sourceCode python" tabindex="0"><code class="sourceCode python"><span id="cb31-1"><a href="#cb31-1" tabindex="-1" aria-label="code-block-31-1"></a>get_total_cars([<span class="st">'a'</span>, <span class="st">'b'</span>, <span class="st">'c'</span>])</span></code></pre>
+</div>
+<div class="codewrapper">
+<h3 class="code-label">OUTPUT<i></i><i></i>
+</h3>
+<pre class="output" tabindex="0"><code>ValueError: invalid literal for int() with base 10: 'a'</code></pre>
+</div>
+<p>Explain in words what the assertions in this function check, and for
+each one, give an example of input that will make that assertion
+fail.</p>
+<div class="codewrapper sourceCode" id="cb33">
+<h3 class="code-label">PYTHON<i></i><i></i>
+</h3>
+<pre class="sourceCode python" tabindex="0"><code class="sourceCode python"><span id="cb33-1"><a href="#cb33-1" tabindex="-1" aria-label="code-block-33-1"></a><span class="kw">def</span> get_total_cars(values):</span>
+<span id="cb33-2"><a href="#cb33-2" tabindex="-1" aria-label="code-block-33-2"></a>    <span class="cf">assert</span> <span class="bu">len</span>(values) <span class="op">&gt;</span> <span class="dv">0</span></span>
+<span id="cb33-3"><a href="#cb33-3" tabindex="-1" aria-label="code-block-33-3"></a>    <span class="cf">for</span> element <span class="kw">in</span> values:</span>
+<span id="cb33-4"><a href="#cb33-4" tabindex="-1" aria-label="code-block-33-4"></a>        <span class="cf">assert</span> <span class="bu">int</span>(element)</span>
+<span id="cb33-5"><a href="#cb33-5" tabindex="-1" aria-label="code-block-33-5"></a>    values <span class="op">=</span> [<span class="bu">int</span>(element) <span class="cf">for</span> element <span class="kw">in</span> values]</span>
+<span id="cb33-6"><a href="#cb33-6" tabindex="-1" aria-label="code-block-33-6"></a>    total <span class="op">=</span> <span class="bu">sum</span>(values)</span>
+<span id="cb33-7"><a href="#cb33-7" tabindex="-1" aria-label="code-block-33-7"></a>    <span class="cf">assert</span> total <span class="op">&gt;</span> <span class="dv">0</span></span>
+<span id="cb33-8"><a href="#cb33-8" tabindex="-1" aria-label="code-block-33-8"></a>    <span class="cf">return</span> total</span></code></pre>
+</div>
+</div>
+</div>
+</div>
+<div id="accordionSolution2" class="accordion challenge-accordion accordion-flush">
+<details class="accordion-item">
+<summary class="accordion-button solution-button collapsed" type="button" aria-expanded="false" aria-controls="collapseSolution2">
+  <h4 class="accordion-header" id="headingSolution2"> Show me the solution </h4>
+</summary>
+<div id="collapseSolution2" class="accordion-collapse collapse" aria-labelledby="headingSolution2">
+<div class="accordion-body">
+<ul><li>The first assertion checks that the input sequence
+<code>values</code> is not empty. An empty sequence such as
+<code>[]</code> will make it fail.</li>
+<li>The second assertion checks that each value in the list can be
+turned into an integer. Input such as <code>[1, 2, 'c', 3]</code> will
+make it fail.</li>
+<li>The third assertion checks that the total of the list is greater
+than 0. Input such as <code>[-10, 2, 3]</code> will make it fail.</li>
+</ul></div>
+</div>
+</details>
+</div>
+<div id="keypoints1" class="callout keypoints">
+<div class="callout-square">
+<i class="callout-icon"></i>
+</div>
+<h2 class="callout-header">Key Points</h2>
+<div class="callout-inner">
+<div class="callout-content">
+<ul><li>Program defensively, i.e., assume that errors are going to arise,
+and write code to detect them when they do.</li>
+<li>Put assertions in programs to check their state as they run, and to
+help readers understand how those programs are supposed to work.</li>
+<li>Use preconditions to check that the inputs to a function are safe to
+use.</li>
+<li>Use postconditions to check that the output from a function is safe
+to use.</li>
+<li>Write tests before writing code in order to help determine exactly
+what that code is supposed to do.</li>
+</ul></div>
+</div>
+</div>
+</section></div> <!-- / div.lesson-content -->
+    </article></main><!-- lesson-nav -->
+<nav aria-label="Reading order" style="font:16px/1.6 system-ui;text-align:center;padding:16px 4px"><a href="README.html">Contents</a></nav>
+<!-- /lesson-nav --></body></html>

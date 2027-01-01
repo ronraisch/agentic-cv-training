@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 270" role="img" font-family="DejaVu Sans, sans-serif"><title>At two frames per second a 0.25 second offset changes a miss to a hit for a barrier closed between 2.1 and 2.4 seconds.</title>
+<rect x="0" y="0" width="720" height="270" rx="12" fill="#f2f6fa" stroke="none" stroke-width="2"/>
+<text x="360" y="35" fill="#142e45" font-size="22" font-weight="600" text-anchor="middle">Barrier down from 2.10 to 2.40 s</text>
+<rect x="257" y="57" width="180" height="180" rx="3" fill="#ffc35d" stroke="none" stroke-width="2"/>
+<text x="88" y="125" fill="#142e45" font-size="19" font-weight="600" text-anchor="middle">Original</text>
+<path d="M197 119 L675 119" stroke="#526579" stroke-width="2" stroke-dasharray="none" stroke-linecap="round"/>
+<circle cx="197" cy="119" r="10" fill="#142e45"/>
+<text x="197" y="95" fill="#142e45" font-size="19" font-weight="600" text-anchor="middle">2.00</text>
+<text x="197" y="151" fill="#526579" font-size="17" font-weight="600" text-anchor="middle">up</text>
+<circle cx="497" cy="119" r="10" fill="#142e45"/>
+<text x="497" y="95" fill="#142e45" font-size="19" font-weight="600" text-anchor="middle">2.50</text>
+<text x="497" y="151" fill="#526579" font-size="17" font-weight="600" text-anchor="middle">up</text>
+<text x="88" y="221" fill="#142e45" font-size="19" font-weight="600" text-anchor="middle">+0.25 s</text>
+<path d="M197 215 L675 215" stroke="#526579" stroke-width="2" stroke-dasharray="none" stroke-linecap="round"/>
+<circle cx="347" cy="215" r="10" fill="#007765"/>
+<text x="347" y="191" fill="#142e45" font-size="19" font-weight="600" text-anchor="middle">2.25</text>
+<text x="347" y="247" fill="#007765" font-size="17" font-weight="600" text-anchor="middle">down</text>
+<circle cx="647" cy="215" r="10" fill="#142e45"/>
+<text x="647" y="191" fill="#142e45" font-size="19" font-weight="600" text-anchor="middle">2.75</text>
+<text x="647" y="247" fill="#526579" font-size="17" font-weight="600" text-anchor="middle">up</text>
+</svg>

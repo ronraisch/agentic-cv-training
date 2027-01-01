@@ -1,0 +1,101 @@
+<!doctype html><html lang="en" data-reviewed><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Grad-CAM class activation visualization</title><style>body{max-width:860px;margin:auto;padding:20px;font:18px/1.6 system-ui,sans-serif;color:#182c40;overflow-wrap:anywhere}a,summary{color:#065987}img,video,svg{max-width:100%;height:auto}figure{margin:1.5em auto;text-align:center}figcaption{font-size:.91em}pre,table,math[display=block]{display:block;overflow:auto}pre{background:#f2f6fa;color:#132d46;font:15px/1.5 monospace;padding:14px}th,td{border:1px solid #bbb;padding:5px 10px}table{border-collapse:collapse}summary{cursor:pointer;font-weight:600}details,blockquote,.challenge,.callout,.admonition,.tabbed-block{padding:8px 15px;margin:12px 0;background:#eff6fa}h1,h2,h3{line-height:1.25}iframe{width:100%;aspect-ratio:16/9;height:auto;border:0}pre span{color:inherit!important}.kw,.cf{font-weight:bold}.co{font-style:italic}.headerlink,.anchor-link,.katex-html,.sr-only,.visually-hidden{display:none}.katex-mathml{position:static!important}.output{background:#f6f6f2}</style><!-- wiki --><link rel="stylesheet" href="wiki/reader.css"><script defer src="wiki/related.js"></script><script defer src="wiki/reader.js" data-stage="Deep learning" data-title="Grad-CAM class activation visualization" data-root="" data-goal="Compare heatmaps for two classes in the same image and identify which regions change."></script><!-- /wiki --></head><body><!-- lesson-nav -->
+<nav aria-label="Reading order" style="font:16px/1.6 system-ui;text-align:center;padding:16px 4px"><a href="image-classification-efficientnet-fine-tuning.html">← Previous · Image classification via fine-tuning with EfficientNet</a> · <a href="README.html">Contents</a> · <a href="cam-metrics.html">Next · May the best explanation win →</a></nav>
+<!-- /lesson-nav --><main><blockquote>
+<p><a href="README.html">Reading index</a> · <a href="https://keras.io/examples/vision/grad_cam/">Original</a> · <a href="https://github.com/keras-team/keras-io/blob/7efe982e0ff7b1463a04a31eed19fce3e87515ee/examples/vision/md/grad_cam.md">Pinned source</a><br> fchollet · Apache-2.0 · <a href="licenses/keras-examples-LICENSE.txt">LICENSE</a><br> Offline HTML with local figures and navigation.</p>
+</blockquote><p><a href="https://keras.io/examples/vision/grad_cam/">Published article</a></p><article class="k-content">
+    <div class="k-location-slug">
+      <span class="k-location-slug-pointer">►</span> 
+          <a href="https://keras.io/examples/">Code examples</a> /
+        
+          <a href="https://keras.io/examples/vision/">Computer Vision</a> /
+         Grad-CAM class activation visualization
+    </div>
+    <h1 id="gradcam-class-activation-visualization">Grad-CAM class activation visualization</h1><!-- walkthrough -->
+<aside class="first-pass"><strong>Which pixels affected the chosen class score?</strong>
+<p>Compare the <a href="#lets-try-another-image">two overlays</a> before reading the explanation. Use the same image and last spatial layer, then change the target class. A highlighted region is evidence for a hypothesis. Test it by masking the region and measuring the score again.</p>
+<details><summary>Compute the map from a PyTorch forward pass</summary>
+<p>Keep the model in evaluation mode with gradients enabled. Pass the class score before softmax and the feature tensor used to compute it, shaped batch × channels × height × width. Use one image at a time. Run a fresh forward pass for each class.</p>
+<pre><code>import torch
+
+def grad_cam(score, features):
+    gradient, = torch.autograd.grad(score, features)
+    weights = gradient.mean(dim=(-2, -1), keepdim=True)
+    return (features * weights).sum(dim=1).relu()</code></pre>
+<p>Resize the result to the input grid. Compare the same mask with two replacement strategies in the <a href="cam-metrics.html">evaluation example</a>.</p></details></aside>
+<!-- /walkthrough -->
+<p><strong>Author:</strong> <a href="https://twitter.com/fchollet">fchollet</a><br>
+<strong>Date created:</strong> 2020/04/26<br>
+<strong>Last modified:</strong> 2021/03/07<br>
+<strong>Description:</strong> How to obtain a class activation heatmap for an image classification model.</p>
+<div class="example_version_banner keras_3">ⓘ This example uses Keras 3</div>
+<p><img class="k-inline-icon" src="media/cfee1354feec8bc270d55809.ico"> <a href="https://colab.research.google.com/github/keras-team/keras-io/blob/master/examples/vision/ipynb/grad_cam.ipynb"><strong>View in Colab</strong></a>  <span class="k-dot">•</span><img class="k-inline-icon" src="media/2ee43237d196100210f1786e.ico"> <a href="https://github.com/keras-team/keras-io/blob/master/examples/vision/grad_cam.py"><strong>GitHub source</strong></a></p>
+<p>Adapted from Deep Learning with Python (2017).</p>
+<hr>
+<h2 id="setup">Setup</h2>
+<p class="worked-step">Keep the classifier in evaluation mode and allow gradients for this forward pass.</p>
+
+<hr>
+<h2 id="configurable-parameters">Configurable parameters</h2>
+<p>You can change these to another model.</p>
+<p>To get the values for <code>last_conv_layer_name</code> use <code>model.summary()</code>
+to see the names of all layers in the model.</p>
+<p class="worked-step">Choose one class logit and a spatial layer before global pooling. Match the image scale to the pretrained classifier.</p>
+
+<p><img alt="jpeg" src="media/51f9c798db2cbff325032496.jpg"></p>
+<hr>
+<h2 id="the-gradcam-algorithm">The Grad-CAM algorithm</h2>
+<p class="worked-step">Average the gradient of the chosen score over spatial positions in each channel. Weight the feature maps by those averages, sum the channels, and keep positive responses.</p>
+
+<hr>
+<h2 id="lets-testdrive-it">Let's test-drive it</h2>
+<p class="worked-step">For the first image, predict the class and inspect the heatmap before blending it with the photograph.</p>
+
+<div class="k-default-codeblock">
+
+<div class="codehilite"><pre><span></span><code> 1/1 ━━━━━━━━━━━━━━━━━━━━ 3s 3s/step
+
+Predicted: [('n02504458', 'African_elephant', 9.860664)]
+</code></pre></div>
+
+
+</div>
+
+<p><img alt="png" src="media/dcef18b296a7b577e7b27238.png"></p>
+<hr>
+<h2 id="create-a-superimposed-visualization">Create a superimposed visualization</h2>
+<p class="worked-step">Resize the map to the original image grid, then blend it with the photograph. The color scale is relative to this map.</p>
+
+<p><img alt="jpeg" src="media/985911b53dbc819422c85ba1.jpg"></p>
+<hr>
+<h2 id="lets-try-another-image">Let's try another image</h2>
+<p>We will see how the grad cam explains the model's outputs for a multi-label image. Let's
+try an image with a cat and a dog together, and see how the grad cam behaves.</p>
+<p class="worked-step">Keep the same photograph for the next two maps. Only the class score changes.</p>
+
+<p><img alt="jpeg" src="media/9d9e5701950b4edbce73d8cd.jpg"></p>
+<div class="k-default-codeblock">
+
+<div class="codehilite"><pre><span></span><code> 1/1 ━━━━━━━━━━━━━━━━━━━━ 0s 11ms/step
+Predicted: [('n02112137', 'chow', 4.610808), ('n02124075', 'Egyptian_cat', 4.3835773)]
+</code></pre></div>
+
+
+</div>
+<p>We generate class activation heatmap for "chow," the class index is 260</p>
+<p class="worked-step">Use the first class score to weight the channels.</p>
+
+<p><img alt="jpeg" src="media/781fed1db72eb6f898e1bfc9.jpg"></p>
+<p>We generate class activation heatmap for "egyptian cat," the class index is 285</p>
+<p class="worked-step">Repeat for the second class. Which region changed and which stayed bright?</p>
+
+<p><img alt="jpeg" src="media/c79d00d5d8cc00cc7ee296cf.jpg"></p>
+<hr>
+<h2 id="relevant-chapters-from-deep-learning-with-python">Relevant Chapters from Deep Learning with Python</h2>
+<ul>
+<li><a href="https://deeplearningwithpython.io/chapters/chapter10_interpreting-what-convnets-learn">Chapter 10: Interpreting what ConvNets learn</a></li>
+</ul>
+  </article>
+  
+  </main><!-- lesson-nav -->
+<nav aria-label="Reading order" style="font:16px/1.6 system-ui;text-align:center;padding:16px 4px"><a href="image-classification-efficientnet-fine-tuning.html">← Previous · Image classification via fine-tuning with EfficientNet</a> · <a href="README.html">Contents</a> · <a href="cam-metrics.html">Next · May the best explanation win →</a></nav>
+<!-- /lesson-nav --></body></html>

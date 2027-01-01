@@ -4,7 +4,7 @@
 [← Previous — Stage 1 · Draw pandas with Python](../../labs/research/01-python-manual.md) · [Next → — Add polygons and oriented boxes to the labeling application](../../labs/research/01-polygons.md)
 <!-- /trainee-navigation -->
 
-The required collection is **Matt Pocock's engineering/productivity skills**.
+Start with the [AI Coding Dictionary](../../readings/ai-coding-dictionary.md) and [Matt Pocock’s required skills](../../readings/matt-pocock-skills.md). Ask your team lead which skills to use. Check the installed instructions against the current guidance when you have access. Use the practice below to verify how the skills behave with the approved team setup.
 A skill supplies instructions, not tools, permissions, dependencies or proof that code works.
 
 Start after the [Python exercise review](../../labs/research/01-python-manual.md#submit-and-demonstrate).

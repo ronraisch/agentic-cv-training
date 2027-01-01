@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 312" role="img" font-family="DejaVu Sans, sans-serif"><title>The discriminator learns to lower its score for the fake. With that judge frozen, the generator learns to raise the score of its next attempt.</title>
+<rect x="0" y="0" width="720" height="312" rx="12" fill="#f2f6fa" stroke="none" stroke-width="2"/>
+<text x="360" y="37" fill="#142e45" font-size="23" font-weight="600" text-anchor="middle">Discriminator score for “real”</text>
+<text x="26" y="85" fill="#bc4029" font-size="20" font-weight="600" text-anchor="start">Train discriminator</text>
+<rect x="300" y="65" width="172" height="32" rx="6" fill="#dae4eb" stroke="none" stroke-width="2"/>
+<rect x="300" y="65" width="120.39999999999999" height="32" rx="6" fill="#bc4029" stroke="none" stroke-width="2"/>
+<text x="386" y="124" fill="#142e45" font-size="19" font-weight="600" text-anchor="middle">0.7</text>
+<rect x="514" y="65" width="172" height="32" rx="6" fill="#dae4eb" stroke="none" stroke-width="2"/>
+<rect x="514" y="65" width="34.4" height="32" rx="6" fill="#bc4029" stroke="none" stroke-width="2"/>
+<text x="600" y="124" fill="#142e45" font-size="19" font-weight="600" text-anchor="middle">0.2</text>
+<text x="493" y="89" fill="#142e45" font-size="21" font-weight="600" text-anchor="middle">→</text>
+<text x="26" y="123" fill="#526579" font-size="18" font-weight="600" text-anchor="start">Same fake image</text>
+<text x="26" y="205" fill="#007765" font-size="20" font-weight="600" text-anchor="start">Train generator</text>
+<rect x="300" y="185" width="172" height="32" rx="6" fill="#dae4eb" stroke="none" stroke-width="2"/>
+<rect x="300" y="185" width="34.4" height="32" rx="6" fill="#007765" stroke="none" stroke-width="2"/>
+<text x="386" y="244" fill="#142e45" font-size="19" font-weight="600" text-anchor="middle">0.2</text>
+<rect x="514" y="185" width="172" height="32" rx="6" fill="#dae4eb" stroke="none" stroke-width="2"/>
+<rect x="514" y="185" width="103.2" height="32" rx="6" fill="#007765" stroke="none" stroke-width="2"/>
+<text x="600" y="244" fill="#142e45" font-size="19" font-weight="600" text-anchor="middle">0.6</text>
+<text x="493" y="209" fill="#142e45" font-size="21" font-weight="600" text-anchor="middle">→</text>
+<text x="26" y="243" fill="#526579" font-size="18" font-weight="600" text-anchor="start">New fake image</text>
+<text x="360" y="285" fill="#142e45" font-size="19" font-weight="600" text-anchor="middle">New fake becomes the judge’s next example</text>
+</svg>

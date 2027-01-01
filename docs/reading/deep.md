@@ -8,6 +8,23 @@
 
 **Reading is for you; page completion is optional.** If you can explain the concepts and answer the mentor's questions yourself, that is enough. Use these pages and the course videos to deepen understanding during the exercises with your approved agent. [Learning route and manual-work boundaries](chapter-index.md).
 
+<a name="yard-question"></a>
+
+## Two detectors tie. Which one needs more candidates?
+
+![Of eight trucks, detector A proposes three and retains all three. Detector B proposes all eight and keeps three.](assets/yard-deep.svg)
+
+Both systems find three of eight trucks. A candidate is a proposed box before the final filtering step. Which system could recover five trucks just by changing that step?
+
+<details>
+<summary>Check your prediction</summary>
+
+Only B had boxes for all eight. Replay the saved boxes to see which rule removed them. A cannot recover five missing candidates by changing a later filter.
+
+[Locate the first stage that loses a real truck](dl-detection.md#comparing-detectors-through-the-same-scene)
+
+</details>
+
 <details>
 <summary>On this page</summary>
 
@@ -34,15 +51,26 @@ Recommended first-pass study: 16–26 active hours; viewing/reflection: 18–28 
 | Classification, loss and training | [Neural networks, backpropagation, optimization and reliable training](dl-training.md)<br>[Learning paradigms, probability, estimation and linear models](ml-foundations.md) | Follow CS231n lectures 1–4: linear classifiers, regularization, optimization, neural nets and backprop. |
 | CNNs, training practice and architectures | [CNNs, receptive fields and efficient architecture families](dl-cnns.md)<br>[Neural networks, backpropagation, optimization and reliable training](dl-training.md) | Lectures 5–6: convolution, receptive fields, normalization, initialization and efficient architectures. |
 | Feature maps and transfer | [Feature maps: what the backbone keeps](dl-feature-maps.md) | Read a spatial tensor, compare strides and choose a feature layer for transfer. |
+| Detection and segmentation survey | [Detection, segmentation, OCR and the retained paper families](dl-detection.md) | Lecture 9 and wider families, including two-stage and single-stage detection, OCR and face embeddings. |
 | Sequences | [RNNs, LSTMs, temporal models and video understanding](dl-sequences.md) | Explain recurrent state and temporal context for video. |
 | Transformers and ViT | [The Transformer: from translation to self-attention](dl-attention.md)<br>[Vision Transformers: from image patches to features](dl-vit.md) | Trace translation through encoder and decoder, then turn image patches into contextualized features. |
 | Task heads on visual embeddings | [Classification heads on CNN and Transformer embeddings](dl-classification-head.md)<br>[Detection heads: dense CNNs and DETR-style decoders](dl-detection-head.md)<br>[Segmentation heads: feature grids, skip connections and mask queries](dl-segmentation-head.md) | Follow CNN maps or patch tokens through pooling, box prediction or mask decoding. |
 | Architecture and training intuition | [Deep learning intuition: find the bottleneck](dl-intuition.md) | Diagnose missing training signal, anchor assignment, query limits and architecture trade-offs. |
-| Detection and segmentation survey | [Detection, segmentation, OCR and the retained paper families](dl-detection.md) | Lecture 9 and wider families, including two-stage and single-stage detection, OCR and face embeddings. |
 | Self-supervision and embeddings | [Self-supervision, contrastive learning, DINO and transferable embeddings](dl-self-supervision.md) | Lecture 12: contrastive/triplet objectives, teacher/student learning and DINO encoders. |
 | Generative models and depth | [Autoencoders, VAEs, GANs and diffusion](dl-generative.md)<br>[Depth maps and optional camera pose](dl-3d.md) | Describe how each model generates a sample. Distinguish relative and metric depth. Camera pose is optional. |
 | Vision-language and retrieval | [CLIP, VLMs, open-vocabulary detection and open-model use](dl-vision-language.md)<br>[Vector search, quantization, RAG and retrieval evaluation](dl-retrieval.md) | Lecture 16 plus the developer primer: CLIP/VLM/open-vocabulary localization, vectors, quantization, ANN and RAG. |
 | Adaptation, optimization and handover | [Transfer learning, LoRA, quantization, compilation and inference](dl-deployment.md) | Fine-tuning, LoRA, quantization, compilation, loading and verified standalone inference. |
+
+### Back at the loading yard
+
+A new version outputs eight boxes. Six cover the same truck and the remaining two each find another one. How many trucks did it recover?
+
+<details>
+<summary>Check the changed case</summary>
+
+Three. Count distinct matches. A larger output list alone can leave recall unchanged and give the reviewer more duplicates.
+
+</details>
 
 ## Practical work
 

@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 392"><title>Same 64 channels at both ends  /  cost per output position</title><defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#153049"/></marker></defs>
+<rect x="0" y="0" width="840" height="392" rx="18" fill="#f5f8fc"/>
+<text x="26" y="39" text-anchor="start" font-family="Arial,sans-serif" font-size="24" font-weight="700" fill="#153049">Same 64 channels at both ends  /  cost per output position</text>
+<text x="24" y="86" text-anchor="start" font-family="Arial,sans-serif" font-size="20" font-weight="700" fill="#153049">Dense</text>
+<text x="24" y="111" text-anchor="start" font-family="Arial,sans-serif" font-size="18" font-weight="400" fill="#153049">64 → 64</text>
+<rect x="260" y="76" width="344.5233644859813" height="28" rx="4" fill="#2457a6"/>
+<text x="820" y="98" text-anchor="end" font-family="Arial,sans-serif" font-size="19" font-weight="700" fill="#153049">36,864</text>
+<text x="24" y="160" text-anchor="start" font-family="Arial,sans-serif" font-size="20" font-weight="700" fill="#153049">ResNet bottleneck</text>
+<text x="24" y="185" text-anchor="start" font-family="Arial,sans-serif" font-size="18" font-weight="400" fill="#153049">64 → 16 → 16 → 64</text>
+<rect x="260" y="150" width="40.67289719626168" height="28" rx="4" fill="#00685f"/>
+<text x="820" y="172" text-anchor="end" font-family="Arial,sans-serif" font-size="19" font-weight="700" fill="#153049">4,352</text>
+<text x="24" y="234" text-anchor="start" font-family="Arial,sans-serif" font-size="20" font-weight="700" fill="#153049">MobileNet v1 pair</text>
+<text x="24" y="259" text-anchor="start" font-family="Arial,sans-serif" font-size="18" font-weight="400" fill="#153049">64 depthwise → 64</text>
+<rect x="260" y="224" width="43.66355140186916" height="28" rx="4" fill="#00685f"/>
+<text x="820" y="246" text-anchor="end" font-family="Arial,sans-serif" font-size="19" font-weight="700" fill="#153049">4,672</text>
+<text x="24" y="308" text-anchor="start" font-family="Arial,sans-serif" font-size="20" font-weight="700" fill="#153049">MobileNetV2, ×6</text>
+<text x="24" y="333" text-anchor="start" font-family="Arial,sans-serif" font-size="18" font-weight="400" fill="#153049">64 → 384 → 384 → 64</text>
+<rect x="260" y="298" width="491.66355140186914" height="28" rx="4" fill="#a43b19"/>
+<text x="820" y="320" text-anchor="end" font-family="Arial,sans-serif" font-size="19" font-weight="700" fill="#153049">52,608</text>
+<text x="420" y="373" text-anchor="middle" font-family="Arial,sans-serif" font-size="18" font-weight="500" fill="#153049">Multiply-accumulates only   ·   no normalization, activation or skip costs</text>
+</svg>

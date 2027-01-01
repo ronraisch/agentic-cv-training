@@ -9,6 +9,7 @@ into things a computer can recognize and measure. You'll start with Python and w
 project you can hand over to a teammate.
 
 - [Start here](docs/training/START_HERE.md) for your workspace, your first exercise and the path through onboarding.
+- [Illustrated readings](readings/README.md) for articles, tutorials and worked notebooks in course order.
 - [Training index](docs/TRAINING_INDEX.md) to see the four stages and open each syllabus.
 - [Practical work and exercise index](docs/training/EXERCISE_INDEX.md) for assignment order, what to hand in and time estimates.
 

@@ -1,0 +1,580 @@
+<!doctype html><html lang="en" data-notebook-render><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Fine tuning a VLM for Object Detection Grounding using TRL</title><style>
+body{max-width:860px;margin:auto;padding:20px;font:18px/1.65 system-ui,sans-serif;color:#182c40}
+a{color:#065987}img,video{max-width:100%;height:auto}pre,math[display=block],table{overflow:auto;display:block}
+pre{background:#f1f6fa;padding:15px;font:15px/1.5 monospace}
+th,td{padding:6px 12px;border:1px solid #bbb}table{border-collapse:collapse}
+summary{cursor:pointer;color:#065987}blockquote{margin:12px 0;padding:8px 18px;background:#eff6fa}
+h1,h2,h3{line-height:1.25}html{overflow-wrap:anywhere}iframe{width:100%;border:0;height:680px}
+.headerlink,.anchor-link{display:none}.sk-top-container{overflow:auto}.sk-top-container table{display:table}.sk-top-container th,.sk-top-container td{padding:3px 6px}.highlight .k,.highlight .kn,.highlight .kd{color:#007200;font-weight:bold}.highlight .s,.highlight .s1,.highlight .s2{color:#9a1010}.highlight .c1{color:#43677a}</style></head><body>
+<!-- lesson-nav -->
+<nav aria-label="Reading order" style="font:16px/1.6 system-ui;text-align:center;padding:16px 4px"><a href="README.html">Contents</a></nav>
+<!-- /lesson-nav -->
+<main><blockquote>
+<p><a href="README.html">Reading index</a> · <a href="https://github.com/huggingface/cookbook/blob/b23df069425fe24cd9a38f8a86c5cb9e163917a0/notebooks/en/fine_tuning_vlm_object_detection_grounding.ipynb">Original</a> · <a href="https://github.com/huggingface/cookbook/blob/b23df069425fe24cd9a38f8a86c5cb9e163917a0/notebooks/en/fine_tuning_vlm_object_detection_grounding.ipynb">Pinned source</a><br> Hugging Face Open-Source AI Cookbook contributors · individual authors credited in the notebook · Apache-2.0 · <a href="licenses/cookbook-LICENSE.txt">LICENSE</a><br> Markdown edition. Formatting and resource links converted for this collection.</p>
+</blockquote>
+<hr />
+<h1 id="fine-tuning-a-vlm-for-object-detection-grounding-using-trl">Fine tuning a VLM for Object Detection Grounding using TRL</h1>
+<p><em>Authored by: <a href="https://github.com/sergiopaniego">Sergio Paniego</a></em></p>
+<blockquote>
+<p>🚨 <strong>WARNING</strong>: This notebook is resource-intensive and requires substantial computational power. If you're running it in Colab, it will utilize an <strong>A100 GPU</strong>.</p>
+</blockquote>
+<p><strong>🔍 What You'll Learn</strong></p>
+<p>In this recipe, we'll demonstrate how to fine-tune a <a href="https://huggingface.co/blog/vlms-2025">Vision-Language Model (VLM)</a> for <strong>object detection grounding</strong> using <a href="https://huggingface.co/docs/trl/en/index">TRL</a>.</p>
+<p>Traditionally, object detection involves identifying a predefined set of classes (e.g., "car", "person", "dog") within an image. However, this paradigm shifted with models like <a href="https://huggingface.co/IDEA-Research/grounding-dino-base">Grounding DINO</a>, <a href="https://github.com/microsoft/GLIP">GLIP</a>, or <a href="https://arxiv.org/abs/2205.06230">OWL-ViT</a>, which introduced <strong>open-ended object detection</strong>—enabling models to detect <em>any</em> class described in natural language.</p>
+<p>Grounding goes a step further by adding contextual understanding. Instead of just detecting a "car", grounded detection can locate the <strong>"car on the left"</strong>, or the <strong>"red car behind the tree"</strong>. This provides a more nuanced and powerful approach to object detection.</p>
+<p>In this recipe, we'll walk through how to fine-tune a VLM for this task. Specifically, we'll use <a href="https://huggingface.co/blog/paligemma2">PaliGemma 2</a>, a Vision-Language Model developed by Google that supports object detection out of the box. While not all VLMs offer detection capabilities by default, the concepts and steps in this notebook can be adapted for models without built-in object detection as well.</p>
+<p>To train our model, we'll use <a href="https://paperswithcode.com/dataset/refcoco">RefCOCO</a>, an extension of the popular COCO dataset, designed specifically for <strong>referring expression comprehension</strong>—that is, combining object detection with grounding through natural language.</p>
+<p>This recipe also builds upon my recent release of <a href="https://huggingface.co/spaces/sergiopaniego/vlm_object_understanding">this Space</a>, which lets you compare different VLMs on object understanding tasks such as object detection, keypoint detection, and more.</p>
+<p>📚 <strong>Additional Resources</strong><br />
+At the end of this notebook, you'll find extra resources if you're interested in exploring the topic further.</p>
+<p><img src="media/fc44c0779ce259b56fd5abae.png" alt="fine_tuning_vlm_object_detection_grounding.png" /></p>
+<h2 id="1-install-dependencies">1. Install dependencies</h2>
+<p>Let's start by installing the required dependencies:</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="op">!</span>pip install <span class="op">-</span>Uq transformers datasets trl supervision albumentations</span></code></pre></div>
+<p>We'll log in to our Hugging Face <a href="https://huggingface.co/join">account</a> to access gated models and save our trained checkpoints.<br />
+You'll need an access <a href="https://huggingface.co/settings/tokens">token</a> 🗝️.</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> huggingface_hub <span class="im">import</span> notebook_login</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>notebook_login()</span></code></pre></div>
+<h2 id="2-file_folder-load-dataset">2. 📁 Load Dataset</h2>
+<p>For this example, we'll use <a href="https://paperswithcode.com/dataset/refcoco">RefCOCO</a>, a dataset that includes grounded object detection annotations—enabling more robust and context-aware detection.</p>
+<p>To keep things simple and efficient, we'll work with a subset of the dataset.</p>
+<p><img src="media/c3b501a3d944764e3c38bc9a.jpeg" alt="RefCoco-0000005165-c3b501a3.jpeg" /></p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> datasets <span class="im">import</span> load_dataset</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>refcoco_dataset <span class="op">=</span> load_dataset(<span class="st">&quot;jxu124/refcoco&quot;</span>,split<span class="op">=</span><span class="st">&#39;train[:5%]&#39;</span>)</span></code></pre></div>
+<p>After loading it, let's see what's inside:</p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>refcoco_dataset</span></code></pre></div>
+<pre class="text"><code>Dataset({
+    features: [&#39;sent_ids&#39;, &#39;file_name&#39;, &#39;ann_id&#39;, &#39;ref_id&#39;, &#39;image_id&#39;, &#39;split&#39;, &#39;sentences&#39;, &#39;category_id&#39;, &#39;raw_anns&#39;, &#39;raw_image_info&#39;, &#39;raw_sentences&#39;, &#39;image_path&#39;, &#39;bbox&#39;, &#39;captions&#39;, &#39;global_image_id&#39;, &#39;anns_id&#39;],
+    num_rows: 2120
+})</code></pre>
+<p>We can see that the dataset contains useful information such as the <code>bbox</code> and <code>captions</code> columns. In this case, bboxes follow a <code>xyxy</code> format.</p>
+<p>However, the image itself isn't directly accessible from these fields. For more details about the image source, we can inspect the <code>raw_image_info</code> column.</p>
+<div class="sourceCode" id="cb6"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>refcoco_dataset[<span class="dv">13</span>][<span class="st">&#39;raw_image_info&#39;</span>]</span></code></pre></div>
+<pre class="text"><code>&#39;{&quot;license&quot;: 3, &quot;file_name&quot;: &quot;COCO_train2014_000000581719.jpg&quot;, &quot;coco_url&quot;: &quot;http://mscoco.org/images/581719&quot;, &quot;height&quot;: 357, &quot;width&quot;: 500, &quot;date_captured&quot;: &quot;2013-11-17 05:37:38&quot;, &quot;flickr_url&quot;: &quot;http://farm1.staticflickr.com/73/153665038_3ecb570b2d_z.jpg&quot;, &quot;id&quot;: 581719}&#39;</code></pre>
+<h3 id="21-framed_picture-add-images-to-the-dataset">2.1 🖼️ Add Images to the Dataset</h3>
+<p>While we could link each example to the corresponding image in the <a href="https://cocodataset.org/">COCO dataset</a>, we'll simplify the process by downloading the images directly from Flickr.</p>
+<p>However, this approach may result in some missing images, so we’ll need to handle those cases accordingly.</p>
+<div class="sourceCode" id="cb8"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> json</span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> requests</span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> PIL <span class="im">import</span> Image</span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> io <span class="im">import</span> BytesIO</span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> add_image(example):</span>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a>    <span class="cf">try</span>:</span>
+<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a>        raw_info <span class="op">=</span> json.loads(example[<span class="st">&#39;raw_image_info&#39;</span>])</span>
+<span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a>        url <span class="op">=</span> raw_info.get(<span class="st">&#39;flickr_url&#39;</span>, <span class="va">None</span>)</span>
+<span id="cb8-10"><a href="#cb8-10" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> url:</span>
+<span id="cb8-11"><a href="#cb8-11" aria-hidden="true" tabindex="-1"></a>            response <span class="op">=</span> requests.get(url, timeout<span class="op">=</span><span class="dv">10</span>)</span>
+<span id="cb8-12"><a href="#cb8-12" aria-hidden="true" tabindex="-1"></a>            image <span class="op">=</span> Image.<span class="bu">open</span>(BytesIO(response.content)).convert(<span class="st">&quot;RGB&quot;</span>)</span>
+<span id="cb8-13"><a href="#cb8-13" aria-hidden="true" tabindex="-1"></a>            example[<span class="st">&#39;image&#39;</span>] <span class="op">=</span> image</span>
+<span id="cb8-14"><a href="#cb8-14" aria-hidden="true" tabindex="-1"></a>        <span class="cf">else</span>:</span>
+<span id="cb8-15"><a href="#cb8-15" aria-hidden="true" tabindex="-1"></a>            example[<span class="st">&#39;image&#39;</span>] <span class="op">=</span> <span class="va">None</span></span>
+<span id="cb8-16"><a href="#cb8-16" aria-hidden="true" tabindex="-1"></a>    <span class="cf">except</span> <span class="pp">Exception</span> <span class="im">as</span> e:</span>
+<span id="cb8-17"><a href="#cb8-17" aria-hidden="true" tabindex="-1"></a>        <span class="bu">print</span>(<span class="ss">f&quot;Error loading image: </span><span class="sc">{</span>e<span class="sc">}</span><span class="ss">&quot;</span>)</span>
+<span id="cb8-18"><a href="#cb8-18" aria-hidden="true" tabindex="-1"></a>        example[<span class="st">&#39;image&#39;</span>] <span class="op">=</span> <span class="va">None</span></span>
+<span id="cb8-19"><a href="#cb8-19" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> example</span>
+<span id="cb8-20"><a href="#cb8-20" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-21"><a href="#cb8-21" aria-hidden="true" tabindex="-1"></a>refcoco_dataset_with_images <span class="op">=</span> refcoco_dataset.<span class="bu">map</span>(add_image, desc<span class="op">=</span><span class="st">&quot;Adding image from flickr&quot;</span>, num_proc<span class="op">=</span><span class="dv">16</span>)</span></code></pre></div>
+<p>Awesome! Our images are now downloaded and ready to go.</p>
+<div class="sourceCode" id="cb9"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>refcoco_dataset_with_images</span></code></pre></div>
+<pre class="text"><code>Dataset({
+    features: [&#39;sent_ids&#39;, &#39;file_name&#39;, &#39;ann_id&#39;, &#39;ref_id&#39;, &#39;image_id&#39;, &#39;split&#39;, &#39;sentences&#39;, &#39;category_id&#39;, &#39;raw_anns&#39;, &#39;raw_image_info&#39;, &#39;raw_sentences&#39;, &#39;image_path&#39;, &#39;bbox&#39;, &#39;captions&#39;, &#39;global_image_id&#39;, &#39;anns_id&#39;, &#39;image&#39;],
+    num_rows: 2120
+})</code></pre>
+<p>Next, let's filter the dataset to include only samples that have an associated image:</p>
+<div class="sourceCode" id="cb11"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>filtered_dataset <span class="op">=</span> refcoco_dataset_with_images.<span class="bu">filter</span>(</span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>    <span class="kw">lambda</span> example: example[<span class="st">&#39;image&#39;</span>] <span class="kw">is</span> <span class="kw">not</span> <span class="va">None</span>,</span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>    desc<span class="op">=</span><span class="st">&quot;Removing failed image downloads&quot;</span></span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div>
+<h3 id="22-remove-unneeded-columns">2.2 Remove Unneeded Columns</h3>
+<div class="sourceCode" id="cb12"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a>filtered_dataset</span></code></pre></div>
+<pre class="text"><code>Dataset({
+    features: [&#39;sent_ids&#39;, &#39;file_name&#39;, &#39;ann_id&#39;, &#39;ref_id&#39;, &#39;image_id&#39;, &#39;split&#39;, &#39;sentences&#39;, &#39;category_id&#39;, &#39;raw_anns&#39;, &#39;raw_image_info&#39;, &#39;raw_sentences&#39;, &#39;image_path&#39;, &#39;bbox&#39;, &#39;captions&#39;, &#39;global_image_id&#39;, &#39;anns_id&#39;, &#39;image&#39;],
+    num_rows: 1691
+})</code></pre>
+<p>The dataset contains many columns that we won't need for this task.<br />
+Let's simplify it by keeping only the <code>'bbox'</code>, <code>'captions'</code>, and <code>'image'</code> columns.</p>
+<div class="sourceCode" id="cb14"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a>filtered_dataset <span class="op">=</span> filtered_dataset.remove_columns([<span class="st">&#39;sent_ids&#39;</span>, <span class="st">&#39;file_name&#39;</span>, <span class="st">&#39;ann_id&#39;</span>, <span class="st">&#39;ref_id&#39;</span>, <span class="st">&#39;image_id&#39;</span>, <span class="st">&#39;split&#39;</span>, <span class="st">&#39;sentences&#39;</span>, <span class="st">&#39;category_id&#39;</span>, <span class="st">&#39;raw_anns&#39;</span>, <span class="st">&#39;raw_image_info&#39;</span>, <span class="st">&#39;raw_sentences&#39;</span>, <span class="st">&#39;image_path&#39;</span>, <span class="st">&#39;global_image_id&#39;</span>, <span class="st">&#39;anns_id&#39;</span>])</span></code></pre></div>
+<p>It looks much better now!</p>
+<div class="sourceCode" id="cb15"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a>filtered_dataset</span></code></pre></div>
+<pre class="text"><code>Dataset({
+    features: [&#39;bbox&#39;, &#39;captions&#39;, &#39;image&#39;],
+    num_rows: 1691
+})</code></pre>
+<h3 id="23-separate-captions-into-unique-samples">2.3 Separate Captions into Unique Samples</h3>
+<p>One final step: each sample currently has multiple captions. To simplify the dataset, we'll split these so that each caption becomes a unique sample.</p>
+<div class="sourceCode" id="cb17"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> separate_captions_into_unique_samples(batch):</span>
+<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a>    new_images <span class="op">=</span> []</span>
+<span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a>    new_bboxes <span class="op">=</span> []</span>
+<span id="cb17-4"><a href="#cb17-4" aria-hidden="true" tabindex="-1"></a>    new_captions <span class="op">=</span> []</span>
+<span id="cb17-5"><a href="#cb17-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb17-6"><a href="#cb17-6" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> image, bbox, captions <span class="kw">in</span> <span class="bu">zip</span>(batch[<span class="st">&quot;image&quot;</span>], batch[<span class="st">&quot;bbox&quot;</span>], batch[<span class="st">&quot;captions&quot;</span>]):</span>
+<span id="cb17-7"><a href="#cb17-7" aria-hidden="true" tabindex="-1"></a>        <span class="cf">for</span> caption <span class="kw">in</span> captions:</span>
+<span id="cb17-8"><a href="#cb17-8" aria-hidden="true" tabindex="-1"></a>            new_images.append(image)</span>
+<span id="cb17-9"><a href="#cb17-9" aria-hidden="true" tabindex="-1"></a>            new_bboxes.append(bbox)</span>
+<span id="cb17-10"><a href="#cb17-10" aria-hidden="true" tabindex="-1"></a>            new_captions.append(caption)</span>
+<span id="cb17-11"><a href="#cb17-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb17-12"><a href="#cb17-12" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> {</span>
+<span id="cb17-13"><a href="#cb17-13" aria-hidden="true" tabindex="-1"></a>        <span class="st">&quot;image&quot;</span>: new_images,</span>
+<span id="cb17-14"><a href="#cb17-14" aria-hidden="true" tabindex="-1"></a>        <span class="st">&quot;bbox&quot;</span>: new_bboxes,</span>
+<span id="cb17-15"><a href="#cb17-15" aria-hidden="true" tabindex="-1"></a>        <span class="st">&quot;caption&quot;</span>: new_captions,</span>
+<span id="cb17-16"><a href="#cb17-16" aria-hidden="true" tabindex="-1"></a>    }</span>
+<span id="cb17-17"><a href="#cb17-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb17-18"><a href="#cb17-18" aria-hidden="true" tabindex="-1"></a>filtered_dataset <span class="op">=</span> filtered_dataset.<span class="bu">map</span>(</span>
+<span id="cb17-19"><a href="#cb17-19" aria-hidden="true" tabindex="-1"></a>    separate_captions_into_unique_samples,</span>
+<span id="cb17-20"><a href="#cb17-20" aria-hidden="true" tabindex="-1"></a>    batched<span class="op">=</span><span class="va">True</span>,</span>
+<span id="cb17-21"><a href="#cb17-21" aria-hidden="true" tabindex="-1"></a>    batch_size<span class="op">=</span><span class="dv">100</span>,</span>
+<span id="cb17-22"><a href="#cb17-22" aria-hidden="true" tabindex="-1"></a>    num_proc<span class="op">=</span><span class="dv">4</span>,</span>
+<span id="cb17-23"><a href="#cb17-23" aria-hidden="true" tabindex="-1"></a>    remove_columns<span class="op">=</span>filtered_dataset.column_names</span>
+<span id="cb17-24"><a href="#cb17-24" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div>
+<pre class="text"><code>Map (num_proc=4):   0%|          | 0/1691 [00:00&lt;?, ? examples/s]</code></pre>
+<p>Now that everything is prepared, let's take a look at an example!</p>
+<div class="sourceCode" id="cb19"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a>filtered_dataset[<span class="dv">20</span>][<span class="st">&#39;caption&#39;</span>]</span></code></pre></div>
+<pre class="text"><code>&#39;middle vase&#39;</code></pre>
+<div class="sourceCode" id="cb21"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a>filtered_dataset[<span class="dv">20</span>][<span class="st">&#39;bbox&#39;</span>]</span></code></pre></div>
+<pre class="text"><code>[265.35, 143.46, 381.84000000000003, 453.03]</code></pre>
+<div class="sourceCode" id="cb23"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a>filtered_dataset[<span class="dv">20</span>][<span class="st">&#39;image&#39;</span>]</span></code></pre></div>
+<p><img src="media/0a811fe6552b7a7cce31894f.png" /></p>
+<h3 id="24-display-a-sample-with-bounding-boxes">2.4 Display a Sample with Bounding Boxes</h3>
+<p>Our dataset preparation is complete. Now, let's visualize the bounding boxes on an image from a sample.<br />
+To do this, we'll create an auxiliary function that we can reuse throughout the recipe.</p>
+<p>We'll use the <a href="https://supervision.roboflow.com/latest/">supervision</a> library to assist with displaying the bounding boxes.</p>
+<div class="sourceCode" id="cb24"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a>labels <span class="op">=</span> [(filtered_dataset[<span class="dv">20</span>][<span class="st">&#39;caption&#39;</span>], filtered_dataset[<span class="dv">20</span>][<span class="st">&#39;bbox&#39;</span>])]</span></code></pre></div>
+<div class="sourceCode" id="cb25"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> supervision <span class="im">as</span> sv</span>
+<span id="cb25-2"><a href="#cb25-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb25-3"><a href="#cb25-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb25-4"><a href="#cb25-4" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> get_annotated_image(image, parsed_labels):</span>
+<span id="cb25-5"><a href="#cb25-5" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="kw">not</span> parsed_labels:</span>
+<span id="cb25-6"><a href="#cb25-6" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> image</span>
+<span id="cb25-7"><a href="#cb25-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb25-8"><a href="#cb25-8" aria-hidden="true" tabindex="-1"></a>    xyxys <span class="op">=</span> []</span>
+<span id="cb25-9"><a href="#cb25-9" aria-hidden="true" tabindex="-1"></a>    labels <span class="op">=</span> []</span>
+<span id="cb25-10"><a href="#cb25-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb25-11"><a href="#cb25-11" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> label, bbox <span class="kw">in</span> parsed_labels:</span>
+<span id="cb25-12"><a href="#cb25-12" aria-hidden="true" tabindex="-1"></a>        xyxys.append(bbox)</span>
+<span id="cb25-13"><a href="#cb25-13" aria-hidden="true" tabindex="-1"></a>        labels.append(label)</span>
+<span id="cb25-14"><a href="#cb25-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb25-15"><a href="#cb25-15" aria-hidden="true" tabindex="-1"></a>    detections <span class="op">=</span> sv.Detections(xyxy<span class="op">=</span>np.array(xyxys))</span>
+<span id="cb25-16"><a href="#cb25-16" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb25-17"><a href="#cb25-17" aria-hidden="true" tabindex="-1"></a>    bounding_box_annotator <span class="op">=</span> sv.BoxAnnotator(color_lookup<span class="op">=</span>sv.ColorLookup.INDEX)</span>
+<span id="cb25-18"><a href="#cb25-18" aria-hidden="true" tabindex="-1"></a>    label_annotator <span class="op">=</span> sv.LabelAnnotator(color_lookup<span class="op">=</span>sv.ColorLookup.INDEX)</span>
+<span id="cb25-19"><a href="#cb25-19" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb25-20"><a href="#cb25-20" aria-hidden="true" tabindex="-1"></a>    annotated_image <span class="op">=</span> bounding_box_annotator.annotate(</span>
+<span id="cb25-21"><a href="#cb25-21" aria-hidden="true" tabindex="-1"></a>        scene<span class="op">=</span>image, detections<span class="op">=</span>detections</span>
+<span id="cb25-22"><a href="#cb25-22" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="cb25-23"><a href="#cb25-23" aria-hidden="true" tabindex="-1"></a>    annotated_image <span class="op">=</span> label_annotator.annotate(</span>
+<span id="cb25-24"><a href="#cb25-24" aria-hidden="true" tabindex="-1"></a>        scene<span class="op">=</span>annotated_image, detections<span class="op">=</span>detections, labels<span class="op">=</span>labels</span>
+<span id="cb25-25"><a href="#cb25-25" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="cb25-26"><a href="#cb25-26" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb25-27"><a href="#cb25-27" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> annotated_image</span>
+<span id="cb25-28"><a href="#cb25-28" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb25-29"><a href="#cb25-29" aria-hidden="true" tabindex="-1"></a>annotated_image <span class="op">=</span> get_annotated_image(filtered_dataset[<span class="dv">20</span>][<span class="st">&#39;image&#39;</span>], labels)</span>
+<span id="cb25-30"><a href="#cb25-30" aria-hidden="true" tabindex="-1"></a>annotated_image</span></code></pre></div>
+<p><img src="media/25290527d6dcabc7c2b12c51.png" /></p>
+<p>Great! We can now see the grounding caption associated with each bounding box.</p>
+<h3 id="25-divide-the-dataset">2.5 Divide the Dataset</h3>
+<p>Our dataset is ready, but before we proceed, let's split it into training and validation sets for proper model evaluation.</p>
+<div class="sourceCode" id="cb26"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb26-1"><a href="#cb26-1" aria-hidden="true" tabindex="-1"></a>split_dataset <span class="op">=</span> filtered_dataset.train_test_split(test_size<span class="op">=</span><span class="fl">0.2</span>, seed<span class="op">=</span><span class="dv">42</span>, shuffle<span class="op">=</span><span class="va">False</span>)</span>
+<span id="cb26-2"><a href="#cb26-2" aria-hidden="true" tabindex="-1"></a>train_dataset <span class="op">=</span> split_dataset[<span class="st">&#39;train&#39;</span>]</span>
+<span id="cb26-3"><a href="#cb26-3" aria-hidden="true" tabindex="-1"></a>val_dataset <span class="op">=</span> split_dataset[<span class="st">&#39;test&#39;</span>]</span>
+<span id="cb26-4"><a href="#cb26-4" aria-hidden="true" tabindex="-1"></a>train_dataset, val_dataset</span></code></pre></div>
+<pre class="text"><code>(Dataset({
+     features: [&#39;bbox&#39;, &#39;image&#39;, &#39;caption&#39;],
+     num_rows: 3863
+ }),
+ Dataset({
+     features: [&#39;bbox&#39;, &#39;image&#39;, &#39;caption&#39;],
+     num_rows: 966
+ }))</code></pre>
+<h2 id="3-check-the-pretrained-model-with-the-dataset">3. Check the Pretrained Model with the Dataset</h2>
+<p>As mentioned earlier, we'll be using <strong>PaliGemma 2</strong> as our model since it already includes object detection capabilities, which simplifies our workflow.</p>
+<p>If we were using a Vision-Language Model (VLM) without built-in object detection capabilities, we would likely need to train it first to acquire them.</p>
+<p>For more on this, check out our <a href="https://github.com/ariG23498/gemma3-object-detection">project on "Fine-tuning Gemma 3 for Object Detection"</a> that covers this training process in detail.</p>
+<p>Now, let's load the model and processor. We'll use the pretrained model <a href="https://huggingface.co/google/paligemma2-3b-pt-448">google/paligemma2-3b-pt-448</a>, which is not fine-tuned for conversational tasks.</p>
+<p><img src="media/d31682186d88b5310e06dd30.png" alt="paligemma2_arch.png" /></p>
+<div class="sourceCode" id="cb28"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb28-1"><a href="#cb28-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> transformers <span class="im">import</span> (</span>
+<span id="cb28-2"><a href="#cb28-2" aria-hidden="true" tabindex="-1"></a>    PaliGemmaProcessor,</span>
+<span id="cb28-3"><a href="#cb28-3" aria-hidden="true" tabindex="-1"></a>    PaliGemmaForConditionalGeneration,</span>
+<span id="cb28-4"><a href="#cb28-4" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb28-5"><a href="#cb28-5" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> torch</span>
+<span id="cb28-6"><a href="#cb28-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb28-7"><a href="#cb28-7" aria-hidden="true" tabindex="-1"></a>model_id <span class="op">=</span> <span class="st">&quot;google/paligemma2-3b-pt-448&quot;</span></span>
+<span id="cb28-8"><a href="#cb28-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb28-9"><a href="#cb28-9" aria-hidden="true" tabindex="-1"></a>model <span class="op">=</span> PaliGemmaForConditionalGeneration.from_pretrained(model_id, torch_dtype<span class="op">=</span>torch.bfloat16, device_map<span class="op">=</span><span class="st">&quot;auto&quot;</span>).<span class="bu">eval</span>()</span>
+<span id="cb28-10"><a href="#cb28-10" aria-hidden="true" tabindex="-1"></a>processor <span class="op">=</span> PaliGemmaProcessor.from_pretrained(model_id, use_fast<span class="op">=</span><span class="va">True</span>)</span></code></pre></div>
+<pre class="text"><code>Loading checkpoint shards:   0%|          | 0/2 [00:00&lt;?, ?it/s]</code></pre>
+<h3 id="31-inference-on-one-sample">3.1 Inference on One Sample</h3>
+<p>Let's evaluate the current performance of the model on a single image and caption.</p>
+<div class="sourceCode" id="cb30"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb30-1"><a href="#cb30-1" aria-hidden="true" tabindex="-1"></a>image <span class="op">=</span> train_dataset[<span class="dv">20</span>][<span class="st">&#39;image&#39;</span>]</span>
+<span id="cb30-2"><a href="#cb30-2" aria-hidden="true" tabindex="-1"></a>caption <span class="op">=</span> train_dataset[<span class="dv">20</span>][<span class="st">&#39;caption&#39;</span>]</span></code></pre></div>
+<p>Since our model is not an instruct model, the input should be formatted as follows:</p>
+<pre><code>&lt;image&gt;detect [CAPTION]</code></pre>
+<p>Here, <code>&lt;image&gt;</code> represents the image token, followed by the keyword <code>detect</code> to specify the object detection task, and then the caption describing what to detect.</p>
+<p>This format will produce a specific output, as we will see next.</p>
+<div class="sourceCode" id="cb32"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb32-1"><a href="#cb32-1" aria-hidden="true" tabindex="-1"></a>prompt <span class="op">=</span> <span class="ss">f&quot;&lt;image&gt;detect </span><span class="sc">{</span>caption<span class="sc">}</span><span class="ss">&quot;</span></span>
+<span id="cb32-2"><a href="#cb32-2" aria-hidden="true" tabindex="-1"></a>model_inputs <span class="op">=</span> processor(text<span class="op">=</span>prompt, images<span class="op">=</span>image, return_tensors<span class="op">=</span><span class="st">&quot;pt&quot;</span>).to(torch.bfloat16).to(model.device)</span>
+<span id="cb32-3"><a href="#cb32-3" aria-hidden="true" tabindex="-1"></a>input_len <span class="op">=</span> model_inputs[<span class="st">&quot;input_ids&quot;</span>].shape[<span class="op">-</span><span class="dv">1</span>]</span>
+<span id="cb32-4"><a href="#cb32-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb32-5"><a href="#cb32-5" aria-hidden="true" tabindex="-1"></a><span class="cf">with</span> torch.inference_mode():</span>
+<span id="cb32-6"><a href="#cb32-6" aria-hidden="true" tabindex="-1"></a>    generation <span class="op">=</span> model.generate(<span class="op">**</span>model_inputs, max_new_tokens<span class="op">=</span><span class="dv">100</span>, do_sample<span class="op">=</span><span class="va">False</span>)</span>
+<span id="cb32-7"><a href="#cb32-7" aria-hidden="true" tabindex="-1"></a>    generation <span class="op">=</span> generation[<span class="dv">0</span>][input_len:]</span>
+<span id="cb32-8"><a href="#cb32-8" aria-hidden="true" tabindex="-1"></a>    output <span class="op">=</span> processor.decode(generation, skip_special_tokens<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb32-9"><a href="#cb32-9" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(output)</span></code></pre></div>
+<pre class="text"><code>&lt;loc0309&gt;&lt;loc0240&gt;&lt;loc0962&gt;&lt;loc0425&gt; middle vase ; &lt;loc0309&gt;&lt;loc0577&gt;&lt;loc0955&gt;&lt;loc0774&gt; middle vase ; &lt;loc0303&gt;&lt;loc0428&gt;&lt;loc0962&gt;&lt;loc0593&gt; middle vase</code></pre>
+<p>We can see that the model generates location tokens in a special format like <code>&lt;locXXXX&gt;...</code>, followed by the detected category. Each detection is separated by a <code>;</code>.</p>
+<p>These location tokens follow the PaliGemma format, which is specific to the model and relative to the input size—<code>448x448</code> in this case, as indicated by the model name.</p>
+<p>To display the detections correctly, we need to convert these tokens back to a usable format. Let's create an auxiliary function to handle this conversion:</p>
+<div class="sourceCode" id="cb34"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb34-1"><a href="#cb34-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> re</span>
+<span id="cb34-2"><a href="#cb34-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb34-3"><a href="#cb34-3" aria-hidden="true" tabindex="-1"></a><span class="co"># https://github.com/ariG23498/gemma3-object-detection/blob/main/utils.py#L17 thanks to Aritra Roy Gosthipaty</span></span>
+<span id="cb34-4"><a href="#cb34-4" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> parse_paligemma_labels(label, width, height):</span>
+<span id="cb34-5"><a href="#cb34-5" aria-hidden="true" tabindex="-1"></a>    predictions <span class="op">=</span> label.strip().split(<span class="st">&quot;;&quot;</span>)</span>
+<span id="cb34-6"><a href="#cb34-6" aria-hidden="true" tabindex="-1"></a>    results <span class="op">=</span> []</span>
+<span id="cb34-7"><a href="#cb34-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb34-8"><a href="#cb34-8" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> pred <span class="kw">in</span> predictions:</span>
+<span id="cb34-9"><a href="#cb34-9" aria-hidden="true" tabindex="-1"></a>        pred <span class="op">=</span> pred.strip()</span>
+<span id="cb34-10"><a href="#cb34-10" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> <span class="kw">not</span> pred:</span>
+<span id="cb34-11"><a href="#cb34-11" aria-hidden="true" tabindex="-1"></a>            <span class="cf">continue</span></span>
+<span id="cb34-12"><a href="#cb34-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb34-13"><a href="#cb34-13" aria-hidden="true" tabindex="-1"></a>        loc_pattern <span class="op">=</span> <span class="vs">r&quot;&lt;loc(\d</span><span class="sc">{4}</span><span class="vs">)&gt;&quot;</span></span>
+<span id="cb34-14"><a href="#cb34-14" aria-hidden="true" tabindex="-1"></a>        locations <span class="op">=</span> [<span class="bu">int</span>(loc) <span class="cf">for</span> loc <span class="kw">in</span> re.findall(loc_pattern, pred)]</span>
+<span id="cb34-15"><a href="#cb34-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb34-16"><a href="#cb34-16" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> <span class="bu">len</span>(locations) <span class="op">!=</span> <span class="dv">4</span>:</span>
+<span id="cb34-17"><a href="#cb34-17" aria-hidden="true" tabindex="-1"></a>            <span class="cf">continue</span></span>
+<span id="cb34-18"><a href="#cb34-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb34-19"><a href="#cb34-19" aria-hidden="true" tabindex="-1"></a>        category <span class="op">=</span> pred.split(<span class="st">&quot;&gt;&quot;</span>)[<span class="op">-</span><span class="dv">1</span>].strip()</span>
+<span id="cb34-20"><a href="#cb34-20" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb34-21"><a href="#cb34-21" aria-hidden="true" tabindex="-1"></a>        y1_norm, x1_norm, y2_norm, x2_norm <span class="op">=</span> locations</span>
+<span id="cb34-22"><a href="#cb34-22" aria-hidden="true" tabindex="-1"></a>        x1 <span class="op">=</span> (x1_norm <span class="op">/</span> <span class="dv">1024</span>) <span class="op">*</span> width</span>
+<span id="cb34-23"><a href="#cb34-23" aria-hidden="true" tabindex="-1"></a>        y1 <span class="op">=</span> (y1_norm <span class="op">/</span> <span class="dv">1024</span>) <span class="op">*</span> height</span>
+<span id="cb34-24"><a href="#cb34-24" aria-hidden="true" tabindex="-1"></a>        x2 <span class="op">=</span> (x2_norm <span class="op">/</span> <span class="dv">1024</span>) <span class="op">*</span> width</span>
+<span id="cb34-25"><a href="#cb34-25" aria-hidden="true" tabindex="-1"></a>        y2 <span class="op">=</span> (y2_norm <span class="op">/</span> <span class="dv">1024</span>) <span class="op">*</span> height</span>
+<span id="cb34-26"><a href="#cb34-26" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb34-27"><a href="#cb34-27" aria-hidden="true" tabindex="-1"></a>        results.append((category, [x1, y1, x2, y2]))</span>
+<span id="cb34-28"><a href="#cb34-28" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb34-29"><a href="#cb34-29" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> results</span></code></pre></div>
+<p>Now, we can use this function to parse the PaliGemma labels into the common COCO format.</p>
+<div class="sourceCode" id="cb35"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb35-1"><a href="#cb35-1" aria-hidden="true" tabindex="-1"></a>width, height <span class="op">=</span> image.size</span>
+<span id="cb35-2"><a href="#cb35-2" aria-hidden="true" tabindex="-1"></a>parsed_labels <span class="op">=</span> parse_paligemma_labels(output, width, height)</span>
+<span id="cb35-3"><a href="#cb35-3" aria-hidden="true" tabindex="-1"></a>parsed_labels</span></code></pre></div>
+<pre class="text"><code>[(&#39;middle vase&#39;, [150.0, 144.84375, 265.625, 450.9375]),
+ (&#39;middle vase&#39;, [360.625, 144.84375, 483.75, 447.65625]),
+ (&#39;middle vase&#39;, [267.5, 142.03125, 370.625, 450.9375])]</code></pre>
+<p>Next, we can use the previous function to retrieve the image.<br />
+Let's display it along with the parsed bounding boxes!</p>
+<div class="sourceCode" id="cb37"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb37-1"><a href="#cb37-1" aria-hidden="true" tabindex="-1"></a>annotated_image <span class="op">=</span> get_annotated_image(image, parsed_labels)</span></code></pre></div>
+<div class="sourceCode" id="cb38"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb38-1"><a href="#cb38-1" aria-hidden="true" tabindex="-1"></a>annotated_image</span></code></pre></div>
+<p><img src="media/0c89116b512ebda08fe7d9a8.png" /></p>
+<p>We can see that the model performs well on object detection, but it struggles a bit with grounding.<br />
+For example, it labels all three vases as the <strong>"middle vase"</strong> instead of just one.</p>
+<p>Let's work on improving that! 🙂</p>
+<h2 id="4-fine-tuning-the-model-using-the-dataset-with-lora-and-trl">4. Fine-Tuning the Model Using the Dataset with LoRA and TRL</h2>
+<p>To fine-tune the Vision-Language Model (VLM), we will leverage <a href="https://huggingface.co/docs/peft/en/package_reference/lora">LoRA</a> and <a href="https://github.com/huggingface/trl">TRL</a>.</p>
+<p>Let's start by configuring LoRA:</p>
+<div class="sourceCode" id="cb39"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb39-1"><a href="#cb39-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> peft <span class="im">import</span> LoraConfig, get_peft_model</span>
+<span id="cb39-2"><a href="#cb39-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb39-3"><a href="#cb39-3" aria-hidden="true" tabindex="-1"></a>target_modules <span class="op">=</span> [</span>
+<span id="cb39-4"><a href="#cb39-4" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;q_proj&quot;</span>,</span>
+<span id="cb39-5"><a href="#cb39-5" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;v_proj&quot;</span>,</span>
+<span id="cb39-6"><a href="#cb39-6" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;fc1&quot;</span>,</span>
+<span id="cb39-7"><a href="#cb39-7" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;fc2&quot;</span>,</span>
+<span id="cb39-8"><a href="#cb39-8" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;linear&quot;</span>,</span>
+<span id="cb39-9"><a href="#cb39-9" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;gate_proj&quot;</span>,</span>
+<span id="cb39-10"><a href="#cb39-10" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;up_proj&quot;</span>,</span>
+<span id="cb39-11"><a href="#cb39-11" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;down_proj&quot;</span></span>
+<span id="cb39-12"><a href="#cb39-12" aria-hidden="true" tabindex="-1"></a>]</span>
+<span id="cb39-13"><a href="#cb39-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb39-14"><a href="#cb39-14" aria-hidden="true" tabindex="-1"></a><span class="co"># Configure LoRA</span></span>
+<span id="cb39-15"><a href="#cb39-15" aria-hidden="true" tabindex="-1"></a>peft_config <span class="op">=</span> LoraConfig(</span>
+<span id="cb39-16"><a href="#cb39-16" aria-hidden="true" tabindex="-1"></a>    lora_alpha<span class="op">=</span><span class="dv">16</span>,</span>
+<span id="cb39-17"><a href="#cb39-17" aria-hidden="true" tabindex="-1"></a>    lora_dropout<span class="op">=</span><span class="fl">0.05</span>,</span>
+<span id="cb39-18"><a href="#cb39-18" aria-hidden="true" tabindex="-1"></a>    r<span class="op">=</span><span class="dv">8</span>,</span>
+<span id="cb39-19"><a href="#cb39-19" aria-hidden="true" tabindex="-1"></a>    bias<span class="op">=</span><span class="st">&quot;none&quot;</span>,</span>
+<span id="cb39-20"><a href="#cb39-20" aria-hidden="true" tabindex="-1"></a>    target_modules<span class="op">=</span>target_modules,</span>
+<span id="cb39-21"><a href="#cb39-21" aria-hidden="true" tabindex="-1"></a>    task_type<span class="op">=</span><span class="st">&quot;CAUSAL_LM&quot;</span>,</span>
+<span id="cb39-22"><a href="#cb39-22" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb39-23"><a href="#cb39-23" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb39-24"><a href="#cb39-24" aria-hidden="true" tabindex="-1"></a><span class="co"># Apply PEFT model adaptation</span></span>
+<span id="cb39-25"><a href="#cb39-25" aria-hidden="true" tabindex="-1"></a>peft_model <span class="op">=</span> get_peft_model(model, peft_config)</span>
+<span id="cb39-26"><a href="#cb39-26" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb39-27"><a href="#cb39-27" aria-hidden="true" tabindex="-1"></a><span class="co"># Print trainable parameters</span></span>
+<span id="cb39-28"><a href="#cb39-28" aria-hidden="true" tabindex="-1"></a>peft_model.print_trainable_parameters()</span></code></pre></div>
+<pre class="text"><code>trainable params: 12,165,888 || all params: 3,045,293,040 || trainable%: 0.3995</code></pre>
+<p>Next, let's configure the <a href="https://huggingface.co/docs/trl/en/sft_trainer">SFT training</a> pipeline from TRL.<br />
+This pipeline simplifies the training process by abstracting much of the underlying complexity and managing it for us.</p>
+<div class="sourceCode" id="cb41"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb41-1"><a href="#cb41-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> trl <span class="im">import</span> SFTConfig</span>
+<span id="cb41-2"><a href="#cb41-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb41-3"><a href="#cb41-3" aria-hidden="true" tabindex="-1"></a>training_args <span class="op">=</span> SFTConfig(</span>
+<span id="cb41-4"><a href="#cb41-4" aria-hidden="true" tabindex="-1"></a>    output_dir<span class="op">=</span><span class="st">&quot;paligemma2-3b-pt-448-od-grounding&quot;</span>,</span>
+<span id="cb41-5"><a href="#cb41-5" aria-hidden="true" tabindex="-1"></a>    per_device_train_batch_size<span class="op">=</span><span class="dv">2</span>,</span>
+<span id="cb41-6"><a href="#cb41-6" aria-hidden="true" tabindex="-1"></a>    per_device_eval_batch_size<span class="op">=</span><span class="dv">2</span>,</span>
+<span id="cb41-7"><a href="#cb41-7" aria-hidden="true" tabindex="-1"></a>    gradient_accumulation_steps<span class="op">=</span><span class="dv">4</span>,</span>
+<span id="cb41-8"><a href="#cb41-8" aria-hidden="true" tabindex="-1"></a>    gradient_checkpointing<span class="op">=</span><span class="va">False</span>,</span>
+<span id="cb41-9"><a href="#cb41-9" aria-hidden="true" tabindex="-1"></a>    learning_rate<span class="op">=</span><span class="fl">1e-05</span>,</span>
+<span id="cb41-10"><a href="#cb41-10" aria-hidden="true" tabindex="-1"></a>    num_train_epochs<span class="op">=</span><span class="dv">2</span>,</span>
+<span id="cb41-11"><a href="#cb41-11" aria-hidden="true" tabindex="-1"></a>    logging_steps<span class="op">=</span><span class="dv">10</span>,</span>
+<span id="cb41-12"><a href="#cb41-12" aria-hidden="true" tabindex="-1"></a>    eval_steps<span class="op">=</span><span class="dv">100</span>,</span>
+<span id="cb41-13"><a href="#cb41-13" aria-hidden="true" tabindex="-1"></a>    eval_strategy<span class="op">=</span><span class="st">&quot;steps&quot;</span>,</span>
+<span id="cb41-14"><a href="#cb41-14" aria-hidden="true" tabindex="-1"></a>    save_steps<span class="op">=</span><span class="dv">10</span>,</span>
+<span id="cb41-15"><a href="#cb41-15" aria-hidden="true" tabindex="-1"></a>    bf16<span class="op">=</span><span class="va">True</span>,</span>
+<span id="cb41-16"><a href="#cb41-16" aria-hidden="true" tabindex="-1"></a>    report_to<span class="op">=</span>[<span class="st">&quot;tensorboard&quot;</span>],</span>
+<span id="cb41-17"><a href="#cb41-17" aria-hidden="true" tabindex="-1"></a>    dataset_kwargs<span class="op">=</span>{<span class="st">&#39;skip_prepare_dataset&#39;</span>: <span class="va">True</span>},</span>
+<span id="cb41-18"><a href="#cb41-18" aria-hidden="true" tabindex="-1"></a>    remove_unused_columns<span class="op">=</span><span class="va">False</span>,</span>
+<span id="cb41-19"><a href="#cb41-19" aria-hidden="true" tabindex="-1"></a>    push_to_hub<span class="op">=</span><span class="va">True</span>,</span>
+<span id="cb41-20"><a href="#cb41-20" aria-hidden="true" tabindex="-1"></a>    dataloader_pin_memory<span class="op">=</span><span class="va">False</span>,</span>
+<span id="cb41-21"><a href="#cb41-21" aria-hidden="true" tabindex="-1"></a>    label_names<span class="op">=</span>[<span class="st">&quot;labels&quot;</span>],</span>
+<span id="cb41-22"><a href="#cb41-22" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div>
+<p>We're almost ready!<br />
+Next, we'll define a few auxiliary functions to handle object detection within the collator.<br />
+These functions are straightforward and self-explanatory.</p>
+<div class="sourceCode" id="cb42"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb42-1"><a href="#cb42-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> coco_to_xyxy(coco_bbox):</span>
+<span id="cb42-2"><a href="#cb42-2" aria-hidden="true" tabindex="-1"></a>    x, y, width, height <span class="op">=</span> coco_bbox</span>
+<span id="cb42-3"><a href="#cb42-3" aria-hidden="true" tabindex="-1"></a>    x1, y1 <span class="op">=</span> x, y</span>
+<span id="cb42-4"><a href="#cb42-4" aria-hidden="true" tabindex="-1"></a>    x2, y2 <span class="op">=</span> x <span class="op">+</span> width, y <span class="op">+</span> height</span>
+<span id="cb42-5"><a href="#cb42-5" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> [x1, y1, x2, y2]</span>
+<span id="cb42-6"><a href="#cb42-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb42-7"><a href="#cb42-7" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> convert_to_detection_string(bboxs, image_width, image_height, category):</span>
+<span id="cb42-8"><a href="#cb42-8" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> format_location(value, max_value):</span>
+<span id="cb42-9"><a href="#cb42-9" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="ss">f&quot;&lt;loc</span><span class="sc">{</span><span class="bu">int</span>(<span class="bu">round</span>(value <span class="op">*</span> <span class="dv">1024</span> <span class="op">/</span> max_value))<span class="sc">:04}</span><span class="ss">&gt;&quot;</span></span>
+<span id="cb42-10"><a href="#cb42-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb42-11"><a href="#cb42-11" aria-hidden="true" tabindex="-1"></a>    detection_strings <span class="op">=</span> []</span>
+<span id="cb42-12"><a href="#cb42-12" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> bbox <span class="kw">in</span> bboxs:</span>
+<span id="cb42-13"><a href="#cb42-13" aria-hidden="true" tabindex="-1"></a>        x1, y1, x2, y2 <span class="op">=</span> coco_to_xyxy(bbox)</span>
+<span id="cb42-14"><a href="#cb42-14" aria-hidden="true" tabindex="-1"></a>        locs <span class="op">=</span> [</span>
+<span id="cb42-15"><a href="#cb42-15" aria-hidden="true" tabindex="-1"></a>            format_location(y1, image_height),</span>
+<span id="cb42-16"><a href="#cb42-16" aria-hidden="true" tabindex="-1"></a>            format_location(x1, image_width),</span>
+<span id="cb42-17"><a href="#cb42-17" aria-hidden="true" tabindex="-1"></a>            format_location(y2, image_height),</span>
+<span id="cb42-18"><a href="#cb42-18" aria-hidden="true" tabindex="-1"></a>            format_location(x2, image_width),</span>
+<span id="cb42-19"><a href="#cb42-19" aria-hidden="true" tabindex="-1"></a>        ]</span>
+<span id="cb42-20"><a href="#cb42-20" aria-hidden="true" tabindex="-1"></a>        detection_string <span class="op">=</span> <span class="st">&quot;&quot;</span>.join(locs) <span class="op">+</span> <span class="ss">f&quot; </span><span class="sc">{</span>category<span class="sc">}</span><span class="ss">&quot;</span></span>
+<span id="cb42-21"><a href="#cb42-21" aria-hidden="true" tabindex="-1"></a>        detection_strings.append(detection_string)</span>
+<span id="cb42-22"><a href="#cb42-22" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="st">&quot; ; &quot;</span>.join(detection_strings)</span>
+<span id="cb42-23"><a href="#cb42-23" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb42-24"><a href="#cb42-24" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> format_objects(example):</span>
+<span id="cb42-25"><a href="#cb42-25" aria-hidden="true" tabindex="-1"></a>    height <span class="op">=</span> example[<span class="st">&quot;height&quot;</span>]</span>
+<span id="cb42-26"><a href="#cb42-26" aria-hidden="true" tabindex="-1"></a>    width <span class="op">=</span> example[<span class="st">&quot;width&quot;</span>]</span>
+<span id="cb42-27"><a href="#cb42-27" aria-hidden="true" tabindex="-1"></a>    bboxs <span class="op">=</span> example[<span class="st">&quot;bbox&quot;</span>]</span>
+<span id="cb42-28"><a href="#cb42-28" aria-hidden="true" tabindex="-1"></a>    category <span class="op">=</span> example[<span class="st">&#39;caption&#39;</span>][<span class="dv">0</span>]</span>
+<span id="cb42-29"><a href="#cb42-29" aria-hidden="true" tabindex="-1"></a>    formatted_objects <span class="op">=</span> convert_to_detection_string(bboxs, width, height, category)</span>
+<span id="cb42-30"><a href="#cb42-30" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> {<span class="st">&quot;label_for_paligemma&quot;</span>: formatted_objects}</span></code></pre></div>
+<p>Since we're fine-tuning a VLM, we can also incorporate data augmentation.</p>
+<p>In our case, we'll handle image resizing—which is mandatory to ensure consistent input size—because the model expects images of <code>448x448</code>.</p>
+<p>For reference, we've included a couple of possible augmentations commented out.</p>
+<div class="sourceCode" id="cb43"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb43-1"><a href="#cb43-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> albumentations <span class="im">as</span> A</span>
+<span id="cb43-2"><a href="#cb43-2" aria-hidden="true" tabindex="-1"></a>resize_size <span class="op">=</span> <span class="dv">448</span></span>
+<span id="cb43-3"><a href="#cb43-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb43-4"><a href="#cb43-4" aria-hidden="true" tabindex="-1"></a>augmentations <span class="op">=</span> A.Compose([</span>
+<span id="cb43-5"><a href="#cb43-5" aria-hidden="true" tabindex="-1"></a>    A.Resize(height<span class="op">=</span>resize_size, width<span class="op">=</span>resize_size),</span>
+<span id="cb43-6"><a href="#cb43-6" aria-hidden="true" tabindex="-1"></a>    <span class="co">#A.HorizontalFlip(p=0.5),</span></span>
+<span id="cb43-7"><a href="#cb43-7" aria-hidden="true" tabindex="-1"></a>    <span class="co">#A.ColorJitter(p=0.2),</span></span>
+<span id="cb43-8"><a href="#cb43-8" aria-hidden="true" tabindex="-1"></a>], bbox_params<span class="op">=</span>A.BboxParams(<span class="bu">format</span><span class="op">=</span><span class="st">&#39;coco&#39;</span>, label_fields<span class="op">=</span>[<span class="st">&#39;category_ids&#39;</span>], filter_invalid_bboxes<span class="op">=</span><span class="va">True</span>))</span></code></pre></div>
+<p>Now, let's create the collate function that prepares batches for input to the VLM.</p>
+<p>In this step, we need to carefully handle the data augmentation process to ensure consistency and correctness.</p>
+<div class="sourceCode" id="cb44"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb44-1"><a href="#cb44-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> functools <span class="im">import</span> partial</span>
+<span id="cb44-2"><a href="#cb44-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb44-3"><a href="#cb44-3" aria-hidden="true" tabindex="-1"></a><span class="co"># Create a data collator to encode text and image pairs</span></span>
+<span id="cb44-4"><a href="#cb44-4" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> collate_fn(examples, transform<span class="op">=</span><span class="va">None</span>):</span>
+<span id="cb44-5"><a href="#cb44-5" aria-hidden="true" tabindex="-1"></a>    images <span class="op">=</span> []</span>
+<span id="cb44-6"><a href="#cb44-6" aria-hidden="true" tabindex="-1"></a>    prompts <span class="op">=</span> []</span>
+<span id="cb44-7"><a href="#cb44-7" aria-hidden="true" tabindex="-1"></a>    suffixes <span class="op">=</span> []</span>
+<span id="cb44-8"><a href="#cb44-8" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> sample <span class="kw">in</span> examples:</span>
+<span id="cb44-9"><a href="#cb44-9" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> transform:</span>
+<span id="cb44-10"><a href="#cb44-10" aria-hidden="true" tabindex="-1"></a>            transformed <span class="op">=</span> transform(image<span class="op">=</span>np.array(sample[<span class="st">&quot;image&quot;</span>]), bboxes<span class="op">=</span>[sample[<span class="st">&quot;bbox&quot;</span>]], category_ids<span class="op">=</span>[sample[<span class="st">&quot;caption&quot;</span>]])</span>
+<span id="cb44-11"><a href="#cb44-11" aria-hidden="true" tabindex="-1"></a>            sample[<span class="st">&quot;image&quot;</span>] <span class="op">=</span> transformed[<span class="st">&quot;image&quot;</span>]</span>
+<span id="cb44-12"><a href="#cb44-12" aria-hidden="true" tabindex="-1"></a>            sample[<span class="st">&quot;bbox&quot;</span>] <span class="op">=</span> transformed[<span class="st">&quot;bboxes&quot;</span>]</span>
+<span id="cb44-13"><a href="#cb44-13" aria-hidden="true" tabindex="-1"></a>            sample[<span class="st">&quot;caption&quot;</span>] <span class="op">=</span> transformed[<span class="st">&quot;category_ids&quot;</span>]</span>
+<span id="cb44-14"><a href="#cb44-14" aria-hidden="true" tabindex="-1"></a>            sample[<span class="st">&quot;height&quot;</span>] <span class="op">=</span> sample[<span class="st">&quot;image&quot;</span>].shape[<span class="dv">0</span>]</span>
+<span id="cb44-15"><a href="#cb44-15" aria-hidden="true" tabindex="-1"></a>            sample[<span class="st">&quot;width&quot;</span>] <span class="op">=</span> sample[<span class="st">&quot;image&quot;</span>].shape[<span class="dv">1</span>]</span>
+<span id="cb44-16"><a href="#cb44-16" aria-hidden="true" tabindex="-1"></a>            sample[<span class="st">&#39;label_for_paligemma&#39;</span>] <span class="op">=</span> format_objects(sample)[<span class="st">&#39;label_for_paligemma&#39;</span>]</span>
+<span id="cb44-17"><a href="#cb44-17" aria-hidden="true" tabindex="-1"></a>        images.append([sample[<span class="st">&quot;image&quot;</span>]])</span>
+<span id="cb44-18"><a href="#cb44-18" aria-hidden="true" tabindex="-1"></a>        prompts.append(<span class="ss">f&quot;&lt;image&gt;Detect </span><span class="sc">{</span>sample[<span class="st">&#39;caption&#39;</span>]<span class="sc">}</span><span class="ss">.&quot;</span>)</span>
+<span id="cb44-19"><a href="#cb44-19" aria-hidden="true" tabindex="-1"></a>        suffixes.append(sample[<span class="st">&#39;label_for_paligemma&#39;</span>])</span>
+<span id="cb44-20"><a href="#cb44-20" aria-hidden="true" tabindex="-1"></a>    batch <span class="op">=</span> processor(images<span class="op">=</span>images, text<span class="op">=</span>prompts, suffix<span class="op">=</span>suffixes, return_tensors<span class="op">=</span><span class="st">&quot;pt&quot;</span>, padding<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb44-21"><a href="#cb44-21" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb44-22"><a href="#cb44-22" aria-hidden="true" tabindex="-1"></a>    <span class="co"># The labels are the input_ids, and we mask the padding tokens in the loss computation</span></span>
+<span id="cb44-23"><a href="#cb44-23" aria-hidden="true" tabindex="-1"></a>    labels <span class="op">=</span> batch[<span class="st">&quot;input_ids&quot;</span>].clone()  <span class="co"># Clone input IDs for labels</span></span>
+<span id="cb44-24"><a href="#cb44-24" aria-hidden="true" tabindex="-1"></a>    image_token_id <span class="op">=</span> processor.tokenizer.additional_special_tokens_ids[</span>
+<span id="cb44-25"><a href="#cb44-25" aria-hidden="true" tabindex="-1"></a>        processor.tokenizer.additional_special_tokens.index(<span class="st">&quot;&lt;image&gt;&quot;</span>)</span>
+<span id="cb44-26"><a href="#cb44-26" aria-hidden="true" tabindex="-1"></a>    ]</span>
+<span id="cb44-27"><a href="#cb44-27" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Mask tokens for not being used in the loss computation</span></span>
+<span id="cb44-28"><a href="#cb44-28" aria-hidden="true" tabindex="-1"></a>    labels[labels <span class="op">==</span> processor.tokenizer.pad_token_id] <span class="op">=</span> <span class="op">-</span><span class="dv">100</span></span>
+<span id="cb44-29"><a href="#cb44-29" aria-hidden="true" tabindex="-1"></a>    labels[labels <span class="op">==</span> image_token_id] <span class="op">=</span> <span class="op">-</span><span class="dv">100</span></span>
+<span id="cb44-30"><a href="#cb44-30" aria-hidden="true" tabindex="-1"></a>    batch[<span class="st">&quot;labels&quot;</span>] <span class="op">=</span> labels</span>
+<span id="cb44-31"><a href="#cb44-31" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb44-32"><a href="#cb44-32" aria-hidden="true" tabindex="-1"></a>    batch[<span class="st">&quot;pixel_values&quot;</span>] <span class="op">=</span> batch[<span class="st">&quot;pixel_values&quot;</span>].to(model.device)</span>
+<span id="cb44-33"><a href="#cb44-33" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> batch</span>
+<span id="cb44-34"><a href="#cb44-34" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb44-35"><a href="#cb44-35" aria-hidden="true" tabindex="-1"></a>train_collate_fn <span class="op">=</span> partial(</span>
+<span id="cb44-36"><a href="#cb44-36" aria-hidden="true" tabindex="-1"></a>    collate_fn, transform<span class="op">=</span>augmentations</span>
+<span id="cb44-37"><a href="#cb44-37" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div>
+<p>Finally, we can instantiate the <code>SFTTrainer</code> and start training our model!</p>
+<div class="sourceCode" id="cb45"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb45-1"><a href="#cb45-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> trl <span class="im">import</span> SFTTrainer</span>
+<span id="cb45-2"><a href="#cb45-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb45-3"><a href="#cb45-3" aria-hidden="true" tabindex="-1"></a>trainer <span class="op">=</span> SFTTrainer(</span>
+<span id="cb45-4"><a href="#cb45-4" aria-hidden="true" tabindex="-1"></a>    model<span class="op">=</span>peft_model,</span>
+<span id="cb45-5"><a href="#cb45-5" aria-hidden="true" tabindex="-1"></a>    args<span class="op">=</span>training_args,</span>
+<span id="cb45-6"><a href="#cb45-6" aria-hidden="true" tabindex="-1"></a>    data_collator<span class="op">=</span>train_collate_fn,</span>
+<span id="cb45-7"><a href="#cb45-7" aria-hidden="true" tabindex="-1"></a>    train_dataset<span class="op">=</span>train_dataset,</span>
+<span id="cb45-8"><a href="#cb45-8" aria-hidden="true" tabindex="-1"></a>    eval_dataset<span class="op">=</span>val_dataset,</span>
+<span id="cb45-9"><a href="#cb45-9" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div>
+<div class="sourceCode" id="cb46"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb46-1"><a href="#cb46-1" aria-hidden="true" tabindex="-1"></a>trainer.train()</span></code></pre></div>
+
+    <div>
+      
+      <progress value='966' max='966' style='width:300px; height:20px; vertical-align: middle;'></progress>
+      [966/966 56:34, Epoch 2/2]
+    </div>
+    <table border="1" class="dataframe">
+  <thead>
+ <tr style="text-align: left;">
+      <th>Step</th>
+      <th>Training Loss</th>
+      <th>Validation Loss</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>100</td>
+      <td>1.221800</td>
+      <td>1.198265</td>
+    </tr>
+    <tr>
+      <td>200</td>
+      <td>0.696900</td>
+      <td>0.753060</td>
+    </tr>
+    <tr>
+      <td>300</td>
+      <td>0.696900</td>
+      <td>0.706802</td>
+    </tr>
+    <tr>
+      <td>400</td>
+      <td>0.613500</td>
+      <td>0.692123</td>
+    </tr>
+    <tr>
+      <td>500</td>
+      <td>0.630200</td>
+      <td>0.684660</td>
+    </tr>
+    <tr>
+      <td>600</td>
+      <td>0.571000</td>
+      <td>0.683989</td>
+    </tr>
+    <tr>
+      <td>700</td>
+      <td>0.594000</td>
+      <td>0.681234</td>
+    </tr>
+    <tr>
+      <td>800</td>
+      <td>0.592800</td>
+      <td>0.681370</td>
+    </tr>
+    <tr>
+      <td>900</td>
+      <td>0.634700</td>
+      <td>0.680017</td>
+    </tr>
+  </tbody>
+</table><p>
+<pre class="text"><code>TrainOutput(global_step=966, training_loss=0.7468393759697861, metrics={&#39;train_runtime&#39;: 3397.2228, &#39;train_samples_per_second&#39;: 2.274, &#39;train_steps_per_second&#39;: 0.284, &#39;total_flos&#39;: 1.194103737638568e+17, &#39;train_loss&#39;: 0.7468393759697861})</code></pre>
+<p>Let's save the trained model and results to the Hugging Face Hub.</p>
+<div class="sourceCode" id="cb49"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb49-1"><a href="#cb49-1" aria-hidden="true" tabindex="-1"></a>processor.save_pretrained(training_args.output_dir)</span>
+<span id="cb49-2"><a href="#cb49-2" aria-hidden="true" tabindex="-1"></a>trainer.save_model(training_args.output_dir)</span>
+<span id="cb49-3"><a href="#cb49-3" aria-hidden="true" tabindex="-1"></a>trainer.push_to_hub()</span></code></pre></div>
+<pre class="text"><code>No files have been modified since last commit. Skipping to prevent empty commit.
+WARNING:huggingface_hub.hf_api:No files have been modified since last commit. Skipping to prevent empty commit.
+No files have been modified since last commit. Skipping to prevent empty commit.
+WARNING:huggingface_hub.hf_api:No files have been modified since last commit. Skipping to prevent empty commit.</code></pre>
+<pre class="text"><code>CommitInfo(commit_url=&#39;https://huggingface.co/sergiopaniego/paligemma2-3b-pt-448-od-grounding/commit/27ea6511e861b151194ae06c261617cecd147fcb&#39;, commit_message=&#39;End of training&#39;, commit_description=&#39;&#39;, oid=&#39;27ea6511e861b151194ae06c261617cecd147fcb&#39;, pr_url=None, repo_url=RepoUrl(&#39;https://huggingface.co/sergiopaniego/paligemma2-3b-pt-448-od-grounding&#39;, endpoint=&#39;https://huggingface.co&#39;, repo_type=&#39;model&#39;, repo_id=&#39;sergiopaniego/paligemma2-3b-pt-448-od-grounding&#39;), pr_revision=None, pr_num=None)</code></pre>
+<h2 id="5-test-the-fine-tuned-model">5. Test the Fine-Tuned Model</h2>
+<p>We have fine-tuned our model for grounded object detection. As the final step, let's test its capabilities on a sample from the test set.</p>
+<p>Model: <a href="https://huggingface.co/sergiopaniego/paligemma2-3b-pt-448-od-grounding">sergiopaniego/paligemma2-3b-pt-448-od-grounding</a></p>
+<p>Let's instantiate our model using the fine-tuned checkpoint:</p>
+<div class="sourceCode" id="cb52"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb52-1"><a href="#cb52-1" aria-hidden="true" tabindex="-1"></a>trained_model_id <span class="op">=</span> <span class="st">&quot;sergiopaniego/paligemma2-3b-pt-448-od-grounding&quot;</span></span>
+<span id="cb52-2"><a href="#cb52-2" aria-hidden="true" tabindex="-1"></a>model_id <span class="op">=</span> <span class="st">&quot;google/paligemma2-3b-pt-448&quot;</span></span></code></pre></div>
+<div class="sourceCode" id="cb53"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb53-1"><a href="#cb53-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> transformers <span class="im">import</span> (</span>
+<span id="cb53-2"><a href="#cb53-2" aria-hidden="true" tabindex="-1"></a>    PaliGemmaProcessor,</span>
+<span id="cb53-3"><a href="#cb53-3" aria-hidden="true" tabindex="-1"></a>    PaliGemmaForConditionalGeneration,</span>
+<span id="cb53-4"><a href="#cb53-4" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb53-5"><a href="#cb53-5" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> peft <span class="im">import</span> PeftModel</span>
+<span id="cb53-6"><a href="#cb53-6" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> torch</span>
+<span id="cb53-7"><a href="#cb53-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb53-8"><a href="#cb53-8" aria-hidden="true" tabindex="-1"></a>base_model <span class="op">=</span> PaliGemmaForConditionalGeneration.from_pretrained(model_id, torch_dtype<span class="op">=</span>torch.bfloat16, device_map<span class="op">=</span><span class="st">&quot;auto&quot;</span>)</span>
+<span id="cb53-9"><a href="#cb53-9" aria-hidden="true" tabindex="-1"></a>trained_model <span class="op">=</span> PeftModel.from_pretrained(base_model, trained_model_id).<span class="bu">eval</span>()</span>
+<span id="cb53-10"><a href="#cb53-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb53-11"><a href="#cb53-11" aria-hidden="true" tabindex="-1"></a>trained_processor <span class="op">=</span> PaliGemmaProcessor.from_pretrained(model_id, use_fast<span class="op">=</span><span class="va">True</span>)</span></code></pre></div>
+<pre class="text"><code>Loading checkpoint shards:   0%|          | 0/2 [00:00&lt;?, ?it/s]</code></pre>
+<h3 id="51-test-on-a-training-sample">5.1 Test on a Training Sample</h3>
+<p>Let's start by testing on one of the training images.<br />
+This gives us an initial sense of how the training went, but keep in mind it can be a bit misleading since the model has already seen this sample during training.</p>
+<p>For this test, we'll use the example we presented earlier to check if the model can now perform inference correctly.</p>
+<div class="sourceCode" id="cb55"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb55-1"><a href="#cb55-1" aria-hidden="true" tabindex="-1"></a>image <span class="op">=</span> train_dataset[<span class="dv">20</span>][<span class="st">&#39;image&#39;</span>]</span>
+<span id="cb55-2"><a href="#cb55-2" aria-hidden="true" tabindex="-1"></a>caption <span class="op">=</span> train_dataset[<span class="dv">20</span>][<span class="st">&#39;caption&#39;</span>]</span></code></pre></div>
+<div class="sourceCode" id="cb56"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb56-1"><a href="#cb56-1" aria-hidden="true" tabindex="-1"></a>prompt <span class="op">=</span> <span class="ss">f&quot;&lt;image&gt;detect </span><span class="sc">{</span>caption<span class="sc">}</span><span class="ss">&quot;</span></span>
+<span id="cb56-2"><a href="#cb56-2" aria-hidden="true" tabindex="-1"></a>model_inputs <span class="op">=</span> trained_processor(text<span class="op">=</span>prompt, images<span class="op">=</span>image, return_tensors<span class="op">=</span><span class="st">&quot;pt&quot;</span>).to(torch.bfloat16).to(trained_model.device)</span>
+<span id="cb56-3"><a href="#cb56-3" aria-hidden="true" tabindex="-1"></a>input_len <span class="op">=</span> model_inputs[<span class="st">&quot;input_ids&quot;</span>].shape[<span class="op">-</span><span class="dv">1</span>]</span>
+<span id="cb56-4"><a href="#cb56-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb56-5"><a href="#cb56-5" aria-hidden="true" tabindex="-1"></a><span class="cf">with</span> torch.inference_mode():</span>
+<span id="cb56-6"><a href="#cb56-6" aria-hidden="true" tabindex="-1"></a>    generation <span class="op">=</span> trained_model.generate(<span class="op">**</span>model_inputs, max_new_tokens<span class="op">=</span><span class="dv">100</span>, do_sample<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb56-7"><a href="#cb56-7" aria-hidden="true" tabindex="-1"></a>    generation <span class="op">=</span> generation[<span class="dv">0</span>][input_len:]</span>
+<span id="cb56-8"><a href="#cb56-8" aria-hidden="true" tabindex="-1"></a>    output <span class="op">=</span> trained_processor.decode(generation, skip_special_tokens<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb56-9"><a href="#cb56-9" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(output)</span></code></pre></div>
+<pre class="text"><code>&lt;loc0312&gt;&lt;loc0423&gt;&lt;loc0967&gt;&lt;loc0609&gt; middle vase</code></pre>
+<div class="sourceCode" id="cb58"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb58-1"><a href="#cb58-1" aria-hidden="true" tabindex="-1"></a>width, height <span class="op">=</span> image.size</span>
+<span id="cb58-2"><a href="#cb58-2" aria-hidden="true" tabindex="-1"></a>parsed_labels <span class="op">=</span> parse_paligemma_labels(output, width, height)</span>
+<span id="cb58-3"><a href="#cb58-3" aria-hidden="true" tabindex="-1"></a>parsed_labels</span></code></pre></div>
+<pre class="text"><code>[(&#39;middle vase&#39;, [264.375, 146.25, 380.625, 453.28125])]</code></pre>
+<div class="sourceCode" id="cb60"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb60-1"><a href="#cb60-1" aria-hidden="true" tabindex="-1"></a>annotated_image <span class="op">=</span> get_annotated_image(image, parsed_labels)</span></code></pre></div>
+<p>Let's see if the fine-tuning was successful... 🥁</p>
+<div class="sourceCode" id="cb61"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb61-1"><a href="#cb61-1" aria-hidden="true" tabindex="-1"></a>annotated_image</span></code></pre></div>
+<p><img src="media/9bef0bfe88ab00c0330e2bae.png" /></p>
+<p>Nice! The model is now able to correctly recognize the <strong>"middle vase"</strong>.</p>
+<h3 id="53-test-against-a-validation-sample">5.3 Test Against a Validation Sample</h3>
+<p>Finally, let's evaluate the model's capabilities on a validation sample to properly assess whether it has learned both grounding and object detection.</p>
+<div class="sourceCode" id="cb62"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb62-1"><a href="#cb62-1" aria-hidden="true" tabindex="-1"></a>image <span class="op">=</span> val_dataset[<span class="dv">13</span>][<span class="st">&#39;image&#39;</span>]</span>
+<span id="cb62-2"><a href="#cb62-2" aria-hidden="true" tabindex="-1"></a>caption <span class="op">=</span> val_dataset[<span class="dv">13</span>][<span class="st">&#39;caption&#39;</span>]</span>
+<span id="cb62-3"><a href="#cb62-3" aria-hidden="true" tabindex="-1"></a>caption</span></code></pre></div>
+<pre class="text"><code>&#39;darker bear&#39;</code></pre>
+<div class="sourceCode" id="cb64"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb64-1"><a href="#cb64-1" aria-hidden="true" tabindex="-1"></a>prompt <span class="op">=</span> <span class="ss">f&quot;&lt;image&gt;detect </span><span class="sc">{</span>caption<span class="sc">}</span><span class="ss">&quot;</span></span>
+<span id="cb64-2"><a href="#cb64-2" aria-hidden="true" tabindex="-1"></a>model_inputs <span class="op">=</span> trained_processor(text<span class="op">=</span>prompt, images<span class="op">=</span>image, return_tensors<span class="op">=</span><span class="st">&quot;pt&quot;</span>).to(torch.bfloat16).to(trained_model.device)</span>
+<span id="cb64-3"><a href="#cb64-3" aria-hidden="true" tabindex="-1"></a>input_len <span class="op">=</span> model_inputs[<span class="st">&quot;input_ids&quot;</span>].shape[<span class="op">-</span><span class="dv">1</span>]</span>
+<span id="cb64-4"><a href="#cb64-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb64-5"><a href="#cb64-5" aria-hidden="true" tabindex="-1"></a><span class="cf">with</span> torch.inference_mode():</span>
+<span id="cb64-6"><a href="#cb64-6" aria-hidden="true" tabindex="-1"></a>    generation <span class="op">=</span> trained_model.generate(<span class="op">**</span>model_inputs, max_new_tokens<span class="op">=</span><span class="dv">100</span>, do_sample<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb64-7"><a href="#cb64-7" aria-hidden="true" tabindex="-1"></a>    generation <span class="op">=</span> generation[<span class="dv">0</span>][input_len:]</span>
+<span id="cb64-8"><a href="#cb64-8" aria-hidden="true" tabindex="-1"></a>    output <span class="op">=</span> trained_processor.decode(generation, skip_special_tokens<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb64-9"><a href="#cb64-9" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(output)</span></code></pre></div>
+<pre class="text"><code>&lt;loc0016&gt;&lt;loc0006&gt;&lt;loc1022&gt;&lt;loc0722&gt; darker bear</code></pre>
+<div class="sourceCode" id="cb66"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb66-1"><a href="#cb66-1" aria-hidden="true" tabindex="-1"></a>width, height <span class="op">=</span> image.size</span>
+<span id="cb66-2"><a href="#cb66-2" aria-hidden="true" tabindex="-1"></a>parsed_labels <span class="op">=</span> parse_paligemma_labels(output, width, height)</span>
+<span id="cb66-3"><a href="#cb66-3" aria-hidden="true" tabindex="-1"></a>parsed_labels</span></code></pre></div>
+<pre class="text"><code>[(&#39;darker bear&#39;, [3.75, 6.671875, 451.25, 426.166015625])]</code></pre>
+<div class="sourceCode" id="cb68"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb68-1"><a href="#cb68-1" aria-hidden="true" tabindex="-1"></a>annotated_image <span class="op">=</span> get_annotated_image(image, parsed_labels)</span></code></pre></div>
+<p>Let's check... 🥁</p>
+<div class="sourceCode" id="cb69"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb69-1"><a href="#cb69-1" aria-hidden="true" tabindex="-1"></a>annotated_image</span></code></pre></div>
+<p><img src="media/7a3dee03c514e1ec2872a997.png" /></p>
+<p>It works! Our model is able to correctly identify the <strong>"darker bear"</strong> in the image and avoids generating multiple detections for each bear.</p>
+<p>Keep in mind that our training was light—using only a subset of the dataset—and the training configuration can be further optimized. We leave those improvements for you to explore!</p>
+<h2 id="6-continuing-the-learning-journey-student️">6. Continuing the Learning Journey 🧑‍🎓️</h2>
+<p>To further enhance your understanding and skills, check out these valuable resources:</p>
+<ul>
+<li><a href="https://learnopencv.com/fine-tuning-grounding-dino/">Fine-tuning Grounding DINO — LearnOpenCV</a></li>
+<li><a href="https://paperswithcode.com/dataset/refcoco">RefCOCO Dataset — Papers with Code</a></li>
+<li><a href="https://github.com/ariG23498/fine-tune-paligemma">Fine-tune PaliGemma — GitHub</a></li>
+<li><a href="https://github.com/ariG23498/gemma3-object-detection">Fine-tuning Gemma 3 for Object Detection — GitHub</a></li>
+<li><a href="https://huggingface.co/spaces/sergiopaniego/vlm_object_understanding">VLM Object Understanding — Hugging Face Space</a></li>
+<li><a href="https://fm-vision-evals.epfl.ch/">How Well Does GPT-4o Understand Vision? Evaluating Multimodal Foundation Models on Standard Computer Vision Tasks paper</a></li>
+<li><a href="https://huggingface.co/blog/vlms-2025">Vision Language Models (Better, Faster, Stronger) blog</a></li>
+<li><a href="https://huggingface.co/learn/cookbook/index">Check out other multimodal recipes in the HF Open-Source AI Cookbook</a></li>
+</ul>
+<p>Feel free to explore these to deepen your knowledge and keep pushing the boundaries!</p>
+</main>
+<!-- lesson-nav -->
+<nav aria-label="Reading order" style="font:16px/1.6 system-ui;text-align:center;padding:16px 4px"><a href="README.html">Contents</a></nav>
+<!-- /lesson-nav -->
+</body></html>

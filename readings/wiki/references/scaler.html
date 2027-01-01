@@ -1,0 +1,704 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>StandardScaler</title>
+<link rel="stylesheet" href="../reader.css"><script defer src="../related.js"></script><script defer src="../reader.js" data-stage="Reference"></script></head>
+<body><main><p><a href="../../README.html">Reading index</a> · <a href="https://scikit-learn.org/stable/modules/generated/sklearn.preprocessing.StandardScaler.html">Original online</a> · scikit-learn.org</p>
+<section id="standardscaler">
+<h1>StandardScaler</h1>
+<dl class="py class">
+<dt class="sig sig-object py" id="sklearn.preprocessing.StandardScaler">
+<span class="property"><span><span class="pre">class</span></span><span> </span></span><span class="sig-prename descclassname"><span class="pre">sklearn.preprocessing.</span></span><span class="sig-name descname"><span class="pre">StandardScaler</span></span><span class="sig-paren">(</span><em class="sig-param"><span><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span><span class="pre">copy</span></span><span><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span><span class="pre">with_mean</span></span><span><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span><span class="pre">with_std</span></span><span><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em><span class="sig-paren">)</span><a href="https://github.com/scikit-learn/scikit-learn/blob/052964d31/sklearn/preprocessing/_data.py#L730"><span class="viewcode-link"><span class="pre">[source]</span></span></a></dt>
+<dd><p>Standardize features by removing the mean and scaling to unit variance.</p>
+<p>The standard score of a sample <code class="literal"><span class="pre">x</span></code> is calculated as:</p>
+<div class="highlight-text"><div class="highlight"><pre><span></span>z = (x - u) / s
+</pre></div>
+</div>
+<p>where <code class="literal"><span class="pre">u</span></code> is the mean of the training samples or zero if <code class="literal"><span class="pre">with_mean=False</span></code>,
+and <code class="literal"><span class="pre">s</span></code> is the standard deviation of the training samples or one if
+<code class="literal"><span class="pre">with_std=False</span></code>.</p>
+<p>Centering and scaling happen independently on each feature by computing
+the relevant statistics on the samples in the training set. Mean and
+standard deviation are then stored to be used on later data using
+<a href="#sklearn.preprocessing.StandardScaler.transform" title="sklearn.preprocessing.StandardScaler.transform"><code class="py literal"><span class="pre">transform</span></code></a>.</p>
+<p>Standardization of a dataset is a common requirement for many
+machine learning estimators: they might behave badly if the
+individual features do not more or less look like standard normally
+distributed data (e.g. Gaussian with 0 mean and unit variance).</p>
+<p>For instance many elements used in the objective function of
+a learning algorithm (such as the RBF kernel of Support Vector
+Machines or the L1 and L2 regularizers of linear models) assume that
+all features are centered around 0 and have variance in the same
+order. If a feature has a variance that is orders of magnitude larger
+than others, it might dominate the objective function and make the
+estimator unable to learn from other features correctly as expected.</p>
+<p><code class="literal"><span class="pre">StandardScaler</span></code> is sensitive to outliers, and the features may scale
+differently from each other in the presence of outliers. For an example
+visualization, refer to <a href="https://scikit-learn.org/stable/auto_examples/preprocessing/plot_all_scaling.html#plot-all-scaling-standard-scaler-section"><span>Compare StandardScaler with other scalers</span></a>.</p>
+<p>This scaler can also be applied to sparse CSR or CSC matrices by passing
+<code class="literal"><span class="pre">with_mean=False</span></code> to avoid breaking the sparsity structure of the data.</p>
+<p>Read more in the <a href="https://scikit-learn.org/stable/modules/preprocessing.html#preprocessing-scaler"><span>User Guide</span></a>.</p>
+<dl class="field-list">
+<dt class="field-odd" data-toc="Parameters" id="parameters">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><dl class="simple">
+<dt id="param-copy"><strong>copy</strong><span class="classifier">bool, default=True</span></dt><dd><p>If False, try to avoid a copy and do inplace scaling instead.
+This is not guaranteed to always work inplace; e.g. if the data is
+not a NumPy array or scipy.sparse CSR matrix, a copy may still be
+returned.</p>
+</dd>
+<dt id="param-with_mean"><strong>with_mean</strong><span class="classifier">bool, default=True</span></dt><dd><p>If True, center the data before scaling.
+This does not work (and will raise an exception) when attempted on
+sparse matrices, because centering them entails building a dense
+matrix which in common use cases is likely to be too large to fit in
+memory.</p>
+</dd>
+<dt id="param-with_std"><strong>with_std</strong><span class="classifier">bool, default=True</span></dt><dd><p>If True, scale the data to unit variance (or equivalently,
+unit standard deviation).</p>
+</dd>
+</dl>
+</dd>
+<dt class="field-even" data-toc="Attributes" id="attributes">Attributes<span class="colon">:</span></dt>
+<dd class="field-even"><dl>
+<dt id="param-scale_"><strong>scale_</strong><span class="classifier">ndarray of shape (n_features,) or None</span></dt><dd><p>Per feature relative scaling of the data to achieve zero mean and unit
+variance. Generally this is calculated using <code class="literal"><span class="pre">np.sqrt(var_)</span></code>. If a
+variance is zero, we can’t achieve unit variance, and the data is left
+as-is, giving a scaling factor of 1. <code class="literal"><span class="pre">scale_</span></code> is equal to <code class="literal"><span class="pre">None</span></code>
+when <code class="literal"><span class="pre">with_std=False</span></code>.</p>
+</dd>
+<dt id="param-mean_"><strong>mean_</strong><span class="classifier">ndarray of shape (n_features,) or None</span></dt><dd><p>The mean value for each feature in the training set.
+Equal to <code class="literal"><span class="pre">None</span></code> when <code class="literal"><span class="pre">with_mean=False</span></code> and <code class="literal"><span class="pre">with_std=False</span></code>.</p>
+</dd>
+<dt id="param-var_"><strong>var_</strong><span class="classifier">ndarray of shape (n_features,) or None</span></dt><dd><p>The variance for each feature in the training set. Used to compute
+<code class="literal"><span class="pre">scale_</span></code>. Equal to <code class="literal"><span class="pre">None</span></code> when <code class="literal"><span class="pre">with_mean=False</span></code> and
+<code class="literal"><span class="pre">with_std=False</span></code>.</p>
+</dd>
+<dt id="param-n_features_in_"><strong>n_features_in_</strong><span class="classifier">int</span></dt><dd><p>Number of features seen during <a href="https://scikit-learn.org/stable/glossary.html#term-fit"><span>fit</span></a>.</p>
+</dd>
+<dt id="param-feature_names_in_"><strong>feature_names_in_</strong><span class="classifier">ndarray of shape (<code class="literal"><span class="pre">n_features_in_</span></code>,)</span></dt><dd><p>Names of features seen during <a href="https://scikit-learn.org/stable/glossary.html#term-fit"><span>fit</span></a>. Defined only when <code class="literal"><span class="pre">X</span></code>
+has feature names that are all strings.</p>
+<div class="versionadded">
+<p><span class="versionmodified">Added in version 1.0.</span></p>
+</div>
+</dd>
+<dt id="param-n_samples_seen_"><strong>n_samples_seen_</strong><span class="classifier">int or ndarray of shape (n_features,)</span></dt><dd><p>The number of samples processed by the estimator for each feature.
+If there are no missing samples, the <code class="literal"><span class="pre">n_samples_seen</span></code> will be an
+integer, otherwise it will be an array of dtype int. If
+<code class="literal"><span class="pre">sample_weights</span></code> are used it will be a float (if no missing data)
+or an array of dtype float that sums the weights seen so far.
+Will be reset on new calls to fit, but increments across
+<code class="literal"><span class="pre">partial_fit</span></code> calls.</p>
+</dd>
+</dl>
+</dd>
+</dl>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<dl class="simple">
+<dt><a href="https://scikit-learn.org/stable/modules/generated/sklearn.preprocessing.scale.html#sklearn.preprocessing.scale" title="sklearn.preprocessing.scale"><code class="py literal"><span class="pre">scale</span></code></a></dt><dd><p>Equivalent function without the estimator API.</p>
+</dd>
+<dt><a href="https://scikit-learn.org/stable/modules/generated/sklearn.decomposition.PCA.html#sklearn.decomposition.PCA" title="sklearn.decomposition.PCA"><code class="py literal"><span class="pre">PCA</span></code></a></dt><dd><p>Further removes the linear correlation across features with ‘whiten=True’.</p>
+</dd>
+</dl>
+</div>
+<p class="rubric" data-toc="Notes" id="notes">Notes</p>
+<p>NaNs are treated as missing values: disregarded in fit, and maintained in
+transform.</p>
+<p>We use a biased estimator for the standard deviation, equivalent to
+<code class="literal"><span class="pre">numpy.std(x,</span> <span class="pre">ddof=0)</span></code>. Note that the choice of <code class="literal"><span class="pre">ddof</span></code> is unlikely to
+affect model performance.</p>
+<p class="rubric" data-toc="Examples" id="examples">Examples</p>
+<div class="doctest highlight-default"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span> </span><span>sklearn.preprocessing</span><span> </span><span class="kn">import</span> <span>StandardScaler</span>
+<span class="gp">&gt;&gt;&gt; </span><span>data</span> <span>=</span> <span>[[</span><span class="mi">0</span><span>,</span> <span class="mi">0</span><span>],</span> <span>[</span><span class="mi">0</span><span>,</span> <span class="mi">0</span><span>],</span> <span>[</span><span class="mi">1</span><span>,</span> <span class="mi">1</span><span>],</span> <span>[</span><span class="mi">1</span><span>,</span> <span class="mi">1</span><span>]]</span>
+<span class="gp">&gt;&gt;&gt; </span><span>scaler</span> <span>=</span> <span>StandardScaler</span><span>()</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="nb">print</span><span>(</span><span>scaler</span><span>.</span><span>fit</span><span>(</span><span>data</span><span>))</span>
+<span class="go">StandardScaler()</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="nb">print</span><span>(</span><span>scaler</span><span>.</span><span>mean_</span><span>)</span>
+<span class="go">[0.5 0.5]</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="nb">print</span><span>(</span><span>scaler</span><span>.</span><span>transform</span><span>(</span><span>data</span><span>))</span>
+<span class="go">[[-1. -1.]</span>
+<span class="go"> [-1. -1.]</span>
+<span class="go"> [ 1.  1.]</span>
+<span class="go"> [ 1.  1.]]</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="nb">print</span><span>(</span><span>scaler</span><span>.</span><span>transform</span><span>([[</span><span class="mi">2</span><span>,</span> <span class="mi">2</span><span>]]))</span>
+<span class="go">[[3. 3.]]</span>
+</pre></div>
+</div>
+<dl class="py method">
+<dt class="sig sig-object py" data-toc="fit" id="sklearn.preprocessing.StandardScaler.fit">
+<span class="sig-name descname"><span class="pre">fit</span></span><span class="sig-paren">(</span><em class="sig-param"><span><span class="pre">X</span></span></em>, <em class="sig-param"><span><span class="pre">y</span></span><span><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span><span class="pre">sample_weight</span></span><span><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span><span class="pre">**</span></span><span><span class="pre">params</span></span></em><span class="sig-paren">)</span><a href="https://github.com/scikit-learn/scikit-learn/blob/052964d31/sklearn/preprocessing/_data.py#L886"><span class="viewcode-link"><span class="pre">[source]</span></span></a></dt>
+<dd><p>Compute the mean and std to be used for later scaling.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><dl class="simple">
+<dt><strong>X</strong><span class="classifier">{array-like, sparse matrix} of shape (n_samples, n_features)</span></dt><dd><p>The data used to compute the mean and standard deviation
+used for later scaling along the features axis.</p>
+</dd>
+<dt><strong>y</strong><span class="classifier">None</span></dt><dd><p>Ignored.</p>
+</dd>
+<dt><strong>sample_weight</strong><span class="classifier">array-like of shape (n_samples,), default=None</span></dt><dd><p>Individual weights for each sample.</p>
+</dd>
+<dt><strong>**params</strong><span class="classifier">dict</span></dt><dd><p>Parameters safely routed to the callbacks if <code class="literal"><span class="pre">enable_metadata_routing=True</span></code>.</p>
+</dd>
+</dl>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><dl class="simple">
+<dt><strong>self</strong><span class="classifier">object</span></dt><dd><p>Fitted scaler.</p>
+</dd>
+</dl>
+</dd>
+</dl>
+</dd></dl>
+<dl class="py method">
+<dt class="sig sig-object py" data-toc="fit_transform" id="sklearn.preprocessing.StandardScaler.fit_transform">
+<span class="sig-name descname"><span class="pre">fit_transform</span></span><span class="sig-paren">(</span><em class="sig-param"><span><span class="pre">X</span></span></em>, <em class="sig-param"><span><span class="pre">y</span></span><span><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span><span class="pre">**</span></span><span><span class="pre">fit_params</span></span></em><span class="sig-paren">)</span><a href="https://github.com/scikit-learn/scikit-learn/blob/052964d31/sklearn/base.py#L913"><span class="viewcode-link"><span class="pre">[source]</span></span></a></dt>
+<dd><p>Fit to data, then transform it.</p>
+<p>Fits transformer to <code class="literal"><span class="pre">X</span></code> and <code class="literal"><span class="pre">y</span></code> with optional parameters <code class="literal"><span class="pre">fit_params</span></code>
+and returns a transformed version of <code class="literal"><span class="pre">X</span></code>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><dl class="simple">
+<dt><strong>X</strong><span class="classifier">array-like of shape (n_samples, n_features)</span></dt><dd><p>Input samples.</p>
+</dd>
+<dt><strong>y</strong><span class="classifier">array-like of shape (n_samples,) or (n_samples, n_outputs), default=None</span></dt><dd><p>Target values (None for unsupervised transformations).</p>
+</dd>
+<dt><strong>**fit_params</strong><span class="classifier">dict</span></dt><dd><p>Additional fit parameters.
+Pass only if the estimator accepts additional params in its <code class="literal"><span class="pre">fit</span></code> method.</p>
+</dd>
+</dl>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><dl class="simple">
+<dt><strong>X_new</strong><span class="classifier">ndarray array of shape (n_samples, n_features_new)</span></dt><dd><p>Transformed array.</p>
+</dd>
+</dl>
+</dd>
+</dl>
+</dd></dl>
+<dl class="py method">
+<dt class="sig sig-object py" data-toc="get_feature_names_out" id="sklearn.preprocessing.StandardScaler.get_feature_names_out">
+<span class="sig-name descname"><span class="pre">get_feature_names_out</span></span><span class="sig-paren">(</span><em class="sig-param"><span><span class="pre">input_features</span></span><span><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a href="https://github.com/scikit-learn/scikit-learn/blob/052964d31/sklearn/base.py#L994"><span class="viewcode-link"><span class="pre">[source]</span></span></a></dt>
+<dd><p>Get output feature names for transformation.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><dl class="simple">
+<dt><strong>input_features</strong><span class="classifier">array-like of str or None, default=None</span></dt><dd><p>Input features.</p>
+<ul class="simple">
+<li><p>If <code class="literal"><span class="pre">input_features</span></code> is <code class="literal"><span class="pre">None</span></code>, then <code class="literal"><span class="pre">feature_names_in_</span></code> is
+used as feature names in. If <code class="literal"><span class="pre">feature_names_in_</span></code> is not defined,
+then the following input feature names are generated:
+<code class="literal"><span class="pre">["x0",</span> <span class="pre">"x1",</span> <span class="pre">...,</span> <span class="pre">"x(n_features_in_</span> <span class="pre">-</span> <span class="pre">1)"]</span></code>.</p></li>
+<li><p>If <code class="literal"><span class="pre">input_features</span></code> is an array-like, then <code class="literal"><span class="pre">input_features</span></code> must
+match <code class="literal"><span class="pre">feature_names_in_</span></code> if <code class="literal"><span class="pre">feature_names_in_</span></code> is defined.</p></li>
+</ul>
+</dd>
+</dl>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><dl class="simple">
+<dt><strong>feature_names_out</strong><span class="classifier">ndarray of str objects</span></dt><dd><p>Same as input features.</p>
+</dd>
+</dl>
+</dd>
+</dl>
+</dd></dl>
+<dl class="py method">
+<dt class="sig sig-object py" data-toc="get_metadata_routing" id="sklearn.preprocessing.StandardScaler.get_metadata_routing">
+<span class="sig-name descname"><span class="pre">get_metadata_routing</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a href="https://github.com/scikit-learn/scikit-learn/blob/052964d31/sklearn/callback/_callback_support.py#L178"><span class="viewcode-link"><span class="pre">[source]</span></span></a></dt>
+<dd><p>Get metadata routing of this object.</p>
+<p>Please check <a href="https://scikit-learn.org/stable/metadata_routing.html#metadata-routing"><span>User Guide</span></a> on how the routing
+mechanism works.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><dl class="simple">
+<dt><strong>routing</strong><span class="classifier">MetadataRouter</span></dt><dd><p>A <a href="https://scikit-learn.org/stable/modules/generated/sklearn.utils.metadata_routing.MetadataRouter.html#sklearn.utils.metadata_routing.MetadataRouter" title="sklearn.utils.metadata_routing.MetadataRouter"><code class="py literal"><span class="pre">MetadataRouter</span></code></a> encapsulating
+routing information.</p>
+</dd>
+</dl>
+</dd>
+</dl>
+</dd></dl>
+<dl class="py method">
+<dt class="sig sig-object py" data-toc="get_params" id="sklearn.preprocessing.StandardScaler.get_params">
+<span class="sig-name descname"><span class="pre">get_params</span></span><span class="sig-paren">(</span><em class="sig-param"><span><span class="pre">deep</span></span><span><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em><span class="sig-paren">)</span><a href="https://github.com/scikit-learn/scikit-learn/blob/052964d31/sklearn/base.py#L248"><span class="viewcode-link"><span class="pre">[source]</span></span></a></dt>
+<dd><p>Get parameters for this estimator.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><dl class="simple">
+<dt><strong>deep</strong><span class="classifier">bool, default=True</span></dt><dd><p>If True, will return the parameters for this estimator and
+contained subobjects that are estimators.</p>
+</dd>
+</dl>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><dl class="simple">
+<dt><strong>params</strong><span class="classifier">dict</span></dt><dd><p>Parameter names mapped to their values.</p>
+</dd>
+</dl>
+</dd>
+</dl>
+</dd></dl>
+<dl class="py method">
+<dt class="sig sig-object py" data-toc="inverse_transform" id="sklearn.preprocessing.StandardScaler.inverse_transform">
+<span class="sig-name descname"><span class="pre">inverse_transform</span></span><span class="sig-paren">(</span><em class="sig-param"><span><span class="pre">X</span></span></em>, <em class="sig-param"><span><span class="pre">copy</span></span><span><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a href="https://github.com/scikit-learn/scikit-learn/blob/052964d31/sklearn/preprocessing/_data.py#L1143"><span class="viewcode-link"><span class="pre">[source]</span></span></a></dt>
+<dd><p>Scale back the data to the original representation.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><dl class="simple">
+<dt><strong>X</strong><span class="classifier">{array-like, sparse matrix} of shape (n_samples, n_features)</span></dt><dd><p>The data used to scale along the features axis.</p>
+</dd>
+<dt><strong>copy</strong><span class="classifier">bool, default=None</span></dt><dd><p>Copy the input <code class="literal"><span class="pre">X</span></code> or not.</p>
+</dd>
+</dl>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><dl class="simple">
+<dt><strong>X_original</strong><span class="classifier">{ndarray, sparse matrix} of shape (n_samples, n_features)</span></dt><dd><p>Transformed array.</p>
+</dd>
+</dl>
+</dd>
+</dl>
+</dd></dl>
+<dl class="py method">
+<dt class="sig sig-object py" data-toc="partial_fit" id="sklearn.preprocessing.StandardScaler.partial_fit">
+<span class="sig-name descname"><span class="pre">partial_fit</span></span><span class="sig-paren">(</span><em class="sig-param"><span><span class="pre">X</span></span></em>, <em class="sig-param"><span><span class="pre">y</span></span><span><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span><span class="pre">sample_weight</span></span><span><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span><span class="pre">**</span></span><span><span class="pre">params</span></span></em><span class="sig-paren">)</span><a href="https://github.com/scikit-learn/scikit-learn/blob/052964d31/sklearn/preprocessing/_data.py#L916"><span class="viewcode-link"><span class="pre">[source]</span></span></a></dt>
+<dd><p>Online computation of mean and std on X for later scaling.</p>
+<p>All of X is processed as a single batch. This is intended for cases
+when <a href="#sklearn.preprocessing.StandardScaler.fit" title="sklearn.preprocessing.StandardScaler.fit"><code class="py literal"><span class="pre">fit</span></code></a> is not feasible due to very large number of
+<code class="literal"><span class="pre">n_samples</span></code> or because X is read from a continuous stream.</p>
+<p>The algorithm for incremental mean and std is given in Equation 1.5a,b
+in Chan, Tony F., Gene H. Golub, and Randall J. LeVeque. “Algorithms
+for computing the sample variance: Analysis and recommendations.”
+The American Statistician 37.3 (1983): 242-247:</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><dl class="simple">
+<dt><strong>X</strong><span class="classifier">{array-like, sparse matrix} of shape (n_samples, n_features)</span></dt><dd><p>The data used to compute the mean and standard deviation
+used for later scaling along the features axis.</p>
+</dd>
+<dt><strong>y</strong><span class="classifier">None</span></dt><dd><p>Ignored.</p>
+</dd>
+<dt><strong>sample_weight</strong><span class="classifier">array-like of shape (n_samples,), default=None</span></dt><dd><p>Individual weights for each sample.</p>
+</dd>
+<dt><strong>**params</strong><span class="classifier">dict</span></dt><dd><p>Parameters safely routed to the callbacks if <code class="literal"><span class="pre">enable_metadata_routing=True</span></code>.</p>
+</dd>
+</dl>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><dl class="simple">
+<dt><strong>self</strong><span class="classifier">object</span></dt><dd><p>Fitted scaler.</p>
+</dd>
+</dl>
+</dd>
+</dl>
+</dd></dl>
+<dl class="py method">
+<dt class="sig sig-object py" data-toc="set_callbacks" id="sklearn.preprocessing.StandardScaler.set_callbacks">
+<span class="sig-name descname"><span class="pre">set_callbacks</span></span><span class="sig-paren">(</span><em class="sig-param"><span><span class="pre">*</span></span><span><span class="pre">callbacks</span></span></em><span class="sig-paren">)</span><a href="https://github.com/scikit-learn/scikit-learn/blob/052964d31/sklearn/callback/_callback_support.py#L77"><span class="viewcode-link"><span class="pre">[source]</span></span></a></dt>
+<dd><p>Set callbacks for the estimator.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><dl class="simple">
+<dt><strong>*callbacks</strong><span class="classifier">callback instances</span></dt><dd><p>The callbacks to set.</p>
+</dd>
+</dl>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><dl class="simple">
+<dt><strong>self</strong><span class="classifier">estimator instance</span></dt><dd><p>The estimator instance itself.</p>
+</dd>
+</dl>
+</dd>
+</dl>
+</dd></dl>
+<dl class="py method">
+<dt class="sig sig-object py" data-toc="set_fit_request" id="sklearn.preprocessing.StandardScaler.set_fit_request">
+<span class="sig-name descname"><span class="pre">set_fit_request</span></span><span class="sig-paren">(</span><em class="sig-param"><span><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span><span class="pre">sample_weight</span></span><span><span class="pre">:</span></span><span> </span><span><a href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a><span> </span><span><span class="pre">|</span></span><span> </span><a href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a><span> </span><span><span class="pre">|</span></span><span> </span><a href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span><span> </span><span><span class="pre">=</span></span><span> </span><span class="default_value"><span class="pre">'$UNCHANGED$'</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">→</span> <span class="sig-return-typehint"><a href="#sklearn.preprocessing.StandardScaler" title="sklearn.preprocessing._data.StandardScaler"><span class="pre">StandardScaler</span></a></span></span><a href="https://github.com/scikit-learn/scikit-learn/blob/052964d31/sklearn/utils/_metadata_requests.py#L1564"><span class="viewcode-link"><span class="pre">[source]</span></span></a></dt>
+<dd><p>Configure whether metadata should be requested to be passed to the <code class="literal"><span class="pre">fit</span></code> method.</p>
+<p>Note that this method is only relevant when this estimator is used as a
+sub-estimator within a <a href="https://scikit-learn.org/stable/glossary.html#term-meta-estimator"><span>meta-estimator</span></a> and metadata routing is enabled
+with <code class="literal"><span class="pre">enable_metadata_routing=True</span></code> (see <a href="https://scikit-learn.org/stable/modules/generated/sklearn.set_config.html#sklearn.set_config" title="sklearn.set_config"><code class="py literal"><span class="pre">sklearn.set_config</span></code></a>).
+Please check the <a href="https://scikit-learn.org/stable/metadata_routing.html#metadata-routing"><span>User Guide</span></a> on how the routing
+mechanism works.</p>
+<p>The options for each parameter are:</p>
+<ul class="simple">
+<li><p><code class="literal"><span class="pre">True</span></code>: metadata is requested, and passed to <code class="literal"><span class="pre">fit</span></code> if provided. The request is ignored if metadata is not provided.</p></li>
+<li><p><code class="literal"><span class="pre">False</span></code>: metadata is not requested and the meta-estimator will not pass it to <code class="literal"><span class="pre">fit</span></code>.</p></li>
+<li><p><code class="literal"><span class="pre">None</span></code>: metadata is not requested, and the meta-estimator will raise an error if the user provides it.</p></li>
+<li><p><code class="literal"><span class="pre">str</span></code>: metadata should be passed to the meta-estimator with this given alias instead of the original name.</p></li>
+</ul>
+<p>The default (<code class="literal"><span class="pre">sklearn.utils.metadata_routing.UNCHANGED</span></code>) retains the
+existing request. This allows you to change the request for some
+parameters and not others.</p>
+<div class="versionadded">
+<p><span class="versionmodified">Added in version 1.3.</span></p>
+</div>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><dl class="simple">
+<dt><strong>sample_weight</strong><span class="classifier">str, True, False, or None, default=sklearn.utils.metadata_routing.UNCHANGED</span></dt><dd><p>Metadata routing for <code class="literal"><span class="pre">sample_weight</span></code> parameter in <code class="literal"><span class="pre">fit</span></code>.</p>
+</dd>
+</dl>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><dl class="simple">
+<dt><strong>self</strong><span class="classifier">object</span></dt><dd><p>The updated object.</p>
+</dd>
+</dl>
+</dd>
+</dl>
+</dd></dl>
+<dl class="py method">
+<dt class="sig sig-object py" data-toc="set_inverse_transform_request" id="sklearn.preprocessing.StandardScaler.set_inverse_transform_request">
+<span class="sig-name descname"><span class="pre">set_inverse_transform_request</span></span><span class="sig-paren">(</span><em class="sig-param"><span><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span><span class="pre">copy</span></span><span><span class="pre">:</span></span><span> </span><span><a href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a><span> </span><span><span class="pre">|</span></span><span> </span><a href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a><span> </span><span><span class="pre">|</span></span><span> </span><a href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span><span> </span><span><span class="pre">=</span></span><span> </span><span class="default_value"><span class="pre">'$UNCHANGED$'</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">→</span> <span class="sig-return-typehint"><a href="#sklearn.preprocessing.StandardScaler" title="sklearn.preprocessing._data.StandardScaler"><span class="pre">StandardScaler</span></a></span></span><a href="https://github.com/scikit-learn/scikit-learn/blob/052964d31/sklearn/utils/_metadata_requests.py#L1564"><span class="viewcode-link"><span class="pre">[source]</span></span></a></dt>
+<dd><p>Configure whether metadata should be requested to be passed to the <code class="literal"><span class="pre">inverse_transform</span></code> method.</p>
+<p>Note that this method is only relevant when this estimator is used as a
+sub-estimator within a <a href="https://scikit-learn.org/stable/glossary.html#term-meta-estimator"><span>meta-estimator</span></a> and metadata routing is enabled
+with <code class="literal"><span class="pre">enable_metadata_routing=True</span></code> (see <a href="https://scikit-learn.org/stable/modules/generated/sklearn.set_config.html#sklearn.set_config" title="sklearn.set_config"><code class="py literal"><span class="pre">sklearn.set_config</span></code></a>).
+Please check the <a href="https://scikit-learn.org/stable/metadata_routing.html#metadata-routing"><span>User Guide</span></a> on how the routing
+mechanism works.</p>
+<p>The options for each parameter are:</p>
+<ul class="simple">
+<li><p><code class="literal"><span class="pre">True</span></code>: metadata is requested, and passed to <code class="literal"><span class="pre">inverse_transform</span></code> if provided. The request is ignored if metadata is not provided.</p></li>
+<li><p><code class="literal"><span class="pre">False</span></code>: metadata is not requested and the meta-estimator will not pass it to <code class="literal"><span class="pre">inverse_transform</span></code>.</p></li>
+<li><p><code class="literal"><span class="pre">None</span></code>: metadata is not requested, and the meta-estimator will raise an error if the user provides it.</p></li>
+<li><p><code class="literal"><span class="pre">str</span></code>: metadata should be passed to the meta-estimator with this given alias instead of the original name.</p></li>
+</ul>
+<p>The default (<code class="literal"><span class="pre">sklearn.utils.metadata_routing.UNCHANGED</span></code>) retains the
+existing request. This allows you to change the request for some
+parameters and not others.</p>
+<div class="versionadded">
+<p><span class="versionmodified">Added in version 1.3.</span></p>
+</div>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><dl class="simple">
+<dt><strong>copy</strong><span class="classifier">str, True, False, or None, default=sklearn.utils.metadata_routing.UNCHANGED</span></dt><dd><p>Metadata routing for <code class="literal"><span class="pre">copy</span></code> parameter in <code class="literal"><span class="pre">inverse_transform</span></code>.</p>
+</dd>
+</dl>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><dl class="simple">
+<dt><strong>self</strong><span class="classifier">object</span></dt><dd><p>The updated object.</p>
+</dd>
+</dl>
+</dd>
+</dl>
+</dd></dl>
+<dl class="py method">
+<dt class="sig sig-object py" data-toc="set_output" id="sklearn.preprocessing.StandardScaler.set_output">
+<span class="sig-name descname"><span class="pre">set_output</span></span><span class="sig-paren">(</span><em class="sig-param"><span><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span><span class="pre">transform</span></span><span><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a href="https://github.com/scikit-learn/scikit-learn/blob/052964d31/sklearn/utils/_set_output.py#L394"><span class="viewcode-link"><span class="pre">[source]</span></span></a></dt>
+<dd><p>Set output container.</p>
+<p>Refer to the <a href="https://scikit-learn.org/stable/modules/df_output_transform.html#df-output-transform"><span>user guide</span></a> for more details
+and <a href="https://scikit-learn.org/stable/auto_examples/miscellaneous/plot_set_output.html#sphx-glr-auto-examples-miscellaneous-plot-set-output-py"><span>Introducing the set_output API</span></a> for an
+example on how to use the API.</p>
+<dl class="field-list">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><dl>
+<dt><strong>transform</strong><span class="classifier">{“default”, “pandas”, “polars”}, default=None</span></dt><dd><p>Configure output of <code class="literal"><span class="pre">transform</span></code> and <code class="literal"><span class="pre">fit_transform</span></code>.</p>
+<ul class="simple">
+<li><p><code class="literal"><span class="pre">"default"</span></code>: Default output format of a transformer</p></li>
+<li><p><code class="literal"><span class="pre">"pandas"</span></code>: DataFrame output</p></li>
+<li><p><code class="literal"><span class="pre">"polars"</span></code>: Polars output</p></li>
+<li><p><code class="literal"><span class="pre">None</span></code>: Transform configuration is unchanged</p></li>
+</ul>
+<div class="versionadded">
+<p><span class="versionmodified">Added in version 1.4: </span><code class="literal"><span class="pre">"polars"</span></code> option was added.</p>
+</div>
+</dd>
+</dl>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><dl class="simple">
+<dt><strong>self</strong><span class="classifier">estimator instance</span></dt><dd><p>Estimator instance.</p>
+</dd>
+</dl>
+</dd>
+</dl>
+</dd></dl>
+<dl class="py method">
+<dt class="sig sig-object py" data-toc="set_params" id="sklearn.preprocessing.StandardScaler.set_params">
+<span class="sig-name descname"><span class="pre">set_params</span></span><span class="sig-paren">(</span><em class="sig-param"><span><span class="pre">**</span></span><span><span class="pre">params</span></span></em><span class="sig-paren">)</span><a href="https://github.com/scikit-learn/scikit-learn/blob/052964d31/sklearn/base.py#L400"><span class="viewcode-link"><span class="pre">[source]</span></span></a></dt>
+<dd><p>Set the parameters of this estimator.</p>
+<p>The method works on simple estimators as well as on nested objects
+(such as <a href="https://scikit-learn.org/stable/modules/generated/sklearn.pipeline.Pipeline.html#sklearn.pipeline.Pipeline" title="sklearn.pipeline.Pipeline"><code class="py literal"><span class="pre">Pipeline</span></code></a>). The latter have
+parameters of the form <code class="literal"><span class="pre">&lt;component&gt;__&lt;parameter&gt;</span></code> so that it’s
+possible to update each component of a nested object.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><dl class="simple">
+<dt><strong>**params</strong><span class="classifier">dict</span></dt><dd><p>Estimator parameters.</p>
+</dd>
+</dl>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><dl class="simple">
+<dt><strong>self</strong><span class="classifier">estimator instance</span></dt><dd><p>Estimator instance.</p>
+</dd>
+</dl>
+</dd>
+</dl>
+</dd></dl>
+<dl class="py method">
+<dt class="sig sig-object py" data-toc="set_partial_fit_request" id="sklearn.preprocessing.StandardScaler.set_partial_fit_request">
+<span class="sig-name descname"><span class="pre">set_partial_fit_request</span></span><span class="sig-paren">(</span><em class="sig-param"><span><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span><span class="pre">sample_weight</span></span><span><span class="pre">:</span></span><span> </span><span><a href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a><span> </span><span><span class="pre">|</span></span><span> </span><a href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a><span> </span><span><span class="pre">|</span></span><span> </span><a href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span><span> </span><span><span class="pre">=</span></span><span> </span><span class="default_value"><span class="pre">'$UNCHANGED$'</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">→</span> <span class="sig-return-typehint"><a href="#sklearn.preprocessing.StandardScaler" title="sklearn.preprocessing._data.StandardScaler"><span class="pre">StandardScaler</span></a></span></span><a href="https://github.com/scikit-learn/scikit-learn/blob/052964d31/sklearn/utils/_metadata_requests.py#L1564"><span class="viewcode-link"><span class="pre">[source]</span></span></a></dt>
+<dd><p>Configure whether metadata should be requested to be passed to the <code class="literal"><span class="pre">partial_fit</span></code> method.</p>
+<p>Note that this method is only relevant when this estimator is used as a
+sub-estimator within a <a href="https://scikit-learn.org/stable/glossary.html#term-meta-estimator"><span>meta-estimator</span></a> and metadata routing is enabled
+with <code class="literal"><span class="pre">enable_metadata_routing=True</span></code> (see <a href="https://scikit-learn.org/stable/modules/generated/sklearn.set_config.html#sklearn.set_config" title="sklearn.set_config"><code class="py literal"><span class="pre">sklearn.set_config</span></code></a>).
+Please check the <a href="https://scikit-learn.org/stable/metadata_routing.html#metadata-routing"><span>User Guide</span></a> on how the routing
+mechanism works.</p>
+<p>The options for each parameter are:</p>
+<ul class="simple">
+<li><p><code class="literal"><span class="pre">True</span></code>: metadata is requested, and passed to <code class="literal"><span class="pre">partial_fit</span></code> if provided. The request is ignored if metadata is not provided.</p></li>
+<li><p><code class="literal"><span class="pre">False</span></code>: metadata is not requested and the meta-estimator will not pass it to <code class="literal"><span class="pre">partial_fit</span></code>.</p></li>
+<li><p><code class="literal"><span class="pre">None</span></code>: metadata is not requested, and the meta-estimator will raise an error if the user provides it.</p></li>
+<li><p><code class="literal"><span class="pre">str</span></code>: metadata should be passed to the meta-estimator with this given alias instead of the original name.</p></li>
+</ul>
+<p>The default (<code class="literal"><span class="pre">sklearn.utils.metadata_routing.UNCHANGED</span></code>) retains the
+existing request. This allows you to change the request for some
+parameters and not others.</p>
+<div class="versionadded">
+<p><span class="versionmodified">Added in version 1.3.</span></p>
+</div>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><dl class="simple">
+<dt><strong>sample_weight</strong><span class="classifier">str, True, False, or None, default=sklearn.utils.metadata_routing.UNCHANGED</span></dt><dd><p>Metadata routing for <code class="literal"><span class="pre">sample_weight</span></code> parameter in <code class="literal"><span class="pre">partial_fit</span></code>.</p>
+</dd>
+</dl>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><dl class="simple">
+<dt><strong>self</strong><span class="classifier">object</span></dt><dd><p>The updated object.</p>
+</dd>
+</dl>
+</dd>
+</dl>
+</dd></dl>
+<dl class="py method">
+<dt class="sig sig-object py" data-toc="set_transform_request" id="sklearn.preprocessing.StandardScaler.set_transform_request">
+<span class="sig-name descname"><span class="pre">set_transform_request</span></span><span class="sig-paren">(</span><em class="sig-param"><span><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span><span class="pre">copy</span></span><span><span class="pre">:</span></span><span> </span><span><a href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a><span> </span><span><span class="pre">|</span></span><span> </span><a href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a><span> </span><span><span class="pre">|</span></span><span> </span><a href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span><span> </span><span><span class="pre">=</span></span><span> </span><span class="default_value"><span class="pre">'$UNCHANGED$'</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">→</span> <span class="sig-return-typehint"><a href="#sklearn.preprocessing.StandardScaler" title="sklearn.preprocessing._data.StandardScaler"><span class="pre">StandardScaler</span></a></span></span><a href="https://github.com/scikit-learn/scikit-learn/blob/052964d31/sklearn/utils/_metadata_requests.py#L1564"><span class="viewcode-link"><span class="pre">[source]</span></span></a></dt>
+<dd><p>Configure whether metadata should be requested to be passed to the <code class="literal"><span class="pre">transform</span></code> method.</p>
+<p>Note that this method is only relevant when this estimator is used as a
+sub-estimator within a <a href="https://scikit-learn.org/stable/glossary.html#term-meta-estimator"><span>meta-estimator</span></a> and metadata routing is enabled
+with <code class="literal"><span class="pre">enable_metadata_routing=True</span></code> (see <a href="https://scikit-learn.org/stable/modules/generated/sklearn.set_config.html#sklearn.set_config" title="sklearn.set_config"><code class="py literal"><span class="pre">sklearn.set_config</span></code></a>).
+Please check the <a href="https://scikit-learn.org/stable/metadata_routing.html#metadata-routing"><span>User Guide</span></a> on how the routing
+mechanism works.</p>
+<p>The options for each parameter are:</p>
+<ul class="simple">
+<li><p><code class="literal"><span class="pre">True</span></code>: metadata is requested, and passed to <code class="literal"><span class="pre">transform</span></code> if provided. The request is ignored if metadata is not provided.</p></li>
+<li><p><code class="literal"><span class="pre">False</span></code>: metadata is not requested and the meta-estimator will not pass it to <code class="literal"><span class="pre">transform</span></code>.</p></li>
+<li><p><code class="literal"><span class="pre">None</span></code>: metadata is not requested, and the meta-estimator will raise an error if the user provides it.</p></li>
+<li><p><code class="literal"><span class="pre">str</span></code>: metadata should be passed to the meta-estimator with this given alias instead of the original name.</p></li>
+</ul>
+<p>The default (<code class="literal"><span class="pre">sklearn.utils.metadata_routing.UNCHANGED</span></code>) retains the
+existing request. This allows you to change the request for some
+parameters and not others.</p>
+<div class="versionadded">
+<p><span class="versionmodified">Added in version 1.3.</span></p>
+</div>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><dl class="simple">
+<dt><strong>copy</strong><span class="classifier">str, True, False, or None, default=sklearn.utils.metadata_routing.UNCHANGED</span></dt><dd><p>Metadata routing for <code class="literal"><span class="pre">copy</span></code> parameter in <code class="literal"><span class="pre">transform</span></code>.</p>
+</dd>
+</dl>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><dl class="simple">
+<dt><strong>self</strong><span class="classifier">object</span></dt><dd><p>The updated object.</p>
+</dd>
+</dl>
+</dd>
+</dl>
+</dd></dl>
+<dl class="py method">
+<dt class="sig sig-object py" data-toc="transform" id="sklearn.preprocessing.StandardScaler.transform">
+<span class="sig-name descname"><span class="pre">transform</span></span><span class="sig-paren">(</span><em class="sig-param"><span><span class="pre">X</span></span></em>, <em class="sig-param"><span><span class="pre">copy</span></span><span><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a href="https://github.com/scikit-learn/scikit-learn/blob/052964d31/sklearn/preprocessing/_data.py#L1098"><span class="viewcode-link"><span class="pre">[source]</span></span></a></dt>
+<dd><p>Perform standardization by centering and scaling.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><dl class="simple">
+<dt><strong>X</strong><span class="classifier">{array-like, sparse matrix of shape (n_samples, n_features)</span></dt><dd><p>The data used to scale along the features axis.</p>
+</dd>
+<dt><strong>copy</strong><span class="classifier">bool, default=None</span></dt><dd><p>Copy the input X or not.</p>
+</dd>
+</dl>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><dl class="simple">
+<dt><strong>X_tr</strong><span class="classifier">{ndarray, sparse matrix} of shape (n_samples, n_features)</span></dt><dd><p>Transformed array.</p>
+</dd>
+</dl>
+</dd>
+</dl>
+</dd></dl>
+</dd></dl>
+<section id="gallery-examples">
+<h2>Gallery examples</h2>
+<div class="sphx-glr-thumbnails"><div class="sphx-glr-thumbcontainer">
+<p><a href="https://scikit-learn.org/stable/auto_examples/applications/plot_face_recognition.html"><span>Faces recognition example using eigenfaces and kernel approximation</span></a></p>
+<div class="sphx-glr-thumbnail-title">Faces recognition example using eigenfaces and kernel approximation</div>
+</div><div class="sphx-glr-thumbcontainer">
+<p><a href="https://scikit-learn.org/stable/auto_examples/applications/plot_prediction_latency.html"><span>Prediction Latency</span></a></p>
+<div class="sphx-glr-thumbnail-title">Prediction Latency</div>
+</div><div class="sphx-glr-thumbcontainer">
+<p><a href="https://scikit-learn.org/stable/auto_examples/callbacks/plot_scoring_monitor.html"><span>Analysis of the convergence of penalized logistic regression models</span></a></p>
+<div class="sphx-glr-thumbnail-title">Analysis of the convergence of penalized logistic regression models</div>
+</div><div class="sphx-glr-thumbcontainer">
+<p><a href="https://scikit-learn.org/stable/auto_examples/classification/plot_classifier_comparison.html"><span>Classifier comparison</span></a></p>
+<div class="sphx-glr-thumbnail-title">Classifier comparison</div>
+</div><div class="sphx-glr-thumbcontainer">
+<p><a href="https://scikit-learn.org/stable/auto_examples/cluster/plot_cluster_comparison.html"><span>Comparing different clustering algorithms on toy datasets</span></a></p>
+<div class="sphx-glr-thumbnail-title">Comparing different clustering algorithms on toy datasets</div>
+</div><div class="sphx-glr-thumbcontainer">
+<p><a href="https://scikit-learn.org/stable/auto_examples/cluster/plot_dbscan.html"><span>Demo of DBSCAN clustering algorithm</span></a></p>
+<div class="sphx-glr-thumbnail-title">Demo of DBSCAN clustering algorithm</div>
+</div><div class="sphx-glr-thumbcontainer">
+<p><a href="https://scikit-learn.org/stable/auto_examples/cluster/plot_hdbscan.html"><span>Demo of HDBSCAN clustering algorithm</span></a></p>
+<div class="sphx-glr-thumbnail-title">Demo of HDBSCAN clustering algorithm</div>
+</div><div class="sphx-glr-thumbcontainer">
+<p><a href="https://scikit-learn.org/stable/auto_examples/cluster/plot_kmeans_digits.html"><span>A demo of K-Means clustering on the handwritten digits data</span></a></p>
+<div class="sphx-glr-thumbnail-title">A demo of K-Means clustering on the handwritten digits data</div>
+</div><div class="sphx-glr-thumbcontainer">
+<p><a href="https://scikit-learn.org/stable/auto_examples/cluster/plot_linkage_comparison.html"><span>Comparing different hierarchical linkage methods on toy datasets</span></a></p>
+<div class="sphx-glr-thumbnail-title">Comparing different hierarchical linkage methods on toy datasets</div>
+</div><div class="sphx-glr-thumbcontainer">
+<p><a href="https://scikit-learn.org/stable/auto_examples/compose/plot_column_transformer_mixed_types.html"><span>Column Transformer with Mixed Types</span></a></p>
+<div class="sphx-glr-thumbnail-title">Column Transformer with Mixed Types</div>
+</div><div class="sphx-glr-thumbcontainer">
+<p><a href="https://scikit-learn.org/stable/auto_examples/compose/plot_digits_pipe.html"><span>Pipelining: chaining a PCA and a logistic regression</span></a></p>
+<div class="sphx-glr-thumbnail-title">Pipelining: chaining a PCA and a logistic regression</div>
+</div><div class="sphx-glr-thumbcontainer">
+<p><a href="https://scikit-learn.org/stable/auto_examples/cross_decomposition/plot_pcr_vs_pls.html"><span>Principal Component Regression vs Partial Least Squares Regression</span></a></p>
+<div class="sphx-glr-thumbnail-title">Principal Component Regression vs Partial Least Squares Regression</div>
+</div><div class="sphx-glr-thumbcontainer">
+<p><a href="https://scikit-learn.org/stable/auto_examples/decomposition/plot_varimax_fa.html"><span>Factor Analysis (with rotation) to visualize patterns</span></a></p>
+<div class="sphx-glr-thumbnail-title">Factor Analysis (with rotation) to visualize patterns</div>
+</div><div class="sphx-glr-thumbcontainer">
+<p><a href="https://scikit-learn.org/stable/auto_examples/ensemble/plot_stack_predictors.html"><span>Combine predictors using stacking</span></a></p>
+<div class="sphx-glr-thumbnail-title">Combine predictors using stacking</div>
+</div><div class="sphx-glr-thumbcontainer">
+<p><a href="https://scikit-learn.org/stable/auto_examples/ensemble/plot_voting_decision_regions.html"><span>Visualizing the probabilistic predictions of a VotingClassifier</span></a></p>
+<div class="sphx-glr-thumbnail-title">Visualizing the probabilistic predictions of a VotingClassifier</div>
+</div><div class="sphx-glr-thumbcontainer">
+<p><a href="https://scikit-learn.org/stable/auto_examples/feature_selection/plot_select_from_model_diabetes.html"><span>Model-based and sequential feature selection</span></a></p>
+<div class="sphx-glr-thumbnail-title">Model-based and sequential feature selection</div>
+</div><div class="sphx-glr-thumbcontainer">
+<p><a href="https://scikit-learn.org/stable/auto_examples/inspection/plot_linear_model_coefficient_interpretation.html"><span>Common pitfalls in the interpretation of coefficients of linear models</span></a></p>
+<div class="sphx-glr-thumbnail-title">Common pitfalls in the interpretation of coefficients of linear models</div>
+</div><div class="sphx-glr-thumbcontainer">
+<p><a href="https://scikit-learn.org/stable/auto_examples/inspection/plot_partial_dependence_visualization_api.html"><span>Advanced Plotting With Partial Dependence</span></a></p>
+<div class="sphx-glr-thumbnail-title">Advanced Plotting With Partial Dependence</div>
+</div><div class="sphx-glr-thumbcontainer">
+<p><a href="https://scikit-learn.org/stable/auto_examples/linear_model/plot_ard.html"><span>Comparing Linear Bayesian Regressors</span></a></p>
+<div class="sphx-glr-thumbnail-title">Comparing Linear Bayesian Regressors</div>
+</div><div class="sphx-glr-thumbcontainer">
+<p><a href="https://scikit-learn.org/stable/auto_examples/linear_model/plot_lasso_lars_ic.html"><span>Lasso model selection via information criteria</span></a></p>
+<div class="sphx-glr-thumbnail-title">Lasso model selection via information criteria</div>
+</div><div class="sphx-glr-thumbcontainer">
+<p><a href="https://scikit-learn.org/stable/auto_examples/linear_model/plot_lasso_model_selection.html"><span>Lasso model selection: AIC-BIC / cross-validation</span></a></p>
+<div class="sphx-glr-thumbnail-title">Lasso model selection: AIC-BIC / cross-validation</div>
+</div><div class="sphx-glr-thumbcontainer">
+<p><a href="https://scikit-learn.org/stable/auto_examples/linear_model/plot_logistic_l1_l2_sparsity.html"><span>L1 Penalty and Sparsity in Logistic Regression</span></a></p>
+<div class="sphx-glr-thumbnail-title">L1 Penalty and Sparsity in Logistic Regression</div>
+</div><div class="sphx-glr-thumbcontainer">
+<p><a href="https://scikit-learn.org/stable/auto_examples/linear_model/plot_logistic_path.html"><span>Regularization path of L1- Logistic Regression</span></a></p>
+<div class="sphx-glr-thumbnail-title">Regularization path of L1- Logistic Regression</div>
+</div><div class="sphx-glr-thumbcontainer">
+<p><a href="https://scikit-learn.org/stable/auto_examples/linear_model/plot_poisson_regression_non_normal_loss.html"><span>Poisson regression and non-normal loss</span></a></p>
+<div class="sphx-glr-thumbnail-title">Poisson regression and non-normal loss</div>
+</div><div class="sphx-glr-thumbcontainer">
+<p><a href="https://scikit-learn.org/stable/auto_examples/linear_model/plot_sparse_logistic_regression_mnist.html"><span>MNIST classification using multinomial logistic + L1</span></a></p>
+<div class="sphx-glr-thumbnail-title">MNIST classification using multinomial logistic + L1</div>
+</div><div class="sphx-glr-thumbcontainer">
+<p><a href="https://scikit-learn.org/stable/auto_examples/linear_model/plot_tweedie_regression_insurance_claims.html"><span>Tweedie regression on insurance claims</span></a></p>
+<div class="sphx-glr-thumbnail-title">Tweedie regression on insurance claims</div>
+</div><div class="sphx-glr-thumbcontainer">
+<p><a href="https://scikit-learn.org/stable/auto_examples/miscellaneous/plot_display_object_visualization.html"><span>Visualizations with Display Objects</span></a></p>
+<div class="sphx-glr-thumbnail-title">Visualizations with Display Objects</div>
+</div><div class="sphx-glr-thumbcontainer">
+<p><a href="https://scikit-learn.org/stable/auto_examples/miscellaneous/plot_estimator_representation.html"><span>Displaying estimators and complex pipelines</span></a></p>
+<div class="sphx-glr-thumbnail-title">Displaying estimators and complex pipelines</div>
+</div><div class="sphx-glr-thumbcontainer">
+<p><a href="https://scikit-learn.org/stable/auto_examples/miscellaneous/plot_outlier_detection_bench.html"><span>Evaluation of outlier detection estimators</span></a></p>
+<div class="sphx-glr-thumbnail-title">Evaluation of outlier detection estimators</div>
+</div><div class="sphx-glr-thumbcontainer">
+<p><a href="https://scikit-learn.org/stable/auto_examples/miscellaneous/plot_pipeline_display.html"><span>Displaying Pipelines</span></a></p>
+<div class="sphx-glr-thumbnail-title">Displaying Pipelines</div>
+</div><div class="sphx-glr-thumbcontainer">
+<p><a href="https://scikit-learn.org/stable/auto_examples/miscellaneous/plot_set_output.html"><span>Introducing the set_output API</span></a></p>
+<div class="sphx-glr-thumbnail-title">Introducing the set_output API</div>
+</div><div class="sphx-glr-thumbcontainer">
+<p><a href="https://scikit-learn.org/stable/auto_examples/model_selection/plot_cost_sensitive_learning.html"><span>Post-tuning the decision threshold for cost-sensitive learning</span></a></p>
+<div class="sphx-glr-thumbnail-title">Post-tuning the decision threshold for cost-sensitive learning</div>
+</div><div class="sphx-glr-thumbcontainer">
+<p><a href="https://scikit-learn.org/stable/auto_examples/model_selection/plot_det.html"><span>Detection error tradeoff (DET) curve</span></a></p>
+<div class="sphx-glr-thumbnail-title">Detection error tradeoff (DET) curve</div>
+</div><div class="sphx-glr-thumbcontainer">
+<p><a href="https://scikit-learn.org/stable/auto_examples/model_selection/plot_precision_recall.html"><span>Precision-Recall</span></a></p>
+<div class="sphx-glr-thumbnail-title">Precision-Recall</div>
+</div><div class="sphx-glr-thumbcontainer">
+<p><a href="https://scikit-learn.org/stable/auto_examples/model_selection/plot_tuned_decision_threshold.html"><span>Post-hoc tuning the cut-off point of decision function</span></a></p>
+<div class="sphx-glr-thumbnail-title">Post-hoc tuning the cut-off point of decision function</div>
+</div><div class="sphx-glr-thumbcontainer">
+<p><a href="https://scikit-learn.org/stable/auto_examples/neighbors/plot_classification.html"><span>Nearest Neighbors Classification</span></a></p>
+<div class="sphx-glr-thumbnail-title">Nearest Neighbors Classification</div>
+</div><div class="sphx-glr-thumbcontainer">
+<p><a href="https://scikit-learn.org/stable/auto_examples/neighbors/plot_nca_classification.html"><span>Comparing Nearest Neighbors with and without Neighborhood Components Analysis</span></a></p>
+<div class="sphx-glr-thumbnail-title">Comparing Nearest Neighbors with and without Neighborhood Components Analysis</div>
+</div><div class="sphx-glr-thumbcontainer">
+<p><a href="https://scikit-learn.org/stable/auto_examples/neighbors/plot_nca_dim_reduction.html"><span>Dimensionality Reduction with Neighborhood Components Analysis</span></a></p>
+<div class="sphx-glr-thumbnail-title">Dimensionality Reduction with Neighborhood Components Analysis</div>
+</div><div class="sphx-glr-thumbcontainer">
+<p><a href="https://scikit-learn.org/stable/auto_examples/neural_networks/plot_mlp_alpha.html"><span>Varying regularization in Multi-layer Perceptron</span></a></p>
+<div class="sphx-glr-thumbnail-title">Varying regularization in Multi-layer Perceptron</div>
+</div><div class="sphx-glr-thumbcontainer">
+<p><a href="https://scikit-learn.org/stable/auto_examples/preprocessing/plot_all_scaling.html"><span>Compare the effect of different scalers on data with outliers</span></a></p>
+<div class="sphx-glr-thumbnail-title">Compare the effect of different scalers on data with outliers</div>
+</div><div class="sphx-glr-thumbcontainer">
+<p><a href="https://scikit-learn.org/stable/auto_examples/preprocessing/plot_discretization_classification.html"><span>Feature discretization</span></a></p>
+<div class="sphx-glr-thumbnail-title">Feature discretization</div>
+</div><div class="sphx-glr-thumbcontainer">
+<p><a href="https://scikit-learn.org/stable/auto_examples/preprocessing/plot_scaling_importance.html"><span>Importance of Feature Scaling</span></a></p>
+<div class="sphx-glr-thumbnail-title">Importance of Feature Scaling</div>
+</div><div class="sphx-glr-thumbcontainer">
+<p><a href="https://scikit-learn.org/stable/auto_examples/release_highlights/plot_release_highlights_0_22_0.html"><span>Release Highlights for scikit-learn 0.22</span></a></p>
+<div class="sphx-glr-thumbnail-title">Release Highlights for scikit-learn 0.22</div>
+</div><div class="sphx-glr-thumbcontainer">
+<p><a href="https://scikit-learn.org/stable/auto_examples/release_highlights/plot_release_highlights_0_23_0.html"><span>Release Highlights for scikit-learn 0.23</span></a></p>
+<div class="sphx-glr-thumbnail-title">Release Highlights for scikit-learn 0.23</div>
+</div><div class="sphx-glr-thumbcontainer">
+<p><a href="https://scikit-learn.org/stable/auto_examples/release_highlights/plot_release_highlights_1_0_0.html"><span>Release Highlights for scikit-learn 1.0</span></a></p>
+<div class="sphx-glr-thumbnail-title">Release Highlights for scikit-learn 1.0</div>
+</div><div class="sphx-glr-thumbcontainer">
+<p><a href="https://scikit-learn.org/stable/auto_examples/release_highlights/plot_release_highlights_1_10_0.html"><span>Release Highlights for scikit-learn 1.10</span></a></p>
+<div class="sphx-glr-thumbnail-title">Release Highlights for scikit-learn 1.10</div>
+</div><div class="sphx-glr-thumbcontainer">
+<p><a href="https://scikit-learn.org/stable/auto_examples/release_highlights/plot_release_highlights_1_1_0.html"><span>Release Highlights for scikit-learn 1.1</span></a></p>
+<div class="sphx-glr-thumbnail-title">Release Highlights for scikit-learn 1.1</div>
+</div><div class="sphx-glr-thumbcontainer">
+<p><a href="https://scikit-learn.org/stable/auto_examples/release_highlights/plot_release_highlights_1_2_0.html"><span>Release Highlights for scikit-learn 1.2</span></a></p>
+<div class="sphx-glr-thumbnail-title">Release Highlights for scikit-learn 1.2</div>
+</div><div class="sphx-glr-thumbcontainer">
+<p><a href="https://scikit-learn.org/stable/auto_examples/release_highlights/plot_release_highlights_1_4_0.html"><span>Release Highlights for scikit-learn 1.4</span></a></p>
+<div class="sphx-glr-thumbnail-title">Release Highlights for scikit-learn 1.4</div>
+</div><div class="sphx-glr-thumbcontainer">
+<p><a href="https://scikit-learn.org/stable/auto_examples/release_highlights/plot_release_highlights_1_5_0.html"><span>Release Highlights for scikit-learn 1.5</span></a></p>
+<div class="sphx-glr-thumbnail-title">Release Highlights for scikit-learn 1.5</div>
+</div><div class="sphx-glr-thumbcontainer">
+<p><a href="https://scikit-learn.org/stable/auto_examples/release_highlights/plot_release_highlights_1_7_0.html"><span>Release Highlights for scikit-learn 1.7</span></a></p>
+<div class="sphx-glr-thumbnail-title">Release Highlights for scikit-learn 1.7</div>
+</div><div class="sphx-glr-thumbcontainer">
+<p><a href="https://scikit-learn.org/stable/auto_examples/release_highlights/plot_release_highlights_1_8_0.html"><span>Release Highlights for scikit-learn 1.8</span></a></p>
+<div class="sphx-glr-thumbnail-title">Release Highlights for scikit-learn 1.8</div>
+</div><div class="sphx-glr-thumbcontainer">
+<p><a href="https://scikit-learn.org/stable/auto_examples/release_highlights/plot_release_highlights_1_9_0.html"><span>Release Highlights for scikit-learn 1.9</span></a></p>
+<div class="sphx-glr-thumbnail-title">Release Highlights for scikit-learn 1.9</div>
+</div><div class="sphx-glr-thumbcontainer">
+<p><a href="https://scikit-learn.org/stable/auto_examples/svm/plot_rbf_parameters.html"><span>RBF SVM parameters</span></a></p>
+<div class="sphx-glr-thumbnail-title">RBF SVM parameters</div>
+</div><div class="sphx-glr-thumbcontainer">
+<p><a href="https://scikit-learn.org/stable/auto_examples/svm/plot_svm_anova.html"><span>SVM-Anova: SVM with univariate feature selection</span></a></p>
+<div class="sphx-glr-thumbnail-title">SVM-Anova: SVM with univariate feature selection</div>
+</div></div></section>
+</section>
+</main></body></html>

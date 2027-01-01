@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 620 310" font-family="system-ui" font-size="20" fill="#153753">
+<title>At three pixels the point is 40 m away. The two estimates are 60 m and 30 m. Reporting a symmetric ±10 m interval would miss one endpoint.</title>
+<text x="10" y="28" fill="#087267" font-weight="bold">Too far (m)</text>
+<text x="310" y="28" fill="#bd531e" font-weight="bold">Too near (m)</text>
+<text x="8" y="74">d = 3</text>
+<rect x="180" y="41" width="315.0" height="16" fill="#087267"/><text x="540" y="56" fill="#087267">20</text>
+<rect x="180" y="65" width="157.5" height="16" fill="#bd531e"/><text x="540" y="80" fill="#bd531e">10</text>
+<text x="8" y="134">d = 4</text>
+<rect x="180" y="101" width="157.5" height="16" fill="#087267"/><text x="540" y="116" fill="#087267">10</text>
+<rect x="180" y="125" width="94.5" height="16" fill="#bd531e"/><text x="540" y="140" fill="#bd531e">6</text>
+<text x="8" y="194">d = 6</text>
+<rect x="180" y="161" width="63.0" height="16" fill="#087267"/><text x="540" y="176" fill="#087267">4</text>
+<rect x="180" y="185" width="45.00000000000001" height="16" fill="#bd531e"/><text x="540" y="200" fill="#bd531e">2.857</text>
+<text x="8" y="254">d = 12</text>
+<rect x="180" y="221" width="14.318181818181806" height="16" fill="#087267"/><text x="540" y="236" fill="#087267">0.9091</text>
+<rect x="180" y="245" width="12.11538461538463" height="16" fill="#bd531e"/><text x="540" y="260" fill="#bd531e">0.7692</text>
+<path d="M180 36V275" stroke="#77909e"/></svg>

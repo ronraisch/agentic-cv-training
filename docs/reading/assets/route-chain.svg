@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 298" role="img" font-family="DejaVu Sans, sans-serif"><title>A proposal from density 0.8 to 0.2 has acceptance probability 0.25. A rejected move repeats the current road.</title>
+<rect x="0" y="0" width="720" height="298" rx="12" fill="#f2f6fa" stroke="none" stroke-width="2"/>
+<text x="360" y="33" fill="#142e45" font-size="21" font-weight="600" text-anchor="middle">Road A (0.8) to B (0.2)    ·    accept below 0.25</text>
+<text x="80" y="94" fill="#142e45" font-size="20" font-weight="600" text-anchor="middle">Draw</text>
+<rect x="154" y="62" width="131" height="49" rx="9" fill="#ffffff" stroke="none" stroke-width="2"/>
+<text x="219.5" y="93.85" fill="#142e45" font-size="21" font-weight="600" text-anchor="middle">—</text>
+<rect x="289" y="62" width="131" height="49" rx="9" fill="#ffffff" stroke="none" stroke-width="2"/>
+<text x="354.5" y="93.85" fill="#142e45" font-size="21" font-weight="600" text-anchor="middle">0.60</text>
+<rect x="424" y="62" width="131" height="49" rx="9" fill="#ffffff" stroke="none" stroke-width="2"/>
+<text x="489.5" y="93.85" fill="#142e45" font-size="21" font-weight="600" text-anchor="middle">0.10</text>
+<rect x="559" y="62" width="131" height="49" rx="9" fill="#ffffff" stroke="none" stroke-width="2"/>
+<text x="624.5" y="93.85" fill="#142e45" font-size="21" font-weight="600" text-anchor="middle">0.80</text>
+<text x="80" y="153" fill="#142e45" font-size="20" font-weight="600" text-anchor="middle">Move</text>
+<rect x="154" y="121" width="131" height="49" rx="9" fill="#c2efdf" stroke="none" stroke-width="2"/>
+<text x="219.5" y="152.85" fill="#142e45" font-size="21" font-weight="600" text-anchor="middle">Start</text>
+<rect x="289" y="121" width="131" height="49" rx="9" fill="#ffdbcd" stroke="none" stroke-width="2"/>
+<text x="354.5" y="152.85" fill="#142e45" font-size="21" font-weight="600" text-anchor="middle">Reject</text>
+<rect x="424" y="121" width="131" height="49" rx="9" fill="#c2efdf" stroke="none" stroke-width="2"/>
+<text x="489.5" y="152.85" fill="#142e45" font-size="21" font-weight="600" text-anchor="middle">Accept</text>
+<rect x="559" y="121" width="131" height="49" rx="9" fill="#c2efdf" stroke="none" stroke-width="2"/>
+<text x="624.5" y="152.85" fill="#142e45" font-size="21" font-weight="600" text-anchor="middle">Accept</text>
+<text x="80" y="212" fill="#142e45" font-size="20" font-weight="600" text-anchor="middle">Sample</text>
+<rect x="154" y="180" width="131" height="49" rx="9" fill="#c2efdf" stroke="none" stroke-width="2"/>
+<text x="219.5" y="211.85" fill="#142e45" font-size="21" font-weight="600" text-anchor="middle">A</text>
+<rect x="289" y="180" width="131" height="49" rx="9" fill="#c2efdf" stroke="none" stroke-width="2"/>
+<text x="354.5" y="211.85" fill="#142e45" font-size="21" font-weight="600" text-anchor="middle">A</text>
+<rect x="424" y="180" width="131" height="49" rx="9" fill="#d8defd" stroke="none" stroke-width="2"/>
+<text x="489.5" y="211.85" fill="#142e45" font-size="21" font-weight="600" text-anchor="middle">B</text>
+<rect x="559" y="180" width="131" height="49" rx="9" fill="#c2efdf" stroke="none" stroke-width="2"/>
+<text x="624.5" y="211.85" fill="#142e45" font-size="21" font-weight="600" text-anchor="middle">A</text>
+<text x="360" y="269" fill="#007765" font-size="20" font-weight="600" text-anchor="middle">B to A always passes    ·    min(1, 0.8 / 0.2) = 1</text>
+</svg>

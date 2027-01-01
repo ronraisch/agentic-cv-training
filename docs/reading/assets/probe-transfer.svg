@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 268" role="img" font-family="DejaVu Sans, sans-serif"><title>On ten unseen scenes, changing just the frozen representation and refitting a linear head changes the correct count from six to nine.</title>
+<rect x="0" y="0" width="720" height="268" rx="12" fill="#f2f6fa" stroke="none" stroke-width="2"/>
+<text x="360" y="34" fill="#142e45" font-size="23" font-weight="600" text-anchor="middle">Freeze the encoder    ·    train the linear head</text>
+<text x="100" y="107" fill="#142e45" font-size="20" font-weight="600" text-anchor="middle">Encoder A</text>
+<rect x="189" y="77" width="40" height="43" rx="9" fill="#c2efdf" stroke="none" stroke-width="2"/>
+<text x="209.0" y="106.2" fill="#142e45" font-size="22" font-weight="600" text-anchor="middle">✓</text>
+<rect x="234" y="77" width="40" height="43" rx="9" fill="#c2efdf" stroke="none" stroke-width="2"/>
+<text x="254.0" y="106.2" fill="#142e45" font-size="22" font-weight="600" text-anchor="middle">✓</text>
+<rect x="279" y="77" width="40" height="43" rx="9" fill="#c2efdf" stroke="none" stroke-width="2"/>
+<text x="299.0" y="106.2" fill="#142e45" font-size="22" font-weight="600" text-anchor="middle">✓</text>
+<rect x="324" y="77" width="40" height="43" rx="9" fill="#c2efdf" stroke="none" stroke-width="2"/>
+<text x="344.0" y="106.2" fill="#142e45" font-size="22" font-weight="600" text-anchor="middle">✓</text>
+<rect x="369" y="77" width="40" height="43" rx="9" fill="#c2efdf" stroke="none" stroke-width="2"/>
+<text x="389.0" y="106.2" fill="#142e45" font-size="22" font-weight="600" text-anchor="middle">✓</text>
+<rect x="414" y="77" width="40" height="43" rx="9" fill="#c2efdf" stroke="none" stroke-width="2"/>
+<text x="434.0" y="106.2" fill="#142e45" font-size="22" font-weight="600" text-anchor="middle">✓</text>
+<rect x="459" y="77" width="40" height="43" rx="9" fill="#ffdbcd" stroke="none" stroke-width="2"/>
+<text x="479.0" y="106.2" fill="#142e45" font-size="22" font-weight="600" text-anchor="middle">×</text>
+<rect x="504" y="77" width="40" height="43" rx="9" fill="#ffdbcd" stroke="none" stroke-width="2"/>
+<text x="524.0" y="106.2" fill="#142e45" font-size="22" font-weight="600" text-anchor="middle">×</text>
+<rect x="549" y="77" width="40" height="43" rx="9" fill="#ffdbcd" stroke="none" stroke-width="2"/>
+<text x="569.0" y="106.2" fill="#142e45" font-size="22" font-weight="600" text-anchor="middle">×</text>
+<rect x="594" y="77" width="40" height="43" rx="9" fill="#ffdbcd" stroke="none" stroke-width="2"/>
+<text x="614.0" y="106.2" fill="#142e45" font-size="22" font-weight="600" text-anchor="middle">×</text>
+<text x="676" y="107" fill="#142e45" font-size="19" font-weight="600" text-anchor="middle">6/10</text>
+<text x="100" y="196" fill="#142e45" font-size="20" font-weight="600" text-anchor="middle">Encoder B</text>
+<rect x="189" y="166" width="40" height="43" rx="9" fill="#c2efdf" stroke="none" stroke-width="2"/>
+<text x="209.0" y="195.2" fill="#142e45" font-size="22" font-weight="600" text-anchor="middle">✓</text>
+<rect x="234" y="166" width="40" height="43" rx="9" fill="#c2efdf" stroke="none" stroke-width="2"/>
+<text x="254.0" y="195.2" fill="#142e45" font-size="22" font-weight="600" text-anchor="middle">✓</text>
+<rect x="279" y="166" width="40" height="43" rx="9" fill="#c2efdf" stroke="none" stroke-width="2"/>
+<text x="299.0" y="195.2" fill="#142e45" font-size="22" font-weight="600" text-anchor="middle">✓</text>
+<rect x="324" y="166" width="40" height="43" rx="9" fill="#c2efdf" stroke="none" stroke-width="2"/>
+<text x="344.0" y="195.2" fill="#142e45" font-size="22" font-weight="600" text-anchor="middle">✓</text>
+<rect x="369" y="166" width="40" height="43" rx="9" fill="#c2efdf" stroke="none" stroke-width="2"/>
+<text x="389.0" y="195.2" fill="#142e45" font-size="22" font-weight="600" text-anchor="middle">✓</text>
+<rect x="414" y="166" width="40" height="43" rx="9" fill="#c2efdf" stroke="none" stroke-width="2"/>
+<text x="434.0" y="195.2" fill="#142e45" font-size="22" font-weight="600" text-anchor="middle">✓</text>
+<rect x="459" y="166" width="40" height="43" rx="9" fill="#c2efdf" stroke="none" stroke-width="2"/>
+<text x="479.0" y="195.2" fill="#142e45" font-size="22" font-weight="600" text-anchor="middle">✓</text>
+<rect x="504" y="166" width="40" height="43" rx="9" fill="#c2efdf" stroke="none" stroke-width="2"/>
+<text x="524.0" y="195.2" fill="#142e45" font-size="22" font-weight="600" text-anchor="middle">✓</text>
+<rect x="549" y="166" width="40" height="43" rx="9" fill="#c2efdf" stroke="none" stroke-width="2"/>
+<text x="569.0" y="195.2" fill="#142e45" font-size="22" font-weight="600" text-anchor="middle">✓</text>
+<rect x="594" y="166" width="40" height="43" rx="9" fill="#ffdbcd" stroke="none" stroke-width="2"/>
+<text x="614.0" y="195.2" fill="#142e45" font-size="22" font-weight="600" text-anchor="middle">×</text>
+<text x="676" y="196" fill="#142e45" font-size="19" font-weight="600" text-anchor="middle">9/10</text>
+<text x="360" y="250" fill="#526579" font-size="20" font-weight="600" text-anchor="middle">Same ten held-out scenes</text>
+</svg>

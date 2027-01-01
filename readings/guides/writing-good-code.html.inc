@@ -1,0 +1,4 @@
+<!-- after-title -->
+<aside class="first-pass"><strong>Before drawing the panda.</strong> Start with the <a href="#count-the-pixels-before-naming-the-box-coordinates">six-pixel crop</a>. Give the <a href="#give-each-rule-one-place-to-change">coordinate rule one home</a>, then <a href="#refactor-in-small-steps-with-observable-behavior">refactor in small steps</a>.
+<p>In the <a href="../labs/research/01-python-manual.md">manual renderer</a>, trace valid XML through parsing, geometry and drawing. Reopen the saved picture. Now break the XML. Which layer should report the error before drawing starts?</p>
+<p>Next, trace the <a href="../docs/reading/python-tools.html#decorators-and-descriptors">timing decorator</a>. Replace an image under the same name. What would a filename-only cache return? Try <a href="../docs/reading/python-tools.html#two-requests">two overlapping requests</a> before building the service.</p></aside>

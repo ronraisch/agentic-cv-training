@@ -6,20 +6,20 @@
 
 [Chapter index](chapter-index.md) · [Source coverage](sources.md)
 
-Suppose you want to estimate the selling price of an apartment. You have records of apartments that already sold, including their size, neighbourhood and selling price. For the next apartment you know its size and neighbourhood, and you want to estimate a price you have yet to observe. The earlier sales give you examples of the relationship you want to learn.
+A flat of 80 m² just sold for ₪1.4 million. A line that matched every sale in our training set predicted ₪1.6 million. How could a simpler rule have beaten it? Follow a tiny set of sales from the source of the answers through a fitted line, one update at a time. Then try the same reasoning when the answer is a class.
 
-That setup is called supervised learning. Changing what information you have, or what you want the system to do, can turn it into a different kind of learning problem. It helps to sort out those differences before choosing a model or writing a loss function.
+Train on past sales with the prices attached and you have a supervised learning problem. Remove the prices and you can still ask which apartments look alike. The available evidence determines what we can learn.
 
 <details>
 <summary>Jump to a concept</summary>
 
-- [Five ways to get a learning signal](#five-ways-to-get-a-learning-signal)
+- [Where does the model get an answer to learn from?](#five-ways-to-get-a-learning-signal)
 
 - [Fit a line to apartment prices](#fit-a-line-to-apartment-prices)
 
-- [What assumptions make a loss reasonable?](#what-assumptions-make-a-loss-reasonable)
+- [A noise model explains why least squares punishes large errors](#what-assumptions-make-a-loss-reasonable)
 
-- [From a numerical prediction to a class decision](#from-a-numerical-prediction-to-a-class-decision)
+- [Logistic regression turns a linear score into a probability](#from-a-numerical-prediction-to-a-class-decision)
 
 - [Decide what a new example is similar to](#decide-what-a-new-example-is-similar-to)
 
@@ -27,7 +27,9 @@ That setup is called supervised learning. Changing what information you have, or
 
 </details>
 
-## Five ways to get a learning signal
+<a name="five-ways-to-get-a-learning-signal"></a>
+
+## Where does the model get an answer to learn from?
 
 ### Supervised learning uses answers from past examples
 
@@ -102,33 +104,56 @@ Return to the supervised example. Start with a deliberately small dataset where 
 
 On a plot, area goes along the horizontal axis and price up the vertical axis. Here every increase of 20 m² goes with an increase of 400 in price. A line with slope 20 and intercept zero goes through all three points. For an apartment of 80 m², that line predicts 1,600, or ₪1.6 million.
 
-The line is the model. Its formula is $\hat y=w\,a+b$. Here *a* is floor area and the left-hand side is the predicted price. The slope `w` tells us how much the prediction changes for one additional square metre. The intercept `b` sets the height of the line at zero area. Real sales rarely line up perfectly. **Fitting** means using the training data to choose the slope and intercept according to a specified rule.
+The line is the model. Its formula is $`\hat y=w\,a+b`$. Here *a* is floor area and the left-hand side is the predicted price. The slope `w` tells us how much the prediction changes for one additional square metre. The intercept `b` sets the height of the line at zero area. Real sales rarely line up perfectly. **Fitting** means using the training data to choose the slope and intercept according to a specified rule.
 
-Try a candidate line with `w = 18` and `b = 100`. It predicts 1,000, 1,360 and 1,720 on the three rows. Define the residual as observed minus predicted. The residuals are 0, 40 and 80. Their mean squared value is $\frac{0^2+40^2+80^2}{3}\approx2666.7$ in squared price units. Squaring prevents positive and negative residuals from cancelling and makes a large miss contribute more heavily. A mean absolute error would instead average 0, 40 and 80 directly in price units.
+Try a candidate line with `w = 18` and `b = 100`. It predicts 1,000, 1,360 and 1,720 on the three rows. Define the residual as observed minus predicted. The residuals are 0, 40 and 80. Their mean squared value is $`\frac{0^2+40^2+80^2}{3}\approx2666.7`$ in squared price units. Squaring prevents positive and negative residuals from cancelling and makes a large miss contribute more heavily. A mean absolute error would instead average 0, 40 and 80 directly in price units.
 
 ![Three apartment sales lie on the blue fitted line. The orange candidate line predicts prices 40 and 80 thousand shekels below the 70 and 90 square metre sales.](assets/ml-apartment-fit.svg)
 
 **Least squares** chooses the line with the smallest sum of squared residuals. In these toy rows the line with slope 20 and intercept zero gives zero training error. That is a statement about these three rows. To learn how useful it is for future sales, evaluate it on sales kept out of the fit. A future-month split may make more sense than mixing dates randomly if the system will price future transactions.
 
-Start the comparison with a baseline you can calculate without any fitted slope. The average price of these training sales is 1,400, so a constant predictor would give that number for every apartment. It is right at 70 m² and misses the other two prices by 400 in opposite directions. This helps make the role of the area feature concrete. On real data, compare the constant and line on the same held-out sales. A more elaborate model earns its place when it improves the decisions you care about on examples it has not seen.
+Start the comparison with a baseline you can calculate without any fitted slope. The average price of these training sales is 1,400, so a constant predictor would give that number for every apartment. It is right at 70 m² and misses the other two prices by 400 in opposite directions. On our opening sale the average wins by ₪200,000. Does that settle it? A second 80 m² sale at ₪1.8 million would reverse the verdict for that sale. One lucky hit tells us little about future errors. On real data, compare the constant and line on the same held-out sales. A more elaborate model earns its place when it improves the decisions you care about on examples it has not seen.
 
 ### More features give the model more information
 
 Two apartments of equal size can sell for different prices because of location or condition. A model with several features gives each numerical feature a weight. For example, it could use area and an indicator for whether the building has a lift. The indicator is 1 when a lift is present and 0 otherwise, so its weight adds a fixed amount to the prediction in this particular model.
 
-In vector notation the same model is $\hat y=w^\top x+b$. Each position in `x` holds a feature, and the corresponding position in `w` tells the model how much to weight it. For a dataset, a matrix `X` places examples in rows and features in columns. If two columns measure almost the same thing, many combinations of weights can make similar predictions. This is why individual coefficients can be unstable even when prediction is reasonably stable. Interpret an estimated association with due regard for which features the data includes.
+In vector notation the same model is $`\hat y=w^\top x+b`$. Each position in `x` holds a feature, and the corresponding position in `w` tells the model how much to weight it. For a dataset, a matrix `X` places examples in rows and features in columns. If two columns measure almost the same thing, many combinations of weights can make similar predictions. This is why individual coefficients can be unstable even when prediction is reasonably stable. Interpret an estimated association with due regard for which features the data includes.
 
 ### How an optimizer changes the line
 
-One way to minimize the loss is to start at a candidate line and adjust it. A **gradient** tells us the local direction in which the loss increases. Gradient descent moves in the opposite direction, scaled by a learning rate.
+A **loss** puts a number on a miss. To reduce it, try nudging just one weight. How much does the loss change per unit of that nudge? As the nudge shrinks toward zero, that ratio gives the derivative. A **gradient** tells us the local direction in which the loss increases. Gradient descent moves in the opposite direction, scaled by a learning rate.
 
-For a one-weight example, predict `w × 2` when the target is 4. With `w = 3` the prediction is 6. Define the loss as half the squared error. Its derivative with respect to w is $(\hat y-y)\times2=4$. At learning rate 0.1 the update is $3-0.1\times4=2.6$. The new prediction is 5.2, with loss 0.72 instead of 2. The gradient and learning rate both matter. A sufficiently large step can cross the minimum and increase the loss.
+For a one-weight example, predict `w × 2` when the target is 4. With `w = 3` the prediction is 6. Define the loss as half the squared error. Increase w by 0.01. The loss becomes 2.02²/2 = 2.0402. Divide the change by 0.01 to get 4.02. For a nudge h, expanding (2 + 2h)²/2 gives 2 + 4h + 2h². The ratio 4 + 2h approaches 4. Equivalently, multiply the prediction error by the input. The derivative with respect to w is $`(\hat y-y)\times2=4`$. At learning rate 0.1 the update is $`3-0.1\times4=2.6`$. The new prediction is 5.2, with loss 0.72 instead of 2. The gradient and learning rate both matter. A sufficiently large step can cross the minimum and increase the loss.
+
+### Crossing the minimum can still shrink the error
+
+Subtract the best weight, 2, from the current weight and call this gap d. The loss becomes 2d² and the gradient becomes 4d. A step of size η therefore leaves **next gap = (1 − 4η)d**. A negative multiplier flips the side. Only its magnitude decides whether we get closer.
+
+![All three runs start at +1. One decays, one oscillates while shrinking and one keeps bouncing.](assets/ml-foundations-experiment.svg)
+
+Read steps 0 through 4 from left to right. At 0.1 (solid) and 0.4 (long dashes) the gap shrinks by the same factor of 0.6 in magnitude. At 0.5 (short dashes) the gap jumps between +1 and −1 forever.
+
+η = 0.10 · gaps 1, 0.6, 0.36, 0.216, 0.1296
+
+```python
+w = 3.0
+for _ in range(4):
+    gradient = (2*w - 4) * 2
+    w -= .4 * gradient
+    print(round(w, 4))
+assert round(w, 4) == 2.1296
+```
+
+The weights are 1.4, 2.36, 1.784 and 2.1296. Set η to 0.25 and the line lands exactly on the answer in one step. Would that work after changing the input from 2 to 20? The gradient now changes by 400 for each unit of weight. The one-step rate becomes 1/400. This is one reason to revisit feature scaling when a familiar learning rate fails.
+
+**Watch the sign.** Our residual was observed minus predicted. At a target of 4 and prediction of 6 it is −2. The derivative of half the squared loss with respect to the prediction is the opposite, +2. Raising the prediction makes the loss worse. Multiplying by the input 2 gives the weight gradient +4, so the update must decrease the weight.
 
 For squared loss on many rows, the gradient with respect to the weights is proportional to `Xᵀ(Xw − y)`, taking the intercept into account separately or through a constant feature. Each residual contributes according to the features of its row. For ordinary least squares, a numerical solver based on QR or SVD is often more direct. Those solvers can handle difficult feature matrices more reliably than explicitly inverting `XᵀX`.
 
 ### A curved fit can still be linear in its weights
 
-Now imagine observations where larger apartments command a rising price per additional square metre. A straight line uses a constant slope, so it may miss that bend. Add a feature computed from floor area squared and the model becomes $\hat y=b+w_1a+w_2a^2$.
+Now imagine observations where larger apartments command a rising price per additional square metre. A straight line uses a constant slope, so it may miss that bend. Add a feature computed from floor area squared and the model becomes $`\hat y=b+w_1a+w_2a^2`$.
 
 For a tiny numerical illustration, use values of x equal to 0, 1 and 2 and targets 1, 3 and 9. The figure compares a straight line with the curve `1 + 2x²`. The curve fits because the feature x² changes nonlinearly with x. Once the feature is computed, the fit still chooses coefficients that multiply fixed columns. That is the sense in which the model is linear in its parameters.
 
@@ -165,19 +190,51 @@ Once x² is computed, the coefficients multiply fixed feature columns. The fit i
 
 </details>
 
-## What assumptions make a loss reasonable?
+<a name="what-assumptions-make-a-loss-reasonable"></a>
 
-The sale price for two apparently similar apartments can differ because of details the features do not capture. A **random variable** describes outcomes and their probabilities. Here we can describe a distribution of prices `y` given features `x`, written $P(y\mid x)$. The reverse expression $P(x\mid y)$ asks a different question, such as what sizes are common among apartments sold at a given price.
+## A noise model explains why least squares punishes large errors
 
-Suppose prices fluctuate independently around the fitted line with Gaussian noise of fixed variance. Small residuals are then more probable than large residuals. The **likelihood** asks how probable the observed prices would be under a candidate set of weights. Under these assumptions, maximizing the likelihood gives the same weights as minimizing squared error. A different noise model can motivate a different loss. The squared loss is therefore both a computational objective and, in this example, a consequence of assumptions about observations.
+The sale price for two apparently similar apartments can differ because of details the features do not capture. A **random variable** assigns a number to each possible outcome, like the price of the next sale. Its distribution tells us how likely different ranges are. Here we can describe a distribution of prices `y` given features `x`, written $`P(y\mid x)`$. The reverse expression $`P(x\mid y)`$ asks a different question, such as what sizes are common among apartments sold at a given price.
 
-**Maximum likelihood** picks the parameters that make the observed data most probable under the model. **Maximum a posteriori estimation**, or MAP, also accounts for a prior on those parameters. Bayes' rule combines likelihood and prior to form a posterior distribution. Maximizing the posterior can be written as maximizing `log likelihood + log prior`. With a Gaussian likelihood and suitable priors on the weights, a Gaussian prior leads to an L2 penalty and a Laplace prior leads to an L1 penalty. MAP returns a point estimate. The full posterior also describes how plausible other parameters are under the assumptions.
+Try reading the bar as “among”. Of ten sales, four are large and five expensive. Two are both. The share expensive among large is 2/4. Reverse the question and you get 2/5.
+
+Now keep area fixed. If prices 40 above and 40 below the mean are equally likely and the only possibilities, the average squared distance from the mean is 1,600. That is the **variance**. Its square root, the standard deviation σ, is 40 in our original units.
+
+For a smoother model, imagine a bell-shaped curve centred on each prediction, with the same σ for every sale. This is Gaussian noise. Area under the curve over a price interval gives its probability. Height gives density. To compare candidate lines, hold the observed prices fixed and compare their joint density under each line. This function of the weights is the **likelihood**.
+
+Read exp(t) as e raised to t, where e ≈ 2.718. The natural logarithm ln asks which exponent gives a number. For example exp(0) = 1 and ln(1) = 0. Multiplying powers adds their exponents, so ln(ab) = ln(a) + ln(b) for positive a and b.
+
+Write rᵢ for the observed price minus the prediction on sale i. With standard deviation σ, each Gaussian density contributes a factor proportional to exp(−rᵢ²/(2σ²)). Independence lets us multiply those factors. Taking ln turns the product into a sum. Negating that sum makes the most likely line the one with the smallest loss. All terms constant in the weights go into C.
+
+```math
+-\ln L(w)=C+\frac{1}{2\sigma^2}\sum_i r_i^2
+```
+
+For the trial line above the squared residuals sum to 8,000. At σ = 40 this adds 2.5 to C, while the perfect line adds zero. A value twice as far from the line adds four times as much. If sales have different known noise levels, each term gets its own denominator. Noisy observations then have less influence.
+
+**Maximum likelihood estimation (MLE)** picks the weights with highest likelihood. But suppose we had two candidate lines, A and B, and before seeing the sales we gave A four times the probability of B. These starting probabilities form our **prior**. The data are twice as likely under B. Which line wins?
+
+MLE picks B. Bayes’ rule multiplies each prior by its likelihood and divides by the sum of those products. The updated probabilities, or **posterior**, are in the ratio 4 × 1 to 1 × 2, so A gets 2/3. **Maximum a posteriori estimation** (MAP) picks A. Keeping only this winner loses the uncertainty about B.
+
+For continuous weights, MAP maximizes posterior density. That amounts to maximizing `log likelihood + log prior`. Independent zero-centred Gaussian priors give the squared-weight penalty of ridge (L2). With Laplace priors the negative log density grows with absolute distance from zero, giving lasso (L1).
 
 Imagine collecting many independent datasets from the same population and fitting a slope to each. If the mean of those fitted slopes equals the true slope, the estimator is statistically unbiased for that quantity. The slopes can still vary a lot. A penalty can introduce some bias while reducing variance enough to improve mean squared error. Dataset bias is a separate question about what examples and labels were collected. [Bias, variance and validation](ml-bias-validation.md)
 
-## From a numerical prediction to a class decision
+<a name="from-a-numerical-prediction-to-a-class-decision"></a>
+
+## Logistic regression turns a linear score into a probability
 
 For spam filtering, a useful output is the chance that a message belongs to the spam class. Start with a linear score formed from features such as link count and sender history. Map that score through a **sigmoid**, a function that turns any real-valued score into a number between 0 and 1. A score of zero gives 0.5. Larger scores move the output toward 1, and smaller ones move it toward 0.
+
+![The sigmoid rises rapidly through 0.5 at score zero, flattening near zero and one.](assets/ml-foundations-evidence.svg)
+
+A two-unit change from 0 to 2 moves the probability from 0.50 to about 0.88. The same change from 2 to 4 only reaches about 0.98. Equal score increments have different probability effects.
+
+```math
+p=\frac{1}{1+e^{-z}}\qquad \ell=-y\ln p-(1-y)\ln(1-p)
+```
+
+Here z is the linear score, p the predicted spam probability and y the recorded label. A spam message has y = 1, so only −ln p remains. A legitimate message leaves −ln(1 − p). If the model gives spam probability 0.9, those losses are about 0.105 and 2.303 respectively. The two terms let one expression select the probability of the observed answer.
 
 This is binary **logistic regression**. With observed labels of 0 or 1, the negative log likelihood is binary cross entropy. It assigns a much larger loss when a model confidently gives the actual class a very small probability. Implementations typically work from the raw score, or **logit**, for numerical stability.
 

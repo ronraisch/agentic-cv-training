@@ -15,7 +15,7 @@
 
 </details>
 
-**Historical handout, preserved in full.** This records the older learner text; historical schedules and instructions to complete every reading or old assignment are superseded by the stage syllabus above. Reading links now point to local explanations. Video links retain their source destinations. The current required exercises are linked from the stage syllabus.
+**Historical handout with updated development guidance.** This records the older learner text; historical schedules and instructions to complete every reading or old assignment are superseded by the stage syllabus above. Reading links now point to local explanations. Video links retain their source destinations. The current required exercises are linked from the stage syllabus.
 
 ## Training Program Outline
 
@@ -41,29 +41,9 @@ Below is a general recommendation for the outline of the training program, note 
 
 ### Infrastructure: (2 days)
 
-### Linux: (1 day)
+### Linux and GitLab
 
-[https://www.tutorialspoint.com/unix/index.htm](development-foundations.md)
-
-Read all of “Unix / Linux for Beginners”
-
-Make sure the trainee goes over exercises
-
-Introduce him to tmux/screen (only so he knows it exists and its purpose, nothing more)
-
-### Git: (0.5 day)
-
-[https://www.atlassiarrently checked out commit -- it's essentially what commit you're working on top of.n.com/git/tutorials/learn-git-with-bitbucket-cloud](development-foundations.md)
-
-Skip:
-
-Git SSH
-
-Why Git for your organization
-
-Even if you are a git pro, there's always more to learn
-
-Remember - pros use git from the CLI
+Use the [commands for experiments](../../readings/research-shell.html) to find a run, copy its output and check the GPU. Follow the [GitLab example](../../readings/research-git.html) to share a change with your mentor.
 
 ### Docker: (0.5 day)
 
@@ -75,13 +55,9 @@ The Swarm and GUI parts are nor necessary (you may learn them if you want)
 
 ### Python: (2-3 weeks)
 
-### Basic Python: (~week, for beginners only)
+### Python for the first exercise
 
-[The Python Tutorial](development-foundations.md)
-
-Read up to and including “Classes/Objects”
-
-Important topics to emphasize:
+Start with [Writing good code](good-code.md) and the [shape exercise](../../labs/research/01-python-manual.md).
 
 Good coding practices
 

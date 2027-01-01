@@ -1,7 +1,7 @@
 # Guided setup in the internal network
 
 <!-- trainee-navigation -->
-[← Previous — HTTP, SQL, services and application boundaries](../reading/development-interfaces.md) · [Next → — Development in a research monorepo](../lessons/01-development.md)
+[← Previous — HTTP, services and application boundaries](../reading/development-interfaces.md) · [Next → — Development in a research monorepo](../lessons/01-development.md)
 <!-- /trainee-navigation -->
 
 ## Stage 0: set up your workspace
@@ -26,18 +26,11 @@ internal addresses in the approved team systems.
 
 ## GitLab and VS Code
 
-Open the internal project, use its approved Clone URL and open the directory in VS Code.
-
-```bash
-git status
-git remote -v
-git log -1 --oneline
-```
-
-Expect the chosen branch/commit, clean tree and internal remote. The README must match the selected
-revision. A missing repository usually means the wrong directory; DNS/timeout needs network help;
-certificate issues need the approved organizational CA; permission denied needs the correct identity
-and project access. The mentor helps rather than grading your infrastructure troubleshooting speed.
+Open the assigned GitLab project. In VS Code, choose **Clone Repository**, use the approved
+internal clone URL and open the cloned folder in your devbox. Check that VS Code shows the
+expected branch and matches the project you opened in GitLab. Your mentor can help with access.
+Use the [Linux guide](../../readings/research-shell.html) to find your files and the
+[GitLab walkthrough](../../readings/research-git.html) to see how to share a change.
 
 ## OMP and the local LLM
 
@@ -196,8 +189,9 @@ course copy when appropriate. Do not export restricted Confluence content to pub
 
 ## GitLab in brief
 
-Create a learning branch, commit a small change and push internally. Open a merge request, choose
-source/target and inspect Changes. Follow the pipeline for the same commit and open one safe job
+Choose a learning issue (ticket), create a branch, commit a small change and push internally.
+Open a merge request (MR, called a pull request or PR on GitHub), link the issue, choose the
+target branch and inspect the changes. Follow the pipeline for the same commit and open one safe job
 log. Identify the command, result, first relevant error and artifact if present. UI labels vary by
 installed version. Retry only a safe teaching job agreed with the mentor, never a production deploy.
 
@@ -225,5 +219,5 @@ Complete blocked items with the mentor. A documented access failure is not a res
 failure, and it is not a pass of an unrun integration check.
 
 <!-- trainee-navigation -->
-[← Previous — HTTP, SQL, services and application boundaries](../reading/development-interfaces.md) · [Next → — Development in a research monorepo](../lessons/01-development.md)
+[← Previous — HTTP, services and application boundaries](../reading/development-interfaces.md) · [Next → — Development in a research monorepo](../lessons/01-development.md)
 <!-- /trainee-navigation -->

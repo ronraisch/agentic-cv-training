@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 412"><title>Where is the edge? What does it belong to?</title><defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#153049"/></marker></defs>
+<rect x="0" y="0" width="840" height="412" rx="18" fill="#f5f8fc"/>
+<text x="26" y="39" text-anchor="start" font-family="Arial,sans-serif" font-size="24" font-weight="700" fill="#153049">Where is the edge? What does it belong to?</text>
+<text x="230" y="83" text-anchor="middle" font-family="Arial,sans-serif" font-size="21" font-weight="700" fill="#153049">Backbone</text>
+<rect x="155" y="104" width="150" height="46" rx="10" fill="#dce6fa"/>
+<text x="230" y="134" text-anchor="middle" font-family="Arial,sans-serif" font-size="21" font-weight="700" fill="#153049">16 × 16</text>
+<text x="68" y="133" text-anchor="middle" font-family="Arial,sans-serif" font-size="18" font-weight="500" fill="#153049">stride 32</text>
+<path d="M305 127 h84" stroke="#153049" stroke-width="3" fill="none" marker-end="url(#arrow)"/>
+<path d="M230 196 v-43" stroke="#153049" stroke-width="3" fill="none" marker-end="url(#arrow)"/>
+<rect x="155" y="196" width="150" height="46" rx="10" fill="#dce6fa"/>
+<text x="230" y="226" text-anchor="middle" font-family="Arial,sans-serif" font-size="21" font-weight="700" fill="#153049">32 × 32</text>
+<text x="68" y="225" text-anchor="middle" font-family="Arial,sans-serif" font-size="18" font-weight="500" fill="#153049">stride 16</text>
+<path d="M305 219 h84" stroke="#153049" stroke-width="3" fill="none" marker-end="url(#arrow)"/>
+<path d="M230 288 v-43" stroke="#153049" stroke-width="3" fill="none" marker-end="url(#arrow)"/>
+<rect x="155" y="288" width="150" height="46" rx="10" fill="#dce6fa"/>
+<text x="230" y="318" text-anchor="middle" font-family="Arial,sans-serif" font-size="21" font-weight="700" fill="#153049">64 × 64</text>
+<text x="68" y="317" text-anchor="middle" font-family="Arial,sans-serif" font-size="18" font-weight="500" fill="#153049">stride 8</text>
+<path d="M305 311 h84" stroke="#153049" stroke-width="3" fill="none" marker-end="url(#arrow)"/>
+<text x="468" y="83" text-anchor="middle" font-family="Arial,sans-serif" font-size="21" font-weight="700" fill="#153049">FPN pass</text>
+<rect x="393" y="104" width="150" height="46" rx="10" fill="#c5ede4"/>
+<text x="468" y="134" text-anchor="middle" font-family="Arial,sans-serif" font-size="21" font-weight="700" fill="#153049">16 × 16</text>
+<path d="M543 127 h84" stroke="#153049" stroke-width="3" fill="none" marker-end="url(#arrow)"/>
+<path d="M468 150 v43" stroke="#153049" stroke-width="3" fill="none" marker-end="url(#arrow)"/>
+<rect x="393" y="196" width="150" height="46" rx="10" fill="#c5ede4"/>
+<text x="468" y="226" text-anchor="middle" font-family="Arial,sans-serif" font-size="21" font-weight="700" fill="#153049">32 × 32</text>
+<path d="M543 219 h84" stroke="#153049" stroke-width="3" fill="none" marker-end="url(#arrow)"/>
+<path d="M468 242 v43" stroke="#153049" stroke-width="3" fill="none" marker-end="url(#arrow)"/>
+<rect x="393" y="288" width="150" height="46" rx="10" fill="#c5ede4"/>
+<text x="468" y="318" text-anchor="middle" font-family="Arial,sans-serif" font-size="21" font-weight="700" fill="#153049">64 × 64</text>
+<path d="M543 311 h84" stroke="#153049" stroke-width="3" fill="none" marker-end="url(#arrow)"/>
+<text x="706" y="83" text-anchor="middle" font-family="Arial,sans-serif" font-size="21" font-weight="700" fill="#153049">BiFPN return</text>
+<rect x="631" y="104" width="150" height="46" rx="10" fill="#ffdfc9"/>
+<text x="706" y="134" text-anchor="middle" font-family="Arial,sans-serif" font-size="21" font-weight="700" fill="#153049">16 × 16</text>
+<path d="M706 196 v-43" stroke="#153049" stroke-width="3" fill="none" marker-end="url(#arrow)"/>
+<rect x="631" y="196" width="150" height="46" rx="10" fill="#ffdfc9"/>
+<text x="706" y="226" text-anchor="middle" font-family="Arial,sans-serif" font-size="21" font-weight="700" fill="#153049">32 × 32</text>
+<path d="M706 288 v-43" stroke="#153049" stroke-width="3" fill="none" marker-end="url(#arrow)"/>
+<rect x="631" y="288" width="150" height="46" rx="10" fill="#ffdfc9"/>
+<text x="706" y="318" text-anchor="middle" font-family="Arial,sans-serif" font-size="21" font-weight="700" fill="#153049">64 × 64</text>
+<text x="420" y="376" text-anchor="middle" font-family="Arial,sans-serif" font-size="19" font-weight="600" fill="#153049">Fine detail rises   ·   coarse context flows down   ·   fused evidence rises again</text>
+</svg>

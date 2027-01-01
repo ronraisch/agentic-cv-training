@@ -1,0 +1,616 @@
+<!doctype html><html lang="en" data-offline-render><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>GitLab CI/CD for a FastAPI vision service</title><style>
+body{max-width:860px;margin:auto;padding:20px;font:18px/1.65 system-ui,sans-serif;color:#182c40}
+a{color:#065987}img,video{max-width:100%;height:auto}pre,math[display=block],table{overflow:auto;display:block}
+pre{background:#f1f6fa;padding:15px;font:15px/1.5 monospace}
+th,td{padding:6px 12px;border:1px solid #bbb}table{border-collapse:collapse}
+summary{cursor:pointer;color:#065987}blockquote{margin:12px 0;padding:8px 18px;background:#eff6fa}
+h1,h2,h3{line-height:1.25}html{overflow-wrap:anywhere}iframe{width:100%;border:0;height:680px}
+</style><!-- wiki --><link rel="stylesheet" href="wiki/reader.css"><script defer src="wiki/related.js"></script><script defer src="wiki/reader.js" data-stage="Development" data-title="GitLab CI/CD for a FastAPI vision service" data-root="" data-goal="Trace a code change through the GitLab pipeline and identify how to verify the deployed service."></script><!-- /wiki --></head><body>
+<!-- lesson-nav -->
+<nav aria-label="Reading order" style="font:16px/1.6 system-ui;text-align:center;padding:16px 4px"><a href="fastapi-ml.html">← Previous · Plugging AI Models into Endpoints</a> · <a href="README.html">Contents</a> · <a href="ai-coding-dictionary.html">Next · AI Coding Dictionary →</a></nav>
+<!-- /lesson-nav -->
+<main><h1 id="gitlab-cicd-for-a-fastapi-vision-service">GitLab CI/CD for a FastAPI vision service</h1><!-- walkthrough -->
+<aside class="first-pass"><strong>Which image answered your request?</strong> After deploying SAM2 by hand, follow the <a href="#create-a-gitlab-ciyml-file">job definition</a> and <a href="#basic-pipelines">pipeline diagram</a>. Use the <a href="../labs/research/01b-sam2-service.md#3-add-the-first-gitlab-pipeline-by-hand">manual OpenShift lab</a> for the deployment steps. The longer platform and Helm example is optional.
+<p>Make one visible change. Follow the commit through the build log, the pushed image digest and the running pod’s image ID. Compare the same image manifest for the target platform. If the revision matches but the service still returns yesterday’s answer, check which pods the Service selects and send a new request through the Route.</p></aside>
+<!-- /walkthrough -->
+<blockquote>
+<p><a href="https://docs.gitlab.com/ci/quick_start/">First pipeline</a> · <a href="https://docs.gitlab.com/ci/pipelines/pipeline_architectures/">Pipeline architecture</a> · <a href="https://github.com/SepehrMortazavi/cell_segmentation_platfoarm/blob/8ebcad5c0d2b2c847e40178c84d1a4fb1e2a4d9b/README.md">Cell Segmentation Platform</a> · <a href="https://github.com/SepehrMortazavi/cell_segmentation_platfoarm/blob/8ebcad5c0d2b2c847e40178c84d1a4fb1e2a4d9b/.gitlab-ci.yml">Pipeline YAML</a></p>
+<p>The first two readings are by GitLab and contributors, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>. The project and configuration are by Sepehr Mortazavi, <a href="licenses/cell-segmentation.txt">MIT license</a>. This offline edition combines selected sections, adjusts formatting and links, and renders the original diagrams locally.</p>
+<p><strong>Reading note</strong> — The first tutorial uses echo commands. The project runs pytest against a FastAPI service with a stubbed model. Both builds depend on those tests. The final verification job runs even after failure, and its diagnostic probes tolerate errors. A green job alone does not establish service health. The runner, registry and cluster are specific to the author’s lab.</p>
+</blockquote>
+<h1 id="tutorial-create-and-run-your-first-gitlab-cicd-pipeline">Tutorial: Create and run your first GitLab CI/CD pipeline</h1>
+<p>This tutorial shows you how to configure and run your first CI/CD pipeline in GitLab.</p>
+<p>If you are already familiar with <a href="https://docs.gitlab.com/ci/">basic CI/CD concepts</a>, you can learn about common keywords in <a href="https://docs.gitlab.com/ci/quick_start/tutorial/">Tutorial: Create a complex pipeline</a>.</p>
+<h2 id="prerequisites">Prerequisites</h2>
+<p>Before you start, make sure you have:</p>
+<ul>
+<li>A project in GitLab that you would like to use CI/CD for.</li>
+<li>The Maintainer or Owner role for the project.</li>
+</ul>
+<p>If you don’t have a project, you can create a public project for free on <a href="https://gitlab.com">https://gitlab.com</a>.</p>
+<h2 id="steps">Steps</h2>
+<p>To create and run your first pipeline:</p>
+<ol type="1">
+<li><p><a href="#ensure-you-have-runners-available">Ensure you have runners available</a> to run your jobs.</p>
+<p>If you’re using GitLab.com, you can skip this step. GitLab.com provides instance runners for you.</p></li>
+<li><p><a href="#create-a-gitlab-ciyml-file">Create a <code>.gitlab-ci.yml</code> file</a> at the root of your repository. This file is where you define the CI/CD jobs.</p></li>
+</ol>
+<p>When you commit the file to your repository, the runner runs your jobs. The job results <a href="#view-the-status-of-your-pipeline-and-jobs">are displayed in a pipeline</a>.</p>
+<h2 id="ensure-you-have-runners-available">Ensure you have runners available</h2>
+<p>In GitLab, runners are agents that run your CI/CD jobs.</p>
+<p>If you’re using GitLab.com, you can skip this step. GitLab.com provides instance runners for you.</p>
+<p>To view available runners:</p>
+<ol type="1">
+<li>In the top bar, select <strong>Search or go to</strong> and find your project.</li>
+<li>In the left sidebar, select <strong>Settings</strong> &gt; <strong>CI/CD</strong>.</li>
+<li>Expand <strong>Runners</strong>.</li>
+</ol>
+<p>As long as you have at least one runner that’s active, with a green circle next to it, you have a runner available to process your jobs.</p>
+<p>If you don’t have access to these settings, contact your GitLab administrator.</p>
+<h3 id="if-you-dont-have-a-runner">If you don’t have a runner</h3>
+<p>If you don’t have a runner:</p>
+<ol type="1">
+<li><a href="https://docs.gitlab.com/runner/install/">Install GitLab Runner</a> on your local machine.</li>
+<li><a href="https://docs.gitlab.com/runner/register/">Register the runner</a> for your project. Choose the <code>shell</code> executor.</li>
+</ol>
+<p>When your CI/CD jobs run, in a later step, they run on your local machine.</p>
+<h2 id="create-a-gitlab-ciyml-file">Create a <code>.gitlab-ci.yml</code> file</h2>
+<p>Now create a <code>.gitlab-ci.yml</code> file. It is a <a href="https://en.wikipedia.org/wiki/YAML">YAML</a> file where you specify instructions for GitLab CI/CD.</p>
+<p>In this file, you define:</p>
+<ul>
+<li>The structure and order of jobs that the runner should execute.</li>
+<li>The decisions the runner should make when specific conditions are encountered.</li>
+</ul>
+<p>To create a <code>.gitlab-ci.yml</code> file in your project:</p>
+<ol type="1">
+<li><p>In the top bar, select <strong>Search or go to</strong> and find your project.</p></li>
+<li><p>In the left sidebar, select <strong>Code</strong> &gt; <strong>Repository</strong>.</p></li>
+<li><p>Above the file list, select the branch you want to commit to. If you’re not sure, leave the default branch selected. Then, in the upper-right corner, select the plus icon ( plus ) and <strong>New file</strong>:</p>
+<p><img src="ci-deployment/pipeline-0.png" alt="The new file button to create a file in the current folder." /></p></li>
+<li><p>Name the file <code>.gitlab-ci.yml</code> and in the larger window, paste this sample code:</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode yaml"><code class="sourceCode yaml"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">build-job</span><span class="kw">:</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">stage</span><span class="kw">:</span><span class="at"> build</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">script</span><span class="kw">:</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="kw">-</span><span class="at"> echo &quot;Hello, $GITLAB_USER_LOGIN!&quot;</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="fu">test-job1</span><span class="kw">:</span></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">stage</span><span class="kw">:</span><span class="at"> test</span></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">script</span><span class="kw">:</span></span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="kw">-</span><span class="at"> echo &quot;This job tests something&quot;</span></span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a><span class="fu">test-job2</span><span class="kw">:</span></span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">stage</span><span class="kw">:</span><span class="at"> test</span></span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">script</span><span class="kw">:</span></span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="kw">-</span><span class="at"> echo &quot;This job tests something, but takes more time than test-job1.&quot;</span></span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="kw">-</span><span class="at"> echo &quot;After the echo commands complete, it runs the sleep command for 20 seconds&quot;</span></span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="kw">-</span><span class="at"> echo &quot;which simulates a test that runs 20 seconds longer than test-job1&quot;</span></span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="kw">-</span><span class="at"> sleep 20</span></span>
+<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a><span class="fu">deploy-prod</span><span class="kw">:</span></span>
+<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">stage</span><span class="kw">:</span><span class="at"> deploy</span></span>
+<span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">script</span><span class="kw">:</span></span>
+<span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="kw">-</span><span class="at"> echo &quot;This job deploys something from the $CI_COMMIT_BRANCH branch.&quot;</span></span>
+<span id="cb1-23"><a href="#cb1-23" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">environment</span><span class="kw">:</span><span class="at"> production</span></span></code></pre></div>
+<p>This example shows four jobs: <code>build-job</code>, <code>test-job1</code>, <code>test-job2</code>, and <code>deploy-prod</code>. The comments listed in the <code>echo</code> commands are displayed in the UI when you view the jobs. The values for the <a href="https://docs.gitlab.com/ci/variables/predefined_variables/">predefined variables</a> <code>$GITLAB_USER_LOGIN</code> and <code>$CI_COMMIT_BRANCH</code> are populated when the jobs run.</p></li>
+<li><p>Select <strong>Commit changes</strong>.</p></li>
+</ol>
+<p>The pipeline starts and runs the jobs you defined in the <code>.gitlab-ci.yml</code> file.</p>
+<h2 id="view-the-status-of-your-pipeline-and-jobs">View the status of your pipeline and jobs</h2>
+<p>Now take a look at your pipeline and its jobs.</p>
+<ol type="1">
+<li><p>Go to <strong>Build</strong> &gt; <strong>Pipelines</strong>. A pipeline with three stages should be displayed:</p>
+<p><img src="ci-deployment/pipeline-1.png" alt="The pipeline list shows a running pipeline with 3 stages" /></p></li>
+<li><p>View a visual representation of your pipeline by selecting the pipeline ID (<code>#2435445330</code> in this example):</p>
+<p><img src="ci-deployment/pipeline-2.png" alt="The pipeline graph shows each job, its status, and its dependencies across all stages." /></p></li>
+<li><p>View details of a job by selecting the job name. For example, <code>deploy-prod</code>:</p>
+<p><img src="ci-deployment/pipeline-3.png" alt="The job details page shows the current status, timing information, and the output of the job log." /></p></li>
+</ol>
+<p>You have successfully created your first CI/CD pipeline in GitLab. Congratulations!</p>
+<p>Now you can get started customizing your <code>.gitlab-ci.yml</code> and defining more advanced jobs.</p>
+<h2 id="gitlab-ciyml-tips"><code>.gitlab-ci.yml</code> tips</h2>
+<p>Here are some tips to get started working with the <code>.gitlab-ci.yml</code> file.</p>
+<p>For the complete <code>.gitlab-ci.yml</code> syntax, see the full <a href="https://docs.gitlab.com/ci/yaml/">CI/CD YAML syntax reference</a>.</p>
+<ul>
+<li>Use the <a href="https://docs.gitlab.com/ci/pipeline_editor/">pipeline editor</a> to edit your <code>.gitlab-ci.yml</code> file.</li>
+<li>Each job contains a script section and belongs to a stage:
+<ul>
+<li><a href="https://docs.gitlab.com/ci/yaml/#stage"><code>stage</code></a> describes the sequential execution of jobs. If there are runners available, jobs in a single stage run in parallel.</li>
+<li>Use the <a href="https://docs.gitlab.com/ci/yaml/#needs"><code>needs</code> keyword</a> to <a href="https://docs.gitlab.com/ci/yaml/needs/">run jobs out of stage order</a>, to increase pipeline speed and efficiency.</li>
+</ul></li>
+<li>You can set additional configuration to customize how your jobs and stages perform:
+<ul>
+<li>Use the <a href="https://docs.gitlab.com/ci/yaml/#rules"><code>rules</code></a> keyword to specify when to run or skip jobs. The <code>only</code> and <code>except</code> legacy keywords are still supported, but can’t be used with <code>rules</code> in the same job.</li>
+<li>Keep information across jobs and stages persistent in a pipeline with <a href="https://docs.gitlab.com/ci/yaml/#cache"><code>cache</code></a> and <a href="https://docs.gitlab.com/ci/yaml/#artifacts"><code>artifacts</code></a>. These keywords are ways to store dependencies and job output, even when using ephemeral runners for each job.</li>
+<li>Use the <a href="https://docs.gitlab.com/ci/yaml/#default"><code>default</code></a> keyword to specify additional configurations that are applied to all jobs. This keyword is often used to define <a href="https://docs.gitlab.com/ci/yaml/#before_script"><code>before_script</code></a> and <a href="https://docs.gitlab.com/ci/yaml/#after_script"><code>after_script</code></a> sections that should run on every job.</li>
+</ul></li>
+</ul>
+<h2 id="related-topics">Related topics</h2>
+<p>Migrate from:</p>
+<ul>
+<li><a href="https://docs.gitlab.com/ci/migration/bamboo/">Bamboo</a></li>
+<li><a href="https://docs.gitlab.com/ci/migration/circleci/">CircleCI</a></li>
+<li><a href="https://docs.gitlab.com/ci/migration/github_actions/">GitHub Actions</a></li>
+<li><a href="https://docs.gitlab.com/ci/migration/jenkins/">Jenkins</a></li>
+<li><a href="https://docs.gitlab.com/ci/migration/teamcity/">TeamCity</a></li>
+</ul>
+<h1 id="pipeline-architecture">Pipeline architecture</h1>
+<p>Pipelines are the fundamental building blocks for CI/CD in GitLab. The following are some of the important concepts related to them.</p>
+<p>You can structure your pipelines with different methods, each with their own advantages. These methods can be mixed and matched if needed:</p>
+<ul>
+<li><p><a href="#basic-pipelines">Basic</a>: Good for straightforward projects where all the configuration is in one place.</p></li>
+<li><p><a href="#pipelines-with-the-needs-keyword">Pipelines with the <code>needs</code> keyword</a>: Good for large, complex projects that need efficient execution.</p></li>
+<li><p><a href="https://docs.gitlab.com/ci/pipelines/pipeline_architectures/#parent-child-pipelines">Parent-child pipelines</a>: Good for monorepos and projects with lots of independently defined components.</p>
+<p>For an overview, see the <a href="https://www.youtube.com/watch?v=n8KpBSqZNbk">Parent-Child Pipelines feature demo</a>.</p></li>
+<li><p><a href="https://docs.gitlab.com/ci/pipelines/downstream_pipelines/#multi-project-pipelines">Multi-project pipelines</a>: Good for larger products that require cross-project interdependencies, like those with a <a href="https://about.gitlab.com/blog/trends-in-version-control-land-microservices/">microservices architecture</a>.</p>
+<p>For example, you might deploy your web application from three different GitLab projects. With multi-project pipelines you can trigger a pipeline in each project, where each has its own build, test, and deploy process. You can visualize the connected pipelines in one place, including all cross-project interdependencies.</p>
+<p>For an overview, see the <a href="https://www.youtube.com/watch?v=g_PIwBM1J84">Multi-project pipelines demo</a>.</p></li>
+</ul>
+<h2 id="basic-pipelines">Basic pipelines</h2>
+<p>Basic pipelines are the simplest pipelines in GitLab. They run everything in the build stage concurrently, and once all of those finish, they run everything in the test and subsequent stages the same way. It’s not the most efficient, and if you have lots of steps it can become complex, but it’s easier to maintain:</p>
+<p><img src="ci-deployment/stages.png" alt="Basic pipeline stages" /></p>
+<p>Example basic <code>/.gitlab-ci.yml</code> pipeline configuration matching the diagram:</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode yaml"><code class="sourceCode yaml"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="fu">stages</span><span class="kw">:</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="kw">-</span><span class="at"> build</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="kw">-</span><span class="at"> test</span></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="kw">-</span><span class="at"> deploy</span></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a><span class="fu">default</span><span class="kw">:</span></span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">image</span><span class="kw">:</span><span class="at"> alpine</span></span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a><span class="fu">build_a</span><span class="kw">:</span></span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">stage</span><span class="kw">:</span><span class="at"> build</span></span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">script</span><span class="kw">:</span></span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="kw">-</span><span class="at"> echo &quot;This job builds something.&quot;</span></span>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a><span class="fu">build_b</span><span class="kw">:</span></span>
+<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">stage</span><span class="kw">:</span><span class="at"> build</span></span>
+<span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">script</span><span class="kw">:</span></span>
+<span id="cb2-17"><a href="#cb2-17" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="kw">-</span><span class="at"> echo &quot;This job builds something else.&quot;</span></span>
+<span id="cb2-18"><a href="#cb2-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-19"><a href="#cb2-19" aria-hidden="true" tabindex="-1"></a><span class="fu">test_a</span><span class="kw">:</span></span>
+<span id="cb2-20"><a href="#cb2-20" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">stage</span><span class="kw">:</span><span class="at"> test</span></span>
+<span id="cb2-21"><a href="#cb2-21" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">script</span><span class="kw">:</span></span>
+<span id="cb2-22"><a href="#cb2-22" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="kw">-</span><span class="at"> echo &quot;This job tests something. It will only run when all jobs in the&quot;</span></span>
+<span id="cb2-23"><a href="#cb2-23" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="kw">-</span><span class="at"> echo &quot;build stage are complete.&quot;</span></span>
+<span id="cb2-24"><a href="#cb2-24" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-25"><a href="#cb2-25" aria-hidden="true" tabindex="-1"></a><span class="fu">test_b</span><span class="kw">:</span></span>
+<span id="cb2-26"><a href="#cb2-26" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">stage</span><span class="kw">:</span><span class="at"> test</span></span>
+<span id="cb2-27"><a href="#cb2-27" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">script</span><span class="kw">:</span></span>
+<span id="cb2-28"><a href="#cb2-28" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="kw">-</span><span class="at"> echo &quot;This job tests something else. It will only run when all jobs in the&quot;</span></span>
+<span id="cb2-29"><a href="#cb2-29" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="kw">-</span><span class="at"> echo &quot;build stage are complete too. It will start at about the same time as test_a.&quot;</span></span>
+<span id="cb2-30"><a href="#cb2-30" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-31"><a href="#cb2-31" aria-hidden="true" tabindex="-1"></a><span class="fu">deploy_a</span><span class="kw">:</span></span>
+<span id="cb2-32"><a href="#cb2-32" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">stage</span><span class="kw">:</span><span class="at"> deploy</span></span>
+<span id="cb2-33"><a href="#cb2-33" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">script</span><span class="kw">:</span></span>
+<span id="cb2-34"><a href="#cb2-34" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="kw">-</span><span class="at"> echo &quot;This job deploys something. It will only run when all jobs in the&quot;</span></span>
+<span id="cb2-35"><a href="#cb2-35" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="kw">-</span><span class="at"> echo &quot;test stage complete.&quot;</span></span>
+<span id="cb2-36"><a href="#cb2-36" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">environment</span><span class="kw">:</span><span class="at"> production</span></span>
+<span id="cb2-37"><a href="#cb2-37" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-38"><a href="#cb2-38" aria-hidden="true" tabindex="-1"></a><span class="fu">deploy_b</span><span class="kw">:</span></span>
+<span id="cb2-39"><a href="#cb2-39" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">stage</span><span class="kw">:</span><span class="at"> deploy</span></span>
+<span id="cb2-40"><a href="#cb2-40" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">script</span><span class="kw">:</span></span>
+<span id="cb2-41"><a href="#cb2-41" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="kw">-</span><span class="at"> echo &quot;This job deploys something else. It will only run when all jobs in the&quot;</span></span>
+<span id="cb2-42"><a href="#cb2-42" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="kw">-</span><span class="at"> echo &quot;test stage complete. It will start at about the same time as deploy_a.&quot;</span></span>
+<span id="cb2-43"><a href="#cb2-43" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">environment</span><span class="kw">:</span><span class="at"> production</span></span></code></pre></div>
+<h2 id="pipelines-with-the-needs-keyword">Pipelines with the <code>needs</code> keyword</h2>
+<p>If efficiency is important and you want everything to run as quickly as possible, you can use the <a href="https://docs.gitlab.com/ci/yaml/needs/"><code>needs</code> keyword</a> to define dependencies between your jobs. When GitLab knows the dependencies between your jobs, jobs can run as fast as possible, even starting earlier than other jobs in the same stage.</p>
+<p>In the following example, if <code>build_a</code> and <code>test_a</code> are much faster than <code>build_b</code> and <code>test_b</code>, GitLab starts <code>deploy_a</code> even if <code>build_b</code> is still running.</p>
+<p><img src="ci-deployment/needs.png" alt="Pipeline using needs" /></p>
+<p>Example <code>/.gitlab-ci.yml</code> configuration matching the diagram:</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode yaml"><code class="sourceCode yaml"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="fu">stages</span><span class="kw">:</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="kw">-</span><span class="at"> build</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="kw">-</span><span class="at"> test</span></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="kw">-</span><span class="at"> deploy</span></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a><span class="fu">default</span><span class="kw">:</span></span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">image</span><span class="kw">:</span><span class="at"> alpine</span></span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a><span class="fu">build_a</span><span class="kw">:</span></span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">stage</span><span class="kw">:</span><span class="at"> build</span></span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">script</span><span class="kw">:</span></span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="kw">-</span><span class="at"> echo &quot;This job builds something quickly.&quot;</span></span>
+<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a><span class="fu">build_b</span><span class="kw">:</span></span>
+<span id="cb3-15"><a href="#cb3-15" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">stage</span><span class="kw">:</span><span class="at"> build</span></span>
+<span id="cb3-16"><a href="#cb3-16" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">script</span><span class="kw">:</span></span>
+<span id="cb3-17"><a href="#cb3-17" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="kw">-</span><span class="at"> echo &quot;This job builds something else slowly.&quot;</span></span>
+<span id="cb3-18"><a href="#cb3-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-19"><a href="#cb3-19" aria-hidden="true" tabindex="-1"></a><span class="fu">test_a</span><span class="kw">:</span></span>
+<span id="cb3-20"><a href="#cb3-20" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">stage</span><span class="kw">:</span><span class="at"> test</span></span>
+<span id="cb3-21"><a href="#cb3-21" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">needs</span><span class="kw">:</span><span class="at"> </span><span class="kw">[</span><span class="at">build_a</span><span class="kw">]</span></span>
+<span id="cb3-22"><a href="#cb3-22" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">script</span><span class="kw">:</span></span>
+<span id="cb3-23"><a href="#cb3-23" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="kw">-</span><span class="at"> echo &quot;This test job will start as soon as build_a finishes.&quot;</span></span>
+<span id="cb3-24"><a href="#cb3-24" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="kw">-</span><span class="at"> echo &quot;It will not wait for build_b, or other jobs in the build stage, to finish.&quot;</span></span>
+<span id="cb3-25"><a href="#cb3-25" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-26"><a href="#cb3-26" aria-hidden="true" tabindex="-1"></a><span class="fu">test_b</span><span class="kw">:</span></span>
+<span id="cb3-27"><a href="#cb3-27" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">stage</span><span class="kw">:</span><span class="at"> test</span></span>
+<span id="cb3-28"><a href="#cb3-28" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">needs</span><span class="kw">:</span><span class="at"> </span><span class="kw">[</span><span class="at">build_b</span><span class="kw">]</span></span>
+<span id="cb3-29"><a href="#cb3-29" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">script</span><span class="kw">:</span></span>
+<span id="cb3-30"><a href="#cb3-30" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="kw">-</span><span class="at"> echo &quot;This test job will start as soon as build_b finishes.&quot;</span></span>
+<span id="cb3-31"><a href="#cb3-31" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="kw">-</span><span class="at"> echo &quot;It will not wait for other jobs in the build stage to finish.&quot;</span></span>
+<span id="cb3-32"><a href="#cb3-32" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-33"><a href="#cb3-33" aria-hidden="true" tabindex="-1"></a><span class="fu">deploy_a</span><span class="kw">:</span></span>
+<span id="cb3-34"><a href="#cb3-34" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">stage</span><span class="kw">:</span><span class="at"> deploy</span></span>
+<span id="cb3-35"><a href="#cb3-35" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">needs</span><span class="kw">:</span><span class="at"> </span><span class="kw">[</span><span class="at">test_a</span><span class="kw">]</span></span>
+<span id="cb3-36"><a href="#cb3-36" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">script</span><span class="kw">:</span></span>
+<span id="cb3-37"><a href="#cb3-37" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="kw">-</span><span class="at"> echo &quot;Since build_a and test_a run quickly, this deploy job can run much earlier.&quot;</span></span>
+<span id="cb3-38"><a href="#cb3-38" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="kw">-</span><span class="at"> echo &quot;It does not need to wait for build_b or test_b.&quot;</span></span>
+<span id="cb3-39"><a href="#cb3-39" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">environment</span><span class="kw">:</span><span class="at"> production</span></span>
+<span id="cb3-40"><a href="#cb3-40" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-41"><a href="#cb3-41" aria-hidden="true" tabindex="-1"></a><span class="fu">deploy_b</span><span class="kw">:</span></span>
+<span id="cb3-42"><a href="#cb3-42" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">stage</span><span class="kw">:</span><span class="at"> deploy</span></span>
+<span id="cb3-43"><a href="#cb3-43" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">needs</span><span class="kw">:</span><span class="at"> </span><span class="kw">[</span><span class="at">test_b</span><span class="kw">]</span></span>
+<span id="cb3-44"><a href="#cb3-44" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">script</span><span class="kw">:</span></span>
+<span id="cb3-45"><a href="#cb3-45" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="kw">-</span><span class="at"> echo &quot;Since build_b and test_b run slowly, this deploy job will run much later.&quot;</span></span>
+<span id="cb3-46"><a href="#cb3-46" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">environment</span><span class="kw">:</span><span class="at"> production</span></span></code></pre></div>
+<h1 id="cell-segmentation-platform">Cell Segmentation Platform</h1>
+<p>A multi-user web platform for segmenting microscopy images with <a href="https://github.com/MouseLand/cellpose">Cellpose</a>. Researchers can review results in the browser, export masks and revisit previous analyses.</p>
+<p>I built this prototype for my master’s thesis to keep image processing and storage on the lab’s own infrastructure. The application uses FastAPI, Gradio and PostgreSQL.</p>
+<hr />
+<h2 id="architecture-overview">Architecture Overview</h2>
+<p>Three independent services, one internal network:</p>
+<p><img src="ci-deployment/services.png" alt="FastAPI service architecture" /></p>
+<table>
+<thead>
+<tr class="header">
+<th>Service</th>
+<th>Technology</th>
+<th>Responsibility</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>App Container</strong></td>
+<td>Gradio 4 + FastAPI</td>
+<td>UI, user auth (delegates to Model), file handling</td>
+</tr>
+<tr class="even">
+<td><strong>Model Container</strong></td>
+<td>FastAPI + Cellpose</td>
+<td>Segmentation inference, user accounts, job history</td>
+</tr>
+<tr class="odd">
+<td><strong>Database</strong></td>
+<td>PostgreSQL 16</td>
+<td>User accounts, segmentation history</td>
+</tr>
+</tbody>
+</table>
+<p>The Model Container and Database are <strong>never exposed to the host</strong> — internal-only services. All external traffic enters only through the App Container (local) or the Ingress (Kubernetes).</p>
+<p>The <a href="https://github.com/SepehrMortazavi/cell_segmentation_platfoarm/blob/8ebcad5c0d2b2c847e40178c84d1a4fb1e2a4d9b/compose.yaml">Compose file</a> and <a href="https://github.com/SepehrMortazavi/cell_segmentation_platfoarm/tree/8ebcad5c0d2b2c847e40178c84d1a4fb1e2a4d9b/helm-chart/">Helm chart</a> show how the services connect in the local and Kubernetes environments.</p>
+<h3 id="system-architecture-diagram">System Architecture Diagram</h3>
+<p><img src="ci-deployment/fig_ch3_architecture.png" alt="Architecture" /></p>
+<hr />
+<h2 id="screenshots">Screenshots</h2>
+<h3 id="landing-page">Landing Page</h3>
+<p><img src="ci-deployment/01_landing_page.png" alt="Landing page" /></p>
+<h3 id="sign-in--register">Sign In &amp; Register</h3>
+<p float="left">
+  <img src="ci-deployment/02_signin_page.png" width="48%" alt="Sign-in page"/>
+  <img src="ci-deployment/09_register_page.png" width="48%" alt="Register page"/>
+</p>
+
+<h3 id="main-ui--upload--segment">Main UI — Upload &amp; Segment</h3>
+<p float="left">
+  <img src="ci-deployment/06_image_uploaded.png" width="48%" alt="Image uploaded"/>
+  <img src="ci-deployment/07_after_segment_click.png" width="48%" alt="After segment click"/>
+</p>
+
+<h3 id="segmentation-result">Segmentation Result</h3>
+<p><img src="ci-deployment/07_segmentation_result.png" alt="Segmentation result" /></p>
+<h3 id="history-tab">History Tab</h3>
+<p><img src="ci-deployment/08_history_tab.png" alt="History tab" /></p>
+<hr />
+<h2 id="deployment-paths">Deployment Paths</h2>
+<table>
+<thead>
+<tr class="header">
+<th></th>
+<th>Local development</th>
+<th>Server / GPU</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>File</td>
+<td><code>compose.yaml</code></td>
+<td><code>helm-chart/</code></td>
+</tr>
+<tr class="even">
+<td>Machine</td>
+<td>Any laptop (macOS/Linux/WSL2)</td>
+<td>Kubernetes cluster with GPU</td>
+</tr>
+<tr class="odd">
+<td>GPU</td>
+<td>No — CPU only</td>
+<td>Yes — NVIDIA GPU</td>
+</tr>
+<tr class="even">
+<td>Command</td>
+<td><code>docker compose up --build</code></td>
+<td><code>helm upgrade --install …</code> via GitLab CI</td>
+</tr>
+<tr class="odd">
+<td>URL</td>
+<td><code>http://localhost:8001</code></td>
+<td><code>https://cellpose.example.org</code></td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="server-deployment--kubernetes--helm">Server Deployment — Kubernetes + Helm</h2>
+<h3 id="prerequisites-1">Prerequisites</h3>
+<ul>
+<li>MicroK8s cluster with <code>dns ingress cert-manager registry gpu</code> add-ons enabled</li>
+<li>GitLab runner tagged <code>a40gpu</code> registered on the GPU node</li>
+<li>GitLab CI/CD protected variables set (see <a href="https://github.com/SepehrMortazavi/cell_segmentation_platfoarm/blob/8ebcad5c0d2b2c847e40178c84d1a4fb1e2a4d9b/README.md#configuration-reference">Configuration Reference</a>)</li>
+</ul>
+<h3 id="how-the-cicd-pipeline-works">How the CI/CD Pipeline Works</h3>
+<p>On the university GitLab instance, pushes to <code>main</code> run the <a href="#gitlab-ci-configuration">GitLab CI pipeline</a>. This GitHub repository does not run that pipeline. It runs the unit tests and checks the Helm chart with <a href="https://github.com/SepehrMortazavi/cell_segmentation_platfoarm/blob/8ebcad5c0d2b2c847e40178c84d1a4fb1e2a4d9b/.github/workflows/ci.yml">GitHub Actions</a>.</p>
+<pre><code>test  →  build  →  deploy  →  verify</code></pre>
+<table>
+<thead>
+<tr class="header">
+<th>Stage</th>
+<th>What happens</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>test</strong></td>
+<td>Runs 33 unit tests using a stubbed Cellpose (no GPU needed)</td>
+</tr>
+<tr class="even">
+<td><strong>build</strong></td>
+<td>Kaniko builds and pushes both Docker images to the MicroK8s registry</td>
+</tr>
+<tr class="odd">
+<td><strong>deploy</strong></td>
+<td><code>helm upgrade --install</code> with a 12-minute timeout</td>
+</tr>
+<tr class="even">
+<td><strong>verify</strong></td>
+<td>Dumps pod status, logs, and a live health check — always runs</td>
+</tr>
+</tbody>
+</table>
+<p>The model image is tagged by a <strong>content hash</strong> of <code>Model_container/</code> source files. If model code did not change, Kubernetes skips the 6.8 GB image pull entirely (<code>imagePullPolicy: IfNotPresent</code>).</p>
+<h3 id="manual-helm-deployment">Manual Helm Deployment</h3>
+<div class="sourceCode" id="cb5"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="ex">helm</span> upgrade <span class="at">--install</span> cellpose-poc ./helm-chart <span class="dt">\</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">--set-string</span> app.image.repository=localhost:32000/cellpose-poc-app <span class="dt">\</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">--set-string</span> app.image.tag=<span class="op">&lt;</span>tag<span class="op">&gt;</span> <span class="dt">\</span></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">--set-string</span> model.image.repository=localhost:32000/cellpose-poc-model <span class="dt">\</span></span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">--set-string</span> model.image.tag=<span class="op">&lt;</span>model-tag<span class="op">&gt;</span> <span class="dt">\</span></span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">--set-string</span> ingress.host=cellpose.example.org <span class="dt">\</span></span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>  <span class="at">--set-string</span> db.password=<span class="op">&lt;</span>secure-password<span class="op">&gt;</span> <span class="dt">\</span></span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>  <span class="at">--namespace</span> cellpose-poc <span class="dt">\</span></span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a>  <span class="at">--create-namespace</span> <span class="dt">\</span></span>
+<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a>  <span class="at">--wait</span> <span class="dt">\</span></span>
+<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a>  <span class="at">--timeout</span> 15m</span></code></pre></div>
+<p>The <code>db.password</code> value is injected into a Kubernetes <code>Secret</code> and never stored in <code>values.yaml</code>.</p>
+<h3 id="accessing-the-application">Accessing the Application</h3>
+<p>Once deployed:</p>
+<pre><code>https://cellpose.example.org</code></pre>
+<p>TLS is provisioned automatically by cert-manager using the <code>ca-issuer</code> ClusterIssuer.</p>
+<h3 id="checking-deployment-status">Checking Deployment Status</h3>
+<div class="sourceCode" id="cb7"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="ex">kubectl</span> get pods <span class="at">-n</span> cellpose-poc</span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="ex">kubectl</span> logs <span class="at">-n</span> cellpose-poc <span class="at">-l</span> app=cellpose-poc-model <span class="at">--tail</span><span class="op">=</span>50</span></code></pre></div>
+<p>The model pod takes up to 2 minutes to become ready (loading Cellpose weights into GPU memory). The <code>startupProbe</code> allows up to 5 minutes.</p>
+<hr />
+<h2 id="gitlab-ci-configuration">GitLab CI configuration</h2>
+<p><a href="https://github.com/SepehrMortazavi/cell_segmentation_platfoarm/blob/8ebcad5c0d2b2c847e40178c84d1a4fb1e2a4d9b/.gitlab-ci.yml">Original YAML</a></p>
+<div class="sourceCode" id="cb8"><pre class="sourceCode yaml"><code class="sourceCode yaml"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="fu">stages</span><span class="kw">:</span></span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="kw">-</span><span class="at"> test</span></span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="kw">-</span><span class="at"> build</span></span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="kw">-</span><span class="at"> deploy</span></span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="kw">-</span><span class="at"> verify</span></span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a><span class="fu">variables</span><span class="kw">:</span></span>
+<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">APP_NAME</span><span class="kw">:</span><span class="at"> </span><span class="st">&quot;cellpose-poc&quot;</span></span>
+<span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a><span class="co">  # PUSH_REGISTRY: address Kaniko uses to push — must be the node IP/hostname,</span></span>
+<span id="cb8-10"><a href="#cb8-10" aria-hidden="true" tabindex="-1"></a><span class="co">  # NOT localhost (localhost inside a CI pod refers to the pod, not the node).</span></span>
+<span id="cb8-11"><a href="#cb8-11" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">PUSH_REGISTRY</span><span class="kw">:</span><span class="at"> </span><span class="st">&quot;10.136.94.110:32000&quot;</span></span>
+<span id="cb8-12"><a href="#cb8-12" aria-hidden="true" tabindex="-1"></a><span class="co">  # PULL_REGISTRY: address Kubernetes uses to pull images from the registry.</span></span>
+<span id="cb8-13"><a href="#cb8-13" aria-hidden="true" tabindex="-1"></a><span class="co">  # MicroK8s nodes resolve localhost:32000 to the local registry daemon.</span></span>
+<span id="cb8-14"><a href="#cb8-14" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">PULL_REGISTRY</span><span class="kw">:</span><span class="at"> </span><span class="st">&quot;localhost:32000&quot;</span></span>
+<span id="cb8-15"><a href="#cb8-15" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">IMAGE_TAG</span><span class="kw">:</span><span class="at"> $CI_COMMIT_SHORT_SHA</span></span>
+<span id="cb8-16"><a href="#cb8-16" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">APP_DOMAIN</span><span class="kw">:</span><span class="at"> </span><span class="st">&quot;${APP_NAME}.g007.imec.local&quot;</span></span>
+<span id="cb8-17"><a href="#cb8-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-18"><a href="#cb8-18" aria-hidden="true" tabindex="-1"></a><span class="co"># ── Unit tests — run before building images to catch code issues early ────────</span></span>
+<span id="cb8-19"><a href="#cb8-19" aria-hidden="true" tabindex="-1"></a><span class="fu">unit-test-model</span><span class="kw">:</span></span>
+<span id="cb8-20"><a href="#cb8-20" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">stage</span><span class="kw">:</span><span class="at"> test</span></span>
+<span id="cb8-21"><a href="#cb8-21" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">image</span><span class="kw">:</span><span class="at"> python:3.11-slim</span></span>
+<span id="cb8-22"><a href="#cb8-22" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">tags</span><span class="kw">:</span></span>
+<span id="cb8-23"><a href="#cb8-23" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="kw">-</span><span class="at"> a40gpu</span></span>
+<span id="cb8-24"><a href="#cb8-24" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">script</span><span class="kw">:</span></span>
+<span id="cb8-25"><a href="#cb8-25" aria-hidden="true" tabindex="-1"></a><span class="co">    # Install lightweight test deps — NO cellpose/torch (stubbed in tests).</span></span>
+<span id="cb8-26"><a href="#cb8-26" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="kw">-</span><span class="at"> pip install --no-cache-dir -r Model_container/tests/requirements-test.txt</span></span>
+<span id="cb8-27"><a href="#cb8-27" aria-hidden="true" tabindex="-1"></a><span class="co">    # PYTHONPATH points pytest at the FastAPI app module (app.py).</span></span>
+<span id="cb8-28"><a href="#cb8-28" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="kw">-</span><span class="at"> PYTHONPATH=${CI_PROJECT_DIR}/Model_container/cellpose_api</span></span>
+<span id="cb8-29"><a href="#cb8-29" aria-hidden="true" tabindex="-1"></a><span class="at">      pytest Model_container/tests/</span></span>
+<span id="cb8-30"><a href="#cb8-30" aria-hidden="true" tabindex="-1"></a><span class="at">        --junit-xml=junit-model.xml</span></span>
+<span id="cb8-31"><a href="#cb8-31" aria-hidden="true" tabindex="-1"></a><span class="at">        -v</span></span>
+<span id="cb8-32"><a href="#cb8-32" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">artifacts</span><span class="kw">:</span></span>
+<span id="cb8-33"><a href="#cb8-33" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="fu">when</span><span class="kw">:</span><span class="at"> always</span><span class="co">           # upload even when tests fail so GitLab shows failures</span></span>
+<span id="cb8-34"><a href="#cb8-34" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="fu">reports</span><span class="kw">:</span></span>
+<span id="cb8-35"><a href="#cb8-35" aria-hidden="true" tabindex="-1"></a><span class="at">      </span><span class="fu">junit</span><span class="kw">:</span><span class="at"> junit-model.xml</span></span>
+<span id="cb8-36"><a href="#cb8-36" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="fu">paths</span><span class="kw">:</span></span>
+<span id="cb8-37"><a href="#cb8-37" aria-hidden="true" tabindex="-1"></a><span class="at">      </span><span class="kw">-</span><span class="at"> junit-model.xml</span><span class="co">    # also browsable via Artifacts tab</span></span>
+<span id="cb8-38"><a href="#cb8-38" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="fu">expire_in</span><span class="kw">:</span><span class="at"> 30 days</span></span>
+<span id="cb8-39"><a href="#cb8-39" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-40"><a href="#cb8-40" aria-hidden="true" tabindex="-1"></a><span class="co"># Build the Gradio App Container image</span></span>
+<span id="cb8-41"><a href="#cb8-41" aria-hidden="true" tabindex="-1"></a><span class="fu">build-app</span><span class="kw">:</span></span>
+<span id="cb8-42"><a href="#cb8-42" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">stage</span><span class="kw">:</span><span class="at"> build</span></span>
+<span id="cb8-43"><a href="#cb8-43" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">image</span><span class="kw">:</span></span>
+<span id="cb8-44"><a href="#cb8-44" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="fu">name</span><span class="kw">:</span><span class="at"> gcr.io/kaniko-project/executor:v1.14.0-debug</span></span>
+<span id="cb8-45"><a href="#cb8-45" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="fu">entrypoint</span><span class="kw">:</span><span class="at"> </span><span class="kw">[</span><span class="st">&quot;&quot;</span><span class="kw">]</span></span>
+<span id="cb8-46"><a href="#cb8-46" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">tags</span><span class="kw">:</span></span>
+<span id="cb8-47"><a href="#cb8-47" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="kw">-</span><span class="at"> a40gpu</span></span>
+<span id="cb8-48"><a href="#cb8-48" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">needs</span><span class="kw">:</span><span class="at"> </span><span class="kw">[</span><span class="at">unit-test-model</span><span class="kw">]</span></span>
+<span id="cb8-49"><a href="#cb8-49" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">script</span><span class="kw">:</span></span>
+<span id="cb8-50"><a href="#cb8-50" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="kw">-</span><span class="at"> /kaniko/executor</span></span>
+<span id="cb8-51"><a href="#cb8-51" aria-hidden="true" tabindex="-1"></a><span class="at">      --context &quot;${CI_PROJECT_DIR}/App_container&quot;</span></span>
+<span id="cb8-52"><a href="#cb8-52" aria-hidden="true" tabindex="-1"></a><span class="at">      --dockerfile &quot;${CI_PROJECT_DIR}/App_container/Dockerfile&quot;</span></span>
+<span id="cb8-53"><a href="#cb8-53" aria-hidden="true" tabindex="-1"></a><span class="at">      --destination &quot;${PUSH_REGISTRY}/${APP_NAME}-app:${IMAGE_TAG}&quot;</span></span>
+<span id="cb8-54"><a href="#cb8-54" aria-hidden="true" tabindex="-1"></a><span class="at">      --cache=true</span></span>
+<span id="cb8-55"><a href="#cb8-55" aria-hidden="true" tabindex="-1"></a><span class="at">      --cache-repo &quot;${PUSH_REGISTRY}/${APP_NAME}-app-cache&quot;</span></span>
+<span id="cb8-56"><a href="#cb8-56" aria-hidden="true" tabindex="-1"></a><span class="at">      --insecure</span></span>
+<span id="cb8-57"><a href="#cb8-57" aria-hidden="true" tabindex="-1"></a><span class="at">      --insecure-pull</span></span>
+<span id="cb8-58"><a href="#cb8-58" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-59"><a href="#cb8-59" aria-hidden="true" tabindex="-1"></a><span class="co"># Build the FastAPI / Cellpose Model Container image.</span></span>
+<span id="cb8-60"><a href="#cb8-60" aria-hidden="true" tabindex="-1"></a><span class="co"># The image is tagged with a SHA256 hash of the Model_container/ source files</span></span>
+<span id="cb8-61"><a href="#cb8-61" aria-hidden="true" tabindex="-1"></a><span class="co"># (excluding tests).  If model files do not change between commits, the hash</span></span>
+<span id="cb8-62"><a href="#cb8-62" aria-hidden="true" tabindex="-1"></a><span class="co"># stays the same → the GPU node already has the tag → imagePullPolicy:</span></span>
+<span id="cb8-63"><a href="#cb8-63" aria-hidden="true" tabindex="-1"></a><span class="co"># IfNotPresent skips the 6.8 GB pull entirely.</span></span>
+<span id="cb8-64"><a href="#cb8-64" aria-hidden="true" tabindex="-1"></a><span class="fu">build-model</span><span class="kw">:</span></span>
+<span id="cb8-65"><a href="#cb8-65" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">stage</span><span class="kw">:</span><span class="at"> build</span></span>
+<span id="cb8-66"><a href="#cb8-66" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">image</span><span class="kw">:</span></span>
+<span id="cb8-67"><a href="#cb8-67" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="fu">name</span><span class="kw">:</span><span class="at"> gcr.io/kaniko-project/executor:v1.14.0-debug</span></span>
+<span id="cb8-68"><a href="#cb8-68" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="fu">entrypoint</span><span class="kw">:</span><span class="at"> </span><span class="kw">[</span><span class="st">&quot;&quot;</span><span class="kw">]</span></span>
+<span id="cb8-69"><a href="#cb8-69" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">tags</span><span class="kw">:</span></span>
+<span id="cb8-70"><a href="#cb8-70" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="kw">-</span><span class="at"> a40gpu</span></span>
+<span id="cb8-71"><a href="#cb8-71" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">needs</span><span class="kw">:</span><span class="at"> </span><span class="kw">[</span><span class="at">unit-test-model</span><span class="kw">]</span></span>
+<span id="cb8-72"><a href="#cb8-72" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">script</span><span class="kw">:</span></span>
+<span id="cb8-73"><a href="#cb8-73" aria-hidden="true" tabindex="-1"></a><span class="co">    # Compute a stable content hash from model source files only (not tests).</span></span>
+<span id="cb8-74"><a href="#cb8-74" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="kw">-</span><span class="at"> MODEL_HASH=$(find ${CI_PROJECT_DIR}/Model_container -type f -not -path &#39;*/tests/*&#39; -not -path &#39;*/__pycache__/*&#39; -not -name &#39;.DS_Store&#39; -print0 | sort -z | xargs -0 sha256sum | sha256sum | cut -c1-12)</span></span>
+<span id="cb8-75"><a href="#cb8-75" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="kw">-</span><span class="at"> echo &quot;MODEL_TAG=model-${MODEL_HASH}&quot; &gt; model_tag.env</span></span>
+<span id="cb8-76"><a href="#cb8-76" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="kw">-</span><span class="at"> echo &quot;Building model image with tag model-${MODEL_HASH}&quot;</span></span>
+<span id="cb8-77"><a href="#cb8-77" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="kw">-</span><span class="at"> /kaniko/executor</span></span>
+<span id="cb8-78"><a href="#cb8-78" aria-hidden="true" tabindex="-1"></a><span class="at">      --context &quot;${CI_PROJECT_DIR}/Model_container&quot;</span></span>
+<span id="cb8-79"><a href="#cb8-79" aria-hidden="true" tabindex="-1"></a><span class="at">      --dockerfile &quot;${CI_PROJECT_DIR}/Model_container/Dockerfile&quot;</span></span>
+<span id="cb8-80"><a href="#cb8-80" aria-hidden="true" tabindex="-1"></a><span class="at">      --build-arg BASE_IMAGE=&quot;${PUSH_REGISTRY}/${APP_NAME}-model-base:stable&quot;</span></span>
+<span id="cb8-81"><a href="#cb8-81" aria-hidden="true" tabindex="-1"></a><span class="at">      --build-arg INSTALL_REQUIREMENTS=false</span></span>
+<span id="cb8-82"><a href="#cb8-82" aria-hidden="true" tabindex="-1"></a><span class="at">      --destination &quot;${PUSH_REGISTRY}/${APP_NAME}-model:model-${MODEL_HASH}&quot;</span></span>
+<span id="cb8-83"><a href="#cb8-83" aria-hidden="true" tabindex="-1"></a><span class="at">      --cache=true</span></span>
+<span id="cb8-84"><a href="#cb8-84" aria-hidden="true" tabindex="-1"></a><span class="at">      --cache-repo &quot;${PUSH_REGISTRY}/${APP_NAME}-model-cache&quot;</span></span>
+<span id="cb8-85"><a href="#cb8-85" aria-hidden="true" tabindex="-1"></a><span class="at">      --insecure</span></span>
+<span id="cb8-86"><a href="#cb8-86" aria-hidden="true" tabindex="-1"></a><span class="at">      --insecure-pull</span></span>
+<span id="cb8-87"><a href="#cb8-87" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">artifacts</span><span class="kw">:</span></span>
+<span id="cb8-88"><a href="#cb8-88" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="fu">reports</span><span class="kw">:</span></span>
+<span id="cb8-89"><a href="#cb8-89" aria-hidden="true" tabindex="-1"></a><span class="at">      </span><span class="fu">dotenv</span><span class="kw">:</span><span class="at"> model_tag.env</span></span>
+<span id="cb8-90"><a href="#cb8-90" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="fu">expire_in</span><span class="kw">:</span><span class="at"> 1 hour</span></span>
+<span id="cb8-91"><a href="#cb8-91" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-92"><a href="#cb8-92" aria-hidden="true" tabindex="-1"></a><span class="co"># Deploy both containers via Helm (only on main branch).</span></span>
+<span id="cb8-93"><a href="#cb8-93" aria-hidden="true" tabindex="-1"></a><span class="co"># App image uses commit SHA (changes every push).</span></span>
+<span id="cb8-94"><a href="#cb8-94" aria-hidden="true" tabindex="-1"></a><span class="co"># Model image uses content hash (unchanged unless model files changed) so</span></span>
+<span id="cb8-95"><a href="#cb8-95" aria-hidden="true" tabindex="-1"></a><span class="co"># the GPU node never re-pulls the 6.8 GB image unless necessary.</span></span>
+<span id="cb8-96"><a href="#cb8-96" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-97"><a href="#cb8-97" aria-hidden="true" tabindex="-1"></a><span class="fu">deploy</span><span class="kw">:</span></span>
+<span id="cb8-98"><a href="#cb8-98" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">stage</span><span class="kw">:</span><span class="at"> deploy</span></span>
+<span id="cb8-99"><a href="#cb8-99" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">image</span><span class="kw">:</span><span class="at"> alpine/helm:3.14.0</span></span>
+<span id="cb8-100"><a href="#cb8-100" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">tags</span><span class="kw">:</span></span>
+<span id="cb8-101"><a href="#cb8-101" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="kw">-</span><span class="at"> a40gpu</span></span>
+<span id="cb8-102"><a href="#cb8-102" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">needs</span><span class="kw">:</span><span class="at"> </span><span class="kw">[</span><span class="at">build-app</span><span class="kw">,</span><span class="at"> build-model</span><span class="kw">]</span></span>
+<span id="cb8-103"><a href="#cb8-103" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">script</span><span class="kw">:</span></span>
+<span id="cb8-104"><a href="#cb8-104" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="kw">-</span><span class="at"> echo &quot;Deploying app:${IMAGE_TAG}  model:${MODEL_TAG}&quot;</span></span>
+<span id="cb8-105"><a href="#cb8-105" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="kw">-</span><span class="at"> helm lint ./helm-chart</span></span>
+<span id="cb8-106"><a href="#cb8-106" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="kw">-</span><span class="at"> helm template ${APP_NAME} ./helm-chart</span></span>
+<span id="cb8-107"><a href="#cb8-107" aria-hidden="true" tabindex="-1"></a><span class="at">      --set-string app.image.repository=${PULL_REGISTRY}/${APP_NAME}-app</span></span>
+<span id="cb8-108"><a href="#cb8-108" aria-hidden="true" tabindex="-1"></a><span class="at">      --set-string app.image.tag=${IMAGE_TAG}</span></span>
+<span id="cb8-109"><a href="#cb8-109" aria-hidden="true" tabindex="-1"></a><span class="at">      --set-string model.image.repository=${PULL_REGISTRY}/${APP_NAME}-model</span></span>
+<span id="cb8-110"><a href="#cb8-110" aria-hidden="true" tabindex="-1"></a><span class="at">      --set-string model.image.tag=${MODEL_TAG}</span></span>
+<span id="cb8-111"><a href="#cb8-111" aria-hidden="true" tabindex="-1"></a><span class="at">      --set-string ingress.host=${APP_DOMAIN}</span></span>
+<span id="cb8-112"><a href="#cb8-112" aria-hidden="true" tabindex="-1"></a><span class="at">      --set-string db.password=${DB_PASSWORD}</span></span>
+<span id="cb8-113"><a href="#cb8-113" aria-hidden="true" tabindex="-1"></a><span class="at">      &gt;/tmp/rendered.yaml</span></span>
+<span id="cb8-114"><a href="#cb8-114" aria-hidden="true" tabindex="-1"></a><span class="co">    # If a previous deploy was interrupted, Helm leaves a &quot;pending&quot; lock that</span></span>
+<span id="cb8-115"><a href="#cb8-115" aria-hidden="true" tabindex="-1"></a><span class="co">    # blocks all future upgrades.  Roll back to the last good release to clear</span></span>
+<span id="cb8-116"><a href="#cb8-116" aria-hidden="true" tabindex="-1"></a><span class="co">    # it.  If no previous release exists the rollback fails silently (|| true).</span></span>
+<span id="cb8-117"><a href="#cb8-117" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="kw">-</span><span class="at"> helm rollback ${APP_NAME} --namespace ${APP_NAME} 2&gt;/dev/null || true</span></span>
+<span id="cb8-118"><a href="#cb8-118" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="kw">-</span><span class="at"> helm upgrade --install ${APP_NAME} ./helm-chart</span></span>
+<span id="cb8-119"><a href="#cb8-119" aria-hidden="true" tabindex="-1"></a><span class="at">      --set-string app.image.repository=${PULL_REGISTRY}/${APP_NAME}-app</span></span>
+<span id="cb8-120"><a href="#cb8-120" aria-hidden="true" tabindex="-1"></a><span class="at">      --set-string app.image.tag=${IMAGE_TAG}</span></span>
+<span id="cb8-121"><a href="#cb8-121" aria-hidden="true" tabindex="-1"></a><span class="at">      --set-string model.image.repository=${PULL_REGISTRY}/${APP_NAME}-model</span></span>
+<span id="cb8-122"><a href="#cb8-122" aria-hidden="true" tabindex="-1"></a><span class="at">      --set-string model.image.tag=${MODEL_TAG}</span></span>
+<span id="cb8-123"><a href="#cb8-123" aria-hidden="true" tabindex="-1"></a><span class="at">      --set-string ingress.host=${APP_DOMAIN}</span></span>
+<span id="cb8-124"><a href="#cb8-124" aria-hidden="true" tabindex="-1"></a><span class="at">      --set-string db.password=${DB_PASSWORD}</span></span>
+<span id="cb8-125"><a href="#cb8-125" aria-hidden="true" tabindex="-1"></a><span class="at">      --namespace ${APP_NAME}</span></span>
+<span id="cb8-126"><a href="#cb8-126" aria-hidden="true" tabindex="-1"></a><span class="at">      --create-namespace</span></span>
+<span id="cb8-127"><a href="#cb8-127" aria-hidden="true" tabindex="-1"></a><span class="at">      --wait</span></span>
+<span id="cb8-128"><a href="#cb8-128" aria-hidden="true" tabindex="-1"></a><span class="at">      --timeout 12m0s</span></span>
+<span id="cb8-129"><a href="#cb8-129" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">only</span><span class="kw">:</span></span>
+<span id="cb8-130"><a href="#cb8-130" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="kw">-</span><span class="at"> main</span></span>
+<span id="cb8-131"><a href="#cb8-131" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-132"><a href="#cb8-132" aria-hidden="true" tabindex="-1"></a><span class="co"># ── Verify: dump server-side state into CI job output ─────────────────────────</span></span>
+<span id="cb8-133"><a href="#cb8-133" aria-hidden="true" tabindex="-1"></a><span class="fu">verify</span><span class="kw">:</span></span>
+<span id="cb8-134"><a href="#cb8-134" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">stage</span><span class="kw">:</span><span class="at"> verify</span></span>
+<span id="cb8-135"><a href="#cb8-135" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">image</span><span class="kw">:</span><span class="at"> bitnami/kubectl:latest</span></span>
+<span id="cb8-136"><a href="#cb8-136" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">tags</span><span class="kw">:</span></span>
+<span id="cb8-137"><a href="#cb8-137" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="kw">-</span><span class="at"> a40gpu</span></span>
+<span id="cb8-138"><a href="#cb8-138" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">when</span><span class="kw">:</span><span class="at"> always</span></span>
+<span id="cb8-139"><a href="#cb8-139" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">script</span><span class="kw">:</span></span>
+<span id="cb8-140"><a href="#cb8-140" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="kw">-</span><span class="at"> NS=&quot;$APP_NAME&quot;</span></span>
+<span id="cb8-141"><a href="#cb8-141" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-142"><a href="#cb8-142" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="kw">-</span><span class="at"> echo &quot;===== 0. NODE LABELS AND GPU RESOURCES =====&quot;</span></span>
+<span id="cb8-143"><a href="#cb8-143" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="kw">-</span><span class="at"> kubectl get nodes --show-labels || true</span></span>
+<span id="cb8-144"><a href="#cb8-144" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="kw">-</span><span class="at"> kubectl describe nodes | grep -E &#39;Name:|nvidia.com/gpu|Allocatable|Allocated resources&#39; -A 8 || true</span></span>
+<span id="cb8-145"><a href="#cb8-145" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-146"><a href="#cb8-146" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="kw">-</span><span class="at"> echo &quot;===== 1. POD STATUS =====&quot;</span></span>
+<span id="cb8-147"><a href="#cb8-147" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="kw">-</span><span class="at"> kubectl get pods -n &quot;$NS&quot; -o wide || true</span></span>
+<span id="cb8-148"><a href="#cb8-148" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-149"><a href="#cb8-149" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="kw">-</span><span class="at"> echo &quot;===== 1b. DEPLOYMENTS =====&quot;</span></span>
+<span id="cb8-150"><a href="#cb8-150" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="kw">-</span><span class="at"> kubectl get deploy -n &quot;$NS&quot; -o wide || true</span></span>
+<span id="cb8-151"><a href="#cb8-151" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="kw">-</span><span class="at"> kubectl describe deploy -n &quot;$NS&quot; || true</span></span>
+<span id="cb8-152"><a href="#cb8-152" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-153"><a href="#cb8-153" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="kw">-</span><span class="at"> echo &quot;===== 1c. RECENT EVENTS =====&quot;</span></span>
+<span id="cb8-154"><a href="#cb8-154" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="kw">-</span><span class="at"> kubectl get events -n &quot;$NS&quot; --sort-by=.lastTimestamp | tail -80 || true</span></span>
+<span id="cb8-155"><a href="#cb8-155" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-156"><a href="#cb8-156" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="kw">-</span><span class="at"> echo &quot;===== 2. FULL MODEL POD DESCRIBE (includes OOMKill, probe failures) =====&quot;</span></span>
+<span id="cb8-157"><a href="#cb8-157" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="kw">-</span><span class="at"> kubectl describe pod -n &quot;$NS&quot; -l &quot;app=${APP_NAME}-model&quot; || true</span></span>
+<span id="cb8-158"><a href="#cb8-158" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-159"><a href="#cb8-159" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="kw">-</span><span class="at"> echo &quot;===== 3. MODEL LOGS — current =====&quot;</span></span>
+<span id="cb8-160"><a href="#cb8-160" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="kw">-</span><span class="at"> kubectl logs -n &quot;$NS&quot; -l &quot;app=${APP_NAME}-model&quot; --tail=100 || true</span></span>
+<span id="cb8-161"><a href="#cb8-161" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-162"><a href="#cb8-162" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="kw">-</span><span class="at"> echo &quot;===== 4. MODEL LOGS — previous container (crash logs) =====&quot;</span></span>
+<span id="cb8-163"><a href="#cb8-163" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="kw">-</span><span class="at"> kubectl logs -n &quot;$NS&quot; -l &quot;app=${APP_NAME}-model&quot; --previous --tail=100 || echo &quot;no previous container&quot;</span></span>
+<span id="cb8-164"><a href="#cb8-164" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-165"><a href="#cb8-165" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="kw">-</span><span class="at"> echo &quot;===== 5. APP LOGS — current =====&quot;</span></span>
+<span id="cb8-166"><a href="#cb8-166" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="kw">-</span><span class="at"> kubectl logs -n &quot;$NS&quot; -l &quot;app=${APP_NAME}-app&quot; --tail=50 || true</span></span>
+<span id="cb8-167"><a href="#cb8-167" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-168"><a href="#cb8-168" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="kw">-</span><span class="at"> echo &quot;===== 6. SERVICES AND ENDPOINTS =====&quot;</span></span>
+<span id="cb8-169"><a href="#cb8-169" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="kw">-</span><span class="at"> kubectl get svc -n &quot;$NS&quot; || true</span></span>
+<span id="cb8-170"><a href="#cb8-170" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="kw">-</span><span class="at"> kubectl get endpoints -n &quot;$NS&quot; || true</span></span>
+<span id="cb8-171"><a href="#cb8-171" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-172"><a href="#cb8-172" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="kw">-</span><span class="at"> echo &quot;===== 7. NODE RESOURCES =====&quot;</span></span>
+<span id="cb8-173"><a href="#cb8-173" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="kw">-</span><span class="at"> kubectl top nodes || echo &quot;metrics-server not available&quot;</span></span>
+<span id="cb8-174"><a href="#cb8-174" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="kw">-</span><span class="at"> kubectl top pods -n &quot;$NS&quot; || echo &quot;metrics-server not available&quot;</span></span>
+<span id="cb8-175"><a href="#cb8-175" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-176"><a href="#cb8-176" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="kw">-</span><span class="at"> echo &quot;===== 8. IMAGE PULL STATUS (are new images actually running?) =====&quot;</span></span>
+<span id="cb8-177"><a href="#cb8-177" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="kw">-</span><span class="at"> kubectl get pods -n &quot;$NS&quot; -o jsonpath=&#39;{range .items[*]}{.metadata.name}{&quot; image=&quot;}{.status.containerStatuses[0].image}{&quot; state=&quot;}{.status.containerStatuses[0].state}{&quot;\n&quot;}{end}&#39; || true</span></span>
+<span id="cb8-178"><a href="#cb8-178" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-179"><a href="#cb8-179" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="kw">-</span><span class="at"> echo &quot;===== 9. WAIT FOR MODEL READY (up to 3 min) =====&quot;</span></span>
+<span id="cb8-180"><a href="#cb8-180" aria-hidden="true" tabindex="-1"></a><span class="kw">    - </span><span class="ch">|</span></span>
+<span id="cb8-181"><a href="#cb8-181" aria-hidden="true" tabindex="-1"></a>      for i in $(seq 1 18); do</span>
+<span id="cb8-182"><a href="#cb8-182" aria-hidden="true" tabindex="-1"></a>        STATUS=$(kubectl get pod -n &quot;$NS&quot; -l &quot;app=${APP_NAME}-model&quot; -o jsonpath=&#39;{.items[0].status.containerStatuses[0].ready}&#39; 2&gt;/dev/null || echo &quot;unknown&quot;)</span>
+<span id="cb8-183"><a href="#cb8-183" aria-hidden="true" tabindex="-1"></a>        echo &quot;attempt $i/18 — model ready=$STATUS&quot;</span>
+<span id="cb8-184"><a href="#cb8-184" aria-hidden="true" tabindex="-1"></a>        if [ &quot;$STATUS&quot; = &quot;true&quot; ]; then</span>
+<span id="cb8-185"><a href="#cb8-185" aria-hidden="true" tabindex="-1"></a>          echo &quot;Model is ready!&quot;</span>
+<span id="cb8-186"><a href="#cb8-186" aria-hidden="true" tabindex="-1"></a>          break</span>
+<span id="cb8-187"><a href="#cb8-187" aria-hidden="true" tabindex="-1"></a>        fi</span>
+<span id="cb8-188"><a href="#cb8-188" aria-hidden="true" tabindex="-1"></a>        sleep 10</span>
+<span id="cb8-189"><a href="#cb8-189" aria-hidden="true" tabindex="-1"></a>      done</span>
+<span id="cb8-190"><a href="#cb8-190" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-191"><a href="#cb8-191" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="kw">-</span><span class="at"> echo &quot;===== 10. HEALTH CHECK (direct TCP from app pod) =====&quot;</span></span>
+<span id="cb8-192"><a href="#cb8-192" aria-hidden="true" tabindex="-1"></a><span class="kw">    - </span><span class="ch">|</span></span>
+<span id="cb8-193"><a href="#cb8-193" aria-hidden="true" tabindex="-1"></a>      APP_POD=$(kubectl get pod -n &quot;$NS&quot; -l &quot;app=${APP_NAME}-app&quot; -o jsonpath=&#39;{.items[0].metadata.name}&#39; 2&gt;/dev/null || true)</span>
+<span id="cb8-194"><a href="#cb8-194" aria-hidden="true" tabindex="-1"></a>      if [ -z &quot;$APP_POD&quot; ]; then</span>
+<span id="cb8-195"><a href="#cb8-195" aria-hidden="true" tabindex="-1"></a>        echo &quot;No app pod found; skipping health and segment smoke tests.&quot;</span>
+<span id="cb8-196"><a href="#cb8-196" aria-hidden="true" tabindex="-1"></a>      else</span>
+<span id="cb8-197"><a href="#cb8-197" aria-hidden="true" tabindex="-1"></a>        kubectl exec -n &quot;$NS&quot; &quot;$APP_POD&quot; -- python3 -c &#39;import httpx,sys; r=httpx.get(&quot;http://cellpose-poc-model:8000/health&quot;,timeout=15); print(&quot;health:&quot;,r.status_code,r.text); sys.exit(0 if r.status_code==200 else 1)&#39; || true</span>
+<span id="cb8-198"><a href="#cb8-198" aria-hidden="true" tabindex="-1"></a>      fi</span>
+<span id="cb8-199"><a href="#cb8-199" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-200"><a href="#cb8-200" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="kw">-</span><span class="at"> echo &quot;===== 11. SEGMENT TEST =====&quot;</span></span>
+<span id="cb8-201"><a href="#cb8-201" aria-hidden="true" tabindex="-1"></a><span class="kw">    - </span><span class="ch">|</span></span>
+<span id="cb8-202"><a href="#cb8-202" aria-hidden="true" tabindex="-1"></a>      APP_POD=$(kubectl get pod -n &quot;$NS&quot; -l &quot;app=${APP_NAME}-app&quot; -o jsonpath=&#39;{.items[0].metadata.name}&#39; 2&gt;/dev/null || true)</span>
+<span id="cb8-203"><a href="#cb8-203" aria-hidden="true" tabindex="-1"></a>      if [ -z &quot;$APP_POD&quot; ]; then</span>
+<span id="cb8-204"><a href="#cb8-204" aria-hidden="true" tabindex="-1"></a>        echo &quot;No app pod found; skipping segment smoke test.&quot;</span>
+<span id="cb8-205"><a href="#cb8-205" aria-hidden="true" tabindex="-1"></a>      else</span>
+<span id="cb8-206"><a href="#cb8-206" aria-hidden="true" tabindex="-1"></a>        kubectl exec -n &quot;$NS&quot; &quot;$APP_POD&quot; -- python3 -c &#39;import httpx,numpy as np,io; from PIL import Image; img=np.zeros((64,64,3),dtype=np.uint8); buf=io.BytesIO(); Image.fromarray(img).save(buf,format=&quot;PNG&quot;); buf.seek(0); r=httpx.post(&quot;http://cellpose-poc-model:8000/segment&quot;,files={&quot;image&quot;:(&quot;t.png&quot;,buf.getvalue(),&quot;image/png&quot;)},data={&quot;flow_threshold&quot;:&quot;0.4&quot;,&quot;cellprob_threshold&quot;:&quot;0.0&quot;},timeout=600); print(&quot;segment:&quot;,r.status_code,&quot;masks shape:&quot;,np.load(io.BytesIO(r.content)).shape if r.status_code==200 else r.text[:200])&#39; || true</span>
+<span id="cb8-207"><a href="#cb8-207" aria-hidden="true" tabindex="-1"></a>      fi</span>
+<span id="cb8-208"><a href="#cb8-208" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">only</span><span class="kw">:</span></span>
+<span id="cb8-209"><a href="#cb8-209" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="kw">-</span><span class="at"> main</span></span></code></pre></div>
+</main>
+<!-- lesson-nav -->
+<nav aria-label="Reading order" style="font:16px/1.6 system-ui;text-align:center;padding:16px 4px"><a href="fastapi-ml.html">← Previous · Plugging AI Models into Endpoints</a> · <a href="README.html">Contents</a> · <a href="ai-coding-dictionary.html">Next · AI Coding Dictionary →</a></nav>
+<!-- /lesson-nav -->
+</body></html>

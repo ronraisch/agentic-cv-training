@@ -5,6 +5,11 @@
     "stage": "development"
   },
   {
+    "slug": "arrays-data",
+    "title": "NumPy, Pandas, data contracts and visual exploration",
+    "stage": "development"
+  },
+  {
     "slug": "good-code",
     "title": "Writing good code",
     "stage": "development"
@@ -15,8 +20,8 @@
     "stage": "development"
   },
   {
-    "slug": "arrays-data",
-    "title": "NumPy, Pandas, data contracts and visual exploration",
+    "slug": "development-interfaces",
+    "title": "HTTP, SQL, services and application boundaries",
     "stage": "development"
   },
   {
@@ -80,6 +85,11 @@
     "stage": "deep"
   },
   {
+    "slug": "dl-detection",
+    "title": "Detection, segmentation, OCR and the retained paper families",
+    "stage": "deep"
+  },
+  {
     "slug": "dl-sequences",
     "title": "RNNs, LSTMs, temporal models and video understanding",
     "stage": "deep"
@@ -115,11 +125,6 @@
     "stage": "deep"
   },
   {
-    "slug": "dl-detection",
-    "title": "Detection, segmentation, OCR and the retained paper families",
-    "stage": "deep"
-  },
-  {
     "slug": "dl-self-supervision",
     "title": "Self-supervision, contrastive learning, DINO and transferable embeddings",
     "stage": "deep"
@@ -148,10 +153,5 @@
     "slug": "dl-deployment",
     "title": "Transfer learning, LoRA, quantization, compilation and inference",
     "stage": "deep"
-  },
-  {
-    "slug": "development-interfaces",
-    "title": "HTTP, SQL, services and application boundaries",
-    "stage": "development"
   }
 ]

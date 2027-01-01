@@ -1,0 +1,260 @@
+{
+  "linear-regression": {
+    "source": "https://developers.google.com/machine-learning/crash-course/linear-regression",
+    "source_sha256": "1b64459fab34be58fcdaf6ffd747b10fd69b22abb98a66544533980493ed5514",
+    "assets": [
+      {
+        "source": "https://developers.google.com/static/machine-learning/crash-course/linear-regression/images/car-data-points.png",
+        "local": "google/car-data-points.png",
+        "sha256": "0bed8327299a26ed5a162fd175734a52c3203a9a7a2e78e43c0833afb1b7e3b3"
+      },
+      {
+        "source": "https://developers.google.com/static/machine-learning/crash-course/linear-regression/images/car-data-points-with-model.png",
+        "local": "google/car-data-points-with-model.png",
+        "sha256": "73ee5537c5a58e3d84ea7fb116cde89fcaef03626c22802e99f5fa47a460150c"
+      },
+      {
+        "source": "https://developers.google.com/static/machine-learning/crash-course/linear-regression/images/equation.png",
+        "local": "google/equation.png",
+        "sha256": "a6c7a4e8f8234174ec187858a5c6cb2091b4231a241fc47987a7609ccba50233"
+      },
+      {
+        "source": "https://developers.google.com/static/machine-learning/crash-course/linear-regression/images/model-prediction.png",
+        "local": "google/model-prediction.png",
+        "sha256": "63d816d0f12d6b70ba8708d9b4a89873ab8a3d294c3b41c8bb5bf117ee3a5654"
+      },
+      {
+        "source": "https://developers.google.com/static/machine-learning/crash-course/linear-regression/images/equation-multiple-features.png",
+        "local": "google/equation-multiple-features.png",
+        "sha256": "cbad57e35a87e2774c9f3e7f75cda418c8f7784a013cb2cadb31bf65b50c1b48"
+      },
+      {
+        "source": "https://developers.google.com/static/machine-learning/crash-course/linear-regression/images/displacement.png",
+        "local": "google/displacement.png",
+        "sha256": "d5a9196ec69e14fbe7d26a6a9ea467f513eed5d5efd396171045b513ebf1b716"
+      },
+      {
+        "source": "https://developers.google.com/static/machine-learning/crash-course/linear-regression/images/acceleration.png",
+        "local": "google/acceleration.png",
+        "sha256": "56626f0406b8068e99b9e767121cc9c5227bd9150ce25f6517aa84a9645144b9"
+      }
+    ]
+  },
+  "loss": {
+    "source": "https://developers.google.com/machine-learning/crash-course/linear-regression/loss",
+    "source_sha256": "0c54a65dcf1c0861d9990a7a0619e0f3f65b2830e38f1b33e14290814b04dcda",
+    "assets": [
+      {
+        "source": "https://developers.google.com/static/machine-learning/crash-course/linear-regression/images/loss-lines.png",
+        "local": "google/loss-lines.png",
+        "sha256": "6c4867e9c975a5cb277f96220f0eb5e5e7c6cbab2f32f623b91af00156a0b0fb"
+      },
+      {
+        "source": "https://developers.google.com/static/machine-learning/crash-course/linear-regression/images/model-mse.png",
+        "local": "google/model-mse.png",
+        "sha256": "bf42b507770a57f33b987cb5e0689e626fade195cdedaedf8b8f228602c9a4e6"
+      },
+      {
+        "source": "https://developers.google.com/static/machine-learning/crash-course/linear-regression/images/model-mae.png",
+        "local": "google/model-mae.png",
+        "sha256": "6978f99aca0e75529141852fd327115170f6d0bcc866068b3b3988ed10fb66ac"
+      },
+      {
+        "source": "https://developers.google.com/static/machine-learning/crash-course/linear-regression/images/mse-left.png",
+        "local": "google/mse-left.png",
+        "sha256": "fe9caaf4e7e45c907d05a1e5a57c97516b938689f3362c25836e4f3afd579e83"
+      },
+      {
+        "source": "https://developers.google.com/static/machine-learning/crash-course/linear-regression/images/mse-right.png",
+        "local": "google/mse-right.png",
+        "sha256": "5f673cedb38f9ca7165a14662acc45d772fcc9f50a3f9a55a0c7771318fc5e4d"
+      }
+    ]
+  },
+  "parameters-exercise": {
+    "source": "https://developers.google.com/machine-learning/crash-course/linear-regression/parameters-exercise",
+    "source_sha256": "081c1a1451b380f192765be3de77327252008e51f2d9ea5310b84b2a3bd72c59",
+    "assets": [
+      {
+        "source": "https://developers.google.com/static/machine-learning/crash-course/linear-regression/images/parameters-exercise-solution.png",
+        "local": "google/parameters-exercise-solution.png",
+        "sha256": "c8c0249d49c740ea65aa0d9514c4890b655969501a32e7786e382e859c3bc89f"
+      }
+    ],
+    "widget_source": "https://developers.google.com/frame/machine-learning/crash-course/linear-regression/parameters-exercise_7d1c563bd575d085a8f5a5620fe5bb910a482af32504cfc9d3dcbc92fa19ee31.frame",
+    "widget_source_sha256": "f5ed943d828e8dc7836d43c450deffbbbf3deadc56275dc7c59be77eb63e4f8c"
+  },
+  "gradient-descent": {
+    "source": "https://developers.google.com/machine-learning/crash-course/linear-regression/gradient-descent",
+    "source_sha256": "da7010709076a40aee4688928021688a1cde7a64cec2caad75c48045da51a238",
+    "assets": [
+      {
+        "source": "https://developers.google.com/static/machine-learning/crash-course/linear-regression/images/gradient-descent.png",
+        "local": "google/gradient-descent.png",
+        "sha256": "530f26363b7bc5860123bc04be3d7e9923840b4a8e70005e2ce812db517931a0"
+      },
+      {
+        "source": "https://developers.google.com/static/machine-learning/crash-course/linear-regression/images/convergence.png",
+        "local": "google/convergence.png",
+        "sha256": "f575b5fb0d0e9256dbb56d049b80b407c7fb2cc80ae56c4caab77016aee7a7c3"
+      },
+      {
+        "source": "https://developers.google.com/static/machine-learning/crash-course/linear-regression/images/large-loss.png",
+        "local": "google/large-loss.png",
+        "sha256": "ace804e62e5607fe954e414213e12e6d7017a8621b13a081285f721add2a17cc"
+      },
+      {
+        "source": "https://developers.google.com/static/machine-learning/crash-course/linear-regression/images/med-loss.png",
+        "local": "google/med-loss.png",
+        "sha256": "7499e81976388ad5aee416a587f50b284741dd2bfe0b9e0e0595a6e1fe970459"
+      },
+      {
+        "source": "https://developers.google.com/static/machine-learning/crash-course/linear-regression/images/low-loss.png",
+        "local": "google/low-loss.png",
+        "sha256": "99105cd120655f010a06746d2e6b866f90b8d510b1a0ef8985f11574b8d8e6e2"
+      },
+      {
+        "source": "https://developers.google.com/static/machine-learning/crash-course/linear-regression/images/convexity.png",
+        "local": "google/convexity.png",
+        "sha256": "74ceb9150f5e1d6f1e29004a09e42835d2736f910312f9a6a7bf2d4021791aef"
+      },
+      {
+        "source": "https://developers.google.com/static/machine-learning/crash-course/linear-regression/images/loss-weight-bias.png",
+        "local": "google/loss-weight-bias.png",
+        "sha256": "7098d1d11b1231996bbfa63eb33ceeb70f9d9ce6e32d2d74ee747bce37583970"
+      },
+      {
+        "source": "https://developers.google.com/static/machine-learning/crash-course/linear-regression/images/loss-surface-points.png",
+        "local": "google/loss-surface-points.png",
+        "sha256": "0b52431edcd3c8b50e0860800669b3d3ad52e391c306c8528d5eab09a4f94d66"
+      },
+      {
+        "source": "https://developers.google.com/static/machine-learning/crash-course/linear-regression/images/graphed-model.png",
+        "local": "google/graphed-model.png",
+        "sha256": "5bf1bd33c7c76062ebbbdb67248f1a66bbb16faac2ed7f9557857e9af70b4314"
+      }
+    ]
+  },
+  "hyperparameters": {
+    "source": "https://developers.google.com/machine-learning/crash-course/linear-regression/hyperparameters",
+    "source_sha256": "ebdc3ad16b4ae979aa685c39b0fd28a6ab77885a92bec03f6cc22ca007fe590f",
+    "assets": [
+      {
+        "source": "https://developers.google.com/static/machine-learning/crash-course/linear-regression/images/correct-lr.png",
+        "local": "google/correct-lr.png",
+        "sha256": "a67cf5f79e73a60df8620dfe3aeb17f739808012d53d84ff23a3777b81618985"
+      },
+      {
+        "source": "https://developers.google.com/static/machine-learning/crash-course/linear-regression/images/small-lr.png",
+        "local": "google/small-lr.png",
+        "sha256": "d9d508652761e1eb0a28a1f61b94dea6e6ffed0113f76b16afa56a3a5a732318"
+      },
+      {
+        "source": "https://developers.google.com/static/machine-learning/crash-course/linear-regression/images/high-lr.png",
+        "local": "google/high-lr.png",
+        "sha256": "94c1f7b48b7b3a685f55ab4c09616194cb34326e950dab42a290cf5f38e18045"
+      },
+      {
+        "source": "https://developers.google.com/static/machine-learning/crash-course/linear-regression/images/increasing-loss.png",
+        "local": "google/increasing-loss.png",
+        "sha256": "2e1ac6a73f8508e1cea592d04f9b82c628c11dadfd271ea80e928f134353f926"
+      },
+      {
+        "source": "https://developers.google.com/static/machine-learning/crash-course/linear-regression/images/noisy-gradient.png",
+        "local": "google/noisy-gradient.png",
+        "sha256": "e37059f4b760875fc522f4027c9080c437431b612e5c04cf2a24535714607efd"
+      },
+      {
+        "source": "https://developers.google.com/static/machine-learning/crash-course/linear-regression/images/mini-batch-sgd.png",
+        "local": "google/mini-batch-sgd.png",
+        "sha256": "fd1631c0c2dc7a0f459250ecb41fb0d43580d00090e396f4227693504bc8f464"
+      },
+      {
+        "source": "https://developers.google.com/static/machine-learning/crash-course/linear-regression/images/batch-size.png",
+        "local": "google/batch-size.png",
+        "sha256": "fbd9d41e962cc302789f1c4942d8e9e0dacc8bbd73332256f4d498482b122537"
+      }
+    ]
+  },
+  "gradient-descent-exercise": {
+    "source": "https://developers.google.com/machine-learning/crash-course/linear-regression/gradient-descent-exercise",
+    "source_sha256": "fec34e31cab4917a7191c434c361d1652f929adbd84b30c2b1d5ce0d4ca5651b",
+    "assets": [],
+    "widget_source": "https://developers.google.com/frame/machine-learning/crash-course/linear-regression/gradient-descent-exercise_0446e1476b2aabf177500ba8e132ae28b508f7a0b1dc1689d624f1be0f146419.frame",
+    "widget_source_sha256": "b2c154feea86a754979d846866dc5fd2edd42895cf4fd280bd2761b41507cec4"
+  },
+  "test-your-knowledge": {
+    "source": "https://developers.google.com/machine-learning/crash-course/linear-regression/test-your-knowledge",
+    "source_sha256": "a6210c17d0988deca08b5b370b9e37369b4f2746159f9fd789a4cef08509f8ef",
+    "assets": [
+      {
+        "source": "https://developers.google.com/static/machine-learning/crash-course/linear-regression/images/badge.svg",
+        "local": "google/badge.svg",
+        "sha256": "620063c48a3971e398b74790b8295f3681c27780d03f63cb26e6b7af3e08a189"
+      }
+    ]
+  },
+  "fairness": {
+    "source": "https://developers.google.com/machine-learning/crash-course/fairness",
+    "source_sha256": "4ad79718ae500f82b644ce3fe2a1c3875f672bb2cbbac7ed6222afac973e6341",
+    "assets": []
+  },
+  "types-of-bias": {
+    "source": "https://developers.google.com/machine-learning/crash-course/fairness/types-of-bias",
+    "source_sha256": "199feee620befeae2620851b8c9339bc22fb794be3385c4ee9889e6d2524ff09",
+    "assets": []
+  },
+  "identifying-bias": {
+    "source": "https://developers.google.com/machine-learning/crash-course/fairness/identifying-bias",
+    "source_sha256": "ae560ca5ce1cc7b1ef32bace8cba33404d09e5e23f67f3defd34b41dc1a75761",
+    "assets": []
+  },
+  "mitigating-bias": {
+    "source": "https://developers.google.com/machine-learning/crash-course/fairness/mitigating-bias",
+    "source_sha256": "3e5cd2bd4810f98185eb175d657a26bec077ee0f3f271f901114311deb4ad228",
+    "assets": []
+  },
+  "evaluating-for-bias": {
+    "source": "https://developers.google.com/machine-learning/crash-course/fairness/evaluating-for-bias",
+    "source_sha256": "fd266fb25d373ee81eca55ae4185918fc4e2ab60aa42601c7af460be79f3a23c",
+    "assets": [
+      {
+        "source": "https://developers.google.com/static/machine-learning/crash-course/fairness/images/fairness_metrics_candidate_pool.png",
+        "local": "google/fairness_metrics_candidate_pool.png",
+        "sha256": "9a725d1c871221baa68852fb69a090e7f439025cf9f61503b31884ba4c8cf3ca"
+      }
+    ]
+  },
+  "counterfactual-fairness": {
+    "source": "https://developers.google.com/machine-learning/crash-course/fairness/counterfactual-fairness",
+    "source_sha256": "6945127d2ee621567cb1a659d3588d1d4142a77c501ecbd12cfcc483bb550bee",
+    "assets": [
+      {
+        "source": "https://developers.google.com/static/machine-learning/crash-course/fairness/images/fairness_metrics_counterfactual_candidate_pool.png",
+        "local": "google/fairness_metrics_counterfactual_candidate_pool.png",
+        "sha256": "e305ac258e5d3ea93577d8b7fa7ae87893ec3354e34eb7bf983f03068fa701fb"
+      },
+      {
+        "source": "https://developers.google.com/static/machine-learning/crash-course/fairness/images/fairness_metrics_counterfactual_satisfied.png",
+        "local": "google/fairness_metrics_counterfactual_satisfied.png",
+        "sha256": "a3b325726cf4baa7eaef9e34fd4dea06ec59b4b6300c1d8517c07032507cd4b5"
+      },
+      {
+        "source": "https://developers.google.com/static/machine-learning/crash-course/fairness/images/fairness_metrics_counterfactual_exercise_diagram.png",
+        "local": "google/fairness_metrics_counterfactual_exercise_diagram.png",
+        "sha256": "50de10e195ee3825b06b35a962bc0c4cce7475e4015a605cf9888fc7ea5fb88f"
+      }
+    ]
+  },
+  "quiz": {
+    "source": "https://developers.google.com/machine-learning/crash-course/linear-regression/quiz",
+    "source_sha256": "5e1a035b80f4961d962204caf07ed10a9c697e12927a2b5baa1f0e5b9acd878d",
+    "assets": [
+      {
+        "source": "https://developers.google.com/static/machine-learning/crash-course/linear-regression/images/test_your_knowledge_question_3_graph.png",
+        "local": "google/test_your_knowledge_question_3_graph.png",
+        "sha256": "618625ffe343292531d997c81192c5944b93b99a1a9830642223979ecac1c8ae"
+      }
+    ]
+  }
+}

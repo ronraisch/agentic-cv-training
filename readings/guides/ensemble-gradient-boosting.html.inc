@@ -1,0 +1,4 @@
+<!-- after-title -->
+<aside class="first-pass"><strong>Which mistake should the next tree fix?</strong>
+<p>For a target of 5 and a prediction of 3 the residual is 2. If the next tree predicts a correction of 2, a learning rate of 0.1 moves the ensemble to 3.2. Follow the residual plots, then see how <a href="../docs/reading/ml-trees-ensembles.html#xgboost-and-lightgbm">XGBoost and LightGBM search for splits</a>. Which candidate thresholds disappear if two distinct values land in one histogram bin?</p>
+<p>For <a href="../docs/reading/ml-trees-ensembles.html#voting-blending-and-stacking">stacking</a>, choose one training recording. Generate its predictions with a model fitted on other recordings. Why would using that recording during fitting give the next model misleading information?</p></aside>
