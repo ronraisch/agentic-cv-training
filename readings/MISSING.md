@@ -12,6 +12,10 @@ Packaging, deployment and face verification now have assigned offline readings. 
 
 The packaging path was reviewed as a unit. The CI/CD score covers the GitLab tutorials and the FastAPI deployment example together. Krasser selects and reports the threshold on the same pairs, so the reported accuracy is a tuning result.
 
+## Replacements still under review
+
+The [January comparison list](../docs/decisions/reading-candidates.md#fourth-export) tracks SVM kernels, XGBoost and LightGBM, density clustering, supervised projection, a standalone CNN introduction, PyTorch fine-tuning and general RAG. All seven need a qualified panel. The [review desk](../docs/decisions/reading-review.html#handoff) keeps them separate from the assigned sources.
+
 ## Earlier candidates
 
 | Topic | Candidate | Median | What is missing |

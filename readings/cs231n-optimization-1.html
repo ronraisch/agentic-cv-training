@@ -144,7 +144,10 @@ L = &amp; (L_0 + L_1 + L_2)/3
 </annotation></semantics></math></p>
 <p>When the functions of interest take a vector of numbers instead of a single number, we call the derivatives <strong>partial derivatives</strong>, and the gradient is simply the vector of partial derivatives in each dimension.</p>
 <p><a name='gradcompute'></a></p>
-<h3 id="computing-the-gradient">Computing the gradient</h3>
+<h3 id="computing-the-gradient">Computing the gradient</h3><!-- walkthrough -->
+<aside class="first-pass"><strong>Did the slope point the right way?</strong>
+<p>Revisit <a href="gradient-descent.html">gradient descent</a>. For loss w² at w = 2, compare the losses at 2.01 and 1.99. Their difference divided by 0.02 is 4, the same as the derivative 2w. Use this <a href="#computing-the-gradient-numerically-with-finite-differences">numerical check</a> on one weight before trusting a model update.</p></aside>
+<!-- /walkthrough -->
 <p>There are two ways to compute the gradient: A slow, approximate but easy way (<strong>numerical gradient</strong>), and a fast, exact but more error-prone way that requires calculus (<strong>analytic gradient</strong>). We will now present both.</p>
 <p><a name='numerical'></a></p>
 <h4 id="computing-the-gradient-numerically-with-finite-differences">Computing the gradient numerically with finite differences</h4>

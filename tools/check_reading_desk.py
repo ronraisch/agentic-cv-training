@@ -20,6 +20,35 @@ def check_target(href: str) -> None:
         assert unquote(target.fragment) in anchors(path), href
 
 
+def check_handoff(page: Page) -> None:
+    page.goto(DESK.as_uri() + "#handoff")
+    assert page.locator("#list button").count() == 13
+    for reading in (38, 46, 49, 50, 65, 75, 98):
+        if not page.locator("#list").is_visible():
+            page.click("#mobile")
+        page.click(f'[data-id="{reading}"]')
+        href = page.locator(".candidate h2 a").get_attribute("href")
+        assert href in page.locator(".card a").evaluate_all("links => links.map(a => a.href)")
+    assert page.evaluate("state.rows") == {}
+    page.goto(DESK.with_name("reading-previews.html").as_uri())
+    for href in page.locator("a").evaluate_all("links => links.map(a => a.href)"):
+        if "reading-review.html#reading-" not in href:
+            check_target(href)
+    for width in (390, 1240):
+        page.set_viewport_size({"width": width, "height": 840})
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+        for control in page.locator("select,input").all():
+            output = page.locator("article output")
+            before = output.all_text_contents()
+            options = control.locator("option").count()
+            if options:
+                control.select_option(index=options - 1 if width == 390 else 0)
+            else:
+                control.press("End" if width == 390 else "Home")
+            assert output.all_text_contents() != before, control.get_attribute("id")
+    page.set_viewport_size({"width": 390, "height": 840})
+
+
 def check_route(page: Page) -> None:
     page.goto(DESK.as_uri() + "#course")
     assert page.locator(".order-list").count() == 4
@@ -38,11 +67,11 @@ def check_route(page: Page) -> None:
       for (const d of document.querySelectorAll('.order-list')) d.open = true;
     }""")
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
-    page.locator(".finding [data-open='33']").click()
-    assert page.locator("h1").inner_text() == "Logistic regression"
+    page.locator(".finding [data-open='65']").click()
+    assert page.locator("h1").inner_text() == "Image convolutions"
     page.click("#back-route")
     assert page.locator(".order-list[open]").count() == 4
-    for batch, count in (("joint", 3), ("facts", 5)):
+    for batch, count in (("joint", 3), ("facts", 5), ("revisit", 7), ("handoff", 13)):
         page.click(f'[data-batch="{batch}"]')
         assert page.locator("#list button").count() == count
         page.click("#course")
@@ -58,7 +87,7 @@ def check_choices(page: Page) -> None:
         const omit = a.topic === 'Omit';
         if (a.title !== r.t || !topics.includes(a.topic) ||
             ![a.why,a.notes,a.check,a.lab,a.block,a.when].every(s=>s.trim()) ||
-            (omit ? a.pick || a.edit : !sources(r).includes(a.pick) || !edits.includes(a.edit)) ||
+            (omit ? a.pick || a.edit : !sources(r).includes(a.pick) || (a.pick !== "Find another source" && !edits.includes(a.edit))) ||
             !Number.isInteger(a.minutes) || (a.topic==='Core' ? a.minutes<=0 : a.minutes!==0))
           throw Error('Invalid proposal for '+r.t);
         document.querySelector('[data-id="'+r.i+'"]').click();
@@ -70,7 +99,7 @@ def check_choices(page: Page) -> None:
           const field = document.querySelector('input[name='+key+']:checked');
           if ((field?.value || '') !== a[key]) throw Error('Wrong '+key+' for '+r.t);
         }
-        if ($('notes').value !== a.notes || $('accept').disabled ||
+        if ($('notes').value !== a.notes || $('accept').disabled !== (a.pick === 'Find another source') ||
             $('meter').value || state.rows[r.i] || document.documentElement.scrollWidth > innerWidth)
           throw Error('Invalid draft for '+r.t);
       }
@@ -164,6 +193,7 @@ def main() -> None:
         page.set_default_timeout(5000)
         page.on("pageerror", lambda error: errors.append(str(error)))
         page.on("requestfailed", lambda req: errors.append(req.url))
+        check_handoff(page)
         check_route(page)
         check_choices(page)
         check_decisions(page)

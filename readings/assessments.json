@@ -2209,7 +2209,7 @@
   },
   "k-means.md": {
     "title": "K-means in depth",
-    "selected": true,
+    "selected": false,
     "median": 97,
     "reviews": [
       {
@@ -3115,7 +3115,7 @@
   },
   "uva-inception-resnet-densenet.md": {
     "title": "Inception, ResNet and DenseNet",
-    "selected": true,
+    "selected": false,
     "median": 94,
     "reviews": [
       {
@@ -3899,7 +3899,7 @@
   },
   "semisupervised-simclr.md": {
     "title": "Semi-supervised image classification using contrastive pretraining with SimCLR",
-    "selected": true,
+    "selected": false,
     "median": 93,
     "reviews": [
       {
@@ -16324,7 +16324,7 @@
   },
   "visual-receptive-field.html": {
     "title": "Masked convolutions and receptive fields",
-    "selected": true,
+    "selected": false,
     "median": 95,
     "reviews": [
       {

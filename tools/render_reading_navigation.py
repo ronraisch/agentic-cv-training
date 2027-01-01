@@ -98,7 +98,10 @@ def wiki_headers(root: Path, listing: str, paths: dict[str, str]) -> dict[str, s
     if goals:
         raise ValueError(f"Wiki entries outside the reading list: {sorted(goals)}")
     # Keep retired copies readable from the editorial desk without sequencing them.
-    for stem in ("contingent", "crawler"):
+    for stem in (
+        "contingent", "crawler", "k-means", "visual-receptive-field",
+        "uva-inception-resnet-densenet", "semisupervised-simclr",
+    ):
         if stem not in headers and (root / f"{stem}.html").is_file():
             headers[stem] = wiki_header("Archive", "Historical reference outside the reading route.")
     headers["README"] = wiki_header("Reading index", "")

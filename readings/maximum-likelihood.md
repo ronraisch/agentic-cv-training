@@ -129,66 +129,6 @@ theta, n_H / (n_H + n_T)
 (tensor(0.9713, requires_grad=True), 0.9713101437890875)
 ```
 
-**TensorFlow**
-
-``` python
-n_H = 8675309
-n_T = 256245
-theta = tf.Variable(0.5)
-lr = 1e-9
-for _ in range(100):
-    with tf.GradientTape() as t:
-        loss = -(n_H * tf.math.log(theta) + n_T * tf.math.log(1 - theta))
-    theta.assign_sub(lr * t.gradient(loss, theta))
-theta, n_H / (n_H + n_T)
-```
-
-``` text
-(<tf.Variable 'Variable:0' shape=() dtype=float32, numpy=0.9713100790977478>,
- 0.9713101437890875)
-```
-
-**JAX**
-
-``` python
-n_H = 8675309
-n_T = 256245
-theta = jnp.float32(0.5)
-
-def nll(theta):
-    return -(n_H * jnp.log(theta) + n_T * jnp.log(1 - theta))
-
-grad_nll = jax.grad(nll)
-lr = 1e-9
-for _ in range(100):
-    theta = theta - lr * grad_nll(theta)
-theta, n_H / (n_H + n_T)
-```
-
-``` text
-(Array(0.9713101, dtype=float32), 0.9713101437890875)
-```
-
-**MXNet**
-
-``` python
-n_H = 8675309
-n_T = 256245
-theta = mnp.array(0.5)
-theta.attach_grad()
-lr = 1e-9
-for _ in range(100):
-    with autograd.record():
-        loss = -(n_H * mnp.log(theta) + n_T * mnp.log(1 - theta))
-    loss.backward()
-    theta -= lr * theta.grad
-theta, n_H / (n_H + n_T)
-```
-
-``` text
-(array(0.9713101), 0.9713101437890875)
-```
-
 Gradient descent lands on $`0.9713`$, matching the observed frequency to all printed digits. The learning rate $`10^{-9}`$ looks tiny, and summing the loss forces it on us: the gradient of a loss summed over nearly nine million flips carries a factor of $`n`$, so the largest stable step size shrinks in proportion ([Section 23.1.2](https://d2l.ai/chapter_mdl-optimization/mdl-gradient-based-optimization.html#sec-mdl-quadratic-model)). This is why minibatch losses throughout this book average over examples rather than summing them.
 
 Taking the logarithm also gives the gradient a clean additive form,
@@ -406,67 +346,6 @@ print(f'mean score {s.mean():.3f}, variance of score {s.var():.3f}, '
 
 ``` text
 mean score 0.004, variance of score 0.498, -mean curvature 0.502
-```
-
-**TensorFlow**
-
-``` python
-x = tf.constant(np.random.default_rng().standard_cauchy(10_000),
-                tf.float32)  # theta* = 0
-theta = tf.Variable(tf.zeros_like(x))  # one copy of theta per example
-with tf.GradientTape() as outer:
-    with tf.GradientTape() as inner:
-        log_p = -tf.math.log1p((x - theta)**2) - np.log(np.pi)
-    s = inner.gradient(log_p, theta)  # per-example score
-h = outer.gradient(s, theta)  # per-example curvature
-print(f'mean score {tf.reduce_mean(s):.3f}, '
-      f'variance of score {tf.math.reduce_variance(s):.3f}, '
-      f'-mean curvature {-tf.reduce_mean(h):.3f}')
-```
-
-``` text
-mean score -0.001, variance of score 0.504, -mean curvature 0.500
-```
-
-**JAX**
-
-``` python
-def log_p(theta, x):  # log density of the Cauchy location model
-    return -jnp.log1p((x - theta)**2) - jnp.log(jnp.pi)
-
-x = np.random.default_rng().standard_cauchy(10_000)  # theta* = 0
-score = jax.vmap(jax.grad(log_p), in_axes=(None, 0))
-curv = jax.vmap(jax.grad(jax.grad(log_p)), in_axes=(None, 0))
-s, h = score(0.0, x), curv(0.0, x)
-print(f'mean score {s.mean():.3f}, variance of score {s.var():.3f}, '
-      f'-mean curvature {-h.mean():.3f}')
-```
-
-``` text
-mean score 0.003, variance of score 0.495, -mean curvature 0.499
-```
-
-**MXNet**
-
-``` python
-def score(theta, x):  # per-example score of the Cauchy location model
-    theta = theta.copy()
-    theta.attach_grad()
-    with autograd.record():
-        log_p = -mnp.log1p((x - theta)**2) - np.log(np.pi)
-    log_p.backward()
-    return theta.grad
-
-x = mnp.array(np.random.default_rng().standard_cauchy(10_000))  # theta* = 0
-theta, eps = mnp.zeros_like(x), 1e-3
-s = score(theta, x)
-h = (score(theta + eps, x) - score(theta - eps, x)) / (2 * eps)  # curvature
-print(f'mean score {s.mean():.3f}, variance of score {s.var():.3f}, '
-      f'-mean curvature {-h.mean():.3f}')
-```
-
-``` text
-mean score -0.015, variance of score 0.496, -mean curvature 0.502
 ```
 
 **PyTorch**

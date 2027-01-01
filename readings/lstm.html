@@ -17,21 +17,13 @@ figcaption{font-size:.93em;color:#354c5d}figure{margin:1.5em auto}figure img{dis
 <p><a name="sec_lstm"></a></p>
 <p>Shortly after the first Elman-style RNNs were trained using backpropagation [<code>elman1990finding</code>], the problems of learning long-term dependencies (owing to vanishing and exploding gradients) became salient, with Bengio and Hochreiter discussing the problem [<code>bengio1994learning,Hochreiter.Bengio.Frasconi.ea.2001</code>]. Hochreiter had articulated this problem as early as 1991 in his Master's thesis, although the results were not widely known because the thesis was written in German. While gradient clipping helps with exploding gradients, handling vanishing gradients appears to require a more elaborate solution. One of the first and most successful techniques for addressing vanishing gradients came in the form of the long short-term memory (LSTM) model due to [<code>Hochreiter.Schmidhuber.1997</code>]. LSTMs resemble standard recurrent neural networks but here each ordinary recurrent node is replaced by a <em>memory cell</em>. Each memory cell contains an <em>internal state</em>, i.e., a node with a self-connected recurrent edge of fixed weight 1, ensuring that the gradient can pass across many time steps without vanishing or exploding.</p>
 <p>The term "long short-term memory" comes from the following intuition. Simple recurrent neural networks have <em>long-term memory</em> in the form of weights. The weights change slowly during training, encoding general knowledge about the data. They also have <em>short-term memory</em> in the form of ephemeral activations, which pass from each node to successive nodes. The LSTM model introduces an intermediate type of storage via the memory cell. A memory cell is a composite unit, built from simpler nodes in a specific connectivity pattern, with the novel inclusion of multiplicative nodes.</p>
-<details><summary>Notebook setup</summary><div class="sourceCode" id="cb1"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="op">%</span>load_ext d2lbook.tab</span>
-<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>tab.interact_select([<span class="st">&#39;mxnet&#39;</span>, <span class="st">&#39;pytorch&#39;</span>, <span class="st">&#39;tensorflow&#39;</span>, <span class="st">&#39;jax&#39;</span>])</span></code></pre></div></details>
-<p class="framework">MXNet</p><div class="sourceCode" id="cb2"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> d2l <span class="im">import</span> mxnet <span class="im">as</span> d2l</span>
-<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> mxnet <span class="im">import</span> np, npx</span>
-<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> mxnet.gluon <span class="im">import</span> rnn</span>
-<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>npx.set_np()</span></code></pre></div>
-<p class="framework">PyTorch</p><div class="sourceCode" id="cb3"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> d2l <span class="im">import</span> torch <span class="im">as</span> d2l</span>
+
+
+<details><summary>PyTorch notebook setup</summary><div class="sourceCode" id="cb3"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> d2l <span class="im">import</span> torch <span class="im">as</span> d2l</span>
 <span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> torch</span>
-<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> torch <span class="im">import</span> nn</span></code></pre></div>
-<p class="framework">TensorFlow</p><div class="sourceCode" id="cb4"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> d2l <span class="im">import</span> tensorflow <span class="im">as</span> d2l</span>
-<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> tensorflow <span class="im">as</span> tf</span></code></pre></div>
-<p class="framework">JAX</p><div class="sourceCode" id="cb5"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> d2l <span class="im">import</span> jax <span class="im">as</span> d2l</span>
-<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> flax <span class="im">import</span> linen <span class="im">as</span> nn</span>
-<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> jax</span>
-<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> jax <span class="im">import</span> numpy <span class="im">as</span> jnp</span></code></pre></div>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> torch <span class="im">import</span> nn</span></code></pre></div></details>
+
+
 <h2 id="gated-memory-cell">Gated Memory Cell</h2>
 <p>Each memory cell is equipped with an <em>internal state</em> and a number of multiplicative gates that determine whether (i) a given input should impact the internal state (the <em>input gate</em>), (ii) the internal state should be flushed to <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0</mn><annotation encoding="application/x-tex">0</annotation></semantics></math> (the <em>forget gate</em>), and (iii) the internal state of a given neuron should be allowed to impact the cell's output (the <em>output</em> gate).</p>
 <h3 id="gated-hidden-state">Gated Hidden State</h3>
@@ -70,138 +62,59 @@ figcaption{font-size:.93em;color:#354c5d}figure{margin:1.5em auto}figure img{dis
 <p>Now let's implement an LSTM from scratch. As same as the experiments in <a href="https://github.com/d2l-ai/d2l-en/blob/23d7a5aecceee57d1292c56e90cce307f183bb0a/chapter_recurrent-neural-networks/rnn-scratch.md">rnn scratch ↗</a>, we first load <em>The Time Machine</em> dataset.</p>
 <h3 id="initializing-model-parameters"><strong>Initializing Model Parameters</strong></h3>
 <p>Next, we need to define and initialize the model parameters. As previously, the hyperparameter <code>num_hiddens</code> dictates the number of hidden units. We initialize weights following a Gaussian distribution with 0.01 standard deviation, and we set the biases to 0.</p>
-<p class="framework">PyTorch, MXNet, TensorFlow</p><div class="sourceCode" id="cb6"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> LSTMScratch(d2l.Module):</span>
-<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> <span class="fu">__init__</span>(<span class="va">self</span>, num_inputs, num_hiddens, sigma<span class="op">=</span><span class="fl">0.01</span>):</span>
-<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>        <span class="bu">super</span>().<span class="fu">__init__</span>()</span>
-<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>        <span class="va">self</span>.save_hyperparameters()</span>
-<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> tab.selected(<span class="st">&#39;mxnet&#39;</span>):</span>
-<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a>            init_weight <span class="op">=</span> <span class="kw">lambda</span> <span class="op">*</span>shape: d2l.randn(<span class="op">*</span>shape) <span class="op">*</span> sigma</span>
-<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a>            triple <span class="op">=</span> <span class="kw">lambda</span>: (init_weight(num_inputs, num_hiddens),</span>
-<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a>                              init_weight(num_hiddens, num_hiddens),</span>
-<span id="cb6-11"><a href="#cb6-11" aria-hidden="true" tabindex="-1"></a>                              d2l.zeros(num_hiddens))</span>
-<span id="cb6-12"><a href="#cb6-12" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> tab.selected(<span class="st">&#39;pytorch&#39;</span>):</span>
-<span id="cb6-13"><a href="#cb6-13" aria-hidden="true" tabindex="-1"></a>            init_weight <span class="op">=</span> <span class="kw">lambda</span> <span class="op">*</span>shape: nn.Parameter(d2l.randn(<span class="op">*</span>shape) <span class="op">*</span> sigma)</span>
-<span id="cb6-14"><a href="#cb6-14" aria-hidden="true" tabindex="-1"></a>            triple <span class="op">=</span> <span class="kw">lambda</span>: (init_weight(num_inputs, num_hiddens),</span>
-<span id="cb6-15"><a href="#cb6-15" aria-hidden="true" tabindex="-1"></a>                              init_weight(num_hiddens, num_hiddens),</span>
-<span id="cb6-16"><a href="#cb6-16" aria-hidden="true" tabindex="-1"></a>                              nn.Parameter(d2l.zeros(num_hiddens)))</span>
-<span id="cb6-17"><a href="#cb6-17" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> tab.selected(<span class="st">&#39;tensorflow&#39;</span>):</span>
-<span id="cb6-18"><a href="#cb6-18" aria-hidden="true" tabindex="-1"></a>            init_weight <span class="op">=</span> <span class="kw">lambda</span> <span class="op">*</span>shape: tf.Variable(d2l.normal(shape) <span class="op">*</span> sigma)</span>
-<span id="cb6-19"><a href="#cb6-19" aria-hidden="true" tabindex="-1"></a>            triple <span class="op">=</span> <span class="kw">lambda</span>: (init_weight(num_inputs, num_hiddens),</span>
-<span id="cb6-20"><a href="#cb6-20" aria-hidden="true" tabindex="-1"></a>                              init_weight(num_hiddens, num_hiddens),</span>
-<span id="cb6-21"><a href="#cb6-21" aria-hidden="true" tabindex="-1"></a>                              tf.Variable(d2l.zeros(num_hiddens)))</span>
-<span id="cb6-22"><a href="#cb6-22" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-23"><a href="#cb6-23" aria-hidden="true" tabindex="-1"></a>        <span class="va">self</span>.W_xi, <span class="va">self</span>.W_hi, <span class="va">self</span>.b_i <span class="op">=</span> triple()  <span class="co"># Input gate</span></span>
-<span id="cb6-24"><a href="#cb6-24" aria-hidden="true" tabindex="-1"></a>        <span class="va">self</span>.W_xf, <span class="va">self</span>.W_hf, <span class="va">self</span>.b_f <span class="op">=</span> triple()  <span class="co"># Forget gate</span></span>
-<span id="cb6-25"><a href="#cb6-25" aria-hidden="true" tabindex="-1"></a>        <span class="va">self</span>.W_xo, <span class="va">self</span>.W_ho, <span class="va">self</span>.b_o <span class="op">=</span> triple()  <span class="co"># Output gate</span></span>
-<span id="cb6-26"><a href="#cb6-26" aria-hidden="true" tabindex="-1"></a>        <span class="va">self</span>.W_xc, <span class="va">self</span>.W_hc, <span class="va">self</span>.b_c <span class="op">=</span> triple()  <span class="co"># Input node</span></span></code></pre></div>
-<p class="framework">JAX</p><div class="sourceCode" id="cb7"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> LSTMScratch(d2l.Module):</span>
-<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>    num_inputs: <span class="bu">int</span></span>
-<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>    num_hiddens: <span class="bu">int</span></span>
-<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>    sigma: <span class="bu">float</span> <span class="op">=</span> <span class="fl">0.01</span></span>
-<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> setup(<span class="va">self</span>):</span>
-<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a>        init_weight <span class="op">=</span> <span class="kw">lambda</span> name, shape: <span class="va">self</span>.param(name,</span>
-<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a>                                                     nn.initializers.normal(<span class="va">self</span>.sigma),</span>
-<span id="cb7-10"><a href="#cb7-10" aria-hidden="true" tabindex="-1"></a>                                                     shape)</span>
-<span id="cb7-11"><a href="#cb7-11" aria-hidden="true" tabindex="-1"></a>        triple <span class="op">=</span> <span class="kw">lambda</span> name : (</span>
-<span id="cb7-12"><a href="#cb7-12" aria-hidden="true" tabindex="-1"></a>            init_weight(<span class="ss">f&#39;W_x</span><span class="sc">{</span>name<span class="sc">}</span><span class="ss">&#39;</span>, (<span class="va">self</span>.num_inputs, <span class="va">self</span>.num_hiddens)),</span>
-<span id="cb7-13"><a href="#cb7-13" aria-hidden="true" tabindex="-1"></a>            init_weight(<span class="ss">f&#39;W_h</span><span class="sc">{</span>name<span class="sc">}</span><span class="ss">&#39;</span>, (<span class="va">self</span>.num_hiddens, <span class="va">self</span>.num_hiddens)),</span>
-<span id="cb7-14"><a href="#cb7-14" aria-hidden="true" tabindex="-1"></a>            <span class="va">self</span>.param(<span class="ss">f&#39;b_</span><span class="sc">{</span>name<span class="sc">}</span><span class="ss">&#39;</span>, nn.initializers.zeros, (<span class="va">self</span>.num_hiddens)))</span>
-<span id="cb7-15"><a href="#cb7-15" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb7-16"><a href="#cb7-16" aria-hidden="true" tabindex="-1"></a>        <span class="va">self</span>.W_xi, <span class="va">self</span>.W_hi, <span class="va">self</span>.b_i <span class="op">=</span> triple(<span class="st">&#39;i&#39;</span>)  <span class="co"># Input gate</span></span>
-<span id="cb7-17"><a href="#cb7-17" aria-hidden="true" tabindex="-1"></a>        <span class="va">self</span>.W_xf, <span class="va">self</span>.W_hf, <span class="va">self</span>.b_f <span class="op">=</span> triple(<span class="st">&#39;f&#39;</span>)  <span class="co"># Forget gate</span></span>
-<span id="cb7-18"><a href="#cb7-18" aria-hidden="true" tabindex="-1"></a>        <span class="va">self</span>.W_xo, <span class="va">self</span>.W_ho, <span class="va">self</span>.b_o <span class="op">=</span> triple(<span class="st">&#39;o&#39;</span>)  <span class="co"># Output gate</span></span>
-<span id="cb7-19"><a href="#cb7-19" aria-hidden="true" tabindex="-1"></a>        <span class="va">self</span>.W_xc, <span class="va">self</span>.W_hc, <span class="va">self</span>.b_c <span class="op">=</span> triple(<span class="st">&#39;c&#39;</span>)  <span class="co"># Input node</span></span></code></pre></div>
+<div class="sourceCode" id="cb6"><pre class="sourceCode python"><code class="sourceCode python">class LSTMScratch(d2l.Module):
+    def __init__(self, num_inputs, num_hiddens, sigma=0.01):
+        super().__init__()
+        self.save_hyperparameters()
+
+        init_weight = lambda *shape: nn.Parameter(d2l.randn(*shape) * sigma)
+        triple = lambda: (init_weight(num_inputs, num_hiddens),
+                          init_weight(num_hiddens, num_hiddens),
+                          nn.Parameter(d2l.zeros(num_hiddens)))
+
+        self.W_xi, self.W_hi, self.b_i = triple()  # Input gate
+        self.W_xf, self.W_hf, self.b_f = triple()  # Forget gate
+        self.W_xo, self.W_ho, self.b_o = triple()  # Output gate
+        self.W_xc, self.W_hc, self.b_c = triple()  # Input node</code></pre></div>
+
 <p><strong>pytorch, mxnet, tensorflow</strong> <strong>The actual model</strong> is defined as described above, consisting of three gates and an input node. Note that only the hidden state is passed to the output layer.</p>
 <p><strong>jax</strong> <strong>The actual model</strong> is defined as described above, consisting of three gates and an input node. Note that only the hidden state is passed to the output layer. A long for-loop in the <code>forward</code> method will result in an extremely long JIT compilation time for the first run. As a solution to this, instead of using a for-loop to update the state with every time step, JAX has <code>jax.lax.scan</code> utility transformation to achieve the same behavior. It takes in an initial state called <code>carry</code> and an <code>inputs</code> array which is scanned on its leading axis. The <code>scan</code> transformation ultimately returns the final state and the stacked outputs as expected.</p>
-<p class="framework">PyTorch, MXNet, TensorFlow</p><div class="sourceCode" id="cb8"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a><span class="at">@d2l.add_to_class</span>(LSTMScratch)</span>
-<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> forward(<span class="va">self</span>, inputs, H_C<span class="op">=</span><span class="va">None</span>):</span>
-<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> H_C <span class="kw">is</span> <span class="va">None</span>:</span>
-<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a>        <span class="co"># Initial state with shape: (batch_size, num_hiddens)</span></span>
-<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> tab.selected(<span class="st">&#39;mxnet&#39;</span>):</span>
-<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a>            H <span class="op">=</span> d2l.zeros((inputs.shape[<span class="dv">1</span>], <span class="va">self</span>.num_hiddens),</span>
-<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a>                          ctx<span class="op">=</span>inputs.ctx)</span>
-<span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a>            C <span class="op">=</span> d2l.zeros((inputs.shape[<span class="dv">1</span>], <span class="va">self</span>.num_hiddens),</span>
-<span id="cb8-10"><a href="#cb8-10" aria-hidden="true" tabindex="-1"></a>                          ctx<span class="op">=</span>inputs.ctx)</span>
-<span id="cb8-11"><a href="#cb8-11" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> tab.selected(<span class="st">&#39;pytorch&#39;</span>):</span>
-<span id="cb8-12"><a href="#cb8-12" aria-hidden="true" tabindex="-1"></a>            H <span class="op">=</span> d2l.zeros((inputs.shape[<span class="dv">1</span>], <span class="va">self</span>.num_hiddens),</span>
-<span id="cb8-13"><a href="#cb8-13" aria-hidden="true" tabindex="-1"></a>                          device<span class="op">=</span>inputs.device)</span>
-<span id="cb8-14"><a href="#cb8-14" aria-hidden="true" tabindex="-1"></a>            C <span class="op">=</span> d2l.zeros((inputs.shape[<span class="dv">1</span>], <span class="va">self</span>.num_hiddens),</span>
-<span id="cb8-15"><a href="#cb8-15" aria-hidden="true" tabindex="-1"></a>                          device<span class="op">=</span>inputs.device)</span>
-<span id="cb8-16"><a href="#cb8-16" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> tab.selected(<span class="st">&#39;tensorflow&#39;</span>):</span>
-<span id="cb8-17"><a href="#cb8-17" aria-hidden="true" tabindex="-1"></a>            H <span class="op">=</span> d2l.zeros((inputs.shape[<span class="dv">1</span>], <span class="va">self</span>.num_hiddens))</span>
-<span id="cb8-18"><a href="#cb8-18" aria-hidden="true" tabindex="-1"></a>            C <span class="op">=</span> d2l.zeros((inputs.shape[<span class="dv">1</span>], <span class="va">self</span>.num_hiddens))</span>
-<span id="cb8-19"><a href="#cb8-19" aria-hidden="true" tabindex="-1"></a>    <span class="cf">else</span>:</span>
-<span id="cb8-20"><a href="#cb8-20" aria-hidden="true" tabindex="-1"></a>        H, C <span class="op">=</span> H_C</span>
-<span id="cb8-21"><a href="#cb8-21" aria-hidden="true" tabindex="-1"></a>    outputs <span class="op">=</span> []</span>
-<span id="cb8-22"><a href="#cb8-22" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> X <span class="kw">in</span> inputs:</span>
-<span id="cb8-23"><a href="#cb8-23" aria-hidden="true" tabindex="-1"></a>        I <span class="op">=</span> d2l.sigmoid(d2l.matmul(X, <span class="va">self</span>.W_xi) <span class="op">+</span></span>
-<span id="cb8-24"><a href="#cb8-24" aria-hidden="true" tabindex="-1"></a>                        d2l.matmul(H, <span class="va">self</span>.W_hi) <span class="op">+</span> <span class="va">self</span>.b_i)</span>
-<span id="cb8-25"><a href="#cb8-25" aria-hidden="true" tabindex="-1"></a>        F <span class="op">=</span> d2l.sigmoid(d2l.matmul(X, <span class="va">self</span>.W_xf) <span class="op">+</span></span>
-<span id="cb8-26"><a href="#cb8-26" aria-hidden="true" tabindex="-1"></a>                        d2l.matmul(H, <span class="va">self</span>.W_hf) <span class="op">+</span> <span class="va">self</span>.b_f)</span>
-<span id="cb8-27"><a href="#cb8-27" aria-hidden="true" tabindex="-1"></a>        O <span class="op">=</span> d2l.sigmoid(d2l.matmul(X, <span class="va">self</span>.W_xo) <span class="op">+</span></span>
-<span id="cb8-28"><a href="#cb8-28" aria-hidden="true" tabindex="-1"></a>                        d2l.matmul(H, <span class="va">self</span>.W_ho) <span class="op">+</span> <span class="va">self</span>.b_o)</span>
-<span id="cb8-29"><a href="#cb8-29" aria-hidden="true" tabindex="-1"></a>        C_tilde <span class="op">=</span> d2l.tanh(d2l.matmul(X, <span class="va">self</span>.W_xc) <span class="op">+</span></span>
-<span id="cb8-30"><a href="#cb8-30" aria-hidden="true" tabindex="-1"></a>                           d2l.matmul(H, <span class="va">self</span>.W_hc) <span class="op">+</span> <span class="va">self</span>.b_c)</span>
-<span id="cb8-31"><a href="#cb8-31" aria-hidden="true" tabindex="-1"></a>        C <span class="op">=</span> F <span class="op">*</span> C <span class="op">+</span> I <span class="op">*</span> C_tilde</span>
-<span id="cb8-32"><a href="#cb8-32" aria-hidden="true" tabindex="-1"></a>        H <span class="op">=</span> O <span class="op">*</span> d2l.tanh(C)</span>
-<span id="cb8-33"><a href="#cb8-33" aria-hidden="true" tabindex="-1"></a>        outputs.append(H)</span>
-<span id="cb8-34"><a href="#cb8-34" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> outputs, (H, C)</span></code></pre></div>
-<p class="framework">JAX</p><div class="sourceCode" id="cb9"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a><span class="at">@d2l.add_to_class</span>(LSTMScratch)</span>
-<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> forward(<span class="va">self</span>, inputs, H_C<span class="op">=</span><span class="va">None</span>):</span>
-<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Use lax.scan primitive instead of looping over the</span></span>
-<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a>    <span class="co"># inputs, since scan saves time in jit compilation.</span></span>
-<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> scan_fn(carry, X):</span>
-<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a>        H, C <span class="op">=</span> carry</span>
-<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a>        I <span class="op">=</span> d2l.sigmoid(d2l.matmul(X, <span class="va">self</span>.W_xi) <span class="op">+</span> (</span>
-<span id="cb9-9"><a href="#cb9-9" aria-hidden="true" tabindex="-1"></a>            d2l.matmul(H, <span class="va">self</span>.W_hi)) <span class="op">+</span> <span class="va">self</span>.b_i)</span>
-<span id="cb9-10"><a href="#cb9-10" aria-hidden="true" tabindex="-1"></a>        F <span class="op">=</span> d2l.sigmoid(d2l.matmul(X, <span class="va">self</span>.W_xf) <span class="op">+</span></span>
-<span id="cb9-11"><a href="#cb9-11" aria-hidden="true" tabindex="-1"></a>                        d2l.matmul(H, <span class="va">self</span>.W_hf) <span class="op">+</span> <span class="va">self</span>.b_f)</span>
-<span id="cb9-12"><a href="#cb9-12" aria-hidden="true" tabindex="-1"></a>        O <span class="op">=</span> d2l.sigmoid(d2l.matmul(X, <span class="va">self</span>.W_xo) <span class="op">+</span></span>
-<span id="cb9-13"><a href="#cb9-13" aria-hidden="true" tabindex="-1"></a>                        d2l.matmul(H, <span class="va">self</span>.W_ho) <span class="op">+</span> <span class="va">self</span>.b_o)</span>
-<span id="cb9-14"><a href="#cb9-14" aria-hidden="true" tabindex="-1"></a>        C_tilde <span class="op">=</span> d2l.tanh(d2l.matmul(X, <span class="va">self</span>.W_xc) <span class="op">+</span></span>
-<span id="cb9-15"><a href="#cb9-15" aria-hidden="true" tabindex="-1"></a>                           d2l.matmul(H, <span class="va">self</span>.W_hc) <span class="op">+</span> <span class="va">self</span>.b_c)</span>
-<span id="cb9-16"><a href="#cb9-16" aria-hidden="true" tabindex="-1"></a>        C <span class="op">=</span> F <span class="op">*</span> C <span class="op">+</span> I <span class="op">*</span> C_tilde</span>
-<span id="cb9-17"><a href="#cb9-17" aria-hidden="true" tabindex="-1"></a>        H <span class="op">=</span> O <span class="op">*</span> d2l.tanh(C)</span>
-<span id="cb9-18"><a href="#cb9-18" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> (H, C), H  <span class="co"># return carry, y</span></span>
-<span id="cb9-19"><a href="#cb9-19" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb9-20"><a href="#cb9-20" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> H_C <span class="kw">is</span> <span class="va">None</span>:</span>
-<span id="cb9-21"><a href="#cb9-21" aria-hidden="true" tabindex="-1"></a>        batch_size <span class="op">=</span> inputs.shape[<span class="dv">1</span>]</span>
-<span id="cb9-22"><a href="#cb9-22" aria-hidden="true" tabindex="-1"></a>        carry <span class="op">=</span> jnp.zeros((batch_size, <span class="va">self</span>.num_hiddens)), <span class="op">\</span></span>
-<span id="cb9-23"><a href="#cb9-23" aria-hidden="true" tabindex="-1"></a>                jnp.zeros((batch_size, <span class="va">self</span>.num_hiddens))</span>
-<span id="cb9-24"><a href="#cb9-24" aria-hidden="true" tabindex="-1"></a>    <span class="cf">else</span>:</span>
-<span id="cb9-25"><a href="#cb9-25" aria-hidden="true" tabindex="-1"></a>        carry <span class="op">=</span> H_C</span>
-<span id="cb9-26"><a href="#cb9-26" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb9-27"><a href="#cb9-27" aria-hidden="true" tabindex="-1"></a>    <span class="co"># scan takes the scan_fn, initial carry state, xs with leading axis to be scanned</span></span>
-<span id="cb9-28"><a href="#cb9-28" aria-hidden="true" tabindex="-1"></a>    carry, outputs <span class="op">=</span> jax.lax.scan(scan_fn, carry, inputs)</span>
-<span id="cb9-29"><a href="#cb9-29" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> outputs, carry</span></code></pre></div>
+<div class="sourceCode" id="cb8"><pre class="sourceCode python"><code class="sourceCode python">@d2l.add_to_class(LSTMScratch)
+def forward(self, inputs, H_C=None):
+    if H_C is None:
+        # Initial state with shape: (batch_size, num_hiddens)
+        H = d2l.zeros((inputs.shape[1], self.num_hiddens),
+                      device=inputs.device)
+        C = d2l.zeros((inputs.shape[1], self.num_hiddens),
+                      device=inputs.device)
+    else:
+        H, C = H_C
+    outputs = []
+    for X in inputs:
+        I = d2l.sigmoid(d2l.matmul(X, self.W_xi) +
+                        d2l.matmul(H, self.W_hi) + self.b_i)
+        F = d2l.sigmoid(d2l.matmul(X, self.W_xf) +
+                        d2l.matmul(H, self.W_hf) + self.b_f)
+        O = d2l.sigmoid(d2l.matmul(X, self.W_xo) +
+                        d2l.matmul(H, self.W_ho) + self.b_o)
+        C_tilde = d2l.tanh(d2l.matmul(X, self.W_xc) +
+                           d2l.matmul(H, self.W_hc) + self.b_c)
+        C = F * C + I * C_tilde
+        H = O * d2l.tanh(C)
+        outputs.append(H)
+    return outputs, (H, C)</code></pre></div>
+
 <h3 id="training-and-prediction"><strong>Training</strong> and Prediction</h3>
 <p>Let's train an LSTM model by instantiating the <code>RNNLMScratch</code> class from <a href="https://github.com/d2l-ai/d2l-en/blob/23d7a5aecceee57d1292c56e90cce307f183bb0a/chapter_recurrent-neural-networks/rnn-scratch.md">rnn scratch ↗</a>.</p>
-<p class="framework">all</p><div class="sourceCode" id="cb10"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>data <span class="op">=</span> d2l.TimeMachine(batch_size<span class="op">=</span><span class="dv">1024</span>, num_steps<span class="op">=</span><span class="dv">32</span>)</span>
-<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> tab.selected(<span class="st">&#39;mxnet&#39;</span>, <span class="st">&#39;pytorch&#39;</span>, <span class="st">&#39;jax&#39;</span>):</span>
-<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a>    lstm <span class="op">=</span> LSTMScratch(num_inputs<span class="op">=</span><span class="bu">len</span>(data.vocab), num_hiddens<span class="op">=</span><span class="dv">32</span>)</span>
-<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a>    model <span class="op">=</span> d2l.RNNLMScratch(lstm, vocab_size<span class="op">=</span><span class="bu">len</span>(data.vocab), lr<span class="op">=</span><span class="dv">4</span>)</span>
-<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a>    trainer <span class="op">=</span> d2l.Trainer(max_epochs<span class="op">=</span><span class="dv">50</span>, gradient_clip_val<span class="op">=</span><span class="dv">1</span>, num_gpus<span class="op">=</span><span class="dv">1</span>)</span>
-<span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> tab.selected(<span class="st">&#39;tensorflow&#39;</span>):</span>
-<span id="cb10-8"><a href="#cb10-8" aria-hidden="true" tabindex="-1"></a>    <span class="cf">with</span> d2l.try_gpu():</span>
-<span id="cb10-9"><a href="#cb10-9" aria-hidden="true" tabindex="-1"></a>        lstm <span class="op">=</span> LSTMScratch(num_inputs<span class="op">=</span><span class="bu">len</span>(data.vocab), num_hiddens<span class="op">=</span><span class="dv">32</span>)</span>
-<span id="cb10-10"><a href="#cb10-10" aria-hidden="true" tabindex="-1"></a>        model <span class="op">=</span> d2l.RNNLMScratch(lstm, vocab_size<span class="op">=</span><span class="bu">len</span>(data.vocab), lr<span class="op">=</span><span class="dv">4</span>)</span>
-<span id="cb10-11"><a href="#cb10-11" aria-hidden="true" tabindex="-1"></a>    trainer <span class="op">=</span> d2l.Trainer(max_epochs<span class="op">=</span><span class="dv">50</span>, gradient_clip_val<span class="op">=</span><span class="dv">1</span>)</span>
-<span id="cb10-12"><a href="#cb10-12" aria-hidden="true" tabindex="-1"></a>trainer.fit(model, data)</span></code></pre></div>
+<div class="sourceCode" id="cb10"><pre class="sourceCode python"><code class="sourceCode python">data = d2l.TimeMachine(batch_size=1024, num_steps=32)
+lstm = LSTMScratch(num_inputs=len(data.vocab), num_hiddens=32)
+model = d2l.RNNLMScratch(lstm, vocab_size=len(data.vocab), lr=4)
+trainer = d2l.Trainer(max_epochs=50, gradient_clip_val=1, num_gpus=1)
+trainer.fit(model, data)</code></pre></div>
 <h2 id="concise-implementation"><strong>Concise Implementation</strong></h2>
 <p>Using high-level APIs, we can directly instantiate an LSTM model. This encapsulates all the configuration details that we made explicit above. The code is significantly faster as it uses compiled operators rather than Python for many details that we spelled out before.</p>
-<p class="framework">MXNet</p><div class="sourceCode" id="cb11"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> LSTM(d2l.RNN):</span>
-<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> <span class="fu">__init__</span>(<span class="va">self</span>, num_hiddens):</span>
-<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a>        d2l.Module.<span class="fu">__init__</span>(<span class="va">self</span>)</span>
-<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a>        <span class="va">self</span>.save_hyperparameters()</span>
-<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a>        <span class="va">self</span>.rnn <span class="op">=</span> rnn.LSTM(num_hiddens)</span>
-<span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb11-8"><a href="#cb11-8" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> forward(<span class="va">self</span>, inputs, H_C<span class="op">=</span><span class="va">None</span>):</span>
-<span id="cb11-9"><a href="#cb11-9" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> H_C <span class="kw">is</span> <span class="va">None</span>: H_C <span class="op">=</span> <span class="va">self</span>.rnn.begin_state(</span>
-<span id="cb11-10"><a href="#cb11-10" aria-hidden="true" tabindex="-1"></a>            inputs.shape[<span class="dv">1</span>], ctx<span class="op">=</span>inputs.ctx)</span>
-<span id="cb11-11"><a href="#cb11-11" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="va">self</span>.rnn(inputs, H_C)</span></code></pre></div>
-<p class="framework">PyTorch</p><div class="sourceCode" id="cb12"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> LSTM(d2l.RNN):</span>
+
+<div class="sourceCode" id="cb12"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> LSTM(d2l.RNN):</span>
 <span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> <span class="fu">__init__</span>(<span class="va">self</span>, num_inputs, num_hiddens):</span>
 <span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a>        d2l.Module.<span class="fu">__init__</span>(<span class="va">self</span>)</span>
 <span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a>        <span class="va">self</span>.save_hyperparameters()</span>
@@ -209,46 +122,14 @@ figcaption{font-size:.93em;color:#354c5d}figure{margin:1.5em auto}figure img{dis
 <span id="cb12-7"><a href="#cb12-7" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb12-8"><a href="#cb12-8" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> forward(<span class="va">self</span>, inputs, H_C<span class="op">=</span><span class="va">None</span>):</span>
 <span id="cb12-9"><a href="#cb12-9" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="va">self</span>.rnn(inputs, H_C)</span></code></pre></div>
-<p class="framework">TensorFlow</p><div class="sourceCode" id="cb13"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> LSTM(d2l.RNN):</span>
-<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> <span class="fu">__init__</span>(<span class="va">self</span>, num_hiddens):</span>
-<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a>        d2l.Module.<span class="fu">__init__</span>(<span class="va">self</span>)</span>
-<span id="cb13-5"><a href="#cb13-5" aria-hidden="true" tabindex="-1"></a>        <span class="va">self</span>.save_hyperparameters()</span>
-<span id="cb13-6"><a href="#cb13-6" aria-hidden="true" tabindex="-1"></a>        <span class="va">self</span>.rnn <span class="op">=</span> tf.keras.layers.LSTM(</span>
-<span id="cb13-7"><a href="#cb13-7" aria-hidden="true" tabindex="-1"></a>                num_hiddens, return_sequences<span class="op">=</span><span class="va">True</span>,</span>
-<span id="cb13-8"><a href="#cb13-8" aria-hidden="true" tabindex="-1"></a>                return_state<span class="op">=</span><span class="va">True</span>, time_major<span class="op">=</span><span class="va">True</span>)</span>
-<span id="cb13-9"><a href="#cb13-9" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb13-10"><a href="#cb13-10" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> forward(<span class="va">self</span>, inputs, H_C<span class="op">=</span><span class="va">None</span>):</span>
-<span id="cb13-11"><a href="#cb13-11" aria-hidden="true" tabindex="-1"></a>        outputs, <span class="op">*</span>H_C <span class="op">=</span> <span class="va">self</span>.rnn(inputs, H_C)</span>
-<span id="cb13-12"><a href="#cb13-12" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> outputs, H_C</span></code></pre></div>
-<p class="framework">JAX</p><div class="sourceCode" id="cb14"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> LSTM(d2l.RNN):</span>
-<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a>    num_hiddens: <span class="bu">int</span></span>
-<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb14-5"><a href="#cb14-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">@nn.compact</span></span>
-<span id="cb14-6"><a href="#cb14-6" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> <span class="fu">__call__</span>(<span class="va">self</span>, inputs, H_C<span class="op">=</span><span class="va">None</span>, training<span class="op">=</span><span class="va">False</span>):</span>
-<span id="cb14-7"><a href="#cb14-7" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> H_C <span class="kw">is</span> <span class="va">None</span>:</span>
-<span id="cb14-8"><a href="#cb14-8" aria-hidden="true" tabindex="-1"></a>            batch_size <span class="op">=</span> inputs.shape[<span class="dv">1</span>]</span>
-<span id="cb14-9"><a href="#cb14-9" aria-hidden="true" tabindex="-1"></a>            H_C <span class="op">=</span> nn.OptimizedLSTMCell.initialize_carry(jax.random.PRNGKey(<span class="dv">0</span>),</span>
-<span id="cb14-10"><a href="#cb14-10" aria-hidden="true" tabindex="-1"></a>                                                        (batch_size,),</span>
-<span id="cb14-11"><a href="#cb14-11" aria-hidden="true" tabindex="-1"></a>                                                        <span class="va">self</span>.num_hiddens)</span>
-<span id="cb14-12"><a href="#cb14-12" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb14-13"><a href="#cb14-13" aria-hidden="true" tabindex="-1"></a>        LSTM <span class="op">=</span> nn.scan(nn.OptimizedLSTMCell, variable_broadcast<span class="op">=</span><span class="st">&quot;params&quot;</span>,</span>
-<span id="cb14-14"><a href="#cb14-14" aria-hidden="true" tabindex="-1"></a>                       in_axes<span class="op">=</span><span class="dv">0</span>, out_axes<span class="op">=</span><span class="dv">0</span>, split_rngs<span class="op">=</span>{<span class="st">&quot;params&quot;</span>: <span class="va">False</span>})</span>
-<span id="cb14-15"><a href="#cb14-15" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb14-16"><a href="#cb14-16" aria-hidden="true" tabindex="-1"></a>        H_C, outputs <span class="op">=</span> LSTM()(H_C, inputs)</span>
-<span id="cb14-17"><a href="#cb14-17" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> outputs, H_C</span></code></pre></div>
-<p class="framework">all</p><div class="sourceCode" id="cb15"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> tab.selected(<span class="st">&#39;pytorch&#39;</span>):</span>
-<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a>    lstm <span class="op">=</span> LSTM(num_inputs<span class="op">=</span><span class="bu">len</span>(data.vocab), num_hiddens<span class="op">=</span><span class="dv">32</span>)</span>
-<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> tab.selected(<span class="st">&#39;mxnet&#39;</span>, <span class="st">&#39;tensorflow&#39;</span>, <span class="st">&#39;jax&#39;</span>):</span>
-<span id="cb15-5"><a href="#cb15-5" aria-hidden="true" tabindex="-1"></a>    lstm <span class="op">=</span> LSTM(num_hiddens<span class="op">=</span><span class="dv">32</span>)</span>
-<span id="cb15-6"><a href="#cb15-6" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> tab.selected(<span class="st">&#39;mxnet&#39;</span>, <span class="st">&#39;pytorch&#39;</span>, <span class="st">&#39;jax&#39;</span>):</span>
-<span id="cb15-7"><a href="#cb15-7" aria-hidden="true" tabindex="-1"></a>    model <span class="op">=</span> d2l.RNNLM(lstm, vocab_size<span class="op">=</span><span class="bu">len</span>(data.vocab), lr<span class="op">=</span><span class="dv">4</span>)</span>
-<span id="cb15-8"><a href="#cb15-8" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> tab.selected(<span class="st">&#39;tensorflow&#39;</span>):</span>
-<span id="cb15-9"><a href="#cb15-9" aria-hidden="true" tabindex="-1"></a>    <span class="cf">with</span> d2l.try_gpu():</span>
-<span id="cb15-10"><a href="#cb15-10" aria-hidden="true" tabindex="-1"></a>        model <span class="op">=</span> d2l.RNNLM(lstm, vocab_size<span class="op">=</span><span class="bu">len</span>(data.vocab), lr<span class="op">=</span><span class="dv">4</span>)</span>
-<span id="cb15-11"><a href="#cb15-11" aria-hidden="true" tabindex="-1"></a>trainer.fit(model, data)</span></code></pre></div>
-<p class="framework">MXNet, PyTorch</p><div class="sourceCode" id="cb16"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a>model.predict(<span class="st">&#39;it has&#39;</span>, <span class="dv">20</span>, data.vocab, d2l.try_gpu())</span></code></pre></div>
-<p class="framework">TensorFlow</p><div class="sourceCode" id="cb17"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a>model.predict(<span class="st">&#39;it has&#39;</span>, <span class="dv">20</span>, data.vocab)</span></code></pre></div>
-<p class="framework">JAX</p><div class="sourceCode" id="cb18"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a>model.predict(<span class="st">&#39;it has&#39;</span>, <span class="dv">20</span>, data.vocab, trainer.state.params)</span></code></pre></div>
+
+
+<div class="sourceCode" id="cb15"><pre class="sourceCode python"><code class="sourceCode python">lstm = LSTM(num_inputs=len(data.vocab), num_hiddens=32)
+model = d2l.RNNLM(lstm, vocab_size=len(data.vocab), lr=4)
+trainer.fit(model, data)</code></pre></div>
+<div class="sourceCode" id="cb16"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a>model.predict(<span class="st">&#39;it has&#39;</span>, <span class="dv">20</span>, data.vocab, d2l.try_gpu())</span></code></pre></div>
+
+
 <p>LSTMs are the prototypical latent variable autoregressive model with nontrivial state control. Many variants thereof have been proposed over the years, e.g., multiple layers, residual connections, different types of regularization. However, training LSTMs and other sequence models (such as GRUs) is quite costly because of the long range dependency of the sequence. Later we will encounter alternative models such as Transformers that can be used in some cases.</p>
 <h2 id="summary">Summary</h2>
 <p>While LSTMs were published in 1997, they rose to great prominence with some victories in prediction competitions in the mid-2000s, and became the dominant models for sequence learning from 2011 until the rise of Transformer models, starting in 2017. Even Tranformers owe some of their key ideas to architecture design innovations introduced by the LSTM.</p>

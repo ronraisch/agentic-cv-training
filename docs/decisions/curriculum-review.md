@@ -1,6 +1,6 @@
 # Which readings earn time in the first pass?
 
-Astra’s editorial review for Nir and Ron · 29 December 2026 · Updated 1 January 2027 after Nir’s third export
+Astra’s editorial review for Nir and Ron · 29 December 2026 · Updated 1 January 2027 after Nir’s fourth export
 
 Open the [course review](reading-review.html#course) from your checkout. Expand a stage for the proposed order, then open any title to see the choice, timing, reason, sections, exercise link and a question to try. The sidebar keeps the existing syllabus order. The numbers are stable reading IDs.
 
@@ -33,11 +33,13 @@ The [training index](../TRAINING_INDEX.md) and [exercise index](../training/EXER
 |---|---:|---:|---:|---:|---:|
 | Development | 62 + 8 h | 10–14 h | 3–5 h | 11 / 0 / 1 | 3 h 30 |
 | Computer vision | 21 + 4 h | 12–18 h | 8–12 h | 10 / 2 / 0 | 4 h 50 |
-| Machine learning | 27 + 4 h | 14–22 h | 3–5 h | 23 / 5 / 1 | 6 h 35 |
-| Deep learning | 86 + 10 h | 16–26 h | 18–28 h | 31 / 15 / 1 | 8 h 03 |
-| Total | 196 + 26 h | 52–80 h | 32–50 h | 75 / 22 / 3 | 22 h 58 |
+| Machine learning | 27 + 4 h | 14–22 h | 3–5 h | 23 / 4 / 2 | 6 h 35 |
+| Deep learning | 86 + 10 h | 16–26 h | 18–28 h | 28 / 16 / 3 | 7 h 23 |
+| Total | 196 + 26 h | 52–80 h | 32–50 h | 72 / 22 / 6 | 22 h 18 |
 
 After the [second export](reading-candidates.md#second-export), allow 10 minutes for the new async exercise and 15 minutes for the shortened packaging guide. The [third export](reading-candidates.md#third-export) confirms the [local asyncio exercise](../reading/python-tools.html#two-requests) and moves the [polynomial fit and penalty comparison](../../readings/linear-regression-examples.html) into the core. Allow 15 minutes for that comparison. The desk keeps the historical source IDs for comparison.
+
+The [fourth export](reading-candidates.md#fourth-export) changes the proposed route. Count the PCA plots inside reading 50 and keep the architecture comparison in 73. The proposed changes include items still awaiting source review.
 
 Treat the minutes as a first estimate within existing study or lab blocks. They cover the desk selections. Leave time for the local chapters, papers, drawings, derivations, debugging and mentor questions. Count the previews of 13 and 14 once. The 20 minutes for 11 and 12 sit inside the [75-minute skills block](../reference/SKILLS_STAGE1.md). Reading 100 sits inside [two hours of open-model study](../lessons/07-open-models.md). The one-hour probe belongs to video work.
 

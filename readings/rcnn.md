@@ -145,17 +145,6 @@ A $`2\times 2`$ region of interest pooling layer.
 Below we demonstrate the computation of the region of interest pooling layer. Suppose that the height and width of the CNN-extracted features `X` are both 4, and there is only a single channel.
 
 ```python
-#@tab mxnet
-from mxnet import np, npx
-
-npx.set_np()
-
-X = np.arange(16).reshape(1, 1, 4, 4)
-X
-```
-
-```python
-#@tab pytorch
 import torch
 import torchvision
 
@@ -170,12 +159,6 @@ is expressed as five elements:
 its object class followed by the $`(x, y)`$-coordinates of its upper-left and lower-right corners.
 
 ```python
-#@tab mxnet
-rois = np.array([[0, 0, 0, 20, 20], [0, 0, 10, 30, 30]])
-```
-
-```python
-#@tab pytorch
 rois = torch.Tensor([[0, 0, 0, 20, 20], [0, 0, 10, 30, 30]])
 ```
 
@@ -189,12 +172,6 @@ into a grid of sub-windows to
 further extract features of the same shape $`2\times 2`$.
 
 ```python
-#@tab mxnet
-npx.roi_pooling(X, rois, pooled_size=(2, 2), spatial_scale=0.1)
-```
-
-```python
-#@tab pytorch
 torchvision.ops.roi_pool(X, rois, output_size=(2, 2), spatial_scale=0.1)
 ```
 

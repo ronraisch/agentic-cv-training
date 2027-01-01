@@ -68,47 +68,16 @@ article{display:flow-root}pre{tab-size:4}pre code{font:inherit}.k,.kn,.kd,.keywo
 <span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>         <span class="st">'likelihood / max'</span>, legend<span class="op">=</span>[<span class="st">'9 of 13'</span>, <span class="st">'90 of 130'</span>])</span></code></pre></div></div>
 </div>
 <!-- d2l:output -->
-<div class="tabset-margin-container"></div><div class="panel-tabset d2l-output-tabs" data-group="framework">
-<ul class="nav nav-tabs" role="tablist"><li class="nav-item" role="presentation"><a class="nav-link active" id="tabset-1-1-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-1" role="tab" aria-controls="tabset-1-1" aria-selected="true" href="https://d2l.ai/chapter_mdl-probability-statistics/mdl-maximum-likelihood.html">PyTorch</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-2-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-2" role="tab" aria-controls="tabset-1-2" aria-selected="false" href="https://d2l.ai/chapter_mdl-probability-statistics/mdl-maximum-likelihood.html">TensorFlow</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-3-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-3" role="tab" aria-controls="tabset-1-3" aria-selected="false" href="https://d2l.ai/chapter_mdl-probability-statistics/mdl-maximum-likelihood.html">JAX</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-4-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-4" role="tab" aria-controls="tabset-1-4" aria-selected="false" href="https://d2l.ai/chapter_mdl-probability-statistics/mdl-maximum-likelihood.html">MXNet</a></li></ul>
-<div class="tab-content d2l-output-tabs" data-group="framework">
-<div id="tabset-1-1" class="tab-pane active" role="tabpanel" aria-labelledby="tabset-1-1-tab">
-<div class="cell-output-display">
+<div class="tabset-margin-container"></div><section class="torch-example"><strong>PyTorch</strong><div class="cell-output-display">
 <div>
 <figure class="figure">
 <p><img src="media/183f17a9c7d81e8974a6ac74.svg" class="img-fluid figure-img"></p>
 </figure>
 </div>
-</div>
-</div>
-<div id="tabset-1-2" class="tab-pane" role="tabpanel" aria-labelledby="tabset-1-2-tab">
-<div class="cell-output-display">
-<div>
-<figure class="figure">
-<p><img src="media/f1e6c8d760bfd910149c3293.svg" class="img-fluid figure-img"></p>
-</figure>
-</div>
-</div>
-</div>
-<div id="tabset-1-3" class="tab-pane" role="tabpanel" aria-labelledby="tabset-1-3-tab">
-<div class="cell-output-display">
-<div>
-<figure class="figure">
-<p><img src="media/fe0a50153c5e393e784b9518.svg" class="img-fluid figure-img"></p>
-</figure>
-</div>
-</div>
-</div>
-<div id="tabset-1-4" class="tab-pane" role="tabpanel" aria-labelledby="tabset-1-4-tab">
-<div class="cell-output-display">
-<div>
-<figure class="figure">
-<p><img src="media/8f75a01ee748a26ec4db220c.svg" class="img-fluid figure-img"></p>
-</figure>
-</div>
-</div>
-</div>
-</div>
-</div>
+</div></section>
+<details><summary>Additional plot from the original example</summary><img src="media/f1e6c8d760bfd910149c3293.svg" class="img-fluid figure-img"></details>
+<details><summary>Additional plot from the original example</summary><img src="media/fe0a50153c5e393e784b9518.svg" class="img-fluid figure-img"></details>
+<details><summary>Additional plot from the original example</summary><img src="media/8f75a01ee748a26ec4db220c.svg" class="img-fluid figure-img"></details>
 <!-- /d2l:output -->
 <p>Both curves peak at <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>9</mn><mi>/</mi><mn>13</mn><mo>≈</mo><mn>0.69</mn></mrow><annotation encoding="application/x-tex">9/13\approx 0.69</annotation></semantics></math></span>, but the second is about three times narrower. Later in this section we will turn the width of this peak into a precise error bar.</p>
 </section>
@@ -122,11 +91,7 @@ article{display:flow-root}pre{tab-size:4}pre code{font:inherit}.k,.kn,.kd,.keywo
 <p>Maximizing the likelihood is therefore equivalent to maximizing the <em>log-likelihood</em> <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>log</mo><mi>P</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>X</mi><mo>∣</mo><mi>𝛉</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\log P(X\mid\boldsymbol{\theta})</annotation></semantics></math></span>. Because optimization routines are written to minimize losses rather than maximize objectives, we flip the sign and define the <strong>negative log-likelihood</strong> (NLL):</p>
 <p><span id="eq-mdl-nll"><span class="math display"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>ℓ</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>𝛉</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>−</mi><mo>log</mo><mi>P</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>X</mi><mo>∣</mo><mi>𝛉</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>−</mi><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></munderover><mo>log</mo><mi>p</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>x</mi><mi>i</mi></msub><mo>∣</mo><mi>𝛉</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi><mspace width="1.0em"></mspace><mrow><mo stretchy="true" form="prefix">(</mo><mn>24.6</mn><mn>.3</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\ell(\boldsymbol{\theta}) = -\log P(X\mid\boldsymbol{\theta})   = -\sum_{i=1}^n \log p(x_i\mid\boldsymbol{\theta}). \quad (24.6.3)</annotation></semantics></math></span></span></p>
 <p>The NLL is a sum of one term per observation, measuring the surprise of the model at each data point. For the coin it reads <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>ℓ</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>θ</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>−</mi><mo minsize="1.2" maxsize="1.2" stretchy="false" form="prefix">(</mo><msub><mi>n</mi><mi>H</mi></msub><mo>log</mo><mi>θ</mi><mo>+</mo><msub><mi>n</mi><mi>T</mi></msub><mo>log</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>θ</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo minsize="1.2" maxsize="1.2" stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\ell(\theta) = -\big(n_H\log\theta + n_T\log(1-\theta)\big)</annotation></semantics></math></span>, and nothing stops us from minimizing it by gradient descent as if no closed form existed. Below, we run gradient descent on nearly nine million flips and compare the result with <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>n</mi><mi>H</mi></msub><mi>/</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>n</mi><mi>H</mi></msub><mo>+</mo><msub><mi>n</mi><mi>T</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">n_H/(n_H+n_T)</annotation></semantics></math></span>.</p>
-<div class="tabset-margin-container"></div><div class="panel-tabset" data-group="framework">
-<ul class="nav nav-tabs" role="tablist"><li class="nav-item" role="presentation"><a class="nav-link active" id="tabset-2-1-tab" data-bs-toggle="tab" data-bs-target="#tabset-2-1" role="tab" aria-controls="tabset-2-1" aria-selected="true" href="https://d2l.ai/chapter_mdl-probability-statistics/mdl-maximum-likelihood.html">PyTorch</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-2-2-tab" data-bs-toggle="tab" data-bs-target="#tabset-2-2" role="tab" aria-controls="tabset-2-2" aria-selected="false" href="https://d2l.ai/chapter_mdl-probability-statistics/mdl-maximum-likelihood.html">TensorFlow</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-2-3-tab" data-bs-toggle="tab" data-bs-target="#tabset-2-3" role="tab" aria-controls="tabset-2-3" aria-selected="false" href="https://d2l.ai/chapter_mdl-probability-statistics/mdl-maximum-likelihood.html">JAX</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-2-4-tab" data-bs-toggle="tab" data-bs-target="#tabset-2-4" role="tab" aria-controls="tabset-2-4" aria-selected="false" href="https://d2l.ai/chapter_mdl-probability-statistics/mdl-maximum-likelihood.html">MXNet</a></li></ul>
-<div class="tab-content" data-group="framework">
-<div id="tabset-2-1" class="tab-pane active" role="tabpanel" aria-labelledby="tabset-2-1-tab">
-<div id="maximum-likelihood-numerical-optimization-and-the-negative-log-likelihood" class="cell">
+<div class="tabset-margin-container"></div><section class="torch-example"><strong>PyTorch</strong><div id="maximum-likelihood-numerical-optimization-and-the-negative-log-likelihood" class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>n_H <span class="op">=</span> <span class="dv">8675309</span></span>
 <span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>n_T <span class="op">=</span> <span class="dv">256245</span></span>
 <span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>theta <span class="op">=</span> torch.tensor(<span class="fl">0.5</span>, requires_grad<span class="op">=</span><span class="va">True</span>)</span>
@@ -143,67 +108,7 @@ article{display:flow-root}pre{tab-size:4}pre code{font:inherit}.k,.kn,.kd,.keywo
 <div class="cell-output cell-output-stdout">
 <pre><code>(tensor(0.9713, requires_grad=True), 0.9713101437890875)</code></pre>
 </div>
-<!-- /d2l:output -->
-</div>
-<div id="tabset-2-2" class="tab-pane" role="tabpanel" aria-labelledby="tabset-2-2-tab">
-<!-- cell-id: maximum-likelihood-numerical-optimization-and-the-negative-log-likelihood -->
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>n_H <span class="op">=</span> <span class="dv">8675309</span></span>
-<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>n_T <span class="op">=</span> <span class="dv">256245</span></span>
-<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>theta <span class="op">=</span> tf.Variable(<span class="fl">0.5</span>)</span>
-<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>lr <span class="op">=</span> <span class="fl">1e-9</span></span>
-<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> _ <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">100</span>):</span>
-<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>    <span class="cf">with</span> tf.GradientTape() <span class="im">as</span> t:</span>
-<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>        loss <span class="op">=</span> <span class="op">-</span>(n_H <span class="op">*</span> tf.math.log(theta) <span class="op">+</span> n_T <span class="op">*</span> tf.math.log(<span class="dv">1</span> <span class="op">-</span> theta))</span>
-<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a>    theta.assign_sub(lr <span class="op">*</span> t.gradient(loss, theta))</span>
-<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a>theta, n_H <span class="op">/</span> (n_H <span class="op">+</span> n_T)</span></code></pre></div></div>
-<!-- d2l:output -->
-<div class="cell-output cell-output-stdout">
-<pre><code>(&lt;tf.Variable 'Variable:0' shape=() dtype=float32, numpy=0.9713100790977478&gt;,
- 0.9713101437890875)</code></pre>
-</div>
-<!-- /d2l:output -->
-</div>
-<div id="tabset-2-3" class="tab-pane" role="tabpanel" aria-labelledby="tabset-2-3-tab">
-<!-- cell-id: maximum-likelihood-numerical-optimization-and-the-negative-log-likelihood -->
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>n_H <span class="op">=</span> <span class="dv">8675309</span></span>
-<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>n_T <span class="op">=</span> <span class="dv">256245</span></span>
-<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>theta <span class="op">=</span> jnp.float32(<span class="fl">0.5</span>)</span>
-<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> nll(theta):</span>
-<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="op">-</span>(n_H <span class="op">*</span> jnp.log(theta) <span class="op">+</span> n_T <span class="op">*</span> jnp.log(<span class="dv">1</span> <span class="op">-</span> theta))</span>
-<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a>grad_nll <span class="op">=</span> jax.grad(nll)</span>
-<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a>lr <span class="op">=</span> <span class="fl">1e-9</span></span>
-<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> _ <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">100</span>):</span>
-<span id="cb6-11"><a href="#cb6-11" aria-hidden="true" tabindex="-1"></a>    theta <span class="op">=</span> theta <span class="op">-</span> lr <span class="op">*</span> grad_nll(theta)</span>
-<span id="cb6-12"><a href="#cb6-12" aria-hidden="true" tabindex="-1"></a>theta, n_H <span class="op">/</span> (n_H <span class="op">+</span> n_T)</span></code></pre></div></div>
-<!-- d2l:output -->
-<div class="cell-output cell-output-stdout">
-<pre><code>(Array(0.9713101, dtype=float32), 0.9713101437890875)</code></pre>
-</div>
-<!-- /d2l:output -->
-</div>
-<div id="tabset-2-4" class="tab-pane" role="tabpanel" aria-labelledby="tabset-2-4-tab">
-<!-- cell-id: maximum-likelihood-numerical-optimization-and-the-negative-log-likelihood -->
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb8"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>n_H <span class="op">=</span> <span class="dv">8675309</span></span>
-<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>n_T <span class="op">=</span> <span class="dv">256245</span></span>
-<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>theta <span class="op">=</span> mnp.array(<span class="fl">0.5</span>)</span>
-<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a>theta.attach_grad()</span>
-<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a>lr <span class="op">=</span> <span class="fl">1e-9</span></span>
-<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> _ <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">100</span>):</span>
-<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a>    <span class="cf">with</span> autograd.record():</span>
-<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a>        loss <span class="op">=</span> <span class="op">-</span>(n_H <span class="op">*</span> mnp.log(theta) <span class="op">+</span> n_T <span class="op">*</span> mnp.log(<span class="dv">1</span> <span class="op">-</span> theta))</span>
-<span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a>    loss.backward()</span>
-<span id="cb8-10"><a href="#cb8-10" aria-hidden="true" tabindex="-1"></a>    theta <span class="op">-=</span> lr <span class="op">*</span> theta.grad</span>
-<span id="cb8-11"><a href="#cb8-11" aria-hidden="true" tabindex="-1"></a>theta, n_H <span class="op">/</span> (n_H <span class="op">+</span> n_T)</span></code></pre></div></div>
-<!-- d2l:output -->
-<div class="cell-output cell-output-stdout">
-<pre><code>(array(0.9713101), 0.9713101437890875)</code></pre>
-</div>
-<!-- /d2l:output -->
-</div>
-</div>
-</div>
+<!-- /d2l:output --></section>
 <p>Gradient descent lands on <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.9713</mn><annotation encoding="application/x-tex">0.9713</annotation></semantics></math></span>, matching the observed frequency to all printed digits. The learning rate <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>10</mn><mrow><mi>−</mi><mn>9</mn></mrow></msup><annotation encoding="application/x-tex">10^{-9}</annotation></semantics></math></span> looks tiny, and summing the loss forces it on us: the gradient of a loss summed over nearly nine million flips carries a factor of <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math></span>, so the largest stable step size shrinks in proportion (<a href="https://d2l.ai/chapter_mdl-optimization/mdl-gradient-based-optimization.html#sec-mdl-quadratic-model" class="quarto-xref"><span>Section 23.1.2</span></a>). This is why minibatch losses throughout this book average over examples rather than summing them.</p>
 <p>Taking the logarithm also gives the gradient a clean additive form,</p>
 <p><span class="math display"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>∇</mi><mi>𝛉</mi></msub><mspace width="0.167em"></mspace><mo>ℓ</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>𝛉</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>−</mi><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></munderover><mfrac><mrow><msub><mi>∇</mi><mi>𝛉</mi></msub><mspace width="0.167em"></mspace><mi>p</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>x</mi><mi>i</mi></msub><mo>∣</mo><mi>𝛉</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><mrow><mi>p</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>x</mi><mi>i</mi></msub><mo>∣</mo><mi>𝛉</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow></mfrac><mo>,</mo></mrow><annotation encoding="application/x-tex">\nabla_{\boldsymbol{\theta}}\, \ell(\boldsymbol{\theta})   = -\sum_{i=1}^n \frac{\nabla_{\boldsymbol{\theta}}\, p(x_i\mid\boldsymbol{\theta})}{p(x_i\mid\boldsymbol{\theta})},</annotation></semantics></math></span></p>
@@ -351,11 +256,7 @@ Figure 24.6.3: Negative log-likelihood of a Gaussian’s parameters <span class
 <p><span class="math display"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi><mo>=</mo><mfrac><mrow><mn>2</mn><mo>tan</mo><mi>φ</mi></mrow><mrow><mn>1</mn><mo>+</mo><msup><mo>tan</mo><mn>2</mn></msup><mi>φ</mi></mrow></mfrac><mo>=</mo><mo>sin</mo><mn>2</mn><mi>φ</mi><mo>,</mo><mspace width="2.0em"></mspace><mtext mathvariant="normal">so</mtext><mspace width="2.0em"></mspace><mi>I</mi><mo>=</mo><mi>𝔼</mi><mo minsize="1.2" maxsize="1.2" stretchy="false" form="prefix">[</mo><msup><mo>sin</mo><mn>2</mn></msup><mn>2</mn><mi>φ</mi><mo minsize="1.2" maxsize="1.2" stretchy="false" form="postfix">]</mo><mo>=</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">s = \frac{2\tan\varphi}{1+\tan^2\varphi} = \sin 2\varphi, \qquad\textrm{so}\qquad I = \mathbb{E}\big[\sin^2 2\varphi\big] = \frac12 .</annotation></semantics></math></span></p>
 <p>Each Cauchy observation therefore carries half a unit of information about its center, the same as a Gaussian observation with <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>σ</mi><mn>2</mn></msup><mo>=</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">\sigma^2=2</annotation></semantics></math></span>. Notice also that the score never exceeds <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>1</mn><annotation encoding="application/x-tex">1</annotation></semantics></math></span> in magnitude and decays to zero for far-away points, which is why extreme outliers barely budge the MLE.</p>
 <p>Even when no closed-form trick exists, automatic differentiation computes both forms of <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>I</mi><annotation encoding="application/x-tex">I</annotation></semantics></math></span> directly. The cell below draws <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>10</mn><mo>,</mo><mn>000</mn></mrow><annotation encoding="application/x-tex">10{,}000</annotation></semantics></math></span> Cauchy observations at <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>θ</mi><mo>⋆</mo></msup><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\theta^\star=0</annotation></semantics></math></span> and prints the mean score, the variance of the score, and minus the mean curvature. Using the uniform-angle representation, the Monte Carlo standard errors of these three estimates are about <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.007</mn><annotation encoding="application/x-tex">0.007</annotation></semantics></math></span>, <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.004</mn><annotation encoding="application/x-tex">0.004</annotation></semantics></math></span>, and <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.008</mn><annotation encoding="application/x-tex">0.008</annotation></semantics></math></span>.</p>
-<div class="tabset-margin-container"></div><div class="panel-tabset" data-group="framework">
-<ul class="nav nav-tabs" role="tablist"><li class="nav-item" role="presentation"><a class="nav-link active" id="tabset-3-1-tab" data-bs-toggle="tab" data-bs-target="#tabset-3-1" role="tab" aria-controls="tabset-3-1" aria-selected="true" href="https://d2l.ai/chapter_mdl-probability-statistics/mdl-maximum-likelihood.html">PyTorch</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-3-2-tab" data-bs-toggle="tab" data-bs-target="#tabset-3-2" role="tab" aria-controls="tabset-3-2" aria-selected="false" href="https://d2l.ai/chapter_mdl-probability-statistics/mdl-maximum-likelihood.html">TensorFlow</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-3-3-tab" data-bs-toggle="tab" data-bs-target="#tabset-3-3" role="tab" aria-controls="tabset-3-3" aria-selected="false" href="https://d2l.ai/chapter_mdl-probability-statistics/mdl-maximum-likelihood.html">JAX</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-3-4-tab" data-bs-toggle="tab" data-bs-target="#tabset-3-4" role="tab" aria-controls="tabset-3-4" aria-selected="false" href="https://d2l.ai/chapter_mdl-probability-statistics/mdl-maximum-likelihood.html">MXNet</a></li></ul>
-<div class="tab-content" data-group="framework">
-<div id="tabset-3-1" class="tab-pane active" role="tabpanel" aria-labelledby="tabset-3-1-tab">
-<div id="maximum-likelihood-fisher-information" class="cell">
+<div class="tabset-margin-container"></div><section class="torch-example"><strong>PyTorch</strong><div id="maximum-likelihood-fisher-information" class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> log_p(theta, x):  <span class="co"># log density of the Cauchy location model</span></span>
 <span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="op">-</span>torch.log1p((x <span class="op">-</span> theta)<span class="op">**</span><span class="dv">2</span>) <span class="op">-</span> np.log(np.pi)</span>
 <span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a></span>
@@ -372,85 +273,11 @@ Figure 24.6.3: Negative log-likelihood of a Gaussian’s parameters <span class
 <div class="cell-output cell-output-stdout">
 <pre><code>mean score 0.004, variance of score 0.498, -mean curvature 0.502</code></pre>
 </div>
-<!-- /d2l:output -->
-</div>
-<div id="tabset-3-2" class="tab-pane" role="tabpanel" aria-labelledby="tabset-3-2-tab">
-<!-- cell-id: maximum-likelihood-fisher-information -->
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb12"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a>x <span class="op">=</span> tf.constant(np.random.default_rng().standard_cauchy(<span class="dv">10_000</span>),</span>
-<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>                tf.float32)  <span class="co"># theta* = 0</span></span>
-<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a>theta <span class="op">=</span> tf.Variable(tf.zeros_like(x))  <span class="co"># one copy of theta per example</span></span>
-<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a><span class="cf">with</span> tf.GradientTape() <span class="im">as</span> outer:</span>
-<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a>    <span class="cf">with</span> tf.GradientTape() <span class="im">as</span> inner:</span>
-<span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a>        log_p <span class="op">=</span> <span class="op">-</span>tf.math.log1p((x <span class="op">-</span> theta)<span class="op">**</span><span class="dv">2</span>) <span class="op">-</span> np.log(np.pi)</span>
-<span id="cb12-7"><a href="#cb12-7" aria-hidden="true" tabindex="-1"></a>    s <span class="op">=</span> inner.gradient(log_p, theta)  <span class="co"># per-example score</span></span>
-<span id="cb12-8"><a href="#cb12-8" aria-hidden="true" tabindex="-1"></a>h <span class="op">=</span> outer.gradient(s, theta)  <span class="co"># per-example curvature</span></span>
-<span id="cb12-9"><a href="#cb12-9" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f'mean score </span><span class="sc">{</span>tf<span class="sc">.</span>reduce_mean(s)<span class="sc">:.3f}</span><span class="ss">, '</span></span>
-<span id="cb12-10"><a href="#cb12-10" aria-hidden="true" tabindex="-1"></a>      <span class="ss">f'variance of score </span><span class="sc">{</span>tf<span class="sc">.</span>math<span class="sc">.</span>reduce_variance(s)<span class="sc">:.3f}</span><span class="ss">, '</span></span>
-<span id="cb12-11"><a href="#cb12-11" aria-hidden="true" tabindex="-1"></a>      <span class="ss">f'-mean curvature </span><span class="sc">{</span><span class="op">-</span>tf<span class="sc">.</span>reduce_mean(h)<span class="sc">:.3f}</span><span class="ss">'</span>)</span></code></pre></div></div>
-<!-- d2l:output -->
-<div class="cell-output cell-output-stdout">
-<pre><code>mean score -0.001, variance of score 0.504, -mean curvature 0.500</code></pre>
-</div>
-<!-- /d2l:output -->
-</div>
-<div id="tabset-3-3" class="tab-pane" role="tabpanel" aria-labelledby="tabset-3-3-tab">
-<!-- cell-id: maximum-likelihood-fisher-information -->
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb14"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> log_p(theta, x):  <span class="co"># log density of the Cauchy location model</span></span>
-<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="op">-</span>jnp.log1p((x <span class="op">-</span> theta)<span class="op">**</span><span class="dv">2</span>) <span class="op">-</span> jnp.log(jnp.pi)</span>
-<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a>x <span class="op">=</span> np.random.default_rng().standard_cauchy(<span class="dv">10_000</span>)  <span class="co"># theta* = 0</span></span>
-<span id="cb14-5"><a href="#cb14-5" aria-hidden="true" tabindex="-1"></a>score <span class="op">=</span> jax.vmap(jax.grad(log_p), in_axes<span class="op">=</span>(<span class="va">None</span>, <span class="dv">0</span>))</span>
-<span id="cb14-6"><a href="#cb14-6" aria-hidden="true" tabindex="-1"></a>curv <span class="op">=</span> jax.vmap(jax.grad(jax.grad(log_p)), in_axes<span class="op">=</span>(<span class="va">None</span>, <span class="dv">0</span>))</span>
-<span id="cb14-7"><a href="#cb14-7" aria-hidden="true" tabindex="-1"></a>s, h <span class="op">=</span> score(<span class="fl">0.0</span>, x), curv(<span class="fl">0.0</span>, x)</span>
-<span id="cb14-8"><a href="#cb14-8" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f'mean score </span><span class="sc">{</span>s<span class="sc">.</span>mean()<span class="sc">:.3f}</span><span class="ss">, variance of score </span><span class="sc">{</span>s<span class="sc">.</span>var()<span class="sc">:.3f}</span><span class="ss">, '</span></span>
-<span id="cb14-9"><a href="#cb14-9" aria-hidden="true" tabindex="-1"></a>      <span class="ss">f'-mean curvature </span><span class="sc">{</span><span class="op">-</span>h<span class="sc">.</span>mean()<span class="sc">:.3f}</span><span class="ss">'</span>)</span></code></pre></div></div>
-<!-- d2l:output -->
-<div class="cell-output cell-output-stdout">
-<pre><code>mean score 0.003, variance of score 0.495, -mean curvature 0.499</code></pre>
-</div>
-<!-- /d2l:output -->
-</div>
-<div id="tabset-3-4" class="tab-pane" role="tabpanel" aria-labelledby="tabset-3-4-tab">
-<!-- cell-id: maximum-likelihood-fisher-information -->
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb16"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> score(theta, x):  <span class="co"># per-example score of the Cauchy location model</span></span>
-<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a>    theta <span class="op">=</span> theta.copy()</span>
-<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a>    theta.attach_grad()</span>
-<span id="cb16-4"><a href="#cb16-4" aria-hidden="true" tabindex="-1"></a>    <span class="cf">with</span> autograd.record():</span>
-<span id="cb16-5"><a href="#cb16-5" aria-hidden="true" tabindex="-1"></a>        log_p <span class="op">=</span> <span class="op">-</span>mnp.log1p((x <span class="op">-</span> theta)<span class="op">**</span><span class="dv">2</span>) <span class="op">-</span> np.log(np.pi)</span>
-<span id="cb16-6"><a href="#cb16-6" aria-hidden="true" tabindex="-1"></a>    log_p.backward()</span>
-<span id="cb16-7"><a href="#cb16-7" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> theta.grad</span>
-<span id="cb16-8"><a href="#cb16-8" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb16-9"><a href="#cb16-9" aria-hidden="true" tabindex="-1"></a>x <span class="op">=</span> mnp.array(np.random.default_rng().standard_cauchy(<span class="dv">10_000</span>))  <span class="co"># theta* = 0</span></span>
-<span id="cb16-10"><a href="#cb16-10" aria-hidden="true" tabindex="-1"></a>theta, eps <span class="op">=</span> mnp.zeros_like(x), <span class="fl">1e-3</span></span>
-<span id="cb16-11"><a href="#cb16-11" aria-hidden="true" tabindex="-1"></a>s <span class="op">=</span> score(theta, x)</span>
-<span id="cb16-12"><a href="#cb16-12" aria-hidden="true" tabindex="-1"></a>h <span class="op">=</span> (score(theta <span class="op">+</span> eps, x) <span class="op">-</span> score(theta <span class="op">-</span> eps, x)) <span class="op">/</span> (<span class="dv">2</span> <span class="op">*</span> eps)  <span class="co"># curvature</span></span>
-<span id="cb16-13"><a href="#cb16-13" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f'mean score </span><span class="sc">{</span>s<span class="sc">.</span>mean()<span class="sc">:.3f}</span><span class="ss">, variance of score </span><span class="sc">{</span>s<span class="sc">.</span>var()<span class="sc">:.3f}</span><span class="ss">, '</span></span>
-<span id="cb16-14"><a href="#cb16-14" aria-hidden="true" tabindex="-1"></a>      <span class="ss">f'-mean curvature </span><span class="sc">{</span><span class="op">-</span>h<span class="sc">.</span>mean()<span class="sc">:.3f}</span><span class="ss">'</span>)</span></code></pre></div></div>
-<!-- d2l:output -->
-<div class="cell-output cell-output-stdout">
-<pre><code>mean score -0.015, variance of score 0.496, -mean curvature 0.502</code></pre>
-</div>
-<!-- /d2l:output -->
-</div>
-</div>
-</div>
-<div class="tabset-margin-container"></div><div class="panel-tabset" data-group="framework">
-<ul class="nav nav-tabs" role="tablist"><li class="nav-item" role="presentation"><a class="nav-link active" id="tabset-4-1-tab" data-bs-toggle="tab" data-bs-target="#tabset-4-1" role="tab" aria-controls="tabset-4-1" aria-selected="true" href="https://d2l.ai/chapter_mdl-probability-statistics/mdl-maximum-likelihood.html">PyTorch</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-4-2-tab" data-bs-toggle="tab" data-bs-target="#tabset-4-2" role="tab" aria-controls="tabset-4-2" aria-selected="false" href="https://d2l.ai/chapter_mdl-probability-statistics/mdl-maximum-likelihood.html">TensorFlow</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-4-3-tab" data-bs-toggle="tab" data-bs-target="#tabset-4-3" role="tab" aria-controls="tabset-4-3" aria-selected="false" href="https://d2l.ai/chapter_mdl-probability-statistics/mdl-maximum-likelihood.html">JAX</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-4-4-tab" data-bs-toggle="tab" data-bs-target="#tabset-4-4" role="tab" aria-controls="tabset-4-4" aria-selected="false" href="https://d2l.ai/chapter_mdl-probability-statistics/mdl-maximum-likelihood.html">MXNet</a></li></ul>
-<div class="tab-content" data-group="framework">
-<div id="tabset-4-1" class="tab-pane active" role="tabpanel" aria-labelledby="tabset-4-1-tab">
-<p><code>torch.func.grad</code> differentiates the log-density of one observation, and <code>vmap</code> maps it over all <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>10</mn><mo>,</mo><mn>000</mn></mrow><annotation encoding="application/x-tex">10{,}000</annotation></semantics></math></span> observations; applying <code>grad</code> twice gives the curvature.</p>
-</div>
-<div id="tabset-4-2" class="tab-pane" role="tabpanel" aria-labelledby="tabset-4-2-tab">
-<p>Each observation gets its own copy of <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>θ</mi><annotation encoding="application/x-tex">\theta</annotation></semantics></math></span>, so the gradient of the summed log-density with respect to that vector is the vector of per-example scores; a second tape differentiates the scores once more.</p>
-</div>
-<div id="tabset-4-3" class="tab-pane" role="tabpanel" aria-labelledby="tabset-4-3-tab">
-<p><code>jax.grad</code> differentiates the log-density of one observation, and <code>vmap</code> maps it over all <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>10</mn><mo>,</mo><mn>000</mn></mrow><annotation encoding="application/x-tex">10{,}000</annotation></semantics></math></span> observations; applying <code>grad</code> twice gives the curvature.</p>
-</div>
-<div id="tabset-4-4" class="tab-pane" role="tabpanel" aria-labelledby="tabset-4-4-tab">
-<p>MXNet’s autograd cannot differentiate this score a second time, so the cell takes the curvature as a central difference of two automatically differentiated scores, at <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>θ</mi><mo>±</mo><msup><mn>10</mn><mrow><mi>−</mi><mn>3</mn></mrow></msup></mrow><annotation encoding="application/x-tex">\theta\pm10^{-3}</annotation></semantics></math></span>.</p>
-</div>
-</div>
-</div>
+<!-- /d2l:output --></section>
+<div class="tabset-margin-container"></div><section class="torch-example"><strong>PyTorch</strong><p><code>torch.func.grad</code> differentiates the log-density of one observation, and <code>vmap</code> maps it over all <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>10</mn><mo>,</mo><mn>000</mn></mrow><annotation encoding="application/x-tex">10{,}000</annotation></semantics></math></span> observations; applying <code>grad</code> twice gives the curvature.</p></section>
+<details><summary>Original derivation</summary><p>Each observation gets its own copy of <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>θ</mi><annotation encoding="application/x-tex">\theta</annotation></semantics></math></span>, so the gradient of the summed log-density with respect to that vector is the vector of per-example scores; a second tape differentiates the scores once more.</p></details>
+<details><summary>Original derivation</summary><p><code>jax.grad</code> differentiates the log-density of one observation, and <code>vmap</code> maps it over all <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>10</mn><mo>,</mo><mn>000</mn></mrow><annotation encoding="application/x-tex">10{,}000</annotation></semantics></math></span> observations; applying <code>grad</code> twice gives the curvature.</p></details>
+<details><summary>Original derivation</summary><p>MXNet’s autograd cannot differentiate this score a second time, so the cell takes the curvature as a central difference of two automatically differentiated scores, at <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>θ</mi><mo>±</mo><msup><mn>10</mn><mrow><mi>−</mi><mn>3</mn></mrow></msup></mrow><annotation encoding="application/x-tex">\theta\pm10^{-3}</annotation></semantics></math></span>.</p></details>
 <p>The three sample estimates land within two or three standard errors of their theoretical values <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0</mn><annotation encoding="application/x-tex">0</annotation></semantics></math></span>, <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.5</mn><annotation encoding="application/x-tex">0.5</annotation></semantics></math></span>, and <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.5</mn><annotation encoding="application/x-tex">0.5</annotation></semantics></math></span>.</p>
 </section>
 <section id="sec-mdl-coin-error-bar" class="level3" data-number="24.6.3.2">
@@ -498,11 +325,7 @@ Figure 24.6.3: Negative log-likelihood of a Gaussian’s parameters <span class
 <span id="cb18-13"><a href="#cb18-13" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f'standard deviation of sqrt(n) * theta_hat: </span><span class="sc">{</span>z<span class="sc">.</span>std()<span class="sc">:.2f}</span><span class="ss">'</span>)</span></code></pre></div></div>
 </div>
 <!-- d2l:output -->
-<div class="tabset-margin-container"></div><div class="panel-tabset d2l-output-tabs" data-group="framework">
-<ul class="nav nav-tabs" role="tablist"><li class="nav-item" role="presentation"><a class="nav-link active" id="tabset-5-1-tab" data-bs-toggle="tab" data-bs-target="#tabset-5-1" role="tab" aria-controls="tabset-5-1" aria-selected="true" href="https://d2l.ai/chapter_mdl-probability-statistics/mdl-maximum-likelihood.html">PyTorch</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-5-2-tab" data-bs-toggle="tab" data-bs-target="#tabset-5-2" role="tab" aria-controls="tabset-5-2" aria-selected="false" href="https://d2l.ai/chapter_mdl-probability-statistics/mdl-maximum-likelihood.html">TensorFlow</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-5-3-tab" data-bs-toggle="tab" data-bs-target="#tabset-5-3" role="tab" aria-controls="tabset-5-3" aria-selected="false" href="https://d2l.ai/chapter_mdl-probability-statistics/mdl-maximum-likelihood.html">JAX</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-5-4-tab" data-bs-toggle="tab" data-bs-target="#tabset-5-4" role="tab" aria-controls="tabset-5-4" aria-selected="false" href="https://d2l.ai/chapter_mdl-probability-statistics/mdl-maximum-likelihood.html">MXNet</a></li></ul>
-<div class="tab-content d2l-output-tabs" data-group="framework">
-<div id="tabset-5-1" class="tab-pane active" role="tabpanel" aria-labelledby="tabset-5-1-tab">
-<div class="cell-output cell-output-stdout">
+<div class="tabset-margin-container"></div><section class="torch-example"><strong>PyTorch</strong><div class="cell-output cell-output-stdout">
 <pre><code>standard deviation of sqrt(n) * theta_hat: 1.43</code></pre>
 </div>
 <div class="cell-output-display">
@@ -511,46 +334,10 @@ Figure 24.6.3: Negative log-likelihood of a Gaussian’s parameters <span class
 <p><img src="media/ae75e849ce496e6768d26504.svg" class="img-fluid figure-img"></p>
 </figure>
 </div>
-</div>
-</div>
-<div id="tabset-5-2" class="tab-pane" role="tabpanel" aria-labelledby="tabset-5-2-tab">
-<div class="cell-output cell-output-stdout">
-<pre><code>standard deviation of sqrt(n) * theta_hat: 1.43</code></pre>
-</div>
-<div class="cell-output-display">
-<div>
-<figure class="figure">
-<p><img src="media/1c951a06a7e1b95573afaa4c.svg" class="img-fluid figure-img"></p>
-</figure>
-</div>
-</div>
-</div>
-<div id="tabset-5-3" class="tab-pane" role="tabpanel" aria-labelledby="tabset-5-3-tab">
-<div class="cell-output cell-output-stdout">
-<pre><code>standard deviation of sqrt(n) * theta_hat: 1.40</code></pre>
-</div>
-<div class="cell-output-display">
-<div>
-<figure class="figure">
-<p><img src="media/23f526ed0a66d1c9e7002354.svg" class="img-fluid figure-img"></p>
-</figure>
-</div>
-</div>
-</div>
-<div id="tabset-5-4" class="tab-pane" role="tabpanel" aria-labelledby="tabset-5-4-tab">
-<div class="cell-output cell-output-stdout">
-<pre><code>standard deviation of sqrt(n) * theta_hat: 1.43</code></pre>
-</div>
-<div class="cell-output-display">
-<div>
-<figure class="figure">
-<p><img src="media/7acfea8f1102d5edae13e903.svg" class="img-fluid figure-img"></p>
-</figure>
-</div>
-</div>
-</div>
-</div>
-</div>
+</div></section>
+<details><summary>Additional plot from the original example</summary><img src="media/1c951a06a7e1b95573afaa4c.svg" class="img-fluid figure-img"></details>
+<details><summary>Additional plot from the original example</summary><img src="media/23f526ed0a66d1c9e7002354.svg" class="img-fluid figure-img"></details>
+<details><summary>Additional plot from the original example</summary><img src="media/7acfea8f1102d5edae13e903.svg" class="img-fluid figure-img"></details>
 <!-- /d2l:output -->
 <p>The histogram tracks the predicted curve in center, width, and height. Across runs, the standard deviation of <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msqrt><mi>n</mi></msqrt><mspace width="0.167em"></mspace><mover><mi>θ</mi><mo accent="true">̂</mo></mover></mrow><annotation encoding="application/x-tex">\sqrt n\,\hat\theta</annotation></semantics></math></span> lands between roughly <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>1.40</mn><annotation encoding="application/x-tex">1.40</annotation></semantics></math></span> and <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>1.47</mn><annotation encoding="application/x-tex">1.47</annotation></semantics></math></span>, close to the asymptotic limit <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msqrt><mn>2</mn></msqrt><mo>≈</mo><mn>1.41</mn></mrow><annotation encoding="application/x-tex">\sqrt2\approx 1.41</annotation></semantics></math></span>; at <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>=</mo><mn>100</mn></mrow><annotation encoding="application/x-tex">n=100</annotation></semantics></math></span> the variance still sits a few percent above its limiting value.</p>
 </section>
@@ -572,31 +359,9 @@ Figure 24.6.3: Negative log-likelihood of a Gaussian’s parameters <span class
 <span id="cb23-3"><a href="#cb23-3" aria-hidden="true" tabindex="-1"></a>      <span class="ss">f'n Var(mean) = </span><span class="sc">{</span>n <span class="op">*</span> x<span class="sc">.</span>mean(axis<span class="op">=</span><span class="dv">1</span>)<span class="sc">.</span>var()<span class="sc">:.3g}</span><span class="ss">'</span>)</span></code></pre></div></div>
 </div>
 <!-- d2l:output -->
-<div class="tabset-margin-container"></div><div class="panel-tabset d2l-output-tabs" data-group="framework">
-<ul class="nav nav-tabs" role="tablist"><li class="nav-item" role="presentation"><a class="nav-link active" id="tabset-6-1-tab" data-bs-toggle="tab" data-bs-target="#tabset-6-1" role="tab" aria-controls="tabset-6-1" aria-selected="true" href="https://d2l.ai/chapter_mdl-probability-statistics/mdl-maximum-likelihood.html">PyTorch</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-6-2-tab" data-bs-toggle="tab" data-bs-target="#tabset-6-2" role="tab" aria-controls="tabset-6-2" aria-selected="false" href="https://d2l.ai/chapter_mdl-probability-statistics/mdl-maximum-likelihood.html">TensorFlow</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-6-3-tab" data-bs-toggle="tab" data-bs-target="#tabset-6-3" role="tab" aria-controls="tabset-6-3" aria-selected="false" href="https://d2l.ai/chapter_mdl-probability-statistics/mdl-maximum-likelihood.html">JAX</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-6-4-tab" data-bs-toggle="tab" data-bs-target="#tabset-6-4" role="tab" aria-controls="tabset-6-4" aria-selected="false" href="https://d2l.ai/chapter_mdl-probability-statistics/mdl-maximum-likelihood.html">MXNet</a></li></ul>
-<div class="tab-content d2l-output-tabs" data-group="framework">
-<div id="tabset-6-1" class="tab-pane active" role="tabpanel" aria-labelledby="tabset-6-1-tab">
-<div class="cell-output cell-output-stdout">
+<div class="tabset-margin-container"></div><section class="torch-example"><strong>PyTorch</strong><div class="cell-output cell-output-stdout">
 <pre><code>n Var(MLE) = 2.06, n Var(median) = 2.50, n Var(mean) = 7.79e+05</code></pre>
-</div>
-</div>
-<div id="tabset-6-2" class="tab-pane" role="tabpanel" aria-labelledby="tabset-6-2-tab">
-<div class="cell-output cell-output-stdout">
-<pre><code>n Var(MLE) = 2.04, n Var(median) = 2.52, n Var(mean) = 3.12e+05</code></pre>
-</div>
-</div>
-<div id="tabset-6-3" class="tab-pane" role="tabpanel" aria-labelledby="tabset-6-3-tab">
-<div class="cell-output cell-output-stdout">
-<pre><code>n Var(MLE) = 1.96, n Var(median) = 2.46, n Var(mean) = 5.32e+05</code></pre>
-</div>
-</div>
-<div id="tabset-6-4" class="tab-pane" role="tabpanel" aria-labelledby="tabset-6-4-tab">
-<div class="cell-output cell-output-stdout">
-<pre><code>n Var(MLE) = 2.05, n Var(median) = 2.53, n Var(mean) = 9.09e+04</code></pre>
-</div>
-</div>
-</div>
-</div>
+</div></section>
 <!-- /d2l:output -->
 <p>The MLE lands between roughly <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>1.9</mn><annotation encoding="application/x-tex">1.9</annotation></semantics></math></span> and <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>2.2</mn><annotation encoding="application/x-tex">2.2</annotation></semantics></math></span>, right near the floor of <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>2</mn><annotation encoding="application/x-tex">2</annotation></semantics></math></span>, while the median sits near <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>2.5</mn><annotation encoding="application/x-tex">2.5</annotation></semantics></math></span>; the MLE achieves the same error bar with about <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>20</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">20\%</annotation></semantics></math></span> fewer observations. The sample mean, meanwhile, exhibits an enormous variance that fluctuates wildly from run to run: the average of <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math></span> independent Cauchy variables is still Cauchy, so averaging never helps at all.</p>
 </section>
@@ -721,23 +486,7 @@ Figure 24.6.4: Maximum a posteriori balances data against prior. The negative l
 <li><p>Exercise <a href="https://d2l.ai/chapter_mdl-probability-statistics/mdl-exponential-family.html#ex_mdl-distributions-poisson-regression">6</a>c of <a href="https://d2l.ai/chapter_mdl-probability-statistics/mdl-exponential-family.html" class="quarto-xref"><span>Section 24.4</span></a> shows that the Poisson fit still recovers <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>𝐰</mi><annotation encoding="application/x-tex">\mathbf w</annotation></semantics></math></span> when the counts are overdispersed. Which part of the model would have to be wrong for <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>𝐰</mi><mo>†</mo></msup><annotation encoding="application/x-tex">\mathbf w^\dagger</annotation></semantics></math></span> to differ from <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>𝐰</mi><annotation encoding="application/x-tex">\mathbf w</annotation></semantics></math></span>? Which parameter does the sandwich interval of (c) cover in that case?</p></li>
 </ol></li>
 </ol>
-<div class="tabset-margin-container"></div><div class="panel-tabset" data-group="framework">
-<ul class="nav nav-tabs" role="tablist"><li class="nav-item" role="presentation"><a class="nav-link active" id="tabset-7-1-tab" data-bs-toggle="tab" data-bs-target="#tabset-7-1" role="tab" aria-controls="tabset-7-1" aria-selected="true" href="https://d2l.ai/chapter_mdl-probability-statistics/mdl-maximum-likelihood.html">PyTorch</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-7-2-tab" data-bs-toggle="tab" data-bs-target="#tabset-7-2" role="tab" aria-controls="tabset-7-2" aria-selected="false" href="https://d2l.ai/chapter_mdl-probability-statistics/mdl-maximum-likelihood.html">TensorFlow</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-7-3-tab" data-bs-toggle="tab" data-bs-target="#tabset-7-3" role="tab" aria-controls="tabset-7-3" aria-selected="false" href="https://d2l.ai/chapter_mdl-probability-statistics/mdl-maximum-likelihood.html">JAX</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-7-4-tab" data-bs-toggle="tab" data-bs-target="#tabset-7-4" role="tab" aria-controls="tabset-7-4" aria-selected="false" href="https://d2l.ai/chapter_mdl-probability-statistics/mdl-maximum-likelihood.html">MXNet</a></li></ul>
-<div class="tab-content" data-group="framework">
-<div id="tabset-7-1" class="tab-pane active" role="tabpanel" aria-labelledby="tabset-7-1-tab">
-<p><a href="https://d2l.discourse.group/t/1096">Discussions</a></p>
-</div>
-<div id="tabset-7-2" class="tab-pane" role="tabpanel" aria-labelledby="tabset-7-2-tab">
-<p><a href="https://d2l.discourse.group/t/1097">Discussions</a></p>
-</div>
-<div id="tabset-7-3" class="tab-pane" role="tabpanel" aria-labelledby="tabset-7-3-tab">
-<p><a href="https://d2l.discourse.group/t/1097">Discussions</a></p>
-</div>
-<div id="tabset-7-4" class="tab-pane" role="tabpanel" aria-labelledby="tabset-7-4-tab">
-<p><a href="https://d2l.discourse.group/t/416">Discussions</a></p>
-</div>
-</div>
-</div>
+<div class="tabset-margin-container"></div><section class="torch-example"><strong>PyTorch</strong><p><a href="https://d2l.discourse.group/t/1096">Discussions</a></p></section>
 
 
 <div id="refs" class="references csl-bib-body hanging-indent" role="list" style="display: none">
@@ -768,7 +517,7 @@ White, Halbert. 1982. <span>“Maximum Likelihood Estimation of Misspecified Mod
 </div>
 </section>
 
-<script>document.querySelectorAll('[role=tab]').forEach(t=>t.addEventListener('click',e=>{e.preventDefault();for(const b of t.closest('[role=tablist]').querySelectorAll('[role=tab]')){b.classList.toggle('active',b===t);b.setAttribute('aria-selected',b===t);document.getElementById(b.getAttribute('aria-controls')).classList.toggle('active',b===t)}}))</script></article></main>
+</article></main>
 <!-- lesson-nav -->
 <nav aria-label="Reading order" style="font:16px/1.6 system-ui;text-align:center;padding:16px 4px"><a href="linear-regression-examples.html">← Previous · In Depth: Linear Regression</a> · <a href="README.html">Contents</a> · <a href="logistic-regression.html">Next · Logistic regression →</a></nav>
 <!-- /lesson-nav -->

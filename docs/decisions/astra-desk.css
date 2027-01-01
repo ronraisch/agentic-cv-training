@@ -296,3 +296,18 @@ header button:hover {
 #back-route {
   margin-top: 14px;
 }
+
+#handoff { color: #175349; background: #e7f5ef; border-color: #97c7ba; }
+#list .new-label { color: #126459; font-weight: 650; white-space: normal; }
+#main .candidate {
+  padding: 16px 20px;
+  margin: 14px 0;
+  border: 1px solid #92caba;
+  border-left: 5px solid #137665;
+  border-radius: 10px;
+  background: #f0faf6;
+  overflow-wrap: anywhere;
+}
+.candidate small {color: #216052; font-weight: 700; letter-spacing: .06em}
+#main .candidate h2 {margin: 6px 0; font-size: 1.22rem}
+#main .candidate .sub {margin-bottom: 0}

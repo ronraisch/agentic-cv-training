@@ -1,5 +1,6 @@
 <!-- reading-navigation -->
-[Open full HTML edition](resnet.html) · [← Previous · MIT · Convolutional neural networks](mit-cnn.md) · [Contents](README.md) · [Next · Inception, ResNet and DenseNet →](uva-inception-resnet-densenet.md)
+[Open full HTML edition](resnet.html) · [← Previous · MIT · Convolutional neural networks](mit-cnn.md) · [Contents](README.md) · [Next · Image classification via fine-tuning with EfficientNet →](image-classification-efficientnet-fine-tuning.md)
+> Recommended first · [Read the illustrated walkthrough](resnet.html)
 <!-- /reading-navigation -->
 
 > [Reading index](README.md) · [Original](https://github.com/d2l-ai/d2l-en/blob/23d7a5aecceee57d1292c56e90cce307f183bb0a/chapter_convolutional-modern/resnet.md) · [Pinned source](https://github.com/d2l-ai/d2l-en/blob/23d7a5aecceee57d1292c56e90cce307f183bb0a/chapter_convolutional-modern/resnet.md)<br>
@@ -7,11 +8,6 @@
 > Markdown edition. Formatting and resource links converted for this collection.
 
 ---
-
-```python
-%load_ext d2lbook.tab
-tab.interact_select(['mxnet', 'pytorch', 'tensorflow', 'jax'])
-```
 
 # Residual Networks (ResNet) and ResNeXt
 <a name="sec_resnet"></a>
@@ -21,33 +17,10 @@ Even more important is the ability to design networks where adding layers makes 
 To make some progress we need a bit of mathematics.
 
 ```python
-%%tab mxnet
-from d2l import mxnet as d2l
-from mxnet import np, npx, init
-from mxnet.gluon import nn
-npx.set_np()
-```
-
-```python
-%%tab pytorch
 from d2l import torch as d2l
 import torch
 from torch import nn
 from torch.nn import functional as F
-```
-
-```python
-%%tab tensorflow
-import tensorflow as tf
-from d2l import tensorflow as d2l
-```
-
-```python
-%%tab jax
-from d2l import jax as d2l
-from flax import linen as nn
-from jax import numpy as jnp
-import jax
 ```
 
 ## Function Classes
@@ -145,32 +118,6 @@ ResNet has VGG's full $`3\times 3`$ convolutional layer design. The residual blo
 This kind of design requires that the output of the two convolutional layers has to be of the same shape as the input, so that they can be added together. If we want to change the number of channels, we need to introduce an additional $`1\times 1`$ convolutional layer to transform the input into the desired shape for the addition operation. Let's have a look at the code below.
 
 ```python
-%%tab mxnet
-class Residual(nn.Block):  #@save
-    """The Residual block of ResNet models."""
-    def __init__(self, num_channels, use_1x1conv=False, strides=1, **kwargs):
-        super().__init__(**kwargs)
-        self.conv1 = nn.Conv2D(num_channels, kernel_size=3, padding=1,
-                               strides=strides)
-        self.conv2 = nn.Conv2D(num_channels, kernel_size=3, padding=1)
-        if use_1x1conv:
-            self.conv3 = nn.Conv2D(num_channels, kernel_size=1,
-                                   strides=strides)
-        else:
-            self.conv3 = None
-        self.bn1 = nn.BatchNorm()
-        self.bn2 = nn.BatchNorm()
-
-    def forward(self, X):
-        Y = npx.relu(self.bn1(self.conv1(X)))
-        Y = self.bn2(self.conv2(Y))
-        if self.conv3:
-            X = self.conv3(X)
-        return npx.relu(Y + X)
-```
-
-```python
-%%tab pytorch
 class Residual(nn.Module):  #@save
     """The Residual block of ResNet models."""
     def __init__(self, num_channels, use_1x1conv=False, strides=1):
@@ -195,63 +142,6 @@ class Residual(nn.Module):  #@save
         return F.relu(Y)
 ```
 
-```python
-%%tab tensorflow
-class Residual(tf.keras.Model):  #@save
-    """The Residual block of ResNet models."""
-    def __init__(self, num_channels, use_1x1conv=False, strides=1):
-        super().__init__()
-        self.conv1 = tf.keras.layers.Conv2D(num_channels, padding='same',
-                                            kernel_size=3, strides=strides)
-        self.conv2 = tf.keras.layers.Conv2D(num_channels, kernel_size=3,
-                                            padding='same')
-        self.conv3 = None
-        if use_1x1conv:
-            self.conv3 = tf.keras.layers.Conv2D(num_channels, kernel_size=1,
-                                                strides=strides)
-        self.bn1 = tf.keras.layers.BatchNormalization()
-        self.bn2 = tf.keras.layers.BatchNormalization()
-
-    def call(self, X):
-        Y = tf.keras.activations.relu(self.bn1(self.conv1(X)))
-        Y = self.bn2(self.conv2(Y))
-        if self.conv3 is not None:
-            X = self.conv3(X)
-        Y += X
-        return tf.keras.activations.relu(Y)
-```
-
-```python
-%%tab jax
-class Residual(nn.Module):  #@save
-    """The Residual block of ResNet models."""
-    num_channels: int
-    use_1x1conv: bool = False
-    strides: tuple = (1, 1)
-    training: bool = True
-
-    def setup(self):
-        self.conv1 = nn.Conv(self.num_channels, kernel_size=(3, 3),
-                             padding='same', strides=self.strides)
-        self.conv2 = nn.Conv(self.num_channels, kernel_size=(3, 3),
-                             padding='same')
-        if self.use_1x1conv:
-            self.conv3 = nn.Conv(self.num_channels, kernel_size=(1, 1),
-                                 strides=self.strides)
-        else:
-            self.conv3 = None
-        self.bn1 = nn.BatchNorm(not self.training)
-        self.bn2 = nn.BatchNorm(not self.training)
-
-    def __call__(self, X):
-        Y = nn.relu(self.bn1(self.conv1(X)))
-        Y = self.bn2(self.conv2(Y))
-        if self.conv3:
-            X = self.conv3(X)
-        Y += X
-        return nn.relu(Y)
-```
-
 This code generates two types of networks: one where we add the input to the output before applying the ReLU nonlinearity whenever `use_1x1conv=False`; and one where we adjust channels and resolution by means of a $`1 \times 1`$ convolution before adding. [fig_resnet_block](#fig_resnet_block) illustrates this.
 
 ![ResNet block with and without 1 × 1 convolution, which transforms the input into the desired shape for the addition operation.](media/b59554ec0382567909fc2575.svg)
@@ -262,46 +152,17 @@ ResNet block with and without $`1 \times 1`$ convolution, which transforms the i
 Now let's look at [**a situation where the input and output are of the same shape**], where $`1 \times 1`$ convolution is not needed.
 
 ```python
-%%tab mxnet, pytorch
-if tab.selected('mxnet'):
-    blk = Residual(3)
-    blk.initialize()
-if tab.selected('pytorch'):
-    blk = Residual(3)
+blk = Residual(3)
 X = d2l.randn(4, 3, 6, 6)
 blk(X).shape
-```
-
-```python
-%%tab tensorflow
-blk = Residual(3)
-X = d2l.normal((4, 6, 6, 3))
-Y = blk(X)
-Y.shape
-```
-
-```python
-%%tab jax
-blk = Residual(3)
-X = jax.random.normal(d2l.get_key(), (4, 6, 6, 3))
-blk.init_with_output(d2l.get_key(), X)[0].shape
 ```
 
 We also have the option to [**halve the output height and width while increasing the number of output channels**].
 In this case we use $`1 \times 1`$ convolutions via `use_1x1conv=True`. This comes in handy at the beginning of each ResNet block to reduce the spatial dimensionality via `strides=2`.
 
 ```python
-%%tab pytorch, mxnet, tensorflow
 blk = Residual(6, use_1x1conv=True, strides=2)
-if tab.selected('mxnet'):
-    blk.initialize()
 blk(X).shape
-```
-
-```python
-%%tab jax
-blk = Residual(6, use_1x1conv=True, strides=(2, 2))
-blk.init_with_output(d2l.get_key(), X)[0].shape
 ```
 
 ## [**ResNet Model**]
@@ -309,47 +170,13 @@ blk.init_with_output(d2l.get_key(), X)[0].shape
 The first two layers of ResNet are the same as those of the GoogLeNet we described before: the $`7\times 7`$ convolutional layer with 64 output channels and a stride of 2 is followed by the $`3\times 3`$ max-pooling layer with a stride of 2. The difference is the batch normalization layer added after each convolutional layer in ResNet.
 
 ```python
-%%tab pytorch, mxnet, tensorflow
 class ResNet(d2l.Classifier):
     def b1(self):
-        if tab.selected('mxnet'):
-            net = nn.Sequential()
-            net.add(nn.Conv2D(64, kernel_size=7, strides=2, padding=3),
-                    nn.BatchNorm(), nn.Activation('relu'),
-                    nn.MaxPool2D(pool_size=3, strides=2, padding=1))
-            return net
-        if tab.selected('pytorch'):
-            return nn.Sequential(
-                nn.LazyConv2d(64, kernel_size=7, stride=2, padding=3),
-                nn.LazyBatchNorm2d(), nn.ReLU(),
-                nn.MaxPool2d(kernel_size=3, stride=2, padding=1))
-        if tab.selected('tensorflow'):
-            return tf.keras.models.Sequential([
-                tf.keras.layers.Conv2D(64, kernel_size=7, strides=2,
-                                       padding='same'),
-                tf.keras.layers.BatchNormalization(),
-                tf.keras.layers.Activation('relu'),
-                tf.keras.layers.MaxPool2D(pool_size=3, strides=2,
-                                          padding='same')])
-```
+        return nn.Sequential(
+            nn.LazyConv2d(64, kernel_size=7, stride=2, padding=3),
+            nn.LazyBatchNorm2d(), nn.ReLU(),
+            nn.MaxPool2d(kernel_size=3, stride=2, padding=1))
 
-```python
-%%tab jax
-class ResNet(d2l.Classifier):
-    arch: tuple
-    lr: float = 0.1
-    num_classes: int = 10
-    training: bool = True
-
-    def setup(self):
-        self.net = self.create_net()
-
-    def b1(self):
-        return nn.Sequential([
-            nn.Conv(64, kernel_size=(7, 7), strides=(2, 2), padding='same'),
-            nn.BatchNorm(not self.training), nn.relu,
-            lambda x: nn.max_pool(x, window_shape=(3, 3), strides=(2, 2),
-                                  padding='same')])
 ```
 
 GoogLeNet uses four modules made up of Inception blocks.
@@ -357,20 +184,6 @@ However, ResNet uses four modules made up of residual blocks, each of which uses
 The number of channels in the first module is the same as the number of input channels. Since a max-pooling layer with a stride of 2 has already been used, it is not necessary to reduce the height and width. In the first residual block for each of the subsequent modules, the number of channels is doubled compared with that of the previous module, and the height and width are halved.
 
 ```python
-%%tab mxnet
-@d2l.add_to_class(ResNet)
-def block(self, num_residuals, num_channels, first_block=False):
-    blk = nn.Sequential()
-    for i in range(num_residuals):
-        if i == 0 and not first_block:
-            blk.add(Residual(num_channels, use_1x1conv=True, strides=2))
-        else:
-            blk.add(Residual(num_channels))
-    return blk
-```
-
-```python
-%%tab pytorch
 @d2l.add_to_class(ResNet)
 def block(self, num_residuals, num_channels, first_block=False):
     blk = []
@@ -382,79 +195,21 @@ def block(self, num_residuals, num_channels, first_block=False):
     return nn.Sequential(*blk)
 ```
 
-```python
-%%tab tensorflow
-@d2l.add_to_class(ResNet)
-def block(self, num_residuals, num_channels, first_block=False):
-    blk = tf.keras.models.Sequential()
-    for i in range(num_residuals):
-        if i == 0 and not first_block:
-            blk.add(Residual(num_channels, use_1x1conv=True, strides=2))
-        else:
-            blk.add(Residual(num_channels))
-    return blk
-```
-
-```python
-%%tab jax
-@d2l.add_to_class(ResNet)
-def block(self, num_residuals, num_channels, first_block=False):
-    blk = []
-    for i in range(num_residuals):
-        if i == 0 and not first_block:
-            blk.append(Residual(num_channels, use_1x1conv=True,
-                                strides=(2, 2), training=self.training))
-        else:
-            blk.append(Residual(num_channels, training=self.training))
-    return nn.Sequential(blk)
-```
-
 Then, we add all the modules to ResNet. Here, two residual blocks are used for each module. Lastly, just like GoogLeNet, we add a global average pooling layer, followed by the fully connected layer output.
 
 ```python
-%%tab pytorch, mxnet, tensorflow
 @d2l.add_to_class(ResNet)
 def __init__(self, arch, lr=0.1, num_classes=10):
     super(ResNet, self).__init__()
     self.save_hyperparameters()
-    if tab.selected('mxnet'):
-        self.net = nn.Sequential()
-        self.net.add(self.b1())
-        for i, b in enumerate(arch):
-            self.net.add(self.block(*b, first_block=(i==0)))
-        self.net.add(nn.GlobalAvgPool2D(), nn.Dense(num_classes))
-        self.net.initialize(init.Xavier())
-    if tab.selected('pytorch'):
-        self.net = nn.Sequential(self.b1())
-        for i, b in enumerate(arch):
-            self.net.add_module(f'b{i+2}', self.block(*b, first_block=(i==0)))
-        self.net.add_module('last', nn.Sequential(
-            nn.AdaptiveAvgPool2d((1, 1)), nn.Flatten(),
-            nn.LazyLinear(num_classes)))
-        self.net.apply(d2l.init_cnn)
-    if tab.selected('tensorflow'):
-        self.net = tf.keras.models.Sequential(self.b1())
-        for i, b in enumerate(arch):
-            self.net.add(self.block(*b, first_block=(i==0)))
-        self.net.add(tf.keras.models.Sequential([
-            tf.keras.layers.GlobalAvgPool2D(),
-            tf.keras.layers.Dense(units=num_classes)]))
-```
+    self.net = nn.Sequential(self.b1())
+    for i, b in enumerate(arch):
+        self.net.add_module(f'b{i+2}', self.block(*b, first_block=(i==0)))
+    self.net.add_module('last', nn.Sequential(
+        nn.AdaptiveAvgPool2d((1, 1)), nn.Flatten(),
+        nn.LazyLinear(num_classes)))
+    self.net.apply(d2l.init_cnn)
 
-```python
-# %%tab jax
-@d2l.add_to_class(ResNet)
-def create_net(self):
-    net = nn.Sequential([self.b1()])
-    for i, b in enumerate(self.arch):
-        net.layers.extend([self.block(*b, first_block=(i==0))])
-    net.layers.extend([nn.Sequential([
-        # Flax does not provide a GlobalAvg2D layer
-        lambda x: nn.avg_pool(x, window_shape=x.shape[1:3],
-                              strides=x.shape[1:3], padding='valid'),
-        lambda x: x.reshape((x.shape[0], -1)),
-        nn.Dense(self.num_classes)])])
-    return net
 ```
 
 There are four convolutional layers in each module (excluding the $`1\times 1`$ convolutional layer). Together with the first $`7\times 7`$ convolutional layer and the final fully connected layer, there are 18 layers in total. Therefore, this model is commonly known as ResNet-18.
@@ -466,7 +221,6 @@ By configuring different numbers of channels and residual blocks in the module, 
 Before training ResNet, let's [**observe how the input shape changes across different modules in ResNet**]. As in all the previous architectures, the resolution decreases while the number of channels increases up until the point where a global average pooling layer aggregates all features.
 
 ```python
-%%tab pytorch, mxnet, tensorflow
 class ResNet18(ResNet):
     def __init__(self, lr=0.1, num_classes=10):
         super().__init__(((2, 64), (2, 128), (2, 256), (2, 512)),
@@ -474,26 +228,7 @@ class ResNet18(ResNet):
 ```
 
 ```python
-%%tab jax
-class ResNet18(ResNet):
-    arch: tuple = ((2, 64), (2, 128), (2, 256), (2, 512))
-    lr: float = 0.1
-    num_classes: int = 10
-```
-
-```python
-%%tab pytorch, mxnet
 ResNet18().layer_summary((1, 1, 96, 96))
-```
-
-```python
-%%tab tensorflow
-ResNet18().layer_summary((1, 96, 96, 1))
-```
-
-```python
-%%tab jax
-ResNet18(training=False).layer_summary((1, 96, 96, 1))
 ```
 
 ## [**Training**]
@@ -501,22 +236,11 @@ ResNet18(training=False).layer_summary((1, 96, 96, 1))
 We train ResNet on the Fashion-MNIST dataset, just like before. ResNet is quite a powerful and flexible architecture. The plot capturing training and validation loss illustrates a significant gap between both graphs, with the training loss being considerably lower. For a network of this flexibility, more training data would offer distinct benefit in closing the gap and improving accuracy.
 
 ```python
-%%tab mxnet, pytorch, jax
 model = ResNet18(lr=0.01)
 trainer = d2l.Trainer(max_epochs=10, num_gpus=1)
 data = d2l.FashionMNIST(batch_size=128, resize=(96, 96))
-if tab.selected('pytorch'):
-    model.apply_init([next(iter(data.get_dataloader(True)))[0]], d2l.init_cnn)
+model.apply_init([next(iter(data.get_dataloader(True)))[0]], d2l.init_cnn)
 trainer.fit(model, data)
-```
-
-```python
-%%tab tensorflow
-trainer = d2l.Trainer(max_epochs=10)
-data = d2l.FashionMNIST(batch_size=128, resize=(96, 96))
-with d2l.try_gpu():
-    model = ResNet18(lr=0.01)
-    trainer.fit(model, data)
 ```
 
 ## ResNeXt
@@ -546,40 +270,6 @@ The following implementation of the `ResNeXtBlock` class takes as argument `grou
 `bot_channels` ($`b`$) intermediate (bottleneck) channels. Lastly, when we need to reduce the height and width of the representation, we add a stride of $`2`$ by setting `use_1x1conv=True, strides=2`.
 
 ```python
-%%tab mxnet
-class ResNeXtBlock(nn.Block):  #@save
-    """The ResNeXt block."""
-    def __init__(self, num_channels, groups, bot_mul,
-                 use_1x1conv=False, strides=1, **kwargs):
-        super().__init__(**kwargs)
-        bot_channels = int(round(num_channels * bot_mul))
-        self.conv1 = nn.Conv2D(bot_channels, kernel_size=1, padding=0,
-                               strides=1)
-        self.conv2 = nn.Conv2D(bot_channels, kernel_size=3, padding=1, 
-                               strides=strides, groups=bot_channels//groups)
-        self.conv3 = nn.Conv2D(num_channels, kernel_size=1, padding=0,
-                               strides=1)
-        self.bn1 = nn.BatchNorm()
-        self.bn2 = nn.BatchNorm()
-        self.bn3 = nn.BatchNorm()
-        if use_1x1conv:
-            self.conv4 = nn.Conv2D(num_channels, kernel_size=1,
-                                   strides=strides)
-            self.bn4 = nn.BatchNorm()
-        else:
-            self.conv4 = None
-
-    def forward(self, X):
-        Y = npx.relu(self.bn1(self.conv1(X)))
-        Y = npx.relu(self.bn2(self.conv2(Y)))
-        Y = self.bn3(self.conv3(Y))
-        if self.conv4:
-            X = self.bn4(self.conv4(X))
-        return npx.relu(Y + X)
-```
-
-```python
-%%tab pytorch
 class ResNeXtBlock(nn.Module):  #@save
     """The ResNeXt block."""
     def __init__(self, num_channels, groups, bot_mul, use_1x1conv=False,
@@ -610,101 +300,12 @@ class ResNeXtBlock(nn.Module):  #@save
         return F.relu(Y + X)
 ```
 
-```python
-%%tab tensorflow
-class ResNeXtBlock(tf.keras.Model):  #@save
-    """The ResNeXt block."""
-    def __init__(self, num_channels, groups, bot_mul, use_1x1conv=False,
-                 strides=1):
-        super().__init__()
-        bot_channels = int(round(num_channels * bot_mul))
-        self.conv1 = tf.keras.layers.Conv2D(bot_channels, 1, strides=1)
-        self.conv2 = tf.keras.layers.Conv2D(bot_channels, 3, strides=strides,
-                                            padding="same",
-                                            groups=bot_channels//groups)
-        self.conv3 = tf.keras.layers.Conv2D(num_channels, 1, strides=1)
-        self.bn1 = tf.keras.layers.BatchNormalization()
-        self.bn2 = tf.keras.layers.BatchNormalization()
-        self.bn3 = tf.keras.layers.BatchNormalization()
-        if use_1x1conv:
-            self.conv4 = tf.keras.layers.Conv2D(num_channels, 1,
-                                                strides=strides)
-            self.bn4 = tf.keras.layers.BatchNormalization()
-        else:
-            self.conv4 = None
-
-    def call(self, X):
-        Y = tf.keras.activations.relu(self.bn1(self.conv1(X)))
-        Y = tf.keras.activations.relu(self.bn2(self.conv2(Y)))
-        Y = self.bn3(self.conv3(Y))
-        if self.conv4:
-            X = self.bn4(self.conv4(X))
-        return tf.keras.activations.relu(Y + X)
-```
-
-```python
-%%tab jax
-class ResNeXtBlock(nn.Module):  #@save
-    """The ResNeXt block."""
-    num_channels: int
-    groups: int
-    bot_mul: int
-    use_1x1conv: bool = False
-    strides: tuple = (1, 1)
-    training: bool = True
-
-    def setup(self):
-        bot_channels = int(round(self.num_channels * self.bot_mul))
-        self.conv1 = nn.Conv(bot_channels, kernel_size=(1, 1),
-                               strides=(1, 1))
-        self.conv2 = nn.Conv(bot_channels, kernel_size=(3, 3),
-                               strides=self.strides, padding='same',
-                               feature_group_count=bot_channels//self.groups)
-        self.conv3 = nn.Conv(self.num_channels, kernel_size=(1, 1),
-                               strides=(1, 1))
-        self.bn1 = nn.BatchNorm(not self.training)
-        self.bn2 = nn.BatchNorm(not self.training)
-        self.bn3 = nn.BatchNorm(not self.training)
-        if self.use_1x1conv:
-            self.conv4 = nn.Conv(self.num_channels, kernel_size=(1, 1),
-                                       strides=self.strides)
-            self.bn4 = nn.BatchNorm(not self.training)
-        else:
-            self.conv4 = None
-
-    def __call__(self, X):
-        Y = nn.relu(self.bn1(self.conv1(X)))
-        Y = nn.relu(self.bn2(self.conv2(Y)))
-        Y = self.bn3(self.conv3(Y))
-        if self.conv4:
-            X = self.bn4(self.conv4(X))
-        return nn.relu(Y + X)
-```
-
 Its use is entirely analogous to that of the `ResNetBlock` discussed previously. For instance, when using (`use_1x1conv=False, strides=1`), the input and output are of the same shape. Alternatively, setting `use_1x1conv=True, strides=2` halves the output height and width.
 
 ```python
-%%tab mxnet, pytorch
 blk = ResNeXtBlock(32, 16, 1)
-if tab.selected('mxnet'):
-    blk.initialize()
 X = d2l.randn(4, 32, 96, 96)
 blk(X).shape
-```
-
-```python
-%%tab tensorflow
-blk = ResNeXtBlock(32, 16, 1)
-X = d2l.normal((4, 96, 96, 32))
-Y = blk(X)
-Y.shape
-```
-
-```python
-%%tab jax
-blk = ResNeXtBlock(32, 16, 1)
-X = jnp.zeros((4, 96, 96, 32))
-blk.init_with_output(d2l.get_key(), X)[0].shape
 ```
 
 ## Summary and Discussion
@@ -757,5 +358,5 @@ A common feature of the designs we have discussed so far is that the network des
 [Discussions](https://discuss.d2l.ai/t/18006)
 
 <!-- reading-navigation -->
-[Open full HTML edition](resnet.html) · [← Previous · MIT · Convolutional neural networks](mit-cnn.md) · [Contents](README.md) · [Next · Inception, ResNet and DenseNet →](uva-inception-resnet-densenet.md)
+[Open full HTML edition](resnet.html) · [← Previous · MIT · Convolutional neural networks](mit-cnn.md) · [Contents](README.md) · [Next · Image classification via fine-tuning with EfficientNet →](image-classification-efficientnet-fine-tuning.md)
 <!-- /reading-navigation -->

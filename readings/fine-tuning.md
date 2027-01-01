@@ -71,18 +71,6 @@ We will use the fine-tuned model to recognize
 hot dogs from images.
 
 ```python
-#@tab mxnet
-%matplotlib inline
-from d2l import mxnet as d2l
-from mxnet import gluon, init, np, npx
-from mxnet.gluon import nn
-import os
-
-npx.set_np()
-```
-
-```python
-#@tab pytorch
 %matplotlib inline
 from d2l import torch as d2l
 from torch import nn
@@ -105,7 +93,6 @@ we obtain two folders `hotdog/train` and `hotdog/test`. Both folders have `hotdo
 the corresponding class.
 
 ```python
-#@tab all
 #@save
 d2l.DATA_HUB['hotdog'] = (d2l.DATA_URL + 'hotdog.zip', 
                          'fba480ffa8aa7e0febbb511d181409f899b9baa5')
@@ -116,15 +103,6 @@ data_dir = d2l.download_extract('hotdog')
 We create two instances to read all the image files in the training and testing datasets, respectively.
 
 ```python
-#@tab mxnet
-train_imgs = gluon.data.vision.ImageFolderDataset(
-    os.path.join(data_dir, 'train'))
-test_imgs = gluon.data.vision.ImageFolderDataset(
-    os.path.join(data_dir, 'test'))
-```
-
-```python
-#@tab pytorch
 train_imgs = torchvision.datasets.ImageFolder(os.path.join(data_dir, 'train'))
 test_imgs = torchvision.datasets.ImageFolder(os.path.join(data_dir, 'test'))
 ```
@@ -132,7 +110,6 @@ test_imgs = torchvision.datasets.ImageFolder(os.path.join(data_dir, 'test'))
 The first 8 positive examples and the last 8 negative images are shown below. As you can see, [**the images vary in size and aspect ratio**].
 
 ```python
-#@tab all
 hotdogs = [train_imgs[i][0] for i in range(8)]
 not_hotdogs = [train_imgs[-i - 1][0] for i in range(8)]
 d2l.show_images(hotdogs + not_hotdogs, 2, 8, scale=1.4);
@@ -151,27 +128,6 @@ the mean value of a channel is subtracted from each value of that channel and th
 [~~Data augmentations~~]
 
 ```python
-#@tab mxnet
-# Specify the means and standard deviations of the three RGB channels to
-# standardize each channel
-normalize = gluon.data.vision.transforms.Normalize(
-    [0.485, 0.456, 0.406], [0.229, 0.224, 0.225])
-
-train_augs = gluon.data.vision.transforms.Compose([
-    gluon.data.vision.transforms.RandomResizedCrop(224),
-    gluon.data.vision.transforms.RandomFlipLeftRight(),
-    gluon.data.vision.transforms.ToTensor(),
-    normalize])
-
-test_augs = gluon.data.vision.transforms.Compose([
-    gluon.data.vision.transforms.Resize(256),
-    gluon.data.vision.transforms.CenterCrop(224),
-    gluon.data.vision.transforms.ToTensor(),
-    normalize])
-```
-
-```python
-#@tab pytorch
 # Specify the means and standard deviations of the three RGB channels to
 # standardize each channel
 normalize = torchvision.transforms.Normalize(
@@ -197,12 +153,6 @@ If this model is used for the first time,
 Internet connection is required for download.
 
 ```python
-#@tab mxnet
-pretrained_net = gluon.model_zoo.vision.resnet18_v2(pretrained=True)
-```
-
-```python
-#@tab pytorch
 pretrained_net = torchvision.models.resnet18(pretrained=True)
 ```
 
@@ -217,12 +167,6 @@ The main purpose of this division is to facilitate the fine-tuning of model para
 
 
 ```python
-#@tab mxnet
-pretrained_net.output
-```
-
-```python
-#@tab pytorch
 pretrained_net.fc
 ```
 
@@ -241,17 +185,6 @@ In contrast, model parameters in the output layer are randomly initialized and g
 Letting the base learning rate be $`\eta`$, a learning rate of $`10\eta`$ will be used to iterate the model parameters in the output layer.
 
 ```python
-#@tab mxnet
-finetune_net = gluon.model_zoo.vision.resnet18_v2(classes=2)
-finetune_net.features = pretrained_net.features
-finetune_net.output.initialize(init.Xavier())
-# The model parameters in the output layer will be iterated using a learning
-# rate ten times greater
-finetune_net.output.collect_params().setattr('lr_mult', 10)
-```
-
-```python
-#@tab pytorch
 finetune_net = torchvision.models.resnet18(pretrained=True)
 finetune_net.fc = nn.Linear(finetune_net.fc.in_features, 2)
 nn.init.xavier_uniform_(finetune_net.fc.weight);
@@ -262,24 +195,6 @@ nn.init.xavier_uniform_(finetune_net.fc.weight);
 First, we define a training function `train_fine_tuning` that uses fine-tuning so it can be called multiple times.
 
 ```python
-#@tab mxnet
-def train_fine_tuning(net, learning_rate, batch_size=128, num_epochs=5):
-    train_iter = gluon.data.DataLoader(
-        train_imgs.transform_first(train_augs), batch_size, shuffle=True)
-    test_iter = gluon.data.DataLoader(
-        test_imgs.transform_first(test_augs), batch_size)
-    devices = d2l.try_all_gpus()
-    net.collect_params().reset_ctx(devices)
-    net.hybridize()
-    loss = gluon.loss.SoftmaxCrossEntropyLoss()
-    trainer = gluon.Trainer(net.collect_params(), 'sgd', {
-        'learning_rate': learning_rate, 'wd': 0.001})
-    d2l.train_ch13(net, train_iter, test_iter, loss, trainer, num_epochs,
-                   devices)
-```
-
-```python
-#@tab pytorch
 # If `param_group=True`, the model parameters in the output layer will be
 # updated using a learning rate ten times greater
 def train_fine_tuning(net, learning_rate, batch_size=128, num_epochs=5,
@@ -310,26 +225,12 @@ We [**set the base learning rate to a small value**]
 in order to *fine-tune* the model parameters obtained via pretraining. Based on the previous settings, we will train the output layer parameters of the target model from scratch using a learning rate ten times greater.
 
 ```python
-#@tab mxnet
-train_fine_tuning(finetune_net, 0.01)
-```
-
-```python
-#@tab pytorch
 train_fine_tuning(finetune_net, 5e-5)
 ```
 
 [**For comparison,**] we define an identical model, but (**initialize all of its model parameters to random values**). Since the entire model needs to be trained from scratch, we can use a larger learning rate.
 
 ```python
-#@tab mxnet
-scratch_net = gluon.model_zoo.vision.resnet18_v2(classes=2)
-scratch_net.initialize(init=init.Xavier())
-train_fine_tuning(scratch_net, 0.1)
-```
-
-```python
-#@tab pytorch
 scratch_net = torchvision.models.resnet18()
 scratch_net.fc = nn.Linear(scratch_net.fc.in_features, 2)
 train_fine_tuning(scratch_net, 5e-4, param_group=False)
@@ -353,12 +254,6 @@ because its initial parameter values are more effective.
 3. Set the parameters before the output layer of `finetune_net` to those of the source model and do *not* update them during training. How does the accuracy of the model change? You can use the following code.
 
 ```python
-#@tab mxnet
-finetune_net.features.collect_params().setattr('grad_req', 'null')
-```
-
-```python
-#@tab pytorch
 for param in finetune_net.parameters():
     param.requires_grad = False
 ```
@@ -366,14 +261,6 @@ for param in finetune_net.parameters():
 4. In fact, there is a "hotdog" class in the `ImageNet` dataset. Its corresponding weight parameter in the output layer can be obtained via the following code. How can we leverage this weight parameter?
 
 ```python
-#@tab mxnet
-weight = pretrained_net.output.weight
-hotdog_w = np.split(weight.data(), 1000, axis=0)[713]
-hotdog_w.shape
-```
-
-```python
-#@tab pytorch
 weight = pretrained_net.fc.weight
 hotdog_w = torch.split(weight.data, 1, dim=0)[934]
 hotdog_w.shape

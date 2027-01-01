@@ -1,0 +1,5 @@
+<!-- after-title -->
+<aside class="first-pass"><strong>What should the encoder learn to ignore?</strong>
+<p>Start with the <a href="#data-augmentation-for-contrastive-learning">pairs of views</a>. Imagine one crop keeps a car while the other contains only the road. Calling them a positive pair rewards agreement even when the object disappears. What would change if both crops had to contain its centre?</p>
+<p>Inspect the <a href="#simclr-implementation">projection diagram and loss</a>. In a batch of two images there are four views. Pick one anchor. Its partner competes against two other views. If all three scores are equal, the chance assigned to its partner is 1/3 and the loss is log(3).</p>
+<p>Skip the training code and go to the <a href="#logistic-regression">linear probe</a>. Freeze each encoder and fit the same linear classifier on the same labelled examples. Compare object accuracy on unseen recordings. If a background-only crop predicts the label too, what might the probe be measuring?</p></aside>

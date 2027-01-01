@@ -1,5 +1,6 @@
 <!-- reading-navigation -->
-[Open full HTML edition](conv-layer.html) · [← Previous · From fully connected layers to convolutions](why-conv.html) · [Contents](README.md) · [Next · Padding and stride →](padding-and-strides.md)
+[Open full HTML edition](conv-layer.html) · [← Previous · From fully connected layers to convolutions (optional)](why-conv.html) · [Contents](README.md) · [Next · Padding and stride →](padding-and-strides.md)
+> Recommended first · [Read the illustrated walkthrough](conv-layer.html)
 <!-- /reading-navigation -->
 
 > [Reading index](README.md) · [Original](https://github.com/d2l-ai/d2l-en/blob/23d7a5aecceee57d1292c56e90cce307f183bb0a/chapter_convolutional-neural-networks/conv-layer.md) · [Pinned source](https://github.com/d2l-ai/d2l-en/blob/23d7a5aecceee57d1292c56e90cce307f183bb0a/chapter_convolutional-neural-networks/conv-layer.md)<br>
@@ -7,11 +8,6 @@
 > Markdown edition. Formatting and resource links converted for this collection.
 
 ---
-
-```python
-%load_ext d2lbook.tab
-tab.interact_select(['mxnet', 'pytorch', 'tensorflow', 'jax'])
-```
 
 # Convolutions for Images
 <a name="sec_conv_layer"></a>
@@ -23,32 +19,9 @@ as efficient architectures for exploring structure in image data,
 we stick with images as our running example.
 
 ```python
-%%tab mxnet
-from d2l import mxnet as d2l
-from mxnet import autograd, np, npx
-from mxnet.gluon import nn
-npx.set_np()
-```
-
-```python
-%%tab pytorch
 from d2l import torch as d2l
 import torch
 from torch import nn
-```
-
-```python
-%%tab jax
-from d2l import jax as d2l
-from flax import linen as nn
-import jax
-from jax import numpy as jnp
-```
-
-```python
-%%tab tensorflow
-from d2l import tensorflow as d2l
-import tensorflow as tf
 ```
 
 ## The Cross-Correlation Operation
@@ -129,7 +102,6 @@ which accepts an input tensor `X` and a kernel tensor `K`
 and returns an output tensor `Y`.
 
 ```python
-%%tab mxnet
 def corr2d(X, K):  #@save
     """Compute 2D cross-correlation."""
     h, w = K.shape
@@ -137,43 +109,6 @@ def corr2d(X, K):  #@save
     for i in range(Y.shape[0]):
         for j in range(Y.shape[1]):
             Y[i, j] = d2l.reduce_sum((X[i: i + h, j: j + w] * K))
-    return Y
-```
-
-```python
-%%tab pytorch
-def corr2d(X, K):  #@save
-    """Compute 2D cross-correlation."""
-    h, w = K.shape
-    Y = d2l.zeros((X.shape[0] - h + 1, X.shape[1] - w + 1))
-    for i in range(Y.shape[0]):
-        for j in range(Y.shape[1]):
-            Y[i, j] = d2l.reduce_sum((X[i: i + h, j: j + w] * K))
-    return Y
-```
-
-```python
-%%tab jax
-def corr2d(X, K):  #@save
-    """Compute 2D cross-correlation."""
-    h, w = K.shape
-    Y = jnp.zeros((X.shape[0] - h + 1, X.shape[1] - w + 1))
-    for i in range(Y.shape[0]):
-        for j in range(Y.shape[1]):
-            Y = Y.at[i, j].set((X[i:i + h, j:j + w] * K).sum())
-    return Y
-```
-
-```python
-%%tab tensorflow
-def corr2d(X, K):  #@save
-    """Compute 2D cross-correlation."""
-    h, w = K.shape
-    Y = tf.Variable(tf.zeros((X.shape[0] - h + 1, X.shape[1] - w + 1)))
-    for i in range(Y.shape[0]):
-        for j in range(Y.shape[1]):
-            Y[i, j].assign(tf.reduce_sum(
-                X[i: i + h, j: j + w] * K))
     return Y
 ```
 
@@ -183,7 +118,6 @@ to [**validate the output of the above implementation**]
 of the two-dimensional cross-correlation operation.
 
 ```python
-%%tab all
 X = d2l.tensor([[0.0, 1.0, 2.0], [3.0, 4.0, 5.0], [6.0, 7.0, 8.0]])
 K = d2l.tensor([[0.0, 1.0], [2.0, 3.0]])
 corr2d(X, K)
@@ -207,54 +141,11 @@ The forward propagation method
 calls the `corr2d` function and adds the bias.
 
 ```python
-%%tab mxnet
-class Conv2D(nn.Block):
-    def __init__(self, kernel_size, **kwargs):
-        super().__init__(**kwargs)
-        self.weight = self.params.get('weight', shape=kernel_size)
-        self.bias = self.params.get('bias', shape=(1,))
-
-    def forward(self, x):
-        return corr2d(x, self.weight.data()) + self.bias.data()
-```
-
-```python
-%%tab pytorch
 class Conv2D(nn.Module):
     def __init__(self, kernel_size):
         super().__init__()
         self.weight = nn.Parameter(torch.rand(kernel_size))
         self.bias = nn.Parameter(torch.zeros(1))
-
-    def forward(self, x):
-        return corr2d(x, self.weight) + self.bias
-```
-
-```python
-%%tab tensorflow
-class Conv2D(tf.keras.layers.Layer):
-    def __init__(self):
-        super().__init__()
-
-    def build(self, kernel_size):
-        initializer = tf.random_normal_initializer()
-        self.weight = self.add_weight(name='w', shape=kernel_size,
-                                      initializer=initializer)
-        self.bias = self.add_weight(name='b', shape=(1, ),
-                                    initializer=initializer)
-
-    def call(self, inputs):
-        return corr2d(inputs, self.weight) + self.bias
-```
-
-```python
-%%tab jax
-class Conv2D(nn.Module):
-    kernel_size: int
-
-    def setup(self):
-        self.weight = nn.param('w', nn.initializers.uniform, self.kernel_size)
-        self.bias = nn.param('b', nn.initializers.zeros, 1)
 
     def forward(self, x):
         return corr2d(x, self.weight) + self.bias
@@ -278,23 +169,8 @@ First, we construct an "image" of $`6\times 8`$ pixels.
 The middle four columns are black ($`0`$) and the rest are white ($`1`$).
 
 ```python
-%%tab mxnet, pytorch
 X = d2l.ones((6, 8))
 X[:, 2:6] = 0
-X
-```
-
-```python
-%%tab tensorflow
-X = tf.Variable(tf.ones((6, 8)))
-X[:, 2:6].assign(tf.zeros(X[:, 2:6].shape))
-X
-```
-
-```python
-%%tab jax
-X = jnp.ones((6, 8))
-X = X.at[:, 2:6].set(0)
 X
 ```
 
@@ -305,7 +181,6 @@ the output is 0. Otherwise, the output is nonzero.
 Note that this kernel is a special case of a finite difference operator. At location $`(i,j)`$ it computes $`x_{i,j} - x_{(i+1),j}`$, i.e., it computes the difference between the values of horizontally adjacent pixels. This is a discrete approximation of the first derivative in the horizontal direction. After all, for a function $`f(i,j)`$ its derivative $`-\partial_i f(i,j) = \lim_{\epsilon \to 0} \frac{f(i,j) - f(i+\epsilon,j)}{\epsilon}`$. Let's see how this works in practice.
 
 ```python
-%%tab all
 K = d2l.tensor([[1.0, -1.0]])
 ```
 
@@ -316,7 +191,6 @@ and $`-1`$ for the edge from black to white.**]
 All other outputs take value $`0`$.
 
 ```python
-%%tab all
 Y = corr2d(X, K)
 Y
 ```
@@ -325,7 +199,6 @@ We can now apply the kernel to the transposed image.
 As expected, it vanishes. [**The kernel `K` only detects vertical edges.**]
 
 ```python
-%%tab all
 corr2d(d2l.transpose(X), K)
 ```
 
@@ -352,32 +225,6 @@ for two-dimensional convolutional layers
 and ignore the bias.
 
 ```python
-%%tab mxnet
-# Construct a two-dimensional convolutional layer with 1 output channel and a
-# kernel of shape (1, 2). For the sake of simplicity, we ignore the bias here
-conv2d = nn.Conv2D(1, kernel_size=(1, 2), use_bias=False)
-conv2d.initialize()
-
-# The two-dimensional convolutional layer uses four-dimensional input and
-# output in the format of (example, channel, height, width), where the batch
-# size (number of examples in the batch) and the number of channels are both 1
-X = X.reshape(1, 1, 6, 8)
-Y = Y.reshape(1, 1, 6, 7)
-lr = 3e-2  # Learning rate
-
-for i in range(10):
-    with autograd.record():
-        Y_hat = conv2d(X)
-        l = (Y_hat - Y) ** 2
-    l.backward()
-    # Update the kernel
-    conv2d.weight.data()[:] -= lr * conv2d.weight.grad()
-    if (i + 1) % 2 == 0:
-        print(f'epoch {i + 1}, loss {float(l.sum()):.3f}')
-```
-
-```python
-%%tab pytorch
 # Construct a two-dimensional convolutional layer with 1 output channel and a
 # kernel of shape (1, 2). For the sake of simplicity, we ignore the bias here
 conv2d = nn.LazyConv2d(1, kernel_size=(1, 2), bias=False)
@@ -400,81 +247,10 @@ for i in range(10):
         print(f'epoch {i + 1}, loss {l.sum():.3f}')
 ```
 
-```python
-%%tab tensorflow
-# Construct a two-dimensional convolutional layer with 1 output channel and a
-# kernel of shape (1, 2). For the sake of simplicity, we ignore the bias here
-conv2d = tf.keras.layers.Conv2D(1, (1, 2), use_bias=False)
-
-# The two-dimensional convolutional layer uses four-dimensional input and
-# output in the format of (example, height, width, channel), where the batch
-# size (number of examples in the batch) and the number of channels are both 1
-X = tf.reshape(X, (1, 6, 8, 1))
-Y = tf.reshape(Y, (1, 6, 7, 1))
-lr = 3e-2  # Learning rate
-
-Y_hat = conv2d(X)
-for i in range(10):
-    with tf.GradientTape(watch_accessed_variables=False) as g:
-        g.watch(conv2d.weights[0])
-        Y_hat = conv2d(X)
-        l = (abs(Y_hat - Y)) ** 2
-        # Update the kernel
-        update = tf.multiply(lr, g.gradient(l, conv2d.weights[0]))
-        weights = conv2d.get_weights()
-        weights[0] = conv2d.weights[0] - update
-        conv2d.set_weights(weights)
-        if (i + 1) % 2 == 0:
-            print(f'epoch {i + 1}, loss {tf.reduce_sum(l):.3f}')
-```
-
-```python
-%%tab jax
-# Construct a two-dimensional convolutional layer with 1 output channel and a
-# kernel of shape (1, 2). For the sake of simplicity, we ignore the bias here
-conv2d = nn.Conv(1, kernel_size=(1, 2), use_bias=False, padding='VALID')
-
-# The two-dimensional convolutional layer uses four-dimensional input and
-# output in the format of (example, height, width, channel), where the batch
-# size (number of examples in the batch) and the number of channels are both 1
-X = X.reshape((1, 6, 8, 1))
-Y = Y.reshape((1, 6, 7, 1))
-lr = 3e-2  # Learning rate
-
-params = conv2d.init(jax.random.PRNGKey(d2l.get_seed()), X)
-
-def loss(params, X, Y):
-    Y_hat = conv2d.apply(params, X)
-    return ((Y_hat - Y) ** 2).sum()
-
-for i in range(10):
-    l, grads = jax.value_and_grad(loss)(params, X, Y)
-    # Update the kernel
-    params = jax.tree_map(lambda p, g: p - lr * g, params, grads)
-    if (i + 1) % 2 == 0:
-        print(f'epoch {i + 1}, loss {l:.3f}')
-```
-
 Note that the error has dropped to a small value after 10 iterations. Now we will [**take a look at the kernel tensor we learned.**]
 
 ```python
-%%tab mxnet
-d2l.reshape(conv2d.weight.data(), (1, 2))
-```
-
-```python
-%%tab pytorch
 d2l.reshape(conv2d.weight.data, (1, 2))
-```
-
-```python
-%%tab tensorflow
-d2l.reshape(conv2d.get_weights()[0], (1, 2))
-```
-
-```python
-%%tab jax
-params['params']['kernel'].reshape((1, 2))
 ```
 
 Indeed, the learned kernel tensor is remarkably close
@@ -615,5 +391,5 @@ In terms of convolutions themselves, they can be used for many purposes, for exa
 [Discussions](https://discuss.d2l.ai/t/17996)
 
 <!-- reading-navigation -->
-[Open full HTML edition](conv-layer.html) · [← Previous · From fully connected layers to convolutions](why-conv.html) · [Contents](README.md) · [Next · Padding and stride →](padding-and-strides.md)
+[Open full HTML edition](conv-layer.html) · [← Previous · From fully connected layers to convolutions (optional)](why-conv.html) · [Contents](README.md) · [Next · Padding and stride →](padding-and-strides.md)
 <!-- /reading-navigation -->

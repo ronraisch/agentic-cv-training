@@ -1,6 +1,6 @@
 <!-- reading-navigation -->
-[Open full HTML edition](cs231n-neural-networks-3.html) · [← Previous · Batch, layer and group normalization](normalization.html) · [Contents](README.md) · [Next · From fully connected layers to convolutions →](why-conv.html)
-> Recommended first for intuition (optional) · 3Blue1Brown · [Neural network analysis](intuition/neural-network-analysis.html)
+[Open full HTML edition](cs231n-neural-networks-3.html) · [← Previous · Batch, layer and group normalization](normalization.html) · [Contents](README.md) · [Next · From fully connected layers to convolutions (optional) →](why-conv.html)
+> Recommended first · [Read the illustrated walkthrough](cs231n-neural-networks-3.html)
 <!-- /reading-navigation -->
 
 > [Reading index](README.md) · [Original](https://github.com/cs231n/cs231n.github.io/blob/8ec57ccfc32379ae4b37c45de949af359673f92f/neural-networks-3.md) · [Pinned source](https://github.com/cs231n/cs231n.github.io/blob/8ec57ccfc32379ae4b37c45de949af359673f92f/neural-networks-3.md)<br>
@@ -432,5 +432,5 @@ To train a Neural Network:
 Architectures](http://arxiv.org/pdf/1206.5533v2.pdf) from Yoshua Bengio
 
 <!-- reading-navigation -->
-[Open full HTML edition](cs231n-neural-networks-3.html) · [← Previous · Batch, layer and group normalization](normalization.html) · [Contents](README.md) · [Next · From fully connected layers to convolutions →](why-conv.html)
+[Open full HTML edition](cs231n-neural-networks-3.html) · [← Previous · Batch, layer and group normalization](normalization.html) · [Contents](README.md) · [Next · From fully connected layers to convolutions (optional) →](why-conv.html)
 <!-- /reading-navigation -->

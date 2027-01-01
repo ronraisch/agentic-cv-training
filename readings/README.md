@@ -128,11 +128,8 @@ Try [tracing one split in a forest](random-forests.html). In a standard random f
 ### Clustering and dimensionality reduction
 
 - [K-means in scikit-learn](clustering-kmeans.md) · [Source](https://inria.github.io/scikit-learn-mooc/python_scripts/clustering_kmeans.html)
-- [K-means in depth](k-means.md) · [Source](https://github.com/jakevdp/PythonDataScienceHandbook/blob/d66231454ef753818dc9213c9b5942e067266966/notebooks_v1/05.11-K-Means.ipynb)
 
-Try [counting bytes for the 16-color image](k-means.html). The million-fold reduction describes the number of possible colors. For 1,024 pixels, raw RGB takes 3,072 bytes. Packed four-bit indices take 512 bytes plus 48 for the palette. That saves a factor of about 5.5 before headers or file compression.
-
-- [Demo of HDBSCAN clustering algorithm](ml-hdbscan.md) · [Source](https://scikit-learn.org/stable/auto_examples/cluster/plot_hdbscan.html)
+- [Density clustering with DBSCAN and HDBSCAN](ml-hdbscan.md) · [Source](https://scikit-learn.org/stable/auto_examples/cluster/plot_hdbscan.html)
 - [Dimensionality reduction](dimred-intuitions.md) · [Source](https://inria.github.io/scikit-learn-mooc/python_scripts/dimred_intuitions.html)
 - [Principal component analysis](principal-component-analysis.md) · [Source](https://github.com/jakevdp/PythonDataScienceHandbook/blob/d66231454ef753818dc9213c9b5942e067266966/notebooks_v1/05.09-Principal-Component-Analysis.ipynb)
 - [Manifold learning](manifold-learning.md) · [Source](https://github.com/jakevdp/PythonDataScienceHandbook/blob/d66231454ef753818dc9213c9b5942e067266966/notebooks_v1/05.10-Manifold-Learning.ipynb)
@@ -161,7 +158,7 @@ Recommended first (optional) · 3Blue1Brown · Start with [Neural networks](intu
 
 Try [one 5×5 filter versus two 3×3 filters](../docs/reading/dl-cnns.md#pixel-paths) alongside the Distill reading. Move one bright pixel from the corner to the centre and predict which output changes.
 
-- [From fully connected layers to convolutions](why-conv.html) · [Source](https://github.com/d2l-ai/d2l-en/blob/23d7a5aecceee57d1292c56e90cce307f183bb0a/chapter_convolutional-neural-networks/why-conv.md)
+- [From fully connected layers to convolutions (optional)](why-conv.html) · [Source](https://github.com/d2l-ai/d2l-en/blob/23d7a5aecceee57d1292c56e90cce307f183bb0a/chapter_convolutional-neural-networks/why-conv.md)
 
 Try [shifting Waldo](why-conv.html) one pixel to the right. Away from the edges, a stride-one convolution shifts its output by one pixel too. This is equivariance. Invariance would mean the output stayed the same.
 
@@ -169,12 +166,10 @@ Try [shifting Waldo](why-conv.html) one pixel to the right. Away from the edges,
 - [Padding and stride](padding-and-strides.md) · [Source](https://github.com/d2l-ai/d2l-en/blob/23d7a5aecceee57d1292c56e90cce307f183bb0a/chapter_convolutional-neural-networks/padding-and-strides.md)
 - [Pooling](pooling.html) · [Source](https://github.com/d2l-ai/d2l-en/blob/23d7a5aecceee57d1292c56e90cce307f183bb0a/chapter_convolutional-neural-networks/pooling.md)
 - [Computing receptive fields of convolutional neural networks](receptive-fields.html) · [Source](https://distill.pub/2019/computing-receptive-fields/)
-- [Masked convolutions and receptive fields](visual-receptive-field.html) · [Source](https://uvadlc-notebooks.readthedocs.io/en/latest/tutorial_notebooks/tutorial12/Autoregressive_Image_Modeling.html#Masked-autoregressive-convolutions)
 - [Convolutional networks](cs231n-convolutional-networks.html) · [Source](https://github.com/cs231n/cs231n.github.io/blob/8ec57ccfc32379ae4b37c45de949af359673f92f/convolutional-networks.md)
 - [Why build a network this way?](architecture-choices.md) · [Source](https://github.com/ronraisch/agentic-cv-training/blob/f72832e320109c67bd1ff294fc13d75916575ddf/readings/architecture-choices.md)
 - [MIT · Convolutional neural networks](mit-cnn.md) · [Source](https://visionbook.mit.edu/convolutional_neural_nets.html)
 - [Residual networks](resnet.md) · [Source](https://github.com/d2l-ai/d2l-en/blob/23d7a5aecceee57d1292c56e90cce307f183bb0a/chapter_convolutional-modern/resnet.md)
-- [Inception, ResNet and DenseNet](uva-inception-resnet-densenet.md) · [Source](https://github.com/phlippe/uvadlc_notebooks/blob/c7d9e18f42fee53bc8925f08ec2358371b1e9200/docs/tutorial_notebooks/tutorial5/Inception_ResNet_DenseNet.ipynb)
 - [Image classification via fine-tuning with EfficientNet](image-classification-efficientnet-fine-tuning.md) · [Source](https://keras.io/examples/vision/image_classification_efficientnet_fine_tuning/)
 
 ### Interpreting predictions
@@ -200,7 +195,6 @@ Recommended first (optional) · 3Blue1Brown · Read [Transformers](intuition/gpt
 
 ### Self-supervision and segmentation
 
-- [Semi-supervised image classification using contrastive pretraining with SimCLR](semisupervised-simclr.md) · [Source](https://keras.io/examples/vision/semisupervised_simclr/)
 - [Self-supervised contrastive learning with SimCLR](uva-simclr.md) · [Source](https://github.com/phlippe/uvadlc_notebooks/blob/c7d9e18f42fee53bc8925f08ec2358371b1e9200/docs/tutorial_notebooks/tutorial17/SimCLR.ipynb)
 - [Deep face recognition with Keras, Dlib and OpenCV](face-verification.md) · [Source](https://github.com/krasserm/face-recognition/blob/363e4ec0f700e74b2ea7abceba289390d29dd43f/face-recognition.ipynb)
 - [Transposed convolution](transposed-conv.md) · [Source](https://github.com/d2l-ai/d2l-en/blob/23d7a5aecceee57d1292c56e90cce307f183bb0a/chapter_computer-vision/transposed-conv.md)

@@ -116,7 +116,7 @@ window.astraRecommendations = [
     "when": "When checking saved annotations against reports",
     "lab": "../../labs/research/01-polygons.md",
     "why": "The music table makes grouping and missing values visible. The labeling report also needs a way to catch duplicated rows and frames with no predictions.",
-    "notes": "Combine the pandas grouping and missing-value examples with the Development lesson’s frame 7 and 8 join. Count durable labels before joining, then repeat the check on the paired OCR manifest.",
+    "notes": "Group the music rows and count missing values. Then join frames 7 and 8 to predictions. Check that a frame with no prediction still appears exactly once.",
     "check": "Two labels and three predictions share a frame. How many rows does a frame-only inner join produce and what happens to an unmatched frame?"
   },
   {
@@ -385,8 +385,9 @@ window.astraRecommendations = [
     "when": "Before changing the plate pipeline again",
     "lab": "../../labs/research/03-evaluation-ml.md#task-1-did-plate-rectification-help",
     "why": "The fold diagrams show how to divide rows but miss shared vehicles, overlapping crops and camera shortcuts. The notebook also uses historical sklearn imports.",
-    "notes": "Pair the validation and learning curves with the grouped camera split and paired bootstrap in the local validation chapter. Label legacy code as historical. Lock test groups before tuning.",
-    "check": "A vehicle appears in both partitions under different crop IDs. Which claim about new vehicles can you still defend?"
+    "notes": "Keep every camera in one split. Use validation cameras to tune the model and compare both methods on the same recordings. Open the test set only after choosing the model.",
+    "check": "A vehicle appears in both partitions under different crop IDs. Which claim about new vehicles can you still defend?",
+    "prior": "Core · Combine sources · Combine"
   },
   {
     "id": 39,
@@ -399,8 +400,9 @@ window.astraRecommendations = [
     "when": "Before scoring the first plate",
     "lab": "../../labs/research/03-evaluation-ml.md#task-1-did-plate-rectification-help",
     "why": "The donation matrix makes rare positives visible. The closing claim that ROC AUC cannot fall below 0.5 is wrong. Reversing a perfect ranking gives 0.",
-    "notes": "Join both frozen runs by original ID. Retain misses, failed warps, fallback and latency. Separate OCR on detected plates from end-to-end outcomes in the four-plate example. Use 0.5 as the chance reference for ROC AUC. Revisit calibration before rescoring.",
-    "check": "Both paths read three plates out of four correctly. How can the total number of character edits quadruple?"
+    "notes": "Compare the same plate IDs before and after rectification. Report how many plates were read correctly out of all plates, then out of detected plates only. Keep failures and latency visible.",
+    "check": "Both paths read three plates out of four correctly. How can the total number of character edits quadruple?",
+    "prior": "Core · Combine sources · Multiple edits"
   },
   {
     "id": 34,
@@ -413,8 +415,9 @@ window.astraRecommendations = [
     "when": "Before defining error slices",
     "lab": "../../labs/research/03-evaluation-ml.md#task-1-did-plate-rectification-help",
     "why": "The admissions diagrams expose who disappears from a sample. A camera distribution can also shift while each image looks ordinary. These are separate questions.",
-    "notes": "Combine the admissions exercise and selection bias with the shift example in the local validation chapter. Compare day and night counts and errors. Keep broader fairness criteria for mentor discussion.",
-    "check": "Night images double in share. Which labels would distinguish a change in mix from worse night performance?"
+    "notes": "Compare error rates for day and night images. Check how many of each were sampled before blaming the model. Discuss who was left out of the admissions example.",
+    "check": "Night images double in share. Which labels would distinguish a change in mix from worse night performance?",
+    "prior": "Core · Combine sources · Combine"
   },
   {
     "id": 27,
@@ -527,13 +530,14 @@ window.astraRecommendations = [
     "block": "One row per motion decision",
     "topic": "Core",
     "pick": "Current reading",
-    "edit": "Focus on sections",
+    "edit": "Ready as is",
     "minutes": 15,
     "when": "Before comparing distances",
     "lab": "../../labs/research/03-evaluation-ml.md#task-2-classify-tracklet-motion",
     "why": "The cat pixels and changing neighbor votes show how representation drives similarity. They motivate a motion baseline without requiring a second image classifier.",
     "notes": "Use one pixel distance and the 1-NN versus 5-NN regions. Compare two tracklets using speed and duration available at the decision time. Choose k on grouped validation.",
-    "check": "Your three closest labels are stopped, moving, moving. Which prediction changes when k goes from 1 to 3?"
+    "check": "Your three closest labels are stopped, moving, moving. Which prediction changes when k goes from 1 to 3?",
+    "prior": "Core · Current reading · Ready as is"
   },
   {
     "id": 28,
@@ -561,22 +565,37 @@ window.astraRecommendations = [
     "when": "If the mentor probes generative classifiers",
     "lab": "../syllabi/ml.md#mentor-conversations",
     "why": "The Gaussian clouds illustrate class likelihoods. The local vehicle example already teaches priors and the risk of counting a clue twice, with less detour into text classification.",
-    "notes": "Use the Gaussian panels on demand. Keep Naive Bayes, shared versus separate covariance and the prior reversal in the core local chapter. Skip the text corpus.",
-    "check": "Two columns contain speed in different units. What goes wrong if you treat them as conditionally independent evidence?"
+    "notes": "Use the Gaussian plots to explain why changing the class frequencies can reverse a prediction. Skip the text classification code.",
+    "check": "Two columns contain speed in different units. What goes wrong if you treat them as conditionally independent evidence?",
+    "prior": "Optional · Current reading · Focus on sections"
   },
   {
     "id": 38,
     "title": "Support vector machines",
     "block": "One row per motion decision",
     "topic": "Optional",
-    "pick": "Current reading",
-    "edit": "Focus on sections",
+    "pick": "Combine sources",
+    "edit": "Combine",
     "minutes": 0,
     "when": "If comparing a margin model",
     "lab": "../syllabi/ml.md#mentor-conversations",
-    "why": "The margin strips and concentric rings help when a trainee cannot explain the local linear and kernel examples. The face-recognition pipeline adds unrelated setup.",
-    "notes": "Retain the widest-strip and soft-margin concepts in the local core. Offer the boundary, kernel lift and C plots as a visual second explanation.",
-    "check": "Which is more likely to move a fitted margin, shifting a distant point farther away or moving a support vector across the strip?"
+    "why": "Can you compute the polynomial kernel two ways and explain why they agree?",
+    "notes": "Draw the margin, then replace the dot product in the decision rule with a kernel. Verify one example by explicitly computing the lifted coordinates.",
+    "check": "Which is more likely to move a fitted margin, shifting a distant point farther away or moving a support vector across the strip?",
+    "prior": "Optional · Combine sources · Expand. Find a deeper explanation of the math and kernel trick.",
+    "candidate": {
+      "title": "Anna-Lena Popkes · Support vector machines",
+      "url": "https://alpopkes.com/posts/machine_learning/support_vector_machines/",
+      "scope": "Read sections 2–3 on the margin, then 6 and 8 on the dual and kernels. Skip the implementation.",
+      "preview": "svm",
+      "others": [
+        [
+          "CS229 notes · margins and kernels",
+          "https://aman.ai/cs229/svm/",
+          "Use for the derivation of the dual if the first example moves too quickly."
+        ]
+      ]
+    }
   },
   {
     "id": 42,
@@ -589,8 +608,9 @@ window.astraRecommendations = [
     "when": "Before choosing a tree baseline",
     "lab": "../../labs/research/03-evaluation-ml.md#task-2-classify-tracklet-motion",
     "why": "The penguin stump shows which feature controls a leaf. Its single split leaves the learner without evidence for choosing a deeper tree.",
-    "notes": "Keep the leaf counts. Add one deeper split and compare both depths on the same held-out validation sequences. Reserve the final test groups.",
-    "check": "A leaf contains 8 moving and 2 stopped tracks. Why might the next camera have a different moving fraction?"
+    "notes": "Split one leaf again. Compare the shallow and deeper trees on the same validation videos. Save the test videos for the final model.",
+    "check": "A leaf contains 8 moving and 2 stopped tracks. Why might the next camera have a different moving fraction?",
+    "prior": "Core · Current reading · Expand"
   },
   {
     "id": 43,
@@ -603,8 +623,9 @@ window.astraRecommendations = [
     "when": "Before comparing ensembles",
     "lab": "../../labs/research/03-evaluation-ml.md#task-2-classify-tracklet-motion",
     "why": "The resampling dots and separate fitted curves show why unstable trees can benefit from averaging. This also distinguishes model fitting from the earlier paired uncertainty calculation.",
-    "notes": "Use Bootstrap resampling and Aggregating. Contrast averaging fitted trees with resampling complete recordings to estimate a paired performance difference.",
-    "check": "If every tree makes the same error on a panning camera, what changes when you average 100 copies?"
+    "notes": "Draw two samples of the training rows with replacement and average the tree predictions. To estimate uncertainty in a comparison, resample whole recordings and keep paired results together.",
+    "check": "If every tree makes the same error on a panning camera, what changes when you average 100 copies?",
+    "prior": "Core · Current reading · Focus on sections"
   },
   {
     "id": 44,
@@ -617,8 +638,9 @@ window.astraRecommendations = [
     "when": "Directly after bagging",
     "lab": "../../labs/research/03-evaluation-ml.md#task-2-classify-tracklet-motion",
     "why": "The smoother forest picture could follow from bagging alone. It does not reveal which features a tree can consider at each split.",
-    "notes": "Pair the tree and forest panels with the local ensembles chapter on feature sampling. Hold the sampled rows fixed and hide the strongest predictor at one split. Leave digits as reference.",
-    "check": "All trees choose speed at the root. How could restricting candidate features change agreement between their errors?"
+    "notes": "Keep the sampled rows fixed. Hide the strongest feature at one split and explain why two trees can now disagree.",
+    "check": "All trees choose speed at the root. How could restricting candidate features change agreement between their errors?",
+    "prior": "Core · Combine sources · Combine"
   },
   {
     "id": 45,
@@ -631,8 +653,9 @@ window.astraRecommendations = [
     "when": "Before gradient boosting",
     "lab": "../../labs/research/03-evaluation-ml.md#task-2-classify-tracklet-motion",
     "why": "The highlighted penguins let a trainee follow one hard case into the next round. An ID switch in the motion data makes a useful counterexample to trusting every hard case.",
-    "notes": "Keep the first two rounds. Pair the moving error with a label audit before interpreting a high sample weight. Use the local six-box calculation for the derivation.",
-    "check": "One mislabeled track keeps gaining weight. Which evidence would you inspect before training another round?"
+    "notes": "Follow the first two rounds of boosting. Inspect the example whose weight increased most. Could a bad label explain the mistake?",
+    "check": "One mislabeled track keeps gaining weight. Which evidence would you inspect before training another round?",
+    "prior": "Core · Current reading · Focus on sections"
   },
   {
     "id": 46,
@@ -644,9 +667,33 @@ window.astraRecommendations = [
     "minutes": 20,
     "when": "Before selecting the learned motion model",
     "lab": "../../labs/research/03-evaluation-ml.md#task-2-classify-tracklet-motion",
-    "why": "The residual zoom explains a regression correction. The suggested motion classifier optimizes a classification loss and needs a separate check for leakage when combining models.",
-    "notes": "Pair the residual zoom with the local ensembles chapter on negative gradients and stacking. Trace one out-of-fold prediction from a held-out group. Keep the actual experiment small.",
-    "check": "A tree predicts a correction of +4 at a current estimate of 6. Where does a quarter step land, and why does the loss matter?"
+    "why": "With one split left, which leaf grows first? Can the same library do both?",
+    "notes": "Start with the error that the next tree must correct. Compare which leaf each growth policy splits next. Keep the recordings and leaf budget fixed when comparing results.",
+    "check": "A tree predicts a correction of +4 at a current estimate of 6. Where does a quarter step land, and why does the loss matter?",
+    "prior": "Core · Combine sources · Combine. Add a direct XGBoost and LightGBM comparison.",
+    "candidate": {
+      "title": "Bangda Sun · Practical comparison of XGBoost and LightGBM",
+      "url": "https://bangdasun.github.io/2019/03/21/38-practical-comparison-xgboost-lightgbm/#2-Common-Tricks",
+      "scope": "Read sections 2.1–2.3 after the residual example. Compare growth order, split bins and missing values. Check current options in the linked references.",
+      "preview": "boost",
+      "others": [
+        [
+          "XGBoost · Introduction to boosted trees",
+          "https://xgboost.readthedocs.io/en/stable/tutorials/model.html",
+          "Use the structure score and split gain diagrams."
+        ],
+        [
+          "LightGBM · Features",
+          "https://lightgbm.readthedocs.io/en/latest/Features.html",
+          "Check the best-first growth illustration and overfitting warning."
+        ],
+        [
+          "XGBoost · grow_policy",
+          "https://xgboost.readthedocs.io/en/stable/parameter.html",
+          "Compare depthwise and lossguide. The library name alone does not determine the growth policy."
+        ]
+      ]
+    }
   },
   {
     "id": 40,
@@ -659,8 +706,9 @@ window.astraRecommendations = [
     "when": "Before labeling or reranking proposals",
     "lab": "../../labs/research/03-evaluation-ml.md#task-3-rescore-frozen-detections",
     "why": "Nir wanted a shorter research explanation. The truck queue exposes duplicate credit and missed objects directly. The toolkit’s practical example then shows how IoU and interpolation affect AP.",
-    "notes": "Start with the truck queue and local PR/AP calculation. Use the toolkit’s practical example at two IoU cutoffs. Freeze training labels in detector order and rematch each evaluated ranking. Choose a goal (ranking, threshold or calibration). On the same held-out scenes compare detector, size rule and learned scores with and without ground sampling distance and angle.",
-    "check": "Two proposals hit one truck and the third hits a car. A third vehicle has no proposal. What can reranking change at budget two, and what caps recall?"
+    "notes": "Match two predictions to one truck. Count the duplicate as a false positive and repeat at a stricter overlap threshold. Change the score order and redo the matching before comparing precision and recall.",
+    "check": "Two proposals hit one truck and the third hits a car. A third vehicle has no proposal. What can reranking change at budget two, and what caps recall?",
+    "prior": "Core · Combine sources · Combine"
   },
   {
     "id": 41,
@@ -668,40 +716,55 @@ window.astraRecommendations = [
     "block": "Frozen detections and ranking",
     "topic": "Core",
     "pick": "Current reading",
-    "edit": "Focus on sections",
+    "edit": "Ready as is",
     "minutes": 10,
     "when": "After detection AP and before retrieval",
     "lab": "../reading/ml-metrics.md#one-hand-calculation",
     "why": "Cat search makes rank visible. Keeping the first useful match separate from detection AP prevents carrying the wrong metric into the later RAG exercise.",
     "notes": "Keep the order-aware introduction and MRR example. Fix one cutoff and count a miss as zero. Leave retrieval MAP and graded relevance as extensions.",
-    "check": "At cutoff five, the first useful results are at ranks 2, 1 and 6. What is MRR, and would another hit at rank four in query one change it?"
+    "check": "At cutoff five, the first useful results are at ranks 2, 1 and 6. What is MRR, and would another hit at rank four in query one change it?",
+    "prior": "Core · Current reading · Ready as is"
   },
   {
     "id": 50,
     "title": "Dimensionality reduction",
     "block": "Projection and cluster assumptions",
     "topic": "Core",
-    "pick": "Current reading",
-    "edit": "Focus on sections",
+    "pick": "Combine sources",
+    "edit": "Combine",
     "minutes": 15,
     "when": "After comparing models, before exploring clusters",
     "lab": "../syllabi/ml.md#mentor-conversations",
-    "why": "The perpendicular reconstruction errors show what PCA optimizes. They give a necessary warning when a lighting direction explains most variation but the target is motion.",
-    "notes": "Use the projection, reconstruction and PCA versus regression panels. Revisit the wine example and ask whether the lost direction could predict the target.",
-    "check": "If brightness explains 95% of variation and only shape separates the labels, what can a one-component projection lose?"
+    "why": "Which projection reconstructs the data better, and which preserves the label?",
+    "notes": "Combine the projection pictures and the PCA variance plot in one lesson. Compare PCA with supervised projection and feature weighting. Learn weights only on training data.",
+    "check": "If brightness explains 95% of variation and only shape separates the labels, what can a one-component projection lose?",
+    "prior": "Core · Current reading · Combine. Combine 50 and 51. Include supervised reduction and importance weighting. Review the merge before approval.",
+    "candidate": {
+      "title": "Sebastian Raschka · Linear Discriminant Analysis",
+      "url": "https://sebastianraschka.com/Articles/2014_python_lda.html",
+      "scope": "Read the comparison with PCA and the class-separation figures. Use the combined preview for the importance-weighted example.",
+      "preview": "projection",
+      "others": [
+        [
+          "PCA and LDA · Iris projections",
+          "https://scikit-learn.org/stable/auto_examples/decomposition/plot_pca_vs_lda.html",
+          "Compare the same labels in both plots. Leave the Python implementation for reference."
+        ]
+      ]
+    }
   },
   {
     "id": 51,
     "title": "Principal component analysis",
     "block": "Projection and cluster assumptions",
-    "topic": "Optional",
-    "pick": "Current reading",
-    "edit": "Focus on sections",
+    "topic": "Omit",
+    "pick": "",
+    "edit": "",
     "minutes": 0,
-    "when": "For a component-count decision",
+    "when": "Proposed merge into 50",
     "lab": "../syllabi/ml.md#mentor-conversations",
-    "why": "The cumulative variance curve adds a useful choice after reading 50. The opening rotation repeats the same geometry and eigenfaces introduce a new application.",
-    "notes": "Offer Choosing the number of components and the cumulative variance plot. If PCA feeds a model, fit it inside each training fold and validate downstream performance.",
+    "why": "The original PCA article repeats the rotation example. Its variance plot answers a different question and fits inside the combined lesson.",
+    "notes": "Use the cumulative variance plot inside reading 50. Keep the full PCA article as a reference and skip a separate assignment.",
     "check": "Two components preserve 90% of variance. What comparison would justify keeping five for a classifier?"
   },
   {
@@ -715,8 +778,9 @@ window.astraRecommendations = [
     "when": "Before the second ML conversation",
     "lab": "../syllabi/ml.md#mentor-conversations",
     "why": "The same penguins form different partitions when the features or k change. This gives the mentor a concrete way to probe the assumption behind a cluster label.",
-    "notes": "Keep the feature comparisons, inertia and silhouette plots. Use the local crop example to hand-update one centroid. Check whether camera identity explains the grouping.",
-    "check": "Why can inertia decrease after adding a cluster even when the new group has no useful interpretation?"
+    "notes": "Move one cluster centre by hand, then check whether the groups reflect the object or the camera that recorded it.",
+    "check": "Why can inertia decrease after adding a cluster even when the new group has no useful interpretation?",
+    "prior": "Core · Current reading · Focus on sections"
   },
   {
     "id": 48,
@@ -726,25 +790,40 @@ window.astraRecommendations = [
     "pick": "",
     "edit": "",
     "minutes": 0,
-    "when": "Remove from the default K-means route",
+    "when": "Reference only",
     "lab": "../syllabi/ml.md#mentor-conversations",
     "why": "Reading 47 and the worked crop example already cover the algorithm. The million-fold compression claim mistakes the reduction in possible colors for a reduction in stored bits.",
     "notes": "Keep K-means under 47. Archive this duplicate. Before reusing its palette example, count four bits per pixel for 16 indices plus the RGB palette and any overhead.",
-    "check": "For 1,000 pixels and a 16-color RGB palette, how many bytes do packed indices and the palette need before headers?"
+    "check": "For 1,000 pixels and a 16-color RGB palette, how many bytes do packed indices and the palette need before headers?",
+    "prior": "Omit"
   },
   {
     "id": 49,
     "title": "Demo of HDBSCAN clustering algorithm",
     "block": "Projection and cluster assumptions",
     "topic": "Core",
-    "pick": "Current reading",
-    "edit": "Focus on sections",
+    "pick": "Combine sources",
+    "edit": "Combine",
     "minutes": 10,
     "when": "After K-means on the same axes",
     "lab": "../syllabi/ml.md#mentor-conversations",
-    "why": "The multi-density panels show why one neighborhood radius can merge one region and fragment another. They challenge the compact clusters assumed in reading 47.",
-    "notes": "Use Scale Invariance and Multi-Scale Clustering. Introduce DBSCAN with the local bridge example first. Compare equal rescaling of both axes with changing just one feature.",
-    "check": "A single radius joins two dense groups but misses a sparse group. Which failure should you check when increasing it?"
+    "why": "Can one radius keep the sparse group intact without joining two dense groups?",
+    "notes": "Use the one-dimensional DBSCAN example to mark core, border and noise points. Try a larger radius. Then use the HDBSCAN plots to explain why one radius may fail.",
+    "check": "A single radius joins two dense groups but misses a sparse group. Which failure should you check when increasing it?",
+    "prior": "Core · Current reading · Combine. Include DBSCAN and the clustering problem.",
+    "candidate": {
+      "title": "Alessio Borgi · DBSCAN",
+      "url": "https://alessioborgi.github.io/blog/basics/dbscan/",
+      "scope": "Start at Core, border and noise. Work through the one-dimensional example and stop at varying density. Then use the existing HDBSCAN plots.",
+      "preview": "density",
+      "others": [
+        [
+          "How HDBSCAN works",
+          "https://hdbscan.readthedocs.io/en/latest/how_hdbscan_works.html",
+          "Follow the cluster tree into the stability example when one radius fails."
+        ]
+      ]
+    }
   },
   {
     "id": 52,
@@ -757,8 +836,9 @@ window.astraRecommendations = [
     "when": "For a nonlinear geometry question",
     "lab": "../reading/ml-unsupervised.md#nonlinear-visualization",
     "why": "The folded HELLO example explains why distances through a surface differ from straight-line distances. Running several manifold methods adds little to the required comparisons.",
-    "notes": "Offer the folded letters and the failure of MDS. Keep the local t-SNE and UMAP interpretation check for everyone. Leave the face gallery as reference.",
-    "check": "Which two points become misleading neighbors when opposite ends of a strip nearly touch after folding?"
+    "notes": "Use the folded letters to show why preserving distances can fail. Check the original examples before naming groups on a two-dimensional map.",
+    "check": "Which two points become misleading neighbors when opposite ends of a strip nearly touch after folding?",
+    "prior": "Optional · Current reading · Focus on sections"
   },
   {
     "id": 53,
@@ -771,8 +851,9 @@ window.astraRecommendations = [
     "when": "When a projection drives an error investigation",
     "lab": "../reading/ml-unsupervised.md#nonlinear-visualization",
     "why": "The changing neighborhood circles help explain UMAP. The topology derivation assumes mathematical background beyond the stated entry point and the lab never requires an implementation.",
-    "notes": "Use the adaptive neighborhoods and low-dimensional graph only if needed. In the core notes, vary neighbor count and inspect original examples before naming a cluster.",
-    "check": "Two islands merge when the neighbor count changes. What would you compare in the original features before assigning a label?"
+    "notes": "Change the number of neighbours and see which apparent clusters survive. Keep the graph construction as optional detail.",
+    "check": "Two islands merge when the neighbor count changes. What would you compare in the original features before assigning a label?",
+    "prior": "Optional · Current reading · Focus on sections"
   },
   {
     "id": 57,
@@ -780,13 +861,14 @@ window.astraRecommendations = [
     "block": "From one score to a repeatable update",
     "topic": "Core",
     "pick": "Current reading",
-    "edit": "Focus on sections",
+    "edit": "Ready as is",
     "minutes": 18,
     "when": "Before the first stripe prediction",
     "lab": "../lessons/04-torch.md#notebook-exercise--can-you-tell-a-horizontal-stripe-from-a-vertical-one",
     "why": "The image-to-score matrix explains why a linear layer can classify the stripes. It carries the ML discussion of logistic loss into two raw outputs.",
     "notes": "Use the cat score diagram, the weight templates and the Softmax classifier section. Rework one row for 64 pixels and two classes. Leave hinge loss for comparison.",
-    "check": "For 16 test images, what shape should the score tensor have and what would applying softmax before cross-entropy change?"
+    "check": "For 16 test images, what shape should the score tensor have and what would applying softmax before cross-entropy change?",
+    "prior": "Core · Current reading · Ready as is"
   },
   {
     "id": 54,
@@ -799,22 +881,24 @@ window.astraRecommendations = [
     "when": "If the score equation feels abstract",
     "lab": "../lessons/04-torch.md#notebook-exercise--can-you-tell-a-horizontal-stripe-from-a-vertical-one",
     "why": "The draggable weights make bias and slope tangible. The house-price example repeats Stage 3 and its softmax table truncates the probabilities.",
-    "notes": "Offer Train Your Dragon and Automation as a refresher. Recalculate the softmax table. Round [2, 4] to [0.12, 0.88] after softmax and distinguish a model score from measured reliability.",
-    "check": "If both logits increase by ten, what changes in the predicted probabilities?"
+    "notes": "Use the dragon example. Calculate softmax for [2, 4] and ask what data you would need to verify that a score of 0.88 is reliable.",
+    "check": "If both logits increase by ten, what changes in the predicted probabilities?",
+    "prior": "Optional · Current reading · Multiple edits"
   },
   {
     "id": 58,
     "title": "Optimization and gradient descent",
     "block": "From one score to a repeatable update",
-    "topic": "Optional",
+    "topic": "Core",
     "pick": "Current reading",
     "edit": "Focus on sections",
-    "minutes": 0,
-    "when": "If a gradient sign is unclear",
+    "minutes": 10,
+    "when": "Before the first backward pass",
     "lab": "../lessons/04-torch.md",
     "why": "The numerical check is useful when a weight moves the wrong way. The full search tour repeats the gradient descent example in ML.",
-    "notes": "Use the finite differences section with the one-weight lesson. Compare a centered difference with the analytic derivative before running SGD.",
-    "check": "For squared error (2w − 6)² at w = 2, should one small gradient step increase or decrease w?"
+    "notes": "Revisit the slope in the gradient descent reading. Nudge one weight up and down by the same amount, estimate the slope and compare it with the gradient from the model.",
+    "check": "For squared error (2w − 6)² at w = 2, should one small gradient step increase or decrease w?",
+    "prior": "Core · Current reading · Focus on sections"
   },
   {
     "id": 59,
@@ -827,8 +911,9 @@ window.astraRecommendations = [
     "when": "Before calling backward",
     "lab": "../lessons/04-torch.md#notebook-exercise--can-you-tell-a-horizontal-stripe-from-a-vertical-one",
     "why": "The labeled graph separates forward values from derivatives. That distinction matters when the stripe loss falls even though a weight failed to update.",
-    "notes": "Trace (x + y)z through the chain rule and the backward-flow diagrams. Follow it with two fresh backward passes and one optimizer step in the training lesson.",
-    "check": "For f = (x + y)z at x = −2, y = 5 and z = −4, what gradient reaches x and when does x actually change?"
+    "notes": "Trace (x + y) × z backwards. Run two backward passes before updating the weights and explain why gradients accumulate.",
+    "check": "For f = (x + y)z at x = −2, y = 5 and z = −4, what gradient reaches x and when does x actually change?",
+    "prior": "Core · Current reading · Focus on sections"
   },
   {
     "id": 56,
@@ -841,8 +926,9 @@ window.astraRecommendations = [
     "when": "During the stripe notebook",
     "lab": "../lessons/04-torch.md#notebook-exercise--can-you-tell-a-horizontal-stripe-from-a-vertical-one",
     "why": "The trainee needs to inspect one update and rerun a clean notebook. Completing the entire CIFAR tutorial first would add data and device setup to a CPU exercise.",
-    "notes": "Refer to Tensor Attributes, Differentiation in Autograd, Backprop, Update the weights and the test loop. Use the supplied stripe recipe and clone the initial weight. Revisit evaluation mode before handover.",
-    "check": "What stays fixed after two backward passes without an optimizer step, and what should follow a swapped pair of test images?"
+    "notes": "Use the stripe notebook to trace a tensor, its gradient and one weight update. Compare the weight with a copy saved before the update. Switch to evaluation mode for testing.",
+    "check": "What stays fixed after two backward passes without an optimizer step, and what should follow a swapped pair of test images?",
+    "prior": "Core · Current reading · Focus on sections"
   },
   {
     "id": 55,
@@ -856,7 +942,8 @@ window.astraRecommendations = [
     "lab": "../lessons/04-torch.md#notebook-exercise--can-you-tell-a-horizontal-stripe-from-a-vertical-one",
     "why": "The activation sliders show what adding a hidden layer can buy. Keep the submitted stripe model linear so its first update remains easy to inspect.",
     "notes": "Use the sigmoid and ReLU visualizations. Predict the output and local slope for one negative and one positive input. Leave the passenger story as context.",
-    "check": "Can two affine layers without an intervening activation express a decision boundary that one affine layer cannot?"
+    "check": "Can two affine layers without an intervening activation express a decision boundary that one affine layer cannot?",
+    "prior": "Core · Current reading · Focus on sections"
   },
   {
     "id": 60,
@@ -870,7 +957,8 @@ window.astraRecommendations = [
     "lab": "../lessons/04-torch.md#notebook-exercise--can-you-tell-a-horizontal-stripe-from-a-vertical-one",
     "why": "The network drawings help readers who confuse units with layers. A second broad activation survey adds little after the sliders.",
     "notes": "Use Layer-wise organization and Example feed-forward computation to draw a hidden layer. Keep the biology and older activation catalogue as background.",
-    "check": "How many weights and biases would a 64 → 8 → 2 network have?"
+    "check": "How many weights and biases would a 64 → 8 → 2 network have?",
+    "prior": "Optional · Current reading · Focus on sections"
   },
   {
     "id": 64,
@@ -883,22 +971,37 @@ window.astraRecommendations = [
     "when": "If shared weights need motivation",
     "lab": "../../labs/research/04-oriented-detection.md",
     "why": "The repeated pattern in the Waldo picture motivates reusing a detector across positions. The feature-map chapter already gives the operational distinction.",
-    "notes": "Keep Waldo and Locality as a visual lead-in. Add a shifted response grid to distinguish equivariance from an invariant class score and mark the effects of borders and stride.",
-    "check": "If a pattern moves one pixel in the interior, where should a stride-one response move?"
+    "notes": "Use Waldo as optional background. Move an object one pixel. Does the response move with it, and does the class change?",
+    "check": "If a pattern moves one pixel in the interior, where should a stride-one response move?",
+    "prior": "Optional · Current reading · Multiple edits"
   },
   {
     "id": 65,
     "title": "Image convolutions",
     "block": "From pixels to spatial features",
     "topic": "Core",
-    "pick": "Current reading",
-    "edit": "Focus on sections",
+    "pick": "Find another source",
+    "edit": "",
     "minutes": 12,
     "when": "At the transition from stripes to boxes",
     "lab": "../../labs/research/04-oriented-detection.md",
-    "why": "The worked kernel reconnects the fixed filters in CV with a learned detector. The arithmetic also exposes a flipped filter before any training run.",
-    "notes": "Use the 3 × 3 input, the output value 19, edge detection and Learning a Kernel. Have the trainee predict a neighboring response before comparing with the figure.",
-    "check": "What changes if you reverse the coefficients of a horizontal difference filter?"
+    "why": "Can you locate the response after moving the edge and predict what stride 2 will miss?",
+    "notes": "Begin with an image and a small filter. Trace one output value and move the filter. Explain how a second layer can combine edges into a shape. Skip framework setup.",
+    "check": "What changes if you reverse the coefficients of a horizontal difference filter?",
+    "prior": "Core · Find another source. Find a standalone, visual CNN introduction with less code.",
+    "candidate": {
+      "title": "Standard Deviations · How CNNs work",
+      "url": "https://t-redactyl.io/posts/2024-08-10-how-do-cnns-work/",
+      "scope": "Start with the image and filter figures and follow one response through pooling. The code is optional. No prior Waldo lesson is needed.",
+      "preview": "cnn",
+      "others": [
+        [
+          "CNN Explainer · interactive alternative",
+          "https://poloclub.github.io/cnn-explainer/",
+          "Try moving from an input channel to one activation. Requires a browser with scripts enabled."
+        ]
+      ]
+    }
   },
   {
     "id": 66,
@@ -911,8 +1014,9 @@ window.astraRecommendations = [
     "when": "Before mapping a feature cell to the image",
     "lab": "../../labs/research/04-oriented-detection.md",
     "why": "An edge object can be lost through sampling or assigned the wrong location when predictions are drawn back in the labeling app.",
-    "notes": "Use the padding and stride diagrams together. Mark the first and last sampled positions, then distinguish internal padding from resizing the input for the detector.",
-    "check": "For width 8, kernel 3 and stride 2, which input positions enter the last window with and without one pixel of padding?"
+    "notes": "Mark the first and last positions of the filter. Check the output size after changing stride or adding padding. Use PyTorch for the code.",
+    "check": "For width 8, kernel 3 and stride 2, which input positions enter the last window with and without one pixel of padding?",
+    "prior": "Core · Current reading · Focus on sections"
   },
   {
     "id": 67,
@@ -925,8 +1029,9 @@ window.astraRecommendations = [
     "when": "Before choosing a task head",
     "lab": "../reading/dl-feature-maps.md#worked-dl-feature-maps",
     "why": "The max-pooling grid teaches the operation. The mirrored feature maps in the course notes show why a cloud mask still needs spatial detail.",
-    "notes": "Pair Maximum Pooling and Average Pooling with Pooling loses the address of a response in Feature maps. Keep the comparison of channel counts. Skip repeated framework examples.",
-    "check": "Can two mirrored maps give identical global means while placing the cloud on opposite sides?"
+    "notes": "Apply max and average pooling to the same patch. Identify what each loses about the location of the brightest pixel.",
+    "check": "Can two mirrored maps give identical global means while placing the cloud on opposite sides?",
+    "prior": "Core · Current reading · Focus on sections"
   },
   {
     "id": 68,
@@ -934,13 +1039,14 @@ window.astraRecommendations = [
     "block": "From pixels to spatial features",
     "topic": "Core",
     "pick": "Current reading",
-    "edit": "Focus on sections",
+    "edit": "Ready as is",
     "minutes": 19,
     "when": "Before diagnosing small-object misses",
     "lab": "../../labs/research/04-oriented-detection.md",
     "why": "The interactive trace separates the spacing of neighboring predictions from the input span of one cell. Both matter when cars occupy only a few pixels.",
     "notes": "Start with the local trace, then Problem setup and Single-path networks. Draw two 3 × 3 layers with strides 2 then 1. Reserve the full graph derivation for deeper work.",
-    "check": "If only the second stride changes to 2, which changes at that layer, the seven-pixel span or the spacing between outputs?"
+    "check": "If only the second stride changes to 2, which changes at that layer, the seven-pixel span or the spacing between outputs?",
+    "prior": "Core · Current reading · Ready as is"
   },
   {
     "id": 69,
@@ -950,11 +1056,12 @@ window.astraRecommendations = [
     "pick": "",
     "edit": "",
     "minutes": 0,
-    "when": "Only for a later autoregressive project",
+    "when": "Reference only",
     "lab": "../../labs/research/04-oriented-detection.md",
     "why": "PixelCNN masks explain a causal blind spot. The oriented detector and cloud mask labs need spatial coverage and resolution, already covered by the trace and feature-map lesson.",
     "notes": "Remove this item from the shared assignment list. Keep the receptive-field trace in reading 68 and the generative family sketches in the course notes.",
-    "check": "Does a cloud mask have a reason to forbid information from pixels to the right?"
+    "check": "Does a cloud mask have a reason to forbid information from pixels to the right?",
+    "prior": "Omit"
   },
   {
     "id": 70,
@@ -968,7 +1075,8 @@ window.astraRecommendations = [
     "lab": "../syllabi/deep.md#explain-the-architecture-before-training-it",
     "why": "This survey repeats convolution, pooling and receptive fields. The clear volume diagrams still make it useful as a reference during a shape mismatch.",
     "notes": "Point to Convolutional Layer and Layer Sizing Patterns. Use the three 3 × 3 versus one 7 × 7 example as an extension. Leave the architecture catalogue for lookup.",
-    "check": "At equal channel widths and stride one, what changes in parameter count and nonlinearities when three 3 × 3 layers replace one 7 × 7 layer?"
+    "check": "At equal channel widths and stride one, what changes in parameter count and nonlinearities when three 3 × 3 layers replace one 7 × 7 layer?",
+    "prior": "Optional · Current reading · Focus on sections"
   },
   {
     "id": 72,
@@ -982,7 +1090,8 @@ window.astraRecommendations = [
     "lab": "../../labs/research/04-clouds.md",
     "why": "The patch-to-grid illustrations and dilated filters help with mask resolution. Reading the entire MIT chapter would repeat the kernel and pooling sequence.",
     "notes": "Offer the opening dense-output figures and section 24.2.3 on dilation. Compare a strided filter to a dilated one before proposing a cloud mask architecture.",
-    "check": "Which choice expands the sampled neighborhood while preserving output spacing, dilation or a larger stride?"
+    "check": "Which choice expands the sampled neighborhood while preserving output spacing, dilation or a larger stride?",
+    "prior": "Optional · Current reading · Focus on sections"
   },
   {
     "id": 61,
@@ -995,8 +1104,9 @@ window.astraRecommendations = [
     "when": "Before normalization and training diagnostics",
     "lab": "../../labs/research/04-oriented-detection.md",
     "why": "The six-layer plot links initialization to a real training failure. The whitening prose and code comment contradict the denominator in the calculation.",
-    "notes": "Keep training-only preprocessing, initialization and regularization. Correct whitening to divide each centered principal component by √(variance + ε). Mark whitening as optional.",
-    "check": "For a component with variance 9, what variance remains after dividing by 3 compared with dividing by 9?"
+    "notes": "Fit preprocessing on training samples only. Compare two initializations and one regularizer. For optional whitening, divide each centred component by the square root of its variance plus the stabilizer inside the root.",
+    "check": "For a component with variance 9, what variance remains after dividing by 3 compared with dividing by 9?",
+    "prior": "Core · Current reading · Multiple edits"
   },
   {
     "id": 62,
@@ -1004,13 +1114,14 @@ window.astraRecommendations = [
     "block": "Controlled training and architecture choices",
     "topic": "Core",
     "pick": "Current reading",
-    "edit": "Focus on sections",
+    "edit": "Ready as is",
     "minutes": 15,
     "when": "After initialization, before changing the batch",
     "lab": "../../labs/research/04-oriented-detection.md",
     "why": "The two-image experiment isolates batch dependence. It also explains how a service and a reloaded notebook can disagree even with identical weights.",
     "notes": "Keep the three highlighted groups and the saved-statistics control. Predict the change at +8, then check it. Refer to the implementations only when explaining a particular layer.",
-    "check": "Why does BatchNorm move from 1.000 to about −0.728 when only B changes, then return to 1.000 with the saved statistics?"
+    "check": "Why does BatchNorm move from 1.000 to about −0.728 when only B changes, then return to 1.000 with the saved statistics?",
+    "prior": "Core · Current reading · Ready as is"
   },
   {
     "id": 63,
@@ -1023,8 +1134,9 @@ window.astraRecommendations = [
     "when": "Before comparing the two training runs",
     "lab": "../../labs/research/04-oriented-detection.md",
     "why": "The learning curves help distinguish failed optimization from a shift in batch composition. The detector lab needs the actual schedule and loss components to test that diagnosis.",
-    "notes": "Use sanity checks, loss curves, train versus validation accuracy and learning-rate schedules. Add a paired run card with initialization, groups, batch mix, actual learning rate, per-loss curves and budget.",
-    "check": "If rare objects appear later in one run, what evidence would separate that effect from the learning-rate change?"
+    "notes": "Read the loss and training versus validation plots. Explain a flat loss, an exploding loss and a growing gap. Choose one check before changing the learning rate.",
+    "check": "If rare objects appear later in one run, what evidence would separate that effect from the learning-rate change?",
+    "prior": "Core · Current reading · Focus on sections"
   },
   {
     "id": 71,
@@ -1038,35 +1150,38 @@ window.astraRecommendations = [
     "lab": "../syllabi/deep.md#explain-the-architecture-before-training-it",
     "why": "This is the common architecture exercise. It connects a residual path and computation costs to shared proposals and multiscale predictions on the same scene.",
     "notes": "Keep the local experiment and draw ResNet plus MobileNetV2 from memory. Return to the dog and cat, the shared map and FPN/BiFPN when comparing detectors. Run the experiment once.",
-    "check": "Why can a MobileNetV2 block with expansion six cost more than one dense convolution at the same endpoints?"
+    "check": "Why can a MobileNetV2 block with expansion six cost more than one dense convolution at the same endpoints?",
+    "prior": "Core · Current reading · Ready as is"
   },
   {
     "id": 73,
     "title": "Residual networks",
     "block": "Controlled training and architecture choices",
-    "topic": "Optional",
+    "topic": "Core",
     "pick": "Current reading",
     "edit": "Focus on sections",
-    "minutes": 0,
-    "when": "If the residual shortcut is unclear",
+    "minutes": 12,
+    "when": "After the architecture experiment",
     "lab": "../syllabi/deep.md#explain-the-architecture-before-training-it",
     "why": "The side-by-side blocks make the projection visible when channel counts change. The main architecture exercise already tests the residual idea.",
-    "notes": "Keep Residual Blocks and the 1 × 1 projection diagram as a worked retry. Leave the training run and ResNeXt for later.",
-    "check": "Can an identity shortcut directly add a 64-channel map to a 128-channel map?"
+    "notes": "Draw the two branches of a residual block and check their shapes before addition. Compare the projection with MobileNetV2 and the parallel paths in Inception.",
+    "check": "Can an identity shortcut directly add a 64-channel map to a 128-channel map?",
+    "prior": "Core · Current reading · Focus on sections"
   },
   {
     "id": 74,
     "title": "Inception, ResNet and DenseNet",
     "block": "Controlled training and architecture choices",
-    "topic": "Optional",
-    "pick": "Current reading",
-    "edit": "Focus on sections",
+    "topic": "Omit",
+    "pick": "",
+    "edit": "",
     "minutes": 0,
-    "when": "If the mentor chooses Inception",
+    "when": "Reference only",
     "lab": "../syllabi/deep.md#explain-the-architecture-before-training-it",
-    "why": "Parallel paths and concatenation give an alternative to the MobileNetV2 sketch. Training three model families would compete with the controlled detector comparison.",
-    "notes": "Use the Inception diagram and one DenseNet comparison. Ask where to insert a 1 × 1 reduction. Treat the CIFAR ranking as evidence about that experiment only.",
-    "check": "When parallel branches concatenate, which dimensions must match and which dimension grows?"
+    "why": "The backbone comparison belongs beside the residual block in reading 73.",
+    "notes": "Keep the backbone comparison in reading 73. Leave the full training notebook available as a reference.",
+    "check": "When parallel branches concatenate, which dimensions must match and which dimension grows?",
+    "prior": "Omit"
   },
   {
     "id": 82,
@@ -1079,8 +1194,9 @@ window.astraRecommendations = [
     "when": "After feature maps, before dense heads",
     "lab": "../../labs/research/04-oriented-detection.md",
     "why": "The three dog-and-cat pipelines make the cost of recomputing features visible. This gives the mentor a concrete comparison for the single-stage detector.",
-    "notes": "Trace one proposal through R-CNN, Fast R-CNN and Faster R-CNN. Point to the shared computation and the learned proposal step. Leave Mask R-CNN for a second pass.",
-    "check": "If the proposal stage misses the smaller animal, can a perfect classifier on those proposals recover it?"
+    "notes": "Follow a proposed box through R-CNN, Fast R-CNN and Faster R-CNN. Mark where image features are reused and where proposals become learned.",
+    "check": "If the proposal stage misses the smaller animal, can a perfect classifier on those proposals recover it?",
+    "prior": "Core · Current reading · Focus on sections"
   },
   {
     "id": 83,
@@ -1093,8 +1209,9 @@ window.astraRecommendations = [
     "when": "Before the YOLO11 baseline",
     "lab": "../../labs/research/04-oriented-detection.md",
     "why": "The first YOLO grid illustrates responsibility for an object. Copying its cell limits or box outputs into the oriented detector lab would teach the wrong interface.",
-    "notes": "Use only the v1 grid and prediction vector as a historical example. Add a labeled contrast with the actual YOLO11-OBB output and trace one rotated box back through resizing.",
-    "check": "Which fields must you inspect in the current checkpoint output before drawing corners on the original image?"
+    "notes": "Use YOLO v1 to explain the grid. Then inspect an actual oriented detection and undo the resize and padding to place its corners on the original image.",
+    "check": "Which fields must you inspect in the current checkpoint output before drawing corners on the original image?",
+    "prior": "Core · Current reading · Multiple edits"
   },
   {
     "id": 84,
@@ -1107,8 +1224,9 @@ window.astraRecommendations = [
     "when": "After the grid, before suppression",
     "lab": "../../labs/research/04-oriented-detection.md",
     "why": "SSD makes the training assignment visible at several scales. Rebuilding the full model would displace the required split and loss comparisons.",
-    "notes": "Keep boundary and center-size coordinates, priors, matching and one multiscale example. Sketch the difference between a prior, a positive training match and an evaluated prediction. Leave the training implementation as reference.",
-    "check": "Can two priors train on the same object even if only one detection earns credit at evaluation?"
+    "notes": "Draw a default box, the training object assigned to it and the predicted box. Explain how a second feature scale helps with smaller objects.",
+    "check": "Can two priors train on the same object even if only one detection earns credit at evaluation?",
+    "prior": "Core · Current reading · Focus on sections"
   },
   {
     "id": 85,
@@ -1121,8 +1239,9 @@ window.astraRecommendations = [
     "when": "Before interpreting the oriented detector’s PR curve",
     "lab": "../../labs/research/04-oriented-detection.md",
     "why": "Overlapping dog boxes show duplicate removal clearly. Two nearby diagonal objects expose why suppression can also destroy a good detection.",
-    "notes": "Keep the greedy suppression sequence. Add two real neighbors and a duplicate. Compare confidence filtering, suppression IoU and evaluation IoU separately, then revisit the oriented overlap convention. Compare HBB and OBB in a common geometry. Explain which misses disappear from proposal ROC AUC at IoU 0.90 and how they limit recall on the PR curve.",
-    "check": "Two same-class boxes overlap by 0.65. What survives greedy NMS at 0.5 and 0.8 if both pass confidence filtering?"
+    "notes": "Try two nearby objects and a duplicate. Change the confidence cutoff, suppression overlap and evaluation overlap one at a time. Count objects that never got a proposal.",
+    "check": "Two same-class boxes overlap by 0.65. What survives greedy NMS at 0.5 and 0.8 if both pass confidence filtering?",
+    "prior": "Core · Current reading · Expand"
   },
   {
     "id": 78,
@@ -1135,8 +1254,9 @@ window.astraRecommendations = [
     "when": "Before self-attention, revisit before video",
     "lab": "../reading/dl-sequences.md",
     "why": "The moving recurrent state and alignment grid show why one context vector can lose evidence. Reversing the same frames in the video chapter tests whether order survives.",
-    "notes": "Use one encoder animation and Let’s Pay Attention Now. Pair the bottleneck with the opening-versus-closing example in Sequences. Retain an RNN and LSTM sketch in the course notes.",
-    "check": "If two clips contain the same frames in opposite order, what information is lost by mean pooling?"
+    "notes": "Follow a word through the encoder and decoder. Show how attention lets the decoder revisit one input instead of relying on the final state alone.",
+    "check": "If two clips contain the same frames in opposite order, what information is lost by mean pooling?",
+    "prior": "Core · Current reading · Focus on sections"
   },
   {
     "id": 79,
@@ -1144,13 +1264,14 @@ window.astraRecommendations = [
     "block": "Attention and object queries",
     "topic": "Core",
     "pick": "Current reading",
-    "edit": "Focus on sections",
+    "edit": "Ready as is",
     "minutes": 22,
     "when": "Before the first DL mentor discussion",
     "lab": "../lessons/04-torch.md#attention-and-representation-foundations",
     "why": "The aligned projections let a trainee trace where a query gets its evidence. This is the prerequisite for patch attention and later detector queries.",
     "notes": "Use the query, key and value diagrams, matrix calculation, positional encoding and decoder cross-attention. Recompute the two-value example from the training lesson and identify the source of each tensor.",
-    "check": "Why does swapping keys and values together preserve the 7.3 result while swapping only the values gives about 2.7?"
+    "check": "Why does swapping keys and values together preserve the 7.3 result while swapping only the values gives about 2.7?",
+    "prior": "Core · Current reading · Ready as is"
   },
   {
     "id": 80,
@@ -1163,8 +1284,9 @@ window.astraRecommendations = [
     "when": "After attention, before inspecting visual embeddings",
     "lab": "../lessons/07-open-models.md#one-hour-intuition-probe-not-three-deployments",
     "why": "The patch diagrams connect image resolution to attention cost. A full paper replication and food classifier would displace the open-model probe and video baseline.",
-    "notes": "Use the architecture figure in section 3, patch counts in 4.1–4.2, class and position tokens in 4.6–4.7 and the residual-path pseudocode in 7. Keep the implementation as a reference.",
-    "check": "For a 224 × 224 image, how do patch count and attention pairs change when patch width falls from 16 to 8, before adding the class token?"
+    "notes": "Count patches, locate the class token and explain what position information adds. Trace one residual connection. Leave model replication for later.",
+    "check": "For a 224 × 224 image, how do patch count and attention pairs change when patch width falls from 16 to 8, before adding the class token?",
+    "prior": "Core · Current reading · Focus on sections"
   },
   {
     "id": 81,
@@ -1177,8 +1299,9 @@ window.astraRecommendations = [
     "when": "If the team investigates patch representations",
     "lab": "../lessons/07-open-models.md#one-hour-intuition-probe-not-three-deployments",
     "why": "The attention-distance plots support a focused research question about spatial mixing. They cannot establish which patch caused a classification or whether a video frame was sampled.",
-    "notes": "Use Method I and one rollout plot from Method II. Compare two heads on the same input. Keep the code and later probes for a specific investigation.",
-    "check": "If a distant patch gets high attention, what intervention could test its effect on the selected class score?"
+    "notes": "Compare two attention heads on the same image. Check which parts still stand out after combining attention across layers.",
+    "check": "If a distant patch gets high attention, what intervention could test its effect on the selected class score?",
+    "prior": "Optional · Current reading · Focus on sections"
   },
   {
     "id": 97,
@@ -1191,22 +1314,31 @@ window.astraRecommendations = [
     "when": "After attention and dense detection",
     "lab": "../reading/dl-detection-head.md#set-detection",
     "why": "The matching example assumes the reader already understands queries and empty slots. Nir’s scope fits the later comparison with an RT-DETR option in the queue lab.",
-    "notes": "Use the detection-head chapter’s decoder, two-car cost matrix and unused slot. The local chapter already works through both totals. Keep the short DETR matching blog as a follow-up if the assignment is still unclear.",
-    "check": "With costs [[1,2],[2,9]], why does choosing the cheapest pair first cost 10 when the joint solution costs 4?"
+    "notes": "First explain detector queries and empty slots. Then add both possible matching costs for two cars and choose the smaller total. Use the DETR blog as a follow-up.",
+    "check": "With costs [[1,2],[2,9]], why does choosing the cheapest pair first cost 10 when the joint solution costs 4?",
+    "prior": "Core · Course notes · Focus on sections"
   },
   {
     "id": 75,
     "title": "Image classification via fine-tuning with EfficientNet",
     "block": "Transfer, masks and visual evidence",
-    "topic": "Core",
-    "pick": "Current reading",
-    "edit": "Multiple edits",
-    "minutes": 14,
-    "when": "Before selecting the cloud baseline",
+    "topic": "Optional",
+    "pick": "Combine sources",
+    "edit": "Combine",
+    "minutes": 0,
+    "when": "Optional extension for this task",
     "lab": "../reading/dl-feature-maps.md#transfer-learning",
-    "why": "The scratch and transfer curves make freezing a concrete choice. Fine-tuning a dog classifier leaves open whether its inputs and features fit a satellite mask.",
-    "notes": "Use the training curves and fine-tuning tips. Add a check for sensor bands, the first layer and retained spatial resolution. Keep the Keras code as reference for a team using PyTorch.",
-    "check": "If a proposed checkpoint takes RGB and the cloud study relies on a fourth band, what would you compare on the same held-out scenes?"
+    "why": "Would you freeze the same layers with 50 similar images and with 5,000 images from a new sensor?",
+    "notes": "Compare training just the classifier with updating the backbone too. Explain how the number of labels and a change of sensor affect that choice. Trace the trainable parameters in PyTorch.",
+    "check": "If a proposed checkpoint takes RGB and the cloud study relies on a fourth band, what would you compare on the same held-out scenes?",
+    "prior": "Optional · Current reading · Multiple edits. Use PyTorch. Explain how label count and sensor shift affect fine-tuning.",
+    "candidate": {
+      "title": "PyTorch · Transfer learning for computer vision",
+      "url": "https://docs.pytorch.org/tutorials/beginner/transfer_learning_tutorial.html#finetuning-the-convnet",
+      "scope": "Compare Finetuning the ConvNet with ConvNet as fixed feature extractor. Check which parameters the optimizer receives.",
+      "preview": null,
+      "others": []
+    }
   },
   {
     "id": 89,
@@ -1219,36 +1351,39 @@ window.astraRecommendations = [
     "when": "If the mask decoder shows a repeated pattern",
     "lab": "../../labs/research/04-clouds.md",
     "why": "The overlap diagram explains checkerboard artifacts in learned upsampling. Keep the decoder sketch in the cloud project even if the team skips this specialist article.",
-    "notes": "Use the first uneven-overlap illustration from Distill alongside the local kernel diagram if a decoder shows artifacts. Package the selected figures locally before assigning it. Cover standard CNNs separately.",
-    "check": "Where do outputs receive different numbers of contributions when the kernel width is three and the stride is two?"
+    "notes": "Compare the number of contributions to adjacent pixels when the kernel width is three and stride is two. Use the example only when explaining decoder artifacts.",
+    "check": "Where do outputs receive different numbers of contributions when the kernel width is three and the stride is two?",
+    "prior": "Optional · Distill, uneven overlap · Focus on sections"
   },
   {
     "id": 76,
     "title": "Grad-CAM class activation visualization",
     "block": "Transfer, masks and visual evidence",
-    "topic": "Core",
+    "topic": "Optional",
     "pick": "Current reading",
     "edit": "Expand",
-    "minutes": 12,
-    "when": "When inspecting the first trained representation",
+    "minutes": 0,
+    "when": "Optional extension for this task",
     "lab": "../reading/dl-feature-maps.md#inspect-before-interpreting",
     "why": "Changing the target class on a fixed dog-and-cat image shows that a heatmap depends on the chosen output. The notebook gives little explanation outside its code.",
-    "notes": "Keep the two overlays. Annotate the chosen score, last spatial map and gradient weights. Build one map for a classifier with gradients enabled in evaluation mode, then test it in reading 77.",
-    "check": "Why can evaluation mode work for Grad-CAM while disabling gradient tracking prevents this computation?"
+    "notes": "Choose a class score and the last spatial feature map. Explain how the gradient weights the channels. Keep gradients enabled even when the model is in evaluation mode.",
+    "check": "Why can evaluation mode work for Grad-CAM while disabling gradient tracking prevents this computation?",
+    "prior": "Optional · Current reading · Expand"
   },
   {
     "id": 77,
     "title": "May the best explanation win",
     "block": "Transfer, masks and visual evidence",
-    "topic": "Core",
+    "topic": "Optional",
     "pick": "Current reading",
     "edit": "Focus on sections",
-    "minutes": 12,
-    "when": "Immediately after the Grad-CAM example",
+    "minutes": 0,
+    "when": "Optional extension for this task",
     "lab": "../reading/dl-feature-maps.md#inspect-before-interpreting",
     "why": "The bear example shows how a convincing heatmap can give misleading evidence when masking adds an unfamiliar image pattern.",
-    "notes": "Fix the model, image, class, score definition and mask. Measure the change in score. Compare per-channel mean fill with neighboring-pixel imputation. Use the confidence increase and sanity checks, leaving retraining for later.",
-    "check": "What could explain a higher score after supposedly important pixels disappear, and what control would you run?"
+    "notes": "Mask the highlighted area in two ways on the same image. If the score rises, check whether the fill pattern affected the prediction.",
+    "check": "What could explain a higher score after supposedly important pixels disappear, and what control would you run?",
+    "prior": "Optional · Current reading · Focus on sections"
   },
   {
     "id": 92,
@@ -1261,22 +1396,24 @@ window.astraRecommendations = [
     "when": "After two-view geometry, before the DL discussion",
     "lab": "../reading/dl-3d.md",
     "why": "The monocular cues explain why a plausible depth ordering can lack metric scale. Both teams need this distinction when reasoning about image size and distance.",
-    "notes": "Use sections 43.2 and 43.3. Pair one size ambiguity with the earlier stereo example. Keep the camera-pose derivation and the training survey for interested readers.",
-    "check": "If an object doubles in physical size and in distance, what changes in its projected size under a pinhole camera?"
+    "notes": "Explain why a small nearby object can look like a larger distant one. Compare that ambiguity with depth from two calibrated cameras.",
+    "check": "If an object doubles in physical size and in distance, what changes in its projected size under a pinhole camera?",
+    "prior": "Core · Current reading · Focus on sections"
   },
   {
     "id": 91,
     "title": "The Illustrated Stable Diffusion",
     "block": "Transfer, masks and visual evidence",
-    "topic": "Core",
+    "topic": "Optional",
     "pick": "Current reading",
     "edit": "Focus on sections",
-    "minutes": 12,
-    "when": "Before the second deep learning discussion",
+    "minutes": 0,
+    "when": "Optional extension for this task",
     "lab": "../reading/dl-generative.md",
     "why": "The latent loop makes the repeated denoising step visible. It covers only one of the model families that the mentor expects trainees to sketch.",
-    "notes": "Use the component diagram and one denoising step. Sketch the autoencoder, VAE and GAN from the local chapter alongside diffusion. Defer implementation and architecture variants.",
-    "check": "Which component runs at each denoising step and which converts the final latent to pixels?"
+    "notes": "Follow one denoising step. Identify where the text enters the model and how the latent representation becomes an image.",
+    "check": "Which component runs at each denoising step and which converts the final latent to pixels?",
+    "prior": "Optional · Current reading · Focus on sections"
   },
   {
     "id": 87,
@@ -1289,36 +1426,39 @@ window.astraRecommendations = [
     "when": "Before comparing crop and full-frame embeddings",
     "lab": "../lessons/07-open-models.md",
     "why": "The paired crops show how a positive training pair can silently lose a tiny object. This connects augmentation choice to what a frozen representation can retrieve.",
-    "notes": "Use the SimCLR view pairs and linear probe. Test a crop that loses the target. Keep triplet mining as a separate optional objective and skip setup cells.",
-    "check": "If both crops contain road but only one contains the vehicle, what might their agreement reward?"
+    "notes": "Compare two crops of the same image. If one loses the object, what is the model being asked to ignore? Freeze the encoder and train a linear classifier to test the representation.",
+    "check": "If both crops contain road but only one contains the vehicle, what might their agreement reward?",
+    "prior": "Core · Current reading · Focus on sections"
   },
   {
     "id": 86,
     "title": "Semi-supervised image classification using contrastive pretraining with SimCLR",
     "block": "Embeddings, retrieval and open models",
-    "topic": "Optional",
-    "pick": "Current reading",
-    "edit": "Focus on sections",
+    "topic": "Omit",
+    "pick": "",
+    "edit": "",
     "minutes": 0,
-    "when": "If comparing ways to use unlabeled frames",
+    "when": "Reference only",
     "lab": "../../labs/research/05b-rabbitmq-sam3-detector.md",
-    "why": "The pretraining curves answer a different question from accepting SAM3 labels. A second full SimCLR tutorial would repeat the preceding view-pair lesson.",
-    "notes": "Keep the supervised comparison and the final curves. Ask what labels were available at each step and what was held fixed. Use the queue lab for label provenance and omissions.",
-    "check": "Would higher downstream accuracy after contrastive pretraining establish that a missing SAM3 box is a true negative?"
+    "why": "Reading 87 already tests whether the learned representation transfers. A second implementation is redundant.",
+    "notes": "Use the SimCLR lesson in reading 87. Keep this implementation only as a reference.",
+    "check": "Would higher downstream accuracy after contrastive pretraining establish that a missing SAM3 box is a true negative?",
+    "prior": "Omit"
   },
   {
     "id": 88,
     "title": "Deep face recognition with Keras, Dlib and OpenCV",
     "block": "Embeddings, retrieval and open models",
-    "topic": "Core",
+    "topic": "Optional",
     "pick": "Current reading",
     "edit": "Multiple edits",
-    "minutes": 12,
-    "when": "After distance and before threshold selection",
+    "minutes": 0,
+    "when": "Optional extension for this task",
     "lab": "../reading/dl-self-supervision.md",
     "why": "The distance sweep teaches a useful decision, but its reported result reuses the tuning pairs. The long historical setup distracts from that limitation.",
-    "notes": "Keep embeddings, pair distances and the sweep. Correct the always-different baseline to 4,500 / 4,950 ≈ 90.9% (the article says 89%). Separate accuracy at the F1-selected validation threshold from a fresh test on held-out identities. Report false accepts and rejects. Leave setup code for reference.",
-    "check": "Which pairs can leak if one identity appears in many randomly split pairs?"
+    "notes": "Compare the distance threshold with always predicting different identities. Pick the threshold on validation pairs. Test once on new people and count false accepts and false rejects.",
+    "check": "Which pairs can leak if one identity appears in many randomly split pairs?",
+    "prior": "Optional · Current reading · Multiple edits"
   },
   {
     "id": 100,
@@ -1331,7 +1471,7 @@ window.astraRecommendations = [
     "when": "Within the open-model study block",
     "lab": "../lessons/07-open-models.md#three-tools-three-output-contracts",
     "why": "The existing notes and crop example already connect a phrase to a region. This prepares the one-hour probe without adding a second implementation tutorial.",
-    "notes": "Compare two phrases on one frozen image, undo padding and resizing, and keep a miss. Before the video baseline run a local embedder, trace detector and VLM outputs (saved traces allowed for both), then check a fresh load.",
+    "notes": "Try two phrases on the same image. Map a predicted box back to the original pixels and keep one missed object. Explain the difference between retrieving a related image and locating the requested region.",
     "check": "With padding (8, 4), scale 2 and crop origin (400, 120), where does detector point (28, 14) land?"
   },
   {
@@ -1345,8 +1485,9 @@ window.astraRecommendations = [
     "when": "After exact retrieval, before RAG",
     "lab": "../reading/dl-retrieval.md#exact-and-approximate-search",
     "why": "The live graph counts distances and recovered neighbors. The same neighbor can still be irrelevant, so the exercise needs a separate relevance judgment.",
-    "notes": "Keep the points, graph, query and k fixed. Change only ef. Record recall against exact neighbors and distances computed. Add one task-relevance label and distinguish HNSW from other indexes.",
-    "check": "If two of three exact neighbors are recovered but the missing one was irrelevant, must the first useful rank change?"
+    "notes": "Keep the points and query fixed. Increase the HNSW search width. Compare distance calculations and recovered neighbours with exact search. Would a person find the same results useful?",
+    "check": "If two of three exact neighbors are recovered but the missing one was irrelevant, must the first useful rank change?",
+    "prior": "Core · Current reading · Expand"
   },
   {
     "id": 98,
@@ -1358,9 +1499,23 @@ window.astraRecommendations = [
     "minutes": 18,
     "when": "After ranking and MRR, before the mentor debrief on open models",
     "lab": "../reading/dl-retrieval.md#rag",
-    "why": "The local crop-C example already separates chunking, retrieval and evidence in the prompt. It gives a general RAG foundation before time-sensitive multimodal implementations.",
-    "notes": "Start with record 17 in the course notes. Compute MRR on the three rankings, then remove a sentence after retrieval. Compare the answer and citation. Defer specialized benchmark papers and any new external introduction.",
-    "check": "If the correct record stays first but its sensor field is truncated from the prompt, what happens to reciprocal rank and answer support?"
+    "why": "When a citation is wrong, did the fact disappear from search, the prompt or the answer?",
+    "notes": "Follow one catalog fact from the source to the search results, the prompt and the cited answer. Remove it at each step. Which failure would a better retriever fix?",
+    "check": "If the correct record stays first but its sensor field is truncated from the prompt, what happens to reciprocal rank and answer support?",
+    "prior": "Core · Course notes · Focus on sections. Review a general introduction before specialized multimodal retrieval.",
+    "candidate": {
+      "title": "Sagar Trivedi · RAG visual field guide",
+      "url": "https://sagartrivedi.dev/learn-rag/#s4",
+      "scope": "Follow A chunk, A query, A prompt and A pipeline. Start with text retrieval. Use the failure table before comparing visual retrieval systems.",
+      "preview": "rag",
+      "others": [
+        [
+          "Retrieve and rerank",
+          "https://www.sbert.net/examples/sentence_transformer/applications/retrieve_rerank/README.html",
+          "Follow the shortlist diagram. A reranker can only reorder retrieved candidates."
+        ]
+      ]
+    }
   },
   {
     "id": 99,
@@ -1373,8 +1528,9 @@ window.astraRecommendations = [
     "when": "Only after the ordinary-camera baseline",
     "lab": "../../labs/research/05-video.md",
     "why": "The team’s interest is whether adjacent frames add real evidence. The assigned three clip questions require sampling and abstention first. Sharpening one frame cannot establish an unseen event.",
-    "notes": "For a team extension, inspect BasicVSR’s video comparisons with a moving edge and an occlusion. Compare a single-frame result with aligned neighbors and a shuffled sequence. Require a reference before claiming recovered detail. Verify the proposed external comparison and save it locally before assigning it.",
-    "check": "If fine lettering looks sharper but changes between adjacent frames, what independent evidence would you request?"
+    "notes": "Compare one frame with aligned and shuffled neighbours. Check a moving edge and an occlusion against a reference before claiming that new detail is real.",
+    "check": "If fine lettering looks sharper but changes between adjacent frames, what independent evidence would you request?",
+    "prior": "Optional · BasicVSR · project and video comparisons · Focus on sections"
   },
   {
     "id": 90,
@@ -1382,13 +1538,14 @@ window.astraRecommendations = [
     "block": "After the clip baseline or for an OCR question",
     "topic": "Optional",
     "pick": "Current reading",
-    "edit": "Focus on sections",
+    "edit": "Ready as is",
     "minutes": 0,
     "when": "Revisit OCR after learning sequence models",
     "lab": "../../labs/research/03-evaluation-ml.md#task-1-did-plate-rectification-help",
     "why": "The blank animation is useful for diagnosing repeated characters. The LPR experiment freezes the recognizer and never asks trainees to build a decoder.",
     "notes": "Use the collapse animation and one repeated plate digit. Keep beam search optional. For the video lab, teach order and sampling with the sequence chapter instead.",
-    "check": "How do the paths 7,7 and 7,blank,7 decode under CTC?"
+    "check": "How do the paths 7,7 and 7,blank,7 decode under CTC?",
+    "prior": "Optional · Current reading · Ready as is"
   },
   {
     "id": 95,
@@ -1401,7 +1558,7 @@ window.astraRecommendations = [
     "when": "Before agreeing on parity tolerances",
     "lab": "../../labs/research/06-handover.md#prepare-the-handover",
     "why": "Rounding and clipping are distinct explanations for a changed output. The grid helps the reviewer reason about numeric differences without changing the required checkpoint.",
-    "notes": "Use one scale, zero point and saturation example. Compare 0.12 with its reconstruction of 0.10 and 9.0 with its clipped value of 6.35. Identify one near-threshold output that could flip. Keep the service revision fixed for handover and make an INT8 conversion optional.",
+    "notes": "Round 0.12 to 0.10 and clip 9 to 6.35. Identify which error comes from the step size and which comes from the range. Would either change a threshold decision?",
     "check": "At scale 0.05 and zero point 0, how would signed INT8 represent 0.12 and 9.0 with nearest rounding?"
   },
   {
@@ -1415,7 +1572,7 @@ window.astraRecommendations = [
     "when": "If model size becomes a measured constraint",
     "lab": "../reading/dl-deployment.md#quantization-pruning-and-distillation",
     "why": "The teacher and student losses illustrate one compression choice. The handover requires parity with the frozen service, so training a substitute would answer a different question.",
-    "notes": "Compare cross-entropy alone with the soft-target diagram. Discuss the feature-size mismatch and keep the CIFAR training loop optional. Preserve the deployment chapter’s baseline comparison.",
+    "notes": "Compare a hard label with a teacher’s class probabilities. What information about wrong answers does the smaller model get? Skip the training loop.",
     "check": "If the student copies the teacher’s mistakes perfectly, what independent test can still reveal them?"
   },
   {
@@ -1429,7 +1586,7 @@ window.astraRecommendations = [
     "when": "After the clean inference replay",
     "lab": "../reading/dl-deployment.md",
     "why": "The extension framework adds a large systems detour. The local chapter already covers the required low-rank update and first-call compilation cost.",
-    "notes": "Use the local 512 → 8 → 512 example first. Keep Extensions 1 and 4 for teams considering adapter training or compilation. Compare cold and repeated inference before proposing a change.",
+    "notes": "Count the trainable weights in a 512 → 8 → 512 adapter. Measure the first call separately from later calls so compilation time is visible.",
     "check": "Ignoring bias, how many trainable entries are in the two rank-eight factors versus the frozen 512 by 512 matrix?"
   }
 ];

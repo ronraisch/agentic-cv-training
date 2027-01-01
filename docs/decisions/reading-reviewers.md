@@ -36,3 +36,7 @@ For a disputed control, preserve its original target and result. Have both setup
 ## Audit trail
 
 For every new response, save a coordinator-only mapping alongside the raw JSON. Record run ID, article revision, section, goal, prompt digest, panel slot, registry ID, actual settings, input hashes, date and response path. Retain failed attempts and blocked inputs. Never expose this mapping to blind reviewers. For human reviewers use agreed identifiers. Keep old unknown identities unknown.
+
+### 1 January 2027 control replication
+
+Three fresh `terra-qual` sessions used the transfer rubric at low effort with the same seven hashed text and image inputs. The lane walkthrough scored 89, 92 and 90. Its median of 90 failed the calibration requirement of 98. The FastAPI tutorial had a visual median of 7. All three rejected the mismatched goal. The panel identified the processing sequence but raised concerns about missing-line handling. Preserve the previous result and thresholds. This replication confers no approval. The [new comparisons](reading-candidates.md#fourth-export) remain unscored.

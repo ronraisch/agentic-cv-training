@@ -474,6 +474,15 @@ def exercise(page, path):
                     )
                 )
             TOTAL["ML quizzes"] += 1
+    # Parallel framework tabs were replaced with one PyTorch example per group.
+    expected_examples = {"maximum-likelihood": 7, "statistics-d2l": 12, "gradient-descent": 11}
+    if path.parent == ROOT / "readings" and name in expected_examples:
+        examples = page.locator("section.torch-example")
+        assert examples.count() == expected_examples[name], name
+        for example in examples.all():
+            assert example.is_visible() and example.locator("strong").first.inner_text() == "PyTorch"
+            assert example.locator("pre,img,p").count() > 0
+            TOTAL["PyTorch examples"] += 1
     demos(page, name)
     more(page, name)
     videos(page)

@@ -1,0 +1,4 @@
+<!-- after-title -->
+<aside class="first-pass"><strong>Can you find groups without choosing how many there are?</strong>
+<p>Start with <a href="../docs/reading/ml-unsupervised.html#density-and-graph-methods">DBSCAN</a>. Put detections at seconds 0, 1, 2, 6, 7, 8 and 13. Count each point itself. With a radius of one second and a minimum count of three, only 1 and 7 are core points. Their immediate neighbours are border points and 13 is noise. At a radius of four, 2 and 6 become linked core points. The two bursts merge.</p>
+<p>Follow the <a href="#multi-scale-clustering">different densities</a> below. Which group breaks apart when you shrink the radius? HDBSCAN builds a hierarchy and selects persistent groups across density levels. Inspect <a href="#min-cluster-size">minimum cluster size</a> before interpreting a noise label as a bad observation.</p></aside>

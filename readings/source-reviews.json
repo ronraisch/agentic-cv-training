@@ -3189,7 +3189,7 @@
     "source": "https://github.com/jakevdp/PythonDataScienceHandbook/blob/d66231454ef753818dc9213c9b5942e067266966/notebooks_v1/05.11-K-Means.ipynb",
     "section": "k-means.html",
     "reading": "k-means.md",
-    "status": "selected",
+    "status": "retired",
     "median": 97,
     "passes_rubric": true,
     "reviews": [
@@ -4554,7 +4554,7 @@
     "source": "https://uvadlc-notebooks.readthedocs.io/en/latest/tutorial_notebooks/tutorial12/Autoregressive_Image_Modeling.html#Masked-autoregressive-convolutions",
     "section": "visual-receptive-field.html",
     "reading": "visual-receptive-field.html",
-    "status": "selected",
+    "status": "retired",
     "median": 95,
     "passes_rubric": true,
     "reviews": [
@@ -4879,7 +4879,7 @@
     "source": "https://github.com/phlippe/uvadlc_notebooks/blob/c7d9e18f42fee53bc8925f08ec2358371b1e9200/docs/tutorial_notebooks/tutorial5/Inception_ResNet_DenseNet.ipynb",
     "section": "uva-inception-resnet-densenet.html",
     "reading": "uva-inception-resnet-densenet.md",
-    "status": "selected",
+    "status": "retired",
     "median": 94,
     "passes_rubric": true,
     "reviews": [
@@ -5594,7 +5594,7 @@
     "source": "https://keras.io/examples/vision/semisupervised_simclr/",
     "section": "semisupervised-simclr.html",
     "reading": "semisupervised-simclr.md",
-    "status": "selected",
+    "status": "retired",
     "median": 93,
     "passes_rubric": true,
     "reviews": [

@@ -343,6 +343,8 @@
           <option value="">All stages</option></select
         ><select class="filter" id="mode" aria-label="Filter">
           <option value="">All readings</option>
+          <option value="handoff">Handoff · open and revised</option>
+          <option value="revisit">New candidates</option>
           <option value="a">Compare alternatives</option>
           <option value="n">New topics</option>
           <option value="f">Owner feedback</option>
@@ -362,6 +364,7 @@
         <label class="hide-advice"
           ><input id="blind" type="checkbox" /> Hide Astra suggestions</label
         >
+        <button id="handoff" class="filter">Ron · finish the review →</button>
         <div class="row spaced">
           <small id="count"></small><button id="clear">Reset filters</button>
         </div>
@@ -389,16 +392,15 @@
         >
       </div>
       <div class="finding">
-        <h3>1 Jan · Nir</h3>
-        <p>Nir has made 32 decisions and selected the
-        <button class="jump" data-open="7">local asyncio exercise</button>.
-        Check the <button class="jump" data-open="23">stitching case</button>,
-        <button class="jump" data-open="24">flow illustration</button>,
-        <button class="jump" data-open="26">sequence split</button> and
-        <button class="jump" data-open="33">corrected penguin boundary</button>.</p>
-        <p>Next for Nir · <button class="jump" data-open="3">pandas</button>
-        and <button class="jump" data-open="34">fairness</button>.
-        Your own answers stay separate.</p>
+        <h3>1 Jan · handoff to Ron</h3>
+        <p>Nir recorded 93 decisions and one request for a replacement. Six entries are blank.
+        Some decisions also request a second look. Start with the new material, then check the remaining topics.
+        Your answers are independent.</p>
+        <div class="row"><button data-batch="revisit">7 new comparisons</button>
+        <button data-batch="handoff">All 13 follow-ups</button></div>
+        <p>For example, try the <button class="jump" data-open="50">combined PCA lesson</button>,
+        <button class="jump" data-open="65">CNN introduction</button> or
+        <button class="jump" data-open="98">RAG walkthrough</button>.</p>
       </div>
       <h2>What to resolve together first</h2>
       <p>
@@ -2354,8 +2356,8 @@
         t: "DETR · one-to-one matching",
         s: "Deep learning",
         g: "Detection and localization",
-        u: "../reading/dl-detection-head.md",
-        p: "../reading/dl-detection-head.md",
+        u: "../reading/dl-detection-head.html",
+        p: "../reading/dl-detection-head.html",
         score: null,
         why: "Explain how set prediction handles duplicate proposals. Introduce DETR before assigning matching.",
         test: "Which team task needs this decision?",
@@ -2468,8 +2470,8 @@
         t: "Video super-resolution",
         s: "Deep learning",
         g: "OCR and image generation",
-        u: "../reading/dl-feature-maps.md",
-        p: "../reading/dl-feature-maps.md",
+        u: "../reading/dl-feature-maps.html",
+        p: "../reading/dl-feature-maps.html",
         score: null,
         why: "Possible team extension. Compare adjacent frames for recoverable detail, motion, occlusion and flicker. The linked chapter only supplies background.",
         test: "Which team task needs this decision?",
@@ -2551,8 +2553,8 @@
         t: "RAG · from a question to grounded generation",
         s: "Deep learning",
         g: "Vision-language models and retrieval",
-        u: "../reading/dl-retrieval.md",
-        p: "../reading/dl-retrieval.md",
+        u: "../reading/dl-retrieval.html#rag",
+        p: "../reading/dl-retrieval.html#rag",
         score: null,
         why: "Trace indexing, retrieval, augmentation and generation. Distinguish missing evidence from a wrong answer despite good evidence.",
         test: "Which team task needs this decision?",
@@ -2594,8 +2596,8 @@
         t: "Open-vocabulary localization",
         s: "Deep learning",
         g: "Vision-language models and retrieval",
-        u: "../reading/dl-vision-language.md",
-        p: "../reading/dl-vision-language.md",
+        u: "../reading/dl-vision-language.html",
+        p: "../reading/dl-vision-language.html",
         score: null,
         why: "Check whether a text query identifies a region rather than just a related image.",
         test: "Which team task needs this decision?",
@@ -2735,13 +2737,23 @@
     const recommendations = new Map(
       (window.astraRecommendations || []).map((a) => [a.id, a]),
     );
+    // Append choices so older exports retain the same titles and source names.
+    for (const r of data) {
+      const candidate = recommendations.get(r.i)?.candidate;
+      if (!candidate) continue;
+      for (const item of [[candidate.title, candidate.url, candidate.scope], ...candidate.others]) {
+        if (!r.alts.some(([name]) => name === item[0])) r.alts.push(item);
+      }
+    }
     const adviceFor = (id) =>
       $("blind").checked ? null : recommendations.get(id);
     const feedback = (r) => recommendations.get(r.i)?.prior || r.note;
     const decision = (x) =>
       esc([x.topic, x.pick, x.edit].filter(Boolean).join(" · "));
     const course = $("course");
-    const batches = { joint: [23, 40, 99], facts: [39, 48, 54, 61, 88] };
+    const revisit = data.filter(r => recommendations.get(r.i)?.candidate).map(r => r.i);
+    const handoff = data.filter(r => revisit.includes(r.i) || [3, 51, 94, 95, 96, 100].includes(r.i)).map(r => r.i);
+    const batches = { handoff, revisit, joint: [23, 40, 99], facts: [39, 48, 54, 61, 88] };
     let routePosition = null;
     const draftFor = (id) => state.drafts?.[id];
     const duration = (minutes) =>
@@ -2751,6 +2763,20 @@
       ]
         .filter(Boolean)
         .join(" ");
+    function newReading(id) {
+      const candidate = recommendations.get(id)?.candidate;
+      if (!candidate) return "";
+      const preview = candidate.preview
+        ? link("Try the offline example", "reading-previews.html#" + candidate.preview)
+        : link("Compare the original curves", "../../readings/image-classification-efficientnet-fine-tuning.html");
+      return `<section class="candidate" aria-label="New candidate">
+        <small>NEW CANDIDATE · AWAITING PANEL REVIEW</small>
+        <h2>${link(candidate.title, candidate.url)}</h2>
+        <p>${esc(candidate.scope)}</p>
+        <div class="row">${preview}${link("Review status", "reading-candidates.md#fourth-export")}</div>
+        <p class="sub">You can record a preference now. The course reading stays unchanged until the source passes review.</p>
+        </section>`;
+    }
     function suggestion(r) {
       const a = adviceFor(r.i);
       if (!a) return "";
@@ -2758,8 +2784,9 @@
         <span class="signature">Astra · Curriculum fit</span>
         <h2 class="decision">${decision(a)}</h2>
         <p class="placement">${esc(a.when)}${a.minutes ? " · " + duration(a.minutes) : ""} · ${link("Course context", a.lab)}</p>
-        <p>${esc(a.why)}</p><p><b>Plan</b> · ${esc(a.notes)}</p>
-        <p class="probe"><b>Try a fresh case</b> · ${esc(a.check)}</p>
+        <p><b>What to read or change</b><br>${esc(a.notes)}</p>
+        ${a.candidate ? "" : "<p>" + esc(a.why) + "</p>"}
+        <p class="probe"><b>What should the trainee be able to explain?</b><br>${esc(a.candidate ? a.why : a.check)}</p>
         ${draftFor(r.i) ? "" : '<div class="row spaced"><small>Review and edit the draft before confirming. Your saved answers stay in place.</small><button id="fill">Fill recommendation</button></div>'}
       </section>`;
     }
@@ -2963,6 +2990,8 @@
           f: feedback(r),
           draft: draftFor(r.i),
           [a?.topic]: true,
+          handoff: handoff.includes(r.i),
+          revisit: revisit.includes(r.i),
           joint: batches.joint.includes(r.i),
           facts: batches.facts.includes(r.i),
           o: !done(x),
@@ -2974,7 +3003,9 @@
     }
     function sidebar() {
       let n = data.filter((r) => done(state.rows[r.i])).length;
-      $("progress").textContent = n + " of 100 decided";
+      $("progress").textContent = ["handoff","revisit"].includes($("mode").value)
+        ? filtered.filter(r => done(state.rows[r.i])).length + " of " + filtered.length + " recorded by you"
+        : n + " of 100 decided";
       $("meter").value = n;
       $("count").textContent =
         filtered.length + " shown" + (peer ? " · with " + peer.name : "");
@@ -3003,6 +3034,7 @@
                 esc(adviceFor(r.i)?.topic || "Unconfirmed") +
                 "</small>"
               : "") +
+            (revisit.includes(r.i) ? " <small class=new-label>New candidate</small>" : "") +
             (r.alts.length
               ? " <small>· " + r.alts.length + " links</small>"
               : "") +
@@ -3068,8 +3100,10 @@
         "</h1><p class=goal>" +
         esc(r.goal) +
         "</p>" +
+        newReading(r.i) +
+        (r.i === 51 ? '<p class="note">' + link("Read the proposed merge with 50", "reading-previews.html#projection") + ' · Check the variance plot before deciding whether a separate PCA reading is needed.</p>' : "") +
         (feedback(r)
-          ? "<div class=note><b>Earlier feedback from Nir</b><br>" +
+          ? "<div class=note><b>Nir’s earlier decision or request</b><br>" +
             esc(feedback(r)) +
             "</div>"
           : "") +
@@ -3114,7 +3148,9 @@
             "</p><p>" +
             esc(r.scope && r.scope !== r.reason ? r.scope : r.test) +
             "</p><small>Scores refer to the original assignment. All changes need a human decision.</small></details>" +
-            r.alts.map(([n, u, w], i) => card(n, u, w, i + 1)).join("") +
+            r.alts.map(([n, u, w], i) => ({n, u, w, j: i + 1}))
+              .sort((a, b) => Number(b.n === recommendations.get(current)?.candidate?.title) - Number(a.n === recommendations.get(current)?.candidate?.title))
+              .map(({n, u, w, j}) => card(n, u, w, j)).join("") +
             '<div class="row options">' +
             s
               .slice(-2)
@@ -3126,7 +3162,7 @@
               : '<h2>3　What needs editing?</h2><div class="row options">' +
                 edits.map((t) => choose("edit", t, x)).join("") +
                 "</div>")) +
-        '<h2><label for=notes>Reviewer notes</label></h2><textarea dir=auto id=notes rows=3 placeholder="Why this choice? If combining sources, list the sections to keep.">' +
+        '<h2><label for=notes>Reviewer notes</label></h2><textarea dir=auto id=notes rows=3 placeholder="Which section should a newcomer read? What should they be able to do afterwards?">' +
         esc(x.notes) +
         "</textarea><small id=hint></small><footer><button id=prev " +
         (!pos ? "disabled" : "") +
@@ -3149,7 +3185,7 @@
             ? "Draft only · confirm to record your decision."
             : "Decision recorded"
           : x.pick === "Find another source"
-            ? "Open request · describe what the replacement should teach."
+            ? "Open request · choose a candidate above to record a preference, or describe what is missing."
             : x.pick === "Combine sources" && !x.notes?.trim()
               ? "Name the sources in your notes."
               : "Draft · choose a topic, source and editing plan, or omit the topic.";
@@ -3279,6 +3315,13 @@
       let b = e.target.closest("button");
       if (b) go(+b.dataset.id);
     };
+    function openHandoff() {
+      resetFilters();
+      $("mode").value = "handoff";
+      routePosition = null;
+      go(handoff.find(id => !done(state.rows[id]) || draftFor(id)) || handoff[0]);
+    }
+    $("handoff").onclick = openHandoff;
     $("export").onclick = () => {
       if (!state.name.trim()) {
         alert("Enter your name before exporting.");
@@ -3344,6 +3387,7 @@
     if (initial === "course" && recommendations.size) {
       filtered = data.slice();
       overview();
-    } else filter();
+    } else if (initial === "handoff") openHandoff();
+    else filter();
   </script>
 </html>

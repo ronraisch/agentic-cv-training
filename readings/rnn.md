@@ -44,34 +44,8 @@ and they can only be computed by looking at data at previous time steps.
 *Recurrent neural networks* (RNNs) are neural networks with hidden states. Before introducing the RNN model, we first revisit the MLP model introduced in `sec_mlp`.
 
 ```python
-%load_ext d2lbook.tab
-tab.interact_select('mxnet', 'pytorch', 'tensorflow', 'jax')
-```
-
-```python
-%%tab mxnet
-from d2l import mxnet as d2l
-from mxnet import np, npx
-npx.set_np()
-```
-
-```python
-%%tab pytorch
 from d2l import torch as d2l
 import torch
-```
-
-```python
-%%tab tensorflow
-from d2l import tensorflow as d2l
-import tensorflow as tf
-```
-
-```python
-%%tab jax
-from d2l import jax as d2l
-import jax
-from jax import numpy as jnp
 ```
 
 ## Neural Networks without Hidden States
@@ -184,25 +158,8 @@ Multiplying `X` by `W_xh`, and `H` by `W_hh`, and then adding these two products
 we obtain a matrix of shape (3, 4).
 
 ```python
-%%tab mxnet, pytorch
 X, W_xh = d2l.randn(3, 1), d2l.randn(1, 4)
 H, W_hh = d2l.randn(3, 4), d2l.randn(4, 4)
-d2l.matmul(X, W_xh) + d2l.matmul(H, W_hh)
-```
-
-```python
-%%tab tensorflow
-X, W_xh = d2l.normal((3, 1)), d2l.normal((1, 4))
-H, W_hh = d2l.normal((3, 4)), d2l.normal((4, 4))
-d2l.matmul(X, W_xh) + d2l.matmul(H, W_hh)
-```
-
-```python
-%%tab jax
-X, W_xh = jax.random.normal(d2l.get_key(), (3, 1)), jax.random.normal(
-                                                        d2l.get_key(), (1, 4))
-H, W_hh = jax.random.normal(d2l.get_key(), (3, 4)), jax.random.normal(
-                                                        d2l.get_key(), (4, 4))
 d2l.matmul(X, W_xh) + d2l.matmul(H, W_hh)
 ```
 
@@ -219,7 +176,6 @@ we obtain the same output matrix of shape (3, 4)
 as above.
 
 ```python
-%%tab all
 d2l.matmul(d2l.concat((X, H), 1), d2l.concat((W_xh, W_hh), 0))
 ```
 

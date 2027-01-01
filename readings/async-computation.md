@@ -18,16 +18,6 @@ For PyTorch, by default, GPU operations are asynchronous. When you call a functi
 Hence, understanding how asynchronous programming works helps us to develop more efficient programs, by proactively reducing computational requirements and mutual dependencies. This allows us to reduce memory overhead and increase processor utilization.
 
 ```python
-#@tab mxnet
-from d2l import mxnet as d2l
-import numpy, os, subprocess
-from mxnet import autograd, gluon, np, npx
-from mxnet.gluon import nn
-npx.set_np()
-```
-
-```python
-#@tab pytorch
 from d2l import torch as d2l
 import numpy, os, subprocess
 import torch
@@ -46,20 +36,6 @@ Note that PyTorch `tensor` is defined on a GPU.
 
 
 ```python
-#@tab mxnet
-with d2l.Benchmark('numpy'):
-    for _ in range(10):
-        a = numpy.random.normal(size=(1000, 1000))
-        b = numpy.dot(a, a)
-
-with d2l.Benchmark('mxnet.np'):
-    for _ in range(10):
-        a = np.random.normal(size=(1000, 1000))
-        b = np.dot(a, a)
-```
-
-```python
-#@tab pytorch
 # Warmup for GPU computation
 device = d2l.try_gpu()
 a = torch.randn(size=(1000, 1000), device=device)
@@ -94,16 +70,6 @@ while the frontend returns control to Python.
 
 
 ```python
-#@tab mxnet
-with d2l.Benchmark():
-    for _ in range(10):
-        a = np.random.normal(size=(1000, 1000))
-        b = np.dot(a, a)
-    npx.waitall()
-```
-
-```python
-#@tab pytorch
 with d2l.Benchmark():
     for _ in range(10):
         a = torch.randn(size=(1000, 1000), device=device)
@@ -133,15 +99,6 @@ Hence, it is not possible to parallelize operations that depend on each other.
 Let's look at another toy example to understand the dependency graph a bit better.
 
 ```python
-#@tab mxnet
-x = np.ones((1, 2))
-y = np.ones((1, 2))
-z = x * y + 2
-z
-```
-
-```python
-#@tab pytorch
 x = torch.ones((1, 2), device=device)
 y = torch.ones((1, 2), device=device)
 z = x * y + 2
@@ -173,52 +130,17 @@ There are a number of operations that will force Python to wait for completion:
 Let's see how this works in practice.
 
 
-```python
-#@tab mxnet
-with d2l.Benchmark('waitall'):
-    b = np.dot(a, a)
-    npx.waitall()
-
-with d2l.Benchmark('wait_to_read'):
-    b = np.dot(a, a)
-    b.wait_to_read()
-```
-
 **mxnet**
 Both operations take approximately the same time to complete. Besides the obvious blocking operations we recommend that you are aware of *implicit* blockers. Printing a variable clearly requires the variable to be available and is thus a blocker. Last, conversions to NumPy via `z.asnumpy()` and conversions to scalars via `z.item()` are blocking, since NumPy has no notion of asynchrony. It needs access to the values just like the `print` function. 
 
 Copying small amounts of data frequently from MXNet's scope to NumPy and back can destroy performance of an otherwise efficient code, since each such operation requires the computational graph to evaluate all intermediate results needed to get the relevant term *before* anything else can be done.
 
 
-```python
-#@tab mxnet
-with d2l.Benchmark('numpy conversion'):
-    b = np.dot(a, a)
-    b.asnumpy()
-
-with d2l.Benchmark('scalar conversion'):
-    b = np.dot(a, a)
-    b.sum().item()
-```
-
 ## Improving Computation
 
 **mxnet**
 On a heavily multithreaded system (even regular laptops have 4 threads or more and on multi-socket servers this number can exceed 256) the overhead of scheduling operations can become significant. This is why it is highly desirable to have computation and scheduling occur asynchronously and in parallel. To illustrate the benefit of doing so let's see what happens if we increment a variable by 1 multiple times, both in sequence or asynchronously. We simulate synchronous execution by inserting a `wait_to_read` barrier in between each addition.
 
-
-```python
-#@tab mxnet
-with d2l.Benchmark('synchronous'):
-    for _ in range(10000):
-        y = x + 1
-        y.wait_to_read()
-
-with d2l.Benchmark('asynchronous'):
-    for _ in range(10000):
-        y = x + 1
-    npx.waitall()
-```
 
 **mxnet**
 A slightly simplified interaction between the Python frontend thread and the C++ backend thread can be summarized as follows:

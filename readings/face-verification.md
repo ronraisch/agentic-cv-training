@@ -48,11 +48,7 @@ if not os.path.exists(dst_file):
 
 The CNN architecture used here is a variant of the inception architecture [[2]](https://arxiv.org/abs/1409.4842). More precisely, it is a variant of the NN4 architecture described in [[1]](https://arxiv.org/abs/1503.03832) and identified as [nn4.small2](https://cmusatyalab.github.io/openface/models-and-accuracies/#model-definitions) model in the OpenFace project. This notebook uses a Keras implementation of that model whose definition was taken from the [Keras-OpenFace](https://github.com/iwantooxxoox/Keras-OpenFace) project. The architecture details aren't too important here, it's only useful to know that there is a fully connected layer with 128 hidden units followed by an L2 normalization layer on top of the convolutional base. These two top layers are referred to as the *embedding layer* from which the 128-dimensional embedding vectors can be obtained. The complete model is defined in [model.py](https://github.com/krasserm/face-recognition/blob/363e4ec0f700e74b2ea7abceba289390d29dd43f/model.py) and a graphical overview is given in [model.png](face-verification/model.webp). A Keras version of the nn4.small2 model can be created with `create_model()`.
 
-```python
-from model import create_model
-
-nn4_small2 = create_model()
-```
+The published model produces one 128-dimensional embedding per input face.
 
 Model training aims to learn an embedding $`f(x)`$ of image $`x`$ such that the squared L2 distance between all faces of the same identity is small and the distance between a pair of faces from different identities is large. This can be achieved with a *triplet loss* $`L`$ that is minimized when the distance between an anchor image $`x^a_i`$ and a positive image $`x^p_i`$ (same identity) in embedding space is smaller than the distance between that anchor image and a negative image $`x^n_i`$ (different identity) by at least a margin $`\alpha`$.
 
@@ -60,77 +56,22 @@ Model training aims to learn an embedding $`f(x)`$ of image $`x`$ such that the 
 L = \sum_{i=1}^{m} \left[ \lVert f(x_i^a)-f(x_i^p) \rVert_2^2 - \lVert f(x_i^a)-f(x_i^n) \rVert_2^2 + \alpha \right]_+
 ```
 
-$`[z]_+`$ means $`max(z,0)`$ and $`m`$ is the number of triplets in the training set. The triplet loss in Keras is best implemented with a custom layer as the loss function doesn't follow the usual `loss(input, target)` pattern. This layer calls `self.add_loss` to install the triplet loss:
+$`[z]_+`$ means $`max(z,0)`$ and $`m`$ is the number of triplets in the training set. The same encoder processes the anchor, the example of the same person and the example of a different person. For a batch of PyTorch embedding vectors, use squared Euclidean distances and sum the positive violations.
 
 ```python
-from keras import backend as K
-from keras.models import Model
-from keras.layers import Input, Layer
-
-# Input for anchor, positive and negative images
-in_a = Input(shape=(96, 96, 3))
-in_p = Input(shape=(96, 96, 3))
-in_n = Input(shape=(96, 96, 3))
-
-# Output for anchor, positive and negative embedding vectors
-# The nn4_small model instance is shared (Siamese network)
-emb_a = nn4_small2(in_a)
-emb_p = nn4_small2(in_p)
-emb_n = nn4_small2(in_n)
-
-class TripletLossLayer(Layer):
-    def __init__(self, alpha, **kwargs):
-        self.alpha = alpha
-        super(TripletLossLayer, self).__init__(**kwargs)
-
-    def triplet_loss(self, inputs):
-        a, p, n = inputs
-        p_dist = K.sum(K.square(a-p), axis=-1)
-        n_dist = K.sum(K.square(a-n), axis=-1)
-        return K.sum(K.maximum(p_dist - n_dist + self.alpha, 0), axis=0)
-
-    def call(self, inputs):
-        loss = self.triplet_loss(inputs)
-        self.add_loss(loss)
-        return loss
-
-# Layer that computes the triplet loss from anchor, positive and negative embedding vectors
-triplet_loss_layer = TripletLossLayer(alpha=0.2, name='triplet_loss_layer')([emb_a, emb_p, emb_n])
-
-# Model that can be trained with anchor, positive negative images
-nn4_small2_train = Model([in_a, in_p, in_n], triplet_loss_layer)
+def triplet_loss(anchor, positive, negative, margin=0.2):
+    same = (anchor - positive).square().sum(dim=-1)
+    other = (anchor - negative).square().sum(dim=-1)
+    return (same - other + margin).clamp_min(0).sum()
 ```
 
 During training, it is important to select triplets whose positive pairs $`(x^a_i, x^p_i)`$ and negative pairs $`(x^a_i, x^n_i)`$ are hard to discriminate i.e. their distance difference in embedding space should be less than margin $`\alpha`$, otherwise, the network is unable to learn a useful embedding. Therefore, each training iteration should select a new batch of triplets based on the embeddings learned in the previous iteration. Assuming that a generator returned from a `triplet_generator()` call can generate triplets under these constraints, the network can be trained with:
 
-```python
-from data import triplet_generator
-
-# triplet_generator() creates a generator that continuously returns
-# ([a_batch, p_batch, n_batch], None) tuples where a_batch, p_batch
-# and n_batch are batches of anchor, positive and negative RGB images
-# each having a shape of (batch_size, 96, 96, 3).
-generator = triplet_generator()
-
-nn4_small2_train.compile(loss=None, optimizer='adam')
-nn4_small2_train.fit_generator(generator, epochs=10, steps_per_epoch=100)
-
-# Please note that the current implementation of the generator only generates
-# random image data. The main goal of this code snippet is to demonstrate
-# the general setup for model training. In the following, we will anyway
-# use a pre-trained model so we don't need a generator here that operates
-# on real training data. I'll maybe provide a fully functional generator
-# later.
-```
-
-The above code snippet should merely demonstrate how to setup model training. But instead of actually training a model from scratch we will now use a pre-trained model as training from scratch is very expensive and requires huge datasets to achieve good generalization performance. For example, [[1]](https://arxiv.org/abs/1503.03832) uses a dataset of 200M images consisting of about 8M identities.
+The original training loop used a placeholder generator. The results below use pretrained weights.
 
 The OpenFace project provides [pre-trained models](https://cmusatyalab.github.io/openface/models-and-accuracies/#pre-trained-models) that were trained with the public face recognition datasets [FaceScrub](http://vintage.winklerbros.net/facescrub.html) and [CASIA-WebFace](http://arxiv.org/abs/1411.7923). The Keras-OpenFace project converted the weights of the pre-trained nn4.small2.v1 model to [CSV files](https://github.com/iwantooxxoox/Keras-OpenFace/tree/master/weights) which were then [converted here](https://github.com/krasserm/face-recognition/blob/363e4ec0f700e74b2ea7abceba289390d29dd43f/face-recognition-convert.ipynb) to a binary format that can be loaded by Keras with `load_weights`:
 
-```python
-nn4_small2_pretrained = create_model()
-nn4_small2_pretrained.load_weights('weights/nn4.small2.v1.h5')
-```
+Use the same frozen encoder for every person. Check that input alignment, scaling and channel order match the pretrained weights.
 
 ### Custom dataset
 
@@ -225,9 +166,13 @@ def align_image(img):
 
 ### Embedding vectors
 
-Embedding vectors can now be calculated by feeding the aligned and scaled images into the pre-trained network.
+The published results use the original model. The following example shows the PyTorch input contract. Supply your own compatible encoder that accepts RGB values in [0, 1] and returns 128 features per face. Re-estimate the threshold whenever the encoder changes.
 
 ```python
+import torch
+
+# For a compatible, locally loaded PyTorch encoder on CPU.
+encoder.eval()
 embedded = np.zeros((metadata.shape[0], 128))
 
 for i, m in enumerate(metadata):
@@ -236,7 +181,9 @@ for i, m in enumerate(metadata):
     # scale RGB values to interval [0,1]
     img = (img / 255.).astype(np.float32)
     # obtain embedding vector for image
-    embedded[i] = nn4_small2_pretrained.predict(np.expand_dims(img, axis=0))[0]
+    with torch.no_grad():
+        batch = torch.from_numpy(img).permute(2, 0, 1).unsqueeze(0)
+        embedded[i] = encoder(batch).cpu().numpy()[0]
 ```
 
 Let's verify on a single triplet example that the squared L2 distance between its anchor-positive pair is smaller than the distance between its anchor-negative pair.

@@ -30,17 +30,6 @@ First, let's modify the printing accuracy
 just for more concise outputs.
 
 ```python
-#@tab mxnet
-%matplotlib inline
-from d2l import mxnet as d2l
-from mxnet import gluon, image, np, npx
-
-np.set_printoptions(2)  # Simplify printing accuracy
-npx.set_np()
-```
-
-```python
-#@tab pytorch
 %matplotlib inline
 from d2l import torch as d2l
 import torch
@@ -75,48 +64,6 @@ That is to say, the number of anchor boxes centered on the same pixel is $`n+m-1
 The above method of generating anchor boxes is implemented in the following `multibox_prior` function. We specify the input image, a list of scales, and a list of aspect ratios, then this function will return all the anchor boxes.
 
 ```python
-#@tab mxnet
-#@save
-def multibox_prior(data, sizes, ratios):
-    """Generate anchor boxes with different shapes centered on each pixel."""
-    in_height, in_width = data.shape[-2:]
-    device, num_sizes, num_ratios = data.ctx, len(sizes), len(ratios)
-    boxes_per_pixel = (num_sizes + num_ratios - 1)
-    size_tensor = d2l.tensor(sizes, ctx=device)
-    ratio_tensor = d2l.tensor(ratios, ctx=device)
-    # Offsets are required to move the anchor to the center of a pixel. Since
-    # a pixel has height=1 and width=1, we choose to offset our centers by 0.5
-    offset_h, offset_w = 0.5, 0.5
-    steps_h = 1.0 / in_height  # Scaled steps in y-axis
-    steps_w = 1.0 / in_width  # Scaled steps in x-axis
-
-    # Generate all center points for the anchor boxes
-    center_h = (d2l.arange(in_height, ctx=device) + offset_h) * steps_h
-    center_w = (d2l.arange(in_width, ctx=device) + offset_w) * steps_w
-    shift_x, shift_y = d2l.meshgrid(center_w, center_h)
-    shift_x, shift_y = shift_x.reshape(-1), shift_y.reshape(-1)
-
-    # Generate `boxes_per_pixel` number of heights and widths that are later
-    # used to create anchor box corner coordinates (xmin, xmax, ymin, ymax)
-    w = np.concatenate((size_tensor * np.sqrt(ratio_tensor[0]),
-                        sizes[0] * np.sqrt(ratio_tensor[1:]))) \
-                        * in_height / in_width  # Handle rectangular inputs
-    h = np.concatenate((size_tensor / np.sqrt(ratio_tensor[0]),
-                        sizes[0] / np.sqrt(ratio_tensor[1:])))
-    # Divide by 2 to get half height and half width
-    anchor_manipulations = np.tile(np.stack((-w, -h, w, h)).T,
-                                   (in_height * in_width, 1)) / 2
-
-    # Each center point will have `boxes_per_pixel` number of anchor boxes, so
-    # generate a grid of all anchor box centers with `boxes_per_pixel` repeats
-    out_grid = d2l.stack([shift_x, shift_y, shift_x, shift_y],
-                         axis=1).repeat(boxes_per_pixel, axis=0)
-    output = out_grid + anchor_manipulations
-    return np.expand_dims(output, axis=0)
-```
-
-```python
-#@tab pytorch
 #@save
 def multibox_prior(data, sizes, ratios):
     """Generate anchor boxes with different shapes centered on each pixel."""
@@ -160,18 +107,6 @@ We can see that [**the shape of the returned anchor box variable `Y`**] is
 (batch size, number of anchor boxes, 4).
 
 ```python
-#@tab mxnet
-img = image.imread('../img/catdog.jpg').asnumpy()
-h, w = img.shape[:2]
-
-print(h, w)
-X = np.random.uniform(size=(1, 3, h, w))  # Construct input data
-Y = multibox_prior(X, sizes=[0.75, 0.5, 0.25], ratios=[1, 2, 0.5])
-Y.shape
-```
-
-```python
-#@tab pytorch
 img = d2l.plt.imread('../img/catdog.jpg')
 h, w = img.shape[:2]
 
@@ -189,7 +124,6 @@ The coordinate values of both axes
 are divided by the width and height of the image, respectively.
 
 ```python
-#@tab all
 boxes = Y.reshape(h, w, 5, 4)
 boxes[250, 250, 0, :]
 ```
@@ -198,7 +132,6 @@ In order to [**show all the anchor boxes centered on one pixel in the image**],
 we define the following `show_bboxes` function to draw multiple bounding boxes on the image.
 
 ```python
-#@tab all
 #@save
 def show_bboxes(axes, bboxes, labels=None, colors=None):
     """Show bounding boxes."""
@@ -232,7 +165,6 @@ As you can see, the blue anchor box with a scale of 0.75 and an aspect ratio of 
 surrounds the dog in the image.
 
 ```python
-#@tab all
 d2l.set_figsize()
 bbox_scale = d2l.tensor((w, h, w, h))
 fig = d2l.plt.imshow(img)
@@ -269,29 +201,6 @@ the following `box_iou` computes their pairwise IoU
 across these two lists.
 
 ```python
-#@tab mxnet
-#@save
-def box_iou(boxes1, boxes2):
-    """Compute pairwise IoU across two lists of anchor or bounding boxes."""
-    box_area = lambda boxes: ((boxes[:, 2] - boxes[:, 0]) *
-                              (boxes[:, 3] - boxes[:, 1]))
-    # Shape of `boxes1`, `boxes2`, `areas1`, `areas2`: (no. of boxes1, 4),
-    # (no. of boxes2, 4), (no. of boxes1,), (no. of boxes2,)
-    areas1 = box_area(boxes1)
-    areas2 = box_area(boxes2)
-    # Shape of `inter_upperlefts`, `inter_lowerrights`, `inters`: (no. of
-    # boxes1, no. of boxes2, 2)
-    inter_upperlefts = np.maximum(boxes1[:, None, :2], boxes2[:, :2])
-    inter_lowerrights = np.minimum(boxes1[:, None, 2:], boxes2[:, 2:])
-    inters = (inter_lowerrights - inter_upperlefts).clip(min=0)
-    # Shape of `inter_areas` and `union_areas`: (no. of boxes1, no. of boxes2)
-    inter_areas = inters[:, :, 0] * inters[:, :, 1]
-    union_areas = areas1[:, None] + areas2 - inter_areas
-    return inter_areas / union_areas
-```
-
-```python
-#@tab pytorch
 #@save
 def box_iou(boxes1, boxes2):
     """Compute pairwise IoU across two lists of anchor or bounding boxes."""
@@ -370,36 +279,6 @@ the remaining anchor boxes $`A_1, A_3, A_4, A_6, A_8`$ and determine whether to 
 This algorithm is implemented in the following `assign_anchor_to_bbox` function.
 
 ```python
-#@tab mxnet
-#@save
-def assign_anchor_to_bbox(ground_truth, anchors, device, iou_threshold=0.5):
-    """Assign closest ground-truth bounding boxes to anchor boxes."""
-    num_anchors, num_gt_boxes = anchors.shape[0], ground_truth.shape[0]
-    # Element x_ij in the i-th row and j-th column is the IoU of the anchor
-    # box i and the ground-truth bounding box j
-    jaccard = box_iou(anchors, ground_truth)
-    # Initialize the tensor to hold the assigned ground-truth bounding box for
-    # each anchor
-    anchors_bbox_map = np.full((num_anchors,), -1, dtype=np.int32, ctx=device)
-    # Assign ground-truth bounding boxes according to the threshold
-    max_ious, indices = np.max(jaccard, axis=1), np.argmax(jaccard, axis=1)
-    anc_i = np.nonzero(max_ious >= iou_threshold)[0]
-    box_j = indices[max_ious >= iou_threshold]
-    anchors_bbox_map[anc_i] = box_j
-    col_discard = np.full((num_anchors,), -1)
-    row_discard = np.full((num_gt_boxes,), -1)
-    for _ in range(num_gt_boxes):
-        max_idx = np.argmax(jaccard)  # Find the largest IoU
-        box_idx = (max_idx % num_gt_boxes).astype('int32')
-        anc_idx = (max_idx / num_gt_boxes).astype('int32')
-        anchors_bbox_map[anc_idx] = box_idx
-        jaccard[:, box_idx] = col_discard
-        jaccard[anc_idx, :] = row_discard
-    return anchors_bbox_map
-```
-
-```python
-#@tab pytorch
 #@save
 def assign_anchor_to_bbox(ground_truth, anchors, device, iou_threshold=0.5):
     """Assign closest ground-truth bounding boxes to anchor boxes."""
@@ -466,7 +345,6 @@ where default values of the constants are $`\mu_x = \mu_y = \mu_w = \mu_h = 0, \
 This transformation is implemented below in the `offset_boxes` function.
 
 ```python
-#@tab all
 #@save
 def offset_boxes(anchors, assigned_bb, eps=1e-6):
     """Transform for anchor box offsets."""
@@ -486,44 +364,6 @@ to [**label classes and offsets for anchor boxes**] (the `anchors` argument) usi
 This function sets the background class to zero and increments the integer index of a new class by one.
 
 ```python
-#@tab mxnet
-#@save
-def multibox_target(anchors, labels):
-    """Label anchor boxes using ground-truth bounding boxes."""
-    batch_size, anchors = labels.shape[0], anchors.squeeze(0)
-    batch_offset, batch_mask, batch_class_labels = [], [], []
-    device, num_anchors = anchors.ctx, anchors.shape[0]
-    for i in range(batch_size):
-        label = labels[i, :, :]
-        anchors_bbox_map = assign_anchor_to_bbox(
-            label[:, 1:], anchors, device)
-        bbox_mask = np.tile((np.expand_dims((anchors_bbox_map >= 0),
-                                            axis=-1)), (1, 4)).astype('int32')
-        # Initialize class labels and assigned bounding box coordinates with
-        # zeros
-        class_labels = d2l.zeros(num_anchors, dtype=np.int32, ctx=device)
-        assigned_bb = d2l.zeros((num_anchors, 4), dtype=np.float32,
-                                ctx=device)
-        # Label classes of anchor boxes using their assigned ground-truth
-        # bounding boxes. If an anchor box is not assigned any, we label its
-        # class as background (the value remains zero)
-        indices_true = np.nonzero(anchors_bbox_map >= 0)[0]
-        bb_idx = anchors_bbox_map[indices_true]
-        class_labels[indices_true] = label[bb_idx, 0].astype('int32') + 1
-        assigned_bb[indices_true] = label[bb_idx, 1:]
-        # Offset transformation
-        offset = offset_boxes(anchors, assigned_bb) * bbox_mask
-        batch_offset.append(offset.reshape(-1))
-        batch_mask.append(bbox_mask.reshape(-1))
-        batch_class_labels.append(class_labels)
-    bbox_offset = d2l.stack(batch_offset)
-    bbox_mask = d2l.stack(batch_mask)
-    class_labels = d2l.stack(batch_class_labels)
-    return (bbox_offset, bbox_mask, class_labels)
-```
-
-```python
-#@tab pytorch
 #@save
 def multibox_target(anchors, labels):
     """Label anchor boxes using ground-truth bounding boxes."""
@@ -578,7 +418,6 @@ and anchor boxes
 in the image.**]
 
 ```python
-#@tab all
 ground_truth = d2l.tensor([[0, 0.1, 0.08, 0.52, 0.92],
                          [1, 0.55, 0.2, 0.9, 0.88]])
 anchors = d2l.tensor([[0, 0.1, 0.2, 0.3], [0.15, 0.2, 0.4, 0.4],
@@ -600,13 +439,6 @@ are 0, 1, and 2, respectively.
 Below we add an dimension for examples of anchor boxes and ground-truth bounding boxes.
 
 ```python
-#@tab mxnet
-labels = multibox_target(np.expand_dims(anchors, axis=0),
-                         np.expand_dims(ground_truth, axis=0))
-```
-
-```python
-#@tab pytorch
 labels = multibox_target(anchors.unsqueeze(dim=0),
                          ground_truth.unsqueeze(dim=0))
 ```
@@ -635,7 +467,6 @@ for $`A_3`$,
 the class of the ground-truth bounding box with the largest IoU is the cat, but the value is below the threshold, so the class is labeled as background.
 
 ```python
-#@tab all
 labels[2]
 ```
 
@@ -647,7 +478,6 @@ offsets of this negative class should not affect the objective function.
 Through elementwise multiplications, zeros in the mask variable will filter out negative class offsets before calculating the objective function.
 
 ```python
-#@tab all
 labels[1]
 ```
 
@@ -655,7 +485,6 @@ The first returned item contains the four offset values labeled for each anchor 
 Note that the offsets of negative-class anchor boxes are labeled as zeros.
 
 ```python
-#@tab all
 labels[0]
 ```
 
@@ -673,7 +502,6 @@ offset predictions as inputs and [**applies inverse offset transformations to
 return the predicted bounding box coordinates**].
 
 ```python
-#@tab all
 #@save
 def offset_inverse(anchors, offset_preds):
     """Predict bounding boxes based on anchor boxes with predicted offsets."""
@@ -715,25 +543,6 @@ Then we manipulate the sorted list $`L`$ in the following steps:
 [**The following `nms` function sorts confidence scores in descending order and returns their indices.**]
 
 ```python
-#@tab mxnet
-#@save
-def nms(boxes, scores, iou_threshold):
-    """Sort confidence scores of predicted bounding boxes."""
-    B = scores.argsort()[::-1]
-    keep = []  # Indices of predicted bounding boxes that will be kept
-    while B.size > 0:
-        i = B[0]
-        keep.append(i)
-        if B.size == 1: break
-        iou = box_iou(boxes[i, :].reshape(-1, 4),
-                      boxes[B[1:], :].reshape(-1, 4)).reshape(-1)
-        inds = np.nonzero(iou <= iou_threshold)[0]
-        B = B[inds + 1]
-    return np.array(keep, dtype=np.int32, ctx=boxes.ctx)
-```
-
-```python
-#@tab pytorch
 #@save
 def nms(boxes, scores, iou_threshold):
     """Sort confidence scores of predicted bounding boxes."""
@@ -758,43 +567,6 @@ a bit complicated: we will show how it works
 with a concrete example right after the implementation.
 
 ```python
-#@tab mxnet
-#@save
-def multibox_detection(cls_probs, offset_preds, anchors, nms_threshold=0.5,
-                       pos_threshold=0.009999999):
-    """Predict bounding boxes using non-maximum suppression."""
-    device, batch_size = cls_probs.ctx, cls_probs.shape[0]
-    anchors = np.squeeze(anchors, axis=0)
-    num_classes, num_anchors = cls_probs.shape[1], cls_probs.shape[2]
-    out = []
-    for i in range(batch_size):
-        cls_prob, offset_pred = cls_probs[i], offset_preds[i].reshape(-1, 4)
-        conf, class_id = np.max(cls_prob[1:], 0), np.argmax(cls_prob[1:], 0)
-        predicted_bb = offset_inverse(anchors, offset_pred)
-        keep = nms(predicted_bb, conf, nms_threshold)
-        # Find all non-`keep` indices and set the class to background
-        all_idx = np.arange(num_anchors, dtype=np.int32, ctx=device)
-        combined = d2l.concat((keep, all_idx))
-        unique, counts = np.unique(combined, return_counts=True)
-        non_keep = unique[counts == 1]
-        all_id_sorted = d2l.concat((keep, non_keep))
-        class_id[non_keep] = -1
-        class_id = class_id[all_id_sorted].astype('float32')
-        conf, predicted_bb = conf[all_id_sorted], predicted_bb[all_id_sorted]
-        # Here `pos_threshold` is a threshold for positive (non-background)
-        # predictions
-        below_min_idx = (conf < pos_threshold)
-        class_id[below_min_idx] = -1
-        conf[below_min_idx] = 1 - conf[below_min_idx]
-        pred_info = d2l.concat((np.expand_dims(class_id, axis=1),
-                                np.expand_dims(conf, axis=1),
-                                predicted_bb), axis=1)
-        out.append(pred_info)
-    return d2l.stack(out)
-```
-
-```python
-#@tab pytorch
 #@save
 def multibox_detection(cls_probs, offset_preds, anchors, nms_threshold=0.5,
                        pos_threshold=0.009999999):
@@ -838,7 +610,6 @@ For each class among the background, dog, and cat,
 we also define its predicted likelihood.
 
 ```python
-#@tab all
 anchors = d2l.tensor([[0.1, 0.08, 0.52, 0.92], [0.08, 0.2, 0.56, 0.95],
                       [0.15, 0.3, 0.62, 0.91], [0.55, 0.2, 0.9, 0.88]])
 offset_preds = d2l.tensor([0] * d2l.size(anchors))
@@ -850,7 +621,6 @@ cls_probs = d2l.tensor([[0] * 4,  # Predicted background likelihood
 We can [**plot these predicted bounding boxes with their confidence on the image.**]
 
 ```python
-#@tab all
 fig = d2l.plt.imshow(img)
 show_bboxes(fig.axes, anchors * bbox_scale,
             ['dog=0.9', 'dog=0.8', 'dog=0.7', 'cat=0.9'])
@@ -872,16 +642,6 @@ The remaining four elements are the $`(x, y)`$-axis coordinates of the upper-lef
 the lower-right corner of the predicted bounding box, respectively (range is between 0 and 1).
 
 ```python
-#@tab mxnet
-output = multibox_detection(np.expand_dims(cls_probs, axis=0),
-                            np.expand_dims(offset_preds, axis=0),
-                            np.expand_dims(anchors, axis=0),
-                            nms_threshold=0.5)
-output
-```
-
-```python
-#@tab pytorch
 output = multibox_detection(cls_probs.unsqueeze(dim=0),
                             offset_preds.unsqueeze(dim=0),
                             anchors.unsqueeze(dim=0),
@@ -895,7 +655,6 @@ we can [**output the final predicted bounding box
 kept by non-maximum suppression**].
 
 ```python
-#@tab all
 fig = d2l.plt.imshow(img)
 for i in d2l.numpy(output[0]):
     if i[0] == -1:

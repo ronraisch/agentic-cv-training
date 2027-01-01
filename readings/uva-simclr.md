@@ -1,5 +1,6 @@
 <!-- reading-navigation -->
-[Open full HTML edition](uva-simclr.html) · [← Previous · Semi-supervised image classification using contrastive pretraining with SimCLR](semisupervised-simclr.md) · [Contents](README.md) · [Next · Deep face recognition with Keras, Dlib and OpenCV →](face-verification.md)
+[Open full HTML edition](uva-simclr.html) · [← Previous · Object Detection: Non-Maximum Suppression (NMS)](object-detection-non-maximum-suppression.md) · [Contents](README.md) · [Next · Deep face recognition with Keras, Dlib and OpenCV →](face-verification.md)
+> Recommended first · [Read the illustrated walkthrough](uva-simclr.html)
 <!-- /reading-navigation -->
 
 > [Reading index](README.md) · [Original](https://github.com/phlippe/uvadlc_notebooks/blob/c7d9e18f42fee53bc8925f08ec2358371b1e9200/docs/tutorial_notebooks/tutorial17/SimCLR.ipynb) · [Pinned source](https://github.com/phlippe/uvadlc_notebooks/blob/c7d9e18f42fee53bc8925f08ec2358371b1e9200/docs/tutorial_notebooks/tutorial17/SimCLR.ipynb)<br>
@@ -263,8 +264,24 @@ After finishing the training with contrastive learning, we will remove the proje
 
 Now that the architecture is described, let's take a closer look at how we train the model. As mentioned before, we want to maximize the similarity between the representations of the two augmented versions of the same image, i.e., $`z_i`$ and $`z_j`$ in the figure above, while minimizing it to all other examples in the batch. SimCLR thereby applies the InfoNCE loss, originally proposed by [Aaron van den Oord et al.](https://arxiv.org/abs/1807.03748) for contrastive learning. In short, the InfoNCE loss compares the similarity of $`z_i`$ and $`z_j`$ to the similarity of $`z_i`$ to any other representation in the batch by performing a softmax over the similarity values. The loss can be formally written as:
 
+Write the temperature-scaled similarity as a score. For each anchor i, the denominator includes its positive partner j and all the other views except the anchor itself.
+
 ```math
-\ell_{i,j}=-\log \frac{\exp(\text{sim}(z_i,z_j)/\tau)}{\sum_{k=1}^{2N}\mathbb{1}_{[k\neq i]}\exp(\text{sim}(z_i,z_k)/\tau)}=-\text{sim}(z_i,z_j)/\tau+\log\left[\sum_{k=1}^{2N}\mathbb{1}_{[k\neq i]}\exp(\text{sim}(z_i,z_k)/\tau)\right]
+s_{ik}=\text{sim}(z_i,z_k)/\tau
+```
+
+```math
+D_i=\sum_{1\le k\le 2N,\,k\ne i}\exp(s_{ik})
+```
+
+The loss has two equivalent forms. The second lets you compute the logarithm of the sum with a stable log-sum-exp operation.
+
+```math
+\ell_{i,j}=-\log\frac{\exp(s_{ij})}{D_i}
+```
+
+```math
+\ell_{i,j}=\log D_i-s_{ij}
 ```
 
 The function $`\text{sim}`$ is a similarity metric, and the hyperparameter $`\tau`$ is called temperature determining how peaked the distribution is. Since many similarity metrics are bounded, the temperature parameter allows us to balance the influence of many dissimilar image patches versus one similar patch. The similarity metric that is used in SimCLR is cosine similarity, as defined below:
@@ -925,5 +942,5 @@ In this tutorial, we have discussed self-supervised contrastive learning and imp
 ---
 
 <!-- reading-navigation -->
-[Open full HTML edition](uva-simclr.html) · [← Previous · Semi-supervised image classification using contrastive pretraining with SimCLR](semisupervised-simclr.md) · [Contents](README.md) · [Next · Deep face recognition with Keras, Dlib and OpenCV →](face-verification.md)
+[Open full HTML edition](uva-simclr.html) · [← Previous · Object Detection: Non-Maximum Suppression (NMS)](object-detection-non-maximum-suppression.md) · [Contents](README.md) · [Next · Deep face recognition with Keras, Dlib and OpenCV →](face-verification.md)
 <!-- /reading-navigation -->

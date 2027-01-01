@@ -37,17 +37,6 @@ holds the classification results
 for the input pixel at the same spatial position.
 
 ```python
-#@tab mxnet
-%matplotlib inline
-from d2l import mxnet as d2l
-from mxnet import gluon, image, init, np, npx
-from mxnet.gluon import nn
-
-npx.set_np()
-```
-
-```python
-#@tab pytorch
 %matplotlib inline
 from d2l import torch as d2l
 import torch
@@ -87,13 +76,6 @@ they are not needed
 in the fully convolutional network.
 
 ```python
-#@tab mxnet
-pretrained_net = gluon.model_zoo.vision.resnet18_v2(pretrained=True)
-pretrained_net.features[-3:], pretrained_net.output
-```
-
-```python
-#@tab pytorch
 pretrained_net = torchvision.models.resnet18(pretrained=True)
 list(pretrained_net.children())[-3:]
 ```
@@ -105,14 +87,6 @@ and the fully connected layer that are closest
 to the output.
 
 ```python
-#@tab mxnet
-net = nn.HybridSequential()
-for layer in pretrained_net.features[:-2]:
-    net.add(layer)
-```
-
-```python
-#@tab pytorch
 net = nn.Sequential(*list(pretrained_net.children())[:-2])
 ```
 
@@ -121,13 +95,6 @@ the forward propagation of `net`
 reduces the input height and width to 1/32 of the original, namely 10 and 15.
 
 ```python
-#@tab mxnet
-X = np.random.uniform(size=(1, 3, 320, 480))
-net(X).shape
-```
-
-```python
-#@tab pytorch
 X = torch.rand(size=(1, 3, 320, 480))
 net(X).shape
 ```
@@ -149,15 +116,6 @@ the transposed convolution will increase
 the height and width of the input by $`s`$ times.
 
 ```python
-#@tab mxnet
-num_classes = 21
-net.add(nn.Conv2D(num_classes, kernel_size=1),
-        nn.Conv2DTranspose(
-            num_classes, kernel_size=64, padding=16, strides=32))
-```
-
-```python
-#@tab pytorch
 num_classes = 21
 net.add_module('final_conv', nn.Conv2d(512, num_classes, kernel_size=1))
 net.add_module('transpose_conv', nn.ConvTranspose2d(num_classes, num_classes,
@@ -199,24 +157,6 @@ Due to space limitations, we only provide the implementation of the `bilinear_ke
 without discussions on its algorithm design.
 
 ```python
-#@tab mxnet
-def bilinear_kernel(in_channels, out_channels, kernel_size):
-    factor = (kernel_size + 1) // 2
-    if kernel_size % 2 == 1:
-        center = factor - 1
-    else:
-        center = factor - 0.5
-    og = (np.arange(kernel_size).reshape(-1, 1),
-          np.arange(kernel_size).reshape(1, -1))
-    filt = (1 - np.abs(og[0] - center) / factor) * \
-           (1 - np.abs(og[1] - center) / factor)
-    weight = np.zeros((in_channels, out_channels, kernel_size, kernel_size))
-    weight[range(in_channels), range(out_channels), :, :] = filt
-    return np.array(weight)
-```
-
-```python
-#@tab pytorch
 def bilinear_kernel(in_channels, out_channels, kernel_size):
     factor = (kernel_size + 1) // 2
     if kernel_size % 2 == 1:
@@ -240,13 +180,6 @@ doubles the height and weight,
 and initialize its kernel with the `bilinear_kernel` function.
 
 ```python
-#@tab mxnet
-conv_trans = nn.Conv2DTranspose(3, kernel_size=4, padding=1, strides=2)
-conv_trans.initialize(init.Constant(bilinear_kernel(3, 3, 4)))
-```
-
-```python
-#@tab pytorch
 conv_trans = nn.ConvTranspose2d(3, 3, kernel_size=4, padding=1, stride=2,
                                 bias=False)
 conv_trans.weight.data.copy_(bilinear_kernel(3, 3, 4));
@@ -255,15 +188,6 @@ conv_trans.weight.data.copy_(bilinear_kernel(3, 3, 4));
 Read the image `X` and assign the upsampling output to `Y`. In order to print the image, we need to adjust the position of the channel dimension.
 
 ```python
-#@tab mxnet
-img = image.imread('../img/catdog.jpg')
-X = np.expand_dims(img.astype('float32').transpose(2, 0, 1), axis=0) / 255
-Y = conv_trans(X)
-out_img = Y[0].transpose(1, 2, 0)
-```
-
-```python
-#@tab pytorch
 img = torchvision.transforms.ToTensor()(d2l.Image.open('../img/catdog.jpg'))
 X = img.unsqueeze(0)
 Y = conv_trans(X)
@@ -275,16 +199,6 @@ Except for the different scales in coordinates,
 the image scaled up by bilinear interpolation and the original image printed in `sec_bbox` look the same.
 
 ```python
-#@tab mxnet
-d2l.set_figsize()
-print('input image shape:', img.shape)
-d2l.plt.imshow(img.asnumpy());
-print('output image shape:', out_img.shape)
-d2l.plt.imshow(out_img.asnumpy());
-```
-
-```python
-#@tab pytorch
 d2l.set_figsize()
 print('input image shape:', img.permute(1, 2, 0).shape)
 d2l.plt.imshow(img.permute(1, 2, 0));
@@ -295,14 +209,6 @@ d2l.plt.imshow(out_img);
 In a fully convolutional network, we [**initialize the transposed convolutional layer with upsampling of bilinear interpolation. For the $`1\times 1`$ convolutional layer, we use Xavier initialization.**]
 
 ```python
-#@tab mxnet
-W = bilinear_kernel(num_classes, num_classes, 64)
-net[-1].initialize(init.Constant(W))
-net[-2].initialize(init=init.Xavier())
-```
-
-```python
-#@tab pytorch
 W = bilinear_kernel(num_classes, num_classes, 64)
 net.transpose_conv.weight.data.copy_(W);
 ```
@@ -316,7 +222,6 @@ The output image shape of random cropping is
 specified as $`320\times 480`$: both the height and width are divisible by $`32`$.
 
 ```python
-#@tab all
 batch_size, crop_size = 32, (320, 480)
 train_iter, test_iter = d2l.load_data_voc(batch_size, crop_size)
 ```
@@ -337,17 +242,6 @@ based on correctness
 of the predicted class for all the pixels.
 
 ```python
-#@tab mxnet
-num_epochs, lr, wd, devices = 5, 0.1, 1e-3, d2l.try_all_gpus()
-loss = gluon.loss.SoftmaxCrossEntropyLoss(axis=1)
-net.collect_params().reset_ctx(devices)
-trainer = gluon.Trainer(net.collect_params(), 'sgd',
-                        {'learning_rate': lr, 'wd': wd})
-d2l.train_ch13(net, train_iter, test_iter, loss, trainer, num_epochs, devices)
-```
-
-```python
-#@tab pytorch
 def loss(inputs, targets):
     return F.cross_entropy(inputs, targets, reduction='none').mean(1).mean(1)
 
@@ -363,16 +257,6 @@ When predicting, we need to standardize the input image
 in each channel and transform the image into the four-dimensional input format required by the CNN.
 
 ```python
-#@tab mxnet
-def predict(img):
-    X = test_iter._dataset.normalize_image(img)
-    X = np.expand_dims(X.transpose(2, 0, 1), axis=0)
-    pred = net(X.as_in_ctx(devices[0])).argmax(axis=1)
-    return pred.reshape(pred.shape[1], pred.shape[2])
-```
-
-```python
-#@tab pytorch
 def predict(img):
     X = test_iter.dataset.normalize_image(img).unsqueeze(0)
     pred = net(X.to(devices[0])).argmax(dim=1)
@@ -382,15 +266,6 @@ def predict(img):
 To [**visualize the predicted class**] of each pixel, we map the predicted class back to its label color in the dataset.
 
 ```python
-#@tab mxnet
-def label2image(pred):
-    colormap = np.array(d2l.VOC_COLORMAP, ctx=devices[0], dtype='uint8')
-    X = pred.astype('int32')
-    return colormap[X, :]
-```
-
-```python
-#@tab pytorch
 def label2image(pred):
     colormap = torch.tensor(d2l.VOC_COLORMAP, device=devices[0])
     X = pred.long()
@@ -424,20 +299,6 @@ prediction results,
 and ground-truth row by row.
 
 ```python
-#@tab mxnet
-voc_dir = d2l.download_extract('voc2012', 'VOCdevkit/VOC2012')
-test_images, test_labels = d2l.read_voc_images(voc_dir, False)
-n, imgs = 4, []
-for i in range(n):
-    crop_rect = (0, 0, 480, 320)
-    X = image.fixed_crop(test_images[i], *crop_rect)
-    pred = label2image(predict(X))
-    imgs += [X, pred, image.fixed_crop(test_labels[i], *crop_rect)]
-d2l.show_images(imgs[::3] + imgs[1::3] + imgs[2::3], 3, n, scale=2);
-```
-
-```python
-#@tab pytorch
 voc_dir = d2l.download_extract('voc2012', 'VOCdevkit/VOC2012')
 test_images, test_labels = d2l.read_voc_images(voc_dir, False)
 n, imgs = 4, []

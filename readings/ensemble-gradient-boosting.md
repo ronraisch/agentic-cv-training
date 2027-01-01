@@ -1,5 +1,6 @@
 <!-- reading-navigation -->
 [Open full HTML edition](ensemble-gradient-boosting.html) · [← Previous · Adaptive Boosting (AdaBoost)](ensemble-adaboost.md) · [Contents](README.md) · [Next · K-means in scikit-learn →](clustering-kmeans.md)
+> Recommended first · [Read the illustrated walkthrough](ensemble-gradient-boosting.html)
 <!-- /reading-navigation -->
 
 > [Reading index](README.md) · [Original](https://inria.github.io/scikit-learn-mooc/python_scripts/ensemble_gradient_boosting.html) · [Pinned source](https://github.com/INRIA/scikit-learn-mooc/blob/f09e4c5e8a624611787fca45d16ba408036d06d3/jupyterlite/files/notebooks/ensemble_gradient_boosting.ipynb)<br>
