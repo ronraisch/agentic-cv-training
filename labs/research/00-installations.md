@@ -1,7 +1,7 @@
 # Stage 0 · Set up your workspace
 
 <!-- trainee-navigation -->
-[← Previous — Chapter index](../../docs/reading/chapter-index.md) · [Next → — Development syllabus](../../docs/syllabi/development.md)
+[← Previous — Research training syllabus](../../docs/reading/chapter-index.md) · [Next → — Development syllabus](../../docs/syllabi/development.md)
 <!-- /trainee-navigation -->
 
 A pod is where your code runs on the team's OpenShift cluster. The team has a template called
@@ -19,5 +19,5 @@ See [what to ask your team for](../../docs/setup/GETTING_STARTED_INTERNAL.md#sta
 When VS Code connects and OMP opens, start [Stage 1 · Development](../../docs/syllabi/development.md#practical-work).
 
 <!-- trainee-navigation -->
-[← Previous — Chapter index](../../docs/reading/chapter-index.md) · [Next → — Development syllabus](../../docs/syllabi/development.md)
+[← Previous — Research training syllabus](../../docs/reading/chapter-index.md) · [Next → — Development syllabus](../../docs/syllabi/development.md)
 <!-- /trainee-navigation -->

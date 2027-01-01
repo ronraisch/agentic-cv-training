@@ -67,8 +67,10 @@ It shows what to do in order, what to hand in and where to leave time for mentor
 
 ## Learn as you go
 
-Give theory its own time. Use the [chapter index](../reading/chapter-index.md)
-and the videos in each syllabus. If a topic feels familiar, try explaining why a method works
+Open the [full syllabus](../reading/chapter-index.md) or its [offline wiki](../reading/chapter-index.html).
+Plan your study around the two mentor sessions in each stage. You can start an assignment
+as soon as you understand the topics listed beside it. Keep the other topics for discussion.
+If a topic feels familiar, try explaining why a method works
 and where it breaks on an example you haven't seen before. Stuck? [Ask the coding assistant
 to walk through an example](../reference/RESEARCH_WITH_AGENTS.md#when-you-get-stuck), then try
 one yourself and see whether the explanation holds up. Use the team's approved tools and models

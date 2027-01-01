@@ -4,7 +4,7 @@
 [← Previous — Evaluate a change and train two small classical models](../../labs/research/03-evaluation-ml.md) · [Next → — Deep Learning course videos and reading](../reading/deep.md)
 <!-- /trainee-navigation -->
 
-[Training index](../TRAINING_INDEX.md)
+[Training index](../TRAINING_INDEX.md) · [Study plan and self-checks](../reading/chapter-index.md#stage-deep) · [Open the offline syllabus](../reading/chapter-index.html#stage-deep)
 
 Follow an image or video through a neural network and see what the model learns.
 You'll try models on real examples, check what goes wrong and hand off a working result
@@ -22,17 +22,19 @@ Before the first detector experiment, use the [PyTorch Blitz](../../readings/pyt
 
 ## Explain the architecture before training it
 
-Use one experiment for your first pass. Keep the longer CNN surveys for questions that come up while you draw. Start with [Why build a network this way?](../../readings/architecture-choices.md) after learning convolution and backpropagation. Run the [local experiment](../../readings/architecture/experiment.py) and draw a ResNet block. Explain how a signal and a gradient travel through it. Then draw an Inception or MobileNetV2 block without the diagram. Predict what changes in compute, memory and information flow if you remove one operation.
+Use one experiment for your first pass. Keep the longer CNN surveys for questions that come up while you draw. Start with [Architecture tradeoffs](../../readings/architecture-choices.md) after learning convolution and backpropagation. Run the [local experiment](../../readings/architecture/experiment.py) and draw a ResNet block. Explain how a signal and a gradient travel through it. Then draw an Inception or MobileNetV2 block without the diagram. Predict what changes in compute, memory and information flow if you remove one operation.
 
 Before the first run, repeat the [two-box calculation](ml.md#what-if-the-best-box-comes-second) with the scores reversed. For detection, sketch the dog and cat example. Trace where proposals come from and which work repeats in R-CNN, Fast R-CNN and Faster R-CNN. Compare that with the prediction grids in YOLO and [SSD](../../readings/dl-ssd.md). Add FPN and then a BiFPN return path to the drawing. For each change, name a failure it could fix and a measurement that would change your mind.
 
 ## Topics and local reading
 
+Use the [study plan](../reading/chapter-index.md#stage-deep) to choose between reading and watching, see which materials go together and check your understanding. Use the other references below for extra practice.
+
 Recommended first (optional) · 3Blue1Brown · Start with [Neural networks](../../readings/intuition/neural-networks.html). Before optimization, try [Gradient descent](../../readings/intuition/gradient-descent.html). Inspect [what a trained network learns](../../readings/intuition/neural-network-analysis.html), then use [Backpropagation calculus](../../readings/intuition/backpropagation-calculus.html) before the CS231n derivation.
 
 Recommended first (optional) · 3Blue1Brown · Read [Transformers](../../readings/intuition/gpt.html), [Attention](../../readings/intuition/attention.html) and [MLPs](../../readings/intuition/mlp.html). When you return to vision, ask which operations mix information across patches and which act on a single patch.
 
-Start with the [illustrated readings for this stage](../../readings/README.md#deep-learning). The table below links each topic to the course notes and exercises.
+Start with the [illustrated readings for this stage](../../readings/README.md#deep-learning).
 
 | Topic | Reading in this repository | Apply and explain |
 |---|---|---|
@@ -57,7 +59,9 @@ Start with the [illustrated readings for this stage](../../readings/README.md#de
 - [RabbitMQ/SAM3 and detector training](../../labs/research/05b-rabbitmq-sam3-detector.md)
 - [Operational handover](../../labs/research/06-handover.md)
 
-### What should you check before handing over?
+<a name="what-should-you-check-before-handing-over"></a>
+
+### Checks before handover
 
 - In the [RAG example](../reading/dl-retrieval.md#rag), keep the right record at rank one and cut its sensor field out of the prompt. Explain why mean reciprocal rank stays the same even though the answer loses its evidence.
 - In the [video lab](../../labs/research/05-video.md), a road appears from 4.25 to 4.75 seconds. Would sampling at whole seconds catch it? Shift the samples by half a second. Then reverse those same frames. Which questions depend on order?
@@ -73,7 +77,7 @@ Companion lessons: [Training and inference](../lessons/04-torch.md) · [Cloud se
 Recommended first-pass study: 16–26 h; viewing/reflection: 18–28 h. These ranges are estimates, not hard caps or measured course runtimes. Record actual effort and deepen unfamiliar subjects.
 See [course videos](../reading/deep.md#videos-and-course-selection).
 
-Retained Stanford CS231n 2025 selection: lectures 1–16. Keep 11 and 13–15 at initial survey depth when appropriate. Michigan 2019 is an alternative. Robot/Human-Centered AI and DDPM implementation retain the historical skip status.
+For the video route, use Stanford CS231n 2025 lectures 1–16. Start with an overview of 11 and 13–15. Michigan 2019 covers many of the same topics, so pick one course per topic. You can skip Robot Learning, Human-Centered AI and the DDPM implementation.
 
 ## Mentor conversations
 

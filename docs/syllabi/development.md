@@ -4,7 +4,7 @@
 [← Previous — Stage 0 · Set up your workspace](../../labs/research/00-installations.md) · [Next → — Development course videos and reading](../reading/development.md)
 <!-- /trainee-navigation -->
 
-[Training index](../TRAINING_INDEX.md)
+[Training index](../TRAINING_INDEX.md) · [Study plan and self-checks](../reading/chapter-index.md#stage-development) · [Open the offline syllabus](../reading/chapter-index.html#stage-development)
 
 Start by writing Python a teammate can read and change. Then use the same ideas to add a new
 way to mark objects in pictures and build a small service the app can call for help. You'll also
@@ -12,7 +12,9 @@ practice asking the coding assistant for help and checking its work.
 
 ## Topics and local reading
 
-Start with the [illustrated readings for this stage](../../readings/README.md#development). The table below links each topic to the course notes and exercises.
+Use the [study plan](../reading/chapter-index.md#stage-development) to choose between reading and watching, see which materials go together and check your understanding. Use the other references below for extra practice.
+
+Start with the [illustrated readings for this stage](../../readings/README.md#development).
 
 | Topic | Reading in this repository | Apply and explain |
 |---|---|---|

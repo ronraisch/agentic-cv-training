@@ -6,11 +6,13 @@
 
 [Chapter index](chapter-index.md) · [Source coverage](sources.md)
 
+[Topics, self-checks and assignment prerequisites](chapter-index.md#stage-development)
+
 **Reading is for you; page completion is optional.** If you can explain the concepts and answer the mentor's questions yourself, that is enough. Use these pages and the course videos to deepen understanding during the exercises with your approved agent. [Learning route and manual-work boundaries](chapter-index.md).
 
 <a name="yard-question"></a>
 
-## The truck moved when we sorted a table
+## Annotation IDs after sorting
 
 ![Frame 41 shows a truck and frame 42 an empty road. The model returned 42 first.](assets/yard-development.svg)
 
@@ -74,7 +76,7 @@ Read selectively before and during implementation; discuss hypotheses with your 
 
 ## Videos and course selection
 
-Use the original topic videos below, pausing to derive an example or inspect your experiment. Do not replace substantial theory with four short generic media windows. A familiar learner can choose relevant sections; no duplicate viewing is required.
+Start with the topic’s self-check. Use the relevant sections of the talks below to revisit anything you could not explain.
 
 Earlier C++ video references are listed in the [original program outline](legacy-outline.md).
 

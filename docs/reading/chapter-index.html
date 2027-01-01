@@ -3,20 +3,733 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Chapter index | Research training</title>
-  <link rel="stylesheet" href="style.css">
+  <title>Research training syllabus</title>
+  <link rel="stylesheet" href="../../readings/wiki/reader.css">
+  <link rel="stylesheet" href="syllabus.css">
+  <script defer src="../../readings/wiki/reader.js" data-stage="Syllabus" data-root="../../readings/"></script>
 </head>
-<body>
+<body class="syllabus">
 <header>
-  <nav aria-label="Training navigation"><a href="sources.html">Source coverage</a></nav>
-  <h1 id="browse-the-reading-shelf">Chapter index</h1>
+  <nav aria-label="Training navigation"><a href="../TRAINING_INDEX.md">Training index</a> · <a href="sources.html">Source coverage</a></nav>
+  <h1 id="browse-the-reading-shelf">Research training syllabus</h1>
 <nav class="trainee-navigation" aria-label="Previous and next pages"><a rel="prev" href="../training/EXERCISE_INDEX.md">← Previous — Practical work and exercise index</a> <a rel="next" href="../../labs/research/00-installations.md">Next → — Stage 0 · Set up your workspace</a></nav>
 
 </header>
 <main>
-<p>Start with the <a href="../../readings/README.md">illustrated readings by topic</a>. Use the course notes below for the remaining topics and exercises.</p>
-<p>Find the chapter for the topic you're studying. Each section follows its syllabus. For
-assignments and course videos, see the <a href="../TRAINING_INDEX.md">training index</a>.</p>
+<p><strong>Study for two mentor sessions per stage.</strong> Try each topic’s self-check without notes. Bring a result you checked and one question. Prepare the discussion topics even if no assignment uses them.</p>
+<p><strong>Work through the assignments in order.</strong> Use the links beside each one to check your prerequisites. Keep studying the other topics alongside the labs.</p>
+<p class="time">Choose one source where the material overlaps. Follow both steps when a topic pairs an explanation with practice. Extras are marked “Optional”. If you can already solve a fresh example, skip the familiar material. External links need internet access.</p>
+<p class="time">Assignment times include corrections. A working day is 7–8 hours. Plan for five days per week. <a href="../training/EXERCISE_INDEX.md#time-budget">Full time budget</a></p>
+<p class="jump"><a href="#stage-development">1 Development</a> · <a href="#stage-cv">2 Computer vision</a> · <a href="#stage-ml">3 Machine learning</a> · <a href="#stage-deep">4 Deep learning</a></p>
+<section class="stage">
+<h2 id="stage-development">1 · Development</h2>
+<p class="time">10–14 h study · 3–5 h viewing · <a href="development.html#videos-and-course-selection">Course videos</a> · <a href="../syllabi/development.md">Reading list</a></p>
+<div class="sessions">
+<section>
+<p><strong>Mentor session 1</strong><br>Walk through the parser on an unseen file.</p>
+<p><a href="#workspace">Linux and GitLab</a> · <a href="#python">Python contracts</a> · <a href="#verification">Code review</a></p>
+</section>
+<section>
+<p><strong>Mentor session 2</strong><br>Trace a saved annotation into the app and reproduce a failed request.</p>
+<p><a href="#coordinates">Image coordinates</a> · <a href="#agents">Agent verification</a> · <a href="#concurrency">Timing and concurrency</a> · <a href="#http">HTTP and deployment</a></p>
+</section>
+</div>
+<h3 id="labs-development">Practical work</h3>
+<table class="labs">
+<thead><tr><th scope="col">Assignment and time</th><th scope="col">Before you start</th><th scope="col">Completion criteria</th></tr></thead>
+<tbody>
+<tr>
+<td><a href="../../labs/research/00-installations.md">1. Workspace and development setup</a><br>6 h (0.8–0.9 days)</td>
+<td>Start with the devbox. Continue with <a href="../setup/GETTING_STARTED_INTERNAL.md#stage-1-prepare-for-development">Python and model setup</a>.</td>
+<td>Run the debugger and verify a tool call after reconnecting. Confirm the model ID. Return to skills practice after the manual review.</td>
+</tr>
+<tr>
+<td><a href="../../labs/research/01-python-manual.md">2. XML parser and panda drawing</a><br>24 h (3.0–3.4 days)</td>
+<td><a href="#workspace">Linux and GitLab</a> · <a href="#python">Python contracts</a> · <a href="#verification">Code review</a><br>Write the code and tests by hand.</td>
+<td>Render a new XML file and reject invalid input. Explain where parsing, validation and drawing belong.</td>
+</tr>
+<tr>
+<td><a href="../../labs/research/01-polygons.md">3. Annotation editor</a><br>24 h (3.0–3.4 days)</td>
+<td><a href="#coordinates">Image coordinates</a> · <a href="#agents">Agent verification</a><br>Finish the manual Python review first. Skills practice counts toward step 1.</td>
+<td>Save an edit, reload it in the consuming tool and verify that the vertices still match the image.</td>
+</tr>
+<tr>
+<td><a href="../../labs/research/01b-sam2-service.md">4. SAM2 service and CI/CD</a><br>16 h (2.0–2.3 days)</td>
+<td><a href="#concurrency">Timing and concurrency</a> · <a href="#http">HTTP and deployment</a><br>Build and deploy the first service by hand.</td>
+<td>Reproduce a prediction through the deployed route. Trace the same revision from GitLab to its running image.</td>
+</tr>
+</tbody>
+</table>
+<section class="topic">
+<h3 id="workspace">Linux processes and GitLab revisions</h3>
+<p class="context"><a href="#stage-development">Development</a> · Mentor session 1 · <a href="#labs-development">Before assignment 2</a></p>
+<p><strong>Use both</strong> · Find a running job with <a href="../../readings/research-shell.html">Linux commands</a>. Then follow a change from commit to review in <a href="../../readings/research-git.html">GitLab</a>.</p>
+<p class="optional"><strong>Optional</strong> · <a href="../../readings/visual-git.html">Practise branching</a>.</p>
+<p><strong>Done when you can</strong> identify a run by its process and logs. Give a teammate the exact revision to reproduce it.</p>
+<div class="test">
+<p><strong>Self-check</strong> · The GPU holds 12 GB and the last training log is ten minutes old. Your teammate cannot see your latest commit. Check each symptom independently.</p>
+<details>
+<summary>Compare your answer</summary>
+<p>Compare step counters over time and inspect worker logs for a stalled input. Compare the local and remote branch tips. A local commit becomes available to teammates after you push it.</p>
+</details>
+</div>
+</section>
+<section class="topic">
+<h3 id="python">Python modules and input validation</h3>
+<p class="context"><a href="#stage-development">Development</a> · Mentor session 1 · <a href="#labs-development">Before assignment 2</a></p>
+<p><strong>Read</strong> · <a href="development-foundations.html">Python foundations</a> and the <a href="legacy-shape-rendering.html">shape examples</a>.</p>
+<p class="optional"><strong>Optional</strong> · <a href="../../readings/packaging-path.html">Python packaging</a>.</p>
+<p><strong>Done when you can</strong> draw the boundary between decoding a file, validating geometry and drawing a shape. Give each step a test.</p>
+<div class="test">
+<p><strong>Self-check</strong> · Tomorrow the same circles arrive as JSON. Identify the function that changes and a test you can keep.</p>
+<details>
+<summary>Compare your answer</summary>
+<p>Replace the XML decoder. Send the same circle through both decoders and compare validated geometry. Both paths must still reject a negative radius before drawing.</p>
+</details>
+</div>
+</section>
+<section class="topic">
+<h3 id="verification">Readable code and regression tests</h3>
+<p class="context"><a href="#stage-development">Development</a> · Mentor session 1 · <a href="#labs-development">Before assignment 2</a></p>
+<p><strong>Choose one</strong> · Read <a href="good-code.html#clean-code-fundamentals">Clean Code fundamentals</a> or watch <a href="https://youtu.be/7EmboKQH8lM">talk 1</a> and <a href="https://youtu.be/2a_ytyt9sf8">talk 2</a>.</p>
+<p><strong>Done when you can</strong> name one rule that belongs in a single function. Write a test that would fail if a caller silently changed that rule.</p>
+<div class="test">
+<p><strong>Self-check</strong> · A new renderer accepts a zero-width rectangle. Parsing still succeeds. Place the check and choose two inputs that catch an off-by-one fix.</p>
+<details>
+<summary>Compare your answer</summary>
+<p>Validate the width when constructing the shared shape. Test zero and the smallest valid integer width, one. Repeat through each renderer’s input path.</p>
+</details>
+</div>
+</section>
+<section class="topic">
+<h3 id="coordinates">Image coordinates and persistent IDs</h3>
+<p class="context"><a href="#stage-development">Development</a> · Mentor session 2 · <a href="#labs-development">Before assignment 3</a></p>
+<p><strong>Use both</strong> · Trace a point in <a href="../../readings/image-basics.html">image coordinates</a>. Then use <a href="arrays-data.html">arrays and tables</a> to join predictions by ID.</p>
+<p><strong>Done when you can</strong> convert image coordinates to array indices and back. Preserve the association between a frame and its annotations after sorting.</p>
+<div class="test">
+<p><strong>Self-check</strong> · A 640 × 480 image is resized to 320 × 240 and padded by 40 rows above and below. Map (120, 100) back to the original using continuous coordinates. Give a test that catches a swapped axis.</p>
+<details>
+<summary>Compare your answer</summary>
+<p>Remove the padding before scaling. The result is (240, 120) in continuous image coordinates. Try an off-centre point such as (600, 40). It maps to (300, 60) and must return to (600, 40) after saving and reopening.</p>
+</details>
+</div>
+</section>
+<section class="topic">
+<h3 id="agents">Checking an agent’s changes</h3>
+<p class="context"><a href="#stage-development">Development</a> · Mentor session 2 · <a href="#labs-development">Before assignment 3</a></p>
+<p><strong>Read</strong> · <a href="../reference/SKILLS_STAGE1.md">Skills practice</a> after your manual Python review.</p>
+<p class="optional"><strong>Optional</strong> · <a href="https://www.youtube.com/watch?v=zcLPGC-tvgk">Coding agent interview</a>.</p>
+<p><strong>Done when you can</strong> explain which skill ran and show the result in the tool that consumes it.</p>
+<div class="test">
+<p><strong>Self-check</strong> · The agent says saving a polygon works. Its test reads the same object from memory. Design a check that would catch a missing write.</p>
+<details>
+<summary>Compare your answer</summary>
+<p>Save a new polygon with unequal x and y coordinates. Close the process, reopen the file in the consuming app and compare the ID, vertices and overlay.</p>
+</details>
+</div>
+</section>
+<section class="topic">
+<h3 id="concurrency">Timing decorators, caches and concurrency</h3>
+<p class="context"><a href="#stage-development">Development</a> · Mentor session 2 · <a href="#labs-development">Before assignment 4</a></p>
+<p><strong>Read</strong> · <a href="python-tools.html">Python tools</a> through <a href="python-tools.html#two-requests">two requests</a>.</p>
+<p><strong>Done when you can</strong> write a timing decorator that preserves the result and exceptions. Explain when concurrent requests can overlap.</p>
+<div class="test">
+<p><strong>Self-check</strong> · Each call waits 90 ms for I/O and spends 10 ms on the event loop. Estimate the time for two identical calls, sequentially and concurrently, with an empty cache.</p>
+<details>
+<summary>Compare your answer</summary>
+<p>Sequential calls take about 200 ms. If both waits start together, the two CPU sections still run in turn, so expect about 110 ms. Measure misses separately from cache hits.</p>
+</details>
+</div>
+</section>
+<section class="topic">
+<h3 id="http">HTTP requests and service deployment</h3>
+<p class="context"><a href="#stage-development">Development</a> · Mentor session 2 · <a href="#labs-development">Before assignment 4</a></p>
+<p><strong>Use both</strong> · Trace one <a href="development-interfaces.html">request and response</a>. Then follow the container image from <a href="../../readings/ci-deployment.html">GitLab to deployment</a>.</p>
+<p class="optional"><strong>Optional</strong> · <a href="../../readings/research-api.html#requests">Try the requests offline</a>.</p>
+<p><strong>Done when you can</strong> locate validation, inference and storage. Match a running service to its source revision.</p>
+<div class="test">
+<p><strong>Self-check</strong> · Health checks pass. A threshold of 1.4 and a valid production image both fail. Separate an input problem from a deployment problem.</p>
+<details>
+<summary>Compare your answer</summary>
+<p>Send a valid request with the same image. Check whether the invalid threshold was rejected before inference. Trace the valid request into the model logs and verify the deployed image digest and mounted weights.</p>
+</details>
+</div>
+</section>
+</section>
+<section class="stage">
+<h2 id="stage-cv">2 · Classical computer vision</h2>
+<p class="time">12–18 h study · 8–12 h viewing · <a href="cv.html#videos-and-course-selection">Course videos</a> · <a href="../syllabi/cv.md">Reading list</a></p>
+<div class="sessions">
+<section>
+<p><strong>Mentor session 1</strong><br>Derive a line vote and predict a filter response.</p>
+<p><a href="#filters">Sampling and filters</a> · <a href="#thresholds">Thresholds</a> · <a href="#hough">Hough voting</a></p>
+<p class="discussion"><strong>For discussion</strong> · <a href="#frequency">Fourier analysis</a></p>
+</section>
+<section>
+<p><strong>Mentor session 2</strong><br>Defend the alignment on a difficult pair. Explain a stereo or flow failure.</p>
+<p><a href="#projection">Perspective</a> · <a href="#matching">Robust matching</a> · <a href="#warp">Warp validation</a></p>
+<p class="discussion"><strong>For discussion</strong> · <a href="#stereo">Stereo and depth</a> · <a href="#flow">Optical flow</a></p>
+</section>
+</div>
+<h3 id="labs-cv">Practical work</h3>
+<table class="labs">
+<thead><tr><th scope="col">Assignment and time</th><th scope="col">Before you start</th><th scope="col">Completion criteria</th></tr></thead>
+<tbody>
+<tr>
+<td><a href="../../labs/research/02-classical-cv.md#task-1-rectify-a-plate-before-recognition">5. Plate rectification</a><br>13 h (1.6–1.9 days)</td>
+<td><a href="#filters">Sampling and filters</a> · <a href="#thresholds">Thresholds</a> · <a href="#hough">Hough voting</a> · <a href="#projection">Perspective</a><br>Keep an unmodified crop for comparison.</td>
+<td>Save the original IDs, misses, both crop versions, fallback reasons and timings for the ML comparison.</td>
+</tr>
+<tr>
+<td><a href="../../labs/research/02-classical-cv.md#task-2-stitch-two-images-from-one-flight">6. Two-image stitching</a><br>12 h (1.5–1.7 days)</td>
+<td><a href="#matching">Robust matching</a> · <a href="#warp">Warp validation</a><br>Reuse the perspective model from step 5.</td>
+<td>Test points excluded from fitting. Check roof and road alignment, parallax, repeated windows and occlusion. Justify one rejected stitch.</td>
+</tr>
+</tbody>
+</table>
+<section class="topic">
+<h3 id="filters">Sampling, convolution and edges</h3>
+<p class="context"><a href="#stage-cv">Classical computer vision</a> · Mentor session 1 · <a href="#labs-cv">Before assignment 5</a></p>
+<p><strong>Choose one</strong> · Read <a href="cv-filtering.html">Signals and filters</a> or watch <a href="https://docs.google.com/spreadsheets/d/1ecUGIyhYOfQPi3HPXb-7NndrLgpX_zgkwsqzfqHPaus/pubhtml">UD810 1 and 2A</a>.</p>
+<p><strong>Practice</strong> · Compare <a href="../../readings/vision-tasks.html">four outputs for one photograph</a>. Mark the coordinates each task needs.</p>
+<p class="optional"><strong>Optional</strong> · <a href="../../readings/1-image-filters.html">Image filtering examples</a>.</p>
+<p><strong>Done when you can</strong> predict the response of an asymmetric filter to an edge and explain when to blur before resizing.</p>
+<div class="test">
+<p><strong>Self-check</strong> · Reduce alternating black and white columns by half. Compare taking even columns, taking odd columns and averaging pairs first.</p>
+<details>
+<summary>Compare your answer</summary>
+<p>The two sampling offsets give opposite constant images. Averaging each pair first gives the same grey at both offsets. Filtering removes detail above the new sampling limit.</p>
+</details>
+</div>
+</section>
+<section class="topic">
+<h3 id="thresholds">Thresholds, colour and morphology</h3>
+<p class="context"><a href="#stage-cv">Classical computer vision</a> · Mentor session 1 · <a href="#labs-cv">Before assignment 5</a></p>
+<p><strong>Step 1</strong> · Compare global and local <a href="../../readings/thresholding.html">thresholds</a>.</p>
+<p><strong>Step 2</strong> · Study colour and morphology in <a href="https://docs.google.com/spreadsheets/d/1ecUGIyhYOfQPi3HPXb-7NndrLgpX_zgkwsqzfqHPaus/pubhtml">UD810 9A–9B</a> or try <a href="../../readings/morphological-filtering.html">morphological filtering</a> on a colour channel.</p>
+<p><strong>Done when you can</strong> choose a threshold under uneven lighting and a structuring element that preserves narrow strokes.</p>
+<div class="test">
+<p><strong>Self-check</strong> · A shaded plate loses half its letters. Increasing the closing radius joins adjacent characters. Separate the two errors.</p>
+<details>
+<summary>Compare your answer</summary>
+<p>Inspect the binary mask before closing. Use a local reference for uneven illumination, then reduce the element along the gap between letters. Check stroke continuity and distinct characters.</p>
+</details>
+</div>
+</section>
+<section class="topic">
+<h3 id="hough">Line detection with Hough voting</h3>
+<p class="context"><a href="#stage-cv">Classical computer vision</a> · Mentor session 1 · <a href="#labs-cv">Before assignment 5</a></p>
+<p><strong>Choose one</strong> · Read <a href="cv-geometry.html#voting-for-a-geometric-explanation">Hough voting</a> or watch <a href="https://docs.google.com/spreadsheets/d/1ecUGIyhYOfQPi3HPXb-7NndrLgpX_zgkwsqzfqHPaus/pubhtml">UD810 2B</a>.</p>
+<p class="optional"><strong>Optional</strong> · <a href="../../readings/hough-lines.html">Interactive Hough lines</a>.</p>
+<p><strong>Done when you can</strong> turn one edge pixel into votes and predict how bin width affects two nearly parallel lines.</p>
+<div class="test">
+<p><strong>Self-check</strong> · Two pixels lie at (3, 1) and (3, 8). Compute their distances along a normal at 0° and 90°. Identify the vote they share.</p>
+<details>
+<summary>Compare your answer</summary>
+<p>At 0° both project to 3. At 90° the distances are 1 and 8. Their shared peak describes the vertical line x = 3. Coarser distance bins can merge it with a nearby parallel line.</p>
+</details>
+</div>
+</section>
+<section class="topic">
+<h3 id="frequency">Spatial frequencies and Fourier spectra</h3>
+<p class="context"><a href="#stage-cv">Classical computer vision</a> · Mentor session 1 · For discussion</p>
+<p><strong>Choose one</strong> · Read <a href="cv-filtering.html#fourier-intuition-and-implementation">Fourier intuition</a> or watch <a href="https://docs.google.com/spreadsheets/d/1ecUGIyhYOfQPi3HPXb-7NndrLgpX_zgkwsqzfqHPaus/pubhtml">UD810 2C</a>.</p>
+<p class="optional"><strong>Optional</strong> · <a href="../../readings/interactive-fourier.html">Interactive Fourier guide</a> and FFT filtering.</p>
+<p><strong>Done when you can</strong> sketch the spectrum of a striped image and predict how rotating or shifting the stripes changes it.</p>
+<div class="test">
+<p><strong>Self-check</strong> · Vertical stripes repeat every eight pixels. Predict the two fundamental peaks after a horizontal shift of two pixels and after a 90° rotation.</p>
+<details>
+<summary>Compare your answer</summary>
+<p>The peaks start on the horizontal frequency axis at ±1/8 cycles per pixel. A circular shift changes phase by a quarter cycle and preserves magnitude. Rotation moves the peaks to the vertical axis.</p>
+</details>
+</div>
+</section>
+<section class="topic">
+<h3 id="projection">Camera projection and planar transforms</h3>
+<p class="context"><a href="#stage-cv">Classical computer vision</a> · Mentor session 2 · <a href="#labs-cv">Before assignment 5</a></p>
+<p><strong>Choose one</strong> · Read <a href="cv-geometry.html#homogeneous-coordinates-and-transformations">Homogeneous coordinates and camera projection</a> or watch <a href="https://docs.google.com/spreadsheets/d/1ecUGIyhYOfQPi3HPXb-7NndrLgpX_zgkwsqzfqHPaus/pubhtml">UD810 3A, 3C and 3D</a>.</p>
+<p><strong>Done when you can</strong> map a point through a homography and state when a single plane describes the scene.</p>
+<div class="test">
+<p><strong>Self-check</strong> · Your transform returns (600, 300, 3). Locate that point in pixels. Explain why a transform fitted on a road can miss the roof.</p>
+<details>
+<summary>Compare your answer</summary>
+<p>Divide by the last coordinate to obtain (200, 100). With camera translation the roof has different parallax. Check points on both planes independently.</p>
+</details>
+</div>
+</section>
+<section class="topic">
+<h3 id="stereo">Epipolar geometry and stereo depth</h3>
+<p class="context"><a href="#stage-cv">Classical computer vision</a> · Mentor session 2 · For discussion</p>
+<p><strong>Choose one</strong> · Read <a href="cv-geometry.html#stereo-and-epipolar-geometry">Stereo and epipolar geometry</a> or watch <a href="https://docs.google.com/spreadsheets/d/1ecUGIyhYOfQPi3HPXb-7NndrLgpX_zgkwsqzfqHPaus/pubhtml">UD810 3B</a>.</p>
+<p class="optional"><strong>Optional</strong> · <a href="../../readings/part1-basics-and-two-view-geometry.html">Two-view geometry</a>.</p>
+<p><strong>Done when you can</strong> draw the search line for a corresponding point. Convert disparity into depth and identify an unreliable match.</p>
+<div class="test">
+<p><strong>Self-check</strong> · For a rectified pair with focal length 800 px and baseline 0.2 m, compare disparities of 8 and 4 px. Estimate the effect of measuring one pixel too much.</p>
+<details>
+<summary>Compare your answer</summary>
+<p>Depth is 160 divided by disparity, in metres. The estimates fall from 20 to 17.8 m and from 40 to 32 m. Small disparities amplify the same pixel error.</p>
+</details>
+</div>
+</section>
+<section class="topic">
+<h3 id="matching">Corners, descriptors and RANSAC</h3>
+<p class="context"><a href="#stage-cv">Classical computer vision</a> · Mentor session 2 · <a href="#labs-cv">Before assignment 6</a></p>
+<p><strong>Choose one</strong> · Read <a href="cv-matching-motion.html">Features through RANSAC</a> or watch <a href="https://docs.google.com/spreadsheets/d/1ecUGIyhYOfQPi3HPXb-7NndrLgpX_zgkwsqzfqHPaus/pubhtml">UD810 4A–4C</a>.</p>
+<p class="optional"><strong>Optional</strong> · <a href="../../readings/part2-reconstruction-and-estimation.html">Reconstruction and estimation</a>.</p>
+<p><strong>Done when you can</strong> select distinctive points, reject ambiguous descriptors and test the fitted model on independent points.</p>
+<div class="test">
+<p><strong>Self-check</strong> · A repeated window pattern gives 90% inliers and shifts every match by one window. Design a check that survives this failure.</p>
+<details>
+<summary>Compare your answer</summary>
+<p>Hold out manually identified, distinctive corners outside the pattern. Measure their errors and inspect the displacement direction. RANSAC can reward a consistent but wrong translation.</p>
+</details>
+</div>
+</section>
+<section class="topic">
+<h3 id="warp">Warping and dense correspondence checks</h3>
+<p class="context"><a href="#stage-cv">Classical computer vision</a> · Mentor session 2 · <a href="#labs-cv">Before assignment 6</a></p>
+<p><strong>Use both</strong> · Trace an <a href="cv-matching-motion.html#warping-and-blending">inverse warp</a>. Then check <a href="cv-geometry.html#checking-dense-matches">dense matches</a> on independent points.</p>
+<p><strong>Done when you can</strong> choose interpolation and check road and roof points separately. Mark occlusions and repeated patterns before reporting alignment.</p>
+<div class="test">
+<p><strong>Self-check</strong> · Held-out road points have horizontal errors of +1 and −1 px. Roof errors are +7 and +6 px. Test a −6 px shift against a 2 px tolerance. Give a way to distinguish parallax from bad matches.</p>
+<details>
+<summary>Compare your answer</summary>
+<p>The road changes to −5 and −7 px while the roof changes to +1 and 0. No single horizontal shift can meet both tolerances. Check independently identified points at each height and exclude repeated patterns and occlusions.</p>
+</details>
+</div>
+</section>
+<section class="topic">
+<h3 id="flow">Optical flow and tracking</h3>
+<p class="context"><a href="#stage-cv">Classical computer vision</a> · Mentor session 2 · For discussion</p>
+<p><strong>Choose one</strong> · Read <a href="cv-matching-motion.html#optical-flow-from-local-evidence">Optical flow through tracking</a> or watch <a href="https://docs.google.com/spreadsheets/d/1ecUGIyhYOfQPi3HPXb-7NndrLgpX_zgkwsqzfqHPaus/pubhtml">UD810 6 and 7A</a>.</p>
+<p><strong>Done when you can</strong> explain brightness constancy and show which motion a straight edge can constrain.</p>
+<div class="test">
+<p><strong>Self-check</strong> · A vertical edge moves three pixels right and five down. Predict what a small patch halfway along the edge can recover. Choose a second patch.</p>
+<details>
+<summary>Compare your answer</summary>
+<p>Only the three-pixel horizontal component is observable on an ideal straight edge. A visible corner adds a second gradient direction. Check that the corner remains visible in both frames.</p>
+</details>
+</div>
+</section>
+</section>
+<section class="stage">
+<h2 id="stage-ml">3 · Machine learning and evaluation</h2>
+<p class="time">14–22 h study · 3–5 h viewing · <a href="ml.html#videos-and-course-selection">Course videos</a> · <a href="../syllabi/ml.md">Reading list</a></p>
+<div class="sessions">
+<section>
+<p><strong>Mentor session 1</strong><br>Defend a split and compare two model families.</p>
+<p><a href="#estimation">Estimation</a> · <a href="#validation">Grouped validation</a> · <a href="#models">Model choice</a></p>
+<p class="discussion"><strong>For discussion</strong> · <a href="#ensembles">Ensembles</a></p>
+</section>
+<section>
+<p><strong>Mentor session 2</strong><br>Calculate a metric by hand. Explain a misleading result and its uncertainty.</p>
+<p><a href="#rates">Error rates</a> · <a href="#ap">Detection AP</a></p>
+<p class="discussion"><strong>For discussion</strong> · <a href="#ranking">Ranking and MRR</a> · <a href="#clusters">PCA and clustering</a></p>
+</section>
+</div>
+<h3 id="labs-ml">Practical work</h3>
+<table class="labs">
+<thead><tr><th scope="col">Assignment and time</th><th scope="col">Before you start</th><th scope="col">Completion criteria</th></tr></thead>
+<tbody>
+<tr>
+<td><a href="../../labs/research/03-evaluation-ml.md#task-1-did-plate-rectification-help">7. Plate recognition evaluation</a><br>7 h (0.9–1.0 days)</td>
+<td><a href="#validation">Grouped validation</a> · <a href="#rates">Error rates</a><br>Reuse every original plate ID from step 5.</td>
+<td>Report exact matches, character errors and latency. Keep misses in the denominator and check the effect of removing one scene.</td>
+</tr>
+<tr>
+<td><a href="../../labs/research/03-evaluation-ml.md#task-2-classify-tracklet-motion">8. Motion classification</a><br>14 h (1.8–2.0 days)</td>
+<td><a href="#estimation">Estimation</a> · <a href="#models">Model choice</a><br>Reuse the grouped split method from step 7.</td>
+<td>Compare a rule and a trained classifier on unseen sequences. Reload the model and reproduce a decision from the observations available at that time.</td>
+</tr>
+<tr>
+<td><a href="../../labs/research/03-evaluation-ml.md#task-3-rescore-frozen-detections">9. Detection rescoring</a><br>10 h (1.3–1.4 days)</td>
+<td><a href="#ap">Detection AP</a><br>Freeze the boxes and vary only the scores.</td>
+<td>Rematch each ranking and compare precision–recall curves and AP. Separate ranking gains from objects the detector missed.</td>
+</tr>
+</tbody>
+</table>
+<section class="topic">
+<h3 id="estimation">Estimation and linear models</h3>
+<p class="context"><a href="#stage-ml">Machine learning and evaluation</a> · Mentor session 1 · <a href="#labs-ml">Before assignment 8</a></p>
+<p><strong>Read</strong> · <a href="ml-foundations.html">Estimation and linear models</a>.</p>
+<p><strong>Practice</strong> · Start with <a href="../../readings/ml-introduction.html">features and labels</a>. Try the <a href="../../readings/regression-course.html">regression exercises</a> before <a href="../../readings/gradient-descent.html">gradient descent</a>.</p>
+<p class="optional"><strong>Optional</strong> · <a href="https://www.youtube.com/watch?v=aClpa7VORrE&amp;list=PLuS9MY73SUnKeZQBk5LWxZah_-njyk-gV&amp;index=12">Itay · Statistics</a> or <a href="../../readings/maximum-likelihood.html">Maximum likelihood and regularization</a>.</p>
+<p><strong>Done when you can</strong> choose a loss for a continuous target and a binary outcome. Explain how a prior changes a maximum likelihood estimate.</p>
+<div class="test">
+<p><strong>Self-check</strong> · Three out of three plates are readable. Estimate the success probability by maximum likelihood and then with a Beta(2, 2) prior using the posterior mode.</p>
+<details>
+<summary>Compare your answer</summary>
+<p>Maximum likelihood gives 1. The posterior is Beta(5, 2), with mode 4/5. A small sample leaves room for the prior to pull the estimate away from certainty.</p>
+</details>
+</div>
+</section>
+<section class="topic">
+<h3 id="validation">Grouped splits, bias and shift</h3>
+<p class="context"><a href="#stage-ml">Machine learning and evaluation</a> · Mentor session 1 · <a href="#labs-ml">Before assignment 7</a></p>
+<p><strong>Read</strong> · <a href="ml-bias-validation.html">Bias and validation</a>. Use the <a href="../../readings/fairness-course.html">fairness cases</a> to identify a group missing from an evaluation.</p>
+<p><strong>Done when you can</strong> choose the unit of independence, keep it intact during validation and estimate uncertainty on paired results.</p>
+<div class="test">
+<p><strong>Self-check</strong> · Two hundred clips come from four cameras. The next deployment adds a fifth. Explain why bootstrapping clips can give a narrow interval and propose a stronger test.</p>
+<details>
+<summary>Compare your answer</summary>
+<p>Clips from the same camera share conditions. Hold out one camera at a time, compare methods on the same examples and report all four differences. Four cameras still give limited evidence about a new one.</p>
+</details>
+</div>
+</section>
+<section class="topic">
+<h3 id="models">Generative classifiers, neighbours and margins</h3>
+<p class="context"><a href="#stage-ml">Machine learning and evaluation</a> · Mentor session 1 · <a href="#labs-ml">Before assignment 8</a></p>
+<p><strong>Use both</strong> · Inspect <a href="../../readings/ml-scaling.html">feature scaling</a>. Then compare <a href="ml-generative-neighbors.html">Naive Bayes, Gaussian classifiers, KNN and SVM</a>.</p>
+<p><strong>Done when you can</strong> choose a classifier from the feature scales, class geometry and sample size. Fit preprocessing inside each training fold.</p>
+<div class="test">
+<p><strong>Self-check</strong> · Two neighbours differ from a query by (1 m, 4 s) and (2 m, 1 s). Predict the Euclidean nearest neighbour before and after converting metres to centimetres.</p>
+<details>
+<summary>Compare your answer</summary>
+<p>The second wins at √5 versus √17. After conversion the first wins at roughly 100 versus 200. Define a meaningful distance or scale using training data only.</p>
+</details>
+</div>
+</section>
+<section class="topic">
+<h3 id="ensembles">Trees, bagging and boosting</h3>
+<p class="context"><a href="#stage-ml">Machine learning and evaluation</a> · Mentor session 1 · For discussion</p>
+<p><strong>Read</strong> · <a href="ml-trees-ensembles.html">Trees and ensembles</a>.</p>
+<p class="optional"><strong>Optional</strong> · <a href="https://youtu.be/-KWgXpDZVoI?si=Za38DBG7d9ppzUdZ">Ron · Advanced ML</a>.</p>
+<p><strong>Done when you can</strong> contrast averaging trees with sequential error correction. Show how to train a stacking model without leaking labels.</p>
+<div class="test">
+<p><strong>Self-check</strong> · Three trees trained on identical rows with identical settings give identical predictions. Predict the effect of averaging. Suggest a change and a validation check.</p>
+<details>
+<summary>Compare your answer</summary>
+<p>Averaging identical outputs changes nothing. Resample training groups or features to diversify trees. Compare the ensemble with a single tree on the same unseen groups.</p>
+</details>
+</div>
+</section>
+<section class="topic">
+<h3 id="rates">Classification, regression and calibration</h3>
+<p class="context"><a href="#stage-ml">Machine learning and evaluation</a> · Mentor session 2 · <a href="#labs-ml">Before assignment 7</a></p>
+<p><strong>Read</strong> · <a href="ml-metrics.html">Decision units through regression</a>.</p>
+<p><strong>Done when you can</strong> calculate precision and recall at a threshold, choose a regression error and check whether predicted probabilities match observed frequencies.</p>
+<div class="test">
+<p><strong>Self-check</strong> · Out of 100 plates, 80 are detected. The old reader gets 60 right. The new path skips 10 difficult detections and gets 56 of the remaining 70 right. Calculate both rates on both denominators.</p>
+<details>
+<summary>Compare your answer</summary>
+<p>Conditional accuracy rises from 60/80 = 75% to 56/70 = 80%. End-to-end accuracy falls from 60% to 56%. Pair the original 100 IDs and report skipped cases separately.</p>
+</details>
+</div>
+</section>
+<section class="topic">
+<h3 id="ap">Detection matching and precision–recall</h3>
+<p class="context"><a href="#stage-ml">Machine learning and evaluation</a> · Mentor session 2 · <a href="#labs-ml">Before assignment 9</a></p>
+<p><strong>Use both</strong> · Read <a href="ml-metrics.html#detection-and-segmentation">detection matching</a>. Then reorder the <a href="../lessons/03-metrics-ml.md#detection-rescoring">truck detections</a> by hand.</p>
+<p><strong>Done when you can</strong> match each prediction at most once, draw the precision–recall curve and compute average precision (AP) at a fixed overlap threshold.</p>
+<div class="test">
+<p><strong>Self-check</strong> · Two objects have qualifying detections in order A, A, B. Move B to second place. Compute AP in both orders using mean precision at true positives.</p>
+<details>
+<summary>Compare your answer</summary>
+<p>The duplicate is a false positive. The first order gives (1 + 2/3)/2 = 5/6. The second gives (1 + 1)/2 = 1. Recall ends at one in both cases.</p>
+</details>
+</div>
+</section>
+<section class="topic">
+<h3 id="ranking">Ranking by the first relevant result</h3>
+<p class="context"><a href="#stage-ml">Machine learning and evaluation</a> · Mentor session 2 · For discussion</p>
+<p><strong>Read</strong> · <a href="ml-metrics.html#ranking-and-retrieval">Ranking and retrieval</a>.</p>
+<p><strong>Done when you can</strong> calculate mean reciprocal rank (MRR) with misses and give a retrieval failure it cannot detect.</p>
+<div class="test">
+<p><strong>Self-check</strong> · The first useful hit ranks 1, 4 and outside the top ten on three queries. Compute MRR@10. Predict the effect of removing all other useful results.</p>
+<details>
+<summary>Compare your answer</summary>
+<p>The scores are 1, ¼ and 0. Their mean is 5/12, about 0.417. Removing later hits leaves MRR unchanged even if recall drops sharply.</p>
+</details>
+</div>
+</section>
+<section class="topic">
+<h3 id="clusters">Dimensionality reduction and clustering</h3>
+<p class="context"><a href="#stage-ml">Machine learning and evaluation</a> · Mentor session 2 · For discussion</p>
+<p><strong>Read</strong> · <a href="ml-unsupervised.html">PCA, clustering, t-SNE and UMAP</a>.</p>
+<p class="optional"><strong>Optional</strong> · <a href="../../readings/ml-hdbscan.html">HDBSCAN examples</a>.</p>
+<p><strong>Done when you can</strong> explain the direction PCA preserves. Compare a centroid method and a density method on unequal clusters.</p>
+<div class="test">
+<p><strong>Self-check</strong> · A 2D embedding separates day and night clips perfectly. Design a check before interpreting the islands as two kinds of motion.</p>
+<details>
+<summary>Compare your answer</summary>
+<p>Colour points by camera, lighting and motion. Compare neighbours in the original feature space and repeat within lighting groups. A projection can separate nuisance variables.</p>
+</details>
+</div>
+</section>
+</section>
+<section class="stage">
+<h2 id="stage-deep">4 · Deep learning, open models and video</h2>
+<p class="time">16–26 h study · 18–28 h viewing · <a href="deep.html#videos-and-course-selection">Course videos</a> · <a href="../syllabi/deep.md">Reading list</a></p>
+<div class="sessions">
+<section>
+<p><strong>Mentor session 1</strong><br>Trace a gradient and follow a checkpoint into the app.</p>
+<p><a href="#training">Gradients</a> · <a href="#cnn">CNNs</a> · <a href="#features">Feature maps</a> · <a href="#detection">Detection</a> · <a href="#attention">Attention and ViT</a> · <a href="#debugging">Training diagnosis</a> · <a href="#masks">Mask decoding</a></p>
+</section>
+<section>
+<p><strong>Mentor session 2</strong><br>Defend a video decision. Sketch a generative model and isolate a retrieval failure.</p>
+<p><a href="#sequences">Recurrence and video</a> · <a href="#open-models">Vision and language</a> · <a href="#heads">Detection heads</a> · <a href="#deployment">Inference</a></p>
+<p class="discussion"><strong>For discussion</strong> · <a href="#distributed">Distributed training</a> · <a href="#embeddings">Embeddings</a> · <a href="#generation">Generative models</a> · <a href="#depth">Depth maps</a> · <a href="#retrieval">Vector search and RAG</a></p>
+</section>
+</div>
+<h3 id="labs-deep">Practical work</h3>
+<table class="labs">
+<thead><tr><th scope="col">Assignment and time</th><th scope="col">Before you start</th><th scope="col">Completion criteria</th></tr></thead>
+<tbody>
+<tr>
+<td><a href="../../labs/research/04-oriented-detection.md">10. Stripe classifier and oriented detection</a><br>14 h (1.8–2.0 days)</td>
+<td><a href="#training">Gradients</a> · <a href="#cnn">CNNs</a> · <a href="#detection">Detection</a><br>Use <a href="../../readings/pytorch-blitz.html">PyTorch Blitz</a> for the <a href="../lessons/04-torch.md#notebook-exercise--can-you-tell-a-horizontal-stripe-from-a-vertical-one">stripe notebook</a>. Before the detector run, try <a href="#debugging">one architecture change</a> and repeat the <a href="#ap">AP check</a>.</td>
+<td>Trace one gradient. Show a rotated box in the app and compare runs on the same held-out scenes. Isolate one training change.</td>
+</tr>
+<tr>
+<td><a href="../../labs/research/04-clouds.md">11. Cloud segmentation</a><br>8 h (1.0–1.1 days) for the proposal and revisions</td>
+<td><a href="#features">Feature maps</a> · <a href="#masks">Mask decoding</a><br>Agree on thin cloud and available bands.</td>
+<td>Train and evaluate a baseline. Show the team how a threshold affects work saved and visible objects hidden.</td>
+</tr>
+<tr>
+<td><a href="../../labs/research/05-video.md">12. Video classification</a><br>34 h (4.3–4.9 days)</td>
+<td><a href="#sequences">Recurrence and video</a> · <a href="#attention">Attention and ViT</a> · <a href="#open-models">Vision and language</a><br>Run the probe before training a baseline.</td>
+<td>Test road, indoor/outdoor and sky-only predictions on a new clip. Show how timing affects one answer and when to abstain.</td>
+</tr>
+<tr>
+<td><a href="../../labs/research/05b-rabbitmq-sam3-detector.md">13. Queued labelling and training</a><br>24 h (3.0–3.4 days)</td>
+<td><a href="#heads">Detection heads</a><br>Review <a href="development-interfaces.html#start-with-a-case">job redelivery</a> and audit the labels before training.</td>
+<td>Replay an interrupted job without duplicating output. Export labels and evaluate one YOLO or RT-DETR model.</td>
+</tr>
+<tr>
+<td><a href="../../labs/research/06-handover.md">14. Inference and handover</a><br>16 h (2.0–2.3 days)</td>
+<td><a href="#deployment">Inference</a><br>Bring the saved model and a new clip.</td>
+<td>A peer restarts the notebook, matches service outputs and timestamps, and runs a new clip without training.</td>
+</tr>
+</tbody>
+</table>
+<section class="topic">
+<h3 id="training">Loss, regularization and backpropagation</h3>
+<p class="context"><a href="#stage-deep">Deep learning, open models and video</a> · Mentor session 1 · <a href="#labs-deep">Before assignment 10</a></p>
+<p><strong>Choose one</strong> · Read <a href="dl-training.html">Training a network</a> or watch <a href="https://www.youtube.com/watch?v=2fq9wYslV0A&amp;list=PLoROMvodv4rOmsNzYBMe0gJY2XS8AQg16&amp;index=1">CS231n 1 · introduction</a>, <a href="https://www.youtube.com/watch?v=pdqofxJeBN8&amp;list=PLoROMvodv4rOmsNzYBMe0gJY2XS8AQg16&amp;index=2">CS231n 2 · classifiers</a>, <a href="https://www.youtube.com/watch?v=dyNGd06MWn4&amp;list=PLoROMvodv4rOmsNzYBMe0gJY2XS8AQg16&amp;index=3">CS231n 3 · optimization</a>, <a href="https://www.youtube.com/watch?v=25zD5qJHYsk&amp;list=PLoROMvodv4rOmsNzYBMe0gJY2XS8AQg16&amp;index=4">CS231n 4 · backpropagation</a>.</p>
+<p><strong>Next</strong> · Work through <a href="../../readings/cs231n-neural-networks-2.html">data setup</a>, <a href="../../readings/normalization.html">normalization</a> and <a href="../../readings/cs231n-neural-networks-3.html">training diagnostics</a> in order.</p>
+<p class="optional"><strong>Optional</strong> · <a href="../../readings/intuition/gradient-descent.html">Gradient descent</a>.</p>
+<p><strong>Done when you can</strong> trace one scalar from a logit through loss, gradient and update. Separate a backward pass from a parameter change.</p>
+<div class="test">
+<p><strong>Self-check</strong> · A weight starts at 2. Two fresh backward passes each contribute 0.3. No gradients are cleared. Predict the weight before and after one plain SGD step at 0.1.</p>
+<details>
+<summary>Compare your answer</summary>
+<p>Backward leaves the weight at 2. The accumulated gradient is 0.6, so the step gives 1.94. Clearing between passes would give 1.97.</p>
+</details>
+</div>
+</section>
+<section class="topic">
+<h3 id="cnn">Convolution and receptive fields</h3>
+<p class="context"><a href="#stage-deep">Deep learning, open models and video</a> · Mentor session 1 · <a href="#labs-deep">Before assignment 10</a></p>
+<p><strong>Choose one</strong> · Read <a href="dl-cnns.html">Convolutional networks</a> or watch <a href="https://www.youtube.com/watch?v=f3g1zGdxptI&amp;list=PLoROMvodv4rOmsNzYBMe0gJY2XS8AQg16&amp;index=5">CS231n 5 · CNNs</a> and <a href="https://www.youtube.com/watch?v=aVJy4O5TOk8&amp;list=PLoROMvodv4rOmsNzYBMe0gJY2XS8AQg16&amp;index=6">CS231n 6 · architectures</a>.</p>
+<p class="optional"><strong>Optional</strong> · <a href="../../readings/receptive-fields.html">Computing receptive fields</a>.</p>
+<p><strong>Done when you can</strong> calculate the output stride and receptive field of stacked layers. Predict when downsampling will erase a small object.</p>
+<div class="test">
+<p><strong>Self-check</strong> · Stack two 3 × 3 convolutions with strides 2 then 1 and no dilation. Calculate the receptive field away from the border. Reverse the strides.</p>
+<details>
+<summary>Compare your answer</summary>
+<p>With stride 2 first, the second layer spans centres two pixels apart, giving 3 + 2 × 2 = 7. Reversing gives 3 + 2 × 1 = 5. Both have output stride 2.</p>
+</details>
+</div>
+</section>
+<section class="topic">
+<h3 id="features">Feature maps, pooling and transfer</h3>
+<p class="context"><a href="#stage-deep">Deep learning, open models and video</a> · Mentor session 1 · <a href="#labs-deep">Before assignment 11</a></p>
+<p><strong>Use both</strong> · Inspect <a href="dl-feature-maps.html">feature maps</a>. Then trace the <a href="dl-classification-head.html">classification head</a> through pooling.</p>
+<p class="optional"><strong>Optional</strong> · <a href="../../readings/grad-cam.html">Grad-CAM</a>.</p>
+<p><strong>Done when you can</strong> choose a feature layer for localization or classification. Compare two ways of masking a region before trusting a heatmap.</p>
+<div class="test">
+<p><strong>Self-check</strong> · Shuffle the positions in each channel just before global average pooling. Predict the logits and explain what a spatial decoder would lose.</p>
+<details>
+<summary>Compare your answer</summary>
+<p>Every channel mean survives, so a classifier that sees only these means returns the same logits. The decoder loses correspondence between features and pixels.</p>
+</details>
+</div>
+</section>
+<section class="topic">
+<h3 id="detection">Object detection and segmentation</h3>
+<p class="context"><a href="#stage-deep">Deep learning, open models and video</a> · Mentor session 1 · <a href="#labs-deep">Before assignment 10</a></p>
+<p><strong>Choose one</strong> · Read <a href="dl-detection.html">Detection and segmentation</a> or watch <a href="https://www.youtube.com/watch?v=PTypu6GqEd4&amp;list=PLoROMvodv4rOmsNzYBMe0gJY2XS8AQg16&amp;index=9">CS231n 9 · detection and segmentation</a>.</p>
+<p><strong>Next</strong> · Draw the <a href="../syllabi/deep.md#explain-the-architecture-before-training-it">detector comparison</a> before your first run.</p>
+<p class="optional"><strong>Optional</strong> · <a href="../../readings/dl-ssd.html">SSD and anchor matching</a>.</p>
+<p><strong>Done when you can</strong> trace proposals or dense predictions through scoring and suppression. Distinguish missing candidates from poor ranking.</p>
+<div class="test">
+<p><strong>Self-check</strong> · Two detectors keep three of eight trucks. Before filtering, A covers three and B covers all eight. Identify which can reach 75% recall by filtering alone. Design a test that separates the score threshold from suppression.</p>
+<details>
+<summary>Compare your answer</summary>
+<p>Six matches are needed. A cannot recover absent candidates. Replay B’s saved candidates, vary one filter at a time, rematch at fixed IoU and count false positives. Coverage makes six possible but does not guarantee them.</p>
+</details>
+</div>
+</section>
+<section class="topic">
+<h3 id="attention">Self-attention and vision transformers</h3>
+<p class="context"><a href="#stage-deep">Deep learning, open models and video</a> · Mentor session 1 · <a href="#labs-deep">Before assignment 12</a></p>
+<p><strong>Step 1</strong> · Read <a href="dl-attention.html">attention</a> or watch <a href="https://www.youtube.com/watch?v=RQowiOF_FvQ&amp;list=PLoROMvodv4rOmsNzYBMe0gJY2XS8AQg16&amp;index=8">CS231n 8 · transformers</a>.</p>
+<p><strong>Step 2</strong> · Trace image patches in <a href="dl-vit.html">ViT</a>.</p>
+<p class="optional"><strong>Optional</strong> · <a href="../../readings/intuition/attention.html">Attention visualized</a>.</p>
+<p><strong>Done when you can</strong> sketch queries, keys and values. Show how patch size affects positional information and attention memory.</p>
+<div class="test">
+<p><strong>Self-check</strong> · Halve the patch width from 16 to 8 on a 224 × 224 image. Ignoring special tokens, calculate the change in token count and attention scores per head.</p>
+<details>
+<summary>Compare your answer</summary>
+<p>The grid grows from 14² = 196 to 28² = 784 tokens. Each token compares with four times as many tokens. The score matrix grows sixteenfold.</p>
+</details>
+</div>
+</section>
+<section class="topic">
+<h3 id="debugging">Diagnosing a stalled model</h3>
+<p class="context"><a href="#stage-deep">Deep learning, open models and video</a> · Mentor session 1 · <a href="#labs-deep">During assignment 10</a></p>
+<p><strong>Use both</strong> · Read <a href="dl-intuition.html">Training bottlenecks</a>. Then run one <a href="../../readings/architecture-choices.html">architecture comparison</a> and sketch how the gradient passes through a residual block.</p>
+<p><strong>Done when you can</strong> hold the split and inputs fixed. Use gradients and parameter values to explain whether a new layer learned.</p>
+<div class="test">
+<p><strong>Self-check</strong> · The loss falls and a new head has a nonzero gradient, yet its weights stay fixed. Identify two checks before changing the architecture.</p>
+<details>
+<summary>Compare your answer</summary>
+<p>Verify that the optimizer contains those exact parameters and that their learning rate is nonzero. Compare a cloned tensor before and after the step. Other layers can lower the loss.</p>
+</details>
+</div>
+</section>
+<section class="topic">
+<h3 id="masks">Segmentation heads and cloud masks</h3>
+<p class="context"><a href="#stage-deep">Deep learning, open models and video</a> · Mentor session 1 · <a href="#labs-deep">Before assignment 11</a></p>
+<p><strong>Use both</strong> · Trace a <a href="dl-segmentation-head.html">mask decoder</a>. Then work through the <a href="../lessons/05-clouds.md">cloud decision</a>.</p>
+<p><strong>Done when you can</strong> explain how a decoder recovers spatial detail. Relate a false cloud prediction to the downstream detector.</p>
+<div class="test">
+<p><strong>Self-check</strong> · Two masks have equal overlap with ground truth. One hides five small trucks, the other hides empty road. Choose an additional metric and its denominator.</p>
+<details>
+<summary>Compare your answer</summary>
+<p>Measure the fraction of visible target objects lost among all visible targets on the same scenes. Report the work saved at each threshold alongside that loss.</p>
+</details>
+</div>
+</section>
+<section class="topic">
+<h3 id="sequences">Recurrent state and video sampling</h3>
+<p class="context"><a href="#stage-deep">Deep learning, open models and video</a> · Mentor session 2 · <a href="#labs-deep">Before assignment 12</a></p>
+<p><strong>Step 1</strong> · Read <a href="dl-sequences.html">sequence models</a> or watch <a href="https://www.youtube.com/watch?v=kG2lAPBF7zA&amp;list=PLoROMvodv4rOmsNzYBMe0gJY2XS8AQg16&amp;index=7">CS231n 7 · recurrence</a>.</p>
+<p><strong>Step 2</strong> · Study the <a href="../lessons/06-video.md">video examples</a> or watch <a href="https://www.youtube.com/watch?v=wElqklprhPE&amp;list=PLoROMvodv4rOmsNzYBMe0gJY2XS8AQg16&amp;index=10">CS231n 10 · video</a>.</p>
+<p><strong>Done when you can</strong> sketch the state path in an RNN and LSTM. Separate a missed event from a model that ignores order.</p>
+<div class="test">
+<p><strong>Self-check</strong> · A road is visible from 4.25 to 4.75 s. Sample at whole seconds, then shift by half a second. Design a separate test for sensitivity to order.</p>
+<details>
+<summary>Compare your answer</summary>
+<p>The first schedule misses the road. The second sees it at 4.5 s. Reverse the exact same frames on an entering versus leaving task. Mean pooling cannot distinguish the two orders.</p>
+</details>
+</div>
+</section>
+<section class="topic">
+<h3 id="distributed">Batch size across devices</h3>
+<p class="context"><a href="#stage-deep">Deep learning, open models and video</a> · Mentor session 2 · For discussion</p>
+<p><strong>Read</strong> · In data-parallel training each worker starts with the same weights and processes its own batch. For equal batches, workers average their gradients before applying the same update. A slow worker or gradient exchange can delay the whole group.</p>
+<p class="optional"><strong>Optional</strong> · <a href="https://cs231n.stanford.edu/slides/2025/lecture_11.pdf">CS231n 11 · Distributed training slides</a>.</p>
+<p><strong>Done when you can</strong> sketch one synchronized update and identify a communication cost that can limit speedup.</p>
+<div class="test">
+<p><strong>Self-check</strong> · Four workers each process 16 distinct samples and average gradients once per step. Compare updates per pass over 640 samples with one worker at batch size 16.</p>
+<details>
+<summary>Compare your answer</summary>
+<p>The global batch is 64, giving 10 updates instead of 40. Workers must exchange gradients. Measure synchronization time before assuming fourfold speedup.</p>
+</details>
+</div>
+</section>
+<section class="topic">
+<h3 id="embeddings">Self-supervision and verification</h3>
+<p class="context"><a href="#stage-deep">Deep learning, open models and video</a> · Mentor session 2 · For discussion</p>
+<p><strong>Step 1</strong> · Read <a href="dl-self-supervision.html">self-supervision</a> or watch <a href="https://www.youtube.com/watch?v=4howBU7THbM&amp;list=PLoROMvodv4rOmsNzYBMe0gJY2XS8AQg16&amp;index=13">CS231n 12 · self-supervision</a>.</p>
+<p><strong>Step 2</strong> · Set a <a href="../../readings/face-verification.html">verification threshold</a>.</p>
+<p><strong>Done when you can</strong> sketch a contrastive pair and a teacher–student update. Choose a threshold using held-out identities.</p>
+<div class="test">
+<p><strong>Self-check</strong> · A threshold gives a 0.1% false match rate. Estimate false accepts across 100,000 nonmatching pairs and explain why a pairwise result alone cannot validate a gallery search.</p>
+<details>
+<summary>Compare your answer</summary>
+<p>Expect about 100 false accepts. Search picks the best among many candidates per query. Measure false identifications on full galleries with unseen identities.</p>
+</details>
+</div>
+</section>
+<section class="topic">
+<h3 id="open-models">Vision-language models and open vocabulary</h3>
+<p class="context"><a href="#stage-deep">Deep learning, open models and video</a> · Mentor session 2 · <a href="#labs-deep">Before assignment 12</a></p>
+<p><strong>Step 1</strong> · Read <a href="dl-vision-language.html">vision and language</a> or watch <a href="https://www.youtube.com/watch?v=mQOK0Mfyrkk&amp;list=PLoROMvodv4rOmsNzYBMe0gJY2XS8AQg16&amp;index=16">CS231n 16 · vision and language</a>.</p>
+<p><strong>Step 2</strong> · Complete the <a href="../lessons/07-open-models.md#one-hour-intuition-probe-not-three-deployments">one-hour probe</a> before the video baseline.</p>
+<p><strong>Done when you can</strong> distinguish a similarity score, a localized box and a generated answer. Test a failure on an unfamiliar clip.</p>
+<div class="test">
+<p><strong>Self-check</strong> · A crop raises the score for “road” but removes every road pixel. Separate background cues from evidence of a road.</p>
+<details>
+<summary>Compare your answer</summary>
+<p>Compare a road-only crop, background-only crop and unrelated background with identical prompts. Inspect localization and allow abstention if the score follows context.</p>
+</details>
+</div>
+</section>
+<section class="topic">
+<h3 id="heads">Dense heads and DETR queries</h3>
+<p class="context"><a href="#stage-deep">Deep learning, open models and video</a> · Mentor session 2 · <a href="#labs-deep">Before assignment 13</a></p>
+<p><strong>Read</strong> · <a href="dl-detection-head.html">Detection heads</a> after attention and conventional detection.</p>
+<p class="optional"><strong>Optional</strong> · <a href="https://www.youtube.com/watch?v=T35ba_VXkMY">DETR walkthrough</a>.</p>
+<p><strong>Done when you can</strong> compare dense assignment with one-to-one matching. Explain what unmatched queries learn.</p>
+<div class="test">
+<p><strong>Self-check</strong> · A decoder emits one box per query and has 50 queries for 70 distinct objects. Bound recall and decide whether lowering the threshold can remove that limit.</p>
+<details>
+<summary>Compare your answer</summary>
+<p>Even perfect matching gives at most 50/70, about 71%. A lower threshold can release filtered boxes but cannot create more queries.</p>
+</details>
+</div>
+</section>
+<section class="topic">
+<h3 id="generation">Autoencoders, VAEs, GANs and diffusion</h3>
+<p class="context"><a href="#stage-deep">Deep learning, open models and video</a> · Mentor session 2 · For discussion</p>
+<p><strong>Choose one</strong> · Read <a href="dl-generative.html">Generative models</a> or watch <a href="https://www.youtube.com/watch?v=zbHXQRUNlH0&amp;list=PLoROMvodv4rOmsNzYBMe0gJY2XS8AQg16&amp;index=13">CS231n 13 · generative models I</a> and <a href="https://www.youtube.com/watch?v=Edr4uZFh4EE&amp;list=PLoROMvodv4rOmsNzYBMe0gJY2XS8AQg16&amp;index=14">CS231n 14 · generative models II</a>.</p>
+<p><strong>Done when you can</strong> sketch each model and label the parts used to generate an image. Explain the risk of reconstructing unreadable details.</p>
+<div class="test">
+<p><strong>Self-check</strong> · Remove the encoder from a trained VAE and the discriminator from a trained GAN. Describe how to produce a sample from each and why an ordinary autoencoder differs.</p>
+<details>
+<summary>Compare your answer</summary>
+<p>Draw a latent code from the prior and run the VAE decoder or the GAN generator. A plain autoencoder does not train its codes to follow that prior. A plausible digit can still be invented.</p>
+</details>
+</div>
+</section>
+<section class="topic">
+<h3 id="depth">Relative and metric depth</h3>
+<p class="context"><a href="#stage-deep">Deep learning, open models and video</a> · Mentor session 2 · For discussion</p>
+<p><strong>Read</strong> · <a href="dl-3d.html">Depth maps</a>.</p>
+<p class="optional"><strong>Optional</strong> · <a href="https://cs231n.stanford.edu/2025/schedule.html">CS231n schedule · Lecture 15 on 3D vision</a> and camera pose.</p>
+<p><strong>Done when you can</strong> explain which comparisons survive an unknown scale and use independent correspondences to check depth near an occlusion.</p>
+<div class="test">
+<p><strong>Self-check</strong> · A model predicts depths 2 and 6 in arbitrary units. The first point is 8 m away. State the assumption needed to infer 24 m for the second.</p>
+<details>
+<summary>Compare your answer</summary>
+<p>Both predictions must share one multiplicative scale. A shift or arbitrary monotonic mapping can preserve order but change the ratio. Check a second measured point.</p>
+</details>
+</div>
+</section>
+<section class="topic">
+<h3 id="retrieval">Vector search and retrieval-augmented generation</h3>
+<p class="context"><a href="#stage-deep">Deep learning, open models and video</a> · Mentor session 2 · For discussion</p>
+<p><strong>Use both</strong> · Compare <a href="dl-retrieval.html#exact-and-approximate-search">exact and approximate search</a> using <a href="#ranking">MRR</a>. Then trace the evidence in <a href="dl-retrieval.html#rag">RAG</a>.</p>
+<p class="optional"><strong>Optional</strong> · <a href="../../readings/hnsw-lab.html">HNSW lab</a>.</p>
+<p><strong>Done when you can</strong> trace a query through embedding, index, reranking and generation. Separate quantization loss from retrieval and answer errors.</p>
+<div class="test">
+<p><strong>Self-check</strong> · Exact search ranks the supporting passage second. Approximate search ranks it eighth. Only five passages reach the model. Isolate the cause before changing the prompt.</p>
+<details>
+<summary>Compare your answer</summary>
+<p>Inspect the final context. Replay exact top five with the same prompt, then supply the passage alone. Compare full-precision and quantized search on the same vectors to isolate compression effects.</p>
+</details>
+</div>
+</section>
+<section class="topic">
+<h3 id="deployment">Adaptation, inference and handover</h3>
+<p class="context"><a href="#stage-deep">Deep learning, open models and video</a> · Mentor session 2 · <a href="#labs-deep">Before assignment 14</a></p>
+<p><strong>Read</strong> · <a href="dl-deployment.html">Fine-tuning, LoRA, quantization and inference</a>.</p>
+<p><strong>Done when you can</strong> select an adaptation method. Reproduce a checkpoint in a fresh process and compare service and notebook predictions.</p>
+<div class="test">
+<p><strong>Self-check</strong> · The notebook and service agree on decoded frames but disagree on labels. Locate the earliest mismatch before attributing it to quantization.</p>
+<details>
+<summary>Compare your answer</summary>
+<p>Compare timestamps, preprocessed tensors, checkpoint and adapter versions, evaluation mode, logits, label order and thresholds in sequence. Replay identical tensors at both precisions.</p>
+</details>
+</div>
+</section>
+</section>
+<h2 id="chapters">Chapter index</h2>
+<p>Use the <a href="../../readings/README.html">illustrated readings</a> or look up a chapter by stage.</p>
+<details>
+<summary>Browse all chapters by topic</summary>
 <!-- chapters:start -->
 <h2>Development</h2>
 <p><a href="../syllabi/development.md">Development syllabus</a></p>
@@ -76,7 +789,8 @@ assignments and course videos, see the <a href="../TRAINING_INDEX.md">training i
 </tbody>
 </table>
 <!-- chapters:end -->
-<h2>When a familiar example stops working</h2>
+</details>
+<h2>Additional practice by topic</h2>
 <p>Try one change before opening the answer. Say what you expect, what you would measure and what would prove you wrong. If the example feels obvious, change the input again.</p>
 <ul>
 <li>Two files with the same number of rows produce too many detections. <a href="../lessons/01-development.md">Trace the join</a>.</li>

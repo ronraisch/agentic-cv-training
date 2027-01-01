@@ -4,7 +4,7 @@
 [← Previous — Rectify a licence plate and stitch two airborne images](../../labs/research/02-classical-cv.md) · [Next → — Machine Learning course videos and reading](../reading/ml.md)
 <!-- /trainee-navigation -->
 
-[Training index](../TRAINING_INDEX.md)
+[Training index](../TRAINING_INDEX.md) · [Study plan and self-checks](../reading/chapter-index.md#stage-ml) · [Open the offline syllabus](../reading/chapter-index.html#stage-ml)
 
 Learn how to tell whether a change actually helped. You'll compare results before and
 after the image change you made in Computer Vision, train small models and look at the
@@ -14,7 +14,9 @@ Start with [examples, features and labels](../../readings/ml-introduction.html).
 
 ## Topics and local reading
 
-Start with the [illustrated readings for this stage](../../readings/README.md#machine-learning). The table below links each topic to the course notes and exercises.
+Use the [study plan](../reading/chapter-index.md#stage-ml) to choose between reading and watching, see which materials go together and check your understanding. Use the other references below for extra practice.
+
+Start with the [illustrated readings for this stage](../../readings/README.md#machine-learning).
 
 | Topic | Reading in this repository | Apply and explain |
 |---|---|---|
@@ -31,7 +33,9 @@ Start with the [illustrated readings for this stage](../../readings/README.md#ma
 2. [Classify motion](../../labs/research/03-evaluation-ml.md#task-2-classify-tracklet-motion). Make one row per decision using only observations available at that time. Fit scaling on each training fold. Compare against a simple rule on held-out groups.
 3. [Rescore the same detections](../../labs/research/03-evaluation-ml.md#task-3-rescore-frozen-detections). Try the [truck queue](../lessons/03-metrics-ml.md#detection-rescoring) before opening a metrics toolkit. Keep the training labels fixed. Match predictions again in each new score order and compare the precision–recall curves and average precision.
 
-### What if the best box comes second?
+<a name="what-if-the-best-box-comes-second"></a>
+
+### Duplicate detections at two overlap thresholds
 
 Before [oriented detection](../../labs/research/04-oriented-detection.md), take [one truck and two predictions](../reading/ml-metrics.md#one-object-can-produce-two-detections). In descending score order their overlaps with the truck are 0.60 and 0.85. Keep both boxes. Which one gets credit when evaluation requires an intersection over union (IoU) of 0.50? What changes at 0.75?
 

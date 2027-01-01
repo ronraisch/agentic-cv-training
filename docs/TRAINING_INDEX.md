@@ -4,7 +4,7 @@
 [← Previous — Start here](training/START_HERE.md) · [Next → — Practical work and exercise index](training/EXERCISE_INDEX.md)
 <!-- /trainee-navigation -->
 
-[Start here](training/START_HERE.md) · [Practical work and exercise index](training/EXERCISE_INDEX.md) · [Chapter index](reading/chapter-index.md)
+[Start here](training/START_HERE.md) · [Practical work and exercise index](training/EXERCISE_INDEX.md) · [Full syllabus](reading/chapter-index.md) · [Offline wiki](reading/chapter-index.html)
 
 New to the repo? [Set up a place to work](../labs/research/00-installations.md), then start with
 Development. Each syllabus tells you what you'll learn, what to try and what to discuss with
@@ -16,8 +16,8 @@ measure whether the image changes you made in Computer Vision helped.
 ## The four stages
 
 Use the study and viewing hours to plan with your mentor. Spend more time on topics you haven't
-used before. Open the videos for your stage alongside the [local chapters](reading/chapter-index.md).
-Try one prediction before you watch the explanation, then check it in the lab. The video links
+used before. Use the [syllabus](reading/chapter-index.md) to plan each mentor conversation and see
+which topics to cover before each assignment. Try the self-checks as you go. The video links
 lead to external sites.
 
 | Stage | What you'll learn and try | Study | Viewing and reflection |

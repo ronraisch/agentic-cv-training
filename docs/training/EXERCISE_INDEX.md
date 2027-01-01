@@ -1,7 +1,7 @@
 # Practical work and exercise index
 
 <!-- trainee-navigation -->
-[← Previous — Training index](../TRAINING_INDEX.md) · [Next → — Chapter index](../reading/chapter-index.md)
+[← Previous — Training index](../TRAINING_INDEX.md) · [Next → — Research training syllabus](../reading/chapter-index.md)
 <!-- /trainee-navigation -->
 
 [Start here](START_HERE.md) · [Training index](../TRAINING_INDEX.md)
@@ -59,5 +59,5 @@ run, count that time once as study. Track active work, corrections, study, waiti
 when you start and finish.
 
 <!-- trainee-navigation -->
-[← Previous — Training index](../TRAINING_INDEX.md) · [Next → — Chapter index](../reading/chapter-index.md)
+[← Previous — Training index](../TRAINING_INDEX.md) · [Next → — Research training syllabus](../reading/chapter-index.md)
 <!-- /trainee-navigation -->

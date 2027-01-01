@@ -1,0 +1,144 @@
+/* Keep the library's type controls, colour tokens and space for its section rail. */
+.syllabus > header nav,
+.syllabus .time,
+.syllabus .context,
+.syllabus .optional {
+  color: var(--muted);
+  font-size: .84em;
+}
+.syllabus .trainee-navigation {
+  display: flex;
+  justify-content: space-between;
+  gap: 1em;
+  font-size: .8em;
+}
+.syllabus .jump {
+  padding-block: .7em;
+  border-block: 1px solid var(--line);
+  font-size: .94em;
+  font-weight: 600;
+}
+.syllabus .sessions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.5em;
+  font-size: .9em;
+  line-height: 1.48;
+}
+.syllabus .sessions section {
+  border-top: 2px solid var(--teal);
+}
+.syllabus .sessions strong {
+  display: inline-block;
+  margin-bottom: .35em;
+  color: var(--teal);
+}
+.syllabus.wiki table {
+  display: table;
+  border-spacing: 0;
+  padding: 0;
+  width: 100%;
+  font-size: .85em;
+  line-height: 1.46;
+  text-align: left;
+}
+.syllabus :is(th, td) {
+  padding: .8em;
+  vertical-align: top;
+}
+.syllabus th {
+  background: var(--soft);
+}
+.syllabus td {
+  border-top: 1px solid var(--line);
+}
+.syllabus .labs {
+  table-layout: fixed;
+}
+.syllabus .labs th:first-child {
+  width: 24%;
+}
+.syllabus .labs th:nth-child(2) {
+  width: 32%;
+}
+.syllabus .labs td:first-child {
+  color: var(--muted);
+}
+.syllabus .labs td:first-child a {
+  display: inline-block;
+  margin-bottom: .38em;
+  font-weight: 600;
+}
+.syllabus .topic {
+  margin: 2.3em 0;
+  line-height: 1.55;
+}
+.syllabus .topic h3 {
+  margin-bottom: .25em;
+}
+.syllabus .context {
+  margin-top: 0;
+}
+.syllabus .test {
+  padding: .85em 1.1em;
+  border-left: 3px solid var(--teal);
+  background: var(--soft);
+  font-size: .94em;
+}
+.syllabus .test p {
+  margin: 0;
+}
+.syllabus .test details {
+  margin: .55em 0 0;
+  padding: 0;
+  border: 0;
+}
+.syllabus summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+.syllabus details[open] summary {
+  margin-bottom: .55em;
+}
+@media (max-width: 720px) {
+  .syllabus .sessions,
+  .syllabus .trainee-navigation,
+  .syllabus.wiki table.labs,
+  .syllabus .labs :is(tbody, tr, td) {
+    display: block;
+  }
+  .syllabus .trainee-navigation a {
+    display: block;
+  }
+  .syllabus .sessions section + section {
+    margin-top: 1em;
+  }
+  .syllabus .labs thead {
+    position: absolute;
+    clip-path: inset(50%);
+    width: 1px;
+    overflow: hidden;
+  }
+  .syllabus .labs td {
+    padding: .4em 1em;
+    border: 0;
+  }
+  .syllabus .labs tr {
+    padding-block: .6em;
+    border-top: 1px solid var(--line);
+  }
+  .syllabus .labs td::before {
+    display: block;
+    font-weight: 600;
+  }
+  .syllabus .labs td:nth-child(2)::before {
+    content: "Before you start";
+  }
+  .syllabus .labs td:last-child::before {
+    content: "Completion criteria";
+  }
+}
+.syllabus .sessions .discussion strong {
+  display: inline;
+  color: var(--ink);
+}

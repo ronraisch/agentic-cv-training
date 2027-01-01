@@ -10,7 +10,8 @@ project you can hand over to a teammate.
 
 - [Start here](docs/training/START_HERE.md) for your workspace, your first exercise and the path through onboarding.
 - [Illustrated readings](readings/README.md) for articles, tutorials and worked notebooks in course order.
-- [Training index](docs/TRAINING_INDEX.md) to see the four stages and open each syllabus.
+- [Full syllabus](docs/reading/chapter-index.md) for mentor sessions, self-checks and assignment prerequisites. Open the [offline wiki](docs/reading/chapter-index.html) from your checkout.
+- [Training index](docs/TRAINING_INDEX.md) for stage overviews and study time.
 - [Practical work and exercise index](docs/training/EXERCISE_INDEX.md) for assignment order, what to hand in and time estimates.
 
 [For mentors](docs/mentor/CURRICULUM.md) · [Setup help](docs/setup/README.md) · [Technical reference](docs/reference/README.md)
