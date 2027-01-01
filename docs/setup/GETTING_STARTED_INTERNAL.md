@@ -8,9 +8,9 @@
 
 Follow the [workspace checklist](../../labs/research/00-installations.md). Ask for the approved
 VS Code distribution, your namespace, the team's **devbox** OpenShift template, the supported
-remote connection method and the approved OMP installer. The team records the actual template,
+remote connection method and the approved installer for your choice of OMP or Claude Code. The team records the actual template,
 versions and commands in its copy of the [environment map](../../templates/internal-environment.example.md).
-Check that the VS Code terminal opens in your pod and OMP launches there. Keep credentials and
+Check that the VS Code terminal opens in your pod and your coding agent launches there. Keep credentials and
 internal addresses in the approved team systems.
 
 ## Stage 1: prepare for Development
@@ -18,7 +18,7 @@ internal addresses in the approved team systems.
 1. [Clone the project in your devbox](#gitlab-and-vs-code).
 2. [Set up Python and uv](#python-and-uv-through-artifactory), then
    [select the interpreter and try the debugger](#vs-code-interpreter-and-debugger).
-3. [Connect OMP to the approved local model](#omp-and-the-local-llm) and check the connection.
+3. [Connect your coding agent to the latest self-hosted model](#coding-agent-and-model) and check the connection.
 4. [Draw pandas with Python](../../labs/research/01-python-manual.md) and review your code
    with your mentor. Then [practice the Matt Pocock skills](#matt-pocock-skills).
 5. Use the remaining checks below when you reach the corresponding Development work. Record the
@@ -32,35 +32,39 @@ expected branch and matches the project you opened in GitLab. Your mentor can he
 Use the [Linux guide](../../readings/research-shell.html) to find your files and the
 [GitLab walkthrough](../../readings/research-git.html) to see how to share a change.
 
-## OMP and the local LLM
+<a name="omp-and-the-local-llm"></a>
 
-Open the OMP installation from Stage 0 and set its provider, internal endpoint and exact
-served model ID. The team hosts the current model, Qwen 3.8. Get the served ID from the
-service owner and connect to it from your devbox.
+## Coding agent and model
 
-The mentor fills the OMP version/source/install command, remote connection method, endpoint,
-provider/protocol, model ID, authentication method and support owner in the internal copy of
-[the environment map](../../templates/internal-environment.example.md). These deployment-specific
-values and OMP commands have not been verified here; do not invent installer commands or assume
-API compatibility. Use the team's secret mechanism for credentials.
+Use the coding agent you chose in Stage 0. Connect it to the team’s
+**latest self-hosted model**. Ask the service owner for the current served model ID and record the actual ID you
+checked. The word “latest” describes the choice of model and may not be a valid ID.
 
-Readiness requires all of the following, with sanitized evidence:
+| Your choice | Ask your mentor for |
+|---|---|
+| OMP | The approved provider profile, internal endpoint and authentication setup for the installed version. |
+| Claude Code | The approved internal connection profile and a compatible endpoint or gateway with tool support for the installed version. |
 
-- VS Code's remote indicator, terminal and workspace identify the trainee's assigned pod and repo.
-- OMP launches there and reports the approved installed version.
-- A fresh OMP session targets the configured internal endpoint and served QWEN 3.8 model ID;
-  confirm the route using client configuration/request metadata or service-side evidence, not
-  the model's self-description or a successful response alone.
-- Ask OMP to read a tiny synthetic fixture from the repository and run a harmless workspace
-  command. Inspect its tool trace and independently compare its answer/output with the file.
-  A chat response alone does not prove that workspace tools operate in the pod.
-- Reconnect VS Code and start another OMP session; verify the configuration and workspace access
-  still work. Use the pod's approved persistent location where required.
+Use the internal [environment map](../../templates/internal-environment.example.md) for
+installation and configuration details. Keep credentials in the team's secret store.
+If your client cannot reach the approved model or call tools, record the blocker and its
+owner. Ask for help before continuing. Keep team data on the approved route.
 
-If the endpoint is unreachable, check access from the pod, service availability and routing with
-its owner. For authentication/model-ID/tool-call errors, compare the approved client/provider
-configuration and logs. Record BLOCKED and the owner when unresolved; a public-provider fallback
-or a model switch is not evidence that the required OMP/local-LLM path works.
+### Check the connection in your devbox
+
+1. Check the terminal path and the client version. Both should match your assigned pod and
+   workspace.
+2. Start a fresh session. Verify the endpoint and served model ID against the configured
+   route and request metadata or service logs. A generated answer cannot confirm the route.
+3. Ask the agent to read [the sample rows](../../data/fixtures/samples.csv) and report
+   the first sample ID. Ask it to run `pwd`. Compare both results with your terminal
+   and inspect the tool trace.
+4. Reconnect VS Code, start another session and repeat the checks. Save sanitized evidence
+   with the client, version and actual model ID. Repeat these checks if you switch clients
+   or the served model changes.
+
+After the manual Python review, [check skill activation](../reference/SKILLS_STAGE1.md)
+in the same client. Use its supported skill location and verify the loaded file and revision.
 
 ## Python and uv through Artifactory
 
@@ -206,7 +210,7 @@ runner administration and an advanced YAML/CI course are not required.
 ## Development readiness checklist
 
 - Shape Rendering exercise completed and reviewed.
-- Approved OMP model route, workspace tools and reconnect checks verified.
+- Chosen coding agent, latest self-hosted model route, workspace tools and reconnect verified.
 - Internal clone/revision and correct VS Code interpreter/debugger.
 - Approved dependency environment and restartable Jupyter kernel.
 - Matt Pocock catalog skimmed, selected skills practiced and installation/activation evidence checked.

@@ -9,7 +9,7 @@ and fallback for blocked items; do not publish internal addresses or secrets.
 |---|---|
 | GitLab | Chosen commit, internal clone, MR and safe job log |
 | VS Code / personal OpenShift pod | Approved remote connection; terminal and repo verified inside the assigned pod |
-| OMP / local LLM | Approved OMP version installed in the pod; current QWEN 3.8 endpoint/model route, workspace tools and reconnect verified |
+| Coding agent | OMP or Claude Code installed in the pod. Verify the chosen client version, latest self-hosted model ID, internal route, workspace tools and reconnect. |
 | Jupyter / Python | Same project interpreter; breakpoint and clean notebook restart |
 | Artifactory/uv | Approved internal lock/index/CA and imports without public downloads |
 | Confluence | Team page and owner information accessible |
@@ -19,10 +19,12 @@ and fallback for blocked items; do not publish internal addresses or secrets.
 | Data/weights | Manifests and approved LPR/tracklet/scoring/video resources |
 | Agent/MCP | Approved endpoint and observed success/error/fallback |
 
-Install VS Code and OMP in [Stage 0](GETTING_STARTED_INTERNAL.md#stage-0-set-up-your-workspace).
-In [Development](GETTING_STARTED_INTERNAL.md#stage-1-prepare-for-development), connect OMP to the
-team's model before activating skills. Ask your team contact for the internal installation
-recipe and exact served model ID.
+Install VS Code and one coding agent in [Stage 0](GETTING_STARTED_INTERNAL.md#stage-0-set-up-your-workspace).
+In [Development](GETTING_STARTED_INTERNAL.md#coding-agent-and-model), use the internal profile for that client and verify the connection.
+Record the client version and actual served model ID in the evidence for
+`coding_agent_self_hosted` in the [readiness checklist](../../templates/readiness.csv).
+Older checklists still load. When changing client or model, replace the old row with
+the new one and repeat the checks before marking it verified.
 
 Use uv for Python. The existing public ResearchLab lock is not the full Remote Sensing environment.
 `--offline` is a cache check, not an Artifactory connection fix. Transfer only missing items with

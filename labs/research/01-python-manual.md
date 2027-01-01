@@ -23,7 +23,7 @@ Use the XML grammar and expected drawings in the handout, including the panda ex
 Work in your own pod through VS Code with Python/uv, Artifactory, interpreter and debugger ready.
 Use [the internal setup guide](../../docs/setup/GETTING_STARTED_INTERNAL.md) if needed.
 
-Write, debug and refactor the code yourself. You can ask OMP for a hint or an explanation,
+Write, debug and refactor the code yourself. You can ask your coding agent for a hint or an explanation,
 for example, “What belongs in a parser?” Keep AI code completion off and write the
 implementation, tests and review fixes yourself. Ask your mentor or check the docs when
 you need clarification.

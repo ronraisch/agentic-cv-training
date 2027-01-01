@@ -36,8 +36,8 @@ privileged Docker setup are not trainee requirements.
 ## First service: hands-on ownership
 
 Build and bring up this first service yourself. Write the Dockerfile and Deployment/Service/Route
-configuration; run the build, push and deployment; inspect logs and diagnose failures. Keep OMP,
-other coding agents and AI completion inactive for this setup. Do not ask them to generate the
+configuration; run the build, push and deployment; inspect logs and diagnose failures. Keep all
+coding agents and AI completion inactive for this setup. Do not ask them to generate the
 setup files or command sequence, or to deliver the deployment for you.
 
 Documentation, approved organizational examples, mentor guidance and ChatGPT explanations or

@@ -15,10 +15,10 @@ Do not store credentials here. Use the [research environment handoff](../docs/se
 | Model/processor/tokenizer paths, revisions/hashes, offline fresh-load command and resources | FILL_IN |
 | VS Code distribution/extensions and remote connection method | FILL_IN |
 | OpenShift namespace, approved devbox template, personal workspace and identity verification | FILL_IN |
-| OMP approved version/source, internal installation command and configuration location | FILL_IN |
-| Local LLM provider/protocol, endpoint and exact served model ID (currently QWEN 3.8) | FILL_IN |
-| OMP authentication method/secret reference and service support owner (no secret values) | FILL_IN |
-| OMP model-route, workspace-tool and reconnect evidence | FILL_IN |
+| Chosen client (OMP or Claude Code), approved version/source, internal installation command and configuration location | FILL_IN |
+| Latest self-hosted model, provider/protocol, internal endpoint or gateway and exact served model ID | FILL_IN |
+| Coding agent authentication method/secret reference and service support owner (no secret values) | FILL_IN |
+| Chosen client and version, model-route, workspace-tool and reconnect evidence | FILL_IN |
 | VS Code project interpreter and debugger | FILL_IN |
 | Jupyter URL without token and kernel path | FILL_IN |
 | Confluence space/team page and access owner | FILL_IN |

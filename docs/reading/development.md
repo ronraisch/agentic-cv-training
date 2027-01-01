@@ -51,7 +51,7 @@ Recommended first-pass study: 10–14 active hours; viewing/reflection: 3–5 ac
 | Readable code and verification | [Writing good code](good-code.md) | Explain a function's contract, where a rule belongs, and which test would catch a regression. |
 | Advanced Python and concurrency | [Types, decorators, concurrency and interactive experiments](python-tools.md) | Use type hints and explain decorators, caching, queues and workload-dependent parallelism. |
 | HTTP and FastAPI | [HTTP, services and application boundaries](development-interfaces.md) | Add polygons, then build and deploy the first SAM2 service and minimal CI/CD by hand. |
-| Agent workflows and evidence | [HTTP, services and application boundaries](development-interfaces.md) | After capstone review, configure OMP/local LLM and selected Matt Pocock skills; verify agent claims. |
+| Agent workflows and evidence | [HTTP, services and application boundaries](development-interfaces.md) | Connect OMP or Claude Code to the latest self-hosted model. After the manual review, try selected Matt Pocock skills and verify the results. |
 
 ### Back at the loading yard
 
