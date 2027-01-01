@@ -3,7 +3,7 @@ name: improve-reading-review
 description: Diagnose misranked training articles, test rubric revisions against blind controls and held-out readings, and find stronger replacements.
 ---
 
-First check the [shared reviewer registry](../../../docs/decisions/reading-reviewers.md). Register new configurations before testing. Only qualification trials may use pending reviewers. Prefer local models, then economical hosted models. Record the actual reviewer ID for every response outside the blind prompt.
+First check the [shared reviewer registry](../../../docs/decisions/reading-reviewers.md). Register new configurations before testing. Only qualification trials may use pending reviewers. Use the approved `terra-qual` configuration (low effort, `--transfer`) for current reading panels. For new qualifications, try local models first, then economical hosted models. Record the actual reviewer ID for every response outside the blind prompt.
 
 Start with the guided three-reading conversation below.
 
