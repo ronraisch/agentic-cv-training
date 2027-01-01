@@ -1,5 +1,6 @@
 <!-- reading-navigation -->
 [← Previous · Multiple View Geometry — Part 2: Reconstruction and Estimation](part2-reconstruction-and-estimation.md) · [Contents](README.md) · [Next · What is machine learning? Examples, features and labels →](ml-introduction.html)
+> Recommended first · [Read the illustrated walkthrough](visionbook/optical_flow.html)
 <!-- /reading-navigation -->
 
 # MIT · Optical flow estimation

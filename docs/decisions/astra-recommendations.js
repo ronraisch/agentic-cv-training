@@ -162,7 +162,7 @@ window.astraRecommendations = [
     "why": "A pair of overlapping waits gets to the scheduling decision quickly. The crawler takes a long detour through generator internals. The local example also shows what happens if a request fails.",
     "notes": "Use the local timeline and TaskGroup example. Compare sequential awaits, then change one request to fail. Use the FastAPI illustrated example for waiting versus computing and the Python documentation to check cancellation.",
     "check": "If the bottleneck moves from waiting for files to a long Python loop, what would happen to the benefit of overlapping requests?",
-    "prior": "Open request. Async is core. Replace the long historical crawler with modern Python essentials. Review the new course example and compare the alternatives below."
+    "prior": "Core. Use the local Python 3.11+ timeline, sequential awaits and a TaskGroup failure. Keep FastAPI and the Python docs as references."
   },
   {
     "id": 10,
@@ -296,7 +296,8 @@ window.astraRecommendations = [
     "lab": "../../labs/research/02-classical-cv.md#task-1-rectify-a-plate-before-recognition",
     "why": "The three pixels and their shared peak give a derivation a newcomer can repeat. The noisy accumulator also shows why a strong vote alone cannot identify a plate boundary.",
     "notes": "Keep the parameter-space diagrams and bin controls. Compare the strongest peak with the supporting pixels on the crop, then inspect which finite segment they support.",
-    "check": "For a vertical edge at x = 20, which normal angle and signed distance should collect the votes under the lesson’s convention?"
+    "check": "For a vertical edge at x = 20, which normal angle and signed distance should collect the votes under the lesson’s convention?",
+    "prior": "Core. Keep the Hough diagrams and controls. Trace the winning bin to pixels and a finite segment."
   },
   {
     "id": 21,
@@ -304,13 +305,14 @@ window.astraRecommendations = [
     "block": "Plate edges and candidate lines",
     "topic": "Optional",
     "pick": "Current reading",
-    "edit": "Focus on sections",
+    "edit": "Ready as is",
     "minutes": 0,
     "when": "Only if candidate segments remain confusing",
     "lab": "../../labs/research/02-classical-cv.md#task-1-rectify-a-plate-before-recognition",
     "why": "The road sequence helps locate where edges disappear. Its lane slopes and extrapolation assumptions break down on a tilted plate with four finite sides.",
     "notes": "Use the Canny, region selection and Hough segment panels for diagnosis. Ask which road assumptions fail on the crop. Leave video assembly and lane averaging out of the first route.",
-    "check": "If edge pixels survive but the line vanishes after raising minimum segment length, which intermediate plot would you inspect?"
+    "check": "If edge pixels survive but the line vanishes after raising minimum segment length, which intermediate plot would you inspect?",
+    "prior": "Optional. Keep the lane example as it is."
   },
   {
     "id": 22,
@@ -340,7 +342,7 @@ window.astraRecommendations = [
     "why": "The shared stereo rig shows why an error of one pixel matters more at small disparity. The corridor also makes a plausible wrong consensus easy to imagine. Both teams need independent checks.",
     "notes": "Keep Part 2 intact. Combine its triangulation and RANSAC walkthroughs with the dense-match case in CV geometry and descriptor ambiguity in Matching and motion. Check held-out roof and road points, repeated windows and occlusions. Separate the epipolar constraint from the warp. Bring a second pair where a reliable stitch is impossible and explain why you would stop.",
     "check": "A repeated window matches back to itself and the road lines up. Which independent points could still reveal a bad stitch?",
-    "prior": "Nir’s geometry comment includes this chapter. It still has no separate decision in his first export."
+    "prior": "Core. Keep Part 2 intact and combine it with descriptor ambiguity and dense checks. Bring a second pair you would refuse to stitch."
   },
   {
     "id": 24,
@@ -354,7 +356,8 @@ window.astraRecommendations = [
     "lab": "../../labs/research/02-classical-cv.md#task-2-stitch-two-images-from-one-flight",
     "why": "The aperture and derivative plots explain why an edge leaves one motion component unknown. This helps interpret a failed match without requiring a full flow implementation.",
     "notes": "Use sections 48.2 through 48.3.2, then compare the same edge and a corner in the course flow example. Mark occluded points as unreliable. Treat iterative refinement and layered motion as follow-up.",
-    "check": "A point on a straight edge has a small brightness residual. Which motion could remain undetermined, and what would change at an occlusion?"
+    "check": "A point on a straight edge has a small brightness residual. Which motion could remain undetermined, and what would change at an occlusion?",
+    "prior": "Core. Read 48.2 through 48.3.2, then compare an edge and a corner. Mark occlusions unreliable. Repair the overlapping illustration."
   },
   {
     "id": 25,
@@ -368,7 +371,8 @@ window.astraRecommendations = [
     "lab": "../../labs/research/03-evaluation-ml.md",
     "why": "The weather table gives a programmer a concrete way to distinguish an input from a target. Carry that distinction into the three prepared examples before introducing an estimator.",
     "notes": "Use the weather rows, supervised examples and checks. Ask who supplies each label. Save the generative tour for deep learning.",
-    "check": "A tracker returns an ID and five boxes. Who can tell you whether the car was turning?"
+    "check": "A tracker returns an ID and five boxes. Who can tell you whether the car was turning?",
+    "prior": "Core. Use the weather rows, supervised examples and checks. Identify the label source. Leave generative AI for later."
   },
   {
     "id": 35,
@@ -424,7 +428,8 @@ window.astraRecommendations = [
     "lab": "../../labs/research/03-evaluation-ml.md#task-2-classify-tracklet-motion",
     "why": "The age and hours scatterplot shows why a plausible rule can fail. The motion task needs the same skepticism about a speed threshold and the data used to derive it.",
     "notes": "Use visual inspection and the hand-drawn rule. Transfer the exercise to training sequences, marking gaps, camera motion and ID switches. Keep independent labels.",
-    "check": "At second two, which of the track’s eventual duration and distance already travelled is available?"
+    "check": "At second two, which of the track’s eventual duration and distance already travelled is available?",
+    "prior": "Core. Take the hand-drawn rule into training sequences. Flag gaps, camera motion and ID switches. Keep independent labels."
   },
   {
     "id": 26,
@@ -436,9 +441,10 @@ window.astraRecommendations = [
     "minutes": 15,
     "when": "When a tracklet becomes one training row",
     "lab": "../../labs/research/03-evaluation-ml.md#task-2-classify-tracklet-motion",
-    "why": "The feature matrix and target vector connect arrays to a fitted model. Copying the old Iris split would encourage a random row split and an obsolete import.",
-    "notes": "Keep the matrix and fit/predict example. Replace the old cross_validation call with a group-aware example. Show a fresh reload with named features in the saved order.",
-    "check": "A new sequence has 20 tracks and four features per track. What shape reaches predict, and what if two columns are swapped?"
+    "why": "Iris shows the estimator API. Two tracks from one clip expose why the split must match what will be new at prediction time.",
+    "notes": "Trace the matrix through fit and predict. Run Split by sequence, restart Python and predict on a new track with reordered fields. Try renaming one field.",
+    "check": "A new sequence has 20 tracks and four features per track. What shape reaches predict, and what if two columns are swapped?",
+    "prior": "Core. Keep the matrix and fit/predict. Replace the obsolete split and show group separation and fresh inference with saved feature names."
   },
   {
     "id": 29,
@@ -452,7 +458,8 @@ window.astraRecommendations = [
     "lab": "../syllabi/ml.md#mentor-conversations",
     "why": "Changing a line and watching its loss gives a first-time researcher a way to check the sign of a derivative. The practical tasks later use different objectives.",
     "notes": "Keep the regression equation, loss comparison, parameter exercise, one gradient update and quiz. Compare absolute and squared penalties on the same large miss.",
-    "check": "One residual grows from 2 to 6 pixels. By what factor does its absolute loss grow, and its squared loss?"
+    "check": "One residual grows from 2 to 6 pixels. By what factor does its absolute loss grow, and its squared loss?",
+    "prior": "Core. Use the equation, losses, parameter exercise, one gradient step and quiz. Compare both penalties on the same miss."
   },
   {
     "id": 30,
@@ -460,13 +467,14 @@ window.astraRecommendations = [
     "block": "One row per motion decision",
     "topic": "Core",
     "pick": "Current reading",
-    "edit": "Focus on sections",
+    "edit": "Ready as is",
     "minutes": 20,
     "when": "After the regression quiz",
     "lab": "../syllabi/ml.md#mentor-conversations",
     "why": "The quadratic and contour plots add overshoot and uneven curvature to the single update in reading 29. These ideas return in the stripe training loop.",
     "notes": "Use the opening control, learning rate and multivariate contour. Work through one oscillating update. Leave Newton’s method and parallel framework listings for later.",
-    "check": "For loss w² starting at w = 2, where do rates 0.75 and 1.25 land after one step?"
+    "check": "For loss w² starting at w = 2, where do rates 0.75 and 1.25 land after one step?",
+    "prior": "Core. Keep the gradient descent reading as it is."
   },
   {
     "id": 32,
@@ -480,21 +488,23 @@ window.astraRecommendations = [
     "lab": "../syllabi/ml.md#mentor-conversations",
     "why": "The 9/13 and 90/130 coin curves separate a best estimate from its uncertainty. A newcomer can then reason about scarce independent recordings without starting with asymptotic theory.",
     "notes": "Read the coin, negative log likelihood, Gaussian noise and MAP plots. Define likelihood and prior on the same axis. Leave asymptotic proofs and framework tabs as reference.",
-    "check": "With 9 heads in 13 tosses and 90 in 130, why is the MLE the same and which MAP estimate moves farther toward ½ under a Beta(2,2) prior?"
+    "check": "With 9 heads in 13 tosses and 90 in 130, why is the MLE the same and which MAP estimate moves farther toward ½ under a Beta(2,2) prior?",
+    "prior": "Core. Connect the coin, negative log likelihood, Gaussian noise and MAP. Plot likelihood and prior against the same parameter."
   },
   {
     "id": 31,
     "title": "In Depth: Linear Regression",
     "block": "One row per motion decision",
-    "topic": "Optional",
+    "topic": "Core",
     "pick": "Current reading",
     "edit": "Focus on sections",
-    "minutes": 0,
-    "when": "If regularization is still unclear",
+    "minutes": 15,
+    "when": "After the first gradient update, before choosing a penalty",
     "lab": "../syllabi/ml.md#mentor-conversations",
-    "why": "The oscillating basis fit and coefficient paths add a visual example beyond the foundations chapter. A second complete regression tutorial delays the tracklet comparison.",
+    "why": "Polynomial features let a linear model follow a curve. Comparing ridge and lasso here prepares trainees to explain why two fits can predict alike with very different weights.",
     "notes": "Use polynomial basis functions and the ridge and lasso plots on demand. Retain polynomial fits and the penalty comparison in the core notes. Skip bicycle forecasting on first pass.",
-    "check": "If two motion features carry almost identical information, why might their individual coefficients change while predictions barely move?"
+    "check": "If two motion features carry almost identical information, why might their individual coefficients change while predictions barely move?",
+    "prior": "Core. Keep polynomial fits and the penalty comparison. Consult the plots as needed and skip bicycle forecasting on the first pass."
   },
   {
     "id": 33,
@@ -506,9 +516,10 @@ window.astraRecommendations = [
     "minutes": 20,
     "when": "Before the motion baseline if the agreed target is binary",
     "lab": "../../labs/research/03-evaluation-ml.md#task-2-classify-tracklet-motion",
-    "why": "The penguin boundary and probability surfaces make a good pair, but the printed rearrangement loses a minus sign. Standardized inputs also change how to draw the line in millimetres.",
-    "notes": "Correct the slope to −w₀/w₁ for w₁ ≠ 0 in standardized coordinates. Map back through the scaler and check a point against the plot. Until corrected, teach the local foundations derivation.",
-    "check": "For 2z₀ + z₁ = 0 and z₀ = 1, which z₁ puts the example on the boundary?"
+    "why": "The two plots connect the sign of a score with a predicted probability. The local derivation now converts the standardized line back to the axes of the plot.",
+    "notes": "Use the corrected slope −w₀/w₁ for nonzero w₁. At 45 mm length, verify the boundary near 18.68 mm depth. Compare the probability at 17 mm with the plot.",
+    "check": "For 2z₀ + z₁ = 0 and z₀ = 1, which z₁ puts the example on the boundary?",
+    "prior": "Core. Fix the sign, return to millimetres and check a point on the plot. Use the foundations derivation until verified."
   },
   {
     "id": 36,

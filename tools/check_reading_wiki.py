@@ -63,8 +63,20 @@ def check_page(page: Page, stem: str) -> tuple[int, int]:
         assert page.locator('.wiki-results a[href="thresholding.html"]').first.is_visible()
         assert not page.locator('.wiki-results a[href="visual-git.html"]').count()
         search.fill("")
-    for width in (390, 1440):
+    check_barber_pole = stem == "visionbook/optical_flow"
+    widths = (390, 820, 1440) if check_barber_pole else (390, 1440)
+    for width in widths:
         page.set_viewport_size({"width": width, "height": 850})
+        if check_barber_pole:
+            illustration = page.locator("#the-aperture-problem .column-margin img")
+            illustration.evaluate("img => img.decode()")
+            assert illustration.evaluate(
+                """img => {
+                    const box = img.getBoundingClientRect();
+                    const next = document.querySelector('#representation-of-optical-flow h3');
+                    return box.height > 0 && box.bottom <= next.getBoundingClientRect().top;
+                }"""
+            ), (stem, width, "Barber pole overlaps the next section")
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 1"), (
             stem,
             width,

@@ -1,5 +1,5 @@
 <!-- reading-navigation -->
-[← Previous · Morphological filtering](morphological-filtering.html) · [Contents](README.md) · [Next · Finding Lane Lines on the Road →](finding-lane-lines-on-the-road.md)
+[← Previous · Morphological filtering](morphological-filtering.html) · [Contents](README.md) · [Next · Finding Lane Lines on the Road (optional) →](finding-lane-lines-on-the-road.md)
 <!-- /reading-navigation -->
 
 # Hough lines, intuitively
@@ -95,5 +95,5 @@ Hanbyul Joo’s [interactive Hough demo](hough-lines-demo.html) (Seoul National 
 Then open the Circle Detection tab. Each point now votes for possible centres, so set the radius slider wrong and watch the crossing fall apart.
 
 <!-- reading-navigation -->
-[← Previous · Morphological filtering](morphological-filtering.html) · [Contents](README.md) · [Next · Finding Lane Lines on the Road →](finding-lane-lines-on-the-road.md)
+[← Previous · Morphological filtering](morphological-filtering.html) · [Contents](README.md) · [Next · Finding Lane Lines on the Road (optional) →](finding-lane-lines-on-the-road.md)
 <!-- /reading-navigation -->

@@ -755,7 +755,11 @@ window.Quarto = {
 
 <header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./part_understanding_motion.html">Understanding Motion</a></li><li class="breadcrumb-item"><a href="./optical_flow.html"><span class="chapter-number">48</span>&nbsp; <span class="chapter-title">Optical Flow Estimation</span></a></li></ol></nav>
 <div class="quarto-title">
-<h1 class="title"><span id="sec-optical_flow_estimation" class="quarto-section-identifier"><span class="chapter-number">48</span>&nbsp; <span class="chapter-title">Optical Flow Estimation</span></span></h1>
+<h1 class="title"><span id="sec-optical_flow_estimation" class="quarto-section-identifier"><span class="chapter-number">48</span>&nbsp; <span class="chapter-title">Optical Flow Estimation</span></span></h1><!-- walkthrough -->
+<aside class="first-pass"><strong>Which way did the edge move?</strong>
+<p>Read <a href="#d-motion-field-and-optical-flow">48.2</a> through the end of <a href="#gradient-based-optical-flow-estimation">48.3.2</a>. Cover the ends of a moving stripe. Which component of its motion can you still see?</p>
+<p>Take the same <a href="../../docs/reading/cv-matching-motion.html#choose-points-that-constrain-motion">edge and corner</a> into the <a href="../../docs/reading/cv-matching-motion.html#optical-flow-from-local-evidence">course flow example</a>. Try sliding the patch along the edge. Why does the corner constrain both components? Mark points that disappear behind another object as unreliable. Save iterative refinement and layered motion for later.</p></aside>
+<!-- /walkthrough -->
 </div>
 
 

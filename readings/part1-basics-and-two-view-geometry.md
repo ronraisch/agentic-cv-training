@@ -1,5 +1,5 @@
 <!-- reading-navigation -->
-[← Previous · Finding Lane Lines on the Road](finding-lane-lines-on-the-road.md) · [Contents](README.md) · [Next · Multiple View Geometry — Part 2: Reconstruction and Estimation →](part2-reconstruction-and-estimation.md)
+[← Previous · Finding Lane Lines on the Road (optional)](finding-lane-lines-on-the-road.md) · [Contents](README.md) · [Next · Multiple View Geometry — Part 2: Reconstruction and Estimation →](part2-reconstruction-and-estimation.md)
 > Recommended first · [Read the illustrated walkthrough](part1-basics-and-two-view-geometry.html)
 <!-- /reading-navigation -->
 
@@ -518,5 +518,5 @@ This shows that $`\mathtt{F}`$ is a $`3\times3`$ rank 2 matrix.
   If $`\mathtt{P} = [\mathtt{I} \mid \mathbf{0}]`$ and $`\mathtt{P}' = [\mathtt{M} \mid \mathbf{m}]`$, then $`\mathtt{F} = [\mathbf{m}]_\times\mathtt{M}`$
 
 <!-- reading-navigation -->
-[← Previous · Finding Lane Lines on the Road](finding-lane-lines-on-the-road.md) · [Contents](README.md) · [Next · Multiple View Geometry — Part 2: Reconstruction and Estimation →](part2-reconstruction-and-estimation.md)
+[← Previous · Finding Lane Lines on the Road (optional)](finding-lane-lines-on-the-road.md) · [Contents](README.md) · [Next · Multiple View Geometry — Part 2: Reconstruction and Estimation →](part2-reconstruction-and-estimation.md)
 <!-- /reading-navigation -->

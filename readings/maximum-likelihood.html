@@ -15,7 +15,12 @@ article{display:flow-root}pre{tab-size:4}pre code{font:inherit}.k,.kn,.kd,.keywo
 
 <header id="title-block-header" class="quarto-title-block default">
 <div class="quarto-title">
-<h1 class="title"><span id="sec-mdl-maximum-likelihood" class="quarto-section-identifier"><span class="chapter-number">24.6</span>  <span class="chapter-title">Maximum Likelihood</span></span></h1>
+<h1 class="title"><span id="sec-mdl-maximum-likelihood" class="quarto-section-identifier"><span class="chapter-number">24.6</span>  <span class="chapter-title">Maximum Likelihood</span></span></h1><!-- walkthrough -->
+<aside class="first-pass"><strong>Do 9 heads in 13 flips tell you as much as 90 in 130?</strong>
+<p>Start with <a href="#the-coin">the coin</a>. Follow <a href="#sec-mdl-nll">negative log likelihood</a> to the <a href="#sec-mdl-gaussian-mse">Gaussian noise example</a>. Which assumption makes squared error a natural loss? Skip ahead to <a href="#sec-mdl-map">MAP</a> and the <a href="#sec-mdl-beta-map">coin plots</a>. Keep the asymptotic proofs and framework tabs for reference.</p>
+<p>Put the chance of heads θ on the horizontal axis. The likelihood tells you how probable the observed flips are at each θ. The prior density describes how plausible each θ seemed before the flips. Where does their product peak?</p>
+<details><summary>Compare the peaks</summary><p>Both likelihoods peak at 9/13. The larger sample produces a narrower peak. A Beta(2, 2) prior contributes a factor proportional to θ(1 − θ). With h heads in n flips the posterior peaks at (h + 1)/(n + 2). Compare 10/15 with 91/132. Which moved further toward one half?</p></details></aside>
+<!-- /walkthrough -->
 </div>
 
 

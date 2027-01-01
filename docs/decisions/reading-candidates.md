@@ -15,12 +15,25 @@ The course owner reviewed the first four leads on 2026-12-29. These decisions gu
 | Separate duplicate detections from localization errors | [Toolkit](../../readings/detection-metrics.html) and [truck example](../reading/ml-metrics.html#detection-and-segmentation) | [TIDE](https://dbolya.com/tide/paper.pdf), error definitions and illustrated cases | Two boxes cover one target. Change the IoU cutoff, then remove a duplicate. Which change affects AP and why? Keep the PR calculation in the core. |
 | Separate failed visual retrieval from unsupported generation | [Retrieval exercise](../../readings/retrieval-check.md) | [ColPali](https://huggingface.co/blog/manu/colpali), visual document retrieval and evaluation only | Rank the correct page, then swap the image supplied to the generator. Explain why MRR stays fixed. The generation diagnosis still needs separate coverage. |
 
+## Third export
+
+On 1 January 2027 Nir confirmed 32 of the 100 desk entries. The previous 19 decisions stand. He added 12 decisions and closed the asyncio request. The desk keeps the original IDs so both reviewers can compare independent exports.
+
+- **7** closes the replacement request with [Two requests](../reading/python-tools.html#two-requests). The local example runs without a server. Compare sequential waits and a failed task before returning to the service.
+- **20, 21 and 30** stay intact. Hough lines and gradient descent are core. [Lane finding](../../readings/finding-lane-lines-on-the-road.html) is optional.
+- **23 and 24** connect [Part 2](../../readings/part2-reconstruction-and-estimation.html#check-a-stitch) with independent road and roof checks, a repeated window and an occlusion. The [flow chapter](../../readings/visionbook/optical_flow.html#the-aperture-problem) keeps the barber pole above the next heading. Check the image position as well as successful decoding.
+- **25, 27, 29, 31 and 32** add short routes through the full readings. Keep the polynomial fit and penalty comparison in the [core notes](../reading/ml-foundations.html#fit-a-line-to-apartment-prices). Use the plots on demand.
+- **26** adds [Split by sequence](../../readings/introducing-sklearn.html#split-by-sequence). The held-out clip is C. A fresh process computes [8, 19] from the reordered track and predicts moving, matching the in-memory model. A renamed field fails input validation. These toy rows test the pipeline only.
+- **33** corrects the [penguin boundary](../../readings/logistic-regression.html) and includes the [original data](../../readings/data/penguins_classification.csv). Replaying the split yields 1.000 test accuracy. At length 45 mm the fitted boundary gives depth 18.68 mm, at the color change. Both probabilities are 0.5 at the unrounded point.
+
+On the first pass through the figures, the penguin color change was visible near (45, 19), but the axes alone could not tell us how to use standardized weights. The second pass supplies the inverse transform. The barber pole decoded successfully even when it covered the next paragraph. The [browser check](../../tools/check_reading_wiki.py) now compares the image bottom with the next heading at three widths.
+
 ## Second export
 
-On 30 December Nir returned 20 entries, including the same seven decisions as before. Nineteen are complete. Reading 7 is a request for a replacement. Keep the JSON private and use the original desk IDs even when the sequence changes.
+On 30 December Nir returned 20 entries, including the same seven decisions as before. Nineteen were complete. Reading 7 requested a replacement, resolved in the [third export](#third-export). Keep the JSON private and use the original desk IDs even when the sequence changes.
 
 - **2, 4, 5 and 13** now have guided stops for indexing, offsets, the parser and pixel coordinates. The other sections remain available.
-- **6 and 7** left the sequence. Keep the [timer and cache](../reading/python-tools.md#decorators-and-descriptors). Use the [two-request exercise](../reading/python-tools.html#two-requests) while choosing a modern asyncio source. The two historical copies remain accessible from the desk. Their original panel scores apply only to those copies.
+- **6 and 7** left the sequence. Keep the [timer and cache](../reading/python-tools.md#decorators-and-descriptors). The [two-request exercise](../reading/python-tools.html#two-requests) became the selected source on 1 January. The two historical copies remain accessible from the desk. Their original panel scores apply only to those copies.
 - **8** now opens with a [short uv guide](../../readings/packaging-path.html). All three original chapters remain expandable. **9 and 10** connect the endpoint, startup and pipeline examples to the [manual deployment](../../labs/research/01b-sam2-service.md).
 - **14** shows [thirteen tasks](../../readings/vision-tasks.html) and the input. Two eye markers convey sparse samples of the flow. In the registration view the arrows reverse. The relative depth colors alone cannot tell a viewer that the distances are hypothetical, so the figure and caption label them explicitly.
 - **16, 17 and 19** now point to the phase figures, optional spike exercise and plate gap example. Preserve the full explanations and figures.

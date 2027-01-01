@@ -652,7 +652,7 @@
   "introducing-sklearn.md": {
     "source": "https://jakevdp.github.io/PythonDataScienceHandbook/05.02-introducing-scikit-learn.html",
     "source_sha256": "30539ae6928ca1224e5677806ac286f9a1b6e0f044f9a78b5afe01ac6672ff0f",
-    "body": "74a048fc1cf843c01a9d34aede729670fc9336de13dddb061bf370698a6772c3",
+    "body": "4fc1522143dd26bf9b03a8d006ac1ef132850b5419f9aee994630fcf0fe69ced",
     "assets": {
       "media/b9430e29ccb7c7bc93b76f5f.png": {
         "url": "https://jakevdp.github.io/PythonDataScienceHandbook/05.02-introducing-scikit-learn.html#embedded-plot-1",

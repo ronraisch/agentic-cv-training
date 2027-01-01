@@ -1,5 +1,6 @@
 <!-- reading-navigation -->
 [Open full HTML edition](maximum-likelihood.html) · [← Previous · In Depth: Linear Regression](linear-regression-examples.md) · [Contents](README.md) · [Next · Logistic regression →](logistic-regression.md)
+> Recommended first · [Read the illustrated walkthrough](maximum-likelihood.html)
 <!-- /reading-navigation -->
 
 > [Original](https://d2l.ai/chapter_appendix-mathematics-for-deep-learning/maximum-likelihood.html) · Aston Zhang, Zachary C. Lipton, Mu Li and Alexander J. Smola · Dive into Deep Learning · [CC BY-SA 4.0 and modified MIT for example code](licenses/maximum-likelihood.txt)<br>

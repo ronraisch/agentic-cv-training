@@ -1,5 +1,6 @@
 <!-- reading-navigation -->
 [Open full HTML edition](introducing-sklearn.html) · [← Previous · What is machine learning? Examples, features and labels](ml-introduction.html) · [Contents](README.md) · [Next · Exploring tabular data →](01-tabular-data-exploration.md)
+> Recommended first · [Read the illustrated walkthrough](introducing-sklearn.html)
 <!-- /reading-navigation -->
 
 > [Original](https://jakevdp.github.io/PythonDataScienceHandbook/05.02-introducing-scikit-learn.html) · Jake VanderPlas · Python Data Science Handbook, first edition · [CC BY-NC-ND 3.0 · Code under MIT](licenses/introducing-sklearn.txt)<br>
@@ -299,12 +300,12 @@ Let's take a look at another example of this process, using the Iris dataset we 
 
 For this task, we will use an extremely simple generative model known as Gaussian naive Bayes, which proceeds by assuming each class is drawn from an axis-aligned Gaussian distribution (see [In Depth: Naive Bayes Classification](https://jakevdp.github.io/PythonDataScienceHandbook/05.05-naive-bayes.html) for more details). Because it is so fast and has no hyperparameters to choose, Gaussian naive Bayes is often a good model to use as a baseline classification, before exploring whether improvements can be found through more sophisticated models.
 
-We would like to evaluate the model on data it has not seen before, and so we will split the data into a *training set* and a *testing set*. This could be done by hand, but it is more convenient to use the `train_test_split` utility function:
+For Iris, assume the flowers are independent observations. We will handle related video rows separately below. We would like to evaluate the model on data it has not seen before, and so we will split the data into a *training set* and a *testing set*. This could be done by hand, but it is more convenient to use the `train_test_split` utility function:
 
 In \[15\]:
 
 ``` python
-from sklearn.cross_validation import train_test_split
+from sklearn.model_selection import train_test_split
 Xtrain, Xtest, ytrain, ytest = train_test_split(X_iris, y_iris,
                                                 random_state=1)
 ```
@@ -336,6 +337,68 @@ Out\[17\]:
 ```
 
 With an accuracy topping 97%, we see that even this very naive classification algorithm is effective for this particular dataset!
+
+### Split by sequence
+
+What if two rows show cars in the same video? A random row split could let the model recognize a camera it has already seen. For the [tracklet exercise](../labs/research/03-evaluation-ml.md#task-2-classify-tracklet-motion), keep each sequence together. If several sequences come from one flight and you need to generalize to new flights, group by flight instead.
+
+Try these two blocks in an empty working directory with pandas, scikit-learn and joblib installed. Each pair of rows represents two short tracks from one clip. The toy labels stand in for independent human judgments of motion. Use only observations available at decision time. Check for gaps and identity switches first. In this example the camera is stationary and we use horizontal motion over one second.
+
+```python
+import joblib
+import numpy as np
+import pandas as pd
+from sklearn.compose import ColumnTransformer
+from sklearn.linear_model import LogisticRegression
+from sklearn.model_selection import GroupShuffleSplit
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import FunctionTransformer, StandardScaler
+
+rows = pd.DataFrame({
+    "clip": list("AABBCCDD"),
+    "start_x": [10, 20, 8, 30, 6, 40, 4, 50],
+    "end_x":   [11, 29, 8, 23, 7, 48, 4, 44],
+    "width":   [20, 18, 12, 15, 22, 24, 16, 14],
+    "moving":  [0, 1, 0, 1, 0, 1, 0, 1],
+})
+groups = rows["clip"]
+split = GroupShuffleSplit(n_splits=1, test_size=0.25, random_state=7)
+train, test = next(split.split(rows, groups=groups))
+assert set(groups.iloc[train]).isdisjoint(groups.iloc[test])
+
+X = rows[["start_x", "end_x", "width"]]
+y = rows["moving"]
+# Add the same distance feature during fitting and prediction.
+distance = make_pipeline(FunctionTransformer(np.diff), FunctionTransformer(np.abs))
+features = ColumnTransformer([
+    ("step", distance, ["start_x", "end_x"]),
+    ("size", "passthrough", ["width"]),
+])
+model = make_pipeline(features, StandardScaler(), LogisticRegression())
+model.fit(X.iloc[train], y.iloc[train])
+print(groups.iloc[test].unique(), model.predict(X.iloc[test]), y.iloc[test].to_numpy())
+joblib.dump(model, "motion.joblib")
+```
+
+For each row, the distance step subtracts the starting position from the ending position and takes the absolute value. The second feature is the original box width. Both features are in pixels. Only training rows determine the scaler statistics. The clip ID controls the split and the annotation supplies the target. Neither enters the feature matrix. Check that both rows of clip C stayed together and that the predictions match its two labels. This tiny split tests the pipeline. It tells you little about accuracy on new flights.
+
+Restart Python in the same directory and environment. Load only the file you just created. The next track comes from a new clip. Its keys arrive in a different order. Can you predict the two features before running this block?
+
+```python
+import joblib
+import pandas as pd
+
+restored = joblib.load("motion.joblib")
+order = restored.feature_names_in_.tolist()
+track = {"width": 19, "end_x": 9, "start_x": 17}
+if set(track) != set(order):
+    raise ValueError("Check the track fields against the saved columns")
+fresh = pd.DataFrame([track])[order]
+assert restored[0].transform(fresh).tolist() == [[8, 19]]
+print(order, restored.predict(fresh))
+```
+
+Try renaming `width` to `height`. The input check should stop you before prediction. How would you detect a change from pixels to metres if the names stayed the same?
 
 ### Unsupervised learning example: Iris dimensionality
 

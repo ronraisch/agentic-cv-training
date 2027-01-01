@@ -389,11 +389,15 @@
         >
       </div>
       <div class="finding">
-        <h3>30 Dec · Nir</h3>
-        <p>Nir recorded 19 decisions. One source request remains open.
-        <button class="jump" data-open="7">Compare modern asyncio options</button>
-        or try the updated <button class="jump" data-open="8">uv guide</button>
-        and <button class="jump" data-open="14">vision task switcher</button>.
+        <h3>1 Jan · Nir</h3>
+        <p>Nir has made 32 decisions and selected the
+        <button class="jump" data-open="7">local asyncio exercise</button>.
+        Check the <button class="jump" data-open="23">stitching case</button>,
+        <button class="jump" data-open="24">flow illustration</button>,
+        <button class="jump" data-open="26">sequence split</button> and
+        <button class="jump" data-open="33">corrected penguin boundary</button>.</p>
+        <p>Next for Nir · <button class="jump" data-open="3">pandas</button>
+        and <button class="jump" data-open="34">fairness</button>.
         Your own answers stay separate.</p>
       </div>
       <h2>What to resolve together first</h2>
@@ -404,14 +408,12 @@
       </p>
       <div class="row action-row">
         <button class="primary" data-batch="joint">Discuss 3 readings →</button>
-        <button data-batch="facts">Check 6 numerical claims →</button>
+        <button data-batch="facts">Check 5 numerical claims →</button>
       </div>
       <div class="finding">
         <h3>Correct</h3>
         <p>
-          Check the missing minus sign in
-          <button class="jump" data-open="33">logistic regression</button>, the
-          claimed ROC AUC floor in
+          Check the claimed ROC AUC floor in
           <button class="jump" data-open="39">classification metrics</button>,
           the baseline in
           <button class="jump" data-open="88">face verification</button> and the
@@ -742,7 +744,7 @@
         ],
         note: "",
         goal: "Explain how another request progresses while one waits for I/O.",
-        reason: "Historical reference, removed from the first pass. Compare the shorter modern options below.",
+        reason: "The local Two requests exercise is now the first pass. The historical crawler remains available for comparison.",
       },
       {
         i: 8,
@@ -1117,12 +1119,12 @@
         test: "Check a new dataset’s sample-by-feature shape and held-out evaluation.",
         k: "scope",
         scope:
-          "Read “Data Representation in Scikit-Learn,” “Scikit-Learn's Estimator API,” “Supervised learning example: Simple linear regression,” and “Supervised learning example: Iris classification”. Skip the clustering and digits applications on a first pass.",
+          "Read “Data Representation in Scikit-Learn,” “Scikit-Learn's Estimator API,” “Supervised learning example: Simple linear regression,” “Supervised learning example: Iris classification” and “Split by sequence”. Skip the clustering and digits applications on a first pass.",
         alts: [],
         note: "",
         goal: "Separate fitting, prediction and evaluation on a held-out set.",
         reason:
-          "Read “Data Representation in Scikit-Learn,” “Scikit-Learn's Estimator API,” “Supervised learning example: Simple linear regression,” and “Supervised learning example: Iris classification”. Skip the clustering and digits applications on a first pass.",
+          "Read “Data Representation in Scikit-Learn,” “Scikit-Learn's Estimator API,” “Supervised learning example: Simple linear regression,” “Supervised learning example: Iris classification” and “Split by sequence”. Skip the clustering and digits applications on a first pass.",
       },
       {
         i: 27,
@@ -1246,8 +1248,8 @@
         u: "https://inria.github.io/scikit-learn-mooc/python_scripts/logistic_regression.html",
         p: "../../readings/logistic-regression.html",
         score: 93,
-        why: "Correct and adapt before relying on the worked example. In “Linear models for classification,” the decision-boundary figure shows blue Adelie points left of a rising boundary and red Chinstrap points mostly right. `(45, 17)` lands in the red region, consistent with the displayed Chinstrap prediction and probability 0.8285. The rearranged equation is wrong: from `coef0*x0 + coef1*x1 + intercept = 0`, the slope must be `-coef0/coef1`, not `coef0/coef1`. For example, coefficients 2 and 1 with intercept 0 give `x1=-2*x0`, so `(1,-2)` satisfies the original equation. The printed positive slope does not. The coefficients in the pipeline are for standardized inputs, so a raw-mm boundary also needs the scaler transformation. The local Markdown and HTML share this error. The earlier upstream check found the same sign error. The CSV at `../datasets/penguins_classification.csv` is absent at the expected repository path. Fitting and the stated 1.000 accuracy could not be rerun, and system Python lacked sklearn. Supply an approved local data path and reproducible instructions, then validate the code and graph with a fresh sample.",
-        test: "Check the full derivation and correct it before using the decision-boundary example.",
+        why: "The original rearrangement dropped a minus sign. The revised local example checks the standardized slope and inverts the fitted scaler. The included data reproduce the reported 1.000 test accuracy on this split. At 45 mm length the classes tie near 18.68 mm depth.",
+        test: "Try the same length at 17 mm depth. Does the prediction agree with the red region?",
         k: "inspect",
         scope: "",
         alts: [
@@ -1270,7 +1272,7 @@
         note: "",
         goal: "Turn a predicted probability into a decision boundary.",
         reason:
-          "The printed boundary drops a minus sign. Check the probability plot before using the derivation.",
+          "The local boundary is corrected. Verify the point in millimetres against both plots.",
       },
       {
         i: 34,
@@ -2739,7 +2741,7 @@
     const decision = (x) =>
       esc([x.topic, x.pick, x.edit].filter(Boolean).join(" · "));
     const course = $("course");
-    const batches = { joint: [23, 40, 99], facts: [33, 39, 48, 54, 61, 88] };
+    const batches = { joint: [23, 40, 99], facts: [39, 48, 54, 61, 88] };
     let routePosition = null;
     const draftFor = (id) => state.drafts?.[id];
     const duration = (minutes) =>

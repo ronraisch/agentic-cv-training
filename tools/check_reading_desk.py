@@ -42,7 +42,7 @@ def check_route(page: Page) -> None:
     assert page.locator("h1").inner_text() == "Logistic regression"
     page.click("#back-route")
     assert page.locator(".order-list[open]").count() == 4
-    for batch, count in (("joint", 3), ("facts", 6)):
+    for batch, count in (("joint", 3), ("facts", 5)):
         page.click(f'[data-batch="{batch}"]')
         assert page.locator("#list button").count() == count
         page.click("#course")

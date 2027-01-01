@@ -74,7 +74,7 @@ Recommended first (optional) · 3Blue1Brown · [Fourier transforms](intuition/fo
 ### Edges and line detection
 
 - [Hough lines, intuitively](hough-lines.md) · [Source](https://github.com/ronraisch/agentic-cv-training/blob/offline-textbook/readings/hough-lines.md)
-- [Finding Lane Lines on the Road](finding-lane-lines-on-the-road.md) · [Source](https://github.com/naokishibuya/car-finding-lane-lines/blob/master/README.md)
+- [Finding Lane Lines on the Road (optional)](finding-lane-lines-on-the-road.md) · [Source](https://github.com/naokishibuya/car-finding-lane-lines/blob/master/README.md)
 
 ### Cameras, warping and motion
 
@@ -98,7 +98,7 @@ Recommended first (optional) · 3Blue1Brown · [Fourier transforms](intuition/fo
 - [Maximum likelihood and regularization](maximum-likelihood.md) · [Source](https://d2l.ai/chapter_appendix-mathematics-for-deep-learning/maximum-likelihood.html)
 - [Logistic regression](logistic-regression.md) · [Source](https://inria.github.io/scikit-learn-mooc/python_scripts/logistic_regression.html)
 
-Try [checking the penguin boundary](logistic-regression.html). The article drops a minus sign. For nonzero coef1, use x1 = −(coef0 × x0 + intercept) / coef1. On the line 2x0 + 4x1 − 8 = 0, setting x0 to 2 gives x1 = 1. Substitute it back to check.
+Try [checking the penguin boundary](logistic-regression.html). At a length of 45 mm, predict where the color changes. Convert the standardized prediction to millimetres and compare it with the plot.
 
 - [Fairness · from identifying bias to counterfactual fairness](fairness-course.html) · [Source](https://developers.google.com/machine-learning/crash-course/fairness)
 - [Hyperparameters and model validation](hyperparameters-and-model-validation.md) · [Source](https://github.com/jakevdp/PythonDataScienceHandbook/blob/d66231454ef753818dc9213c9b5942e067266966/notebooks_v1/05.03-Hyperparameters-and-Model-Validation.ipynb)

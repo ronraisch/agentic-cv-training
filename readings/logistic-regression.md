@@ -13,6 +13,8 @@
 In regression, we saw that the target to be predicted is a continuous
 variable. In classification, the target is discrete (e.g. categorical).
 
+Run the examples from the readings directory using the [local penguin table](data/penguins_classification.csv) from the [same revision as the notebook](https://github.com/INRIA/scikit-learn-mooc/blob/f09e4c5e8a624611787fca45d16ba408036d06d3/jupyterlite/files/datasets/penguins_classification.csv).
+
 In this notebook we go back to the penguin dataset. However, this time the
 task is to predict the penguin species using the culmen information. We also
 simplify our classification problem by selecting only 2 of the penguin species
@@ -28,7 +30,7 @@ Appendix - Datasets description section at the end of this MOOC.</p>
 ```python
 import pandas as pd
 
-penguins = pd.read_csv("../datasets/penguins_classification.csv")
+penguins = pd.read_csv("data/penguins_classification.csv")
 
 # only keep the Adelie and Chinstrap classes
 penguins = (
@@ -148,18 +150,25 @@ _ = plt.title("Decision boundary of the trained\n LogisticRegression")
 Thus, we see that our decision function is represented by a straight line
 separating the 2 classes.
 
-For the mathematically inclined reader, the equation of the decision boundary
-is:
+**Where does the line cross a length of 45 mm?** The axes show millimetres, but the classifier receives standardized values. For length and depth respectively, the fitted scaler computes $`z_i = (x_i - \mu_i)/\sigma_i`$ using the training rows. The boundary is where the two class probabilities are equal.
 
-    coef0 * x0 + coef1 * x1 + intercept = 0
+```math
+w_0 z_0 + w_1 z_1 + b = 0
+```
 
-where `x0` is `"Culmen Length (mm)"` and `x1` is `"Culmen Depth (mm)"`.
+Move the first term and the intercept to the right. For $`w_1 \ne 0`$, the slope in standardized coordinates is $`-w_0/w_1`$.
 
-This equation is equivalent to (assuming that `coef1` is non-zero):
+```math
+z_1 = -\frac{w_0}{w_1} z_0 - \frac{b}{w_1}
+```
 
-    x1 = coef0 / coef1 * x0 - intercept / coef1
+To draw the boundary on the original axes, undo the scaling on depth as well as length.
 
-which is the equation of a straight line.
+```math
+x_1 = \mu_1 - \frac{\sigma_1}{w_1}\left(w_0 \frac{x_0 - \mu_0}{\sigma_0} + b\right)
+```
+
+Thus the slope in millimetres per millimetre is $`-(w_0/w_1)(\sigma_1/\sigma_0)`$. If $`w_1=0`$ and $`w_0\ne 0`$, the boundary is vertical. With both weights zero the score is constant.
 
 Since the line is oblique, it means that both coefficients (also called
 weights) are non-null:
@@ -199,11 +208,22 @@ _ = plt.title("Weights of the logistic regression")
 
 ![](media/b28cbc5ad95d5ed82ef463a3.png)
 
-If one of the weights had been zero, the decision boundary would have been
-either horizontal or vertical.
+A nonzero intercept puts the boundary away from the standardized origin, which corresponds to the **training means** on the plot. Use the scaler and weights you fitted above to check one point.
 
-Furthermore the intercept is also non-zero, which means that the decision does
-not go through the point with (0, 0) coordinates.
+```python
+scaler, classifier = logistic_regression
+w0, w1 = classifier.coef_[0]
+b = classifier.intercept_[0]
+length = 45.0
+z0 = (length - scaler.mean_[0]) / scaler.scale_[0]
+z1 = -(w0 * z0 + b) / w1
+depth = scaler.mean_[1] + scaler.scale_[1] * z1
+point = pd.DataFrame([[length, depth]], columns=culmen_columns)
+assert abs(logistic_regression.decision_function(point)[0]) < 1e-9
+print(round(depth, 2), logistic_regression.predict_proba(point).round(3))
+```
+
+At 45 mm, trace upward from the red region. The color changes just below 19 mm. The calculation gives **18.68 mm** with probabilities 0.5 and 0.5 before rounding the depth. The grid in the picture makes the line look stepped. Try 17 mm at the same length and predict which class will win.
 
 ## (Estimated) predicted probabilities
 

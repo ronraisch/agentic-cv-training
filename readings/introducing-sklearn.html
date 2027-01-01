@@ -13,7 +13,10 @@ article{display:flow-root}pre{tab-size:4}pre code{font:inherit}.k,.kn,.kd,.keywo
 <p><a href="https://jakevdp.github.io/PythonDataScienceHandbook/05.02-introducing-scikit-learn.html">Original</a> · Jake VanderPlas · Python Data Science Handbook, first edition · <a href="licenses/introducing-sklearn.txt">CC BY-NC-ND 3.0 · Code under MIT</a><br> Offline HTML edition with local figures and original outputs. The examples use historical library versions and external dataset loaders.</p>
 </blockquote><details><summary>Background reading</summary><a href="ml-introduction.html">What Is Machine Learning?</a> · <a href="01-tabular-data-exploration.html">Tabular data</a> · <a href="gentle-visual-intro-to-data-analysis-python-pandas.html">Pandas</a></details><hr><article id="source-article">
         <header>
-            <h1>Introducing Scikit-Learn</h1>
+            <h1>Introducing Scikit-Learn</h1><!-- walkthrough -->
+<aside class="first-pass"><strong>What counts as a new example?</strong>
+<p>Trace one row through the <a href="#Features-matrix">feature matrix</a>, <a href="#4.-Fit-the-model-to-your-data">fit</a> and <a href="#5.-Predict-labels-for-unknown-data">predict</a>. Older notebook outputs show some estimator options that have since changed. Use the <a href="#split-by-sequence">sequence split and reload</a> to see which rows the scaler can learn from and what must survive a restart.</p></aside>
+<!-- /walkthrough -->
         </header>
 
         <div class="article_content">
@@ -843,7 +846,7 @@ For the sake of this example, our "new data" will be a grid of <em>x</em> values
 Our question will be this: given a model trained on a portion of the Iris data, how well can we predict the remaining labels?</p>
 <p>For this task, we will use an extremely simple generative model known as Gaussian naive Bayes, which proceeds by assuming each class is drawn from an axis-aligned Gaussian distribution (see <a href="naive-bayes.html">In Depth: Naive Bayes Classification</a> for more details).
 Because it is so fast and has no hyperparameters to choose, Gaussian naive Bayes is often a good model to use as a baseline classification, before exploring whether improvements can be found through more sophisticated models.</p>
-<p>We would like to evaluate the model on data it has not seen before, and so we will split the data into a <em>training set</em> and a <em>testing set</em>.
+<p>For Iris, assume the flowers are independent observations. We will handle related video rows separately below. We would like to evaluate the model on data it has not seen before, and so we will split the data into a <em>training set</em> and a <em>testing set</em>.
 This could be done by hand, but it is more convenient to use the <code>train_test_split</code> utility function:</p>
 
 </div>
@@ -854,7 +857,7 @@ This could be done by hand, but it is more convenient to use the <code>train_tes
 <div class="prompt input_prompt">In [15]:</div>
 <div class="inner_cell">
     <div class="input_area">
-<div class=" highlight hl-ipython3"><pre><span></span><span class="kn">from</span> <span class="nn">sklearn.cross_validation</span> <span class="k">import</span> <span class="n">train_test_split</span>
+<div class=" highlight hl-ipython3"><pre><span></span><span class="kn">from</span> <span class="nn">sklearn.model_selection</span> <span class="k">import</span> <span class="n">train_test_split</span>
 <span class="n">Xtrain</span><span class="p">,</span> <span class="n">Xtest</span><span class="p">,</span> <span class="n">ytrain</span><span class="p">,</span> <span class="n">ytest</span> <span class="o">=</span> <span class="n">train_test_split</span><span class="p">(</span><span class="n">X_iris</span><span class="p">,</span> <span class="n">y_iris</span><span class="p">,</span>
                                                 <span class="n">random_state</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
 </pre></div>
@@ -945,6 +948,57 @@ This could be done by hand, but it is more convenient to use the <code>train_tes
 </div>
 <div class="inner_cell">
 <div class="text_cell_render border-box-sizing rendered_html">
+<h3 id="split-by-sequence">Split by sequence</h3>
+<p>What if two rows show cars in the same video? A random row split could let the model recognize a camera it has already seen. For the <a href="../labs/research/03-evaluation-ml.md#task-2-classify-tracklet-motion">tracklet exercise</a>, keep each sequence together. If several sequences come from one flight and you need to generalize to new flights, group by flight instead.</p>
+<p>Try these two blocks in an empty working directory with pandas, scikit-learn and joblib installed. Each pair of rows represents two short tracks from one clip. The toy labels stand in for independent human judgments of motion. Use only observations available at decision time. Check for gaps and identity switches first. In this example the camera is stationary and we use horizontal motion over one second.</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> joblib</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> pandas <span class="im">as</span> pd</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.compose <span class="im">import</span> ColumnTransformer</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.linear_model <span class="im">import</span> LogisticRegression</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.model_selection <span class="im">import</span> GroupShuffleSplit</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.pipeline <span class="im">import</span> make_pipeline</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.preprocessing <span class="im">import</span> FunctionTransformer, StandardScaler</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>rows <span class="op">=</span> pd.DataFrame({</span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;clip&quot;</span>: <span class="bu">list</span>(<span class="st">&quot;AABBCCDD&quot;</span>),</span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;start_x&quot;</span>: [<span class="dv">10</span>, <span class="dv">20</span>, <span class="dv">8</span>, <span class="dv">30</span>, <span class="dv">6</span>, <span class="dv">40</span>, <span class="dv">4</span>, <span class="dv">50</span>],</span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;end_x&quot;</span>:   [<span class="dv">11</span>, <span class="dv">29</span>, <span class="dv">8</span>, <span class="dv">23</span>, <span class="dv">7</span>, <span class="dv">48</span>, <span class="dv">4</span>, <span class="dv">44</span>],</span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;width&quot;</span>:   [<span class="dv">20</span>, <span class="dv">18</span>, <span class="dv">12</span>, <span class="dv">15</span>, <span class="dv">22</span>, <span class="dv">24</span>, <span class="dv">16</span>, <span class="dv">14</span>],</span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;moving&quot;</span>:  [<span class="dv">0</span>, <span class="dv">1</span>, <span class="dv">0</span>, <span class="dv">1</span>, <span class="dv">0</span>, <span class="dv">1</span>, <span class="dv">0</span>, <span class="dv">1</span>],</span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a>})</span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a>groups <span class="op">=</span> rows[<span class="st">&quot;clip&quot;</span>]</span>
+<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a>split <span class="op">=</span> GroupShuffleSplit(n_splits<span class="op">=</span><span class="dv">1</span>, test_size<span class="op">=</span><span class="fl">0.25</span>, random_state<span class="op">=</span><span class="dv">7</span>)</span>
+<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a>train, test <span class="op">=</span> <span class="bu">next</span>(split.split(rows, groups<span class="op">=</span>groups))</span>
+<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> <span class="bu">set</span>(groups.iloc[train]).isdisjoint(groups.iloc[test])</span>
+<span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a>X <span class="op">=</span> rows[[<span class="st">&quot;start_x&quot;</span>, <span class="st">&quot;end_x&quot;</span>, <span class="st">&quot;width&quot;</span>]]</span>
+<span id="cb1-23"><a href="#cb1-23" aria-hidden="true" tabindex="-1"></a>y <span class="op">=</span> rows[<span class="st">&quot;moving&quot;</span>]</span>
+<span id="cb1-24"><a href="#cb1-24" aria-hidden="true" tabindex="-1"></a><span class="co"># Add the same distance feature during fitting and prediction.</span></span>
+<span id="cb1-25"><a href="#cb1-25" aria-hidden="true" tabindex="-1"></a>distance <span class="op">=</span> make_pipeline(FunctionTransformer(np.diff), FunctionTransformer(np.<span class="bu">abs</span>))</span>
+<span id="cb1-26"><a href="#cb1-26" aria-hidden="true" tabindex="-1"></a>features <span class="op">=</span> ColumnTransformer([</span>
+<span id="cb1-27"><a href="#cb1-27" aria-hidden="true" tabindex="-1"></a>    (<span class="st">&quot;step&quot;</span>, distance, [<span class="st">&quot;start_x&quot;</span>, <span class="st">&quot;end_x&quot;</span>]),</span>
+<span id="cb1-28"><a href="#cb1-28" aria-hidden="true" tabindex="-1"></a>    (<span class="st">&quot;size&quot;</span>, <span class="st">&quot;passthrough&quot;</span>, [<span class="st">&quot;width&quot;</span>]),</span>
+<span id="cb1-29"><a href="#cb1-29" aria-hidden="true" tabindex="-1"></a>])</span>
+<span id="cb1-30"><a href="#cb1-30" aria-hidden="true" tabindex="-1"></a>model <span class="op">=</span> make_pipeline(features, StandardScaler(), LogisticRegression())</span>
+<span id="cb1-31"><a href="#cb1-31" aria-hidden="true" tabindex="-1"></a>model.fit(X.iloc[train], y.iloc[train])</span>
+<span id="cb1-32"><a href="#cb1-32" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(groups.iloc[test].unique(), model.predict(X.iloc[test]), y.iloc[test].to_numpy())</span>
+<span id="cb1-33"><a href="#cb1-33" aria-hidden="true" tabindex="-1"></a>joblib.dump(model, <span class="st">&quot;motion.joblib&quot;</span>)</span></code></pre></div>
+<p>For each row, the distance step subtracts the starting position from the ending position and takes the absolute value. The second feature is the original box width. Both features are in pixels. Only training rows determine the scaler statistics. The clip ID controls the split and the annotation supplies the target. Neither enters the feature matrix. Check that both rows of clip C stayed together and that the predictions match its two labels. This tiny split tests the pipeline. It tells you little about accuracy on new flights.</p>
+<p>Restart Python in the same directory and environment. Load only the file you just created. The next track comes from a new clip. Its keys arrive in a different order. Can you predict the two features before running this block?</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> joblib</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> pandas <span class="im">as</span> pd</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>restored <span class="op">=</span> joblib.load(<span class="st">&quot;motion.joblib&quot;</span>)</span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>order <span class="op">=</span> restored.feature_names_in_.tolist()</span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>track <span class="op">=</span> {<span class="st">&quot;width&quot;</span>: <span class="dv">19</span>, <span class="st">&quot;end_x&quot;</span>: <span class="dv">9</span>, <span class="st">&quot;start_x&quot;</span>: <span class="dv">17</span>}</span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> <span class="bu">set</span>(track) <span class="op">!=</span> <span class="bu">set</span>(order):</span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>    <span class="cf">raise</span> <span class="pp">ValueError</span>(<span class="st">&quot;Check the track fields against the saved columns&quot;</span>)</span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>fresh <span class="op">=</span> pd.DataFrame([track])[order]</span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> restored[<span class="dv">0</span>].transform(fresh).tolist() <span class="op">==</span> [[<span class="dv">8</span>, <span class="dv">19</span>]]</span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(order, restored.predict(fresh))</span></code></pre></div>
+<p>Try renaming <code>width</code> to <code>height</code>. The input check should stop you before prediction. How would you detect a change from pixels to metres if the names stayed the same?</p>
+
 <h3 id="Unsupervised-learning-example:-Iris-dimensionality">Unsupervised learning example: Iris dimensionality<a class="anchor-link" href="#Unsupervised-learning-example:-Iris-dimensionality">¶</a></h3><p>As an example of an unsupervised learning problem, let's take a look at reducing the dimensionality of the Iris data so as to more easily visualize it.
 Recall that the Iris data is four dimensional: there are four features recorded for each sample.</p>
 <p>The task of dimensionality reduction is to ask whether there is a suitable lower-dimensional representation that retains the essential features of the data.

@@ -1,6 +1,6 @@
 # Which readings earn time in the first pass?
 
-Astra’s editorial review for Nir and Ron · 29 December 2026 · Updated 30 December after Nir’s second export
+Astra’s editorial review for Nir and Ron · 29 December 2026 · Updated 1 January 2027 after Nir’s third export
 
 Open the [course review](reading-review.html#course) from your checkout. Expand a stage for the proposed order, then open any title to see the choice, timing, reason, sections, exercise link and a question to try. The sidebar keeps the existing syllabus order. The numbers are stable reading IDs.
 
@@ -33,11 +33,11 @@ The [training index](../TRAINING_INDEX.md) and [exercise index](../training/EXER
 |---|---:|---:|---:|---:|---:|
 | Development | 62 + 8 h | 10–14 h | 3–5 h | 11 / 0 / 1 | 3 h 30 |
 | Computer vision | 21 + 4 h | 12–18 h | 8–12 h | 10 / 2 / 0 | 4 h 50 |
-| Machine learning | 27 + 4 h | 14–22 h | 3–5 h | 22 / 6 / 1 | 6 h 20 |
+| Machine learning | 27 + 4 h | 14–22 h | 3–5 h | 23 / 5 / 1 | 6 h 35 |
 | Deep learning | 86 + 10 h | 16–26 h | 18–28 h | 31 / 15 / 1 | 8 h 03 |
-| Total | 196 + 26 h | 52–80 h | 32–50 h | 74 / 23 / 3 | 22 h 43 |
+| Total | 196 + 26 h | 52–80 h | 32–50 h | 75 / 22 / 3 | 22 h 58 |
 
-After the [second export](reading-candidates.md#second-export), allow 10 minutes for the new async exercise and 15 minutes for the shortened packaging guide. The desk keeps the historical source IDs for comparison.
+After the [second export](reading-candidates.md#second-export), allow 10 minutes for the new async exercise and 15 minutes for the shortened packaging guide. The [third export](reading-candidates.md#third-export) confirms the [local asyncio exercise](../reading/python-tools.html#two-requests) and moves the [polynomial fit and penalty comparison](../../readings/linear-regression-examples.html) into the core. Allow 15 minutes for that comparison. The desk keeps the historical source IDs for comparison.
 
 Treat the minutes as a first estimate within existing study or lab blocks. They cover the desk selections. Leave time for the local chapters, papers, drawings, derivations, debugging and mentor questions. Count the previews of 13 and 14 once. The 20 minutes for 11 and 12 sit inside the [75-minute skills block](../reference/SKILLS_STAGE1.md). Reading 100 sits inside [two hours of open-model study](../lessons/07-open-models.md). The one-hour probe belongs to video work.
 
@@ -89,11 +89,12 @@ The largest gaps are connections between readings and decisions already present 
 
 Offer uneven decoder overlap (89) when masks show artifacts. For the video team, try 99 after the ordinary-camera baseline. Hold the target frame fixed, remove a neighbor and inspect motion, occlusion and flicker. A sharper isolated frame cannot establish which details came from the scene.
 
+The [penguin boundary](../../readings/logistic-regression.md) is corrected in both editions. For 2z₀ + z₁ = 0 at z₀ = 1, z₁ must be −2. The fitted example checks the same sign and the return to millimetres against the original plot.
+
 ## Check these claims before publishing
 
 | Reading | Independent check | Recommended action |
 |---|---|---|
-| [33 · Logistic regression](../../readings/logistic-regression.md) | For 2z₀ + z₁ = 0 and z₀ = 1, z₁ must be −2. | Restore the minus sign. The standardized slope is −w₀/w₁ for nonzero w₁. In raw units multiply the slope by σ₁/σ₀ and transform the intercept too. |
 | [39 · ROC AUC](../../readings/metrics-classification.md) | Give the only positive score 0.1 and the only negative 0.9. Zero pairs are ordered correctly. | Describe 0.5 as chance and 0 as the reversed perfect ranking. |
 | [48 · K-means](../../readings/k-means.md) | 1,000 RGB pixels need 3,000 raw bytes. Packed 4-bit indices plus 16 RGB entries need 500 + 48 bytes before headers. | Remove the million-fold file-size claim before reusing the example. |
 | [54 · Softmax](../../readings/basics.html) | Logits 2 and 4 give 0.1192 and 0.8808. | Round to 0.12 and 0.88 and distinguish the output from observed reliability. |

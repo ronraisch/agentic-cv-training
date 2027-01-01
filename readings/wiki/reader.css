@@ -798,6 +798,13 @@ body.wiki:has(#quarto-content) {
   width: 100%;
   display: block;
 }
+/* Quarto normally floats margin figures beside the text. In one column
+   they need to reserve their full height before the next section. */
+.wiki #quarto-content .column-margin.no-row-height {
+  display: flow-root !important;
+  height: auto !important;
+  max-height: none !important;
+}
 .wiki .wiki-book {
   font-size: 0.84em;
 }

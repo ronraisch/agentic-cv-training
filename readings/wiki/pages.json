@@ -17,7 +17,7 @@
   "thresholding": "Choose a threshold for a scene with uneven lighting.",
   "morphological-filtering": "Choose a neighborhood operation that closes a crack without merging nearby objects.",
   "hough-lines": "Trace how three points on a line vote for the same peak in a Hough accumulator.",
-  "finding-lane-lines-on-the-road": "Inspect each intermediate image to find where a lane detector first loses the road markings.",
+  "finding-lane-lines-on-the-road": "Optional practice. Inspect each intermediate image to find where a lane detector first loses the road markings.",
   "part1-basics-and-two-view-geometry": "Use one image point to narrow the search in the other view.",
   "part2-reconstruction-and-estimation": "Test whether a match supports a trustworthy depth estimate.",
   "visionbook/optical_flow": "Explain why motion along a straight edge is ambiguous and how a larger patch can help.",

@@ -1,5 +1,6 @@
 <!-- reading-navigation -->
 [Open full HTML edition](linear-regression-examples.html) · [← Previous · Gradient descent · from one weight to many](gradient-descent.html) · [Contents](README.md) · [Next · Maximum likelihood and regularization →](maximum-likelihood.md)
+> Recommended first · [Read the illustrated walkthrough](linear-regression-examples.html)
 <!-- /reading-navigation -->
 
 > [Reading index](README.md) · [Original](https://github.com/jakevdp/PythonDataScienceHandbook/blob/d66231454ef753818dc9213c9b5942e067266966/notebooks_v1/05.06-Linear-Regression.ipynb) · [Pinned source](https://github.com/jakevdp/PythonDataScienceHandbook/blob/d66231454ef753818dc9213c9b5942e067266966/notebooks_v1/05.06-Linear-Regression.ipynb)<br>

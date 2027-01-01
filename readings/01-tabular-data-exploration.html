@@ -13,7 +13,11 @@ h1,h2,h3{line-height:1.25}html{overflow-wrap:anywhere}iframe{width:100%;border:0
 <p><a href="README.html">Reading index</a> · <a href="https://inria.github.io/scikit-learn-mooc/python_scripts/01_tabular_data_exploration.html">Original</a> · <a href="https://github.com/INRIA/scikit-learn-mooc/blob/f09e4c5e8a624611787fca45d16ba408036d06d3/jupyterlite/files/notebooks/01_tabular_data_exploration.ipynb">Pinned source</a><br> The scikit-learn MOOC developers · <a href="https://doi.org/10.5281/zenodo.7220306">DOI</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> · <a href="https://github.com/INRIA/scikit-learn-mooc/blob/3335e11/LICENSE">license</a><br> Markdown edition. Formatting and resource links converted for this collection.</p>
 <p>Background reading · <a href="gentle-visual-intro-to-data-analysis-python-pandas.html">Pandas overview</a> · <a href="https://pandas.pydata.org/docs/user_guide/10min.html">10 minutes to pandas (recommended) (online)</a></p></blockquote>
 <hr />
-<h1 id="first-look-at-our-dataset">First look at our dataset</h1>
+<h1 id="first-look-at-our-dataset">First look at our dataset</h1><!-- walkthrough -->
+<aside class="first-pass"><strong>Where would you draw the dividing line?</strong>
+<p>Start with <a href="#visual-inspection-of-the-data">visual inspection</a>. Sketch a boundary before reading the <a href="#creating-decision-rules-by-hand">hand-built rule</a>. Circle two cases it gets wrong.</p>
+<p>Repeat on training sequences in the <a href="../labs/research/03-evaluation-ml.md#task-2-classify-tracklet-motion">tracklet exercise</a>. Plot displacement against elapsed time and color points by independent motion annotations. Mark gaps, camera motion and moments when an ID switches to another object. Which apparent jumps would fool your rule? Keep the annotations separate from the rule and leave the test sequences untouched.</p></aside>
+<!-- /walkthrough -->
 <p>In this notebook, we look at the necessary steps required before any machine learning takes place. It involves:</p>
 <ul>
 <li>loading the data;</li>
