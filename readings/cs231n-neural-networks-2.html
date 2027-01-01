@@ -70,10 +70,10 @@ In case of images, the relative scales of pixels are already approximately equal
 
 <p>After this operation, we would have reduced the original dataset of size [N x D] to one of size [N x 100], keeping the 100 dimensions of the data that contain the most variance. It is very often the case that you can get very good performance by training linear classifiers or neural networks on the PCA-reduced datasets, obtaining savings in both space and time.</p>
 
-<p>The last transformation you may see in practice is <strong>whitening</strong>. The whitening operation takes the data in the eigenbasis and divides every dimension by the eigenvalue to normalize the scale. The geometric interpretation of this transformation is that if the input data is a multivariable gaussian, then the whitened data will be a gaussian with zero mean and identity covariance matrix. This step would take the form:</p>
+<p>What if one rotated component has variance 9? Divide it by 3 to get unit variance. This is the idea behind <strong>whitening</strong>. After centering and rotating the data, divide each component by the square root of its covariance eigenvalue. For positive eigenvalues this gives identity covariance. The code adds a small stabilizer inside the square root, so the resulting variance is S / (S + 1e-5). Estimate the mean, axes and variances on training data and reuse them unchanged on held-out examples.</p>
 
 <div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c1"># whiten the data:
-# divide by the eigenvalues (which are square roots of the singular values)
+# divide each component by sqrt(variance + stabilizer)
 </span><span class="n">Xwhite</span> <span class="o">=</span> <span class="n">Xrot</span> <span class="o">/</span> <span class="n">np</span><span class="p">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">S</span> <span class="o">+</span> <span class="mf">1e-5</span><span class="p">)</span>
 </code></pre></div></div>
 

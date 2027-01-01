@@ -399,7 +399,7 @@ window.astraRecommendations = [
     "minutes": 25,
     "when": "Before scoring the first plate",
     "lab": "../../labs/research/03-evaluation-ml.md#task-1-did-plate-rectification-help",
-    "why": "The donation matrix makes rare positives visible. The closing claim that ROC AUC cannot fall below 0.5 is wrong. Reversing a perfect ranking gives 0.",
+    "why": "The donation matrix makes rare positives visible. The local two-score example shows why reversing a perfect ranking gives ROC AUC 0 and a tie gives 0.5.",
     "notes": "Compare the same plate IDs before and after rectification. Report how many plates were read correctly out of all plates, then out of detected plates only. Keep failures and latency visible.",
     "check": "Both paths read three plates out of four correctly. How can the total number of character edits quadruple?",
     "prior": "Core · Combine sources · Multiple edits"
@@ -792,7 +792,7 @@ window.astraRecommendations = [
     "minutes": 0,
     "when": "Reference only",
     "lab": "../syllabi/ml.md#mentor-conversations",
-    "why": "Reading 47 and the worked crop example already cover the algorithm. The million-fold compression claim mistakes the reduction in possible colors for a reduction in stored bits.",
+    "why": "Reading 47 and the worked crop example already cover the algorithm. Use the corrected palette calculation only if storage costs matter to your team.",
     "notes": "Keep K-means under 47. Archive this duplicate. Before reusing its palette example, count four bits per pixel for 16 indices plus the RGB palette and any overhead.",
     "check": "For 1,000 pixels and a 16-color RGB palette, how many bytes do packed indices and the palette need before headers?",
     "prior": "Omit"
@@ -880,7 +880,7 @@ window.astraRecommendations = [
     "minutes": 0,
     "when": "If the score equation feels abstract",
     "lab": "../lessons/04-torch.md#notebook-exercise--can-you-tell-a-horizontal-stripe-from-a-vertical-one",
-    "why": "The draggable weights make bias and slope tangible. The house-price example repeats Stage 3 and its softmax table truncates the probabilities.",
+    "why": "The draggable weights make bias and slope tangible. Skip the repeated house-price setup and use the corrected table to discuss calibration.",
     "notes": "Use the dragon example. Calculate softmax for [2, 4] and ask what data you would need to verify that a score of 0.88 is reliable.",
     "check": "If both logits increase by ten, what changes in the predicted probabilities?",
     "prior": "Optional · Current reading · Multiple edits"
@@ -1103,7 +1103,7 @@ window.astraRecommendations = [
     "minutes": 18,
     "when": "Before normalization and training diagnostics",
     "lab": "../../labs/research/04-oriented-detection.md",
-    "why": "The six-layer plot links initialization to a real training failure. The whitening prose and code comment contradict the denominator in the calculation.",
+    "why": "The six-layer plot links initialization to a real training failure. The variance-9 example explains the square root in the whitening code.",
     "notes": "Fit preprocessing on training samples only. Compare two initializations and one regularizer. For optional whitening, divide each centred component by the square root of its variance plus the stabilizer inside the root.",
     "check": "For a component with variance 9, what variance remains after dividing by 3 compared with dividing by 9?",
     "prior": "Core · Current reading · Multiple edits"

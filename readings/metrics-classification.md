@@ -771,10 +771,7 @@ This curve was built using the same principle as the precision-recall curve:
 we vary the probability threshold for determining "hard" prediction and
 compute the metrics. As with the precision-recall curve, we can compute the
 area under the ROC (ROC-AUC) to characterize the generalization performance of
-our classifier. However, it is important to observe that the lower bound of
-the ROC-AUC is 0.5. Indeed, we show the generalization performance of a dummy
-classifier (the orange dashed line) to show that even the worst generalization
-performance obtained will be above this line.
+our classifier. The orange dashed line shows chance ranking (ROC AUC 0.5). With one positive scored 0.1 and one negative scored 0.9, the only pair is ranked backwards, so ROC AUC is 0. Swap the scores and the area becomes 1. A tie earns half credit.
 
 Instead of using a dummy classifier, you can use the parameter `plot_chance_level`
 available in the ROC and PR displays:

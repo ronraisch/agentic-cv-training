@@ -6,11 +6,13 @@
 
 [Chapter index](chapter-index.md) · [Source coverage](sources.md)
 
+[Topics, self-checks and assignment prerequisites](chapter-index.md#stage-ml)
+
 **Reading is for you; page completion is optional.** If you can explain the concepts and answer the mentor's questions yourself, that is enough. Use these pages and the course videos to deepen understanding during the exercises with your approved agent. [Learning route and manual-work boundaries](chapter-index.md).
 
 <a name="yard-question"></a>
 
-## Can the camera name predict the label?
+## Camera identity and label leakage
 
 ![All three truck frames are from camera A. Three empty frames are from camera B. Each camera appears in both training and test.](assets/yard-ml.svg)
 
@@ -53,7 +55,7 @@ Recommended first-pass study: 14–22 active hours; viewing/reflection: 3–5 ac
 | Trees and ensembles | [Trees, forests, AdaBoost, gradient boosting and model combination](ml-trees-ensembles.md) | Compare trees, forests, bagging, AdaBoost, gradient boosting, XGBoost/LightGBM, voting and stacking. |
 | Unsupervised learning and visualization | [PCA, clustering, t-SNE and UMAP](ml-unsupervised.md)<br>[NumPy, Pandas, data contracts and visual exploration](arrays-data.md) | Use PCA, K-means, hierarchical/DBSCAN/spectral clustering, t-SNE/UMAP and clear plots. |
 
-### Back at the loading yard
+### Validation by camera
 
 You hold out all of B, leaving only truck examples in training and empty roads in the test. Is that enough to measure truck detection on a new road?
 
@@ -72,7 +74,7 @@ Read selectively before and during implementation; discuss hypotheses with your 
 
 ## Videos and course selection
 
-Use the original topic videos below, pausing to derive an example or inspect your experiment. Do not replace substantial theory with four short generic media windows. A familiar learner can choose relevant sections; no duplicate viewing is required.
+Start with the topic’s self-check. Use the relevant sections of the talks below to revisit anything you could not explain.
 
 - [Itay’s lecture](https://www.youtube.com/watch?v=aClpa7VORrE&list=PLuS9MY73SUnKeZQBk5LWxZah_-njyk-gV&index=12)
 

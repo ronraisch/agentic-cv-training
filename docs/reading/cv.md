@@ -6,11 +6,13 @@
 
 [Chapter index](chapter-index.md) · [Source coverage](sources.md)
 
+[Topics, self-checks and assignment prerequisites](chapter-index.md#stage-cv)
+
 **Reading is for you; page completion is optional.** If you can explain the concepts and answer the mentor's questions yourself, that is enough. Use these pages and the course videos to deepen understanding during the exercises with your approved agent. [Learning route and manual-work boundaries](chapter-index.md).
 
 <a name="yard-question"></a>
 
-## The road lines up. Why does the roof move?
+## Road and roof alignment
 
 ![Two views of the same yard show an unchanged road marking and a roof edge moving from x = 44 to x = 50.](assets/yard-cv.svg)
 
@@ -52,7 +54,7 @@ Recommended first-pass study: 12–18 active hours; viewing/reflection: 8–12 a
 | Corners, descriptors and robust matching | [Features, RANSAC, warping and optical flow](cv-matching-motion.md) | Explain Harris/SIFT, ambiguous matches, RANSAC and geometric model failure. |
 | Warping and optical flow | [Features, RANSAC, warping and optical flow](cv-matching-motion.md)<br>[Signals, filters, edges and Fourier analysis](cv-filtering.md) | Inspect inverse warp, interpolation, aliasing, brightness constancy and temporal confidence. |
 
-### Back at the loading yard
+### Registration error
 
 You measure six pixels of residual shift on every ground mark as well as every roof. What would you inspect first?
 
@@ -71,7 +73,7 @@ Read selectively before and during implementation; discuss hypotheses with your 
 
 ## Videos and course selection
 
-Retain Udacity UD810 / CS4495 units 1, 2, 3, 4 and 6 in full, plus 7A, 9A and 9B. Other units remain optional. Use [the original course](https://www.udacity.com/enrollment/ud810) and [the original unit/video index](https://docs.google.com/spreadsheets/d/1ecUGIyhYOfQPi3HPXb-7NndrLgpX_zgkwsqzfqHPaus/pubhtml). The old standalone PS exercises are historical alternatives; the required LPR/stitching work is linked above.
+Use the matching UD810 / CS4495 units (1, 2, 3, 4, 6, 7A, 9A and 9B) when you choose video. Other units remain optional. Use [the original course](https://www.udacity.com/enrollment/ud810) and [the original unit/video index](https://docs.google.com/spreadsheets/d/1ecUGIyhYOfQPi3HPXb-7NndrLgpX_zgkwsqzfqHPaus/pubhtml). The old standalone PS exercises are historical alternatives; the required LPR/stitching work is linked above.
 
 ## Mentor conversations
 

@@ -118,8 +118,7 @@ Patch resolution, pooling and spatial/temporal information affect small-object a
 
 Understand supervised versus self-supervised objectives, embeddings, transfer learning and
 contrastive alignment at concept level. A text-aligned representation can support new descriptions,
-but similarity is not a verified answer probability. Full RNN/LSTM gates, generative modeling,
-distributed-training implementation and architecture-by-architecture derivations are optional.
+but similarity is not a verified answer probability. Draw how [recurrent state](../reading/dl-sequences.md) carries evidence between frames. Sketch the parts of an [autoencoder, VAE, GAN and diffusion model](../reading/dl-generative.md) and explain what each part contributes. Detailed gate derivations, generative implementations, distributed training code and full architecture derivations are optional.
 
 Self-check: trace one loss to a parameter update; explain eval versus no-grad; compare pooled frame
 presence evidence with evidence needed to establish a temporal event.

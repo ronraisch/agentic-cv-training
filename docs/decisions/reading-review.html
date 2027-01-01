@@ -410,12 +410,12 @@
       </p>
       <div class="row action-row">
         <button class="primary" data-batch="joint">Discuss 3 readings →</button>
-        <button data-batch="facts">Check 5 numerical claims →</button>
+        <button data-batch="facts">Verify 5 local corrections →</button>
       </div>
       <div class="finding">
-        <h3>Correct</h3>
+        <h3>Check the corrected examples</h3>
         <p>
-          Check the claimed ROC AUC floor in
+          Check the reversed ranking in
           <button class="jump" data-open="39">classification metrics</button>,
           the baseline in
           <button class="jump" data-open="88">face verification</button> and the
@@ -480,26 +480,15 @@
       <h2>Where the current budget is tight</h2>
       <div class="timing">
         <p>
-          <b>16–26 h of DL study</b>Reading the 43 assigned DL pages straight
+          <b>16–26 h of DL study</b>Reading the original DL selection straight
           through could use roughly 12 hours at 200 words per minute, before
           derivations. The proposed route leaves room for the missing
           connections.
         </p>
         <p>
-          <b>7 h + 1 h for clouds</b>The index covers proposal work and
-          revision. Provisionally set aside another 4–8 active hours for the
-          baseline, evaluation and presentation. Measure active analysis
-          separately from unattended training.
-        </p>
-        <p>
           <b>12 h + 2 h for stripes and boxes</b>Write the comparison table
           before training. Changing the optimizer and the schedule together only
           tests the combined recipe.
-        </p>
-        <p>
-          <b>40 min left for other reviews</b>Eight 45-minute discussions and
-          two 40-minute handovers nearly fill the eight contact hours. Decide
-          when to review projects and skills.
         </p>
       </div>
       <p>
@@ -3117,6 +3106,11 @@
                 : "No feedback yet",
             ) +
             "</div>"
+          : "") +
+        (batches.facts.includes(r.i)
+          ? '<p class="sub"><strong>Corrected local edition.</strong> ' +
+            link("Check the worked example", r.p) +
+            ' · The source card and reviewer comments below describe the earlier version.</p>'
           : "") +
         suggestion(r) +
         (draft ? draftPanel(saved) : "") +

@@ -4,7 +4,7 @@
 [← Previous — Add SAM2-assisted annotation and deploy your first service](../../labs/research/01b-sam2-service.md) · [Next → — Computer Vision course videos and reading](../reading/cv.md)
 <!-- /trainee-navigation -->
 
-[Training index](../TRAINING_INDEX.md)
+[Training index](../TRAINING_INDEX.md) · [Study plan and self-checks](../reading/chapter-index.md#stage-cv) · [Open the offline syllabus](../reading/chapter-index.html#stage-cv)
 
 Learn what you can do with an image before you train a model. You'll straighten a tilted
 license plate and stitch two aerial photos together, then explain what makes those steps fail.
@@ -13,9 +13,11 @@ Start with [how an image is represented](../../readings/image-basics.html). Then
 
 ## Topics and local reading
 
+Use the [study plan](../reading/chapter-index.md#stage-cv) to choose between reading and watching, see which materials go together and check your understanding. Use the other references below for extra practice.
+
 Recommended first (optional) · 3Blue1Brown · [Fourier transforms](../../readings/intuition/fourier-transforms.html) and [Fourier series](../../readings/intuition/fourier-series.html). Follow one frequency as it winds around a circle. Then start MIT’s chapter and look for the same idea along two image axes.
 
-Start with the [illustrated readings for this stage](../../readings/README.md#computer-vision). The table below links each topic to the course notes and exercises.
+Start with the [illustrated readings for this stage](../../readings/README.md#computer-vision).
 
 | Topic | Reading in this repository | Apply and explain |
 |---|---|---|
@@ -27,7 +29,8 @@ Start with the [illustrated readings for this stage](../../readings/README.md#co
 
 ## Practical work
 
-- [LPR rectification and two-image stitching](../../labs/research/02-classical-cv.md)
+1. [Straighten a plate](../../labs/research/02-classical-cv.md#task-1-rectify-a-plate-before-recognition). Keep the original IDs, including detector misses. Save both crops when available, the settings, elapsed time and why you fell back to the original. In [Machine Learning](ml.md) you’ll compare the same cases, including failures.
+2. [Stitch two images](../../labs/research/02-classical-cv.md#task-2-stitch-two-images-from-one-flight). Hold back points on the road and a rooftop when fitting the warp. If only the road lines up, how could depth explain the error? Both teams should [check dense matches](../reading/cv-geometry.md#checking-dense-matches) on independent points. Try repeated windows, parallax and an occluded point. Show an example where you would refuse the stitch.
 
 Companion lesson: [Classical CV lesson](../lessons/02-classical-cv.md).
 
@@ -36,7 +39,7 @@ Companion lesson: [Classical CV lesson](../lessons/02-classical-cv.md).
 Recommended first-pass study: 12–18 h; viewing/reflection: 8–12 h. These ranges are estimates, not hard caps or measured course runtimes. Record actual effort and deepen unfamiliar subjects.
 See [course videos](../reading/cv.md#videos-and-course-selection).
 
-Retained UD810 / CS4495 selection: units 1, 2, 3, 4, 6, 7A, 9A and 9B.
+For the video route, use UD810 / CS4495 units 1, 2, 3, 4, 6, 7A, 9A and 9B.
 
 ## Mentor conversations
 

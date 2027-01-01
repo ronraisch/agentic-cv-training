@@ -8,6 +8,8 @@ Use this page to schedule the work, see what a trainee should bring to a meeting
 
 Use the [exercise index](../training/EXERCISE_INDEX.md#assignments-in-order) for the complete assignment order and its [time budget](../training/EXERCISE_INDEX.md#time-budget) for scheduling. Count study, viewing, corrections and active work once each. Schedule around readiness and record unattended compute separately.
 
+The 74 hours set aside for video, queued labeling and handover include corrections. Protect the sampling comparison, independent label audit, restart test and peer replay before adding another architecture survey.
+
 ## Mentor availability
 
 Schedule the [two mentor conversations for each part](READING_AND_SESSIONS.md#two-conversations-for-each-part) around trainee readiness. Reserve four hours separately for mentor preparation. Use the [lab readiness prompts](READING_AND_SESSIONS.md#first-pass-readiness-by-lab) and [mentor conversation topics in each syllabus](../TRAINING_INDEX.md).

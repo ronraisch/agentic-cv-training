@@ -6,11 +6,13 @@
 
 [Chapter index](chapter-index.md) · [Source coverage](sources.md)
 
+[Topics, self-checks and assignment prerequisites](chapter-index.md#stage-deep)
+
 **Reading is for you; page completion is optional.** If you can explain the concepts and answer the mentor's questions yourself, that is enough. Use these pages and the course videos to deepen understanding during the exercises with your approved agent. [Learning route and manual-work boundaries](chapter-index.md).
 
 <a name="yard-question"></a>
 
-## Two detectors tie. Which one needs more candidates?
+## Candidate recall before filtering
 
 ![Of eight trucks, detector A proposes three and retains all three. Detector B proposes all eight and keeps three.](assets/yard-deep.svg)
 
@@ -61,7 +63,7 @@ Recommended first-pass study: 16–26 active hours; viewing/reflection: 18–28 
 | Vision-language and retrieval | [CLIP, VLMs, open-vocabulary detection and open-model use](dl-vision-language.md)<br>[Vector search, quantization, RAG and retrieval evaluation](dl-retrieval.md) | Lecture 16 plus the developer primer: CLIP/VLM/open-vocabulary localization, vectors, quantization, ANN and RAG. |
 | Adaptation, optimization and handover | [Transfer learning, LoRA, quantization, compilation and inference](dl-deployment.md) | Fine-tuning, LoRA, quantization, compilation, loading and verified standalone inference. |
 
-### Back at the loading yard
+### Detector error analysis
 
 A new version outputs eight boxes. Six cover the same truck and the remaining two each find another one. How many trucks did it recover?
 
@@ -80,7 +82,7 @@ Read selectively before and during implementation; discuss hypotheses with your 
 
 ## Videos and course selection
 
-Retain Stanford CS231n 2025 lectures 1–16, in order. Lectures 11 and 13–15 can be studied at survey depth initially, as in the old mentor guide, but their subjects remain in the syllabus. Robot Learning/Human-Centered AI and DDPM implementation retain their old skip status. Michigan 2019 recordings are alternatives for corresponding topics, not a second course to watch in full. The list below preserves the exact URLs found in the source handouts; availability and runtimes have not been re-measured.
+Use the matching Stanford CS231n 2025 lectures (1–16) when you choose video. Lectures 11 and 13–15 can be studied at survey depth initially, as in the old mentor guide, but their subjects remain in the syllabus. Robot Learning/Human-Centered AI and DDPM implementation retain their old skip status. Michigan 2019 recordings are alternatives for corresponding topics, not a second course to watch in full. The list below preserves the exact URLs found in the source handouts; availability and runtimes have not been re-measured.
 
 - [here](https://www.youtube.com/watch?v=T-smYxIQGDw)
 
