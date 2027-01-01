@@ -27,7 +27,7 @@ to one decimal place and calculate totals from hours.
 | [Tracklet motion classifier](../../labs/research/03-evaluation-ml.md#task-2-classify-tracklet-motion) | 12 | 2 | 14 h (1.8–2.0 days) | Features, grouped splits, estimator and error analysis |
 | [Detection rescoring](../../labs/research/03-evaluation-ml.md#task-3-rescore-frozen-detections) | 9 | 1 | 10 h (1.3–1.4 days) | Frozen detector, learned rescorer and evaluation |
 | [Stripe notebook](../lessons/04-torch.md#notebook-exercise--can-you-tell-a-horizontal-stripe-from-a-vertical-one) and [YOLO11 oriented detection and experiments](../../labs/research/04-oriented-detection.md) | 12 | 2 | 14 h (1.8–2.0 days) | Notebook walkthrough, OBB prediction in the app, grouped evaluation and loss/PR comparison |
-| [Cloud segmentation research project](../../labs/research/04-clouds.md) | 7 | 1 | 8 h (1.0–1.1 days) | Revised proposal, one trained and evaluated baseline, and results presented to the team |
+| [Cloud segmentation research project](../../labs/research/04-clouds.md) | 7 | 1 | 8 h (1.0–1.1 days) for the proposal and revisions | Revised proposal, one trained and evaluated baseline, and results presented to the team |
 | [Ordinary-camera video](../../labs/research/05-video.md) | 30 | 4 | 34 h (4.3–4.9 days) | Clip baseline, open-model probe and subsequent product requests |
 | [RabbitMQ + SAM3 + detector](../../labs/research/05b-rabbitmq-sam3-detector.md) | 22 | 2 | 24 h (3.0–3.4 days) | Queued pseudo-labeling, recovery, export and one YOLO/RT-DETR training run |
 | [Operational notebook + transfer](../../labs/research/06-handover.md) | 15 | 1 | 16 h (2.0–2.3 days) | Inference-only notebook, parity and peer handover |
@@ -35,11 +35,6 @@ to one decimal place and calculate totals from hours.
 
 The first row combines setup with [skills practice](../reference/SKILLS_STAGE1.md), which
 comes after your manual Python review. Count that time once.
-
-The 8 hours for cloud segmentation cover the proposal and revisions. With your mentor,
-[plan another 4–8 hours](../mentor/CURRICULUM.md#what-needs-its-own-time-slot) (0.5–1.1 days)
-for training, evaluation and presentation. That brings the project estimate to 12–16 hours
-(1.5–2.3 days). This provisional allowance is separate from the totals below.
 
 ## Time budget
 
@@ -57,8 +52,7 @@ for training, evaluation and presentation. That brings the project estimate to 1
 | **Conservative scheduling envelope** | **346–392** |
 
 The first pass takes about **326–372 active hours (40.8–53.1 days)**, or **8.2–10.6
-working weeks**. Including the provisional cloud allowance gives **330–380 hours
-(41.3–54.3 days)**, or **8.3–10.9 working weeks**.
+working weeks**.
 
 Record unattended agent work, builds and training as waiting time. If you study during a
 run, count that time once as study. Track active work, corrections, study, waiting and

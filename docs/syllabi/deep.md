@@ -52,7 +52,7 @@ Start with the [illustrated readings for this stage](../../readings/README.md#de
 ## Practical work
 
 - [YOLO11 oriented detection and experiments](../../labs/research/04-oriented-detection.md). Reuse the baseline and change one training setting at a time. If both optimizer and schedule change, what can you attribute to either one?
-- [Cloud segmentation research project](../../labs/research/04-clouds.md). Two masks hide the same area but only one hides a vehicle. Which mistake costs more? Agree on the treatment of thin cloud before choosing a threshold. Schedule the baseline run, evaluation and presentation with your mentor.
+- [Cloud segmentation research project](../../labs/research/04-clouds.md). Two masks hide the same area but only one hides a vehicle. Which mistake costs more? Agree on the treatment of thin cloud before choosing a threshold.
 - [Ordinary-camera video](../../labs/research/05-video.md), including the [open-model probe](../lessons/07-open-models.md#one-hour-intuition-probe-not-three-deployments) before the baseline
 - [RabbitMQ/SAM3 and detector training](../../labs/research/05b-rabbitmq-sam3-detector.md)
 - [Operational handover](../../labs/research/06-handover.md)

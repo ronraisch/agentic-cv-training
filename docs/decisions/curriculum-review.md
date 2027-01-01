@@ -9,7 +9,7 @@ Open the [course review](reading-review.html#course) from your checkout. Expand 
 ## Make three decisions together first
 
 1. **Which results must everyone be able to defend?** Keep a saved annotation, a defensible warp or refusal, a paired comparison, a trained model failure and a clean replay common to both teams. Allow different examples and optional depth. Start with readings 23, 40 and 99 to test the boundary.
-2. **How much can fit before the first model experiment?** Try the architecture experiment and one traced example per detector family. Leave the long implementations open for reference. Measure the stripe and oriented detection work, and schedule the cloud baseline explicitly.
+2. **How much can fit before the first model experiment?** Try the architecture experiment and one traced example per detector family. Leave the long implementations open for reference. Measure the stripe and oriented detection work,.
 3. **What needs correction before assignment?** Verify the corrected local examples below. A source can earn a place while a specific claim still needs a correction. Keep the full articles and pictures available when recommending a narrower first pass.
 
 ## Who can start?
@@ -48,8 +48,6 @@ Treat the minutes as a first estimate within existing study or lab blocks. They 
 **Where is the schedule exposed?**
 
 - [Stripe and oriented detection](../../labs/research/04-oriented-detection.md) share 12 + 2 hours. Keep the stripe explanation. Agree on a small comparison table before training. Reuse a baseline, change the schedule with the optimizer held fixed, then the optimizer with the schedule held fixed where meaningful. Check batch mixing and group overlap separately. A two-run comparison that changes both supports a claim about the combined recipe only.
-- [Clouds](../../labs/research/04-clouds.md) requires an evaluated baseline and a presentation. The 7 + 1 hours cover the proposal and revision only. Reserve **4–8 additional active hours provisionally** for running, evaluating and presenting a prepared baseline. Re-estimate after the first dataset and run. Unattended training under the lab's 16-hour GPU limit is separate. With that allowance, 326–372 active hours become 330–380 and the scheduling envelope becomes 350–400. These are scheduling scenarios without cohort measurements.
-- Eight 45-minute conversations use six hours. The [two handover windows](../../labs/research/06-handover.md) use another 80 minutes. That leaves 40 minutes of the eight-hour attendance allowance for other reviews. Identify which meetings include the skills demonstration and the project reviews, and budget additional attendance explicitly if needed.
 - Video, queue work and handover total **74 hours including corrections**. Protect the sampling test, label audit, restart and peer replay before allocating extra time to architecture surveys, full ViT replication, LoRA or compiler internals. Use one lecture sequence and deepen selected sections on demand.
 
 ## Recommended order and coverage gaps
